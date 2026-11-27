@@ -35,6 +35,12 @@ graph TB
 | **EntitySystem** | 实体系统框架 | Entity（实体）、Component（组件）、Subsystem（子系统）、模板数据库 |
 | **Survivalcraft** | 游戏业务逻辑 | 方块定义、具体管理器/子系统/实体组件实现、UI 界面、模组支持 |
 
+### 联机、服务端与测试
+
+- `Survivalcraft.Multiplayer` 是联机模组；`Survivalcraft.CompatNet` 为第三方模组提供联机兼容。Windows 通过 `PackageInternalMods=true` 显式生成和复制内置模组，普通构建不做这一步。Android 仍在计算 APK 资源前准备内置模组。
+- `Survivalcraft.CenterServer` 负责房间登记和中继发现，`Survivalcraft.RelayServer` 负责转发联机流量；两者是独立进程，并不是 Windows 游戏项目的源码目录。
+- `Survivalcraft.UnitTests` 不启动游戏，包含联机移动插值回归测试；`Survivalcraft.Test` 启动游戏和服务执行集成测试，`Survivalcraft.TestAutomation` 是协助驱动游戏的模组。运行命令与外部夹具要求见 [Development.md](Development.md#windows-测试)。
+
 ## 3. 目录结构速览
 
 ```

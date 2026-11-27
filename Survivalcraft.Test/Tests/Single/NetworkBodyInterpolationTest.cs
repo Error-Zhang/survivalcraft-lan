@@ -20,7 +20,7 @@ public sealed class NetworkBodyInterpolationTest : IDisposable {
 
         NetworkBodyInterpolation.Update(observerBody, 0.25f);
 
-        Assert.InRange(observerBody.Position.X, 1.4f, 1.6f);
+        Assert.Equal(1.2f, observerBody.Position.X, 3);
         Assert.Equal(64f, observerBody.Position.Y);
         Assert.True(observerBody.Position.X < 3f, $"Expected smoothed playback before latest client position. Actual={observerBody.Position}.");
     }
@@ -35,7 +35,7 @@ public sealed class NetworkBodyInterpolationTest : IDisposable {
 
         NetworkBodyInterpolation.Update(clientBody, 0.25f);
 
-        Assert.InRange(clientBody.Position.Z, -4.4f, -3.6f);
+        Assert.Equal(-4.8f, clientBody.Position.Z, 3);
         Assert.Equal(20f, clientBody.Position.X);
         Assert.True(clientBody.Position.Z < 0f, $"Expected smoothed playback before latest server position. Actual={clientBody.Position}.");
     }
@@ -44,7 +44,7 @@ public sealed class NetworkBodyInterpolationTest : IDisposable {
     public void LiveSnapshotsPrimeBeforeFollowingLatestTimeline() {
         ComponentBody body = CreateBody(new Vector3(0f, 64f, 0f));
 
-        for (int i = 0; i <= 4; i++) {
+        for (int i = 0; i <= 5; i++) {
             double time = i * 0.1;
             PushSnapshot(body, time, new Vector3((float)time, 64f, 0f), Vector3.UnitX, NetworkBodyInterpolation.RemoteBodyDelay);
             NetworkBodyInterpolation.Update(body, 0.1f);
@@ -56,14 +56,14 @@ public sealed class NetworkBodyInterpolationTest : IDisposable {
         Assert.False(state.HasPlaybackTime);
         Assert.Equal(0f, body.Position.X);
 
-        PushSnapshot(body, 0.5, new Vector3(0.5f, 64f, 0f), Vector3.UnitX, NetworkBodyInterpolation.RemoteBodyDelay);
+        PushSnapshot(body, 0.6, new Vector3(0.6f, 64f, 0f), Vector3.UnitX, NetworkBodyInterpolation.RemoteBodyDelay);
         NetworkBodyInterpolation.Update(body, 0.1f);
 
         Assert.True(state.HasPlaybackTime);
         Assert.Equal(0.0, state.PlaybackTime);
         Assert.Equal(0f, body.Position.X);
 
-        PushSnapshot(body, 0.6, new Vector3(0.6f, 64f, 0f), Vector3.UnitX, NetworkBodyInterpolation.RemoteBodyDelay);
+        PushSnapshot(body, 0.7, new Vector3(0.7f, 64f, 0f), Vector3.UnitX, NetworkBodyInterpolation.RemoteBodyDelay);
         NetworkBodyInterpolation.Update(body, 0.1f);
 
         Assert.Equal(0.1, state.PlaybackTime, 3);
@@ -94,14 +94,16 @@ public sealed class NetworkBodyInterpolationTest : IDisposable {
         NetworkBodyInterpolation.BodyInterpolationState interpolationState = NetworkBodyInterpolation.GetOrCreateState(
             body,
             NetworkBodyInterpolation.RemoteBodyDelay);
-        Assert.True(interpolationState.HasLastBehaviorState);
-        Assert.Equal(0.5, interpolationState.LastBehaviorStateTime);
-        Assert.InRange(body.Position.X, 0.9f, 1.1f);
+        // With a 0.6 s delay, the 1.0 s snapshot only advances playback to 0.4 s.
+        Assert.False(interpolationState.HasLastBehaviorState);
+        Assert.Equal(0.8f, body.Position.X, 3);
 
+        PushSnapshot(body, 1.125, new Vector3(2.25f, 64f, 0f), Vector3.Zero, NetworkBodyInterpolation.RemoteBodyDelay);
+        NetworkBodyInterpolation.Update(body, 0.25f);
         NetworkBodyInterpolation.Update(body, 0.25f);
         Assert.True(interpolationState.HasLastBehaviorState);
         Assert.Equal(0.5, interpolationState.LastBehaviorStateTime);
-        Assert.InRange(body.Position.X, 0.9f, 1.1f);
+        Assert.Equal(1.05f, body.Position.X, 3);
     }
 
     [Fact]

@@ -1,12 +1,11 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
+  <Import Project="..\build\Windows.props" />
   <PropertyGroup>
-    <TargetFramework>net10.0-windows</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    <WindowsRuntimeIdentifier Condition="'$(WindowsRuntimeIdentifier)' == ''">win-arm64</WindowsRuntimeIdentifier>
   </PropertyGroup>
 
   <ItemGroup>
@@ -20,9 +19,8 @@
     <ProjectReference Include="..\EntitySystem\EntitySystem.csproj">
       <Private>false</Private>
     </ProjectReference>
-    <ProjectReference Include="..\Survivalcraft.Windows\Survivalcraft.Windows.csproj">
+    <ProjectReference Include="..\Survivalcraft.Windows\Survivalcraft.Windows.csproj" GlobalPropertiesToRemove="PackageInternalMods;GenerateModPackage;ModOutputPath">
       <Private>false</Private>
-      <AdditionalProperties>SkipContentZip=true</AdditionalProperties>
     </ProjectReference>
   </ItemGroup>
 

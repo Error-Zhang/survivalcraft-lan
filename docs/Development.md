@@ -16,8 +16,17 @@
 
 ## 构建游戏本体
 
-**Windows、Linux**：  
-直接构建相应的 `Survivalcraft.Windows`、`Survivalcraft.Linux` 项目即可
+**Windows**：在仓库根目录执行 `dotnet build Survivalcraft.Windows/Survivalcraft.Windows.csproj -c Release`。普通构建会生成 `Content.zip`，但不生成或复制联机和兼容模组。
+
+需要运行带内置联机模组的开发版本时，给 `dotnet build` 加 `-p:PackageInternalMods=true`；发布带联机功能的 Windows 包时执行：
+
+```powershell
+dotnet publish Survivalcraft.Windows/Survivalcraft.Windows.csproj -c Release -p:PackageInternalMods=true
+```
+
+显式打包会将 `Survivalcraft.Multiplayer.scmod` 和 `Survivalcraft.CompatNet.scmod` 放在输出的 `InternalMods` 下。构建不清除以前生成的文件；要核对不含模组的版本，请使用干净检出或新的发布目录。
+
+**Linux**：直接构建 `Survivalcraft.Linux` 项目，其联机模组打包流程不变。
 
 **Android**：  
 要生成 Android 系统上的 `APK` 安装包，请在 `Survivalcraft.Android` 项目上右键，点击 `加载项目`，再点击`归档以用于发布`，之后按提示操作
@@ -33,6 +42,29 @@
 
 **nupkg 引用包**：  
 在解决方案根目录运行 `.\scripts\PackNugetPackages.bat`
+
+## Windows 测试
+
+```powershell
+# 不启动游戏，不需要联机服务、外部模组或 TestMods
+dotnet test Survivalcraft.UnitTests/Survivalcraft.UnitTests.csproj -c Release
+
+# 游戏启动和本机联机冒烟测试：需要可启动游戏的 Windows 图形环境
+dotnet test Survivalcraft.Test/Survivalcraft.Test.csproj -c Release --filter 'FullyQualifiedName=Survivalcraft.Test.GameStartupTest.TestWorldCreation|FullyQualifiedName=Survivalcraft.Test.GameStartupTest.TestServerConnection'
+```
+
+该入口支持 MSBuild 默认并行构建。集成测试会复用项目引用已编译的联机模组，只单独执行打包，不再为打包重新构建游戏依赖。
+
+`Windows validation` 在 GitHub PR 中运行 Windows 构建和不启动游戏的单元测试。`Survivalcraft.Test` 是单独的集成入口，会准备游戏运行文件、测试自动化模组、联机模组以及 Center/Relay 服务。部分测试依赖本地第三方 `.scmod`；没有准备对应文件时，不要直接跑全集，请用 `--filter` 选择要验证的测试类。
+
+Subnautica 和 WonderfulEra 两套测试默认不参与编译，因为它们依赖未随仓库提供的输入。要运行其中一套，需准备该套对应的两个夹具项目和实际模组包，再显式启用：
+
+| 测试套件 | MSBuild 参数 | 需要设置的环境变量（指向 `.scmod`） | 夹具项目目录（每个包含同名 `.csproj`） |
+| --- | --- | --- | --- |
+| Subnautica | `-p:IncludeSubnauticaTests=true` | `SURVIVALCRAFT_SUBNAUTICA_MOD_PATH` | `TestMods/Subnautica/{AccessoryStub,BuildingGenerationStub}/` |
+| WonderfulEra | `-p:IncludeWonderfulEraTests=true` | `SURVIVALCRAFT_WONDERFULERA_MOD_PATH` | `TestMods/WonderfulEra/{AccessoryStub,BuildingGenerationStub}/` |
+
+这些夹具和第三方包目前没有仓库内的下载入口，需要从对应测试的维护者处取得。显式启用时，缺少夹具将使构建报错；运行所选测试时，缺少模组包也会失败。
 
 ## 模组开发者引用
 

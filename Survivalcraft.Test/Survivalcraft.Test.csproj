@@ -18,9 +18,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Survivalcraft.Windows\Survivalcraft.Windows.csproj">
-      <AdditionalProperties>SkipNetworkModPackage=true;SkipContentZip=true</AdditionalProperties>
-    </ProjectReference>
+    <ProjectReference Include="..\Survivalcraft.Windows\Survivalcraft.Windows.csproj" GlobalPropertiesToRemove="PackageInternalMods;GenerateModPackage;ModOutputPath" />
     <ProjectReference Include="..\Survivalcraft.Multiplayer\Survivalcraft.Multiplayer.csproj" />
     <ProjectReference Include="..\Survivalcraft.CompatNet\Survivalcraft.CompatNet.csproj">
       <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
@@ -28,23 +26,27 @@
     <ProjectReference Include="..\Survivalcraft.TestAutomation\Survivalcraft.TestAutomation.csproj">
       <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
     </ProjectReference>
-<ProjectReference Include="..\TestMods\Subnautica\AccessoryStub\AccessoryStub.csproj">
-      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
-    </ProjectReference>
-    <ProjectReference Include="..\TestMods\Subnautica\BuildingGenerationStub\BuildingGenerationStub.csproj">
-      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
-    </ProjectReference>
-    <ProjectReference Include="..\TestMods\WonderfulEra\AccessoryStub\AccessoryStub.csproj">
-      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
-    </ProjectReference>
-    <ProjectReference Include="..\TestMods\WonderfulEra\BuildingGenerationStub\BuildingGenerationStub.csproj">
-      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
-    </ProjectReference>
+    <ProjectReference Include="..\Survivalcraft.RelayServer\Survivalcraft.RelayServer.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\Survivalcraft.CenterServer\Survivalcraft.CenterServer.csproj" ReferenceOutputAssembly="false" />
   </ItemGroup>
 
-  <Target Name="BuildAndCopyRelayServer" BeforeTargets="Build">
-    <MSBuild Projects="..\Survivalcraft.RelayServer\Survivalcraft.RelayServer.csproj" Targets="Build" Properties="Configuration=$(Configuration)" />
-    <MSBuild Projects="..\Survivalcraft.CenterServer\Survivalcraft.CenterServer.csproj" Targets="Build" Properties="Configuration=$(Configuration)" />
+  <ItemGroup Condition="'$(IncludeSubnauticaTests)' == 'true'">
+    <ExternalModFixtureProject Include="..\TestMods\Subnautica\AccessoryStub\AccessoryStub.csproj;..\TestMods\Subnautica\BuildingGenerationStub\BuildingGenerationStub.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(IncludeWonderfulEraTests)' == 'true'">
+    <ExternalModFixtureProject Include="..\TestMods\WonderfulEra\AccessoryStub\AccessoryStub.csproj;..\TestMods\WonderfulEra\BuildingGenerationStub\BuildingGenerationStub.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="@(ExternalModFixtureProject->Exists())" ReferenceOutputAssembly="false" />
+    <Compile Remove="Tests\Mod\Subnautica\**\*.cs" Condition="'$(IncludeSubnauticaTests)' != 'true'" />
+    <Compile Remove="Tests\Mod\WonderfulEra\**\*.cs" Condition="'$(IncludeWonderfulEraTests)' != 'true'" />
+  </ItemGroup>
+  <Target Name="ValidateExternalModFixtures" BeforeTargets="PrepareForBuild">
+    <Error Condition="!Exists('%(ExternalModFixtureProject.FullPath)') and '%(ExternalModFixtureProject.Identity)' != ''"
+           Text="Missing external mod test fixture: %(ExternalModFixtureProject.FullPath). See docs/Development.md for the test prerequisites." />
+  </Target>
+
+  <Target Name="CopyIntegrationServers" AfterTargets="Build">
     <ItemGroup>
       <RelayServerOutput Include="..\Survivalcraft.RelayServer\bin\$(Configuration)\net10.0\Survivalcraft.RelayServer.*" />
       <CenterServerOutput Include="..\Survivalcraft.CenterServer\bin\$(Configuration)\net10.0\Survivalcraft.CenterServer.*" />
@@ -54,11 +56,19 @@
   </Target>
 
   <ItemGroup>
-    <Compile Remove="Scripts\**\*.cs" />
+    <Compile Remove="Scripts\**\*.cs;Tests\Single\NetworkBodyInterpolationTest.cs" />
     <Content Include="Scripts\**\*.cs">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
   </ItemGroup>
 
-  <Import Project="..\build\NetworkMod.targets" />
+  <!-- The project reference already built Multiplayer; only package its output here. -->
+  <Target Name="PackageIntegrationNetworkMod" AfterTargets="Build"
+          Condition="'$(SkipNetworkModPackage)' != 'true' and '$(PackageInternalMods)' != 'false'">
+    <MSBuild Projects="..\Survivalcraft.Multiplayer\Survivalcraft.Multiplayer.csproj" Targets="PackageMod"
+             RemoveProperties="TargetFramework;RuntimeIdentifier">
+      <Output TaskParameter="TargetOutputs" ItemName="IntegrationNetworkMod" />
+    </MSBuild>
+    <Copy SourceFiles="@(IntegrationNetworkMod)" DestinationFolder="$(TargetDir)InternalMods" SkipUnchangedFiles="true" />
+  </Target>
 </Project>

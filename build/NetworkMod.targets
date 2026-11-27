@@ -7,7 +7,7 @@
     <NetworkModDestinationFile Condition="'$(NetworkModDestinationFile)' == '' and '$(NetworkModDestinationDirectory)' != ''">$(NetworkModDestinationDirectory)$(NetworkModPackageName)</NetworkModDestinationFile>
   </PropertyGroup>
 
-  <Target Name="PackageAndCopyNetworkMod" BeforeTargets="_ComputeAndroidAssetsPaths" AfterTargets="Build" Condition="'$(SkipNetworkModPackage)' != 'true'">
+  <Target Name="PackageAndCopyNetworkMod" BeforeTargets="_ComputeAndroidAssetsPaths" AfterTargets="Build" Condition="'$(SkipNetworkModPackage)' != 'true' and '$(PackageInternalMods)' != 'false'">
     <PropertyGroup>
       <NetworkModDestinationDirectory Condition="'$(NetworkModDestinationDirectory)' == ''">$(TargetDir)InternalMods\</NetworkModDestinationDirectory>
       <NetworkModDestinationFile Condition="'$(NetworkModDestinationFile)' == ''">$(NetworkModDestinationDirectory)$(NetworkModPackageName)</NetworkModDestinationFile>
