@@ -1,0 +1,35 @@
+<Project>
+  <PropertyGroup Condition="'$(Configuration)' == 'Debug' and '$(PrepareProjectDebugMods)' != 'false'">
+    <!-- Changes to mod sources must reach MSBuild even if the game itself is up to date. -->
+    <DisableFastUpToDateCheck>true</DisableFastUpToDateCheck>
+  </PropertyGroup>
+
+  <Target Name="PrepareWindowsDebugMods" AfterTargets="Build"
+          Condition="'$(Configuration)' == 'Debug' and '$(PrepareProjectDebugMods)' != 'false' and '$(DesignTimeBuild)' != 'true'">
+    <PropertyGroup>
+      <_DebugModProjects>$(MSBuildThisFileDirectory)..\Mods\</_DebugModProjects>
+      <_DebugModsOutput>$(TargetDir)Mods\</_DebugModsOutput>
+      <_DebugCompatPackageDirectory>$(MSBuildProjectDirectory)\$(IntermediateOutputPath)DebugMods\</_DebugCompatPackageDirectory>
+      <_DebugIndustrialProject>$(_DebugModProjects)Survivalcraft.IndustrialEra2\Survivalcraft.IndustrialEra2.csproj</_DebugIndustrialProject>
+      <_DebugIndustrialInputs Condition="'$(IndustrialPackageDirectory)' != ''">$(IndustrialPackageDirectory)</_DebugIndustrialInputs>
+      <_DebugIndustrialInputs Condition="'$(_DebugIndustrialInputs)' == ''">$(_DebugModProjects)Survivalcraft.IndustrialEra2\Packages</_DebugIndustrialInputs>
+      <_DebugModsBuildProperties>Configuration=$(Configuration);TargetFramework=$(TargetFramework);RuntimeIdentifier=$(WindowsRuntimeIdentifier);WindowsRuntimeIdentifier=$(WindowsRuntimeIdentifier);BuildProjectReferences=false;PrepareProjectDebugMods=false;BuildingInsideVisualStudio=false</_DebugModsBuildProperties>
+      <_DebugModsRemovedProperties>OutDir;OutputPath</_DebugModsRemovedProperties>
+    </PropertyGroup>
+
+    <!-- The game has already built. Build the mod projects in dependency order without rebuilding it. -->
+    <MSBuild Projects="$(NetworkModProject)" Targets="Restore;Build"
+             Properties="$(_DebugModsBuildProperties);GenerateModPackage=true" RemoveProperties="$(_DebugModsRemovedProperties);ModOutputPath;InstallModPath" />
+    <MSBuild Projects="$(CompatibilityModProject)" Targets="Restore;Build"
+             Properties="$(_DebugModsBuildProperties);ModOutputPath=$(_DebugCompatPackageDirectory)" RemoveProperties="$(_DebugModsRemovedProperties);GenerateModPackage;InstallModPath" />
+    <Copy SourceFiles="$(NetworkModPackagePath);$(_DebugCompatPackageDirectory)$(CompatibilityModPackageName)"
+          DestinationFolder="$(_DebugModsOutput)" SkipUnchangedFiles="true" />
+
+    <MSBuild Projects="$(_DebugIndustrialProject)" Targets="Restore;Build"
+             Condition="Exists('$(_DebugIndustrialInputs)\IndustrialEra2-1.0.0.2.scmod') and Exists('$(_DebugIndustrialInputs)\RecipaediaEX-2.0.0.0.scmod')"
+             Properties="$(_DebugModsBuildProperties);IndustrialPackageDirectory=$(_DebugIndustrialInputs);InstallModPath=$(_DebugModsOutput)"
+             RemoveProperties="$(_DebugModsRemovedProperties);GenerateModPackage;ModOutputPath" />
+    <Warning Condition="!Exists('$(_DebugIndustrialInputs)\IndustrialEra2-1.0.0.2.scmod') or !Exists('$(_DebugIndustrialInputs)\RecipaediaEX-2.0.0.0.scmod')"
+             Text="缺少工业时代 2 或 RecipaediaEX 的原始模组包，跳过工业时代 2 的调试打包。请参阅 Mods/Survivalcraft.IndustrialEra2/README.md。" />
+  </Target>
+</Project>

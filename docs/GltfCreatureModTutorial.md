@@ -611,7 +611,7 @@ dotnet build
 
 将 `.scmod` 文件复制到游戏的 Mods 目录：
 
-- **Windows**：`Survivalcraft.Windows/bin/Debug/Mods/`（开发环境）
+- **Windows**：`Game/Survivalcraft.Windows/bin/Debug/Mods/`（开发环境）
 - 或游戏安装目录下的 `Mods/` 文件夹
 
 ### 测试

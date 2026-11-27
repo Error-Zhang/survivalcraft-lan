@@ -28,53 +28,53 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Windows", "Windows", "{A1B2
 		build\Windows.props = build\Windows.props
 	EndProjectSection
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Engine", "Engine\Engine.csproj", "{0F3ABA55-EDCA-4613-9651-8B3D11808D22}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Engine", "Engine\Engine\Engine.csproj", "{0F3ABA55-EDCA-4613-9651-8B3D11808D22}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "EntitySystem", "EntitySystem\EntitySystem.csproj", "{4CC1004A-3B04-4129-8FFA-B2FEFEF6644C}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "EntitySystem", "EntitySystem\EntitySystem\EntitySystem.csproj", "{4CC1004A-3B04-4129-8FFA-B2FEFEF6644C}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Survivalcraft", "Survivalcraft\Survivalcraft.csproj", "{8DF9DBBC-F471-406E-A247-B07935723E07}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Survivalcraft", "Game\Survivalcraft\Survivalcraft.csproj", "{8DF9DBBC-F471-406E-A247-B07935723E07}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Engine.Android", "Engine.Android\Engine.Android.csproj", "{624F340E-47F7-4E6C-8E13-2A76537039B2}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Engine.Android", "Engine\Engine.Android\Engine.Android.csproj", "{624F340E-47F7-4E6C-8E13-2A76537039B2}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "EntitySystem.Android", "EntitySystem.Android\EntitySystem.Android.csproj", "{A3A2A80F-D2D1-49B5-8B90-ABBE128A9C41}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "EntitySystem.Android", "EntitySystem\EntitySystem.Android\EntitySystem.Android.csproj", "{A3A2A80F-D2D1-49B5-8B90-ABBE128A9C41}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Survivalcraft.Android", "Survivalcraft.Android\Survivalcraft.Android.csproj", "{CB57C581-4370-4649-8121-6268297D6B79}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Survivalcraft.Android", "Game\Survivalcraft.Android\Survivalcraft.Android.csproj", "{CB57C581-4370-4649-8121-6268297D6B79}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Engine.Browser", "Engine.Browser\Engine.Browser.csproj", "{1DF311A4-8ACA-4E08-94E8-470F692A8205}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Engine.Browser", "Engine\Engine.Browser\Engine.Browser.csproj", "{1DF311A4-8ACA-4E08-94E8-470F692A8205}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "EntitySystem.Browser", "EntitySystem.Browser\EntitySystem.Browser.csproj", "{BAFAF56F-D6C3-4A90-8AE3-8626CAF53A3D}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "EntitySystem.Browser", "EntitySystem\EntitySystem.Browser\EntitySystem.Browser.csproj", "{BAFAF56F-D6C3-4A90-8AE3-8626CAF53A3D}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Survivalcraft.Browser", "Survivalcraft.Browser\Survivalcraft.Browser.csproj", "{DE978286-6F07-4AB6-A31B-E87BA7DDAFD1}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Survivalcraft.Browser", "Game\Survivalcraft.Browser\Survivalcraft.Browser.csproj", "{DE978286-6F07-4AB6-A31B-E87BA7DDAFD1}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Engine.IOS", "Engine.IOS\Engine.IOS.csproj", "{4C08E513-A756-42A6-ACC4-933A3455A145}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Engine.IOS", "Engine\Engine.IOS\Engine.IOS.csproj", "{4C08E513-A756-42A6-ACC4-933A3455A145}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "EntitySystem.IOS", "EntitySystem.IOS\EntitySystem.IOS.csproj", "{0C69436C-40F5-4B24-9D87-54B457397DEC}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "EntitySystem.IOS", "EntitySystem\EntitySystem.IOS\EntitySystem.IOS.csproj", "{0C69436C-40F5-4B24-9D87-54B457397DEC}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Survivalcraft.IOS", "Survivalcraft.IOS\Survivalcraft.IOS.csproj", "{A486B307-55FA-C2C1-B3AB-3A05986E14AA}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Survivalcraft.IOS", "Game\Survivalcraft.IOS\Survivalcraft.IOS.csproj", "{A486B307-55FA-C2C1-B3AB-3A05986E14AA}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Engine.Linux", "Engine.Linux\Engine.Linux.csproj", "{C699F9B1-7E06-4891-9588-187EB2994C1C}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Engine.Linux", "Engine\Engine.Linux\Engine.Linux.csproj", "{C699F9B1-7E06-4891-9588-187EB2994C1C}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "EntitySystem.Linux", "EntitySystem.Linux\EntitySystem.Linux.csproj", "{A6CFBA8F-FB76-4ECA-8FAC-EB4E5E5E702A}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "EntitySystem.Linux", "EntitySystem\EntitySystem.Linux\EntitySystem.Linux.csproj", "{A6CFBA8F-FB76-4ECA-8FAC-EB4E5E5E702A}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Survivalcraft.Linux", "Survivalcraft.Linux\Survivalcraft.Linux.csproj", "{C53377C7-29AE-4073-A2BB-C6AB71BEF3B9}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Survivalcraft.Linux", "Game\Survivalcraft.Linux\Survivalcraft.Linux.csproj", "{C53377C7-29AE-4073-A2BB-C6AB71BEF3B9}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Engine.Windows", "Engine.Windows\Engine.Windows.csproj", "{0FE761AD-EEED-4DDD-830B-DF759015C04B}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Engine.Windows", "Engine\Engine.Windows\Engine.Windows.csproj", "{0FE761AD-EEED-4DDD-830B-DF759015C04B}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "EntitySystem.Windows", "EntitySystem.Windows\EntitySystem.Windows.csproj", "{9D0BFE20-4E70-4ADA-AD6C-6962D184A437}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "EntitySystem.Windows", "EntitySystem\EntitySystem.Windows\EntitySystem.Windows.csproj", "{9D0BFE20-4E70-4ADA-AD6C-6962D184A437}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Survivalcraft.Windows", "Survivalcraft.Windows\Survivalcraft.Windows.csproj", "{4745D380-6245-45DE-9365-D93162BACFD7}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Survivalcraft.Windows", "Game\Survivalcraft.Windows\Survivalcraft.Windows.csproj", "{4745D380-6245-45DE-9365-D93162BACFD7}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Survivalcraft.Test", "Survivalcraft.Test\Survivalcraft.Test.csproj", "{32200FA4-0137-43F5-A743-3D9398996AB1}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Survivalcraft.Test", "tests\Survivalcraft.Test\Survivalcraft.Test.csproj", "{32200FA4-0137-43F5-A743-3D9398996AB1}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Survivalcraft.TestAutomation", "Survivalcraft.TestAutomation\Survivalcraft.TestAutomation.csproj", "{63F18E45-8CC2-4D8B-8B36-F50A10FFD1EE}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Survivalcraft.TestAutomation", "tests\Survivalcraft.TestAutomation\Survivalcraft.TestAutomation.csproj", "{63F18E45-8CC2-4D8B-8B36-F50A10FFD1EE}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Survivalcraft.RelayServer", "Survivalcraft.RelayServer\Survivalcraft.RelayServer.csproj", "{D8B054BA-4B38-4FA5-A3EB-66176F9C85A2}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Survivalcraft.RelayServer", "Servers\Survivalcraft.RelayServer\Survivalcraft.RelayServer.csproj", "{D8B054BA-4B38-4FA5-A3EB-66176F9C85A2}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Survivalcraft.CenterServer", "Survivalcraft.CenterServer\Survivalcraft.CenterServer.csproj", "{3C2A59BB-D9F2-4E22-8909-1200FF889511}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Survivalcraft.CenterServer", "Servers\Survivalcraft.CenterServer\Survivalcraft.CenterServer.csproj", "{3C2A59BB-D9F2-4E22-8909-1200FF889511}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Survivalcraft.Multiplayer", "Survivalcraft.Multiplayer\Survivalcraft.Multiplayer.csproj", "{9543DBD3-1FB9-4842-8A92-3660C140E914}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Survivalcraft.Multiplayer", "Mods\Survivalcraft.Multiplayer\Survivalcraft.Multiplayer.csproj", "{9543DBD3-1FB9-4842-8A92-3660C140E914}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Survivalcraft.CompatNet", "Survivalcraft.CompatNet\Survivalcraft.CompatNet.csproj", "{689D3633-7691-4005-DD91-F21F1DE6E0DF}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Survivalcraft.CompatNet", "Mods\Survivalcraft.CompatNet\Survivalcraft.CompatNet.csproj", "{689D3633-7691-4005-DD91-F21F1DE6E0DF}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Multiplayer", "Multiplayer", "{8604CDD6-E51A-4D4D-AEFA-46B02583B1E3}"
 EndProject

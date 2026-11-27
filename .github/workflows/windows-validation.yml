@@ -17,6 +17,6 @@ jobs:
         with:
           dotnet-version: '10.0.x'
       - name: Build the game without internal mod packaging
-        run: dotnet build Survivalcraft.Windows/Survivalcraft.Windows.csproj -c Release
+        run: dotnet build Game/Survivalcraft.Windows/Survivalcraft.Windows.csproj -c Release
       - name: Run tests without starting the game
-        run: dotnet test Survivalcraft.UnitTests/Survivalcraft.UnitTests.csproj -c Release
+        run: dotnet test tests/Survivalcraft.UnitTests/Survivalcraft.UnitTests.csproj -c Release

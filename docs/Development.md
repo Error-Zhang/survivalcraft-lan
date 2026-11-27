@@ -11,20 +11,22 @@
 
    > 还没有 Git？[官网下载](https://git-scm.com/downloads)
 
-3. 进入此仓库，使用 [Visual Studio](https://visualstudio.microsoft.com/) 或 [Rider](https://www.jetbrains.com/zh-cn/rider/) 打开 `SurvivalcraftApi` 目录中的 `SurvivalCraftApi.sln`
+3. 进入此仓库，使用 [Visual Studio](https://visualstudio.microsoft.com/) 或 [Rider](https://www.jetbrains.com/zh-cn/rider/) 打开 `SurvivalcraftApi` 目录中的 `SurvivalcraftApi.sln`
 4. 如果只是在 Windows 系统上进行调试，请在 Windows 以外的文件夹上右键，点击 `卸载项目`，之后在 Windows 文件夹中的 `Survivalcraft.Windows` 项目上右键，点击 `构建所选项目`，最后启动调试即可
 
 ## 构建游戏本体
 
-**Windows**：在仓库根目录执行 `dotnet build Survivalcraft.Windows/Survivalcraft.Windows.csproj -c Release`。普通构建会生成 `Content.zip`，但不生成或复制联机和兼容模组。
+**Windows**：在仓库根目录执行 `dotnet build Game/Survivalcraft.Windows/Survivalcraft.Windows.csproj -c Release`。普通构建会生成 `Content.zip`，但不生成或复制联机和兼容模组。
 
-需要运行带内置联机模组的开发版本时，给 `dotnet build` 加 `-p:PackageInternalMods=true`；发布带联机功能的 Windows 包时执行：
+在 IDE 中调试 `Survivalcraft.Windows` 或运行 `dotnet run --project Game/Survivalcraft.Windows/Survivalcraft.Windows.csproj` 时，默认的 Debug 构建会打包联机模组、兼容模组和工业时代 2，并放进游戏输出目录的 `Mods/`。工业时代 2 和 RecipaediaEX 的原包须按[模组说明](../Mods/Survivalcraft.IndustrialEra2/README.md)放置；缺少时会警告，只跳过这两个包。可用 `-p:PrepareProjectDebugMods=false` 跳过自动打包，已有模组文件不会被清理。
+
+发布带联机功能的 Windows 包时执行：
 
 ```powershell
-dotnet publish Survivalcraft.Windows/Survivalcraft.Windows.csproj -c Release -p:PackageInternalMods=true
+dotnet publish Game/Survivalcraft.Windows/Survivalcraft.Windows.csproj -c Release -p:PackageInternalMods=true
 ```
 
-显式打包会将 `Survivalcraft.Multiplayer.scmod` 和 `Survivalcraft.CompatNet.scmod` 放在输出的 `InternalMods` 下。构建不清除以前生成的文件；要核对不含模组的版本，请使用干净检出或新的发布目录。
+显式打包会将 `Survivalcraft.Multiplayer.scmod` 和 `Survivalcraft.CompatNet.scmod` 放在游戏输出或发布目录的 `Mods/`，自行安装的模组也放在这里。升级旧桌面版本时，如 `InternalMods/` 里还有需要保留的模组，可将它们移到 `Mods/`，同一个模组只保留一个版本。构建不会清理旧目录；要核对不含模组的版本，请使用干净检出或新的发布目录。
 
 **Linux**：直接构建 `Survivalcraft.Linux` 项目，其联机模组打包流程不变。
 
@@ -47,10 +49,10 @@ dotnet publish Survivalcraft.Windows/Survivalcraft.Windows.csproj -c Release -p:
 
 ```powershell
 # 不启动游戏，不需要联机服务、外部模组或 TestMods
-dotnet test Survivalcraft.UnitTests/Survivalcraft.UnitTests.csproj -c Release
+dotnet test tests/Survivalcraft.UnitTests/Survivalcraft.UnitTests.csproj -c Release
 
 # 游戏启动和本机联机冒烟测试：需要可启动游戏的 Windows 图形环境
-dotnet test Survivalcraft.Test/Survivalcraft.Test.csproj -c Release --filter 'FullyQualifiedName=Survivalcraft.Test.GameStartupTest.TestWorldCreation|FullyQualifiedName=Survivalcraft.Test.GameStartupTest.TestServerConnection'
+dotnet test tests/Survivalcraft.Test/Survivalcraft.Test.csproj -c Release --filter 'FullyQualifiedName=Survivalcraft.Test.GameStartupTest.TestWorldCreation|FullyQualifiedName=Survivalcraft.Test.GameStartupTest.TestServerConnection'
 ```
 
 该入口支持 MSBuild 默认并行构建。集成测试会复用项目引用已编译的联机模组，只单独执行打包，不再为打包重新构建游戏依赖。
@@ -114,7 +116,7 @@ https://atomgit.com/SC-SPM/SurvivalcraftApi/raw/SCAPI1.9/docs/HowToDevelopAMod.m
 * 避免修改、删除已有公开方法，导致旧版模组不兼容
 * 避免引入任何与原版不一致的特性
 * 提交前至少构建并启动游戏进入存档，作为最基本的测试
-* 修改 `Engine/` 目录下的代码时，注意跨平台兼容性，推荐使用 `#if` 条件编译处理平台差异
+* 修改 `Engine/Engine/` 目录下的代码时，注意跨平台兼容性，推荐使用 `#if` 条件编译处理平台差异
 * 不要使用 IDE 的项目属性编辑功能，请手动编辑`.csproj` 文件和 `build/` 目录下的 `.props` 文件
 
 ### 对于模组开发者

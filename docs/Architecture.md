@@ -37,77 +37,71 @@ graph TB
 
 ### 联机、服务端与测试
 
-- `Survivalcraft.Multiplayer` 是联机模组；`Survivalcraft.CompatNet` 为第三方模组提供联机兼容。Windows 通过 `PackageInternalMods=true` 显式生成和复制内置模组，普通构建不做这一步。Android 仍在计算 APK 资源前准备内置模组。
+- `Survivalcraft.Multiplayer` 是联机模组；`Survivalcraft.CompatNet` 为第三方模组提供联机兼容。Windows 通过 `PackageInternalMods=true` 显式生成和复制内置模组，普通构建不做这一步。桌面端的随包模组和自行安装的模组共用 `Mods/`；Android 在计算 APK 资源前将随包模组放入 `assets/Mods/`，玩家安装的模组仍位于可写数据目录的 `Mods/`。
 - `Survivalcraft.CenterServer` 负责房间登记和中继发现，`Survivalcraft.RelayServer` 负责转发联机流量；两者是独立进程，并不是 Windows 游戏项目的源码目录。
 - `Survivalcraft.UnitTests` 不启动游戏，包含联机移动插值回归测试；`Survivalcraft.Test` 启动游戏和服务执行集成测试，`Survivalcraft.TestAutomation` 是协助驱动游戏的模组。运行命令与外部夹具要求见 [Development.md](Development.md#windows-测试)。
 
 ## 3. 目录结构速览
 
-```
-/workspace/
-├── Engine/                      # 引擎核心代码（跨平台共享）
-│   ├── Engine/                  # 核心模块：Window、Display、Log 等
-│   ├── Engine.Animation/        # 3D 模型动画
-│   ├── Engine.Audio/            # 音频播放
-│   ├── Engine.Graphics/         # 图形渲染、着色器、纹理等
-│   ├── Engine.Input/            # 键盘、鼠标、手柄、触摸屏输入
-│   ├── Engine.Media/            # 解码图片、音频、模型等资源
-│   └── Engine.Serialization/    # 数据序列化
-│
-├── Engine.平台/                 # 平台专属引擎代码（少量）
-│
-├── EntitySystem/                # 实体系统框架
-│   ├── GameEntitySystem/        # Entity、Component、Subsystem、Project
-│   └── TemplatesDatabase/       # 数据库模板、ValuesDictionary
-│
-├── EntitySystem.平台/           # 无平台专属代码
-│
-├── Survivalcraft/               # 游戏本体（跨平台共享）
-│   ├── Content/Assets/          # 游戏资源（贴图、音频、模型、XML数据）
-│   │   ├── Atlases/             # 精灵图集
-│   │   ├── Audio/               # 音频资源
-│   │   ├── Dialogs/             # 对话框布局
-│   │   ├── Fonts/               # 字体
-│   │   ├── Lang/                # 语言字符串
-│   │   ├── Models/              # 模型资源
-│   │   ├── Music/               # 音乐资源
-│   │   ├── Screens/             # 全屏界面布局
-│   │   ├── Shaders/             # 着色器
-│   │   ├── Styles/              # 界面样式
-│   │   ├── Textures/            # 纹理资源
-│   │   ├── Widgets/             # 界面控件布局
-│   │   │
-│   │   ├── BlocksData.txt       # 方块表
-│   │   ├── Clothes.xml          # 衣物数据
-│   │   ├── Clothes.xsd          # 衣物数据的架构定义
-│   │   ├── CraftingRecipes.xml  # 合成表
-│   │   ├── CraftingRecipes.xsd  # 合成表的架构定义
-│   │   ├── Database.xml         # 数据库
-│   │   ├── Database.xsd         # 数据库的架构定义
-│   │   ├── NewWorldNames.txt    # 新世界名称列表
-│   │   └── RecoveryProject.xml  # 存档损坏后，用于尝试恢复的文件
-│   │
-│   ├── Animation/               # 3D 模型动画帮助类和内置驱动
-│   ├── Block/                   # 全部方块定义
-│   ├── Component/               # 实体组件实现
-│   ├── ContentProvider/         # 内容提供器
-│   ├── Dialog/                  # 对话框
-│   ├── ElectricElement/         # 电路元件
-│   ├── Game/Program.cs          # 程序入口
-│   ├── IContentReader/          # 资源读取器
-│   ├── Managers/                # 原版游戏就有的管理器
-│   ├── ModsManager/             # 实现模组支持
-│   ├── Screen/                  # 全屏界面
-│   ├── Subsystem/               # 子系统实现
-│   └── Widget/                  # 界面控件
-│
-├── Survivalcraft.平台/          # 平台专属游戏启动代码
-│
-├── build/                       # .props 构建属性文件
-└── SurvivalcraftApi.sln         # 解决方案文件
+```text
+仓库根目录/
+├── Engine/          # 引擎：Engine/ 共享代码，Engine.<平台>/ 平台项目
+├── EntitySystem/    # 实体系统：EntitySystem/ 共享代码，EntitySystem.<平台>/ 平台项目
+├── Game/            # 游戏：Survivalcraft/ 共享源码和资源，Survivalcraft.<平台>/ 平台项目
+├── Mods/            # 联机、第三方兼容、工业时代 2 模组
+├── Servers/         # CenterServer、RelayServer 独立服务
+├── tests/               # 集成测试、游戏内测试驱动、单元测试
+├── build/               # 共享 MSBuild .props 和 .targets
+├── scripts/             # 发布和打包命令（从仓库根目录运行）
+├── docs/                # 架构和开发文档
+└── SurvivalcraftApi.sln # 解决方案入口
 ```
 
-> **提示**：在 IDE 中打开 `SurvivalcraftApi.sln`，你会看到每个平台有专门的目录，右键目录可方便地卸载不需要的所有平台项目。
+共享的引擎代码位于 [`Engine/Engine/`](../Engine/Engine/)，按图形、输入、音频等模块组织。实体系统位于 [`EntitySystem/EntitySystem/`](../EntitySystem/EntitySystem/)，主要包含 `GameEntitySystem/` 和 `TemplatesDatabase/`。
+
+解决方案仍按平台组织各平台项目，方便在 IDE 中卸载不需要的平台。命令行构建使用仓库根目录作为起点，参见 [开发文档](Development.md)。
+
+游戏本体 [`Game/Survivalcraft/`](../Game/Survivalcraft/) 的主要目录：
+
+```text
+├── Content/Assets/          # 游戏资源（贴图、音频、模型、XML数据）
+│   ├── Atlases/             # 精灵图集
+│   ├── Audio/               # 音频资源
+│   ├── Dialogs/             # 对话框布局
+│   ├── Fonts/               # 字体
+│   ├── Lang/                # 语言字符串
+│   ├── Models/              # 模型资源
+│   ├── Music/               # 音乐资源
+│   ├── Screens/             # 全屏界面布局
+│   ├── Shaders/             # 着色器
+│   ├── Styles/              # 界面样式
+│   ├── Textures/            # 纹理资源
+│   ├── Widgets/             # 界面控件布局
+│   │
+│   ├── BlocksData.txt       # 方块表
+│   ├── Clothes.xml          # 衣物数据
+│   ├── Clothes.xsd          # 衣物数据的架构定义
+│   ├── CraftingRecipes.xml  # 合成表
+│   ├── CraftingRecipes.xsd  # 合成表的架构定义
+│   ├── Database.xml         # 数据库
+│   ├── Database.xsd         # 数据库的架构定义
+│   ├── NewWorldNames.txt    # 新世界名称列表
+│   └── RecoveryProject.xml  # 存档损坏后，用于尝试恢复的文件
+│
+├── Animation/               # 3D 模型动画帮助类和内置驱动
+├── Block/                   # 全部方块定义
+├── Component/               # 实体组件实现
+├── ContentProvider/         # 内容提供器
+├── Dialog/                  # 对话框
+├── ElectricElement/         # 电路元件
+├── Game/Program.cs          # 程序入口
+├── IContentReader/          # 资源读取器
+├── Managers/                # 原版游戏就有的管理器
+├── ModsManager/             # 实现模组支持
+├── Screen/                  # 全屏界面
+├── Subsystem/               # 子系统实现
+└── Widget/                  # 界面控件
+```
 
 ## 4. 游戏启动流程
 
@@ -138,11 +132,11 @@ sequenceDiagram
 
 ### 关键步骤说明
 
-1. **程序入口** [Program.cs](../Survivalcraft/Game/Program.cs)
+1. **程序入口** [Program.cs](../Game/Survivalcraft/Game/Program.cs)
    - `Main()` 方法处理命令行参数（Windows 端）
    - 调用 `EntryPoint()` 进入游戏初始化
 
-2. **窗口创建** [Window.cs](../Engine/Engine/Window.cs)
+2. **窗口创建** [Window.cs](../Engine/Engine/Engine/Window.cs)
    - 使用 Silk.NET 创建跨平台窗口，初始化 OpenGL ES 上下文
    - 触发窗口 `Load` 事件，调用 `LoadHandler()` 进行引擎初始化和注册窗口事件
    - 触发窗口 `Render` 事件，首帧时开始游戏初始化
@@ -151,7 +145,7 @@ sequenceDiagram
    - 初始化 `SettingsManager`、`ScreensManager` 等管理器
    - 进入 `LoadingScreen`
 
-4. **内容加载** [LoadingScreen](../Survivalcraft/Screen/LoadingScreen.cs)
+4. **内容加载** [LoadingScreen](../Game/Survivalcraft/Screen/LoadingScreen.cs)
    - 加载模组列表并排序
    - 合并资源，完成后正式开始渲染游戏画面
    - 合并方块表、数据库、合成表等数据
@@ -188,9 +182,9 @@ sequenceDiagram
 ### 共享代码 + 平台项目
 
 ```
-Engine/              # 99% 共享代码
-Engine.Android/      # Android 专属
-Engine.Browser/      # 浏览器 专属
+Engine/Engine/              # 99% 共享代码
+Engine/Engine.Android/      # Android 专属
+Engine/Engine.Browser/      # 浏览器 专属
 ……
 ```
 
@@ -294,7 +288,7 @@ sequenceDiagram
 
 ### ModLoader 钩子系统
 
-模组通过继承 [ModLoader](../Survivalcraft/ModsManager/ModLoader.cs) 类并重写方法来介入游戏逻辑：
+模组通过继承 [ModLoader](../Game/Survivalcraft/ModsManager/ModLoader.cs) 类并重写方法来介入游戏逻辑：
 
 ```cs
 public class TemplateModLoader : ModLoader {
@@ -335,7 +329,7 @@ public class TemplateModLoader : ModLoader {
 
 ## 9. 关键管理器速查
 
-> 位置：[Survivalcraft/Managers](../Survivalcraft/Managers/)；`ModsManager` 单独位于 [Survivalcraft/ModsManager](../Survivalcraft/ModsManager/)
+> 位置：[Survivalcraft/Managers](../Game/Survivalcraft/Managers/)；`ModsManager` 单独位于 [Survivalcraft/ModsManager](../Game/Survivalcraft/ModsManager/)
 
 | 管理器 | 职责 |
 |--------|------|
