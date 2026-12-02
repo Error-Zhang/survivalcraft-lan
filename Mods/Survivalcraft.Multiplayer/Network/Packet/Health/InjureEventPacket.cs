@@ -11,6 +11,7 @@ public class InjureEventPacket : Packet {
     public float m_health;
     public string m_cause = "";
     public bool m_ignoreInvulnerability;
+    public bool PlayHammerPain;
 
     public InjureEventPacket() {
     }
@@ -31,6 +32,9 @@ public class InjureEventPacket : Packet {
         archive.Value(ref m_amount);
         archive.Value(ref m_cause);
         archive.Value(ref m_ignoreInvulnerability);
+        if (!archive.IsWriting || PlayHammerPain) {
+            archive.TryValue(ref PlayHammerPain);
+        }
     }
 
     public override void Handle(bool isServer) {
@@ -39,6 +43,9 @@ public class InjureEventPacket : Packet {
             var health = entity.FindComponent<ComponentHealth>();
             if (health == null) return;
             if (PlayerPacketBase.ShouldApplyCreatureHealthSync?.Invoke(m_targetId) == false) return;
+            if (PlayHammerPain) {
+                entity.FindComponent<ComponentCreatureSounds>()?.PlayPainSound(fromNetwork: true);
+            }
             if (m_attackerId == 0) {
                 health.Injure(m_amount, null, false, m_cause, true);
                 health.Health = m_health;

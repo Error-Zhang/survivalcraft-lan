@@ -156,13 +156,23 @@ namespace Game {
                 return;
             }
             GameWidget.GuiWidget.IsDrawEnabled = true;
-            GameWidget.ActiveCamera.PrepareForDrawing(null);
+            Camera activeCamera = GameWidget.ActiveCamera;
+            activeCamera.PrepareForDrawing(null);
             RenderTarget2D renderTarget = Display.RenderTarget;
             SetupScalingRenderTarget();
+            FppCamera firstPerson = activeCamera as FppCamera;
+            Vector3 direction = default;
+            Vector3 up = default;
+            bool restoreCamera = false;
             try {
-                m_subsystemDrawing.Draw(GameWidget.ActiveCamera);
+                // Only the world draw uses the tilted view. Input continues to read the normal camera.
+                restoreCamera = firstPerson != null && firstPerson.ApplyHammerSwingForDrawing(out direction, out up);
+                m_subsystemDrawing.Draw(activeCamera);
             }
             finally {
+                if (restoreCamera) {
+                    firstPerson.RestoreAfterHammerSwing(direction, up);
+                }
                 Display.RenderTarget = renderTarget;
             }
             ApplyScalingRenderTarget(dc);

@@ -137,6 +137,36 @@ namespace Game {
 
         public float StunTime { get; set; }
 
+        private float m_hammerStunRemaining;
+        private float m_hammerStunProtectionRemaining;
+        internal float HammerStunDuration { get; private set; }
+        internal float HammerStunRemaining => m_hammerStunRemaining;
+
+        public bool HammerStunActive => m_hammerStunRemaining > 0f;
+
+        public bool HammerStunProtected => m_hammerStunProtectionRemaining > 0f;
+
+        public bool ApplyHammerStun(float duration, bool fromNetwork = false) {
+            if (HammerStunActive || (!fromNetwork && HammerStunProtected) || !float.IsFinite(duration) || duration <= 0f) {
+                return false;
+            }
+            HammerStunDuration = Math.Min(duration, HammerChargeState.MaxStunSeconds);
+            m_hammerStunRemaining = HammerStunDuration;
+            m_hammerStunProtectionRemaining = HammerStunDuration + HammerChargeState.StunImmunitySeconds;
+            StunTime = Math.Max(StunTime, m_hammerStunRemaining);
+            return true;
+        }
+
+        public void AdvanceStunTimers(float dt) {
+            StunTime = MathUtils.Max(StunTime - dt, 0f);
+            AdvanceHammerStun(dt);
+        }
+
+        internal void AdvanceHammerStun(float dt) {
+            m_hammerStunRemaining = Math.Max(0f, m_hammerStunRemaining - dt);
+            m_hammerStunProtectionRemaining = Math.Max(0f, m_hammerStunProtectionRemaining - dt);
+        }
+
         /// <summary>
         /// 禁用输入移动（走路/飞行/跳跃/游泳/梯子）。true 时跳过 Update 主动移动块，
         /// 由 root motion 物理副作用（ComponentModel.ApplyRootMotionPhysics）设置。
@@ -166,6 +196,7 @@ namespace Game {
 
         public virtual void Update(float dt) {
             SlipSpeed = null;
+            AdvanceStunTimers(dt);
             /* 禁用创造模式飞行的操作只在开始的时候执行一次
              * if (m_subsystemGameInfo.WorldSettings.GameMode != 0)
             {
@@ -190,7 +221,6 @@ namespace Game {
                 return;
             }
             if (isNetworkMode) {
-                StunTime = MathUtils.Max(StunTime - dt, 0f);
                 if (m_componentCreature.ComponentHealth.Health > 0f
                     && StunTime <= 0f) {
                     LookAngles += LookSpeed * LookOrder * dt;
@@ -213,7 +243,6 @@ namespace Game {
                 return;
             }
 
-            StunTime = MathUtils.Max(StunTime - dt, 0f);
             if (m_componentCreature.ComponentHealth.Health > 0f
                 && StunTime <= 0f
                 && !DisableInputMovement) {

@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Runtime.CompilerServices;
 using Engine;
 using Engine.Serialization;
 
@@ -7,6 +8,15 @@ using TemplatesDatabase;
 namespace Game {
     public class SubsystemFurnitureBlockBehavior : SubsystemBlockBehavior {
         public const int MaxFurnitureSetNameLength = 64;
+
+        // Limit the synchronous terrain scan without changing the furniture design format.
+        private const int MaxHammerScanBlocks = 4096;
+        private const int GroundProbeRadius = 4;
+        private const double HammerConfirmationSeconds = 3.0;
+
+        private sealed record HammerConfirmation(CellFace Target, int Value, double Time);
+
+        private readonly ConditionalWeakTable<ComponentMiner, HammerConfirmation> m_hammerConfirmations = new();
 
         public SubsystemAudio m_subsystemAudio;
 
@@ -109,14 +119,19 @@ namespace Game {
             return design;
         }
 
+        public bool CanCraftFurnitureWithHammer => m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Creative;
+
         public void ScanDesign(CellFace start, Vector3 direction, ComponentMiner componentMiner) {
+            if (!CanCraftFurnitureWithHammer) {
+                return;
+            }
             FurnitureDesign design;
             FurnitureDesign furnitureDesign = null;
             Dictionary<Point3, int> valuesDictionary = new();
-            Point3 point = start.Point;
-            Point3 point2 = start.Point;
             int startValue = SubsystemTerrain.Terrain.GetCellValue(start.Point.X, start.Point.Y, start.Point.Z);
             int num = Terrain.ExtractContents(startValue);
+            double now = Time.RealTime;
+            bool confirmed = ConsumeHammerConfirmation(componentMiner, start, startValue, now);
             bool designedFromExistingFurniture = false;
             if (BlocksManager.Blocks[num] is FurnitureBlock) {
                 int designIndex = FurnitureBlock.GetDesignIndex(Terrain.ExtractData(startValue));
@@ -132,81 +147,12 @@ namespace Game {
                 valuesDictionary.Add(start.Point, startValue);
             }
             else {
-                Stack<Point3> val = new();
-                val.Push(start.Point);
-                HashSet<Point3> scannedPoints = [];
-                while (val.Count > 0) {
-                    Point3 key = val.Pop();
-                    if (valuesDictionary.ContainsKey(key)
-                        || !SubsystemTerrain.Terrain.IsCellValid(key.X, key.Y, key.Z)) {
-                        continue;
-                    }
-                    int cellValue = SubsystemTerrain.Terrain.GetCellValueFast(key.X, key.Y, key.Z);
-                    if (IsValueDisallowed(cellValue)) {
-                        componentMiner.ComponentPlayer?.ComponentGui.DisplaySmallMessage(LanguageControl.Get(fName, 1), Color.White, true, false);
-                        return;
-                    }
-                    TerrainChunk chunkAtCell = SubsystemTerrain.Terrain.GetChunkAtCell(key.X, key.Z);
-                    if (IsValueAllowed(cellValue)) {
-                        if (chunkAtCell == null
-                            || chunkAtCell.State <= TerrainChunkState.InvalidContents4
-                            || (!chunkAtCell.IsLoaded && chunkAtCell.ModificationCounter == 0)) {
-                            componentMiner.ComponentPlayer?.ComponentGui.DisplaySmallMessage(LanguageControl.Get(fName, 4), Color.White, true, false);
-                            return;
-                        }
-                        if (key.X < point.X) {
-                            point.X = key.X;
-                        }
-                        if (key.Y < point.Y) {
-                            point.Y = key.Y;
-                        }
-                        if (key.Z < point.Z) {
-                            point.Z = key.Z;
-                        }
-                        if (key.X > point2.X) {
-                            point2.X = key.X;
-                        }
-                        if (key.Y > point2.Y) {
-                            point2.Y = key.Y;
-                        }
-                        if (key.Z > point2.Z) {
-                            point2.Z = key.Z;
-                        }
-                        if (MathF.Abs(point.X - point2.X) >= FurnitureDesign.MaxResolution
-                            || MathF.Abs(point.Y - point2.Y) >= FurnitureDesign.MaxResolution
-                            || MathF.Abs(point.Z - point2.Z) >= FurnitureDesign.MaxResolution) {
-                            componentMiner.ComponentPlayer?.ComponentGui.DisplaySmallMessage(LanguageControl.Get(fName, 2), Color.White, true, false);
-                            return;
-                        }
-                        valuesDictionary[key] = cellValue;
-                        Point3 p1 = new(key.X - 1, key.Y, key.Z);
-                        if (scannedPoints.Add(p1)) {
-                            val.Push(p1);
-                        }
-                        Point3 p2 = new(key.X + 1, key.Y, key.Z);
-                        if (scannedPoints.Add(p2)) {
-                            val.Push(p2);
-                        }
-                        Point3 p3 = new(key.X, key.Y - 1, key.Z);
-                        if (scannedPoints.Add(p3)) {
-                            val.Push(p3);
-                        }
-                        Point3 p4 = new(key.X, key.Y + 1, key.Z);
-                        if (scannedPoints.Add(p4)) {
-                            val.Push(p4);
-                        }
-                        Point3 p5 = new(key.X, key.Y, key.Z - 1);
-                        if (scannedPoints.Add(p5)) {
-                            val.Push(p5);
-                        }
-                        Point3 p6 = new(key.X, key.Y, key.Z + 1);
-                        if (scannedPoints.Add(p6)) {
-                            val.Push(p6);
-                        }
-                    }
+                if (ShouldConfirmHammerScan(componentMiner, start, startValue, now, confirmed)) {
+                    componentMiner.ComponentPlayer?.ComponentGui.DisplaySmallMessage(LanguageControl.Get(fName, 7), Color.White, true, false);
+                    return;
                 }
-                if (valuesDictionary.Count == 0) {
-                    componentMiner.ComponentPlayer?.ComponentGui.DisplaySmallMessage(LanguageControl.Get(fName, "6"), Color.White, true, false);
+                if (!TryCollectFurnitureBlocks(start.Point, valuesDictionary, out Point3 point, out Point3 point2, out string error)) {
+                    componentMiner.ComponentPlayer?.ComponentGui.DisplaySmallMessage(error, Color.White, true, false);
                     return;
                 }
                 design = new FurnitureDesign(SubsystemTerrain);
@@ -229,7 +175,7 @@ namespace Game {
                 design,
                 furnitureDesign,
                 delegate (bool result) {
-                    if (!result) {
+                    if (!result || !CanCraftFurnitureWithHammer) {
                         return;
                     }
                     if (NetworkManager.IsClientRunning) {
@@ -448,6 +394,10 @@ namespace Game {
             valuesDictionary = new();
             startValue = 0;
             error = null;
+            if (!CanCraftFurnitureWithHammer) {
+                error = LanguageControl.Get(fName, 9);
+                return false;
+            }
             if (player?.ComponentMiner == null || requestedDesign == null) {
                 error = "家具锤请求无效";
                 return false;
@@ -499,7 +449,7 @@ namespace Game {
                 valuesDictionary[start.Point] = startValue;
             }
             else {
-                if (!TryCollectNetworkFurnitureBlocks(start, valuesDictionary, out error)) {
+                if (!TryCollectFurnitureBlocks(start.Point, valuesDictionary, out _, out _, out error)) {
                     return false;
                 }
                 design = requestedDesign;
@@ -513,26 +463,88 @@ namespace Game {
             return true;
         }
 
-        private bool TryCollectNetworkFurnitureBlocks(
-            CellFace start,
+        private bool ShouldConfirmHammerScan(ComponentMiner miner, CellFace target, int value, double now, bool confirmed) {
+            if (confirmed || !IsLikelyGround(target)) {
+                return false;
+            }
+            m_hammerConfirmations.Add(miner, new HammerConfirmation(target, Terrain.ReplaceLight(value, 0), now));
+            return true;
+        }
+
+        private bool ConsumeHammerConfirmation(ComponentMiner miner, CellFace target, int value, double now) {
+            if (!m_hammerConfirmations.TryGetValue(miner, out HammerConfirmation pending)) {
+                return false;
+            }
+            m_hammerConfirmations.Remove(miner);
+            return pending.Target.Equals(target)
+                && pending.Value == Terrain.ReplaceLight(value, 0)
+                && now >= pending.Time
+                && now - pending.Time <= HammerConfirmationSeconds;
+        }
+
+        private bool IsLikelyGround(CellFace start) {
+            if (start.Face != 4) {
+                return false;
+            }
+            Terrain terrain = SubsystemTerrain.Terrain;
+            Queue<Point3> pending = new();
+            HashSet<Point3> visited = [start.Point];
+            pending.Enqueue(start.Point);
+            int occupied = 0;
+            int supported = 0;
+            int edges = 0;
+            // Inspect only the connected top layer within the 9×9 probe. Disconnected floor tiles do not count.
+            while (pending.TryDequeue(out Point3 point)) {
+                int value = terrain.GetCellValueFast(point.X, point.Y, point.Z);
+                Block block = BlocksManager.Blocks[Terrain.ExtractContents(value)];
+                if (block == null || !block.IsCollidable_(value) || IsValueDisallowed(value) || !block.CanBlockBeBuiltIntoFurniture(value)) {
+                    continue;
+                }
+                occupied++;
+                if (terrain.IsCellValid(point.X, point.Y - 1, point.Z)) {
+                    int below = terrain.GetCellValueFast(point.X, point.Y - 1, point.Z);
+                    if (BlocksManager.Blocks[Terrain.ExtractContents(below)]?.IsCollidable_(below) == true) {
+                        supported++;
+                    }
+                }
+                if (point.X == start.X - GroundProbeRadius) edges |= 1;
+                if (point.X == start.X + GroundProbeRadius) edges |= 2;
+                if (point.Z == start.Z - GroundProbeRadius) edges |= 4;
+                if (point.Z == start.Z + GroundProbeRadius) edges |= 8;
+                for (int face = 0; face < 4; face++) {
+                    Point3 neighbor = point + CellFace.FaceToPoint3(face);
+                    if (Math.Abs(neighbor.X - start.X) <= GroundProbeRadius
+                        && Math.Abs(neighbor.Z - start.Z) <= GroundProbeRadius
+                        && terrain.IsCellValid(neighbor.X, neighbor.Y, neighbor.Z)
+                        && visited.Add(neighbor)) {
+                        pending.Enqueue(neighbor);
+                    }
+                }
+            }
+            return occupied >= 25 && supported * 3 >= occupied * 2
+                && System.Numerics.BitOperations.PopCount((uint)edges) >= 3;
+        }
+
+        private bool TryCollectFurnitureBlocks(
+            Point3 start,
             Dictionary<Point3, int> valuesDictionary,
+            out Point3 min,
+            out Point3 max,
             out string error
         ) {
             error = null;
-            Point3 min = start.Point;
-            Point3 max = start.Point;
+            min = max = start;
+            Terrain terrain = SubsystemTerrain.Terrain;
             Stack<Point3> pending = new();
-            HashSet<Point3> scannedPoints = [];
-            pending.Push(start.Point);
-            while (pending.Count > 0) {
-                Point3 point = pending.Pop();
-                if (valuesDictionary.ContainsKey(point)
-                    || !SubsystemTerrain.Terrain.IsCellValid(point.X, point.Y, point.Z)) {
+            HashSet<Point3> scannedPoints = [start];
+            pending.Push(start);
+            while (pending.TryPop(out Point3 point)) {
+                if (!terrain.IsCellValid(point.X, point.Y, point.Z)) {
                     continue;
                 }
-                int value = SubsystemTerrain.Terrain.GetCellValueFast(point.X, point.Y, point.Z);
+                int value = terrain.GetCellValueFast(point.X, point.Y, point.Z);
                 if (IsValueDisallowed(value)) {
-                    error = "家具设计包含不允许的方块";
+                    error = LanguageControl.Get(fName, 1);
                     return false;
                 }
                 bool allowed;
@@ -540,13 +552,13 @@ namespace Game {
                     allowed = IsValueAllowed(value);
                 }
                 catch {
-                    error = "家具设计包含无效方块";
+                    error = LanguageControl.Get(fName, 1);
                     return false;
                 }
                 if (!allowed) {
                     continue;
                 }
-                TerrainChunk chunk = SubsystemTerrain.Terrain.GetChunkAtCell(point.X, point.Z);
+                TerrainChunk chunk = terrain.GetChunkAtCell(point.X, point.Z);
                 if (chunk == null
                     || chunk.State <= TerrainChunkState.InvalidContents4
                     || (!chunk.IsLoaded && chunk.ModificationCounter == 0)) {
@@ -559,33 +571,32 @@ namespace Game {
                 max.X = Math.Max(max.X, point.X);
                 max.Y = Math.Max(max.Y, point.Y);
                 max.Z = Math.Max(max.Z, point.Z);
-                if (Math.Abs(min.X - max.X) >= FurnitureDesign.MaxResolution
-                    || Math.Abs(min.Y - max.Y) >= FurnitureDesign.MaxResolution
-                    || Math.Abs(min.Z - max.Z) >= FurnitureDesign.MaxResolution) {
+                if (valuesDictionary.Count >= MaxHammerScanBlocks) {
+                    error = LanguageControl.Get(fName, 8);
+                    return false;
+                }
+                // The existing furniture format stores every voxel of a cubic grid.
+                if (max.X - min.X >= FurnitureDesign.MaxResolution
+                    || max.Y - min.Y >= FurnitureDesign.MaxResolution
+                    || max.Z - min.Z >= FurnitureDesign.MaxResolution) {
                     error = LanguageControl.Get(fName, 2);
                     return false;
                 }
-                valuesDictionary[point] = value;
-                Point3[] neighbors = [
-                    new(point.X - 1, point.Y, point.Z),
-                    new(point.X + 1, point.Y, point.Z),
-                    new(point.X, point.Y - 1, point.Z),
-                    new(point.X, point.Y + 1, point.Z),
-                    new(point.X, point.Y, point.Z - 1),
-                    new(point.X, point.Y, point.Z + 1)
-                ];
-                foreach (Point3 neighbor in neighbors) {
+                valuesDictionary.Add(point, value);
+                for (int face = 0; face < 6; face++) {
+                    Point3 neighbor = point + CellFace.FaceToPoint3(face);
                     if (scannedPoints.Add(neighbor)) {
                         pending.Push(neighbor);
                     }
                 }
             }
             if (valuesDictionary.Count == 0) {
-                error = "家具设计为空";
+                error = LanguageControl.Get(fName, "6");
                 return false;
             }
             return true;
         }
+
         public bool CommitFurnitureHammer(
             ComponentMiner componentMiner,
             FurnitureDesign design,
@@ -594,7 +605,10 @@ namespace Game {
             int startValue,
             bool designedFromExistingFurniture
         ) {
-            bool destroyDesignBlocks = m_subsystemGameInfo.WorldSettings.GameMode != GameMode.Creative;
+            if (!CanCraftFurnitureWithHammer) {
+                return false;
+            }
+            bool destroyDesignBlocks = false;
             int value = Terrain.MakeBlockValue(
                 227,
                 0,

@@ -58,6 +58,9 @@ namespace Game {
 
         public Ray3? Hit;
 
+        public Ray3? HeldAttackViewRay;
+        public bool IsAttackHeld;
+
         public Ray3? Aim;
 
         public Ray3? Interact;

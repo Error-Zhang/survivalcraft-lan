@@ -181,6 +181,7 @@ namespace Game {
                     float healthBefore = Health;
                     injury.Process();
                     float injuryAmount = MathUtils.Max(healthBefore - Health, 0f);
+                    m_componentPlayer?.InterruptHammerChargeOnDamage(injuryAmount);
                     if (!fromNetwork) ModsManager.HookAction("OnNetworkHealthInjured", loader => loader.OnNetworkHealthInjured(this, injury, injuryAmount));
                     if (Health <= 0f) {
                         ModsManager.HookAction(

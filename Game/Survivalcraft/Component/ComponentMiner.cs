@@ -739,8 +739,22 @@ namespace Game {
             return false;
         }
 
+        public bool IsHoldingIronHammer => BlocksManager.Blocks[Terrain.ExtractContents(ActiveBlockValue)] is IronHammerBlock;
+
+        internal bool CanSwingIronHammer() => IsHoldingIronHammer && !AnyIsPending && IsToolLevelSufficientOrFeedback();
+
+        internal void HitWithIronHammer(Ray3 ray, float charge) {
+            if (!IsHoldingIronHammer) {
+                return;
+            }
+            BodyRaycastResult? hit = Raycast<BodyRaycastResult>(ray, RaycastMode.Interaction, reach: 2.25f);
+            if (hit.HasValue && hit.Value.ComponentBody.Entity.IsAddedToProject) {
+                DoMeleeHit(hit.Value.ComponentBody, hit.Value.HitPoint(), ray.Direction, pokeAfter: false, hammerCharge: charge);
+            }
+        }
+
         public void Hit(ComponentBody componentBody, Vector3 hitPoint, Vector3 hitDirection) {
-            if (AnyIsPending) {
+            if (AnyIsPending || IsHoldingIronHammer) {
                 return;
             }
             double hitInterval = HitInterval;
@@ -790,12 +804,18 @@ namespace Game {
         /// <param name="hitPoint">命中点（世界坐标）。</param>
         /// <param name="hitDirection">命中方向（已归一）。</param>
         /// <param name="pokeAfter">true=末尾 Poke(false)（原版立即路径，驱动 chop loop）；false=不 Poke（pending 路径）。</param>
-        void DoMeleeHit(ComponentBody componentBody, Vector3 hitPoint, Vector3 hitDirection, bool pokeAfter) {
+        void DoMeleeHit(ComponentBody componentBody, Vector3 hitPoint, Vector3 hitDirection, bool pokeAfter, float? hammerCharge = null) {
             Block block = BlocksManager.Blocks[Terrain.ExtractContents(ActiveBlockValue)];
             float num; //伤害
             float num2; //玩家命中率
             float num3 = 1f; //生物命中率
-            if (ActiveBlockValue != 0) {
+            if (hammerCharge.HasValue) {
+                int macheteValue = Terrain.MakeBlockValue(IronMacheteBlock.Index);
+                float machetePower = BlocksManager.Blocks[IronMacheteBlock.Index].GetMeleePower(macheteValue);
+                num = HammerChargeState.GetDamage(machetePower, hammerCharge.Value) * AttackPower;
+                num2 = HammerChargeState.GetHitChance(hammerCharge.Value);
+            }
+            else if (ActiveBlockValue != 0) {
                 num = block.GetMeleePower(ActiveBlockValue) * AttackPower * m_random.Float(0.8f, 1.2f);
                 num2 = block.GetMeleeHitProbability(ActiveBlockValue);
             }
@@ -803,7 +823,9 @@ namespace Game {
                 num = AttackPower * m_random.Float(0.8f, 1.2f);
                 num2 = 0.66f;
             }
-            num2 *= componentBody.Velocity.Length() < 0.05f ? 2f : 1f;
+            if (!hammerCharge.HasValue && componentBody.Velocity.Length() < 0.05f) {
+                num2 *= 2f;
+            }
             bool flag;
             ModsManager.HookAction(
                 "OnMinerHit",
@@ -824,8 +846,10 @@ namespace Game {
                 }
             );
             if (ComponentPlayer != null) {
-                m_subsystemAudio.PlaySound("Audio/Swoosh", 1f, m_random.Float(-0.2f, 0.2f), componentBody.Position, 3f, false);
-                flag = m_random.Bool(num2);
+                if (!hammerCharge.HasValue) {
+                    m_subsystemAudio.PlaySound("Audio/Swoosh", 1f, m_random.Float(-0.2f, 0.2f), componentBody.Position, 3f, false);
+                }
+                flag = m_random.Bool(hammerCharge.HasValue ? Math.Clamp(num2, 0f, HammerChargeState.MaxHitChance) : num2);
             }
             else {
                 flag = m_random.Bool(num3);
@@ -833,7 +857,9 @@ namespace Game {
             num *= StrengthFactor;
             if (flag) {
                 int durabilityReduction = 1;
-                Attackment attackment = new MeleeAttackment(componentBody, Entity, hitPoint, hitDirection, num);
+                Attackment attackment = hammerCharge.HasValue
+                    ? new HammerAttackment(componentBody, Entity, hitPoint, hitDirection, num, hammerCharge.Value)
+                    : new MeleeAttackment(componentBody, Entity, hitPoint, hitDirection, num);
                 ModsManager.HookAction(
                     "OnMinerHit2",
                     loader => {
@@ -842,6 +868,9 @@ namespace Game {
                     }
                 );
                 AttackBody(attackment);
+                if (hammerCharge.HasValue) {
+                    m_subsystemAudio.PlayRandomSound("Audio/Impacts/Metal", 0.7f, -0.25f, hitPoint, 4f, false);
+                }
                 DamageActiveTool(durabilityReduction);
             }
             else if (ComponentCreature is ComponentPlayer) {
@@ -961,7 +990,7 @@ namespace Game {
                 return;
             }
             // 重查手持物品等级（pending 期背包可能被换）
-            if (!IsToolLevelSufficientOrFeedback()) {
+            if (IsHoldingIronHammer || !IsToolLevelSufficientOrFeedback()) {
                 return;
             }
             DoMeleeHit(componentBody, hitPoint, hitDirection, pokeAfter: false);

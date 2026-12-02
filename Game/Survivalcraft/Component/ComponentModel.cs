@@ -144,9 +144,15 @@ namespace Game {
             // 先计算骨骼的世界变换（不包含视图矩阵）
             ProcessBoneHierarchy(Model.RootBone, Matrix.Identity, AbsoluteBoneTransformsForCamera);
 
-            // 然后应用视图矩阵
+            Matrix view = camera.ViewMatrix;
+            if ((this is ComponentCreatureModel || this is ComponentOuterClothingModel)
+                && Entity.FindComponent<ComponentLocomotion>() is { HammerStunActive: true } locomotion
+                && Entity.FindComponent<ComponentCreature>() is { } creature && creature.ComponentHealth.Health > 0f) {
+                // Apply the stagger only to rendered bones; collisions, hitboxes and cameras stay unchanged.
+                view = HammerStunVisual.GetStagger(creature.ComponentBody, locomotion) * view;
+            }
             for (int i = 0; i < AbsoluteBoneTransformsForCamera.Length; i++) {
-                AbsoluteBoneTransformsForCamera[i] = AbsoluteBoneTransformsForCamera[i] * camera.ViewMatrix;
+                AbsoluteBoneTransformsForCamera[i] = AbsoluteBoneTransformsForCamera[i] * view;
             }
         }
 
@@ -490,6 +496,16 @@ namespace Game {
                     m.Translation += translation;
                 }
             }
+            if (modelBone.Name == "Hand2"
+                && (this is ComponentHumanModel || this is ComponentOuterClothingModel)
+                && Entity.FindComponent<ComponentPlayer>() is { } hammerPlayer) {
+                float pose = hammerPlayer.HammerPose;
+                if (pose != 0f) {
+                    // Keep the shoulder pivot fixed. DrawExtras uses this same final hand bone for the hammer.
+                    m = Matrix.CreateRotationX(HammerChargeState.GetHandLiftAngle(pose)) * m;
+                }
+            }
+
             // 根骨骼统一应用 ModelScale
             if (modelBone == Model.RootBone && ModelScale != 1f) {
                 m = Matrix.CreateScale(ModelScale) * m;

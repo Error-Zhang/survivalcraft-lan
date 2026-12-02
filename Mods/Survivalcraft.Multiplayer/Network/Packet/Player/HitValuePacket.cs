@@ -11,6 +11,8 @@ public class HitValuePacket : Packet {
     public string m_text;
     public bool m_velocityIsFinal;
     public int m_attackerPlayerIndex = -1;
+    public int HammerStunTargetId;
+    public float HammerStunDuration;
 
     public HitValuePacket() {
     }
@@ -43,10 +45,28 @@ public class HitValuePacket : Packet {
         archive.Value(ref m_text);
         archive.TryValue(ref m_velocityIsFinal);
         archive.TryValue(ref m_attackerPlayerIndex);
+        if (HammerStunDuration > 0f || !archive.IsWriting) {
+            archive.TryValue(ref HammerStunTargetId);
+            int durationBits = BitConverter.SingleToInt32Bits(HammerStunDuration);
+            if (archive.TryValue(ref durationBits) && !archive.IsWriting) {
+                HammerStunDuration = BitConverter.Int32BitsToSingle(durationBits);
+            }
+        }
     }
 
     public override void Handle(bool isServer) {
         if (isServer) return;
+        if (HammerStunTargetId > 0 && HammerStunDuration > 0f && HammerStunDuration <= HammerChargeState.MaxStunSeconds) {
+            GameManager.Project.FindEntity(HammerStunTargetId, entity => {
+                if (entity.FindComponent<ComponentBody>() is { } body
+                    && entity.FindComponent<ComponentLocomotion>() is { } locomotion
+                    && locomotion.ApplyHammerStun(HammerStunDuration, fromNetwork: true)) {
+                    HammerStunVisual.Show(body, HammerStunDuration);
+                }
+            });
+            GameManager.Project.FindSubsystem<SubsystemAudio>().PlayRandomSound("Audio/Impacts/Metal", 0.7f, -0.25f, m_position, 4f, false);
+            return;
+        }
         HitValueParticleSystem particleSystem = new HitValueParticleSystem(m_position, m_velocity, m_color, m_text, !m_velocityIsFinal);
         float pitch = new Random().Float(-0.2f, 0.2f);
         GameManager.Project.FindSubsystem<SubsystemParticles>(true).AddParticleSystem(particleSystem);

@@ -119,7 +119,8 @@ public enum PacketType : byte {
     PlayerPickBlock,
     ModPacket,
     PlayerEat,
-    PlayerSprint
+    PlayerSprint,
+    PlayerHammerCharge
 }
 
 public static class PacketManager {
@@ -228,6 +229,7 @@ public static class PacketManager {
         RegisterPacket<PlayerPickBlockPacket>();
         RegisterPacket<PlayerEatPacket>();
         RegisterPacket<PlayerSprintPacket>();
+        RegisterPacket<PlayerHammerChargePacket>();
         RegisterPacket<PlayerIntoPlayingPacket>();
         RegisterPacket<PlayerKnownPacket>();
         RegisterPacket<PlayerModifyPacket>();

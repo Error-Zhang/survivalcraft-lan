@@ -150,7 +150,11 @@ namespace Game {
                             Block block = BlocksManager.Blocks[num6];
                             Vector3 vector = block.GetFirstPersonRotation(m_value) * ((float)Math.PI / 180f) + m_itemRotation;
                             Vector3 position3 = block.GetFirstPersonOffset(m_value) + m_itemOffset;
-                            Matrix matrix = Matrix.CreateFromYawPitchRoll(vector.Y, vector.X, vector.Z)
+                            // Apply camera bob and swap after the hammer's pivoted pose, before the item offset.
+                            Matrix itemRotation = block is IronHammerBlock
+                                ? HammerChargeState.GetFirstPersonHammerTransform(vector, Vector3.Zero, block.GetFirstPersonScale(m_value), m_componentPlayer.HammerPose)
+                                : Matrix.CreateFromYawPitchRoll(vector.Y, vector.X, vector.Z);
+                            Matrix matrix = itemRotation
                                 * identity
                                 * Matrix.CreateTranslation(position3)
                                 * Matrix.CreateFromYawPitchRoll(m_lagAngles.X, m_lagAngles.Y, 0f)

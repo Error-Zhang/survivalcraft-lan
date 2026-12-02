@@ -97,8 +97,16 @@ namespace Game {
             if (RedoutFactor > 0.01f) {
                 DrawOverlay(camera, new Color(255, 64, 0), MathUtils.Saturate(2f * (RedoutFactor - 0.5f)), RedoutFactor);
             }
-            if (BlackoutFactor > 0.01f) {
-                DrawOverlay(camera, Color.Black, MathUtils.Saturate(2f * (BlackoutFactor - 0.5f)), BlackoutFactor);
+            float stunBlackout = 0f;
+            ComponentLocomotion locomotion = m_componentPlayer.ComponentLocomotion;
+            if (locomotion.HammerStunActive && m_componentPlayer.ComponentHealth.Health > 0f
+                && camera.GameWidget.IsEntityFirstPersonTarget(Entity)) {
+                stunBlackout = HammerChargeState.GetStunBlackoutFactor(locomotion.HammerStunDuration, locomotion.HammerStunRemaining);
+            }
+            float blackoutEdge = Math.Max(BlackoutFactor, stunBlackout);
+            if (blackoutEdge > 0.01f) {
+                float blackoutCenter = Math.Max(MathUtils.Saturate(2f * (BlackoutFactor - 0.5f)), stunBlackout);
+                DrawOverlay(camera, Color.Black, blackoutCenter, blackoutEdge);
             }
             if (GreenoutFactor > 0.01f) {
                 DrawOverlay(camera, new Color(166, 175, 103), GreenoutFactor, MathUtils.Saturate(2f * GreenoutFactor));

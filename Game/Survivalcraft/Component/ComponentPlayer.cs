@@ -473,6 +473,18 @@ namespace Game {
                 ModsManager.HookAction("OnNetworkActiveSlotChanged", loader => loader.OnNetworkActiveSlotChanged(this));
             }
             PlayerInput playerInput = ComponentInput.PlayerInput;
+            bool hammerStunned = ComponentLocomotion.HammerStunActive;
+            if (hammerStunned) {
+                playerInput.Move = playerInput.CrouchMove = Vector3.Zero;
+                playerInput.VrMove = null;
+                playerInput.VrLook = null;
+                playerInput.Look = Vector2.Zero;
+                playerInput.Jump = playerInput.Sprint = playerInput.Drop = playerInput.IsAttackHeld = false;
+                playerInput.ScrollInventory = 0;
+                playerInput.SelectInventorySlot = null;
+                playerInput.PickBlockType = null;
+                playerInput.Hit = playerInput.Dig = playerInput.Aim = playerInput.Interact = playerInput.HeldAttackViewRay = null;
+            }
             m_sprintRequested = false;
             if (ComponentInput.IsControlledByTouch
                 && m_aim.HasValue
@@ -490,6 +502,7 @@ namespace Game {
                     ComponentMiner.Inventory.ActiveSlotIndex = Math.Clamp(playerInput.SelectInventorySlot.Value, 0, max - 1);
                 }
             }
+            UpdateHammerAttack(ref playerInput);
             ComponentMount mount = ComponentRider.Mount;
             if (mount != null) {
                 ComponentSteedBehavior componentSteedBehavior = mount.Entity.FindComponent<ComponentSteedBehavior>();
@@ -598,6 +611,9 @@ namespace Game {
             Block block = BlocksManager.Blocks[num];
             ModsManager.HookAction("OnNetworkPlayerBodyUpdate", loader => loader.OnNetworkPlayerBodyUpdate(this, PlayerData.IsMainPlayer));
 
+            if (hammerStunned) {
+                hitEvents.Clear();
+            }
             if (hitEvents.Count > 0) {
                 HitEventItem hitEvent = hitEvents[0];
                 hitEvents.RemoveAt(0);
@@ -620,8 +636,22 @@ namespace Game {
                 }
             }
 
+            // Discard actions received during the stun instead of executing them after it ends.
+            if (hammerStunned && !PlayerData.IsMainPlayer) {
+                if (aimEvent.NetAim.HasValue) {
+                    ComponentMiner.Aim(aimEvent.NetAim.Value, AimState.Cancelled);
+                }
+                digEvents.Clear();
+                aimEvents.Clear();
+                interactEvents.Clear();
+                digEvent = default;
+                aimEvent = default;
+                interactEvent = default;
+                ComponentMiner.DigCellFace = null;
+                ComponentMiner.EndNetworkDigVisual();
+            }
             // Handle replicated Interact/Aim/Dig events on server and remote clients.
-            if (!PlayerData.IsMainPlayer) {
+            else if (!PlayerData.IsMainPlayer) {
                 if (digEvents.Count > 0) {
                     digEvent = digEvents[0];
                     digEvents.RemoveAt(0);
@@ -919,9 +949,9 @@ namespace Game {
                     && m_aim.HasValue) {
                     if (shouldSyncPlayerEvents) {
                         aimEvent.NetAim = m_aim;
-                        aimEvent.aimEvent = AimEvent.Complete;
+                        aimEvent.aimEvent = hammerStunned ? AimEvent.Cancel : AimEvent.Complete;
                     }
-                    ComponentMiner.Aim(m_aim.Value, AimState.Completed);
+                    ComponentMiner.Aim(m_aim.Value, hammerStunned ? AimState.Cancelled : AimState.Completed);
                     m_aim = null;
                     m_aimStartTime = null;
                     m_lastActionTime = m_subsystemTime.GameTime;

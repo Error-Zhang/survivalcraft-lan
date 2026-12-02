@@ -2371,6 +2371,8 @@ namespace Game {
         public virtual void OnNetworkPlayerAim(ComponentPlayer player) { }
         public virtual void OnNetworkPlayerDig(ComponentPlayer player) { }
         public virtual void OnNetworkPlayerHit(ComponentPlayer player, ComponentBody hitBody, Vector3 hitPoint, Vector3 direction) { }
+
+        public virtual void OnNetworkHammerCharge(ComponentPlayer player, HammerChargeAction action, Vector3 direction, float charge) { }
         public virtual void OnNetworkPlayerInteract(ComponentPlayer player) { }
         public virtual void OnNetworkPlayerPlace(ComponentPlayer player, ComponentPlayer.InteractEventItem interactEvent, bool placed) { }
         public virtual void OnNetworkPlayerDrop(ComponentPlayer player) { }

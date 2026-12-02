@@ -518,6 +518,7 @@ namespace Game {
             }
             WidgetInput input = m_componentPlayer.GameWidget.Input;
             PlayerInput playerInput = m_componentPlayer.ComponentInput.PlayerInput;
+            bool hammerStunned = m_componentPlayer.ComponentLocomotion.HammerStunActive;
             ComponentRider componentRider = m_componentPlayer.ComponentRider;
             if (m_componentPlayer.GameWidget.ActiveCamera.IsEntityControlEnabled) {
                 if (!m_keyboardHelpMessageShown
@@ -587,7 +588,7 @@ namespace Game {
                 }
             }
             if (componentRider != null
-                && (m_mountButtonWidget.IsClicked || playerInput.ToggleMount)) {
+                && !hammerStunned && (m_mountButtonWidget.IsClicked || playerInput.ToggleMount)) {
                 bool flag = componentRider.Mount != null;
                 if (flag) {
                     componentRider.StartDismounting();
@@ -632,7 +633,7 @@ namespace Game {
                 }
             }
             if (m_creativeFlyButtonWidget.IsVisible
-                && (m_creativeFlyButtonWidget.IsClicked || playerInput.ToggleCreativeFly)
+                && !hammerStunned && (m_creativeFlyButtonWidget.IsClicked || playerInput.ToggleCreativeFly)
                 && componentRider.Mount == null) {
                 bool isCreativeFlyEnabled = m_componentPlayer.ComponentLocomotion.IsCreativeFlyEnabled;
                 m_componentPlayer.ComponentLocomotion.IsCreativeFlyEnabled = !isCreativeFlyEnabled;

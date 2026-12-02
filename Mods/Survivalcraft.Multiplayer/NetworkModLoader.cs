@@ -56,6 +56,7 @@ namespace Survivalcraft.Multiplayer {
                 "OnNetworkPlayerAim",
                 "OnNetworkPlayerDig",
                 "OnNetworkPlayerHit",
+                "OnNetworkHammerCharge",
                 "OnNetworkPlayerInteract",
                 "OnNetworkPlayerPlace",
                 "OnNetworkPlayerDrop",
@@ -402,6 +403,10 @@ namespace Survivalcraft.Multiplayer {
 
         ComponentBody body = (updateable as Component)?.Entity?.FindComponent<ComponentBody>();
         skip = NetworkManager.IsServerAuthoritativeCreatureBody(body);
+        if (skip && updateable is ComponentLocomotion locomotion) {
+            // Remote creatures skip movement simulation, not the visible stun countdown.
+            locomotion.AdvanceStunTimers(dt);
+        }
     }
 
     public override void OnEntityAdd(Entity entity) {
@@ -523,7 +528,9 @@ namespace Survivalcraft.Multiplayer {
 
     public override void OnNetworkHealthInjured(ComponentHealth health, Injury injury, float amount) {
         if (!NetworkManager.IsClientRunning && amount > 0f)
-            NetworkManager.Queue(new InjureEventPacket(health, injury.Attacker, amount, injury.Cause, injury.IgnoreInvulnerability));
+            NetworkManager.Queue(new InjureEventPacket(health, injury.Attacker, amount, injury.Cause, injury.IgnoreInvulnerability) {
+                PlayHammerPain = injury is AttackInjury { Attackment: HammerAttackment }
+            });
     }
 
     public override void OnNetworkHumanModelRow(ComponentHumanModel model) {
@@ -567,7 +574,10 @@ namespace Survivalcraft.Multiplayer {
             particle.BaseColor,
             particle.Text,
             true,
-            hitValueParticleSystem.AttackerPlayerIndex));
+            hitValueParticleSystem.AttackerPlayerIndex) {
+            HammerStunTargetId = hitValueParticleSystem.HammerStunTargetId,
+            HammerStunDuration = hitValueParticleSystem.HammerStunDuration
+        });
     }
 
     public override void OnNetworkPickableAttract(Pickable pickable) {
@@ -614,6 +624,10 @@ namespace Survivalcraft.Multiplayer {
     public override void OnNetworkPlayerHit(ComponentPlayer player, ComponentBody hitBody, Vector3 hitPoint, Vector3 direction) {
         if (NetworkManager.IsClientRunning)
             NetworkManager.Queue(new PlayerHitPacket(player, hitBody, hitPoint, direction));
+    }
+
+    public override void OnNetworkHammerCharge(ComponentPlayer player, HammerChargeAction action, Vector3 direction, float charge) {
+        NetworkManager.Queue(new PlayerHammerChargePacket(player, action, direction, charge));
     }
 
     public override void OnNetworkPlayerInteract(ComponentPlayer player) {

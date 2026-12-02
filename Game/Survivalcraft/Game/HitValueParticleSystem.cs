@@ -19,6 +19,8 @@ namespace Game {
         public VectorFontSink3D m_sink;
 
         public int AttackerPlayerIndex = -1;
+        public int HammerStunTargetId;
+        public float HammerStunDuration;
 
         public HitValueParticleSystem(Vector3 position, Vector3 velocity, Color color, string text) : this(position, velocity, color, text, true) {
         }
@@ -57,6 +59,9 @@ namespace Game {
         }
 
         public override void Draw(Camera camera) {
+            if (HammerStunDuration > 0f) {
+                return; // Transport marker; the attached star orbit is the visual.
+            }
             VectorFont chain = FontManager.DefaultChain;
             if (chain == null) {
                 if (m_batch == null) {

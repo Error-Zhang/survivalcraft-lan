@@ -8,6 +8,9 @@ namespace Game {
         public override int[] HandledBlocks => [];
 
         public override bool OnUse(Ray3 ray, ComponentMiner componentMiner) {
+            if (!m_subsystemFurnitureBlockBehavior.CanCraftFurnitureWithHammer) {
+                return false;
+            }
             if (NetworkManager.IsServerRunning
                 && componentMiner.ComponentPlayer?.PlayerData.IsMainPlayer != true) {
                 return true;

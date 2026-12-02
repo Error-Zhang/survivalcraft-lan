@@ -229,6 +229,8 @@ namespace Game {
                 m_playerInput.ScrollInventory -= num;
                 m_playerInput.Dig = input.IsKeyOrMouseDown("Dig") ? new Ray3(viewPosition, viewDirection) : m_playerInput.Dig;
                 m_playerInput.Hit = input.IsKeyOrMouseDownOnce("Hit") ? new Ray3(viewPosition, viewDirection) : m_playerInput.Hit;
+                m_playerInput.HeldAttackViewRay = new Ray3(viewPosition, viewDirection);
+                m_playerInput.IsAttackHeld |= input.IsKeyOrMouseDown("Hit");
                 m_playerInput.Aim = input.IsKeyOrMouseDown("Aim") ? new Ray3(viewPosition, viewDirection) : m_playerInput.Aim;
                 m_playerInput.Interact = input.IsKeyOrMouseDownOnce("Interact") ? new Ray3(viewPosition, viewDirection) : m_playerInput.Interact;
                 m_playerInput.ToggleCrouch |= input.IsKeyOrMouseDownOnce("ToggleCrouch");
@@ -317,6 +319,8 @@ namespace Game {
                 m_playerInput.Jump |= input.IsGamepadDownOnce("Jump");
                 m_playerInput.Dig = input.IsGamepadDown("Dig") ? new Ray3(viewPosition, viewDirection) : m_playerInput.Dig;
                 m_playerInput.Hit = input.IsGamepadDownOnce("Hit") ? new Ray3(viewPosition, viewDirection) : m_playerInput.Hit;
+                m_playerInput.HeldAttackViewRay = new Ray3(viewPosition, viewDirection);
+                m_playerInput.IsAttackHeld |= input.IsGamepadDown("Hit");
                 m_playerInput.Aim = input.IsGamepadDown("Aim") ? new Ray3(viewPosition, viewDirection) : m_playerInput.Aim;
                 m_playerInput.Interact = input.IsGamepadDownOnce("Interact") ? new Ray3(viewPosition, viewDirection) : m_playerInput.Interact;
                 m_playerInput.ToggleMount |= input.IsGamepadDownOnce("ToggleMount");

@@ -264,6 +264,9 @@
     "7": "update notification",
     "8": "Release"
   },
+  "HammerCharge": {
+    "Stunned": "Stunned"
+  },
   "SubsystemFurnitureBlockBehavior": {
     "0": "Unsuitable block found",
     "1": "Unsuitable block found",
@@ -271,7 +274,10 @@
     "3": "Too many different furniture designs",
     "4": "The scan is stopped because of reaching wild chunk",
     "5": "The durability of hammer is not enough to build furniture",
-    "6": "No suitable blocks found"
+    "6": "No suitable blocks found",
+    "7": "This looks like connected ground. To make furniture, hammer the same spot again within 3 seconds.",
+    "8": "More than 4096 connected blocks. Scan stopped; separate the furniture from surrounding blocks first.",
+    "9": "The furniture hammer can only make furniture in Creative mode."
   },
   "SubsystemEggBlockBehavior": {
     "1": "Failed to spawn creature, check game log."
@@ -2356,7 +2362,7 @@
     },
     "IronHammerBlock:0": {
       "DisplayName": "Iron Hammer",
-      "Description": "Hammer is used to create furniture from blocks placed in the world.",
+      "Description": "Hold the left mouse button to charge, then release to swing. A tap deals 1 base damage on a hit. Charging raises damage and hit chance; at 3 seconds, base damage is triple the iron machete's and hit chance is 80%. Charging slows movement and taking damage interrupts it. Swings use food when survival mechanics are enabled. Heavy hits can stun players or animals for 1–2 seconds. Right-click to make furniture in Creative mode only.",
       "CRDescription:0": "Make an iron tool"
     },
     "WhistleBlock:0": {
