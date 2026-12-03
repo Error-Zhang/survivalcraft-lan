@@ -1,0 +1,1225 @@
+# 文件名前三位数字决定分类顺序，连字符后的名称是默认分类。其他省略字段沿用类默认值。
+# 石斧
+base:stone_axe:
+  # 游戏里负责此方块行为的 C# 类名。
+  ClassName: StoneAxeBlock
+
+  # 物品栏显示与分类。
+  Catalog:
+    # 默认显示名，留空时由方块类和语言资源决定。
+    DefaultDisplayName: ''
+    # 在创造模式物品栏中的排序值。
+    DisplayOrder: 167
+    # 创造模式默认物品的方块数据值。
+    DefaultCreativeData: 0
+
+  # 贴图、图标、手持姿态与声音。
+  Appearance:
+    # 默认使用的方块图集槽位编号。
+    DefaultTextureSlot: 231
+    # 是否按透明方块处理。
+    IsTransparent: false
+    # 相邻位置是同类方块时是否仍生成接触面。
+    GenerateFacesForSameNeighbors: false
+    # 破坏此方块时的碎屑粒子缩放倍数。
+    DestructionDebrisScale: 1
+    # 图标中方块模型的位置偏移，顺序为 X、Y、Z。
+    DefaultIconBlockOffset: [0, 0, 0]
+    # 物品图标观察位置的偏移，顺序为 X、Y、Z。
+    DefaultIconViewOffset: [-1, 0.5, 0]
+    # 物品图标的显示缩放倍数。
+    DefaultIconViewScale: 0.85
+    # 第一人称手持模型的缩放倍数。
+    FirstPersonScale: 0.4
+    # 第一人称手持模型的位置偏移。
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    # 第一人称手持模型的旋转角度。
+    FirstPersonRotation: [0, 40, 0]
+    # 角色手部模型中的物品缩放倍数。
+    InHandScale: 0.35
+    # 角色手部模型中的物品位置偏移。
+    InHandOffset: [0, 0.2, 0]
+    # 角色手部模型中的物品旋转角度。
+    InHandRotation: [0, 0, 0]
+    # 用于匹配声音的材质名称。
+    DefaultSoundMaterialName: ''
+
+  # 方块行为、放置和交互。
+  Interaction:
+    # 此方块附带的行为子系统名称列表。
+    Behaviors: ''
+    # 是否可以作为方块放置到世界中。
+    IsPlaceable: false
+    # 放置方块时的射线是否可以穿过。
+    IsPlacementTransparent: true
+    # 默认是否可以交互。
+    DefaultIsInteractive: false
+    # 是否支持在游戏中编辑方块数据。
+    IsEditable: false
+    # 是否可被拾取逻辑直接收集。
+    IsGatherable: false
+    # 在此方块上睡觉的适宜度。
+    SleepSuitability: 0
+
+  # 碰撞、流体和运动。
+  Physics:
+    # 是否参与实体碰撞。
+    IsCollidable: false
+    # 碰撞时是否需要触发方块行为。
+    HasCollisionBehavior: false
+    # 实体卡在该方块内时是否具有致死效果。
+    KillsWhenStuck: false
+    # 是否阻挡流体流动。
+    IsFluidBlocker: false
+    # 方块的摩擦系数。
+    FrictionFactor: 1
+    # 方块密度，用于相关物理计算。
+    Density: 3
+    # 是否阻止角色遇到此方块时自动跳跃。
+    NoAutoJump: false
+    # 是否禁用越过此方块时的平滑抬升。
+    NoSmoothRise: false
+
+  # 光照、发光与阴影。
+  Lighting:
+    # 方块投射阴影的强度。
+    DefaultShadowStrength: 15
+    # 光通过该方块时的额外衰减。
+    LightAttenuation: 0
+    # 方块默认发出的光照等级。
+    DefaultEmittedLightAmount: 0
+    # 方块对地表物体阴影的强度系数。
+    ObjectShadowStrength: 0
+
+  # 挖掘方式、工具要求和掉落。
+  Mining:
+    # 挖掘射线是否可以穿过。
+    IsDiggingTransparent: false
+    # 挖掘方法，决定使用铲掘、采石或砍伐等工具能力。
+    DigMethod: ''
+    # 方块的挖掘抗性。数值越高通常越难挖。
+    DigResilience: ''
+    # 获得掉落所需的最低工具等级。
+    RequiredToolLevel: ''
+    # 挖掘掉落的方块。'#' 引用自身，'#类名' 引用指定方块。
+    DefaultDropContent: ''
+    # 挖掘时的默认掉落数量。
+    DefaultDropCount: ''
+    # 挖掘时的默认经验量。
+    DefaultExperienceCount: ''
+
+  # 合成标识、堆叠和复制。
+  Item:
+    # 合成配方匹配此方块时使用的名称。
+    CraftingId: stoneaxe
+    # 一个物品格内的最大堆叠数量。
+    MaxStacking: 1
+    # 是否禁止通过复制方块功能获得。
+    IsNonDuplicable: false
+
+  # 工具能力和耐久。
+  Tool:
+    # 作为工具铲掘时的效率。
+    ShovelPower: 2
+    # 作为工具采石时的效率。
+    QuarryPower: 5
+    # 作为工具砍伐时的效率。
+    HackPower: 3
+    # 用作工具时提供的工具等级。
+    ToolLevel: 2
+    # 使用该物品所需的玩家等级。
+    PlayerLevelRequired: ''
+    # 物品的最大耐久。-1 表示无耐久限制。
+    Durability: 40
+
+  # 近战和投射物属性。
+  Combat:
+    # 用作近战武器时的默认攻击力。
+    DefaultMeleePower: 3
+    # 用作近战武器时的默认命中概率。
+    DefaultMeleeHitProbability: 0.5
+    # 用作投射物时的默认攻击力。
+    DefaultProjectilePower: 1
+    # 物品抵抗投射碰撞损坏的能力。
+    ProjectileResilience: ''
+    # 手持此物品时是否可以瞄准。
+    IsAimable: false
+    # 用作投射物时是否可以插在命中的表面上。
+    IsStickable: false
+    # 投射物模型是否朝向飞行方向。
+    AlignToVelocity: false
+    # 用作投射物时的速度参数。
+    ProjectileSpeed: 0
+    # 投射物飞行速度的阻尼系数。
+    ProjectileDamping: ''
+    # 投射物尖端相对模型原点的偏移。
+    ProjectileTipOffset: 0
+    # 投射物命中时是否解体。
+    DisintegratesOnHit: false
+    # 投射物插入命中表面的概率。
+    ProjectileStickProbability: 0
+
+  # 热量、燃料和燃烧。
+  Fire:
+    # 用作燃料时的热量等级。
+    FuelHeatLevel: 0
+    # 用作燃料时的燃烧持续时间。
+    FuelFireDuration: 0
+    # 方块提供的默认热量。
+    DefaultHeat: ''
+    # 方块着火后的持续时间。
+    FireDuration: 0
+
+  # 抗爆、爆炸和爆炸掉落。
+  Explosion:
+    # 方块抵抗爆炸破坏的能力。
+    ExplosionResilience: ''
+    # 物品爆炸时的默认压力。
+    DefaultExplosionPressure: ''
+    # 物品爆炸时是否会引燃周围。
+    DefaultExplosionIncendiary: ''
+    # 爆炸破坏该方块时是否优先保留掉落物。
+    ExplosionKeepsPickables: ''
+
+  # 食物类别、营养和腐坏。
+  Food:
+    # 作为食物时的默认营养值。
+    DefaultNutritionalValue: ''
+    # 食用后引起生病的默认概率。
+    DefaultSicknessProbability: ''
+    # 食物类别。
+    FoodType: ''
+    # 开始腐坏所需的时间间隔。
+    DefaultRotPeriod: ''
+
+# 铜斧
+base:copper_axe:
+  ClassName: CopperAxeBlock
+
+  Catalog:
+    DisplayOrder: 168
+
+  Appearance:
+    DefaultTextureSlot: 232
+    DefaultIconViewOffset: [-1, 0.5, 0]
+    DefaultIconViewScale: 0.85
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, 40, 0]
+    InHandScale: 0.35
+    InHandOffset: [0, 0.2, 0]
+
+  Interaction:
+    IsPlaceable: false
+    IsPlacementTransparent: true
+
+  Physics:
+    IsCollidable: false
+    IsFluidBlocker: false
+    Density: 3
+
+  Lighting:
+    DefaultShadowStrength: 15
+
+  Item:
+    CraftingId: copperaxe
+    MaxStacking: 1
+
+  Tool:
+    ShovelPower: 1.5
+    QuarryPower: 1.5
+    HackPower: 6
+    ToolLevel: 3
+    Durability: 75
+
+  Combat:
+    DefaultMeleePower: 6
+    DefaultMeleeHitProbability: 0.5
+    ProjectileSpeed: 0
+
+# 铁斧
+base:iron_axe:
+  ClassName: IronAxeBlock
+
+  Catalog:
+    DisplayOrder: 169
+
+  Appearance:
+    DefaultTextureSlot: 232
+    DefaultIconViewOffset: [-1, 0.5, 0]
+    DefaultIconViewScale: 0.85
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, 40, 0]
+    InHandScale: 0.35
+    InHandOffset: [0, 0.2, 0]
+
+  Interaction:
+    IsPlaceable: false
+    IsPlacementTransparent: true
+
+  Physics:
+    IsCollidable: false
+    IsFluidBlocker: false
+    Density: 3
+
+  Lighting:
+    DefaultShadowStrength: 15
+
+  Item:
+    CraftingId: ironaxe
+    MaxStacking: 1
+
+  Tool:
+    ShovelPower: 1.5
+    QuarryPower: 1.5
+    HackPower: 7
+    ToolLevel: 3
+    Durability: 150
+
+  Combat:
+    DefaultMeleePower: 7
+    DefaultMeleeHitProbability: 0.5
+    ProjectileSpeed: 0
+
+# 钻石斧
+base:diamond_axe:
+  ClassName: DiamondAxeBlock
+
+  Catalog:
+    DisplayOrder: 170
+
+  Appearance:
+    DefaultTextureSlot: 234
+    DefaultIconViewOffset: [-1, 0.5, 0]
+    DefaultIconViewScale: 0.85
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, 40, 0]
+    InHandScale: 0.35
+    InHandOffset: [0, 0.2, 0]
+
+  Interaction:
+    IsPlaceable: false
+    IsPlacementTransparent: true
+
+  Physics:
+    IsCollidable: false
+    IsFluidBlocker: false
+    Density: 1.5
+
+  Lighting:
+    DefaultShadowStrength: 15
+
+  Item:
+    CraftingId: diamondaxe
+    MaxStacking: 1
+
+  Tool:
+    ShovelPower: 1.5
+    QuarryPower: 1.5
+    HackPower: 8
+    ToolLevel: 4
+    Durability: 450
+
+  Combat:
+    DefaultMeleePower: 8
+    DefaultMeleeHitProbability: 0.5
+    ProjectileSpeed: 0
+
+# 铜铲
+base:copper_shovel:
+  ClassName: CopperShovelBlock
+
+  Catalog:
+    DisplayOrder: 171
+
+  Appearance:
+    DefaultTextureSlot: 216
+    DefaultIconViewOffset: [-1, 0.5, 0]
+    DefaultIconViewScale: 0.85
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, 40, 0]
+    InHandScale: 0.35
+    InHandOffset: [0, 0.2, 0]
+    InHandRotation: [0, 90, 0]
+
+  Interaction:
+    IsPlaceable: false
+    IsPlacementTransparent: true
+
+  Physics:
+    IsCollidable: false
+    IsFluidBlocker: false
+    Density: 3
+
+  Lighting:
+    DefaultShadowStrength: 15
+
+  Item:
+    CraftingId: coppershovel
+    MaxStacking: 1
+
+  Tool:
+    ShovelPower: 3.5
+    QuarryPower: 1.5
+    HackPower: 1.5
+    ToolLevel: 3
+    Durability: 120
+
+  Combat:
+    DefaultMeleePower: 1.5
+    ProjectileSpeed: 0
+
+# 铁铲
+base:iron_shovel:
+  ClassName: IronShovelBlock
+
+  Catalog:
+    DisplayOrder: 172
+
+  Appearance:
+    DefaultTextureSlot: 216
+    DefaultIconViewOffset: [-1, 0.5, 0]
+    DefaultIconViewScale: 0.85
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, 40, 0]
+    InHandScale: 0.35
+    InHandOffset: [0, 0.2, 0]
+    InHandRotation: [0, 90, 0]
+
+  Interaction:
+    IsPlaceable: false
+    IsPlacementTransparent: true
+
+  Physics:
+    IsCollidable: false
+    IsFluidBlocker: false
+    Density: 3
+
+  Lighting:
+    DefaultShadowStrength: 15
+
+  Item:
+    CraftingId: ironshovel
+    MaxStacking: 1
+
+  Tool:
+    ShovelPower: 4
+    QuarryPower: 1.5
+    HackPower: 1.5
+    ToolLevel: 3
+    Durability: 240
+
+  Combat:
+    DefaultMeleePower: 1.5
+    ProjectileSpeed: 0
+
+# 钻石铲
+base:diamond_shovel:
+  ClassName: DiamondShovelBlock
+
+  Catalog:
+    DisplayOrder: 173
+
+  Appearance:
+    DefaultTextureSlot: 233
+    DefaultIconViewOffset: [-1, 0.5, 0]
+    DefaultIconViewScale: 0.85
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, 40, 0]
+    InHandScale: 0.35
+    InHandOffset: [0, 0.2, 0]
+    InHandRotation: [0, 90, 0]
+
+  Interaction:
+    IsPlaceable: false
+    IsPlacementTransparent: true
+
+  Physics:
+    IsCollidable: false
+    IsFluidBlocker: false
+    Density: 1.5
+
+  Lighting:
+    DefaultShadowStrength: 15
+
+  Item:
+    CraftingId: diamondshovel
+    MaxStacking: 1
+
+  Tool:
+    ShovelPower: 4.5
+    QuarryPower: 1.5
+    HackPower: 1.5
+    ToolLevel: 4
+    Durability: 720
+
+  Combat:
+    DefaultMeleePower: 1.5
+    ProjectileSpeed: 0
+
+# 铜镐
+base:copper_pickaxe:
+  ClassName: CopperPickaxeBlock
+
+  Catalog:
+    DisplayOrder: 174
+
+  Appearance:
+    DefaultTextureSlot: 217
+    DefaultIconViewOffset: [-1, 0.5, 0]
+    DefaultIconViewScale: 0.85
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, 40, 0]
+    InHandScale: 0.35
+    InHandOffset: [0, 0.2, 0]
+
+  Interaction:
+    IsPlaceable: false
+    IsPlacementTransparent: true
+
+  Physics:
+    IsCollidable: false
+    IsFluidBlocker: false
+    Density: 3
+
+  Lighting:
+    DefaultShadowStrength: 15
+
+  Item:
+    CraftingId: copperpickaxe
+    MaxStacking: 1
+
+  Tool:
+    ShovelPower: 1.5
+    QuarryPower: 11
+    HackPower: 1.5
+    ToolLevel: 3
+    Durability: 75
+
+  Combat:
+    DefaultMeleePower: 1.5
+    ProjectileSpeed: 0
+
+# 铁镐
+base:iron_pickaxe:
+  ClassName: IronPickaxeBlock
+
+  Catalog:
+    DisplayOrder: 175
+
+  Appearance:
+    DefaultTextureSlot: 217
+    DefaultIconViewOffset: [-1, 0.5, 0]
+    DefaultIconViewScale: 0.85
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, 40, 0]
+    InHandScale: 0.35
+    InHandOffset: [0, 0.2, 0]
+
+  Interaction:
+    IsPlaceable: false
+    IsPlacementTransparent: true
+
+  Physics:
+    IsCollidable: false
+    IsFluidBlocker: false
+    Density: 3
+
+  Lighting:
+    DefaultShadowStrength: 15
+
+  Item:
+    CraftingId: ironpickaxe
+    MaxStacking: 1
+
+  Tool:
+    ShovelPower: 1.5
+    QuarryPower: 13
+    HackPower: 1.5
+    ToolLevel: 3
+    Durability: 150
+
+  Combat:
+    DefaultMeleePower: 1.5
+    ProjectileSpeed: 0
+
+# 钻石镐
+base:diamond_pickaxe:
+  ClassName: DiamondPickaxeBlock
+
+  Catalog:
+    DisplayOrder: 176
+
+  Appearance:
+    DefaultTextureSlot: 218
+    DefaultIconViewOffset: [-1, 0.5, 0]
+    DefaultIconViewScale: 0.85
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, 40, 0]
+    InHandScale: 0.35
+    InHandOffset: [0, 0.2, 0]
+
+  Interaction:
+    IsPlaceable: false
+    IsPlacementTransparent: true
+
+  Physics:
+    IsCollidable: false
+    IsFluidBlocker: false
+    Density: 1.5
+
+  Lighting:
+    DefaultShadowStrength: 15
+
+  Item:
+    CraftingId: diamondpickaxe
+    MaxStacking: 1
+
+  Tool:
+    ShovelPower: 1.5
+    QuarryPower: 15
+    HackPower: 1.5
+    ToolLevel: 4
+    Durability: 450
+
+  Combat:
+    DefaultMeleePower: 1.5
+    ProjectileSpeed: 0
+
+# 木耙
+base:wooden_rake:
+  ClassName: WoodenRakeBlock
+
+  Catalog:
+    DisplayOrder: 177
+
+  Appearance:
+    DefaultTextureSlot: 228
+    DefaultIconViewOffset: [-1, 0.5, 1]
+    DefaultIconViewScale: 0.85
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, 40, 0]
+    InHandScale: 0.35
+    InHandOffset: [0, 0.2, 0]
+    InHandRotation: [0, 90, 0]
+
+  Interaction:
+    IsPlaceable: false
+    IsPlacementTransparent: true
+
+  Physics:
+    IsCollidable: false
+    IsFluidBlocker: false
+    Density: 0.5
+
+  Lighting:
+    DefaultShadowStrength: 15
+
+  Item:
+    CraftingId: woodenrake
+    MaxStacking: 1
+
+  Tool:
+    ShovelPower: 1.5
+    QuarryPower: 1.5
+    HackPower: 1.5
+    ToolLevel: 1
+    Durability: 25
+
+  Combat:
+    DefaultMeleePower: 1.5
+    ProjectileSpeed: 0
+
+# 铜耙
+base:copper_rake:
+  ClassName: CopperRakeBlock
+
+  Catalog:
+    DisplayOrder: 178
+
+  Appearance:
+    DefaultTextureSlot: 232
+    DefaultIconViewOffset: [-1, 0.5, 1]
+    DefaultIconViewScale: 0.85
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, 40, 0]
+    InHandScale: 0.35
+    InHandOffset: [0, 0.2, 0]
+    InHandRotation: [0, 90, 0]
+
+  Interaction:
+    IsPlaceable: false
+    IsPlacementTransparent: true
+
+  Physics:
+    IsCollidable: false
+    IsFluidBlocker: false
+    Density: 3
+
+  Lighting:
+    DefaultShadowStrength: 15
+
+  Item:
+    CraftingId: copperrake
+    MaxStacking: 1
+
+  Tool:
+    ShovelPower: 1.5
+    QuarryPower: 1.5
+    HackPower: 1.5
+    ToolLevel: 3
+    Durability: 120
+
+  Combat:
+    DefaultMeleePower: 1.5
+    ProjectileSpeed: 0
+
+# 铁耙
+base:iron_rake:
+  ClassName: IronRakeBlock
+
+  Catalog:
+    DisplayOrder: 179
+
+  Appearance:
+    DefaultTextureSlot: 232
+    DefaultIconViewOffset: [-1, 0.5, 1]
+    DefaultIconViewScale: 0.85
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, 40, 0]
+    InHandScale: 0.35
+    InHandOffset: [0, 0.2, 0]
+    InHandRotation: [0, 90, 0]
+
+  Interaction:
+    IsPlaceable: false
+    IsPlacementTransparent: true
+
+  Physics:
+    IsCollidable: false
+    IsFluidBlocker: false
+    Density: 3
+
+  Lighting:
+    DefaultShadowStrength: 15
+
+  Item:
+    CraftingId: ironrake
+    MaxStacking: 1
+
+  Tool:
+    ShovelPower: 1.5
+    QuarryPower: 1.5
+    HackPower: 1.5
+    ToolLevel: 3
+    Durability: 240
+
+  Combat:
+    DefaultMeleePower: 1.5
+    ProjectileSpeed: 0
+
+# 钻石钉耙
+base:diamond_rake:
+  ClassName: DiamondRakeBlock
+
+  Catalog:
+    DisplayOrder: 180
+
+  Appearance:
+    DefaultTextureSlot: 234
+    DefaultIconViewOffset: [-1, 0.5, 1]
+    DefaultIconViewScale: 0.85
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, 40, 0]
+    InHandScale: 0.35
+    InHandOffset: [0, 0.2, 0]
+    InHandRotation: [0, 90, 0]
+
+  Interaction:
+    IsPlaceable: false
+    IsPlacementTransparent: true
+
+  Physics:
+    IsCollidable: false
+    IsFluidBlocker: false
+    Density: 1.5
+
+  Lighting:
+    DefaultShadowStrength: 15
+
+  Item:
+    CraftingId: diamondrake
+    MaxStacking: 1
+
+  Tool:
+    ShovelPower: 1.5
+    QuarryPower: 1.5
+    HackPower: 1.5
+    ToolLevel: 4
+    Durability: 720
+
+  Combat:
+    DefaultMeleePower: 1.5
+    ProjectileSpeed: 0
+
+# 桶
+base:empty_bucket:
+  ClassName: EmptyBucketBlock
+
+  Catalog:
+    DisplayOrder: 181
+
+  Appearance:
+    DefaultTextureSlot: 63
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, 40, 0]
+    InHandScale: 0.35
+    InHandOffset: [0, 0.05, -0.15]
+    InHandRotation: [60, 0, 0]
+
+  Interaction:
+    IsPlaceable: false
+    IsPlacementTransparent: true
+
+  Physics:
+    IsCollidable: false
+    IsFluidBlocker: false
+    Density: 0.5
+
+  Lighting:
+    DefaultShadowStrength: 15
+
+  Item:
+    CraftingId: emptybucket
+    MaxStacking: 1
+
+  Tool:
+    ToolLevel: 1
+
+  Combat:
+    ProjectileSpeed: 0
+
+# 水桶
+base:water_bucket:
+  ClassName: WaterBucketBlock
+
+  Catalog:
+    DisplayOrder: 182
+
+  Appearance:
+    DefaultTextureSlot: 63
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, 40, 0]
+    InHandScale: 0.35
+    InHandOffset: [0, 0.05, -0.15]
+    InHandRotation: [60, 0, 0]
+
+  Interaction:
+    IsPlaceable: false
+    IsPlacementTransparent: true
+
+  Physics:
+    IsCollidable: false
+    IsFluidBlocker: false
+    Density: 3
+
+  Lighting:
+    DefaultShadowStrength: 15
+
+  Item:
+    CraftingId: waterbucket
+    MaxStacking: 1
+
+  Tool:
+    ToolLevel: 1
+
+  Combat:
+    ProjectileSpeed: 0
+
+# 岩浆桶
+base:magma_bucket:
+  ClassName: MagmaBucketBlock
+
+  Catalog:
+    DisplayOrder: 183
+
+  Appearance:
+    DefaultTextureSlot: 63
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, 40, 0]
+    InHandScale: 0.35
+    InHandOffset: [0, 0.05, -0.15]
+    InHandRotation: [60, 0, 0]
+
+  Interaction:
+    IsPlaceable: false
+    IsPlacementTransparent: true
+
+  Physics:
+    IsCollidable: false
+    IsFluidBlocker: false
+    Density: 3
+
+  Lighting:
+    DefaultShadowStrength: 15
+
+  Item:
+    CraftingId: magmabucket
+    MaxStacking: 1
+
+  Tool:
+    ToolLevel: 1
+
+  Combat:
+    ProjectileSpeed: 0
+
+# 脱漆剂桶
+base:paint_stripper_bucket:
+  ClassName: PaintStripperBucketBlock
+
+  Catalog:
+    DisplayOrder: 184
+
+  Appearance:
+    DefaultTextureSlot: 63
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, 40, 0]
+    InHandScale: 0.35
+    InHandOffset: [0, 0.05, -0.15]
+    InHandRotation: [60, 0, 0]
+
+  Interaction:
+    IsPlaceable: false
+    IsPlacementTransparent: true
+
+  Physics:
+    IsCollidable: false
+    IsFluidBlocker: false
+    Density: 3
+
+  Lighting:
+    DefaultShadowStrength: 15
+
+  Item:
+    CraftingId: paintstripperbucket
+    MaxStacking: 1
+
+  Tool:
+    ToolLevel: 1
+    Durability: 60
+
+  Combat:
+    ProjectileSpeed: 0
+
+# 油漆桶
+base:paint_bucket:
+  ClassName: PaintBucketBlock
+
+  Catalog:
+    DisplayOrder: 185
+
+  Appearance:
+    DefaultTextureSlot: 63
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, 40, 0]
+    InHandScale: 0.35
+    InHandOffset: [0, 0.05, -0.15]
+    InHandRotation: [60, 0, 0]
+
+  Interaction:
+    IsPlaceable: false
+    IsPlacementTransparent: true
+
+  Physics:
+    IsCollidable: false
+    IsFluidBlocker: false
+    Density: 3
+
+  Lighting:
+    DefaultShadowStrength: 15
+
+  Item:
+    CraftingId: paintbucket
+    MaxStacking: 1
+
+  Tool:
+    ToolLevel: 1
+    Durability: 60
+
+  Combat:
+    ProjectileSpeed: 0
+
+# 火柴
+base:match:
+  ClassName: MatchBlock
+
+  Catalog:
+    DisplayOrder: 186
+
+  Appearance:
+    DefaultTextureSlot: 194
+    DefaultIconViewOffset: [0, 0, 1]
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, -70, 0]
+    InHandScale: 0.3
+    InHandOffset: [0, 0.05, 0]
+
+  Interaction:
+    IsPlaceable: false
+    IsPlacementTransparent: true
+
+  Physics:
+    IsCollidable: false
+    IsFluidBlocker: false
+    Density: 0.5
+
+  Lighting:
+    DefaultShadowStrength: 15
+
+  Item:
+    CraftingId: match
+
+  Tool:
+    ToolLevel: 1
+
+  Combat:
+    ProjectileSpeed: 0
+
+# 指南针
+base:compass:
+  ClassName: CompassBlock
+
+  Catalog:
+    DisplayOrder: 187
+
+  Appearance:
+    DefaultTextureSlot: 47
+    DefaultIconViewOffset: [0, 1, 1]
+    DefaultIconViewScale: 1.25
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.4, -0.6]
+    FirstPersonRotation: [0, 40, 0]
+    InHandScale: 0.3
+    InHandOffset: [0, 0.1, 0]
+    InHandRotation: [60, 0, 0]
+
+  Interaction:
+    IsPlaceable: false
+    IsPlacementTransparent: true
+
+  Physics:
+    IsCollidable: false
+    IsFluidBlocker: false
+    Density: 3
+
+  Lighting:
+    DefaultShadowStrength: 15
+
+  Item:
+    CraftingId: compass
+    MaxStacking: 1
+
+  Tool:
+    ToolLevel: 1
+
+  Combat:
+    ProjectileSpeed: 0
+
+# 温度计
+base:thermometer:
+  ClassName: ThermometerBlock
+
+  Catalog:
+    DisplayOrder: 188
+
+  Appearance:
+    DefaultTextureSlot: 63
+    IsTransparent: true
+    DefaultIconBlockOffset: [0, -0.65, 0]
+    DefaultIconViewOffset: [-1, 0, 0]
+    DefaultIconViewScale: 1.1
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.45, -0.6]
+    FirstPersonRotation: [0, 40, 0]
+    InHandScale: 0.3
+    InHandOffset: [0, 0.06, 0]
+    InHandRotation: [60, 0, 0]
+    DefaultSoundMaterialName: Stone
+
+  Interaction:
+    IsPlacementTransparent: true
+
+  Physics:
+    IsCollidable: false
+    IsFluidBlocker: false
+    Density: 3
+
+  Mining:
+    DigMethod: Quarry
+    DigResilience: 3
+    DefaultDropContent: '#'
+
+  Item:
+    CraftingId: thermometer
+
+  Tool:
+    ToolLevel: 1
+
+  Combat:
+    ProjectileResilience: 0.5
+    ProjectileSpeed: 0
+
+  Explosion:
+    ExplosionResilience: 1
+
+# 湿度计
+base:hygrometer:
+  ClassName: HygrometerBlock
+
+  Catalog:
+    DisplayOrder: 189
+
+  Appearance:
+    DefaultTextureSlot: 63
+    IsTransparent: true
+    DefaultIconBlockOffset: [0, -0.4, 0]
+    DefaultIconViewOffset: [-1, 0, 0]
+    DefaultIconViewScale: 1.25
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, 40, 0]
+    InHandScale: 0.3
+    InHandOffset: [0, 0.1, 0]
+    InHandRotation: [60, 0, 0]
+    DefaultSoundMaterialName: Stone
+
+  Interaction:
+    IsPlacementTransparent: true
+
+  Physics:
+    IsCollidable: false
+    IsFluidBlocker: false
+    Density: 3
+
+  Mining:
+    DigMethod: Quarry
+    DigResilience: 3
+    DefaultDropContent: '#'
+
+  Item:
+    CraftingId: hygrometer
+
+  Tool:
+    ToolLevel: 1
+
+  Combat:
+    ProjectileResilience: 0.5
+    ProjectileSpeed: 0
+
+  Explosion:
+    ExplosionResilience: 1
+
+# 铁锤
+base:iron_hammer:
+  ClassName: IronHammerBlock
+
+  Catalog:
+    DisplayOrder: 190
+
+  Appearance:
+    DefaultTextureSlot: 232
+    DefaultIconViewOffset: [-1, 0.5, 1]
+    DefaultIconViewScale: 0.85
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, 40, 0]
+    InHandScale: 0.35
+    InHandOffset: [0, 0.2, 0]
+
+  Interaction:
+    Behaviors: HammerBlockBehavior
+    IsPlaceable: false
+    IsPlacementTransparent: true
+
+  Physics:
+    IsCollidable: false
+    IsFluidBlocker: false
+    Density: 3
+
+  Lighting:
+    DefaultShadowStrength: 15
+
+  Item:
+    CraftingId: ironhammer
+    MaxStacking: 1
+
+  Tool:
+    ShovelPower: 1.5
+    QuarryPower: 1.5
+    HackPower: 1.5
+    ToolLevel: 3
+    Durability: 240
+
+  Combat:
+    DefaultMeleePower: 1.5
+    ProjectileSpeed: 0
+
+# 口哨
+base:whistle:
+  ClassName: WhistleBlock
+
+  Catalog:
+    DisplayOrder: 191
+
+  Appearance:
+    DefaultTextureSlot: 63
+    DefaultIconBlockOffset: [0.3, -0.25, 0]
+    DefaultIconViewOffset: [-1, 1, -1]
+    DefaultIconViewScale: 1.1
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, 40, 0]
+    InHandScale: 0.2
+    InHandOffset: [0, 0.05, 0]
+    InHandRotation: [-30, 0, 0]
+
+  Interaction:
+    IsPlaceable: false
+    IsPlacementTransparent: true
+
+  Physics:
+    IsCollidable: false
+    IsFluidBlocker: false
+    Density: 3
+
+  Lighting:
+    DefaultShadowStrength: 15
+
+  Item:
+    CraftingId: whistle
+    MaxStacking: 1
+
+  Tool:
+    ToolLevel: 1
+    Durability: 250
+
+  Combat:
+    ProjectileSpeed: 0

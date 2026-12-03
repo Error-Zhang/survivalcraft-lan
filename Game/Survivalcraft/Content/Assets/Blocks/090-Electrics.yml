@@ -1,0 +1,2000 @@
+# 文件名前三位数字决定分类顺序，连字符后的名称是默认分类。其他省略字段沿用类默认值。
+# 导线
+base:wire:
+  # 游戏里负责此方块行为的 C# 类名。
+  ClassName: WireBlock
+
+  # 物品栏显示与分类。
+  Catalog:
+    # 默认显示名，留空时由方块类和语言资源决定。
+    DefaultDisplayName: ''
+    # 在创造模式物品栏中的排序值。
+    DisplayOrder: 233
+    # 创造模式默认物品的方块数据值。
+    DefaultCreativeData: 0
+
+  # 贴图、图标、手持姿态与声音。
+  Appearance:
+    # 默认使用的方块图集槽位编号。
+    DefaultTextureSlot: 79
+    # 是否按透明方块处理。
+    IsTransparent: true
+    # 相邻位置是同类方块时是否仍生成接触面。
+    GenerateFacesForSameNeighbors: false
+    # 破坏此方块时的碎屑粒子缩放倍数。
+    DestructionDebrisScale: 0.33
+    # 图标中方块模型的位置偏移，顺序为 X、Y、Z。
+    DefaultIconBlockOffset: [0, 0, 0]
+    # 物品图标观察位置的偏移，顺序为 X、Y、Z。
+    DefaultIconViewOffset: [0, 0, 1]
+    # 物品图标的显示缩放倍数。
+    DefaultIconViewScale: 0.85
+    # 第一人称手持模型的缩放倍数。
+    FirstPersonScale: 0.4
+    # 第一人称手持模型的位置偏移。
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    # 第一人称手持模型的旋转角度。
+    FirstPersonRotation: [0, 40, 0]
+    # 角色手部模型中的物品缩放倍数。
+    InHandScale: 0.4
+    # 角色手部模型中的物品位置偏移。
+    InHandOffset: [0, 0.2, 0]
+    # 角色手部模型中的物品旋转角度。
+    InHandRotation: [0, 0, 0]
+    # 用于匹配声音的材质名称。
+    DefaultSoundMaterialName: Stone
+
+  # 方块行为、放置和交互。
+  Interaction:
+    # 此方块附带的行为子系统名称列表。
+    Behaviors: ''
+    # 是否可以作为方块放置到世界中。
+    IsPlaceable: true
+    # 放置方块时的射线是否可以穿过。
+    IsPlacementTransparent: true
+    # 默认是否可以交互。
+    DefaultIsInteractive: false
+    # 是否支持在游戏中编辑方块数据。
+    IsEditable: false
+    # 是否可被拾取逻辑直接收集。
+    IsGatherable: false
+    # 在此方块上睡觉的适宜度。
+    SleepSuitability: 0
+
+  # 碰撞、流体和运动。
+  Physics:
+    # 是否参与实体碰撞。
+    IsCollidable: false
+    # 碰撞时是否需要触发方块行为。
+    HasCollisionBehavior: false
+    # 实体卡在该方块内时是否具有致死效果。
+    KillsWhenStuck: false
+    # 是否阻挡流体流动。
+    IsFluidBlocker: false
+    # 方块的摩擦系数。
+    FrictionFactor: 1
+    # 方块密度，用于相关物理计算。
+    Density: 3
+    # 是否阻止角色遇到此方块时自动跳跃。
+    NoAutoJump: false
+    # 是否禁用越过此方块时的平滑抬升。
+    NoSmoothRise: false
+
+  # 光照、发光与阴影。
+  Lighting:
+    # 方块投射阴影的强度。
+    DefaultShadowStrength: 0
+    # 光通过该方块时的额外衰减。
+    LightAttenuation: 0
+    # 方块默认发出的光照等级。
+    DefaultEmittedLightAmount: 0
+    # 方块对地表物体阴影的强度系数。
+    ObjectShadowStrength: 0
+
+  # 挖掘方式、工具要求和掉落。
+  Mining:
+    # 挖掘射线是否可以穿过。
+    IsDiggingTransparent: false
+    # 挖掘方法，决定使用铲掘、采石或砍伐等工具能力。
+    DigMethod: Hack
+    # 方块的挖掘抗性。数值越高通常越难挖。
+    DigResilience: 1
+    # 获得掉落所需的最低工具等级。
+    RequiredToolLevel: 0
+    # 挖掘掉落的方块。'#' 引用自身，'#类名' 引用指定方块。
+    DefaultDropContent: ''
+    # 挖掘时的默认掉落数量。
+    DefaultDropCount: ''
+    # 挖掘时的默认经验量。
+    DefaultExperienceCount: ''
+
+  # 合成标识、堆叠和复制。
+  Item:
+    # 合成配方匹配此方块时使用的名称。
+    CraftingId: wire
+    # 一个物品格内的最大堆叠数量。
+    MaxStacking: 40
+    # 是否禁止通过复制方块功能获得。
+    IsNonDuplicable: false
+
+  # 工具能力和耐久。
+  Tool:
+    # 作为工具铲掘时的效率。
+    ShovelPower: 1
+    # 作为工具采石时的效率。
+    QuarryPower: 1
+    # 作为工具砍伐时的效率。
+    HackPower: 1
+    # 用作工具时提供的工具等级。
+    ToolLevel: 1
+    # 使用该物品所需的玩家等级。
+    PlayerLevelRequired: ''
+    # 物品的最大耐久。-1 表示无耐久限制。
+    Durability: -1
+
+  # 近战和投射物属性。
+  Combat:
+    # 用作近战武器时的默认攻击力。
+    DefaultMeleePower: 1
+    # 用作近战武器时的默认命中概率。
+    DefaultMeleeHitProbability: ''
+    # 用作投射物时的默认攻击力。
+    DefaultProjectilePower: 1
+    # 物品抵抗投射碰撞损坏的能力。
+    ProjectileResilience: 1
+    # 手持此物品时是否可以瞄准。
+    IsAimable: false
+    # 用作投射物时是否可以插在命中的表面上。
+    IsStickable: false
+    # 投射物模型是否朝向飞行方向。
+    AlignToVelocity: false
+    # 用作投射物时的速度参数。
+    ProjectileSpeed: 0
+    # 投射物飞行速度的阻尼系数。
+    ProjectileDamping: ''
+    # 投射物尖端相对模型原点的偏移。
+    ProjectileTipOffset: 0
+    # 投射物命中时是否解体。
+    DisintegratesOnHit: false
+    # 投射物插入命中表面的概率。
+    ProjectileStickProbability: 0
+
+  # 热量、燃料和燃烧。
+  Fire:
+    # 用作燃料时的热量等级。
+    FuelHeatLevel: 0
+    # 用作燃料时的燃烧持续时间。
+    FuelFireDuration: 0
+    # 方块提供的默认热量。
+    DefaultHeat: ''
+    # 方块着火后的持续时间。
+    FireDuration: 0
+
+  # 抗爆、爆炸和爆炸掉落。
+  Explosion:
+    # 方块抵抗爆炸破坏的能力。
+    ExplosionResilience: 30
+    # 物品爆炸时的默认压力。
+    DefaultExplosionPressure: ''
+    # 物品爆炸时是否会引燃周围。
+    DefaultExplosionIncendiary: ''
+    # 爆炸破坏该方块时是否优先保留掉落物。
+    ExplosionKeepsPickables: true
+
+  # 食物类别、营养和腐坏。
+  Food:
+    # 作为食物时的默认营养值。
+    DefaultNutritionalValue: ''
+    # 食用后引起生病的默认概率。
+    DefaultSicknessProbability: ''
+    # 食物类别。
+    FoodType: ''
+    # 开始腐坏所需的时间间隔。
+    DefaultRotPeriod: ''
+
+# 逻辑非门
+base:not_gate:
+  ClassName: NotGateBlock
+
+  Catalog:
+    DisplayOrder: 234
+
+  Appearance:
+    DefaultTextureSlot: 78
+    IsTransparent: true
+    DestructionDebrisScale: 0.5
+    DefaultIconBlockOffset: [0, 0.05, 0]
+    DefaultIconViewOffset: [-1, 1, 1]
+    DefaultIconViewScale: 1.1
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, 40, 0]
+    InHandScale: 0.5
+    InHandOffset: [0, 0.2, 0]
+    DefaultSoundMaterialName: Stone
+
+  Interaction:
+    IsPlacementTransparent: true
+    DefaultIsInteractive: true
+
+  Physics:
+    IsCollidable: false
+    IsFluidBlocker: false
+    Density: 3
+
+  Lighting:
+    DefaultShadowStrength: 1
+
+  Mining:
+    DigMethod: Hack
+    DefaultDropContent: '#'
+
+  Item:
+    CraftingId: notgate
+
+  Tool:
+    ToolLevel: 1
+
+  Combat:
+    ProjectileSpeed: 0
+
+  Explosion:
+    ExplosionResilience: 5
+
+# 逻辑与门
+base:and_gate:
+  ClassName: AndGateBlock
+
+  Catalog:
+    DisplayOrder: 235
+
+  Appearance:
+    DefaultTextureSlot: 78
+    IsTransparent: true
+    DestructionDebrisScale: 0.5
+    DefaultIconBlockOffset: [0, 0.1, 0]
+    DefaultIconViewOffset: [-1, 1, 1]
+    DefaultIconViewScale: 1.1
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, 40, 0]
+    InHandScale: 0.5
+    InHandOffset: [0, 0.2, 0]
+    DefaultSoundMaterialName: Stone
+
+  Interaction:
+    IsPlacementTransparent: true
+    DefaultIsInteractive: true
+
+  Physics:
+    IsCollidable: false
+    IsFluidBlocker: false
+    Density: 3
+
+  Lighting:
+    DefaultShadowStrength: 1
+
+  Mining:
+    DigMethod: Hack
+    DefaultDropContent: '#'
+
+  Item:
+    CraftingId: andgate
+
+  Tool:
+    ToolLevel: 1
+
+  Combat:
+    ProjectileSpeed: 0
+
+  Explosion:
+    ExplosionResilience: 5
+
+# 逻辑或门
+base:or_gate:
+  ClassName: OrGateBlock
+
+  Catalog:
+    DisplayOrder: 236
+
+  Appearance:
+    DefaultTextureSlot: 78
+    IsTransparent: true
+    DestructionDebrisScale: 0.5
+    DefaultIconBlockOffset: [0, 0.1, 0]
+    DefaultIconViewOffset: [-1, 1, 1]
+    DefaultIconViewScale: 1.1
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, 40, 0]
+    InHandScale: 0.5
+    InHandOffset: [0, 0.2, 0]
+    DefaultSoundMaterialName: Stone
+
+  Interaction:
+    IsPlacementTransparent: true
+    DefaultIsInteractive: true
+
+  Physics:
+    IsCollidable: false
+    IsFluidBlocker: false
+    Density: 3
+
+  Lighting:
+    DefaultShadowStrength: 1
+
+  Mining:
+    DigMethod: Hack
+    DefaultDropContent: '#'
+
+  Item:
+    CraftingId: orgate
+
+  Tool:
+    ToolLevel: 1
+
+  Combat:
+    ProjectileSpeed: 0
+
+  Explosion:
+    ExplosionResilience: 5
+
+# 逻辑异或门
+base:xor_gate:
+  ClassName: XorGateBlock
+
+  Catalog:
+    DisplayOrder: 237
+
+  Appearance:
+    DefaultTextureSlot: 78
+    IsTransparent: true
+    DestructionDebrisScale: 0.5
+    DefaultIconBlockOffset: [0, 0.1, 0]
+    DefaultIconViewOffset: [-1, 1, 1]
+    DefaultIconViewScale: 1.1
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, 40, 0]
+    InHandScale: 0.5
+    InHandOffset: [0, 0.2, 0]
+    DefaultSoundMaterialName: Stone
+
+  Interaction:
+    IsPlacementTransparent: true
+    DefaultIsInteractive: true
+
+  Physics:
+    IsCollidable: false
+    IsFluidBlocker: false
+    Density: 3
+
+  Lighting:
+    DefaultShadowStrength: 1
+
+  Mining:
+    DigMethod: Hack
+    DefaultDropContent: '#'
+
+  Item:
+    CraftingId: xorgate
+
+  Tool:
+    ToolLevel: 1
+
+  Combat:
+    ProjectileSpeed: 0
+
+  Explosion:
+    ExplosionResilience: 5
+
+# 逻辑与非门
+base:nand_gate:
+  ClassName: NandGateBlock
+
+  Catalog:
+    DisplayOrder: 238
+
+  Appearance:
+    DefaultTextureSlot: 78
+    IsTransparent: true
+    DestructionDebrisScale: 0.5
+    DefaultIconBlockOffset: [0, 0.05, 0]
+    DefaultIconViewOffset: [-1, 1, 1]
+    DefaultIconViewScale: 1.1
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, 40, 0]
+    InHandScale: 0.5
+    InHandOffset: [0, 0.2, 0]
+    DefaultSoundMaterialName: Stone
+
+  Interaction:
+    IsPlacementTransparent: true
+    DefaultIsInteractive: true
+
+  Physics:
+    IsCollidable: false
+    IsFluidBlocker: false
+    Density: 3
+
+  Lighting:
+    DefaultShadowStrength: 1
+
+  Mining:
+    DigMethod: Hack
+    DefaultDropContent: '#'
+
+  Item:
+    CraftingId: andgate
+
+  Tool:
+    ToolLevel: 1
+
+  Combat:
+    ProjectileSpeed: 0
+
+  Explosion:
+    ExplosionResilience: 5
+
+# 逻辑或非门
+base:nor_gate:
+  ClassName: NorGateBlock
+
+  Catalog:
+    DisplayOrder: 239
+
+  Appearance:
+    DefaultTextureSlot: 78
+    IsTransparent: true
+    DestructionDebrisScale: 0.5
+    DefaultIconBlockOffset: [0, 0.05, 0]
+    DefaultIconViewOffset: [-1, 1, 1]
+    DefaultIconViewScale: 1.1
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, 40, 0]
+    InHandScale: 0.5
+    InHandOffset: [0, 0.2, 0]
+    DefaultSoundMaterialName: Stone
+
+  Interaction:
+    IsPlacementTransparent: true
+    DefaultIsInteractive: true
+
+  Physics:
+    IsCollidable: false
+    IsFluidBlocker: false
+    Density: 3
+
+  Lighting:
+    DefaultShadowStrength: 1
+
+  Mining:
+    DigMethod: Hack
+    DefaultDropContent: '#'
+
+  Item:
+    CraftingId: orgate
+
+  Tool:
+    ToolLevel: 1
+
+  Combat:
+    ProjectileSpeed: 0
+
+  Explosion:
+    ExplosionResilience: 5
+
+# 延迟门
+base:delay_gate:
+  ClassName: DelayGateBlock
+
+  Catalog:
+    DisplayOrder: 240
+
+  Appearance:
+    DefaultTextureSlot: 78
+    IsTransparent: true
+    DestructionDebrisScale: 0.5
+    DefaultIconBlockOffset: [0, 0.1, 0]
+    DefaultIconViewOffset: [-1, 1, 1]
+    DefaultIconViewScale: 1.2
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, 40, 0]
+    InHandScale: 0.5
+    InHandOffset: [0, 0.2, 0]
+    DefaultSoundMaterialName: Stone
+
+  Interaction:
+    IsPlacementTransparent: true
+    DefaultIsInteractive: true
+
+  Physics:
+    IsCollidable: false
+    IsFluidBlocker: false
+    Density: 3
+
+  Lighting:
+    DefaultShadowStrength: 1
+
+  Mining:
+    DigMethod: Hack
+    DefaultDropContent: '#'
+
+  Item:
+    CraftingId: delaygate
+
+  Tool:
+    ToolLevel: 1
+
+  Combat:
+    ProjectileSpeed: 0
+
+  Explosion:
+    ExplosionResilience: 5
+
+# 可调延时门
+base:adjustable_delay_gate:
+  ClassName: AdjustableDelayGateBlock
+
+  Catalog:
+    DisplayOrder: 241
+
+  Appearance:
+    DefaultTextureSlot: 78
+    IsTransparent: true
+    DestructionDebrisScale: 0.5
+    DefaultIconBlockOffset: [0, 0.1, 0]
+    DefaultIconViewOffset: [-1, 1, 1]
+    DefaultIconViewScale: 1.2
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, 40, 0]
+    InHandScale: 0.5
+    InHandOffset: [0, 0.2, 0]
+    DefaultSoundMaterialName: Stone
+
+  Interaction:
+    IsPlacementTransparent: true
+    DefaultIsInteractive: true
+    IsEditable: true
+
+  Physics:
+    IsCollidable: false
+    IsFluidBlocker: false
+    Density: 3
+
+  Lighting:
+    DefaultShadowStrength: 1
+
+  Mining:
+    DigMethod: Hack
+    DefaultDropContent: '#'
+
+  Item:
+    CraftingId: adjustabledelaygate
+
+  Tool:
+    ToolLevel: 1
+
+  Combat:
+    ProjectileSpeed: 0
+
+  Explosion:
+    ExplosionResilience: 5
+
+# SR 锁存器
+base:sr_latch:
+  ClassName: SRLatchBlock
+
+  Catalog:
+    DisplayOrder: 242
+
+  Appearance:
+    DefaultTextureSlot: 78
+    IsTransparent: true
+    DestructionDebrisScale: 0.5
+    DefaultIconBlockOffset: [0, 0.05, 0]
+    DefaultIconViewOffset: [-1, 1, 1]
+    DefaultIconViewScale: 1.2
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, 40, 0]
+    InHandScale: 0.5
+    InHandOffset: [0, 0.2, 0]
+    DefaultSoundMaterialName: Stone
+
+  Interaction:
+    IsPlacementTransparent: true
+    DefaultIsInteractive: true
+
+  Physics:
+    IsCollidable: false
+    IsFluidBlocker: false
+    Density: 3
+
+  Lighting:
+    DefaultShadowStrength: 1
+
+  Mining:
+    DigMethod: Hack
+    DefaultDropContent: '#'
+
+  Item:
+    CraftingId: srlatch
+
+  Tool:
+    ToolLevel: 1
+
+  Combat:
+    ProjectileSpeed: 0
+
+  Explosion:
+    ExplosionResilience: 5
+
+# 4 位计数器
+base:counter:
+  ClassName: CounterBlock
+
+  Catalog:
+    DisplayOrder: 243
+
+  Appearance:
+    DefaultTextureSlot: 78
+    IsTransparent: true
+    DestructionDebrisScale: 0.5
+    DefaultIconBlockOffset: [0, 0.05, 0]
+    DefaultIconViewOffset: [-1, 1, 1]
+    DefaultIconViewScale: 0.9
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, 40, 0]
+    InHandScale: 0.5
+    InHandOffset: [0, 0.2, 0]
+    DefaultSoundMaterialName: Stone
+
+  Interaction:
+    IsPlacementTransparent: true
+    DefaultIsInteractive: true
+
+  Physics:
+    IsFluidBlocker: false
+    Density: 3
+
+  Lighting:
+    DefaultShadowStrength: 1
+
+  Mining:
+    DigMethod: Hack
+    DefaultDropContent: '#'
+
+  Item:
+    CraftingId: counter
+
+  Tool:
+    ToolLevel: 1
+
+  Combat:
+    ProjectileSpeed: 0
+
+  Explosion:
+    ExplosionResilience: 5
+
+# 存储器
+base:memory_bank:
+  ClassName: MemoryBankBlock
+
+  Catalog:
+    DisplayOrder: 244
+
+  Appearance:
+    DefaultTextureSlot: 78
+    IsTransparent: true
+    DestructionDebrisScale: 0.5
+    DefaultIconBlockOffset: [0, 0.05, 0]
+    DefaultIconViewOffset: [-1, 1, 1]
+    DefaultIconViewScale: 0.75
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, 40, 0]
+    InHandScale: 0.5
+    InHandOffset: [0, 0.2, 0]
+    DefaultSoundMaterialName: Stone
+
+  Interaction:
+    IsPlacementTransparent: true
+    DefaultIsInteractive: true
+    IsEditable: true
+
+  Physics:
+    IsCollidable: false
+    IsFluidBlocker: false
+    Density: 3
+
+  Lighting:
+    DefaultShadowStrength: 1
+
+  Mining:
+    DigMethod: Hack
+    DefaultDropContent: '#'
+
+  Item:
+    CraftingId: memorybank
+    IsNonDuplicable: true
+
+  Tool:
+    ToolLevel: 1
+
+  Combat:
+    ProjectileSpeed: 0
+
+  Explosion:
+    ExplosionResilience: 5
+
+# 真值表
+base:truth_table_circuit:
+  ClassName: TruthTableCircuitBlock
+
+  Catalog:
+    DisplayOrder: 245
+
+  Appearance:
+    DefaultTextureSlot: 78
+    IsTransparent: true
+    DestructionDebrisScale: 0.5
+    DefaultIconBlockOffset: [0, 0.05, 0]
+    DefaultIconViewOffset: [-1, 1, 1]
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, 40, 0]
+    InHandScale: 0.5
+    InHandOffset: [0, 0.2, 0]
+    DefaultSoundMaterialName: Stone
+
+  Interaction:
+    IsPlacementTransparent: true
+    DefaultIsInteractive: true
+    IsEditable: true
+
+  Physics:
+    IsCollidable: false
+    IsFluidBlocker: false
+    Density: 3
+
+  Lighting:
+    DefaultShadowStrength: 1
+
+  Mining:
+    DigMethod: Hack
+    DefaultDropContent: '#'
+
+  Item:
+    CraftingId: truthtablecircuit
+    IsNonDuplicable: true
+
+  Tool:
+    ToolLevel: 1
+
+  Combat:
+    ProjectileSpeed: 0
+
+  Explosion:
+    ExplosionResilience: 5
+
+# 实时钟
+base:real_time_clock:
+  ClassName: RealTimeClockBlock
+
+  Catalog:
+    DisplayOrder: 246
+
+  Appearance:
+    DefaultTextureSlot: 78
+    IsTransparent: true
+    DestructionDebrisScale: 0.5
+    DefaultIconBlockOffset: [0, 0.05, 0]
+    DefaultIconViewOffset: [-1, 1, 1]
+    DefaultIconViewScale: 0.9
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, 40, 0]
+    InHandScale: 0.5
+    InHandOffset: [0, 0.2, 0]
+    DefaultSoundMaterialName: Stone
+
+  Interaction:
+    IsPlacementTransparent: true
+    DefaultIsInteractive: true
+
+  Physics:
+    IsCollidable: false
+    IsFluidBlocker: false
+    Density: 3
+
+  Lighting:
+    DefaultShadowStrength: 1
+
+  Mining:
+    DigMethod: Hack
+    DefaultDropContent: '#'
+
+  Item:
+    CraftingId: realtimeclock
+
+  Tool:
+    ToolLevel: 1
+
+  Combat:
+    ProjectileSpeed: 0
+
+  Explosion:
+    ExplosionResilience: 5
+
+# 随机信号发生器
+base:random_generator:
+  ClassName: RandomGeneratorBlock
+
+  Catalog:
+    DisplayOrder: 247
+
+  Appearance:
+    DefaultTextureSlot: 78
+    IsTransparent: true
+    DestructionDebrisScale: 0.5
+    DefaultIconBlockOffset: [0, 0.05, 0]
+    DefaultIconViewOffset: [-1, 1, 1]
+    DefaultIconViewScale: 1.2
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, 40, 0]
+    InHandScale: 0.5
+    InHandOffset: [0, 0.2, 0]
+    DefaultSoundMaterialName: Stone
+
+  Interaction:
+    IsPlacementTransparent: true
+    DefaultIsInteractive: true
+
+  Physics:
+    IsCollidable: false
+    IsFluidBlocker: false
+    Density: 3
+
+  Lighting:
+    DefaultShadowStrength: 1
+
+  Mining:
+    DigMethod: Hack
+    DefaultDropContent: '#'
+
+  Item:
+    CraftingId: randomgenerator
+
+  Tool:
+    ToolLevel: 1
+
+  Combat:
+    ProjectileSpeed: 0
+
+  Explosion:
+    ExplosionResilience: 5
+
+# 数模转换器
+base:digital_to_analog_converter:
+  ClassName: DigitalToAnalogConverterBlock
+
+  Catalog:
+    DisplayOrder: 248
+
+  Appearance:
+    DefaultTextureSlot: 78
+    IsTransparent: true
+    DestructionDebrisScale: 0.5
+    DefaultIconBlockOffset: [0, 0.05, 0]
+    DefaultIconViewOffset: [-1, 1, 1]
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, 40, 0]
+    InHandScale: 0.5
+    InHandOffset: [0, 0.2, 0]
+    DefaultSoundMaterialName: Stone
+
+  Interaction:
+    IsPlacementTransparent: true
+    DefaultIsInteractive: true
+
+  Physics:
+    IsCollidable: false
+    IsFluidBlocker: false
+    Density: 3
+
+  Lighting:
+    DefaultShadowStrength: 1
+
+  Mining:
+    DigMethod: Hack
+    DefaultDropContent: '#'
+
+  Item:
+    CraftingId: digitaltoanalogconverter
+
+  Tool:
+    ToolLevel: 1
+
+  Combat:
+    ProjectileSpeed: 0
+
+  Explosion:
+    ExplosionResilience: 5
+
+# 模数转换器
+base:analog_to_digital_converter:
+  ClassName: AnalogToDigitalConverterBlock
+
+  Catalog:
+    DisplayOrder: 249
+
+  Appearance:
+    DefaultTextureSlot: 78
+    IsTransparent: true
+    DestructionDebrisScale: 0.5
+    DefaultIconBlockOffset: [0, 0.05, 0]
+    DefaultIconViewOffset: [-1, 1, 1]
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, 40, 0]
+    InHandScale: 0.5
+    InHandOffset: [0, 0.2, 0]
+    DefaultSoundMaterialName: Stone
+
+  Interaction:
+    IsPlacementTransparent: true
+    DefaultIsInteractive: true
+
+  Physics:
+    IsCollidable: false
+    IsFluidBlocker: false
+    Density: 3
+
+  Lighting:
+    DefaultShadowStrength: 1
+
+  Mining:
+    DigMethod: Hack
+    DefaultDropContent: '#'
+
+  Item:
+    CraftingId: analogtodigitalconverter
+
+  Tool:
+    ToolLevel: 1
+
+  Combat:
+    ProjectileSpeed: 0
+
+  Explosion:
+    ExplosionResilience: 5
+
+# 声音发生器
+base:sound_generator:
+  ClassName: SoundGeneratorBlock
+
+  Catalog:
+    DisplayOrder: 250
+
+  Appearance:
+    DefaultTextureSlot: 78
+    IsTransparent: true
+    DestructionDebrisScale: 0.5
+    DefaultIconBlockOffset: [0, 0.05, 0]
+    DefaultIconViewOffset: [-1, 1, 1]
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, 40, 0]
+    InHandScale: 0.5
+    InHandOffset: [0, 0.2, 0]
+    DefaultSoundMaterialName: Stone
+
+  Interaction:
+    IsPlacementTransparent: true
+    DefaultIsInteractive: true
+
+  Physics:
+    IsCollidable: false
+    IsFluidBlocker: false
+    Density: 3
+
+  Lighting:
+    DefaultShadowStrength: 1
+
+  Mining:
+    DigMethod: Hack
+    DefaultDropContent: '#'
+
+  Item:
+    CraftingId: soundgenerator
+
+  Tool:
+    ToolLevel: 1
+
+  Combat:
+    ProjectileSpeed: 0
+
+  Explosion:
+    ExplosionResilience: 5
+
+# 电池
+base:battery:
+  ClassName: BatteryBlock
+
+  Catalog:
+    DisplayOrder: 251
+
+  Appearance:
+    DefaultTextureSlot: 78
+    IsTransparent: true
+    DestructionDebrisScale: 0.5
+    DefaultIconViewScale: 1.3
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, 40, 0]
+    InHandScale: 0.5
+    InHandOffset: [0, 0.2, 0]
+    DefaultSoundMaterialName: Stone
+
+  Interaction:
+    IsEditable: true
+
+  Physics:
+    IsFluidBlocker: false
+    Density: 3
+
+  Lighting:
+    DefaultShadowStrength: 12
+
+  Mining:
+    DigMethod: Hack
+    DefaultDropContent: '#'
+
+  Item:
+    CraftingId: battery
+
+  Tool:
+    ToolLevel: 1
+
+  Combat:
+    ProjectileSpeed: 0
+
+  Fire:
+    FireDuration: 20
+
+  Explosion:
+    ExplosionResilience: 10
+
+# 电灯
+base:lightbulb:
+  ClassName: LightbulbBlock
+
+  Catalog:
+    DisplayOrder: 252
+
+  Appearance:
+    DefaultTextureSlot: 78
+    IsTransparent: true
+    DestructionDebrisScale: 0.5
+    DefaultIconBlockOffset: [0, 0.05, 0]
+    DefaultIconViewOffset: [-1, 1, 1]
+    DefaultIconViewScale: 0.75
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, 40, 0]
+    InHandScale: 0.2
+    InHandOffset: [0, 0.2, 0]
+    DefaultSoundMaterialName: Glass
+
+  Interaction:
+    IsPlacementTransparent: true
+
+  Physics:
+    IsFluidBlocker: false
+    Density: 3
+
+  Lighting:
+    DefaultShadowStrength: 2
+    DefaultEmittedLightAmount: 15
+
+  Mining:
+    DigMethod: Hack
+    DefaultDropContent: '#'
+
+  Item:
+    CraftingId: lightbulb
+
+  Tool:
+    ToolLevel: 1
+
+  Combat:
+    ProjectileResilience: 0
+    ProjectileSpeed: 0
+
+  Explosion:
+    ExplosionResilience: 5
+
+# 开关
+base:switch:
+  ClassName: SwitchBlock
+
+  Catalog:
+    DisplayOrder: 253
+
+  Appearance:
+    DefaultTextureSlot: 78
+    IsTransparent: true
+    DestructionDebrisScale: 0.5
+    DefaultIconBlockOffset: [0, 0.05, 0]
+    DefaultIconViewOffset: [-1, 1, 1]
+    DefaultIconViewScale: 1.2
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, 40, 0]
+    InHandScale: 0.5
+    InHandOffset: [0, 0.2, 0]
+    DefaultSoundMaterialName: Stone
+
+  Interaction:
+    IsPlacementTransparent: true
+    DefaultIsInteractive: true
+    IsEditable: true
+
+  Physics:
+    IsCollidable: false
+    IsFluidBlocker: false
+    Density: 3
+
+  Lighting:
+    DefaultShadowStrength: 1
+
+  Mining:
+    DigMethod: Hack
+    DefaultDropContent: '#'
+
+  Item:
+    CraftingId: switch
+
+  Tool:
+    ToolLevel: 1
+
+  Combat:
+    ProjectileSpeed: 0
+
+  Explosion:
+    ExplosionResilience: 5
+
+# 按钮
+base:button:
+  ClassName: ButtonBlock
+
+  Catalog:
+    DisplayOrder: 254
+
+  Appearance:
+    DefaultTextureSlot: 78
+    IsTransparent: true
+    DestructionDebrisScale: 0.5
+    DefaultIconBlockOffset: [0, 0.05, 0]
+    DefaultIconViewOffset: [-1, 1, 1]
+    DefaultIconViewScale: 1.2
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, 40, 0]
+    InHandScale: 0.5
+    InHandOffset: [0, 0.2, 0]
+    DefaultSoundMaterialName: Stone
+
+  Interaction:
+    IsPlacementTransparent: true
+    DefaultIsInteractive: true
+    IsEditable: true
+
+  Physics:
+    IsFluidBlocker: false
+    Density: 3
+
+  Lighting:
+    DefaultShadowStrength: 1
+
+  Mining:
+    DigMethod: Hack
+    DefaultDropContent: '#'
+
+  Item:
+    CraftingId: button
+
+  Tool:
+    ToolLevel: 1
+
+  Combat:
+    ProjectileSpeed: 0
+
+  Explosion:
+    ExplosionResilience: 5
+
+# 木质压力板
+base:pressure_plate:
+  ClassName: PressurePlateBlock
+
+  Catalog:
+    DisplayOrder: 255
+
+  Appearance:
+    DefaultTextureSlot: 78
+    IsTransparent: true
+    DestructionDebrisScale: 0.5
+    DefaultIconViewScale: 0.6
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, 40, 0]
+    InHandScale: 0.3
+    InHandOffset: [0, 0.2, 0]
+    InHandRotation: [90, 0, 0]
+    DefaultSoundMaterialName: Stone
+
+  Interaction:
+    IsPlacementTransparent: true
+
+  Physics:
+    HasCollisionBehavior: true
+    IsFluidBlocker: false
+    Density: 3
+
+  Lighting:
+    DefaultShadowStrength: 1
+
+  Mining:
+    DigMethod: Hack
+
+  Item:
+    CraftingId: pressureplate
+
+  Tool:
+    ToolLevel: 1
+
+  Combat:
+    ProjectileSpeed: 0
+
+  Explosion:
+    ExplosionResilience: 20
+
+# 运动传感器
+base:motion_detector:
+  ClassName: MotionDetectorBlock
+
+  Catalog:
+    DisplayOrder: 256
+
+  Appearance:
+    DefaultTextureSlot: 78
+    IsTransparent: true
+    DestructionDebrisScale: 0.5
+    DefaultIconViewOffset: [-1, 1, 1]
+    DefaultIconViewScale: 1.2
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, 40, 0]
+    InHandScale: 0.5
+    InHandOffset: [0, 0.2, 0]
+    DefaultSoundMaterialName: Stone
+
+  Interaction:
+    IsPlacementTransparent: true
+
+  Physics:
+    IsFluidBlocker: false
+    Density: 3
+
+  Lighting:
+    DefaultShadowStrength: 1
+
+  Mining:
+    DigMethod: Hack
+    DefaultDropContent: '#'
+
+  Item:
+    CraftingId: motiondetector
+
+  Tool:
+    ToolLevel: 1
+
+  Combat:
+    ProjectileSpeed: 0
+
+  Explosion:
+    ExplosionResilience: 5
+
+# 活塞
+base:piston:
+  ClassName: PistonBlock
+
+  Catalog:
+    DisplayOrder: 257
+
+  Appearance:
+    DefaultTextureSlot: 170
+    IsTransparent: true
+    DefaultIconViewOffset: [-1, 1, -1]
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, 130, 0]
+    InHandScale: 0.3
+    InHandOffset: [0, 0.12, 0]
+    InHandRotation: [0, 0, 45]
+    DefaultSoundMaterialName: Metal
+
+  Interaction:
+    Behaviors: PistonBlockBehavior
+    IsEditable: true
+
+  Physics:
+    Density: 3
+
+  Lighting:
+    DefaultShadowStrength: 12
+
+  Mining:
+    DigMethod: Quarry
+    DigResilience: 4
+    DefaultDropContent: '#'
+
+  Item:
+    CraftingId: piston
+
+  Tool:
+    ToolLevel: 1
+
+  Combat:
+    ProjectileSpeed: 0
+
+  Explosion:
+    ExplosionResilience: 20
+
+# 活塞头
+base:piston_head:
+  ClassName: PistonHeadBlock
+
+  Catalog:
+    DisplayOrder: 258
+    DefaultCreativeData: -1
+
+  Appearance:
+    DefaultTextureSlot: 186
+    IsTransparent: true
+    DefaultIconViewOffset: [-1, 1, -1]
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, 40, 0]
+    InHandScale: 0.3
+    InHandOffset: [0, 0.12, 0]
+    InHandRotation: [0, 0, 45]
+    DefaultSoundMaterialName: Wood
+
+  Interaction:
+    Behaviors: PistonBlockBehavior
+
+  Physics:
+    Density: 3
+
+  Lighting:
+    DefaultShadowStrength: 3
+
+  Mining:
+    DigMethod: Quarry
+    DigResilience: 4
+
+  Item:
+    CraftingId: pistonhead
+
+  Tool:
+    ToolLevel: 1
+
+  Combat:
+    ProjectileSpeed: 0
+
+  Explosion:
+    ExplosionResilience: 20
+
+# 穿线木板
+base:wire_through_planks:
+  ClassName: WireThroughPlanksBlock
+
+  Catalog:
+    DisplayOrder: 259
+
+  Appearance:
+    DefaultTextureSlot: 4
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, 40, 0]
+    InHandScale: 0.3
+    InHandOffset: [0, 0.12, 0]
+    InHandRotation: [0, 0, 45]
+    DefaultSoundMaterialName: Wood
+
+  Interaction:
+    SleepSuitability: 0.5
+
+  Physics:
+    Density: 0.5
+
+  Lighting:
+    DefaultShadowStrength: 15
+    ObjectShadowStrength: 1
+
+  Mining:
+    DigMethod: Hack
+    DigResilience: 5
+    DefaultDropContent: '#'
+
+  Item:
+    CraftingId: wirethroughplanks
+
+  Tool:
+    ToolLevel: 1
+
+  Combat:
+    ProjectileSpeed: 0
+    ProjectileStickProbability: 0.95
+
+  Fire:
+    FuelHeatLevel: 1
+    FuelFireDuration: 5
+    FireDuration: 20
+
+  Explosion:
+    ExplosionResilience: 10
+
+# 穿线花岗岩
+base:wire_through_stone:
+  ClassName: WireThroughStoneBlock
+
+  Catalog:
+    DisplayOrder: 260
+
+  Appearance:
+    DefaultTextureSlot: 1
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, 40, 0]
+    InHandScale: 0.3
+    InHandOffset: [0, 0.12, 0]
+    InHandRotation: [0, 0, 45]
+    DefaultSoundMaterialName: Stone
+
+  Physics:
+    Density: 3
+
+  Lighting:
+    DefaultShadowStrength: 15
+    ObjectShadowStrength: 1
+
+  Mining:
+    DigMethod: Quarry
+    DigResilience: 14
+    DefaultDropContent: '#'
+
+  Item:
+    CraftingId: wirethroughstone
+
+  Tool:
+    ToolLevel: 1
+
+  Combat:
+    ProjectileSpeed: 0
+
+  Explosion:
+    ExplosionResilience: 80
+
+# 穿线红砖块
+base:wire_through_bricks:
+  ClassName: WireThroughBricksBlock
+
+  Catalog:
+    DisplayOrder: 261
+
+  Appearance:
+    DefaultTextureSlot: 1
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, 40, 0]
+    InHandScale: 0.3
+    InHandOffset: [0, 0.12, 0]
+    InHandRotation: [0, 0, 45]
+    DefaultSoundMaterialName: Stone
+
+  Physics:
+    Density: 3
+
+  Lighting:
+    DefaultShadowStrength: 15
+    ObjectShadowStrength: 1
+
+  Mining:
+    DigMethod: Quarry
+    DigResilience: 14
+    DefaultDropContent: '#'
+
+  Item:
+    CraftingId: wirethroughbricks
+
+  Tool:
+    ToolLevel: 1
+
+  Combat:
+    ProjectileSpeed: 0
+
+  Explosion:
+    ExplosionResilience: 80
+
+# 穿线锗块
+base:wire_through_semiconductor:
+  ClassName: WireThroughSemiconductorBlock
+
+  Catalog:
+    DisplayOrder: 262
+
+  Appearance:
+    DefaultTextureSlot: 78
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, 40, 0]
+    InHandScale: 0.3
+    InHandOffset: [0, 0.12, 0]
+    InHandRotation: [0, 0, 45]
+    DefaultSoundMaterialName: Stone
+
+  Physics:
+    Density: 3
+
+  Lighting:
+    DefaultShadowStrength: 15
+    ObjectShadowStrength: 1
+
+  Mining:
+    DigMethod: Hack
+    DigResilience: 5
+    DefaultDropContent: '#'
+
+  Item:
+    CraftingId: wirethroughsemiconductor
+
+  Tool:
+    ToolLevel: 1
+
+  Combat:
+    ProjectileSpeed: 0
+
+  Explosion:
+    ExplosionResilience: 20
+
+# 穿线圆石
+base:wire_through_cobblestone:
+  ClassName: WireThroughCobblestoneBlock
+
+  Catalog:
+    DisplayOrder: 263
+
+  Appearance:
+    DefaultTextureSlot: 78
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, 40, 0]
+    InHandScale: 0.3
+    InHandOffset: [0, 0.12, 0]
+    InHandRotation: [0, 0, 45]
+    DefaultSoundMaterialName: Stone
+
+  Physics:
+    Density: 3
+
+  Lighting:
+    DefaultShadowStrength: 15
+    ObjectShadowStrength: 1
+
+  Mining:
+    DigMethod: Quarry
+    DigResilience: 14
+    DefaultDropContent: '#'
+
+  Item:
+    CraftingId: wirethroughcobblestone
+
+  Tool:
+    ToolLevel: 1
+
+  Combat:
+    ProjectileSpeed: 0
+
+  Explosion:
+    ExplosionResilience: 80
+
+# LED 灯
+base:led:
+  ClassName: LedBlock
+
+  Catalog:
+    DisplayOrder: 264
+
+  Appearance:
+    DefaultTextureSlot: 78
+    IsTransparent: true
+    DestructionDebrisScale: 0.5
+    DefaultIconBlockOffset: [0, 0.05, 0]
+    DefaultIconViewOffset: [-1, 1, 1]
+    DefaultIconViewScale: 1.2
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, 40, 0]
+    InHandScale: 0.5
+    InHandOffset: [0, 0.2, 0]
+    DefaultSoundMaterialName: Stone
+
+  Interaction:
+    IsPlacementTransparent: true
+
+  Physics:
+    IsFluidBlocker: false
+    Density: 3
+
+  Lighting:
+    DefaultShadowStrength: 1
+
+  Mining:
+    DigMethod: Hack
+    DefaultDropContent: '#'
+
+  Item:
+    CraftingId: led
+
+  Tool:
+    ToolLevel: 1
+
+  Combat:
+    ProjectileSpeed: 0
+
+  Explosion:
+    ExplosionResilience: 5
+
+# 4-LED 灯
+base:four_led:
+  ClassName: FourLedBlock
+
+  Catalog:
+    DisplayOrder: 265
+
+  Appearance:
+    DefaultTextureSlot: 78
+    IsTransparent: true
+    DestructionDebrisScale: 0.5
+    DefaultIconBlockOffset: [0, 0.05, 0]
+    DefaultIconViewOffset: [-1, 1, 1]
+    DefaultIconViewScale: 0.65
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, 40, 0]
+    InHandScale: 0.3
+    InHandOffset: [0, 0.2, 0]
+    DefaultSoundMaterialName: Stone
+
+  Interaction:
+    IsPlacementTransparent: true
+
+  Physics:
+    IsFluidBlocker: false
+    Density: 3
+
+  Lighting:
+    DefaultShadowStrength: 1
+
+  Mining:
+    DigMethod: Hack
+    DefaultDropContent: '#'
+
+  Item:
+    CraftingId: fourled
+
+  Tool:
+    ToolLevel: 1
+
+  Combat:
+    ProjectileSpeed: 0
+
+  Explosion:
+    ExplosionResilience: 5
+
+# 7 段显示器
+base:seven_segment_display:
+  ClassName: SevenSegmentDisplayBlock
+
+  Catalog:
+    DisplayOrder: 266
+
+  Appearance:
+    DefaultTextureSlot: 78
+    IsTransparent: true
+    DestructionDebrisScale: 0.5
+    DefaultIconBlockOffset: [0, 0.05, 0]
+    DefaultIconViewOffset: [-1, 1, 1]
+    DefaultIconViewScale: 0.65
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, 40, 0]
+    InHandScale: 0.3
+    InHandOffset: [0, 0.2, 0]
+    DefaultSoundMaterialName: Stone
+
+  Interaction:
+    IsPlacementTransparent: true
+
+  Physics:
+    IsFluidBlocker: false
+    Density: 3
+
+  Lighting:
+    DefaultShadowStrength: 1
+
+  Mining:
+    DigMethod: Hack
+    DefaultDropContent: '#'
+
+  Item:
+    CraftingId: sevensegmentdisplay
+
+  Tool:
+    ToolLevel: 1
+
+  Combat:
+    ProjectileSpeed: 0
+
+  Explosion:
+    ExplosionResilience: 5
+
+# 彩色 LED 灯
+base:multicolored_led:
+  ClassName: MulticoloredLedBlock
+
+  Catalog:
+    DisplayOrder: 267
+
+  Appearance:
+    DefaultTextureSlot: 78
+    IsTransparent: true
+    DestructionDebrisScale: 0.5
+    DefaultIconBlockOffset: [0, 0.05, 0]
+    DefaultIconViewOffset: [-1, 1, 1]
+    DefaultIconViewScale: 1.2
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, 40, 0]
+    InHandScale: 0.5
+    InHandOffset: [0, 0.2, 0]
+    DefaultSoundMaterialName: Stone
+
+  Interaction:
+    IsPlacementTransparent: true
+
+  Physics:
+    IsFluidBlocker: false
+    Density: 3
+
+  Lighting:
+    DefaultShadowStrength: 1
+
+  Mining:
+    DigMethod: Hack
+    DefaultDropContent: '#'
+
+  Item:
+    CraftingId: multicoloredled
+
+  Tool:
+    ToolLevel: 1
+
+  Combat:
+    ProjectileSpeed: 0
+
+  Explosion:
+    ExplosionResilience: 5
+
+# 1 面 LED 灯
+base:one_led:
+  ClassName: OneLedBlock
+
+  Catalog:
+    DisplayOrder: 268
+
+  Appearance:
+    DefaultTextureSlot: 78
+    IsTransparent: true
+    DestructionDebrisScale: 0.5
+    DefaultIconBlockOffset: [0, 0.05, 0]
+    DefaultIconViewOffset: [-1, 1, 1]
+    DefaultIconViewScale: 0.65
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, 40, 0]
+    InHandScale: 0.3
+    InHandOffset: [0, 0.2, 0]
+    DefaultSoundMaterialName: Stone
+
+  Interaction:
+    IsPlacementTransparent: true
+
+  Physics:
+    IsFluidBlocker: false
+    Density: 3
+
+  Lighting:
+    DefaultShadowStrength: 1
+
+  Mining:
+    DigMethod: Hack
+    DefaultDropContent: '#'
+
+  Item:
+    CraftingId: oneled
+
+  Tool:
+    ToolLevel: 1
+
+  Combat:
+    ProjectileSpeed: 0
+
+  Explosion:
+    ExplosionResilience: 5
+
+# 光敏二极管
+base:photodiode:
+  ClassName: PhotodiodeBlock
+
+  Catalog:
+    DisplayOrder: 269
+
+  Appearance:
+    DefaultTextureSlot: 78
+    IsTransparent: true
+    DestructionDebrisScale: 0.5
+    DefaultIconViewOffset: [-1, 1, 1]
+    DefaultIconViewScale: 1.2
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, 40, 0]
+    InHandScale: 0.5
+    InHandOffset: [0, 0.2, 0]
+    DefaultSoundMaterialName: Stone
+
+  Interaction:
+    IsPlacementTransparent: true
+
+  Physics:
+    IsFluidBlocker: false
+    Density: 3
+
+  Lighting:
+    DefaultShadowStrength: 1
+
+  Mining:
+    DigMethod: Hack
+    DefaultDropContent: '#'
+
+  Item:
+    CraftingId: photodiode
+
+  Tool:
+    ToolLevel: 1
+
+  Combat:
+    ProjectileSpeed: 0
+
+  Explosion:
+    ExplosionResilience: 5
+
+# 靶子
+base:target:
+  ClassName: TargetBlock
+
+  Catalog:
+    DisplayOrder: 270
+
+  Appearance:
+    DefaultTextureSlot: 128
+    IsTransparent: true
+    DefaultIconViewOffset: [0, 0, 1]
+    DefaultIconViewScale: 0.75
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, -70, 0]
+    InHandScale: 0.4
+    InHandOffset: [0, 0.12, 0]
+    DefaultSoundMaterialName: Wood
+
+  Interaction:
+    IsPlacementTransparent: true
+
+  Physics:
+    IsFluidBlocker: false
+    Density: 0.5
+
+  Lighting:
+    DefaultShadowStrength: 1
+
+  Mining:
+    DigMethod: Hack
+    DefaultDropContent: '#'
+
+  Item:
+    CraftingId: target
+
+  Tool:
+    ToolLevel: 1
+
+  Combat:
+    ProjectileSpeed: 0
+    ProjectileStickProbability: 1
+
+  Fire:
+    FireDuration: 6
+
+  Explosion:
+    ExplosionResilience: 5
+
+# 电子雷管
+base:detonator:
+  ClassName: DetonatorBlock
+
+  Catalog:
+    DisplayOrder: 271
+
+  Appearance:
+    DefaultTextureSlot: 183
+    IsTransparent: true
+    DestructionDebrisScale: 0.5
+    DefaultIconBlockOffset: [0, 0, 0.1]
+    DefaultIconViewOffset: [-1, 1, 1]
+    DefaultIconViewScale: 0.6
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, 40, 0]
+    InHandScale: 0.3
+    InHandOffset: [0, 0.2, 0]
+    DefaultSoundMaterialName: Stone
+
+  Interaction:
+    Behaviors: 'ExplosivesBlockBehavior, ImpactExplosivesBlockBehavior'
+    IsPlacementTransparent: true
+
+  Physics:
+    IsFluidBlocker: false
+    Density: 3
+
+  Lighting:
+    DefaultShadowStrength: 1
+
+  Mining:
+    DigMethod: Hack
+    DefaultDropContent: '#'
+
+  Item:
+    CraftingId: detonator
+
+  Tool:
+    ToolLevel: 1
+
+  Combat:
+    ProjectileSpeed: 0
+
+  Fire:
+    FireDuration: 5
+
+  Explosion:
+    DefaultExplosionPressure: 10

@@ -78,7 +78,7 @@ graph TB
 │   ├── Textures/            # 纹理资源
 │   ├── Widgets/             # 界面控件布局
 │   │
-│   ├── BlocksData.txt       # 方块表
+│   ├── Blocks/             # 按用途分类的内置方块 YAML 定义
 │   ├── Clothes.xml          # 衣物数据
 │   ├── Clothes.xsd          # 衣物数据的架构定义
 │   ├── CraftingRecipes.xml  # 合成表
@@ -280,11 +280,13 @@ sequenceDiagram
 
 | 数据类型 | 游戏内文件 | 模组内文件 | 合并方式 |
 |----------|------------|------------|----------|
-| 方块表 | `BlocksData.txt` | `*.csv` | 追加新方块、类名相同时修改属性 |
+| 方块表 | `Blocks/*.yml` | `*.csv` | 内置方块默认分类取自文件名，既有模组按类名追加或覆盖方块属性 |
 | 衣物表 | `Clothes.xml` | `*.clo` | 按 Index 匹配，支持 `New-` 前缀修改多个属性、`Remove` 删除元素 |
 | 合成表 | `CraftingRecipes.xml` | `*.cr` | 追加新合成配方，支持 `New-` 前缀修改单个属性、`Remove` 删除元素（需要其他每个属性都相同） |
 | 数据库 | `Database.xml` | `*.xdb` | 追加新数据，按 Guid 匹配，支持 `New-` 前缀修改单个属性、`Remove` 删除元素 |
 | 语言字符串 | `Lang/*.json` | 同左 | 追加新字符串，覆盖同路径字符串 |
+
+内置方块的文件命名、默认值和字段约定见 [方块资源 README](../Game/Survivalcraft/Content/Assets/Blocks/README.md)。
 
 ### ModLoader 钩子系统
 

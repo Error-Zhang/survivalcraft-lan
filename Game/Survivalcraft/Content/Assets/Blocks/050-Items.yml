@@ -1,0 +1,2854 @@
+# 文件名前三位数字决定分类顺序，连字符后的名称是默认分类。其他省略字段沿用类默认值。
+# 红砖
+base:brick:
+  # 游戏里负责此方块行为的 C# 类名。
+  ClassName: BrickBlock
+
+  # 物品栏显示与分类。
+  Catalog:
+    # 默认显示名，留空时由方块类和语言资源决定。
+    DefaultDisplayName: ''
+    # 在创造模式物品栏中的排序值。
+    DisplayOrder: 104
+    # 创造模式默认物品的方块数据值。
+    DefaultCreativeData: 0
+
+  # 贴图、图标、手持姿态与声音。
+  Appearance:
+    # 默认使用的方块图集槽位编号。
+    DefaultTextureSlot: 195
+    # 是否按透明方块处理。
+    IsTransparent: false
+    # 相邻位置是同类方块时是否仍生成接触面。
+    GenerateFacesForSameNeighbors: false
+    # 破坏此方块时的碎屑粒子缩放倍数。
+    DestructionDebrisScale: 1
+    # 图标中方块模型的位置偏移，顺序为 X、Y、Z。
+    DefaultIconBlockOffset: [0, 0, 0]
+    # 物品图标观察位置的偏移，顺序为 X、Y、Z。
+    DefaultIconViewOffset: [1, 1, 1]
+    # 物品图标的显示缩放倍数。
+    DefaultIconViewScale: 1
+    # 第一人称手持模型的缩放倍数。
+    FirstPersonScale: 0.4
+    # 第一人称手持模型的位置偏移。
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    # 第一人称手持模型的旋转角度。
+    FirstPersonRotation: [0, 40, 0]
+    # 角色手部模型中的物品缩放倍数。
+    InHandScale: 0.3
+    # 角色手部模型中的物品位置偏移。
+    InHandOffset: [-0.02, 0, 0]
+    # 角色手部模型中的物品旋转角度。
+    InHandRotation: [0, 90, 90]
+    # 用于匹配声音的材质名称。
+    DefaultSoundMaterialName: ''
+
+  # 方块行为、放置和交互。
+  Interaction:
+    # 此方块附带的行为子系统名称列表。
+    Behaviors: ThrowableBlockBehavior
+    # 是否可以作为方块放置到世界中。
+    IsPlaceable: false
+    # 放置方块时的射线是否可以穿过。
+    IsPlacementTransparent: false
+    # 默认是否可以交互。
+    DefaultIsInteractive: false
+    # 是否支持在游戏中编辑方块数据。
+    IsEditable: false
+    # 是否可被拾取逻辑直接收集。
+    IsGatherable: false
+    # 在此方块上睡觉的适宜度。
+    SleepSuitability: 0
+
+  # 碰撞、流体和运动。
+  Physics:
+    # 是否参与实体碰撞。
+    IsCollidable: true
+    # 碰撞时是否需要触发方块行为。
+    HasCollisionBehavior: false
+    # 实体卡在该方块内时是否具有致死效果。
+    KillsWhenStuck: false
+    # 是否阻挡流体流动。
+    IsFluidBlocker: true
+    # 方块的摩擦系数。
+    FrictionFactor: 1
+    # 方块密度，用于相关物理计算。
+    Density: 3
+    # 是否阻止角色遇到此方块时自动跳跃。
+    NoAutoJump: false
+    # 是否禁用越过此方块时的平滑抬升。
+    NoSmoothRise: false
+
+  # 光照、发光与阴影。
+  Lighting:
+    # 方块投射阴影的强度。
+    DefaultShadowStrength: 15
+    # 光通过该方块时的额外衰减。
+    LightAttenuation: 0
+    # 方块默认发出的光照等级。
+    DefaultEmittedLightAmount: 0
+    # 方块对地表物体阴影的强度系数。
+    ObjectShadowStrength: 0
+
+  # 挖掘方式、工具要求和掉落。
+  Mining:
+    # 挖掘射线是否可以穿过。
+    IsDiggingTransparent: false
+    # 挖掘方法，决定使用铲掘、采石或砍伐等工具能力。
+    DigMethod: ''
+    # 方块的挖掘抗性。数值越高通常越难挖。
+    DigResilience: ''
+    # 获得掉落所需的最低工具等级。
+    RequiredToolLevel: 0
+    # 挖掘掉落的方块。'#' 引用自身，'#类名' 引用指定方块。
+    DefaultDropContent: ''
+    # 挖掘时的默认掉落数量。
+    DefaultDropCount: 1
+    # 挖掘时的默认经验量。
+    DefaultExperienceCount: ''
+
+  # 合成标识、堆叠和复制。
+  Item:
+    # 合成配方匹配此方块时使用的名称。
+    CraftingId: brick
+    # 一个物品格内的最大堆叠数量。
+    MaxStacking: 40
+    # 是否禁止通过复制方块功能获得。
+    IsNonDuplicable: false
+
+  # 工具能力和耐久。
+  Tool:
+    # 作为工具铲掘时的效率。
+    ShovelPower: 1
+    # 作为工具采石时的效率。
+    QuarryPower: 1
+    # 作为工具砍伐时的效率。
+    HackPower: 1
+    # 用作工具时提供的工具等级。
+    ToolLevel: 1
+    # 使用该物品所需的玩家等级。
+    PlayerLevelRequired: ''
+    # 物品的最大耐久。-1 表示无耐久限制。
+    Durability: -1
+
+  # 近战和投射物属性。
+  Combat:
+    # 用作近战武器时的默认攻击力。
+    DefaultMeleePower: 2
+    # 用作近战武器时的默认命中概率。
+    DefaultMeleeHitProbability: ''
+    # 用作投射物时的默认攻击力。
+    DefaultProjectilePower: 2
+    # 物品抵抗投射碰撞损坏的能力。
+    ProjectileResilience: 1
+    # 手持此物品时是否可以瞄准。
+    IsAimable: true
+    # 用作投射物时是否可以插在命中的表面上。
+    IsStickable: false
+    # 投射物模型是否朝向飞行方向。
+    AlignToVelocity: false
+    # 用作投射物时的速度参数。
+    ProjectileSpeed: 10
+    # 投射物飞行速度的阻尼系数。
+    ProjectileDamping: 0.8
+    # 投射物尖端相对模型原点的偏移。
+    ProjectileTipOffset: 0.1
+    # 投射物命中时是否解体。
+    DisintegratesOnHit: false
+    # 投射物插入命中表面的概率。
+    ProjectileStickProbability: 0
+
+  # 热量、燃料和燃烧。
+  Fire:
+    # 用作燃料时的热量等级。
+    FuelHeatLevel: 0
+    # 用作燃料时的燃烧持续时间。
+    FuelFireDuration: 0
+    # 方块提供的默认热量。
+    DefaultHeat: ''
+    # 方块着火后的持续时间。
+    FireDuration: 0
+
+  # 抗爆、爆炸和爆炸掉落。
+  Explosion:
+    # 方块抵抗爆炸破坏的能力。
+    ExplosionResilience: ''
+    # 物品爆炸时的默认压力。
+    DefaultExplosionPressure: ''
+    # 物品爆炸时是否会引燃周围。
+    DefaultExplosionIncendiary: ''
+    # 爆炸破坏该方块时是否优先保留掉落物。
+    ExplosionKeepsPickables: ''
+
+  # 食物类别、营养和腐坏。
+  Food:
+    # 作为食物时的默认营养值。
+    DefaultNutritionalValue: ''
+    # 食用后引起生病的默认概率。
+    DefaultSicknessProbability: ''
+    # 食物类别。
+    FoodType: ''
+    # 开始腐坏所需的时间间隔。
+    DefaultRotPeriod: ''
+
+# 雪球
+base:snowball:
+  ClassName: SnowballBlock
+
+  Catalog:
+    DisplayOrder: 105
+
+  Appearance:
+    DefaultTextureSlot: 66
+    DefaultIconViewOffset: [0, 0, 1]
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, 40, 0]
+    InHandScale: 0.3
+    InHandOffset: [0, 0.12, 0]
+
+  Interaction:
+    Behaviors: ThrowableBlockBehavior
+    IsPlaceable: false
+
+  Physics:
+    Density: 0.5
+
+  Lighting:
+    DefaultShadowStrength: 15
+
+  Item:
+    CraftingId: snowball
+
+  Tool:
+    ToolLevel: 1
+
+  Combat:
+    DefaultProjectilePower: 0.1
+    IsAimable: true
+    ProjectileSpeed: 14
+    ProjectileTipOffset: 0.1
+    DisintegratesOnHit: true
+
+# 木门
+base:wooden_door:
+  ClassName: WoodenDoorBlock
+
+  Catalog:
+    DisplayOrder: 106
+
+  Appearance:
+    DefaultTextureSlot: 4
+    IsTransparent: true
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, 40, 0]
+    InHandScale: 0.5
+    InHandOffset: [0, 0.12, 0]
+    DefaultSoundMaterialName: Wood
+
+  Interaction:
+    DefaultIsInteractive: true
+
+  Physics:
+    IsFluidBlocker: false
+    Density: 0.5
+
+  Lighting:
+    DefaultShadowStrength: 12
+
+  Mining:
+    DigMethod: Hack
+    DigResilience: 5
+    DefaultDropContent: '#'
+
+  Item:
+    CraftingId: woodendoor
+
+  Tool:
+    ToolLevel: 1
+
+  Combat:
+    ProjectileSpeed: 0
+    ProjectileStickProbability: 0.95
+
+  Fire:
+    FuelHeatLevel: 1
+    FuelFireDuration: 5
+    FireDuration: 12
+
+  Explosion:
+    ExplosionResilience: 3
+
+# 铁门
+base:iron_door:
+  ClassName: IronDoorBlock
+
+  Catalog:
+    DisplayOrder: 107
+
+  Appearance:
+    DefaultTextureSlot: 82
+    IsTransparent: true
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, 40, 0]
+    InHandScale: 0.5
+    InHandOffset: [0, 0.12, 0]
+    DefaultSoundMaterialName: Metal
+
+  Interaction:
+    DefaultIsInteractive: true
+
+  Physics:
+    IsFluidBlocker: false
+    Density: 3
+
+  Lighting:
+    DefaultShadowStrength: 12
+
+  Mining:
+    DigMethod: Quarry
+    DigResilience: 14
+    DefaultDropContent: '#'
+
+  Item:
+    CraftingId: irondoor
+
+  Tool:
+    ToolLevel: 1
+
+  Combat:
+    ProjectileSpeed: 0
+
+  Explosion:
+    ExplosionResilience: 60
+
+# 铁栅门
+base:cell_door:
+  ClassName: CellDoorBlock
+
+  Catalog:
+    DisplayOrder: 108
+
+  Appearance:
+    DefaultTextureSlot: 80
+    IsTransparent: true
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, 40, 0]
+    InHandScale: 0.5
+    InHandOffset: [0, 0.12, 0]
+    DefaultSoundMaterialName: Metal
+
+  Interaction:
+    DefaultIsInteractive: true
+
+  Physics:
+    IsFluidBlocker: false
+    Density: 3
+
+  Lighting:
+    DefaultShadowStrength: 12
+
+  Mining:
+    DigMethod: Quarry
+    DigResilience: 12
+    DefaultDropContent: '#'
+
+  Item:
+    CraftingId: celldoor
+
+  Tool:
+    ToolLevel: 1
+
+  Combat:
+    ProjectileSpeed: 0
+
+  Explosion:
+    ExplosionResilience: 30
+
+# 木活板门
+base:wooden_trapdoor:
+  ClassName: WoodenTrapdoorBlock
+
+  Catalog:
+    DisplayOrder: 109
+
+  Appearance:
+    DefaultTextureSlot: 115
+    IsTransparent: true
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, 40, 0]
+    InHandScale: 0.5
+    InHandOffset: [0, 0.12, 0]
+    InHandRotation: [90, 0, 0]
+    DefaultSoundMaterialName: Wood
+
+  Interaction:
+    DefaultIsInteractive: true
+
+  Physics:
+    IsFluidBlocker: false
+    Density: 0.5
+    NoAutoJump: true
+
+  Lighting:
+    DefaultShadowStrength: 12
+
+  Mining:
+    DigMethod: Hack
+    DigResilience: 5
+    DefaultDropContent: '#'
+
+  Item:
+    CraftingId: woodentrapdoor
+
+  Tool:
+    ToolLevel: 1
+
+  Combat:
+    ProjectileSpeed: 0
+
+  Fire:
+    FuelHeatLevel: 1
+    FuelFireDuration: 5
+    FireDuration: 12
+
+  Explosion:
+    ExplosionResilience: 2
+
+# 铁活板门
+base:cell_trapdoor:
+  ClassName: CellTrapdoorBlock
+
+  Catalog:
+    DisplayOrder: 110
+
+  Appearance:
+    DefaultTextureSlot: 114
+    IsTransparent: true
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, 40, 0]
+    InHandScale: 0.5
+    InHandOffset: [0, 0.12, 0]
+    InHandRotation: [90, 0, 0]
+    DefaultSoundMaterialName: Metal
+
+  Interaction:
+    DefaultIsInteractive: true
+
+  Physics:
+    IsFluidBlocker: false
+    Density: 3
+    NoAutoJump: true
+
+  Lighting:
+    DefaultShadowStrength: 12
+
+  Mining:
+    DigMethod: Quarry
+    DigResilience: 10
+    DefaultDropContent: '#'
+
+  Item:
+    CraftingId: celltrapdoor
+
+  Tool:
+    ToolLevel: 1
+
+  Combat:
+    ProjectileSpeed: 0
+
+  Fire:
+    FuelHeatLevel: 1
+
+  Explosion:
+    ExplosionResilience: 10
+
+# 木梯子
+base:wooden_ladder:
+  ClassName: WoodenLadderBlock
+
+  Catalog:
+    DisplayOrder: 111
+
+  Appearance:
+    DefaultTextureSlot: 47
+    IsTransparent: true
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, 40, 0]
+    InHandScale: 0.5
+    InHandOffset: [0, 0.12, 0]
+    DefaultSoundMaterialName: Wood
+
+  Interaction:
+    IsPlacementTransparent: true
+
+  Physics:
+    IsFluidBlocker: false
+    Density: 0.5
+
+  Mining:
+    DigMethod: Hack
+    DigResilience: 4
+    DefaultDropContent: '#'
+
+  Item:
+    CraftingId: woodenladder
+
+  Tool:
+    ToolLevel: 1
+
+  Combat:
+    ProjectileSpeed: 0
+
+  Fire:
+    FuelHeatLevel: 1
+    FuelFireDuration: 5
+    FireDuration: 12
+
+  Explosion:
+    ExplosionResilience: 2
+
+# 铁梯子
+base:iron_ladder:
+  ClassName: IronLadderBlock
+
+  Catalog:
+    DisplayOrder: 112
+
+  Appearance:
+    DefaultTextureSlot: 63
+    IsTransparent: true
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, 40, 0]
+    InHandScale: 0.5
+    InHandOffset: [0, 0.12, 0]
+    DefaultSoundMaterialName: Metal
+
+  Interaction:
+    IsPlacementTransparent: true
+
+  Physics:
+    IsFluidBlocker: false
+    Density: 3
+
+  Mining:
+    DigMethod: Quarry
+    DigResilience: 10
+    DefaultDropContent: '#'
+
+  Item:
+    CraftingId: ironladder
+
+  Tool:
+    ToolLevel: 1
+
+  Combat:
+    ProjectileSpeed: 0
+
+  Explosion:
+    ExplosionResilience: 30
+
+# 柳条灯
+base:wicker_lamp:
+  ClassName: WickerLampBlock
+
+  Catalog:
+    DisplayOrder: 113
+
+  Appearance:
+    DefaultTextureSlot: 212
+    IsTransparent: true
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, 40, 0]
+    InHandScale: 0.3
+    InHandOffset: [0, 0.12, 0]
+    InHandRotation: [0, 0, 45]
+    DefaultSoundMaterialName: Wood
+
+  Physics:
+    IsFluidBlocker: false
+    Density: 0.5
+
+  Lighting:
+    DefaultShadowStrength: -99
+    DefaultEmittedLightAmount: 15
+
+  Mining:
+    DigMethod: Hack
+    DigResilience: 4
+    DefaultDropContent: '#'
+
+  Item:
+    CraftingId: wickerlamp
+
+  Tool:
+    ToolLevel: 1
+
+  Combat:
+    ProjectileResilience: 0.75
+    ProjectileSpeed: 0
+
+  Fire:
+    FuelHeatLevel: 1
+    FuelFireDuration: 5
+    FireDuration: 12
+
+  Explosion:
+    ExplosionResilience: 2
+
+# 火把
+base:torch:
+  ClassName: TorchBlock
+
+  Catalog:
+    DisplayOrder: 114
+
+  Appearance:
+    DefaultTextureSlot: 215
+    IsTransparent: true
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, 40, 0]
+    InHandScale: 0.5
+    InHandOffset: [0, 0.12, 0]
+    DefaultSoundMaterialName: Wood
+
+  Interaction:
+    IsPlacementTransparent: true
+
+  Physics:
+    IsCollidable: false
+    IsFluidBlocker: false
+    Density: 0.5
+
+  Lighting:
+    DefaultShadowStrength: -99
+    DefaultEmittedLightAmount: 15
+
+  Mining:
+    DigMethod: Hack
+    DefaultDropContent: '#'
+
+  Item:
+    CraftingId: torch
+
+  Tool:
+    ToolLevel: 1
+
+  Combat:
+    ProjectileResilience: 0
+    ProjectileSpeed: 0
+
+  Explosion:
+    ExplosionResilience: 5
+
+# 木棍
+base:stick:
+  ClassName: StickBlock
+
+  Catalog:
+    DisplayOrder: 115
+
+  Appearance:
+    DefaultTextureSlot: 211
+    DefaultIconViewOffset: [-1, 0.5, 0]
+    DefaultIconViewScale: 0.85
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, 40, 0]
+    InHandScale: 0.5
+    InHandOffset: [0, 0.2, 0]
+
+  Interaction:
+    IsPlaceable: false
+    IsPlacementTransparent: true
+
+  Physics:
+    IsFluidBlocker: false
+    Density: 0.5
+
+  Lighting:
+    DefaultShadowStrength: 15
+
+  Item:
+    CraftingId: stick
+
+  Tool:
+    ShovelPower: 1.5
+    QuarryPower: 1.5
+    HackPower: 1.5
+    ToolLevel: 1
+
+  Combat:
+    DefaultMeleePower: 1.5
+    ProjectileSpeed: 0
+
+  Fire:
+    FuelHeatLevel: 1
+    FuelFireDuration: 5
+
+# 铁锭
+base:iron_ingot:
+  ClassName: IronIngotBlock
+
+  Catalog:
+    DisplayOrder: 116
+
+  Appearance:
+    DefaultTextureSlot: 196
+    DefaultIconViewScale: 0.85
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, 40, 0]
+    InHandScale: 0.3
+    InHandOffset: [0, 0.2, 0]
+    InHandRotation: [60, 0, 0]
+
+  Interaction:
+    IsPlaceable: false
+
+  Physics:
+    Density: 3
+
+  Lighting:
+    DefaultShadowStrength: 15
+
+  Item:
+    CraftingId: ironingot
+
+  Tool:
+    ToolLevel: 1
+
+  Combat:
+    DefaultProjectilePower: 2
+    ProjectileSpeed: 0
+
+# 铜锭
+base:copper_ingot:
+  ClassName: CopperIngotBlock
+
+  Catalog:
+    DisplayOrder: 117
+
+  Appearance:
+    DefaultTextureSlot: 197
+    DefaultIconViewScale: 0.85
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, 40, 0]
+    InHandScale: 0.3
+    InHandOffset: [0, 0.2, 0]
+    InHandRotation: [60, 0, 0]
+
+  Interaction:
+    IsPlaceable: false
+
+  Physics:
+    Density: 3
+
+  Lighting:
+    DefaultShadowStrength: 15
+
+  Item:
+    CraftingId: copperingot
+
+  Tool:
+    ToolLevel: 1
+
+  Combat:
+    DefaultProjectilePower: 2
+    ProjectileSpeed: 0
+
+# 铁棍
+base:rod:
+  ClassName: RodBlock
+
+  Catalog:
+    DisplayOrder: 118
+
+  Appearance:
+    DefaultTextureSlot: 227
+    DefaultIconViewOffset: [-1, 0.5, 0]
+    DefaultIconViewScale: 0.85
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, 40, 0]
+    InHandScale: 0.5
+    InHandOffset: [0, 0.2, 0]
+
+  Interaction:
+    IsPlaceable: false
+    IsPlacementTransparent: true
+
+  Physics:
+    IsFluidBlocker: false
+    Density: 3
+
+  Lighting:
+    DefaultShadowStrength: 15
+
+  Item:
+    CraftingId: rod
+
+  Tool:
+    ToolLevel: 1
+
+  Combat:
+    DefaultMeleePower: 2
+    ProjectileSpeed: 0
+
+# 工作台
+base:crafting_table:
+  ClassName: CraftingTableBlock
+
+  Catalog:
+    DisplayOrder: 119
+
+  Appearance:
+    DefaultTextureSlot: 4
+    IsTransparent: true
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, 40, 0]
+    InHandScale: 0.5
+    InHandOffset: [0, 0.1, -0.26]
+    InHandRotation: [0, 45, 0]
+    DefaultSoundMaterialName: Wood
+
+  Interaction:
+    DefaultIsInteractive: true
+    SleepSuitability: 0.5
+
+  Physics:
+    IsFluidBlocker: false
+    Density: 0.5
+
+  Lighting:
+    DefaultShadowStrength: 12
+    ObjectShadowStrength: 1
+
+  Mining:
+    DigMethod: Hack
+    DigResilience: 5
+    DefaultDropContent: '#'
+
+  Item:
+    CraftingId: craftingtable
+    MaxStacking: 1
+
+  Tool:
+    ToolLevel: 1
+
+  Combat:
+    ProjectileSpeed: 0
+
+  Fire:
+    FuelHeatLevel: 1
+    FuelFireDuration: 5
+    FireDuration: 20
+
+  Explosion:
+    ExplosionResilience: 5
+
+# 熔炉
+base:furnace:
+  ClassName: FurnaceBlock
+
+  Catalog:
+    DisplayOrder: 120
+
+  Appearance:
+    DefaultTextureSlot: 16
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, 40, 0]
+    InHandScale: 0.3
+    InHandOffset: [0, 0.12, 0]
+    InHandRotation: [0, 0, 45]
+    DefaultSoundMaterialName: Stone
+
+  Interaction:
+    DefaultIsInteractive: true
+
+  Physics:
+    IsFluidBlocker: false
+    Density: 3
+
+  Lighting:
+    DefaultShadowStrength: 15
+    ObjectShadowStrength: 1
+
+  Mining:
+    DigMethod: Quarry
+    DigResilience: 10
+    DefaultDropContent: '#'
+
+  Item:
+    CraftingId: furnace
+    MaxStacking: 1
+
+  Tool:
+    ToolLevel: 1
+
+  Combat:
+    ProjectileSpeed: 0
+
+  Explosion:
+    ExplosionResilience: 10
+
+# 熔炉
+base:lit_furnace:
+  ClassName: LitFurnaceBlock
+
+  Catalog:
+    DisplayOrder: 121
+    DefaultCreativeData: -1
+
+  Appearance:
+    DefaultTextureSlot: 16
+    IsTransparent: true
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, 40, 0]
+    InHandScale: 0.3
+    InHandOffset: [0, 0.12, 0]
+    InHandRotation: [0, 0, 45]
+    DefaultSoundMaterialName: Stone
+
+  Interaction:
+    DefaultIsInteractive: true
+
+  Physics:
+    IsFluidBlocker: false
+    Density: 3
+
+  Lighting:
+    DefaultShadowStrength: -99
+    DefaultEmittedLightAmount: 13
+    ObjectShadowStrength: 1
+
+  Mining:
+    DigMethod: Quarry
+    DigResilience: 10
+    DefaultDropContent: '#FurnaceBlock'
+
+  Item:
+    CraftingId: furnace
+    MaxStacking: 1
+
+  Tool:
+    ToolLevel: 1
+
+  Combat:
+    ProjectileSpeed: 0
+
+  Fire:
+    DefaultHeat: 0.5
+
+  Explosion:
+    ExplosionResilience: 10
+
+# 箱子
+base:chest:
+  ClassName: ChestBlock
+
+  Catalog:
+    DisplayOrder: 122
+
+  Appearance:
+    DefaultTextureSlot: 4
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, 40, 0]
+    InHandScale: 0.3
+    InHandOffset: [0, 0.12, 0]
+    InHandRotation: [0, 0, 45]
+    DefaultSoundMaterialName: Wood
+
+  Interaction:
+    DefaultIsInteractive: true
+    SleepSuitability: 0.5
+
+  Physics:
+    Density: 0.5
+
+  Lighting:
+    DefaultShadowStrength: 15
+    ObjectShadowStrength: 1
+
+  Mining:
+    DigMethod: Hack
+    DigResilience: 5
+    DefaultDropContent: '#'
+
+  Item:
+    CraftingId: chest
+    MaxStacking: 1
+
+  Tool:
+    ToolLevel: 1
+
+  Combat:
+    ProjectileSpeed: 0
+    ProjectileStickProbability: 0.95
+
+  Fire:
+    FuelHeatLevel: 1
+    FuelFireDuration: 5
+    FireDuration: 20
+
+  Explosion:
+    ExplosionResilience: 5
+
+# 发射器
+base:dispenser:
+  ClassName: DispenserBlock
+
+  Catalog:
+    DisplayOrder: 123
+
+  Appearance:
+    DefaultTextureSlot: 4
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, 40, 0]
+    InHandScale: 0.3
+    InHandOffset: [0, 0.12, 0]
+    InHandRotation: [0, 0, 45]
+    DefaultSoundMaterialName: Wood
+
+  Interaction:
+    DefaultIsInteractive: true
+    SleepSuitability: 0.5
+
+  Physics:
+    Density: 0.5
+
+  Lighting:
+    DefaultShadowStrength: 15
+    ObjectShadowStrength: 1
+
+  Mining:
+    DigMethod: Hack
+    DigResilience: 5
+    DefaultDropContent: '#'
+
+  Item:
+    CraftingId: dispenser
+    MaxStacking: 1
+
+  Tool:
+    ToolLevel: 1
+
+  Combat:
+    ProjectileSpeed: 0
+    ProjectileStickProbability: 0.95
+
+  Fire:
+    FuelHeatLevel: 1
+    FuelFireDuration: 5
+    FireDuration: 20
+
+  Explosion:
+    ExplosionResilience: 5
+
+# 钉板
+base:spiked_plank:
+  ClassName: SpikedPlankBlock
+
+  Catalog:
+    DisplayOrder: 124
+
+  Appearance:
+    DefaultTextureSlot: 4
+    IsTransparent: true
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, 40, 0]
+    InHandScale: 0.4
+    InHandOffset: [0, 0.12, 0]
+    InHandRotation: [90, 0, 0]
+    DefaultSoundMaterialName: Wood
+
+  Physics:
+    HasCollisionBehavior: true
+    KillsWhenStuck: true
+    IsFluidBlocker: false
+    Density: 0.5
+    NoAutoJump: true
+
+  Lighting:
+    DefaultShadowStrength: 4
+
+  Mining:
+    DigMethod: Hack
+    DigResilience: 3
+    DefaultDropContent: '#'
+
+  Item:
+    CraftingId: spikedplank
+
+  Tool:
+    ToolLevel: 1
+
+  Combat:
+    ProjectileSpeed: 0
+
+  Fire:
+    FuelHeatLevel: 1
+    FuelFireDuration: 5
+    FireDuration: 12
+
+  Explosion:
+    ExplosionResilience: 3
+
+# 草皮陷阱
+base:grass_trap:
+  ClassName: GrassTrapBlock
+
+  Catalog:
+    DisplayOrder: 125
+
+  Appearance:
+    DefaultTextureSlot: 22
+    IsTransparent: true
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, 40, 0]
+    InHandScale: 0.4
+    InHandOffset: [0, 0.12, 0]
+    InHandRotation: [90, 0, 0]
+    DefaultSoundMaterialName: Plant
+
+  Interaction:
+    SleepSuitability: 0.5
+
+  Physics:
+    HasCollisionBehavior: true
+    IsFluidBlocker: false
+    Density: 0.5
+    NoAutoJump: true
+    NoSmoothRise: true
+
+  Lighting:
+    DefaultShadowStrength: 8
+    ObjectShadowStrength: 1
+
+  Mining:
+    DigMethod: Hack
+    DigResilience: 2
+    RequiredToolLevel: 3
+
+  Item:
+    CraftingId: grasstrap
+
+  Tool:
+    ToolLevel: 1
+
+  Combat:
+    ProjectileResilience: 0.25
+    ProjectileSpeed: 0
+
+  Fire:
+    FireDuration: 6
+
+# 木栅栏
+base:wooden_fence:
+  ClassName: WoodenFenceBlock
+
+  Catalog:
+    DisplayOrder: 126
+
+  Appearance:
+    DefaultTextureSlot: 4
+    IsTransparent: true
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, 40, 0]
+    InHandScale: 0.5
+    InHandOffset: [0, 0.12, 0]
+    DefaultSoundMaterialName: Wood
+
+  Interaction:
+    Behaviors: FenceBlockBehavior
+
+  Physics:
+    IsFluidBlocker: false
+    Density: 0.5
+    NoAutoJump: true
+    NoSmoothRise: true
+
+  Lighting:
+    DefaultShadowStrength: 6
+
+  Mining:
+    DigMethod: Hack
+    DigResilience: 4
+    DefaultDropContent: '#'
+
+  Item:
+    CraftingId: woodenfence
+
+  Tool:
+    ToolLevel: 1
+
+  Combat:
+    ProjectileSpeed: 0
+
+  Fire:
+    FuelHeatLevel: 1
+    FuelFireDuration: 5
+    FireDuration: 15
+
+  Explosion:
+    ExplosionResilience: 3
+
+# 木栅栏门
+base:wooden_fence_gate:
+  ClassName: WoodenFenceGateBlock
+
+  Catalog:
+    DisplayOrder: 127
+
+  Appearance:
+    DefaultTextureSlot: 4
+    IsTransparent: true
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, 40, 0]
+    InHandScale: 0.5
+    InHandOffset: [0, 0.12, 0]
+    DefaultSoundMaterialName: Wood
+
+  Interaction:
+    Behaviors: FenceGateBlockBehavior
+    DefaultIsInteractive: true
+
+  Physics:
+    IsFluidBlocker: false
+    Density: 0.5
+    NoAutoJump: true
+    NoSmoothRise: true
+
+  Lighting:
+    DefaultShadowStrength: 8
+
+  Mining:
+    DigMethod: Hack
+    DigResilience: 5
+    DefaultDropContent: '#'
+
+  Item:
+    CraftingId: woodenfencegate
+
+  Tool:
+    ToolLevel: 1
+
+  Combat:
+    ProjectileSpeed: 0
+
+  Fire:
+    FuelHeatLevel: 1
+    FuelFireDuration: 5
+    FireDuration: 15
+
+  Explosion:
+    ExplosionResilience: 3
+
+# 铁栅栏
+base:iron_fence:
+  ClassName: IronFenceBlock
+
+  Catalog:
+    DisplayOrder: 128
+
+  Appearance:
+    DefaultTextureSlot: 58
+    IsTransparent: true
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, 40, 0]
+    InHandScale: 0.5
+    InHandOffset: [0, 0.12, 0]
+    DefaultSoundMaterialName: Metal
+
+  Interaction:
+    Behaviors: FenceBlockBehavior
+
+  Physics:
+    IsFluidBlocker: false
+    Density: 3
+    NoAutoJump: true
+    NoSmoothRise: true
+
+  Lighting:
+    DefaultShadowStrength: 6
+
+  Mining:
+    DigMethod: Quarry
+    DigResilience: 10
+    DefaultDropContent: '#'
+
+  Item:
+    CraftingId: ironfence
+
+  Tool:
+    ToolLevel: 1
+
+  Combat:
+    ProjectileSpeed: 0
+
+  Fire:
+    FuelHeatLevel: 1
+
+  Explosion:
+    ExplosionResilience: 20
+
+# 铁栅栏门
+base:iron_fence_gate:
+  ClassName: IronFenceGateBlock
+
+  Catalog:
+    DisplayOrder: 129
+
+  Appearance:
+    DefaultTextureSlot: 58
+    IsTransparent: true
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, 40, 0]
+    InHandScale: 0.5
+    InHandOffset: [0, 0.12, 0]
+    DefaultSoundMaterialName: Metal
+
+  Interaction:
+    Behaviors: FenceGateBlockBehavior
+    DefaultIsInteractive: true
+
+  Physics:
+    IsFluidBlocker: false
+    Density: 3
+    NoAutoJump: true
+    NoSmoothRise: true
+
+  Lighting:
+    DefaultShadowStrength: 8
+
+  Mining:
+    DigMethod: Quarry
+    DigResilience: 10
+    DefaultDropContent: '#'
+
+  Item:
+    CraftingId: ironfencegate
+
+  Tool:
+    ToolLevel: 1
+
+  Combat:
+    ProjectileSpeed: 0
+
+  Fire:
+    FuelHeatLevel: 1
+
+  Explosion:
+    ExplosionResilience: 20
+
+# 石栅栏
+base:stone_fence:
+  ClassName: StoneFenceBlock
+
+  Catalog:
+    DisplayOrder: 130
+
+  Appearance:
+    DefaultTextureSlot: 1
+    IsTransparent: true
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, 40, 0]
+    InHandScale: 0.5
+    InHandOffset: [0, 0.12, 0]
+    DefaultSoundMaterialName: Stone
+
+  Interaction:
+    Behaviors: FenceBlockBehavior
+
+  Physics:
+    IsFluidBlocker: false
+    Density: 3
+    NoAutoJump: true
+    NoSmoothRise: true
+
+  Lighting:
+    DefaultShadowStrength: 6
+
+  Mining:
+    DigMethod: Quarry
+    DigResilience: 10
+    DefaultDropContent: '#'
+
+  Item:
+    CraftingId: stonefence
+
+  Tool:
+    ToolLevel: 1
+
+  Combat:
+    ProjectileSpeed: 0
+
+  Fire:
+    FuelHeatLevel: 1
+
+  Explosion:
+    ExplosionResilience: 10
+
+# 红砖栅栏
+base:brick_fence:
+  ClassName: BrickFenceBlock
+
+  Catalog:
+    DisplayOrder: 131
+
+  Appearance:
+    DefaultTextureSlot: 70
+    IsTransparent: true
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, 40, 0]
+    InHandScale: 0.5
+    InHandOffset: [0, 0.12, 0]
+    DefaultSoundMaterialName: Stone
+
+  Interaction:
+    Behaviors: FenceBlockBehavior
+
+  Physics:
+    IsFluidBlocker: false
+    Density: 3
+    NoAutoJump: true
+    NoSmoothRise: true
+
+  Lighting:
+    DefaultShadowStrength: 6
+
+  Mining:
+    DigMethod: Quarry
+    DigResilience: 10
+    DefaultDropContent: '#'
+
+  Item:
+    CraftingId: brickfence
+
+  Tool:
+    ToolLevel: 1
+
+  Combat:
+    ProjectileSpeed: 0
+
+  Fire:
+    FuelHeatLevel: 1
+
+  Explosion:
+    ExplosionResilience: 10
+
+# 玄武岩栅栏
+base:basalt_fence:
+  ClassName: BasaltFenceBlock
+
+  Catalog:
+    DisplayOrder: 132
+
+  Appearance:
+    DefaultTextureSlot: 6
+    IsTransparent: true
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, 40, 0]
+    InHandScale: 0.5
+    InHandOffset: [0, 0.12, 0]
+    DefaultSoundMaterialName: Stone
+
+  Interaction:
+    Behaviors: FenceBlockBehavior
+
+  Physics:
+    IsFluidBlocker: false
+    Density: 3
+    NoAutoJump: true
+    NoSmoothRise: true
+
+  Lighting:
+    DefaultShadowStrength: 6
+
+  Mining:
+    DigMethod: Quarry
+    DigResilience: 10
+    DefaultDropContent: '#'
+
+  Item:
+    CraftingId: brickfence
+
+  Tool:
+    ToolLevel: 1
+
+  Combat:
+    ProjectileSpeed: 0
+
+  Fire:
+    FuelHeatLevel: 1
+
+  Explosion:
+    ExplosionResilience: 10
+
+# 木告示牌
+base:wooden_posted_sign:
+  ClassName: WoodenPostedSignBlock
+
+  Catalog:
+    DisplayOrder: 133
+
+  Appearance:
+    DefaultTextureSlot: 4
+    IsTransparent: true
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, 40, 0]
+    InHandScale: 0.5
+    InHandOffset: [0, 0.12, 0]
+    DefaultSoundMaterialName: Wood
+
+  Interaction:
+    DefaultIsInteractive: true
+
+  Physics:
+    IsFluidBlocker: false
+    Density: 0.5
+
+  Lighting:
+    DefaultShadowStrength: 6
+
+  Mining:
+    DigMethod: Hack
+    DigResilience: 3
+    DefaultDropContent: '#'
+
+  Item:
+    CraftingId: woodenpostedsign
+
+  Tool:
+    ToolLevel: 1
+
+  Combat:
+    ProjectileSpeed: 0
+
+  Fire:
+    FuelHeatLevel: 1
+    FuelFireDuration: 5
+    FireDuration: 15
+
+  Explosion:
+    ExplosionResilience: 3
+
+# 木告示牌
+base:wooden_attached_sign:
+  ClassName: WoodenAttachedSignBlock
+
+  Catalog:
+    DisplayOrder: 134
+    DefaultCreativeData: -1
+
+  Appearance:
+    DefaultTextureSlot: 4
+    IsTransparent: true
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, 40, 0]
+    InHandScale: 0.5
+    InHandOffset: [0, 0.12, 0]
+    InHandRotation: [0, 0, 45]
+    DefaultSoundMaterialName: Wood
+
+  Interaction:
+    DefaultIsInteractive: true
+
+  Physics:
+    IsFluidBlocker: false
+    Density: 0.5
+
+  Lighting:
+    DefaultShadowStrength: 3
+
+  Mining:
+    DigMethod: Hack
+    DigResilience: 3
+    DefaultDropContent: '#WoodenPostedSignBlock'
+
+  Item:
+    CraftingId: woodenattachedsign
+
+  Tool:
+    ToolLevel: 1
+
+  Combat:
+    ProjectileSpeed: 0
+
+  Fire:
+    FuelHeatLevel: 1
+    FuelFireDuration: 5
+    FireDuration: 15
+
+  Explosion:
+    ExplosionResilience: 3
+
+# 铁告示牌
+base:iron_posted_sign:
+  ClassName: IronPostedSignBlock
+
+  Catalog:
+    DisplayOrder: 135
+
+  Appearance:
+    DefaultTextureSlot: 63
+    IsTransparent: true
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, 40, 0]
+    InHandScale: 0.5
+    InHandOffset: [0, 0.12, 0]
+    DefaultSoundMaterialName: Metal
+
+  Interaction:
+    DefaultIsInteractive: true
+
+  Physics:
+    IsFluidBlocker: false
+    Density: 3
+
+  Lighting:
+    DefaultShadowStrength: 6
+
+  Mining:
+    DigMethod: Quarry
+    DigResilience: 3
+    DefaultDropContent: '#'
+
+  Item:
+    CraftingId: ironpostedsign
+
+  Tool:
+    ToolLevel: 1
+
+  Combat:
+    ProjectileSpeed: 0
+
+  Fire:
+    FuelHeatLevel: 1
+
+  Explosion:
+    ExplosionResilience: 20
+
+# 铁告示牌
+base:iron_attached_sign:
+  ClassName: IronAttachedSignBlock
+
+  Catalog:
+    DisplayOrder: 136
+    DefaultCreativeData: -1
+
+  Appearance:
+    DefaultTextureSlot: 63
+    IsTransparent: true
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, 40, 0]
+    InHandScale: 0.5
+    InHandOffset: [0, 0.12, 0]
+    InHandRotation: [0, 0, 45]
+    DefaultSoundMaterialName: Metal
+
+  Interaction:
+    DefaultIsInteractive: true
+
+  Physics:
+    IsFluidBlocker: false
+    Density: 3
+
+  Lighting:
+    DefaultShadowStrength: 3
+
+  Mining:
+    DigMethod: Quarry
+    DigResilience: 3
+    DefaultDropContent: '#IronPostedSignBlock'
+
+  Item:
+    CraftingId: ironattachedsign
+
+  Tool:
+    ToolLevel: 1
+
+  Combat:
+    ProjectileSpeed: 0
+
+  Fire:
+    FuelHeatLevel: 1
+
+  Explosion:
+    ExplosionResilience: 20
+
+# 小型火药桶
+base:small_gunpowder_keg:
+  ClassName: SmallGunpowderKegBlock
+
+  Catalog:
+    DisplayOrder: 137
+
+  Appearance:
+    DefaultTextureSlot: 4
+    IsTransparent: true
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, 40, 0]
+    InHandScale: 0.5
+    InHandOffset: [0, 0.12, 0]
+    DefaultSoundMaterialName: Wood
+
+  Interaction:
+    Behaviors: 'ExplosivesBlockBehavior, ImpactExplosivesBlockBehavior'
+
+  Physics:
+    IsFluidBlocker: false
+    Density: 0.5
+
+  Lighting:
+    DefaultShadowStrength: 4
+
+  Mining:
+    DigMethod: Hack
+    DigResilience: 3
+    DefaultDropContent: '#'
+
+  Item:
+    CraftingId: smallgunpowderkeg
+
+  Tool:
+    ToolLevel: 1
+
+  Combat:
+    ProjectileSpeed: 0
+
+  Fire:
+    FuelHeatLevel: 2
+    FuelFireDuration: 5
+    FireDuration: 20
+
+  Explosion:
+    ExplosionResilience: 1
+    DefaultExplosionPressure: 60
+
+# 中型火药桶
+base:medium_gunpowder_keg:
+  ClassName: MediumGunpowderKegBlock
+
+  Catalog:
+    DisplayOrder: 138
+
+  Appearance:
+    DefaultTextureSlot: 4
+    IsTransparent: true
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, 40, 0]
+    InHandScale: 0.5
+    InHandOffset: [0, 0.12, 0]
+    DefaultSoundMaterialName: Wood
+
+  Interaction:
+    Behaviors: 'ExplosivesBlockBehavior, ImpactExplosivesBlockBehavior'
+
+  Physics:
+    IsFluidBlocker: false
+    Density: 0.5
+
+  Lighting:
+    DefaultShadowStrength: 6
+
+  Mining:
+    DigMethod: Hack
+    DigResilience: 3
+    DefaultDropContent: '#'
+
+  Item:
+    CraftingId: mediumgunpowderkeg
+
+  Tool:
+    ToolLevel: 1
+
+  Combat:
+    ProjectileSpeed: 0
+
+  Fire:
+    FuelHeatLevel: 2
+    FuelFireDuration: 5
+    FireDuration: 20
+
+  Explosion:
+    ExplosionResilience: 1
+    DefaultExplosionPressure: 360
+
+# 大型火药桶
+base:large_gunpowder_keg:
+  ClassName: LargeGunpowderKegBlock
+
+  Catalog:
+    DisplayOrder: 139
+
+  Appearance:
+    DefaultTextureSlot: 4
+    IsTransparent: true
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, 40, 0]
+    InHandScale: 0.5
+    InHandOffset: [0, 0.12, 0]
+    DefaultSoundMaterialName: Wood
+
+  Interaction:
+    Behaviors: 'ExplosivesBlockBehavior, ImpactExplosivesBlockBehavior'
+
+  Physics:
+    IsFluidBlocker: false
+    Density: 0.5
+
+  Lighting:
+    DefaultShadowStrength: 10
+
+  Mining:
+    DigMethod: Hack
+    DigResilience: 3
+    DefaultDropContent: '#'
+
+  Item:
+    CraftingId: largegunpowderkeg
+
+  Tool:
+    ToolLevel: 1
+
+  Combat:
+    ProjectileSpeed: 0
+
+  Fire:
+    FuelHeatLevel: 2
+    FuelFireDuration: 5
+    FireDuration: 20
+
+  Explosion:
+    ExplosionResilience: 1
+    DefaultExplosionPressure: 2160
+
+# 小型燃烧火药桶
+base:small_incendiary_keg:
+  ClassName: SmallIncendiaryKegBlock
+
+  Catalog:
+    DisplayOrder: 140
+
+  Appearance:
+    DefaultTextureSlot: 4
+    IsTransparent: true
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, 40, 0]
+    InHandScale: 0.5
+    InHandOffset: [0, 0.12, 0]
+    DefaultSoundMaterialName: Wood
+
+  Interaction:
+    Behaviors: 'ExplosivesBlockBehavior, ImpactExplosivesBlockBehavior'
+
+  Physics:
+    IsFluidBlocker: false
+    Density: 0.5
+
+  Lighting:
+    DefaultShadowStrength: 4
+
+  Mining:
+    DigMethod: Hack
+    DigResilience: 3
+    DefaultDropContent: '#'
+
+  Item:
+    CraftingId: smallincendiarykeg
+
+  Tool:
+    ToolLevel: 1
+
+  Combat:
+    ProjectileSpeed: 0
+
+  Fire:
+    FuelHeatLevel: 2
+    FuelFireDuration: 5
+    FireDuration: 20
+
+  Explosion:
+    ExplosionResilience: 1
+    DefaultExplosionPressure: 50
+    DefaultExplosionIncendiary: true
+
+# 中型燃烧火药桶
+base:medium_incendiary_keg:
+  ClassName: MediumIncendiaryKegBlock
+
+  Catalog:
+    DisplayOrder: 141
+
+  Appearance:
+    DefaultTextureSlot: 4
+    IsTransparent: true
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, 40, 0]
+    InHandScale: 0.5
+    InHandOffset: [0, 0.12, 0]
+    DefaultSoundMaterialName: Wood
+
+  Interaction:
+    Behaviors: 'ExplosivesBlockBehavior, ImpactExplosivesBlockBehavior'
+
+  Physics:
+    IsFluidBlocker: false
+    Density: 0.5
+
+  Lighting:
+    DefaultShadowStrength: 6
+
+  Mining:
+    DigMethod: Hack
+    DigResilience: 3
+    DefaultDropContent: '#'
+
+  Item:
+    CraftingId: mediumincendiarykeg
+
+  Tool:
+    ToolLevel: 1
+
+  Combat:
+    ProjectileSpeed: 0
+
+  Fire:
+    FuelHeatLevel: 2
+    FuelFireDuration: 5
+    FireDuration: 20
+
+  Explosion:
+    ExplosionResilience: 1
+    DefaultExplosionPressure: 300
+    DefaultExplosionIncendiary: true
+
+# 大型燃烧火药桶
+base:large_incendiary_keg:
+  ClassName: LargeIncendiaryKegBlock
+
+  Catalog:
+    DisplayOrder: 142
+
+  Appearance:
+    DefaultTextureSlot: 4
+    IsTransparent: true
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, 40, 0]
+    InHandScale: 0.5
+    InHandOffset: [0, 0.12, 0]
+    DefaultSoundMaterialName: Wood
+
+  Interaction:
+    Behaviors: 'ExplosivesBlockBehavior, ImpactExplosivesBlockBehavior'
+
+  Physics:
+    IsFluidBlocker: false
+    Density: 0.5
+
+  Lighting:
+    DefaultShadowStrength: 10
+
+  Mining:
+    DigMethod: Hack
+    DigResilience: 3
+    DefaultDropContent: '#'
+
+  Item:
+    CraftingId: largeincendiarykeg
+
+  Tool:
+    ToolLevel: 1
+
+  Combat:
+    ProjectileSpeed: 0
+
+  Fire:
+    FuelHeatLevel: 2
+    FuelFireDuration: 5
+    FireDuration: 20
+
+  Explosion:
+    ExplosionResilience: 1
+    DefaultExplosionPressure: 1800
+    DefaultExplosionIncendiary: true
+
+# 墓碑
+base:gravestone:
+  ClassName: GravestoneBlock
+
+  Catalog:
+    DisplayOrder: 143
+
+  Appearance:
+    DefaultTextureSlot: 1
+    IsTransparent: true
+    DefaultIconBlockOffset: [0, 0.1, 0]
+    DefaultIconViewScale: 1.3
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, 40, 0]
+    InHandScale: 0.5
+    InHandOffset: [0, 0.12, 0]
+    InHandRotation: [90, 0, 0]
+    DefaultSoundMaterialName: Stone
+
+  Interaction:
+    IsPlacementTransparent: true
+
+  Physics:
+    IsFluidBlocker: false
+    Density: 3
+
+  Lighting:
+    DefaultShadowStrength: 10
+
+  Mining:
+    DigMethod: Quarry
+    DigResilience: 10
+    DefaultDropContent: '#'
+
+  Item:
+    CraftingId: gravestone
+
+  Tool:
+    ToolLevel: 1
+
+  Combat:
+    ProjectileSpeed: 0
+
+  Explosion:
+    ExplosionResilience: 10
+
+# 船
+base:boat:
+  ClassName: BoatBlock
+
+  Catalog:
+    DisplayOrder: 144
+
+  Appearance:
+    DefaultTextureSlot: 4
+    DefaultIconViewOffset: [-1, 1, -1]
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, 40, 0]
+    InHandScale: 0.4
+    InHandRotation: [90, 0, 0]
+
+  Interaction:
+    IsPlaceable: false
+    IsPlacementTransparent: true
+
+  Physics:
+    IsCollidable: false
+    IsFluidBlocker: false
+    Density: 0.5
+
+  Lighting:
+    DefaultShadowStrength: 15
+
+  Item:
+    CraftingId: boat
+    MaxStacking: 1
+
+  Tool:
+    ToolLevel: 1
+
+  Combat:
+    ProjectileSpeed: 0
+
+# 羽毛
+base:feather:
+  ClassName: FeatherBlock
+
+  Catalog:
+    DisplayOrder: 145
+
+  Appearance:
+    DefaultTextureSlot: 196
+    DefaultIconViewOffset: [0, 0, 1]
+    DefaultIconViewScale: 0.8
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, -70, 0]
+    InHandScale: 0.3
+    InHandOffset: [0, 0.12, 0]
+    InHandRotation: [0, 0, 45]
+
+  Interaction:
+    IsPlaceable: false
+
+  Physics:
+    IsCollidable: false
+    IsFluidBlocker: false
+    Density: 0.5
+
+  Lighting:
+    DefaultShadowStrength: 15
+
+  Item:
+    CraftingId: feather
+
+  Combat:
+    DefaultProjectilePower: 0.1
+    ProjectileSpeed: 0
+
+  Fire:
+    FuelHeatLevel: 1
+    FuelFireDuration: 1
+
+# 线
+base:string:
+  ClassName: StringBlock
+
+  Catalog:
+    DisplayOrder: 146
+
+  Appearance:
+    DefaultTextureSlot: 197
+    DefaultIconViewOffset: [0, 0, 1]
+    DefaultIconViewScale: 0.8
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, -70, 0]
+    InHandScale: 0.3
+    InHandOffset: [0, 0.12, 0]
+    InHandRotation: [0, 0, 45]
+
+  Interaction:
+    IsPlaceable: false
+
+  Physics:
+    IsCollidable: false
+    IsFluidBlocker: false
+    Density: 0.5
+
+  Lighting:
+    DefaultShadowStrength: 15
+
+  Item:
+    CraftingId: string
+
+  Combat:
+    DefaultProjectilePower: 0.1
+    ProjectileSpeed: 0
+
+  Fire:
+    FuelHeatLevel: 1
+    FuelFireDuration: 1
+
+# 帆布
+base:canvas:
+  ClassName: CanvasBlock
+
+  Catalog:
+    DisplayOrder: 147
+
+  Appearance:
+    DefaultTextureSlot: 213
+    DefaultIconViewOffset: [0, 0, 1]
+    DefaultIconViewScale: 0.8
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, -70, 0]
+    InHandScale: 0.4
+    InHandOffset: [0, 0.12, 0]
+
+  Interaction:
+    IsPlaceable: false
+
+  Physics:
+    IsCollidable: false
+    IsFluidBlocker: false
+    Density: 0.5
+
+  Lighting:
+    DefaultShadowStrength: 15
+
+  Item:
+    CraftingId: canvas
+
+  Tool:
+    ToolLevel: 1
+
+  Combat:
+    DefaultProjectilePower: 0.1
+    ProjectileSpeed: 0
+
+  Fire:
+    FireDuration: 8
+
+# 地毯
+base:carpet:
+  ClassName: CarpetBlock
+
+  Catalog:
+    DisplayOrder: 148
+
+  Appearance:
+    DefaultTextureSlot: 38
+    IsTransparent: true
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, 40, 0]
+    InHandScale: 0.4
+    InHandOffset: [0, 0.12, 0]
+    InHandRotation: [90, 0, 0]
+    DefaultSoundMaterialName: Soft
+
+  Interaction:
+    Behaviors: CarpetBlockBehavior
+    IsPlacementTransparent: true
+    SleepSuitability: 1
+
+  Physics:
+    IsFluidBlocker: false
+    Density: 0.5
+
+  Lighting:
+    ObjectShadowStrength: 1
+
+  Mining:
+    DigMethod: Hack
+    DigResilience: 2
+    DefaultDropContent: '#'
+
+  Item:
+    CraftingId: carpet
+
+  Tool:
+    ToolLevel: 1
+
+  Combat:
+    DefaultProjectilePower: 0.1
+    ProjectileSpeed: 0
+    ProjectileStickProbability: 0.95
+
+  Fire:
+    FuelHeatLevel: 1
+    FuelFireDuration: 5
+    FireDuration: 10
+
+  Explosion:
+    ExplosionResilience: 1
+
+# 营火
+base:campfire:
+  ClassName: CampfireBlock
+
+  Catalog:
+    DisplayOrder: 149
+
+  Appearance:
+    DefaultTextureSlot: 62
+    IsTransparent: true
+    DefaultIconBlockOffset: [0, -0.25, 0]
+    DefaultIconViewOffset: [-1, 1, 1]
+    DefaultIconViewScale: 1.1
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, 40, 0]
+    InHandScale: 0.4
+    InHandRotation: [60, 90, 0]
+    DefaultSoundMaterialName: Wood
+
+  Interaction:
+    Behaviors: CampfireBlockBehavior
+    IsPlacementTransparent: true
+    DefaultIsInteractive: true
+
+  Physics:
+    IsFluidBlocker: false
+    Density: 0.5
+
+  Lighting:
+    DefaultShadowStrength: -99
+    DefaultEmittedLightAmount: 15
+
+  Mining:
+    DigMethod: Hack
+    DigResilience: 2
+
+  Item:
+    CraftingId: campfire
+    MaxStacking: 1
+
+  Tool:
+    ToolLevel: 1
+
+  Combat:
+    ProjectileSpeed: 0
+
+  Fire:
+    FuelHeatLevel: 1
+    FuelFireDuration: 10
+    DefaultHeat: 1
+
+  Explosion:
+    ExplosionResilience: 1
+
+# 火药
+base:gunpowder:
+  ClassName: GunpowderBlock
+
+  Catalog:
+    DisplayOrder: 150
+
+  Appearance:
+    DefaultTextureSlot: 225
+    DefaultIconViewOffset: [0, 0, 1]
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, -70, 0]
+    InHandScale: 0.3
+    InHandOffset: [0, 0.12, 0]
+    InHandRotation: [0, 0, 45]
+
+  Interaction:
+    Behaviors: ThrowableBlockBehavior
+    IsPlaceable: false
+
+  Physics:
+    Density: 0.5
+
+  Lighting:
+    DefaultShadowStrength: 15
+
+  Item:
+    CraftingId: gunpowder
+
+  Tool:
+    ToolLevel: 1
+
+  Combat:
+    IsAimable: true
+    ProjectileSpeed: 14
+    ProjectileDamping: 0.9
+    ProjectileTipOffset: 0.1
+
+  Fire:
+    FuelHeatLevel: 2
+    FuelFireDuration: 10
+
+  Explosion:
+    DefaultExplosionPressure: 60
+
+# 白色颜料
+base:pigment:
+  ClassName: PigmentBlock
+
+  Catalog:
+    DisplayOrder: 151
+
+  Appearance:
+    DefaultTextureSlot: 198
+    DefaultIconViewOffset: [0, 0, 1]
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, -70, 0]
+    InHandScale: 0.3
+    InHandOffset: [0, 0.12, 0]
+    InHandRotation: [0, 0, 45]
+
+  Interaction:
+    IsPlaceable: false
+
+  Physics:
+    Density: 0.5
+
+  Lighting:
+    DefaultShadowStrength: 15
+
+  Item:
+    CraftingId: pigment
+
+  Tool:
+    ToolLevel: 1
+
+  Combat:
+    ProjectileSpeed: 0
+
+# 南瓜灯
+base:jack_o_lantern:
+  ClassName: JackOLanternBlock
+
+  Catalog:
+    DisplayOrder: 152
+
+  Appearance:
+    DefaultTextureSlot: 102
+    IsTransparent: true
+    DefaultIconViewOffset: [-1, 1, -1]
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, 40, 0]
+    InHandScale: 0.3
+    InHandOffset: [0, 0.12, 0]
+    InHandRotation: [0, 0, 45]
+    DefaultSoundMaterialName: Wood
+
+  Physics:
+    IsFluidBlocker: false
+    Density: 0.5
+
+  Lighting:
+    DefaultShadowStrength: -99
+    DefaultEmittedLightAmount: 8
+
+  Mining:
+    DigMethod: Hack
+    DigResilience: 1.5
+    RequiredToolLevel: 1
+    DefaultDropContent: '#'
+
+  Item:
+    CraftingId: jackolantern
+
+  Tool:
+    ToolLevel: 1
+
+  Combat:
+    ProjectileResilience: 0
+    ProjectileSpeed: 0
+    ProjectileStickProbability: 0.95
+
+  Fire:
+    FireDuration: 10
+
+  Explosion:
+    ExplosionResilience: 2
+
+# 磁铁
+base:magnet:
+  ClassName: MagnetBlock
+
+  Catalog:
+    DisplayOrder: 153
+
+  Appearance:
+    DefaultTextureSlot: 63
+    IsTransparent: true
+    DefaultIconBlockOffset: [0, -0.25, 0]
+    DefaultIconViewOffset: [-1, 1, 1]
+    DefaultIconViewScale: 1.1
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, 40, 0]
+    InHandScale: 0.4
+    InHandRotation: [60, 90, 0]
+    DefaultSoundMaterialName: Metal
+
+  Interaction:
+    IsPlacementTransparent: true
+
+  Physics:
+    IsFluidBlocker: false
+    Density: 3
+
+  Lighting:
+    DefaultShadowStrength: 4
+
+  Mining:
+    DigMethod: Quarry
+    DigResilience: 4
+    DefaultDropContent: '#'
+
+  Item:
+    CraftingId: magnet
+
+  Tool:
+    ToolLevel: 1
+
+  Combat:
+    ProjectileSpeed: 0
+
+  Explosion:
+    ExplosionResilience: 20
+
+# 毛皮
+base:fur:
+  ClassName: FurBlock
+
+  Catalog:
+    DisplayOrder: 154
+
+  Appearance:
+    DefaultTextureSlot: 60
+    DefaultIconViewOffset: [-1, 1, -1]
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, 40, 0]
+    InHandScale: 0.4
+    InHandRotation: [90, 0, 0]
+
+  Interaction:
+    IsPlaceable: false
+
+  Physics:
+    IsCollidable: false
+    IsFluidBlocker: false
+    Density: 0.5
+
+  Lighting:
+    DefaultShadowStrength: 15
+
+  Item:
+    CraftingId: fur
+
+  Tool:
+    ToolLevel: 1
+
+  Combat:
+    ProjectileSpeed: 0
+
+# 皮革
+base:leather:
+  ClassName: LeatherBlock
+
+  Catalog:
+    DisplayOrder: 155
+
+  Appearance:
+    DefaultTextureSlot: 213
+    DefaultIconViewOffset: [-1, 1, -1]
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, 40, 0]
+    InHandScale: 0.4
+    InHandRotation: [90, 0, 0]
+
+  Interaction:
+    IsPlaceable: false
+    IsPlacementTransparent: true
+
+  Physics:
+    IsCollidable: false
+    IsFluidBlocker: false
+    Density: 0.5
+
+  Lighting:
+    DefaultShadowStrength: 15
+
+  Item:
+    CraftingId: leather
+
+  Tool:
+    ToolLevel: 1
+
+  Combat:
+    ProjectileSpeed: 0
+
+# 鞍
+base:saddle:
+  ClassName: SaddleBlock
+
+  Catalog:
+    DisplayOrder: 156
+
+  Appearance:
+    DefaultTextureSlot: 213
+    DefaultIconViewOffset: [-1, 1, -1]
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, 40, 0]
+    InHandScale: 0.4
+    InHandRotation: [90, 0, 0]
+
+  Interaction:
+    IsPlaceable: false
+    IsPlacementTransparent: true
+
+  Physics:
+    IsCollidable: false
+    IsFluidBlocker: false
+    Density: 0.5
+
+  Lighting:
+    DefaultShadowStrength: 15
+
+  Item:
+    CraftingId: saddle
+    MaxStacking: 1
+
+  Tool:
+    ToolLevel: 1
+
+  Combat:
+    ProjectileSpeed: 0
+
+# 圣诞树
+base:christmas_tree:
+  ClassName: ChristmasTreeBlock
+
+  Catalog:
+    DisplayOrder: 157
+
+  Appearance:
+    DefaultTextureSlot: 132
+    IsTransparent: true
+    DefaultIconViewOffset: [1, 0.5, 1]
+    DefaultIconViewScale: 0.85
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, 40, 0]
+    InHandScale: 0.6
+    InHandOffset: [0, 0.12, 0]
+    DefaultSoundMaterialName: Plant
+
+  Physics:
+    IsFluidBlocker: false
+    Density: 0.5
+    NoAutoJump: true
+    NoSmoothRise: true
+
+  Lighting:
+    DefaultShadowStrength: 12
+    DefaultEmittedLightAmount: 12
+
+  Mining:
+    DigMethod: Hack
+    DigResilience: 3
+    DefaultDropContent: '#SpruceLeavesBlock'
+    DefaultDropCount: 3
+
+  Item:
+    CraftingId: christmastree
+
+  Tool:
+    ToolLevel: 1
+
+  Combat:
+    ProjectileResilience: 0.5
+    ProjectileSpeed: 0
+
+  Fire:
+    FuelHeatLevel: 1
+    FuelFireDuration: 5
+    FireDuration: 12
+
+  Explosion:
+    ExplosionResilience: 2
+
+# 家具
+base:furniture:
+  ClassName: FurnitureBlock
+
+  Catalog:
+    DisplayOrder: 158
+    DefaultCreativeData: -1
+
+  Appearance:
+    DefaultTextureSlot: 4
+    IsTransparent: true
+    DefaultIconViewOffset: [-1, 1, -1]
+    FirstPersonScale: 0.5
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, 180, 0]
+    InHandScale: 0.6
+    DefaultSoundMaterialName: Wood
+
+  Interaction:
+    Behaviors: FurnitureBlockBehavior
+    SleepSuitability: 1
+
+  Physics:
+    IsFluidBlocker: false
+    Density: 0.5
+
+  Lighting:
+    DefaultShadowStrength: 10
+    DefaultEmittedLightAmount: 15
+
+  Mining:
+    DigMethod: Hack
+    DigResilience: 3
+    DefaultDropContent: '#'
+
+  Item:
+    CraftingId: furniture
+
+  Tool:
+    ToolLevel: 1
+
+  Combat:
+    ProjectileSpeed: 0
+
+  Fire:
+    FuelHeatLevel: 1
+    FuelFireDuration: 5
+    FireDuration: 20
+
+  Explosion:
+    ExplosionResilience: 1
+
+# 宝物生成器
+base:treasure_generator:
+  ClassName: TreasureGeneratorBlock
+
+  Catalog:
+    DisplayOrder: 159
+    DefaultCreativeData: -1
+
+  Appearance:
+    DefaultTextureSlot: 1
+    IsTransparent: true
+    DefaultIconViewOffset: [-1, 1, -1]
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, 40, 0]
+    InHandScale: 0.4
+    InHandRotation: [90, 0, 0]
+
+  Interaction:
+    IsPlaceable: false
+    IsPlacementTransparent: true
+
+  Physics:
+    IsCollidable: false
+    IsFluidBlocker: false
+    Density: 0.5
+
+  Lighting:
+    DefaultShadowStrength: 15
+
+  Mining:
+    IsDiggingTransparent: true
+
+  Item:
+    CraftingId: treasuregenerator
+    MaxStacking: 1
+
+  Tool:
+    ToolLevel: 1
+
+  Combat:
+    ProjectileSpeed: 0
+
+# 经验球
+base:experience:
+  ClassName: ExperienceBlock
+
+  Catalog:
+    DisplayOrder: 160
+
+  Appearance:
+    DefaultTextureSlot: 234
+    IsTransparent: true
+    DefaultIconViewOffset: [0, 0, -1]
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    FirstPersonRotation: [0, 40, 0]
+    InHandScale: 0.4
+    InHandRotation: [90, 0, 0]
+
+  Interaction:
+    Behaviors: 'ThrowableBlockBehavior,ExperienceBlockBehavior'
+    IsPlaceable: false
+    IsPlacementTransparent: true
+
+  Physics:
+    IsCollidable: false
+    IsFluidBlocker: false
+    Density: 0.5
+
+  Lighting:
+    DefaultShadowStrength: 15
+
+  Mining:
+    IsDiggingTransparent: true
+
+  Item:
+    CraftingId: experience
+
+  Tool:
+    ToolLevel: 1
+
+  Combat:
+    DefaultProjectilePower: 0
+    IsAimable: true
+    ProjectileSpeed: 14
+    ProjectileDamping: 0.9
+
+# 堆石标
+base:cairn:
+  ClassName: CairnBlock
+
+  Catalog:
+    DisplayOrder: 161
+
+  Appearance:
+    DefaultTextureSlot: 63
+    IsTransparent: true
+    DefaultIconBlockOffset: [0, -0.4, 0]
+    DefaultIconViewOffset: [-1, 1, 1]
+    DefaultIconViewScale: 0.85
+    FirstPersonScale: 0.4
+    FirstPersonOffset: [0.5, -0.5, -0.6]
+    InHandScale: 0.4
+    InHandOffset: [0, 0.1, -0.05]
+    InHandRotation: [60, 0, 0]
+    DefaultSoundMaterialName: Stone
+
+  Interaction:
+    IsPlacementTransparent: true
+
+  Physics:
+    IsFluidBlocker: false
+    Density: 3
+    NoAutoJump: true
+
+  Lighting:
+    DefaultShadowStrength: 8
+
+  Mining:
+    DigMethod: Quarry
+    DigResilience: 2
+
+  Item:
+    CraftingId: cairn
+
+  Tool:
+    ToolLevel: 1
+
+  Combat:
+    ProjectileSpeed: 0
+
+  Explosion:
+    ExplosionResilience: 80

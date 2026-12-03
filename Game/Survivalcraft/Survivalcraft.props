@@ -18,6 +18,7 @@
         <PackageReference Include="Jint" Version="4.17.0" />
         <PackageReference Include="NAudio.Flac.Unknown.Mod" Version="1.0.5" /><!--Source: https://github.com/XiaofengdiZhu/NAudio.Flac/ -->
         <PackageReference Include="HarmonyX" Version="2.16.1" />
+        <PackageReference Include="YamlDotNet" Version="18.1.0" />
     </ItemGroup>
     <ItemGroup>
         <Compile Include="$(MSBuildThisFileDirectory)**\*.cs" Exclude="$(MSBuildThisFileDirectory)obj\**\*.cs"/>

@@ -108,8 +108,6 @@ namespace Game {
             return string.Format(LanguageControl.Get(fName, 6), eggType.DisplayName);
         }
 
-        public override string GetCategory(int value) => "Spawner Eggs";
-
         public override float GetNutritionalValue(int value) {
             EggType eggType = GetEggType(Terrain.ExtractData(value));
             if (!GetIsCooked(Terrain.ExtractData(value))) {

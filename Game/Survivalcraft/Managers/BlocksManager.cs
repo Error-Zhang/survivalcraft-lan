@@ -6,6 +6,7 @@ using Engine.Graphics;
 using Engine.Media;
 using Engine.Serialization;
 using GameEntitySystem;
+using YamlDotNet.RepresentationModel;
 
 namespace Game {
     public static class BlocksManager {
@@ -122,7 +123,6 @@ namespace Game {
         public static void Initialize() {
             GameManager.ProjectDisposed += delegate { m_imageExtrusionsCache.Clear(); };
             GameManager.ProjectDisposed += delegate { m_blockDrawDemandCache.Clear(); };
-            InitializeCategories();
             CalculateSlotTexCoordTables();
             InitializeBlocks(null);
             PostProcessBlocksLoad();
@@ -155,23 +155,7 @@ namespace Game {
                 && (version.Length == 3 || version[3] == '.');
         }
 
-        public static void InitializeCategories() {
-            m_categories.Clear();
-            m_categories.Add("Terrain");
-            m_categories.Add("Minerals");
-            m_categories.Add("Plants");
-            m_categories.Add("Construction");
-            m_categories.Add("Items");
-            m_categories.Add("Tools");
-            m_categories.Add("Weapons");
-            m_categories.Add("Clothes");
-            m_categories.Add("Electrics");
-            m_categories.Add("Food");
-            m_categories.Add("Spawner Eggs");
-            m_categories.Add("Painted");
-            m_categories.Add("Dyed");
-            m_categories.Add("Fireworks");
-        }
+        public static void InitializeCategories() => m_categories.Clear();
 
         /// <summary>
         ///     通过方块名称来获取方块的Index
@@ -432,6 +416,7 @@ namespace Game {
         }
 
         public static void PostProcessBlocksLoad() {
+            InitializeCategories();
             ResetBlocks();
             foreach (ModEntity modEntity in ModsManager.ModList) {
                 modEntity.LoadBlocksData();
@@ -1085,37 +1070,108 @@ namespace Game {
                     Log.Warning(string.Format(LanguageControl.Get("BlocksManager", 3), typeName));
                     continue;
                 }
-                Dictionary<string, FieldInfo> fieldInfos = new();
-#pragma warning disable IL2072
-                foreach (FieldInfo runtimeField in block.GetType().GetRuntimeFields()) {
-#pragma warning disable IL2072
-                    if (runtimeField.IsPublic
-                        && !runtimeField.IsStatic) {
-                        fieldInfos.Add(runtimeField.Name, runtimeField);
-                    }
+                ApplyBlockData(block, firstLine.Skip(1).Zip(array.Skip(1)));
+            }
+        }
+
+        internal static void LoadYamlBlocksData(string content, string category) {
+            YamlStream document = new();
+            document.Load(new StringReader(content));
+            if (document.Documents.Count != 1
+                || document.Documents[0].RootNode is not YamlMappingNode blocks) {
+                throw new InvalidDataException("A YAML block file must contain one mapping of block IDs to properties.");
+            }
+
+            YamlScalarNode classNameKey = new("ClassName");
+            foreach ((YamlNode idNode, YamlNode definition) in blocks.Children) {
+                string id = GetYamlBlockScalar(idNode);
+                if (definition is not YamlMappingNode properties
+                    || !properties.Children.TryGetValue(classNameKey, out YamlNode classNameNode)) {
+                    throw new InvalidDataException($"YAML block '{id}' must define ClassName and its properties.");
                 }
-                for (int j = 1; j < array.Length; j++) {
-                    string fieldName = firstLine[j];
-                    string data = array[j];
-                    if (!string.IsNullOrEmpty(data)) {
-                        if (!fieldInfos.TryGetValue(fieldName, out FieldInfo value)) {
-                            throw new InvalidOperationException(string.Format(LanguageControl.Get("BlocksManager", "8"), fieldName, typeName));
-                        }
-                        object obj;
-                        if (data.StartsWith('#')) {
-                            string refTypeName = data.Substring(1);
-                            obj = !string.IsNullOrEmpty(refTypeName)
-                                ? (m_blocks.FirstOrDefault(v => v.GetType().Name == refTypeName)
-                                    ?? throw new InvalidOperationException(
-                                        string.Format(LanguageControl.Get("BlocksManager", "9"), refTypeName, typeName, fieldName)
-                                    )).BlockIndex
-                                : (object)block.BlockIndex;
-                        }
-                        else {
-                            obj = HumanReadableConverter.ConvertFromString(value.FieldType, data);
-                        }
-                        value.SetValue(block, obj);
+
+                string className = GetYamlBlockScalar(classNameNode);
+                Block block = m_blocks.FirstOrDefault(value => value.GetType().Name == className)
+                    ?? throw new InvalidDataException($"YAML block '{id}' refers to unknown block class '{className}'.");
+
+                block.DefaultCategory = category;
+                ApplyBlockData(block, GetYamlBlockFields(id, properties, classNameKey));
+            }
+        }
+
+        private static IEnumerable<(string FieldName, string Data)> GetYamlBlockFields(
+            string id, YamlMappingNode definition, YamlScalarNode classNameKey) {
+            HashSet<string> fieldNames = new(StringComparer.Ordinal);
+            foreach ((YamlNode categoryKey, YamlNode categoryNode) in definition.Children) {
+                if (categoryKey.Equals(classNameKey)) {
+                    continue;
+                }
+
+                string category = GetYamlBlockScalar(categoryKey);
+                if (categoryNode is not YamlMappingNode fields) {
+                    throw new InvalidDataException($"YAML block '{id}' category '{category}' must contain a mapping of properties.");
+                }
+
+                foreach ((YamlNode fieldKey, YamlNode value) in fields.Children) {
+                    string fieldName = GetYamlBlockScalar(fieldKey);
+                    if (fieldName == nameof(Block.DefaultCategory)) {
+                        throw new InvalidDataException($"YAML block '{id}' gets its category from the file name.");
                     }
+                    if (!fieldNames.Add(fieldName)) {
+                        throw new InvalidDataException($"YAML block '{id}' defines property '{fieldName}' in more than one category.");
+                    }
+
+                    yield return (fieldName, GetYamlBlockValue(value));
+                }
+            }
+        }
+
+        private static string GetYamlBlockValue(YamlNode node) {
+            if (node is not YamlSequenceNode sequence) {
+                return GetYamlBlockScalar(node);
+            }
+            if (sequence.Children.Count != 3) {
+                throw new InvalidDataException($"Expected three vector components at {node.Start}.");
+            }
+
+            return string.Join(",", sequence.Children.Select(GetYamlBlockScalar));
+        }
+
+        private static string GetYamlBlockScalar(YamlNode node) =>
+            node is YamlScalarNode { Value: string value }
+                ? value
+                : throw new InvalidDataException($"Expected a scalar block property at {node.Start}.");
+
+        private static void ApplyBlockData(Block block, IEnumerable<(string FieldName, string Data)> fields) {
+            string typeName = block.GetType().Name;
+            Dictionary<string, FieldInfo> fieldInfos = new();
+#pragma warning disable IL2072
+            foreach (FieldInfo runtimeField in block.GetType().GetRuntimeFields()) {
+#pragma warning disable IL2072
+                if (runtimeField.IsPublic
+                    && !runtimeField.IsStatic) {
+                    fieldInfos.Add(runtimeField.Name, runtimeField);
+                }
+            }
+            foreach ((string fieldName, string data) in fields) {
+                if (!string.IsNullOrEmpty(data)) {
+                    if (!fieldInfos.TryGetValue(fieldName, out FieldInfo value)) {
+                        throw new InvalidOperationException(string.Format(LanguageControl.Get("BlocksManager", "8"), fieldName, typeName));
+                    }
+                    object obj;
+                    if (data.StartsWith('#')) {
+                        string refTypeName = data.Substring(1);
+                        obj = !string.IsNullOrEmpty(refTypeName)
+                            ? (m_blocks.FirstOrDefault(v => v.GetType().Name == refTypeName)
+                                ?? throw new InvalidOperationException(
+                                    string.Format(LanguageControl.Get("BlocksManager", "9"), refTypeName, typeName, fieldName)
+                                )).BlockIndex
+                            : (object)block.BlockIndex;
+                    }
+                    else {
+                        obj = HumanReadableConverter.ConvertFromString(value.FieldType, data);
+                    }
+                    value.SetValue(block, obj);
                 }
             }
         }

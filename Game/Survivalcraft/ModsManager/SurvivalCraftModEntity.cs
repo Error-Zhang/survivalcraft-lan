@@ -71,8 +71,35 @@ namespace Game {
 
         public override void LoadBlocksData() {
             LoadingScreen.Info($"[{modInfo?.Name}] {LanguageControl.Get(fName, "1")}");
-            BlocksManager.LoadBlocksData(ContentManager.Get<string>("BlocksData"));
-            ContentManager.Dispose("BlocksData");
+            const string assetsPrefix = "Assets/";
+            const string blockDirectory = assetsPrefix + "Blocks/";
+            const string extension = ".yml";
+            string[] blockFiles = ModFiles.Keys
+                .Where(path => path.StartsWith(blockDirectory, StringComparison.Ordinal) && path.EndsWith(extension, StringComparison.Ordinal))
+                .OrderBy(path => Path.GetFileName(path), StringComparer.Ordinal)
+                .ToArray();
+            if (blockFiles.Length == 0) {
+                throw new InvalidDataException($"No built-in block definitions were found in '{blockDirectory}'.");
+            }
+
+            foreach (string path in blockFiles) {
+                string assetName = path[assetsPrefix.Length..^extension.Length];
+                string fileName = Path.GetFileName(assetName);
+                if (fileName.Length <= 4 || fileName[3] != '-'
+                    || !char.IsAsciiDigit(fileName[0]) || !char.IsAsciiDigit(fileName[1]) || !char.IsAsciiDigit(fileName[2])) {
+                    throw new InvalidDataException($"Expected a block file name in the format 000-Category.yml, found '{path}'.");
+                }
+
+                string category = fileName[4..];
+                try {
+                    BlocksManager.LoadYamlBlocksData(ContentManager.Get<string>(assetName, extension), category);
+                }
+                catch (Exception exception) {
+                    throw new InvalidDataException($"Failed to load built-in block definitions from '{path}'.", exception);
+                }
+                ContentManager.Dispose(assetName + extension);
+                BlocksManager.AddCategory(category);
+            }
         }
 
         public override Assembly[] GetAssemblies() => [typeof(BlocksManager).Assembly];
@@ -139,22 +166,5 @@ namespace Game {
 
         public override void SaveSettings(XElement xElement) { }
         public override void LoadSettings(XElement xElement) { }
-
-        public override void OnBlocksInitalized() {
-            BlocksManager.AddCategory("Terrain");
-            BlocksManager.AddCategory("Minerals");
-            BlocksManager.AddCategory("Plants");
-            BlocksManager.AddCategory("Construction");
-            BlocksManager.AddCategory("Items");
-            BlocksManager.AddCategory("Tools");
-            BlocksManager.AddCategory("Weapons");
-            BlocksManager.AddCategory("Clothes");
-            BlocksManager.AddCategory("Electrics");
-            BlocksManager.AddCategory("Food");
-            BlocksManager.AddCategory("Spawner Eggs");
-            BlocksManager.AddCategory("Painted");
-            BlocksManager.AddCategory("Dyed");
-            BlocksManager.AddCategory("Fireworks");
-        }
     }
 }
