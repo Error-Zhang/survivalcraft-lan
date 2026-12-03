@@ -11,6 +11,8 @@ namespace Game {
 
         public readonly int MaxLevel;
 
+        int[] m_animationTextures;
+
         public FluidBlock(int maxLevel) {
             MaxLevel = maxLevel;
             for (int i = 0; i < 16; i++) {
@@ -22,6 +24,7 @@ namespace Game {
 
         public override void Initialize() {
             base.Initialize();
+            m_animationTextures = BlockTextureAtlas.GetAnimationFrames(DefaultTextureSlot, 9);
             TypeInfo typeInfo = null;
             TypeInfo typeInfo2 = GetType().GetTypeInfo();
             while (typeInfo2 != null) {
@@ -83,7 +86,9 @@ namespace Game {
                 float height4 = CalculateFluidVertexHeight(num2, levelHeight, h3, num4);
                 float x2 = ZeroSubst(num3, levelHeight) - ZeroSubst(num2, levelHeight);
                 float x3 = ZeroSubst(num4, levelHeight) - ZeroSubst(num, levelHeight);
-                int overrideTopTextureSlot = DefaultTextureSlot - MathF.Sign(x2) - 16 * Math.Sign(x3);
+                int dx = MathF.Sign(x2);
+                int dy = MathF.Sign(x3);
+                int overrideTopTextureSlot = m_animationTextures?[4 - dx - 3 * dy] ?? DefaultTextureSlot - dx - 16 * dy;
                 generator.GenerateCubeVertices(
                     this,
                     value,
@@ -151,7 +156,7 @@ namespace Game {
             if (face >= 4) {
                 return DefaultTextureSlot;
             }
-            return DefaultTextureSlot + 16;
+            return m_animationTextures?[7] ?? DefaultTextureSlot + 16;
         }
 
         public override bool ShouldGenerateFace(SubsystemTerrain subsystemTerrain,

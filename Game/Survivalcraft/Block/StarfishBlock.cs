@@ -18,7 +18,7 @@ namespace Game {
         ];
 
         public override void Initialize() {
-            int num = 63;
+            int num = GetPartTextureSlot("Body");
             Model model = ContentManager.Get<Model>("Models/Starfish");
             Matrix boneAbsoluteTransform = BlockMesh.GetBoneAbsoluteTransform(model.FindMesh("Starfish").ParentBone);
             Matrix boneAbsoluteTransform2 = BlockMesh.GetBoneAbsoluteTransform(model.FindMesh("Bottom").ParentBone);
@@ -49,7 +49,7 @@ namespace Game {
                             false,
                             Color.White
                         );
-                    m_blockMeshes[num2].TransformTextureCoordinates(Matrix.CreateTranslation(num % 16 / 16f, num / 16 / 16f, 0f));
+                    m_blockMeshes[num2].BindTextureTile(num);
                     m_collisionBoxes[num2] = [m_blockMeshes[num2].CalculateBoundingBox()];
                 }
             }
@@ -72,7 +72,7 @@ namespace Game {
                 false,
                 Color.White
             );
-            m_standaloneBlockMesh.TransformTextureCoordinates(Matrix.CreateTranslation(num % 16 / 16f, num / 16 / 16f, 0f));
+            m_standaloneBlockMesh.BindTextureTile(num);
             base.Initialize();
         }
 

@@ -13,13 +13,13 @@ namespace Game {
 
         public int[] m_creativeValuesByMaterial = [Terrain.MakeBlockValue(144, 0, 0), Terrain.MakeBlockValue(144, 0, 1)];
 
-        public int[] m_textureSlotsByMaterial = [4, 1];
+        int GetMaterialTextureSlot(int material) => GetVariantTextureSlot(material == 0 ? "Wood" : "Stone");
 
         public override void Initialize() {
             Model model = ContentManager.Get<Model>("Models/PressurePlate");
             for (int i = 0; i < 2; i++) {
                 Matrix boneAbsoluteTransform = BlockMesh.GetBoneAbsoluteTransform(model.FindMesh("PressurePlate").ParentBone);
-                int num = m_textureSlotsByMaterial[i];
+                int num = GetMaterialTextureSlot(i);
                 for (int j = 0; j < 6; j++) {
                     int num2 = SetMountingFace(SetMaterial(0, i), j);
                     Matrix matrix = j >= 4
@@ -41,7 +41,7 @@ namespace Game {
                             false,
                             Color.White
                         );
-                    m_blockMeshesByData[num2].TransformTextureCoordinates(Matrix.CreateTranslation(num % 16 / 16f, num / 16 / 16f, 0f));
+                    m_blockMeshesByData[num2].BindTextureTile(num);
                     m_blockMeshesByData[num2].GenerateSidesData();
                     Vector3 vector = Vector3.Transform(new Vector3(-0.5f, 0f, -0.5f), matrix);
                     Vector3 vector2 = Vector3.Transform(new Vector3(0.5f, 0.0625f, 0.5f), matrix);
@@ -70,7 +70,7 @@ namespace Game {
                         false,
                         Color.White
                     );
-                m_standaloneBlockMeshesByMaterial[i].TransformTextureCoordinates(Matrix.CreateTranslation(num % 16 / 16f, num / 16 / 16f, 0f));
+                m_standaloneBlockMeshesByMaterial[i].BindTextureTile(num);
             }
         }
 
@@ -92,7 +92,7 @@ namespace Game {
                 strength,
                 DestructionDebrisScale,
                 Color.White,
-                m_textureSlotsByMaterial[material]
+                GetMaterialTextureSlot(material)
             );
         }
 

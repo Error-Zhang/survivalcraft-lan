@@ -42,9 +42,7 @@ namespace Game {
                             color
                         );
                 }
-                if (m_isRotten) {
-                    m_blockMeshesBySize[i].TransformTextureCoordinates(Matrix.CreateTranslation(-0.375f, 0.25f, 0f));
-                }
+                m_blockMeshesBySize[i].BindTextureTile(GetPartTextureSlot("Body", m_isRotten ? 160 : 102), sourceSlot: 102);
                 m_standaloneBlockMeshesBySize[i] = new BlockMesh();
                 m_standaloneBlockMeshesBySize[i]
                     .AppendModelMeshPart(
@@ -56,9 +54,7 @@ namespace Game {
                         false,
                         color
                     );
-                if (m_isRotten) {
-                    m_standaloneBlockMeshesBySize[i].TransformTextureCoordinates(Matrix.CreateTranslation(-0.375f, 0.25f, 0f));
-                }
+                m_standaloneBlockMeshesBySize[i].BindTextureTile(GetPartTextureSlot("Body", m_isRotten ? 160 : 102), sourceSlot: 102);
             }
             for (int j = 0; j < 8; j++) {
                 BoundingBox boundingBox = m_blockMeshesBySize[j].Vertices.Count > 0

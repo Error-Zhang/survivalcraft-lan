@@ -5,6 +5,15 @@ namespace Game {
     public class FireBlock : Block {
         public static int Index = 104;
 
+        int[] m_animationTextures;
+
+        public override void Initialize() {
+            base.Initialize();
+            m_animationTextures = BlockTextureAtlas.GetAnimationFrames(DefaultTextureSlot, 3);
+        }
+
+        int GetAnimationTexture(int height) => m_animationTextures?[height] ?? DefaultTextureSlot + 16 * height;
+
         public override void GenerateTerrainVertices(BlockGeometryGenerator generator, TerrainGeometry geometry, int value, int x, int y, int z) {
             Texture2D texture = GetDefaultTexture(value);
             TerrainGeometrySubset[] alphaTestSubsetsByFace = texture == null ? geometry.AlphaTestSubsetsByFace : geometry.GetGeometry(texture).AlphaTestSubsetsByFace;
@@ -23,13 +32,13 @@ namespace Game {
                 int value5 = y + 2 < TerrainChunk.Height ? generator.Terrain.GetCellValueFast(x, y + 2, z + 1) : 0;
                 int num4 = Terrain.ExtractContents(value5);
                 int data5 = Terrain.ExtractData(value5);
-                int num5 = DefaultTextureSlot;
+                int num5 = GetAnimationTexture(0);
                 if ((num == 104 && HasFireOnFace(data2, 0))
                     || (num3 == 104 && HasFireOnFace(data4, 2))) {
-                    num5 += 16;
+                    num5 = GetAnimationTexture(1);
                     if ((num2 == 104 && HasFireOnFace(data3, 0))
                         || (num4 == 104 && HasFireOnFace(data5, 2))) {
-                        num5 += 16;
+                        num5 = GetAnimationTexture(2);
                     }
                 }
                 DynamicArray<TerrainVertex> vertices = alphaTestSubsetsByFace[0].Vertices;
@@ -96,13 +105,13 @@ namespace Game {
                 int value7 = y + 2 < TerrainChunk.Height ? generator.Terrain.GetCellValueFast(x + 1, y + 2, z) : 0;
                 int num7 = Terrain.ExtractContents(value7);
                 int data7 = Terrain.ExtractData(value7);
-                int num8 = DefaultTextureSlot;
+                int num8 = GetAnimationTexture(0);
                 if ((num == 104 && HasFireOnFace(data2, 1))
                     || (num6 == 104 && HasFireOnFace(data6, 3))) {
-                    num8 += 16;
+                    num8 = GetAnimationTexture(1);
                     if ((num2 == 104 && HasFireOnFace(data3, 1))
                         || (num7 == 104 && HasFireOnFace(data7, 3))) {
-                        num8 += 16;
+                        num8 = GetAnimationTexture(2);
                     }
                 }
                 DynamicArray<TerrainVertex> vertices2 = alphaTestSubsetsByFace[1].Vertices;
@@ -169,13 +178,13 @@ namespace Game {
                 int value9 = y + 2 < TerrainChunk.Height ? generator.Terrain.GetCellValueFast(x, y + 2, z - 1) : 0;
                 int num10 = Terrain.ExtractContents(value9);
                 int data9 = Terrain.ExtractData(value9);
-                int num11 = DefaultTextureSlot;
+                int num11 = GetAnimationTexture(0);
                 if ((num == 104 && HasFireOnFace(data2, 2))
                     || (num9 == 104 && HasFireOnFace(data8, 0))) {
-                    num11 += 16;
+                    num11 = GetAnimationTexture(1);
                     if ((num2 == 104 && HasFireOnFace(data3, 2))
                         || (num10 == 104 && HasFireOnFace(data9, 0))) {
-                        num11 += 16;
+                        num11 = GetAnimationTexture(2);
                     }
                 }
                 DynamicArray<TerrainVertex> vertices3 = alphaTestSubsetsByFace[2].Vertices;
@@ -244,13 +253,13 @@ namespace Game {
             int value11 = y + 2 < TerrainChunk.Height ? generator.Terrain.GetCellValueFast(x - 1, y + 2, z) : 0;
             int num13 = Terrain.ExtractContents(value11);
             int data11 = Terrain.ExtractData(value11);
-            int num14 = DefaultTextureSlot;
+            int num14 = GetAnimationTexture(0);
             if ((num == 104 && HasFireOnFace(data2, 3))
                 || (num12 == 104 && HasFireOnFace(data10, 1))) {
-                num14 += 16;
+                num14 = GetAnimationTexture(1);
                 if ((num2 == 104 && HasFireOnFace(data3, 3))
                     || (num13 == 104 && HasFireOnFace(data11, 1))) {
-                    num14 += 16;
+                    num14 = GetAnimationTexture(2);
                 }
             }
             DynamicArray<TerrainVertex> vertices4 = alphaTestSubsetsByFace[3].Vertices;

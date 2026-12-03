@@ -7,6 +7,8 @@ namespace Game {
 
         public int m_sideTextureSlot;
 
+        protected WoodBlock() : this(-1, -1) { }
+
         public WoodBlock(int cutTextureSlot, int sideTextureSlot) {
             m_cutTextureSlot = cutTextureSlot;
             m_sideTextureSlot = sideTextureSlot;
@@ -59,9 +61,9 @@ namespace Game {
             int cutFace = GetCutFace(Terrain.ExtractData(value));
             if (cutFace == face
                 || CellFace.OppositeFace(cutFace) == face) {
-                return m_cutTextureSlot;
+                return GetNamedFaceTextureSlot("End", m_cutTextureSlot);
             }
-            return m_sideTextureSlot;
+            return GetNamedFaceTextureSlot("Side", m_sideTextureSlot);
         }
 
         public override BlockPlacementData GetPlacementValue(SubsystemTerrain subsystemTerrain,

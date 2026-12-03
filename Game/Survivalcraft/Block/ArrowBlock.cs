@@ -43,18 +43,6 @@ namespace Game {
             "ArrowTip"
         ];
 
-        public static int[] m_tipTextureSlots = [
-            47,
-            1,
-            63,
-            182,
-            62,
-            63,
-            182,
-            183,
-            79
-        ];
-
         public static string[] m_shaftNames = [
             "ArrowShaft",
             "ArrowShaft",
@@ -67,18 +55,6 @@ namespace Game {
             "ArrowShaft"
         ];
 
-        public static int[] m_shaftTextureSlots = [
-            4,
-            4,
-            4,
-            4,
-            4,
-            63,
-            63,
-            63,
-            4
-        ];
-
         public static string[] m_stabilizerNames = [
             "ArrowStabilizer",
             "ArrowStabilizer",
@@ -89,18 +65,6 @@ namespace Game {
             "BoltStabilizer",
             "BoltStabilizer",
             "ArrowStabilizer"
-        ];
-
-        public static int[] m_stabilizerTextureSlots = [
-            15,
-            15,
-            15,
-            15,
-            15,
-            63,
-            63,
-            63,
-            15
         ];
 
         public static float[] m_offsets = [
@@ -154,6 +118,7 @@ namespace Game {
         public override void Initialize() {
             Model model = ContentManager.Get<Model>("Models/Arrows");
             foreach (int enumValue in EnumUtils.GetEnumValues<ArrowType>()) {
+                string variant = ((ArrowType)enumValue).ToString();
                 if (enumValue > 15) {
                     throw new InvalidOperationException("Too many arrow types.");
                 }
@@ -170,9 +135,7 @@ namespace Game {
                     false,
                     Color.White
                 );
-                blockMesh.TransformTextureCoordinates(
-                    Matrix.CreateTranslation(m_tipTextureSlots[enumValue] % 16 / 16f, m_tipTextureSlots[enumValue] / 16 / 16f, 0f)
-                );
+                blockMesh.BindTextureTile(GetPartTextureSlot("Tip", variant: variant));
                 BlockMesh blockMesh2 = new();
                 blockMesh2.AppendModelMeshPart(
                     model.FindMesh(m_shaftNames[enumValue]).MeshParts[0],
@@ -183,9 +146,7 @@ namespace Game {
                     false,
                     Color.White
                 );
-                blockMesh2.TransformTextureCoordinates(
-                    Matrix.CreateTranslation(m_shaftTextureSlots[enumValue] % 16 / 16f, m_shaftTextureSlots[enumValue] / 16 / 16f, 0f)
-                );
+                blockMesh2.BindTextureTile(GetPartTextureSlot("Shaft", variant: variant));
                 BlockMesh blockMesh3 = new();
                 blockMesh3.AppendModelMeshPart(
                     model.FindMesh(m_stabilizerNames[enumValue]).MeshParts[0],
@@ -196,9 +157,7 @@ namespace Game {
                     false,
                     Color.White
                 );
-                blockMesh3.TransformTextureCoordinates(
-                    Matrix.CreateTranslation(m_stabilizerTextureSlots[enumValue] % 16 / 16f, m_stabilizerTextureSlots[enumValue] / 16 / 16f, 0f)
-                );
+                blockMesh3.BindTextureTile(GetPartTextureSlot("Stabilizer", variant: variant));
                 BlockMesh blockMesh4 = new();
                 blockMesh4.AppendBlockMesh(blockMesh);
                 blockMesh4.AppendBlockMesh(blockMesh2);

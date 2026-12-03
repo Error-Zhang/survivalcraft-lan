@@ -23,7 +23,7 @@ namespace Game {
                 false,
                 Color.White
             );
-            m_standaloneBlockMesh.TransformTextureCoordinates(Matrix.CreateTranslation(0.9375f, 0f, 0f));
+            m_standaloneBlockMesh.BindTextureTile(GetPartTextureSlot("Wire"));
             for (int i = 0; i < 6; i++) {
                 Vector3 v = CellFace.FaceToVector3(i);
                 Vector3 v2 = new Vector3(0.5f, 0.5f, 0.5f) - 0.5f * v;

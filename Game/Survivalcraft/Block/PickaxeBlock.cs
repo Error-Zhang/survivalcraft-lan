@@ -9,6 +9,8 @@ namespace Game {
 
         public BlockMesh m_standaloneBlockMesh = new();
 
+        protected PickaxeBlock() : this(-1, -1) { }
+
         public PickaxeBlock(int handleTextureSlot, int headTextureSlot) {
             m_handleTextureSlot = handleTextureSlot;
             m_headTextureSlot = headTextureSlot;
@@ -28,7 +30,7 @@ namespace Game {
                 false,
                 Color.White
             );
-            blockMesh.TransformTextureCoordinates(Matrix.CreateTranslation(m_handleTextureSlot % 16 / 16f, m_handleTextureSlot / 16 / 16f, 0f));
+            blockMesh.BindTextureTile(GetPartTextureSlot("Handle", m_handleTextureSlot));
             BlockMesh blockMesh2 = new();
             blockMesh2.AppendModelMeshPart(
                 model.FindMesh("Head").MeshParts[0],
@@ -39,7 +41,7 @@ namespace Game {
                 false,
                 Color.White
             );
-            blockMesh2.TransformTextureCoordinates(Matrix.CreateTranslation(m_headTextureSlot % 16 / 16f, m_headTextureSlot / 16 / 16f, 0f));
+            blockMesh2.BindTextureTile(GetPartTextureSlot("Head", m_headTextureSlot));
             m_standaloneBlockMesh.AppendBlockMesh(blockMesh);
             m_standaloneBlockMesh.AppendBlockMesh(blockMesh2);
             base.Initialize();

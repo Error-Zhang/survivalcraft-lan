@@ -7,6 +7,8 @@ namespace Game {
 
         public int m_coloredTextureSlot;
 
+        int ColoredTextureSlot => GetVariantTextureSlot("Painted", m_coloredTextureSlot);
+
         public int m_attachedSignBlockIndex;
 
         public BlockMesh m_standaloneBlockMesh = new();
@@ -24,6 +26,8 @@ namespace Game {
         public BoundingBox[][] m_collisionBoxes = new BoundingBox[16][];
 
         public Vector3[] m_directions = new Vector3[16];
+
+        protected PostedSignBlock(string modelName, int attachedSignBlockIndex) : this(modelName, -1, attachedSignBlockIndex) { }
 
         public PostedSignBlock(string modelName, int coloredTextureSlot, int attachedSignBlockIndex) {
             m_modelName = modelName;
@@ -69,9 +73,9 @@ namespace Game {
                 m_coloredBlockMeshes[i] = new BlockMesh();
                 m_coloredBlockMeshes[i].AppendBlockMesh(m_blockMeshes[i]);
                 m_blockMeshes[i]
-                    .TransformTextureCoordinates(Matrix.CreateTranslation(DefaultTextureSlot % 16 / 16f, DefaultTextureSlot / 16 / 16f, 0f));
+                    .BindTextureTile(DefaultTextureSlot);
                 m_coloredBlockMeshes[i]
-                    .TransformTextureCoordinates(Matrix.CreateTranslation(m_coloredTextureSlot % 16 / 16f, m_coloredTextureSlot / 16 / 16f, 0f));
+                    .BindTextureTile(ColoredTextureSlot);
                 m_collisionBoxes[i] = new BoundingBox[2];
                 m_collisionBoxes[i][0] = blockMesh.CalculateBoundingBox();
                 m_collisionBoxes[i][1] = blockMesh2.CalculateBoundingBox();
@@ -114,12 +118,8 @@ namespace Game {
                 Color.White
             );
             m_standaloneColoredBlockMesh.AppendBlockMesh(m_standaloneBlockMesh);
-            m_standaloneBlockMesh.TransformTextureCoordinates(
-                Matrix.CreateTranslation(DefaultTextureSlot % 16 / 16f, DefaultTextureSlot / 16 / 16f, 0f)
-            );
-            m_standaloneColoredBlockMesh.TransformTextureCoordinates(
-                Matrix.CreateTranslation(m_coloredTextureSlot % 16 / 16f, m_coloredTextureSlot / 16 / 16f, 0f)
-            );
+            m_standaloneBlockMesh.BindTextureTile(DefaultTextureSlot);
+            m_standaloneColoredBlockMesh.BindTextureTile(ColoredTextureSlot);
             base.Initialize();
         }
 
@@ -169,7 +169,7 @@ namespace Game {
                     strength,
                     DestructionDebrisScale,
                     SubsystemPalette.GetColor(subsystemTerrain, color),
-                    m_coloredTextureSlot
+                    ColoredTextureSlot
                 );
             }
             return new BlockDebrisParticleSystem(subsystemTerrain, position, strength, DestructionDebrisScale, Color.White, DefaultTextureSlot);

@@ -11,5 +11,7 @@ namespace Game {
         public byte Face;
 
         public bool IsEmissive;
+
+        internal int TextureBinding;
     }
 }

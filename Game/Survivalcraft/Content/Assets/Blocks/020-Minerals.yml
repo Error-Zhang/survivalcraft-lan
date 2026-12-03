@@ -546,6 +546,8 @@ base:coal_chunk:
     DisplayOrder: 31
 
   Appearance:
+    PartTextures:
+      Body: coal_tile
     Texture: placeholder_tile_227
     DefaultIconViewOffset: [0, 0, 1]
     FirstPersonScale: 0.4
@@ -610,6 +612,8 @@ base:malachite_chunk:
     DisplayOrder: 32
 
   Appearance:
+    PartTextures:
+      Body: malachite_tile
     Texture: placeholder_tile_226
     DefaultIconViewOffset: [0, 0, 1]
     FirstPersonScale: 0.4
@@ -662,6 +666,8 @@ base:iron_ore_chunk:
     DisplayOrder: 33
 
   Appearance:
+    PartTextures:
+      Body: iron_ladder_tile
     Texture: placeholder_tile_228
     DefaultIconViewOffset: [0, 0, 1]
     FirstPersonScale: 0.4
@@ -705,6 +711,8 @@ base:saltpeter_chunk:
     DisplayOrder: 34
 
   Appearance:
+    PartTextures:
+      Body: slot_113_tile
     Texture: saltpeter_chunk_tile
     DestructionDebrisScale: 0.5
     DefaultIconViewOffset: [0, 0, 1]
@@ -752,6 +760,8 @@ base:sulphur_chunk:
     DisplayOrder: 35
 
   Appearance:
+    PartTextures:
+      Body: slot_113_tile
     Texture: placeholder_tile_224
     DefaultIconViewOffset: [0, 0, 1]
     FirstPersonScale: 0.4
@@ -799,6 +809,8 @@ base:germanium_ore_chunk:
     DisplayOrder: 36
 
   Appearance:
+    PartTextures:
+      Body: slot_113_tile
     Texture: placeholder_tile_228
     DefaultIconViewOffset: [0, 0, 1]
     FirstPersonScale: 0.4
@@ -842,6 +854,8 @@ base:germanium_chunk:
     DisplayOrder: 37
 
   Appearance:
+    PartTextures:
+      Body: semiconductor_tile
     Texture: placeholder_tile_228
     DefaultIconViewOffset: [0, 0, 1]
     FirstPersonScale: 0.4

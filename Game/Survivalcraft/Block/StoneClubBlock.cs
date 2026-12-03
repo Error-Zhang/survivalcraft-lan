@@ -8,8 +8,8 @@ namespace Game {
         public BlockMesh m_standaloneBlockMesh = new();
 
         public override void Initialize() {
-            int num = 47;
-            int num2 = 1;
+            int num = GetPartTextureSlot("Handle");
+            int num2 = GetPartTextureSlot("Head");
             Model model = ContentManager.Get<Model>("Models/StoneClub");
             Matrix boneAbsoluteTransform = BlockMesh.GetBoneAbsoluteTransform(model.FindMesh("Handle").ParentBone);
             Matrix boneAbsoluteTransform2 = BlockMesh.GetBoneAbsoluteTransform(model.FindMesh("Spikes").ParentBone);
@@ -23,7 +23,7 @@ namespace Game {
                 false,
                 Color.White
             );
-            blockMesh.TransformTextureCoordinates(Matrix.CreateTranslation(num % 16 / 16f, num / 16 / 16f, 0f));
+            blockMesh.BindTextureTile(num);
             BlockMesh blockMesh2 = new();
             blockMesh2.AppendModelMeshPart(
                 model.FindMesh("Spikes").MeshParts[0],
@@ -34,7 +34,7 @@ namespace Game {
                 false,
                 Color.White
             );
-            blockMesh2.TransformTextureCoordinates(Matrix.CreateTranslation(num2 % 16 / 16f, num2 / 16 / 16f, 0f));
+            blockMesh2.BindTextureTile(num2);
             m_standaloneBlockMesh.AppendBlockMesh(blockMesh);
             m_standaloneBlockMesh.AppendBlockMesh(blockMesh2);
             base.Initialize();

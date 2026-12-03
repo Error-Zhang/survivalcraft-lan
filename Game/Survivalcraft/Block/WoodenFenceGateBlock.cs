@@ -8,7 +8,6 @@ namespace Game {
             0.0625f,
             false,
             false,
-            23,
             Color.White,
             Color.White
         ) { }

@@ -108,16 +108,18 @@ namespace Game {
             );
         }
 
+        static readonly string[] m_growthTextures = ["Seedling", "StageOne", "StageTwo", "StageThree", "StageFour", "StageFive", "StageSix", "Mature"];
+
         public override int GetFaceTextureSlot(int face, int value) {
             int data = Terrain.ExtractData(value);
             int size = GetSize(data);
             if (GetIsWild(data)) {
                 if (size > 2) {
-                    return 87;
+                    return GetVariantTextureSlot("WildMature");
                 }
-                return 86;
+                return GetVariantTextureSlot("WildYoung");
             }
-            return 88 + size;
+            return GetVariantTextureSlot(m_growthTextures[size]);
         }
 
         public override void GetDropValues(SubsystemTerrain subsystemTerrain,

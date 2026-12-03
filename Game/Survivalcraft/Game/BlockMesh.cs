@@ -485,6 +485,34 @@ namespace Game {
             }
         }
 
+        public void BindTextureTile(int slot, int sourceSlot = 0, int facesMask = -1) {
+            BlockTextureAtlas.InvalidateMesh(this);
+            Vector2 source = BlockTextureAtlas.GetModelTileOrigin(sourceSlot);
+            Vector2 destination = BlockTextureAtlas.GetModelTileOrigin(slot);
+            for (int i = 0; i < Vertices.Count; i++) {
+                ref BlockMeshVertex vertex = ref Vertices.Array[i];
+                if ((facesMask & (1 << vertex.Face)) != 0) {
+                    vertex.TextureCoordinates += destination - source;
+                    vertex.TextureBinding = slot + 1;
+                }
+            }
+        }
+
+        internal void BindBakedTextureTile(int slot) {
+            if (Vertices.Count == 0) {
+                return;
+            }
+            float left = Vertices.Array[0].TextureCoordinates.X;
+            float top = Vertices.Array[0].TextureCoordinates.Y;
+            for (int i = 1; i < Vertices.Count; i++) {
+                left = MathF.Min(left, Vertices.Array[i].TextureCoordinates.X);
+                top = MathF.Min(top, Vertices.Array[i].TextureCoordinates.Y);
+            }
+            int x = (int)MathF.Floor(left * 16f + 0.00001f);
+            int y = (int)MathF.Floor(top * 16f + 0.00001f);
+            BindTextureTile(slot, x + y * 16);
+        }
+
         public virtual void SetColor(Color color, int facesMask = -1) {
             BlockTextureAtlas.InvalidateMesh(this);
             for (int i = 0; i < Vertices.Count; i++) {

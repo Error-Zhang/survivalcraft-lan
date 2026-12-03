@@ -2,7 +2,7 @@ namespace Game {
     public abstract class FlowerBlock : CrossBlock {
         public override int GetFaceTextureSlot(int face, int value) {
             if (GetIsSmall(Terrain.ExtractData(value))) {
-                return 11;
+                return GetVariantTextureSlot("Small", 11);
             }
             return base.GetFaceTextureSlot(face, value);
         }

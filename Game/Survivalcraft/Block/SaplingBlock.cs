@@ -3,15 +3,15 @@ namespace Game {
         public static int Index = 119;
 
         public override int GetFaceTextureSlot(int face, int value) {
-            return Terrain.ExtractData(value) switch {
-                0 => 56,
-                1 => 72,
-                2 => 73,
-                3 => 73,
-                4 => 72,
-                5 => 110,
-                _ => 56
+            string variant = Terrain.ExtractData(value) switch {
+                1 => "Birch",
+                2 => "Spruce",
+                3 => "TallSpruce",
+                4 => "Mimosa",
+                5 => "Poplar",
+                _ => "Oak"
             };
+            return GetVariantTextureSlot(variant);
         }
 
         public override IEnumerable<int> GetCreativeValues() {

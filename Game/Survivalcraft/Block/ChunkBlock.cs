@@ -33,6 +33,9 @@ namespace Game {
                 m_color
             );
             m_standaloneBlockMesh.TransformTextureCoordinates(m_tcTransform);
+            if (TryGetPartTextureSlot("Body", out int textureSlot)) {
+                m_standaloneBlockMesh.BindTextureTile(textureSlot);
+            }
             base.Initialize();
         }
 

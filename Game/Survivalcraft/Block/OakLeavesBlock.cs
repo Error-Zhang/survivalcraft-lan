@@ -16,8 +16,8 @@ namespace Game {
 
         public override int GetFaceTextureSlot(int face, int value) {
             return GetSeason(Terrain.ExtractData(value)) switch {
-                Season.Winter => 106,
-                Season.Spring => 107,
+                Season.Winter => GetVariantTextureSlot(nameof(Season.Winter)),
+                Season.Spring => GetVariantTextureSlot(nameof(Season.Spring)),
                 _ => base.GetFaceTextureSlot(face, value)
             };
         }

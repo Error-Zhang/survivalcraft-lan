@@ -4,6 +4,7 @@ using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using System.Xml.Linq;
 using Game;
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.Formats.Webp;
@@ -88,13 +89,8 @@ static void Pack(string contentPath, string texturePath, string archivePath, str
         AddSource(sources, slot, path);
     }
 
-    // Animation samples neighboring fluid tiles and writes the three fire rows separately.
-    int[][] animationRegions = [
-        [124, 125, 126, 140, 141, 142, 156, 157, 158],
-        [172, 173, 174, 188, 189, 190, 204, 205, 206],
-        [123, 139, 155]
-    ];
-    HashSet<int> animated = animationRegions.SelectMany(region => region).ToHashSet();
+    Dictionary<string, int[][]> animationRegions = ReadAnimationRegions(Path.Combine(texturePath, "AnimationRegions.yml"), names);
+    HashSet<int> animated = animationRegions.Values.SelectMany(region => region).SelectMany(row => row).ToHashSet();
     int[] locations = new int[sources.Count];
     Dictionary<string, Rgba32[]> pixels = new(StringComparer.Ordinal);
     Dictionary<string, string> pixelHashes = new(StringComparer.Ordinal);
@@ -112,7 +108,9 @@ static void Pack(string contentPath, string texturePath, string archivePath, str
         .GroupBy(pair => pixelHashes[pair.Value], StringComparer.Ordinal).ToArray();
     int tileCount = animated.Count + staticTiles.Length;
     // Prefer a full rectangle. Extend the last tile at the edge when the count has no usable factors.
-    int columns = Enumerable.Range(7, Math.Min(tileCount / 3, 256) - 6)
+    int minimumColumns = animationRegions.Values.Sum(region => region[0].Length);
+    int minimumRows = animationRegions.Values.Max(region => region.Length);
+    int columns = Enumerable.Range(minimumColumns, Math.Max(0, Math.Min(tileCount / minimumRows, 256) - minimumColumns + 1))
         .Where(count => (tileCount + count - 1) / count <= 256)
         .OrderBy(count => (tileCount + count - 1) / count * count - tileCount)
         .ThenBy(count => Math.Abs(count - (tileCount + count - 1) / count))
@@ -123,14 +121,18 @@ static void Pack(string contentPath, string texturePath, string archivePath, str
     }
     int rows = (tileCount + columns - 1) / columns;
     string[] cells = new string[columns * rows];
-    for (int region = 0; region < animationRegions.Length; region++) {
-        int width = region == 2 ? 1 : 3;
-        for (int i = 0; i < animationRegions[region].Length; i++) {
-            int slot = animationRegions[region][i];
-            int cell = region * 3 + i % width + i / width * columns;
-            locations[slot] = cell;
-            cells[cell] = sources[slot];
+    int regionColumn = 0;
+    foreach (int[][] region in animationRegions.Values) {
+        int width = region[0].Length;
+        for (int y = 0; y < region.Length; y++) {
+            for (int x = 0; x < width; x++) {
+                int slot = region[y][x];
+                int cell = regionColumn + x + y * columns;
+                locations[slot] = cell;
+                cells[cell] = sources[slot];
+            }
         }
+        regionColumn += width;
     }
     int nextCell = 0;
     foreach (var tile in staticTiles) {
@@ -176,12 +178,22 @@ static void Pack(string contentPath, string texturePath, string archivePath, str
                 });
             }
             using (Stream destination = archive.CreateEntry(LayoutPath).Open()) {
-                JsonSerializer.Serialize(destination, new { Columns = columns, Rows = rows, TileSize, Slots = locations, Names = names });
+                JsonSerializer.Serialize(destination, new { Columns = columns, Rows = rows, TileSize, Slots = locations, Names = names, Animations = animationRegions });
             }
             foreach (ZipArchiveEntry entry in archive.Entries
                 .Where(entry => entry.FullName.StartsWith(BlocksPath, StringComparison.Ordinal)
                     && entry.FullName.EndsWith(".yml", StringComparison.Ordinal)).ToArray()) {
-                ValidateBlockTextures(entry, names);
+                ValidateBlockTextures(entry, names, animationRegions);
+            }
+            if (archive.GetEntry("Assets/Database.xml") is { } database) {
+                using Stream stream = database.Open();
+                foreach (XElement parameter in XDocument.Load(stream).Descendants("Parameter")
+                    .Where(parameter => (string?)parameter.Attribute("Name") == "EggTexture")) {
+                    string? id = (string?)parameter.Attribute("Value");
+                    if (id == null || !names.ContainsKey(id)) {
+                        throw new InvalidDataException($"{database.FullName}: unknown egg texture '{id}'.");
+                    }
+                }
             }
         }
         File.Move(temporaryPath, archivePath, overwrite: true);
@@ -191,18 +203,73 @@ static void Pack(string contentPath, string texturePath, string archivePath, str
     }
 }
 
-static void ValidateBlockTextures(ZipArchiveEntry entry, Dictionary<string, int> names) {
+static Dictionary<string, int[][]> ReadAnimationRegions(string path, Dictionary<string, int> names) {
+    using StreamReader reader = File.OpenText(path);
+    YamlStream document = ReadYaml(reader, path);
+    Dictionary<string, int[][]> regions = new(StringComparer.Ordinal);
+    HashSet<int> assigned = [];
+    foreach ((YamlNode key, YamlNode definition) in ((YamlMappingNode)document.Documents[0].RootNode).Children) {
+        if (key is not YamlScalarNode { Value: string name }
+            || name is not ("Magma" or "Water" or "Fire")
+            || definition is not YamlSequenceNode rows || rows.Children.Count != 3) {
+            throw new InvalidDataException($"{path}: expected three rows for '{key}'.");
+        }
+        int width = name == "Fire" ? 1 : 3;
+        int[][] region = new int[3][];
+        for (int y = 0; y < region.Length; y++) {
+            if (rows.Children[y] is not YamlSequenceNode row || row.Children.Count != width) {
+                throw new InvalidDataException($"{path}: '{name}' expects {width} textures per row.");
+            }
+            region[y] = new int[width];
+            for (int x = 0; x < width; x++) {
+                if (row.Children[x] is not YamlScalarNode { Value: string id } || !names.TryGetValue(id, out int slot)) {
+                    throw new InvalidDataException($"{path}: unknown texture '{row.Children[x]}' in '{name}'.");
+                }
+                if (!assigned.Add(slot)) {
+                    throw new InvalidDataException($"{path}: texture '{id}' is assigned to more than one animation cell.");
+                }
+                region[y][x] = slot;
+            }
+        }
+        regions.Add(name, region);
+    }
+    if (regions.Count != 3) {
+        throw new InvalidDataException($"{path}: define Magma, Water and Fire.");
+    }
+    return regions;
+}
+
+static void ValidateBlockTextures(ZipArchiveEntry entry, Dictionary<string, int> names, Dictionary<string, int[][]> regions) {
     using StreamReader reader = new(entry.Open());
     YamlStream document = ReadYaml(reader, entry.FullName);
     YamlScalarNode appearanceKey = new("Appearance");
     foreach ((YamlNode blockId, YamlNode definition) in ((YamlMappingNode)document.Documents[0].RootNode).Children) {
-        if (definition is not YamlMappingNode fields
-            || !fields.Children.TryGetValue(appearanceKey, out YamlNode appearanceNode)
-            || appearanceNode is not YamlMappingNode appearance) {
+        if (definition is not YamlMappingNode fields) {
             continue;
         }
 
         string location = $"{entry.FullName} ({blockId})";
+        fields.Children.TryGetValue(new YamlScalarNode("ClassName"), out YamlNode? classNameNode);
+        string? animation = (classNameNode as YamlScalarNode)?.Value switch {
+            "WaterBlock" => "Water",
+            "MagmaBlock" => "Magma",
+            "FireBlock" => "Fire",
+            _ => null
+        };
+        if (!fields.Children.TryGetValue(appearanceKey, out YamlNode? appearanceNode)
+            || appearanceNode is not YamlMappingNode appearance) {
+            if (animation != null) {
+                throw new InvalidDataException($"{location}: missing Appearance for the '{animation}' animation.");
+            }
+            continue;
+        }
+        if (animation != null) {
+            int anchor = animation == "Fire" ? regions[animation][0][0] : regions[animation][1][1];
+            appearance.Children.TryGetValue(new YamlScalarNode("Texture"), out YamlNode? texture);
+            if (texture is not YamlScalarNode { Value: string id } || !names.TryGetValue(id, out int slot) || slot != anchor) {
+                throw new InvalidDataException($"{location}: Texture must match the anchor in the '{animation}' animation region.");
+            }
+        }
         foreach ((YamlNode key, YamlNode value) in appearance.Children) {
             if (key is not YamlScalarNode { Value: string field }) {
                 throw new InvalidDataException($"{location}: expected a block appearance field.");
@@ -210,10 +277,10 @@ static void ValidateBlockTextures(ZipArchiveEntry entry, Dictionary<string, int>
             if (BlockTextureFields.IsSlotField(field)) {
                 throw new InvalidDataException($"{location}: use a texture ID instead of '{field}'.");
             }
-            if (field is "Texture" or "FaceTextures") {
-                foreach ((_, string textureId) in BlockTextureFields.Read(field, value)) {
-                    if (!names.ContainsKey(textureId)) {
-                        throw new InvalidDataException($"{location}: unknown texture '{textureId}'.");
+            if (BlockTextureFields.IsTextureField(field)) {
+                foreach (BlockTextureBinding binding in BlockTextureFields.Read(field, value)) {
+                    if (!names.ContainsKey(binding.Id)) {
+                        throw new InvalidDataException($"{location}: unknown texture '{binding.Id}'.");
                     }
                 }
             }

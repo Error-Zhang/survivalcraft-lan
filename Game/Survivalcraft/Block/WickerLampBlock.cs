@@ -10,7 +10,7 @@ namespace Game {
             if (face != 5) {
                 return DefaultTextureSlot;
             }
-            return 4;
+            return GetNamedFaceTextureSlot("Bottom");
         }
     }
 }

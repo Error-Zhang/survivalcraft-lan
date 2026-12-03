@@ -34,6 +34,11 @@ namespace Game {
         public Dictionary<int, EggType> m_eggTypes = [];
         public ReadOnlyList<EggType> EggTypes => new(m_eggTypes.Values.ToList());
 
+        static int GetEggTextureSlot(DatabaseObject parameters) {
+            int legacySlot = parameters.GetNestedValue("TextureSlot", -1);
+            return legacySlot >= 0 ? legacySlot : BlockTextureAtlas.GetSlot(parameters.GetNestedValue<string>("EggTexture"));
+        }
+
         public override void Initialize() {
             m_eggTypes.Clear();
             DatabaseObjectType parameterSetType = DatabaseManager.GameDatabase.ParameterSetType;
@@ -60,7 +65,7 @@ namespace Game {
                         ScaleUV = item.GetNestedValue<Vector2>("ScaleUV"),
                         SwapUV = item.GetNestedValue<bool>("SwapUV"),
                         Scale = item.GetNestedValue<float>("Scale"),
-                        TextureSlot = item.GetNestedValue<int>("TextureSlot")
+                        TextureSlot = GetEggTextureSlot(item)
                     };
                 }
             }
@@ -88,8 +93,8 @@ namespace Game {
                     identity.M22 = 0f;
                 }
                 identity *= Matrix.CreateScale(0.0625f * eggType.ScaleUV.X, 0.0625f * eggType.ScaleUV.Y, 1f);
-                identity *= Matrix.CreateTranslation(eggType.TextureSlot % 16 / 16f, eggType.TextureSlot / 16 / 16f, 0f);
                 eggType.BlockMesh.TransformTextureCoordinates(identity);
+                eggType.BlockMesh.BindTextureTile(eggType.TextureSlot);
             }
             base.Initialize();
         }

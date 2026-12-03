@@ -5,32 +5,15 @@ namespace Game {
         public static int Index = 45;
 
         public override int GetFaceTextureSlot(int face, int value) {
-            return face switch {
-                4 => 42,
-                5 => 42,
-                _ => Terrain.ExtractData(value) switch {
-                    0 => face switch {
-                        0 => 27,
-                        2 => 26,
-                        _ => 25
-                    },
-                    1 => face switch {
-                        1 => 27,
-                        3 => 26,
-                        _ => 25
-                    },
-                    2 => face switch {
-                        2 => 27,
-                        0 => 26,
-                        _ => 25
-                    },
-                    _ => face switch {
-                        3 => 27,
-                        1 => 26,
-                        _ => 25
-                    }
-                }
-            };
+            if (face is 4 or 5) {
+                return base.GetFaceTextureSlot(face, value);
+            }
+            int front = Math.Min(Terrain.ExtractData(value), 3);
+            return face == front
+                ? GetNamedFaceTextureSlot("Front")
+                : face == CellFace.OppositeFace(front)
+                    ? GetNamedFaceTextureSlot("Back")
+                    : GetNamedFaceTextureSlot("Side");
         }
 
         public override BlockPlacementData GetPlacementValue(SubsystemTerrain subsystemTerrain,

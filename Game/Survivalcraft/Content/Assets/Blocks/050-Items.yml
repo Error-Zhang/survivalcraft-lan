@@ -683,6 +683,8 @@ base:wicker_lamp:
     DisplayOrder: 113
 
   Appearance:
+    FaceTextures:
+      Bottom: planks_tile
     Texture: wicker_lamp_tile
     IsTransparent: true
     FirstPersonScale: 0.4
@@ -1179,6 +1181,12 @@ base:chest:
     DisplayOrder: 122
 
   Appearance:
+    FaceTextures:
+      Top: slot_042_tile
+      Bottom: slot_042_tile
+      Side: chest_side_tile
+      Front: chest_front_tile
+      Back: chest_back_tile
     Texture: planks_tile
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
@@ -1241,6 +1249,9 @@ base:dispenser:
     DisplayOrder: 123
 
   Appearance:
+    FaceTextures:
+      Front: dispenser_front_tile
+      Side: slot_042_tile
     Texture: planks_tile
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
@@ -1424,6 +1435,9 @@ base:wooden_fence:
     DisplayOrder: 126
 
   Appearance:
+    Variants:
+      Painted:
+        Texture: slot_023_tile
     Texture: planks_tile
     IsTransparent: true
     FirstPersonScale: 0.4
@@ -1485,6 +1499,9 @@ base:wooden_fence_gate:
     DisplayOrder: 127
 
   Appearance:
+    Variants:
+      Painted:
+        Texture: slot_023_tile
     Texture: planks_tile
     IsTransparent: true
     FirstPersonScale: 0.4
@@ -1547,6 +1564,9 @@ base:iron_fence:
     DisplayOrder: 128
 
   Appearance:
+    Variants:
+      Painted:
+        Texture: iron_fence_tile
     Texture: iron_fence_tile
     IsTransparent: true
     FirstPersonScale: 0.4
@@ -1606,6 +1626,9 @@ base:iron_fence_gate:
     DisplayOrder: 129
 
   Appearance:
+    Variants:
+      Painted:
+        Texture: iron_fence_tile
     Texture: iron_fence_tile
     IsTransparent: true
     FirstPersonScale: 0.4
@@ -1666,6 +1689,9 @@ base:stone_fence:
     DisplayOrder: 130
 
   Appearance:
+    Variants:
+      Painted:
+        Texture: slot_024_tile
     Texture: granite_tile
     IsTransparent: true
     FirstPersonScale: 0.4
@@ -1725,6 +1751,9 @@ base:brick_fence:
     DisplayOrder: 131
 
   Appearance:
+    Variants:
+      Painted:
+        Texture: slot_039_tile
     Texture: bricks_tile
     IsTransparent: true
     FirstPersonScale: 0.4
@@ -1784,6 +1813,9 @@ base:basalt_fence:
     DisplayOrder: 132
 
   Appearance:
+    Variants:
+      Painted:
+        Texture: slot_040_tile
     Texture: basalt_tile
     IsTransparent: true
     FirstPersonScale: 0.4
@@ -1843,6 +1875,9 @@ base:wooden_posted_sign:
     DisplayOrder: 133
 
   Appearance:
+    Variants:
+      Painted:
+        Texture: slot_023_tile
     Texture: planks_tile
     IsTransparent: true
     FirstPersonScale: 0.4
@@ -1903,6 +1938,9 @@ base:wooden_attached_sign:
     DefaultCreativeData: -1
 
   Appearance:
+    Variants:
+      Painted:
+        Texture: slot_023_tile
     Texture: planks_tile
     IsTransparent: true
     FirstPersonScale: 0.4
@@ -1953,6 +1991,9 @@ base:iron_posted_sign:
     DisplayOrder: 135
 
   Appearance:
+    Variants:
+      Painted:
+        Texture: iron_ladder_tile
     Texture: iron_ladder_tile
     IsTransparent: true
     FirstPersonScale: 0.4
@@ -2011,6 +2052,9 @@ base:iron_attached_sign:
     DefaultCreativeData: -1
 
   Appearance:
+    Variants:
+      Painted:
+        Texture: iron_ladder_tile
     Texture: iron_ladder_tile
     IsTransparent: true
     FirstPersonScale: 0.4
@@ -2059,6 +2103,8 @@ base:small_gunpowder_keg:
     DisplayOrder: 137
 
   Appearance:
+    PartTextures:
+      Body: slot_061_tile
     Texture: planks_tile
     IsTransparent: true
     FirstPersonScale: 0.4
@@ -2117,6 +2163,8 @@ base:medium_gunpowder_keg:
     DisplayOrder: 138
 
   Appearance:
+    PartTextures:
+      Body: slot_061_tile
     Texture: planks_tile
     IsTransparent: true
     FirstPersonScale: 0.4
@@ -2176,6 +2224,8 @@ base:large_gunpowder_keg:
     DisplayOrder: 139
 
   Appearance:
+    PartTextures:
+      Body: slot_061_tile
     Texture: planks_tile
     IsTransparent: true
     FirstPersonScale: 0.4
@@ -2236,6 +2286,8 @@ base:small_incendiary_keg:
     DisplayOrder: 140
 
   Appearance:
+    PartTextures:
+      Body: slot_057_tile
     Texture: planks_tile
     IsTransparent: true
     FirstPersonScale: 0.4
@@ -2295,6 +2347,8 @@ base:medium_incendiary_keg:
     DisplayOrder: 141
 
   Appearance:
+    PartTextures:
+      Body: slot_057_tile
     Texture: planks_tile
     IsTransparent: true
     FirstPersonScale: 0.4
@@ -2354,6 +2408,8 @@ base:large_incendiary_keg:
     DisplayOrder: 142
 
   Appearance:
+    PartTextures:
+      Body: slot_057_tile
     Texture: planks_tile
     IsTransparent: true
     FirstPersonScale: 0.4
@@ -2874,6 +2930,8 @@ base:gunpowder:
     DisplayOrder: 150
 
   Appearance:
+    PartTextures:
+      Body: gunpowder_tile
     Texture: gunpowder_tile
     DefaultIconViewOffset: [0, 0, 1]
     FirstPersonScale: 0.4

@@ -20,12 +20,12 @@ namespace Game {
         public override int GetFaceTextureSlot(int face, int value) {
             int nitrogen = GetNitrogen(Terrain.ExtractData(value));
             if (face != 4) {
-                return 2;
+                return GetNamedFaceTextureSlot("Side");
             }
             if (nitrogen <= 0) {
-                return 37;
+                return GetNamedFaceTextureSlot("Top");
             }
-            return 53;
+            return GetNamedFaceTextureSlot("Top", variant: "Fertilized");
         }
 
         public static bool GetHydration(int data) => (data & 1) != 0;

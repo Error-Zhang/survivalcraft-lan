@@ -6,6 +6,8 @@ namespace Game {
 
         public int m_unwiredTextureSlot;
 
+        protected WireThroughBlock() : this(-1, -1) { }
+
         public WireThroughBlock(int wiredTextureSlot, int unwiredTextureSlot) {
             m_wiredTextureSlot = wiredTextureSlot;
             m_unwiredTextureSlot = unwiredTextureSlot;
@@ -43,9 +45,9 @@ namespace Game {
             int wiredFace = GetWiredFace(Terrain.ExtractData(value));
             if (wiredFace == face
                 || CellFace.OppositeFace(wiredFace) == face) {
-                return m_wiredTextureSlot;
+                return GetNamedFaceTextureSlot("Wired", m_wiredTextureSlot);
             }
-            return m_unwiredTextureSlot;
+            return GetNamedFaceTextureSlot("Unwired", m_unwiredTextureSlot);
         }
 
         public override BlockPlacementData GetPlacementValue(SubsystemTerrain subsystemTerrain,

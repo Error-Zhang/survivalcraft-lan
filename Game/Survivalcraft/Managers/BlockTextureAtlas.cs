@@ -8,6 +8,7 @@ namespace Game {
         static Dictionary<string, int> m_slotsByName = new(StringComparer.Ordinal);
         static Point2[] m_cells = [];
         static Vector4[] m_bounds = [];
+        static Dictionary<int, int[]> m_animationsByAnchor = [];
         static readonly ConditionalWeakTable<BlockMesh, BlockMesh> m_packedMeshes = new();
         static readonly ConditionalWeakTable<Texture2D, object> m_atlasTextures = new();
         static readonly object m_textureMarker = new();
@@ -39,6 +40,18 @@ namespace Game {
                     throw new InvalidDataException($"Invalid block texture ID '{item.Name}'.");
                 }
             }
+            Dictionary<int, int[]> animations = [];
+            JsonElement regions = root.GetProperty("Animations");
+            foreach (string name in new[] { "Magma", "Water", "Fire" }) {
+                int width = name == "Fire" ? 1 : 3;
+                int[][] frames = regions.GetProperty(name).EnumerateArray()
+                    .Select(row => row.EnumerateArray().Select(value => value.GetInt32()).ToArray()).ToArray();
+                if (frames.Length != 3 || frames.Any(row => row.Length != width || row.Any(slot => (uint)slot >= slots.Length))) {
+                    throw new InvalidDataException($"Invalid block atlas animation '{name}'.");
+                }
+                int anchor = width == 1 ? frames[0][0] : frames[1][1];
+                animations.Add(anchor, frames.SelectMany(row => row).ToArray());
+            }
             m_cells = slots.Select(cell => new Point2(cell % columns, cell / columns)).ToArray();
             m_bounds = m_cells.Select(cell => new Vector4(
                 (float)cell.X / columns,
@@ -47,6 +60,7 @@ namespace Game {
                 (float)(cell.Y + 1) / rows
             )).ToArray();
             m_slotsByName = names;
+            m_animationsByAnchor = animations;
             Columns = columns;
             Rows = rows;
             TileSize = tileSize;
@@ -58,6 +72,9 @@ namespace Game {
             : throw new KeyNotFoundException($"Unknown block texture '{textureId}'.");
 
         public static Point2 GetCell(int slot) => m_cells[slot];
+
+        internal static int[] GetAnimationFrames(int anchor, int count) =>
+            m_animationsByAnchor.TryGetValue(anchor, out int[] frames) && frames.Length == count ? frames : null;
 
         public static Vector4 GetBounds(int slot) => m_bounds[slot];
 
@@ -79,6 +96,8 @@ namespace Game {
             Vector4 bounds = GetBounds(slot);
             return new Vector2(MathUtils.Lerp(bounds.X, bounds.Z, position.X), MathUtils.Lerp(bounds.Y, bounds.W, position.Y));
         }
+
+        internal static Vector2 GetModelTileOrigin(int slot) => new((slot & 15) / 16f, (slot >> 4 & 15) / 16f);
 
         internal static TerrainVertex GetCrackSourceVertex(TerrainVertex vertex) {
             float u = vertex.Tx * (Columns / 32767f);
@@ -120,6 +139,18 @@ namespace Game {
                 Vector2 a = triangle[0].TextureCoordinates;
                 Vector2 b = triangle[1].TextureCoordinates;
                 Vector2 c = triangle[2].TextureCoordinates;
+                int binding = triangle[0].TextureBinding;
+                Vector2 origin = GetModelTileOrigin(binding - 1) * sourceColumns;
+                if (binding > 0 && triangle[1].TextureBinding == binding && triangle[2].TextureBinding == binding
+                    && (binding > 256 || (InsideTile(a, origin) && InsideTile(b, origin) && InsideTile(c, origin)))) {
+                    for (int i = 0; i < 3; i++) {
+                        triangle[i].TextureCoordinates -= origin;
+                        polygonIndices[i] = AddVertex(triangle[i], binding - 1, result, vertices);
+                        result.Indices.Add(polygonIndices[i]);
+                    }
+                    result.Sides?.Add(source.Sides.Array[index / 3]);
+                    continue;
+                }
                 int left = (int)MathF.Floor(MathF.Min(a.X, MathF.Min(b.X, c.X)) + tileBoundaryEpsilon);
                 int top = (int)MathF.Floor(MathF.Min(a.Y, MathF.Min(b.Y, c.Y)) + tileBoundaryEpsilon);
                 int right = (int)MathF.Floor(MathF.Max(a.X, MathF.Max(b.X, c.X)) - tileBoundaryEpsilon);
@@ -140,18 +171,8 @@ namespace Game {
                         int slot = (x & 15) + (y & 15) * sourceColumns;
                         for (int i = 0; i < count; i++) {
                             BlockMeshVertex vertex = polygon[i];
-                            Vector2 local = vertex.TextureCoordinates - new Vector2(x, y);
-                            vertex.TextureCoordinates = GetCoordinates(slot, new Vector2(
-                                Math.Clamp(local.X, 0.001f, 0.999f),
-                                Math.Clamp(local.Y, 0.001f, 0.999f)
-                            ));
-                            var key = (vertex.Position, vertex.TextureCoordinates, vertex.Color, vertex.Face, vertex.IsEmissive);
-                            if (!vertices.TryGetValue(key, out int vertexIndex)) {
-                                vertexIndex = result.Vertices.Count;
-                                vertices.Add(key, vertexIndex);
-                                result.Vertices.Add(vertex);
-                            }
-                            polygonIndices[i] = vertexIndex;
+                            vertex.TextureCoordinates -= new Vector2(x, y);
+                            polygonIndices[i] = AddVertex(vertex, slot, result, vertices);
                         }
                         for (int i = 1; i < count - 1; i++) {
                             result.Indices.Add(polygonIndices[0]);
@@ -163,6 +184,24 @@ namespace Game {
                 }
             }
             return result;
+        }
+
+        static bool InsideTile(Vector2 uv, Vector2 origin) =>
+            uv.X >= origin.X && uv.X <= origin.X + 1f && uv.Y >= origin.Y && uv.Y <= origin.Y + 1f;
+
+        static int AddVertex(BlockMeshVertex vertex, int slot, BlockMesh mesh,
+            Dictionary<(Vector3, Vector2, Color, byte, bool), int> vertices) {
+            Vector2 uv = vertex.TextureCoordinates;
+            vertex.TextureCoordinates = GetCoordinates(slot, new Vector2(
+                Math.Clamp(uv.X, 0.001f, 0.999f), Math.Clamp(uv.Y, 0.001f, 0.999f)
+            ));
+            var key = (vertex.Position, vertex.TextureCoordinates, vertex.Color, vertex.Face, vertex.IsEmissive);
+            if (!vertices.TryGetValue(key, out int index)) {
+                index = mesh.Vertices.Count;
+                vertices.Add(key, index);
+                mesh.Vertices.Add(vertex);
+            }
+            return index;
         }
 
         static int Clip(ReadOnlySpan<BlockMeshVertex> input, Span<BlockMeshVertex> output, float edge, bool horizontal, bool keepGreater) {

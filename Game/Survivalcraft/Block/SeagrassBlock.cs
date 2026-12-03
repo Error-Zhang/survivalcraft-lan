@@ -7,7 +7,7 @@ namespace Game {
 
         public override int GetFaceTextureSlot(int face, int value) {
             if (face < 0) {
-                return 105;
+                return GetNamedFaceTextureSlot("Inventory");
             }
             return base.GetFaceTextureSlot(face, value);
         }

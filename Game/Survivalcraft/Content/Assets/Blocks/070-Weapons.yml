@@ -15,6 +15,8 @@ base:wooden_club:
 
   # 贴图、图标、手持姿态与声音。
   Appearance:
+    PartTextures:
+      Head: wooden_ladder_tile
     # 默认贴图 ID，省略时沿用方块类的默认值。
     Texture: stone_axe_tile
     # 是否按透明方块处理。
@@ -227,6 +229,9 @@ base:stone_club:
     DisplayOrder: 194
 
   Appearance:
+    PartTextures:
+      Handle: wooden_ladder_tile
+      Head: granite_tile
     Texture: stone_axe_tile
     DefaultIconViewOffset: [-1, 0.5, 0]
     DefaultIconViewScale: 0.85
@@ -289,6 +294,9 @@ base:wooden_spear:
     DisplayOrder: 195
 
   Appearance:
+    PartTextures:
+      Handle: wooden_ladder_tile
+      Head: planks_tile
     Texture: transparent_tile
     DefaultIconViewOffset: [-1, 0.5, 0]
     DefaultIconViewScale: 0.85
@@ -349,6 +357,9 @@ base:stone_spear:
     DisplayOrder: 196
 
   Appearance:
+    PartTextures:
+      Handle: wooden_ladder_tile
+      Head: granite_tile
     Texture: transparent_tile
     DefaultIconViewOffset: [-1, 0.5, 0]
     DefaultIconViewScale: 0.85
@@ -418,6 +429,9 @@ base:copper_spear:
     DisplayOrder: 197
 
   Appearance:
+    PartTextures:
+      Handle: wooden_ladder_tile
+      Head: wire_tile
     Texture: transparent_tile
     DefaultIconViewOffset: [-1, 0.5, 0]
     DefaultIconViewScale: 0.85
@@ -479,6 +493,9 @@ base:iron_spear:
     DisplayOrder: 198
 
   Appearance:
+    PartTextures:
+      Handle: wooden_ladder_tile
+      Head: iron_ladder_tile
     Texture: transparent_tile
     DefaultIconViewOffset: [-1, 0.5, 0]
     DefaultIconViewScale: 0.85
@@ -540,6 +557,9 @@ base:diamond_spear:
     DisplayOrder: 199
 
   Appearance:
+    PartTextures:
+      Handle: wooden_ladder_tile
+      Head: diamond_tile
     Texture: transparent_tile
     DefaultIconViewOffset: [-1, 0.5, 0]
     DefaultIconViewScale: 0.85
@@ -600,6 +620,9 @@ base:copper_machete:
     DisplayOrder: 200
 
   Appearance:
+    PartTextures:
+      Handle: wooden_ladder_tile
+      Head: wire_tile
     Texture: transparent_tile
     DefaultIconViewOffset: [-1, 0.5, 0]
     DefaultIconViewScale: 0.85
@@ -654,6 +677,9 @@ base:iron_machete:
     DisplayOrder: 201
 
   Appearance:
+    PartTextures:
+      Handle: wooden_ladder_tile
+      Head: iron_ladder_tile
     Texture: transparent_tile
     DefaultIconViewOffset: [-1, 0.5, 0]
     DefaultIconViewScale: 0.85
@@ -708,6 +734,9 @@ base:diamond_machete:
     DisplayOrder: 202
 
   Appearance:
+    PartTextures:
+      Handle: wooden_ladder_tile
+      Head: diamond_tile
     Texture: transparent_tile
     DefaultIconViewOffset: [-1, 0.5, 0]
     DefaultIconViewScale: 0.85
@@ -928,6 +957,52 @@ base:arrow:
     DisplayOrder: 206
 
   Appearance:
+    Variants:
+      WoodenArrow:
+        PartTextures:
+          Tip: wooden_ladder_tile
+          Shaft: planks_tile
+          Stabilizer: saltpeter_chunk_tile
+      StoneArrow:
+        PartTextures:
+          Tip: granite_tile
+          Shaft: planks_tile
+          Stabilizer: saltpeter_chunk_tile
+      IronArrow:
+        PartTextures:
+          Tip: iron_ladder_tile
+          Shaft: planks_tile
+          Stabilizer: saltpeter_chunk_tile
+      DiamondArrow:
+        PartTextures:
+          Tip: diamond_tile
+          Shaft: planks_tile
+          Stabilizer: saltpeter_chunk_tile
+      FireArrow:
+        PartTextures:
+          Tip: coal_tile
+          Shaft: planks_tile
+          Stabilizer: saltpeter_chunk_tile
+      IronBolt:
+        PartTextures:
+          Tip: iron_ladder_tile
+          Shaft: iron_ladder_tile
+          Stabilizer: iron_ladder_tile
+      DiamondBolt:
+        PartTextures:
+          Tip: diamond_tile
+          Shaft: iron_ladder_tile
+          Stabilizer: iron_ladder_tile
+      ExplosiveBolt:
+        PartTextures:
+          Tip: detonator_tile
+          Shaft: iron_ladder_tile
+          Stabilizer: iron_ladder_tile
+      CopperArrow:
+        PartTextures:
+          Tip: wire_tile
+          Shaft: planks_tile
+          Stabilizer: saltpeter_chunk_tile
     Texture: transparent_tile
     DefaultIconViewOffset: [-1, 0, 0]
     DefaultIconViewScale: 0.8
@@ -1060,6 +1135,13 @@ base:bullet:
     DisplayOrder: 207
 
   Appearance:
+    Variants:
+      MusketBall:
+        Texture: bullet_tile
+      Buckshot:
+        Texture: stone_axe_tile
+      BuckshotBall:
+        Texture: bullet_tile
     Texture: bullet_tile
     DefaultIconViewOffset: [0, 0, 1]
     FirstPersonScale: 0.4

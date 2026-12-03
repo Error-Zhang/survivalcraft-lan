@@ -5,13 +5,17 @@ namespace Game {
     public abstract class PaintedCubeBlock : CubeBlock, IPaintableBlock {
         public int m_coloredTextureSlot;
 
+        int ColoredTextureSlot => GetVariantTextureSlot("Painted", m_coloredTextureSlot);
+
+        protected PaintedCubeBlock() : this(-1) { }
+
         public PaintedCubeBlock(int coloredTextureSlot) => m_coloredTextureSlot = coloredTextureSlot;
 
         public override int GetFaceTextureSlot(int face, int value) {
             if (!IsColored(Terrain.ExtractData(value))) {
                 return base.GetFaceTextureSlot(face, value);
             }
-            return m_coloredTextureSlot;
+            return ColoredTextureSlot;
         }
 
         public override void GenerateTerrainVertices(BlockGeometryGenerator generator, TerrainGeometry geometry, int value, int x, int y, int z) {

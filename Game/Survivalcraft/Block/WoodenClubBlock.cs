@@ -8,7 +8,7 @@ namespace Game {
         public BlockMesh m_standaloneBlockMesh = new();
 
         public override void Initialize() {
-            int num = 47;
+            int num = GetPartTextureSlot("Head");
             Model model = ContentManager.Get<Model>("Models/WoodenClub");
             Matrix boneAbsoluteTransform = BlockMesh.GetBoneAbsoluteTransform(model.FindMesh("Handle").ParentBone);
             BlockMesh blockMesh = new();
@@ -21,7 +21,7 @@ namespace Game {
                 false,
                 Color.White
             );
-            blockMesh.TransformTextureCoordinates(Matrix.CreateTranslation(num % 16 / 16f, num / 16 / 16f, 0f));
+            blockMesh.BindTextureTile(num);
             m_standaloneBlockMesh.AppendBlockMesh(blockMesh);
             base.Initialize();
         }

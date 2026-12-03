@@ -200,6 +200,9 @@ base:sandstone:
     DisplayOrder: 11
 
   Appearance:
+    Variants:
+      Painted:
+        Texture: slot_064_tile
     Texture: sandstone_tile
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
@@ -349,6 +352,14 @@ base:soil:
     DisplayOrder: 7
 
   Appearance:
+    FaceTextures:
+      Top: slot_037_tile
+      Side: dirt_tile
+      Bottom: dirt_tile
+    Variants:
+      Fertilized:
+        FaceTextures:
+          Top: slot_053_tile
     Texture: dirt_tile
     IsTransparent: true
     FirstPersonScale: 0.4
@@ -439,6 +450,9 @@ base:granite:
     DisplayOrder: 9
 
   Appearance:
+    Variants:
+      Painted:
+        Texture: slot_024_tile
     Texture: granite_tile
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
@@ -506,6 +520,9 @@ base:basalt:
     DisplayOrder: 10
 
   Appearance:
+    Variants:
+      Painted:
+        Texture: slot_040_tile
     Texture: basalt_tile
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
@@ -594,6 +611,9 @@ base:clay:
     DisplayOrder: 13
 
   Appearance:
+    Variants:
+      Painted:
+        Texture: saltpeter_chunk_tile
     Texture: clay_tile
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
@@ -684,6 +704,10 @@ base:grass:
     DisplayOrder: 15
 
   Appearance:
+    Variants:
+      SnowCovered:
+        FaceTextures:
+          Side: grass_variant_side_tile
     FaceTextures:
       Top: grass_top_tile
       Side: grass_side_tile
@@ -962,6 +986,8 @@ base:stone_chunk:
     DisplayOrder: 21
 
   Appearance:
+    PartTextures:
+      Body: gravel_tile
     Texture: placeholder_tile_210
     DefaultIconViewOffset: [0, 0, 1]
     FirstPersonScale: 0.4

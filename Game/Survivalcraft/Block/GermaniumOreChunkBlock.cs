@@ -6,7 +6,7 @@ namespace Game {
 
         public GermaniumOreChunkBlock() : base(
             Matrix.CreateRotationX(-1f) * Matrix.CreateRotationZ(1f),
-            Matrix.CreateTranslation(0.0625f, 0.4375f, 0f),
+            Matrix.Identity,
             new Color(204, 181, 162),
             false
         ) { }

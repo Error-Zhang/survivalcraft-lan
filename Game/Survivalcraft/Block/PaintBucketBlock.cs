@@ -34,7 +34,7 @@ namespace Game {
                 false,
                 Color.White
             );
-            m_standalonePaintBlockMesh.TransformTextureCoordinates(Matrix.CreateTranslation(0.9375f, 0f, 0f));
+            m_standalonePaintBlockMesh.BindTextureTile(GetPartTextureSlot("Contents"));
             base.Initialize();
         }
 

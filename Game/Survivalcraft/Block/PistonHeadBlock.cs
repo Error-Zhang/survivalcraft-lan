@@ -13,6 +13,7 @@ namespace Game {
                 string name = i == 0 ? "PistonHead" : "PistonShaft";
                 Matrix boneAbsoluteTransform = BlockMesh.GetBoneAbsoluteTransform(model.FindMesh(name).ParentBone);
                 for (PistonMode pistonMode = PistonMode.Pushing; pistonMode <= PistonMode.StrictPulling; pistonMode++) {
+                    int frontTexture = GetPartTextureSlot("Front", variant: pistonMode.ToString());
                     for (int j = 0; j < 6; j++) {
                         int num = SetFace(SetMode(SetIsShaft(0, i != 0), pistonMode), j);
                         Matrix m = j < 4 ? Matrix.CreateTranslation(0f, -0.5f, 0f)
@@ -36,11 +37,8 @@ namespace Game {
                                 false,
                                 Color.White
                             );
-                        switch (pistonMode) {
-                            case PistonMode.Pulling:
-                                m_blockMeshesByData[num].TransformTextureCoordinates(Matrix.CreateTranslation(0f, 0.0625f, 0f), 1 << j); break;
-                            case PistonMode.StrictPulling:
-                                m_blockMeshesByData[num].TransformTextureCoordinates(Matrix.CreateTranslation(0f, 0.125f, 0f), 1 << j); break;
+                        if (i == 0) {
+                            m_blockMeshesByData[num].BindTextureTile(frontTexture, sourceSlot: 186, facesMask: 1 << j);
                         }
                     }
                 }

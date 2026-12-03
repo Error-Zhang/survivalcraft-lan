@@ -112,6 +112,56 @@ namespace Game {
 
         public int BottomTextureSlot = -1;
 
+        Dictionary<(BlockTextureKind Kind, string Role, string Variant), int> m_textureBindings;
+
+        internal void SetTextureBinding(BlockTextureBinding binding) {
+            int slot = BlockTextureAtlas.GetSlot(binding.Id);
+            if (binding.Variant.Length == 0) {
+                switch (binding.Kind, binding.Role) {
+                    case (BlockTextureKind.Texture, _): DefaultTextureSlot = slot; return;
+                    case (BlockTextureKind.Face, "Top"): TopTextureSlot = slot; return;
+                    case (BlockTextureKind.Face, "Side"): SideTextureSlot = slot; return;
+                    case (BlockTextureKind.Face, "Bottom"): BottomTextureSlot = slot; return;
+                }
+            }
+            (m_textureBindings ??= []).Add((binding.Kind, binding.Role, binding.Variant), slot);
+        }
+
+        protected int GetVariantTextureSlot(string variant, int fallback = -1) =>
+            GetTextureBinding(BlockTextureKind.Texture, "", variant, fallback < 0 ? DefaultTextureSlot : fallback);
+
+        protected int GetNamedFaceTextureSlot(string face, int fallback = -1, string variant = "") {
+            int defaultSlot = face switch {
+                "Top" => TopTextureSlot,
+                "Side" => SideTextureSlot,
+                "Bottom" => BottomTextureSlot,
+                _ => -1
+            };
+            return GetTextureBinding(BlockTextureKind.Face, face, variant,
+                defaultSlot >= 0 ? defaultSlot : fallback >= 0 ? fallback : DefaultTextureSlot);
+        }
+
+        protected int GetPartTextureSlot(string part, int fallback = -1, string variant = "") =>
+            GetTextureBinding(BlockTextureKind.Part, part, variant, fallback < 0 ? DefaultTextureSlot : fallback);
+
+        protected bool TryGetPartTextureSlot(string part, out int slot) {
+            slot = -1;
+            return m_textureBindings?.TryGetValue((BlockTextureKind.Part, part, ""), out slot) == true;
+        }
+
+        int GetTextureBinding(BlockTextureKind kind, string role, string variant, int fallback) {
+            if (m_textureBindings == null) {
+                return fallback;
+            }
+            if (m_textureBindings.TryGetValue((kind, role, variant), out int slot)) {
+                return slot;
+            }
+            if (variant.Length > 0 && m_textureBindings.TryGetValue((kind, role, ""), out slot)) {
+                return slot;
+            }
+            return fallback;
+        }
+
         public float DestructionDebrisScale = 1f;
 
         public float FuelHeatLevel;

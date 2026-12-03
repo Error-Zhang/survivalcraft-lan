@@ -13,8 +13,6 @@ namespace Game {
 
         public static float[] m_sizes = [1f, 1f, 0.33f];
 
-        public static int[] m_textureSlots = [229, 231, 229];
-
         public static float[] m_weaponPowers = [80f, 0f, 3.6f];
 
         public static float[] m_explosionPressures = new float[3];
@@ -75,12 +73,12 @@ namespace Game {
         }
 
         public override int GetFaceTextureSlot(int face, int value) {
-            int bulletType = (int)GetBulletType(Terrain.ExtractData(value));
-            if (bulletType < 0
-                || bulletType >= m_textureSlots.Length) {
-                return 229;
-            }
-            return m_textureSlots[bulletType];
+            string variant = GetBulletType(Terrain.ExtractData(value)) switch {
+                BulletType.Buckshot => nameof(BulletType.Buckshot),
+                BulletType.BuckshotBall => nameof(BulletType.BuckshotBall),
+                _ => nameof(BulletType.MusketBall)
+            };
+            return GetVariantTextureSlot(variant);
         }
 
         public static BulletType GetBulletType(int data) => (BulletType)(data & 0xF);

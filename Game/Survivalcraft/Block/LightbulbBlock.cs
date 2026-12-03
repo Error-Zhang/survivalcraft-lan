@@ -43,7 +43,7 @@ namespace Game {
                     false,
                     Color.White
                 );
-                m_bulbBlockMeshes[i].TransformTextureCoordinates(Matrix.CreateTranslation(0.1875f, 0.25f, 0f));
+                m_bulbBlockMeshes[i].BindTextureTile(GetPartTextureSlot("Bulb"));
                 m_bulbBlockMeshesLit[i] = new BlockMesh();
                 m_bulbBlockMeshesLit[i]
                 .AppendModelMeshPart(
@@ -55,7 +55,7 @@ namespace Game {
                     false,
                     new Color(255, 255, 230)
                 );
-                m_bulbBlockMeshesLit[i].TransformTextureCoordinates(Matrix.CreateTranslation(0.9375f, 0f, 0f));
+                m_bulbBlockMeshesLit[i].BindTextureTile(GetPartTextureSlot("Bulb", variant: "Lit"));
                 m_sidesBlockMeshes[i] = new BlockMesh();
                 m_sidesBlockMeshes[i]
                 .AppendModelMeshPart(
@@ -67,7 +67,7 @@ namespace Game {
                     false,
                     Color.White
                 );
-                m_sidesBlockMeshes[i].TransformTextureCoordinates(Matrix.CreateTranslation(0.9375f, 0.1875f, 0f));
+                m_sidesBlockMeshes[i].BindTextureTile(GetPartTextureSlot("Base"));
                 m_collisionBoxes[i] = [m_sidesBlockMeshes[i].CalculateBoundingBox()];
             }
             Matrix m2 = Matrix.CreateRotationY(-(float)Math.PI / 2f) * Matrix.CreateRotationZ((float)Math.PI / 2f);
@@ -80,7 +80,7 @@ namespace Game {
                 false,
                 Color.White
             );
-            m_standaloneBulbBlockMesh.TransformTextureCoordinates(Matrix.CreateTranslation(0.1875f, 0.25f, 0f));
+            m_standaloneBulbBlockMesh.BindTextureTile(GetPartTextureSlot("Bulb"));
             m_standaloneSidesBlockMesh.AppendModelMeshPart(
                 model.FindMesh("Sides").MeshParts[0],
                 boneAbsoluteTransform2 * m2,
@@ -90,7 +90,7 @@ namespace Game {
                 false,
                 Color.White
             );
-            m_standaloneSidesBlockMesh.TransformTextureCoordinates(Matrix.CreateTranslation(0.9375f, 0.1875f, 0f));
+            m_standaloneSidesBlockMesh.BindTextureTile(GetPartTextureSlot("Base"));
         }
 
         public override IEnumerable<int> GetCreativeValues() {

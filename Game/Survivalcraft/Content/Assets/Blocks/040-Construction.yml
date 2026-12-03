@@ -15,6 +15,9 @@ base:planks:
 
   # 贴图、图标、手持姿态与声音。
   Appearance:
+    Variants:
+      Painted:
+        Texture: slot_023_tile
     # 默认贴图 ID，省略时沿用方块类的默认值。
     Texture: planks_tile
     # 是否按透明方块处理。
@@ -231,6 +234,9 @@ base:cobblestone:
     DisplayOrder: 73
 
   Appearance:
+    Variants:
+      Painted:
+        Texture: slot_069_tile
     Texture: cobblestone_tile
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
@@ -273,6 +279,9 @@ base:stone_brick:
     DisplayOrder: 74
 
   Appearance:
+    Variants:
+      Painted:
+        Texture: slot_050_tile
     Texture: shared_tile_054
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
@@ -325,6 +334,9 @@ base:bricks:
     DisplayOrder: 75
 
   Appearance:
+    Variants:
+      Painted:
+        Texture: slot_039_tile
     Texture: bricks_tile
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
@@ -377,6 +389,9 @@ base:marble:
     DisplayOrder: 76
 
   Appearance:
+    Variants:
+      Painted:
+        Texture: slot_051_tile
     Texture: marble_tile
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
@@ -863,6 +878,9 @@ base:dirt_stairs:
     DisplayOrder: 85
 
   Appearance:
+    Variants:
+      Painted:
+        Texture: dirt_tile
     Texture: dirt_tile
     IsTransparent: true
     FirstPersonScale: 0.4
@@ -919,6 +937,9 @@ base:wooden_stairs:
     DisplayOrder: 86
 
   Appearance:
+    Variants:
+      Painted:
+        Texture: slot_023_tile
     Texture: planks_tile
     IsTransparent: true
     FirstPersonScale: 0.4
@@ -980,6 +1001,9 @@ base:stone_stairs:
     DisplayOrder: 87
 
   Appearance:
+    Variants:
+      Painted:
+        Texture: slot_024_tile
     Texture: granite_tile
     IsTransparent: true
     FirstPersonScale: 0.4
@@ -1035,6 +1059,9 @@ base:cobblestone_stairs:
     DisplayOrder: 88
 
   Appearance:
+    Variants:
+      Painted:
+        Texture: slot_069_tile
     Texture: cobblestone_tile
     IsTransparent: true
     FirstPersonScale: 0.4
@@ -1090,6 +1117,9 @@ base:stone_brick_stairs:
     DisplayOrder: 89
 
   Appearance:
+    Variants:
+      Painted:
+        Texture: slot_050_tile
     Texture: shared_tile_054
     IsTransparent: true
     FirstPersonScale: 0.4
@@ -1145,6 +1175,9 @@ base:brick_stairs:
     DisplayOrder: 90
 
   Appearance:
+    Variants:
+      Painted:
+        Texture: slot_039_tile
     Texture: bricks_tile
     IsTransparent: true
     FirstPersonScale: 0.4
@@ -1200,6 +1233,9 @@ base:sandstone_stairs:
     DisplayOrder: 91
 
   Appearance:
+    Variants:
+      Painted:
+        Texture: slot_064_tile
     Texture: sandstone_tile
     IsTransparent: true
     FirstPersonScale: 0.4
@@ -1255,6 +1291,9 @@ base:marble_stairs:
     DisplayOrder: 92
 
   Appearance:
+    Variants:
+      Painted:
+        Texture: slot_051_tile
     Texture: marble_tile
     IsTransparent: true
     FirstPersonScale: 0.4
@@ -1311,6 +1350,9 @@ base:basalt_stairs:
     DisplayOrder: 93
 
   Appearance:
+    Variants:
+      Painted:
+        Texture: slot_040_tile
     Texture: basalt_tile
     IsTransparent: true
     FirstPersonScale: 0.4
@@ -1366,6 +1408,9 @@ base:dirt_slab:
     DisplayOrder: 94
 
   Appearance:
+    Variants:
+      Painted:
+        Texture: dirt_tile
     Texture: dirt_tile
     IsTransparent: true
     FirstPersonScale: 0.4
@@ -1420,6 +1465,9 @@ base:wooden_slab:
     DisplayOrder: 95
 
   Appearance:
+    Variants:
+      Painted:
+        Texture: slot_023_tile
     Texture: planks_tile
     IsTransparent: true
     FirstPersonScale: 0.4
@@ -1482,6 +1530,9 @@ base:stone_slab:
     DisplayOrder: 96
 
   Appearance:
+    Variants:
+      Painted:
+        Texture: slot_024_tile
     Texture: granite_tile
     IsTransparent: true
     FirstPersonScale: 0.4
@@ -1535,6 +1586,9 @@ base:cobblestone_slab:
     DisplayOrder: 97
 
   Appearance:
+    Variants:
+      Painted:
+        Texture: slot_069_tile
     Texture: cobblestone_tile
     IsTransparent: true
     FirstPersonScale: 0.4
@@ -1588,6 +1642,9 @@ base:stone_brick_slab:
     DisplayOrder: 98
 
   Appearance:
+    Variants:
+      Painted:
+        Texture: slot_050_tile
     Texture: shared_tile_054
     IsTransparent: true
     FirstPersonScale: 0.4
@@ -1641,6 +1698,9 @@ base:brick_slab:
     DisplayOrder: 99
 
   Appearance:
+    Variants:
+      Painted:
+        Texture: slot_039_tile
     Texture: bricks_tile
     IsTransparent: true
     FirstPersonScale: 0.4
@@ -1694,6 +1754,9 @@ base:sandstone_slab:
     DisplayOrder: 100
 
   Appearance:
+    Variants:
+      Painted:
+        Texture: slot_064_tile
     Texture: sandstone_tile
     IsTransparent: true
     FirstPersonScale: 0.4
@@ -1747,6 +1810,9 @@ base:marble_slab:
     DisplayOrder: 101
 
   Appearance:
+    Variants:
+      Painted:
+        Texture: slot_051_tile
     Texture: marble_tile
     IsTransparent: true
     FirstPersonScale: 0.4
@@ -1801,6 +1867,9 @@ base:basalt_slab:
     DisplayOrder: 102
 
   Appearance:
+    Variants:
+      Painted:
+        Texture: slot_040_tile
     Texture: basalt_tile
     IsTransparent: true
     FirstPersonScale: 0.4

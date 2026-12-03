@@ -15,6 +15,9 @@ base:stone_axe:
 
   # 贴图、图标、手持姿态与声音。
   Appearance:
+    PartTextures:
+      Handle: wooden_ladder_tile
+      Head: granite_tile
     # 默认贴图 ID，省略时沿用方块类的默认值。
     Texture: stone_axe_tile
     # 是否按透明方块处理。
@@ -272,6 +275,9 @@ base:copper_axe:
     DisplayOrder: 168
 
   Appearance:
+    PartTextures:
+      Handle: wooden_ladder_tile
+      Head: wire_tile
     Texture: copper_axe_tile
     DefaultIconViewOffset: [-1, 0.5, 0]
     DefaultIconViewScale: 0.85
@@ -329,6 +335,9 @@ base:iron_axe:
     DisplayOrder: 169
 
   Appearance:
+    PartTextures:
+      Handle: wooden_ladder_tile
+      Head: iron_ladder_tile
     Texture: copper_axe_tile
     DefaultIconViewOffset: [-1, 0.5, 0]
     DefaultIconViewScale: 0.85
@@ -386,6 +395,9 @@ base:diamond_axe:
     DisplayOrder: 170
 
   Appearance:
+    PartTextures:
+      Handle: wooden_ladder_tile
+      Head: diamond_tile
     Texture: placeholder_tile_234
     DefaultIconViewOffset: [-1, 0.5, 0]
     DefaultIconViewScale: 0.85
@@ -442,6 +454,9 @@ base:copper_shovel:
     DisplayOrder: 171
 
   Appearance:
+    PartTextures:
+      Handle: wooden_ladder_tile
+      Head: wire_tile
     Texture: copper_shovel_tile
     DefaultIconViewOffset: [-1, 0.5, 0]
     DefaultIconViewScale: 0.85
@@ -499,6 +514,9 @@ base:iron_shovel:
     DisplayOrder: 172
 
   Appearance:
+    PartTextures:
+      Handle: wooden_ladder_tile
+      Head: iron_ladder_tile
     Texture: copper_shovel_tile
     DefaultIconViewOffset: [-1, 0.5, 0]
     DefaultIconViewScale: 0.85
@@ -556,6 +574,9 @@ base:diamond_shovel:
     DisplayOrder: 173
 
   Appearance:
+    PartTextures:
+      Handle: wooden_ladder_tile
+      Head: diamond_tile
     Texture: diamond_shovel_tile
     DefaultIconViewOffset: [-1, 0.5, 0]
     DefaultIconViewScale: 0.85
@@ -612,6 +633,9 @@ base:copper_pickaxe:
     DisplayOrder: 174
 
   Appearance:
+    PartTextures:
+      Handle: wooden_ladder_tile
+      Head: wire_tile
     Texture: copper_pickaxe_tile
     DefaultIconViewOffset: [-1, 0.5, 0]
     DefaultIconViewScale: 0.85
@@ -668,6 +692,9 @@ base:iron_pickaxe:
     DisplayOrder: 175
 
   Appearance:
+    PartTextures:
+      Handle: wooden_ladder_tile
+      Head: iron_ladder_tile
     Texture: copper_pickaxe_tile
     DefaultIconViewOffset: [-1, 0.5, 0]
     DefaultIconViewScale: 0.85
@@ -724,6 +751,9 @@ base:diamond_pickaxe:
     DisplayOrder: 176
 
   Appearance:
+    PartTextures:
+      Handle: wooden_ladder_tile
+      Head: diamond_tile
     Texture: diamond_pickaxe_tile
     DefaultIconViewOffset: [-1, 0.5, 0]
     DefaultIconViewScale: 0.85
@@ -779,6 +809,9 @@ base:wooden_rake:
     DisplayOrder: 177
 
   Appearance:
+    PartTextures:
+      Handle: wooden_ladder_tile
+      Head: planks_tile
     Texture: placeholder_tile_228
     DefaultIconViewOffset: [-1, 0.5, 1]
     DefaultIconViewScale: 0.85
@@ -835,6 +868,9 @@ base:copper_rake:
     DisplayOrder: 178
 
   Appearance:
+    PartTextures:
+      Handle: wooden_ladder_tile
+      Head: wire_tile
     Texture: copper_axe_tile
     DefaultIconViewOffset: [-1, 0.5, 1]
     DefaultIconViewScale: 0.85
@@ -892,6 +928,9 @@ base:iron_rake:
     DisplayOrder: 179
 
   Appearance:
+    PartTextures:
+      Handle: wooden_ladder_tile
+      Head: iron_ladder_tile
     Texture: copper_axe_tile
     DefaultIconViewOffset: [-1, 0.5, 1]
     DefaultIconViewScale: 0.85
@@ -949,6 +988,9 @@ base:diamond_rake:
     DisplayOrder: 180
 
   Appearance:
+    PartTextures:
+      Handle: wooden_ladder_tile
+      Head: diamond_tile
     Texture: placeholder_tile_234
     DefaultIconViewOffset: [-1, 0.5, 1]
     DefaultIconViewScale: 0.85
@@ -1102,6 +1144,8 @@ base:water_bucket:
     DisplayOrder: 182
 
   Appearance:
+    PartTextures:
+      Contents: water_tile
     Texture: iron_ladder_tile
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
@@ -1140,6 +1184,8 @@ base:magma_bucket:
     DisplayOrder: 183
 
   Appearance:
+    PartTextures:
+      Contents: magma_tile
     Texture: iron_ladder_tile
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
@@ -1178,6 +1224,8 @@ base:paint_stripper_bucket:
     DisplayOrder: 184
 
   Appearance:
+    PartTextures:
+      Contents: water_tile
     Texture: iron_ladder_tile
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
@@ -1226,6 +1274,8 @@ base:paint_bucket:
     DisplayOrder: 185
 
   Appearance:
+    PartTextures:
+      Contents: saltpeter_chunk_tile
     Texture: iron_ladder_tile
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
@@ -1490,6 +1540,9 @@ base:iron_hammer:
     DisplayOrder: 190
 
   Appearance:
+    PartTextures:
+      Handle: wooden_ladder_tile
+      Head: iron_ladder_tile
     Texture: copper_axe_tile
     DefaultIconViewOffset: [-1, 0.5, 1]
     DefaultIconViewScale: 0.85

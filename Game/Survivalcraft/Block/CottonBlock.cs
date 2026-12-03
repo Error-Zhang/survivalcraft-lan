@@ -46,9 +46,9 @@ namespace Game {
 
         public override int GetFaceTextureSlot(int face, int value) {
             switch (GetSize(Terrain.ExtractData(value))) {
-                case 0: return 11;
-                case 1: return 29;
-                default: return 30;
+                case 0: return GetVariantTextureSlot("Seedling");
+                case 1: return GetVariantTextureSlot("Growing");
+                default: return GetVariantTextureSlot("Mature");
             }
         }
 

@@ -35,9 +35,7 @@ namespace Game {
                 Color.White
             );
             m_blockMesh.AppendBlockMesh(blockMesh);
-            if (m_isIncendiary) {
-                m_blockMesh.TransformTextureCoordinates(Matrix.CreateTranslation(-0.25f, 0f, 0f));
-            }
+            m_blockMesh.BindTextureTile(GetPartTextureSlot("Body", m_isIncendiary ? 57 : 61), sourceSlot: 61);
             m_collisionBoxes = [blockMesh.CalculateBoundingBox()];
             m_standaloneBlockMesh.AppendModelMeshPart(
                 model.FindMesh("Keg").MeshParts[0],
@@ -48,9 +46,7 @@ namespace Game {
                 false,
                 Color.White
             );
-            if (m_isIncendiary) {
-                m_standaloneBlockMesh.TransformTextureCoordinates(Matrix.CreateTranslation(-0.25f, 0f, 0f));
-            }
+            m_standaloneBlockMesh.BindTextureTile(GetPartTextureSlot("Body", m_isIncendiary ? 57 : 61), sourceSlot: 61);
             base.Initialize();
         }
 

@@ -12,6 +12,7 @@ namespace Game {
         public override void Initialize() {
             Model model = ContentManager.Get<Model>("Models/Pistons");
             for (PistonMode pistonMode = PistonMode.Pushing; pistonMode <= PistonMode.StrictPulling; pistonMode++) {
+                int frontTexture = GetPartTextureSlot("Front", variant: pistonMode.ToString());
                 for (int i = 0; i < 2; i++) {
                     string name = i == 0 ? "PistonRetracted" : "PistonExtended";
                     Matrix boneAbsoluteTransform = BlockMesh.GetBoneAbsoluteTransform(model.FindMesh(name).ParentBone);
@@ -39,12 +40,7 @@ namespace Game {
                                 Color.White
                             );
                         if (i == 0) {
-                            switch (pistonMode) {
-                                case PistonMode.Pulling:
-                                    m_blockMeshesByData[num].TransformTextureCoordinates(Matrix.CreateTranslation(0f, 0.0625f, 0f), 1 << j); break;
-                                case PistonMode.StrictPulling:
-                                    m_blockMeshesByData[num].TransformTextureCoordinates(Matrix.CreateTranslation(0f, 0.125f, 0f), 1 << j); break;
-                            }
+                            m_blockMeshesByData[num].BindTextureTile(frontTexture, sourceSlot: 186, facesMask: 1 << j);
                         }
                     }
                 }
@@ -60,12 +56,7 @@ namespace Game {
                         false,
                         Color.White
                     );
-                switch (pistonMode) {
-                    case PistonMode.Pulling:
-                        m_standaloneBlockMeshes[(int)pistonMode].TransformTextureCoordinates(Matrix.CreateTranslation(0f, 0.0625f, 0f), 4); break;
-                    case PistonMode.StrictPulling:
-                        m_standaloneBlockMeshes[(int)pistonMode].TransformTextureCoordinates(Matrix.CreateTranslation(0f, 0.125f, 0f), 4); break;
-                }
+                m_standaloneBlockMeshes[(int)pistonMode].BindTextureTile(frontTexture, sourceSlot: 186, facesMask: 4);
             }
         }
 

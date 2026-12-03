@@ -226,6 +226,8 @@ base:dough:
     DisplayOrder: 214
 
   Appearance:
+    PartTextures:
+      Body: saltpeter_chunk_tile
     Texture: placeholder_tile_214
     DefaultIconViewScale: 1.1
     FirstPersonScale: 0.4
@@ -280,6 +282,8 @@ base:rotten_dough:
     DisplayOrder: 215
 
   Appearance:
+    PartTextures:
+      Body: rotten_pumpkin_tile
     Texture: placeholder_tile_214
     DefaultIconViewScale: 1.1
     FirstPersonScale: 0.4
@@ -322,6 +326,8 @@ base:bread:
     DisplayOrder: 216
 
   Appearance:
+    PartTextures:
+      Body: bread_tile
     Texture: bread_tile
     DefaultIconViewScale: 1.1
     FirstPersonScale: 0.4
@@ -376,6 +382,8 @@ base:rotten_bread:
     DisplayOrder: 217
 
   Appearance:
+    PartTextures:
+      Body: rotten_pumpkin_tile
     Texture: bread_tile
     DefaultIconViewScale: 1.1
     FirstPersonScale: 0.4
@@ -421,6 +429,8 @@ base:raw_bird:
     DisplayOrder: 218
 
   Appearance:
+    PartTextures:
+      Body: iron_ladder_tile
     Texture: placeholder_tile_145
     DefaultIconViewOffset: [0, 0, 1]
     FirstPersonScale: 0.5
@@ -466,6 +476,8 @@ base:cooked_bird:
     DisplayOrder: 219
 
   Appearance:
+    PartTextures:
+      Body: iron_ladder_tile
     Texture: placeholder_tile_145
     DefaultIconViewOffset: [0, 0, 1]
     FirstPersonScale: 0.5
@@ -519,6 +531,8 @@ base:rotten_bird:
     DisplayOrder: 220
 
   Appearance:
+    PartTextures:
+      Body: rotten_pumpkin_tile
     Texture: placeholder_tile_145
     DefaultIconViewOffset: [0, 0, 1]
     FirstPersonScale: 0.5
@@ -563,6 +577,8 @@ base:raw_meat:
     DisplayOrder: 221
 
   Appearance:
+    PartTextures:
+      Body: raw_meat_tile
     Texture: raw_meat_tile
     DefaultIconViewOffset: [0, 0, 1]
     FirstPersonScale: 0.5
@@ -608,6 +624,8 @@ base:cooked_meat:
     DisplayOrder: 222
 
   Appearance:
+    PartTextures:
+      Body: raw_meat_tile
     Texture: raw_meat_tile
     DefaultIconViewOffset: [0, 0, 1]
     FirstPersonScale: 0.5
@@ -661,6 +679,8 @@ base:rotten_meat:
     DisplayOrder: 223
 
   Appearance:
+    PartTextures:
+      Body: rotten_pumpkin_tile
     Texture: raw_meat_tile
     DefaultIconViewOffset: [0, 0, 1]
     FirstPersonScale: 0.5
@@ -705,6 +725,8 @@ base:raw_fish:
     DisplayOrder: 224
 
   Appearance:
+    PartTextures:
+      Body: raw_fish_tile
     Texture: raw_fish_tile
     DefaultIconViewOffset: [0, 0, 1]
     FirstPersonScale: 0.5
@@ -750,6 +772,8 @@ base:cooked_fish:
     DisplayOrder: 225
 
   Appearance:
+    PartTextures:
+      Body: raw_fish_tile
     Texture: raw_fish_tile
     DefaultIconViewOffset: [0, 0, 1]
     FirstPersonScale: 0.5
@@ -803,6 +827,8 @@ base:rotten_fish:
     DisplayOrder: 226
 
   Appearance:
+    PartTextures:
+      Body: rotten_pumpkin_tile
     Texture: raw_fish_tile
     DefaultIconViewOffset: [0, 0, 1]
     FirstPersonScale: 0.5
@@ -847,6 +873,8 @@ base:milk_bucket:
     DisplayOrder: 227
 
   Appearance:
+    PartTextures:
+      Contents: saltpeter_chunk_tile
     Texture: iron_ladder_tile
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
@@ -890,6 +918,8 @@ base:rotten_milk_bucket:
     DisplayOrder: 228
 
   Appearance:
+    PartTextures:
+      Contents: rotten_pumpkin_tile
     Texture: iron_ladder_tile
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
@@ -975,6 +1005,8 @@ base:pumpkin_soup_bucket:
     DisplayOrder: 230
 
   Appearance:
+    PartTextures:
+      Contents: slot_113_tile
     Texture: iron_ladder_tile
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
@@ -1018,6 +1050,8 @@ base:rotten_pumpkin_soup_bucket:
     DisplayOrder: 231
 
   Appearance:
+    PartTextures:
+      Contents: rotten_pumpkin_tile
     Texture: iron_ladder_tile
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]

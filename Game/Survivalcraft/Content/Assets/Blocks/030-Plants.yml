@@ -15,6 +15,9 @@ base:oak_wood:
 
   # 贴图、图标、手持姿态与声音。
   Appearance:
+    FaceTextures:
+      End: log_end_tile
+      Side: oak_bark_tile
     # 是否按透明方块处理。
     IsTransparent: false
     # 相邻位置是同类方块时是否仍生成接触面。
@@ -198,6 +201,9 @@ base:birch_wood:
     DisplayOrder: 41
 
   Appearance:
+    FaceTextures:
+      End: log_end_tile
+      Side: birch_bark_tile
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
     FirstPersonRotation: [0, 40, 0]
@@ -250,6 +256,9 @@ base:spruce_wood:
     DisplayOrder: 42
 
   Appearance:
+    FaceTextures:
+      End: log_end_tile
+      Side: spruce_bark_tile
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
     FirstPersonRotation: [0, 40, 0]
@@ -302,6 +311,9 @@ base:mimosa_wood:
     DisplayOrder: 43
 
   Appearance:
+    FaceTextures:
+      End: log_end_tile
+      Side: spruce_bark_tile
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
     FirstPersonRotation: [0, 40, 0]
@@ -354,6 +366,9 @@ base:poplar_wood:
     DisplayOrder: 44
 
   Appearance:
+    FaceTextures:
+      End: log_end_tile
+      Side: poplar_bark_tile
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
     FirstPersonRotation: [0, 40, 0]
@@ -458,6 +473,11 @@ base:oak_leaves:
     DisplayOrder: 46
 
   Appearance:
+    Variants:
+      Winter:
+        Texture: bare_branches_tile
+      Spring:
+        Texture: birch_leaves_tile
     Texture: oak_leaves_tile
     IsTransparent: true
     GenerateFacesForSameNeighbors: true
@@ -513,6 +533,9 @@ base:birch_leaves:
     DisplayOrder: 47
 
   Appearance:
+    Variants:
+      Winter:
+        Texture: bare_branches_tile
     Texture: birch_leaves_tile
     IsTransparent: true
     GenerateFacesForSameNeighbors: true
@@ -674,6 +697,9 @@ base:mimosa_leaves:
     DisplayOrder: 50
 
   Appearance:
+    Variants:
+      Winter:
+        Texture: bare_branches_tile
     Texture: spruce_leaves_tile
     IsTransparent: true
     GenerateFacesForSameNeighbors: true
@@ -729,6 +755,11 @@ base:poplar_leaves:
     DisplayOrder: 51
 
   Appearance:
+    Variants:
+      Winter:
+        Texture: bare_branches_tile
+      Spring:
+        Texture: birch_leaves_tile
     Texture: oak_leaves_tile
     IsTransparent: true
     GenerateFacesForSameNeighbors: true
@@ -784,6 +815,11 @@ base:tall_grass:
     DisplayOrder: 52
 
   Appearance:
+    Variants:
+      Small:
+        Texture: slot_084_tile
+      Full:
+        Texture: tall_grass_tile
     Texture: tall_grass_tile
     IsTransparent: true
     DestructionDebrisScale: 1.5
@@ -839,6 +875,27 @@ base:rye:
     DisplayOrder: 53
 
   Appearance:
+    Variants:
+      Seedling:
+        Texture: slot_088_tile
+      StageOne:
+        Texture: slot_089_tile
+      StageTwo:
+        Texture: slot_090_tile
+      StageThree:
+        Texture: slot_091_tile
+      StageFour:
+        Texture: slot_092_tile
+      StageFive:
+        Texture: slot_093_tile
+      StageSix:
+        Texture: rye_tile
+      Mature:
+        Texture: slot_095_tile
+      WildYoung:
+        Texture: slot_086_tile
+      WildMature:
+        Texture: slot_087_tile
     Texture: rye_tile
     IsTransparent: true
     DestructionDebrisScale: 1.5
@@ -894,6 +951,9 @@ base:red_flower:
     DisplayOrder: 54
 
   Appearance:
+    Variants:
+      Small:
+        Texture: slot_011_tile
     Texture: red_flower_tile
     IsTransparent: true
     DestructionDebrisScale: 1.5
@@ -950,6 +1010,9 @@ base:purple_flower:
     DisplayOrder: 55
 
   Appearance:
+    Variants:
+      Small:
+        Texture: slot_011_tile
     Texture: purple_flower_tile
     IsTransparent: true
     DestructionDebrisScale: 1.5
@@ -1006,6 +1069,9 @@ base:white_flower:
     DisplayOrder: 56
 
   Appearance:
+    Variants:
+      Small:
+        Texture: slot_011_tile
     Texture: white_flower_tile
     IsTransparent: true
     DestructionDebrisScale: 1.5
@@ -1160,6 +1226,19 @@ base:sapling:
     DisplayOrder: 59
 
   Appearance:
+    Variants:
+      Oak:
+        Texture: slot_056_tile
+      Birch:
+        Texture: sapling_tile
+      Spruce:
+        Texture: slot_073_tile
+      TallSpruce:
+        Texture: slot_073_tile
+      Mimosa:
+        Texture: sapling_tile
+      Poplar:
+        Texture: slot_110_tile
     Texture: sapling_tile
     IsTransparent: true
     DefaultIconViewOffset: [0, 0, 1]
@@ -1382,6 +1461,8 @@ base:pumpkin:
     DisplayOrder: 62
 
   Appearance:
+    PartTextures:
+      Body: pumpkin_tile
     Texture: pumpkin_tile
     IsTransparent: true
     DestructionDebrisScale: 0.66
@@ -1439,6 +1520,8 @@ base:rotten_pumpkin:
     DisplayOrder: 63
 
   Appearance:
+    PartTextures:
+      Body: rotten_pumpkin_tile
     Texture: rotten_pumpkin_tile
     IsTransparent: true
     DestructionDebrisScale: 0.66
@@ -1493,6 +1576,11 @@ base:seeds:
     DisplayOrder: 64
 
   Appearance:
+    Variants:
+      Cereal:
+        Texture: seeds_tile
+      Other:
+        Texture: slot_075_tile
     Texture: seeds_tile
     IsTransparent: true
     DefaultIconViewOffset: [0, 0, 1]
@@ -1588,6 +1676,13 @@ base:cotton:
     DisplayOrder: 65
 
   Appearance:
+    Variants:
+      Seedling:
+        Texture: slot_011_tile
+      Growing:
+        Texture: slot_029_tile
+      Mature:
+        Texture: cotton_tile
     Texture: cotton_tile
     IsTransparent: true
     DestructionDebrisScale: 1.5
@@ -1741,6 +1836,8 @@ base:starfish:
     DisplayOrder: 68
 
   Appearance:
+    PartTextures:
+      Body: iron_ladder_tile
     Texture: water_tile
     IsTransparent: true
     DestructionDebrisScale: 0.66
@@ -1793,6 +1890,8 @@ base:kelp:
     DisplayOrder: 69
 
   Appearance:
+    FaceTextures:
+      Inventory: slot_104_tile
     Texture: water_tile
     IsTransparent: true
     DestructionDebrisScale: 1.5
@@ -1844,6 +1943,8 @@ base:seagrass:
     DisplayOrder: 70
 
   Appearance:
+    FaceTextures:
+      Inventory: slot_105_tile
     Texture: water_tile
     IsTransparent: true
     DestructionDebrisScale: 1.5

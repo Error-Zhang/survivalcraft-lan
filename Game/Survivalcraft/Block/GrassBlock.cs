@@ -13,7 +13,7 @@ namespace Game {
                     if (Terrain.ExtractData(value) == 0) {
                         return SideTextureSlot >= 0 ? SideTextureSlot : 3;
                     }
-                    return 68;
+                    return GetNamedFaceTextureSlot("Side", variant: "SnowCovered");
             }
         }
 

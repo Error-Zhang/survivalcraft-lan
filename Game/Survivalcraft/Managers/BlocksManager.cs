@@ -1078,7 +1078,7 @@ namespace Game {
                     ?? throw new InvalidDataException($"YAML block '{id}' refers to unknown block class '{className}'.");
 
                 block.DefaultCategory = category;
-                ApplyBlockData(block, GetYamlBlockFields(id, properties));
+                ApplyBlockData(block, GetYamlBlockFields(block, id, properties));
                 if (properties.Children.TryGetValue(recipesKey, out YamlNode recipes)) {
                     craftingRecipes.Add(className, recipes, source);
                 }
@@ -1086,7 +1086,7 @@ namespace Game {
         }
 
         private static IEnumerable<(string FieldName, string Data)> GetYamlBlockFields(
-            string id, YamlMappingNode definition) {
+            Block block, string id, YamlMappingNode definition) {
             HashSet<string> fieldNames = new(StringComparer.Ordinal);
             foreach ((YamlNode categoryKey, YamlNode categoryNode) in definition.Children) {
                 string category = GetYamlBlockScalar(categoryKey);
@@ -1102,12 +1102,12 @@ namespace Game {
                     if (fieldName == nameof(Block.DefaultCategory)) {
                         throw new InvalidDataException($"YAML block '{id}' gets its category from the file name.");
                     }
-                    if (category == "Appearance" && fieldName is ("Texture" or "FaceTextures")) {
-                        foreach ((string slotField, string textureId) in BlockTextureFields.Read(fieldName, value)) {
-                            if (!fieldNames.Add(slotField)) {
-                                throw new InvalidDataException($"YAML block '{id}' defines texture property '{slotField}' more than once.");
-                            }
-                            yield return (slotField, textureId);
+                    if (BlockTextureFields.IsSlotField(fieldName)) {
+                        throw new InvalidDataException($"YAML block '{id}' must use a texture ID in Appearance instead of '{fieldName}'.");
+                    }
+                    if (category == "Appearance" && BlockTextureFields.IsTextureField(fieldName)) {
+                        foreach (BlockTextureBinding binding in BlockTextureFields.Read(fieldName, value)) {
+                            block.SetTextureBinding(binding);
                         }
                         continue;
                     }

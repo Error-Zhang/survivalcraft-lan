@@ -15,6 +15,8 @@ namespace Game {
 
         public int m_rottenValue;
 
+        protected FoodBlock(string modelName, Color color, int rottenValue) : this(modelName, Matrix.Identity, color, rottenValue) { }
+
         public FoodBlock(string modelName, Matrix tcTransform, Color color, int rottenValue) {
             m_modelName = modelName;
             m_tcTransform = tcTransform;
@@ -35,6 +37,9 @@ namespace Game {
                 m_color
             );
             m_standaloneBlockMesh.TransformTextureCoordinates(m_tcTransform);
+            if (TryGetPartTextureSlot("Body", out int textureSlot)) {
+                m_standaloneBlockMesh.BindBakedTextureTile(textureSlot);
+            }
             base.Initialize();
         }
 

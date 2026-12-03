@@ -6,7 +6,7 @@ namespace Game {
 
         public MalachiteChunkBlock() : base(
             Matrix.CreateRotationX(2f) * Matrix.CreateRotationZ(3f),
-            Matrix.CreateTranslation(0.1875f, 0.6875f, 0f),
+            Matrix.Identity,
             new Color(255, 255, 255),
             false
         ) { }

@@ -23,7 +23,7 @@ namespace Game {
                 false,
                 new Color(200, 130, 35)
             );
-            m_standaloneBlockMesh.TransformTextureCoordinates(Matrix.CreateTranslation(0.0625f, 0.4375f, 0f));
+            m_standaloneBlockMesh.BindTextureTile(GetPartTextureSlot("Contents"));
             m_standaloneBlockMesh.AppendModelMeshPart(
                 model.FindMesh("Bucket").MeshParts[0],
                 boneAbsoluteTransform * Matrix.CreateRotationY(MathUtils.DegToRad(180f)) * Matrix.CreateTranslation(0f, -0.3f, 0f),
