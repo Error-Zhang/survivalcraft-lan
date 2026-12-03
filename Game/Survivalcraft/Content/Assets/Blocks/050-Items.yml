@@ -15,8 +15,8 @@ base:brick:
 
   # 贴图、图标、手持姿态与声音。
   Appearance:
-    # 默认使用的方块图集槽位编号。
-    DefaultTextureSlot: 195
+    # 默认贴图 ID，省略时沿用方块类的默认值。
+    Texture: brick_tile
     # 是否按透明方块处理。
     IsTransparent: false
     # 相邻位置是同类方块时是否仍生成接触面。
@@ -247,7 +247,7 @@ base:snowball:
     DisplayOrder: 105
 
   Appearance:
-    DefaultTextureSlot: 66
+    Texture: snow_tile
     DefaultIconViewOffset: [0, 0, 1]
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
@@ -286,7 +286,7 @@ base:wooden_door:
     DisplayOrder: 106
 
   Appearance:
-    DefaultTextureSlot: 4
+    Texture: planks_tile
     IsTransparent: true
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
@@ -346,7 +346,7 @@ base:iron_door:
     DisplayOrder: 107
 
   Appearance:
-    DefaultTextureSlot: 82
+    Texture: iron_door_tile
     IsTransparent: true
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
@@ -400,7 +400,7 @@ base:cell_door:
     DisplayOrder: 108
 
   Appearance:
-    DefaultTextureSlot: 80
+    Texture: cell_door_tile
     IsTransparent: true
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
@@ -454,7 +454,7 @@ base:wooden_trapdoor:
     DisplayOrder: 109
 
   Appearance:
-    DefaultTextureSlot: 115
+    Texture: wooden_trapdoor_tile
     IsTransparent: true
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
@@ -515,7 +515,7 @@ base:cell_trapdoor:
     DisplayOrder: 110
 
   Appearance:
-    DefaultTextureSlot: 114
+    Texture: cell_trapdoor_tile
     IsTransparent: true
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
@@ -574,7 +574,7 @@ base:wooden_ladder:
     DisplayOrder: 111
 
   Appearance:
-    DefaultTextureSlot: 47
+    Texture: wooden_ladder_tile
     IsTransparent: true
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
@@ -631,7 +631,7 @@ base:iron_ladder:
     DisplayOrder: 112
 
   Appearance:
-    DefaultTextureSlot: 63
+    Texture: iron_ladder_tile
     IsTransparent: true
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
@@ -683,7 +683,7 @@ base:wicker_lamp:
     DisplayOrder: 113
 
   Appearance:
-    DefaultTextureSlot: 212
+    Texture: wicker_lamp_tile
     IsTransparent: true
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
@@ -743,7 +743,7 @@ base:torch:
     DisplayOrder: 114
 
   Appearance:
-    DefaultTextureSlot: 215
+    Texture: torch_tile
     IsTransparent: true
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
@@ -800,7 +800,7 @@ base:stick:
     DisplayOrder: 115
 
   Appearance:
-    DefaultTextureSlot: 211
+    Texture: transparent_tile
     DefaultIconViewOffset: [-1, 0.5, 0]
     DefaultIconViewScale: 0.85
     FirstPersonScale: 0.4
@@ -855,7 +855,7 @@ base:iron_ingot:
     DisplayOrder: 116
 
   Appearance:
-    DefaultTextureSlot: 196
+    Texture: iron_ingot_tile
     DefaultIconViewScale: 0.85
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
@@ -908,7 +908,7 @@ base:copper_ingot:
     DisplayOrder: 117
 
   Appearance:
-    DefaultTextureSlot: 197
+    Texture: copper_ingot_tile
     DefaultIconViewScale: 0.85
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
@@ -961,7 +961,7 @@ base:rod:
     DisplayOrder: 118
 
   Appearance:
-    DefaultTextureSlot: 227
+    Texture: placeholder_tile_227
     DefaultIconViewOffset: [-1, 0.5, 0]
     DefaultIconViewScale: 0.85
     FirstPersonScale: 0.4
@@ -1009,7 +1009,7 @@ base:crafting_table:
     DisplayOrder: 119
 
   Appearance:
-    DefaultTextureSlot: 4
+    Texture: planks_tile
     IsTransparent: true
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
@@ -1071,7 +1071,7 @@ base:furnace:
     DisplayOrder: 120
 
   Appearance:
-    DefaultTextureSlot: 16
+    Texture: cobblestone_tile
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
     FirstPersonRotation: [0, 40, 0]
@@ -1128,7 +1128,7 @@ base:lit_furnace:
     DefaultCreativeData: -1
 
   Appearance:
-    DefaultTextureSlot: 16
+    Texture: cobblestone_tile
     IsTransparent: true
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
@@ -1179,7 +1179,7 @@ base:chest:
     DisplayOrder: 122
 
   Appearance:
-    DefaultTextureSlot: 4
+    Texture: planks_tile
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
     FirstPersonRotation: [0, 40, 0]
@@ -1241,7 +1241,7 @@ base:dispenser:
     DisplayOrder: 123
 
   Appearance:
-    DefaultTextureSlot: 4
+    Texture: planks_tile
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
     FirstPersonRotation: [0, 40, 0]
@@ -1303,7 +1303,7 @@ base:spiked_plank:
     DisplayOrder: 124
 
   Appearance:
-    DefaultTextureSlot: 4
+    Texture: planks_tile
     IsTransparent: true
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
@@ -1363,7 +1363,7 @@ base:grass_trap:
     DisplayOrder: 125
 
   Appearance:
-    DefaultTextureSlot: 22
+    Texture: grass_trap_tile
     IsTransparent: true
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
@@ -1424,7 +1424,7 @@ base:wooden_fence:
     DisplayOrder: 126
 
   Appearance:
-    DefaultTextureSlot: 4
+    Texture: planks_tile
     IsTransparent: true
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
@@ -1485,7 +1485,7 @@ base:wooden_fence_gate:
     DisplayOrder: 127
 
   Appearance:
-    DefaultTextureSlot: 4
+    Texture: planks_tile
     IsTransparent: true
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
@@ -1547,7 +1547,7 @@ base:iron_fence:
     DisplayOrder: 128
 
   Appearance:
-    DefaultTextureSlot: 58
+    Texture: iron_fence_tile
     IsTransparent: true
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
@@ -1606,7 +1606,7 @@ base:iron_fence_gate:
     DisplayOrder: 129
 
   Appearance:
-    DefaultTextureSlot: 58
+    Texture: iron_fence_tile
     IsTransparent: true
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
@@ -1666,7 +1666,7 @@ base:stone_fence:
     DisplayOrder: 130
 
   Appearance:
-    DefaultTextureSlot: 1
+    Texture: granite_tile
     IsTransparent: true
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
@@ -1725,7 +1725,7 @@ base:brick_fence:
     DisplayOrder: 131
 
   Appearance:
-    DefaultTextureSlot: 70
+    Texture: bricks_tile
     IsTransparent: true
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
@@ -1784,7 +1784,7 @@ base:basalt_fence:
     DisplayOrder: 132
 
   Appearance:
-    DefaultTextureSlot: 6
+    Texture: basalt_tile
     IsTransparent: true
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
@@ -1843,7 +1843,7 @@ base:wooden_posted_sign:
     DisplayOrder: 133
 
   Appearance:
-    DefaultTextureSlot: 4
+    Texture: planks_tile
     IsTransparent: true
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
@@ -1903,7 +1903,7 @@ base:wooden_attached_sign:
     DefaultCreativeData: -1
 
   Appearance:
-    DefaultTextureSlot: 4
+    Texture: planks_tile
     IsTransparent: true
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
@@ -1953,7 +1953,7 @@ base:iron_posted_sign:
     DisplayOrder: 135
 
   Appearance:
-    DefaultTextureSlot: 63
+    Texture: iron_ladder_tile
     IsTransparent: true
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
@@ -2011,7 +2011,7 @@ base:iron_attached_sign:
     DefaultCreativeData: -1
 
   Appearance:
-    DefaultTextureSlot: 63
+    Texture: iron_ladder_tile
     IsTransparent: true
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
@@ -2059,7 +2059,7 @@ base:small_gunpowder_keg:
     DisplayOrder: 137
 
   Appearance:
-    DefaultTextureSlot: 4
+    Texture: planks_tile
     IsTransparent: true
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
@@ -2117,7 +2117,7 @@ base:medium_gunpowder_keg:
     DisplayOrder: 138
 
   Appearance:
-    DefaultTextureSlot: 4
+    Texture: planks_tile
     IsTransparent: true
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
@@ -2176,7 +2176,7 @@ base:large_gunpowder_keg:
     DisplayOrder: 139
 
   Appearance:
-    DefaultTextureSlot: 4
+    Texture: planks_tile
     IsTransparent: true
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
@@ -2236,7 +2236,7 @@ base:small_incendiary_keg:
     DisplayOrder: 140
 
   Appearance:
-    DefaultTextureSlot: 4
+    Texture: planks_tile
     IsTransparent: true
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
@@ -2295,7 +2295,7 @@ base:medium_incendiary_keg:
     DisplayOrder: 141
 
   Appearance:
-    DefaultTextureSlot: 4
+    Texture: planks_tile
     IsTransparent: true
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
@@ -2354,7 +2354,7 @@ base:large_incendiary_keg:
     DisplayOrder: 142
 
   Appearance:
-    DefaultTextureSlot: 4
+    Texture: planks_tile
     IsTransparent: true
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
@@ -2413,7 +2413,7 @@ base:gravestone:
     DisplayOrder: 143
 
   Appearance:
-    DefaultTextureSlot: 1
+    Texture: granite_tile
     IsTransparent: true
     DefaultIconBlockOffset: [0, 0.1, 0]
     DefaultIconViewScale: 1.3
@@ -2546,7 +2546,7 @@ base:boat:
     DisplayOrder: 144
 
   Appearance:
-    DefaultTextureSlot: 4
+    Texture: planks_tile
     DefaultIconViewOffset: [-1, 1, -1]
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
@@ -2593,7 +2593,7 @@ base:feather:
     DisplayOrder: 145
 
   Appearance:
-    DefaultTextureSlot: 196
+    Texture: iron_ingot_tile
     DefaultIconViewOffset: [0, 0, 1]
     DefaultIconViewScale: 0.8
     FirstPersonScale: 0.4
@@ -2633,7 +2633,7 @@ base:string:
     DisplayOrder: 146
 
   Appearance:
-    DefaultTextureSlot: 197
+    Texture: copper_ingot_tile
     DefaultIconViewOffset: [0, 0, 1]
     DefaultIconViewScale: 0.8
     FirstPersonScale: 0.4
@@ -2693,7 +2693,7 @@ base:canvas:
     DisplayOrder: 147
 
   Appearance:
-    DefaultTextureSlot: 213
+    Texture: canvas_tile
     DefaultIconViewOffset: [0, 0, 1]
     DefaultIconViewScale: 0.8
     FirstPersonScale: 0.4
@@ -2745,7 +2745,7 @@ base:carpet:
     DisplayOrder: 148
 
   Appearance:
-    DefaultTextureSlot: 38
+    Texture: carpet_tile
     IsTransparent: true
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
@@ -2810,7 +2810,7 @@ base:campfire:
     DisplayOrder: 149
 
   Appearance:
-    DefaultTextureSlot: 62
+    Texture: coal_tile
     IsTransparent: true
     DefaultIconBlockOffset: [0, -0.25, 0]
     DefaultIconViewOffset: [-1, 1, 1]
@@ -2874,7 +2874,7 @@ base:gunpowder:
     DisplayOrder: 150
 
   Appearance:
-    DefaultTextureSlot: 225
+    Texture: gunpowder_tile
     DefaultIconViewOffset: [0, 0, 1]
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
@@ -2929,7 +2929,7 @@ base:pigment:
     DisplayOrder: 151
 
   Appearance:
-    DefaultTextureSlot: 198
+    Texture: pigment_tile
     DefaultIconViewOffset: [0, 0, 1]
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
@@ -2974,7 +2974,7 @@ base:jack_o_lantern:
     DisplayOrder: 152
 
   Appearance:
-    DefaultTextureSlot: 102
+    Texture: pumpkin_tile
     IsTransparent: true
     DefaultIconViewOffset: [-1, 1, -1]
     FirstPersonScale: 0.4
@@ -3033,7 +3033,7 @@ base:magnet:
     DisplayOrder: 153
 
   Appearance:
-    DefaultTextureSlot: 63
+    Texture: iron_ladder_tile
     IsTransparent: true
     DefaultIconBlockOffset: [0, -0.25, 0]
     DefaultIconViewOffset: [-1, 1, 1]
@@ -3092,7 +3092,7 @@ base:fur:
     DisplayOrder: 154
 
   Appearance:
-    DefaultTextureSlot: 60
+    Texture: fur_tile
     DefaultIconViewOffset: [-1, 1, -1]
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
@@ -3128,7 +3128,7 @@ base:leather:
     DisplayOrder: 155
 
   Appearance:
-    DefaultTextureSlot: 213
+    Texture: canvas_tile
     DefaultIconViewOffset: [-1, 1, -1]
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
@@ -3165,7 +3165,7 @@ base:saddle:
     DisplayOrder: 156
 
   Appearance:
-    DefaultTextureSlot: 213
+    Texture: canvas_tile
     DefaultIconViewOffset: [-1, 1, -1]
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
@@ -3213,7 +3213,7 @@ base:christmas_tree:
     DisplayOrder: 157
 
   Appearance:
-    DefaultTextureSlot: 132
+    Texture: spruce_leaves_tile
     IsTransparent: true
     DefaultIconViewOffset: [1, 0.5, 1]
     DefaultIconViewScale: 0.85
@@ -3278,7 +3278,7 @@ base:furniture:
     DefaultCreativeData: -1
 
   Appearance:
-    DefaultTextureSlot: 4
+    Texture: planks_tile
     IsTransparent: true
     DefaultIconViewOffset: [-1, 1, -1]
     FirstPersonScale: 0.5
@@ -3330,7 +3330,7 @@ base:treasure_generator:
     DefaultCreativeData: -1
 
   Appearance:
-    DefaultTextureSlot: 1
+    Texture: granite_tile
     IsTransparent: true
     DefaultIconViewOffset: [-1, 1, -1]
     FirstPersonScale: 0.4
@@ -3372,7 +3372,7 @@ base:experience:
     DisplayOrder: 160
 
   Appearance:
-    DefaultTextureSlot: 234
+    Texture: placeholder_tile_234
     IsTransparent: true
     DefaultIconViewOffset: [0, 0, -1]
     FirstPersonScale: 0.4
@@ -3417,7 +3417,7 @@ base:cairn:
     DisplayOrder: 161
 
   Appearance:
-    DefaultTextureSlot: 63
+    Texture: iron_ladder_tile
     IsTransparent: true
     DefaultIconBlockOffset: [0, -0.4, 0]
     DefaultIconViewOffset: [-1, 1, 1]

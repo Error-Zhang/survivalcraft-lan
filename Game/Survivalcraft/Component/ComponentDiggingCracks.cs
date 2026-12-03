@@ -40,7 +40,7 @@ namespace Game {
             if (m_geometry == null
                 || cellValue != m_value
                 || point != m_point) {
-                m_geometry = new Geometry(m_textures[0]); //这里随便默认一个纹理就行
+                m_geometry = new Geometry(m_subsystemTerrain.SubsystemAnimatedTextures.AnimatedBlocksTexture);
                 block.GenerateTerrainVertices(m_subsystemTerrain.BlockGeometryGenerator, m_geometry, cellValue, point.X, point.Y, point.Z);
                 m_point = point;
                 m_value = cellValue;
@@ -52,7 +52,9 @@ namespace Game {
                             m_indices.Add(index + m_vertices.Count);
                         }
                         foreach (TerrainVertex vertex in geometry.Vertices) {
-                            TerrainVertex terrainVertex = block.SetDiggingCrackingTextureTransform(vertex);
+                            TerrainVertex terrainVertex = block.SetDiggingCrackingTextureTransform(
+                                geometry.UsesBlockAtlas ? BlockTextureAtlas.GetCrackSourceVertex(vertex) : vertex
+                            );
                             m_vertices.Add(terrainVertex);
                         }
                     }

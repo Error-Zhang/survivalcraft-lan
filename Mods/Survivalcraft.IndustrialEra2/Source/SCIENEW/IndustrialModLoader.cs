@@ -39,7 +39,7 @@ public class IndustrialModLoader : ModLoader
 
 	public static ModEntity ModEntity { get; set; }
 
-	public static Texture2D BaseTexture => BlocksTexturesManager.DefaultBlocksTexture ?? ContentManager.Get<Texture2D>("Textures/Blocks");
+	public static Texture2D BaseTexture => BlocksTexturesManager.DefaultBlocksTexture ?? ContentManager.Get<Texture2D>(BlocksTexturesManager.DefaultAtlasAsset);
 
 	public static Texture2D IETexture
 	{

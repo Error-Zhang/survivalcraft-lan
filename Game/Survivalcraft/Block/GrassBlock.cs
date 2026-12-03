@@ -7,11 +7,11 @@ namespace Game {
 
         public override int GetFaceTextureSlot(int face, int value) {
             switch (face) {
-                case 4: return 0;
-                case 5: return 2;
+                case 4: return TopTextureSlot >= 0 ? TopTextureSlot : 0;
+                case 5: return BottomTextureSlot >= 0 ? BottomTextureSlot : 2;
                 default:
                     if (Terrain.ExtractData(value) == 0) {
-                        return 3;
+                        return SideTextureSlot >= 0 ? SideTextureSlot : 3;
                     }
                     return 68;
             }

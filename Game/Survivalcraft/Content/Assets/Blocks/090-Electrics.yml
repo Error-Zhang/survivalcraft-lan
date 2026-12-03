@@ -15,8 +15,8 @@ base:wire:
 
   # 贴图、图标、手持姿态与声音。
   Appearance:
-    # 默认使用的方块图集槽位编号。
-    DefaultTextureSlot: 79
+    # 默认贴图 ID，省略时沿用方块类的默认值。
+    Texture: wire_tile
     # 是否按透明方块处理。
     IsTransparent: true
     # 相邻位置是同类方块时是否仍生成接触面。
@@ -224,7 +224,7 @@ base:not_gate:
     DisplayOrder: 234
 
   Appearance:
-    DefaultTextureSlot: 78
+    Texture: semiconductor_tile
     IsTransparent: true
     DestructionDebrisScale: 0.5
     DefaultIconBlockOffset: [0, 0.05, 0]
@@ -284,7 +284,7 @@ base:and_gate:
     DisplayOrder: 235
 
   Appearance:
-    DefaultTextureSlot: 78
+    Texture: semiconductor_tile
     IsTransparent: true
     DestructionDebrisScale: 0.5
     DefaultIconBlockOffset: [0, 0.1, 0]
@@ -344,7 +344,7 @@ base:or_gate:
     DisplayOrder: 236
 
   Appearance:
-    DefaultTextureSlot: 78
+    Texture: semiconductor_tile
     IsTransparent: true
     DestructionDebrisScale: 0.5
     DefaultIconBlockOffset: [0, 0.1, 0]
@@ -404,7 +404,7 @@ base:xor_gate:
     DisplayOrder: 237
 
   Appearance:
-    DefaultTextureSlot: 78
+    Texture: semiconductor_tile
     IsTransparent: true
     DestructionDebrisScale: 0.5
     DefaultIconBlockOffset: [0, 0.1, 0]
@@ -464,7 +464,7 @@ base:nand_gate:
     DisplayOrder: 238
 
   Appearance:
-    DefaultTextureSlot: 78
+    Texture: semiconductor_tile
     IsTransparent: true
     DestructionDebrisScale: 0.5
     DefaultIconBlockOffset: [0, 0.05, 0]
@@ -524,7 +524,7 @@ base:nor_gate:
     DisplayOrder: 239
 
   Appearance:
-    DefaultTextureSlot: 78
+    Texture: semiconductor_tile
     IsTransparent: true
     DestructionDebrisScale: 0.5
     DefaultIconBlockOffset: [0, 0.05, 0]
@@ -584,7 +584,7 @@ base:delay_gate:
     DisplayOrder: 240
 
   Appearance:
-    DefaultTextureSlot: 78
+    Texture: semiconductor_tile
     IsTransparent: true
     DestructionDebrisScale: 0.5
     DefaultIconBlockOffset: [0, 0.1, 0]
@@ -644,7 +644,7 @@ base:adjustable_delay_gate:
     DisplayOrder: 241
 
   Appearance:
-    DefaultTextureSlot: 78
+    Texture: semiconductor_tile
     IsTransparent: true
     DestructionDebrisScale: 0.5
     DefaultIconBlockOffset: [0, 0.1, 0]
@@ -706,7 +706,7 @@ base:sr_latch:
     DisplayOrder: 242
 
   Appearance:
-    DefaultTextureSlot: 78
+    Texture: semiconductor_tile
     IsTransparent: true
     DestructionDebrisScale: 0.5
     DefaultIconBlockOffset: [0, 0.05, 0]
@@ -766,7 +766,7 @@ base:counter:
     DisplayOrder: 243
 
   Appearance:
-    DefaultTextureSlot: 78
+    Texture: semiconductor_tile
     IsTransparent: true
     DestructionDebrisScale: 0.5
     DefaultIconBlockOffset: [0, 0.05, 0]
@@ -825,7 +825,7 @@ base:memory_bank:
     DisplayOrder: 244
 
   Appearance:
-    DefaultTextureSlot: 78
+    Texture: semiconductor_tile
     IsTransparent: true
     DestructionDebrisScale: 0.5
     DefaultIconBlockOffset: [0, 0.05, 0]
@@ -887,7 +887,7 @@ base:truth_table_circuit:
     DisplayOrder: 245
 
   Appearance:
-    DefaultTextureSlot: 78
+    Texture: semiconductor_tile
     IsTransparent: true
     DestructionDebrisScale: 0.5
     DefaultIconBlockOffset: [0, 0.05, 0]
@@ -948,7 +948,7 @@ base:real_time_clock:
     DisplayOrder: 246
 
   Appearance:
-    DefaultTextureSlot: 78
+    Texture: semiconductor_tile
     IsTransparent: true
     DestructionDebrisScale: 0.5
     DefaultIconBlockOffset: [0, 0.05, 0]
@@ -1009,7 +1009,7 @@ base:random_generator:
     DisplayOrder: 247
 
   Appearance:
-    DefaultTextureSlot: 78
+    Texture: semiconductor_tile
     IsTransparent: true
     DestructionDebrisScale: 0.5
     DefaultIconBlockOffset: [0, 0.05, 0]
@@ -1069,7 +1069,7 @@ base:digital_to_analog_converter:
     DisplayOrder: 248
 
   Appearance:
-    DefaultTextureSlot: 78
+    Texture: semiconductor_tile
     IsTransparent: true
     DestructionDebrisScale: 0.5
     DefaultIconBlockOffset: [0, 0.05, 0]
@@ -1128,7 +1128,7 @@ base:analog_to_digital_converter:
     DisplayOrder: 249
 
   Appearance:
-    DefaultTextureSlot: 78
+    Texture: semiconductor_tile
     IsTransparent: true
     DestructionDebrisScale: 0.5
     DefaultIconBlockOffset: [0, 0.05, 0]
@@ -1187,7 +1187,7 @@ base:sound_generator:
     DisplayOrder: 250
 
   Appearance:
-    DefaultTextureSlot: 78
+    Texture: semiconductor_tile
     IsTransparent: true
     DestructionDebrisScale: 0.5
     DefaultIconBlockOffset: [0, 0.05, 0]
@@ -1247,7 +1247,7 @@ base:battery:
     DisplayOrder: 251
 
   Appearance:
-    DefaultTextureSlot: 78
+    Texture: semiconductor_tile
     IsTransparent: true
     DestructionDebrisScale: 0.5
     DefaultIconViewScale: 1.3
@@ -1306,7 +1306,7 @@ base:lightbulb:
     DisplayOrder: 252
 
   Appearance:
-    DefaultTextureSlot: 78
+    Texture: semiconductor_tile
     IsTransparent: true
     DestructionDebrisScale: 0.5
     DefaultIconBlockOffset: [0, 0.05, 0]
@@ -1366,7 +1366,7 @@ base:switch:
     DisplayOrder: 253
 
   Appearance:
-    DefaultTextureSlot: 78
+    Texture: semiconductor_tile
     IsTransparent: true
     DestructionDebrisScale: 0.5
     DefaultIconBlockOffset: [0, 0.05, 0]
@@ -1427,7 +1427,7 @@ base:button:
     DisplayOrder: 254
 
   Appearance:
-    DefaultTextureSlot: 78
+    Texture: semiconductor_tile
     IsTransparent: true
     DestructionDebrisScale: 0.5
     DefaultIconBlockOffset: [0, 0.05, 0]
@@ -1487,7 +1487,7 @@ base:pressure_plate:
     DisplayOrder: 255
 
   Appearance:
-    DefaultTextureSlot: 78
+    Texture: semiconductor_tile
     IsTransparent: true
     DestructionDebrisScale: 0.5
     DefaultIconViewScale: 0.6
@@ -1555,7 +1555,7 @@ base:motion_detector:
     DisplayOrder: 256
 
   Appearance:
-    DefaultTextureSlot: 78
+    Texture: semiconductor_tile
     IsTransparent: true
     DestructionDebrisScale: 0.5
     DefaultIconViewOffset: [-1, 1, 1]
@@ -1613,7 +1613,7 @@ base:piston:
     DisplayOrder: 257
 
   Appearance:
-    DefaultTextureSlot: 170
+    Texture: piston_tile
     IsTransparent: true
     DefaultIconViewOffset: [-1, 1, -1]
     FirstPersonScale: 0.4
@@ -1691,7 +1691,7 @@ base:piston_head:
     DefaultCreativeData: -1
 
   Appearance:
-    DefaultTextureSlot: 186
+    Texture: piston_head_tile
     IsTransparent: true
     DefaultIconViewOffset: [-1, 1, -1]
     FirstPersonScale: 0.4
@@ -1735,7 +1735,7 @@ base:wire_through_planks:
     DisplayOrder: 259
 
   Appearance:
-    DefaultTextureSlot: 4
+    Texture: planks_tile
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
     FirstPersonRotation: [0, 40, 0]
@@ -1797,7 +1797,7 @@ base:wire_through_stone:
     DisplayOrder: 260
 
   Appearance:
-    DefaultTextureSlot: 1
+    Texture: granite_tile
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
     FirstPersonRotation: [0, 40, 0]
@@ -1850,7 +1850,7 @@ base:wire_through_bricks:
     DisplayOrder: 261
 
   Appearance:
-    DefaultTextureSlot: 1
+    Texture: granite_tile
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
     FirstPersonRotation: [0, 40, 0]
@@ -1903,7 +1903,7 @@ base:wire_through_semiconductor:
     DisplayOrder: 262
 
   Appearance:
-    DefaultTextureSlot: 78
+    Texture: semiconductor_tile
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
     FirstPersonRotation: [0, 40, 0]
@@ -1956,7 +1956,7 @@ base:wire_through_cobblestone:
     DisplayOrder: 263
 
   Appearance:
-    DefaultTextureSlot: 78
+    Texture: semiconductor_tile
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
     FirstPersonRotation: [0, 40, 0]
@@ -2009,7 +2009,7 @@ base:led:
     DisplayOrder: 264
 
   Appearance:
-    DefaultTextureSlot: 78
+    Texture: semiconductor_tile
     IsTransparent: true
     DestructionDebrisScale: 0.5
     DefaultIconBlockOffset: [0, 0.05, 0]
@@ -2056,7 +2056,7 @@ base:four_led:
     DisplayOrder: 265
 
   Appearance:
-    DefaultTextureSlot: 78
+    Texture: semiconductor_tile
     IsTransparent: true
     DestructionDebrisScale: 0.5
     DefaultIconBlockOffset: [0, 0.05, 0]
@@ -2103,7 +2103,7 @@ base:seven_segment_display:
     DisplayOrder: 266
 
   Appearance:
-    DefaultTextureSlot: 78
+    Texture: semiconductor_tile
     IsTransparent: true
     DestructionDebrisScale: 0.5
     DefaultIconBlockOffset: [0, 0.05, 0]
@@ -2150,7 +2150,7 @@ base:multicolored_led:
     DisplayOrder: 267
 
   Appearance:
-    DefaultTextureSlot: 78
+    Texture: semiconductor_tile
     IsTransparent: true
     DestructionDebrisScale: 0.5
     DefaultIconBlockOffset: [0, 0.05, 0]
@@ -2197,7 +2197,7 @@ base:one_led:
     DisplayOrder: 268
 
   Appearance:
-    DefaultTextureSlot: 78
+    Texture: semiconductor_tile
     IsTransparent: true
     DestructionDebrisScale: 0.5
     DefaultIconBlockOffset: [0, 0.05, 0]
@@ -2244,7 +2244,7 @@ base:photodiode:
     DisplayOrder: 269
 
   Appearance:
-    DefaultTextureSlot: 78
+    Texture: semiconductor_tile
     IsTransparent: true
     DestructionDebrisScale: 0.5
     DefaultIconViewOffset: [-1, 1, 1]
@@ -2301,7 +2301,7 @@ base:target:
     DisplayOrder: 270
 
   Appearance:
-    DefaultTextureSlot: 128
+    Texture: target_tile
     IsTransparent: true
     DefaultIconViewOffset: [0, 0, 1]
     DefaultIconViewScale: 0.75
@@ -2361,7 +2361,7 @@ base:detonator:
     DisplayOrder: 271
 
   Appearance:
-    DefaultTextureSlot: 183
+    Texture: detonator_tile
     IsTransparent: true
     DestructionDebrisScale: 0.5
     DefaultIconBlockOffset: [0, 0, 0.1]

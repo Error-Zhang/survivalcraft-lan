@@ -15,8 +15,6 @@ base:oak_wood:
 
   # 贴图、图标、手持姿态与声音。
   Appearance:
-    # 默认使用的方块图集槽位编号。
-    DefaultTextureSlot: ''
     # 是否按透明方块处理。
     IsTransparent: false
     # 相邻位置是同类方块时是否仍生成接触面。
@@ -408,7 +406,7 @@ base:fallen_leaves:
     DisplayOrder: 45
 
   Appearance:
-    DefaultTextureSlot: 108
+    Texture: fallen_leaves_tile
     IsTransparent: true
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
@@ -460,7 +458,7 @@ base:oak_leaves:
     DisplayOrder: 46
 
   Appearance:
-    DefaultTextureSlot: 52
+    Texture: oak_leaves_tile
     IsTransparent: true
     GenerateFacesForSameNeighbors: true
     FirstPersonScale: 0.4
@@ -515,7 +513,7 @@ base:birch_leaves:
     DisplayOrder: 47
 
   Appearance:
-    DefaultTextureSlot: 107
+    Texture: birch_leaves_tile
     IsTransparent: true
     GenerateFacesForSameNeighbors: true
     FirstPersonScale: 0.4
@@ -570,7 +568,7 @@ base:spruce_leaves:
     DisplayOrder: 48
 
   Appearance:
-    DefaultTextureSlot: 132
+    Texture: spruce_leaves_tile
     IsTransparent: true
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
@@ -623,7 +621,7 @@ base:tall_spruce_leaves:
     DisplayOrder: 49
 
   Appearance:
-    DefaultTextureSlot: 132
+    Texture: spruce_leaves_tile
     IsTransparent: true
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
@@ -676,7 +674,7 @@ base:mimosa_leaves:
     DisplayOrder: 50
 
   Appearance:
-    DefaultTextureSlot: 132
+    Texture: spruce_leaves_tile
     IsTransparent: true
     GenerateFacesForSameNeighbors: true
     FirstPersonScale: 0.4
@@ -731,7 +729,7 @@ base:poplar_leaves:
     DisplayOrder: 51
 
   Appearance:
-    DefaultTextureSlot: 52
+    Texture: oak_leaves_tile
     IsTransparent: true
     GenerateFacesForSameNeighbors: true
     FirstPersonScale: 0.4
@@ -786,7 +784,7 @@ base:tall_grass:
     DisplayOrder: 52
 
   Appearance:
-    DefaultTextureSlot: 85
+    Texture: tall_grass_tile
     IsTransparent: true
     DestructionDebrisScale: 1.5
     DefaultIconViewOffset: [0, 0, 1]
@@ -841,7 +839,7 @@ base:rye:
     DisplayOrder: 53
 
   Appearance:
-    DefaultTextureSlot: 94
+    Texture: rye_tile
     IsTransparent: true
     DestructionDebrisScale: 1.5
     DefaultIconViewOffset: [0, 0, 1]
@@ -896,7 +894,7 @@ base:red_flower:
     DisplayOrder: 54
 
   Appearance:
-    DefaultTextureSlot: 12
+    Texture: red_flower_tile
     IsTransparent: true
     DestructionDebrisScale: 1.5
     DefaultIconViewOffset: [0, 0, 1]
@@ -952,7 +950,7 @@ base:purple_flower:
     DisplayOrder: 55
 
   Appearance:
-    DefaultTextureSlot: 13
+    Texture: purple_flower_tile
     IsTransparent: true
     DestructionDebrisScale: 1.5
     DefaultIconViewOffset: [0, 0, 1]
@@ -1008,7 +1006,7 @@ base:white_flower:
     DisplayOrder: 56
 
   Appearance:
-    DefaultTextureSlot: 14
+    Texture: white_flower_tile
     IsTransparent: true
     DestructionDebrisScale: 1.5
     DefaultIconViewOffset: [0, 0, 1]
@@ -1064,7 +1062,7 @@ base:dry_bush:
     DisplayOrder: 57
 
   Appearance:
-    DefaultTextureSlot: 55
+    Texture: dry_bush_tile
     IsTransparent: true
     DestructionDebrisScale: 1.5
     DefaultIconViewOffset: [0, 0, 1]
@@ -1113,7 +1111,7 @@ base:large_dry_bush:
     DisplayOrder: 58
 
   Appearance:
-    DefaultTextureSlot: 71
+    Texture: large_dry_bush_tile
     IsTransparent: true
     DestructionDebrisScale: 1.5
     DefaultIconViewOffset: [0, 0, 1]
@@ -1162,7 +1160,7 @@ base:sapling:
     DisplayOrder: 59
 
   Appearance:
-    DefaultTextureSlot: 72
+    Texture: sapling_tile
     IsTransparent: true
     DefaultIconViewOffset: [0, 0, 1]
     FirstPersonScale: 0.4
@@ -1275,7 +1273,7 @@ base:cactus:
     DisplayOrder: 60
 
   Appearance:
-    DefaultTextureSlot: 100
+    Texture: cactus_tile
     IsTransparent: true
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
@@ -1328,7 +1326,7 @@ base:ivy:
     DisplayOrder: 61
 
   Appearance:
-    DefaultTextureSlot: 10
+    Texture: ivy_tile
     IsTransparent: true
     DefaultIconViewOffset: [0, 0, 1]
     DefaultIconViewScale: 0.9
@@ -1384,7 +1382,7 @@ base:pumpkin:
     DisplayOrder: 62
 
   Appearance:
-    DefaultTextureSlot: 102
+    Texture: pumpkin_tile
     IsTransparent: true
     DestructionDebrisScale: 0.66
     FirstPersonScale: 0.4
@@ -1441,7 +1439,7 @@ base:rotten_pumpkin:
     DisplayOrder: 63
 
   Appearance:
-    DefaultTextureSlot: 160
+    Texture: rotten_pumpkin_tile
     IsTransparent: true
     DestructionDebrisScale: 0.66
     FirstPersonScale: 0.4
@@ -1495,7 +1493,7 @@ base:seeds:
     DisplayOrder: 64
 
   Appearance:
-    DefaultTextureSlot: 74
+    Texture: seeds_tile
     IsTransparent: true
     DefaultIconViewOffset: [0, 0, 1]
     FirstPersonScale: 0.4
@@ -1590,7 +1588,7 @@ base:cotton:
     DisplayOrder: 65
 
   Appearance:
-    DefaultTextureSlot: 30
+    Texture: cotton_tile
     IsTransparent: true
     DestructionDebrisScale: 1.5
     DefaultIconViewOffset: [0, 0, 1]
@@ -1641,7 +1639,7 @@ base:cotton_wad:
     DisplayOrder: 66
 
   Appearance:
-    DefaultTextureSlot: 76
+    Texture: cotton_wad_tile
     IsTransparent: true
     DefaultIconViewOffset: [0, 0, 1]
     FirstPersonScale: 0.4
@@ -1686,7 +1684,7 @@ base:sea_urchin:
     DisplayOrder: 67
 
   Appearance:
-    DefaultTextureSlot: 189
+    Texture: water_tile
     IsTransparent: true
     DestructionDebrisScale: 0.66
     DefaultIconViewOffset: [0, 1, 1]
@@ -1743,7 +1741,7 @@ base:starfish:
     DisplayOrder: 68
 
   Appearance:
-    DefaultTextureSlot: 189
+    Texture: water_tile
     IsTransparent: true
     DestructionDebrisScale: 0.66
     DefaultIconBlockOffset: [0, 0.2, 0]
@@ -1795,7 +1793,7 @@ base:kelp:
     DisplayOrder: 69
 
   Appearance:
-    DefaultTextureSlot: 189
+    Texture: water_tile
     IsTransparent: true
     DestructionDebrisScale: 1.5
     DefaultIconViewOffset: [0, 0, 1]
@@ -1846,7 +1844,7 @@ base:seagrass:
     DisplayOrder: 70
 
   Appearance:
-    DefaultTextureSlot: 189
+    Texture: water_tile
     IsTransparent: true
     DestructionDebrisScale: 1.5
     DefaultIconViewOffset: [0, 0, 1]

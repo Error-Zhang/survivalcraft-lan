@@ -429,8 +429,11 @@ namespace Game {
                 Vector3 up = Vector3.Normalize(Vector3.Cross(vector2, vector)) * num;
                 QueueQuad(batch, vector + hmdMatrix.Translation, vector2, up, rGB);
             }
+            if (BlockTextureAtlas.SlotCount == 0) {
+                return;
+            }
             TexturedBatch3D batch2 = m_pr3.TexturedBatch(
-                ContentManager.Get<Texture2D>("Textures/Blocks"),
+                ContentManager.Get<Texture2D>(BlocksTexturesManager.DefaultAtlasAsset),
                 true,
                 1,
                 null,
@@ -438,6 +441,7 @@ namespace Game {
                 null,
                 SamplerState.PointClamp
             );
+            Vector4 floorTexture = BlockTextureAtlas.GetBounds(67);
             for (int j = -8; j <= 8; j++) {
                 for (int k = -8; k <= 8; k++) {
                     float num2 = 1f;
@@ -453,8 +457,8 @@ namespace Game {
                             new Vector3(num3, 0f, 0f),
                             new Vector3(0f, 0f, num3),
                             Color.Gray * num5,
-                            new Vector2(0.1875f, 0.25f),
-                            new Vector2(0.25f, 0.3125f)
+                            new Vector2(floorTexture.X, floorTexture.Y),
+                            new Vector2(floorTexture.Z, floorTexture.W)
                         );
                     }
                 }

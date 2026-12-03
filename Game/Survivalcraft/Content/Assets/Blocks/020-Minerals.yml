@@ -15,8 +15,8 @@ base:coal_ore:
 
   # 贴图、图标、手持姿态与声音。
   Appearance:
-    # 默认使用的方块图集槽位编号。
-    DefaultTextureSlot: 34
+    # 默认贴图 ID，省略时沿用方块类的默认值。
+    Texture: coal_ore_tile
     # 是否按透明方块处理。
     IsTransparent: false
     # 相邻位置是同类方块时是否仍生成接触面。
@@ -200,7 +200,7 @@ base:copper_ore:
     DisplayOrder: 24
 
   Appearance:
-    DefaultTextureSlot: 32
+    Texture: copper_ore_tile
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
     FirstPersonRotation: [0, 40, 0]
@@ -245,7 +245,7 @@ base:iron_ore:
     DisplayOrder: 25
 
   Appearance:
-    DefaultTextureSlot: 33
+    Texture: iron_ore_tile
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
     FirstPersonRotation: [0, 40, 0]
@@ -290,7 +290,7 @@ base:sulphur_ore:
     DisplayOrder: 26
 
   Appearance:
-    DefaultTextureSlot: 36
+    Texture: sulphur_ore_tile
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
     FirstPersonRotation: [0, 40, 0]
@@ -335,7 +335,7 @@ base:diamond_ore:
     DisplayOrder: 27
 
   Appearance:
-    DefaultTextureSlot: 48
+    Texture: diamond_ore_tile
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
     FirstPersonRotation: [0, 40, 0]
@@ -380,7 +380,7 @@ base:germanium_ore:
     DisplayOrder: 28
 
   Appearance:
-    DefaultTextureSlot: 49
+    Texture: germanium_ore_tile
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
     FirstPersonRotation: [0, 40, 0]
@@ -425,7 +425,7 @@ base:saltpeter_ore:
     DisplayOrder: 29
 
   Appearance:
-    DefaultTextureSlot: 35
+    Texture: saltpeter_ore_tile
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
     FirstPersonRotation: [0, 40, 0]
@@ -470,7 +470,7 @@ base:coal:
     DisplayOrder: 30
 
   Appearance:
-    DefaultTextureSlot: 62
+    Texture: coal_tile
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
     FirstPersonRotation: [0, 40, 0]
@@ -546,7 +546,7 @@ base:coal_chunk:
     DisplayOrder: 31
 
   Appearance:
-    DefaultTextureSlot: 227
+    Texture: placeholder_tile_227
     DefaultIconViewOffset: [0, 0, 1]
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
@@ -610,7 +610,7 @@ base:malachite_chunk:
     DisplayOrder: 32
 
   Appearance:
-    DefaultTextureSlot: 226
+    Texture: placeholder_tile_226
     DefaultIconViewOffset: [0, 0, 1]
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
@@ -662,7 +662,7 @@ base:iron_ore_chunk:
     DisplayOrder: 33
 
   Appearance:
-    DefaultTextureSlot: 228
+    Texture: placeholder_tile_228
     DefaultIconViewOffset: [0, 0, 1]
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
@@ -705,7 +705,7 @@ base:saltpeter_chunk:
     DisplayOrder: 34
 
   Appearance:
-    DefaultTextureSlot: 15
+    Texture: saltpeter_chunk_tile
     DestructionDebrisScale: 0.5
     DefaultIconViewOffset: [0, 0, 1]
     FirstPersonScale: 0.4
@@ -752,7 +752,7 @@ base:sulphur_chunk:
     DisplayOrder: 35
 
   Appearance:
-    DefaultTextureSlot: 224
+    Texture: placeholder_tile_224
     DefaultIconViewOffset: [0, 0, 1]
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
@@ -799,7 +799,7 @@ base:germanium_ore_chunk:
     DisplayOrder: 36
 
   Appearance:
-    DefaultTextureSlot: 228
+    Texture: placeholder_tile_228
     DefaultIconViewOffset: [0, 0, 1]
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
@@ -842,7 +842,7 @@ base:germanium_chunk:
     DisplayOrder: 37
 
   Appearance:
-    DefaultTextureSlot: 228
+    Texture: placeholder_tile_228
     DefaultIconViewOffset: [0, 0, 1]
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
@@ -894,7 +894,7 @@ base:diamond_chunk:
     DisplayOrder: 38
 
   Appearance:
-    DefaultTextureSlot: 193
+    Texture: diamond_chunk_tile
     DefaultIconViewOffset: [0, 0.5, 1]
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]

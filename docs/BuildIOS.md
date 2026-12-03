@@ -11,7 +11,7 @@
 `Content.zip` 已被 gitignore，不会随仓库提供，缺失会导致构建报错：
 
 ```bash
-(cd Game/Survivalcraft/Content && zip -r ../Content.zip *)
+dotnet run --project build/BlockTextureBuilder -c Release -- Game/Survivalcraft/Content Game/Survivalcraft/BlockTextures Game/Survivalcraft/Content.zip
 ```
 
 ## 编译 IPA

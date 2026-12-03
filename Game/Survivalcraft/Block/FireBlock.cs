@@ -8,6 +8,7 @@ namespace Game {
         public override void GenerateTerrainVertices(BlockGeometryGenerator generator, TerrainGeometry geometry, int value, int x, int y, int z) {
             Texture2D texture = GetDefaultTexture(value);
             TerrainGeometrySubset[] alphaTestSubsetsByFace = texture == null ? geometry.AlphaTestSubsetsByFace : geometry.GetGeometry(texture).AlphaTestSubsetsByFace;
+            int textureSlotCount = alphaTestSubsetsByFace[0].UsesBlockAtlas ? 0 : GetTextureSlotCount(value);
             int data = Terrain.ExtractData(value);
             int value2 = y + 1 < TerrainChunk.Height ? generator.Terrain.GetCellValueFast(x, y + 1, z) : 0;
             int num = Terrain.ExtractContents(value2);
@@ -41,6 +42,7 @@ namespace Game {
                     z + 1,
                     Color.White,
                     num5,
+                    textureSlotCount,
                     0,
                     ref vertices.Array[count]
                 );
@@ -50,6 +52,7 @@ namespace Game {
                     z + 1,
                     Color.White,
                     num5,
+                    textureSlotCount,
                     1,
                     ref vertices.Array[count + 1]
                 );
@@ -59,6 +62,7 @@ namespace Game {
                     z + 1,
                     Color.White,
                     num5,
+                    textureSlotCount,
                     2,
                     ref vertices.Array[count + 2]
                 );
@@ -68,6 +72,7 @@ namespace Game {
                     z + 1,
                     Color.White,
                     num5,
+                    textureSlotCount,
                     3,
                     ref vertices.Array[count + 3]
                 );
@@ -110,6 +115,7 @@ namespace Game {
                     z,
                     Color.White,
                     num8,
+                    textureSlotCount,
                     0,
                     ref vertices2.Array[count2]
                 );
@@ -119,6 +125,7 @@ namespace Game {
                     z,
                     Color.White,
                     num8,
+                    textureSlotCount,
                     3,
                     ref vertices2.Array[count2 + 1]
                 );
@@ -128,6 +135,7 @@ namespace Game {
                     z + 1,
                     Color.White,
                     num8,
+                    textureSlotCount,
                     2,
                     ref vertices2.Array[count2 + 2]
                 );
@@ -137,6 +145,7 @@ namespace Game {
                     z + 1,
                     Color.White,
                     num8,
+                    textureSlotCount,
                     1,
                     ref vertices2.Array[count2 + 3]
                 );
@@ -179,6 +188,7 @@ namespace Game {
                     z,
                     Color.White,
                     num11,
+                    textureSlotCount,
                     0,
                     ref vertices3.Array[count3]
                 );
@@ -188,6 +198,7 @@ namespace Game {
                     z,
                     Color.White,
                     num11,
+                    textureSlotCount,
                     1,
                     ref vertices3.Array[count3 + 1]
                 );
@@ -197,6 +208,7 @@ namespace Game {
                     z,
                     Color.White,
                     num11,
+                    textureSlotCount,
                     2,
                     ref vertices3.Array[count3 + 2]
                 );
@@ -206,6 +218,7 @@ namespace Game {
                     z,
                     Color.White,
                     num11,
+                    textureSlotCount,
                     3,
                     ref vertices3.Array[count3 + 3]
                 );
@@ -250,6 +263,7 @@ namespace Game {
                 z,
                 Color.White,
                 num14,
+                textureSlotCount,
                 0,
                 ref vertices4.Array[count4]
             );
@@ -259,6 +273,7 @@ namespace Game {
                 z,
                 Color.White,
                 num14,
+                textureSlotCount,
                 3,
                 ref vertices4.Array[count4 + 1]
             );
@@ -268,6 +283,7 @@ namespace Game {
                 z + 1,
                 Color.White,
                 num14,
+                textureSlotCount,
                 2,
                 ref vertices4.Array[count4 + 2]
             );
@@ -277,6 +293,7 @@ namespace Game {
                 z + 1,
                 Color.White,
                 num14,
+                textureSlotCount,
                 1,
                 ref vertices4.Array[count4 + 3]
             );

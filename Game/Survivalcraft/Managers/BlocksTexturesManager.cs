@@ -6,6 +6,7 @@ using Image = Engine.Media.Image;
 namespace Game {
     public static class BlocksTexturesManager {
         public const string fName = "BlocksTexturesManager";
+        public const string DefaultAtlasAsset = "Textures/BlockAtlas";
         public static List<string> m_blockTextureNames = [];
 
         public static Texture2D DefaultBlocksTexture { get; set; }
@@ -18,7 +19,9 @@ namespace Game {
 
         public static void Initialize() {
             Storage.CreateDirectory(BlockTexturesDirectoryName);
-            DefaultBlocksTexture = ContentManager.Get<Texture2D>("Textures/Blocks");
+            DefaultBlocksTexture = ContentManager.Get<Texture2D>(DefaultAtlasAsset);
+            ValidateBlocksTexture(DefaultBlocksTexture.Width, DefaultBlocksTexture.Height);
+            BlockTextureAtlas.RegisterTexture(DefaultBlocksTexture);
         }
 
         public static bool IsBuiltIn(string name) => string.IsNullOrEmpty(name);
@@ -81,6 +84,9 @@ namespace Game {
                 }
             }
             texture2D ??= DefaultBlocksTexture;
+            if (texture2D != null) {
+                BlockTextureAtlas.RegisterTexture(texture2D);
+            }
             return texture2D;
         }
 
@@ -147,13 +153,10 @@ namespace Game {
         }
 
         public static void ValidateBlocksTexture(int width, int height) {
-            if (width > 65536
-                || height > 65536) {
-                throw new InvalidOperationException(string.Format(LanguageControl.Get(fName, "4"), width, height));
-            }
-            if (!MathUtils.IsPowerOf2(width)
-                || !MathUtils.IsPowerOf2(height)) {
-                throw new InvalidOperationException(string.Format(LanguageControl.Get(fName, "5"), width, height));
+            int expectedWidth = BlockTextureAtlas.Columns * BlockTextureAtlas.TileSize;
+            int expectedHeight = BlockTextureAtlas.Rows * BlockTextureAtlas.TileSize;
+            if (width != expectedWidth || height != expectedHeight) {
+                throw new InvalidDataException($"Block texture atlas must match this build's layout ({expectedWidth}×{expectedHeight}). Got {width}×{height}.");
             }
         }
     }

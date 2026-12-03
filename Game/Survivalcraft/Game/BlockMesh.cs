@@ -19,6 +19,8 @@ namespace Game {
 
         public DynamicArray<sbyte> Sides;
 
+        public bool UsesAtlasCoordinates { get; set; }
+
         public object m_tag;
 
         public object Tag {
@@ -42,6 +44,7 @@ namespace Game {
         }
 
         public virtual void AppendImageExtrusion(Image image, Rectangle bounds, Vector3 size, Color color) {
+            BlockTextureAtlas.InvalidateMesh(this);
             BlockMesh blockMesh = new();
             DynamicArray<BlockMeshVertex> vertices = blockMesh.Vertices;
             DynamicArray<int> indices = blockMesh.Indices;
@@ -281,6 +284,7 @@ namespace Game {
             bool doubleSided,
             bool flipNormals,
             Color color) {
+            BlockTextureAtlas.InvalidateMesh(this);
             bool skipVanilla = false;
             ModsManager.HookAction(
                 "OnFirstPersonModelDrawing",
@@ -428,6 +432,7 @@ namespace Game {
         }
 
         public virtual void AppendBlockMesh(BlockMesh blockMesh) {
+            BlockTextureAtlas.InvalidateMesh(this);
             bool skipVanilla = false;
             ModsManager.HookAction(
                 "OnFirstPersonModelDrawing",
@@ -451,6 +456,7 @@ namespace Game {
         }
 
         public virtual void BlendBlockMesh(BlockMesh blockMesh, float factor) {
+            BlockTextureAtlas.InvalidateMesh(this);
             if (blockMesh.Vertices.Count != Vertices.Count) {
                 throw new InvalidOperationException("Meshes do not match.");
             }
@@ -462,6 +468,7 @@ namespace Game {
         }
 
         public virtual void TransformPositions(Matrix matrix, int facesMask = -1) {
+            BlockTextureAtlas.InvalidateMesh(this);
             for (int i = 0; i < Vertices.Count; i++) {
                 if (((1 << Vertices.Array[i].Face) & facesMask) != 0) {
                     Vertices.Array[i].Position = Vector3.Transform(Vertices.Array[i].Position, matrix);
@@ -470,6 +477,7 @@ namespace Game {
         }
 
         public virtual void TransformTextureCoordinates(Matrix matrix, int facesMask = -1) {
+            BlockTextureAtlas.InvalidateMesh(this);
             for (int i = 0; i < Vertices.Count; i++) {
                 if (((1 << Vertices.Array[i].Face) & facesMask) != 0) {
                     Vertices.Array[i].TextureCoordinates = Vector2.Transform(Vertices.Array[i].TextureCoordinates, matrix);
@@ -478,6 +486,7 @@ namespace Game {
         }
 
         public virtual void SetColor(Color color, int facesMask = -1) {
+            BlockTextureAtlas.InvalidateMesh(this);
             for (int i = 0; i < Vertices.Count; i++) {
                 if (((1 << Vertices.Array[i].Face) & facesMask) != 0) {
                     Vertices.Array[i].Color = color;
@@ -486,6 +495,7 @@ namespace Game {
         }
 
         public virtual void ModulateColor(Color color, int facesMask = -1) {
+            BlockTextureAtlas.InvalidateMesh(this);
             for (int i = 0; i < Vertices.Count; i++) {
                 if (((1 << Vertices.Array[i].Face) & facesMask) != 0) {
                     Vertices.Array[i].Color *= color;
@@ -580,6 +590,7 @@ namespace Game {
         }
 
         public virtual void AppendImageExtrusion(Image image, Rectangle bounds, Vector3 scale, Color color, int alphaThreshold) {
+            BlockTextureAtlas.InvalidateMesh(this);
             int count = Vertices.Count;
             AppendImageExtrusionSlice(
                 image,
@@ -698,6 +709,7 @@ namespace Game {
             Vector3 position,
             Color color,
             int alphaThreshold) {
+            BlockTextureAtlas.InvalidateMesh(this);
             int num = int.MaxValue;
             int num2 = int.MaxValue;
             int num3 = int.MinValue;
@@ -756,6 +768,7 @@ namespace Game {
             Vector3 forward,
             bool flip,
             Color color) {
+            BlockTextureAtlas.InvalidateMesh(this);
             int count = Vertices.Count;
             Vertices.Count += 4;
             int index = Vertices.Count - 4;

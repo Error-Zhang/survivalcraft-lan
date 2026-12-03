@@ -15,8 +15,8 @@ base:dirt:
 
   # 贴图、图标、手持姿态与声音。
   Appearance:
-    # 默认使用的方块图集槽位编号。
-    DefaultTextureSlot: 2
+    # 默认贴图 ID，六面共用。
+    Texture: dirt_tile
     # 是否按透明方块处理。
     IsTransparent: false
     # 相邻位置是同类方块时是否仍生成接触面。
@@ -200,7 +200,7 @@ base:sandstone:
     DisplayOrder: 11
 
   Appearance:
-    DefaultTextureSlot: 176
+    Texture: sandstone_tile
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
     FirstPersonRotation: [0, 40, 0]
@@ -309,7 +309,7 @@ base:bedrock:
     DefaultCreativeData: -1
 
   Appearance:
-    DefaultTextureSlot: 17
+    Texture: bedrock_tile
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
     FirstPersonRotation: [0, 40, 0]
@@ -349,7 +349,7 @@ base:soil:
     DisplayOrder: 7
 
   Appearance:
-    DefaultTextureSlot: 2
+    Texture: dirt_tile
     IsTransparent: true
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
@@ -396,7 +396,7 @@ base:limestone:
     DisplayOrder: 8
 
   Appearance:
-    DefaultTextureSlot: 5
+    Texture: limestone_tile
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
     FirstPersonRotation: [0, 40, 0]
@@ -439,7 +439,7 @@ base:granite:
     DisplayOrder: 9
 
   Appearance:
-    DefaultTextureSlot: 1
+    Texture: granite_tile
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
     FirstPersonRotation: [0, 40, 0]
@@ -506,7 +506,7 @@ base:basalt:
     DisplayOrder: 10
 
   Appearance:
-    DefaultTextureSlot: 6
+    Texture: basalt_tile
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
     FirstPersonRotation: [0, 40, 0]
@@ -549,7 +549,7 @@ base:gravel:
     DisplayOrder: 12
 
   Appearance:
-    DefaultTextureSlot: 19
+    Texture: gravel_tile
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
     FirstPersonRotation: [0, 40, 0]
@@ -594,7 +594,7 @@ base:clay:
     DisplayOrder: 13
 
   Appearance:
-    DefaultTextureSlot: 8
+    Texture: clay_tile
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
     FirstPersonRotation: [0, 40, 0]
@@ -637,7 +637,7 @@ base:sand:
     DisplayOrder: 14
 
   Appearance:
-    DefaultTextureSlot: 18
+    Texture: sand_tile
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
     FirstPersonRotation: [0, 40, 0]
@@ -684,6 +684,10 @@ base:grass:
     DisplayOrder: 15
 
   Appearance:
+    FaceTextures:
+      Top: grass_top_tile
+      Side: grass_side_tile
+      Bottom: dirt_tile
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
     FirstPersonRotation: [0, 40, 0]
@@ -727,7 +731,7 @@ base:water:
     DefaultCreativeData: -1
 
   Appearance:
-    DefaultTextureSlot: 189
+    Texture: water_tile
     IsTransparent: true
     DestructionDebrisScale: 0
     FirstPersonScale: 0.4
@@ -771,7 +775,7 @@ base:magma:
     DefaultCreativeData: -1
 
   Appearance:
-    DefaultTextureSlot: 141
+    Texture: magma_tile
     IsTransparent: true
     DestructionDebrisScale: 0
     FirstPersonScale: 0.4
@@ -819,7 +823,7 @@ base:snow:
     DisplayOrder: 18
 
   Appearance:
-    DefaultTextureSlot: 66
+    Texture: snow_tile
     IsTransparent: true
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
@@ -866,7 +870,7 @@ base:ice:
     DisplayOrder: 19
 
   Appearance:
-    DefaultTextureSlot: 65
+    Texture: ice_tile
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
     FirstPersonRotation: [0, 40, 0]
@@ -911,7 +915,7 @@ base:fire:
     DefaultCreativeData: -1
 
   Appearance:
-    DefaultTextureSlot: 123
+    Texture: transparent_tile_123
     IsTransparent: true
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
@@ -958,7 +962,7 @@ base:stone_chunk:
     DisplayOrder: 21
 
   Appearance:
-    DefaultTextureSlot: 210
+    Texture: placeholder_tile_210
     DefaultIconViewOffset: [0, 0, 1]
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]

@@ -106,6 +106,12 @@ namespace Game {
 
         public int DefaultTextureSlot;
 
+        public int TopTextureSlot = -1;
+
+        public int SideTextureSlot = -1;
+
+        public int BottomTextureSlot = -1;
+
         public float DestructionDebrisScale = 1f;
 
         public float FuelHeatLevel;
@@ -347,7 +353,15 @@ namespace Game {
 
         public virtual int GetShadowStrength(int value) => DefaultShadowStrength;
 
-        public virtual int GetFaceTextureSlot(int face, int value) => DefaultTextureSlot;
+        public virtual int GetFaceTextureSlot(int face, int value) {
+            int slot = face switch {
+                4 => TopTextureSlot,
+                5 => BottomTextureSlot,
+                >= 0 and < 4 => SideTextureSlot,
+                _ => -1
+            };
+            return slot >= 0 ? slot : DefaultTextureSlot;
+        }
 
         public virtual string GetSoundMaterialName(SubsystemTerrain subsystemTerrain, int value) => DefaultSoundMaterialName;
 

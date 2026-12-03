@@ -15,8 +15,8 @@ base:planks:
 
   # 贴图、图标、手持姿态与声音。
   Appearance:
-    # 默认使用的方块图集槽位编号。
-    DefaultTextureSlot: 4
+    # 默认贴图 ID，省略时沿用方块类的默认值。
+    Texture: planks_tile
     # 是否按透明方块处理。
     IsTransparent: false
     # 相邻位置是同类方块时是否仍生成接触面。
@@ -231,7 +231,7 @@ base:cobblestone:
     DisplayOrder: 73
 
   Appearance:
-    DefaultTextureSlot: 16
+    Texture: cobblestone_tile
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
     FirstPersonRotation: [0, 40, 0]
@@ -273,7 +273,7 @@ base:stone_brick:
     DisplayOrder: 74
 
   Appearance:
-    DefaultTextureSlot: 54
+    Texture: shared_tile_054
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
     FirstPersonRotation: [0, 40, 0]
@@ -325,7 +325,7 @@ base:bricks:
     DisplayOrder: 75
 
   Appearance:
-    DefaultTextureSlot: 70
+    Texture: bricks_tile
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
     FirstPersonRotation: [0, 40, 0]
@@ -377,7 +377,7 @@ base:marble:
     DisplayOrder: 76
 
   Appearance:
-    DefaultTextureSlot: 7
+    Texture: marble_tile
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
     FirstPersonRotation: [0, 40, 0]
@@ -429,7 +429,7 @@ base:malachite:
     DisplayOrder: 77
 
   Appearance:
-    DefaultTextureSlot: 179
+    Texture: malachite_tile
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
     FirstPersonRotation: [0, 40, 0]
@@ -482,7 +482,7 @@ base:diamond:
     DisplayOrder: 78
 
   Appearance:
-    DefaultTextureSlot: 182
+    Texture: diamond_tile
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
     FirstPersonRotation: [0, 40, 0]
@@ -539,7 +539,7 @@ base:iron:
     DisplayOrder: 79
 
   Appearance:
-    DefaultTextureSlot: 180
+    Texture: iron_tile
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
     FirstPersonRotation: [0, 40, 0]
@@ -593,7 +593,7 @@ base:copper:
     DisplayOrder: 80
 
   Appearance:
-    DefaultTextureSlot: 181
+    Texture: copper_tile
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
     FirstPersonRotation: [0, 40, 0]
@@ -647,7 +647,7 @@ base:semiconductor:
     DisplayOrder: 81
 
   Appearance:
-    DefaultTextureSlot: 78
+    Texture: semiconductor_tile
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
     FirstPersonRotation: [0, 40, 0]
@@ -699,7 +699,7 @@ base:glass:
     DisplayOrder: 82
 
   Appearance:
-    DefaultTextureSlot: 67
+    Texture: glass_tile
     IsTransparent: true
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
@@ -750,7 +750,7 @@ base:framed_glass:
     DisplayOrder: 83
 
   Appearance:
-    DefaultTextureSlot: 83
+    Texture: framed_glass_tile
     IsTransparent: true
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
@@ -805,7 +805,7 @@ base:window:
     DisplayOrder: 84
 
   Appearance:
-    DefaultTextureSlot: 99
+    Texture: window_tile
     IsTransparent: true
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
@@ -863,7 +863,7 @@ base:dirt_stairs:
     DisplayOrder: 85
 
   Appearance:
-    DefaultTextureSlot: 2
+    Texture: dirt_tile
     IsTransparent: true
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
@@ -919,7 +919,7 @@ base:wooden_stairs:
     DisplayOrder: 86
 
   Appearance:
-    DefaultTextureSlot: 4
+    Texture: planks_tile
     IsTransparent: true
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
@@ -980,7 +980,7 @@ base:stone_stairs:
     DisplayOrder: 87
 
   Appearance:
-    DefaultTextureSlot: 1
+    Texture: granite_tile
     IsTransparent: true
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
@@ -1035,7 +1035,7 @@ base:cobblestone_stairs:
     DisplayOrder: 88
 
   Appearance:
-    DefaultTextureSlot: 16
+    Texture: cobblestone_tile
     IsTransparent: true
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
@@ -1090,7 +1090,7 @@ base:stone_brick_stairs:
     DisplayOrder: 89
 
   Appearance:
-    DefaultTextureSlot: 54
+    Texture: shared_tile_054
     IsTransparent: true
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
@@ -1145,7 +1145,7 @@ base:brick_stairs:
     DisplayOrder: 90
 
   Appearance:
-    DefaultTextureSlot: 70
+    Texture: bricks_tile
     IsTransparent: true
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
@@ -1200,7 +1200,7 @@ base:sandstone_stairs:
     DisplayOrder: 91
 
   Appearance:
-    DefaultTextureSlot: 176
+    Texture: sandstone_tile
     IsTransparent: true
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
@@ -1255,7 +1255,7 @@ base:marble_stairs:
     DisplayOrder: 92
 
   Appearance:
-    DefaultTextureSlot: 7
+    Texture: marble_tile
     IsTransparent: true
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
@@ -1311,7 +1311,7 @@ base:basalt_stairs:
     DisplayOrder: 93
 
   Appearance:
-    DefaultTextureSlot: 6
+    Texture: basalt_tile
     IsTransparent: true
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
@@ -1366,7 +1366,7 @@ base:dirt_slab:
     DisplayOrder: 94
 
   Appearance:
-    DefaultTextureSlot: 2
+    Texture: dirt_tile
     IsTransparent: true
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
@@ -1420,7 +1420,7 @@ base:wooden_slab:
     DisplayOrder: 95
 
   Appearance:
-    DefaultTextureSlot: 4
+    Texture: planks_tile
     IsTransparent: true
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
@@ -1482,7 +1482,7 @@ base:stone_slab:
     DisplayOrder: 96
 
   Appearance:
-    DefaultTextureSlot: 1
+    Texture: granite_tile
     IsTransparent: true
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
@@ -1535,7 +1535,7 @@ base:cobblestone_slab:
     DisplayOrder: 97
 
   Appearance:
-    DefaultTextureSlot: 16
+    Texture: cobblestone_tile
     IsTransparent: true
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
@@ -1588,7 +1588,7 @@ base:stone_brick_slab:
     DisplayOrder: 98
 
   Appearance:
-    DefaultTextureSlot: 54
+    Texture: shared_tile_054
     IsTransparent: true
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
@@ -1641,7 +1641,7 @@ base:brick_slab:
     DisplayOrder: 99
 
   Appearance:
-    DefaultTextureSlot: 70
+    Texture: bricks_tile
     IsTransparent: true
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
@@ -1694,7 +1694,7 @@ base:sandstone_slab:
     DisplayOrder: 100
 
   Appearance:
-    DefaultTextureSlot: 176
+    Texture: sandstone_tile
     IsTransparent: true
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
@@ -1747,7 +1747,7 @@ base:marble_slab:
     DisplayOrder: 101
 
   Appearance:
-    DefaultTextureSlot: 7
+    Texture: marble_tile
     IsTransparent: true
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
@@ -1801,7 +1801,7 @@ base:basalt_slab:
     DisplayOrder: 102
 
   Appearance:
-    DefaultTextureSlot: 6
+    Texture: basalt_tile
     IsTransparent: true
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]

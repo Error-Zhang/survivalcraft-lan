@@ -764,15 +764,16 @@ namespace Game {
                                 else if (subsetType == GeometrySubsetType.AlphaTest) {
                                     blockMesh3 = blockMesh2;
                                 }
-                                int num15 = faceTextureSlot % slotCount;
-                                int num16 = faceTextureSlot / slotCount;
+                                bool usesAtlas = texture == null || BlockTextureAtlas.UsesAtlas(texture);
+                                blockMesh3.UsesAtlasCoordinates = usesAtlas;
+                                Vector4 bounds = BlockTextureAtlas.GetBounds(faceTextureSlot, usesAtlas ? 0 : slotCount);
                                 int count = blockMesh3.Vertices.Count;
                                 blockMesh3.Vertices.Count += 4;
                                 BlockMeshVertex[] array2 = blockMesh3.Vertices.Array;
-                                float x5 = ((n + 0.01f) / m_resolution + num15) / slotCount;
-                                float x6 = ((n + point6.X - 0.01f) / m_resolution + num15) / slotCount;
-                                float y5 = ((m + 0.01f) / m_resolution + num16) / slotCount;
-                                float y6 = ((m + point6.Y - 0.01f) / m_resolution + num16) / slotCount;
+                                float x5 = MathUtils.Lerp(bounds.X, bounds.Z, (n + 0.01f) / m_resolution);
+                                float x6 = MathUtils.Lerp(bounds.X, bounds.Z, (n + point6.X - 0.01f) / m_resolution);
+                                float y5 = MathUtils.Lerp(bounds.Y, bounds.W, (m + 0.01f) / m_resolution);
+                                float y6 = MathUtils.Lerp(bounds.Y, bounds.W, (m + point6.Y - 0.01f) / m_resolution);
                                 array2[count] = new BlockMeshVertex {
                                     Position = new Vector3(x, y, z) / m_resolution,
                                     Color = color,

@@ -32,6 +32,8 @@ namespace Game {
 
         public int TextureSlotsCount { get; set; }
 
+        public int? TextureSlotRowsCount { get; set; }
+
         public ParticleSystem(int particlesCount) {
             m_particles = new T[particlesCount];
             for (int i = 0; i < m_particles.Length; i++) {
@@ -75,7 +77,7 @@ namespace Game {
             m_front[2] = Vector3.UnitY;
             m_right[2] = Vector3.UnitX;
             m_up[2] = Vector3.UnitZ;
-            float s = 1f / TextureSlotsCount;
+            Vector2 gridScale = new(1f / TextureSlotsCount, 1f / (TextureSlotRowsCount ?? TextureSlotsCount));
             for (int i = 0; i < m_particles.Length; i++) {
                 Particle particle = m_particles[i];
                 if (particle.IsActive) {
@@ -142,10 +144,10 @@ namespace Game {
                         num3 = 1f - num3;
                         num4 = 1f - num4;
                     }
-                    Vector2 texCoord = (v3 + new Vector2(num, num3)) * s;
-                    Vector2 texCoord2 = (v3 + new Vector2(num2, num3)) * s;
-                    Vector2 texCoord3 = (v3 + new Vector2(num2, num4)) * s;
-                    Vector2 texCoord4 = (v3 + new Vector2(num, num4)) * s;
+                    Vector2 texCoord = (v3 + new Vector2(num, num3)) * gridScale;
+                    Vector2 texCoord2 = (v3 + new Vector2(num2, num3)) * gridScale;
+                    Vector2 texCoord3 = (v3 + new Vector2(num2, num4)) * gridScale;
+                    Vector2 texCoord4 = (v3 + new Vector2(num, num4)) * gridScale;
                     obj.QueueQuad(
                         p,
                         p2,

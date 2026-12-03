@@ -65,7 +65,8 @@ namespace Game {
                         ColorFormat.Rgba8888,
                         DepthFormat.None
                     );
-                    AnimatedBlocksTexture.Tag = blocksTexture.Tag;
+                    BlockTextureAtlas.RegisterTexture(m_animatedBlocksTexture);
+                    m_animatedBlocksTexture.Tag = blocksTexture.Tag;
                 }
                 Rectangle scissorRectangle = Display.ScissorRectangle;
                 RenderTarget2D renderTarget = Display.RenderTarget;
@@ -132,8 +133,9 @@ namespace Game {
                 BlendState.AlphaBlend,
                 SamplerState.PointClamp
             );
-            int num = BlocksManager.Blocks[18].DefaultTextureSlot % 16;
-            int num2 = BlocksManager.Blocks[18].DefaultTextureSlot / 16;
+            Point2 cell = BlockTextureAtlas.GetCell(BlocksManager.Blocks[WaterBlock.Index].DefaultTextureSlot);
+            int num = cell.X;
+            int num2 = cell.Y;
             double num3 = 1.0 * m_subsystemTime.GameTime;
             double num4 = 1.0 * m_lastAnimateGameTime;
             float num5 = MathUtils.Min((float)MathUtils.Remainder(num3, 2.0), 1f);
@@ -350,8 +352,9 @@ namespace Game {
                 BlendState.AlphaBlend,
                 SamplerState.PointClamp
             );
-            int num = BlocksManager.Blocks[92].DefaultTextureSlot % 16;
-            int num2 = BlocksManager.Blocks[92].DefaultTextureSlot / 16;
+            Point2 cell = BlockTextureAtlas.GetCell(BlocksManager.Blocks[MagmaBlock.Index].DefaultTextureSlot);
+            int num = cell.X;
+            int num2 = cell.Y;
             double num3 = 0.5 * m_subsystemTime.GameTime;
             double num4 = 0.5 * m_lastAnimateGameTime;
             float num5 = MathUtils.Min((float)MathUtils.Remainder(num3, 2.0), 1f);
@@ -559,10 +562,10 @@ namespace Game {
         }
 
         public Rectangle AnimateFireBlocksTexture(float dt) {
-            int defaultTextureSlot = BlocksManager.Blocks[104].DefaultTextureSlot;
-            float num = m_animatedBlocksTexture.Width / 16;
-            int num2 = defaultTextureSlot % 16;
-            int num3 = defaultTextureSlot / 16;
+            Point2 cell = BlockTextureAtlas.GetCell(BlocksManager.Blocks[FireBlock.Index].DefaultTextureSlot);
+            int num = BlockTextureAtlas.TileSize;
+            int num2 = cell.X;
+            int num3 = cell.Y;
             m_screenSpaceFireRenderer.ParticleSize = 1f * num;
             m_screenSpaceFireRenderer.ParticleSpeed = 1.9f * num;
             m_screenSpaceFireRenderer.ParticlesPerSecond = 24f;
@@ -585,13 +588,14 @@ namespace Game {
             Vector2 tc2,
             Vector2 tcOffset,
             Color color) {
-            float s = m_animatedBlocksTexture.Width / 16f;
+            float s = BlockTextureAtlas.TileSize;
+            Vector2 inverseGrid = new(1f / BlockTextureAtlas.Columns, 1f / BlockTextureAtlas.Rows);
             batch.QueueQuad(
                 new Vector2(slotX, slotY) * s,
                 new Vector2(slotX + 1, slotY + 1) * s,
                 0f,
-                (tc1 + tcOffset) / 16f,
-                (tc2 + tcOffset) / 16f,
+                (tc1 + tcOffset) * inverseGrid,
+                (tc2 + tcOffset) * inverseGrid,
                 color
             );
         }

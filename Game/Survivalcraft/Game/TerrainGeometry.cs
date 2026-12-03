@@ -27,8 +27,8 @@ namespace Game {
         }
 
         public TerrainGeometry(Texture2D texture2D) {
-            InitSubsets();
             DefaultTexture = texture2D;
+            InitSubsets();
             //添加到默认纹理区
             Draws = new Dictionary<Texture2D, TerrainGeometry> { { DefaultTexture, this } };
         }
@@ -36,7 +36,7 @@ namespace Game {
         public virtual void InitSubsets() {
             Subsets = new TerrainGeometrySubset[7];
             for (int i = 0; i < 7; i++) {
-                Subsets[i] = new TerrainGeometrySubset();
+                Subsets[i] = new TerrainGeometrySubset { UsesBlockAtlas = BlockTextureAtlas.UsesAtlas(DefaultTexture) };
             }
             SubsetOpaque = Subsets[4];
             SubsetAlphaTest = Subsets[5];

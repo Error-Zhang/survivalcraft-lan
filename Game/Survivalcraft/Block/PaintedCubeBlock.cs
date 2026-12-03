@@ -9,7 +9,7 @@ namespace Game {
 
         public override int GetFaceTextureSlot(int face, int value) {
             if (!IsColored(Terrain.ExtractData(value))) {
-                return DefaultTextureSlot;
+                return base.GetFaceTextureSlot(face, value);
             }
             return m_coloredTextureSlot;
         }

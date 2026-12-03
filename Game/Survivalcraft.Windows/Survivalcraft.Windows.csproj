@@ -6,6 +6,7 @@
         <ApplicationManifest>Properties\app.manifest</ApplicationManifest>
         <OutputType>WinExe</OutputType>
         <PackageInternalMods Condition="'$(PackageInternalMods)' == ''">false</PackageInternalMods>
+        <BlockTextureBuilderProject>$(MSBuildProjectDirectory)\..\..\build\BlockTextureBuilder\BlockTextureBuilder.csproj</BlockTextureBuilderProject>
     </PropertyGroup>
     <PropertyGroup Condition="'$(Configuration)' == 'Debug'">
         <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
@@ -13,6 +14,8 @@
     </PropertyGroup>
     <ItemGroup>
         <ProjectReference Include="..\..\EntitySystem\EntitySystem.Windows\EntitySystem.Windows.csproj" />
+        <ProjectReference Include="$(BlockTextureBuilderProject)" ReferenceOutputAssembly="false" Private="false"
+                          GlobalPropertiesToRemove="TargetFramework;RuntimeIdentifier;SelfContained" Condition="'$(SkipContentZip)' != 'true'" />
     </ItemGroup>
     <ItemGroup>
         <PackageReference Include="TextCopy" Version="6.2.1" />
@@ -48,7 +51,13 @@
         <!-- 来自 https://github.com/mmozeiko/build-angle/releases/tag/2026-01-04 -->
     </ItemGroup>
     <Target Name="PreBuild" BeforeTargets="PreBuildEvent" Condition="'$(DesignTimeBuild)' != 'true' and '$(SkipContentZip)' != 'true'">
-        <ZipDirectory SourceDirectory="..\Survivalcraft\Content" DestinationFile="..\Survivalcraft\Content.zip" Overwrite="true" />
+        <MSBuild Projects="$(BlockTextureBuilderProject)" Targets="Build" RemoveProperties="TargetFramework;RuntimeIdentifier;SelfContained">
+            <Output TaskParameter="TargetOutputs" ItemName="_BlockTextureBuilder" />
+        </MSBuild>
+        <PropertyGroup Condition="'$(BlockTextureSourceDirectories)' != ''">
+            <_BlockTextureSourceArgument>--mod-sources &quot;$(BlockTextureSourceDirectories)&quot;</_BlockTextureSourceArgument>
+        </PropertyGroup>
+        <Exec Command="dotnet &quot;@(_BlockTextureBuilder)&quot; &quot;..\Survivalcraft\Content&quot; &quot;..\Survivalcraft\BlockTextures&quot; &quot;..\Survivalcraft\Content.zip&quot; $(_BlockTextureSourceArgument)" />
     </Target>
   <Import Project="..\..\build\NetworkMod.targets" />
   <Import Project="..\..\build\DebugMods.targets" />

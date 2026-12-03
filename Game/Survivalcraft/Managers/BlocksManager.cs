@@ -36,7 +36,7 @@ namespace Game {
 
         public static DrawBlockEnvironmentData m_defaultEnvironmentData = new();
 
-        public static Vector4[] m_slotTexCoords = new Vector4[256];
+        public static Vector4[] m_slotTexCoords = [];
 
         public static Dictionary<ImageExtrusionKey, BlockMesh> m_imageExtrusionsCache = [];
 
@@ -123,6 +123,8 @@ namespace Game {
         public static void Initialize() {
             GameManager.ProjectDisposed += delegate { m_imageExtrusionsCache.Clear(); };
             GameManager.ProjectDisposed += delegate { m_blockDrawDemandCache.Clear(); };
+            BlockTextureAtlas.Load(ContentManager.GetStream("Textures/BlockAtlas.json")
+                ?? throw new InvalidDataException("Missing generated block atlas layout."));
             CalculateSlotTexCoordTables();
             InitializeBlocks(null);
             PostProcessBlocksLoad();
@@ -584,13 +586,10 @@ namespace Game {
             }
             int num = Terrain.ExtractContents(value);
             Block block = Blocks[num];
-            Vector4 vector2 = Vector4.Zero;
-            int textureSlotCount = block.GetTextureSlotCount(value);
+            Vector4 vector2;
+            int textureSlotCount = BlockTextureAtlas.UsesAtlas(texture) ? 0 : block.GetTextureSlotCount(value);
             int textureSlot = block.GetFaceTextureSlot(0, value);
-            vector2.X = (float)(textureSlot % textureSlotCount) / textureSlotCount;
-            vector2.Y = (float)(textureSlot / textureSlotCount) / textureSlotCount;
-            vector2.W = vector2.Y + 1f / textureSlotCount;
-            vector2.Z = vector2.X + 1f / textureSlotCount;
+            vector2 = BlockTextureAtlas.GetBounds(textureSlot, textureSlotCount);
             vector2.W = MathUtils.Lerp(vector2.Y, vector2.W, height);
             texturedBatch3D.QueueQuad(
                 color: Color.MultiplyColorOnlyNotSaturated(color, LightingManager.CalculateLighting(-matrix.Forward)),
@@ -604,10 +603,7 @@ namespace Game {
                 texCoord4: new Vector2(vector2.Z, vector2.W)
             );
             textureSlot = block.GetFaceTextureSlot(2, value);
-            vector2.X = (float)(textureSlot % textureSlotCount) / textureSlotCount;
-            vector2.Y = (float)(textureSlot / textureSlotCount) / textureSlotCount;
-            vector2.W = vector2.Y + 1f / textureSlotCount;
-            vector2.Z = vector2.X + 1f / textureSlotCount;
+            vector2 = BlockTextureAtlas.GetBounds(textureSlot, textureSlotCount);
             vector2.W = MathUtils.Lerp(vector2.Y, vector2.W, height);
             texturedBatch3D.QueueQuad(
                 color: Color.MultiplyColorOnlyNotSaturated(color, LightingManager.CalculateLighting(matrix.Forward)),
@@ -621,10 +617,7 @@ namespace Game {
                 texCoord4: new Vector2(vector2.Z, vector2.Y)
             );
             textureSlot = block.GetFaceTextureSlot(5, value);
-            vector2.X = (float)(textureSlot % textureSlotCount) / textureSlotCount;
-            vector2.Y = (float)(textureSlot / textureSlotCount) / textureSlotCount;
-            vector2.W = vector2.Y + 1f / textureSlotCount;
-            vector2.Z = vector2.X + 1f / textureSlotCount;
+            vector2 = BlockTextureAtlas.GetBounds(textureSlot, textureSlotCount);
             texturedBatch3D.QueueQuad(
                 color: Color.MultiplyColorOnlyNotSaturated(color, LightingManager.CalculateLighting(-matrix.Up)),
                 p1: v3,
@@ -637,10 +630,7 @@ namespace Game {
                 texCoord4: new Vector2(vector2.X, vector2.W)
             );
             textureSlot = block.GetFaceTextureSlot(4, value);
-            vector2.X = (float)(textureSlot % textureSlotCount) / textureSlotCount;
-            vector2.Y = (float)(textureSlot / textureSlotCount) / textureSlotCount;
-            vector2.W = vector2.Y + 1f / textureSlotCount;
-            vector2.Z = vector2.X + 1f / textureSlotCount;
+            vector2 = BlockTextureAtlas.GetBounds(textureSlot, textureSlotCount);
             texturedBatch3D.QueueQuad(
                 color: Color.MultiplyColorOnlyNotSaturated(topColor, LightingManager.CalculateLighting(matrix.Up)),
                 p1: v5,
@@ -653,10 +643,7 @@ namespace Game {
                 texCoord4: new Vector2(vector2.Z, vector2.W)
             );
             textureSlot = block.GetFaceTextureSlot(1, value);
-            vector2.X = (float)(textureSlot % textureSlotCount) / textureSlotCount;
-            vector2.Y = (float)(textureSlot / textureSlotCount) / textureSlotCount;
-            vector2.W = vector2.Y + 1f / textureSlotCount;
-            vector2.Z = vector2.X + 1f / textureSlotCount;
+            vector2 = BlockTextureAtlas.GetBounds(textureSlot, textureSlotCount);
             vector2.W = MathUtils.Lerp(vector2.Y, vector2.W, height);
             texturedBatch3D.QueueQuad(
                 color: Color.MultiplyColorOnlyNotSaturated(color, LightingManager.CalculateLighting(-matrix.Right)),
@@ -670,10 +657,7 @@ namespace Game {
                 texCoord4: new Vector2(vector2.Z, vector2.Y)
             );
             textureSlot = block.GetFaceTextureSlot(3, value);
-            vector2.X = (float)(textureSlot % textureSlotCount) / textureSlotCount;
-            vector2.Y = (float)(textureSlot / textureSlotCount) / textureSlotCount;
-            vector2.W = vector2.Y + 1f / textureSlotCount;
-            vector2.Z = vector2.X + 1f / textureSlotCount;
+            vector2 = BlockTextureAtlas.GetBounds(textureSlot, textureSlotCount);
             vector2.W = MathUtils.Lerp(vector2.Y, vector2.W, height);
             texturedBatch3D.QueueQuad(
                 color: Color.MultiplyColorOnly(color, LightingManager.CalculateLighting(matrix.Right)),
@@ -755,14 +739,9 @@ namespace Game {
                 : BlocksTexturesManager.DefaultBlocksTexture;
             int textureSlotCount = block.GetTextureSlotCount(value);
             int textureSlot = block.GetFaceTextureSlot(-1, value);
-            if (textureSlotCount == 16) {
-                vector = m_slotTexCoords[textureSlot];
-            }
-            else {
-                float tx = (float)(textureSlot % textureSlotCount) / textureSlotCount;
-                float ty = (float)(textureSlot / textureSlotCount) / textureSlotCount;
-                vector = new Vector4(tx, ty, tx + 1f / textureSlotCount, ty + 1f / textureSlotCount);
-            }
+            vector = BlockTextureAtlas.UsesAtlas(texture)
+                ? m_slotTexCoords[textureSlot]
+                : BlockTextureAtlas.GetBounds(textureSlot, textureSlotCount);
             if (!isEmissive) {
                 float s = LightingManager.LightIntensityByLightValue[environmentData.Light];
                 color = Color.MultiplyColorOnly(color, s);
@@ -842,7 +821,7 @@ namespace Game {
             imageExtrusionKey.Image = image;
             imageExtrusionKey.Slot = slot;
             if (!m_imageExtrusionsCache.TryGetValue(imageExtrusionKey, out BlockMesh value)) {
-                value = new BlockMesh();
+                value = new BlockMesh { UsesAtlasCoordinates = true };
                 int num = (int)MathF.Round(m_slotTexCoords[slot].X * image.Width);
                 int num2 = (int)MathF.Round(m_slotTexCoords[slot].Y * image.Height);
                 int num3 = (int)MathF.Round(m_slotTexCoords[slot].Z * image.Width);
@@ -973,6 +952,9 @@ namespace Game {
                 || m.M34 != 0f
                 || m.M44 != 1f) {
                 flag = true;
+            }
+            if (BlockTextureAtlas.UsesAtlas(texture)) {
+                blockMesh = BlockTextureAtlas.GetPackedMesh(blockMesh);
             }
             int count = blockMesh.Vertices.Count;
             BlockMeshVertex[] array = blockMesh.Vertices.Array;
@@ -1120,6 +1102,15 @@ namespace Game {
                     if (fieldName == nameof(Block.DefaultCategory)) {
                         throw new InvalidDataException($"YAML block '{id}' gets its category from the file name.");
                     }
+                    if (category == "Appearance" && fieldName is ("Texture" or "FaceTextures")) {
+                        foreach ((string slotField, string textureId) in BlockTextureFields.Read(fieldName, value)) {
+                            if (!fieldNames.Add(slotField)) {
+                                throw new InvalidDataException($"YAML block '{id}' defines texture property '{slotField}' more than once.");
+                            }
+                            yield return (slotField, textureId);
+                        }
+                        continue;
+                    }
                     if (!fieldNames.Add(fieldName)) {
                         throw new InvalidDataException($"YAML block '{id}' defines property '{fieldName}' in more than one category.");
                     }
@@ -1171,6 +1162,10 @@ namespace Game {
                                 )).BlockIndex
                             : (object)block.BlockIndex;
                     }
+                    else if (BlockTextureFields.IsSlotField(fieldName)
+                        && !int.TryParse(data, NumberStyles.Integer, CultureInfo.InvariantCulture, out _)) {
+                        obj = BlockTextureAtlas.GetSlot(data);
+                    }
                     else {
                         obj = HumanReadableConverter.ConvertFromString(value.FieldType, data);
                     }
@@ -1180,19 +1175,18 @@ namespace Game {
         }
 
         public static void CalculateSlotTexCoordTables() {
-            for (int i = 0; i < 256; i++) {
-                m_slotTexCoords[i] = TextureSlotToTextureCoords(i);
+            Vector4[] coordinates = new Vector4[BlockTextureAtlas.SlotCount];
+            for (int i = 0; i < coordinates.Length; i++) {
+                coordinates[i] = TextureSlotToTextureCoords(i);
             }
+            m_slotTexCoords = coordinates;
         }
 
         public static Vector4 TextureSlotToTextureCoords(int slot) {
-            int num = slot % 16;
-            int num2 = slot / 16;
-            float x = (num + 0.001f) / 16f;
-            float y = (num2 + 0.001f) / 16f;
-            float z = (num + 1 - 0.001f) / 16f;
-            float w = (num2 + 1 - 0.001f) / 16f;
-            return new Vector4(x, y, z, w);
+            Vector4 bounds = BlockTextureAtlas.GetBounds(slot);
+            float insetX = (bounds.Z - bounds.X) * 0.001f;
+            float insetY = (bounds.W - bounds.Y) * 0.001f;
+            return new Vector4(bounds.X + insetX, bounds.Y + insetY, bounds.Z - insetX, bounds.W - insetY);
         }
 
         public static Vector4[] GetslotTexCoords(int textureSlotCount) {

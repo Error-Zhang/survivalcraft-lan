@@ -33,7 +33,9 @@ namespace Game {
             x = MathUtils.Max(x, terrain.Terrain.GetCellLight(num, num2 - 1, num3));
             x = MathUtils.Max(x, terrain.Terrain.GetCellLight(num, num2, num3 + 1));
             x = MathUtils.Max(x, terrain.Terrain.GetCellLight(num, num2, num3 - 1));
-            TextureSlotsCount = 16;
+            TextureSlotsCount = BlockTextureAtlas.Columns;
+            TextureSlotRowsCount = BlockTextureAtlas.Rows;
+            Point2 cell = BlockTextureAtlas.GetCell(15);
             float s = LightingManager.LightIntensityByLightValue[x];
             m_color = color * s;
             m_color.A = color.A;
@@ -48,7 +50,7 @@ namespace Game {
                 obj.Size = new Vector2(m_random.Float(0.025f, 0.035f));
                 obj.TimeToLive = m_random.Float(0.5f, 1.5f);
                 obj.Velocity = 1f * (vector2.X * vector + vector2.Y * v) + m_random.Float(-3f, 0.5f) * normal;
-                obj.TextureSlot = 15;
+                obj.TextureSlot = cell.X + cell.Y * TextureSlotsCount;
                 obj.Alpha = m_random.Float(0.3f, 0.6f);
             }
         }

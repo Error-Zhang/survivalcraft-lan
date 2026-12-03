@@ -15,8 +15,8 @@ base:egg:
 
   # 贴图、图标、手持姿态与声音。
   Appearance:
-    # 默认使用的方块图集槽位编号。
-    DefaultTextureSlot: 15
+    # 默认贴图 ID，省略时沿用方块类的默认值。
+    Texture: saltpeter_chunk_tile
     # 是否按透明方块处理。
     IsTransparent: false
     # 相邻位置是同类方块时是否仍生成接触面。

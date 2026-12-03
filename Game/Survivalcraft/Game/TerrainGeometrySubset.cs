@@ -4,6 +4,8 @@ namespace Game {
 
         public TerrainGeometryDynamicArray<int> Indices = [];
 
+        internal bool UsesBlockAtlas;
+
         public object m_tag;
 
         public object Tag {

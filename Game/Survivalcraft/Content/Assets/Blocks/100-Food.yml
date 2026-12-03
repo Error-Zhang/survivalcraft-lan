@@ -15,8 +15,8 @@ base:flour:
 
   # 贴图、图标、手持姿态与声音。
   Appearance:
-    # 默认使用的方块图集槽位编号。
-    DefaultTextureSlot: 198
+    # 默认贴图 ID，省略时沿用方块类的默认值。
+    Texture: pigment_tile
     # 是否按透明方块处理。
     IsTransparent: false
     # 相邻位置是同类方块时是否仍生成接触面。
@@ -226,7 +226,7 @@ base:dough:
     DisplayOrder: 214
 
   Appearance:
-    DefaultTextureSlot: 214
+    Texture: placeholder_tile_214
     DefaultIconViewScale: 1.1
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
@@ -280,7 +280,7 @@ base:rotten_dough:
     DisplayOrder: 215
 
   Appearance:
-    DefaultTextureSlot: 214
+    Texture: placeholder_tile_214
     DefaultIconViewScale: 1.1
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
@@ -322,7 +322,7 @@ base:bread:
     DisplayOrder: 216
 
   Appearance:
-    DefaultTextureSlot: 230
+    Texture: bread_tile
     DefaultIconViewScale: 1.1
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
@@ -376,7 +376,7 @@ base:rotten_bread:
     DisplayOrder: 217
 
   Appearance:
-    DefaultTextureSlot: 230
+    Texture: bread_tile
     DefaultIconViewScale: 1.1
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
@@ -421,7 +421,7 @@ base:raw_bird:
     DisplayOrder: 218
 
   Appearance:
-    DefaultTextureSlot: 145
+    Texture: placeholder_tile_145
     DefaultIconViewOffset: [0, 0, 1]
     FirstPersonScale: 0.5
     FirstPersonOffset: [0.5, -0.5, -0.6]
@@ -466,7 +466,7 @@ base:cooked_bird:
     DisplayOrder: 219
 
   Appearance:
-    DefaultTextureSlot: 145
+    Texture: placeholder_tile_145
     DefaultIconViewOffset: [0, 0, 1]
     FirstPersonScale: 0.5
     FirstPersonOffset: [0.5, -0.5, -0.6]
@@ -519,7 +519,7 @@ base:rotten_bird:
     DisplayOrder: 220
 
   Appearance:
-    DefaultTextureSlot: 145
+    Texture: placeholder_tile_145
     DefaultIconViewOffset: [0, 0, 1]
     FirstPersonScale: 0.5
     FirstPersonOffset: [0.5, -0.5, -0.6]
@@ -563,7 +563,7 @@ base:raw_meat:
     DisplayOrder: 221
 
   Appearance:
-    DefaultTextureSlot: 161
+    Texture: raw_meat_tile
     DefaultIconViewOffset: [0, 0, 1]
     FirstPersonScale: 0.5
     FirstPersonOffset: [0.5, -0.5, -0.6]
@@ -608,7 +608,7 @@ base:cooked_meat:
     DisplayOrder: 222
 
   Appearance:
-    DefaultTextureSlot: 161
+    Texture: raw_meat_tile
     DefaultIconViewOffset: [0, 0, 1]
     FirstPersonScale: 0.5
     FirstPersonOffset: [0.5, -0.5, -0.6]
@@ -661,7 +661,7 @@ base:rotten_meat:
     DisplayOrder: 223
 
   Appearance:
-    DefaultTextureSlot: 161
+    Texture: raw_meat_tile
     DefaultIconViewOffset: [0, 0, 1]
     FirstPersonScale: 0.5
     FirstPersonOffset: [0.5, -0.5, -0.6]
@@ -705,7 +705,7 @@ base:raw_fish:
     DisplayOrder: 224
 
   Appearance:
-    DefaultTextureSlot: 130
+    Texture: raw_fish_tile
     DefaultIconViewOffset: [0, 0, 1]
     FirstPersonScale: 0.5
     FirstPersonOffset: [0.5, -0.5, -0.6]
@@ -750,7 +750,7 @@ base:cooked_fish:
     DisplayOrder: 225
 
   Appearance:
-    DefaultTextureSlot: 130
+    Texture: raw_fish_tile
     DefaultIconViewOffset: [0, 0, 1]
     FirstPersonScale: 0.5
     FirstPersonOffset: [0.5, -0.5, -0.6]
@@ -803,7 +803,7 @@ base:rotten_fish:
     DisplayOrder: 226
 
   Appearance:
-    DefaultTextureSlot: 130
+    Texture: raw_fish_tile
     DefaultIconViewOffset: [0, 0, 1]
     FirstPersonScale: 0.5
     FirstPersonOffset: [0.5, -0.5, -0.6]
@@ -847,7 +847,7 @@ base:milk_bucket:
     DisplayOrder: 227
 
   Appearance:
-    DefaultTextureSlot: 63
+    Texture: iron_ladder_tile
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
     FirstPersonRotation: [0, 40, 0]
@@ -890,7 +890,7 @@ base:rotten_milk_bucket:
     DisplayOrder: 228
 
   Appearance:
-    DefaultTextureSlot: 63
+    Texture: iron_ladder_tile
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
     FirstPersonRotation: [0, 40, 0]
@@ -932,7 +932,7 @@ base:rotten_egg:
     DisplayOrder: 229
 
   Appearance:
-    DefaultTextureSlot: 15
+    Texture: saltpeter_chunk_tile
     DestructionDebrisScale: 0.75
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
@@ -975,7 +975,7 @@ base:pumpkin_soup_bucket:
     DisplayOrder: 230
 
   Appearance:
-    DefaultTextureSlot: 63
+    Texture: iron_ladder_tile
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
     FirstPersonRotation: [0, 40, 0]
@@ -1018,7 +1018,7 @@ base:rotten_pumpkin_soup_bucket:
     DisplayOrder: 231
 
   Appearance:
-    DefaultTextureSlot: 63
+    Texture: iron_ladder_tile
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
     FirstPersonRotation: [0, 40, 0]

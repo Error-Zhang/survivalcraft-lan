@@ -84,15 +84,14 @@ namespace Game {
             ref TerrainVertex vertex) {
             float num = LightingManager.LightIntensityByLightValueAndFace[light + 16 * face];
             Color color2 = new((byte)(color.R * num), (byte)(color.G * num), (byte)(color.B * num), color.A);
-            float tx = (m_textureCoordinates[corner].X + textureSlot % textureSlotCount) / textureSlotCount;
-            float ty = (m_textureCoordinates[corner].Y + textureSlot / textureSlotCount) / textureSlotCount;
+            Vector2 uv = GetCornerTextureCoordinates(textureSlot, textureSlotCount, corner);
             SetupVertex(
                 x,
                 y,
                 z,
                 color2,
-                tx,
-                ty,
+                uv.X,
+                uv.Y,
                 ref vertex
             );
         }
@@ -124,17 +123,29 @@ namespace Game {
             int textureSlotCount,
             int corner,
             ref TerrainVertex vertex) {
-            float tx = (m_textureCoordinates[corner].X + textureSlot % textureSlotCount) / textureSlotCount;
-            float ty = (m_textureCoordinates[corner].Y + textureSlot / textureSlotCount) / textureSlotCount;
+            Vector2 uv = GetCornerTextureCoordinates(textureSlot, textureSlotCount, corner);
             SetupVertex(
                 x,
                 y,
                 z,
                 color,
-                tx,
-                ty,
+                uv.X,
+                uv.Y,
                 ref vertex
             );
+        }
+
+        static Vector2 GetCornerTextureCoordinates(int slot, int customSlotCount, int corner) {
+            Vector4 bounds = BlockTextureAtlas.GetBounds(slot, customSlotCount);
+            Vector2 coordinates = m_textureCoordinates[corner];
+            float u = MathUtils.Lerp(bounds.X, bounds.Z, coordinates.X);
+            float v = MathUtils.Lerp(bounds.Y, bounds.W, coordinates.Y);
+            if (customSlotCount == 0) {
+                const float quantizationStep = 1f / 32767f;
+                u = Math.Clamp(u, bounds.X + quantizationStep, bounds.Z - quantizationStep);
+                v = Math.Clamp(v, bounds.Y + quantizationStep, bounds.W - quantizationStep);
+            }
+            return new Vector2(u, v);
         }
 
         public static void SetupVertex(float x,
@@ -167,7 +178,7 @@ namespace Game {
             Color color2 = new((byte)(color.R * num2), (byte)(color.G * num2), (byte)(color.B * num2), color.A);
             int count = vertices.Count;
             vertices.Count += 8;
-            int textureSlotCount = block.GetTextureSlotCount(value);
+            int textureSlotCount = subset.UsesBlockAtlas ? 0 : block.GetTextureSlotCount(value);
             if ((x & 1) == 0) {
                 SetupLitCornerVertex(
                     x,
@@ -378,7 +389,7 @@ namespace Game {
             TerrainChunk chunkAtCell4 = Terrain.GetChunkAtCell(x, z - 1);
             TerrainChunk chunkAtCell5 = Terrain.GetChunkAtCell(x - 1, z);
             int cellValueFast = chunkAtCell2.GetCellValueFast(x & 0xF, y, (z + 1) & 0xF);
-            int textureSlotCount = block.GetTextureSlotCount(value);
+            int textureSlotCount = subsetsByFace[0].UsesBlockAtlas ? 0 : block.GetTextureSlotCount(value);
             if ((block.GenerateFacesForSameNeighbors || Terrain.ExtractContents(cellValueFast) != blockIndex)
                 && block.ShouldGenerateFace(
                     SubsystemTerrain,
@@ -817,7 +828,7 @@ namespace Game {
             TerrainChunk chunkAtCell4 = Terrain.GetChunkAtCell(x, z - 1);
             TerrainChunk chunkAtCell5 = Terrain.GetChunkAtCell(x - 1, z);
             int cellValueFast = chunkAtCell2.GetCellValueFast(x & 0xF, y, (z + 1) & 0xF);
-            int textureSlotCount = block.GetTextureSlotCount(value);
+            int textureSlotCount = subsetsByFace[0].UsesBlockAtlas ? 0 : block.GetTextureSlotCount(value);
             if ((block.GenerateFacesForSameNeighbors || Terrain.ExtractContents(cellValueFast) != blockIndex)
                 && block.ShouldGenerateFace(
                     SubsystemTerrain,
@@ -1254,7 +1265,7 @@ namespace Game {
             TerrainChunk chunkAtCell4 = Terrain.GetChunkAtCell(x, z - 1);
             TerrainChunk chunkAtCell5 = Terrain.GetChunkAtCell(x - 1, z);
             int cellValueFast = chunkAtCell2.GetCellValueFast(x & 0xF, y, (z + 1) & 0xF);
-            int textureSlotCount = block.GetTextureSlotCount(value);
+            int textureSlotCount = subsetsByFace[0].UsesBlockAtlas ? 0 : block.GetTextureSlotCount(value);
             if ((block.GenerateFacesForSameNeighbors || Terrain.ExtractContents(cellValueFast) != blockIndex)
                 && block.ShouldGenerateFace(
                     SubsystemTerrain,
@@ -1681,7 +1692,7 @@ namespace Game {
             DynamicArray<TerrainVertex> vertices = subsetsByFace[4].Vertices;
             TerrainGeometryDynamicArray<int> indices = subsetsByFace[4].Indices;
             int faceTextureSlot = block.GetFaceTextureSlot(4, value);
-            int textureSlotCount = block.GetTextureSlotCount(value);
+            int textureSlotCount = subsetsByFace[0].UsesBlockAtlas ? 0 : block.GetTextureSlotCount(value);
             int count = vertices.Count;
             vertices.Count += 4;
             SetupCubeVertexFace4(
@@ -1746,6 +1757,9 @@ namespace Game {
             Color color,
             Matrix? matrix,
             TerrainGeometrySubset subset) {
+            if (subset.UsesBlockAtlas) {
+                blockMesh = BlockTextureAtlas.GetPackedMesh(blockMesh);
+            }
             DynamicArray<TerrainVertex> vertices = subset.Vertices;
             TerrainGeometryDynamicArray<int> indices = subset.Indices;
             int count = vertices.Count;
@@ -1818,6 +1832,9 @@ namespace Game {
             int[] facesMap,
             TerrainGeometrySubset subset) {
             CalculateCornerLights(x, y, z);
+            if (subset.UsesBlockAtlas) {
+                blockMesh = BlockTextureAtlas.GetPackedMesh(blockMesh);
+            }
             DynamicArray<TerrainVertex> vertices = subset.Vertices;
             TerrainGeometryDynamicArray<int> indices = subset.Indices;
             int count = vertices.Count;
@@ -1904,6 +1921,10 @@ namespace Game {
             Vector3 vector = CellFace.FaceToVector3(mountingFace);
             Vector2 v2 = new(0.9376f, 0.0001f);
             Vector2 v3 = new(0.03125f, 0.00550781237f);
+            if (subset.UsesBlockAtlas) {
+                v2 = BlockTextureAtlas.GetCoordinates(15, v2 * 16f - new Vector2(15, 0));
+                v3 *= new Vector2(16f / BlockTextureAtlas.Columns, 16f / BlockTextureAtlas.Rows);
+            }
             Point3 point = CellFace.FaceToPoint3(mountingFace);
             int cellContents = Terrain.GetCellContents(x - point.X, y - point.Y, z - point.Z);
             bool flag = cellContents == 2 || cellContents == 7 || cellContents == 8 || cellContents == 6 || cellContents == 62 || cellContents == 72;

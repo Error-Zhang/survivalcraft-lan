@@ -1,0 +1,246 @@
+using System.Globalization;
+using System.IO.Compression;
+using System.Runtime.InteropServices;
+using System.Security.Cryptography;
+using System.Text.Json;
+using System.Text.RegularExpressions;
+using Game;
+using SixLabors.ImageSharp;
+using SixLabors.ImageSharp.Formats.Webp;
+using SixLabors.ImageSharp.PixelFormats;
+using YamlDotNet.RepresentationModel;
+
+const int TileSize = 32;
+const int BuiltInSlotCount = 256;
+const string AtlasPath = "Assets/Textures/BlockAtlas.webp";
+const string LayoutPath = "Assets/Textures/BlockAtlas.json";
+const string BlocksPath = "Assets/Blocks/";
+
+if (args.Length < 3) {
+    Console.Error.WriteLine("Usage: BlockTextureBuilder <content directory> <built-in texture directory> <content zip> [mod texture directory ...]");
+    return 1;
+}
+
+try {
+    string[] modPaths = args.Length == 5 && args[3] == "--mod-sources"
+        ? args[4].Split(';', StringSplitOptions.RemoveEmptyEntries)
+        : args[3..];
+    Pack(args[0], args[1], args[2], modPaths);
+    return 0;
+}
+catch (Exception exception) {
+    Console.Error.WriteLine(exception.Message);
+    return 1;
+}
+
+static void Pack(string contentPath, string texturePath, string archivePath, string[] modPaths) {
+    Dictionary<string, int> names = new(StringComparer.Ordinal);
+    Dictionary<int, string> sources = new();
+    List<string> namedPaths = new();
+    Regex builtInFileName = new(@"\A(?<slot>[0-9]{3})-(?<name>[a-z][a-z0-9_]*)\.png\z", RegexOptions.CultureInvariant);
+    Regex namedFileName = new(@"\A[a-z][a-z0-9_]*\.png\z", RegexOptions.CultureInvariant);
+    foreach (string path in Directory.EnumerateFiles(texturePath, "*.png").Order(StringComparer.Ordinal)) {
+        string fileName = Path.GetFileName(path);
+        if (namedFileName.IsMatch(fileName)) {
+            namedPaths.Add(path);
+            continue;
+        }
+        Match match = builtInFileName.Match(fileName);
+        if (!match.Success || !TryParseSlot(match.Groups["slot"].Value, out int slot)) {
+            throw new InvalidDataException($"{path}: expected texture_id.png or a file like 002-dirt_tile.png for an existing slot.");
+        }
+        AddName(names, match.Groups["name"].Value, slot, path);
+        AddSource(sources, slot, path);
+    }
+
+    string aliasPath = Path.Combine(texturePath, "Aliases.yml");
+    using (StreamReader reader = File.OpenText(aliasPath)) {
+        YamlStream aliases = ReadYaml(reader, aliasPath);
+        foreach ((YamlNode key, YamlNode entries) in ((YamlMappingNode)aliases.Documents[0].RootNode).Children) {
+            if (key is not YamlScalarNode { Value: string name } || !names.TryGetValue(name, out int sourceSlot)) {
+                throw new InvalidDataException($"{aliasPath}: unknown source texture '{key}'.");
+            }
+            if (entries is not YamlSequenceNode sequence) {
+                throw new InvalidDataException($"{aliasPath}: expected a list of slots for '{name}'.");
+            }
+            foreach (YamlNode entry in sequence.Children) {
+                if (entry is not YamlScalarNode { Value: string value } || !TryParseSlot(value, out int slot)) {
+                    throw new InvalidDataException($"{aliasPath}: invalid slot '{entry}' for '{name}'.");
+                }
+                AddSource(sources, slot, sources[sourceSlot]);
+                AddName(names, FormattableString.Invariant($"{name}_{slot:D3}"), slot, aliasPath);
+            }
+        }
+    }
+
+    for (int slot = 0; slot < BuiltInSlotCount; slot++) {
+        if (!sources.ContainsKey(slot)) {
+            throw new InvalidDataException($"{texturePath}: no texture assigned to slot {slot:000}.");
+        }
+    }
+    foreach (string path in namedPaths.Concat(modPaths.SelectMany(directory => Directory.EnumerateFiles(directory, "*.png")))
+        .OrderBy(path => Path.GetFileName(path), StringComparer.Ordinal).ThenBy(path => path, StringComparer.Ordinal)) {
+        if (!namedFileName.IsMatch(Path.GetFileName(path))) {
+            throw new InvalidDataException($"{path}: expected a lowercase texture ID followed by .png.");
+        }
+        int slot = sources.Count;
+        AddName(names, Path.GetFileNameWithoutExtension(path), slot, path);
+        AddSource(sources, slot, path);
+    }
+
+    // Animation samples neighboring fluid tiles and writes the three fire rows separately.
+    int[][] animationRegions = [
+        [124, 125, 126, 140, 141, 142, 156, 157, 158],
+        [172, 173, 174, 188, 189, 190, 204, 205, 206],
+        [123, 139, 155]
+    ];
+    HashSet<int> animated = animationRegions.SelectMany(region => region).ToHashSet();
+    int[] locations = new int[sources.Count];
+    Dictionary<string, Rgba32[]> pixels = new(StringComparer.Ordinal);
+    Dictionary<string, string> pixelHashes = new(StringComparer.Ordinal);
+    foreach (string path in sources.Values.Distinct(StringComparer.Ordinal)) {
+        using Image<Rgba32> tile = Image.Load<Rgba32>(path);
+        if (tile.Width != TileSize || tile.Height != TileSize) {
+            throw new InvalidDataException($"{path}: expected a {TileSize}x{TileSize} tile.");
+        }
+        Rgba32[] rgba = new Rgba32[TileSize * TileSize];
+        tile.CopyPixelDataTo(rgba);
+        pixels.Add(path, rgba);
+        pixelHashes.Add(path, Convert.ToHexString(SHA256.HashData(MemoryMarshal.AsBytes(rgba.AsSpan()))));
+    }
+    var staticTiles = sources.OrderBy(pair => pair.Key).Where(pair => !animated.Contains(pair.Key))
+        .GroupBy(pair => pixelHashes[pair.Value], StringComparer.Ordinal).ToArray();
+    int tileCount = animated.Count + staticTiles.Length;
+    // Prefer a full rectangle. Extend the last tile at the edge when the count has no usable factors.
+    int columns = Enumerable.Range(7, Math.Min(tileCount / 3, 256) - 6)
+        .Where(count => (tileCount + count - 1) / count <= 256)
+        .OrderBy(count => (tileCount + count - 1) / count * count - tileCount)
+        .ThenBy(count => Math.Abs(count - (tileCount + count - 1) / count))
+        .ThenByDescending(count => count)
+        .FirstOrDefault();
+    if (columns == 0) {
+        throw new InvalidDataException($"Too many block textures ({tileCount}) for one 8192×8192 atlas.");
+    }
+    int rows = (tileCount + columns - 1) / columns;
+    string[] cells = new string[columns * rows];
+    for (int region = 0; region < animationRegions.Length; region++) {
+        int width = region == 2 ? 1 : 3;
+        for (int i = 0; i < animationRegions[region].Length; i++) {
+            int slot = animationRegions[region][i];
+            int cell = region * 3 + i % width + i / width * columns;
+            locations[slot] = cell;
+            cells[cell] = sources[slot];
+        }
+    }
+    int nextCell = 0;
+    foreach (var tile in staticTiles) {
+        while (cells[nextCell] != null) {
+            nextCell++;
+        }
+        cells[nextCell] = tile.First().Value;
+        foreach ((int slot, _) in tile) {
+            locations[slot] = nextCell;
+        }
+    }
+    for (int cell = nextCell + 1; cell < cells.Length; cell++) {
+        cells[cell] ??= cells[nextCell];
+    }
+
+    using Image<Rgba32> atlas = new(columns * TileSize, rows * TileSize);
+    foreach (var tileCells in Enumerable.Range(0, cells.Length).GroupBy(cell => cells[cell], StringComparer.Ordinal)) {
+        Rgba32[] tile = pixels[tileCells.Key];
+        foreach (int cell in tileCells) {
+            int left = cell % columns * TileSize;
+            int top = cell / columns * TileSize;
+            for (int y = 0; y < TileSize; y++) {
+                for (int x = 0; x < TileSize; x++) {
+                    atlas[left + x, top + y] = tile[y * TileSize + x];
+                }
+            }
+        }
+    }
+
+    archivePath = Path.GetFullPath(archivePath);
+    string temporaryPath = archivePath + "." + Guid.NewGuid().ToString("N") + ".tmp";
+    try {
+        ZipFile.CreateFromDirectory(contentPath, temporaryPath);
+        using (ZipArchive archive = ZipFile.Open(temporaryPath, ZipArchiveMode.Update)) {
+            if (archive.GetEntry(AtlasPath) != null || archive.GetEntry(LayoutPath) != null
+                || archive.GetEntry("Assets/Textures/Blocks.webp") != null) {
+                throw new InvalidDataException("Remove generated block atlas files from the content source directory.");
+            }
+            using (Stream destination = archive.CreateEntry(AtlasPath).Open()) {
+                atlas.SaveAsWebp(destination, new WebpEncoder {
+                    FileFormat = WebpFileFormatType.Lossless,
+                    TransparentColorMode = WebpTransparentColorMode.Preserve
+                });
+            }
+            using (Stream destination = archive.CreateEntry(LayoutPath).Open()) {
+                JsonSerializer.Serialize(destination, new { Columns = columns, Rows = rows, TileSize, Slots = locations, Names = names });
+            }
+            foreach (ZipArchiveEntry entry in archive.Entries
+                .Where(entry => entry.FullName.StartsWith(BlocksPath, StringComparison.Ordinal)
+                    && entry.FullName.EndsWith(".yml", StringComparison.Ordinal)).ToArray()) {
+                ValidateBlockTextures(entry, names);
+            }
+        }
+        File.Move(temporaryPath, archivePath, overwrite: true);
+    }
+    finally {
+        File.Delete(temporaryPath);
+    }
+}
+
+static void ValidateBlockTextures(ZipArchiveEntry entry, Dictionary<string, int> names) {
+    using StreamReader reader = new(entry.Open());
+    YamlStream document = ReadYaml(reader, entry.FullName);
+    YamlScalarNode appearanceKey = new("Appearance");
+    foreach ((YamlNode blockId, YamlNode definition) in ((YamlMappingNode)document.Documents[0].RootNode).Children) {
+        if (definition is not YamlMappingNode fields
+            || !fields.Children.TryGetValue(appearanceKey, out YamlNode appearanceNode)
+            || appearanceNode is not YamlMappingNode appearance) {
+            continue;
+        }
+
+        string location = $"{entry.FullName} ({blockId})";
+        foreach ((YamlNode key, YamlNode value) in appearance.Children) {
+            if (key is not YamlScalarNode { Value: string field }) {
+                throw new InvalidDataException($"{location}: expected a block appearance field.");
+            }
+            if (BlockTextureFields.IsSlotField(field)) {
+                throw new InvalidDataException($"{location}: use a texture ID instead of '{field}'.");
+            }
+            if (field is "Texture" or "FaceTextures") {
+                foreach ((_, string textureId) in BlockTextureFields.Read(field, value)) {
+                    if (!names.ContainsKey(textureId)) {
+                        throw new InvalidDataException($"{location}: unknown texture '{textureId}'.");
+                    }
+                }
+            }
+        }
+    }
+}
+
+static YamlStream ReadYaml(TextReader reader, string path) {
+    YamlStream document = new();
+    document.Load(reader);
+    if (document.Documents.Count != 1 || document.Documents[0].RootNode is not YamlMappingNode) {
+        throw new InvalidDataException($"{path}: expected one YAML mapping.");
+    }
+    return document;
+}
+
+static bool TryParseSlot(string value, out int slot) =>
+    int.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out slot) && slot >= 0 && slot < BuiltInSlotCount;
+
+static void AddSource(Dictionary<int, string> sources, int slot, string path) {
+    if (!sources.TryAdd(slot, path)) {
+        throw new InvalidDataException($"Texture slot {slot:000} is assigned to both '{sources[slot]}' and '{path}'.");
+    }
+}
+
+static void AddName(Dictionary<string, int> names, string name, int slot, string path) {
+    if (!names.TryAdd(name, slot)) {
+        throw new InvalidDataException($"{path}: duplicate texture ID '{name}'.");
+    }
+}

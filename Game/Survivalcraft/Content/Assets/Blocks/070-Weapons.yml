@@ -15,8 +15,8 @@ base:wooden_club:
 
   # 贴图、图标、手持姿态与声音。
   Appearance:
-    # 默认使用的方块图集槽位编号。
-    DefaultTextureSlot: 231
+    # 默认贴图 ID，省略时沿用方块类的默认值。
+    Texture: stone_axe_tile
     # 是否按透明方块处理。
     IsTransparent: false
     # 相邻位置是同类方块时是否仍生成接触面。
@@ -227,7 +227,7 @@ base:stone_club:
     DisplayOrder: 194
 
   Appearance:
-    DefaultTextureSlot: 231
+    Texture: stone_axe_tile
     DefaultIconViewOffset: [-1, 0.5, 0]
     DefaultIconViewScale: 0.85
     FirstPersonScale: 0.4
@@ -289,7 +289,7 @@ base:wooden_spear:
     DisplayOrder: 195
 
   Appearance:
-    DefaultTextureSlot: 211
+    Texture: transparent_tile
     DefaultIconViewOffset: [-1, 0.5, 0]
     DefaultIconViewScale: 0.85
     FirstPersonScale: 0.4
@@ -349,7 +349,7 @@ base:stone_spear:
     DisplayOrder: 196
 
   Appearance:
-    DefaultTextureSlot: 211
+    Texture: transparent_tile
     DefaultIconViewOffset: [-1, 0.5, 0]
     DefaultIconViewScale: 0.85
     FirstPersonScale: 0.4
@@ -418,7 +418,7 @@ base:copper_spear:
     DisplayOrder: 197
 
   Appearance:
-    DefaultTextureSlot: 211
+    Texture: transparent_tile
     DefaultIconViewOffset: [-1, 0.5, 0]
     DefaultIconViewScale: 0.85
     FirstPersonScale: 0.4
@@ -479,7 +479,7 @@ base:iron_spear:
     DisplayOrder: 198
 
   Appearance:
-    DefaultTextureSlot: 211
+    Texture: transparent_tile
     DefaultIconViewOffset: [-1, 0.5, 0]
     DefaultIconViewScale: 0.85
     FirstPersonScale: 0.4
@@ -540,7 +540,7 @@ base:diamond_spear:
     DisplayOrder: 199
 
   Appearance:
-    DefaultTextureSlot: 211
+    Texture: transparent_tile
     DefaultIconViewOffset: [-1, 0.5, 0]
     DefaultIconViewScale: 0.85
     FirstPersonScale: 0.4
@@ -600,7 +600,7 @@ base:copper_machete:
     DisplayOrder: 200
 
   Appearance:
-    DefaultTextureSlot: 211
+    Texture: transparent_tile
     DefaultIconViewOffset: [-1, 0.5, 0]
     DefaultIconViewScale: 0.85
     FirstPersonScale: 0.4
@@ -654,7 +654,7 @@ base:iron_machete:
     DisplayOrder: 201
 
   Appearance:
-    DefaultTextureSlot: 211
+    Texture: transparent_tile
     DefaultIconViewOffset: [-1, 0.5, 0]
     DefaultIconViewScale: 0.85
     FirstPersonScale: 0.4
@@ -708,7 +708,7 @@ base:diamond_machete:
     DisplayOrder: 202
 
   Appearance:
-    DefaultTextureSlot: 211
+    Texture: transparent_tile
     DefaultIconViewOffset: [-1, 0.5, 0]
     DefaultIconViewScale: 0.85
     FirstPersonScale: 0.4
@@ -761,7 +761,7 @@ base:bow:
     DisplayOrder: 203
 
   Appearance:
-    DefaultTextureSlot: 211
+    Texture: transparent_tile
     DefaultIconBlockOffset: [0, -0.25, -0.1]
     DefaultIconViewOffset: [-1.3, 0.5, 0.9]
     DefaultIconViewScale: 0.65
@@ -816,7 +816,7 @@ base:crossbow:
     DisplayOrder: 204
 
   Appearance:
-    DefaultTextureSlot: 211
+    Texture: transparent_tile
     DefaultIconBlockOffset: [0, 0, -0.2]
     DefaultIconViewOffset: [-1, 1, 0]
     DefaultIconViewScale: 0.7
@@ -873,7 +873,7 @@ base:musket:
     DisplayOrder: 205
 
   Appearance:
-    DefaultTextureSlot: 211
+    Texture: transparent_tile
     DefaultIconViewOffset: [-1, 0.5, 0]
     DefaultIconViewScale: 0.6
     FirstPersonScale: 0.4
@@ -928,7 +928,7 @@ base:arrow:
     DisplayOrder: 206
 
   Appearance:
-    DefaultTextureSlot: 211
+    Texture: transparent_tile
     DefaultIconViewOffset: [-1, 0, 0]
     DefaultIconViewScale: 0.8
     FirstPersonScale: 0.4
@@ -1060,7 +1060,7 @@ base:bullet:
     DisplayOrder: 207
 
   Appearance:
-    DefaultTextureSlot: 229
+    Texture: bullet_tile
     DefaultIconViewOffset: [0, 0, 1]
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
@@ -1139,7 +1139,7 @@ base:bomb:
     DisplayOrder: 208
 
   Appearance:
-    DefaultTextureSlot: 227
+    Texture: placeholder_tile_227
     DefaultIconViewOffset: [1, 0.75, 0]
     DefaultIconViewScale: 0.85
     FirstPersonScale: 0.4
@@ -1195,7 +1195,7 @@ base:incendiary_bomb:
     DisplayOrder: 209
 
   Appearance:
-    DefaultTextureSlot: 227
+    Texture: placeholder_tile_227
     DefaultIconViewOffset: [1, 0.75, 0]
     DefaultIconViewScale: 0.85
     FirstPersonScale: 0.4

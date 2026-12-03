@@ -15,8 +15,8 @@ base:stone_axe:
 
   # 贴图、图标、手持姿态与声音。
   Appearance:
-    # 默认使用的方块图集槽位编号。
-    DefaultTextureSlot: 231
+    # 默认贴图 ID，省略时沿用方块类的默认值。
+    Texture: stone_axe_tile
     # 是否按透明方块处理。
     IsTransparent: false
     # 相邻位置是同类方块时是否仍生成接触面。
@@ -272,7 +272,7 @@ base:copper_axe:
     DisplayOrder: 168
 
   Appearance:
-    DefaultTextureSlot: 232
+    Texture: copper_axe_tile
     DefaultIconViewOffset: [-1, 0.5, 0]
     DefaultIconViewScale: 0.85
     FirstPersonScale: 0.4
@@ -329,7 +329,7 @@ base:iron_axe:
     DisplayOrder: 169
 
   Appearance:
-    DefaultTextureSlot: 232
+    Texture: copper_axe_tile
     DefaultIconViewOffset: [-1, 0.5, 0]
     DefaultIconViewScale: 0.85
     FirstPersonScale: 0.4
@@ -386,7 +386,7 @@ base:diamond_axe:
     DisplayOrder: 170
 
   Appearance:
-    DefaultTextureSlot: 234
+    Texture: placeholder_tile_234
     DefaultIconViewOffset: [-1, 0.5, 0]
     DefaultIconViewScale: 0.85
     FirstPersonScale: 0.4
@@ -442,7 +442,7 @@ base:copper_shovel:
     DisplayOrder: 171
 
   Appearance:
-    DefaultTextureSlot: 216
+    Texture: copper_shovel_tile
     DefaultIconViewOffset: [-1, 0.5, 0]
     DefaultIconViewScale: 0.85
     FirstPersonScale: 0.4
@@ -499,7 +499,7 @@ base:iron_shovel:
     DisplayOrder: 172
 
   Appearance:
-    DefaultTextureSlot: 216
+    Texture: copper_shovel_tile
     DefaultIconViewOffset: [-1, 0.5, 0]
     DefaultIconViewScale: 0.85
     FirstPersonScale: 0.4
@@ -556,7 +556,7 @@ base:diamond_shovel:
     DisplayOrder: 173
 
   Appearance:
-    DefaultTextureSlot: 233
+    Texture: diamond_shovel_tile
     DefaultIconViewOffset: [-1, 0.5, 0]
     DefaultIconViewScale: 0.85
     FirstPersonScale: 0.4
@@ -612,7 +612,7 @@ base:copper_pickaxe:
     DisplayOrder: 174
 
   Appearance:
-    DefaultTextureSlot: 217
+    Texture: copper_pickaxe_tile
     DefaultIconViewOffset: [-1, 0.5, 0]
     DefaultIconViewScale: 0.85
     FirstPersonScale: 0.4
@@ -668,7 +668,7 @@ base:iron_pickaxe:
     DisplayOrder: 175
 
   Appearance:
-    DefaultTextureSlot: 217
+    Texture: copper_pickaxe_tile
     DefaultIconViewOffset: [-1, 0.5, 0]
     DefaultIconViewScale: 0.85
     FirstPersonScale: 0.4
@@ -724,7 +724,7 @@ base:diamond_pickaxe:
     DisplayOrder: 176
 
   Appearance:
-    DefaultTextureSlot: 218
+    Texture: diamond_pickaxe_tile
     DefaultIconViewOffset: [-1, 0.5, 0]
     DefaultIconViewScale: 0.85
     FirstPersonScale: 0.4
@@ -779,7 +779,7 @@ base:wooden_rake:
     DisplayOrder: 177
 
   Appearance:
-    DefaultTextureSlot: 228
+    Texture: placeholder_tile_228
     DefaultIconViewOffset: [-1, 0.5, 1]
     DefaultIconViewScale: 0.85
     FirstPersonScale: 0.4
@@ -835,7 +835,7 @@ base:copper_rake:
     DisplayOrder: 178
 
   Appearance:
-    DefaultTextureSlot: 232
+    Texture: copper_axe_tile
     DefaultIconViewOffset: [-1, 0.5, 1]
     DefaultIconViewScale: 0.85
     FirstPersonScale: 0.4
@@ -892,7 +892,7 @@ base:iron_rake:
     DisplayOrder: 179
 
   Appearance:
-    DefaultTextureSlot: 232
+    Texture: copper_axe_tile
     DefaultIconViewOffset: [-1, 0.5, 1]
     DefaultIconViewScale: 0.85
     FirstPersonScale: 0.4
@@ -949,7 +949,7 @@ base:diamond_rake:
     DisplayOrder: 180
 
   Appearance:
-    DefaultTextureSlot: 234
+    Texture: placeholder_tile_234
     DefaultIconViewOffset: [-1, 0.5, 1]
     DefaultIconViewScale: 0.85
     FirstPersonScale: 0.4
@@ -1005,7 +1005,7 @@ base:empty_bucket:
     DisplayOrder: 181
 
   Appearance:
-    DefaultTextureSlot: 63
+    Texture: iron_ladder_tile
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
     FirstPersonRotation: [0, 40, 0]
@@ -1102,7 +1102,7 @@ base:water_bucket:
     DisplayOrder: 182
 
   Appearance:
-    DefaultTextureSlot: 63
+    Texture: iron_ladder_tile
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
     FirstPersonRotation: [0, 40, 0]
@@ -1140,7 +1140,7 @@ base:magma_bucket:
     DisplayOrder: 183
 
   Appearance:
-    DefaultTextureSlot: 63
+    Texture: iron_ladder_tile
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
     FirstPersonRotation: [0, 40, 0]
@@ -1178,7 +1178,7 @@ base:paint_stripper_bucket:
     DisplayOrder: 184
 
   Appearance:
-    DefaultTextureSlot: 63
+    Texture: iron_ladder_tile
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
     FirstPersonRotation: [0, 40, 0]
@@ -1226,7 +1226,7 @@ base:paint_bucket:
     DisplayOrder: 185
 
   Appearance:
-    DefaultTextureSlot: 63
+    Texture: iron_ladder_tile
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
     FirstPersonRotation: [0, 40, 0]
@@ -1274,7 +1274,7 @@ base:match:
     DisplayOrder: 186
 
   Appearance:
-    DefaultTextureSlot: 194
+    Texture: match_tile
     DefaultIconViewOffset: [0, 0, 1]
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
@@ -1322,7 +1322,7 @@ base:compass:
     DisplayOrder: 187
 
   Appearance:
-    DefaultTextureSlot: 47
+    Texture: wooden_ladder_tile
     DefaultIconViewOffset: [0, 1, 1]
     DefaultIconViewScale: 1.25
     FirstPersonScale: 0.4
@@ -1373,7 +1373,7 @@ base:thermometer:
     DisplayOrder: 188
 
   Appearance:
-    DefaultTextureSlot: 63
+    Texture: iron_ladder_tile
     IsTransparent: true
     DefaultIconBlockOffset: [0, -0.65, 0]
     DefaultIconViewOffset: [-1, 0, 0]
@@ -1432,7 +1432,7 @@ base:hygrometer:
     DisplayOrder: 189
 
   Appearance:
-    DefaultTextureSlot: 63
+    Texture: iron_ladder_tile
     IsTransparent: true
     DefaultIconBlockOffset: [0, -0.4, 0]
     DefaultIconViewOffset: [-1, 0, 0]
@@ -1490,7 +1490,7 @@ base:iron_hammer:
     DisplayOrder: 190
 
   Appearance:
-    DefaultTextureSlot: 232
+    Texture: copper_axe_tile
     DefaultIconViewOffset: [-1, 0.5, 1]
     DefaultIconViewScale: 0.85
     FirstPersonScale: 0.4
@@ -1547,7 +1547,7 @@ base:whistle:
     DisplayOrder: 191
 
   Appearance:
-    DefaultTextureSlot: 63
+    Texture: iron_ladder_tile
     DefaultIconBlockOffset: [0.3, -0.25, 0]
     DefaultIconViewOffset: [-1, 1, -1]
     DefaultIconViewScale: 1.1
