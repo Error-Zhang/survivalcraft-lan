@@ -1074,7 +1074,7 @@ namespace Game {
             }
         }
 
-        internal static void LoadYamlBlocksData(string content, string category) {
+        internal static void LoadYamlBlocksData(string content, string category, YamlCraftingRecipes craftingRecipes, string source) {
             YamlStream document = new();
             document.Load(new StringReader(content));
             if (document.Documents.Count != 1
@@ -1083,6 +1083,7 @@ namespace Game {
             }
 
             YamlScalarNode classNameKey = new("ClassName");
+            YamlScalarNode recipesKey = new("Recipes");
             foreach ((YamlNode idNode, YamlNode definition) in blocks.Children) {
                 string id = GetYamlBlockScalar(idNode);
                 if (definition is not YamlMappingNode properties
@@ -1095,19 +1096,21 @@ namespace Game {
                     ?? throw new InvalidDataException($"YAML block '{id}' refers to unknown block class '{className}'.");
 
                 block.DefaultCategory = category;
-                ApplyBlockData(block, GetYamlBlockFields(id, properties, classNameKey));
+                ApplyBlockData(block, GetYamlBlockFields(id, properties));
+                if (properties.Children.TryGetValue(recipesKey, out YamlNode recipes)) {
+                    craftingRecipes.Add(className, recipes, source);
+                }
             }
         }
 
         private static IEnumerable<(string FieldName, string Data)> GetYamlBlockFields(
-            string id, YamlMappingNode definition, YamlScalarNode classNameKey) {
+            string id, YamlMappingNode definition) {
             HashSet<string> fieldNames = new(StringComparer.Ordinal);
             foreach ((YamlNode categoryKey, YamlNode categoryNode) in definition.Children) {
-                if (categoryKey.Equals(classNameKey)) {
+                string category = GetYamlBlockScalar(categoryKey);
+                if (category is "ClassName" or "Recipes") {
                     continue;
                 }
-
-                string category = GetYamlBlockScalar(categoryKey);
                 if (categoryNode is not YamlMappingNode fields) {
                     throw new InvalidDataException($"YAML block '{id}' category '{category}' must contain a mapping of properties.");
                 }

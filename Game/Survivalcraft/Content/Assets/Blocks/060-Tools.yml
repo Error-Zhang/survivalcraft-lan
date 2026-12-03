@@ -192,6 +192,78 @@ base:stone_axe:
     # 开始腐坏所需的时间间隔。
     DefaultRotPeriod: ''
 
+  Recipes:
+    # 石斧
+    craft_stone_axe_from_cobblestone:
+      # 产物的数据值，省略时使用方块的基本状态。
+      # ResultData: 0
+      # 单次产出数量，默认 1。
+      ResultCount: 1
+      # 最低热量要求，默认 0。
+      RequiredHeatLevel: 0
+      # 最低玩家等级，省略时使用 1。
+      # RequiredPlayerLevel: 1
+      # 配方描述，默认使用方块的第 0 条本地化描述。
+      Description: '[0]'
+      # 返还物品的 C# 方块类名，可附加数据值。
+      # Remains: EmptyBucketBlock
+      # 返还物品数量，默认 1。
+      # RemainsCount: 1
+      # 每行表示一排原料格，空格写 null。
+      Ingredients:
+        - [cobblestone]
+        - [stick]
+        - [stick]
+      # 旧配方的分组、顺序和符号，供 .cr 补丁匹配。
+      Legacy:
+        Order: '080-StoneTools/010'
+        Symbols: ba
+    # 石斧
+    craft_stone_axe_from_stonechunk:
+      Ingredients:
+        - [stonechunk]
+        - [stick]
+        - [stick]
+      Legacy:
+        Order: '080-StoneTools/020'
+        Symbols: ba
+    # 石斧
+    craft_stone_axe_from_cobblestone_2:
+      Ingredients:
+        - [cobblestone, cobblestone, cobblestone]
+        - [null, stick]
+        - [null, stick]
+      Legacy:
+        Order: '080-StoneTools/030'
+        Symbols: ba
+    # 石斧
+    craft_stone_axe_from_stonechunk_2:
+      Ingredients:
+        - [stonechunk, stonechunk, stonechunk]
+        - [null, stick]
+        - [null, stick]
+      Legacy:
+        Order: '080-StoneTools/040'
+        Symbols: ba
+    # 石斧
+    craft_stone_axe_from_cobblestone_3:
+      Ingredients:
+        - [cobblestone, cobblestone]
+        - [cobblestone, stick]
+        - [null, stick]
+      Legacy:
+        Order: '080-StoneTools/050'
+        Symbols: ba
+    # 石斧
+    craft_stone_axe_from_stonechunk_3:
+      Ingredients:
+        - [stonechunk, stonechunk]
+        - [stonechunk, stick]
+        - [null, stick]
+      Legacy:
+        Order: '080-StoneTools/060'
+        Symbols: ba
+
 # 铜斧
 base:copper_axe:
   ClassName: CopperAxeBlock
@@ -236,6 +308,18 @@ base:copper_axe:
     DefaultMeleePower: 6
     DefaultMeleeHitProbability: 0.5
     ProjectileSpeed: 0
+
+  Recipes:
+    # 铜斧
+    craft_copper_axe:
+      RequiredPlayerLevel: 2
+      Ingredients:
+        - [copperingot, copperingot]
+        - [copperingot, stick]
+        - [null, stick]
+      Legacy:
+        Order: '090-CopperTools/030'
+        Symbols: ba
 
 # 铁斧
 base:iron_axe:
@@ -282,6 +366,18 @@ base:iron_axe:
     DefaultMeleeHitProbability: 0.5
     ProjectileSpeed: 0
 
+  Recipes:
+    # 铁斧
+    craft_iron_axe:
+      RequiredPlayerLevel: 3
+      Ingredients:
+        - [ironingot, ironingot]
+        - [ironingot, stick]
+        - [null, stick]
+      Legacy:
+        Order: '100-IronTools/030'
+        Symbols: ba
+
 # 钻石斧
 base:diamond_axe:
   ClassName: DiamondAxeBlock
@@ -326,6 +422,17 @@ base:diamond_axe:
     DefaultMeleePower: 8
     DefaultMeleeHitProbability: 0.5
     ProjectileSpeed: 0
+
+  Recipes:
+    # 钻石斧
+    craft_diamond_axe:
+      RequiredPlayerLevel: 4
+      Ingredients:
+        - [null, diamond]
+        - [diamond, ironaxe, diamond]
+      Legacy:
+        Order: '110-DiamondTools/030'
+        Symbols: ba
 
 # 铜铲
 base:copper_shovel:
@@ -372,6 +479,18 @@ base:copper_shovel:
     DefaultMeleePower: 1.5
     ProjectileSpeed: 0
 
+  Recipes:
+    # 铜铲
+    craft_copper_shovel:
+      RequiredPlayerLevel: 2
+      Ingredients:
+        - [copperingot]
+        - [stick]
+        - [stick]
+      Legacy:
+        Order: '090-CopperTools/010'
+        Symbols: ba
+
 # 铁铲
 base:iron_shovel:
   ClassName: IronShovelBlock
@@ -416,6 +535,18 @@ base:iron_shovel:
   Combat:
     DefaultMeleePower: 1.5
     ProjectileSpeed: 0
+
+  Recipes:
+    # 铁铲
+    craft_iron_shovel:
+      RequiredPlayerLevel: 3
+      Ingredients:
+        - [ironingot]
+        - [stick]
+        - [stick]
+      Legacy:
+        Order: '100-IronTools/010'
+        Symbols: ba
 
 # 钻石铲
 base:diamond_shovel:
@@ -462,6 +593,17 @@ base:diamond_shovel:
     DefaultMeleePower: 1.5
     ProjectileSpeed: 0
 
+  Recipes:
+    # 钻石铲
+    craft_diamond_shovel:
+      RequiredPlayerLevel: 4
+      Ingredients:
+        - [null, diamond]
+        - [diamond, ironshovel, diamond]
+      Legacy:
+        Order: '110-DiamondTools/010'
+        Symbols: ba
+
 # 铜镐
 base:copper_pickaxe:
   ClassName: CopperPickaxeBlock
@@ -505,6 +647,18 @@ base:copper_pickaxe:
   Combat:
     DefaultMeleePower: 1.5
     ProjectileSpeed: 0
+
+  Recipes:
+    # 铜镐
+    craft_copper_pickaxe:
+      RequiredPlayerLevel: 2
+      Ingredients:
+        - [copperingot, copperingot, copperingot]
+        - [null, stick]
+        - [null, stick]
+      Legacy:
+        Order: '090-CopperTools/020'
+        Symbols: ba
 
 # 铁镐
 base:iron_pickaxe:
@@ -550,6 +704,18 @@ base:iron_pickaxe:
     DefaultMeleePower: 1.5
     ProjectileSpeed: 0
 
+  Recipes:
+    # 铁镐
+    craft_iron_pickaxe:
+      RequiredPlayerLevel: 3
+      Ingredients:
+        - [ironingot, ironingot, ironingot]
+        - [null, stick]
+        - [null, stick]
+      Legacy:
+        Order: '100-IronTools/020'
+        Symbols: ba
+
 # 钻石镐
 base:diamond_pickaxe:
   ClassName: DiamondPickaxeBlock
@@ -593,6 +759,17 @@ base:diamond_pickaxe:
   Combat:
     DefaultMeleePower: 1.5
     ProjectileSpeed: 0
+
+  Recipes:
+    # 钻石镐
+    craft_diamond_pickaxe:
+      RequiredPlayerLevel: 4
+      Ingredients:
+        - [null, diamond]
+        - [diamond, ironpickaxe, diamond]
+      Legacy:
+        Order: '110-DiamondTools/020'
+        Symbols: ba
 
 # 木耙
 base:wooden_rake:
@@ -639,6 +816,17 @@ base:wooden_rake:
     DefaultMeleePower: 1.5
     ProjectileSpeed: 0
 
+  Recipes:
+    # 木耙
+    craft_wooden_rake:
+      Ingredients:
+        - [planks, null, planks]
+        - [null, stick]
+        - [null, stick]
+      Legacy:
+        Order: '070-WoodenTools/010'
+        Symbols: ba
+
 # 铜耙
 base:copper_rake:
   ClassName: CopperRakeBlock
@@ -683,6 +871,18 @@ base:copper_rake:
   Combat:
     DefaultMeleePower: 1.5
     ProjectileSpeed: 0
+
+  Recipes:
+    # 铜耙
+    craft_copper_rake:
+      RequiredPlayerLevel: 2
+      Ingredients:
+        - [copperingot, null, copperingot]
+        - [null, stick]
+        - [null, stick]
+      Legacy:
+        Order: '090-CopperTools/040'
+        Symbols: ba
 
 # 铁耙
 base:iron_rake:
@@ -729,6 +929,18 @@ base:iron_rake:
     DefaultMeleePower: 1.5
     ProjectileSpeed: 0
 
+  Recipes:
+    # 铁耙
+    craft_iron_rake:
+      RequiredPlayerLevel: 3
+      Ingredients:
+        - [ironingot, null, ironingot]
+        - [null, stick]
+        - [null, stick]
+      Legacy:
+        Order: '100-IronTools/040'
+        Symbols: ba
+
 # 钻石钉耙
 base:diamond_rake:
   ClassName: DiamondRakeBlock
@@ -774,6 +986,17 @@ base:diamond_rake:
     DefaultMeleePower: 1.5
     ProjectileSpeed: 0
 
+  Recipes:
+    # 钻石钉耙
+    craft_diamond_rake:
+      RequiredPlayerLevel: 4
+      Ingredients:
+        - [null, diamond]
+        - [diamond, ironrake, diamond]
+      Legacy:
+        Order: '110-DiamondTools/040'
+        Symbols: ba
+
 # 桶
 base:empty_bucket:
   ClassName: EmptyBucketBlock
@@ -811,6 +1034,65 @@ base:empty_bucket:
 
   Combat:
     ProjectileSpeed: 0
+
+  Recipes:
+    # 桶
+    craft_empty_bucket_from_waterbucket:
+      Description: '[1]'
+      Ingredients:
+        - [waterbucket]
+      Legacy:
+        Order: '050-Dismantling/100'
+    # 桶
+    craft_empty_bucket_from_paintstripperbucket:
+      Description: '[1]'
+      Ingredients:
+        - [paintstripperbucket]
+      Legacy:
+        Order: '050-Dismantling/110'
+    # 桶
+    craft_empty_bucket_from_paintbucket:
+      Description: '[1]'
+      Ingredients:
+        - [paintbucket]
+      Legacy:
+        Order: '050-Dismantling/120'
+    # 桶
+    craft_empty_bucket_from_milkbucket:
+      Description: '[1]'
+      Ingredients:
+        - [milkbucket]
+      Legacy:
+        Order: '050-Dismantling/130'
+    # 桶
+    craft_empty_bucket_from_rottenmilkbucket:
+      Description: '[1]'
+      Ingredients:
+        - [rottenmilkbucket]
+      Legacy:
+        Order: '050-Dismantling/140'
+    # 桶
+    craft_empty_bucket_from_pumpkinsoupbucket:
+      Description: '[1]'
+      Ingredients:
+        - [pumpkinsoupbucket]
+      Legacy:
+        Order: '050-Dismantling/150'
+    # 桶
+    craft_empty_bucket_from_rottenpumpkinsoupbucket:
+      Description: '[1]'
+      Ingredients:
+        - [rottenpumpkinsoupbucket]
+      Legacy:
+        Order: '050-Dismantling/160'
+    # 桶
+    craft_empty_bucket_from_copperingot:
+      RequiredPlayerLevel: 2
+      Ingredients:
+        - [copperingot, null, copperingot]
+        - [null, copperingot]
+      Legacy:
+        Order: '120-OtherTools/010'
 
 # 水桶
 base:water_bucket:
@@ -927,6 +1209,15 @@ base:paint_stripper_bucket:
   Combat:
     ProjectileSpeed: 0
 
+  Recipes:
+    # 脱漆剂桶
+    craft_paint_stripper_bucket:
+      RequiredHeatLevel: 1
+      Ingredients:
+        - [waterbucket, saltpeterchunk]
+      Legacy:
+        Order: '020-Pigments/030'
+
 # 油漆桶
 base:paint_bucket:
   ClassName: PaintBucketBlock
@@ -966,6 +1257,15 @@ base:paint_bucket:
   Combat:
     ProjectileSpeed: 0
 
+  Recipes:
+    # 油漆桶
+    craft_paint_bucket:
+      RequiredHeatLevel: 1
+      Ingredients:
+        - [waterbucket, pigment]
+      Legacy:
+        Order: '020-Pigments/020'
+
 # 火柴
 base:match:
   ClassName: MatchBlock
@@ -1002,6 +1302,17 @@ base:match:
 
   Combat:
     ProjectileSpeed: 0
+
+  Recipes:
+    # 火柴
+    craft_match:
+      ResultCount: 4
+      Ingredients:
+        - [sulphurchunk]
+        - [stick]
+      Legacy:
+        Order: '140-Explosives/010'
+        Symbols: ba
 
 # 指南针
 base:compass:
@@ -1042,6 +1353,17 @@ base:compass:
 
   Combat:
     ProjectileSpeed: 0
+
+  Recipes:
+    # 指南针
+    craft_compass:
+      RequiredPlayerLevel: 4
+      Ingredients:
+        - [null, copperingot, null]
+        - [copperingot, diamond, copperingot]
+        - [null, copperingot, null]
+      Legacy:
+        Order: '120-OtherTools/030'
 
 # 温度计
 base:thermometer:
@@ -1090,6 +1412,18 @@ base:thermometer:
   Explosion:
     ExplosionResilience: 1
 
+  Recipes:
+    # 温度计
+    craft_thermometer:
+      RequiredPlayerLevel: 3
+      Ingredients:
+        - [null, malachitechunk, null]
+        - [ironingot, malachitechunk, ironingot]
+        - [null, malachitechunk, null]
+      Legacy:
+        Order: '120-OtherTools/040'
+        Symbols: ba
+
 # 湿度计
 base:hygrometer:
   ClassName: HygrometerBlock
@@ -1137,6 +1471,17 @@ base:hygrometer:
   Explosion:
     ExplosionResilience: 1
 
+  Recipes:
+    # 湿度计
+    craft_hygrometer:
+      RequiredPlayerLevel: 3
+      Ingredients:
+        - [null, ironingot, null]
+        - [malachitechunk, malachitechunk, malachitechunk]
+        - [null, ironingot, null]
+      Legacy:
+        Order: '120-OtherTools/050'
+
 # 铁锤
 base:iron_hammer:
   ClassName: IronHammerBlock
@@ -1182,6 +1527,18 @@ base:iron_hammer:
     DefaultMeleePower: 1.5
     ProjectileSpeed: 0
 
+  Recipes:
+    # 铁锤
+    craft_iron_hammer:
+      RequiredPlayerLevel: 3
+      Ingredients:
+        - [ironingot, ironingot, ironingot]
+        - [ironingot, stick, ironingot]
+        - [null, stick]
+      Legacy:
+        Order: '100-IronTools/050'
+        Symbols: ba
+
 # 口哨
 base:whistle:
   ClassName: WhistleBlock
@@ -1223,3 +1580,12 @@ base:whistle:
 
   Combat:
     ProjectileSpeed: 0
+
+  Recipes:
+    # 口哨
+    craft_whistle:
+      Ingredients:
+        - [ironingot, ironingot]
+        - [ironingot]
+      Legacy:
+        Order: '150-Items/470'

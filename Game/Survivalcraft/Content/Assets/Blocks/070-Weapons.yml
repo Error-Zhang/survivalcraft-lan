@@ -192,6 +192,33 @@ base:wooden_club:
     # 开始腐坏所需的时间间隔。
     DefaultRotPeriod: ''
 
+  Recipes:
+    # 木棍棒
+    craft_wooden_club:
+      # 产物的数据值，省略时使用方块的基本状态。
+      # ResultData: 0
+      # 单次产出数量，默认 1。
+      ResultCount: 1
+      # 最低热量要求，默认 0。
+      RequiredHeatLevel: 0
+      # 最低玩家等级，省略时使用 1。
+      # RequiredPlayerLevel: 1
+      # 配方描述，默认使用方块的第 0 条本地化描述。
+      Description: '[0]'
+      # 返还物品的 C# 方块类名，可附加数据值。
+      # Remains: EmptyBucketBlock
+      # 返还物品数量，默认 1。
+      # RemainsCount: 1
+      # 每行表示一排原料格，空格写 null。
+      Ingredients:
+        - [planks]
+        - [planks]
+        - [stick]
+      # 旧配方的分组、顺序和符号，供 .cr 补丁匹配。
+      Legacy:
+        Order: '130-Weapons/020'
+        Symbols: ba
+
 # 狼牙棒
 base:stone_club:
   ClassName: StoneClubBlock
@@ -233,6 +260,26 @@ base:stone_club:
     DefaultMeleePower: 4
     DefaultMeleeHitProbability: 0.7
     ProjectileSpeed: 0
+
+  Recipes:
+    # 狼牙棒
+    craft_stone_club_from_cobblestone:
+      Ingredients:
+        - [cobblestone]
+        - [cobblestone]
+        - [stick]
+      Legacy:
+        Order: '130-Weapons/030'
+        Symbols: ba
+    # 狼牙棒
+    craft_stone_club_from_stonechunk:
+      Ingredients:
+        - [stonechunk]
+        - [stonechunk]
+        - [stick]
+      Legacy:
+        Order: '130-Weapons/040'
+        Symbols: ba
 
 # 木矛
 base:wooden_spear:
@@ -283,6 +330,17 @@ base:wooden_spear:
     ProjectileDamping: 0.9
     ProjectileTipOffset: 0.3
 
+  Recipes:
+    # 木矛
+    craft_wooden_spear:
+      Ingredients:
+        - [null, planks]
+        - [planks, stick, planks]
+        - [null, stick]
+      Legacy:
+        Order: '130-Weapons/010'
+        Symbols: ba
+
 # 石矛
 base:stone_spear:
   ClassName: StoneSpearBlock
@@ -331,6 +389,26 @@ base:stone_spear:
     ProjectileSpeed: 14
     ProjectileDamping: 0.9
     ProjectileTipOffset: 0.3
+
+  Recipes:
+    # 石矛
+    craft_stone_spear_from_cobblestone:
+      Ingredients:
+        - [null, cobblestone]
+        - [cobblestone, stick, cobblestone]
+        - [null, stick]
+      Legacy:
+        Order: '130-Weapons/050'
+        Symbols: ba
+    # 石矛
+    craft_stone_spear_from_stonechunk:
+      Ingredients:
+        - [null, stonechunk]
+        - [stonechunk, stick, stonechunk]
+        - [null, stick]
+      Legacy:
+        Order: '130-Weapons/060'
+        Symbols: ba
 
 # 铜矛
 base:copper_spear:
@@ -381,6 +459,18 @@ base:copper_spear:
     ProjectileDamping: 0.9
     ProjectileTipOffset: 0.3
 
+  Recipes:
+    # 铜矛
+    craft_copper_spear:
+      RequiredPlayerLevel: 2
+      Ingredients:
+        - [null, copperingot]
+        - [copperingot, stick, copperingot]
+        - [null, stick]
+      Legacy:
+        Order: '130-Weapons/070'
+        Symbols: ba
+
 # 铁矛
 base:iron_spear:
   ClassName: IronSpearBlock
@@ -429,6 +519,18 @@ base:iron_spear:
     ProjectileSpeed: 14
     ProjectileDamping: 0.9
     ProjectileTipOffset: 0.3
+
+  Recipes:
+    # 铁矛
+    craft_iron_spear:
+      RequiredPlayerLevel: 3
+      Ingredients:
+        - [null, ironingot]
+        - [ironingot, stick, ironingot]
+        - [null, stick]
+      Legacy:
+        Order: '130-Weapons/090'
+        Symbols: ba
 
 # 钻石矛
 base:diamond_spear:
@@ -479,6 +581,17 @@ base:diamond_spear:
     ProjectileDamping: 0.9
     ProjectileTipOffset: 0.3
 
+  Recipes:
+    # 钻石矛
+    craft_diamond_spear:
+      RequiredPlayerLevel: 4
+      Ingredients:
+        - [null, diamond]
+        - [diamond, ironspear, diamond]
+      Legacy:
+        Order: '130-Weapons/110'
+        Symbols: ba
+
 # 铜刀
 base:copper_machete:
   ClassName: CopperMacheteBlock
@@ -520,6 +633,18 @@ base:copper_machete:
     DefaultMeleePower: 5
     DefaultMeleeHitProbability: 0.8
     ProjectileSpeed: 0
+
+  Recipes:
+    # 铜刀
+    craft_copper_machete:
+      RequiredPlayerLevel: 2
+      Ingredients:
+        - [copperingot]
+        - [copperingot]
+        - [stick]
+      Legacy:
+        Order: '130-Weapons/080'
+        Symbols: ba
 
 # 铁刀
 base:iron_machete:
@@ -563,6 +688,18 @@ base:iron_machete:
     DefaultMeleeHitProbability: 0.8
     ProjectileSpeed: 0
 
+  Recipes:
+    # 铁刀
+    craft_iron_machete:
+      RequiredPlayerLevel: 3
+      Ingredients:
+        - [ironingot]
+        - [ironingot]
+        - [stick]
+      Legacy:
+        Order: '130-Weapons/100'
+        Symbols: ba
+
 # 钻石刀
 base:diamond_machete:
   ClassName: DiamondMacheteBlock
@@ -604,6 +741,17 @@ base:diamond_machete:
     DefaultMeleePower: 7
     DefaultMeleeHitProbability: 0.8
     ProjectileSpeed: 0
+
+  Recipes:
+    # 钻石刀
+    craft_diamond_machete:
+      RequiredPlayerLevel: 4
+      Ingredients:
+        - [null, diamond]
+        - [diamond, ironmachete, diamond]
+      Legacy:
+        Order: '130-Weapons/120'
+        Symbols: ba
 
 # 弓
 base:bow:
@@ -650,6 +798,16 @@ base:bow:
     IsAimable: true
     ProjectileSpeed: 0
 
+  Recipes:
+    # 弓
+    craft_bow:
+      Ingredients:
+        - [null, stick, string]
+        - [stick, null, string]
+        - [null, stick, string]
+      Legacy:
+        Order: '130-Weapons/130'
+
 # 弩
 base:crossbow:
   ClassName: CrossbowBlock
@@ -695,6 +853,18 @@ base:crossbow:
     IsAimable: true
     ProjectileSpeed: 0
 
+  Recipes:
+    # 弩
+    craft_crossbow:
+      RequiredPlayerLevel: 3
+      Ingredients:
+        - [null, rod]
+        - [rod, string, planks]
+        - [null, rod]
+      Legacy:
+        Order: '130-Weapons/140'
+        Symbols: acb
+
 # 火枪
 base:musket:
   ClassName: MusketBlock
@@ -739,6 +909,17 @@ base:musket:
     IsAimable: true
     ProjectileSpeed: 0
 
+  Recipes:
+    # 火枪
+    craft_musket:
+      RequiredPlayerLevel: 3
+      Ingredients:
+        - [rod, ironblock, planks]
+        - [null, ironblock, planks]
+      Legacy:
+        Order: '130-Weapons/150'
+        Symbols: cba
+
 # 箭
 base:arrow:
   ClassName: ArrowBlock
@@ -782,6 +963,95 @@ base:arrow:
     ProjectileDamping: 0.9
     ProjectileTipOffset: 0.3
 
+  Recipes:
+    # 箭
+    craft_arrow_0:
+      ResultData: 0
+      ResultCount: 4
+      Ingredients:
+        - [stick]
+        - [feather]
+      Legacy:
+        Order: '130-Weapons/160'
+        Symbols: bc
+    # 箭
+    craft_arrow_1:
+      ResultData: 1
+      ResultCount: 4
+      Ingredients:
+        - [stonechunk]
+        - [stick]
+        - [feather]
+      Legacy:
+        Order: '130-Weapons/170'
+    # 箭
+    craft_arrow_2:
+      ResultData: 2
+      ResultCount: 4
+      RequiredPlayerLevel: 3
+      Ingredients:
+        - [ironingot]
+        - [stick]
+        - [feather]
+      Legacy:
+        Order: '130-Weapons/180'
+    # 箭
+    craft_arrow_3:
+      ResultData: 3
+      RequiredPlayerLevel: 4
+      Ingredients:
+        - [diamond]
+        - ['arrow:2']
+      Legacy:
+        Order: '130-Weapons/190'
+    # 箭
+    craft_arrow_4:
+      ResultData: 4
+      Ingredients:
+        - [sulphurchunk]
+        - ['arrow:0']
+      Legacy:
+        Order: '130-Weapons/200'
+    # 箭
+    craft_arrow_5:
+      ResultData: 5
+      ResultCount: 2
+      RequiredPlayerLevel: 3
+      Ingredients:
+        - [rod]
+        - [feather]
+      Legacy:
+        Order: '130-Weapons/210'
+    # 箭
+    craft_arrow_6:
+      ResultData: 6
+      RequiredPlayerLevel: 4
+      Ingredients:
+        - [diamond]
+        - ['arrow:5']
+      Legacy:
+        Order: '130-Weapons/220'
+    # 箭
+    craft_arrow_7:
+      ResultData: 7
+      RequiredPlayerLevel: 3
+      Ingredients:
+        - [gunpowder]
+        - ['arrow:5']
+      Legacy:
+        Order: '130-Weapons/230'
+    # 箭
+    craft_arrow_8:
+      ResultData: 8
+      ResultCount: 4
+      RequiredPlayerLevel: 2
+      Ingredients:
+        - [copperingot]
+        - [stick]
+        - [feather]
+      Legacy:
+        Order: '130-Weapons/240'
+
 # 子弹
 base:bullet:
   ClassName: BulletBlock
@@ -821,6 +1091,45 @@ base:bullet:
   Combat:
     ProjectileSpeed: 0
     ProjectileDamping: 0.95
+
+  Recipes:
+    # 子弹
+    craft_bullet_0:
+      ResultData: 0
+      ResultCount: 8
+      RequiredPlayerLevel: 3
+      Ingredients:
+        - [rod]
+      Legacy:
+        Order: '130-Weapons/250'
+    # 子弹
+    craft_bullet_1_from_bullet_0:
+      ResultData: 1
+      ResultCount: 4
+      RequiredPlayerLevel: 3
+      Ingredients:
+        - ['bullet:0', 'bullet:0']
+        - ['bullet:0', 'bullet:0']
+      Legacy:
+        Order: '130-Weapons/260'
+    # 子弹
+    craft_bullet_1_from_bullet_2:
+      ResultData: 1
+      RequiredPlayerLevel: 3
+      Description: '[1]'
+      Ingredients:
+        - ['bullet:2', 'bullet:2']
+        - ['bullet:2', 'bullet:2']
+      Legacy:
+        Order: '130-Weapons/270'
+    # 子弹
+    craft_bullet_2:
+      ResultData: 2
+      ResultCount: 4
+      Ingredients:
+        - ['bullet:1']
+      Legacy:
+        Order: '130-Weapons/280'
 
 # 炸弹
 base:bomb:
@@ -866,6 +1175,18 @@ base:bomb:
   Explosion:
     DefaultExplosionPressure: 60
 
+  Recipes:
+    # 炸弹
+    craft_bomb:
+      ResultCount: 6
+      RequiredPlayerLevel: 3
+      Ingredients:
+        - [null, ironingot]
+        - [ironingot, gunpowder, ironingot]
+        - [null, ironingot]
+      Legacy:
+        Order: '130-Weapons/290'
+
 # 燃烧弹
 base:incendiary_bomb:
   ClassName: IncendiaryBombBlock
@@ -910,3 +1231,12 @@ base:incendiary_bomb:
   Explosion:
     DefaultExplosionPressure: 50
     DefaultExplosionIncendiary: true
+
+  Recipes:
+    # 燃烧弹
+    craft_incendiary_bomb:
+      RequiredPlayerLevel: 3
+      Ingredients:
+        - [bomb, sulphurchunk]
+      Legacy:
+        Order: '130-Weapons/300'

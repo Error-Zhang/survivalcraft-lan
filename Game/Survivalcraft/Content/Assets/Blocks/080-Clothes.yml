@@ -191,3 +191,322 @@ base:clothing:
     FoodType: ''
     # 开始腐坏所需的时间间隔。
     DefaultRotPeriod: ''
+
+  Recipes:
+    # 软呢帽
+    craft_clothing_30:
+      # 产物的数据值，省略时使用方块的基本状态。
+      ResultData: 30
+      # 单次产出数量，默认 1。
+      ResultCount: 1
+      # 最低热量要求，默认 0。
+      RequiredHeatLevel: 0
+      # 最低玩家等级，省略时使用 1。
+      # RequiredPlayerLevel: 1
+      # 配方描述，默认使用方块的第 0 条本地化描述。
+      Description: '[0]'
+      # 返还物品的 C# 方块类名，可附加数据值。
+      # Remains: EmptyBucketBlock
+      # 返还物品数量，默认 1。
+      # RemainsCount: 1
+      # 每行表示一排原料格，空格写 null。
+      Ingredients:
+        - [null, canvas]
+        - [canvas, canvas, canvas]
+      # 旧配方的分组、顺序和符号，供 .cr 补丁匹配。
+      Legacy:
+        Order: '170-Clothes/010'
+    # 衬衫
+    craft_clothing_13:
+      ResultData: 13
+      Ingredients:
+        - [canvas, canvas, canvas]
+        - [canvas, canvas, canvas]
+      Legacy:
+        Order: '170-Clothes/020'
+    # T恤
+    craft_clothing_14:
+      ResultData: 14
+      Ingredients:
+        - [canvas, canvas, canvas]
+        - [null, canvas]
+      Legacy:
+        Order: '170-Clothes/030'
+    # 背心
+    craft_clothing_15:
+      ResultData: 15
+      Ingredients:
+        - [canvas]
+        - [canvas]
+        - [canvas]
+      Legacy:
+        Order: '170-Clothes/040'
+    # 毛衣
+    craft_clothing_24:
+      ResultData: 24
+      Ingredients:
+        - [canvas, canvas]
+        - [canvas, canvas]
+        - [canvas, canvas]
+      Legacy:
+        Order: '170-Clothes/050'
+    # 秋裤
+    craft_clothing_25:
+      ResultData: 25
+      Ingredients:
+        - [canvas, canvas]
+        - [canvas, canvas]
+        - [string, string]
+      Legacy:
+        Order: '170-Clothes/060'
+    # 裤子
+    craft_clothing_16:
+      ResultData: 16
+      Ingredients:
+        - [string, string]
+        - [canvas, canvas]
+        - [canvas, canvas]
+      Legacy:
+        Order: '170-Clothes/070'
+        Symbols: ba
+    # 短裤
+    craft_clothing_17:
+      ResultData: 17
+      Ingredients:
+        - [string, string]
+        - [canvas, canvas]
+      Legacy:
+        Order: '170-Clothes/080'
+        Symbols: ba
+    # 袜子
+    craft_clothing_26:
+      ResultData: 26
+      Ingredients:
+        - [canvas, canvas]
+      Legacy:
+        Order: '170-Clothes/090'
+    # 牛仔帽
+    craft_clothing_31:
+      ResultData: 31
+      Ingredients:
+        - [null, leather]
+        - [leather, leather, leather]
+      Legacy:
+        Order: '170-Clothes/100'
+    # 皮帽
+    craft_clothing_11:
+      ResultData: 11
+      Ingredients:
+        - [null, leather]
+        - [leather, null, leather]
+      Legacy:
+        Order: '170-Clothes/110'
+    # 皮背心
+    craft_clothing_5:
+      ResultData: 5
+      Ingredients:
+        - [leather]
+        - [leather]
+        - [leather]
+      Legacy:
+        Order: '170-Clothes/120'
+    # 皮裤
+    craft_clothing_12:
+      ResultData: 12
+      Ingredients:
+        - [string, string]
+        - [leather, leather]
+        - [leather, leather]
+      Legacy:
+        Order: '170-Clothes/130'
+        Symbols: ba
+    # 皮靴
+    craft_clothing_8:
+      ResultData: 8
+      Ingredients:
+        - [leather, leather]
+        - [planks, planks]
+      Legacy:
+        Order: '170-Clothes/140'
+    # 皮凉鞋
+    craft_clothing_29:
+      ResultData: 29
+      Ingredients:
+        - [leather]
+        - [planks, planks]
+      Legacy:
+        Order: '170-Clothes/150'
+    # 策马靴
+    craft_clothing_27:
+      ResultData: 27
+      Ingredients:
+        - [leather, leather]
+        - [leather, leather]
+        - [planks, planks]
+      Legacy:
+        Order: '170-Clothes/160'
+    # 毛皮帽
+    craft_clothing_18:
+      ResultData: 18
+      Ingredients:
+        - [null, fur]
+        - [fur, null, fur]
+      Legacy:
+        Order: '170-Clothes/170'
+    # 毛皮大衣
+    craft_clothing_6:
+      ResultData: 6
+      Ingredients:
+        - [fur, fur]
+        - [fur, fur]
+        - [fur, fur]
+      Legacy:
+        Order: '170-Clothes/180'
+    # 毛皮裤
+    craft_clothing_7:
+      ResultData: 7
+      Ingredients:
+        - [fur, null, fur]
+        - [fur, null, fur]
+      Legacy:
+        Order: '170-Clothes/190'
+    # 木胸甲
+    craft_clothing_23:
+      ResultData: 23
+      Ingredients:
+        - [stick, string, stick]
+        - [stick, string, stick]
+      Legacy:
+        Order: '170-Clothes/200'
+    # 木护腿
+    craft_clothing_28:
+      ResultData: 28
+      Ingredients:
+        - [stick, stick]
+        - [string, string]
+        - [stick, stick]
+      Legacy:
+        Order: '170-Clothes/210'
+    # 锁子甲
+    craft_clothing_2:
+      ResultData: 2
+      Ingredients:
+        - [ironingot, null, ironingot]
+        - [null, ironingot]
+        - [ironingot, null, ironingot]
+      Legacy:
+        Order: '170-Clothes/220'
+    # 铜头盔
+    craft_clothing_33:
+      ResultData: 33
+      RequiredPlayerLevel: 2
+      Ingredients:
+        - [null, copperingot]
+        - [copperingot, 'clothing:11', copperingot]
+      Legacy:
+        Order: '170-Clothes/230'
+    # 铜胸甲
+    craft_clothing_34:
+      ResultData: 34
+      RequiredPlayerLevel: 2
+      Ingredients:
+        - [null, copperingot]
+        - [copperingot, 'clothing:5', copperingot]
+        - [null, copperingot]
+      Legacy:
+        Order: '170-Clothes/240'
+    # 铜护腿
+    craft_clothing_35:
+      ResultData: 35
+      RequiredPlayerLevel: 2
+      Ingredients:
+        - [null, copperingot]
+        - [copperingot, 'clothing:7', copperingot]
+        - [null, copperingot]
+      Legacy:
+        Order: '170-Clothes/250'
+    # 铜靴
+    craft_clothing_36:
+      ResultData: 36
+      RequiredPlayerLevel: 2
+      Ingredients:
+        - [null, copperingot]
+        - [copperingot, 'clothing:8', copperingot]
+      Legacy:
+        Order: '170-Clothes/260'
+    # 铁盔
+    craft_clothing_10:
+      ResultData: 10
+      RequiredPlayerLevel: 3
+      Ingredients:
+        - [null, ironingot]
+        - [ironingot, 'clothing:11', ironingot]
+      Legacy:
+        Order: '170-Clothes/270'
+    # 铁胸甲
+    craft_clothing_3:
+      ResultData: 3
+      RequiredPlayerLevel: 3
+      Ingredients:
+        - [null, ironingot]
+        - [ironingot, 'clothing:5', ironingot]
+        - [null, ironingot]
+      Legacy:
+        Order: '170-Clothes/280'
+    # 铁护腿
+    craft_clothing_4:
+      ResultData: 4
+      RequiredPlayerLevel: 3
+      Ingredients:
+        - [null, ironingot]
+        - [ironingot, 'clothing:7', ironingot]
+        - [null, ironingot]
+      Legacy:
+        Order: '170-Clothes/290'
+    # 铁靴
+    craft_clothing_9:
+      ResultData: 9
+      RequiredPlayerLevel: 3
+      Ingredients:
+        - [null, ironingot]
+        - [ironingot, 'clothing:8', ironingot]
+      Legacy:
+        Order: '170-Clothes/300'
+    # 钻石头盔
+    craft_clothing_21:
+      ResultData: 21
+      RequiredPlayerLevel: 4
+      Ingredients:
+        - [null, diamond]
+        - [diamond, 'clothing:10', diamond]
+      Legacy:
+        Order: '170-Clothes/310'
+    # 钻石胸甲
+    craft_clothing_19:
+      ResultData: 19
+      RequiredPlayerLevel: 4
+      Ingredients:
+        - [null, diamond]
+        - [diamond, 'clothing:3', diamond]
+        - [null, diamond]
+      Legacy:
+        Order: '170-Clothes/320'
+    # 钻石护腿
+    craft_clothing_20:
+      ResultData: 20
+      RequiredPlayerLevel: 4
+      Ingredients:
+        - [null, diamond]
+        - [diamond, 'clothing:4', diamond]
+        - [null, diamond]
+      Legacy:
+        Order: '170-Clothes/330'
+    # 钻石靴
+    craft_clothing_22:
+      ResultData: 22
+      RequiredPlayerLevel: 4
+      Ingredients:
+        - [null, diamond]
+        - [diamond, 'clothing:9', diamond]
+      Legacy:
+        Order: '170-Clothes/340'

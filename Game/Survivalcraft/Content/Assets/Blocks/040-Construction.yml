@@ -192,6 +192,37 @@ base:planks:
     # 开始腐坏所需的时间间隔。
     DefaultRotPeriod: ''
 
+  Recipes:
+    # 木板
+    craft_planks_from_wood:
+      # 产物的数据值，省略时使用方块的基本状态。
+      # ResultData: 0
+      # 单次产出数量，默认 1。
+      ResultCount: 4
+      # 最低热量要求，默认 0。
+      RequiredHeatLevel: 0
+      # 最低玩家等级，省略时使用 1。
+      # RequiredPlayerLevel: 1
+      # 配方描述，默认使用方块的第 0 条本地化描述。
+      Description: '[0]'
+      # 返还物品的 C# 方块类名，可附加数据值。
+      # Remains: EmptyBucketBlock
+      # 返还物品数量，默认 1。
+      # RemainsCount: 1
+      # 每行表示一排原料格，空格写 null。
+      Ingredients:
+        - [wood]
+      # 旧配方的分组、顺序和符号，供 .cr 补丁匹配。
+      Legacy:
+        Order: '040-Materials/010'
+    # 木板
+    craft_planks_from_wickerlamp:
+      Description: '[1]'
+      Ingredients:
+        - [wickerlamp]
+      Legacy:
+        Order: '050-Dismantling/060'
+
 # 圆石
 base:cobblestone:
   ClassName: CobblestoneBlock
@@ -276,6 +307,16 @@ base:stone_brick:
   Explosion:
     ExplosionResilience: 160
 
+  Recipes:
+    # 石砖
+    craft_stone_brick:
+      ResultCount: 4
+      Ingredients:
+        - [cobblestone, cobblestone]
+        - [cobblestone, cobblestone]
+      Legacy:
+        Order: '040-Materials/080'
+
 # 红砖墙
 base:bricks:
   ClassName: BricksBlock
@@ -317,6 +358,16 @@ base:bricks:
 
   Explosion:
     ExplosionResilience: 75
+
+  Recipes:
+    # 红砖墙
+    craft_bricks:
+      ResultCount: 2
+      Ingredients:
+        - [brick, brick]
+        - [brick, brick]
+      Legacy:
+        Order: '040-Materials/070'
 
 # 大理石
 base:marble:
@@ -361,6 +412,15 @@ base:marble:
   Explosion:
     ExplosionResilience: 20
 
+  Recipes:
+    # 大理石
+    smelt_marble:
+      RequiredHeatLevel: 1
+      Ingredients:
+        - [limestone, sand]
+      Legacy:
+        Order: '010-Smelting/040'
+
 # 孔雀石块
 base:malachite:
   ClassName: MalachiteBlock
@@ -403,6 +463,16 @@ base:malachite:
 
   Explosion:
     ExplosionResilience: 20
+
+  Recipes:
+    # 孔雀石块
+    craft_malachite:
+      Ingredients:
+        - [malachitechunk, malachitechunk, malachitechunk]
+        - [malachitechunk, malachitechunk, malachitechunk]
+        - [malachitechunk, malachitechunk, malachitechunk]
+      Legacy:
+        Order: '040-Materials/140'
 
 # 钻石块
 base:diamond:
@@ -451,6 +521,16 @@ base:diamond:
   Explosion:
     ExplosionResilience: 8000
 
+  Recipes:
+    # 钻石块
+    craft_diamond:
+      Ingredients:
+        - [diamond, diamond, diamond]
+        - [diamond, diamond, diamond]
+        - [diamond, diamond, diamond]
+      Legacy:
+        Order: '040-Materials/150'
+
 # 铁块
 base:iron:
   ClassName: IronBlock
@@ -494,6 +574,16 @@ base:iron:
   Explosion:
     ExplosionResilience: 2000
     ExplosionKeepsPickables: true
+
+  Recipes:
+    # 铁块
+    craft_iron:
+      Ingredients:
+        - [ironingot, ironingot, ironingot]
+        - [ironingot, ironingot, ironingot]
+        - [ironingot, ironingot, ironingot]
+      Legacy:
+        Order: '040-Materials/110'
 
 # 铜块
 base:copper:
@@ -539,6 +629,16 @@ base:copper:
     ExplosionResilience: 4000
     ExplosionKeepsPickables: true
 
+  Recipes:
+    # 铜块
+    craft_copper:
+      Ingredients:
+        - [copperingot, copperingot, copperingot]
+        - [copperingot, copperingot, copperingot]
+        - [copperingot, copperingot, copperingot]
+      Legacy:
+        Order: '040-Materials/120'
+
 # 锗块
 base:semiconductor:
   ClassName: SemiconductorBlock
@@ -581,6 +681,16 @@ base:semiconductor:
   Explosion:
     ExplosionResilience: 30
 
+  Recipes:
+    # 锗块
+    craft_semiconductor:
+      Ingredients:
+        - [germaniumchunk, germaniumchunk, germaniumchunk]
+        - [germaniumchunk, germaniumchunk, germaniumchunk]
+        - [germaniumchunk, germaniumchunk, germaniumchunk]
+      Legacy:
+        Order: '040-Materials/130'
+
 # 玻璃
 base:glass:
   ClassName: GlassBlock
@@ -622,6 +732,15 @@ base:glass:
 
   Explosion:
     ExplosionResilience: 2
+
+  Recipes:
+    # 玻璃
+    smelt_glass:
+      RequiredHeatLevel: 1
+      Ingredients:
+        - [sand]
+      Legacy:
+        Order: '010-Smelting/030'
 
 # 玻璃框
 base:framed_glass:
@@ -668,6 +787,15 @@ base:framed_glass:
 
   Explosion:
     ExplosionResilience: 2
+
+  Recipes:
+    # 玻璃框
+    craft_framed_glass:
+      Ingredients:
+        - [stick, glass, stick]
+      Legacy:
+        Order: '040-Materials/090'
+        Symbols: ba
 
 # 窗户
 base:window:
@@ -716,6 +844,17 @@ base:window:
   Explosion:
     ExplosionResilience: 2
 
+  Recipes:
+    # 窗户
+    craft_window:
+      Ingredients:
+        - [null, stick]
+        - [stick, glass, stick]
+        - [null, stick]
+      Legacy:
+        Order: '040-Materials/100'
+        Symbols: ba
+
 # 泥土楼梯
 base:dirt_stairs:
   ClassName: DirtStairsBlock
@@ -760,6 +899,17 @@ base:dirt_stairs:
 
   Explosion:
     ExplosionResilience: 25
+
+  Recipes:
+    # 泥土楼梯
+    craft_dirt_stairs:
+      ResultCount: 6
+      Ingredients:
+        - [dirt]
+        - [dirt, dirt]
+        - [dirt, dirt, dirt]
+      Legacy:
+        Order: '150-Items/120'
 
 # 木楼梯
 base:wooden_stairs:
@@ -811,6 +961,17 @@ base:wooden_stairs:
   Explosion:
     ExplosionResilience: 5
 
+  Recipes:
+    # 木楼梯
+    craft_wooden_stairs:
+      ResultCount: 6
+      Ingredients:
+        - [planks]
+        - [planks, planks]
+        - [planks, planks, planks]
+      Legacy:
+        Order: '150-Items/130'
+
 # 石楼梯
 base:stone_stairs:
   ClassName: StoneStairsBlock
@@ -854,6 +1015,17 @@ base:stone_stairs:
 
   Explosion:
     ExplosionResilience: 40
+
+  Recipes:
+    # 石楼梯
+    craft_stone_stairs:
+      ResultCount: 6
+      Ingredients:
+        - [granite]
+        - [granite, granite]
+        - [granite, granite, granite]
+      Legacy:
+        Order: '150-Items/070'
 
 # 圆石楼梯
 base:cobblestone_stairs:
@@ -899,6 +1071,17 @@ base:cobblestone_stairs:
   Explosion:
     ExplosionResilience: 40
 
+  Recipes:
+    # 圆石楼梯
+    craft_cobblestone_stairs:
+      ResultCount: 6
+      Ingredients:
+        - [cobblestone]
+        - [cobblestone, cobblestone]
+        - [cobblestone, cobblestone, cobblestone]
+      Legacy:
+        Order: '150-Items/080'
+
 # 石砖楼梯
 base:stone_brick_stairs:
   ClassName: StoneBrickStairsBlock
@@ -942,6 +1125,17 @@ base:stone_brick_stairs:
 
   Explosion:
     ExplosionResilience: 40
+
+  Recipes:
+    # 石砖楼梯
+    craft_stone_brick_stairs:
+      ResultCount: 6
+      Ingredients:
+        - [stonebrickblock]
+        - [stonebrickblock, stonebrickblock]
+        - [stonebrickblock, stonebrickblock, stonebrickblock]
+      Legacy:
+        Order: '150-Items/090'
 
 # 红砖楼梯
 base:brick_stairs:
@@ -987,6 +1181,17 @@ base:brick_stairs:
   Explosion:
     ExplosionResilience: 40
 
+  Recipes:
+    # 红砖楼梯
+    craft_brick_stairs:
+      ResultCount: 3
+      Ingredients:
+        - [brick]
+        - [brick, brick]
+        - [brick, brick, brick]
+      Legacy:
+        Order: '150-Items/100'
+
 # 砂岩楼梯
 base:sandstone_stairs:
   ClassName: SandstoneStairsBlock
@@ -1030,6 +1235,17 @@ base:sandstone_stairs:
 
   Explosion:
     ExplosionResilience: 30
+
+  Recipes:
+    # 砂岩楼梯
+    craft_sandstone_stairs:
+      ResultCount: 6
+      Ingredients:
+        - [sandstone]
+        - [sandstone, sandstone]
+        - [sandstone, sandstone, sandstone]
+      Legacy:
+        Order: '150-Items/110'
 
 # 大理石楼梯
 base:marble_stairs:
@@ -1076,6 +1292,17 @@ base:marble_stairs:
   Explosion:
     ExplosionResilience: 5
 
+  Recipes:
+    # 大理石楼梯
+    craft_marble_stairs:
+      ResultCount: 6
+      Ingredients:
+        - [marble]
+        - [marble, marble]
+        - [marble, marble, marble]
+      Legacy:
+        Order: '150-Items/140'
+
 # 玄武岩楼梯
 base:basalt_stairs:
   ClassName: BasaltStairsBlock
@@ -1119,6 +1346,17 @@ base:basalt_stairs:
 
   Explosion:
     ExplosionResilience: 40
+
+  Recipes:
+    # 玄武岩楼梯
+    craft_basalt_stairs:
+      ResultCount: 6
+      Ingredients:
+        - [basalt]
+        - [basalt, basalt]
+        - [basalt, basalt, basalt]
+      Legacy:
+        Order: '150-Items/150'
 
 # 泥土台阶
 base:dirt_slab:
@@ -1164,6 +1402,15 @@ base:dirt_slab:
 
   Explosion:
     ExplosionResilience: 25
+
+  Recipes:
+    # 泥土台阶
+    craft_dirt_slab:
+      ResultCount: 6
+      Ingredients:
+        - [dirt, dirt, dirt]
+      Legacy:
+        Order: '150-Items/160'
 
 # 木台阶
 base:wooden_slab:
@@ -1218,6 +1465,15 @@ base:wooden_slab:
   Explosion:
     ExplosionResilience: 5
 
+  Recipes:
+    # 木台阶
+    craft_wooden_slab:
+      ResultCount: 6
+      Ingredients:
+        - [planks, planks, planks]
+      Legacy:
+        Order: '150-Items/220'
+
 # 石台阶
 base:stone_slab:
   ClassName: StoneSlabBlock
@@ -1261,6 +1517,15 @@ base:stone_slab:
 
   Explosion:
     ExplosionResilience: 40
+
+  Recipes:
+    # 石台阶
+    craft_stone_slab:
+      ResultCount: 6
+      Ingredients:
+        - [granite, granite, granite]
+      Legacy:
+        Order: '150-Items/170'
 
 # 圆石台阶
 base:cobblestone_slab:
@@ -1306,6 +1571,15 @@ base:cobblestone_slab:
   Explosion:
     ExplosionResilience: 40
 
+  Recipes:
+    # 圆石台阶
+    craft_cobblestone_slab:
+      ResultCount: 6
+      Ingredients:
+        - [cobblestone, cobblestone, cobblestone]
+      Legacy:
+        Order: '150-Items/180'
+
 # 石砖台阶
 base:stone_brick_slab:
   ClassName: StoneBrickSlabBlock
@@ -1349,6 +1623,15 @@ base:stone_brick_slab:
 
   Explosion:
     ExplosionResilience: 40
+
+  Recipes:
+    # 石砖台阶
+    craft_stone_brick_slab:
+      ResultCount: 6
+      Ingredients:
+        - [stonebrickblock, stonebrickblock, stonebrickblock]
+      Legacy:
+        Order: '150-Items/190'
 
 # 红砖台阶
 base:brick_slab:
@@ -1394,6 +1677,15 @@ base:brick_slab:
   Explosion:
     ExplosionResilience: 40
 
+  Recipes:
+    # 红砖台阶
+    craft_brick_slab:
+      ResultCount: 3
+      Ingredients:
+        - [brick, brick, brick]
+      Legacy:
+        Order: '150-Items/200'
+
 # 砂岩台阶
 base:sandstone_slab:
   ClassName: SandstoneSlabBlock
@@ -1437,6 +1729,15 @@ base:sandstone_slab:
 
   Explosion:
     ExplosionResilience: 30
+
+  Recipes:
+    # 砂岩台阶
+    craft_sandstone_slab:
+      ResultCount: 6
+      Ingredients:
+        - [sandstone, sandstone, sandstone]
+      Legacy:
+        Order: '150-Items/210'
 
 # 大理石台阶
 base:marble_slab:
@@ -1483,6 +1784,15 @@ base:marble_slab:
   Explosion:
     ExplosionResilience: 5
 
+  Recipes:
+    # 大理石台阶
+    craft_marble_slab:
+      ResultCount: 6
+      Ingredients:
+        - [marble, marble, marble]
+      Legacy:
+        Order: '150-Items/230'
+
 # 玄武岩台阶
 base:basalt_slab:
   ClassName: BasaltSlabBlock
@@ -1526,3 +1836,12 @@ base:basalt_slab:
 
   Explosion:
     ExplosionResilience: 40
+
+  Recipes:
+    # 玄武岩台阶
+    craft_basalt_slab:
+      ResultCount: 6
+      Ingredients:
+        - [basalt, basalt, basalt]
+      Legacy:
+        Order: '150-Items/240'

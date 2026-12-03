@@ -9,6 +9,7 @@ using Engine;
 namespace Game {
     public class SurvivalCraftModEntity : ModEntity {
         public new const string fName = "SurvivalCraftModEntity";
+        private XElement m_builtinCraftingRecipes;
 
         public SurvivalCraftModEntity() {
             List<IContentReader.IContentReader> readers = new();
@@ -82,6 +83,7 @@ namespace Game {
                 throw new InvalidDataException($"No built-in block definitions were found in '{blockDirectory}'.");
             }
 
+            YamlCraftingRecipes craftingRecipes = new();
             foreach (string path in blockFiles) {
                 string assetName = path[assetsPrefix.Length..^extension.Length];
                 string fileName = Path.GetFileName(assetName);
@@ -92,7 +94,7 @@ namespace Game {
 
                 string category = fileName[4..];
                 try {
-                    BlocksManager.LoadYamlBlocksData(ContentManager.Get<string>(assetName, extension), category);
+                    BlocksManager.LoadYamlBlocksData(ContentManager.Get<string>(assetName, extension), category, craftingRecipes, path);
                 }
                 catch (Exception exception) {
                     throw new InvalidDataException($"Failed to load built-in block definitions from '{path}'.", exception);
@@ -100,6 +102,7 @@ namespace Game {
                 ContentManager.Dispose(assetName + extension);
                 BlocksManager.AddCategory(category);
             }
+            m_builtinCraftingRecipes = craftingRecipes.CreateXml();
         }
 
         public override Assembly[] GetAssemblies() => [typeof(BlocksManager).Assembly];
@@ -154,8 +157,10 @@ namespace Game {
 
         public override void LoadCr(ref XElement xElement) {
             LoadingScreen.Info($"[{modInfo?.Name}] {LanguageControl.Get(fName, "3")}");
-            xElement = ContentManager.Get<XElement>("CraftingRecipes");
-            ContentManager.Dispose("CraftingRecipes");
+            if (m_builtinCraftingRecipes == null) {
+                throw new InvalidOperationException("Load built-in block definitions before loading crafting recipes.");
+            }
+            xElement = new XElement(m_builtinCraftingRecipes);
         }
 
         public override void LoadClo(ClothingBlock block, ref XElement xElement) {

@@ -192,6 +192,32 @@ base:flour:
     # 开始腐坏所需的时间间隔。
     DefaultRotPeriod: ''
 
+  Recipes:
+    # 面粉
+    craft_flour:
+      # 产物的数据值，省略时使用方块的基本状态。
+      # ResultData: 0
+      # 单次产出数量，默认 1。
+      ResultCount: 1
+      # 最低热量要求，默认 0。
+      RequiredHeatLevel: 0
+      # 最低玩家等级，省略时使用 1。
+      # RequiredPlayerLevel: 1
+      # 配方描述，默认使用方块的第 0 条本地化描述。
+      Description: '[0]'
+      # 返还物品的 C# 方块类名，可附加数据值。
+      # Remains: EmptyBucketBlock
+      # 返还物品数量，默认 1。
+      # RemainsCount: 1
+      # 每行表示一排原料格，空格写 null。
+      Ingredients:
+        - ['seeds:5', 'seeds:5', 'seeds:5']
+        - ['seeds:5', 'seeds:5', 'seeds:5']
+        - ['seeds:5', 'seeds:5', 'seeds:5']
+      # 旧配方的分组、顺序和符号，供 .cr 补丁匹配。
+      Legacy:
+        Order: '030-Food/010'
+
 # 面团
 base:dough:
   ClassName: DoughBlock
@@ -234,6 +260,17 @@ base:dough:
 
   Food:
     DefaultRotPeriod: 30
+
+  Recipes:
+    # 面团
+    craft_dough_0:
+      ResultData: 0
+      Remains: EmptyBucketBlock
+      RemainsCount: 1
+      Ingredients:
+        - [flour, waterbucket]
+      Legacy:
+        Order: '030-Food/020'
 
 # 发霉的面团
 base:rotten_dough:
@@ -321,6 +358,15 @@ base:bread:
     DefaultNutritionalValue: 0.5
     FoodType: Bread
     DefaultRotPeriod: 200
+
+  Recipes:
+    # 面包
+    craft_bread:
+      RequiredHeatLevel: 1
+      Ingredients:
+        - [dough]
+      Legacy:
+        Order: '030-Food/030'
 
 # 发霉的面包
 base:rotten_bread:
@@ -456,6 +502,15 @@ base:cooked_bird:
     FoodType: Meat
     DefaultRotPeriod: 150
 
+  Recipes:
+    # 熟鸟肉
+    craft_cooked_bird:
+      RequiredHeatLevel: 1
+      Ingredients:
+        - [rawbird]
+      Legacy:
+        Order: '030-Food/040'
+
 # 腐烂的鸟肉
 base:rotten_bird:
   ClassName: RottenBirdBlock
@@ -589,6 +644,15 @@ base:cooked_meat:
     FoodType: Meat
     DefaultRotPeriod: 150
 
+  Recipes:
+    # 熟肉
+    craft_cooked_meat:
+      RequiredHeatLevel: 1
+      Ingredients:
+        - [rawmeat]
+      Legacy:
+        Order: '030-Food/050'
+
 # 腐烂的肉
 base:rotten_meat:
   ClassName: RottenMeatBlock
@@ -721,6 +785,15 @@ base:cooked_fish:
     DefaultNutritionalValue: 0.7
     FoodType: Fish
     DefaultRotPeriod: 150
+
+  Recipes:
+    # 熟鱼
+    craft_cooked_fish:
+      RequiredHeatLevel: 1
+      Ingredients:
+        - [rawfish]
+      Legacy:
+        Order: '030-Food/060'
 
 # 腐烂的鱼
 base:rotten_fish:

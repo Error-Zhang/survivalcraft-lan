@@ -192,6 +192,30 @@ base:wire:
     # 开始腐坏所需的时间间隔。
     DefaultRotPeriod: ''
 
+  Recipes:
+    # 导线
+    craft_wire:
+      # 产物的数据值，省略时使用方块的基本状态。
+      # ResultData: 0
+      # 单次产出数量，默认 1。
+      ResultCount: 16
+      # 最低热量要求，默认 0。
+      RequiredHeatLevel: 0
+      # 最低玩家等级，省略时使用 1。
+      # RequiredPlayerLevel: 1
+      # 配方描述，默认使用方块的第 0 条本地化描述。
+      Description: '[0]'
+      # 返还物品的 C# 方块类名，可附加数据值。
+      # Remains: EmptyBucketBlock
+      # 返还物品数量，默认 1。
+      # RemainsCount: 1
+      # 每行表示一排原料格，空格写 null。
+      Ingredients:
+        - [copperingot]
+      # 旧配方的分组、顺序和符号，供 .cr 补丁匹配。
+      Legacy:
+        Order: '160-Electrics/010'
+
 # 逻辑非门
 base:not_gate:
   ClassName: NotGateBlock
@@ -240,6 +264,17 @@ base:not_gate:
 
   Explosion:
     ExplosionResilience: 5
+
+  Recipes:
+    # 逻辑非门
+    craft_not_gate:
+      ResultCount: 4
+      Ingredients:
+        - [copperingot]
+        - [copperingot, copperingot, copperingot]
+        - [germaniumchunk, germaniumchunk, germaniumchunk]
+      Legacy:
+        Order: '160-Electrics/020'
 
 # 逻辑与门
 base:and_gate:
@@ -290,6 +325,17 @@ base:and_gate:
   Explosion:
     ExplosionResilience: 5
 
+  Recipes:
+    # 逻辑与门
+    craft_and_gate:
+      ResultCount: 4
+      Ingredients:
+        - [copperingot]
+        - [germaniumchunk, copperingot, copperingot]
+        - [germaniumchunk, germaniumchunk, germaniumchunk]
+      Legacy:
+        Order: '160-Electrics/030'
+
 # 逻辑或门
 base:or_gate:
   ClassName: OrGateBlock
@@ -338,6 +384,17 @@ base:or_gate:
 
   Explosion:
     ExplosionResilience: 5
+
+  Recipes:
+    # 逻辑或门
+    craft_or_gate:
+      ResultCount: 4
+      Ingredients:
+        - [copperingot]
+        - [copperingot, germaniumchunk, copperingot]
+        - [germaniumchunk, germaniumchunk, germaniumchunk]
+      Legacy:
+        Order: '160-Electrics/040'
 
 # 逻辑异或门
 base:xor_gate:
@@ -388,6 +445,17 @@ base:xor_gate:
   Explosion:
     ExplosionResilience: 5
 
+  Recipes:
+    # 逻辑异或门
+    craft_xor_gate:
+      ResultCount: 4
+      Ingredients:
+        - [copperingot]
+        - [germaniumchunk, germaniumchunk, copperingot]
+        - [germaniumchunk, germaniumchunk, germaniumchunk]
+      Legacy:
+        Order: '160-Electrics/050'
+
 # 逻辑与非门
 base:nand_gate:
   ClassName: NandGateBlock
@@ -436,6 +504,17 @@ base:nand_gate:
 
   Explosion:
     ExplosionResilience: 5
+
+  Recipes:
+    # 逻辑与非门
+    craft_nand_gate:
+      ResultCount: 4
+      Ingredients:
+        - [copperingot]
+        - [copperingot, germaniumchunk, germaniumchunk]
+        - [copperingot, germaniumchunk, germaniumchunk]
+      Legacy:
+        Order: '160-Electrics/170'
 
 # 逻辑或非门
 base:nor_gate:
@@ -486,6 +565,17 @@ base:nor_gate:
   Explosion:
     ExplosionResilience: 5
 
+  Recipes:
+    # 逻辑或非门
+    craft_nor_gate:
+      ResultCount: 4
+      Ingredients:
+        - [copperingot]
+        - [germaniumchunk, germaniumchunk, germaniumchunk]
+        - [copperingot, germaniumchunk, germaniumchunk]
+      Legacy:
+        Order: '160-Electrics/180'
+
 # 延迟门
 base:delay_gate:
   ClassName: DelayGateBlock
@@ -534,6 +624,17 @@ base:delay_gate:
 
   Explosion:
     ExplosionResilience: 5
+
+  Recipes:
+    # 延迟门
+    craft_delay_gate:
+      ResultCount: 4
+      Ingredients:
+        - [copperingot]
+        - [copperingot, copperingot, germaniumchunk]
+        - [germaniumchunk, germaniumchunk, germaniumchunk]
+      Legacy:
+        Order: '160-Electrics/060'
 
 # 可调延时门
 base:adjustable_delay_gate:
@@ -585,6 +686,18 @@ base:adjustable_delay_gate:
   Explosion:
     ExplosionResilience: 5
 
+  Recipes:
+    # 可调延时门
+    craft_adjustable_delay_gate:
+      ResultCount: 4
+      Ingredients:
+        - [ironingot]
+        - [copperingot, copperingot, germaniumchunk]
+        - [germaniumchunk, germaniumchunk, germaniumchunk]
+      Legacy:
+        Order: '160-Electrics/070'
+        Symbols: cab
+
 # SR 锁存器
 base:sr_latch:
   ClassName: SRLatchBlock
@@ -634,6 +747,17 @@ base:sr_latch:
   Explosion:
     ExplosionResilience: 5
 
+  Recipes:
+    # SR 锁存器
+    craft_sr_latch:
+      ResultCount: 4
+      Ingredients:
+        - [copperingot]
+        - [germaniumchunk, copperingot, germaniumchunk]
+        - [germaniumchunk, germaniumchunk, germaniumchunk]
+      Legacy:
+        Order: '160-Electrics/080'
+
 # 4 位计数器
 base:counter:
   ClassName: CounterBlock
@@ -681,6 +805,17 @@ base:counter:
 
   Explosion:
     ExplosionResilience: 5
+
+  Recipes:
+    # 4 位计数器
+    craft_counter:
+      ResultCount: 4
+      Ingredients:
+        - [copperingot]
+        - [copperingot, germaniumchunk, germaniumchunk]
+        - [germaniumchunk, germaniumchunk, germaniumchunk]
+      Legacy:
+        Order: '160-Electrics/090'
 
 # 存储器
 base:memory_bank:
@@ -733,6 +868,17 @@ base:memory_bank:
   Explosion:
     ExplosionResilience: 5
 
+  Recipes:
+    # 存储器
+    craft_memory_bank:
+      ResultCount: 4
+      Ingredients:
+        - [copperingot]
+        - [germaniumchunk, germaniumchunk, germaniumchunk]
+        - [germaniumchunk, germaniumchunk, germaniumchunk]
+      Legacy:
+        Order: '160-Electrics/100'
+
 # 真值表
 base:truth_table_circuit:
   ClassName: TruthTableCircuitBlock
@@ -783,6 +929,17 @@ base:truth_table_circuit:
   Explosion:
     ExplosionResilience: 5
 
+  Recipes:
+    # 真值表
+    craft_truth_table_circuit:
+      ResultCount: 4
+      Ingredients:
+        - [copperingot]
+        - [copperingot, copperingot, copperingot]
+        - [copperingot, germaniumchunk, germaniumchunk]
+      Legacy:
+        Order: '160-Electrics/110'
+
 # 实时钟
 base:real_time_clock:
   ClassName: RealTimeClockBlock
@@ -831,6 +988,18 @@ base:real_time_clock:
 
   Explosion:
     ExplosionResilience: 5
+
+  Recipes:
+    # 实时钟
+    craft_real_time_clock:
+      ResultCount: 4
+      Ingredients:
+        - [glass]
+        - [germaniumchunk, copperingot, copperingot]
+        - [copperingot, germaniumchunk, germaniumchunk]
+      Legacy:
+        Order: '160-Electrics/120'
+        Symbols: cba
 
 # 随机信号发生器
 base:random_generator:
@@ -881,6 +1050,17 @@ base:random_generator:
   Explosion:
     ExplosionResilience: 5
 
+  Recipes:
+    # 随机信号发生器
+    craft_random_generator:
+      ResultCount: 4
+      Ingredients:
+        - [copperingot]
+        - [copperingot, germaniumchunk, copperingot]
+        - [copperingot, germaniumchunk, germaniumchunk]
+      Legacy:
+        Order: '160-Electrics/130'
+
 # 数模转换器
 base:digital_to_analog_converter:
   ClassName: DigitalToAnalogConverterBlock
@@ -928,6 +1108,17 @@ base:digital_to_analog_converter:
 
   Explosion:
     ExplosionResilience: 5
+
+  Recipes:
+    # 数模转换器
+    craft_digital_to_analog_converter:
+      ResultCount: 4
+      Ingredients:
+        - [copperingot]
+        - [germaniumchunk, germaniumchunk, copperingot]
+        - [copperingot, germaniumchunk, germaniumchunk]
+      Legacy:
+        Order: '160-Electrics/140'
 
 # 模数转换器
 base:analog_to_digital_converter:
@@ -977,6 +1168,17 @@ base:analog_to_digital_converter:
   Explosion:
     ExplosionResilience: 5
 
+  Recipes:
+    # 模数转换器
+    craft_analog_to_digital_converter:
+      ResultCount: 4
+      Ingredients:
+        - [copperingot]
+        - [copperingot, copperingot, germaniumchunk]
+        - [copperingot, germaniumchunk, germaniumchunk]
+      Legacy:
+        Order: '160-Electrics/150'
+
 # 声音发生器
 base:sound_generator:
   ClassName: SoundGeneratorBlock
@@ -1024,6 +1226,18 @@ base:sound_generator:
 
   Explosion:
     ExplosionResilience: 5
+
+  Recipes:
+    # 声音发生器
+    craft_sound_generator:
+      ResultCount: 4
+      Ingredients:
+        - [ironingot]
+        - [germaniumchunk, copperingot, germaniumchunk]
+        - [copperingot, germaniumchunk, germaniumchunk]
+      Legacy:
+        Order: '160-Electrics/160'
+        Symbols: cba
 
 # 电池
 base:battery:
@@ -1073,6 +1287,17 @@ base:battery:
   Explosion:
     ExplosionResilience: 10
 
+  Recipes:
+    # 电池
+    craft_battery:
+      ResultCount: 4
+      Ingredients:
+        - [copperingot, copperingot]
+        - [coalchunk, coalchunk]
+        - [coalchunk, coalchunk]
+      Legacy:
+        Order: '160-Electrics/190'
+
 # 电灯
 base:lightbulb:
   ClassName: LightbulbBlock
@@ -1121,6 +1346,17 @@ base:lightbulb:
 
   Explosion:
     ExplosionResilience: 5
+
+  Recipes:
+    # 电灯
+    craft_lightbulb:
+      ResultCount: 8
+      Ingredients:
+        - [null, copperingot]
+        - [copperingot, glass, copperingot]
+        - [null, copperingot]
+      Legacy:
+        Order: '160-Electrics/200'
 
 # 开关
 base:switch:
@@ -1172,6 +1408,17 @@ base:switch:
   Explosion:
     ExplosionResilience: 5
 
+  Recipes:
+    # 开关
+    craft_switch:
+      ResultCount: 4
+      Ingredients:
+        - [null, stick]
+        - [copperingot, copperingot, copperingot]
+      Legacy:
+        Order: '160-Electrics/220'
+        Symbols: ba
+
 # 按钮
 base:button:
   ClassName: ButtonBlock
@@ -1221,6 +1468,17 @@ base:button:
   Explosion:
     ExplosionResilience: 5
 
+  Recipes:
+    # 按钮
+    craft_button:
+      ResultCount: 4
+      Ingredients:
+        - [null, planks]
+        - [copperingot, copperingot, copperingot]
+      Legacy:
+        Order: '160-Electrics/230'
+        Symbols: ba
+
 # 木质压力板
 base:pressure_plate:
   ClassName: PressurePlateBlock
@@ -1266,6 +1524,28 @@ base:pressure_plate:
 
   Explosion:
     ExplosionResilience: 20
+
+  Recipes:
+    # 木质压力板
+    craft_pressure_plate_0:
+      ResultData: 0
+      ResultCount: 4
+      Ingredients:
+        - [woodenslab, woodenslab, woodenslab]
+        - [copperingot, copperingot, copperingot]
+      Legacy:
+        Order: '160-Electrics/240'
+        Symbols: ba
+    # 木质压力板
+    craft_pressure_plate_1:
+      ResultData: 1
+      ResultCount: 4
+      Ingredients:
+        - [stoneslab, stoneslab, stoneslab]
+        - [copperingot, copperingot, copperingot]
+      Legacy:
+        Order: '160-Electrics/250'
+        Symbols: ba
 
 # 运动传感器
 base:motion_detector:
@@ -1313,6 +1593,18 @@ base:motion_detector:
   Explosion:
     ExplosionResilience: 5
 
+  Recipes:
+    # 运动传感器
+    craft_motion_detector:
+      ResultCount: 2
+      Ingredients:
+        - [null, glass]
+        - [null, marble]
+        - [copperingot, copperingot, copperingot]
+      Legacy:
+        Order: '160-Electrics/270'
+        Symbols: bca
+
 # 活塞
 base:piston:
   ClassName: PistonBlock
@@ -1358,6 +1650,37 @@ base:piston:
 
   Explosion:
     ExplosionResilience: 20
+
+  Recipes:
+    # 活塞
+    craft_piston_448:
+      ResultData: 448
+      ResultCount: 5
+      Ingredients:
+        - [planks, planks, planks]
+        - [semiconductorblock, copperingot, semiconductorblock]
+        - [semiconductorblock, semiconductorblock, semiconductorblock]
+      Legacy:
+        Order: '160-Electrics/340'
+        Symbols: bac
+    # 活塞
+    craft_piston_450:
+      ResultData: 450
+      Ingredients:
+        - [ironingot]
+        - ['piston:448']
+      Legacy:
+        Order: '160-Electrics/350'
+        Symbols: ba
+    # 活塞
+    craft_piston_452:
+      ResultData: 452
+      Ingredients:
+        - [copperingot]
+        - ['piston:448']
+      Legacy:
+        Order: '160-Electrics/360'
+        Symbols: ba
 
 # 活塞头
 base:piston_head:
@@ -1454,6 +1777,18 @@ base:wire_through_planks:
   Explosion:
     ExplosionResilience: 10
 
+  Recipes:
+    # 穿线木板
+    craft_wire_through_planks:
+      ResultCount: 3
+      Ingredients:
+        - [planks, wire, planks]
+        - [planks, wire, planks]
+        - [planks, wire, planks]
+      Legacy:
+        Order: '160-Electrics/280'
+        Symbols: ba
+
 # 穿线花岗岩
 base:wire_through_stone:
   ClassName: WireThroughStoneBlock
@@ -1494,6 +1829,18 @@ base:wire_through_stone:
 
   Explosion:
     ExplosionResilience: 80
+
+  Recipes:
+    # 穿线花岗岩
+    craft_wire_through_stone:
+      ResultCount: 3
+      Ingredients:
+        - [granite, wire, granite]
+        - [granite, wire, granite]
+        - [granite, wire, granite]
+      Legacy:
+        Order: '160-Electrics/290'
+        Symbols: ba
 
 # 穿线红砖块
 base:wire_through_bricks:
@@ -1536,6 +1883,18 @@ base:wire_through_bricks:
   Explosion:
     ExplosionResilience: 80
 
+  Recipes:
+    # 穿线红砖块
+    craft_wire_through_bricks:
+      ResultCount: 3
+      Ingredients:
+        - [brickblock, wire, brickblock]
+        - [brickblock, wire, brickblock]
+        - [brickblock, wire, brickblock]
+      Legacy:
+        Order: '160-Electrics/300'
+        Symbols: ba
+
 # 穿线锗块
 base:wire_through_semiconductor:
   ClassName: WireThroughSemiconductorBlock
@@ -1577,6 +1936,18 @@ base:wire_through_semiconductor:
   Explosion:
     ExplosionResilience: 20
 
+  Recipes:
+    # 穿线锗块
+    craft_wire_through_semiconductor:
+      ResultCount: 3
+      Ingredients:
+        - [germaniumchunk, wire, germaniumchunk]
+        - [germaniumchunk, wire, germaniumchunk]
+        - [germaniumchunk, wire, germaniumchunk]
+      Legacy:
+        Order: '160-Electrics/310'
+        Symbols: ba
+
 # 穿线圆石
 base:wire_through_cobblestone:
   ClassName: WireThroughCobblestoneBlock
@@ -1617,6 +1988,18 @@ base:wire_through_cobblestone:
 
   Explosion:
     ExplosionResilience: 80
+
+  Recipes:
+    # 穿线圆石
+    craft_wire_through_cobblestone:
+      ResultCount: 3
+      Ingredients:
+        - [cobblestone, wire, cobblestone]
+        - [cobblestone, wire, cobblestone]
+        - [cobblestone, wire, cobblestone]
+      Legacy:
+        Order: '160-Electrics/320'
+        Symbols: ba
 
 # LED 灯
 base:led:
@@ -1899,6 +2282,17 @@ base:photodiode:
   Explosion:
     ExplosionResilience: 5
 
+  Recipes:
+    # 光敏二极管
+    craft_photodiode:
+      ResultCount: 2
+      Ingredients:
+        - [null, glass]
+        - [copperingot, copperingot, copperingot]
+      Legacy:
+        Order: '160-Electrics/260'
+        Symbols: ba
+
 # 靶子
 base:target:
   ClassName: TargetBlock
@@ -1947,6 +2341,17 @@ base:target:
 
   Explosion:
     ExplosionResilience: 5
+
+  Recipes:
+    # 靶子
+    craft_target:
+      Ingredients:
+        - [null, 'planks:1']
+        - ['planks:1', 'planks:31', 'planks:1']
+        - [null, 'planks:1']
+      Legacy:
+        Order: '160-Electrics/330'
+        Symbols: ba
 
 # 电子雷管
 base:detonator:
@@ -1998,3 +2403,14 @@ base:detonator:
 
   Explosion:
     DefaultExplosionPressure: 10
+
+  Recipes:
+    # 电子雷管
+    craft_detonator:
+      ResultCount: 10
+      Ingredients:
+        - [null, copperingot]
+        - [copperingot, gunpowder, copperingot]
+        - [null, copperingot]
+      Legacy:
+        Order: '160-Electrics/210'

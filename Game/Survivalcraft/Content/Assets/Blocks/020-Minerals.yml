@@ -512,6 +512,32 @@ base:coal:
     ExplosionResilience: 50
     ExplosionKeepsPickables: true
 
+  Recipes:
+    # 煤块
+    craft_coal:
+      # 产物的数据值，省略时使用方块的基本状态。
+      # ResultData: 0
+      # 单次产出数量，默认 1。
+      ResultCount: 1
+      # 最低热量要求，默认 0。
+      RequiredHeatLevel: 0
+      # 最低玩家等级，省略时使用 1。
+      # RequiredPlayerLevel: 1
+      # 配方描述，默认使用方块的第 0 条本地化描述。
+      Description: '[0]'
+      # 返还物品的 C# 方块类名，可附加数据值。
+      # Remains: EmptyBucketBlock
+      # 返还物品数量，默认 1。
+      # RemainsCount: 1
+      # 每行表示一排原料格，空格写 null。
+      Ingredients:
+        - [coalchunk, coalchunk, coalchunk]
+        - [coalchunk, coalchunk, coalchunk]
+        - [coalchunk, coalchunk, coalchunk]
+      # 旧配方的分组、顺序和符号，供 .cr 补丁匹配。
+      Legacy:
+        Order: '040-Materials/160'
+
 # 煤炭
 base:coal_chunk:
   ClassName: CoalChunkBlock
@@ -559,6 +585,23 @@ base:coal_chunk:
   Explosion:
     ExplosionKeepsPickables: true
 
+  Recipes:
+    # 木材烧煤
+    smelt_coal_from_wood:
+      RequiredHeatLevel: 1
+      Ingredients:
+        - [wood, wood]
+      Legacy:
+        Order: '010-Smelting/010'
+    # 煤炭
+    craft_coal_chunk:
+      ResultCount: 9
+      Description: '[1]'
+      Ingredients:
+        - [coalblock]
+      Legacy:
+        Order: '050-Dismantling/050'
+
 # 孔雀石
 base:malachite_chunk:
   ClassName: MalachiteChunkBlock
@@ -601,6 +644,15 @@ base:malachite_chunk:
 
   Explosion:
     ExplosionKeepsPickables: true
+
+  Recipes:
+    # 孔雀石
+    craft_malachite_chunk:
+      ResultCount: 9
+      Ingredients:
+        - [malachiteblock]
+      Legacy:
+        Order: '050-Dismantling/030'
 
 # 铁矿石
 base:iron_ore_chunk:
@@ -825,6 +877,15 @@ base:germanium_chunk:
   Explosion:
     ExplosionKeepsPickables: true
 
+  Recipes:
+    # 锗晶
+    smelt_germanium_chunk:
+      RequiredHeatLevel: 1
+      Ingredients:
+        - [germaniumorechunk]
+      Legacy:
+        Order: '010-Smelting/070'
+
 # 钻石
 base:diamond_chunk:
   ClassName: DiamondChunkBlock
@@ -869,3 +930,12 @@ base:diamond_chunk:
 
   Explosion:
     ExplosionKeepsPickables: true
+
+  Recipes:
+    # 钻石
+    craft_diamond_chunk:
+      ResultCount: 9
+      Ingredients:
+        - [diamondblock]
+      Legacy:
+        Order: '050-Dismantling/040'

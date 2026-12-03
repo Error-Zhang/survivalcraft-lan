@@ -1208,6 +1208,65 @@ base:sapling:
   Food:
     FoodType: Grass
 
+  Recipes:
+    # 橡树树苗
+    craft_sapling:
+      # 产物的数据值，省略时使用方块的基本状态。
+      # ResultData: 0
+      # 单次产出数量，默认 1。
+      ResultCount: 1
+      # 最低热量要求，默认 0。
+      RequiredHeatLevel: 0
+      # 最低玩家等级，省略时使用 1。
+      # RequiredPlayerLevel: 1
+      # 配方描述，默认使用方块的第 0 条本地化描述。
+      Description: '[0]'
+      # 返还物品的 C# 方块类名，可附加数据值。
+      # Remains: EmptyBucketBlock
+      # 返还物品数量，默认 1。
+      # RemainsCount: 1
+      # 每行表示一排原料格，空格写 null。
+      Ingredients:
+        - [oakleaves]
+      # 旧配方的分组、顺序和符号，供 .cr 补丁匹配。
+      Legacy:
+        Order: '060-Plants/010'
+    # 桦树苗
+    craft_sapling_1:
+      ResultData: 1
+      Ingredients:
+        - [birchleaves]
+      Legacy:
+        Order: '060-Plants/020'
+    # 云杉树苗
+    craft_sapling_2:
+      ResultData: 2
+      Ingredients:
+        - [spruceleaves]
+      Legacy:
+        Order: '060-Plants/030'
+    # 高云杉树苗
+    craft_sapling_3:
+      ResultData: 3
+      Ingredients:
+        - [tallspruceleaves]
+      Legacy:
+        Order: '060-Plants/040'
+    # 金合欢树苗
+    craft_sapling_4:
+      ResultData: 4
+      Ingredients:
+        - [mimosaleaves]
+      Legacy:
+        Order: '060-Plants/050'
+    # 杨树苗
+    craft_sapling_5:
+      ResultData: 5
+      Ingredients:
+        - [poplarleaves]
+      Legacy:
+        Order: '060-Plants/060'
+
 # 仙人掌
 base:cactus:
   ClassName: CactusBlock
@@ -1471,6 +1530,57 @@ base:seeds:
     FuelHeatLevel: 1
     FuelFireDuration: 0.1
     FireDuration: 8
+
+  Recipes:
+    # 高草种子
+    craft_seeds_0:
+      ResultData: 0
+      ResultCount: 2
+      Ingredients:
+        - [tallgrass]
+      Legacy:
+        Order: '060-Plants/070'
+    # 红花种子
+    craft_seeds_1:
+      ResultData: 1
+      ResultCount: 4
+      Ingredients:
+        - [redflower]
+      Legacy:
+        Order: '060-Plants/080'
+    # 紫花种子
+    craft_seeds_2:
+      ResultData: 2
+      ResultCount: 3
+      Ingredients:
+        - [purpleflower]
+      Legacy:
+        Order: '060-Plants/090'
+    # 白花种子
+    craft_seeds_3:
+      ResultData: 3
+      ResultCount: 5
+      Ingredients:
+        - [whiteflower]
+      Legacy:
+        Order: '060-Plants/100'
+    # 南瓜种子
+    craft_seeds_7_from_pumpkin_8:
+      ResultData: 7
+      ResultCount: 3
+      Ingredients:
+        - ['pumpkin:8']
+      Legacy:
+        Order: '060-Plants/110'
+    # 南瓜种子
+    craft_seeds_7_from_pumpkin_24:
+      ResultData: 7
+      ResultCount: 3
+      Description: '[1]'
+      Ingredients:
+        - ['pumpkin:24']
+      Legacy:
+        Order: '060-Plants/120'
 
 # 棉花
 base:cotton:

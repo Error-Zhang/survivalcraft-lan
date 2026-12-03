@@ -192,6 +192,53 @@ base:brick:
     # 开始腐坏所需的时间间隔。
     DefaultRotPeriod: ''
 
+  Recipes:
+    # 红砖
+    smelt_brick:
+      # 产物的数据值，省略时使用方块的基本状态。
+      # ResultData: 0
+      # 单次产出数量，默认 1。
+      ResultCount: 2
+      # 最低热量要求，默认 0。
+      RequiredHeatLevel: 1
+      # 最低玩家等级，省略时使用 1。
+      # RequiredPlayerLevel: 1
+      # 配方描述，默认使用方块的第 0 条本地化描述。
+      Description: '[0]'
+      # 返还物品的 C# 方块类名，可附加数据值。
+      # Remains: EmptyBucketBlock
+      # 返还物品数量，默认 1。
+      # RemainsCount: 1
+      # 每行表示一排原料格，空格写 null。
+      Ingredients:
+        - [clay]
+      # 旧配方的分组、顺序和符号，供 .cr 补丁匹配。
+      Legacy:
+        Order: '010-Smelting/080'
+    # 红砖
+    craft_brick_from_brickblock:
+      ResultCount: 2
+      Description: '[1]'
+      Ingredients:
+        - [brickblock]
+      Legacy:
+        Order: '050-Dismantling/070'
+    # 红砖
+    craft_brick_from_brickstairs:
+      ResultCount: 2
+      Description: '[2]'
+      Ingredients:
+        - [brickstairs]
+      Legacy:
+        Order: '050-Dismantling/080'
+    # 红砖
+    craft_brick_from_brickslab:
+      Description: '[3]'
+      Ingredients:
+        - [brickslab]
+      Legacy:
+        Order: '050-Dismantling/090'
+
 # 雪球
 base:snowball:
   ClassName: SnowballBlock
@@ -281,6 +328,16 @@ base:wooden_door:
   Explosion:
     ExplosionResilience: 3
 
+  Recipes:
+    # 木门
+    craft_wooden_door:
+      Ingredients:
+        - [planks, planks]
+        - [planks, planks]
+        - [planks, planks]
+      Legacy:
+        Order: '150-Items/250'
+
 # 铁门
 base:iron_door:
   ClassName: IronDoorBlock
@@ -325,6 +382,16 @@ base:iron_door:
   Explosion:
     ExplosionResilience: 60
 
+  Recipes:
+    # 铁门
+    craft_iron_door:
+      Ingredients:
+        - [ironingot, ironingot]
+        - [ironingot, ironingot]
+        - [ironingot, ironingot]
+      Legacy:
+        Order: '150-Items/260'
+
 # 铁栅门
 base:cell_door:
   ClassName: CellDoorBlock
@@ -368,6 +435,16 @@ base:cell_door:
 
   Explosion:
     ExplosionResilience: 30
+
+  Recipes:
+    # 铁栅门
+    craft_cell_door:
+      Ingredients:
+        - [rod, rod]
+        - [rod, rod]
+        - [rod, rod]
+      Legacy:
+        Order: '150-Items/270'
 
 # 木活板门
 base:wooden_trapdoor:
@@ -420,6 +497,16 @@ base:wooden_trapdoor:
   Explosion:
     ExplosionResilience: 2
 
+  Recipes:
+    # 木活板门
+    craft_wooden_trapdoor:
+      ResultCount: 2
+      Ingredients:
+        - [planks, planks, planks]
+        - [planks, planks, planks]
+      Legacy:
+        Order: '150-Items/280'
+
 # 铁活板门
 base:cell_trapdoor:
   ClassName: CellTrapdoorBlock
@@ -469,6 +556,16 @@ base:cell_trapdoor:
   Explosion:
     ExplosionResilience: 10
 
+  Recipes:
+    # 铁活板门
+    craft_cell_trapdoor:
+      ResultCount: 2
+      Ingredients:
+        - [ironingot, ironingot, ironingot]
+        - [ironingot, ironingot, ironingot]
+      Legacy:
+        Order: '150-Items/290'
+
 # 木梯子
 base:wooden_ladder:
   ClassName: WoodenLadderBlock
@@ -515,6 +612,17 @@ base:wooden_ladder:
   Explosion:
     ExplosionResilience: 2
 
+  Recipes:
+    # 木梯子
+    craft_wooden_ladder:
+      ResultCount: 4
+      Ingredients:
+        - [stick, null, stick]
+        - [stick, stick, stick]
+        - [stick, null, stick]
+      Legacy:
+        Order: '150-Items/300'
+
 # 铁梯子
 base:iron_ladder:
   ClassName: IronLadderBlock
@@ -555,6 +663,17 @@ base:iron_ladder:
 
   Explosion:
     ExplosionResilience: 30
+
+  Recipes:
+    # 铁梯子
+    craft_iron_ladder:
+      ResultCount: 4
+      Ingredients:
+        - [rod, null, rod]
+        - [rod, rod, rod]
+        - [rod, null, rod]
+      Legacy:
+        Order: '150-Items/310'
 
 # 柳条灯
 base:wicker_lamp:
@@ -605,6 +724,17 @@ base:wicker_lamp:
   Explosion:
     ExplosionResilience: 2
 
+  Recipes:
+    # 柳条灯
+    craft_wicker_lamp:
+      Ingredients:
+        - [null, planks]
+        - [stick, torch, stick]
+        - [null, planks]
+      Legacy:
+        Order: '150-Items/020'
+        Symbols: bca
+
 # 火把
 base:torch:
   ClassName: TorchBlock
@@ -651,6 +781,17 @@ base:torch:
   Explosion:
     ExplosionResilience: 5
 
+  Recipes:
+    # 火把
+    craft_torch:
+      ResultCount: 2
+      Ingredients:
+        - [coalchunk]
+        - [stick]
+      Legacy:
+        Order: '150-Items/010'
+        Symbols: ba
+
 # 木棍
 base:stick:
   ClassName: StickBlock
@@ -696,6 +837,16 @@ base:stick:
     FuelHeatLevel: 1
     FuelFireDuration: 5
 
+  Recipes:
+    # 木棍
+    craft_stick:
+      ResultCount: 4
+      Ingredients:
+        - [planks]
+        - [planks]
+      Legacy:
+        Order: '040-Materials/020'
+
 # 铁锭
 base:iron_ingot:
   ClassName: IronIngotBlock
@@ -732,6 +883,23 @@ base:iron_ingot:
     DefaultProjectilePower: 2
     ProjectileSpeed: 0
 
+  Recipes:
+    # 铁锭
+    smelt_iron_ingot:
+      RequiredHeatLevel: 2
+      Ingredients:
+        - [ironorechunk]
+      Legacy:
+        Order: '010-Smelting/050'
+    # 铁锭
+    craft_iron_ingot:
+      ResultCount: 9
+      Description: '[1]'
+      Ingredients:
+        - [ironblock]
+      Legacy:
+        Order: '050-Dismantling/010'
+
 # 铜锭
 base:copper_ingot:
   ClassName: CopperIngotBlock
@@ -767,6 +935,23 @@ base:copper_ingot:
   Combat:
     DefaultProjectilePower: 2
     ProjectileSpeed: 0
+
+  Recipes:
+    # 铜锭
+    smelt_copper_ingot:
+      RequiredHeatLevel: 1
+      Ingredients:
+        - [malachitechunk]
+      Legacy:
+        Order: '010-Smelting/060'
+    # 铜锭
+    craft_copper_ingot:
+      ResultCount: 9
+      Description: '[1]'
+      Ingredients:
+        - [copperblock]
+      Legacy:
+        Order: '050-Dismantling/020'
 
 # 铁棍
 base:rod:
@@ -805,6 +990,16 @@ base:rod:
   Combat:
     DefaultMeleePower: 2
     ProjectileSpeed: 0
+
+  Recipes:
+    # 铁棍
+    smelt_iron_rod:
+      ResultCount: 4
+      RequiredHeatLevel: 2
+      Ingredients:
+        - [ironingot, ironingot]
+      Legacy:
+        Order: '010-Smelting/090'
 
 # 工作台
 base:crafting_table:
@@ -859,6 +1054,15 @@ base:crafting_table:
   Explosion:
     ExplosionResilience: 5
 
+  Recipes:
+    # 工作台
+    craft_crafting_table:
+      Ingredients:
+        - [planks, planks]
+        - [planks, planks]
+      Legacy:
+        Order: '150-Items/030'
+
 # 熔炉
 base:furnace:
   ClassName: FurnaceBlock
@@ -904,6 +1108,16 @@ base:furnace:
 
   Explosion:
     ExplosionResilience: 10
+
+  Recipes:
+    # 熔炉
+    craft_furnace:
+      Ingredients:
+        - [cobblestone, cobblestone, cobblestone]
+        - [cobblestone, null, cobblestone]
+        - [cobblestone, cobblestone, cobblestone]
+      Legacy:
+        Order: '150-Items/060'
 
 # 熔炉
 base:lit_furnace:
@@ -1009,6 +1223,16 @@ base:chest:
   Explosion:
     ExplosionResilience: 5
 
+  Recipes:
+    # 箱子
+    craft_chest:
+      Ingredients:
+        - [planks, planks, planks]
+        - [planks, null, planks]
+        - [planks, planks, planks]
+      Legacy:
+        Order: '150-Items/040'
+
 # 发射器
 base:dispenser:
   ClassName: DispenserBlock
@@ -1061,6 +1285,16 @@ base:dispenser:
   Explosion:
     ExplosionResilience: 5
 
+  Recipes:
+    # 发射器
+    craft_dispenser:
+      Ingredients:
+        - [planks, planks, planks]
+        - [planks, bow, planks]
+        - [planks, germaniumchunk, planks]
+      Legacy:
+        Order: '150-Items/050'
+
 # 钉板
 base:spiked_plank:
   ClassName: SpikedPlankBlock
@@ -1110,6 +1344,16 @@ base:spiked_plank:
 
   Explosion:
     ExplosionResilience: 3
+
+  Recipes:
+    # 钉板
+    craft_spiked_plank:
+      ResultCount: 2
+      Ingredients:
+        - [stick, stick, stick]
+        - [woodenslab, woodenslab, woodenslab]
+      Legacy:
+        Order: '150-Items/330'
 
 # 草皮陷阱
 base:grass_trap:
@@ -1161,6 +1405,17 @@ base:grass_trap:
   Fire:
     FireDuration: 6
 
+  Recipes:
+    # 草皮陷阱
+    craft_grass_trap:
+      ResultCount: 6
+      Ingredients:
+        - [oakleaves, oakleaves, oakleaves]
+        - [stick, stick, stick]
+      Legacy:
+        Order: '150-Items/340'
+        Symbols: ba
+
 # 木栅栏
 base:wooden_fence:
   ClassName: WoodenFenceBlock
@@ -1211,6 +1466,16 @@ base:wooden_fence:
 
   Explosion:
     ExplosionResilience: 3
+
+  Recipes:
+    # 木栅栏
+    craft_wooden_fence:
+      ResultCount: 2
+      Ingredients:
+        - [stick, stick, stick]
+        - [stick, stick, stick]
+      Legacy:
+        Order: '150-Items/350'
 
 # 木栅栏门
 base:wooden_fence_gate:
@@ -1264,6 +1529,16 @@ base:wooden_fence_gate:
   Explosion:
     ExplosionResilience: 3
 
+  Recipes:
+    # 木栅栏门
+    craft_wooden_fence_gate:
+      ResultCount: 2
+      Ingredients:
+        - [stick, planks, stick]
+        - [stick, planks, stick]
+      Legacy:
+        Order: '150-Items/360'
+
 # 铁栅栏
 base:iron_fence:
   ClassName: IronFenceBlock
@@ -1312,6 +1587,16 @@ base:iron_fence:
 
   Explosion:
     ExplosionResilience: 20
+
+  Recipes:
+    # 铁栅栏
+    craft_iron_fence:
+      ResultCount: 2
+      Ingredients:
+        - [rod, rod, rod]
+        - [rod, rod, rod]
+      Legacy:
+        Order: '150-Items/370'
 
 # 铁栅栏门
 base:iron_fence_gate:
@@ -1363,6 +1648,16 @@ base:iron_fence_gate:
   Explosion:
     ExplosionResilience: 20
 
+  Recipes:
+    # 铁栅栏门
+    craft_iron_fence_gate:
+      ResultCount: 2
+      Ingredients:
+        - [rod, ironingot, rod]
+        - [rod, ironingot, rod]
+      Legacy:
+        Order: '150-Items/380'
+
 # 石栅栏
 base:stone_fence:
   ClassName: StoneFenceBlock
@@ -1411,6 +1706,16 @@ base:stone_fence:
 
   Explosion:
     ExplosionResilience: 10
+
+  Recipes:
+    # 石栅栏
+    craft_stone_fence:
+      ResultCount: 4
+      Ingredients:
+        - [cobblestone, cobblestone, cobblestone]
+        - [cobblestone, cobblestone, cobblestone]
+      Legacy:
+        Order: '150-Items/390'
 
 # 红砖栅栏
 base:brick_fence:
@@ -1461,6 +1766,16 @@ base:brick_fence:
   Explosion:
     ExplosionResilience: 10
 
+  Recipes:
+    # 红砖栅栏
+    craft_brick_fence:
+      ResultCount: 4
+      Ingredients:
+        - [brickblock, brickblock, brickblock]
+        - [brickblock, brickblock, brickblock]
+      Legacy:
+        Order: '150-Items/400'
+
 # 玄武岩栅栏
 base:basalt_fence:
   ClassName: BasaltFenceBlock
@@ -1510,6 +1825,16 @@ base:basalt_fence:
   Explosion:
     ExplosionResilience: 10
 
+  Recipes:
+    # 玄武岩栅栏
+    craft_basalt_fence:
+      ResultCount: 4
+      Ingredients:
+        - [basalt, basalt, basalt]
+        - [basalt, basalt, basalt]
+      Legacy:
+        Order: '150-Items/410'
+
 # 木告示牌
 base:wooden_posted_sign:
   ClassName: WoodenPostedSignBlock
@@ -1558,6 +1883,16 @@ base:wooden_posted_sign:
 
   Explosion:
     ExplosionResilience: 3
+
+  Recipes:
+    # 木告示牌
+    craft_wooden_posted_sign:
+      ResultCount: 2
+      Ingredients:
+        - [planks, planks, planks]
+        - [null, stick]
+      Legacy:
+        Order: '150-Items/420'
 
 # 木告示牌
 base:wooden_attached_sign:
@@ -1656,6 +1991,16 @@ base:iron_posted_sign:
 
   Explosion:
     ExplosionResilience: 20
+
+  Recipes:
+    # 铁告示牌
+    craft_iron_posted_sign:
+      ResultCount: 4
+      Ingredients:
+        - [ironingot, ironingot, ironingot]
+        - [null, rod]
+      Legacy:
+        Order: '150-Items/430'
 
 # 铁告示牌
 base:iron_attached_sign:
@@ -1756,6 +2101,14 @@ base:small_gunpowder_keg:
     ExplosionResilience: 1
     DefaultExplosionPressure: 60
 
+  Recipes:
+    # 小型火药桶
+    craft_small_gunpowder_keg:
+      Ingredients:
+        - [planks, gunpowder, planks]
+      Legacy:
+        Order: '140-Explosives/030'
+
 # 中型火药桶
 base:medium_gunpowder_keg:
   ClassName: MediumGunpowderKegBlock
@@ -1806,6 +2159,15 @@ base:medium_gunpowder_keg:
     ExplosionResilience: 1
     DefaultExplosionPressure: 360
 
+  Recipes:
+    # 中型火药桶
+    craft_medium_gunpowder_keg:
+      Ingredients:
+        - [planks, gunpowder, planks]
+        - [planks, gunpowder, planks]
+      Legacy:
+        Order: '140-Explosives/040'
+
 # 大型火药桶
 base:large_gunpowder_keg:
   ClassName: LargeGunpowderKegBlock
@@ -1855,6 +2217,16 @@ base:large_gunpowder_keg:
   Explosion:
     ExplosionResilience: 1
     DefaultExplosionPressure: 2160
+
+  Recipes:
+    # 大型火药桶
+    craft_large_gunpowder_keg:
+      Ingredients:
+        - [planks, gunpowder, planks]
+        - [planks, gunpowder, planks]
+        - [planks, gunpowder, planks]
+      Legacy:
+        Order: '140-Explosives/050'
 
 # 小型燃烧火药桶
 base:small_incendiary_keg:
@@ -1907,6 +2279,14 @@ base:small_incendiary_keg:
     DefaultExplosionPressure: 50
     DefaultExplosionIncendiary: true
 
+  Recipes:
+    # 小型燃烧火药桶
+    craft_small_incendiary_keg:
+      Ingredients:
+        - [smallgunpowderkeg, sulphurchunk]
+      Legacy:
+        Order: '140-Explosives/060'
+
 # 中型燃烧火药桶
 base:medium_incendiary_keg:
   ClassName: MediumIncendiaryKegBlock
@@ -1957,6 +2337,14 @@ base:medium_incendiary_keg:
     ExplosionResilience: 1
     DefaultExplosionPressure: 300
     DefaultExplosionIncendiary: true
+
+  Recipes:
+    # 中型燃烧火药桶
+    craft_medium_incendiary_keg:
+      Ingredients:
+        - [mediumgunpowderkeg, sulphurchunk]
+      Legacy:
+        Order: '140-Explosives/070'
 
 # 大型燃烧火药桶
 base:large_incendiary_keg:
@@ -2009,6 +2397,14 @@ base:large_incendiary_keg:
     DefaultExplosionPressure: 1800
     DefaultExplosionIncendiary: true
 
+  Recipes:
+    # 大型燃烧火药桶
+    craft_large_incendiary_keg:
+      Ingredients:
+        - [largegunpowderkeg, sulphurchunk]
+      Legacy:
+        Order: '140-Explosives/080'
+
 # 墓碑
 base:gravestone:
   ClassName: GravestoneBlock
@@ -2056,6 +2452,92 @@ base:gravestone:
   Explosion:
     ExplosionResilience: 10
 
+  Recipes:
+    # 墓碑
+    craft_gravestone_0:
+      ResultData: 0
+      ResultCount: 3
+      Ingredients:
+        - [null, stoneslab]
+        - [stoneslab, stoneslab, stoneslab]
+        - [stoneslab, stoneslab, stoneslab]
+      Legacy:
+        Order: '150-Items/480'
+        UnusedIngredients:
+          b: cobblestone
+    # 墓碑
+    craft_gravestone_1:
+      ResultData: 1
+      ResultCount: 3
+      Ingredients:
+        - [null, cobblestone]
+        - [stoneslab, stoneslab, stoneslab]
+        - [stoneslab, stoneslab, stoneslab]
+      Legacy:
+        Order: '150-Items/490'
+        Symbols: ba
+    # 墓碑
+    craft_gravestone_2:
+      ResultData: 2
+      ResultCount: 3
+      Ingredients:
+        - [null, stoneslab]
+        - [stoneslab, cobblestone, stoneslab]
+        - [stoneslab, stoneslab, stoneslab]
+      Legacy:
+        Order: '150-Items/500'
+    # 墓碑
+    craft_gravestone_3:
+      ResultData: 3
+      ResultCount: 3
+      Ingredients:
+        - [null, stoneslab]
+        - [cobblestone, stoneslab, cobblestone]
+        - [stoneslab, stoneslab, stoneslab]
+      Legacy:
+        Order: '150-Items/510'
+    # 墓碑
+    craft_gravestone_4:
+      ResultData: 4
+      ResultCount: 3
+      Ingredients:
+        - [null, stoneslab]
+        - [stoneslab, stoneslab, stoneslab]
+        - [cobblestone, cobblestone, cobblestone]
+      Legacy:
+        Order: '150-Items/520'
+    # 墓碑
+    craft_gravestone_5:
+      ResultData: 5
+      ResultCount: 3
+      Ingredients:
+        - [null, cobblestone]
+        - [stoneslab, stoneslab, stoneslab]
+        - [cobblestone, cobblestone, cobblestone]
+      Legacy:
+        Order: '150-Items/530'
+        Symbols: ba
+    # 墓碑
+    craft_gravestone_6:
+      ResultData: 6
+      ResultCount: 3
+      Ingredients:
+        - [null, stoneslab]
+        - [stoneslab, cobblestone, stoneslab]
+        - [cobblestone, cobblestone, cobblestone]
+      Legacy:
+        Order: '150-Items/540'
+    # 墓碑
+    craft_gravestone_7:
+      ResultData: 7
+      ResultCount: 3
+      Ingredients:
+        - [null, stoneslab]
+        - [cobblestone, stoneslab, cobblestone]
+        - [cobblestone, cobblestone, cobblestone]
+      Legacy:
+        Order: '150-Items/550'
+
 # 船
 base:boat:
   ClassName: BoatBlock
@@ -2093,6 +2575,15 @@ base:boat:
 
   Combat:
     ProjectileSpeed: 0
+
+  Recipes:
+    # 船
+    craft_boat:
+      Ingredients:
+        - [planks, null, planks]
+        - [planks, planks, planks]
+      Legacy:
+        Order: '150-Items/460'
 
 # 羽毛
 base:feather:
@@ -2174,6 +2665,26 @@ base:string:
     FuelHeatLevel: 1
     FuelFireDuration: 1
 
+  Recipes:
+    # 线
+    craft_string_from_ivy:
+      Ingredients:
+        - [ivy]
+        - [ivy]
+        - [ivy]
+      Legacy:
+        Order: '040-Materials/030'
+    # 线
+    craft_string_from_cottonwad:
+      ResultCount: 3
+      Description: '[1]'
+      Ingredients:
+        - [cottonwad]
+        - [cottonwad]
+        - [cottonwad]
+      Legacy:
+        Order: '040-Materials/040'
+
 # 帆布
 base:canvas:
   ClassName: CanvasBlock
@@ -2214,6 +2725,17 @@ base:canvas:
 
   Fire:
     FireDuration: 8
+
+  Recipes:
+    # 帆布
+    craft_canvas:
+      ResultCount: 3
+      Ingredients:
+        - [cottonwad, cottonwad, cottonwad]
+        - [cottonwad, cottonwad, cottonwad]
+        - [cottonwad, cottonwad, cottonwad]
+      Legacy:
+        Order: '040-Materials/050'
 
 # 地毯
 base:carpet:
@@ -2268,6 +2790,17 @@ base:carpet:
 
   Explosion:
     ExplosionResilience: 1
+
+  Recipes:
+    # 地毯
+    craft_carpet:
+      ResultCount: 6
+      Ingredients:
+        - [canvas, canvas, canvas]
+        - [canvas, canvas, canvas]
+        - [canvas, canvas, canvas]
+      Legacy:
+        Order: '040-Materials/060'
 
 # 营火
 base:campfire:
@@ -2324,6 +2857,15 @@ base:campfire:
   Explosion:
     ExplosionResilience: 1
 
+  Recipes:
+    # 营火
+    craft_campfire:
+      Ingredients:
+        - [stick, stick]
+        - [stick, stick]
+      Legacy:
+        Order: '150-Items/560'
+
 # 火药
 base:gunpowder:
   ClassName: GunpowderBlock
@@ -2370,6 +2912,15 @@ base:gunpowder:
   Explosion:
     DefaultExplosionPressure: 60
 
+  Recipes:
+    # 火药
+    craft_gunpowder:
+      ResultCount: 6
+      Ingredients:
+        - [saltpeterchunk, sulphurchunk, coalchunk]
+      Legacy:
+        Order: '140-Explosives/020'
+
 # 白色颜料
 base:pigment:
   ClassName: PigmentBlock
@@ -2404,6 +2955,16 @@ base:pigment:
 
   Combat:
     ProjectileSpeed: 0
+
+  Recipes:
+    # 白色颜料
+    craft_pigment:
+      ResultCount: 2
+      RequiredHeatLevel: 1
+      Ingredients:
+        - [limestone]
+      Legacy:
+        Order: '020-Pigments/010'
 
 # 南瓜灯
 base:jack_o_lantern:
@@ -2455,6 +3016,15 @@ base:jack_o_lantern:
   Explosion:
     ExplosionResilience: 2
 
+  Recipes:
+    # 南瓜灯
+    craft_jack_o_lantern:
+      Ingredients:
+        - ['pumpkin:8']
+        - [torch]
+      Legacy:
+        Order: '150-Items/440'
+
 # 磁铁
 base:magnet:
   ClassName: MagnetBlock
@@ -2501,6 +3071,18 @@ base:magnet:
 
   Explosion:
     ExplosionResilience: 20
+
+  Recipes:
+    # 磁铁
+    craft_magnet:
+      RequiredPlayerLevel: 3
+      Ingredients:
+        - [ironingot, null, ironingot]
+        - [ironingot, null, ironingot]
+        - [ironingot, ironingot, ironingot]
+      Legacy:
+        Order: '120-OtherTools/020'
+        TrailingSpaces: [1, 0, 1]
 
 # 毛皮
 base:fur:
@@ -2613,6 +3195,16 @@ base:saddle:
   Combat:
     ProjectileSpeed: 0
 
+  Recipes:
+    # 鞍
+    craft_saddle:
+      Ingredients:
+        - [leather, stick, leather]
+        - [null, leather]
+        - [leather, stick, leather]
+      Legacy:
+        Order: '150-Items/450'
+
 # 圣诞树
 base:christmas_tree:
   ClassName: ChristmasTreeBlock
@@ -2665,6 +3257,17 @@ base:christmas_tree:
 
   Explosion:
     ExplosionResilience: 2
+
+  Recipes:
+    # 圣诞树
+    craft_christmas_tree:
+      Ingredients:
+        - [spruceleaves, stick, spruceleaves]
+        - [spruceleaves, stick, spruceleaves]
+        - [spruceleaves, planks, spruceleaves]
+      Legacy:
+        Order: '150-Items/320'
+        Symbols: bac
 
 # 家具
 base:furniture:
