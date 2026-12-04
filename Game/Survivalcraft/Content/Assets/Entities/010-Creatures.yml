@@ -1,132 +1,103 @@
-# 生物资源按实体模板名索引。Loot 和 LootOnFire 的 Block 使用方块资源 ID。
-# 未列出的掉落字段沿用默认值。FoodFactors 省略的食物类型默认为 0。
+# 生物实体运行时资源。实体模板创建后，掉落和进食组件按模板名读取这里的配置。
+# 顶层 Creatures 是实体资源表，下一层键必须与 Database.xml 中的 EntityTemplate 名称一致。
+# 字段说明集中在第一条实体。其他实体按相同结构填写需要覆盖的字段。
+# 掉落项示例：Block 是方块资源 ID，MinCount 和 MaxCount 是数量范围，Probability 是掉落概率，Data 是方块数据值。
+# - Block: raw_meat
+#   MinCount: 1
+#   MaxCount: 2
+#   Probability: 0.5
+#   Data: 0
+# FoodFactors 示例：Grass、Meat、Fish、Fruit、Bread 是 FoodType 名称，数值是进食权重。
+# FoodFactors:
+#   Grass: 1
+# 省略 MinCount、MaxCount、Probability、Data 时分别使用 1、1、1、0。没有资源字段的实体不写入本文件。
 Creatures:
-  AICreature:
-    Loot:
-      []
-    LootOnFire:
-      []
-    FoodFactors:
-      {}
+  # 羊驼
   Alpaca:
-    Loot:
-      []
-    LootOnFire:
-      []
     FoodFactors:
       Grass: 1
+  # 剪毛羊驼
   Alpaca_Shorn:
-    Loot:
-      []
-    LootOnFire:
-      []
     FoodFactors:
       Grass: 1
+  # 白羊驼
   Alpaca_White:
-    Loot:
-      []
-    LootOnFire:
-      []
     FoodFactors:
       Grass: 1
+  # 梭子鱼
   Barracuda:
     Loot:
       - Block: raw_fish
-        MinCount: 1
-        MaxCount: 1
     LootOnFire:
       - Block: cooked_fish
-        MinCount: 1
-        MaxCount: 1
     FoodFactors:
       Fish: 1
       Meat: 1
+  # 淡水鲈鱼
   Bass_Freshwater:
     Loot:
       - Block: raw_fish
-        MinCount: 1
-        MaxCount: 1
     LootOnFire:
       - Block: cooked_fish
-        MinCount: 1
-        MaxCount: 1
-    FoodFactors:
-      {}
+  # 海水鲈鱼
   Bass_Sea:
     Loot:
       - Block: raw_fish
-        MinCount: 1
-        MaxCount: 1
     LootOnFire:
       - Block: cooked_fish
-        MinCount: 1
-        MaxCount: 1
-    FoodFactors:
-      {}
+  # 熊
   Bear:
     Loot:
       - Block: fur
         MinCount: 3
         MaxCount: 6
       - Block: rotten_meat
-        MinCount: 1
-        MaxCount: 1
         Probability: 0.5
-    LootOnFire:
-      []
     FoodFactors:
       Bread: 1
       Fish: 1
       Fruit: 1
       Meat: 1
+  # 黑熊
   Bear_Black:
     Loot:
       - Block: fur
         MinCount: 3
         MaxCount: 6
       - Block: rotten_meat
-        MinCount: 1
-        MaxCount: 1
         Probability: 0.5
-    LootOnFire:
-      []
     FoodFactors:
       Bread: 1
       Fish: 1
       Fruit: 1
       Meat: 1
+  # 棕熊
   Bear_Brown:
     Loot:
       - Block: fur
         MinCount: 3
         MaxCount: 6
       - Block: rotten_meat
-        MinCount: 1
-        MaxCount: 1
         Probability: 0.5
-    LootOnFire:
-      []
     FoodFactors:
       Bread: 1
       Fish: 1
       Fruit: 1
       Meat: 1
+  # 北极熊
   Bear_Polar:
     Loot:
       - Block: fur
         MinCount: 3
         MaxCount: 6
       - Block: rotten_meat
-        MinCount: 1
-        MaxCount: 1
         Probability: 0.5
-    LootOnFire:
-      []
     FoodFactors:
       Bread: 1
       Fish: 1
       Fruit: 1
       Meat: 1
+  # 白鲸
   Beluga:
     Loot:
       - Block: raw_fish
@@ -139,13 +110,7 @@ Creatures:
     FoodFactors:
       Fish: 1
       Meat: 1
-  Bird:
-    Loot:
-      []
-    LootOnFire:
-      []
-    FoodFactors:
-      {}
+  # 野牛
   Bison:
     Loot:
       - Block: raw_meat
@@ -160,6 +125,7 @@ Creatures:
         MaxCount: 4
     FoodFactors:
       Grass: 1
+  # 公牛
   Bull:
     Loot:
       - Block: raw_meat
@@ -171,6 +137,7 @@ Creatures:
         MaxCount: 4
     FoodFactors:
       Grass: 1
+  # 黑公牛
   Bull_Black:
     Loot:
       - Block: raw_meat
@@ -182,6 +149,7 @@ Creatures:
         MaxCount: 4
     FoodFactors:
       Grass: 1
+  # 白化公牛
   Bull_White:
     Loot:
       - Block: raw_meat
@@ -193,32 +161,25 @@ Creatures:
         MaxCount: 4
     FoodFactors:
       Grass: 1
+  # 骆驼
   Camel:
     Loot:
       - Block: leather
         MinCount: 4
         MaxCount: 4
       - Block: raw_meat
-        MinCount: 1
-        MaxCount: 1
-    LootOnFire:
-      []
     FoodFactors:
       Bread: 1
       Grass: 1
+  # 骆驼（已装备鞍具）
   Camel_Saddled:
     Loot:
       - Block: saddle
-        MinCount: 1
-        MaxCount: 1
       - Block: raw_meat
-        MinCount: 1
-        MaxCount: 1
-    LootOnFire:
-      []
     FoodFactors:
       Bread: 1
       Grass: 1
+  # 食火鸡
   Cassowary:
     Loot:
       - Block: raw_bird
@@ -233,13 +194,7 @@ Creatures:
         MaxCount: 2
     FoodFactors:
       Fruit: 1
-  Cetacean:
-    Loot:
-      []
-    LootOnFire:
-      []
-    FoodFactors:
-      {}
+  # 奶牛
   Cow:
     Loot:
       - Block: raw_meat
@@ -251,6 +206,7 @@ Creatures:
         MaxCount: 4
     FoodFactors:
       Grass: 1
+  # 黑奶牛
   Cow_Black:
     Loot:
       - Block: raw_meat
@@ -262,6 +218,7 @@ Creatures:
         MaxCount: 4
     FoodFactors:
       Grass: 1
+  # 棕奶牛
   Cow_Brown:
     Loot:
       - Block: raw_meat
@@ -273,60 +230,34 @@ Creatures:
         MaxCount: 4
     FoodFactors:
       Grass: 1
+  # 驴子
   Donkey:
     Loot:
       - Block: leather
         MinCount: 2
         MaxCount: 3
       - Block: raw_meat
-        MinCount: 1
         MaxCount: 2
-    LootOnFire:
-      []
     FoodFactors:
       Bread: 1
       Grass: 1
+  # 驴子（已装备鞍具）
   Donkey_Saddled:
     Loot:
       - Block: saddle
-        MinCount: 1
-        MaxCount: 1
       - Block: raw_meat
-        MinCount: 1
         MaxCount: 2
-    LootOnFire:
-      []
     FoodFactors:
       Bread: 1
       Grass: 1
+  # 鸭子
   Duck:
     Loot:
       - Block: raw_bird
-        MinCount: 1
-        MaxCount: 1
       - Block: feather
-        MinCount: 1
-        MaxCount: 1
     LootOnFire:
       - Block: cooked_bird
-        MinCount: 1
-        MaxCount: 1
-    FoodFactors:
-      {}
-  Fish:
-    Loot:
-      []
-    LootOnFire:
-      []
-    FoodFactors:
-      {}
-  FlightlessBird:
-    Loot:
-      []
-    LootOnFire:
-      []
-    FoodFactors:
-      {}
+  # 长颈鹿
   Giraffe:
     Loot:
       - Block: leather
@@ -341,6 +272,7 @@ Creatures:
         MaxCount: 6
     FoodFactors:
       Grass: 1
+  # 角马
   Gnu:
     Loot:
       - Block: raw_meat
@@ -352,6 +284,7 @@ Creatures:
         MaxCount: 3
     FoodFactors:
       Grass: 1
+  # 马
   Horse:
     Loot:
       - Block: leather
@@ -360,11 +293,10 @@ Creatures:
       - Block: raw_meat
         MinCount: 2
         MaxCount: 2
-    LootOnFire:
-      []
     FoodFactors:
       Bread: 1
       Grass: 1
+  # 枣红马
   Horse_Bay:
     Loot:
       - Block: leather
@@ -373,24 +305,20 @@ Creatures:
       - Block: raw_meat
         MinCount: 2
         MaxCount: 2
-    LootOnFire:
-      []
     FoodFactors:
       Bread: 1
       Grass: 1
+  # 枣红马（已装备鞍具）
   Horse_Bay_Saddled:
     Loot:
       - Block: saddle
-        MinCount: 1
-        MaxCount: 1
       - Block: raw_meat
         MinCount: 2
         MaxCount: 2
-    LootOnFire:
-      []
     FoodFactors:
       Bread: 1
       Grass: 1
+  # 黑马
   Horse_Black:
     Loot:
       - Block: leather
@@ -399,24 +327,20 @@ Creatures:
       - Block: raw_meat
         MinCount: 2
         MaxCount: 2
-    LootOnFire:
-      []
     FoodFactors:
       Bread: 1
       Grass: 1
+  # 黑马（已装备鞍具）
   Horse_Black_Saddled:
     Loot:
       - Block: saddle
-        MinCount: 1
-        MaxCount: 1
       - Block: raw_meat
         MinCount: 2
         MaxCount: 2
-    LootOnFire:
-      []
     FoodFactors:
       Bread: 1
       Grass: 1
+  # 栗色马
   Horse_Chestnut:
     Loot:
       - Block: leather
@@ -425,24 +349,20 @@ Creatures:
       - Block: raw_meat
         MinCount: 2
         MaxCount: 2
-    LootOnFire:
-      []
     FoodFactors:
       Bread: 1
       Grass: 1
+  # 栗色马（已装备鞍具）
   Horse_Chestnut_Saddled:
     Loot:
       - Block: saddle
-        MinCount: 1
-        MaxCount: 1
       - Block: raw_meat
         MinCount: 2
         MaxCount: 2
-    LootOnFire:
-      []
     FoodFactors:
       Bread: 1
       Grass: 1
+  # 银鬃马
   Horse_Palomino:
     Loot:
       - Block: leather
@@ -451,24 +371,20 @@ Creatures:
       - Block: raw_meat
         MinCount: 2
         MaxCount: 2
-    LootOnFire:
-      []
     FoodFactors:
       Bread: 1
       Grass: 1
+  # 银鬃马（已装备鞍具）
   Horse_Palomino_Saddled:
     Loot:
       - Block: saddle
-        MinCount: 1
-        MaxCount: 1
       - Block: raw_meat
         MinCount: 2
         MaxCount: 2
-    LootOnFire:
-      []
     FoodFactors:
       Bread: 1
       Grass: 1
+  # 白马
   Horse_White:
     Loot:
       - Block: leather
@@ -477,87 +393,56 @@ Creatures:
       - Block: raw_meat
         MinCount: 2
         MaxCount: 2
-    LootOnFire:
-      []
     FoodFactors:
       Bread: 1
       Grass: 1
+  # 白马（已装备鞍具）
   Horse_White_Saddled:
     Loot:
       - Block: saddle
-        MinCount: 1
-        MaxCount: 1
       - Block: raw_meat
         MinCount: 2
         MaxCount: 2
-    LootOnFire:
-      []
     FoodFactors:
       Bread: 1
       Grass: 1
+  # 鬣狗
   Hyena:
     Loot:
       - Block: leather
-        MinCount: 1
-        MaxCount: 1
       - Block: rotten_meat
-        MinCount: 1
-        MaxCount: 1
         Probability: 0.5
-    LootOnFire:
-      []
     FoodFactors:
       Fish: 1
       Meat: 1
+  # 美洲豹
   Jaguar:
     Loot:
       - Block: leather
-        MinCount: 1
-        MaxCount: 1
       - Block: rotten_meat
-        MinCount: 1
-        MaxCount: 1
         Probability: 0.5
-    LootOnFire:
-      []
     FoodFactors:
       Fish: 1
       Meat: 1
-  LandAnimal:
-    Loot:
-      []
-    LootOnFire:
-      []
-    FoodFactors:
-      {}
+  # 豹子
   Leopard:
     Loot:
       - Block: leather
-        MinCount: 1
-        MaxCount: 1
       - Block: rotten_meat
-        MinCount: 1
-        MaxCount: 1
         Probability: 0.5
-    LootOnFire:
-      []
     FoodFactors:
       Fish: 1
       Meat: 1
+  # 狮子
   Lion:
     Loot:
       - Block: leather
-        MinCount: 1
-        MaxCount: 1
       - Block: rotten_meat
-        MinCount: 1
-        MaxCount: 1
         Probability: 0.5
-    LootOnFire:
-      []
     FoodFactors:
       Fish: 1
       Meat: 1
+  # 驼鹿
   Moose:
     Loot:
       - Block: raw_meat
@@ -572,6 +457,7 @@ Creatures:
         MaxCount: 4
     FoodFactors:
       Grass: 1
+  # 虎鲸
   Orca:
     Loot:
       - Block: raw_fish
@@ -584,6 +470,7 @@ Creatures:
     FoodFactors:
       Fish: 1
       Meat: 1
+  # 鸵鸟
   Ostrich:
     Loot:
       - Block: raw_bird
@@ -594,82 +481,51 @@ Creatures:
         MaxCount: 6
     LootOnFire:
       - Block: cooked_bird
-        MinCount: 1
-        MaxCount: 1
     FoodFactors:
       Fruit: 1
+  # 鸽子
   Pigeon:
     Loot:
       - Block: rotten_bird
         MinCount: 0
-        MaxCount: 1
       - Block: feather
-        MinCount: 1
-        MaxCount: 1
     LootOnFire:
       - Block: rotten_bird
         MinCount: 0
-        MaxCount: 1
-    FoodFactors:
-      {}
+  # 食人鱼
   Piranha:
     Loot:
       - Block: rotten_fish
-        MinCount: 1
-        MaxCount: 1
         Probability: 0.5
-    LootOnFire:
-      []
     FoodFactors:
       Fish: 1
       Meat: 1
+  # 渡鸦
   Raven:
     Loot:
       - Block: raw_bird
-        MinCount: 1
-        MaxCount: 1
       - Block: feather
-        MinCount: 1
-        MaxCount: 1
     LootOnFire:
       - Block: cooked_bird
-        MinCount: 1
-        MaxCount: 1
-    FoodFactors:
-      {}
+  # 鳐鱼
   Ray:
     Loot:
       - Block: raw_fish
-        MinCount: 1
-        MaxCount: 1
     LootOnFire:
       - Block: cooked_fish
-        MinCount: 1
-        MaxCount: 1
-    FoodFactors:
-      {}
+  # 棕鳐鱼
   Ray_Brown:
     Loot:
       - Block: raw_fish
-        MinCount: 1
-        MaxCount: 1
     LootOnFire:
       - Block: cooked_fish
-        MinCount: 1
-        MaxCount: 1
-    FoodFactors:
-      {}
+  # 黄鳐
   Ray_Yellow:
     Loot:
       - Block: raw_fish
-        MinCount: 1
-        MaxCount: 1
     LootOnFire:
       - Block: cooked_fish
-        MinCount: 1
-        MaxCount: 1
-    FoodFactors:
-      {}
+  # 驯鹿
   Reindeer:
     Loot:
       - Block: raw_meat
@@ -681,6 +537,7 @@ Creatures:
         MaxCount: 2
     FoodFactors:
       Grass: 1
+  # 犀牛
   Rhino:
     Loot:
       - Block: raw_meat
@@ -692,167 +549,116 @@ Creatures:
         MaxCount: 6
     FoodFactors:
       Grass: 1
+  # 海鸥
   Seagull:
     Loot:
       - Block: raw_bird
-        MinCount: 1
-        MaxCount: 1
       - Block: feather
-        MinCount: 1
-        MaxCount: 1
     LootOnFire:
       - Block: cooked_bird
-        MinCount: 1
-        MaxCount: 1
-    FoodFactors:
-      {}
+  # 鲨鱼
   Shark:
-    Loot:
-      []
-    LootOnFire:
-      []
     FoodFactors:
       Fish: 1
       Meat: 1
+  # 牛鲨
   Shark_Bull:
     Loot:
       - Block: raw_fish
-        MinCount: 1
         MaxCount: 2
-    LootOnFire:
-      []
     FoodFactors:
       Fish: 1
       Meat: 1
+  # 大白鲨
   Shark_GreatWhite:
     Loot:
       - Block: raw_fish
         MinCount: 8
         MaxCount: 10
-    LootOnFire:
-      []
     FoodFactors:
       Fish: 1
       Meat: 1
+  # 虎鲨
   Shark_Tiger:
     Loot:
       - Block: raw_fish
         MinCount: 4
         MaxCount: 5
-    LootOnFire:
-      []
     FoodFactors:
       Fish: 1
       Meat: 1
+  # 麻雀
   Sparrow:
     Loot:
       - Block: rotten_bird
         MinCount: 0
-        MaxCount: 1
       - Block: feather
-        MinCount: 1
-        MaxCount: 1
     LootOnFire:
       - Block: rotten_bird
         MinCount: 0
-        MaxCount: 1
-    FoodFactors:
-      {}
+  # 老虎
   Tiger:
     Loot:
       - Block: leather
-        MinCount: 1
-        MaxCount: 1
       - Block: rotten_meat
-        MinCount: 1
-        MaxCount: 1
         Probability: 0.5
-    LootOnFire:
-      []
     FoodFactors:
       Fish: 1
       Meat: 1
+  # 白虎
   Tiger_White:
     Loot:
       - Block: leather
-        MinCount: 1
-        MaxCount: 1
       - Block: rotten_meat
-        MinCount: 1
-        MaxCount: 1
         Probability: 0.5
-    LootOnFire:
-      []
     FoodFactors:
       Fish: 1
       Meat: 1
+  # 狼人
   Werewolf:
     Loot:
       - Block: diamond_chunk
-        MinCount: 1
-        MaxCount: 1
         Probability: 0.04
       - Block: rotten_meat
-        MinCount: 1
-        MaxCount: 1
-    LootOnFire:
-      []
-    FoodFactors:
-      {}
+  # 野猪
   Wildboar:
     Loot:
       - Block: raw_meat
-        MinCount: 1
         MaxCount: 2
     LootOnFire:
       - Block: cooked_meat
-        MinCount: 1
         MaxCount: 2
     FoodFactors:
       Bread: 1
       Fruit: 1
+  # 狼
   Wolf:
     Loot:
       - Block: leather
-        MinCount: 1
-        MaxCount: 1
       - Block: rotten_meat
-        MinCount: 1
-        MaxCount: 1
         Probability: 0.5
-    LootOnFire:
-      []
     FoodFactors:
       Fish: 1
       Meat: 1
+  # 郊狼
   Wolf_Coyote:
     Loot:
       - Block: leather
-        MinCount: 1
-        MaxCount: 1
       - Block: rotten_meat
-        MinCount: 1
-        MaxCount: 1
         Probability: 0.5
-    LootOnFire:
-      []
     FoodFactors:
       Fish: 1
       Meat: 1
+  # 灰狼
   Wolf_Gray:
     Loot:
       - Block: leather
-        MinCount: 1
-        MaxCount: 1
       - Block: rotten_meat
-        MinCount: 1
-        MaxCount: 1
         Probability: 0.5
-    LootOnFire:
-      []
     FoodFactors:
       Fish: 1
       Meat: 1
+  # 斑马
   Zebra:
     Loot:
       - Block: leather
@@ -861,7 +667,5 @@ Creatures:
       - Block: raw_meat
         MinCount: 2
         MaxCount: 2
-    LootOnFire:
-      []
     FoodFactors:
       Grass: 1

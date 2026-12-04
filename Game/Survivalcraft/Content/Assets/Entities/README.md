@@ -1,8 +1,18 @@
-# 实体资源规则
+# 实体资源
+
+`010-Creatures.yml` 保存生物实体的运行时配置。每个实体用模板名作为键，当前文件承载生物死亡掉落和主动进食规则。
+
+游戏加载实体数据库时，`SurvivalCraftModEntity` 同时加载这个目录下的 YAML。实体创建后，`ComponentLoot` 和 `ComponentEatPickableBehavior` 按实体模板名查询资源。方块资源 ID 在方块 YAML 注册后转换成运行时方块值。
+
+文件中的中文注释只服务于维护者，不参与游戏运行。实体键保留代码和数据库使用的英文模板名，注释提供对应的中文名称。
+
+## 文件规则
 
 - 文件名使用 `三位数字-分类名.yml`。数字决定加载顺序，分类名对应文件内容。
 - 文件按资源用途分组，实体模板名是全局唯一键。
-- `Loot` 和 `LootOnFire` 使用序列。每项必须填写 `Block`，数量字段使用 `MinCount`、`MaxCount`，概率字段使用 `Probability`。
-- `Block` 填方块资源 ID，`Data` 省略时为 0。空序列表示明确没有掉落。
-- `FoodFactors` 使用 `FoodType` 枚举名作为键，省略的类型为 0。空映射表示明确没有可食用类型。
+- 字段说明集中在 YAML 第一条实体。其他实体按相同结构填写需要覆盖的字段。
+- 空的实体、空的掉落列表和空的食物映射直接省略。没有列出的实体不提供 YAML 覆盖。
+- `Loot` 和 `LootOnFire` 使用序列。每项必须填写 `Block`，`Block` 填方块资源 ID。
+- `MinCount`、`MaxCount`、`Probability` 和 `Data` 的默认值分别是 `1`、`1`、`1` 和 `0`。使用默认值时省略字段。
+- `FoodFactors` 使用 `FoodType` 枚举名作为键，数值是进食权重。省略的类型为 0。
 - 新实体资源优先于 `Database.xml`，未迁移实体继续读取旧组件参数。
