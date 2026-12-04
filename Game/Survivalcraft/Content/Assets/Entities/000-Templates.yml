@@ -1,0 +1,113 @@
+Templates:
+
+  # 玩家模板
+  Player:
+    Folder: Entities/Creatures/Abstract
+    Components:
+      - Name: DiggingCracks
+        Inherit: DiggingCracks
+      - Name: CraftingTable
+        Inherit: CraftingTable
+      - Name: AutoJump
+        Inherit: AutoJump
+      - Name: FirstPersonModel
+        Inherit: FirstPersonModel
+      - Name: CreativeInventory
+        Inherit: CreativeInventory
+      - Name: HumanModel
+        Inherit: HumanModel
+      - Name: AimingSights
+        Inherit: AimingSights
+      - Name: Miner
+        Inherit: Miner
+      - Name: OnFire
+        Inherit: OnFire
+      - Name: ScreenOverlays
+        Inherit: ScreenOverlays
+      - Name: VitalStats
+        Inherit: VitalStats
+      - Name: Health
+        Inherit: Health
+      - Name: CreatureSounds
+        Inherit: CreatureSounds
+      - Name: VrHandsModel
+        Inherit: VrHandsModel
+      - Name: Rider
+        Inherit: Rider
+      - Name: OuterClothingModel
+        Inherit: OuterClothingModel
+      - Name: FurnitureInventory
+        Inherit: FurnitureInventory
+      - Name: Player
+        Inherit: Player
+      - Name: Gui
+        Inherit: Gui
+      - Name: Body
+        Inherit: Body
+      - Name: Sickness
+        Inherit: Sickness
+      - Name: Intro
+        Inherit: Intro
+      - Name: Spawn
+        Inherit: Spawn
+      - Name: Inventory
+        Inherit: Inventory
+      - Name: Locomotion
+        Inherit: Locomotion
+      - Name: Flu
+        Inherit: Flu
+      - Name: Level
+        Inherit: Level
+      - Name: Clothing
+        Inherit: Clothing
+      - Name: Sleep
+        Inherit: Sleep
+      - Name: Input
+        Inherit: Input
+      - Name: BlockHighlight
+        Inherit: BlockHighlight
+      - Name: PickableGathererPlayer
+        Inherit: PickableGathererPlayer
+
+  # 男性玩家模板
+  MalePlayer:
+    Folder: Entities/Creatures/Players
+    Inherit: Player
+    Components:
+      - Name: Health
+      - Name: CreatureSounds
+      - Name: Player
+      - Name: Miner
+      - Name: Locomotion
+      - Name: OuterClothingModel
+      - Name: HumanModel
+
+  # 女性玩家模板
+  FemalePlayer:
+    Folder: Entities/Creatures/Players
+    Inherit: Player
+    Components:
+      - Name: Locomotion
+      - Name: CreatureSounds
+      - Name: Player
+      - Name: Health
+      - Name: OuterClothingModel
+      - Name: HumanModel
+      - Name: Body
+      - Name: Miner
+
+  # 鸭子实体
+  Duck:
+    Folder: Entities/Creatures/Animals
+    Inherit: Bird
+    Components:
+      - Name: BirdModel
+      - Name: CreatureSounds
+      - Name: Body
+      - Name: Locomotion
+      - Name: Health
+      - Name: Creature
+      - Name: OnFire
+      - Name: HerdBehavior
+        Inherit: HerdBehavior
+      - Name: Loot

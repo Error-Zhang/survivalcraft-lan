@@ -4,9 +4,35 @@
 
 `010-Base.yml`、`020-Land Animals.yml`、`030-Water Animals.yml`、`040-Birds.yml` 和 `050-Players and Special.yml` 按用途存放实体定义。
 
+`000-Templates.yml` 管理实体模板的继承关系、组件挂载顺序和组件模板继承关系。实体属性仍写在分类文件的 `Components` 中，模板文件只描述数据库骨架。
+
 实体文件只保留实体名称注释。字段说明、类型和默认值集中在下面的完整示例与字段参考。
 
 `Inherit` 继承另一个实体的掉落和食物属性。组件覆盖沿用 `Database.xml` 的实体与组件继承关系。颜色变体通常只填写贴图和显示名。
+
+## 模板配置
+
+模板 ID 必须与数据库实体模板名一致。GUID 由数据库和加载器维护，实体 YAML 只填写模板名、继承关系、目录和组件挂载。组件的 `Inherit` 可以使用组件模板名或 GUID。
+
+```yaml
+Templates:
+  # 玩家模板
+  Player:
+    Folder: Entities/Creatures/Abstract
+    Components:
+      - Name: Player
+        Inherit: Player
+
+  # 男性玩家模板
+  MalePlayer:
+    Folder: Entities/Creatures/Players
+    Inherit: Player
+    Components:
+      - Name: Player
+      - Name: HumanModel
+```
+
+当前阶段模板 YAML 会与数据库中的同名实体模板逐项校验。后续迁移完成后，数据库实体模板将由这些 YAML 定义生成。
 
 ## 显示配置
 

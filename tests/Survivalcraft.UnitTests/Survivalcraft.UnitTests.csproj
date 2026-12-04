@@ -14,5 +14,7 @@
           Link="CreatureResources\Database.xml" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\Game\Survivalcraft\Content\Assets\Blocks\110-Spawner Eggs.yml"
           Link="CreatureResources\110-Spawner Eggs.yml" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\Game\Survivalcraft\Content\Assets\Entities\000-Templates.yml"
+          Link="CreatureResources\000-Templates.yml" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

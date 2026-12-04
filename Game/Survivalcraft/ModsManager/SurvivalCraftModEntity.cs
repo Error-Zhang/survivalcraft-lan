@@ -175,13 +175,23 @@ namespace Game {
             ContentManager.Dispose("Database");
             LoadDatabaseDefaults(database, "Subsystems", "SubsystemTemplate");
             LoadDatabaseDefaults(database, "Components", "ComponentTemplate");
+            const string templatesPath = "Assets/Entities/000-Templates.yml";
+            if (ModFiles.ContainsKey(templatesPath)) {
+                YamlEntityTemplates.Apply(
+                    database,
+                    ContentManager.Get<string>("Entities/000-Templates", ".yml"),
+                    templatesPath
+                );
+                ContentManager.Dispose("Entities/000-Templates.yml");
+            }
             xElement = database;
             const string extension = ".yml";
             const string entitiesPrefix = "Assets/Entities/";
             string[] entityFiles = ModFiles.Keys
                 .Where(path => path.StartsWith(entitiesPrefix, StringComparison.Ordinal)
                     && path.EndsWith(extension, StringComparison.Ordinal)
-                    && !path.EndsWith("000-Display.yml", StringComparison.Ordinal))
+                    && !path.EndsWith("000-Display.yml", StringComparison.Ordinal)
+                    && !path.EndsWith("000-Templates.yml", StringComparison.Ordinal))
                 .OrderBy(path => Path.GetFileName(path), StringComparer.Ordinal)
                 .ToArray();
             EntityResourceManager.BeginLoad("Assets/Entities");
