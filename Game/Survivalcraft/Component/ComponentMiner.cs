@@ -1408,9 +1408,7 @@ namespace Game {
             HitInterval = valuesDictionary.GetValue<float>("HitInterval");
 #pragma warning restore CS0618
             AutoInteractRate = valuesDictionary.GetValue<float>("AutoInteractRate");
-            if (string.CompareOrdinal(m_subsystemGameInfo.WorldSettings.OriginalSerializationVersion, "2.4") < 0
-                || m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Harmless
-                || m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Survival) {
+            if (m_subsystemGameInfo.WorldSettings.GameMode is GameMode.Harmless or GameMode.Survival) {
                 AutoInteractRate = 0f;
             }
         }

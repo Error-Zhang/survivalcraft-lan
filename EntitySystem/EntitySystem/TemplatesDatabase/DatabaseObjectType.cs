@@ -7,19 +7,9 @@ namespace TemplatesDatabase {
     public class DatabaseObjectType {
         public string m_name;
 
-        public string m_defaultInstanceName;
-
-        public string m_iconName;
-
-        public int m_order;
-
         public bool m_supportsValue;
 
-        public bool m_mustInherit;
-
         public int m_nameLengthLimit;
-
-        public bool m_saveStandalone;
 
         public List<DatabaseObjectType> m_allowedNestingParents;
 
@@ -35,19 +25,9 @@ namespace TemplatesDatabase {
 
         public string Name => m_name;
 
-        public string DefaultInstanceName => m_defaultInstanceName;
-
-        public string IconName => m_iconName;
-
-        public int Order => m_order;
-
         public bool SupportsValue => m_supportsValue;
 
-        public bool MustInherit => m_mustInherit;
-
         public int NameLengthLimit => m_nameLengthLimit;
-
-        public bool SaveStandalone => m_saveStandalone;
 
         public ReadOnlyList<DatabaseObjectType> AllowedNestingParents => new(m_allowedNestingParents);
 
@@ -59,22 +39,10 @@ namespace TemplatesDatabase {
 
         public DatabaseObjectType NestedValueType => m_nestedValueType;
 
-        public DatabaseObjectType(string name,
-            string defaultInstanceName,
-            string iconName,
-            int order,
-            bool supportsValue,
-            bool mustInherit,
-            int nameLengthLimit,
-            bool saveStandalone) {
+        public DatabaseObjectType(string name, bool supportsValue) {
             m_name = name;
-            m_defaultInstanceName = defaultInstanceName;
-            m_iconName = iconName;
-            m_order = order;
             m_supportsValue = supportsValue;
-            m_mustInherit = mustInherit;
-            m_nameLengthLimit = nameLengthLimit;
-            m_saveStandalone = saveStandalone;
+            m_nameLengthLimit = 256;
         }
 
         public void InitializeRelations(IEnumerable<DatabaseObjectType> allowedNestingParents,

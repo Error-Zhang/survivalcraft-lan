@@ -1,3 +1,4 @@
+using TemplatesDatabase;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -344,33 +345,18 @@ namespace Survivalcraft.Multiplayer {
             return widget;
         }
 
-        public override void OnXdbLoad(XElement xElement) {
-            base.OnXdbLoad(xElement);
-
-            if (ModsManager.FindElementByGuid(xElement, "85023bf8-1c90-4dd1-9442-e6c13691d078", out XElement projectTemplate)) {
-                if (ModsManager.FindElement(projectTemplate, e => e.Name.LocalName == "MemberSubsystemTemplate" && e.Attribute("Name")?.Value == "Network", out _)) {
-                    return;
-                }
-
-                string networkTemplateGuid = Guid.NewGuid().ToString();
-
-                projectTemplate.Add(new XElement("MemberSubsystemTemplate",
-                    new XAttribute("Name", "Network"),
-                    new XAttribute("Guid", Guid.NewGuid().ToString()),
-                    new XAttribute("InheritanceParent", networkTemplateGuid)));
-
-                XElement subsystemTemplate = new XElement("SubsystemTemplate",
-                    new XAttribute("Name", "Network"),
-                    new XAttribute("Guid", networkTemplateGuid),
-                    new XAttribute("InheritanceParent", "a3914c13-7801-46a6-b23a-9e2b36e9defb"),
-                    new XElement("Parameter",
-                        new XAttribute("Name", "Class"),
-                        new XAttribute("Guid", Guid.NewGuid().ToString()),
-                        new XAttribute("Value", "Game.Network.SubsystemNetwork"),
-                        new XAttribute("Type", "string")));
-
-                projectTemplate.Parent?.Add(subsystemTemplate);
-            }
+        public override void ConfigureDatabase(GameDatabase gameDatabase) {
+            Database database = gameDatabase.Database;
+            DatabaseObject project = database.FindDatabaseObject("Project", gameDatabase.ProjectTemplateType, true);
+            DatabaseObject subsystem = new(gameDatabase.SubsystemTemplateType, "Network") {
+                NestingParent = database.Root,
+                ExplicitInheritanceParent = database.FindDatabaseObject("Subsystem", gameDatabase.SubsystemTemplateType, true)
+            };
+            subsystem.SetNestedValue("Class", typeof(SubsystemNetwork).FullName);
+            _ = new DatabaseObject(gameDatabase.MemberSubsystemTemplateType, "Network") {
+                NestingParent = project,
+                ExplicitInheritanceParent = subsystem
+            };
         }
     public override bool IsNetworkMode(ComponentBody body) => NetworkBodySyncHelpers.ShouldBeNetworkControlled(body);
 

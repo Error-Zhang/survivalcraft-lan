@@ -110,8 +110,7 @@ wire:
       Description: '[0]'
       Ingredients:
         - [copperingot]
-      Legacy:
-        Order: '160-Electrics/010'
+      Order: 160010
 
 # 逻辑非门
 not_gate:
@@ -168,8 +167,7 @@ not_gate:
         - [copperingot]
         - [copperingot, copperingot, copperingot]
         - [germaniumchunk, germaniumchunk, germaniumchunk]
-      Legacy:
-        Order: '160-Electrics/020'
+      Order: 160020
 
 # 逻辑与门
 and_gate:
@@ -226,8 +224,7 @@ and_gate:
         - [copperingot]
         - [germaniumchunk, copperingot, copperingot]
         - [germaniumchunk, germaniumchunk, germaniumchunk]
-      Legacy:
-        Order: '160-Electrics/030'
+      Order: 160030
 
 # 逻辑或门
 or_gate:
@@ -284,8 +281,7 @@ or_gate:
         - [copperingot]
         - [copperingot, germaniumchunk, copperingot]
         - [germaniumchunk, germaniumchunk, germaniumchunk]
-      Legacy:
-        Order: '160-Electrics/040'
+      Order: 160040
 
 # 逻辑异或门
 xor_gate:
@@ -342,8 +338,7 @@ xor_gate:
         - [copperingot]
         - [germaniumchunk, germaniumchunk, copperingot]
         - [germaniumchunk, germaniumchunk, germaniumchunk]
-      Legacy:
-        Order: '160-Electrics/050'
+      Order: 160050
 
 # 逻辑与非门
 nand_gate:
@@ -400,8 +395,7 @@ nand_gate:
         - [copperingot]
         - [copperingot, germaniumchunk, germaniumchunk]
         - [copperingot, germaniumchunk, germaniumchunk]
-      Legacy:
-        Order: '160-Electrics/170'
+      Order: 160170
 
 # 逻辑或非门
 nor_gate:
@@ -458,8 +452,7 @@ nor_gate:
         - [copperingot]
         - [germaniumchunk, germaniumchunk, germaniumchunk]
         - [copperingot, germaniumchunk, germaniumchunk]
-      Legacy:
-        Order: '160-Electrics/180'
+      Order: 160180
 
 # 延迟门
 delay_gate:
@@ -516,8 +509,7 @@ delay_gate:
         - [copperingot]
         - [copperingot, copperingot, germaniumchunk]
         - [germaniumchunk, germaniumchunk, germaniumchunk]
-      Legacy:
-        Order: '160-Electrics/060'
+      Order: 160060
 
 # 可调延时门
 adjustable_delay_gate:
@@ -575,9 +567,7 @@ adjustable_delay_gate:
         - [ironingot]
         - [copperingot, copperingot, germaniumchunk]
         - [germaniumchunk, germaniumchunk, germaniumchunk]
-      Legacy:
-        Order: '160-Electrics/070'
-        Symbols: cab
+      Order: 160070
 
 # SR 锁存器
 sr_latch:
@@ -634,8 +624,7 @@ sr_latch:
         - [copperingot]
         - [germaniumchunk, copperingot, germaniumchunk]
         - [germaniumchunk, germaniumchunk, germaniumchunk]
-      Legacy:
-        Order: '160-Electrics/080'
+      Order: 160080
 
 # 4 位计数器
 counter:
@@ -691,8 +680,7 @@ counter:
         - [copperingot]
         - [copperingot, germaniumchunk, germaniumchunk]
         - [germaniumchunk, germaniumchunk, germaniumchunk]
-      Legacy:
-        Order: '160-Electrics/090'
+      Order: 160090
 
 # 存储器
 memory_bank:
@@ -751,8 +739,7 @@ memory_bank:
         - [copperingot]
         - [germaniumchunk, germaniumchunk, germaniumchunk]
         - [germaniumchunk, germaniumchunk, germaniumchunk]
-      Legacy:
-        Order: '160-Electrics/100'
+      Order: 160100
 
 # 真值表
 truth_table_circuit:
@@ -810,8 +797,7 @@ truth_table_circuit:
         - [copperingot]
         - [copperingot, copperingot, copperingot]
         - [copperingot, germaniumchunk, germaniumchunk]
-      Legacy:
-        Order: '160-Electrics/110'
+      Order: 160110
 
 # 实时钟
 real_time_clock:
@@ -868,9 +854,7 @@ real_time_clock:
         - [glass]
         - [germaniumchunk, copperingot, copperingot]
         - [copperingot, germaniumchunk, germaniumchunk]
-      Legacy:
-        Order: '160-Electrics/120'
-        Symbols: cba
+      Order: 160120
 
 # 随机信号发生器
 random_generator:
@@ -927,8 +911,7 @@ random_generator:
         - [copperingot]
         - [copperingot, germaniumchunk, copperingot]
         - [copperingot, germaniumchunk, germaniumchunk]
-      Legacy:
-        Order: '160-Electrics/130'
+      Order: 160130
 
 # 数模转换器
 digital_to_analog_converter:
@@ -984,8 +967,7 @@ digital_to_analog_converter:
         - [copperingot]
         - [germaniumchunk, germaniumchunk, copperingot]
         - [copperingot, germaniumchunk, germaniumchunk]
-      Legacy:
-        Order: '160-Electrics/140'
+      Order: 160140
 
 # 模数转换器
 analog_to_digital_converter:
@@ -1041,8 +1023,7 @@ analog_to_digital_converter:
         - [copperingot]
         - [copperingot, copperingot, germaniumchunk]
         - [copperingot, germaniumchunk, germaniumchunk]
-      Legacy:
-        Order: '160-Electrics/150'
+      Order: 160150
 
 # 声音发生器
 sound_generator:
@@ -1098,9 +1079,7 @@ sound_generator:
         - [ironingot]
         - [germaniumchunk, copperingot, germaniumchunk]
         - [copperingot, germaniumchunk, germaniumchunk]
-      Legacy:
-        Order: '160-Electrics/160'
-        Symbols: cba
+      Order: 160160
 
 # 电池
 battery:
@@ -1156,8 +1135,7 @@ battery:
         - [copperingot, copperingot]
         - [coalchunk, coalchunk]
         - [coalchunk, coalchunk]
-      Legacy:
-        Order: '160-Electrics/190'
+      Order: 160190
 
 # 电灯
 lightbulb:
@@ -1221,8 +1199,7 @@ lightbulb:
         - [null, copperingot]
         - [copperingot, glass, copperingot]
         - [null, copperingot]
-      Legacy:
-        Order: '160-Electrics/200'
+      Order: 160200
 
 # 开关
 switch:
@@ -1279,9 +1256,7 @@ switch:
       Ingredients:
         - [null, stick]
         - [copperingot, copperingot, copperingot]
-      Legacy:
-        Order: '160-Electrics/220'
-        Symbols: ba
+      Order: 160220
 
 # 按钮
 button:
@@ -1337,9 +1312,7 @@ button:
       Ingredients:
         - [null, planks]
         - [copperingot, copperingot, copperingot]
-      Legacy:
-        Order: '160-Electrics/230'
-        Symbols: ba
+      Order: 160230
 
 # 木质压力板
 pressure_plate:
@@ -1399,18 +1372,14 @@ pressure_plate:
       Ingredients:
         - [woodenslab, woodenslab, woodenslab]
         - [copperingot, copperingot, copperingot]
-      Legacy:
-        Order: '160-Electrics/240'
-        Symbols: ba
+      Order: 160240
     craft_pressure_plate_1:
       ResultData: 1
       ResultCount: 4
       Ingredients:
         - [stoneslab, stoneslab, stoneslab]
         - [copperingot, copperingot, copperingot]
-      Legacy:
-        Order: '160-Electrics/250'
-        Symbols: ba
+      Order: 160250
 
 # 运动传感器
 motion_detector:
@@ -1464,9 +1433,7 @@ motion_detector:
         - [null, glass]
         - [null, marble]
         - [copperingot, copperingot, copperingot]
-      Legacy:
-        Order: '160-Electrics/270'
-        Symbols: bca
+      Order: 160270
 
 # 活塞
 piston:
@@ -1530,25 +1497,19 @@ piston:
         - [planks, planks, planks]
         - [semiconductorblock, copperingot, semiconductorblock]
         - [semiconductorblock, semiconductorblock, semiconductorblock]
-      Legacy:
-        Order: '160-Electrics/340'
-        Symbols: bac
+      Order: 160340
     craft_piston_450:
       ResultData: 450
       Ingredients:
         - [ironingot]
         - ['piston:448']
-      Legacy:
-        Order: '160-Electrics/350'
-        Symbols: ba
+      Order: 160350
     craft_piston_452:
       ResultData: 452
       Ingredients:
         - [copperingot]
         - ['piston:448']
-      Legacy:
-        Order: '160-Electrics/360'
-        Symbols: ba
+      Order: 160360
 
 # 活塞头
 piston_head:
@@ -1662,9 +1623,7 @@ wire_through_planks:
         - [planks, wire, planks]
         - [planks, wire, planks]
         - [planks, wire, planks]
-      Legacy:
-        Order: '160-Electrics/280'
-        Symbols: ba
+      Order: 160280
 
 # 穿线花岗岩
 wire_through_stone:
@@ -1716,9 +1675,7 @@ wire_through_stone:
         - [granite, wire, granite]
         - [granite, wire, granite]
         - [granite, wire, granite]
-      Legacy:
-        Order: '160-Electrics/290'
-        Symbols: ba
+      Order: 160290
 
 # 穿线红砖块
 wire_through_bricks:
@@ -1770,9 +1727,7 @@ wire_through_bricks:
         - [brickblock, wire, brickblock]
         - [brickblock, wire, brickblock]
         - [brickblock, wire, brickblock]
-      Legacy:
-        Order: '160-Electrics/300'
-        Symbols: ba
+      Order: 160300
 
 # 穿线锗块
 wire_through_semiconductor:
@@ -1824,9 +1779,7 @@ wire_through_semiconductor:
         - [germaniumchunk, wire, germaniumchunk]
         - [germaniumchunk, wire, germaniumchunk]
         - [germaniumchunk, wire, germaniumchunk]
-      Legacy:
-        Order: '160-Electrics/310'
-        Symbols: ba
+      Order: 160310
 
 # 穿线圆石
 wire_through_cobblestone:
@@ -1878,9 +1831,7 @@ wire_through_cobblestone:
         - [cobblestone, wire, cobblestone]
         - [cobblestone, wire, cobblestone]
         - [cobblestone, wire, cobblestone]
-      Legacy:
-        Order: '160-Electrics/320'
-        Symbols: ba
+      Order: 160320
 
 # LED 灯
 led:
@@ -2163,9 +2114,7 @@ photodiode:
       Ingredients:
         - [null, glass]
         - [copperingot, copperingot, copperingot]
-      Legacy:
-        Order: '160-Electrics/260'
-        Symbols: ba
+      Order: 160260
 
 # 靶子
 target:
@@ -2221,9 +2170,7 @@ target:
         - [null, 'planks:1']
         - ['planks:1', 'planks:31', 'planks:1']
         - [null, 'planks:1']
-      Legacy:
-        Order: '160-Electrics/330'
-        Symbols: ba
+      Order: 160330
 
 # 电子雷管
 detonator:
@@ -2282,5 +2229,4 @@ detonator:
         - [null, copperingot]
         - [copperingot, gunpowder, copperingot]
         - [null, copperingot]
-      Legacy:
-        Order: '160-Electrics/210'
+      Order: 160210

@@ -1,17 +1,13 @@
 using System.Globalization;
-using System.Text;
 using System.Text.RegularExpressions;
-using System.Xml.Linq;
 using YamlDotNet.Core;
 using YamlDotNet.RepresentationModel;
 
 namespace Game {
     internal sealed class YamlCraftingRecipes {
         private static readonly Regex m_recipeId = new(@"\A[a-z][a-z0-9_]*\z", RegexOptions.CultureInvariant);
-        private static readonly Regex m_legacyOrder = new(@"\A[0-9]{3}-(?<group>[A-Za-z_][A-Za-z0-9_]*)/[0-9]{3}\z", RegexOptions.CultureInvariant);
         private readonly Dictionary<string, string> m_recipeSources = new(StringComparer.Ordinal);
-        private readonly HashSet<string> m_legacyOrders = new(StringComparer.Ordinal);
-        private readonly List<(string Order, string Group, XElement Element)> m_recipes = [];
+        private readonly List<(string BlockClass, YamlNode Node, string Location)> m_definitions = [];
 
         public void Add(string blockClass, YamlNode definitions, string source) {
             foreach ((string id, YamlNode recipeNode) in GetFields(definitions, source)) {
@@ -22,65 +18,44 @@ namespace Game {
                 if (!m_recipeSources.TryAdd(id, location)) {
                     throw new InvalidDataException($"Duplicate recipe ID '{id}' in '{m_recipeSources[id]}' and '{location}'.");
                 }
-                m_recipes.Add(ReadRecipe(blockClass, recipeNode, location));
+                m_definitions.Add((blockClass, recipeNode, location));
             }
         }
 
-        public XElement CreateXml() {
-            XElement root = new("Recipes");
-
-            XElement group = null;
-            foreach (var recipe in m_recipes.OrderBy(item => item.Order == null).ThenBy(item => item.Order, StringComparer.Ordinal)) {
-                if (recipe.Group == null) {
-                    root.Add(recipe.Element);
-                    continue;
-                }
-
-                if (group?.Name.LocalName != recipe.Group) {
-                    group = new XElement(recipe.Group);
-                    root.Add(group);
-                }
-                group.Add(recipe.Element);
-            }
-            return root;
+        public IEnumerable<CraftingRecipe> CreateRecipes() {
+            return m_definitions.Select(definition => ReadRecipe(definition.BlockClass, definition.Node, definition.Location))
+                .OrderBy(item => item.Order ?? int.MaxValue)
+                .Select(item => item.Recipe);
         }
 
-        private (string Order, string Group, XElement Element) ReadRecipe(string blockClass, YamlNode node, string location) {
+        private static (int? Order, CraftingRecipe Recipe) ReadRecipe(string blockClass, YamlNode node, string location) {
             Dictionary<string, YamlNode> fields = GetFields(node, location);
-
             string result = blockClass;
             if (TakeScalar(fields, "ResultData", location) is string data) {
                 ReadInteger(data, 0, 0x3FFFF, location, "ResultData");
                 result += ":" + data;
             }
 
-            string count = TakeScalar(fields, "ResultCount", location) ?? "1";
-            ReadInteger(count, 1, int.MaxValue, location, "ResultCount");
-            string heat = TakeScalar(fields, "RequiredHeatLevel", location) ?? "0";
-            ReadNonNegativeFloat(heat, location, "RequiredHeatLevel");
-            XElement recipe = new("Recipe",
-                new XAttribute("Result", result),
-                new XAttribute("ResultCount", count),
-                new XAttribute("RequiredHeatLevel", heat),
-                new XAttribute("Description", TakeScalar(fields, "Description", location) ?? "[0]"));
-
-            if (TakeScalar(fields, "RequiredPlayerLevel", location) is string playerLevel) {
-                ReadNonNegativeFloat(playerLevel, location, "RequiredPlayerLevel");
-                recipe.SetAttributeValue("RequiredPlayerLevel", playerLevel);
+            string description = TakeScalar(fields, "Description", location) ?? "[0]";
+            if (description.StartsWith('[') && description.EndsWith(']')
+                && LanguageControl.TryGetBlock(result, $"CRDescription:{description[1..^1]}", out string localizedDescription)) {
+                description = localizedDescription;
             }
-            if (TakeScalar(fields, "DisplayOrder", location) is string displayOrder) {
-                ReadInteger(displayOrder, int.MinValue, int.MaxValue, location, "DisplayOrder");
-                recipe.SetAttributeValue("DisplayOrder", displayOrder);
-            }
-            recipe.SetAttributeValue("Message", TakeScalar(fields, "Message", location));
+            CraftingRecipe recipe = new() {
+                ResultValue = CraftingRecipesManager.DecodeResult(result),
+                ResultCount = ReadInteger(TakeScalar(fields, "ResultCount", location) ?? "1", 1, int.MaxValue, location, "ResultCount"),
+                RequiredHeatLevel = ReadNonNegativeFloat(TakeScalar(fields, "RequiredHeatLevel", location) ?? "0", location, "RequiredHeatLevel"),
+                RequiredPlayerLevel = ReadNonNegativeFloat(TakeScalar(fields, "RequiredPlayerLevel", location) ?? "1", location, "RequiredPlayerLevel"),
+                DisplayOrder = ReadInteger(TakeScalar(fields, "DisplayOrder", location) ?? "0", int.MinValue, int.MaxValue, location, "DisplayOrder"),
+                Description = description,
+                Message = TakeScalar(fields, "Message", location)
+            };
 
             string remains = TakeScalar(fields, "Remains", location);
             string remainsCount = TakeScalar(fields, "RemainsCount", location);
             if (remains != null) {
-                remainsCount ??= "1";
-                ReadInteger(remainsCount, 1, int.MaxValue, location, "RemainsCount");
-                recipe.SetAttributeValue("Remains", remains);
-                recipe.SetAttributeValue("RemainsCount", remainsCount);
+                recipe.RemainsValue = CraftingRecipesManager.DecodeResult(remains);
+                recipe.RemainsCount = ReadInteger(remainsCount ?? "1", 1, int.MaxValue, location, "RemainsCount");
             }
             else if (remainsCount != null) {
                 throw new InvalidDataException($"{location}: RemainsCount requires Remains.");
@@ -90,94 +65,43 @@ namespace Game {
                 || rows.Children.Count is < 1 or > CraftingRecipe.MaxSize) {
                 throw new InvalidDataException($"{location}: Ingredients must contain one to three rows.");
             }
+            ReadIngredients(recipe, rows, location);
 
-            YamlNode legacyNode = Take(fields, "Legacy");
-            Dictionary<string, YamlNode> legacy = legacyNode == null ? new() : GetFields(legacyNode, location);
-            string order = TakeScalar(legacy, "Order", location);
-            string group = null;
-            if (order != null) {
-                Match match = m_legacyOrder.Match(order);
-                if (!match.Success || !m_legacyOrders.Add(order)) {
-                    throw new InvalidDataException($"{location}: invalid or duplicate legacy order '{order}'.");
-                }
-                group = match.Groups["group"].Value;
-            }
-
-            string symbols = TakeScalar(legacy, "Symbols", location);
-            if (symbols != null && (symbols.Any(c => !IsSymbol(c)) || symbols.Distinct().Count() != symbols.Length)) {
-                throw new InvalidDataException($"{location}: Legacy.Symbols must contain distinct lowercase letters.");
-            }
-            YamlNode unused = Take(legacy, "UnusedIngredients");
-            YamlNode padding = Take(legacy, "TrailingSpaces");
+            int? order = TakeScalar(fields, "Order", location) is string orderText
+                ? ReadInteger(orderText, 0, int.MaxValue, location, "Order")
+                : null;
             CheckUnusedFields(fields, location);
-            CheckUnusedFields(legacy, location + " Legacy");
-
-            WriteIngredients(recipe, rows, symbols, unused, padding, location);
-            return (order, group, recipe);
+            return (order, recipe);
         }
 
-        private static void WriteIngredients(XElement recipe, YamlSequenceNode rows, string symbols, YamlNode unused, YamlNode padding, string location) {
-            int[] trailingSpaces = new int[rows.Children.Count];
-            if (padding != null) {
-                if (padding is not YamlSequenceNode paddingRows || paddingRows.Children.Count != trailingSpaces.Length) {
-                    throw new InvalidDataException($"{location}: Legacy.TrailingSpaces must match the number of ingredient rows.");
-                }
-                for (int i = 0; i < trailingSpaces.Length; i++) {
-                    string value = ReadScalar(paddingRows.Children[i], location);
-                    trailingSpaces[i] = ReadInteger(value, 0, int.MaxValue, location, "Legacy.TrailingSpaces");
-                }
-            }
-
-            Dictionary<string, char> symbolByIngredient = new(StringComparer.Ordinal);
-            StringBuilder pattern = new();
+        private static void ReadIngredients(CraftingRecipe recipe, YamlSequenceNode rows, string location) {
             for (int rowIndex = 0; rowIndex < rows.Children.Count; rowIndex++) {
                 if (rows.Children[rowIndex] is not YamlSequenceNode row
                     || row.Children.Count is < 1 or > CraftingRecipe.MaxSize) {
                     throw new InvalidDataException($"{location}: each ingredient row must contain one to three slots.");
                 }
-
-                pattern.Append("\n      \"");
-                foreach (YamlNode slot in row.Children) {
-                    if (slot is not YamlScalarNode ingredient) {
+                for (int column = 0; column < row.Children.Count; column++) {
+                    if (row.Children[column] is not YamlScalarNode ingredient) {
                         throw new InvalidDataException($"{location}: an ingredient slot must contain a crafting ID or null.");
                     }
-
                     string value = ingredient.Value;
                     if (value == null || (ingredient.Style == ScalarStyle.Plain && value is "" or "~" or "null" or "Null" or "NULL")) {
-                        pattern.Append(' ');
                         continue;
                     }
-
-                    if (!symbolByIngredient.TryGetValue(value, out char symbol)) {
-                        int index = symbolByIngredient.Count;
-                        if (symbols != null && index >= symbols.Length) {
-                            throw new InvalidDataException($"{location}: Legacy.Symbols must match the number of distinct ingredients.");
-                        }
-                        symbol = symbols == null ? (char)('a' + index) : symbols[index];
-                        symbolByIngredient.Add(value, symbol);
-                        recipe.Add(new XAttribute(symbol.ToString(), value));
+                    CraftingRecipesManager.DecodeIngredient(value, out string craftingId, out int? data);
+                    if (BlocksManager.FindBlocksByCraftingId(craftingId).Length == 0) {
+                        throw new InvalidDataException($"{location}: unknown crafting ID '{value}'.");
                     }
-                    pattern.Append(symbol);
-                }
-                pattern.Append(' ', trailingSpaces[rowIndex]).Append('"');
-            }
-
-            if (symbolByIngredient.Count == 0 || symbols != null && symbols.Length != symbolByIngredient.Count) {
-                throw new InvalidDataException($"{location}: a recipe needs an ingredient in each configured symbol mapping.");
-            }
-            if (unused != null) {
-                foreach ((string key, YamlNode value) in GetFields(unused, location)) {
-                    if (key.Length != 1 || !IsSymbol(key[0]) || recipe.Attribute(key) != null) {
-                        throw new InvalidDataException($"{location}: invalid or repeated unused legacy ingredient symbol '{key}'.");
+                    if (data is < 0 or > 0x3FFFF) {
+                        throw new InvalidDataException($"{location}: ingredient data in '{value}' must be between 0 and 0x3FFFF.");
                     }
-                    recipe.Add(new XAttribute(key, ReadScalar(value, location)));
+                    recipe.Ingredients[rowIndex * CraftingRecipe.MaxSize + column] = value;
                 }
             }
-
-            recipe.Value = pattern.Append("\n    ").ToString();
+            if (recipe.Ingredients.All(string.IsNullOrEmpty)) {
+                throw new InvalidDataException($"{location}: a recipe needs at least one ingredient.");
+            }
         }
-
-        private static bool IsSymbol(char value) => value is >= 'a' and <= 'z';
 
         private static Dictionary<string, YamlNode> GetFields(YamlNode node, string location) =>
             node is YamlMappingNode mapping
@@ -200,11 +124,12 @@ namespace Game {
                 ? number
                 : throw new InvalidDataException($"{location}: '{field}' is outside the supported integer range.");
 
-        private static void ReadNonNegativeFloat(string value, string location, string field) {
+        private static float ReadNonNegativeFloat(string value, string location, string field) {
             if (!float.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out float number)
                 || !float.IsFinite(number) || number < 0) {
                 throw new InvalidDataException($"{location}: '{field}' must be a nonnegative number.");
             }
+            return number;
         }
 
         private static void CheckUnusedFields(Dictionary<string, YamlNode> fields, string location) {

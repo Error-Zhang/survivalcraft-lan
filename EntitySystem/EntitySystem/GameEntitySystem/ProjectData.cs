@@ -1,4 +1,3 @@
-using System;
 using System.Xml.Linq;
 using TemplatesDatabase;
 using XmlUtilities;
@@ -15,18 +14,8 @@ namespace GameEntitySystem {
         public ProjectData(GameDatabase gameDatabase, byte[] msgPack, ValuesDictionary overrides, bool ignoreInvalidEntities) {
             ValuesDictionary rootNode = new ValuesDictionary();
             rootNode.ApplyOverridesUseMessagePack(msgPack);
-            Guid attributeValue = rootNode.GetValue("Guid", Guid.Empty);
-            string attributeValue2 = rootNode.GetValue("Name", string.Empty);
-            DatabaseObject databaseObject;
-            if (attributeValue != Guid.Empty) {
-                databaseObject = gameDatabase.Database.FindDatabaseObject(attributeValue, gameDatabase.ProjectTemplateType, throwIfNotFound: true);
-            }
-            else {
-                if (string.IsNullOrEmpty(attributeValue2)) {
-                    throw new InvalidOperationException("Project template guid or name must be specified.");
-                }
-                databaseObject = gameDatabase.Database.FindDatabaseObject(attributeValue2, gameDatabase.ProjectTemplateType, throwIfNotFound: true);
-            }
+            string templateName = rootNode.GetValue<string>("Name");
+            DatabaseObject databaseObject = gameDatabase.Database.FindDatabaseObject(templateName, gameDatabase.ProjectTemplateType, true);
             ValuesDictionary = new ValuesDictionary();
             ValuesDictionary.PopulateFromDatabaseObject(databaseObject);
             ValuesDictionary Subsystems = rootNode.GetValue<ValuesDictionary>("Subsystems", new ValuesDictionary());
@@ -55,18 +44,8 @@ namespace GameEntitySystem {
         }
 
         public ProjectData(GameDatabase gameDatabase, XElement projectNode, ValuesDictionary overrides, bool ignoreInvalidEntities) {
-            Guid attributeValue = XmlUtils.GetAttributeValue(projectNode, "Guid", Guid.Empty);
-            string attributeValue2 = XmlUtils.GetAttributeValue(projectNode, "Name", string.Empty);
-            DatabaseObject databaseObject;
-            if (attributeValue != Guid.Empty) {
-                databaseObject = gameDatabase.Database.FindDatabaseObject(attributeValue, gameDatabase.ProjectTemplateType, true);
-            }
-            else {
-                if (string.IsNullOrEmpty(attributeValue2)) {
-                    throw new InvalidOperationException("Project template guid or name must be specified.");
-                }
-                databaseObject = gameDatabase.Database.FindDatabaseObject(attributeValue2, gameDatabase.ProjectTemplateType, true);
-            }
+            string templateName = XmlUtils.GetAttributeValue<string>(projectNode, "Name");
+            DatabaseObject databaseObject = gameDatabase.Database.FindDatabaseObject(templateName, gameDatabase.ProjectTemplateType, true);
             ValuesDictionary = [];
             ValuesDictionary.PopulateFromDatabaseObject(databaseObject);
             XElement xElement = XmlUtils.FindChildElement(projectNode, "Subsystems", false);
@@ -85,7 +64,6 @@ namespace GameEntitySystem {
         }
 
         public void Save(XElement projectNode) {
-            XmlUtils.SetAttributeValue(projectNode, "Guid", ValuesDictionary.DatabaseObject.Guid);
             XmlUtils.SetAttributeValue(projectNode, "Name", ValuesDictionary.DatabaseObject.Name);
             XElement node = XmlUtils.AddElement(projectNode, "Subsystems");
             ValuesDictionary.Save(node);
@@ -97,7 +75,6 @@ namespace GameEntitySystem {
 
         public void Save(ValuesDictionary rootNode) {
             ValuesDictionary entityList = new ValuesDictionary();
-            rootNode.SetValue("Guid", ValuesDictionary.DatabaseObject.Guid);
             rootNode.SetValue("Name", ValuesDictionary.DatabaseObject.Name);
             rootNode.SetValue("Subsystems", ValuesDictionary);
             rootNode.SetValue("NextEntityID", NextEntityID);

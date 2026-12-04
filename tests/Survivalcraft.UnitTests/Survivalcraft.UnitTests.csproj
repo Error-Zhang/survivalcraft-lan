@@ -12,8 +12,6 @@
     <Compile Include="..\Survivalcraft.Test\Tests\Single\NetworkBodyInterpolationTest.cs" Link="NetworkBodyInterpolationTest.cs" />
     <None Include="..\..\Game\Survivalcraft\Content\Assets\Blocks\110-Spawner Eggs.yml"
           Link="CreatureResources\110-Spawner Eggs.yml" CopyToOutputDirectory="PreserveNewest" />
-    <None Include="..\..\Game\Survivalcraft\Content\Assets\Database\LegacyIds.txt"
-          Link="CreatureResources\LegacyIds.txt" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\Game\Survivalcraft\Content\Assets\Entities\*.yml" Exclude="..\..\Game\Survivalcraft\Content\Assets\Entities\000-Display.yml"
           Link="CreatureResources\Entities\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\Game\Survivalcraft\Content\Assets\Components\*.yml"

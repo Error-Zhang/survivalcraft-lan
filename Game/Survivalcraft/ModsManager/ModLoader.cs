@@ -32,12 +32,6 @@ namespace Game {
         public virtual void OnPreloadAssemblies(IList<ModAssemblyImage> assemblies) { }
 
         /// <summary>
-        ///     在类替换冲突交给默认对话框前，让预加载模组做自动决策。
-        /// </summary>
-        public virtual void OnClassSubstitutes(
-            IReadOnlyDictionary<string, List<ModsManager.ClassSubstitute>> substitutions) { }
-
-        /// <summary>
         ///     在加载本模组的资源时触发。<br/>
         ///     只有模组中的主要 ModLoader 的该方法才会被执行。<br/>
         ///     注意：模组的 dll 只能由原版逻辑加载
@@ -812,10 +806,9 @@ namespace Game {
         public virtual void LoadSettings(XElement xElement) { }
 
         /// <summary>
-        ///     Xdb文件加载时执行
+        ///     YAML 模板加载后、世界和实体创建前调用。
         /// </summary>
-        /// <param name="xElement"></param>
-        public virtual void OnXdbLoad(XElement xElement) { }
+        public virtual void ConfigureDatabase(GameDatabase database) { }
 
         /// <summary>
         ///     Project.xml加载时执行
@@ -836,16 +829,6 @@ namespace Game {
         /// </summary>
         /// <param name="xElement"></param>
         public virtual void OnProjectXmlSaved(XElement xElement) { }
-
-        /// <summary>
-        ///     配方解码时执行
-        /// </summary>
-        /// <param name="m_recipes"></param>
-        /// <param name="element">配方的Xelement</param>
-        /// <param name="decoded">是否解码成功，不成功交由下一个Mod处理</param>
-        public virtual void OnCraftingRecipeDecode(List<CraftingRecipe> m_recipes, XElement element, out bool decoded) {
-            decoded = false;
-        }
 
         /// <summary>
         ///     配方匹配时执行
@@ -1739,10 +1722,6 @@ namespace Game {
         ///     在游戏游玩过程中时放音乐
         /// </summary>
         public virtual void PlayInGameMusic() { }
-
-        [Obsolete("Use TerrainContentsGenerator24Initialize")]
-        public virtual void TerrainContentsGenerator23Initialize(ITerrainContentsGenerator terrainContentsGenerator,
-            SubsystemTerrain subsystemTerrain) { }
 
         public virtual void TerrainContentsGenerator24Initialize(ITerrainContentsGenerator terrainContentsGenerator,
             SubsystemTerrain subsystemTerrain) { }

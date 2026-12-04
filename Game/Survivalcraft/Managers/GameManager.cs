@@ -32,15 +32,9 @@ namespace Game {
 
         public const string fName = "GameManager";
 
-        public static void RepairAndUpgradeWorld(WorldInfo worldInfo) {
-            WorldsManager.RepairWorldIfNeeded(worldInfo.DirectoryName);
-            VersionsManager.UpgradeWorld(worldInfo.DirectoryName);
-        }
-
         public static void LoadProject(byte[] messagePackData, ContainerWidget gamesWidget, bool useNetProj = true) {
             DisposeProject();
             IsNetworkProject = true;
-            BlocksManager.LoadBlocksStaticly = false;
             if (SettingsManager.LetRamdomStatic) Random.Counter = 0;
             var valuesDictionary = new ValuesDictionary();
             var valuesDictionary2 = new ValuesDictionary();
@@ -62,8 +56,6 @@ namespace Game {
             IsNetworkProject = false;
             if (SettingsManager.LetRamdomStatic) Random.Counter = 0;
             WorldsManager.RepairWorldIfNeeded(worldInfo.DirectoryName);
-            VersionsManager.UpgradeWorld(worldInfo.DirectoryName);
-            BlocksManager.LoadBlocksStaticly = string.IsNullOrEmpty(worldInfo.APIVersion);
             using (Stream stream = Storage.OpenFile(Storage.CombinePaths(worldInfo.DirectoryName, "Project.xml"), OpenFileMode.Read)) {
                 ValuesDictionary valuesDictionary = new();
                 ValuesDictionary valuesDictionary2 = new();
@@ -73,6 +65,7 @@ namespace Game {
                 valuesDictionary.SetValue("Views", valuesDictionary3);
                 valuesDictionary3.SetValue("GamesWidget", gamesWidget);
                 XElement projectNode = XmlUtils.LoadXmlFromStream(stream, null, true);
+                WorldsManager.ValidateProjectFormat(projectNode);
                 ModsManager.HookAction(
                     "ProjectXmlLoad",
                     loader => {
@@ -135,7 +128,7 @@ namespace Game {
                     }
                 );
                 projectData.Save(xElement);
-                XmlUtils.SetAttributeValue(xElement, "Version", VersionsManager.SerializationVersion);
+                XmlUtils.SetAttributeValue(xElement, "Version", WorldsManager.ProjectFormatVersion);
                 XmlUtils.SetAttributeValue(xElement, "APIVersion", ModsManager.APIVersionString);
                 Storage.CreateDirectory(directoryName);
                 PlayedTimeTracker.OnProjectXmlSaved();

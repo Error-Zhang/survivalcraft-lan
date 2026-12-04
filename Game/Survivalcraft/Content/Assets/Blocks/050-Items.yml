@@ -105,28 +105,24 @@ brick:
       Description: '[0]'
       Ingredients:
         - [clay]
-      Legacy:
-        Order: '010-Smelting/080'
+      Order: 10080
     craft_brick_from_brickblock:
       ResultCount: 2
       Description: '[1]'
       Ingredients:
         - [brickblock]
-      Legacy:
-        Order: '050-Dismantling/070'
+      Order: 50070
     craft_brick_from_brickstairs:
       ResultCount: 2
       Description: '[2]'
       Ingredients:
         - [brickstairs]
-      Legacy:
-        Order: '050-Dismantling/080'
+      Order: 50080
     craft_brick_from_brickslab:
       Description: '[3]'
       Ingredients:
         - [brickslab]
-      Legacy:
-        Order: '050-Dismantling/090'
+      Order: 50090
 
 # 雪球
 snowball:
@@ -219,8 +215,7 @@ wooden_door:
         - [planks, planks]
         - [planks, planks]
         - [planks, planks]
-      Legacy:
-        Order: '150-Items/250'
+      Order: 150250
 
 # 铁门
 iron_door:
@@ -271,8 +266,7 @@ iron_door:
         - [ironingot, ironingot]
         - [ironingot, ironingot]
         - [ironingot, ironingot]
-      Legacy:
-        Order: '150-Items/260'
+      Order: 150260
 
 # 铁栅门
 cell_door:
@@ -323,8 +317,7 @@ cell_door:
         - [rod, rod]
         - [rod, rod]
         - [rod, rod]
-      Legacy:
-        Order: '150-Items/270'
+      Order: 150270
 
 # 木活板门
 wooden_trapdoor:
@@ -382,8 +375,7 @@ wooden_trapdoor:
       Ingredients:
         - [planks, planks, planks]
         - [planks, planks, planks]
-      Legacy:
-        Order: '150-Items/280'
+      Order: 150280
 
 # 铁活板门
 cell_trapdoor:
@@ -439,8 +431,7 @@ cell_trapdoor:
       Ingredients:
         - [ironingot, ironingot, ironingot]
         - [ironingot, ironingot, ironingot]
-      Legacy:
-        Order: '150-Items/290'
+      Order: 150290
 
 # 木梯子
 wooden_ladder:
@@ -494,8 +485,7 @@ wooden_ladder:
         - [stick, null, stick]
         - [stick, stick, stick]
         - [stick, null, stick]
-      Legacy:
-        Order: '150-Items/300'
+      Order: 150300
 
 # 铁梯子
 iron_ladder:
@@ -544,8 +534,7 @@ iron_ladder:
         - [rod, null, rod]
         - [rod, rod, rod]
         - [rod, null, rod]
-      Legacy:
-        Order: '150-Items/310'
+      Order: 150310
 
 # 柳条灯
 wicker_lamp:
@@ -603,9 +592,7 @@ wicker_lamp:
         - [null, planks]
         - [stick, torch, stick]
         - [null, planks]
-      Legacy:
-        Order: '150-Items/020'
-        Symbols: bca
+      Order: 150020
 
 # 火把
 torch:
@@ -658,9 +645,7 @@ torch:
       Ingredients:
         - [coalchunk]
         - [stick]
-      Legacy:
-        Order: '150-Items/010'
-        Symbols: ba
+      Order: 150010
 
 # 木棍
 stick:
@@ -710,8 +695,7 @@ stick:
       Ingredients:
         - [planks]
         - [planks]
-      Legacy:
-        Order: '040-Materials/020'
+      Order: 40020
 
 # 铁锭
 iron_ingot:
@@ -751,15 +735,13 @@ iron_ingot:
       RequiredHeatLevel: 2
       Ingredients:
         - [ironorechunk]
-      Legacy:
-        Order: '010-Smelting/050'
+      Order: 10050
     craft_iron_ingot:
       ResultCount: 9
       Description: '[1]'
       Ingredients:
         - [ironblock]
-      Legacy:
-        Order: '050-Dismantling/010'
+      Order: 50010
 
 # 铜锭
 copper_ingot:
@@ -799,15 +781,13 @@ copper_ingot:
       RequiredHeatLevel: 1
       Ingredients:
         - [malachitechunk]
-      Legacy:
-        Order: '010-Smelting/060'
+      Order: 10060
     craft_copper_ingot:
       ResultCount: 9
       Description: '[1]'
       Ingredients:
         - [copperblock]
-      Legacy:
-        Order: '050-Dismantling/020'
+      Order: 50020
 
 # 铁棍
 rod:
@@ -850,8 +830,7 @@ rod:
       RequiredHeatLevel: 2
       Ingredients:
         - [ironingot, ironingot]
-      Legacy:
-        Order: '010-Smelting/090'
+      Order: 10090
 
 # 工作台
 crafting_table:
@@ -910,8 +889,7 @@ crafting_table:
       Ingredients:
         - [planks, planks]
         - [planks, planks]
-      Legacy:
-        Order: '150-Items/030'
+      Order: 150030
 
 # 熔炉
 furnace:
@@ -964,8 +942,7 @@ furnace:
         - [cobblestone, cobblestone, cobblestone]
         - [cobblestone, null, cobblestone]
         - [cobblestone, cobblestone, cobblestone]
-      Legacy:
-        Order: '150-Items/060'
+      Order: 150060
 
 # 熔炉
 lit_furnace:
@@ -1083,8 +1060,7 @@ chest:
         - [planks, planks, planks]
         - [planks, null, planks]
         - [planks, planks, planks]
-      Legacy:
-        Order: '150-Items/040'
+      Order: 150040
 
 # 发射器
 dispenser:
@@ -1146,8 +1122,7 @@ dispenser:
         - [planks, planks, planks]
         - [planks, bow, planks]
         - [planks, germaniumchunk, planks]
-      Legacy:
-        Order: '150-Items/050'
+      Order: 150050
 
 # 钉板
 spiked_plank:
@@ -1204,8 +1179,7 @@ spiked_plank:
       Ingredients:
         - [stick, stick, stick]
         - [woodenslab, woodenslab, woodenslab]
-      Legacy:
-        Order: '150-Items/330'
+      Order: 150330
 
 # 草皮陷阱
 grass_trap:
@@ -1260,9 +1234,7 @@ grass_trap:
       Ingredients:
         - [oakleaves, oakleaves, oakleaves]
         - [stick, stick, stick]
-      Legacy:
-        Order: '150-Items/340'
-        Symbols: ba
+      Order: 150340
 
 # 木栅栏
 wooden_fence:
@@ -1323,8 +1295,7 @@ wooden_fence:
       Ingredients:
         - [stick, stick, stick]
         - [stick, stick, stick]
-      Legacy:
-        Order: '150-Items/350'
+      Order: 150350
 
 # 木栅栏门
 wooden_fence_gate:
@@ -1386,8 +1357,7 @@ wooden_fence_gate:
       Ingredients:
         - [stick, planks, stick]
         - [stick, planks, stick]
-      Legacy:
-        Order: '150-Items/360'
+      Order: 150360
 
 # 铁栅栏
 iron_fence:
@@ -1446,8 +1416,7 @@ iron_fence:
       Ingredients:
         - [rod, rod, rod]
         - [rod, rod, rod]
-      Legacy:
-        Order: '150-Items/370'
+      Order: 150370
 
 # 铁栅栏门
 iron_fence_gate:
@@ -1507,8 +1476,7 @@ iron_fence_gate:
       Ingredients:
         - [rod, ironingot, rod]
         - [rod, ironingot, rod]
-      Legacy:
-        Order: '150-Items/380'
+      Order: 150380
 
 # 石栅栏
 stone_fence:
@@ -1567,8 +1535,7 @@ stone_fence:
       Ingredients:
         - [cobblestone, cobblestone, cobblestone]
         - [cobblestone, cobblestone, cobblestone]
-      Legacy:
-        Order: '150-Items/390'
+      Order: 150390
 
 # 红砖栅栏
 brick_fence:
@@ -1627,8 +1594,7 @@ brick_fence:
       Ingredients:
         - [brickblock, brickblock, brickblock]
         - [brickblock, brickblock, brickblock]
-      Legacy:
-        Order: '150-Items/400'
+      Order: 150400
 
 # 玄武岩栅栏
 basalt_fence:
@@ -1687,8 +1653,7 @@ basalt_fence:
       Ingredients:
         - [basalt, basalt, basalt]
         - [basalt, basalt, basalt]
-      Legacy:
-        Order: '150-Items/410'
+      Order: 150410
 
 # 木告示牌
 wooden_posted_sign:
@@ -1747,8 +1712,7 @@ wooden_posted_sign:
       Ingredients:
         - [planks, planks, planks]
         - [null, stick]
-      Legacy:
-        Order: '150-Items/420'
+      Order: 150420
 
 # 木告示牌
 wooden_attached_sign:
@@ -1860,8 +1824,7 @@ iron_posted_sign:
       Ingredients:
         - [ironingot, ironingot, ironingot]
         - [null, rod]
-      Legacy:
-        Order: '150-Items/430'
+      Order: 150430
 
 # 铁告示牌
 iron_attached_sign:
@@ -1971,8 +1934,7 @@ small_gunpowder_keg:
     craft_small_gunpowder_keg:
       Ingredients:
         - [planks, gunpowder, planks]
-      Legacy:
-        Order: '140-Explosives/030'
+      Order: 140030
 
 # 中型火药桶
 medium_gunpowder_keg:
@@ -2030,8 +1992,7 @@ medium_gunpowder_keg:
       Ingredients:
         - [planks, gunpowder, planks]
         - [planks, gunpowder, planks]
-      Legacy:
-        Order: '140-Explosives/040'
+      Order: 140040
 
 # 大型火药桶
 large_gunpowder_keg:
@@ -2090,8 +2051,7 @@ large_gunpowder_keg:
         - [planks, gunpowder, planks]
         - [planks, gunpowder, planks]
         - [planks, gunpowder, planks]
-      Legacy:
-        Order: '140-Explosives/050'
+      Order: 140050
 
 # 小型燃烧火药桶
 small_incendiary_keg:
@@ -2149,8 +2109,7 @@ small_incendiary_keg:
     craft_small_incendiary_keg:
       Ingredients:
         - [smallgunpowderkeg, sulphurchunk]
-      Legacy:
-        Order: '140-Explosives/060'
+      Order: 140060
 
 # 中型燃烧火药桶
 medium_incendiary_keg:
@@ -2208,8 +2167,7 @@ medium_incendiary_keg:
     craft_medium_incendiary_keg:
       Ingredients:
         - [mediumgunpowderkeg, sulphurchunk]
-      Legacy:
-        Order: '140-Explosives/070'
+      Order: 140070
 
 # 大型燃烧火药桶
 large_incendiary_keg:
@@ -2267,8 +2225,7 @@ large_incendiary_keg:
     craft_large_incendiary_keg:
       Ingredients:
         - [largegunpowderkeg, sulphurchunk]
-      Legacy:
-        Order: '140-Explosives/080'
+      Order: 140080
 
 # 墓碑
 gravestone:
@@ -2324,10 +2281,7 @@ gravestone:
         - [null, stoneslab]
         - [stoneslab, stoneslab, stoneslab]
         - [stoneslab, stoneslab, stoneslab]
-      Legacy:
-        Order: '150-Items/480'
-        UnusedIngredients:
-          b: cobblestone
+      Order: 150480
     craft_gravestone_1:
       ResultData: 1
       ResultCount: 3
@@ -2335,9 +2289,7 @@ gravestone:
         - [null, cobblestone]
         - [stoneslab, stoneslab, stoneslab]
         - [stoneslab, stoneslab, stoneslab]
-      Legacy:
-        Order: '150-Items/490'
-        Symbols: ba
+      Order: 150490
     craft_gravestone_2:
       ResultData: 2
       ResultCount: 3
@@ -2345,8 +2297,7 @@ gravestone:
         - [null, stoneslab]
         - [stoneslab, cobblestone, stoneslab]
         - [stoneslab, stoneslab, stoneslab]
-      Legacy:
-        Order: '150-Items/500'
+      Order: 150500
     craft_gravestone_3:
       ResultData: 3
       ResultCount: 3
@@ -2354,8 +2305,7 @@ gravestone:
         - [null, stoneslab]
         - [cobblestone, stoneslab, cobblestone]
         - [stoneslab, stoneslab, stoneslab]
-      Legacy:
-        Order: '150-Items/510'
+      Order: 150510
     craft_gravestone_4:
       ResultData: 4
       ResultCount: 3
@@ -2363,8 +2313,7 @@ gravestone:
         - [null, stoneslab]
         - [stoneslab, stoneslab, stoneslab]
         - [cobblestone, cobblestone, cobblestone]
-      Legacy:
-        Order: '150-Items/520'
+      Order: 150520
     craft_gravestone_5:
       ResultData: 5
       ResultCount: 3
@@ -2372,9 +2321,7 @@ gravestone:
         - [null, cobblestone]
         - [stoneslab, stoneslab, stoneslab]
         - [cobblestone, cobblestone, cobblestone]
-      Legacy:
-        Order: '150-Items/530'
-        Symbols: ba
+      Order: 150530
     craft_gravestone_6:
       ResultData: 6
       ResultCount: 3
@@ -2382,8 +2329,7 @@ gravestone:
         - [null, stoneslab]
         - [stoneslab, cobblestone, stoneslab]
         - [cobblestone, cobblestone, cobblestone]
-      Legacy:
-        Order: '150-Items/540'
+      Order: 150540
     craft_gravestone_7:
       ResultData: 7
       ResultCount: 3
@@ -2391,8 +2337,7 @@ gravestone:
         - [null, stoneslab]
         - [cobblestone, stoneslab, cobblestone]
         - [cobblestone, cobblestone, cobblestone]
-      Legacy:
-        Order: '150-Items/550'
+      Order: 150550
 
 # 船
 boat:
@@ -2434,8 +2379,7 @@ boat:
       Ingredients:
         - [planks, null, planks]
         - [planks, planks, planks]
-      Legacy:
-        Order: '150-Items/460'
+      Order: 150460
 
 # 羽毛
 feather:
@@ -2517,8 +2461,7 @@ string:
         - [ivy]
         - [ivy]
         - [ivy]
-      Legacy:
-        Order: '040-Materials/030'
+      Order: 40030
     craft_string_from_cottonwad:
       ResultCount: 3
       Description: '[1]'
@@ -2526,8 +2469,7 @@ string:
         - [cottonwad]
         - [cottonwad]
         - [cottonwad]
-      Legacy:
-        Order: '040-Materials/040'
+      Order: 40040
 
 # 帆布
 canvas:
@@ -2574,8 +2516,7 @@ canvas:
         - [cottonwad, cottonwad, cottonwad]
         - [cottonwad, cottonwad, cottonwad]
         - [cottonwad, cottonwad, cottonwad]
-      Legacy:
-        Order: '040-Materials/050'
+      Order: 40050
 
 # 地毯
 carpet:
@@ -2637,8 +2578,7 @@ carpet:
         - [canvas, canvas, canvas]
         - [canvas, canvas, canvas]
         - [canvas, canvas, canvas]
-      Legacy:
-        Order: '040-Materials/060'
+      Order: 40060
 
 # 营火
 campfire:
@@ -2697,8 +2637,7 @@ campfire:
       Ingredients:
         - [stick, stick]
         - [stick, stick]
-      Legacy:
-        Order: '150-Items/560'
+      Order: 150560
 
 # 火药
 gunpowder:
@@ -2750,8 +2689,7 @@ gunpowder:
       ResultCount: 6
       Ingredients:
         - [saltpeterchunk, sulphurchunk, coalchunk]
-      Legacy:
-        Order: '140-Explosives/020'
+      Order: 140020
 
 # 白色颜料
 pigment:
@@ -2791,8 +2729,7 @@ pigment:
       RequiredHeatLevel: 1
       Ingredients:
         - [limestone]
-      Legacy:
-        Order: '020-Pigments/010'
+      Order: 20010
 
 # 南瓜灯
 jack_o_lantern:
@@ -2848,8 +2785,7 @@ jack_o_lantern:
       Ingredients:
         - ['pumpkin:8']
         - [torch]
-      Legacy:
-        Order: '150-Items/440'
+      Order: 150440
 
 # 磁铁
 magnet:
@@ -2904,9 +2840,7 @@ magnet:
         - [ironingot, null, ironingot]
         - [ironingot, null, ironingot]
         - [ironingot, ironingot, ironingot]
-      Legacy:
-        Order: '120-OtherTools/020'
-        TrailingSpaces: [1, 0, 1]
+      Order: 120020
 
 # 毛皮
 fur:
@@ -3016,8 +2950,7 @@ saddle:
         - [leather, stick, leather]
         - [null, leather]
         - [leather, stick, leather]
-      Legacy:
-        Order: '150-Items/450'
+      Order: 150450
 
 # 圣诞树
 christmas_tree:
@@ -3077,9 +3010,7 @@ christmas_tree:
         - [spruceleaves, stick, spruceleaves]
         - [spruceleaves, stick, spruceleaves]
         - [spruceleaves, planks, spruceleaves]
-      Legacy:
-        Order: '150-Items/320'
-        Symbols: bac
+      Order: 150320
 
 # 家具
 furniture:

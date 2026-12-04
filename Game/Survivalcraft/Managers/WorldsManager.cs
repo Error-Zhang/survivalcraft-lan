@@ -13,6 +13,8 @@ namespace Game {
 
         public const int MaxAllowedWorlds = 30;
 
+        public const string ProjectFormatVersion = "1";
+
         public static ReadOnlyList<string> NewWorldNames => m_newWorldNames;
 
         public static ReadOnlyList<WorldInfo> WorldInfos => new(m_worldInfos);
@@ -37,7 +39,7 @@ namespace Game {
             string unusedWorldDirectoryName = GetUnusedWorldDirectoryName();
             Storage.CreateDirectory(unusedWorldDirectoryName);
             UnpackWorld(unusedWorldDirectoryName, sourceStream, true);
-            if (!TestXmlFile(Storage.CombinePaths(unusedWorldDirectoryName, "Project.xml"), "Project")) {
+            if (!IsCurrentProject(ReadProjectFile(Storage.CombinePaths(unusedWorldDirectoryName, "Project.xml")))) {
                 try {
                     DeleteWorld(unusedWorldDirectoryName);
                 }
@@ -62,65 +64,29 @@ namespace Game {
         }
 
         public static void RepairWorldIfNeeded(string directoryName) {
-            try {
-                string text = Storage.CombinePaths(directoryName, "Project.xml");
-                if (!TestXmlFile(text, "Project")) {
-                    Log.Warning(
-                        $"Project file at \"{text}\" is corrupt or nonexistent. Will try copying data from the backup file. If that fails, will try making a recovery project file."
-                    );
-                    string text2 = Storage.CombinePaths(directoryName, "Project.bak");
-                    if (TestXmlFile(text2, "Project")) {
-                        Storage.CopyFile(text2, text);
-                    }
-                    else {
-                        string path = Storage.CombinePaths(directoryName, TerrainSerializer14.ChunksFileName);
-                        if (!Storage.FileExists(path)) {
-                            throw new InvalidOperationException("Recovery project file could not be generated because chunks file does not exist.");
-                        }
-                        Vector3 spawnPosition;
-                        using (Stream stream = Storage.OpenFile(path, OpenFileMode.Read)) {
-                            if (stream.Length < 3 * sizeof(int)) {
-                                throw new InvalidDataException("The legacy chunks file has an incomplete table of contents.");
-                            }
-                            TerrainSerializer14.ReadTOCEntry(stream, out int cx, out int cz, out int _);
-                            spawnPosition = new Vector3(16f * cx, 255f, 16f * cz);
-                        }
-                        XElement recoveryProject = CreateLegacyRecoveryProject(spawnPosition);
-                        using (Stream stream2 = Storage.OpenFile(text, OpenFileMode.Create)) {
-                            XmlUtils.SaveXmlToStream(recoveryProject, stream2, null, true);
-                        }
-                    }
-                }
+            string projectPath = Storage.CombinePaths(directoryName, "Project.xml");
+            XElement project = ReadProjectFile(projectPath);
+            if (project?.Name == "Project") {
+                ValidateProjectFormat(project);
+                return;
             }
-            catch (Exception ex) {
-                Log.Error(ex);
-                throw new InvalidOperationException("The world files are corrupt and could not be repaired.");
+
+            string backupPath = Storage.CombinePaths(directoryName, "Project.bak");
+            if (!IsCurrentProject(ReadProjectFile(backupPath))) {
+                throw new InvalidOperationException("The world project is damaged and has no valid backup.");
+            }
+            Log.Warning($"Restoring world project from backup at \"{backupPath}\".");
+            Storage.CopyFile(backupPath, projectPath);
+        }
+
+        internal static void ValidateProjectFormat(XElement project) {
+            if (!IsCurrentProject(project)) {
+                throw new InvalidDataException($"Unsupported world format '{(string)project?.Attribute("Version")}'.");
             }
         }
 
-        static XElement CreateLegacyRecoveryProject(Vector3 spawnPosition) {
-            // The legacy terrain converters use the project version to convert Chunks.dat.
-            XElement subsystems = new("Subsystems");
-            ValuesDictionary recoveryValues = new() {
-                { "Player", new ValuesDictionary { { "SpawnPosition", spawnPosition } } },
-                {
-                    "GameInfo", new ValuesDictionary {
-                        { "WorldName", "RecoveredWorld" },
-                        { "WorldSeed", 0 },
-                        { "WorldSeedString", "0" },
-                        { "GameMode", GameMode.Creative },
-                        { "EnvironmentBehaviorMode", EnvironmentBehaviorMode.Living },
-                        { "TerrainGenerationMode", TerrainGenerationMode.Continent }
-                    }
-                }
-            };
-            recoveryValues.Save(subsystems);
-            return new XElement("Project",
-                new XAttribute("Name", "GameProject"),
-                new XAttribute("Version", "1.19"),
-                subsystems,
-                new XElement("Entities"));
-        }
+        static bool IsCurrentProject(XElement project) =>
+            project?.Name == "Project" && (string)project.Attribute("Version") == ProjectFormatVersion;
 
         public static void MakeQuickWorldBackup(string directoryName) {
             string text = Storage.CombinePaths(directoryName, "Project.xml");
@@ -197,9 +163,9 @@ namespace Game {
                     if (Storage.FileExists(text)) {
                         using (Stream stream = Storage.OpenFile(text, OpenFileMode.Read)) {
                             XElement xElement = XmlUtils.LoadXmlFromStream(stream, null, true);
-                            worldInfo.SerializationVersion = XmlUtils.GetAttributeValue(xElement, "Version", "1.0");
+                            worldInfo.SerializationVersion = XmlUtils.GetAttributeValue(xElement, "Version", string.Empty);
                             worldInfo.APIVersion = XmlUtils.GetAttributeValue(xElement, "APIVersion", string.Empty);
-                            VersionsManager.UpgradeProjectXml(xElement);
+                            ValidateProjectFormat(xElement);
                             XElement gameInfoNode = GetGameInfoNode(xElement);
                             ValuesDictionary valuesDictionary = new();
                             valuesDictionary.ApplyOverrides(gameInfoNode);
@@ -233,7 +199,6 @@ namespace Game {
         public static WorldSettings CreateNewWorldSettings(string name) {
             WorldSettings settings = NewWorldDefaults.Create();
             settings.Name = name;
-            settings.OriginalSerializationVersion = VersionsManager.SerializationVersion;
             return settings;
         }
 
@@ -268,15 +233,9 @@ namespace Game {
             valuesDictionary.SetValue("WorldSeed", worldSeed);
             ValuesDictionary valuesDictionary2 = new();
             valuesDictionary2.SetValue("Players", new ValuesDictionary());
-            DatabaseObject databaseObject = DatabaseManager.GameDatabase.Database.FindDatabaseObject(
-                "GameProject",
-                DatabaseManager.GameDatabase.ProjectTemplateType,
-                true
-            );
             XElement xElement = new("Project");
-            XmlUtils.SetAttributeValue(xElement, "Guid", databaseObject.Guid);
             XmlUtils.SetAttributeValue(xElement, "Name", "GameProject");
-            XmlUtils.SetAttributeValue(xElement, "Version", VersionsManager.SerializationVersion);
+            XmlUtils.SetAttributeValue(xElement, "Version", ProjectFormatVersion);
             XmlUtils.SetAttributeValue(xElement, "APIVersion", ModsManager.APIVersionString);
             XElement xElement2 = new("Subsystems");
             xElement.Add(xElement2);
@@ -529,17 +488,16 @@ namespace Game {
         public static string MakeSnapshotFilename(string directoryName, string snapshotName) =>
             Storage.CombinePaths(directoryName, $"{snapshotName}.snapshot");
 
-        public static bool TestXmlFile(string fileName, string rootNodeName) {
+        static XElement ReadProjectFile(string fileName) {
             try {
                 if (Storage.FileExists(fileName)) {
                     using Stream stream = Storage.OpenFile(fileName, OpenFileMode.Read);
-                    XElement xElement = XmlUtils.LoadXmlFromStream(stream, null, false);
-                    return xElement != null && xElement.Name == rootNodeName;
+                    return XmlUtils.LoadXmlFromStream(stream, null, false);
                 }
-                return false;
+                return null;
             }
             catch (Exception) {
-                return false;
+                return null;
             }
         }
     }

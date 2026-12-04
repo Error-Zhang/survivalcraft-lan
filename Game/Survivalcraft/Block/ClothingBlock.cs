@@ -60,9 +60,7 @@ namespace Game {
 
         public override void Initialize() {
             m_displayIndex = 0;
-            XElement xElement = null;
-            ModsManager.ModListAllDo(modEntity => { modEntity.LoadClo(this, ref xElement); });
-            LoadClothingData(xElement);
+            LoadClothingData(ModsManager.SurvivalCraftModEntity.LoadClothing(this));
             Model playerModel = CharacterSkinsManager.GetPlayerModel(PlayerClass.Male, true);
             Matrix[] array = new Matrix[playerModel.Bones.Count];
             playerModel.CopyAbsoluteBoneTransformsTo(array);

@@ -5,7 +5,6 @@ namespace GameEntitySystem {
     public class GameDatabase {
         public Database Database { get; set; }
 
-        public DatabaseObjectType FolderType { get; set; }
 
         public DatabaseObjectType ProjectTemplateType { get; set; }
 
@@ -34,7 +33,6 @@ namespace GameEntitySystem {
 
         public GameDatabase(Database database) {
             Database = database;
-            FolderType = database.FindDatabaseObjectType("Folder", true);
             ProjectTemplateType = database.FindDatabaseObjectType("ProjectTemplate", true);
             MemberSubsystemTemplateType = database.FindDatabaseObjectType("MemberSubsystemTemplate", true);
             SubsystemTemplateType = database.FindDatabaseObjectType("SubsystemTemplate", true);

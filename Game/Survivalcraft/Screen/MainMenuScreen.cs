@@ -85,10 +85,6 @@ namespace Game {
 
         public override void Enter(object[] parameters) {
             MusicManager.CurrentMix = MusicManager.Mix.Menu;
-            if (SettingsManager.IsolatedStorageMigrationCounter < 3) {
-                SettingsManager.IsolatedStorageMigrationCounter++;
-                VersionConverter126To127.MigrateDataFromIsolatedStorageWithDialog();
-            }
             if (SettingsManager.SafeMode) {
                 m_disableSafeModeButton.IsVisible = true;
             }

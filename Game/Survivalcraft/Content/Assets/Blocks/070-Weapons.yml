@@ -109,9 +109,7 @@ wooden_club:
         - [planks]
         - [planks]
         - [stick]
-      Legacy:
-        Order: '130-Weapons/020'
-        Symbols: ba
+      Order: 130020
 
 # 狼牙棒
 stone_club:
@@ -161,17 +159,13 @@ stone_club:
         - [cobblestone]
         - [cobblestone]
         - [stick]
-      Legacy:
-        Order: '130-Weapons/030'
-        Symbols: ba
+      Order: 130030
     craft_stone_club_from_stonechunk:
       Ingredients:
         - [stonechunk]
         - [stonechunk]
         - [stick]
-      Legacy:
-        Order: '130-Weapons/040'
-        Symbols: ba
+      Order: 130040
 
 # 木矛
 wooden_spear:
@@ -228,9 +222,7 @@ wooden_spear:
         - [null, planks]
         - [planks, stick, planks]
         - [null, stick]
-      Legacy:
-        Order: '130-Weapons/010'
-        Symbols: ba
+      Order: 130010
 
 # 石矛
 stone_spear:
@@ -287,17 +279,13 @@ stone_spear:
         - [null, cobblestone]
         - [cobblestone, stick, cobblestone]
         - [null, stick]
-      Legacy:
-        Order: '130-Weapons/050'
-        Symbols: ba
+      Order: 130050
     craft_stone_spear_from_stonechunk:
       Ingredients:
         - [null, stonechunk]
         - [stonechunk, stick, stonechunk]
         - [null, stick]
-      Legacy:
-        Order: '130-Weapons/060'
-        Symbols: ba
+      Order: 130060
 
 # 铜矛
 copper_spear:
@@ -355,9 +343,7 @@ copper_spear:
         - [null, copperingot]
         - [copperingot, stick, copperingot]
         - [null, stick]
-      Legacy:
-        Order: '130-Weapons/070'
-        Symbols: ba
+      Order: 130070
 
 # 铁矛
 iron_spear:
@@ -415,9 +401,7 @@ iron_spear:
         - [null, ironingot]
         - [ironingot, stick, ironingot]
         - [null, stick]
-      Legacy:
-        Order: '130-Weapons/090'
-        Symbols: ba
+      Order: 130090
 
 # 钻石矛
 diamond_spear:
@@ -474,9 +458,7 @@ diamond_spear:
       Ingredients:
         - [null, diamond]
         - [diamond, ironspear, diamond]
-      Legacy:
-        Order: '130-Weapons/110'
-        Symbols: ba
+      Order: 130110
 
 # 铜刀
 copper_machete:
@@ -527,9 +509,7 @@ copper_machete:
         - [copperingot]
         - [copperingot]
         - [stick]
-      Legacy:
-        Order: '130-Weapons/080'
-        Symbols: ba
+      Order: 130080
 
 # 铁刀
 iron_machete:
@@ -580,9 +560,7 @@ iron_machete:
         - [ironingot]
         - [ironingot]
         - [stick]
-      Legacy:
-        Order: '130-Weapons/100'
-        Symbols: ba
+      Order: 130100
 
 # 钻石刀
 diamond_machete:
@@ -632,9 +610,7 @@ diamond_machete:
       Ingredients:
         - [null, diamond]
         - [diamond, ironmachete, diamond]
-      Legacy:
-        Order: '130-Weapons/120'
-        Symbols: ba
+      Order: 130120
 
 # 弓
 bow:
@@ -684,8 +660,7 @@ bow:
         - [null, stick, string]
         - [stick, null, string]
         - [null, stick, string]
-      Legacy:
-        Order: '130-Weapons/130'
+      Order: 130130
 
 # 弩
 crossbow:
@@ -736,9 +711,7 @@ crossbow:
         - [null, rod]
         - [rod, string, planks]
         - [null, rod]
-      Legacy:
-        Order: '130-Weapons/140'
-        Symbols: acb
+      Order: 130140
 
 # 火枪
 musket:
@@ -787,9 +760,7 @@ musket:
       Ingredients:
         - [rod, ironblock, planks]
         - [null, ironblock, planks]
-      Legacy:
-        Order: '130-Weapons/150'
-        Symbols: cba
+      Order: 130150
 
 # 箭
 arrow:
@@ -884,9 +855,7 @@ arrow:
       Ingredients:
         - [stick]
         - [feather]
-      Legacy:
-        Order: '130-Weapons/160'
-        Symbols: bc
+      Order: 130160
     craft_arrow_1:
       ResultData: 1
       ResultCount: 4
@@ -894,8 +863,7 @@ arrow:
         - [stonechunk]
         - [stick]
         - [feather]
-      Legacy:
-        Order: '130-Weapons/170'
+      Order: 130170
     craft_arrow_2:
       ResultData: 2
       ResultCount: 4
@@ -904,23 +872,20 @@ arrow:
         - [ironingot]
         - [stick]
         - [feather]
-      Legacy:
-        Order: '130-Weapons/180'
+      Order: 130180
     craft_arrow_3:
       ResultData: 3
       RequiredPlayerLevel: 4
       Ingredients:
         - [diamond]
         - ['arrow:2']
-      Legacy:
-        Order: '130-Weapons/190'
+      Order: 130190
     craft_arrow_4:
       ResultData: 4
       Ingredients:
         - [sulphurchunk]
         - ['arrow:0']
-      Legacy:
-        Order: '130-Weapons/200'
+      Order: 130200
     craft_arrow_5:
       ResultData: 5
       ResultCount: 2
@@ -928,24 +893,21 @@ arrow:
       Ingredients:
         - [rod]
         - [feather]
-      Legacy:
-        Order: '130-Weapons/210'
+      Order: 130210
     craft_arrow_6:
       ResultData: 6
       RequiredPlayerLevel: 4
       Ingredients:
         - [diamond]
         - ['arrow:5']
-      Legacy:
-        Order: '130-Weapons/220'
+      Order: 130220
     craft_arrow_7:
       ResultData: 7
       RequiredPlayerLevel: 3
       Ingredients:
         - [gunpowder]
         - ['arrow:5']
-      Legacy:
-        Order: '130-Weapons/230'
+      Order: 130230
     craft_arrow_8:
       ResultData: 8
       ResultCount: 4
@@ -954,8 +916,7 @@ arrow:
         - [copperingot]
         - [stick]
         - [feather]
-      Legacy:
-        Order: '130-Weapons/240'
+      Order: 130240
 
 # 子弹
 bullet:
@@ -1008,8 +969,7 @@ bullet:
       RequiredPlayerLevel: 3
       Ingredients:
         - [rod]
-      Legacy:
-        Order: '130-Weapons/250'
+      Order: 130250
     craft_bullet_1_from_bullet_0:
       ResultData: 1
       ResultCount: 4
@@ -1017,8 +977,7 @@ bullet:
       Ingredients:
         - ['bullet:0', 'bullet:0']
         - ['bullet:0', 'bullet:0']
-      Legacy:
-        Order: '130-Weapons/260'
+      Order: 130260
     craft_bullet_1_from_bullet_2:
       ResultData: 1
       RequiredPlayerLevel: 3
@@ -1026,15 +985,13 @@ bullet:
       Ingredients:
         - ['bullet:2', 'bullet:2']
         - ['bullet:2', 'bullet:2']
-      Legacy:
-        Order: '130-Weapons/270'
+      Order: 130270
     craft_bullet_2:
       ResultData: 2
       ResultCount: 4
       Ingredients:
         - ['bullet:1']
-      Legacy:
-        Order: '130-Weapons/280'
+      Order: 130280
 
 # 炸弹
 bomb:
@@ -1085,8 +1042,7 @@ bomb:
         - [null, ironingot]
         - [ironingot, gunpowder, ironingot]
         - [null, ironingot]
-      Legacy:
-        Order: '130-Weapons/290'
+      Order: 130290
 
 # 燃烧弹
 incendiary_bomb:
@@ -1135,5 +1091,4 @@ incendiary_bomb:
       RequiredPlayerLevel: 3
       Ingredients:
         - [bomb, sulphurchunk]
-      Legacy:
-        Order: '130-Weapons/300'
+      Order: 130300

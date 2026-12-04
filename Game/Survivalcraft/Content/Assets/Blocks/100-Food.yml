@@ -107,8 +107,7 @@ flour:
         - ['seeds:5', 'seeds:5', 'seeds:5']
         - ['seeds:5', 'seeds:5', 'seeds:5']
         - ['seeds:5', 'seeds:5', 'seeds:5']
-      Legacy:
-        Order: '030-Food/010'
+      Order: 30010
 
 # 面团
 dough:
@@ -159,8 +158,7 @@ dough:
       RemainsCount: 1
       Ingredients:
         - [flour, waterbucket]
-      Legacy:
-        Order: '030-Food/020'
+      Order: 30020
 
 # 发霉的面团
 rotten_dough:
@@ -252,8 +250,7 @@ bread:
       RequiredHeatLevel: 1
       Ingredients:
         - [dough]
-      Legacy:
-        Order: '030-Food/030'
+      Order: 30030
 
 # 发霉的面包
 rotten_bread:
@@ -391,8 +388,7 @@ cooked_bird:
       RequiredHeatLevel: 1
       Ingredients:
         - [rawbird]
-      Legacy:
-        Order: '030-Food/040'
+      Order: 30040
 
 # 腐烂的鸟肉
 rotten_bird:
@@ -529,8 +525,7 @@ cooked_meat:
       RequiredHeatLevel: 1
       Ingredients:
         - [rawmeat]
-      Legacy:
-        Order: '030-Food/050'
+      Order: 30050
 
 # 腐烂的肉
 rotten_meat:
@@ -667,8 +662,7 @@ cooked_fish:
       RequiredHeatLevel: 1
       Ingredients:
         - [rawfish]
-      Legacy:
-        Order: '030-Food/060'
+      Order: 30060
 
 # 腐烂的鱼
 rotten_fish:

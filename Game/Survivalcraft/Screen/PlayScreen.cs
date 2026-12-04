@@ -43,7 +43,7 @@ namespace Game {
                 LanguageControl.Get("GameMode", worldInfo.WorldSettings.GameMode.ToString()),
                 LanguageControl.Get("EnvironmentBehaviorMode", worldInfo.WorldSettings.EnvironmentBehaviorMode.ToString())
             );
-            if (worldInfo.SerializationVersion != VersionsManager.SerializationVersion) {
+            if (worldInfo.SerializationVersion != WorldsManager.ProjectFormatVersion) {
                 labelWidget2.Text = $"{labelWidget2.Text} | {(string.IsNullOrEmpty(worldInfo.SerializationVersion)
                     ? LanguageControl.GetContentWidgets("Usual", "Unknown")
                     : $"({worldInfo.SerializationVersion})")}";

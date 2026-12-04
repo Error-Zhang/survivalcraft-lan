@@ -34,13 +34,9 @@ namespace TemplatesDatabase {
 
         public DatabaseObjectType m_databaseObjectType;
 
-        public Guid m_guid;
-
         public string m_name;
 
         public object m_value;
-
-        public string m_description = string.Empty;
 
 #pragma warning disable CS0649
         bool m_readOnly;
@@ -56,8 +52,6 @@ namespace TemplatesDatabase {
 
         public DatabaseObjectType Type => m_databaseObjectType;
 
-        public Guid Guid => m_guid;
-
         public string Name {
             get => m_name;
             set {
@@ -71,7 +65,7 @@ namespace TemplatesDatabase {
                         );
                     }
                     if (NestingParent != null) {
-                        foreach (DatabaseObject explicitNestingChild in NestingParent.GetExplicitNestingChildren(null, true)) {
+                        foreach (DatabaseObject explicitNestingChild in NestingParent.GetExplicitNestingChildren(NestingParent == m_database?.Root ? Type : null, true)) {
                             if (explicitNestingChild.Name == value) {
                                 throw new InvalidOperationException(
                                     $"Database object \"{explicitNestingChild.Name}\" is already nested in parent database object \"{NestingParent.Name}\"."
@@ -81,19 +75,6 @@ namespace TemplatesDatabase {
                     }
                     m_name = value;
                 }
-            }
-        }
-
-        public string Description {
-            get => m_description;
-            set {
-                if (m_readOnly) {
-                    throw new InvalidOperationException("Cannot change description of a read-only database object.");
-                }
-                if (value == null) {
-                    throw new ArgumentNullException(nameof(value), "Description cannot be null.");
-                }
-                m_description = value;
             }
         }
 
@@ -140,7 +121,7 @@ namespace TemplatesDatabase {
                             $"Cannot set nesting parent of database object \"{Name}\" to database object \"{value.Name}\" because it would create recursive nesting/inheritance."
                         );
                     }
-                    if (value.FindExplicitNestedChild(Name, null, true, false) != null) {
+                    if (value.FindExplicitNestedChild(Name, value == value.m_database?.Root ? Type : null, true, false) != null) {
                         throw new InvalidOperationException(
                             $"Another database object with name \"{Name}\" is already nested in database object \"{value.Name}\"."
                         );
@@ -157,7 +138,7 @@ namespace TemplatesDatabase {
                 }
                 if (value != null) {
                     if (value.m_database != null) {
-                        value.m_database.AddDatabaseObject(this, true);
+                        value.m_database.AddDatabaseObject(this);
                     }
                     m_nestingParent = value;
                     m_nestingParent.InternalNestingChildren.Add(this);
@@ -256,26 +237,16 @@ namespace TemplatesDatabase {
             }
         }
 
-        public DatabaseObject(DatabaseObjectType databaseObjectType, Guid guid, string name, object value) {
+        public DatabaseObject(DatabaseObjectType databaseObjectType, string name, object value = null) {
             if (!databaseObjectType.IsInitialized) {
                 throw new InvalidOperationException($"InitializeRelations of DatabaseObjectType \"{databaseObjectType.Name}\" not called.");
             }
             m_databaseObjectType = databaseObjectType;
-            m_guid = guid;
             Name = name;
             if (value != null) {
                 Value = value;
             }
         }
-
-        public DatabaseObject(DatabaseObjectType databaseObjectType, string name, object value) : this(
-            databaseObjectType,
-            Guid.NewGuid(),
-            name,
-            value
-        ) { }
-
-        public DatabaseObject(DatabaseObjectType databaseObjectType, string name) : this(databaseObjectType, Guid.NewGuid(), name, null) { }
 
         public bool IsNestedIn(DatabaseObject databaseObject) {
             if (NestingParent == null) {
@@ -397,7 +368,7 @@ namespace TemplatesDatabase {
             DatabaseObject databaseObject = FindEffectiveNestedChild(name, Type.NestedValueType, true, false);
             if (databaseObject == null
                 || databaseObject.NestingParent != this) {
-                new DatabaseObject(Type.NestedValueType, Guid.Empty, name, value).NestingParent = this;
+                new DatabaseObject(Type.NestedValueType, name, value).NestingParent = this;
             }
             else {
                 databaseObject.Value = value;

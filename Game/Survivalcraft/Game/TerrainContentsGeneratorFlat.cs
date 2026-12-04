@@ -24,9 +24,7 @@ namespace Game {
             m_subsystemTerrain = subsystemTerrain;
             SubsystemGameInfo subsystemGameInfo = subsystemTerrain.Project.FindSubsystem<SubsystemGameInfo>(true);
             m_worldSettings = subsystemGameInfo.WorldSettings;
-            m_oceanCorner = string.CompareOrdinal(subsystemGameInfo.WorldSettings.OriginalSerializationVersion, "2.1") < 0
-                ? m_oceanCorner = new Vector2(2001f, 2001f)
-                : m_oceanCorner = new Vector2(-199f, -199f);
+            m_oceanCorner = new Vector2(-199f, -199f);
             m_islandSize = m_worldSettings.TerrainGenerationMode == TerrainGenerationMode.FlatIsland
                 ? new Vector2?(m_worldSettings.IslandSize)
                 : null;

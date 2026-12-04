@@ -110,49 +110,37 @@ stone_axe:
         - [cobblestone]
         - [stick]
         - [stick]
-      Legacy:
-        Order: '080-StoneTools/010'
-        Symbols: ba
+      Order: 80010
     craft_stone_axe_from_stonechunk:
       Ingredients:
         - [stonechunk]
         - [stick]
         - [stick]
-      Legacy:
-        Order: '080-StoneTools/020'
-        Symbols: ba
+      Order: 80020
     craft_stone_axe_from_cobblestone_2:
       Ingredients:
         - [cobblestone, cobblestone, cobblestone]
         - [null, stick]
         - [null, stick]
-      Legacy:
-        Order: '080-StoneTools/030'
-        Symbols: ba
+      Order: 80030
     craft_stone_axe_from_stonechunk_2:
       Ingredients:
         - [stonechunk, stonechunk, stonechunk]
         - [null, stick]
         - [null, stick]
-      Legacy:
-        Order: '080-StoneTools/040'
-        Symbols: ba
+      Order: 80040
     craft_stone_axe_from_cobblestone_3:
       Ingredients:
         - [cobblestone, cobblestone]
         - [cobblestone, stick]
         - [null, stick]
-      Legacy:
-        Order: '080-StoneTools/050'
-        Symbols: ba
+      Order: 80050
     craft_stone_axe_from_stonechunk_3:
       Ingredients:
         - [stonechunk, stonechunk]
         - [stonechunk, stick]
         - [null, stick]
-      Legacy:
-        Order: '080-StoneTools/060'
-        Symbols: ba
+      Order: 80060
 
 # 铜斧
 copper_axe:
@@ -206,9 +194,7 @@ copper_axe:
         - [copperingot, copperingot]
         - [copperingot, stick]
         - [null, stick]
-      Legacy:
-        Order: '090-CopperTools/030'
-        Symbols: ba
+      Order: 90030
 
 # 铁斧
 iron_axe:
@@ -262,9 +248,7 @@ iron_axe:
         - [ironingot, ironingot]
         - [ironingot, stick]
         - [null, stick]
-      Legacy:
-        Order: '100-IronTools/030'
-        Symbols: ba
+      Order: 100030
 
 # 钻石斧
 diamond_axe:
@@ -317,9 +301,7 @@ diamond_axe:
       Ingredients:
         - [null, diamond]
         - [diamond, ironaxe, diamond]
-      Legacy:
-        Order: '110-DiamondTools/030'
-        Symbols: ba
+      Order: 110030
 
 # 铜铲
 copper_shovel:
@@ -373,9 +355,7 @@ copper_shovel:
         - [copperingot]
         - [stick]
         - [stick]
-      Legacy:
-        Order: '090-CopperTools/010'
-        Symbols: ba
+      Order: 90010
 
 # 铁铲
 iron_shovel:
@@ -429,9 +409,7 @@ iron_shovel:
         - [ironingot]
         - [stick]
         - [stick]
-      Legacy:
-        Order: '100-IronTools/010'
-        Symbols: ba
+      Order: 100010
 
 # 钻石铲
 diamond_shovel:
@@ -484,9 +462,7 @@ diamond_shovel:
       Ingredients:
         - [null, diamond]
         - [diamond, ironshovel, diamond]
-      Legacy:
-        Order: '110-DiamondTools/010'
-        Symbols: ba
+      Order: 110010
 
 # 铜镐
 copper_pickaxe:
@@ -539,9 +515,7 @@ copper_pickaxe:
         - [copperingot, copperingot, copperingot]
         - [null, stick]
         - [null, stick]
-      Legacy:
-        Order: '090-CopperTools/020'
-        Symbols: ba
+      Order: 90020
 
 # 铁镐
 iron_pickaxe:
@@ -594,9 +568,7 @@ iron_pickaxe:
         - [ironingot, ironingot, ironingot]
         - [null, stick]
         - [null, stick]
-      Legacy:
-        Order: '100-IronTools/020'
-        Symbols: ba
+      Order: 100020
 
 # 钻石镐
 diamond_pickaxe:
@@ -648,9 +620,7 @@ diamond_pickaxe:
       Ingredients:
         - [null, diamond]
         - [diamond, ironpickaxe, diamond]
-      Legacy:
-        Order: '110-DiamondTools/020'
-        Symbols: ba
+      Order: 110020
 
 # 木耙
 wooden_rake:
@@ -703,9 +673,7 @@ wooden_rake:
         - [planks, null, planks]
         - [null, stick]
         - [null, stick]
-      Legacy:
-        Order: '070-WoodenTools/010'
-        Symbols: ba
+      Order: 70010
 
 # 铜耙
 copper_rake:
@@ -759,9 +727,7 @@ copper_rake:
         - [copperingot, null, copperingot]
         - [null, stick]
         - [null, stick]
-      Legacy:
-        Order: '090-CopperTools/040'
-        Symbols: ba
+      Order: 90040
 
 # 铁耙
 iron_rake:
@@ -815,9 +781,7 @@ iron_rake:
         - [ironingot, null, ironingot]
         - [null, stick]
         - [null, stick]
-      Legacy:
-        Order: '100-IronTools/040'
-        Symbols: ba
+      Order: 100040
 
 # 钻石钉耙
 diamond_rake:
@@ -870,9 +834,7 @@ diamond_rake:
       Ingredients:
         - [null, diamond]
         - [diamond, ironrake, diamond]
-      Legacy:
-        Order: '110-DiamondTools/040'
-        Symbols: ba
+      Order: 110040
 
 # 桶
 empty_bucket:
@@ -914,51 +876,43 @@ empty_bucket:
       Description: '[1]'
       Ingredients:
         - [waterbucket]
-      Legacy:
-        Order: '050-Dismantling/100'
+      Order: 50100
     craft_empty_bucket_from_paintstripperbucket:
       Description: '[1]'
       Ingredients:
         - [paintstripperbucket]
-      Legacy:
-        Order: '050-Dismantling/110'
+      Order: 50110
     craft_empty_bucket_from_paintbucket:
       Description: '[1]'
       Ingredients:
         - [paintbucket]
-      Legacy:
-        Order: '050-Dismantling/120'
+      Order: 50120
     craft_empty_bucket_from_milkbucket:
       Description: '[1]'
       Ingredients:
         - [milkbucket]
-      Legacy:
-        Order: '050-Dismantling/130'
+      Order: 50130
     craft_empty_bucket_from_rottenmilkbucket:
       Description: '[1]'
       Ingredients:
         - [rottenmilkbucket]
-      Legacy:
-        Order: '050-Dismantling/140'
+      Order: 50140
     craft_empty_bucket_from_pumpkinsoupbucket:
       Description: '[1]'
       Ingredients:
         - [pumpkinsoupbucket]
-      Legacy:
-        Order: '050-Dismantling/150'
+      Order: 50150
     craft_empty_bucket_from_rottenpumpkinsoupbucket:
       Description: '[1]'
       Ingredients:
         - [rottenpumpkinsoupbucket]
-      Legacy:
-        Order: '050-Dismantling/160'
+      Order: 50160
     craft_empty_bucket_from_copperingot:
       RequiredPlayerLevel: 2
       Ingredients:
         - [copperingot, null, copperingot]
         - [null, copperingot]
-      Legacy:
-        Order: '120-OtherTools/010'
+      Order: 120010
 
 # 水桶
 water_bucket:
@@ -1077,8 +1031,7 @@ paint_stripper_bucket:
       RequiredHeatLevel: 1
       Ingredients:
         - [waterbucket, saltpeterchunk]
-      Legacy:
-        Order: '020-Pigments/030'
+      Order: 20030
 
 # 油漆桶
 paint_bucket:
@@ -1123,8 +1076,7 @@ paint_bucket:
       RequiredHeatLevel: 1
       Ingredients:
         - [waterbucket, pigment]
-      Legacy:
-        Order: '020-Pigments/020'
+      Order: 20020
 
 # 火柴
 match:
@@ -1166,9 +1118,7 @@ match:
       Ingredients:
         - [sulphurchunk]
         - [stick]
-      Legacy:
-        Order: '140-Explosives/010'
-        Symbols: ba
+      Order: 140010
 
 # 指南针
 compass:
@@ -1214,8 +1164,7 @@ compass:
         - [null, copperingot, null]
         - [copperingot, diamond, copperingot]
         - [null, copperingot, null]
-      Legacy:
-        Order: '120-OtherTools/030'
+      Order: 120030
 
 # 温度计
 thermometer:
@@ -1270,9 +1219,7 @@ thermometer:
         - [null, malachitechunk, null]
         - [ironingot, malachitechunk, ironingot]
         - [null, malachitechunk, null]
-      Legacy:
-        Order: '120-OtherTools/040'
-        Symbols: ba
+      Order: 120040
 
 # 湿度计
 hygrometer:
@@ -1327,8 +1274,7 @@ hygrometer:
         - [null, ironingot, null]
         - [malachitechunk, malachitechunk, malachitechunk]
         - [null, ironingot, null]
-      Legacy:
-        Order: '120-OtherTools/050'
+      Order: 120050
 
 # 铁锤
 iron_hammer:
@@ -1382,9 +1328,7 @@ iron_hammer:
         - [ironingot, ironingot, ironingot]
         - [ironingot, stick, ironingot]
         - [null, stick]
-      Legacy:
-        Order: '100-IronTools/050'
-        Symbols: ba
+      Order: 100050
 
 # 口哨
 whistle:
@@ -1430,5 +1374,4 @@ whistle:
       Ingredients:
         - [ironingot, ironingot]
         - [ironingot]
-      Legacy:
-        Order: '150-Items/470'
+      Order: 150470

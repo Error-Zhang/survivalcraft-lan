@@ -1,7 +1,5 @@
 using System.Globalization;
-using System.Xml.Linq;
 using Engine;
-using XmlUtilities;
 
 namespace Game {
     public static class CraftingRecipesManager {
@@ -17,11 +15,7 @@ namespace Game {
 
         public static void Initialize() {
             m_recipes.Clear();
-            XElement source = null;
-            foreach (ModEntity modEntity in ModsManager.ModList) {
-                modEntity.LoadCr(ref source);
-            }
-            LoadData(source);
+            m_recipes.AddRange(ModsManager.SurvivalCraftModEntity.LoadCraftingRecipes());
             Block[] blocks = BlocksManager.Blocks;
             foreach (Block block in blocks) {
                 m_recipes.AddRange(block.GetProceduralCraftingRecipes());
@@ -54,88 +48,6 @@ namespace Game {
                     return false;
                 }
             );
-        }
-
-        public static void LoadData(XElement item) {
-            try {
-                if (item.Attribute("Result") == null) {
-                    foreach (XElement xElement in item.Elements()) {
-                        LoadData(xElement);
-                    }
-                    return;
-                }
-                bool flag = false;
-                ModsManager.HookAction(
-                    "OnCraftingRecipeDecode",
-                    modLoader => {
-                        modLoader.OnCraftingRecipeDecode(m_recipes, item, out flag);
-                        return flag;
-                    }
-                );
-                if (!flag) {
-                    CraftingRecipe craftingRecipe = DecodeElementToCraftingRecipe(item);
-                    m_recipes.Add(craftingRecipe);
-                }
-            }
-            catch (Exception e) {
-                Log.Error(e);
-            }
-        }
-
-        public static CraftingRecipe DecodeElementToCraftingRecipe(XElement item, int horizontalLen = 3) {
-            CraftingRecipe craftingRecipe = new();
-            string attributeValue = XmlUtils.GetAttributeValue<string>(item, "Result");
-            string desc = XmlUtils.GetAttributeValue<string>(item, "Description");
-            if (desc.StartsWith('[')
-                && desc.EndsWith(']')
-                && LanguageControl.TryGetBlock(attributeValue, $"CRDescription:{desc.Substring(1, desc.Length - 2)}", out string r)) {
-                desc = r;
-            }
-            craftingRecipe.ResultValue = DecodeResult(attributeValue);
-            craftingRecipe.ResultCount = XmlUtils.GetAttributeValue<int>(item, "ResultCount");
-            string attributeValue2 = XmlUtils.GetAttributeValue(item, "Remains", string.Empty);
-            if (!string.IsNullOrEmpty(attributeValue2)) {
-                craftingRecipe.RemainsValue = DecodeResult(attributeValue2);
-                craftingRecipe.RemainsCount = XmlUtils.GetAttributeValue<int>(item, "RemainsCount");
-            }
-            craftingRecipe.RequiredHeatLevel = XmlUtils.GetAttributeValue<float>(item, "RequiredHeatLevel");
-            craftingRecipe.RequiredPlayerLevel = XmlUtils.GetAttributeValue(item, "RequiredPlayerLevel", 1f);
-            craftingRecipe.Description = desc;
-            craftingRecipe.Message = XmlUtils.GetAttributeValue<string>(item, "Message", null);
-            craftingRecipe.DisplayOrder = XmlUtils.GetAttributeValue(item, "DisplayOrder", 0);
-            Dictionary<char, string> dictionary = new();
-            foreach (XAttribute item2 in from a in item.Attributes()
-                                         where a.Name.LocalName.Length == 1 && char.IsLower(a.Name.LocalName[0])
-                                         select a) {
-                DecodeIngredient(item2.Value, out string craftingId, out int? data);
-                if (BlocksManager.FindBlocksByCraftingId(craftingId).Length == 0) {
-                    throw new InvalidOperationException($"Block with craftingId \"{item2.Value}\" not found.");
-                }
-                if (data.HasValue
-                    && (data.Value < 0 || data.Value > 262143)) {
-                    throw new InvalidOperationException($"Data in recipe ingredient \"{item2.Value}\" must be between 0 and 0x3FFFF.");
-                }
-                dictionary.Add(item2.Name.LocalName[0], item2.Value);
-            }
-            string[] array = item.Value.Trim().Split(["\n"], StringSplitOptions.None);
-            for (int i = 0; i < array.Length; i++) {
-                int num = array[i].IndexOf('"');
-                int num2 = array[i].LastIndexOf('"');
-                if (num < 0
-                    || num2 < 0
-                    || num2 <= num) {
-                    throw new InvalidOperationException("Invalid recipe line.");
-                }
-                string text = array[i].Substring(num + 1, num2 - num - 1);
-                for (int j = 0; j < text.Length; j++) {
-                    char c = text[j];
-                    if (char.IsLower(c)) {
-                        string text2 = dictionary[c];
-                        craftingRecipe.Ingredients[j + i * horizontalLen] = text2;
-                    }
-                }
-            }
-            return craftingRecipe;
         }
 
         public static CraftingRecipe FindMatchingRecipe(SubsystemTerrain terrain, string[] ingredients, float heatLevel, float playerLevel) {

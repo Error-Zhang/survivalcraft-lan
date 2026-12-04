@@ -16,9 +16,9 @@
 
 ## 构建游戏本体
 
-**Windows**：在仓库根目录执行 `dotnet build Game/Survivalcraft.Windows/Survivalcraft.Windows.csproj -c Release`。普通构建会生成 `Content.zip`，但不生成或复制联机和兼容模组。
+**Windows**：在仓库根目录执行 `dotnet build Game/Survivalcraft.Windows/Survivalcraft.Windows.csproj -c Release`。普通构建会生成 `Content.zip`，但不生成或复制联机。
 
-在 IDE 中调试 `Survivalcraft.Windows` 或运行 `dotnet run --project Game/Survivalcraft.Windows/Survivalcraft.Windows.csproj` 时，默认的 Debug 构建会打包联机模组、兼容模组和工业时代 2，并放进游戏输出目录的 `Mods/`。工业时代 2 和 RecipaediaEX 的原包须按[模组说明](../Mods/Survivalcraft.IndustrialEra2/README.md)放置；缺少时会警告，只跳过这两个包。可用 `-p:PrepareProjectDebugMods=false` 跳过自动打包，已有模组文件不会被清理。
+在 IDE 中调试 `Survivalcraft.Windows` 时，Debug 构建会打包联机模组并放进输出目录的 `Mods/`。用 `-p:PrepareProjectDebugMods=false` 跳过自动打包。
 
 发布带联机功能的 Windows 包时执行：
 
@@ -26,7 +26,7 @@
 dotnet publish Game/Survivalcraft.Windows/Survivalcraft.Windows.csproj -c Release -p:PackageInternalMods=true
 ```
 
-显式打包会将 `Survivalcraft.Multiplayer.scmod` 和 `Survivalcraft.CompatNet.scmod` 放在游戏输出或发布目录的 `Mods/`，自行安装的模组也放在这里。升级旧桌面版本时，如 `InternalMods/` 里还有需要保留的模组，可将它们移到 `Mods/`，同一个模组只保留一个版本。构建不会清理旧目录；要核对不含模组的版本，请使用干净检出或新的发布目录。
+发布任务会将 `Survivalcraft.Multiplayer.scmod` 放进发布目录的 `Mods/`。
 
 **Linux**：直接构建 `Survivalcraft.Linux` 项目，其联机模组打包流程不变。
 
@@ -113,7 +113,6 @@ https://atomgit.com/SC-SPM/SurvivalcraftApi/raw/SCAPI1.9/docs/HowToDevelopAMod.m
 
 ### 对于插件版开发者
 * 新增公开方法需考虑易用性
-* 避免修改、删除已有公开方法，导致旧版模组不兼容
 * 避免引入任何与原版不一致的特性
 * 提交前至少构建并启动游戏进入存档，作为最基本的测试
 * 修改 `Engine/Engine/` 目录下的代码时，注意跨平台兼容性，推荐使用 `#if` 条件编译处理平台差异

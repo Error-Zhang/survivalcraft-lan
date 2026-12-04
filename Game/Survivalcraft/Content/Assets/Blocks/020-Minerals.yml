@@ -425,8 +425,7 @@ coal:
         - [coalchunk, coalchunk, coalchunk]
         - [coalchunk, coalchunk, coalchunk]
         - [coalchunk, coalchunk, coalchunk]
-      Legacy:
-        Order: '040-Materials/160'
+      Order: 40160
 
 # 煤炭
 coal_chunk:
@@ -479,15 +478,13 @@ coal_chunk:
       RequiredHeatLevel: 1
       Ingredients:
         - [wood, wood]
-      Legacy:
-        Order: '010-Smelting/010'
+      Order: 10010
     craft_coal_chunk:
       ResultCount: 9
       Description: '[1]'
       Ingredients:
         - [coalblock]
-      Legacy:
-        Order: '050-Dismantling/050'
+      Order: 50050
 
 # 孔雀石
 malachite_chunk:
@@ -536,8 +533,7 @@ malachite_chunk:
       ResultCount: 9
       Ingredients:
         - [malachiteblock]
-      Legacy:
-        Order: '050-Dismantling/030'
+      Order: 50030
 
 # 铁矿石
 iron_ore_chunk:
@@ -762,8 +758,7 @@ germanium_chunk:
       RequiredHeatLevel: 1
       Ingredients:
         - [germaniumorechunk]
-      Legacy:
-        Order: '010-Smelting/070'
+      Order: 10070
 
 # 钻石
 diamond_chunk:
@@ -812,5 +807,4 @@ diamond_chunk:
       ResultCount: 9
       Ingredients:
         - [diamondblock]
-      Legacy:
-        Order: '050-Dismantling/040'
+      Order: 50040

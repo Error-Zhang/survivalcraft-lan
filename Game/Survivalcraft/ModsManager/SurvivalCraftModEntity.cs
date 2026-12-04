@@ -9,7 +9,7 @@ using Engine;
 namespace Game {
     public class SurvivalCraftModEntity : ModEntity {
         public new const string fName = "SurvivalCraftModEntity";
-        private XElement m_builtinCraftingRecipes;
+        private YamlCraftingRecipes m_builtinCraftingRecipes;
 
         public SurvivalCraftModEntity() {
             List<IContentReader.IContentReader> readers = new();
@@ -105,7 +105,7 @@ namespace Game {
             return definitions;
         }
 
-        public override void LoadBlocksData() {
+        internal void LoadBlocksData() {
             LoadingScreen.Info($"[{modInfo?.Name}] {LanguageControl.Get(fName, "1")}");
             const string extension = ".yml";
             YamlCraftingRecipes craftingRecipes = new();
@@ -122,7 +122,7 @@ namespace Game {
             BlocksManager.LoadYamlBlocksData(m_blockDefinitions ?? PrepareBlockDefinitions(), craftingRecipes, drops, eggTypes, display);
             drops.Apply();
             eggTypes.Apply();
-            m_builtinCraftingRecipes = craftingRecipes.CreateXml();
+            m_builtinCraftingRecipes = craftingRecipes;
         }
 
         public override Assembly[] GetAssemblies() => [typeof(BlocksManager).Assembly];
@@ -169,12 +169,10 @@ namespace Game {
             }
         }
 
-        public override void LoadXdb(ref XElement xElement) {
+        internal TemplatesDatabase.Database LoadDatabase() {
             LoadingScreen.Info($"[{modInfo?.Name}] {LanguageControl.Get(fName, "2")}");
             const string extension = ".yml";
-            const string legacyIds = "Database/LegacyIds";
-            YamlGameDatabase database = new(ContentManager.Get<string>(legacyIds, ".txt"));
-            ContentManager.Dispose(legacyIds + ".txt");
+            YamlGameDatabase database = new();
             LoadDatabaseFiles(database, "Components", "Components");
             LoadDatabaseFiles(database, "Subsystems", "Subsystems");
             LoadDatabaseFiles(database, "Projects", "Projects");
@@ -186,7 +184,7 @@ namespace Game {
             ContentManager.Dispose("Entities/000-Display.yml");
             LoadDatabaseFiles(database, "Entities", "Creatures");
             EntityResourceManager.FinishLoad();
-            xElement = database.Build();
+            return database.Build();
         }
 
         private void LoadDatabaseFiles(YamlGameDatabase database, string directory, string section) {
@@ -211,15 +209,15 @@ namespace Game {
             }
         }
 
-        public override void LoadCr(ref XElement xElement) {
+        internal IEnumerable<CraftingRecipe> LoadCraftingRecipes() {
             LoadingScreen.Info($"[{modInfo?.Name}] {LanguageControl.Get(fName, "3")}");
             if (m_builtinCraftingRecipes == null) {
                 throw new InvalidOperationException("Load built-in block definitions before loading crafting recipes.");
             }
-            xElement = new XElement(m_builtinCraftingRecipes);
+            return m_builtinCraftingRecipes.CreateRecipes();
         }
 
-        public override void LoadClo(ClothingBlock block, ref XElement xElement) {
+        internal XElement LoadClothing(ClothingBlock block) {
             LoadingScreen.Info($"[{modInfo?.Name}] {LanguageControl.Get(fName, "4")}");
             const string prefix = "Assets/Clothes/";
             const string extension = ".yml";
@@ -229,20 +227,9 @@ namespace Game {
                 string name = path[prefix.Length..];
                 files.Add(name, ContentManager.Get<string>("Clothes/" + name[..^extension.Length], extension));
             }
-            bool hasXmlOverride = ContentManager.ContainsKey("Clothes.xml");
-            XElement builtIn = null;
-            if (files.Count > 0 || !hasXmlOverride) {
-                builtIn = YamlClothingData.Load(files, out Dictionary<string, int> resourceIndices);
-                if (block != null) {
-                    block.ResourceIndices = resourceIndices;
-                }
-            }
-            if (hasXmlOverride) {
-                xElement = new XElement(ContentManager.Get<XElement>("Clothes"));
-                ContentManager.Dispose("Clothes");
-                return;
-            }
-            xElement = builtIn;
+            XElement clothing = YamlClothingData.Load(files, out Dictionary<string, int> resourceIndices);
+            block.ResourceIndices = resourceIndices;
+            return clothing;
         }
 
         public override void SaveSettings(XElement xElement) { }

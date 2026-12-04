@@ -558,40 +558,9 @@ namespace Game {
                 SubsystemPalette
             );
             TerrainGenerationMode terrainGenerationMode = SubsystemGameInfo.WorldSettings.TerrainGenerationMode;
-            if (string.CompareOrdinal(SubsystemGameInfo.WorldSettings.OriginalSerializationVersion, "2.1") <= 0) {
-                if (terrainGenerationMode == TerrainGenerationMode.FlatContinent
-                    || terrainGenerationMode == TerrainGenerationMode.FlatIsland) {
-                    TerrainContentsGenerator = new TerrainContentsGeneratorFlat(this);
-                }
-                else {
-                    TerrainContentsGenerator = new TerrainContentsGenerator21(this);
-                }
-            }
-            else if (string.CompareOrdinal(SubsystemGameInfo.WorldSettings.OriginalSerializationVersion, "2.2") == 0) {
-                if (terrainGenerationMode == TerrainGenerationMode.FlatContinent
-                    || terrainGenerationMode == TerrainGenerationMode.FlatIsland) {
-                    TerrainContentsGenerator = new TerrainContentsGeneratorFlat(this);
-                }
-                else {
-                    TerrainContentsGenerator = new TerrainContentsGenerator22(this);
-                }
-            }
-            else if (string.CompareOrdinal(SubsystemGameInfo.WorldSettings.OriginalSerializationVersion, "2.3") == 0) {
-                if (terrainGenerationMode == TerrainGenerationMode.FlatContinent
-                    || terrainGenerationMode == TerrainGenerationMode.FlatIsland) {
-                    TerrainContentsGenerator = new TerrainContentsGeneratorFlat(this);
-                }
-                else {
-                    TerrainContentsGenerator = new TerrainContentsGenerator23(this);
-                }
-            }
-            else if (terrainGenerationMode == TerrainGenerationMode.FlatContinent
-                || terrainGenerationMode == TerrainGenerationMode.FlatIsland) {
-                TerrainContentsGenerator = new TerrainContentsGeneratorFlat(this);
-            }
-            else {
-                TerrainContentsGenerator = new TerrainContentsGenerator24(this);
-            }
+            TerrainContentsGenerator = terrainGenerationMode is TerrainGenerationMode.FlatContinent or TerrainGenerationMode.FlatIsland
+                ? new TerrainContentsGeneratorFlat(this)
+                : new TerrainContentsGenerator24(this);
         }
 
         public override void Save(ValuesDictionary valuesDictionary) {

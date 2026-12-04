@@ -29,12 +29,6 @@
         <EnableLLVM>false</EnableLLVM>
         <RunAOTCompilation>false</RunAOTCompilation>
         <NetworkModDestinationDirectory Condition="'$(NetworkModDestinationDirectory)' == ''">$(MSBuildProjectDirectory)\obj\$(Configuration)\$(TargetFramework)\Mods\</NetworkModDestinationDirectory>
-        <CompatibilityModProject Condition="'$(CompatibilityModProject)' == ''">$(MSBuildProjectDirectory)\..\..\Mods\Survivalcraft.CompatNet\Survivalcraft.CompatNet.csproj</CompatibilityModProject>
-        <CompatibilityModPackageDirectory Condition="'$(CompatibilityModPackageDirectory)' == ''">$(MSBuildProjectDirectory)\..\..\Mods\Survivalcraft.CompatNet\bin\$(Configuration)\net10.0-windows\win-x64\scmod\</CompatibilityModPackageDirectory>
-        <CompatibilityModPackageName Condition="'$(CompatibilityModPackageName)' == ''">Survivalcraft.CompatNet.scmod</CompatibilityModPackageName>
-        <CompatibilityModPackagePath Condition="'$(CompatibilityModPackagePath)' == ''">$(CompatibilityModPackageDirectory)$(CompatibilityModPackageName)</CompatibilityModPackagePath>
-        <CompatibilityModDestinationDirectory Condition="'$(CompatibilityModDestinationDirectory)' == ''">$(MSBuildProjectDirectory)\obj\$(Configuration)\$(TargetFramework)\Mods\</CompatibilityModDestinationDirectory>
-        <CompatibilityModDestinationFile Condition="'$(CompatibilityModDestinationFile)' == ''">$(CompatibilityModDestinationDirectory)$(CompatibilityModPackageName)</CompatibilityModDestinationFile>
     </PropertyGroup>
     <ItemGroup>
         <ProjectReference Include="..\..\EntitySystem\EntitySystem.Android\EntitySystem.Android.csproj" />
@@ -63,16 +57,6 @@
             <Link>Assets\Mods\$(NetworkModPackageName)</Link>
             <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
         </AndroidAsset>
-        <AndroidAsset Include="$(CompatibilityModDestinationFile)">
-            <Link>Assets\Mods\$(CompatibilityModPackageName)</Link>
-            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-        </AndroidAsset>
     </ItemGroup>
 
-    <Target Name="PackageAndCopyCompatibilityMod" BeforeTargets="_ComputeAndroidAssetsPaths" AfterTargets="PackageAndCopyNetworkMod" Condition="'$(SkipCompatibilityModPackage)' != 'true' and '$(SkipCompatibilityMods)' != 'true'">
-        <MSBuild Projects="$(CompatibilityModProject)" Targets="Restore;Build" Properties="Configuration=$(Configuration);GenerateModPackage=true;TargetFramework=net10.0-windows;WindowsRuntimeIdentifier=win-x64;RuntimeIdentifier=win-x64;ModOutputPath=$(CompatibilityModPackageDirectory)" BuildInParallel="false" />
-        <MakeDir Directories="$(CompatibilityModDestinationDirectory)" />
-        <Copy SourceFiles="$(CompatibilityModPackagePath)" DestinationFiles="$(CompatibilityModDestinationFile)" SkipUnchangedFiles="true" />
-        <Message Importance="high" Text="Copied compatibility mod to $(CompatibilityModDestinationFile)" />
-    </Target>
 </Project>

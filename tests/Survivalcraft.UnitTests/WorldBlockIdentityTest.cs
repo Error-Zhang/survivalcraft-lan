@@ -25,14 +25,13 @@ public class WorldBlockIdentityTest : IDisposable {
         ReplaceField(typeof(BlocksManager), nameof(BlocksManager.BlocksAllocateData), new List<BlockAllocateData>());
         ReplaceField(typeof(BlocksManager), "m_blockIndicesById", new Dictionary<string, int>());
         ReplaceField(typeof(BlocksManager), "m_blockIdsByIndex", new string[1024]);
-        ReplaceField(typeof(BlocksManager), nameof(BlocksManager.LoadBlocksStaticly), false);
         SetNetworkProject(false);
     }
 
     [Fact]
     public void SavedChunkKeepsItsBlockAcrossClassRenameAndModReordering() {
         Install(typeof(OriginalBlock), typeof(OtherBlock));
-        var world = LoadWorld(new ValuesDictionary { { "341", nameof(OriginalBlock) } });
+        var world = LoadWorld(new ValuesDictionary { { "BlockIds", new ValuesDictionary { { "341", "example_block" } } } });
         Assert.Equal(341, BlocksManager.GetBlockIndexById("example_block"));
         Assert.Equal("example_block", BlocksManager.GetBlockId(341));
         Assert.Null(BlocksManager.GetBlockId(1023));
@@ -78,7 +77,7 @@ public class WorldBlockIdentityTest : IDisposable {
     [Fact]
     public void ClientChecksHostBlockIdsBeforeInterpretingTerrainPackets() {
         Install(typeof(OriginalBlock), typeof(OtherBlock));
-        var world = LoadWorld(new ValuesDictionary { { "341", nameof(OriginalBlock) } });
+        var world = LoadWorld(new ValuesDictionary { { "BlockIds", new ValuesDictionary { { "341", "example_block" } } } });
         ValuesDictionary saved = new();
         world.Save(saved);
         ValuesDictionary received = new();
@@ -157,7 +156,6 @@ public class WorldBlockIdentityTest : IDisposable {
 
     public class RenamedBlock : CubeBlock {
         public override string ResourceId => "example_block";
-        public override IReadOnlyList<string> LegacyClassNames => [nameof(OriginalBlock)];
     }
 
     public class OtherBlock : CubeBlock {

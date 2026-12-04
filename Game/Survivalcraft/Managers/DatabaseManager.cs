@@ -1,5 +1,4 @@
 using System.Reflection;
-using System.Xml.Linq;
 using Engine.Serialization;
 using GameEntitySystem;
 using TemplatesDatabase;
@@ -21,18 +20,14 @@ namespace Game {
 
         public static ICollection<ValuesDictionary> EntitiesValuesDictionaries => m_valueDictionaries.Values;
 
-        public static XElement DatabaseNode;
-
-        public static void Initialize() {
-            DatabaseNode = null;
+        public static void Load(Database database) {
             m_valueDictionaries.Clear();
-        }
-
-        public static void LoadDataBaseFromXml(XElement node) {
-            m_valueDictionaries.Clear();
-            m_gameDatabase = new GameDatabase(XmlDatabaseSerializer.LoadDatabase(node)) {
+            m_gameDatabase = new GameDatabase(database) {
                 ApplyEntityTemplateDefaults = EntityResourceManager.ApplyOverrides
             };
+            foreach (ModLoader loader in ModsManager.ModLoaders) {
+                loader.ConfigureDatabase(m_gameDatabase);
+            }
             foreach (DatabaseObject explicitNestingChild in GameDatabase.Database.Root.GetExplicitNestingChildren(
                     GameDatabase.EntityTemplateType,
                     false

@@ -1167,38 +1167,32 @@ sapling:
       Description: '[0]'
       Ingredients:
         - [oakleaves]
-      Legacy:
-        Order: '060-Plants/010'
+      Order: 60010
     craft_sapling_1:
       ResultData: 1
       Ingredients:
         - [birchleaves]
-      Legacy:
-        Order: '060-Plants/020'
+      Order: 60020
     craft_sapling_2:
       ResultData: 2
       Ingredients:
         - [spruceleaves]
-      Legacy:
-        Order: '060-Plants/030'
+      Order: 60030
     craft_sapling_3:
       ResultData: 3
       Ingredients:
         - [tallspruceleaves]
-      Legacy:
-        Order: '060-Plants/040'
+      Order: 60040
     craft_sapling_4:
       ResultData: 4
       Ingredients:
         - [mimosaleaves]
-      Legacy:
-        Order: '060-Plants/050'
+      Order: 60050
     craft_sapling_5:
       ResultData: 5
       Ingredients:
         - [poplarleaves]
-      Legacy:
-        Order: '060-Plants/060'
+      Order: 60060
 
 # 仙人掌
 cactus:
@@ -1472,44 +1466,38 @@ seeds:
       ResultCount: 2
       Ingredients:
         - [tallgrass]
-      Legacy:
-        Order: '060-Plants/070'
+      Order: 60070
     craft_seeds_1:
       ResultData: 1
       ResultCount: 4
       Ingredients:
         - [redflower]
-      Legacy:
-        Order: '060-Plants/080'
+      Order: 60080
     craft_seeds_2:
       ResultData: 2
       ResultCount: 3
       Ingredients:
         - [purpleflower]
-      Legacy:
-        Order: '060-Plants/090'
+      Order: 60090
     craft_seeds_3:
       ResultData: 3
       ResultCount: 5
       Ingredients:
         - [whiteflower]
-      Legacy:
-        Order: '060-Plants/100'
+      Order: 60100
     craft_seeds_7_from_pumpkin_8:
       ResultData: 7
       ResultCount: 3
       Ingredients:
         - ['pumpkin:8']
-      Legacy:
-        Order: '060-Plants/110'
+      Order: 60110
     craft_seeds_7_from_pumpkin_24:
       ResultData: 7
       ResultCount: 3
       Description: '[1]'
       Ingredients:
         - ['pumpkin:24']
-      Legacy:
-        Order: '060-Plants/120'
+      Order: 60120
 
 # 棉花
 cotton:

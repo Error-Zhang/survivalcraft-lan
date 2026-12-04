@@ -7,7 +7,6 @@ namespace Game {
     public class SubsystemBlocksManager : Subsystem {
         internal const string BlockIdsKey = "BlockIds";
 
-        public Dictionary<string, int> DynamicBlockNameToIndex = new(StringComparer.Ordinal);
         public ValuesDictionary m_savedValuesDictionary;
 
         internal Dictionary<int, string> SavedBlockIds { get; private set; }
@@ -15,7 +14,6 @@ namespace Game {
 
         public override void Initialize(Project project, ValuesDictionary valuesDictionary) {
             base.Initialize(project, valuesDictionary);
-            DynamicBlockNameToIndex.Clear();
             SavedBlockIds = null;
             m_savedValuesDictionary = valuesDictionary;
             InitializeBlocks(this);
@@ -24,22 +22,9 @@ namespace Game {
         }
 
         public virtual void CallAllocate() {
-            if (m_savedValuesDictionary.TryGetValue(BlockIdsKey, out object savedIds)) {
-                SavedBlockIds = ReadBlockIds(savedIds);
-                return;
-            }
-            foreach ((string key, object value) in m_savedValuesDictionary) {
-                if (!int.TryParse(key, NumberStyles.None, CultureInfo.InvariantCulture, out int index)) {
-                    continue;
-                }
-                if (value is string { Length: 0 }) {
-                    continue;
-                }
-                if (index <= SurvivalCraftBlockCount || index > Terrain.ContentsMask
-                    || value is not string className || string.IsNullOrWhiteSpace(className)
-                    || !DynamicBlockNameToIndex.TryAdd(className, index)) {
-                    throw new InvalidDataException($"Invalid legacy block mapping at '{key}'.");
-                }
+            SavedBlockIds = m_savedValuesDictionary.TryGetValue(BlockIdsKey, out object savedIds) ? ReadBlockIds(savedIds) : null;
+            if (SavedBlockIds == null && GameManager.IsNetworkProject) {
+                throw new InvalidDataException("The host did not provide a block ID table.");
             }
         }
 
@@ -60,14 +45,10 @@ namespace Game {
         }
 
         internal void CaptureBlockIds(BlockAllocateData[] assignments) {
-            DynamicBlockNameToIndex.Clear();
             m_blockIds.Clear();
             for (int index = 0; index < assignments.Length; index++) {
                 if (assignments[index] is BlockAllocateData entry) {
                     m_blockIds.Add(index, entry.ResourceId);
-                    if (index > SurvivalCraftBlockCount) {
-                        DynamicBlockNameToIndex.Add(entry.Block.GetType().Name, index);
-                    }
                 }
             }
         }
@@ -79,9 +60,6 @@ namespace Game {
             }
             if (ids.Count > 0) {
                 valuesDictionary.SetValue(BlockIdsKey, ids);
-            }
-            foreach ((string name, int index) in DynamicBlockNameToIndex) {
-                valuesDictionary.SetValue(index.ToString(CultureInfo.InvariantCulture), name);
             }
         }
     }

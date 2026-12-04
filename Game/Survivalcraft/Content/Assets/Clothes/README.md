@@ -54,5 +54,3 @@ old_hat:                              # 衣物 ID，与 Display 中的条目一�
   UseLazyLoading: false               # true 时首次使用才加载贴图，默认 false
   ImpactSoundsFolder: Audio/Impacts/Soft # 受击音效目录，默认空
 ```
-
-模组 `.clo` 文件在本体数据加载后合并，使用 `Index` 定位条目，`New-` 修改属性，`Remove` 删除条目。提供整个 `Assets/Clothes.xml` 的模组也可以替换内置衣物表。

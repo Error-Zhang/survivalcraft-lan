@@ -62,8 +62,6 @@ namespace Game {
 
         public static bool DrawImageExtrusionEnabled = true;
 
-        public static bool LoadBlocksStaticly = false;
-
         public class BlockAllocateDataComparer : IComparer<BlockAllocateData> {
             public static BlockAllocateDataComparer Instance = new();
 
@@ -136,19 +134,6 @@ namespace Game {
                     m_fluidBlocks[i] = fluidBlock;
                 }
             }
-        }
-
-        private static bool IsLegacyStaticIndexMod(ModEntity entity, FieldInfo indexField) {
-            if (entity?.modInfo == null
-                || indexField == null
-                || indexField.FieldType != typeof(int)) {
-                return false;
-            }
-
-            string version = entity.modInfo.ScVersion;
-            return version != null
-                && version.StartsWith("2.3", StringComparison.OrdinalIgnoreCase)
-                && (version.Length == 3 || version[3] == '.');
         }
 
         public static void InitializeCategories() => m_categories.Clear();
@@ -289,7 +274,8 @@ namespace Game {
 
         public static void InitializeBlocks(SubsystemBlocksManager subsystemBlocksManager) {
             Dictionary<string, string> builtInIds = new(StringComparer.Ordinal);
-            if (ModsManager.SurvivalCraftModEntity is SurvivalCraftModEntity builtIn && ModsManager.ModList.Contains(builtIn)) {
+            SurvivalCraftModEntity builtIn = ModsManager.SurvivalCraftModEntity;
+            if (builtIn != null && ModsManager.ModList.Contains(builtIn)) {
                 foreach (YamlBlockDefinition definition in builtIn.PrepareBlockDefinitions()) {
                     if (!builtInIds.TryAdd(definition.ClassName, definition.Id)) {
                         throw new InvalidDataException($"{definition.Source}: multiple resource IDs for '{definition.ClassName}'.");
@@ -321,29 +307,12 @@ namespace Game {
                             packageName = type.Assembly.GetName().Name;
                         }
                         string resourceId = block.ResourceId;
-                        if (builtInIds.TryGetValue(type.Name, out string builtInId)) {
-                            if (resourceId != null && resourceId != builtInId) {
-                                throw new InvalidDataException($"Replacement for '{type.Name}' must use resource ID '{builtInId}', found '{resourceId}'.");
-                            }
-                            resourceId = builtInId;
+                        if (ReferenceEquals(entity, builtIn)) {
+                            resourceId = builtInIds.GetValueOrDefault(type.Name)
+                                ?? throw new InvalidDataException($"Built-in block '{type.Name}' has no YAML definition.");
                         }
-                        else if (resourceId == null) {
-                            resourceId = $"legacy:{packageName}/{type.Name}";
-                        }
-                        else if (resourceId.Length == 0 || resourceId.Any(char.IsWhiteSpace) || resourceId.StartsWith("legacy:", StringComparison.Ordinal)) {
-                            throw new InvalidDataException($"Invalid block resource ID '{resourceId}' for '{type.FullName}'.");
-                        }
-                        bool staticBlockIndexBefore = false;
-                        //对重名方块进行移除。复杂度n^2，如果严重影响性能可以考虑使用字典。
-                        BlockAllocateData blockAllocateDataToRemove =
-                            definitions.FirstOrDefault(b => b.Block.GetType().Name == block.GetType().Name);
-                        if (blockAllocateDataToRemove != null) {
-                            if (block.ResourceId != null || blockAllocateDataToRemove.Block.ResourceId != null) {
-                                throw new InvalidDataException($"Multiple block classes use the name '{type.Name}'.");
-                            }
-                            definitions.Remove(blockAllocateDataToRemove);
-                            staticBlockIndexBefore = blockAllocateDataToRemove.StaticBlockIndex;
-                            //Log.Information("Block覆盖：" + blockAllocateDataToRemove.Block.GetType().AssemblyQualifiedName + " => " + block.GetType().AssemblyQualifiedName);
+                        if (string.IsNullOrEmpty(resourceId) || resourceId.Any(char.IsWhiteSpace)) {
+                            throw new InvalidDataException($"Block '{type.FullName}' must declare a resource ID.");
                         }
                         definitions.Add(
                             new BlockAllocateData {
@@ -352,13 +321,7 @@ namespace Game {
                                 PackageName = packageName,
                                 Index = 0,
                                 Allocated = false,
-                                // Survivalcraft 2.3 mods used the public static Index field as
-                                // the actual contents ID. Preserve that contract for legacy mods;
-                                // modern mods continue to use dynamic IDs.
-                                StaticBlockIndex = IsLegacyStaticIndexMod(entity, fieldInfo)
-                                    || !block.IsIndexDynamic
-                                    || ReferenceEquals(entity, ModsManager.SurvivalCraftModEntity)
-                                    || staticBlockIndexBefore,
+                                StaticBlockIndex = ReferenceEquals(entity, builtIn) || !block.IsIndexDynamic,
                                 ModEntity = entity
                             }
                         );
@@ -395,15 +358,8 @@ namespace Game {
             Dictionary<string, BlockAllocateData> identities, SubsystemBlocksManager world) {
             BlockAllocateData[] assignments = new BlockAllocateData[Terrain.ContentsMask + 1];
             if (world?.SavedBlockIds is { } saved) {
-                Dictionary<string, BlockAllocateData> previousIds = new(StringComparer.Ordinal);
-                foreach (BlockAllocateData entry in definitions) {
-                    foreach (string name in entry.Block.LegacyClassNames.Prepend(entry.Block.GetType().Name)) {
-                        AddAlias(previousIds, $"legacy:{entry.PackageName}/{name}", entry);
-                    }
-                }
                 foreach ((int index, string resourceId) in saved) {
-                    if (!identities.TryGetValue(resourceId, out BlockAllocateData entry)
-                        && !previousIds.TryGetValue(resourceId, out entry)) {
+                    if (!identities.TryGetValue(resourceId, out BlockAllocateData entry)) {
                         throw new InvalidDataException($"World block index {index} requires missing resource ID '{resourceId}'.");
                     }
                     Reserve(entry, index);
@@ -417,27 +373,10 @@ namespace Game {
                     return assignments;
                 }
             }
-            else if (world != null) {
-                Dictionary<string, BlockAllocateData> oldNames = new(StringComparer.Ordinal);
-                foreach (BlockAllocateData entry in definitions) {
-                    Type type = entry.Block.GetType();
-                    AddAlias(oldNames, type.Name, entry);
-                    AddAlias(oldNames, type.FullName, entry);
-                    foreach (string name in entry.Block.LegacyClassNames) {
-                        AddAlias(oldNames, name, entry);
-                    }
-                }
-                foreach ((string oldName, int index) in world.DynamicBlockNameToIndex) {
-                    if (!oldNames.TryGetValue(oldName, out BlockAllocateData entry)) {
-                        throw new InvalidDataException($"World block index {index} requires missing legacy class '{oldName}'.");
-                    }
-                    Reserve(entry, index);
-                }
-            }
 
             foreach (BlockAllocateData entry in definitions) {
                 int index = entry.Block.BlockIndex;
-                if (entry.Allocated || index < 0 || (!entry.StaticBlockIndex && !LoadBlocksStaticly)) {
+                if (entry.Allocated || index < 0 || !entry.StaticBlockIndex) {
                     continue;
                 }
                 if (index >= assignments.Length) {
@@ -482,15 +421,6 @@ namespace Game {
             }
         }
 
-        private static void AddAlias(Dictionary<string, BlockAllocateData> aliases, string name, BlockAllocateData entry) {
-            if (string.IsNullOrWhiteSpace(name)) {
-                throw new InvalidDataException($"Block '{entry.ResourceId}' has an empty class alias.");
-            }
-            if (!aliases.TryAdd(name, entry) && !ReferenceEquals(aliases[name], entry)) {
-                throw new InvalidDataException($"Block class alias '{name}' is shared by '{aliases[name].ResourceId}' and '{entry.ResourceId}'.");
-            }
-        }
-
         private static void PublishBlockIds() {
             Dictionary<string, int> indices = new(StringComparer.Ordinal);
             string[] ids = new string[Terrain.ContentsMask + 1];
@@ -510,9 +440,7 @@ namespace Game {
         public static void PostProcessBlocksLoad() {
             InitializeCategories();
             ResetBlocks();
-            foreach (ModEntity modEntity in ModsManager.ModList) {
-                modEntity.LoadBlocksData();
-            }
+            ModsManager.SurvivalCraftModEntity.LoadBlocksData();
             foreach (Block block in m_blocks) {
                 try {
                     block.Initialize();
@@ -1116,34 +1044,6 @@ namespace Game {
                 return block.GetDamageDestructionValue(value);
             }
             return value;
-        }
-
-        public static void LoadBlocksData(string blocksDataString) {
-            blocksDataString = blocksDataString.Replace("\r", string.Empty);
-            string[] lines = blocksDataString.Split('\n', StringSplitOptions.RemoveEmptyEntries);
-            string[] firstLine = lines[0].Split(';');
-            for (int i = 1; i < lines.Length; i++) {
-                string line = lines[i];
-                if (string.IsNullOrEmpty(line)) {
-                    continue;
-                }
-                string[] array = line.Split(';');
-                if (array.Length != firstLine.Length) {
-                    throw new InvalidOperationException(
-                        $"{string.Format(LanguageControl.Get("BlocksManager", "2"), array.Length > 0 ? array[0] : LanguageControl.Unknown)}{string.Format(LanguageControl.Get("BlocksManager", "7"), firstLine.Length, array.Length)}"
-                    );
-                }
-                string typeName = array[0];
-                if (string.IsNullOrEmpty(typeName)) {
-                    continue;
-                }
-                Block block = m_blocks.FirstOrDefault(v => v.GetType().Name == typeName);
-                if (block == null) {
-                    Log.Warning(string.Format(LanguageControl.Get("BlocksManager", 3), typeName));
-                    continue;
-                }
-                ApplyBlockData(block, firstLine.Skip(1).Zip(array.Skip(1)));
-            }
         }
 
         internal sealed record YamlBlockDefinition(string Id, string ClassName, YamlMappingNode Properties, string Source);

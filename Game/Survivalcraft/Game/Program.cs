@@ -232,7 +232,6 @@ namespace Game {
             }
             //预加载
             Storage.Initialize();
-            VersionsManager.Initialize();
             Window.HandleUri += HandleUriHandler;
             Window.Frame += FrameHandler;
             Window.ToRestart += ToRestartHandler;

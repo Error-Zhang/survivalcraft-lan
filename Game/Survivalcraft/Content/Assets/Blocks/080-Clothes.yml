@@ -107,175 +107,149 @@ clothing:
       Ingredients:
         - [null, canvas]
         - [canvas, canvas, canvas]
-      Legacy:
-        Order: '170-Clothes/010'
+      Order: 170010
     craft_clothing_13:
       ResultData: 13
       Ingredients:
         - [canvas, canvas, canvas]
         - [canvas, canvas, canvas]
-      Legacy:
-        Order: '170-Clothes/020'
+      Order: 170020
     craft_clothing_14:
       ResultData: 14
       Ingredients:
         - [canvas, canvas, canvas]
         - [null, canvas]
-      Legacy:
-        Order: '170-Clothes/030'
+      Order: 170030
     craft_clothing_15:
       ResultData: 15
       Ingredients:
         - [canvas]
         - [canvas]
         - [canvas]
-      Legacy:
-        Order: '170-Clothes/040'
+      Order: 170040
     craft_clothing_24:
       ResultData: 24
       Ingredients:
         - [canvas, canvas]
         - [canvas, canvas]
         - [canvas, canvas]
-      Legacy:
-        Order: '170-Clothes/050'
+      Order: 170050
     craft_clothing_25:
       ResultData: 25
       Ingredients:
         - [canvas, canvas]
         - [canvas, canvas]
         - [string, string]
-      Legacy:
-        Order: '170-Clothes/060'
+      Order: 170060
     craft_clothing_16:
       ResultData: 16
       Ingredients:
         - [string, string]
         - [canvas, canvas]
         - [canvas, canvas]
-      Legacy:
-        Order: '170-Clothes/070'
-        Symbols: ba
+      Order: 170070
     craft_clothing_17:
       ResultData: 17
       Ingredients:
         - [string, string]
         - [canvas, canvas]
-      Legacy:
-        Order: '170-Clothes/080'
-        Symbols: ba
+      Order: 170080
     craft_clothing_26:
       ResultData: 26
       Ingredients:
         - [canvas, canvas]
-      Legacy:
-        Order: '170-Clothes/090'
+      Order: 170090
     craft_clothing_31:
       ResultData: 31
       Ingredients:
         - [null, leather]
         - [leather, leather, leather]
-      Legacy:
-        Order: '170-Clothes/100'
+      Order: 170100
     craft_clothing_11:
       ResultData: 11
       Ingredients:
         - [null, leather]
         - [leather, null, leather]
-      Legacy:
-        Order: '170-Clothes/110'
+      Order: 170110
     craft_clothing_5:
       ResultData: 5
       Ingredients:
         - [leather]
         - [leather]
         - [leather]
-      Legacy:
-        Order: '170-Clothes/120'
+      Order: 170120
     craft_clothing_12:
       ResultData: 12
       Ingredients:
         - [string, string]
         - [leather, leather]
         - [leather, leather]
-      Legacy:
-        Order: '170-Clothes/130'
-        Symbols: ba
+      Order: 170130
     craft_clothing_8:
       ResultData: 8
       Ingredients:
         - [leather, leather]
         - [planks, planks]
-      Legacy:
-        Order: '170-Clothes/140'
+      Order: 170140
     craft_clothing_29:
       ResultData: 29
       Ingredients:
         - [leather]
         - [planks, planks]
-      Legacy:
-        Order: '170-Clothes/150'
+      Order: 170150
     craft_clothing_27:
       ResultData: 27
       Ingredients:
         - [leather, leather]
         - [leather, leather]
         - [planks, planks]
-      Legacy:
-        Order: '170-Clothes/160'
+      Order: 170160
     craft_clothing_18:
       ResultData: 18
       Ingredients:
         - [null, fur]
         - [fur, null, fur]
-      Legacy:
-        Order: '170-Clothes/170'
+      Order: 170170
     craft_clothing_6:
       ResultData: 6
       Ingredients:
         - [fur, fur]
         - [fur, fur]
         - [fur, fur]
-      Legacy:
-        Order: '170-Clothes/180'
+      Order: 170180
     craft_clothing_7:
       ResultData: 7
       Ingredients:
         - [fur, null, fur]
         - [fur, null, fur]
-      Legacy:
-        Order: '170-Clothes/190'
+      Order: 170190
     craft_clothing_23:
       ResultData: 23
       Ingredients:
         - [stick, string, stick]
         - [stick, string, stick]
-      Legacy:
-        Order: '170-Clothes/200'
+      Order: 170200
     craft_clothing_28:
       ResultData: 28
       Ingredients:
         - [stick, stick]
         - [string, string]
         - [stick, stick]
-      Legacy:
-        Order: '170-Clothes/210'
+      Order: 170210
     craft_clothing_2:
       ResultData: 2
       Ingredients:
         - [ironingot, null, ironingot]
         - [null, ironingot]
         - [ironingot, null, ironingot]
-      Legacy:
-        Order: '170-Clothes/220'
+      Order: 170220
     craft_clothing_33:
       ResultData: 33
       RequiredPlayerLevel: 2
       Ingredients:
         - [null, copperingot]
         - [copperingot, 'clothing:11', copperingot]
-      Legacy:
-        Order: '170-Clothes/230'
+      Order: 170230
     craft_clothing_34:
       ResultData: 34
       RequiredPlayerLevel: 2
@@ -283,8 +257,7 @@ clothing:
         - [null, copperingot]
         - [copperingot, 'clothing:5', copperingot]
         - [null, copperingot]
-      Legacy:
-        Order: '170-Clothes/240'
+      Order: 170240
     craft_clothing_35:
       ResultData: 35
       RequiredPlayerLevel: 2
@@ -292,24 +265,21 @@ clothing:
         - [null, copperingot]
         - [copperingot, 'clothing:7', copperingot]
         - [null, copperingot]
-      Legacy:
-        Order: '170-Clothes/250'
+      Order: 170250
     craft_clothing_36:
       ResultData: 36
       RequiredPlayerLevel: 2
       Ingredients:
         - [null, copperingot]
         - [copperingot, 'clothing:8', copperingot]
-      Legacy:
-        Order: '170-Clothes/260'
+      Order: 170260
     craft_clothing_10:
       ResultData: 10
       RequiredPlayerLevel: 3
       Ingredients:
         - [null, ironingot]
         - [ironingot, 'clothing:11', ironingot]
-      Legacy:
-        Order: '170-Clothes/270'
+      Order: 170270
     craft_clothing_3:
       ResultData: 3
       RequiredPlayerLevel: 3
@@ -317,8 +287,7 @@ clothing:
         - [null, ironingot]
         - [ironingot, 'clothing:5', ironingot]
         - [null, ironingot]
-      Legacy:
-        Order: '170-Clothes/280'
+      Order: 170280
     craft_clothing_4:
       ResultData: 4
       RequiredPlayerLevel: 3
@@ -326,24 +295,21 @@ clothing:
         - [null, ironingot]
         - [ironingot, 'clothing:7', ironingot]
         - [null, ironingot]
-      Legacy:
-        Order: '170-Clothes/290'
+      Order: 170290
     craft_clothing_9:
       ResultData: 9
       RequiredPlayerLevel: 3
       Ingredients:
         - [null, ironingot]
         - [ironingot, 'clothing:8', ironingot]
-      Legacy:
-        Order: '170-Clothes/300'
+      Order: 170300
     craft_clothing_21:
       ResultData: 21
       RequiredPlayerLevel: 4
       Ingredients:
         - [null, diamond]
         - [diamond, 'clothing:10', diamond]
-      Legacy:
-        Order: '170-Clothes/310'
+      Order: 170310
     craft_clothing_19:
       ResultData: 19
       RequiredPlayerLevel: 4
@@ -351,8 +317,7 @@ clothing:
         - [null, diamond]
         - [diamond, 'clothing:3', diamond]
         - [null, diamond]
-      Legacy:
-        Order: '170-Clothes/320'
+      Order: 170320
     craft_clothing_20:
       ResultData: 20
       RequiredPlayerLevel: 4
@@ -360,13 +325,11 @@ clothing:
         - [null, diamond]
         - [diamond, 'clothing:4', diamond]
         - [null, diamond]
-      Legacy:
-        Order: '170-Clothes/330'
+      Order: 170330
     craft_clothing_22:
       ResultData: 22
       RequiredPlayerLevel: 4
       Ingredients:
         - [null, diamond]
         - [diamond, 'clothing:9', diamond]
-      Legacy:
-        Order: '170-Clothes/340'
+      Order: 170340

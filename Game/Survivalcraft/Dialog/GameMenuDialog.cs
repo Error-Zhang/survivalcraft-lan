@@ -118,13 +118,6 @@ namespace Game {
                 }
             }
             AddStat(stackPanelWidget, LanguageControl.Get(fName, 14), $"{num}/{FurnitureDesign.maxDesign}");
-            AddStat(
-                stackPanelWidget,
-                LanguageControl.Get(fName, 15),
-                string.IsNullOrEmpty(subsystemGameInfo.WorldSettings.OriginalSerializationVersion)
-                    ? LanguageControl.Get(fName, 16)
-                    : subsystemGameInfo.WorldSettings.OriginalSerializationVersion
-            );
             stackPanelWidget.Children.Add(
                 new FontTextWidget {
                     Text = LanguageControl.Get(fName, 17),
@@ -224,147 +217,145 @@ namespace Game {
                     );
                 }
             }
-            if (string.CompareOrdinal(subsystemGameInfo.WorldSettings.OriginalSerializationVersion, "1.29") > 0) {
+            stackPanelWidget.Children.Add(
+                new FontTextWidget {
+                    Text = LanguageControl.Get(fName, 33),
+                    HorizontalAlignment = WidgetAlignment.Center,
+                    Margin = new Vector2(0f, 10f),
+                    Color = white
+                }
+            );
+            AddStat(stackPanelWidget, LanguageControl.Get(fName, 34), playerStats.PlayerKills.ToString("N0"));
+            AddStat(stackPanelWidget, LanguageControl.Get(fName, 35), playerStats.LandCreatureKills.ToString("N0"));
+            AddStat(stackPanelWidget, LanguageControl.Get(fName, 36), playerStats.WaterCreatureKills.ToString("N0"));
+            AddStat(stackPanelWidget, LanguageControl.Get(fName, 37), playerStats.AirCreatureKills.ToString("N0"));
+            AddStat(stackPanelWidget, LanguageControl.Get(fName, 38), playerStats.MeleeAttacks.ToString("N0"));
+            AddStat(
+                stackPanelWidget,
+                LanguageControl.Get(fName, 39),
+                playerStats.MeleeHits.ToString("N0"),
+                $"({(playerStats.MeleeHits == 0L ? 0.0 : playerStats.MeleeHits / (double)playerStats.MeleeAttacks * 100.0):0}%)"
+            );
+            AddStat(stackPanelWidget, LanguageControl.Get(fName, 40), playerStats.RangedAttacks.ToString("N0"));
+            AddStat(
+                stackPanelWidget,
+                LanguageControl.Get(fName, 41),
+                playerStats.RangedHits.ToString("N0"),
+                $"({(playerStats.RangedHits == 0L ? 0.0 : playerStats.RangedHits / (double)playerStats.RangedAttacks * 100.0):0}%)"
+            );
+            AddStat(stackPanelWidget, LanguageControl.Get(fName, 42), playerStats.HitsReceived.ToString("N0"));
+            stackPanelWidget.Children.Add(
+                new FontTextWidget {
+                    Text = LanguageControl.Get(fName, 43),
+                    HorizontalAlignment = WidgetAlignment.Center,
+                    Margin = new Vector2(0f, 10f),
+                    Color = white
+                }
+            );
+            AddStat(stackPanelWidget, LanguageControl.Get(fName, 44), playerStats.BlocksDug.ToString("N0"));
+            AddStat(stackPanelWidget, LanguageControl.Get(fName, 45), playerStats.BlocksPlaced.ToString("N0"));
+            AddStat(stackPanelWidget, LanguageControl.Get(fName, 46), playerStats.BlocksInteracted.ToString("N0"));
+            AddStat(stackPanelWidget, LanguageControl.Get(fName, 47), playerStats.ItemsCrafted.ToString("N0"));
+            AddStat(stackPanelWidget, LanguageControl.Get(fName, 48), playerStats.FurnitureItemsMade.ToString("N0"));
+            stackPanelWidget.Children.Add(
+                new FontTextWidget {
+                    Text = LanguageControl.Get(fName, 49),
+                    HorizontalAlignment = WidgetAlignment.Center,
+                    Margin = new Vector2(0f, 10f),
+                    Color = white
+                }
+            );
+            AddStat(stackPanelWidget, LanguageControl.Get(fName, 50), FormatDistance(playerStats.DistanceTravelled));
+            AddStat(
+                stackPanelWidget,
+                LanguageControl.Get(fName, 51),
+                FormatDistance(playerStats.DistanceWalked),
+                $"({(playerStats.DistanceTravelled > 0.0 ? playerStats.DistanceWalked / playerStats.DistanceTravelled * 100.0 : 0.0):0.0}%)"
+            );
+            AddStat(
+                stackPanelWidget,
+                LanguageControl.Get(fName, 52),
+                FormatDistance(playerStats.DistanceFallen),
+                $"({(playerStats.DistanceTravelled > 0.0 ? playerStats.DistanceFallen / playerStats.DistanceTravelled * 100.0 : 0.0):0.0}%)"
+            );
+            AddStat(
+                stackPanelWidget,
+                LanguageControl.Get(fName, 53),
+                FormatDistance(playerStats.DistanceClimbed),
+                $"({(playerStats.DistanceTravelled > 0.0 ? playerStats.DistanceClimbed / playerStats.DistanceTravelled * 100.0 : 0.0):0.0}%)"
+            );
+            AddStat(
+                stackPanelWidget,
+                LanguageControl.Get(fName, 54),
+                FormatDistance(playerStats.DistanceFlown),
+                $"({(playerStats.DistanceTravelled > 0.0 ? playerStats.DistanceFlown / playerStats.DistanceTravelled * 100.0 : 0.0):0.0}%)"
+            );
+            AddStat(
+                stackPanelWidget,
+                LanguageControl.Get(fName, 55),
+                FormatDistance(playerStats.DistanceSwam),
+                $"({(playerStats.DistanceTravelled > 0.0 ? playerStats.DistanceSwam / playerStats.DistanceTravelled * 100.0 : 0.0):0.0}%)"
+            );
+            AddStat(
+                stackPanelWidget,
+                LanguageControl.Get(fName, 56),
+                FormatDistance(playerStats.DistanceRidden),
+                $"({(playerStats.DistanceTravelled > 0.0 ? playerStats.DistanceRidden / playerStats.DistanceTravelled * 100.0 : 0.0):0.0}%)"
+            );
+            AddStat(stackPanelWidget, LanguageControl.Get(fName, 57), FormatDistance(playerStats.LowestAltitude));
+            AddStat(stackPanelWidget, LanguageControl.Get(fName, 58), FormatDistance(playerStats.HighestAltitude));
+            AddStat(stackPanelWidget, LanguageControl.Get(fName, 59), $"{playerStats.DeepestDive:N1}m");
+            AddStat(stackPanelWidget, LanguageControl.Get(fName, 60), playerStats.Jumps.ToString("N0"));
+            stackPanelWidget.Children.Add(
+                new FontTextWidget {
+                    Text = LanguageControl.Get(fName, 61),
+                    HorizontalAlignment = WidgetAlignment.Center,
+                    Margin = new Vector2(0f, 10f),
+                    Color = white
+                }
+            );
+            AddStat(stackPanelWidget, LanguageControl.Get(fName, 62), $"{(playerStats.TotalHealthLost * 100.0):N0}%");
+            AddStat(stackPanelWidget, LanguageControl.Get(fName, 63), playerStats.FoodItemsEaten.ToString("N0") + LanguageControl.Get(fName, 64));
+            AddStat(
+                stackPanelWidget,
+                LanguageControl.Get(fName, 65),
+                playerStats.TimesWentToSleep.ToString("N0") + LanguageControl.Get(fName, 66)
+            );
+            AddStat(
+                stackPanelWidget,
+                LanguageControl.Get(fName, 67),
+                (playerStats.TimeSlept / subsystemTimeOfDay.DayDuration).ToString("N1") + LanguageControl.Get(fName, 68)
+            );
+            AddStat(stackPanelWidget, LanguageControl.Get(fName, 69), playerStats.TimesWasSick.ToString("N0") + LanguageControl.Get(fName, 66));
+            AddStat(stackPanelWidget, LanguageControl.Get(fName, 70), playerStats.TimesPuked.ToString("N0") + LanguageControl.Get(fName, 66));
+            AddStat(stackPanelWidget, LanguageControl.Get(fName, 71), playerStats.TimesHadFlu.ToString("N0") + LanguageControl.Get(fName, 66));
+            stackPanelWidget.Children.Add(
+                new FontTextWidget {
+                    Text = LanguageControl.Get(fName, 72),
+                    HorizontalAlignment = WidgetAlignment.Center,
+                    Margin = new Vector2(0f, 10f),
+                    Color = white
+                }
+            );
+            AddStat(
+                stackPanelWidget,
+                LanguageControl.Get(fName, 73),
+                playerStats.StruckByLightning.ToString("N0") + LanguageControl.Get(fName, 66)
+            );
+            GameMode easiestModeUsed = playerStats.EasiestModeUsed;
+            AddStat(stackPanelWidget, LanguageControl.Get(fName, 74), LanguageControl.Get("GameMode", easiestModeUsed.ToString()));
+            AddStat(stackPanelWidget, LanguageControl.Get(fName, "105"), LanguageControl.Get("GameplayImpactLevel", playerStats.HighestGameplayImpactLevel));
+            if (playerStats.DeathRecords.Count > 0) {
                 stackPanelWidget.Children.Add(
                     new FontTextWidget {
-                        Text = LanguageControl.Get(fName, 33),
+                        Text = LanguageControl.Get(fName, 75),
                         HorizontalAlignment = WidgetAlignment.Center,
                         Margin = new Vector2(0f, 10f),
                         Color = white
                     }
                 );
-                AddStat(stackPanelWidget, LanguageControl.Get(fName, 34), playerStats.PlayerKills.ToString("N0"));
-                AddStat(stackPanelWidget, LanguageControl.Get(fName, 35), playerStats.LandCreatureKills.ToString("N0"));
-                AddStat(stackPanelWidget, LanguageControl.Get(fName, 36), playerStats.WaterCreatureKills.ToString("N0"));
-                AddStat(stackPanelWidget, LanguageControl.Get(fName, 37), playerStats.AirCreatureKills.ToString("N0"));
-                AddStat(stackPanelWidget, LanguageControl.Get(fName, 38), playerStats.MeleeAttacks.ToString("N0"));
-                AddStat(
-                    stackPanelWidget,
-                    LanguageControl.Get(fName, 39),
-                    playerStats.MeleeHits.ToString("N0"),
-                    $"({(playerStats.MeleeHits == 0L ? 0.0 : playerStats.MeleeHits / (double)playerStats.MeleeAttacks * 100.0):0}%)"
-                );
-                AddStat(stackPanelWidget, LanguageControl.Get(fName, 40), playerStats.RangedAttacks.ToString("N0"));
-                AddStat(
-                    stackPanelWidget,
-                    LanguageControl.Get(fName, 41),
-                    playerStats.RangedHits.ToString("N0"),
-                    $"({(playerStats.RangedHits == 0L ? 0.0 : playerStats.RangedHits / (double)playerStats.RangedAttacks * 100.0):0}%)"
-                );
-                AddStat(stackPanelWidget, LanguageControl.Get(fName, 42), playerStats.HitsReceived.ToString("N0"));
-                stackPanelWidget.Children.Add(
-                    new FontTextWidget {
-                        Text = LanguageControl.Get(fName, 43),
-                        HorizontalAlignment = WidgetAlignment.Center,
-                        Margin = new Vector2(0f, 10f),
-                        Color = white
-                    }
-                );
-                AddStat(stackPanelWidget, LanguageControl.Get(fName, 44), playerStats.BlocksDug.ToString("N0"));
-                AddStat(stackPanelWidget, LanguageControl.Get(fName, 45), playerStats.BlocksPlaced.ToString("N0"));
-                AddStat(stackPanelWidget, LanguageControl.Get(fName, 46), playerStats.BlocksInteracted.ToString("N0"));
-                AddStat(stackPanelWidget, LanguageControl.Get(fName, 47), playerStats.ItemsCrafted.ToString("N0"));
-                AddStat(stackPanelWidget, LanguageControl.Get(fName, 48), playerStats.FurnitureItemsMade.ToString("N0"));
-                stackPanelWidget.Children.Add(
-                    new FontTextWidget {
-                        Text = LanguageControl.Get(fName, 49),
-                        HorizontalAlignment = WidgetAlignment.Center,
-                        Margin = new Vector2(0f, 10f),
-                        Color = white
-                    }
-                );
-                AddStat(stackPanelWidget, LanguageControl.Get(fName, 50), FormatDistance(playerStats.DistanceTravelled));
-                AddStat(
-                    stackPanelWidget,
-                    LanguageControl.Get(fName, 51),
-                    FormatDistance(playerStats.DistanceWalked),
-                    $"({(playerStats.DistanceTravelled > 0.0 ? playerStats.DistanceWalked / playerStats.DistanceTravelled * 100.0 : 0.0):0.0}%)"
-                );
-                AddStat(
-                    stackPanelWidget,
-                    LanguageControl.Get(fName, 52),
-                    FormatDistance(playerStats.DistanceFallen),
-                    $"({(playerStats.DistanceTravelled > 0.0 ? playerStats.DistanceFallen / playerStats.DistanceTravelled * 100.0 : 0.0):0.0}%)"
-                );
-                AddStat(
-                    stackPanelWidget,
-                    LanguageControl.Get(fName, 53),
-                    FormatDistance(playerStats.DistanceClimbed),
-                    $"({(playerStats.DistanceTravelled > 0.0 ? playerStats.DistanceClimbed / playerStats.DistanceTravelled * 100.0 : 0.0):0.0}%)"
-                );
-                AddStat(
-                    stackPanelWidget,
-                    LanguageControl.Get(fName, 54),
-                    FormatDistance(playerStats.DistanceFlown),
-                    $"({(playerStats.DistanceTravelled > 0.0 ? playerStats.DistanceFlown / playerStats.DistanceTravelled * 100.0 : 0.0):0.0}%)"
-                );
-                AddStat(
-                    stackPanelWidget,
-                    LanguageControl.Get(fName, 55),
-                    FormatDistance(playerStats.DistanceSwam),
-                    $"({(playerStats.DistanceTravelled > 0.0 ? playerStats.DistanceSwam / playerStats.DistanceTravelled * 100.0 : 0.0):0.0}%)"
-                );
-                AddStat(
-                    stackPanelWidget,
-                    LanguageControl.Get(fName, 56),
-                    FormatDistance(playerStats.DistanceRidden),
-                    $"({(playerStats.DistanceTravelled > 0.0 ? playerStats.DistanceRidden / playerStats.DistanceTravelled * 100.0 : 0.0):0.0}%)"
-                );
-                AddStat(stackPanelWidget, LanguageControl.Get(fName, 57), FormatDistance(playerStats.LowestAltitude));
-                AddStat(stackPanelWidget, LanguageControl.Get(fName, 58), FormatDistance(playerStats.HighestAltitude));
-                AddStat(stackPanelWidget, LanguageControl.Get(fName, 59), $"{playerStats.DeepestDive:N1}m");
-                AddStat(stackPanelWidget, LanguageControl.Get(fName, 60), playerStats.Jumps.ToString("N0"));
-                stackPanelWidget.Children.Add(
-                    new FontTextWidget {
-                        Text = LanguageControl.Get(fName, 61),
-                        HorizontalAlignment = WidgetAlignment.Center,
-                        Margin = new Vector2(0f, 10f),
-                        Color = white
-                    }
-                );
-                AddStat(stackPanelWidget, LanguageControl.Get(fName, 62), $"{(playerStats.TotalHealthLost * 100.0):N0}%");
-                AddStat(stackPanelWidget, LanguageControl.Get(fName, 63), playerStats.FoodItemsEaten.ToString("N0") + LanguageControl.Get(fName, 64));
-                AddStat(
-                    stackPanelWidget,
-                    LanguageControl.Get(fName, 65),
-                    playerStats.TimesWentToSleep.ToString("N0") + LanguageControl.Get(fName, 66)
-                );
-                AddStat(
-                    stackPanelWidget,
-                    LanguageControl.Get(fName, 67),
-                    (playerStats.TimeSlept / subsystemTimeOfDay.DayDuration).ToString("N1") + LanguageControl.Get(fName, 68)
-                );
-                AddStat(stackPanelWidget, LanguageControl.Get(fName, 69), playerStats.TimesWasSick.ToString("N0") + LanguageControl.Get(fName, 66));
-                AddStat(stackPanelWidget, LanguageControl.Get(fName, 70), playerStats.TimesPuked.ToString("N0") + LanguageControl.Get(fName, 66));
-                AddStat(stackPanelWidget, LanguageControl.Get(fName, 71), playerStats.TimesHadFlu.ToString("N0") + LanguageControl.Get(fName, 66));
-                stackPanelWidget.Children.Add(
-                    new FontTextWidget {
-                        Text = LanguageControl.Get(fName, 72),
-                        HorizontalAlignment = WidgetAlignment.Center,
-                        Margin = new Vector2(0f, 10f),
-                        Color = white
-                    }
-                );
-                AddStat(
-                    stackPanelWidget,
-                    LanguageControl.Get(fName, 73),
-                    playerStats.StruckByLightning.ToString("N0") + LanguageControl.Get(fName, 66)
-                );
-                GameMode easiestModeUsed = playerStats.EasiestModeUsed;
-                AddStat(stackPanelWidget, LanguageControl.Get(fName, 74), LanguageControl.Get("GameMode", easiestModeUsed.ToString()));
-                AddStat(stackPanelWidget, LanguageControl.Get(fName, "105"), LanguageControl.Get("GameplayImpactLevel", playerStats.HighestGameplayImpactLevel));
-                if (playerStats.DeathRecords.Count > 0) {
-                    stackPanelWidget.Children.Add(
-                        new FontTextWidget {
-                            Text = LanguageControl.Get(fName, 75),
-                            HorizontalAlignment = WidgetAlignment.Center,
-                            Margin = new Vector2(0f, 10f),
-                            Color = white
-                        }
-                    );
-                    foreach (PlayerStats.DeathRecord deathRecord in playerStats.DeathRecords) {
-                        AddStat(stackPanelWidget, $"Day {Math.Floor(deathRecord.Day) + 1.0:0}", "", deathRecord.Cause);
-                    }
+                foreach (PlayerStats.DeathRecord deathRecord in playerStats.DeathRecords) {
+                    AddStat(stackPanelWidget, $"Day {Math.Floor(deathRecord.Day) + 1.0:0}", "", deathRecord.Cause);
                 }
             }
             else {

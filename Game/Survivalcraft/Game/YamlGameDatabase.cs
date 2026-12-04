@@ -1,46 +1,18 @@
 using System.Globalization;
-using System.Security.Cryptography;
-using System.Text;
-using System.Xml.Linq;
 using Engine.Serialization;
+using TemplatesDatabase;
 using YamlDotNet.Core;
 using YamlDotNet.RepresentationModel;
 
 namespace Game {
     internal sealed class YamlGameDatabase {
         sealed record Definition(string Source, string Kind, string Name, YamlMappingNode Fields);
-        sealed record Reference(XElement Node, string TargetKind, string Target, string Location);
+        sealed record Reference(DatabaseObject Node, string TargetKind, string Target, string Location);
 
-        readonly Dictionary<string, (Guid Id, string Description, string Folder)> m_legacyIds = new(StringComparer.Ordinal);
-        readonly Dictionary<string, List<string>> m_legacyMembers = new(StringComparer.Ordinal);
         readonly Dictionary<(string Kind, string Name), Definition> m_definitions = [];
-        readonly Dictionary<string, XElement> m_folders = new(StringComparer.Ordinal);
-        readonly Dictionary<(string Kind, string Name), XElement> m_templates = [];
+        readonly Dictionary<(string Kind, string Name), DatabaseObject> m_templates = [];
         readonly List<Reference> m_references = [];
-
-        public YamlGameDatabase(string legacyIds) {
-            using StringReader reader = new(legacyIds);
-            HashSet<Guid> ids = [];
-            for (string line = reader.ReadLine(); line != null; line = reader.ReadLine()) {
-                if (line.Length == 0 || line.StartsWith('#')) {
-                    continue;
-                }
-                string[] fields = line.Split('\t', 4);
-                if (fields.Length < 2 || !Guid.TryParseExact(fields[1], "D", out Guid id)
-                    || !ids.Add(id) || !m_legacyIds.TryAdd(fields[0], (id, fields.ElementAtOrDefault(2), fields.ElementAtOrDefault(3)))) {
-                    throw new InvalidDataException($"Database/LegacyIds.txt: invalid or duplicate identity '{fields[0]}'.");
-                }
-                string[] path = fields[0].Split('/');
-                if (path.Length == 3 && path[0] is "EntityTemplate" or "ProjectTemplate") {
-                    string owner = $"{path[0]}/{path[1]}";
-                    if (!m_legacyMembers.TryGetValue(owner, out List<string> members)) {
-                        members = [];
-                        m_legacyMembers.Add(owner, members);
-                    }
-                    members.Add(path[2]);
-                }
-            }
-        }
+        readonly Dictionary<string, DatabaseObjectType> m_types = CreateObjectTypes();
 
         public YamlMappingNode AddFile(string source, string content, string section) {
             YamlStream yaml = new();
@@ -71,14 +43,13 @@ namespace Game {
             return entries;
         }
 
-        public XElement Build() {
-            XElement objects = new("DatabaseObjects", new XAttribute("RootGuid", GetIdentity("Root").Id));
-            m_folders.Clear();
+        public Database Build() {
+            DatabaseObject root = new(m_types["Root"], "Root");
+            Database database = new(root, m_types.Values);
             m_templates.Clear();
             m_references.Clear();
-            m_folders.Add("", objects);
             foreach (Definition definition in m_definitions.Values) {
-                AddTemplate(definition);
+                AddTemplate(root, definition);
             }
             Dictionary<(string, string), HashSet<string>> populated = [];
             HashSet<(string, string)> pending = [];
@@ -86,22 +57,17 @@ namespace Game {
                 AddMembers(definition, populated, pending);
             }
             foreach (Reference reference in m_references) {
-                if (!m_templates.TryGetValue((reference.TargetKind, reference.Target), out XElement target)) {
+                if (!m_templates.TryGetValue((reference.TargetKind, reference.Target), out DatabaseObject target)) {
                     throw new InvalidDataException($"{reference.Location}: unknown template '{reference.Target}'.");
                 }
-                reference.Node.SetAttributeValue("InheritanceParent", (string)target.Attribute("Guid"));
+                reference.Node.ExplicitInheritanceParent = target;
             }
-            return new XElement("Database", CreateObjectTypes(),
-                new XElement("Assemblies",
-                    new XElement("Assembly", new XAttribute("Name", "Engine")),
-                    new XElement("Assembly", new XAttribute("Name", "Survivalcraft"))),
-                objects);
+            return database;
         }
 
-        void AddTemplate(Definition definition) {
+        void AddTemplate(DatabaseObject root, Definition definition) {
             (string location, string kind, string name, YamlMappingNode fields) = definition;
-            string identity = $"{kind}/{name}";
-            XElement template = CreateObject(kind, name, identity);
+            DatabaseObject template = new(m_types[kind], name) { NestingParent = root };
             m_templates.Add((kind, name), template);
             string parent = ReadParent(definition);
             if (parent != null) {
@@ -110,7 +76,7 @@ namespace Game {
             switch (kind) {
                 case "ComponentTemplate":
                 case "SubsystemTemplate":
-                    AddParameters(template, fields.Children.Where(entry => ReadName(entry.Key, location) != "Inherit"), identity, location);
+                    AddParameters(template, fields.Children.Where(entry => ReadName(entry.Key, location) != "Inherit"), location);
                     break;
                 case "ProjectTemplate":
                 case "EntityTemplate":
@@ -124,7 +90,6 @@ namespace Game {
                     }
                     break;
             }
-            GetFolder(GetIdentity(identity).Folder ?? "", location).Add(template);
         }
 
         static string ReadParent(Definition definition) {
@@ -154,10 +119,9 @@ namespace Game {
                 }
                 inherited = AddMembers(baseDefinition, populated, pending);
             }
-            string identity = $"{kind}/{name}";
             bool entity = kind == "EntityTemplate";
             string memberKind = entity ? "ComponentTemplate" : "SubsystemTemplate";
-            List<XElement> members = [];
+            DatabaseObject template = m_templates[(kind, name)];
             HashSet<string> declared = new(StringComparer.Ordinal);
             IEnumerable<(string Name, string Template)> declarations = entity
                 ? ReadEntityMembers(Get(fields, "Components"), $"{location}/Components")
@@ -169,22 +133,10 @@ namespace Game {
                 }
                 string target = source ?? (inherited.Contains(member) ? null : member);
                 if (target != null) {
-                    XElement mounted = CreateObject("Member" + memberKind, member, $"{identity}/{member}");
-                    members.Add(mounted);
+                    DatabaseObject mounted = new(m_types["Member" + memberKind], member) { NestingParent = template };
                     m_references.Add(new(mounted, memberKind, target, memberLocation));
                 }
             }
-            // Keep addressable inherited entries from the former database for legacy patches.
-            if (m_legacyMembers.TryGetValue(identity, out List<string> legacy)) {
-                HashSet<string> bound = members.Select(item => (string)item.Attribute("Name")).ToHashSet(StringComparer.Ordinal);
-                for (int index = 0; index < legacy.Count; index++) {
-                    string member = legacy[index];
-                    if (inherited.Contains(member) && !bound.Contains(member)) {
-                        members.Insert(Math.Min(index, members.Count), CreateObject("Member" + memberKind, member, $"{identity}/{member}"));
-                    }
-                }
-            }
-            m_templates[(kind, name)].Add(members);
             effective = new(inherited, StringComparer.Ordinal);
             effective.UnionWith(declared);
             populated.Add((kind, name), effective);
@@ -233,55 +185,19 @@ namespace Game {
             }
         }
 
-        void AddParameters(XElement parent, IEnumerable<KeyValuePair<YamlNode, YamlNode>> fields, string identity, string location) {
+        void AddParameters(DatabaseObject parent, IEnumerable<KeyValuePair<YamlNode, YamlNode>> fields, string location) {
             foreach ((YamlNode key, YamlNode value) in fields) {
                 string name = ReadName(key, location);
-                string keyPath = $"{identity}/{name}";
                 string fieldLocation = $"{location}/{name}";
                 if (value is YamlMappingNode children) {
-                    XElement group = CreateObject("ParameterSet", name, keyPath);
-                    AddParameters(group, children.Children, keyPath, fieldLocation);
-                    parent.Add(group);
+                    DatabaseObject group = new(m_types["ParameterSet"], name) { NestingParent = parent };
+                    AddParameters(group, children.Children, fieldLocation);
                     continue;
                 }
                 string type = ReadParameterType(value, fieldLocation);
-                XElement parameter = CreateObject("Parameter", name, keyPath);
-                parameter.SetAttributeValue("Type", type);
-                parameter.SetAttributeValue("Value", ReadParameterValue(value, type, fieldLocation));
-                parent.Add(parameter);
+                DatabaseObject parameter = new(m_types["Parameter"], name, ReadParameterValue(value, type, fieldLocation));
+                parameter.NestingParent = parent;
             }
-        }
-
-        XElement GetFolder(string path, string location) {
-            if (m_folders.TryGetValue(path, out XElement folder)) {
-                return folder;
-            }
-            if (path.Split('/').Any(string.IsNullOrWhiteSpace)) {
-                throw new InvalidDataException($"{location}/Folder: invalid folder path '{path}'.");
-            }
-            int separator = path.LastIndexOf('/');
-            XElement parent = GetFolder(separator < 0 ? "" : path[..separator], location);
-            folder = CreateObject("Folder", path[(separator + 1)..], $"Folder/{path}");
-            parent.Add(folder);
-            m_folders.Add(path, folder);
-            return folder;
-        }
-
-        XElement CreateObject(string kind, string name, string identity) {
-            (Guid id, string description, _) = GetIdentity(identity);
-            XElement node = new(kind, new XAttribute("Name", name), new XAttribute("Guid", id));
-            if (!string.IsNullOrEmpty(description)) {
-                node.SetAttributeValue("Description", description);
-            }
-            return node;
-        }
-
-        (Guid Id, string Description, string Folder) GetIdentity(string path) {
-            if (m_legacyIds.TryGetValue(path, out var legacy)) {
-                return legacy;
-            }
-            byte[] hash = SHA256.HashData(Encoding.UTF8.GetBytes($"Survivalcraft/database/{path}"));
-            return (new Guid(hash.AsSpan(0, 16)), null, null);
         }
 
         static string ReadParameterType(YamlNode node, string location) {
@@ -316,7 +232,7 @@ namespace Game {
             return "string";
         }
 
-        static string ReadParameterValue(YamlNode node, string typeName, string location) {
+        static object ReadParameterValue(YamlNode node, string typeName, string location) {
             int vectorSize = typeName switch {
                 "Point2" or "Vector2" => 2,
                 "Point3" or "Vector3" => 3,
@@ -338,7 +254,7 @@ namespace Game {
             if (type == null || !HumanReadableConverter.TryConvertFromString(type, text, out object converted)) {
                 throw new InvalidDataException($"{location}: invalid {typeName} value '{text}'.");
             }
-            return converted is bool boolean ? boolean.ToString() : text;
+            return converted;
         }
 
         static YamlNode Get(YamlMappingNode fields, string name) =>
@@ -357,34 +273,29 @@ namespace Game {
             return name;
         }
 
-        static XElement CreateObjectTypes() => new("DatabaseObjectTypes",
-            ObjectType("Root", "Root", 0),
-            ObjectType("Folder", "Folder", 1, nesting: "Root,Folder"),
-            ObjectType("ProjectTemplate", "Project", 2, "Root,Folder", "ProjectTemplate", "Parameter"),
-            ObjectType("MemberSubsystemTemplate", "MemberSubsystem", 3, "ProjectTemplate", "SubsystemTemplate", "Parameter", mustInherit: true),
-            ObjectType("SubsystemTemplate", "Subsystem", 4, "Root,Folder", "SubsystemTemplate", "Parameter"),
-            ObjectType("EntityTemplate", "Entity", 5, "Root,Folder", "EntityTemplate", "Parameter"),
-            ObjectType("ComponentTemplate", "Component", 6, "Root,Folder", "ComponentTemplate", "Parameter"),
-            ObjectType("MemberComponentTemplate", "MemberComponent", 7, "EntityTemplate", "ComponentTemplate", "Parameter", mustInherit: true),
-            ObjectType("ParameterSet", "ParameterSet", 8,
-                "SubsystemTemplate,MemberSubsystemTemplate,EntityTemplate,ComponentTemplate,MemberComponentTemplate,ParameterSet",
-                "SubsystemTemplate,MemberComponentTemplate", "Parameter"),
-            ObjectType("Parameter", "Parameter", 9,
-                "SubsystemTemplate,MemberSubsystemTemplate,EntityTemplate,ComponentTemplate,MemberComponentTemplate,ParameterSet",
-                supportsValue: true));
-
-        static XElement ObjectType(string name, string instanceName, int order, string nesting = "", string inheritance = "",
-            string nestedValue = "", bool supportsValue = false, bool mustInherit = false) => new("DatabaseObjectType",
-                new XAttribute("Name", name),
-                new XAttribute("DefaultInstanceName", instanceName),
-                new XAttribute("IconName", name == "Root" ? "" : name),
-                new XAttribute("Order", order),
-                new XAttribute("SupportsValue", supportsValue),
-                new XAttribute("MustInherit", mustInherit),
-                new XAttribute("NameLengthLimit", 256),
-                new XAttribute("SaveStandalone", false),
-                new XAttribute("AllowedNestingParents", nesting),
-                new XAttribute("AllowedInheritanceParents", inheritance),
-                new XAttribute("NestedValueType", nestedValue));
+        static Dictionary<string, DatabaseObjectType> CreateObjectTypes() {
+            const string parameterParents =
+                "SubsystemTemplate,MemberSubsystemTemplate,EntityTemplate,ComponentTemplate,MemberComponentTemplate,ParameterSet";
+            (string Name, string Nesting, string Inheritance, bool HoldsValue, bool HasParameters)[] schema = [
+                ("Root", "", "", false, false),
+                ("ProjectTemplate", "Root", "ProjectTemplate", false, true),
+                ("SubsystemTemplate", "Root", "SubsystemTemplate", false, true),
+                ("MemberSubsystemTemplate", "ProjectTemplate", "SubsystemTemplate", false, true),
+                ("EntityTemplate", "Root", "EntityTemplate", false, true),
+                ("ComponentTemplate", "Root", "ComponentTemplate", false, true),
+                ("MemberComponentTemplate", "EntityTemplate", "ComponentTemplate", false, true),
+                ("ParameterSet", parameterParents, "SubsystemTemplate,MemberComponentTemplate", false, true),
+                ("Parameter", parameterParents, "", true, false)
+            ];
+            Dictionary<string, DatabaseObjectType> types = schema.ToDictionary(entry => entry.Name,
+                entry => new DatabaseObjectType(entry.Name, entry.HoldsValue), StringComparer.Ordinal);
+            foreach (var entry in schema) {
+                types[entry.Name].InitializeRelations(
+                    entry.Nesting.Split(',', StringSplitOptions.RemoveEmptyEntries).Select(name => types[name]),
+                    entry.Inheritance.Split(',', StringSplitOptions.RemoveEmptyEntries).Select(name => types[name]),
+                    entry.HasParameters ? types["Parameter"] : null);
+            }
+            return types;
+        }
     }
 }

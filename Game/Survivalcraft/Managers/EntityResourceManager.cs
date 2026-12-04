@@ -195,11 +195,6 @@ namespace Game {
                     case "Inherit":
                         result.Inherit = Scalar(valueNode, source);
                         break;
-                    case "Folder":
-                    case "Description":
-                    case "Mounts":
-                    case "Parameters":
-                        break;
                     case "Loot":
                         result.Loot = ParseLoot(valueNode, name, field, source);
                         result.LootDefined = true;

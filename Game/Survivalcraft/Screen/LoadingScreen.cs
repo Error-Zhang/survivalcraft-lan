@@ -514,30 +514,14 @@ namespace Game {
                 }
             );
             AddLoadAction(
-                delegate { // 初始化Database
-                    try {
-                        ModsManager.InitImportantDatabaseClasses();
-                        DatabaseManager.Initialize();
-                        ModsManager.ModListAllDo(modEntity => {
-                            modEntity.LoadXdb(ref DatabaseManager.DatabaseNode);
-                        });
-                        ModsManager.DealWithClassSubstitutes();
-                    }
-                    catch (Exception e) {
-                        Warning(e.ToString());
-                    }
-                }
-            );
-            AddLoadAction(
                 delegate {
                     Stopwatch stopwatch = Stopwatch.StartNew();
                     try {
-                        DatabaseManager.LoadDataBaseFromXml(DatabaseManager.DatabaseNode);
+                        DatabaseManager.Load(ModsManager.SurvivalCraftModEntity.LoadDatabase());
                     }
                     catch (Exception e) {
                         Error(e.ToString());
                     }
-                    stopwatch.Stop();
                     Info($"{LanguageControl.Get(fName, "3")}({stopwatch.ElapsedMilliseconds}ms)");
                 }
             );
@@ -688,7 +672,6 @@ namespace Game {
             AddLoadAction(delegate { AddScreen("GamepadMapping", new GamepadMappingScreen()); });
             AddLoadAction(delegate { AddScreen("VrControllerMapping", new VrControllerMappingScreen()); });
             AddLoadAction(delegate { AddScreen("CameraManage", new CameraManageScreen()); });
-            AddLoadAction(delegate { AddScreen("ManageClassSubstitutes", new ManageClassSubstitutesScreen()); });
             AddLoadAction(delegate { AddScreen("ModSettings", new ModSettingsScreen()); });
         }
 

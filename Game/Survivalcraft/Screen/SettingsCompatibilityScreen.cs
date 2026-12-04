@@ -30,7 +30,6 @@ namespace Game {
             m_shareGameLogButtonPanel = Children.Find<ContainerWidget>("ShareGameLogButtonPanel");
             m_reportButton = Children.Find<ButtonWidget>("ReportButton");
             m_fileAssociationEnabledButton = Children.Find<ButtonWidget>("FileAssociationEnabledButton");
-            m_manageClassSubstitutesButton = Children.Find<ButtonWidget>("ManageClassSubstitutesButton");
             m_safeModeButton = Children.Find<ButtonWidget>("SafeModeButton");
             m_forceThirtyTwoBitsIndexButton = Children.Find<ButtonWidget>("ForceThirtyTwoBitsIndexButton");
             m_resetDefaultsButton = Children.Find<ButtonWidget>("ResetDefaultsButton");
@@ -110,9 +109,6 @@ namespace Game {
                 }
             }
 #endif
-            if (m_manageClassSubstitutesButton.IsClicked) {
-                ScreensManager.SwitchScreen("ManageClassSubstitutes");
-            }
             if (m_safeModeButton.IsClicked) {
                 m_descriptionLabel.Text = LanguageControl.Get(fName, "3");
                 SettingsManager.SafeMode = !SettingsManager.SafeMode;

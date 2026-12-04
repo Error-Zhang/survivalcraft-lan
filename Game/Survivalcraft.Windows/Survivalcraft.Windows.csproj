@@ -61,36 +61,12 @@
     </Target>
   <Import Project="..\..\build\NetworkMod.targets" />
   <Import Project="..\..\build\DebugMods.targets" />
-  <PropertyGroup>
-    <CompatibilityModProject Condition="'$(CompatibilityModProject)' == ''">$(MSBuildProjectDirectory)\..\..\Mods\Survivalcraft.CompatNet\Survivalcraft.CompatNet.csproj</CompatibilityModProject>
-    <CompatibilityModPackageDirectory Condition="'$(CompatibilityModPackageDirectory)' == ''">$(MSBuildProjectDirectory)\..\..\Mods\Survivalcraft.CompatNet\bin\$(Configuration)\net10.0-windows\$(WindowsRuntimeIdentifier)\scmod\</CompatibilityModPackageDirectory>
-    <CompatibilityModPackageName Condition="'$(CompatibilityModPackageName)' == ''">Survivalcraft.CompatNet.scmod</CompatibilityModPackageName>
-    <CompatibilityModPackagePath Condition="'$(CompatibilityModPackagePath)' == ''">$(CompatibilityModPackageDirectory)$(CompatibilityModPackageName)</CompatibilityModPackagePath>
-    <CompatibilityModDestinationDirectory Condition="'$(CompatibilityModDestinationDirectory)' == '' and '$(OutputPath)' != ''">$(OutputPath)Mods\</CompatibilityModDestinationDirectory>
-    <CompatibilityModDestinationFile Condition="'$(CompatibilityModDestinationFile)' == '' and '$(CompatibilityModDestinationDirectory)' != ''">$(CompatibilityModDestinationDirectory)$(CompatibilityModPackageName)</CompatibilityModDestinationFile>
-
-  </PropertyGroup>
-  <Target Name="PackageAndCopyCompatibilityMod" AfterTargets="PackageAndCopyNetworkMod" Condition="'$(PackageInternalMods)' == 'true' and '$(SkipNetworkModPackage)' != 'true' and '$(SkipCompatibilityModPackage)' != 'true' and '$(SkipCompatibilityMods)' != 'true'">
-    <PropertyGroup>
-      <CompatibilityModDestinationDirectory Condition="'$(CompatibilityModDestinationDirectory)' == ''">$(TargetDir)Mods\</CompatibilityModDestinationDirectory>
-      <CompatibilityModDestinationFile Condition="'$(CompatibilityModDestinationFile)' == ''">$(CompatibilityModDestinationDirectory)$(CompatibilityModPackageName)</CompatibilityModDestinationFile>
-    </PropertyGroup>
-    <MSBuild Projects="$(CompatibilityModProject)" Targets="Restore;Build" Properties="Configuration=$(Configuration);GenerateModPackage=true;TargetFramework=net10.0-windows;RuntimeIdentifier=$(WindowsRuntimeIdentifier);ModOutputPath=$(CompatibilityModPackageDirectory)" BuildInParallel="false" />
-    <MakeDir Directories="$(CompatibilityModDestinationDirectory)" />
-    <Copy SourceFiles="$(CompatibilityModPackagePath)" DestinationFiles="$(CompatibilityModDestinationFile)" SkipUnchangedFiles="true" />
-    <Message Importance="high" Text="Copied compatibility mod to $(CompatibilityModDestinationFile)" />
-  </Target>
-
   <!-- Register generated packages at execution time, including on a clean publish. -->
   <Target Name="IncludeBundledModsInPublish" AfterTargets="ComputeFilesToPublish" DependsOnTargets="PackageAndCopyNetworkMod"
           Condition="'$(PackageInternalMods)' == 'true' and '$(SkipNetworkModPackage)' != 'true'">
     <ItemGroup>
       <ResolvedFileToPublish Include="$(NetworkModDestinationFile)">
         <RelativePath>Mods/$(NetworkModPackageName)</RelativePath>
-        <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
-      </ResolvedFileToPublish>
-      <ResolvedFileToPublish Include="$(CompatibilityModDestinationFile)" Condition="'$(SkipCompatibilityModPackage)' != 'true' and '$(SkipCompatibilityMods)' != 'true'">
-        <RelativePath>Mods/$(CompatibilityModPackageName)</RelativePath>
         <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
       </ResolvedFileToPublish>
     </ItemGroup>

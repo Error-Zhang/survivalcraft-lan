@@ -35,14 +35,6 @@ namespace TemplatesDatabase {
         }
 
         public static DatabaseObject ResolveReference(DatabaseObject context, string reference) {
-            if (reference.Length == 36
-                && reference[8] == '-'
-                && reference[13] == '-'
-                && reference[18] == '-'
-                && reference[23] == '-') {
-                Guid guid = new(reference);
-                return context.Database.FindDatabaseObject(guid, null, false);
-            }
             if (reference.Contains("/")
                 || reference.Contains(".")
                 || reference.Contains("^")) {

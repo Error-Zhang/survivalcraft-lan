@@ -7,8 +7,9 @@ public class CreatureResourceReferencesTest {
     [Fact]
     public void SpawnerEggsReferenceBuiltInEntityTemplates() {
         string directory = Path.Combine(AppContext.BaseDirectory, "CreatureResources");
-        var templates = YamlGameDatabaseTest.BuildBuiltInDatabase().Descendants("EntityTemplate")
-            .Select(template => (string)template.Attribute("Name"))
+        var database = YamlGameDatabaseTest.BuildBuiltInDatabase();
+        var templates = database.Root.GetExplicitNestingChildren(database.FindDatabaseObjectType("EntityTemplate", true), true)
+            .Select(template => template.Name)
             .ToHashSet(StringComparer.Ordinal);
 
         using StreamReader eggReader = File.OpenText(Path.Combine(directory, "110-Spawner Eggs.yml"));

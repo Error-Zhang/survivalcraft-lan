@@ -37,7 +37,7 @@ graph TB
 
 ### 联机、服务端与测试
 
-- `Survivalcraft.Multiplayer` 是联机模组；`Survivalcraft.CompatNet` 为第三方模组提供联机兼容。Windows 通过 `PackageInternalMods=true` 显式生成和复制内置模组，普通构建不做这一步。桌面端的随包模组和自行安装的模组共用 `Mods/`；Android 在计算 APK 资源前将随包模组放入 `assets/Mods/`，玩家安装的模组仍位于可写数据目录的 `Mods/`。
+- `Survivalcraft.Multiplayer` 是联机模组。Windows 通过 `PackageInternalMods=true` 显式生成和复制内置模组，普通构建不做这一步。桌面端的随包模组和自行安装的模组共用 `Mods/`；Android 在计算 APK 资源前将随包模组放入 `assets/Mods/`，玩家安装的模组仍位于可写数据目录的 `Mods/`。
 - `Survivalcraft.CenterServer` 负责房间登记和中继发现，`Survivalcraft.RelayServer` 负责转发联机流量；两者是独立进程，并不是 Windows 游戏项目的源码目录。
 - `Survivalcraft.UnitTests` 不启动游戏，包含联机移动插值回归测试；`Survivalcraft.Test` 启动游戏和服务执行集成测试，`Survivalcraft.TestAutomation` 是协助驱动游戏的模组。运行命令与外部夹具要求见 [Development.md](Development.md#windows-测试)。
 
@@ -169,7 +169,7 @@ sequenceDiagram
 
 ### 数据驱动设计
 
-内置实体、组件、子系统和项目模板由 YAML 加载。模板之间按名称引用。启动时构造内存数据库节点，再应用模组的 `.xdb` 补丁。[数据库资源规范](../Game/Survivalcraft/Content/Assets/Database/README.md)
+内置实体、组件、子系统和项目模板由 YAML 加载。模板之间按名称引用。启动时直接构造运行时数据库。世界存档和联机项目数据通过名称引用模板。[数据库资源规范](../Game/Survivalcraft/Content/Assets/Database/README.md)
 
 **加载流程**：
 1. `Project` 根据存档中的 `Project.xml` 和 `DatabaseManager.GameDatabase` 进行实例化
@@ -270,23 +270,20 @@ sequenceDiagram
         ME->>ME: CombineContent() 合并资源
         ME->>ME: HandleAssembly() 处理程序集（.dll）
         ME->>ME: 反射查找 ModLoader 子类并初始化
-        ME->>ME: 合并方块表、数据库、合成表等数据
+        ME->>ME: 加载启用模组的资源
     end
 ```
 
-### 模组数据合并
+### 游戏数据
 
-模组可以修改原版数据，通过特殊属性实现：
+| 数据 | 来源 |
+| --- | --- |
+| 方块及其配方 | `Blocks/*.yml`，分类和顺序见同目录的 `000-Display.yml` |
+| 衣物 | `Clothes/*.yml` |
+| 实体和项目模板 | `Entities/`、`Components/`、`Subsystems/`、`Projects/` 中的 YAML |
+| 语言字符串 | `Lang/*.json`，模组可追加字符串或覆盖同路径字符串 |
 
-| 数据类型 | 游戏内文件 | 模组内文件 | 合并方式 |
-|----------|------------|------------|----------|
-| 方块表 | `Blocks/*.yml` | `*.csv` | 内置方块默认分类取自文件名，既有模组按类名追加或覆盖方块属性 |
-| 衣物表 | `Clothes/*.yml` | `*.clo` | 按 Index 匹配，支持 `New-` 前缀修改多个属性、`Remove` 删除元素 |
-| 合成表 | `Blocks/*.yml` 中的 `Recipes` | `*.cr` | 内置配方随产物方块加载，旧模组可追加配方或修改匹配的配方 |
-| 数据库 | `Entities/`、`Components/`、`Subsystems/`、`Projects/` 下的 YAML | `*.xdb` | 追加新数据，按 GUID 匹配，支持 `New-` 前缀修改单个属性和 `Remove` 删除元素 |
-| 语言字符串 | `Lang/*.json` | 同左 | 追加新字符串，覆盖同路径字符串 |
-
-内置方块的文件命名、默认值和字段约定见 [方块资源 README](../Game/Survivalcraft/Content/Assets/Blocks/README.md)。
+联机模组通过 `ModLoader.ConfigureDatabase` 注册自己的子系统。内置方块字段见 [方块资源 README](../Game/Survivalcraft/Content/Assets/Blocks/README.md)。
 
 ### ModLoader 钩子系统
 

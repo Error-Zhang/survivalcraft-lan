@@ -13,31 +13,26 @@ public class YamlGameDatabaseTest {
     static readonly MethodInfo Build = LoaderType.GetMethod("Build");
 
     [Fact]
-    public void DatabaseLoadsHistoricalTemplateIdentitiesAndPlayerOverrides() {
-        XElement node = BuildBuiltInDatabase();
-        GameDatabase database = new(XmlDatabaseSerializer.LoadDatabase(node)) {
+    public void DatabaseLoadsNamedTemplatesAndRoundTripsPlayer() {
+        GameDatabase database = new(BuildBuiltInDatabase()) {
             ApplyEntityTemplateDefaults = EntityResourceManager.ApplyOverrides
         };
-        XElement malePlayer = node.Descendants("EntityTemplate").Single(template => (string)template.Attribute("Name") == "MalePlayer");
-        Assert.Null(malePlayer.Elements("MemberComponentTemplate").Single(member => (string)member.Attribute("Name") == "Player")
-            .Attribute("InheritanceParent"));
-        Assert.Equal(83, node.Descendants("EntityTemplate").Count());
-        Assert.Equal(735, node.Descendants("MemberComponentTemplate").Count());
-        Assert.Equal(90, node.Descendants("ComponentTemplate").Count());
-        Assert.Equal(115, node.Descendants("SubsystemTemplate").Count());
-        Assert.Equal(2, node.Descendants("ProjectTemplate").Count());
-
-        DatabaseObject player = database.Database.FindDatabaseObject(
-            new Guid("bef1b918-6418-41c9-a598-95e8ffd39ab3"), database.EntityTemplateType, true);
-        Assert.Equal("MalePlayer", player.Name);
+        DatabaseObject root = database.Database.Root;
+        Assert.Equal(83, root.GetExplicitNestingChildren(database.EntityTemplateType, true).Count());
+        Assert.Equal(90, root.GetExplicitNestingChildren(database.ComponentTemplateType, true).Count());
+        Assert.Equal(115, root.GetExplicitNestingChildren(database.SubsystemTemplateType, true).Count());
+        Assert.Equal(2, root.GetExplicitNestingChildren(database.ProjectTemplateType, true).Count());
 
         string playersFile = Path.Combine(ResourcesPath, "Entities", "050-Players and Special.yml");
         try {
             EntityResourceManager.Load(File.ReadAllText(playersFile), playersFile);
-            EntityData oldSave = new(database, XElement.Parse("""
-                <Entity Id="1" Guid="bef1b918-6418-41c9-a598-95e8ffd39ab3" Name="MalePlayer" />
-                """));
-            ValuesDictionary playerValues = oldSave.ValuesDictionary.GetValue<ValuesDictionary>("Player");
+            EntityData player = new(database, XElement.Parse("""<Entity Id="1" Name="MalePlayer" />"""));
+            XElement save = new("Entity");
+            player.Save(save);
+            Assert.Equal("MalePlayer", (string)save.Attribute("Name"));
+            Assert.Null(save.Attribute("Guid"));
+            EntityData reloaded = new(database, save);
+            ValuesDictionary playerValues = reloaded.ValuesDictionary.GetValue<ValuesDictionary>("Player");
             Assert.Equal(CreatureCategory.LandOther, playerValues.GetValue<CreatureCategory>("Category"));
             Assert.Equal("Game.ComponentPlayer", playerValues.GetValue<string>("Class"));
         }
@@ -63,7 +58,7 @@ public class YamlGameDatabaseTest {
                   Body: _
                   Feed: AutoFeed
             """;
-        object loader = Activator.CreateInstance(LoaderType, "");
+        object loader = Activator.CreateInstance(LoaderType);
         AddFile.Invoke(loader, ["components.yml", """
             Components:
               Component: {}
@@ -76,15 +71,13 @@ public class YamlGameDatabaseTest {
             """, "Components"]);
         AddFile.Invoke(loader, ["entities.yml", entities, "Creatures"]);
 
-        XElement node = (XElement)Build.Invoke(loader, null);
-        XElement variantNode = node.Descendants("EntityTemplate").Single(template => (string)template.Attribute("Name") == "Variant");
-        Assert.Equal("Feed", (string)Assert.Single(variantNode.Elements("MemberComponentTemplate")).Attribute("Name"));
         try {
             EntityResourceManager.Load(entities, "entities.yml");
-            GameDatabase database = new(XmlDatabaseSerializer.LoadDatabase(node)) {
+            GameDatabase database = new((Database)Build.Invoke(loader, null)) {
                 ApplyEntityTemplateDefaults = EntityResourceManager.ApplyOverrides
             };
             DatabaseObject variant = database.Database.FindDatabaseObject("Variant", database.EntityTemplateType, true);
+            Assert.Equal("Feed", Assert.Single(variant.GetExplicitNestingChildren(database.MemberComponentTemplateType, true)).Name);
             ValuesDictionary values = database.CreateEntityTemplateValues(variant);
             Assert.Equal(350f, values.GetValue<ValuesDictionary>("Body").GetValue<float>("Mass"));
             ValuesDictionary feed = values.GetValue<ValuesDictionary>("Feed");
@@ -98,25 +91,8 @@ public class YamlGameDatabaseTest {
     }
 
     [Fact]
-    public void LegacyXdbCanPatchParameterFromYaml() {
-        XElement database = BuildBuiltInDatabase();
-        using MemoryStream patch = new(System.Text.Encoding.UTF8.GetBytes("""
-            <Database>
-              <Parameter Guid="2f640b28-1d73-4add-9f2c-f73d869666f4" New-Value="12" />
-            </Database>
-            """));
-        ModsManager.CombineDataBase(database, patch);
-
-        GameDatabase runtime = new(XmlDatabaseSerializer.LoadDatabase(database));
-        DatabaseObject body = runtime.Database.FindDatabaseObject("Body", runtime.ComponentTemplateType, true);
-        ValuesDictionary parameters = new();
-        parameters.PopulateFromDatabaseObject(body);
-        Assert.Equal(12f, parameters.GetValue<float>("Mass"));
-    }
-
-    [Fact]
     public void UnknownMountReportsItsSource() {
-        object loader = Activator.CreateInstance(LoaderType, "");
+        object loader = Activator.CreateInstance(LoaderType);
         AddFile.Invoke(loader, ["sample.yml", """
             Creatures:
               Sample:
@@ -130,8 +106,8 @@ public class YamlGameDatabaseTest {
 
     static string ResourcesPath => Path.Combine(AppContext.BaseDirectory, "CreatureResources");
 
-    internal static XElement BuildBuiltInDatabase() {
-        object loader = Activator.CreateInstance(LoaderType, File.ReadAllText(Path.Combine(ResourcesPath, "LegacyIds.txt")));
+    internal static Database BuildBuiltInDatabase() {
+        object loader = Activator.CreateInstance(LoaderType);
         foreach ((string directory, string section) in new[] {
             ("Components", "Components"), ("Subsystems", "Subsystems"), ("Projects", "Projects"), ("Entities", "Creatures")
         }) {
@@ -139,6 +115,6 @@ public class YamlGameDatabaseTest {
                 AddFile.Invoke(loader, [path, File.ReadAllText(path), section]);
             }
         }
-        return (XElement)Build.Invoke(loader, null);
+        return (Database)Build.Invoke(loader, null);
     }
 }

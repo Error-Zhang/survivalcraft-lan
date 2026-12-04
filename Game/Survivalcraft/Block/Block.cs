@@ -7,7 +7,6 @@ namespace Game {
 
         public virtual string ResourceId => null;
 
-        public virtual IReadOnlyList<string> LegacyClassNames => [];
 
         public string DefaultDisplayName = string.Empty;
 

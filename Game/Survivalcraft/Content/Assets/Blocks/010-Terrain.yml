@@ -398,8 +398,7 @@ granite:
       Description: '[0]'
       Ingredients:
         - [cobblestone]
-      Legacy:
-        Order: '010-Smelting/020'
+      Order: 10020
 
 # 玄武岩
 basalt:
