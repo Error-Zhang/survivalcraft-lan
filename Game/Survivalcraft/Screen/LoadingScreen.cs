@@ -617,13 +617,9 @@ namespace Game {
                         ScreensManager.SwitchScreen("GameLoading", worldInfo, null, false);
                     }
                     else if (Program.IsDebugMultiplayerClient) {
-                        WorldInfo worldInfo = WorldsManager.CreateWorld(
-                            new WorldSettings {
-                                Name = "Debug Multiplayer",
-                                OriginalSerializationVersion = VersionsManager.SerializationVersion,
-                                GameMode = GameMode.Creative
-                            }
-                        );
+                        WorldSettings settings = WorldsManager.CreateNewWorldSettings("Debug Multiplayer");
+                        settings.GameMode = GameMode.Creative;
+                        WorldInfo worldInfo = WorldsManager.CreateWorld(settings);
                         Log.Information($"Created debug multiplayer world at {worldInfo.DirectoryName}.");
                         Program.StartDebugMultiplayerHost(
                             worldInfo.DirectoryName,

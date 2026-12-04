@@ -7,6 +7,7 @@ namespace Game {
         public const int MaxColors = 16;
         public const int MaxNameLength = 16;
 
+        // Saved palettes encode these colors as empty entries.
         public static readonly Color[] DefaultColors = [
             new(255, 255, 255),
             new(181, 255, 255),

@@ -208,6 +208,13 @@ namespace Game {
             return null;
         }
 
+        public static WorldSettings CreateNewWorldSettings(string name) {
+            WorldSettings settings = NewWorldDefaults.Create();
+            settings.Name = name;
+            settings.OriginalSerializationVersion = VersionsManager.SerializationVersion;
+            return settings;
+        }
+
         public static WorldInfo CreateWorld(WorldSettings worldSettings) {
             string unusedWorldDirectoryName = GetUnusedWorldDirectoryName();
             Storage.CreateDirectory(unusedWorldDirectoryName);

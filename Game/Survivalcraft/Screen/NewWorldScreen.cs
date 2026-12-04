@@ -52,10 +52,9 @@ namespace Game {
 
         public override void Enter(object[] parameters) {
             if (!(ScreensManager.PreviousScreen is IWorldOptionsScreen)) {
-                m_worldSettings = new WorldSettings {
-                    Name = WorldsManager.NewWorldNames[m_random.Int(0, WorldsManager.NewWorldNames.Count - 1)],
-                    OriginalSerializationVersion = VersionsManager.SerializationVersion
-                };
+                m_worldSettings = WorldsManager.CreateNewWorldSettings(
+                    WorldsManager.NewWorldNames[m_random.Int(0, WorldsManager.NewWorldNames.Count - 1)]
+                );
             }
         }
 
