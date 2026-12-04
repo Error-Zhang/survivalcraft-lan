@@ -1,0 +1,80 @@
+Components:
+  # 游泳逃离
+  SwimAwayBehavior:
+    LowHealthToEscape: 0.33
+
+  # 追击
+  ChaseBehavior:
+    ChaseWhenAttackedProbability: 1
+    NightChaseTime: 10
+    DayChaseRange: 1.5
+    ChaseOnTouchProbability: 1
+    DayChaseTime: 10
+    NightChaseRange: 1.5
+    AutoChaseMask: 'LandOther, Bird'
+    ChaseNonPlayerProbability: 0
+
+  # 避开玩家
+  AvoidPlayerBehavior:
+    DayRange: 16
+    NightRange: 8
+
+  # 随机觅食
+  RandomFeedBehavior:
+    AutoFeed: true
+
+  # 搜寻玩家
+  FindPlayerBehavior:
+    DayRange: 0
+    MinRange: 8
+    NightRange: 64
+
+  # 避火
+  AvoidFireBehavior:
+    DayRange: 0
+    NightRange: 20
+
+  # 响应召唤
+  SummonBehavior:
+    IsEnabled: false
+
+  # 产蛋
+  LayEggBehavior:
+    LayFrequency: 0.004
+
+  # 逃跑
+  RunAwayBehavior:
+    LowHealthToEscape: 0.33
+
+  # 钻沙泥
+  DigInMudBehavior:
+    DigInBlockName: ''
+    MaxDigInDepth: 0
+
+  # 坐骑抗拒
+  StubbornSteedBehavior:
+    StubbornProbability: 0.005
+    StubbornEndTime: 0
+
+  # 嚎叫
+  HowlBehavior:
+    HowlSoundName: ''
+
+  # 结群
+  HerdBehavior:
+    AutoNearbyCreaturesHelp: false
+    HerdName: KaalusGlitch
+    HerdingRange: 32
+
+  # 注视
+  StareBehavior:
+    StareRange: 12
+
+  # 拾食
+  EatPickableBehavior:
+    FoodFactors:
+      Fruit: 0
+      Fish: 0
+      Meat: 0
+      Bread: 0
+      Grass: 0

@@ -1,0 +1,43 @@
+Components:
+  # 物品栏基础
+  InventoryBase:
+    SlotsCount: 0
+
+  # 物品栏
+  Inventory:
+    SlotsCount: 26
+    ActiveSlotIndex: 0
+
+  # 创造物品栏
+  CreativeInventory:
+    ActiveSlotIndex: 0
+    CategoryIndex: 0
+    OpenSlotsCount: 26
+    PageIndex: 0
+
+  # 家具物品栏
+  FurnitureInventory:
+    FurnitureSet: ''
+
+  # 箱子
+  Chest:
+    SlotsCount: 16
+
+  # 发射器
+  Dispenser:
+    SlotsCount: 8
+
+  # 熔炉
+  Furnace:
+    FireTimeRemaining: 0
+    HeatLevel: 0
+
+  # 衣物
+  Clothing:
+    Clothes:
+      Legs: ''
+      Feet: ''
+      Torso: ''
+      Head: ''
+    ShowClothedTexture: true
+    DrawClothedTexture: true

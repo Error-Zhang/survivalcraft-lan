@@ -1,0 +1,4 @@
+Components:
+  # 组件基类
+  Component:
+    LoadOrder: 0

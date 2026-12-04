@@ -1,0 +1,37 @@
+Components:
+  # 玩家
+  Player:
+    PlayerIndex: 1
+    KillVerbs: 'murdered,killed'
+
+  # 玩家界面
+  Gui:
+    GamepadHelpMessageShown: false
+    KeyboardHelpMessageShown: false
+
+  # 睡眠
+  Sleep:
+    SleepStartTime: 0
+    AllowManualWakeUp: false
+
+  # 采掘与交互
+  Miner:
+    AutoInteractRate: 0
+    AttackPower: 1
+    HitInterval: 0.66
+
+  # 开场
+  Intro:
+    PlayIntro: false
+
+  # 开场船只
+  IntroShip:
+    Heading: 0
+
+  # 方块实体
+  BlockEntity:
+    Coordinates: [0, 0, 0]
+
+  # 名称
+  Name:
+    Name: ''

@@ -1,0 +1,71 @@
+Components:
+  # 物理体
+  Body:
+    CanCrouch: false
+    Mass: 10
+    MaxSmoothRiseHeight: 0.51
+    WaterTurnSpeed: 0.05
+    Velocity: [0, 0, 0]
+    WaterDrag: [5, 4]
+    WaterSwayAngle: 0.025
+    WaterTurnAxis: [0, 1, 0]
+    WaterSwayAxis: [1, 0, 0]
+    CanEmbedInIce: false
+    BoxSize: [1, 1, 1]
+    ParentBodyRotationOffset: [0, 0, 0, 1]
+    Density: 0.8
+    ParentBodyPositionOffset: [0, 0, 0]
+    ParentBody: 'null:'
+    AirDrag: [0.25, 0.25]
+
+  # 空间变换
+  Frame:
+    Rotation: [0, 0, 0, 1]
+    Position: [0, 0, 0]
+
+  # 移动
+  Locomotion:
+    FlySpeed: 6
+    WalkSpeedWhenTurning: 0.3
+    LookAutoLevelY: true
+    LoadOrder: -1
+    Roll: 0
+    LookAutoLevelX: true
+    LadderSpeed: 2.5
+    MinFrictionFactor: 0
+    SwimSpeed: 5
+    Heading: 0
+    LookSpeed: 8
+    InAirWalkFactor: 0.4
+    WalkSpeed: 4
+    TurnSpeed: 4.5
+    Pitch: 0
+    IsCreativeFlyEnabled: false
+    CreativeFlySpeed: 16
+    AccelerationFactor: 1
+    JumpSpeed: 4.5
+
+  # 自动跳跃
+  AutoJump:
+    JumpStrength: 1
+    AlwaysEnabled: true
+
+  # 骑乘者
+  Rider:
+    RiderOffset: [0, 0, 0]
+
+  # 坐骑
+  Mount:
+    DismountOffset: [0, 0, 0]
+    MountOffset: [0, 0, 0]
+
+  # 受损
+  Damage:
+    FallResilience: 7.5
+    Hitpoints: 1
+    DebrisTextureSlot: 4
+    AttackResilience: 10
+    DestructionSoundName: Audio/Impacts/Wood
+    FireResilience: 20
+    DebrisStrength: 1.5
+    DebrisScale: 1.5

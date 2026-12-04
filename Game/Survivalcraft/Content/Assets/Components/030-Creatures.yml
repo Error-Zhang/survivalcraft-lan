@@ -1,0 +1,92 @@
+Components:
+  # 生命状态
+  VitalStats:
+    Stamina: 1
+    Wetness: 0
+    Food: 1
+    Sleep: 1
+    Temperature: 12
+
+  # 生物
+  Creature:
+    LoadOrder: -1
+    Description: '[Description:45]'
+    Category: 0
+    DisplayName: '[DisplayName:99]'
+    ConstantSpawn: false
+    KillVerbs: killed
+
+  # 生物音效
+  CreatureSounds:
+    PukeSound: ''
+    PainSound: ''
+    PainSoundMinDistance: 4
+    IdleSoundMinDistance: 2.5
+    MoanSound: ''
+    CoughSound: ''
+    RareIdleSoundMinDistance: 2.5
+    PukeSoundMinDistance: 4
+    SneezeSound: ''
+    MoanSoundMinDistance: 4
+    SneezeSoundMinDistance: 4
+    RareIdleSound: ''
+    CoughSoundMinDistance: 4
+    IdleSound: ''
+    AttackSound: ''
+    AttackSoundMinDistance: 4
+    RareIdleSoundProbability: 0.1
+
+  # 生命值
+  Health:
+    Health: 1
+    DeathTime: -1
+    AttackResilience: 10
+    FallResilience: 7.5
+    CorpseDuration: 8
+    Air: 1
+    BreathingMode: Air
+    CanStrand: false
+    FireResilience: 20
+    CauseOfDeath: ''
+    AirCapacity: 10
+    HealFactor: 1
+    VoidDamageFactor: 1
+    AirLackResilience: 8.333
+    MagmaResilience: 0.5
+    CrushResilience: 5
+    SpikeResilience: 10
+    ExplosionResilience: 1
+
+  # 着火
+  OnFire:
+    FireDuration: 0
+
+  # 生成与消失
+  Spawn:
+    AutoDespawn: true
+    DespawnTime: -1
+    SpawnTime: -1
+
+  # 产奶
+  Udder:
+    MilkRegenerationTime: 300
+    LastMilkingTime: -1
+
+  # 变形
+  Shapeshifter:
+    NightEntityTemplateName: ''
+    DayEntityTemplateName: ''
+    Probability: 0
+
+  # 生病
+  Sickness:
+    SicknessDuration: 0
+
+  # 流感
+  Flu:
+    FluDuration: 0
+    FluOnset: 0
+
+  # 掉落
+  Loot:
+    LootDropped: false

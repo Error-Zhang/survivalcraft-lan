@@ -1,0 +1,80 @@
+Components:
+  # 模型基础
+  Model:
+    PrepareOrder: 0
+    BoundingSphereRadius: 2
+    ModelScale: 1
+    Transparent: 1
+    ModelName: ''
+    CastsShadow: false
+    TextureOverride: ''
+    AnimationConfigPath: ''
+    DisableAnimation: false
+    DisableDrawing: false
+    VisibleInFppCamera: false
+
+  # 生物模型
+  CreatureModel:
+    CastsShadow: true
+
+  # 人形模型
+  HumanModel:
+    WalkAnimationSpeed: 1
+    WalkLegsAngle: 0.5
+    WalkBobHeight: 0.05
+    AnimationConfigPath: Animations/Human
+    BaseInhandItemOffset: [0.05, 0.05, -0.56]
+    BaseInhandItemRotation: [0, 0, 0]
+
+  # 鸟类模型
+  BirdModel:
+    BoundingSphereRadius: 1
+    WalkAnimationSpeed: 1
+    FlyAnimationSpeed: 1
+    PeckAnimationSpeed: 2
+    WalkBobHeight: 0
+    AnimationConfigPath: Animations/Bird
+
+  # 不会飞行的鸟类模型
+  FlightlessBirdModel:
+    WalkLegsAngle: 0.55
+    WalkAnimationSpeed: 1
+    WalkBobHeight: 0.025
+    AnimationConfigPath: Animations/FlightlessBird
+
+  # 鱼类模型
+  FishModel:
+    HasVerticalTail: false
+    SwimAnimationSpeed: 1
+    BoundingSphereRadius: 1
+    AnimationConfigPath: Animations/Fish
+
+  # 四足模型
+  FourLeggedModel:
+    CanterLegsAngleFactor: 1.5
+    CanCanter: true
+    UseCanterSound: true
+    WalkFrontLegsAngle: 0.55
+    WalkHindLegsAngle: 0.4
+    WalkBobHeight: 0.025
+    WalkAnimationSpeed: 1
+    CanTrot: false
+    MoveLegWhenFeeding: false
+    AnimationConfigPath: Animations/FourLegged
+
+  # 外层衣物模型
+  OuterClothingModel:
+    PrepareOrder: 1
+
+  # 第一人称模型
+  FirstPersonModel:
+    HandModelName: ''
+
+  # VR 手部模型
+  VrHandsModel:
+    VrHandModelName: ''
+
+  # 发光眼睛
+  GlowingEyes:
+    GlowingEyesOffset: [0, 0, 0]
+    GlowingEyesColor: [0, 0, 0, 0]
