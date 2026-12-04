@@ -1070,11 +1070,10 @@ namespace Game {
 
         internal static void LoadYamlBlocksData(
             string content,
-            string category,
             YamlCraftingRecipes craftingRecipes,
             YamlBlockDrops drops,
             YamlEggTypes eggTypes,
-            YamlBlockDisplay display,
+            YamlResourceDisplay display,
             string source) {
             YamlStream document = new();
             document.Load(new StringReader(content));
@@ -1106,9 +1105,11 @@ namespace Game {
                 }
                 BlockIdToClassName[id] = className;
 
-                (string displayCategory, int displayOrder) = display.Get(id, source);
-                block.DefaultCategory = displayCategory;
-                block.DisplayOrder = displayOrder;
+                if (!display.TryGet(id, out YamlResourceDisplay.Entry entry)) {
+                    throw new InvalidDataException($"Block '{id}' in '{source}' has no display configuration.");
+                }
+                block.DefaultCategory = entry.Category;
+                block.DisplayOrder = entry.Position;
                 ApplyBlockData(block, GetYamlBlockFields(block, id, properties));
                 YamlNode dropDefinition = null;
                 if (properties.Children.TryGetValue(miningKey, out YamlNode mining) && mining is YamlMappingNode miningFields) {
@@ -1137,8 +1138,8 @@ namespace Game {
 
                 foreach ((YamlNode fieldKey, YamlNode value) in fields.Children) {
                     string fieldName = GetYamlBlockScalar(fieldKey);
-                    if (fieldName == nameof(Block.DefaultCategory)) {
-                        throw new InvalidDataException($"YAML block '{id}' gets its category from the file name.");
+                    if (fieldName is nameof(Block.DefaultCategory) or nameof(Block.DisplayOrder)) {
+                        throw new InvalidDataException($"YAML block '{id}' gets '{fieldName}' from 000-Display.yml.");
                     }
                     if (BlockTextureFields.IsSlotField(fieldName)) {
                         throw new InvalidDataException($"YAML block '{id}' must use a texture ID in Appearance instead of '{fieldName}'.");

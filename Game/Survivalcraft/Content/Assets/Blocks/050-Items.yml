@@ -1,214 +1,112 @@
-# 文件名前三位数字决定分类顺序，连字符后的名称是默认分类。其他省略字段沿用类默认值。
 # 红砖
 brick:
-  # 游戏里负责此方块行为的 C# 类名。
   ClassName: BrickBlock
 
-  # 物品栏显示与分类。
   Catalog:
-    # 默认显示名，留空时由方块类和语言资源决定。
     DefaultDisplayName: ''
-    # 在创造模式物品栏中的排序值。
-    # 创造模式默认物品的方块数据值。
     DefaultCreativeData: 0
 
-  # 贴图、图标、手持姿态与声音。
   Appearance:
-    # 默认贴图 ID，省略时沿用方块类的默认值。
     Texture: brick_tile
-    # 是否按透明方块处理。
     IsTransparent: false
-    # 相邻位置是同类方块时是否仍生成接触面。
     GenerateFacesForSameNeighbors: false
-    # 破坏此方块时的碎屑粒子缩放倍数。
     DestructionDebrisScale: 1
-    # 图标中方块模型的位置偏移，顺序为 X、Y、Z。
     DefaultIconBlockOffset: [0, 0, 0]
-    # 物品图标观察位置的偏移，顺序为 X、Y、Z。
     DefaultIconViewOffset: [1, 1, 1]
-    # 物品图标的显示缩放倍数。
     DefaultIconViewScale: 1
-    # 第一人称手持模型的缩放倍数。
     FirstPersonScale: 0.4
-    # 第一人称手持模型的位置偏移。
     FirstPersonOffset: [0.5, -0.5, -0.6]
-    # 第一人称手持模型的旋转角度。
     FirstPersonRotation: [0, 40, 0]
-    # 角色手部模型中的物品缩放倍数。
     InHandScale: 0.3
-    # 角色手部模型中的物品位置偏移。
     InHandOffset: [-0.02, 0, 0]
-    # 角色手部模型中的物品旋转角度。
     InHandRotation: [0, 90, 90]
-    # 用于匹配声音的材质名称。
     DefaultSoundMaterialName: ''
 
-  # 方块行为、放置和交互。
   Interaction:
-    # 此方块附带的行为子系统名称列表。
     Behaviors: ThrowableBlockBehavior
-    # 是否可以作为方块放置到世界中。
     IsPlaceable: false
-    # 放置方块时的射线是否可以穿过。
     IsPlacementTransparent: false
-    # 默认是否可以交互。
     DefaultIsInteractive: false
-    # 是否支持在游戏中编辑方块数据。
     IsEditable: false
-    # 是否可被拾取逻辑直接收集。
     IsGatherable: false
-    # 在此方块上睡觉的适宜度。
     SleepSuitability: 0
 
-  # 碰撞、流体和运动。
   Physics:
-    # 是否参与实体碰撞。
     IsCollidable: true
-    # 碰撞时是否需要触发方块行为。
     HasCollisionBehavior: false
-    # 实体卡在该方块内时是否具有致死效果。
     KillsWhenStuck: false
-    # 是否阻挡流体流动。
     IsFluidBlocker: true
-    # 方块的摩擦系数。
     FrictionFactor: 1
-    # 方块密度，用于相关物理计算。
     Density: 3
-    # 是否阻止角色遇到此方块时自动跳跃。
     NoAutoJump: false
-    # 是否禁用越过此方块时的平滑抬升。
     NoSmoothRise: false
 
-  # 光照、发光与阴影。
   Lighting:
-    # 方块投射阴影的强度。
     DefaultShadowStrength: 15
-    # 光通过该方块时的额外衰减。
     LightAttenuation: 0
-    # 方块默认发出的光照等级。
     DefaultEmittedLightAmount: 0
-    # 方块对地表物体阴影的强度系数。
     ObjectShadowStrength: 0
 
-  # 挖掘方式、工具要求和掉落。
   Mining:
-    # 挖掘射线是否可以穿过。
     IsDiggingTransparent: false
-    # 挖掘方法，决定使用铲掘、采石或砍伐等工具能力。
     DigMethod: ''
-    # 方块的挖掘抗性。数值越高通常越难挖。
     DigResilience: ''
-    # 获得掉落所需的最低工具等级。
     RequiredToolLevel: 0
 
-  # 合成标识、堆叠和复制。
   Item:
-    # 合成配方匹配此方块时使用的名称。
     CraftingId: brick
-    # 一个物品格内的最大堆叠数量。
     MaxStacking: 40
-    # 是否禁止通过复制方块功能获得。
     IsNonDuplicable: false
 
-  # 工具能力和耐久。
   Tool:
-    # 作为工具铲掘时的效率。
     ShovelPower: 1
-    # 作为工具采石时的效率。
     QuarryPower: 1
-    # 作为工具砍伐时的效率。
     HackPower: 1
-    # 用作工具时提供的工具等级。
     ToolLevel: 1
-    # 使用该物品所需的玩家等级。
     PlayerLevelRequired: ''
-    # 物品的最大耐久。-1 表示无耐久限制。
     Durability: -1
 
-  # 近战和投射物属性。
   Combat:
-    # 用作近战武器时的默认攻击力。
     DefaultMeleePower: 2
-    # 用作近战武器时的默认命中概率。
     DefaultMeleeHitProbability: ''
-    # 用作投射物时的默认攻击力。
     DefaultProjectilePower: 2
-    # 物品抵抗投射碰撞损坏的能力。
     ProjectileResilience: 1
-    # 手持此物品时是否可以瞄准。
     IsAimable: true
-    # 用作投射物时是否可以插在命中的表面上。
     IsStickable: false
-    # 投射物模型是否朝向飞行方向。
     AlignToVelocity: false
-    # 用作投射物时的速度参数。
     ProjectileSpeed: 10
-    # 投射物飞行速度的阻尼系数。
     ProjectileDamping: 0.8
-    # 投射物尖端相对模型原点的偏移。
     ProjectileTipOffset: 0.1
-    # 投射物命中时是否解体。
     DisintegratesOnHit: false
-    # 投射物插入命中表面的概率。
     ProjectileStickProbability: 0
 
-  # 热量、燃料和燃烧。
   Fire:
-    # 用作燃料时的热量等级。
     FuelHeatLevel: 0
-    # 用作燃料时的燃烧持续时间。
     FuelFireDuration: 0
-    # 方块提供的默认热量。
     DefaultHeat: ''
-    # 方块着火后的持续时间。
     FireDuration: 0
 
-  # 抗爆、爆炸和爆炸掉落。
   Explosion:
-    # 方块抵抗爆炸破坏的能力。
     ExplosionResilience: ''
-    # 物品爆炸时的默认压力。
     DefaultExplosionPressure: ''
-    # 物品爆炸时是否会引燃周围。
     DefaultExplosionIncendiary: ''
-    # 爆炸破坏该方块时是否优先保留掉落物。
     ExplosionKeepsPickables: ''
 
-  # 食物类别、营养和腐坏。
   Food:
-    # 作为食物时的默认营养值。
     DefaultNutritionalValue: ''
-    # 食用后引起生病的默认概率。
     DefaultSicknessProbability: ''
-    # 食物类别。
     FoodType: ''
-    # 开始腐坏所需的时间间隔。
     DefaultRotPeriod: ''
 
   Recipes:
-    # 红砖
     smelt_brick:
-      # 产物的数据值，省略时使用方块的基本状态。
-      # ResultData: 0
-      # 单次产出数量，默认 1。
       ResultCount: 2
-      # 最低热量要求，默认 0。
       RequiredHeatLevel: 1
-      # 最低玩家等级，省略时使用 1。
-      # RequiredPlayerLevel: 1
-      # 配方描述，默认使用方块的第 0 条本地化描述。
       Description: '[0]'
-      # 返还物品的 C# 方块类名，可附加数据值。
-      # Remains: EmptyBucketBlock
-      # 返还物品数量，默认 1。
-      # RemainsCount: 1
-      # 每行表示一排原料格，空格写 null。
       Ingredients:
         - [clay]
-      # 旧配方的分组、顺序和符号，供 .cr 补丁匹配。
       Legacy:
         Order: '010-Smelting/080'
-    # 红砖
     craft_brick_from_brickblock:
       ResultCount: 2
       Description: '[1]'
@@ -216,7 +114,6 @@ brick:
         - [brickblock]
       Legacy:
         Order: '050-Dismantling/070'
-    # 红砖
     craft_brick_from_brickstairs:
       ResultCount: 2
       Description: '[2]'
@@ -224,7 +121,6 @@ brick:
         - [brickstairs]
       Legacy:
         Order: '050-Dismantling/080'
-    # 红砖
     craft_brick_from_brickslab:
       Description: '[3]'
       Ingredients:
@@ -322,7 +218,6 @@ wooden_door:
     ExplosionResilience: 3
 
   Recipes:
-    # 木门
     craft_wooden_door:
       Ingredients:
         - [planks, planks]
@@ -377,7 +272,6 @@ iron_door:
     ExplosionResilience: 60
 
   Recipes:
-    # 铁门
     craft_iron_door:
       Ingredients:
         - [ironingot, ironingot]
@@ -432,7 +326,6 @@ cell_door:
     ExplosionResilience: 30
 
   Recipes:
-    # 铁栅门
     craft_cell_door:
       Ingredients:
         - [rod, rod]
@@ -494,7 +387,6 @@ wooden_trapdoor:
     ExplosionResilience: 2
 
   Recipes:
-    # 木活板门
     craft_wooden_trapdoor:
       ResultCount: 2
       Ingredients:
@@ -554,7 +446,6 @@ cell_trapdoor:
     ExplosionResilience: 10
 
   Recipes:
-    # 铁活板门
     craft_cell_trapdoor:
       ResultCount: 2
       Ingredients:
@@ -611,7 +502,6 @@ wooden_ladder:
     ExplosionResilience: 2
 
   Recipes:
-    # 木梯子
     craft_wooden_ladder:
       ResultCount: 4
       Ingredients:
@@ -664,7 +554,6 @@ iron_ladder:
     ExplosionResilience: 30
 
   Recipes:
-    # 铁梯子
     craft_iron_ladder:
       ResultCount: 4
       Ingredients:
@@ -727,7 +616,6 @@ wicker_lamp:
     ExplosionResilience: 2
 
   Recipes:
-    # 柳条灯
     craft_wicker_lamp:
       Ingredients:
         - [null, planks]
@@ -785,7 +673,6 @@ torch:
     ExplosionResilience: 5
 
   Recipes:
-    # 火把
     craft_torch:
       ResultCount: 2
       Ingredients:
@@ -840,7 +727,6 @@ stick:
     FuelFireDuration: 5
 
   Recipes:
-    # 木棍
     craft_stick:
       ResultCount: 4
       Ingredients:
@@ -885,14 +771,12 @@ iron_ingot:
     ProjectileSpeed: 0
 
   Recipes:
-    # 铁锭
     smelt_iron_ingot:
       RequiredHeatLevel: 2
       Ingredients:
         - [ironorechunk]
       Legacy:
         Order: '010-Smelting/050'
-    # 铁锭
     craft_iron_ingot:
       ResultCount: 9
       Description: '[1]'
@@ -937,14 +821,12 @@ copper_ingot:
     ProjectileSpeed: 0
 
   Recipes:
-    # 铜锭
     smelt_copper_ingot:
       RequiredHeatLevel: 1
       Ingredients:
         - [malachitechunk]
       Legacy:
         Order: '010-Smelting/060'
-    # 铜锭
     craft_copper_ingot:
       ResultCount: 9
       Description: '[1]'
@@ -991,7 +873,6 @@ rod:
     ProjectileSpeed: 0
 
   Recipes:
-    # 铁棍
     smelt_iron_rod:
       ResultCount: 4
       RequiredHeatLevel: 2
@@ -1055,7 +936,6 @@ crafting_table:
     ExplosionResilience: 5
 
   Recipes:
-    # 工作台
     craft_crafting_table:
       Ingredients:
         - [planks, planks]
@@ -1111,7 +991,6 @@ furnace:
     ExplosionResilience: 10
 
   Recipes:
-    # 熔炉
     craft_furnace:
       Ingredients:
         - [cobblestone, cobblestone, cobblestone]
@@ -1233,7 +1112,6 @@ chest:
     ExplosionResilience: 5
 
   Recipes:
-    # 箱子
     craft_chest:
       Ingredients:
         - [planks, planks, planks]
@@ -1299,7 +1177,6 @@ dispenser:
     ExplosionResilience: 5
 
   Recipes:
-    # 发射器
     craft_dispenser:
       Ingredients:
         - [planks, planks, planks]
@@ -1360,7 +1237,6 @@ spiked_plank:
     ExplosionResilience: 3
 
   Recipes:
-    # 钉板
     craft_spiked_plank:
       ResultCount: 2
       Ingredients:
@@ -1419,7 +1295,6 @@ grass_trap:
     FireDuration: 6
 
   Recipes:
-    # 草皮陷阱
     craft_grass_trap:
       ResultCount: 6
       Ingredients:
@@ -1485,7 +1360,6 @@ wooden_fence:
     ExplosionResilience: 3
 
   Recipes:
-    # 木栅栏
     craft_wooden_fence:
       ResultCount: 2
       Ingredients:
@@ -1551,7 +1425,6 @@ wooden_fence_gate:
     ExplosionResilience: 3
 
   Recipes:
-    # 木栅栏门
     craft_wooden_fence_gate:
       ResultCount: 2
       Ingredients:
@@ -1614,7 +1487,6 @@ iron_fence:
     ExplosionResilience: 20
 
   Recipes:
-    # 铁栅栏
     craft_iron_fence:
       ResultCount: 2
       Ingredients:
@@ -1678,7 +1550,6 @@ iron_fence_gate:
     ExplosionResilience: 20
 
   Recipes:
-    # 铁栅栏门
     craft_iron_fence_gate:
       ResultCount: 2
       Ingredients:
@@ -1741,7 +1612,6 @@ stone_fence:
     ExplosionResilience: 10
 
   Recipes:
-    # 石栅栏
     craft_stone_fence:
       ResultCount: 4
       Ingredients:
@@ -1804,7 +1674,6 @@ brick_fence:
     ExplosionResilience: 10
 
   Recipes:
-    # 红砖栅栏
     craft_brick_fence:
       ResultCount: 4
       Ingredients:
@@ -1867,7 +1736,6 @@ basalt_fence:
     ExplosionResilience: 10
 
   Recipes:
-    # 玄武岩栅栏
     craft_basalt_fence:
       ResultCount: 4
       Ingredients:
@@ -1930,7 +1798,6 @@ wooden_posted_sign:
     ExplosionResilience: 3
 
   Recipes:
-    # 木告示牌
     craft_wooden_posted_sign:
       ResultCount: 2
       Ingredients:
@@ -2046,7 +1913,6 @@ iron_posted_sign:
     ExplosionResilience: 20
 
   Recipes:
-    # 铁告示牌
     craft_iron_posted_sign:
       ResultCount: 4
       Ingredients:
@@ -2162,7 +2028,6 @@ small_gunpowder_keg:
     DefaultExplosionPressure: 60
 
   Recipes:
-    # 小型火药桶
     craft_small_gunpowder_keg:
       Ingredients:
         - [planks, gunpowder, planks]
@@ -2223,7 +2088,6 @@ medium_gunpowder_keg:
     DefaultExplosionPressure: 360
 
   Recipes:
-    # 中型火药桶
     craft_medium_gunpowder_keg:
       Ingredients:
         - [planks, gunpowder, planks]
@@ -2285,7 +2149,6 @@ large_gunpowder_keg:
     DefaultExplosionPressure: 2160
 
   Recipes:
-    # 大型火药桶
     craft_large_gunpowder_keg:
       Ingredients:
         - [planks, gunpowder, planks]
@@ -2349,7 +2212,6 @@ small_incendiary_keg:
     DefaultExplosionIncendiary: true
 
   Recipes:
-    # 小型燃烧火药桶
     craft_small_incendiary_keg:
       Ingredients:
         - [smallgunpowderkeg, sulphurchunk]
@@ -2411,7 +2273,6 @@ medium_incendiary_keg:
     DefaultExplosionIncendiary: true
 
   Recipes:
-    # 中型燃烧火药桶
     craft_medium_incendiary_keg:
       Ingredients:
         - [mediumgunpowderkeg, sulphurchunk]
@@ -2473,7 +2334,6 @@ large_incendiary_keg:
     DefaultExplosionIncendiary: true
 
   Recipes:
-    # 大型燃烧火药桶
     craft_large_incendiary_keg:
       Ingredients:
         - [largegunpowderkeg, sulphurchunk]
@@ -2529,7 +2389,6 @@ gravestone:
     ExplosionResilience: 10
 
   Recipes:
-    # 墓碑
     craft_gravestone_0:
       ResultData: 0
       ResultCount: 3
@@ -2541,7 +2400,6 @@ gravestone:
         Order: '150-Items/480'
         UnusedIngredients:
           b: cobblestone
-    # 墓碑
     craft_gravestone_1:
       ResultData: 1
       ResultCount: 3
@@ -2552,7 +2410,6 @@ gravestone:
       Legacy:
         Order: '150-Items/490'
         Symbols: ba
-    # 墓碑
     craft_gravestone_2:
       ResultData: 2
       ResultCount: 3
@@ -2562,7 +2419,6 @@ gravestone:
         - [stoneslab, stoneslab, stoneslab]
       Legacy:
         Order: '150-Items/500'
-    # 墓碑
     craft_gravestone_3:
       ResultData: 3
       ResultCount: 3
@@ -2572,7 +2428,6 @@ gravestone:
         - [stoneslab, stoneslab, stoneslab]
       Legacy:
         Order: '150-Items/510'
-    # 墓碑
     craft_gravestone_4:
       ResultData: 4
       ResultCount: 3
@@ -2582,7 +2437,6 @@ gravestone:
         - [cobblestone, cobblestone, cobblestone]
       Legacy:
         Order: '150-Items/520'
-    # 墓碑
     craft_gravestone_5:
       ResultData: 5
       ResultCount: 3
@@ -2593,7 +2447,6 @@ gravestone:
       Legacy:
         Order: '150-Items/530'
         Symbols: ba
-    # 墓碑
     craft_gravestone_6:
       ResultData: 6
       ResultCount: 3
@@ -2603,7 +2456,6 @@ gravestone:
         - [cobblestone, cobblestone, cobblestone]
       Legacy:
         Order: '150-Items/540'
-    # 墓碑
     craft_gravestone_7:
       ResultData: 7
       ResultCount: 3
@@ -2652,7 +2504,6 @@ boat:
     ProjectileSpeed: 0
 
   Recipes:
-    # 船
     craft_boat:
       Ingredients:
         - [planks, null, planks]
@@ -2739,7 +2590,6 @@ string:
     FuelFireDuration: 1
 
   Recipes:
-    # 线
     craft_string_from_ivy:
       Ingredients:
         - [ivy]
@@ -2747,7 +2597,6 @@ string:
         - [ivy]
       Legacy:
         Order: '040-Materials/030'
-    # 线
     craft_string_from_cottonwad:
       ResultCount: 3
       Description: '[1]'
@@ -2799,7 +2648,6 @@ canvas:
     FireDuration: 8
 
   Recipes:
-    # 帆布
     craft_canvas:
       ResultCount: 3
       Ingredients:
@@ -2865,7 +2713,6 @@ carpet:
     ExplosionResilience: 1
 
   Recipes:
-    # 地毯
     craft_carpet:
       ResultCount: 6
       Ingredients:
@@ -2930,7 +2777,6 @@ campfire:
     ExplosionResilience: 1
 
   Recipes:
-    # 营火
     craft_campfire:
       Ingredients:
         - [stick, stick]
@@ -2986,7 +2832,6 @@ gunpowder:
     DefaultExplosionPressure: 60
 
   Recipes:
-    # 火药
     craft_gunpowder:
       ResultCount: 6
       Ingredients:
@@ -3029,7 +2874,6 @@ pigment:
     ProjectileSpeed: 0
 
   Recipes:
-    # 白色颜料
     craft_pigment:
       ResultCount: 2
       RequiredHeatLevel: 1
@@ -3090,7 +2934,6 @@ jack_o_lantern:
     ExplosionResilience: 2
 
   Recipes:
-    # 南瓜灯
     craft_jack_o_lantern:
       Ingredients:
         - ['pumpkin:8']
@@ -3147,7 +2990,6 @@ magnet:
     ExplosionResilience: 20
 
   Recipes:
-    # 磁铁
     craft_magnet:
       RequiredPlayerLevel: 3
       Ingredients:
@@ -3267,7 +3109,6 @@ saddle:
     ProjectileSpeed: 0
 
   Recipes:
-    # 鞍
     craft_saddle:
       Ingredients:
         - [leather, stick, leather]
@@ -3331,7 +3172,6 @@ christmas_tree:
     ExplosionResilience: 2
 
   Recipes:
-    # 圣诞树
     craft_christmas_tree:
       Ingredients:
         - [spruceleaves, stick, spruceleaves]

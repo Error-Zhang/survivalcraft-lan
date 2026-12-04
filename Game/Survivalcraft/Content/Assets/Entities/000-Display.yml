@@ -1,134 +1,123 @@
 Display:
+  # 基础模板
   Base:
-    # Bird 系列
-    Bird: 10
-    # Cetacean 系列
-    Cetacean: 20
-    # Fish 系列
+    # 陆地动物模板
+    LandAnimal: 10
+    # 鸟类模板
+    Bird: 20
+    FlightlessBird: _
+    # 水生动物模板
     Fish: 30
-    # FlightlessBird 系列
-    FlightlessBird: 40
-    # LandAnimal 系列
-    LandAnimal: 50
-    Ray:
-    Shark:
+    Cetacean: _
+    Ray: _
+    Shark: _
+
+  # 陆地动物
   Land Animals:
-    # Alpaca 系列
+    # 羊驼系列
     Alpaca: 10
-    Alpaca_Shorn:
-    Alpaca_White:
-    # Bear 系列
+    Alpaca_Shorn: _
+    Alpaca_White: _
+    # 熊系列
     Bear: 20
-    Bear_Black:
-    Bear_Brown:
-    Bear_Polar:
-    # Bison 系列
+    Bear_Black: _
+    Bear_Brown: _
+    Bear_Polar: _
+    # 野牛系列
     Bison: 30
-    # Bull 系列
+    # 公牛系列
     Bull: 40
-    Bull_Black:
-    Bull_White:
-    # Camel 系列
-    Camel: 50
-    Camel_Saddled:
-    # Cow 系列
-    Cow: 60
-    Cow_Black:
-    Cow_Brown:
-    # Donkey 系列
+    Bull_Black: _
+    Bull_White: _
+    # 奶牛系列
+    Cow: 50
+    Cow_Black: _
+    Cow_Brown: _
+    # 骆驼系列
+    Camel: 60
+    Camel_Saddled: _
+    # 驴系列
     Donkey: 70
-    Donkey_Saddled:
-    # Giraffe 系列
-    Giraffe: 80
-    # Gnu 系列
-    Gnu: 90
-    # Horse 系列
-    Horse: 100
-    Horse_Bay:
-    Horse_Bay_Saddled:
-    Horse_Black:
-    Horse_Black_Saddled:
-    Horse_Chestnut:
-    Horse_Chestnut_Saddled:
-    Horse_Palomino:
-    Horse_Palomino_Saddled:
-    Horse_White:
-    Horse_White_Saddled:
-    # Hyena 系列
-    Hyena: 110
-    # Jaguar 系列
-    Jaguar: 120
-    # Leopard 系列
-    Leopard: 130
-    # Lion 系列
-    Lion: 140
-    # Moose 系列
-    Moose: 150
-    # Reindeer 系列
-    Reindeer: 160
-    # Rhino 系列
-    Rhino: 170
-    # Tiger 系列
-    Tiger: 180
-    Tiger_White:
-    # Werewolf 系列
-    Werewolf: 190
-    # Wildboar 系列
-    Wildboar: 200
-    # Wolf 系列
-    Wolf: 210
-    Wolf_Coyote:
-    Wolf_Gray:
-    # Zebra 系列
-    Zebra: 220
+    Donkey_Saddled: _
+    # 马系列
+    Horse: 80
+    Horse_Bay: _
+    Horse_Bay_Saddled: _
+    Horse_Black: _
+    Horse_Black_Saddled: _
+    Horse_Chestnut: _
+    Horse_Chestnut_Saddled: _
+    Horse_Palomino: _
+    Horse_Palomino_Saddled: _
+    Horse_White: _
+    Horse_White_Saddled: _
+    # 长颈鹿与角马
+    Giraffe: 90
+    Gnu: _
+    # 鬣狗系列
+    Hyena: 100
+    # 猫科动物
+    Jaguar: 110
+    Leopard: _
+    Lion: _
+    Tiger: _
+    Tiger_White: _
+    # 鹿科动物
+    Moose: 120
+    Reindeer: _
+    # 犀牛系列
+    Rhino: 130
+    # 狼系列
+    Wolf: 140
+    Wolf_Coyote: _
+    Wolf_Gray: _
+    Werewolf: _
+    # 野猪系列
+    Wildboar: 150
+    # 斑马系列
+    Zebra: 160
+
+  # 水生动物
   Water Animals:
-    # Barracuda 系列
+    # 梭子鱼与食人鱼
     Barracuda: 10
-    # Bass_Freshwater 系列
+    Piranha: _
+    # 鲈鱼系列
     Bass_Freshwater: 20
-    # Bass_Sea 系列
-    Bass_Sea: 30
-    # Beluga 系列
-    Beluga: 40
-    # Orca 系列
-    Orca: 50
-    # Piranha 系列
-    Piranha: 60
-    # Ray_Brown 系列
-    Ray_Brown: 70
-    # Ray_Yellow 系列
-    Ray_Yellow: 80
-    # Shark_Bull 系列
-    Shark_Bull: 90
-    # Shark_GreatWhite 系列
-    Shark_GreatWhite: 100
-    # Shark_Tiger 系列
-    Shark_Tiger: 110
+    Bass_Sea: _
+    # 鲸类
+    Beluga: 30
+    Orca: _
+    # 鳐鱼系列
+    Ray_Brown: 40
+    Ray_Yellow: _
+    # 鲨鱼系列
+    Shark_Bull: 50
+    Shark_GreatWhite: _
+    Shark_Tiger: _
+
+  # 鸟类
   Birds:
-    # Cassowary 系列
+    # 走禽
     Cassowary: 10
-    # Duck 系列
+    Ostrich: _
+    # 水鸟
     Duck: 20
-    # Ostrich 系列
-    Ostrich: 30
-    # Pigeon 系列
-    Pigeon: 40
-    # Raven 系列
-    Raven: 50
-    # Seagull 系列
-    Seagull: 60
-    # Sparrow 系列
-    Sparrow: 70
+    Seagull: _
+    # 飞鸟
+    Pigeon: 30
+    Raven: _
+    Sparrow: _
+
+  # 玩家与特殊实体
   Players and Special:
-    # Boat 系列
-    Boat: 10
-    # CraftingTable 系列
-    CraftingTable: 20
-    FemalePlayer:
-    # Furnace 系列
-    Furnace: 30
-    # IntroShip 系列
-    IntroShip: 40
-    MalePlayer:
-    # Player 系列
-    Player: 50
+    # 玩家系列
+    Player: 10
+    FemalePlayer: _
+    MalePlayer: _
+    # 船只
+    Boat: 20
+    IntroShip: _
+    # 方块实体
+    CraftingTable: 30
+    Furnace: _

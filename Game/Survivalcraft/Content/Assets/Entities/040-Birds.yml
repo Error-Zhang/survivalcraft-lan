@@ -130,9 +130,11 @@ Creatures:
     Inherit: Bird
     Loot:
       - Block: rotten_bird
+        MinCount: 0
       - Block: feather
     LootOnFire:
       - Block: rotten_bird
+        MinCount: 0
     Components:
       CreatureSounds:
         IdleSound: 'Audio/Creatures/Pigeon'
@@ -225,9 +227,11 @@ Creatures:
     Inherit: Bird
     Loot:
       - Block: rotten_bird
+        MinCount: 0
       - Block: feather
     LootOnFire:
       - Block: rotten_bird
+        MinCount: 0
     Components:
       Health:
         AttackResilience: 1.5

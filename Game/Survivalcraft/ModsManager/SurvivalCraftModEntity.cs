@@ -87,9 +87,14 @@ namespace Game {
             YamlCraftingRecipes craftingRecipes = new();
             YamlBlockDrops drops = new();
             YamlEggTypes eggTypes = new();
-            YamlBlockDisplay display = new();
-            display.Load(ContentManager.Get<string>("Blocks/000-Display", extension), "Assets/Blocks/000-Display.yml");
+            YamlResourceDisplay display = new(
+                ContentManager.Get<string>("Blocks/000-Display", extension),
+                "Assets/Blocks/000-Display.yml"
+            );
             ContentManager.Dispose("Blocks/000-Display.yml");
+            foreach (string category in display.Categories) {
+                BlocksManager.AddCategory(category);
+            }
             foreach (string path in blockFiles) {
                 string assetName = path[assetsPrefix.Length..^extension.Length];
                 string fileName = Path.GetFileName(assetName);
@@ -98,11 +103,9 @@ namespace Game {
                     throw new InvalidDataException($"Expected a block file name in the format 000-Category.yml, found '{path}'.");
                 }
 
-                string category = fileName[4..];
                 try {
                     BlocksManager.LoadYamlBlocksData(
                         ContentManager.Get<string>(assetName, extension),
-                        category,
                         craftingRecipes,
                         drops,
                         eggTypes,

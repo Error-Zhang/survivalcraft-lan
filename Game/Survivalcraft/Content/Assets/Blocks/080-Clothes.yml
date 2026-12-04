@@ -1,215 +1,114 @@
-# 文件名前三位数字决定分类顺序，连字符后的名称是默认分类。其他省略字段沿用类默认值。
 # 旧裤子
 clothing:
-  # 游戏里负责此方块行为的 C# 类名。
   ClassName: ClothingBlock
 
-  # 物品栏显示与分类。
   Catalog:
-    # 默认显示名，留空时由方块类和语言资源决定。
     DefaultDisplayName: ''
-    # 在创造模式物品栏中的排序值。
-    # 创造模式默认物品的方块数据值。
     DefaultCreativeData: 0
 
-  # 贴图、图标、手持姿态与声音。
   Appearance:
-    # 默认贴图 ID，省略时沿用方块类的默认值。
     Texture: copper_ingot_tile
-    # 是否按透明方块处理。
     IsTransparent: false
-    # 相邻位置是同类方块时是否仍生成接触面。
     GenerateFacesForSameNeighbors: false
-    # 破坏此方块时的碎屑粒子缩放倍数。
     DestructionDebrisScale: 1
-    # 图标中方块模型的位置偏移，顺序为 X、Y、Z。
     DefaultIconBlockOffset: [0, 0, 0]
-    # 物品图标观察位置的偏移，顺序为 X、Y、Z。
     DefaultIconViewOffset: [-1, 1, -1]
-    # 物品图标的显示缩放倍数。
     DefaultIconViewScale: 0.7
-    # 第一人称手持模型的缩放倍数。
     FirstPersonScale: 0.4
-    # 第一人称手持模型的位置偏移。
     FirstPersonOffset: [0.5, -0.5, -0.6]
-    # 第一人称手持模型的旋转角度。
     FirstPersonRotation: [0, 40, 0]
-    # 角色手部模型中的物品缩放倍数。
     InHandScale: 0.35
-    # 角色手部模型中的物品位置偏移。
     InHandOffset: [0, 0.12, 0]
-    # 角色手部模型中的物品旋转角度。
     InHandRotation: [0, 0, 0]
-    # 用于匹配声音的材质名称。
     DefaultSoundMaterialName: ''
 
-  # 方块行为、放置和交互。
   Interaction:
-    # 此方块附带的行为子系统名称列表。
     Behaviors: ''
-    # 是否可以作为方块放置到世界中。
     IsPlaceable: false
-    # 放置方块时的射线是否可以穿过。
     IsPlacementTransparent: false
-    # 默认是否可以交互。
     DefaultIsInteractive: false
-    # 是否支持在游戏中编辑方块数据。
     IsEditable: false
-    # 是否可被拾取逻辑直接收集。
     IsGatherable: false
-    # 在此方块上睡觉的适宜度。
     SleepSuitability: 0
 
-  # 碰撞、流体和运动。
   Physics:
-    # 是否参与实体碰撞。
     IsCollidable: false
-    # 碰撞时是否需要触发方块行为。
     HasCollisionBehavior: false
-    # 实体卡在该方块内时是否具有致死效果。
     KillsWhenStuck: false
-    # 是否阻挡流体流动。
     IsFluidBlocker: false
-    # 方块的摩擦系数。
     FrictionFactor: 1
-    # 方块密度，用于相关物理计算。
     Density: 0.5
-    # 是否阻止角色遇到此方块时自动跳跃。
     NoAutoJump: false
-    # 是否禁用越过此方块时的平滑抬升。
     NoSmoothRise: false
 
-  # 光照、发光与阴影。
   Lighting:
-    # 方块投射阴影的强度。
     DefaultShadowStrength: 15
-    # 光通过该方块时的额外衰减。
     LightAttenuation: 0
-    # 方块默认发出的光照等级。
     DefaultEmittedLightAmount: 0
-    # 方块对地表物体阴影的强度系数。
     ObjectShadowStrength: 0
 
-  # 挖掘方式、工具要求和掉落。
   Mining:
-    # 挖掘射线是否可以穿过。
     IsDiggingTransparent: false
-    # 挖掘方法，决定使用铲掘、采石或砍伐等工具能力。
     DigMethod: ''
-    # 方块的挖掘抗性。数值越高通常越难挖。
     DigResilience: ''
-    # 获得掉落所需的最低工具等级。
     RequiredToolLevel: ''
 
-  # 合成标识、堆叠和复制。
   Item:
-    # 合成配方匹配此方块时使用的名称。
     CraftingId: clothing
-    # 一个物品格内的最大堆叠数量。
     MaxStacking: 1
-    # 是否禁止通过复制方块功能获得。
     IsNonDuplicable: false
 
-  # 工具能力和耐久。
   Tool:
-    # 作为工具铲掘时的效率。
     ShovelPower: 1
-    # 作为工具采石时的效率。
     QuarryPower: 1
-    # 作为工具砍伐时的效率。
     HackPower: 1
-    # 用作工具时提供的工具等级。
     ToolLevel: 1
-    # 使用该物品所需的玩家等级。
     PlayerLevelRequired: ''
-    # 物品的最大耐久。-1 表示无耐久限制。
     Durability: 15
 
-  # 近战和投射物属性。
   Combat:
-    # 用作近战武器时的默认攻击力。
     DefaultMeleePower: 1
-    # 用作近战武器时的默认命中概率。
     DefaultMeleeHitProbability: ''
-    # 用作投射物时的默认攻击力。
     DefaultProjectilePower: 1
-    # 物品抵抗投射碰撞损坏的能力。
     ProjectileResilience: ''
-    # 手持此物品时是否可以瞄准。
     IsAimable: false
-    # 用作投射物时是否可以插在命中的表面上。
     IsStickable: false
-    # 投射物模型是否朝向飞行方向。
     AlignToVelocity: false
-    # 用作投射物时的速度参数。
     ProjectileSpeed: 0
-    # 投射物飞行速度的阻尼系数。
     ProjectileDamping: ''
-    # 投射物尖端相对模型原点的偏移。
     ProjectileTipOffset: 0
-    # 投射物命中时是否解体。
     DisintegratesOnHit: false
-    # 投射物插入命中表面的概率。
     ProjectileStickProbability: 0
 
-  # 热量、燃料和燃烧。
   Fire:
-    # 用作燃料时的热量等级。
     FuelHeatLevel: 1
-    # 用作燃料时的燃烧持续时间。
     FuelFireDuration: 1
-    # 方块提供的默认热量。
     DefaultHeat: ''
-    # 方块着火后的持续时间。
     FireDuration: 0
 
-  # 抗爆、爆炸和爆炸掉落。
   Explosion:
-    # 方块抵抗爆炸破坏的能力。
     ExplosionResilience: ''
-    # 物品爆炸时的默认压力。
     DefaultExplosionPressure: ''
-    # 物品爆炸时是否会引燃周围。
     DefaultExplosionIncendiary: ''
-    # 爆炸破坏该方块时是否优先保留掉落物。
     ExplosionKeepsPickables: ''
 
-  # 食物类别、营养和腐坏。
   Food:
-    # 作为食物时的默认营养值。
     DefaultNutritionalValue: ''
-    # 食用后引起生病的默认概率。
     DefaultSicknessProbability: ''
-    # 食物类别。
     FoodType: ''
-    # 开始腐坏所需的时间间隔。
     DefaultRotPeriod: ''
 
   Recipes:
-    # 软呢帽
     craft_clothing_30:
-      # 产物的数据值，省略时使用方块的基本状态。
       ResultData: 30
-      # 单次产出数量，默认 1。
       ResultCount: 1
-      # 最低热量要求，默认 0。
       RequiredHeatLevel: 0
-      # 最低玩家等级，省略时使用 1。
-      # RequiredPlayerLevel: 1
-      # 配方描述，默认使用方块的第 0 条本地化描述。
       Description: '[0]'
-      # 返还物品的 C# 方块类名，可附加数据值。
-      # Remains: EmptyBucketBlock
-      # 返还物品数量，默认 1。
-      # RemainsCount: 1
-      # 每行表示一排原料格，空格写 null。
       Ingredients:
         - [null, canvas]
         - [canvas, canvas, canvas]
-      # 旧配方的分组、顺序和符号，供 .cr 补丁匹配。
       Legacy:
         Order: '170-Clothes/010'
-    # 衬衫
     craft_clothing_13:
       ResultData: 13
       Ingredients:
@@ -217,7 +116,6 @@ clothing:
         - [canvas, canvas, canvas]
       Legacy:
         Order: '170-Clothes/020'
-    # T恤
     craft_clothing_14:
       ResultData: 14
       Ingredients:
@@ -225,7 +123,6 @@ clothing:
         - [null, canvas]
       Legacy:
         Order: '170-Clothes/030'
-    # 背心
     craft_clothing_15:
       ResultData: 15
       Ingredients:
@@ -234,7 +131,6 @@ clothing:
         - [canvas]
       Legacy:
         Order: '170-Clothes/040'
-    # 毛衣
     craft_clothing_24:
       ResultData: 24
       Ingredients:
@@ -243,7 +139,6 @@ clothing:
         - [canvas, canvas]
       Legacy:
         Order: '170-Clothes/050'
-    # 秋裤
     craft_clothing_25:
       ResultData: 25
       Ingredients:
@@ -252,7 +147,6 @@ clothing:
         - [string, string]
       Legacy:
         Order: '170-Clothes/060'
-    # 裤子
     craft_clothing_16:
       ResultData: 16
       Ingredients:
@@ -262,7 +156,6 @@ clothing:
       Legacy:
         Order: '170-Clothes/070'
         Symbols: ba
-    # 短裤
     craft_clothing_17:
       ResultData: 17
       Ingredients:
@@ -271,14 +164,12 @@ clothing:
       Legacy:
         Order: '170-Clothes/080'
         Symbols: ba
-    # 袜子
     craft_clothing_26:
       ResultData: 26
       Ingredients:
         - [canvas, canvas]
       Legacy:
         Order: '170-Clothes/090'
-    # 牛仔帽
     craft_clothing_31:
       ResultData: 31
       Ingredients:
@@ -286,7 +177,6 @@ clothing:
         - [leather, leather, leather]
       Legacy:
         Order: '170-Clothes/100'
-    # 皮帽
     craft_clothing_11:
       ResultData: 11
       Ingredients:
@@ -294,7 +184,6 @@ clothing:
         - [leather, null, leather]
       Legacy:
         Order: '170-Clothes/110'
-    # 皮背心
     craft_clothing_5:
       ResultData: 5
       Ingredients:
@@ -303,7 +192,6 @@ clothing:
         - [leather]
       Legacy:
         Order: '170-Clothes/120'
-    # 皮裤
     craft_clothing_12:
       ResultData: 12
       Ingredients:
@@ -313,7 +201,6 @@ clothing:
       Legacy:
         Order: '170-Clothes/130'
         Symbols: ba
-    # 皮靴
     craft_clothing_8:
       ResultData: 8
       Ingredients:
@@ -321,7 +208,6 @@ clothing:
         - [planks, planks]
       Legacy:
         Order: '170-Clothes/140'
-    # 皮凉鞋
     craft_clothing_29:
       ResultData: 29
       Ingredients:
@@ -329,7 +215,6 @@ clothing:
         - [planks, planks]
       Legacy:
         Order: '170-Clothes/150'
-    # 策马靴
     craft_clothing_27:
       ResultData: 27
       Ingredients:
@@ -338,7 +223,6 @@ clothing:
         - [planks, planks]
       Legacy:
         Order: '170-Clothes/160'
-    # 毛皮帽
     craft_clothing_18:
       ResultData: 18
       Ingredients:
@@ -346,7 +230,6 @@ clothing:
         - [fur, null, fur]
       Legacy:
         Order: '170-Clothes/170'
-    # 毛皮大衣
     craft_clothing_6:
       ResultData: 6
       Ingredients:
@@ -355,7 +238,6 @@ clothing:
         - [fur, fur]
       Legacy:
         Order: '170-Clothes/180'
-    # 毛皮裤
     craft_clothing_7:
       ResultData: 7
       Ingredients:
@@ -363,7 +245,6 @@ clothing:
         - [fur, null, fur]
       Legacy:
         Order: '170-Clothes/190'
-    # 木胸甲
     craft_clothing_23:
       ResultData: 23
       Ingredients:
@@ -371,7 +252,6 @@ clothing:
         - [stick, string, stick]
       Legacy:
         Order: '170-Clothes/200'
-    # 木护腿
     craft_clothing_28:
       ResultData: 28
       Ingredients:
@@ -380,7 +260,6 @@ clothing:
         - [stick, stick]
       Legacy:
         Order: '170-Clothes/210'
-    # 锁子甲
     craft_clothing_2:
       ResultData: 2
       Ingredients:
@@ -389,7 +268,6 @@ clothing:
         - [ironingot, null, ironingot]
       Legacy:
         Order: '170-Clothes/220'
-    # 铜头盔
     craft_clothing_33:
       ResultData: 33
       RequiredPlayerLevel: 2
@@ -398,7 +276,6 @@ clothing:
         - [copperingot, 'clothing:11', copperingot]
       Legacy:
         Order: '170-Clothes/230'
-    # 铜胸甲
     craft_clothing_34:
       ResultData: 34
       RequiredPlayerLevel: 2
@@ -408,7 +285,6 @@ clothing:
         - [null, copperingot]
       Legacy:
         Order: '170-Clothes/240'
-    # 铜护腿
     craft_clothing_35:
       ResultData: 35
       RequiredPlayerLevel: 2
@@ -418,7 +294,6 @@ clothing:
         - [null, copperingot]
       Legacy:
         Order: '170-Clothes/250'
-    # 铜靴
     craft_clothing_36:
       ResultData: 36
       RequiredPlayerLevel: 2
@@ -427,7 +302,6 @@ clothing:
         - [copperingot, 'clothing:8', copperingot]
       Legacy:
         Order: '170-Clothes/260'
-    # 铁盔
     craft_clothing_10:
       ResultData: 10
       RequiredPlayerLevel: 3
@@ -436,7 +310,6 @@ clothing:
         - [ironingot, 'clothing:11', ironingot]
       Legacy:
         Order: '170-Clothes/270'
-    # 铁胸甲
     craft_clothing_3:
       ResultData: 3
       RequiredPlayerLevel: 3
@@ -446,7 +319,6 @@ clothing:
         - [null, ironingot]
       Legacy:
         Order: '170-Clothes/280'
-    # 铁护腿
     craft_clothing_4:
       ResultData: 4
       RequiredPlayerLevel: 3
@@ -456,7 +328,6 @@ clothing:
         - [null, ironingot]
       Legacy:
         Order: '170-Clothes/290'
-    # 铁靴
     craft_clothing_9:
       ResultData: 9
       RequiredPlayerLevel: 3
@@ -465,7 +336,6 @@ clothing:
         - [ironingot, 'clothing:8', ironingot]
       Legacy:
         Order: '170-Clothes/300'
-    # 钻石头盔
     craft_clothing_21:
       ResultData: 21
       RequiredPlayerLevel: 4
@@ -474,7 +344,6 @@ clothing:
         - [diamond, 'clothing:10', diamond]
       Legacy:
         Order: '170-Clothes/310'
-    # 钻石胸甲
     craft_clothing_19:
       ResultData: 19
       RequiredPlayerLevel: 4
@@ -484,7 +353,6 @@ clothing:
         - [null, diamond]
       Legacy:
         Order: '170-Clothes/320'
-    # 钻石护腿
     craft_clothing_20:
       ResultData: 20
       RequiredPlayerLevel: 4
@@ -494,7 +362,6 @@ clothing:
         - [null, diamond]
       Legacy:
         Order: '170-Clothes/330'
-    # 钻石靴
     craft_clothing_22:
       ResultData: 22
       RequiredPlayerLevel: 4

@@ -1,283 +1,362 @@
 Display:
+  # 地形
   Terrain:
-    # Terrain
+    # 泥土与地表
     dirt: 10
-    sandstone:
-    air:
-    shadow:
-    bedrock:
-    soil:
-    limestone:
-    granite:
-    basalt:
-    gravel:
-    clay:
-    sand:
-    grass:
-    water:
-    magma:
-    snow:
-    ice:
-    fire:
-    stone_chunk:
+    soil: _
+    grass: _
+    sand: _
+    gravel: _
+    clay: _
+    # 岩石与基岩
+    bedrock: 20
+    limestone: _
+    granite: _
+    basalt: _
+    sandstone: _
+    stone_chunk: _
+    # 流体与冰雪
+    water: 30
+    magma: _
+    snow: _
+    ice: _
+    # 空气、阴影与火焰
+    air: 40
+    shadow: _
+    fire: _
+
+  # 矿物
   Minerals:
-    # Minerals
+    # 矿石
     coal_ore: 10
-    copper_ore:
-    iron_ore:
-    sulphur_ore:
-    diamond_ore:
-    germanium_ore:
-    saltpeter_ore:
-    coal:
-    coal_chunk:
-    malachite_chunk:
-    iron_ore_chunk:
-    saltpeter_chunk:
-    sulphur_chunk:
-    germanium_ore_chunk:
-    germanium_chunk:
-    diamond_chunk:
+    copper_ore: _
+    iron_ore: _
+    sulphur_ore: _
+    diamond_ore: _
+    germanium_ore: _
+    saltpeter_ore: _
+    # 燃料
+    coal: 20
+    coal_chunk: _
+    # 矿物原料
+    malachite_chunk: 30
+    iron_ore_chunk: _
+    saltpeter_chunk: _
+    sulphur_chunk: _
+    germanium_ore_chunk: _
+    # 精炼矿物
+    germanium_chunk: 40
+    diamond_chunk: _
+
+  # 植物
   Plants:
-    # Plants
+    # 原木
     oak_wood: 10
-    birch_wood:
-    spruce_wood:
-    mimosa_wood:
-    poplar_wood:
-    fallen_leaves:
-    oak_leaves:
-    birch_leaves:
-    spruce_leaves:
-    tall_spruce_leaves:
-    mimosa_leaves:
-    poplar_leaves:
-    tall_grass:
-    rye:
-    red_flower:
-    purple_flower:
-    white_flower:
-    dry_bush:
-    large_dry_bush:
-    sapling:
-    cactus:
-    ivy:
-    pumpkin:
-    rotten_pumpkin:
-    seeds:
-    cotton:
-    cotton_wad:
-    sea_urchin:
-    starfish:
-    kelp:
-    seagrass:
+    birch_wood: _
+    spruce_wood: _
+    mimosa_wood: _
+    poplar_wood: _
+    # 树叶与落叶
+    fallen_leaves: 20
+    oak_leaves: _
+    birch_leaves: _
+    spruce_leaves: _
+    tall_spruce_leaves: _
+    mimosa_leaves: _
+    poplar_leaves: _
+    # 草本、花卉与灌木
+    tall_grass: 30
+    red_flower: _
+    purple_flower: _
+    white_flower: _
+    dry_bush: _
+    large_dry_bush: _
+    # 树苗与攀援植物
+    sapling: 40
+    cactus: _
+    ivy: _
+    # 农作物与种子
+    rye: 50
+    pumpkin: _
+    rotten_pumpkin: _
+    seeds: _
+    cotton: _
+    cotton_wad: _
+    # 水生植物与底栖生物
+    kelp: 60
+    seagrass: _
+    sea_urchin: _
+    starfish: _
+
+  # 建筑
   Construction:
-    # Construction
+    # 木材与砌筑材料
     planks: 10
-    cobblestone:
-    stone_brick:
-    bricks:
-    marble:
-    malachite:
-    diamond:
-    iron:
-    copper:
-    semiconductor:
-    glass:
-    framed_glass:
-    window:
-    dirt_stairs:
-    wooden_stairs:
-    stone_stairs:
-    cobblestone_stairs:
-    stone_brick_stairs:
-    brick_stairs:
-    sandstone_stairs:
-    marble_stairs:
-    basalt_stairs:
-    dirt_slab:
-    wooden_slab:
-    stone_slab:
-    cobblestone_slab:
-    stone_brick_slab:
-    brick_slab:
-    sandstone_slab:
-    marble_slab:
-    basalt_slab:
+    cobblestone: _
+    stone_brick: _
+    bricks: _
+    marble: _
+    # 矿物与金属块
+    malachite: 20
+    diamond: _
+    iron: _
+    copper: _
+    semiconductor: _
+    # 玻璃与窗
+    glass: 30
+    framed_glass: _
+    window: _
+    # 楼梯
+    dirt_stairs: 40
+    wooden_stairs: _
+    stone_stairs: _
+    cobblestone_stairs: _
+    stone_brick_stairs: _
+    brick_stairs: _
+    sandstone_stairs: _
+    marble_stairs: _
+    basalt_stairs: _
+    # 台阶
+    dirt_slab: 50
+    wooden_slab: _
+    stone_slab: _
+    cobblestone_slab: _
+    stone_brick_slab: _
+    brick_slab: _
+    sandstone_slab: _
+    marble_slab: _
+    basalt_slab: _
+
+  # 物品
   Items:
-    # Items
+    # 基础加工材料
     brick: 10
-    snowball:
-    wooden_door:
-    iron_door:
-    cell_door:
-    wooden_trapdoor:
-    cell_trapdoor:
-    wooden_ladder:
-    iron_ladder:
-    wicker_lamp:
-    torch:
-    stick:
-    iron_ingot:
-    copper_ingot:
-    rod:
-    crafting_table:
-    furnace:
-    lit_furnace:
-    chest:
-    dispenser:
-    spiked_plank:
-    grass_trap:
-    wooden_fence:
-    wooden_fence_gate:
-    iron_fence:
-    iron_fence_gate:
-    stone_fence:
-    brick_fence:
-    basalt_fence:
-    wooden_posted_sign:
-    wooden_attached_sign:
-    iron_posted_sign:
-    iron_attached_sign:
-    small_gunpowder_keg:
-    medium_gunpowder_keg:
-    large_gunpowder_keg:
-    small_incendiary_keg:
-    medium_incendiary_keg:
-    large_incendiary_keg:
-    gravestone:
-    boat:
-    feather:
-    string:
-    canvas:
-    carpet:
-    campfire:
-    gunpowder:
-    pigment:
-    jack_o_lantern:
-    magnet:
-    fur:
-    leather:
-    saddle:
-    christmas_tree:
-    furniture:
-    treasure_generator:
-    experience:
-    cairn:
+    stick: _
+    iron_ingot: _
+    copper_ingot: _
+    rod: _
+    string: _
+    gunpowder: _
+    pigment: _
+    # 门与活板门
+    wooden_door: 20
+    iron_door: _
+    cell_door: _
+    wooden_trapdoor: _
+    cell_trapdoor: _
+    # 梯子
+    wooden_ladder: 30
+    iron_ladder: _
+    # 照明与火源
+    wicker_lamp: 40
+    torch: _
+    campfire: _
+    jack_o_lantern: _
+    # 工作设备与储物
+    crafting_table: 50
+    furnace: _
+    lit_furnace: _
+    chest: _
+    dispenser: _
+    # 陷阱
+    spiked_plank: 60
+    grass_trap: _
+    # 栅栏与栅栏门
+    wooden_fence: 70
+    wooden_fence_gate: _
+    iron_fence: _
+    iron_fence_gate: _
+    stone_fence: _
+    brick_fence: _
+    basalt_fence: _
+    # 告示牌
+    wooden_posted_sign: 80
+    wooden_attached_sign: _
+    iron_posted_sign: _
+    iron_attached_sign: _
+    # 火药桶与燃烧桶
+    small_gunpowder_keg: 90
+    medium_gunpowder_keg: _
+    large_gunpowder_keg: _
+    small_incendiary_keg: _
+    medium_incendiary_keg: _
+    large_incendiary_keg: _
+    # 纺织与皮革
+    feather: 100
+    canvas: _
+    carpet: _
+    fur: _
+    leather: _
+    # 交通与骑乘
+    boat: 110
+    saddle: _
+    # 摆设与地标
+    gravestone: 120
+    christmas_tree: _
+    furniture: _
+    cairn: _
+    # 投掷与功能物品
+    snowball: 130
+    magnet: _
+    treasure_generator: _
+    experience: _
+
+  # 工具
   Tools:
-    # Tools
+    # 斧
     stone_axe: 10
-    copper_axe:
-    iron_axe:
-    diamond_axe:
-    copper_shovel:
-    iron_shovel:
-    diamond_shovel:
-    copper_pickaxe:
-    iron_pickaxe:
-    diamond_pickaxe:
-    wooden_rake:
-    copper_rake:
-    iron_rake:
-    diamond_rake:
-    empty_bucket:
-    water_bucket:
-    magma_bucket:
-    paint_stripper_bucket:
-    paint_bucket:
-    match:
-    compass:
-    thermometer:
-    hygrometer:
-    iron_hammer:
-    whistle:
+    copper_axe: _
+    iron_axe: _
+    diamond_axe: _
+    # 铲
+    copper_shovel: 20
+    iron_shovel: _
+    diamond_shovel: _
+    # 镐
+    copper_pickaxe: 30
+    iron_pickaxe: _
+    diamond_pickaxe: _
+    # 耙
+    wooden_rake: 40
+    copper_rake: _
+    iron_rake: _
+    diamond_rake: _
+    # 提桶
+    empty_bucket: 50
+    water_bucket: _
+    magma_bucket: _
+    paint_stripper_bucket: _
+    paint_bucket: _
+    # 测量仪器
+    compass: 60
+    thermometer: _
+    hygrometer: _
+    # 手持工具
+    match: 70
+    iron_hammer: _
+    whistle: _
+
+  # 武器
   Weapons:
-    # Weapons
+    # 棍棒
     wooden_club: 10
-    stone_club:
-    wooden_spear:
-    stone_spear:
-    copper_spear:
-    iron_spear:
-    diamond_spear:
-    copper_machete:
-    iron_machete:
-    diamond_machete:
-    bow:
-    crossbow:
-    musket:
-    arrow:
-    bullet:
-    bomb:
-    incendiary_bomb:
+    stone_club: _
+    # 长矛
+    wooden_spear: 20
+    stone_spear: _
+    copper_spear: _
+    iron_spear: _
+    diamond_spear: _
+    # 砍刀
+    copper_machete: 30
+    iron_machete: _
+    diamond_machete: _
+    # 远程武器
+    bow: 40
+    crossbow: _
+    musket: _
+    # 弹药
+    arrow: 50
+    bullet: _
+    # 投掷爆炸物
+    bomb: 60
+    incendiary_bomb: _
+
+  # 衣物
   Clothes:
-    # Clothes
+    # 服装
     clothing: 10
+
+  # 电路
   Electrics:
-    # Electrics
+    # 导线与穿线方块
     wire: 10
-    not_gate:
-    and_gate:
-    or_gate:
-    xor_gate:
-    nand_gate:
-    nor_gate:
-    delay_gate:
-    adjustable_delay_gate:
-    sr_latch:
-    counter:
-    memory_bank:
-    truth_table_circuit:
-    real_time_clock:
-    random_generator:
-    digital_to_analog_converter:
-    analog_to_digital_converter:
-    sound_generator:
-    battery:
-    lightbulb:
-    switch:
-    button:
-    pressure_plate:
-    motion_detector:
-    piston:
-    piston_head:
-    wire_through_planks:
-    wire_through_stone:
-    wire_through_bricks:
-    wire_through_semiconductor:
-    wire_through_cobblestone:
-    led:
-    four_led:
-    seven_segment_display:
-    multicolored_led:
-    one_led:
-    photodiode:
-    target:
-    detonator:
+    wire_through_planks: _
+    wire_through_stone: _
+    wire_through_bricks: _
+    wire_through_semiconductor: _
+    wire_through_cobblestone: _
+    # 基础逻辑门
+    not_gate: 20
+    and_gate: _
+    or_gate: _
+    xor_gate: _
+    nand_gate: _
+    nor_gate: _
+    # 时序与存储
+    delay_gate: 30
+    adjustable_delay_gate: _
+    sr_latch: _
+    counter: _
+    memory_bank: _
+    truth_table_circuit: _
+    real_time_clock: _
+    random_generator: _
+    # 信号转换与音效
+    digital_to_analog_converter: 40
+    analog_to_digital_converter: _
+    sound_generator: _
+    # 电源与输入开关
+    battery: 50
+    switch: _
+    button: _
+    pressure_plate: _
+    # 传感器与靶标
+    motion_detector: 60
+    photodiode: _
+    target: _
+    # 灯光与显示
+    lightbulb: 70
+    led: _
+    four_led: _
+    seven_segment_display: _
+    multicolored_led: _
+    one_led: _
+    # 执行器
+    piston: 80
+    piston_head: _
+    detonator: _
+
+  # 食物
   Food:
-    # Food
+    # 面粉与面包
     flour: 10
-    dough:
-    rotten_dough:
-    bread:
-    rotten_bread:
-    raw_bird:
-    cooked_bird:
-    rotten_bird:
-    raw_meat:
-    cooked_meat:
-    rotten_meat:
-    raw_fish:
-    cooked_fish:
-    rotten_fish:
-    milk_bucket:
-    rotten_milk_bucket:
-    rotten_egg:
-    pumpkin_soup_bucket:
-    rotten_pumpkin_soup_bucket:
+    dough: _
+    rotten_dough: _
+    bread: _
+    rotten_bread: _
+    # 禽肉
+    raw_bird: 20
+    cooked_bird: _
+    rotten_bird: _
+    # 兽肉
+    raw_meat: 30
+    cooked_meat: _
+    rotten_meat: _
+    # 鱼肉
+    raw_fish: 40
+    cooked_fish: _
+    rotten_fish: _
+    # 奶与蛋
+    milk_bucket: 50
+    rotten_milk_bucket: _
+    rotten_egg: _
+    # 南瓜汤
+    pumpkin_soup_bucket: 60
+    rotten_pumpkin_soup_bucket: _
+
+  # 生物蛋
   Spawner Eggs:
-    # Spawner Eggs
+    # 蛋与生成蛋
     egg: 10
+
+  # 染色方块
+  Painted: {}
+
+  # 染色衣物
+  Dyed: {}
+
+  # 烟花
   Fireworks:
-    # Fireworks
+    # 烟花
     fireworks: 10

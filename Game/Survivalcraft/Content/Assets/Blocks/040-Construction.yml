@@ -1,221 +1,118 @@
-# 文件名前三位数字决定分类顺序，连字符后的名称是默认分类。其他省略字段沿用类默认值。
 # 木板
 planks:
-  # 游戏里负责此方块行为的 C# 类名。
   ClassName: PlanksBlock
 
-  # 物品栏显示与分类。
   Catalog:
-    # 默认显示名，留空时由方块类和语言资源决定。
     DefaultDisplayName: ''
-    # 在创造模式物品栏中的排序值。
-    # 创造模式默认物品的方块数据值。
     DefaultCreativeData: 0
 
-  # 贴图、图标、手持姿态与声音。
   Appearance:
     Variants:
       Painted:
         Texture: slot_023_tile
-    # 默认贴图 ID，省略时沿用方块类的默认值。
     Texture: planks_tile
-    # 是否按透明方块处理。
     IsTransparent: false
-    # 相邻位置是同类方块时是否仍生成接触面。
     GenerateFacesForSameNeighbors: false
-    # 破坏此方块时的碎屑粒子缩放倍数。
     DestructionDebrisScale: 1
-    # 图标中方块模型的位置偏移，顺序为 X、Y、Z。
     DefaultIconBlockOffset: [0, 0, 0]
-    # 物品图标观察位置的偏移，顺序为 X、Y、Z。
     DefaultIconViewOffset: [1, 1, 1]
-    # 物品图标的显示缩放倍数。
     DefaultIconViewScale: 1
-    # 第一人称手持模型的缩放倍数。
     FirstPersonScale: 0.4
-    # 第一人称手持模型的位置偏移。
     FirstPersonOffset: [0.5, -0.5, -0.6]
-    # 第一人称手持模型的旋转角度。
     FirstPersonRotation: [0, 40, 0]
-    # 角色手部模型中的物品缩放倍数。
     InHandScale: 0.3
-    # 角色手部模型中的物品位置偏移。
     InHandOffset: [0, 0.12, 0]
-    # 角色手部模型中的物品旋转角度。
     InHandRotation: [0, 0, 45]
-    # 用于匹配声音的材质名称。
     DefaultSoundMaterialName: Wood
 
-  # 方块行为、放置和交互。
   Interaction:
-    # 此方块附带的行为子系统名称列表。
     Behaviors: ''
-    # 是否可以作为方块放置到世界中。
     IsPlaceable: true
-    # 放置方块时的射线是否可以穿过。
     IsPlacementTransparent: false
-    # 默认是否可以交互。
     DefaultIsInteractive: false
-    # 是否支持在游戏中编辑方块数据。
     IsEditable: false
-    # 是否可被拾取逻辑直接收集。
     IsGatherable: false
-    # 在此方块上睡觉的适宜度。
     SleepSuitability: 0.5
 
-  # 碰撞、流体和运动。
   Physics:
-    # 是否参与实体碰撞。
     IsCollidable: true
-    # 碰撞时是否需要触发方块行为。
     HasCollisionBehavior: false
-    # 实体卡在该方块内时是否具有致死效果。
     KillsWhenStuck: false
-    # 是否阻挡流体流动。
     IsFluidBlocker: true
-    # 方块的摩擦系数。
     FrictionFactor: 1
-    # 方块密度，用于相关物理计算。
     Density: 0.5
-    # 是否阻止角色遇到此方块时自动跳跃。
     NoAutoJump: false
-    # 是否禁用越过此方块时的平滑抬升。
     NoSmoothRise: false
 
-  # 光照、发光与阴影。
   Lighting:
-    # 方块投射阴影的强度。
     DefaultShadowStrength: 15
-    # 光通过该方块时的额外衰减。
     LightAttenuation: 0
-    # 方块默认发出的光照等级。
     DefaultEmittedLightAmount: 0
-    # 方块对地表物体阴影的强度系数。
     ObjectShadowStrength: 1
 
-  # 挖掘方式、工具要求和掉落。
   Mining:
-    # 挖掘射线是否可以穿过。
     IsDiggingTransparent: false
-    # 挖掘方法，决定使用铲掘、采石或砍伐等工具能力。
     DigMethod: Hack
-    # 方块的挖掘抗性。数值越高通常越难挖。
     DigResilience: 5
-    # 获得掉落所需的最低工具等级。
     RequiredToolLevel: 0
-    # 掉落物使用当前方块 self 或方块资源 ID。单项数量默认 1，经验默认 0。
     Drops:
       Items:
         - Block: self
 
-  # 合成标识、堆叠和复制。
   Item:
-    # 合成配方匹配此方块时使用的名称。
     CraftingId: planks
-    # 一个物品格内的最大堆叠数量。
     MaxStacking: 40
-    # 是否禁止通过复制方块功能获得。
     IsNonDuplicable: false
 
-  # 工具能力和耐久。
   Tool:
-    # 作为工具铲掘时的效率。
     ShovelPower: 1
-    # 作为工具采石时的效率。
     QuarryPower: 1
-    # 作为工具砍伐时的效率。
     HackPower: 1
-    # 用作工具时提供的工具等级。
     ToolLevel: 1
-    # 使用该物品所需的玩家等级。
     PlayerLevelRequired: ''
-    # 物品的最大耐久。-1 表示无耐久限制。
     Durability: -1
 
-  # 近战和投射物属性。
   Combat:
-    # 用作近战武器时的默认攻击力。
     DefaultMeleePower: 1
-    # 用作近战武器时的默认命中概率。
     DefaultMeleeHitProbability: ''
-    # 用作投射物时的默认攻击力。
     DefaultProjectilePower: 2
-    # 物品抵抗投射碰撞损坏的能力。
     ProjectileResilience: 1
-    # 手持此物品时是否可以瞄准。
     IsAimable: false
-    # 用作投射物时是否可以插在命中的表面上。
     IsStickable: false
-    # 投射物模型是否朝向飞行方向。
     AlignToVelocity: false
-    # 用作投射物时的速度参数。
     ProjectileSpeed: 0
-    # 投射物飞行速度的阻尼系数。
     ProjectileDamping: ''
-    # 投射物尖端相对模型原点的偏移。
     ProjectileTipOffset: 0
-    # 投射物命中时是否解体。
     DisintegratesOnHit: false
-    # 投射物插入命中表面的概率。
     ProjectileStickProbability: 0.95
 
-  # 热量、燃料和燃烧。
   Fire:
-    # 用作燃料时的热量等级。
     FuelHeatLevel: 1
-    # 用作燃料时的燃烧持续时间。
     FuelFireDuration: 10
-    # 方块提供的默认热量。
     DefaultHeat: ''
-    # 方块着火后的持续时间。
     FireDuration: 20
 
-  # 抗爆、爆炸和爆炸掉落。
   Explosion:
-    # 方块抵抗爆炸破坏的能力。
     ExplosionResilience: 20
-    # 物品爆炸时的默认压力。
     DefaultExplosionPressure: ''
-    # 物品爆炸时是否会引燃周围。
     DefaultExplosionIncendiary: ''
-    # 爆炸破坏该方块时是否优先保留掉落物。
     ExplosionKeepsPickables: ''
 
-  # 食物类别、营养和腐坏。
   Food:
-    # 作为食物时的默认营养值。
     DefaultNutritionalValue: ''
-    # 食用后引起生病的默认概率。
     DefaultSicknessProbability: ''
-    # 食物类别。
     FoodType: ''
-    # 开始腐坏所需的时间间隔。
     DefaultRotPeriod: ''
 
   Recipes:
-    # 木板
     craft_planks_from_wood:
-      # 产物的数据值，省略时使用方块的基本状态。
-      # ResultData: 0
-      # 单次产出数量，默认 1。
       ResultCount: 4
-      # 最低热量要求，默认 0。
       RequiredHeatLevel: 0
-      # 最低玩家等级，省略时使用 1。
-      # RequiredPlayerLevel: 1
-      # 配方描述，默认使用方块的第 0 条本地化描述。
       Description: '[0]'
-      # 返还物品的 C# 方块类名，可附加数据值。
-      # Remains: EmptyBucketBlock
-      # 返还物品数量，默认 1。
-      # RemainsCount: 1
-      # 每行表示一排原料格，空格写 null。
       Ingredients:
         - [wood]
-      # 旧配方的分组、顺序和符号，供 .cr 补丁匹配。
       Legacy:
         Order: '040-Materials/010'
-    # 木板
     craft_planks_from_wickerlamp:
       Description: '[1]'
       Ingredients:
@@ -316,7 +213,6 @@ stone_brick:
     ExplosionResilience: 160
 
   Recipes:
-    # 石砖
     craft_stone_brick:
       ResultCount: 4
       Ingredients:
@@ -372,7 +268,6 @@ bricks:
     ExplosionResilience: 75
 
   Recipes:
-    # 红砖墙
     craft_bricks:
       ResultCount: 2
       Ingredients:
@@ -429,7 +324,6 @@ marble:
     ExplosionResilience: 20
 
   Recipes:
-    # 大理石
     smelt_marble:
       RequiredHeatLevel: 1
       Ingredients:
@@ -482,7 +376,6 @@ malachite:
     ExplosionResilience: 20
 
   Recipes:
-    # 孔雀石块
     craft_malachite:
       Ingredients:
         - [malachitechunk, malachitechunk, malachitechunk]
@@ -540,7 +433,6 @@ diamond:
     ExplosionResilience: 8000
 
   Recipes:
-    # 钻石块
     craft_diamond:
       Ingredients:
         - [diamond, diamond, diamond]
@@ -595,7 +487,6 @@ iron:
     ExplosionKeepsPickables: true
 
   Recipes:
-    # 铁块
     craft_iron:
       Ingredients:
         - [ironingot, ironingot, ironingot]
@@ -650,7 +541,6 @@ copper:
     ExplosionKeepsPickables: true
 
   Recipes:
-    # 铜块
     craft_copper:
       Ingredients:
         - [copperingot, copperingot, copperingot]
@@ -703,7 +593,6 @@ semiconductor:
     ExplosionResilience: 30
 
   Recipes:
-    # 锗块
     craft_semiconductor:
       Ingredients:
         - [germaniumchunk, germaniumchunk, germaniumchunk]
@@ -754,7 +643,6 @@ glass:
     ExplosionResilience: 2
 
   Recipes:
-    # 玻璃
     smelt_glass:
       RequiredHeatLevel: 1
       Ingredients:
@@ -810,7 +698,6 @@ framed_glass:
     ExplosionResilience: 2
 
   Recipes:
-    # 玻璃框
     craft_framed_glass:
       Ingredients:
         - [stick, glass, stick]
@@ -867,7 +754,6 @@ window:
     ExplosionResilience: 2
 
   Recipes:
-    # 窗户
     craft_window:
       Ingredients:
         - [null, stick]
@@ -927,7 +813,6 @@ dirt_stairs:
     ExplosionResilience: 25
 
   Recipes:
-    # 泥土楼梯
     craft_dirt_stairs:
       ResultCount: 6
       Ingredients:
@@ -992,7 +877,6 @@ wooden_stairs:
     ExplosionResilience: 5
 
   Recipes:
-    # 木楼梯
     craft_wooden_stairs:
       ResultCount: 6
       Ingredients:
@@ -1051,7 +935,6 @@ stone_stairs:
     ExplosionResilience: 40
 
   Recipes:
-    # 石楼梯
     craft_stone_stairs:
       ResultCount: 6
       Ingredients:
@@ -1110,7 +993,6 @@ cobblestone_stairs:
     ExplosionResilience: 40
 
   Recipes:
-    # 圆石楼梯
     craft_cobblestone_stairs:
       ResultCount: 6
       Ingredients:
@@ -1169,7 +1051,6 @@ stone_brick_stairs:
     ExplosionResilience: 40
 
   Recipes:
-    # 石砖楼梯
     craft_stone_brick_stairs:
       ResultCount: 6
       Ingredients:
@@ -1228,7 +1109,6 @@ brick_stairs:
     ExplosionResilience: 40
 
   Recipes:
-    # 红砖楼梯
     craft_brick_stairs:
       ResultCount: 3
       Ingredients:
@@ -1287,7 +1167,6 @@ sandstone_stairs:
     ExplosionResilience: 30
 
   Recipes:
-    # 砂岩楼梯
     craft_sandstone_stairs:
       ResultCount: 6
       Ingredients:
@@ -1347,7 +1226,6 @@ marble_stairs:
     ExplosionResilience: 5
 
   Recipes:
-    # 大理石楼梯
     craft_marble_stairs:
       ResultCount: 6
       Ingredients:
@@ -1406,7 +1284,6 @@ basalt_stairs:
     ExplosionResilience: 40
 
   Recipes:
-    # 玄武岩楼梯
     craft_basalt_stairs:
       ResultCount: 6
       Ingredients:
@@ -1466,7 +1343,6 @@ dirt_slab:
     ExplosionResilience: 25
 
   Recipes:
-    # 泥土台阶
     craft_dirt_slab:
       ResultCount: 6
       Ingredients:
@@ -1532,7 +1408,6 @@ wooden_slab:
     ExplosionResilience: 5
 
   Recipes:
-    # 木台阶
     craft_wooden_slab:
       ResultCount: 6
       Ingredients:
@@ -1589,7 +1464,6 @@ stone_slab:
     ExplosionResilience: 40
 
   Recipes:
-    # 石台阶
     craft_stone_slab:
       ResultCount: 6
       Ingredients:
@@ -1646,7 +1520,6 @@ cobblestone_slab:
     ExplosionResilience: 40
 
   Recipes:
-    # 圆石台阶
     craft_cobblestone_slab:
       ResultCount: 6
       Ingredients:
@@ -1703,7 +1576,6 @@ stone_brick_slab:
     ExplosionResilience: 40
 
   Recipes:
-    # 石砖台阶
     craft_stone_brick_slab:
       ResultCount: 6
       Ingredients:
@@ -1760,7 +1632,6 @@ brick_slab:
     ExplosionResilience: 40
 
   Recipes:
-    # 红砖台阶
     craft_brick_slab:
       ResultCount: 3
       Ingredients:
@@ -1817,7 +1688,6 @@ sandstone_slab:
     ExplosionResilience: 30
 
   Recipes:
-    # 砂岩台阶
     craft_sandstone_slab:
       ResultCount: 6
       Ingredients:
@@ -1875,7 +1745,6 @@ marble_slab:
     ExplosionResilience: 5
 
   Recipes:
-    # 大理石台阶
     craft_marble_slab:
       ResultCount: 6
       Ingredients:
@@ -1932,7 +1801,6 @@ basalt_slab:
     ExplosionResilience: 40
 
   Recipes:
-    # 玄武岩台阶
     craft_basalt_slab:
       ResultCount: 6
       Ingredients:

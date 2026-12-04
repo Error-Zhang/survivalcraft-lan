@@ -6,65 +6,93 @@
 
 实体文件只保留实体名称注释。字段说明、类型和默认值集中在下面的完整示例与字段参考。
 
-`Inherit` 继承另一个实体的掉落、食物属性和组件覆盖。颜色变体通常只填写贴图和显示名。
+`Inherit` 继承另一个实体的掉落和食物属性。组件覆盖沿用 `Database.xml` 的实体与组件继承关系。颜色变体通常只填写贴图和显示名。
 
 ## 显示配置
 
-显示配置按分类组织。小类开头写 10、20、30 等排序锚点，后续条目省略数字时按前后锚点自动编号。
+大类使用英文键，上方写一行中文注释。小类上方写一行中文说明，首项写 10、20、30 等递增锚点，其余条目用 `_` 按声明顺序排列在两个锚点之间。
 
 ```yaml
 Display:
+  # 陆地动物
   Land Animals:
     # 奶牛系列
     Cow: 10
-    Cow_Black:
-    Cow_Brown:
-  Water Animals:
-    # 鱼类系列
-    Fish: 10
-    Barracuda:
+    Cow_Black: _
+    Cow_Brown: _
+    # 骆驼系列
+    Camel: 20
+    Camel_Saddled: _
+  # 玩家与特殊实体
+  Players and Special:
+    # 玩家系列
+    Player: 10
+    FemalePlayer: _
+    MalePlayer: _
+    # 船只
+    Boat: 20
+    IntroShip: _
 ```
 
 ## 完整实体示例
 
 ```yaml
 Creatures:
-  # 棕奶牛
+  # 奶牛
   Cow:
+    # 父资源的实体模板名。省略的掉落和食物属性从父资源读取。
     Inherit: LandAnimal
+    # 普通死亡时的掉落列表。
     Loot:
+      # 方块资源 ID，见 Blocks 目录。
       - Block: raw_meat
+        # 数量下限，默认 1。
         MinCount: 2
+        # 数量上限，默认 1。
         MaxCount: 4
+        # 掉落概率，范围 0 到 1，默认 1。
         Probability: 1
+        # 方块状态数据，默认 0。
         Data: 0
+    # 着火死亡时的掉落，使用与 Loot 相同的字段。
     LootOnFire:
       - Block: cooked_meat
         MinCount: 2
         MaxCount: 4
+    # 主动进食的食物类型和权重，省略的类型默认 0。
     FoodFactors:
+      # 草类食物权重。其他键使用 FoodType 枚举名。
       Grass: 1
+    # 按数据库的组件名覆盖参数。
     Components:
       Body:
+        # 碰撞盒大小，按 X、Y、Z 顺序填写。
         BoxSize: [1.3, 1.4, 1.3]
+        # 实体质量。
         Mass: 350
       Locomotion:
+        # 行走速度。
         WalkSpeed: 4.5
       CreatureSounds:
+        # 闲置时播放的音效资源。
         IdleSound: 'Audio/Creatures/CowIdle'
       FourLeggedModel:
+        # 四足动物模型的资源路径。
         ModelName: 'Models/Cow'
   # 黑奶牛
   Cow_Black:
+    # 复用奶牛的掉落和食物属性。
     Inherit: Cow
     Components:
       Creature:
+        # 黑奶牛的本地化名称。
         DisplayName: '[DisplayName:10]'
       FourLeggedModel:
+        # 黑奶牛使用的贴图。
         TextureOverride: 'Textures/Creatures/Cow_Black'
 ```
 
-`Loot` 和 `LootOnFire` 的 `Block` 使用方块资源 ID。`MinCount`、`MaxCount`、`Probability` 和 `Data` 的默认值分别是 1、1、1 和 0。`FoodFactors` 使用 `FoodType` 枚举名。空值和默认值直接省略。
+默认值直接省略。需要清除父资源的列表或映射时，显式填写 `[]` 或 `{}`。
 
 ## Components 字段参考
 

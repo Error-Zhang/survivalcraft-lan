@@ -1,215 +1,114 @@
-# 文件名前三位数字决定分类顺序，连字符后的名称是默认分类。其他省略字段沿用类默认值。
 # 木棍棒
 wooden_club:
-  # 游戏里负责此方块行为的 C# 类名。
   ClassName: WoodenClubBlock
 
-  # 物品栏显示与分类。
   Catalog:
-    # 默认显示名，留空时由方块类和语言资源决定。
     DefaultDisplayName: ''
-    # 在创造模式物品栏中的排序值。
-    # 创造模式默认物品的方块数据值。
     DefaultCreativeData: 0
 
-  # 贴图、图标、手持姿态与声音。
   Appearance:
     PartTextures:
       Head: wooden_ladder_tile
-    # 默认贴图 ID，省略时沿用方块类的默认值。
     Texture: stone_axe_tile
-    # 是否按透明方块处理。
     IsTransparent: false
-    # 相邻位置是同类方块时是否仍生成接触面。
     GenerateFacesForSameNeighbors: false
-    # 破坏此方块时的碎屑粒子缩放倍数。
     DestructionDebrisScale: 1
-    # 图标中方块模型的位置偏移，顺序为 X、Y、Z。
     DefaultIconBlockOffset: [0, 0, 0]
-    # 物品图标观察位置的偏移，顺序为 X、Y、Z。
     DefaultIconViewOffset: [-1, 0.5, 0]
-    # 物品图标的显示缩放倍数。
     DefaultIconViewScale: 0.85
-    # 第一人称手持模型的缩放倍数。
     FirstPersonScale: 0.4
-    # 第一人称手持模型的位置偏移。
     FirstPersonOffset: [0.5, -0.4, -0.6]
-    # 第一人称手持模型的旋转角度。
     FirstPersonRotation: [0, 40, 0]
-    # 角色手部模型中的物品缩放倍数。
     InHandScale: 0.4
-    # 角色手部模型中的物品位置偏移。
     InHandOffset: [0, 0.25, 0]
-    # 角色手部模型中的物品旋转角度。
     InHandRotation: [0, 0, 0]
-    # 用于匹配声音的材质名称。
     DefaultSoundMaterialName: ''
 
-  # 方块行为、放置和交互。
   Interaction:
-    # 此方块附带的行为子系统名称列表。
     Behaviors: ''
-    # 是否可以作为方块放置到世界中。
     IsPlaceable: false
-    # 放置方块时的射线是否可以穿过。
     IsPlacementTransparent: true
-    # 默认是否可以交互。
     DefaultIsInteractive: false
-    # 是否支持在游戏中编辑方块数据。
     IsEditable: false
-    # 是否可被拾取逻辑直接收集。
     IsGatherable: false
-    # 在此方块上睡觉的适宜度。
     SleepSuitability: 0
 
-  # 碰撞、流体和运动。
   Physics:
-    # 是否参与实体碰撞。
     IsCollidable: false
-    # 碰撞时是否需要触发方块行为。
     HasCollisionBehavior: false
-    # 实体卡在该方块内时是否具有致死效果。
     KillsWhenStuck: false
-    # 是否阻挡流体流动。
     IsFluidBlocker: false
-    # 方块的摩擦系数。
     FrictionFactor: 1
-    # 方块密度，用于相关物理计算。
     Density: 3
-    # 是否阻止角色遇到此方块时自动跳跃。
     NoAutoJump: false
-    # 是否禁用越过此方块时的平滑抬升。
     NoSmoothRise: false
 
-  # 光照、发光与阴影。
   Lighting:
-    # 方块投射阴影的强度。
     DefaultShadowStrength: 15
-    # 光通过该方块时的额外衰减。
     LightAttenuation: 0
-    # 方块默认发出的光照等级。
     DefaultEmittedLightAmount: 0
-    # 方块对地表物体阴影的强度系数。
     ObjectShadowStrength: 0
 
-  # 挖掘方式、工具要求和掉落。
   Mining:
-    # 挖掘射线是否可以穿过。
     IsDiggingTransparent: false
-    # 挖掘方法，决定使用铲掘、采石或砍伐等工具能力。
     DigMethod: ''
-    # 方块的挖掘抗性。数值越高通常越难挖。
     DigResilience: ''
-    # 获得掉落所需的最低工具等级。
     RequiredToolLevel: ''
 
-  # 合成标识、堆叠和复制。
   Item:
-    # 合成配方匹配此方块时使用的名称。
     CraftingId: woodenclub
-    # 一个物品格内的最大堆叠数量。
     MaxStacking: 1
-    # 是否禁止通过复制方块功能获得。
     IsNonDuplicable: false
 
-  # 工具能力和耐久。
   Tool:
-    # 作为工具铲掘时的效率。
     ShovelPower: 1
-    # 作为工具采石时的效率。
     QuarryPower: 1
-    # 作为工具砍伐时的效率。
     HackPower: 1
-    # 用作工具时提供的工具等级。
     ToolLevel: 1
-    # 使用该物品所需的玩家等级。
     PlayerLevelRequired: ''
-    # 物品的最大耐久。-1 表示无耐久限制。
     Durability: 30
 
-  # 近战和投射物属性。
   Combat:
-    # 用作近战武器时的默认攻击力。
     DefaultMeleePower: 3
-    # 用作近战武器时的默认命中概率。
     DefaultMeleeHitProbability: 0.7
-    # 用作投射物时的默认攻击力。
     DefaultProjectilePower: 1
-    # 物品抵抗投射碰撞损坏的能力。
     ProjectileResilience: ''
-    # 手持此物品时是否可以瞄准。
     IsAimable: false
-    # 用作投射物时是否可以插在命中的表面上。
     IsStickable: false
-    # 投射物模型是否朝向飞行方向。
     AlignToVelocity: false
-    # 用作投射物时的速度参数。
     ProjectileSpeed: 0
-    # 投射物飞行速度的阻尼系数。
     ProjectileDamping: ''
-    # 投射物尖端相对模型原点的偏移。
     ProjectileTipOffset: 0
-    # 投射物命中时是否解体。
     DisintegratesOnHit: false
-    # 投射物插入命中表面的概率。
     ProjectileStickProbability: 0
 
-  # 热量、燃料和燃烧。
   Fire:
-    # 用作燃料时的热量等级。
     FuelHeatLevel: 0
-    # 用作燃料时的燃烧持续时间。
     FuelFireDuration: 0
-    # 方块提供的默认热量。
     DefaultHeat: ''
-    # 方块着火后的持续时间。
     FireDuration: 0
 
-  # 抗爆、爆炸和爆炸掉落。
   Explosion:
-    # 方块抵抗爆炸破坏的能力。
     ExplosionResilience: ''
-    # 物品爆炸时的默认压力。
     DefaultExplosionPressure: ''
-    # 物品爆炸时是否会引燃周围。
     DefaultExplosionIncendiary: ''
-    # 爆炸破坏该方块时是否优先保留掉落物。
     ExplosionKeepsPickables: ''
 
-  # 食物类别、营养和腐坏。
   Food:
-    # 作为食物时的默认营养值。
     DefaultNutritionalValue: ''
-    # 食用后引起生病的默认概率。
     DefaultSicknessProbability: ''
-    # 食物类别。
     FoodType: ''
-    # 开始腐坏所需的时间间隔。
     DefaultRotPeriod: ''
 
   Recipes:
-    # 木棍棒
     craft_wooden_club:
-      # 产物的数据值，省略时使用方块的基本状态。
-      # ResultData: 0
-      # 单次产出数量，默认 1。
       ResultCount: 1
-      # 最低热量要求，默认 0。
       RequiredHeatLevel: 0
-      # 最低玩家等级，省略时使用 1。
-      # RequiredPlayerLevel: 1
-      # 配方描述，默认使用方块的第 0 条本地化描述。
       Description: '[0]'
-      # 返还物品的 C# 方块类名，可附加数据值。
-      # Remains: EmptyBucketBlock
-      # 返还物品数量，默认 1。
-      # RemainsCount: 1
-      # 每行表示一排原料格，空格写 null。
       Ingredients:
         - [planks]
         - [planks]
         - [stick]
-      # 旧配方的分组、顺序和符号，供 .cr 补丁匹配。
       Legacy:
         Order: '130-Weapons/020'
         Symbols: ba
@@ -259,7 +158,6 @@ stone_club:
     ProjectileSpeed: 0
 
   Recipes:
-    # 狼牙棒
     craft_stone_club_from_cobblestone:
       Ingredients:
         - [cobblestone]
@@ -268,7 +166,6 @@ stone_club:
       Legacy:
         Order: '130-Weapons/030'
         Symbols: ba
-    # 狼牙棒
     craft_stone_club_from_stonechunk:
       Ingredients:
         - [stonechunk]
@@ -330,7 +227,6 @@ wooden_spear:
     ProjectileTipOffset: 0.3
 
   Recipes:
-    # 木矛
     craft_wooden_spear:
       Ingredients:
         - [null, planks]
@@ -392,7 +288,6 @@ stone_spear:
     ProjectileTipOffset: 0.3
 
   Recipes:
-    # 石矛
     craft_stone_spear_from_cobblestone:
       Ingredients:
         - [null, cobblestone]
@@ -401,7 +296,6 @@ stone_spear:
       Legacy:
         Order: '130-Weapons/050'
         Symbols: ba
-    # 石矛
     craft_stone_spear_from_stonechunk:
       Ingredients:
         - [null, stonechunk]
@@ -463,7 +357,6 @@ copper_spear:
     ProjectileTipOffset: 0.3
 
   Recipes:
-    # 铜矛
     craft_copper_spear:
       RequiredPlayerLevel: 2
       Ingredients:
@@ -526,7 +419,6 @@ iron_spear:
     ProjectileTipOffset: 0.3
 
   Recipes:
-    # 铁矛
     craft_iron_spear:
       RequiredPlayerLevel: 3
       Ingredients:
@@ -589,7 +481,6 @@ diamond_spear:
     ProjectileTipOffset: 0.3
 
   Recipes:
-    # 钻石矛
     craft_diamond_spear:
       RequiredPlayerLevel: 4
       Ingredients:
@@ -644,7 +535,6 @@ copper_machete:
     ProjectileSpeed: 0
 
   Recipes:
-    # 铜刀
     craft_copper_machete:
       RequiredPlayerLevel: 2
       Ingredients:
@@ -700,7 +590,6 @@ iron_machete:
     ProjectileSpeed: 0
 
   Recipes:
-    # 铁刀
     craft_iron_machete:
       RequiredPlayerLevel: 3
       Ingredients:
@@ -756,7 +645,6 @@ diamond_machete:
     ProjectileSpeed: 0
 
   Recipes:
-    # 钻石刀
     craft_diamond_machete:
       RequiredPlayerLevel: 4
       Ingredients:
@@ -811,7 +699,6 @@ bow:
     ProjectileSpeed: 0
 
   Recipes:
-    # 弓
     craft_bow:
       Ingredients:
         - [null, stick, string]
@@ -865,7 +752,6 @@ crossbow:
     ProjectileSpeed: 0
 
   Recipes:
-    # 弩
     craft_crossbow:
       RequiredPlayerLevel: 3
       Ingredients:
@@ -920,7 +806,6 @@ musket:
     ProjectileSpeed: 0
 
   Recipes:
-    # 火枪
     craft_musket:
       RequiredPlayerLevel: 3
       Ingredients:
@@ -1019,7 +904,6 @@ arrow:
     ProjectileTipOffset: 0.3
 
   Recipes:
-    # 箭
     craft_arrow_0:
       ResultData: 0
       ResultCount: 4
@@ -1029,7 +913,6 @@ arrow:
       Legacy:
         Order: '130-Weapons/160'
         Symbols: bc
-    # 箭
     craft_arrow_1:
       ResultData: 1
       ResultCount: 4
@@ -1039,7 +922,6 @@ arrow:
         - [feather]
       Legacy:
         Order: '130-Weapons/170'
-    # 箭
     craft_arrow_2:
       ResultData: 2
       ResultCount: 4
@@ -1050,7 +932,6 @@ arrow:
         - [feather]
       Legacy:
         Order: '130-Weapons/180'
-    # 箭
     craft_arrow_3:
       ResultData: 3
       RequiredPlayerLevel: 4
@@ -1059,7 +940,6 @@ arrow:
         - ['arrow:2']
       Legacy:
         Order: '130-Weapons/190'
-    # 箭
     craft_arrow_4:
       ResultData: 4
       Ingredients:
@@ -1067,7 +947,6 @@ arrow:
         - ['arrow:0']
       Legacy:
         Order: '130-Weapons/200'
-    # 箭
     craft_arrow_5:
       ResultData: 5
       ResultCount: 2
@@ -1077,7 +956,6 @@ arrow:
         - [feather]
       Legacy:
         Order: '130-Weapons/210'
-    # 箭
     craft_arrow_6:
       ResultData: 6
       RequiredPlayerLevel: 4
@@ -1086,7 +964,6 @@ arrow:
         - ['arrow:5']
       Legacy:
         Order: '130-Weapons/220'
-    # 箭
     craft_arrow_7:
       ResultData: 7
       RequiredPlayerLevel: 3
@@ -1095,7 +972,6 @@ arrow:
         - ['arrow:5']
       Legacy:
         Order: '130-Weapons/230'
-    # 箭
     craft_arrow_8:
       ResultData: 8
       ResultCount: 4
@@ -1154,7 +1030,6 @@ bullet:
     ProjectileDamping: 0.95
 
   Recipes:
-    # 子弹
     craft_bullet_0:
       ResultData: 0
       ResultCount: 8
@@ -1163,7 +1038,6 @@ bullet:
         - [rod]
       Legacy:
         Order: '130-Weapons/250'
-    # 子弹
     craft_bullet_1_from_bullet_0:
       ResultData: 1
       ResultCount: 4
@@ -1173,7 +1047,6 @@ bullet:
         - ['bullet:0', 'bullet:0']
       Legacy:
         Order: '130-Weapons/260'
-    # 子弹
     craft_bullet_1_from_bullet_2:
       ResultData: 1
       RequiredPlayerLevel: 3
@@ -1183,7 +1056,6 @@ bullet:
         - ['bullet:2', 'bullet:2']
       Legacy:
         Order: '130-Weapons/270'
-    # 子弹
     craft_bullet_2:
       ResultData: 2
       ResultCount: 4
@@ -1236,7 +1108,6 @@ bomb:
     DefaultExplosionPressure: 60
 
   Recipes:
-    # 炸弹
     craft_bomb:
       ResultCount: 6
       RequiredPlayerLevel: 3
@@ -1292,7 +1163,6 @@ incendiary_bomb:
     DefaultExplosionIncendiary: true
 
   Recipes:
-    # 燃烧弹
     craft_incendiary_bomb:
       RequiredPlayerLevel: 3
       Ingredients:
