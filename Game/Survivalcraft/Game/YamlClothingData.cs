@@ -21,7 +21,7 @@ namespace Game {
             ["ImpactSoundsFolder"] = ""
         };
 
-        public static XElement Load(IReadOnlyDictionary<string, string> files) {
+        public static XElement Load(IReadOnlyDictionary<string, string> files, out Dictionary<string, int> resourceIndices) {
             if (!files.TryGetValue(DisplayFile, out string displayContent) || !files.TryGetValue(BaseFile, out string baseContent)) {
                 throw new InvalidDataException($"Clothes: expected '{DisplayFile}' and '{BaseFile}'.");
             }
@@ -37,7 +37,7 @@ namespace Game {
                 profiles.Add(name, ReadFields(fields, $"{baseLocation}/Profiles/{name}", true));
             }
 
-            HashSet<string> ids = new(StringComparer.Ordinal);
+            resourceIndices = new(StringComparer.Ordinal);
             HashSet<string> indexes = new(StringComparer.Ordinal);
             List<(int Position, XElement Element)> entries = [];
             foreach ((string file, string content) in files) {
@@ -48,14 +48,14 @@ namespace Game {
                 foreach ((YamlNode idNode, YamlNode entryNode) in ReadDocument(content, source).Children) {
                     string id = NonEmpty(idNode, source);
                     string location = $"{source}/{id}";
-                    if (!ids.Add(id)) {
-                        throw new InvalidDataException($"{location}: duplicate clothing ID '{id}'.");
-                    }
                     if (!display.TryGet(id, out YamlResourceDisplay.Entry displayEntry)) {
                         throw new InvalidDataException($"{location}: missing from '{DisplayFile}'.");
                     }
                     Dictionary<string, string> fields = ReadFields(entryNode, location, false);
                     string index = Require(fields, "Index", location);
+                    if (!resourceIndices.TryAdd(id, int.Parse(index, CultureInfo.InvariantCulture))) {
+                        throw new InvalidDataException($"{location}: duplicate clothing ID '{id}'.");
+                    }
                     if (!indexes.Add(index)) {
                         throw new InvalidDataException($"{location}: duplicate clothing Index {index}.");
                     }

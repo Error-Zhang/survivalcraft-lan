@@ -1,0 +1,68 @@
+Outfits:
+  Male:
+    # 男性默认套装
+    Default:
+      Head: { old_hat: _ }
+      Torso: { old_tank_top: _, old_shirt: 9 }
+      Legs: { old_pants: 12 }
+      Feet: { cotton_socks: 6, leather_sandals: _ }
+
+    # 男性套装二
+    Skin2:
+      BuiltInSkinContains: '2'
+      Torso: { cotton_shirt: _, leather_jerkin: _ }
+      Legs: { cotton_long_johns: 8 }
+      Feet: { cotton_socks: 6, leather_sandals: _ }
+
+    # 男性套装三
+    Skin3:
+      BuiltInSkinContains: '3'
+      Head: { old_hat: _ }
+      Torso: { old_tank_top: 5 }
+      Legs: { old_pants: 15 }
+      Feet: { cotton_socks: 6, leather_boots: _ }
+
+    # 男性套装四
+    Skin4:
+      BuiltInSkinContains: '4'
+      Head: { leather_cowboy_hat: _ }
+      Torso: { cotton_tank_top: 14 }
+      Legs: { old_pants: _ }
+      Feet: { cotton_socks: 6, leather_boots: _ }
+
+  Female:
+    # 女性默认套装
+    Default:
+      Head: { cotton_fedora: 12 }
+      Torso: { old_tank_top: 3, old_shirt: 3 }
+      Legs: { old_pants: 12 }
+      Feet: { cotton_socks: 6, leather_sandals: _ }
+
+    # 女性套装二
+    Skin2:
+      BuiltInSkinContains: '2'
+      Torso: { old_tank_top: 2 }
+      Legs: { cotton_pants: 14 }
+      Feet: { cotton_socks: 6, cavalry_boots: _ }
+
+    # 女性套装三
+    Skin3:
+      BuiltInSkinContains: '3'
+      Head: { leather_cowboy_hat: _ }
+      Torso: { cotton_shirt: 7, leather_jerkin: _ }
+      Legs: { cotton_shorts: 15 }
+      Feet: { leather_sandals: _ }
+
+    # 女性套装四
+    Skin4:
+      BuiltInSkinContains: '4'
+      Head: { cotton_fedora: 7 }
+      Torso: { cotton_t_shirt: 6 }
+      Legs: { cotton_long_johns: 7 }
+      Feet: { cotton_socks: 6, leather_boots: _ }
+
+Inventory:
+  # 熟鱼
+  1:
+    Block: cooked_fish
+    GameModes: [Creative, Harmless, Survival]

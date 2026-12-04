@@ -8,6 +8,7 @@ namespace Game {
         public static int Index = 203;
 
         public Dictionary<int, ClothingData> m_clothingData = [];
+        internal IReadOnlyDictionary<string, int> ResourceIndices { get; set; } = new Dictionary<string, int>(StringComparer.Ordinal);
 
         public BlockMesh m_innerMesh;
 

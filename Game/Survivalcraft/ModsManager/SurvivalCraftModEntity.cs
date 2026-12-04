@@ -221,11 +221,6 @@ namespace Game {
 
         public override void LoadClo(ClothingBlock block, ref XElement xElement) {
             LoadingScreen.Info($"[{modInfo?.Name}] {LanguageControl.Get(fName, "4")}");
-            if (ContentManager.ContainsKey("Clothes.xml")) {
-                xElement = new XElement(ContentManager.Get<XElement>("Clothes"));
-                ContentManager.Dispose("Clothes");
-                return;
-            }
             const string prefix = "Assets/Clothes/";
             const string extension = ".yml";
             Dictionary<string, string> files = new(StringComparer.Ordinal);
@@ -234,7 +229,20 @@ namespace Game {
                 string name = path[prefix.Length..];
                 files.Add(name, ContentManager.Get<string>("Clothes/" + name[..^extension.Length], extension));
             }
-            xElement = YamlClothingData.Load(files);
+            bool hasXmlOverride = ContentManager.ContainsKey("Clothes.xml");
+            XElement builtIn = null;
+            if (files.Count > 0 || !hasXmlOverride) {
+                builtIn = YamlClothingData.Load(files, out Dictionary<string, int> resourceIndices);
+                if (block != null) {
+                    block.ResourceIndices = resourceIndices;
+                }
+            }
+            if (hasXmlOverride) {
+                xElement = new XElement(ContentManager.Get<XElement>("Clothes"));
+                ContentManager.Dispose("Clothes");
+                return;
+            }
+            xElement = builtIn;
         }
 
         public override void SaveSettings(XElement xElement) { }
