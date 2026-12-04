@@ -9,7 +9,6 @@ wire:
     # 默认显示名，留空时由方块类和语言资源决定。
     DefaultDisplayName: ''
     # 在创造模式物品栏中的排序值。
-    DisplayOrder: 233
     # 创造模式默认物品的方块数据值。
     DefaultCreativeData: 0
 
@@ -221,7 +220,6 @@ not_gate:
   ClassName: NotGateBlock
 
   Catalog:
-    DisplayOrder: 234
 
   Appearance:
     Texture: semiconductor_tile
@@ -283,7 +281,6 @@ and_gate:
   ClassName: AndGateBlock
 
   Catalog:
-    DisplayOrder: 235
 
   Appearance:
     Texture: semiconductor_tile
@@ -345,7 +342,6 @@ or_gate:
   ClassName: OrGateBlock
 
   Catalog:
-    DisplayOrder: 236
 
   Appearance:
     Texture: semiconductor_tile
@@ -407,7 +403,6 @@ xor_gate:
   ClassName: XorGateBlock
 
   Catalog:
-    DisplayOrder: 237
 
   Appearance:
     Texture: semiconductor_tile
@@ -469,7 +464,6 @@ nand_gate:
   ClassName: NandGateBlock
 
   Catalog:
-    DisplayOrder: 238
 
   Appearance:
     Texture: semiconductor_tile
@@ -531,7 +525,6 @@ nor_gate:
   ClassName: NorGateBlock
 
   Catalog:
-    DisplayOrder: 239
 
   Appearance:
     Texture: semiconductor_tile
@@ -593,7 +586,6 @@ delay_gate:
   ClassName: DelayGateBlock
 
   Catalog:
-    DisplayOrder: 240
 
   Appearance:
     Texture: semiconductor_tile
@@ -655,7 +647,6 @@ adjustable_delay_gate:
   ClassName: AdjustableDelayGateBlock
 
   Catalog:
-    DisplayOrder: 241
 
   Appearance:
     Texture: semiconductor_tile
@@ -719,7 +710,6 @@ sr_latch:
   ClassName: SRLatchBlock
 
   Catalog:
-    DisplayOrder: 242
 
   Appearance:
     Texture: semiconductor_tile
@@ -781,7 +771,6 @@ counter:
   ClassName: CounterBlock
 
   Catalog:
-    DisplayOrder: 243
 
   Appearance:
     Texture: semiconductor_tile
@@ -842,7 +831,6 @@ memory_bank:
   ClassName: MemoryBankBlock
 
   Catalog:
-    DisplayOrder: 244
 
   Appearance:
     Texture: semiconductor_tile
@@ -906,7 +894,6 @@ truth_table_circuit:
   ClassName: TruthTableCircuitBlock
 
   Catalog:
-    DisplayOrder: 245
 
   Appearance:
     Texture: semiconductor_tile
@@ -969,7 +956,6 @@ real_time_clock:
   ClassName: RealTimeClockBlock
 
   Catalog:
-    DisplayOrder: 246
 
   Appearance:
     Texture: semiconductor_tile
@@ -1032,7 +1018,6 @@ random_generator:
   ClassName: RandomGeneratorBlock
 
   Catalog:
-    DisplayOrder: 247
 
   Appearance:
     Texture: semiconductor_tile
@@ -1094,7 +1079,6 @@ digital_to_analog_converter:
   ClassName: DigitalToAnalogConverterBlock
 
   Catalog:
-    DisplayOrder: 248
 
   Appearance:
     Texture: semiconductor_tile
@@ -1155,7 +1139,6 @@ analog_to_digital_converter:
   ClassName: AnalogToDigitalConverterBlock
 
   Catalog:
-    DisplayOrder: 249
 
   Appearance:
     Texture: semiconductor_tile
@@ -1216,7 +1199,6 @@ sound_generator:
   ClassName: SoundGeneratorBlock
 
   Catalog:
-    DisplayOrder: 250
 
   Appearance:
     Texture: semiconductor_tile
@@ -1278,7 +1260,6 @@ battery:
   ClassName: BatteryBlock
 
   Catalog:
-    DisplayOrder: 251
 
   Appearance:
     Texture: semiconductor_tile
@@ -1339,7 +1320,6 @@ lightbulb:
   ClassName: LightbulbBlock
 
   Catalog:
-    DisplayOrder: 252
 
   Appearance:
     PartTextures:
@@ -1408,7 +1388,6 @@ switch:
   ClassName: SwitchBlock
 
   Catalog:
-    DisplayOrder: 253
 
   Appearance:
     Texture: semiconductor_tile
@@ -1471,7 +1450,6 @@ button:
   ClassName: ButtonBlock
 
   Catalog:
-    DisplayOrder: 254
 
   Appearance:
     Texture: semiconductor_tile
@@ -1533,7 +1511,6 @@ pressure_plate:
   ClassName: PressurePlateBlock
 
   Catalog:
-    DisplayOrder: 255
 
   Appearance:
     Variants:
@@ -1609,7 +1586,6 @@ motion_detector:
   ClassName: MotionDetectorBlock
 
   Catalog:
-    DisplayOrder: 256
 
   Appearance:
     Texture: semiconductor_tile
@@ -1669,7 +1645,6 @@ piston:
   ClassName: PistonBlock
 
   Catalog:
-    DisplayOrder: 257
 
   Appearance:
     PartTextures:
@@ -1757,7 +1732,6 @@ piston_head:
   ClassName: PistonHeadBlock
 
   Catalog:
-    DisplayOrder: 258
     DefaultCreativeData: -1
 
   Appearance:
@@ -1811,7 +1785,6 @@ wire_through_planks:
   ClassName: WireThroughPlanksBlock
 
   Catalog:
-    DisplayOrder: 259
 
   Appearance:
     FaceTextures:
@@ -1878,7 +1851,6 @@ wire_through_stone:
   ClassName: WireThroughStoneBlock
 
   Catalog:
-    DisplayOrder: 260
 
   Appearance:
     FaceTextures:
@@ -1936,7 +1908,6 @@ wire_through_bricks:
   ClassName: WireThroughBricksBlock
 
   Catalog:
-    DisplayOrder: 261
 
   Appearance:
     FaceTextures:
@@ -1994,7 +1965,6 @@ wire_through_semiconductor:
   ClassName: WireThroughSemiconductorBlock
 
   Catalog:
-    DisplayOrder: 262
 
   Appearance:
     FaceTextures:
@@ -2052,7 +2022,6 @@ wire_through_cobblestone:
   ClassName: WireThroughCobblestoneBlock
 
   Catalog:
-    DisplayOrder: 263
 
   Appearance:
     FaceTextures:
@@ -2110,7 +2079,6 @@ led:
   ClassName: LedBlock
 
   Catalog:
-    DisplayOrder: 264
 
   Appearance:
     Texture: semiconductor_tile
@@ -2159,7 +2127,6 @@ four_led:
   ClassName: FourLedBlock
 
   Catalog:
-    DisplayOrder: 265
 
   Appearance:
     Texture: semiconductor_tile
@@ -2208,7 +2175,6 @@ seven_segment_display:
   ClassName: SevenSegmentDisplayBlock
 
   Catalog:
-    DisplayOrder: 266
 
   Appearance:
     Texture: semiconductor_tile
@@ -2257,7 +2223,6 @@ multicolored_led:
   ClassName: MulticoloredLedBlock
 
   Catalog:
-    DisplayOrder: 267
 
   Appearance:
     Texture: semiconductor_tile
@@ -2306,7 +2271,6 @@ one_led:
   ClassName: OneLedBlock
 
   Catalog:
-    DisplayOrder: 268
 
   Appearance:
     Texture: semiconductor_tile
@@ -2355,7 +2319,6 @@ photodiode:
   ClassName: PhotodiodeBlock
 
   Catalog:
-    DisplayOrder: 269
 
   Appearance:
     Texture: semiconductor_tile
@@ -2414,7 +2377,6 @@ target:
   ClassName: TargetBlock
 
   Catalog:
-    DisplayOrder: 270
 
   Appearance:
     Texture: target_tile
@@ -2476,7 +2438,6 @@ detonator:
   ClassName: DetonatorBlock
 
   Catalog:
-    DisplayOrder: 271
 
   Appearance:
     Texture: detonator_tile

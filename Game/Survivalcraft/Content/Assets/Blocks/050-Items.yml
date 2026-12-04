@@ -9,7 +9,6 @@ brick:
     # 默认显示名，留空时由方块类和语言资源决定。
     DefaultDisplayName: ''
     # 在创造模式物品栏中的排序值。
-    DisplayOrder: 104
     # 创造模式默认物品的方块数据值。
     DefaultCreativeData: 0
 
@@ -238,7 +237,6 @@ snowball:
   ClassName: SnowballBlock
 
   Catalog:
-    DisplayOrder: 105
 
   Appearance:
     Texture: snow_tile
@@ -277,7 +275,6 @@ wooden_door:
   ClassName: WoodenDoorBlock
 
   Catalog:
-    DisplayOrder: 106
 
   Appearance:
     Texture: planks_tile
@@ -339,7 +336,6 @@ iron_door:
   ClassName: IronDoorBlock
 
   Catalog:
-    DisplayOrder: 107
 
   Appearance:
     Texture: iron_door_tile
@@ -395,7 +391,6 @@ cell_door:
   ClassName: CellDoorBlock
 
   Catalog:
-    DisplayOrder: 108
 
   Appearance:
     Texture: cell_door_tile
@@ -451,7 +446,6 @@ wooden_trapdoor:
   ClassName: WoodenTrapdoorBlock
 
   Catalog:
-    DisplayOrder: 109
 
   Appearance:
     Texture: wooden_trapdoor_tile
@@ -514,7 +508,6 @@ cell_trapdoor:
   ClassName: CellTrapdoorBlock
 
   Catalog:
-    DisplayOrder: 110
 
   Appearance:
     Texture: cell_trapdoor_tile
@@ -575,7 +568,6 @@ wooden_ladder:
   ClassName: WoodenLadderBlock
 
   Catalog:
-    DisplayOrder: 111
 
   Appearance:
     Texture: wooden_ladder_tile
@@ -634,7 +626,6 @@ iron_ladder:
   ClassName: IronLadderBlock
 
   Catalog:
-    DisplayOrder: 112
 
   Appearance:
     Texture: iron_ladder_tile
@@ -688,7 +679,6 @@ wicker_lamp:
   ClassName: WickerLampBlock
 
   Catalog:
-    DisplayOrder: 113
 
   Appearance:
     FaceTextures:
@@ -752,7 +742,6 @@ torch:
   ClassName: TorchBlock
 
   Catalog:
-    DisplayOrder: 114
 
   Appearance:
     Texture: torch_tile
@@ -811,7 +800,6 @@ stick:
   ClassName: StickBlock
 
   Catalog:
-    DisplayOrder: 115
 
   Appearance:
     Texture: transparent_tile
@@ -866,7 +854,6 @@ iron_ingot:
   ClassName: IronIngotBlock
 
   Catalog:
-    DisplayOrder: 116
 
   Appearance:
     Texture: iron_ingot_tile
@@ -919,7 +906,6 @@ copper_ingot:
   ClassName: CopperIngotBlock
 
   Catalog:
-    DisplayOrder: 117
 
   Appearance:
     Texture: copper_ingot_tile
@@ -972,7 +958,6 @@ rod:
   ClassName: RodBlock
 
   Catalog:
-    DisplayOrder: 118
 
   Appearance:
     Texture: placeholder_tile_227
@@ -1020,7 +1005,6 @@ crafting_table:
   ClassName: CraftingTableBlock
 
   Catalog:
-    DisplayOrder: 119
 
   Appearance:
     Texture: planks_tile
@@ -1084,7 +1068,6 @@ furnace:
   ClassName: FurnaceBlock
 
   Catalog:
-    DisplayOrder: 120
 
   Appearance:
     Texture: cobblestone_tile
@@ -1142,7 +1125,6 @@ lit_furnace:
   ClassName: LitFurnaceBlock
 
   Catalog:
-    DisplayOrder: 121
     DefaultCreativeData: -1
 
   Appearance:
@@ -1196,7 +1178,6 @@ chest:
   ClassName: ChestBlock
 
   Catalog:
-    DisplayOrder: 122
 
   Appearance:
     FaceTextures:
@@ -1266,7 +1247,6 @@ dispenser:
   ClassName: DispenserBlock
 
   Catalog:
-    DisplayOrder: 123
 
   Appearance:
     FaceTextures:
@@ -1333,7 +1313,6 @@ spiked_plank:
   ClassName: SpikedPlankBlock
 
   Catalog:
-    DisplayOrder: 124
 
   Appearance:
     Texture: planks_tile
@@ -1395,7 +1374,6 @@ grass_trap:
   ClassName: GrassTrapBlock
 
   Catalog:
-    DisplayOrder: 125
 
   Appearance:
     Texture: grass_trap_tile
@@ -1456,7 +1434,6 @@ wooden_fence:
   ClassName: WoodenFenceBlock
 
   Catalog:
-    DisplayOrder: 126
 
   Appearance:
     Variants:
@@ -1522,7 +1499,6 @@ wooden_fence_gate:
   ClassName: WoodenFenceGateBlock
 
   Catalog:
-    DisplayOrder: 127
 
   Appearance:
     Variants:
@@ -1589,7 +1565,6 @@ iron_fence:
   ClassName: IronFenceBlock
 
   Catalog:
-    DisplayOrder: 128
 
   Appearance:
     Variants:
@@ -1653,7 +1628,6 @@ iron_fence_gate:
   ClassName: IronFenceGateBlock
 
   Catalog:
-    DisplayOrder: 129
 
   Appearance:
     Variants:
@@ -1718,7 +1692,6 @@ stone_fence:
   ClassName: StoneFenceBlock
 
   Catalog:
-    DisplayOrder: 130
 
   Appearance:
     Variants:
@@ -1782,7 +1755,6 @@ brick_fence:
   ClassName: BrickFenceBlock
 
   Catalog:
-    DisplayOrder: 131
 
   Appearance:
     Variants:
@@ -1846,7 +1818,6 @@ basalt_fence:
   ClassName: BasaltFenceBlock
 
   Catalog:
-    DisplayOrder: 132
 
   Appearance:
     Variants:
@@ -1910,7 +1881,6 @@ wooden_posted_sign:
   ClassName: WoodenPostedSignBlock
 
   Catalog:
-    DisplayOrder: 133
 
   Appearance:
     Variants:
@@ -1974,7 +1944,6 @@ wooden_attached_sign:
   ClassName: WoodenAttachedSignBlock
 
   Catalog:
-    DisplayOrder: 134
     DefaultCreativeData: -1
 
   Appearance:
@@ -2030,7 +1999,6 @@ iron_posted_sign:
   ClassName: IronPostedSignBlock
 
   Catalog:
-    DisplayOrder: 135
 
   Appearance:
     Variants:
@@ -2092,7 +2060,6 @@ iron_attached_sign:
   ClassName: IronAttachedSignBlock
 
   Catalog:
-    DisplayOrder: 136
     DefaultCreativeData: -1
 
   Appearance:
@@ -2146,7 +2113,6 @@ small_gunpowder_keg:
   ClassName: SmallGunpowderKegBlock
 
   Catalog:
-    DisplayOrder: 137
 
   Appearance:
     PartTextures:
@@ -2208,7 +2174,6 @@ medium_gunpowder_keg:
   ClassName: MediumGunpowderKegBlock
 
   Catalog:
-    DisplayOrder: 138
 
   Appearance:
     PartTextures:
@@ -2271,7 +2236,6 @@ large_gunpowder_keg:
   ClassName: LargeGunpowderKegBlock
 
   Catalog:
-    DisplayOrder: 139
 
   Appearance:
     PartTextures:
@@ -2335,7 +2299,6 @@ small_incendiary_keg:
   ClassName: SmallIncendiaryKegBlock
 
   Catalog:
-    DisplayOrder: 140
 
   Appearance:
     PartTextures:
@@ -2398,7 +2361,6 @@ medium_incendiary_keg:
   ClassName: MediumIncendiaryKegBlock
 
   Catalog:
-    DisplayOrder: 141
 
   Appearance:
     PartTextures:
@@ -2461,7 +2423,6 @@ large_incendiary_keg:
   ClassName: LargeIncendiaryKegBlock
 
   Catalog:
-    DisplayOrder: 142
 
   Appearance:
     PartTextures:
@@ -2524,7 +2485,6 @@ gravestone:
   ClassName: GravestoneBlock
 
   Catalog:
-    DisplayOrder: 143
 
   Appearance:
     Texture: granite_tile
@@ -2659,7 +2619,6 @@ boat:
   ClassName: BoatBlock
 
   Catalog:
-    DisplayOrder: 144
 
   Appearance:
     Texture: planks_tile
@@ -2706,7 +2665,6 @@ feather:
   ClassName: FeatherBlock
 
   Catalog:
-    DisplayOrder: 145
 
   Appearance:
     Texture: iron_ingot_tile
@@ -2746,7 +2704,6 @@ string:
   ClassName: StringBlock
 
   Catalog:
-    DisplayOrder: 146
 
   Appearance:
     Texture: copper_ingot_tile
@@ -2806,7 +2763,6 @@ canvas:
   ClassName: CanvasBlock
 
   Catalog:
-    DisplayOrder: 147
 
   Appearance:
     Texture: canvas_tile
@@ -2858,7 +2814,6 @@ carpet:
   ClassName: CarpetBlock
 
   Catalog:
-    DisplayOrder: 148
 
   Appearance:
     Texture: carpet_tile
@@ -2925,7 +2880,6 @@ campfire:
   ClassName: CampfireBlock
 
   Catalog:
-    DisplayOrder: 149
 
   Appearance:
     Texture: coal_tile
@@ -2989,7 +2943,6 @@ gunpowder:
   ClassName: GunpowderBlock
 
   Catalog:
-    DisplayOrder: 150
 
   Appearance:
     PartTextures:
@@ -3046,7 +2999,6 @@ pigment:
   ClassName: PigmentBlock
 
   Catalog:
-    DisplayOrder: 151
 
   Appearance:
     Texture: pigment_tile
@@ -3091,7 +3043,6 @@ jack_o_lantern:
   ClassName: JackOLanternBlock
 
   Catalog:
-    DisplayOrder: 152
 
   Appearance:
     Texture: pumpkin_tile
@@ -3152,7 +3103,6 @@ magnet:
   ClassName: MagnetBlock
 
   Catalog:
-    DisplayOrder: 153
 
   Appearance:
     Texture: iron_ladder_tile
@@ -3213,7 +3163,6 @@ fur:
   ClassName: FurBlock
 
   Catalog:
-    DisplayOrder: 154
 
   Appearance:
     Texture: fur_tile
@@ -3249,7 +3198,6 @@ leather:
   ClassName: LeatherBlock
 
   Catalog:
-    DisplayOrder: 155
 
   Appearance:
     Texture: canvas_tile
@@ -3286,7 +3234,6 @@ saddle:
   ClassName: SaddleBlock
 
   Catalog:
-    DisplayOrder: 156
 
   Appearance:
     Texture: canvas_tile
@@ -3334,7 +3281,6 @@ christmas_tree:
   ClassName: ChristmasTreeBlock
 
   Catalog:
-    DisplayOrder: 157
 
   Appearance:
     Texture: spruce_leaves_tile
@@ -3400,7 +3346,6 @@ furniture:
   ClassName: FurnitureBlock
 
   Catalog:
-    DisplayOrder: 158
     DefaultCreativeData: -1
 
   Appearance:
@@ -3454,7 +3399,6 @@ treasure_generator:
   ClassName: TreasureGeneratorBlock
 
   Catalog:
-    DisplayOrder: 159
     DefaultCreativeData: -1
 
   Appearance:
@@ -3497,7 +3441,6 @@ experience:
   ClassName: ExperienceBlock
 
   Catalog:
-    DisplayOrder: 160
 
   Appearance:
     Texture: placeholder_tile_234
@@ -3542,7 +3485,6 @@ cairn:
   ClassName: CairnBlock
 
   Catalog:
-    DisplayOrder: 161
 
   Appearance:
     Texture: iron_ladder_tile

@@ -1,0 +1,321 @@
+Creatures:
+  # 梭子鱼
+  Barracuda:
+    Inherit: Fish
+    Loot:
+      - Block: raw_fish
+    LootOnFire:
+      - Block: cooked_fish
+    FoodFactors:
+      Fish: 1
+      Meat: 1
+    Components:
+      Miner:
+        AttackPower: 1.5
+      FishModel:
+        TextureOverride: 'Textures/Creatures/Barracuda'
+        SwimAnimationSpeed: 1.5
+        ModelName: 'Models/Barracuda'
+      ChaseBehavior:
+        AutoChaseMask: LandPredator, LandOther, Bird
+        NightChaseRange: 20
+        DayChaseRange: 10
+        ChaseNonPlayerProbability: 0.1
+      Health:
+        AttackResilience: 20
+      Creature:
+        Description: '[Description:13]'
+        DisplayName: '[DisplayName:28]'
+        Category: WaterPredator
+        KillVerbs: 'bitten'
+      Locomotion:
+        SwimSpeed: 4.5
+      Body:
+        Mass: 50
+        BoxSize: [0.8, 0.3, 0.8]
+
+  # 淡水鲈鱼
+  Bass_Freshwater:
+    Inherit: Fish
+    Loot:
+      - Block: raw_fish
+    LootOnFire:
+      - Block: cooked_fish
+    Components:
+      Locomotion:
+        SwimSpeed: 3.5
+      Health:
+        AttackResilience: 20
+      Body:
+        BoxSize: [0.6, 0.3, 0.6]
+        Mass: 40
+      Creature:
+        Description: '[Description:4]'
+        DisplayName: '[DisplayName:8]'
+        Category: WaterOther
+      Miner:
+        AttackPower: 1
+      FishModel:
+        SwimAnimationSpeed: 1.5
+        ModelName: 'Models/Bass'
+        TextureOverride: 'Textures/Creatures/Bass_Freshwater'
+
+  # 海水鲈鱼
+  Bass_Sea:
+    Inherit: Fish
+    Loot:
+      - Block: raw_fish
+    LootOnFire:
+      - Block: cooked_fish
+    Components:
+      Miner:
+        AttackPower: 1
+      Locomotion:
+        SwimSpeed: 3.5
+      Creature:
+        Category: WaterOther
+        Description: '[Description:34]'
+        DisplayName: '[DisplayName:79]'
+      FishModel:
+        TextureOverride: 'Textures/Creatures/Bass_Sea'
+        SwimAnimationSpeed: 1.5
+        ModelName: 'Models/Bass'
+      Body:
+        Mass: 40
+        BoxSize: [0.6, 0.3, 0.6]
+      Health:
+        AttackResilience: 20
+
+  # 白鲸
+  Beluga:
+    Inherit: Cetacean
+    Loot:
+      - Block: raw_fish
+        MinCount: 15
+        MaxCount: 20
+    LootOnFire:
+      - Block: cooked_fish
+        MinCount: 15
+        MaxCount: 20
+    FoodFactors:
+      Fish: 1
+      Meat: 1
+    Components:
+      HerdBehavior:
+        AutoNearbyCreaturesHelp: true
+        HerdName: 'Beluga'
+      Miner:
+        AttackPower: 6
+      Locomotion:
+        TurnSpeed: 2
+        SwimSpeed: 5.5
+        AccelerationFactor: 0.15
+      FishModel:
+        HasVerticalTail: true
+        ModelName: 'Models/Beluga'
+        TextureOverride: 'Textures/Creatures/Beluga'
+        SwimAnimationSpeed: 0.4
+      Body:
+        Mass: 2000
+        BoxSize: [3.1, 0.8, 3.1]
+        Density: 0.99
+      Creature:
+        DisplayName: '[DisplayName:12]'
+        Category: WaterOther
+        Description: '[Description:6]'
+      ChaseBehavior:
+        ChaseOnTouchProbability: 0
+        NightChaseRange: 0
+        DayChaseRange: 0
+        AutoChaseMask: 0
+      Health:
+        AttackResilience: 240
+
+  # 虎鲸
+  Orca:
+    Inherit: Cetacean
+    Loot:
+      - Block: raw_fish
+        MinCount: 15
+        MaxCount: 20
+    LootOnFire:
+      - Block: cooked_fish
+        MinCount: 15
+        MaxCount: 20
+    FoodFactors:
+      Fish: 1
+      Meat: 1
+    Components:
+      Creature:
+        Category: WaterPredator
+        DisplayName: '[DisplayName:39]'
+        Description: '[Description:17]'
+      FishModel:
+        HasVerticalTail: true
+        TextureOverride: 'Textures/Creatures/Orca'
+        ModelName: 'Models/Orca'
+        SwimAnimationSpeed: 0.3
+      Body:
+        Mass: 2500
+        Density: 0.99
+        BoxSize: [3.5, 1, 3.5]
+      Miner:
+        AttackPower: 10
+      ChaseBehavior:
+        NightChaseTime: 15
+        ChaseNonPlayerProbability: 0.25
+        NightChaseRange: 32
+        AutoChaseMask: LandPredator, LandOther
+        DayChaseRange: 32
+      HerdBehavior:
+        AutoNearbyCreaturesHelp: true
+        HerdName: 'Orca'
+      Locomotion:
+        TurnSpeed: 2
+        AccelerationFactor: 0.15
+        SwimSpeed: 6
+      Health:
+        AttackResilience: 300
+
+  # 食人鱼
+  Piranha:
+    Inherit: Fish
+    Loot:
+      - Block: rotten_fish
+        Probability: 0.5
+    FoodFactors:
+      Fish: 1
+      Meat: 1
+    Components:
+      Creature:
+        KillVerbs: 'eaten'
+        Category: WaterPredator
+        DisplayName: '[DisplayName:63]'
+        Description: '[Description:27]'
+      Locomotion:
+        SwimSpeed: 3.5
+        TurnSpeed: 6
+      ChaseBehavior:
+        NightChaseRange: 10
+        DayChaseRange: 10
+        ChaseNonPlayerProbability: 0.25
+        AutoChaseMask: LandPredator, LandOther, Bird
+      FishModel:
+        ModelName: 'Models/Piranha'
+        TextureOverride: 'Textures/Creatures/Piranha'
+        SwimAnimationSpeed: 1.6
+      Health:
+        AttackResilience: 15
+      Body:
+        BoxSize: [0.6, 0.35, 0.6]
+        Mass: 30
+      Miner:
+        AttackPower: 0.5
+      HerdBehavior:
+        AutoNearbyCreaturesHelp: true
+        HerdName: 'Piranha'
+
+  # 棕鳐鱼
+  Ray_Brown:
+    Inherit: Ray
+    Components:
+      DigInMudBehavior:
+        DigInBlockName: 'DirtBlock'
+      FishModel:
+        TextureOverride: 'Textures/Creatures/Ray_Brown'
+      Creature:
+        DisplayName: '[DisplayName:75]'
+        Description: '[Description:32]'
+
+  # 黄鳐
+  Ray_Yellow:
+    Inherit: Ray
+    Components:
+      FishModel:
+        TextureOverride: 'Textures/Creatures/Ray_Yellow'
+      DigInMudBehavior:
+        DigInBlockName: 'SandBlock'
+      Creature:
+        DisplayName: '[DisplayName:71]'
+        Description: '[Description:30]'
+      Miner:
+        AttackPower: 7
+
+  # 牛鲨
+  Shark_Bull:
+    Inherit: Shark
+    Loot:
+      - Block: raw_fish
+        MaxCount: 2
+    Components:
+      Health:
+        AttackResilience: 40
+      Miner:
+        AttackPower: 3
+      FishModel:
+        SwimAnimationSpeed: 1.4
+        TextureOverride: 'Textures/Creatures/Shark_Bull'
+        ModelName: 'Models/Shark_Bull'
+      Body:
+        Mass: 90
+        BoxSize: [0.8, 0.4, 0.8]
+      Creature:
+        Description: '[Description:20]'
+        DisplayName: '[DisplayName:45]'
+
+  # 大白鲨
+  Shark_GreatWhite:
+    Inherit: Shark
+    Loot:
+      - Block: raw_fish
+        MinCount: 8
+        MaxCount: 10
+    Components:
+      ChaseBehavior:
+        NightChaseRange: 20
+        DayChaseRange: 10
+      Creature:
+        DisplayName: '[DisplayName:87]'
+        Description: '[Description:38]'
+      Body:
+        BoxSize: [2.9, 0.8, 2.9]
+        Mass: 1000
+      Miner:
+        AttackPower: 7
+      Locomotion:
+        TurnSpeed: 3
+        SwimSpeed: 5.5
+      FishModel:
+        ModelName: 'Models/Shark_GreatWhite'
+        TextureOverride: 'Textures/Creatures/Shark_GreatWhite'
+        BoundingSphereRadius: 4
+        SwimAnimationSpeed: 0.9
+      Health:
+        AttackResilience: 240
+
+  # 虎鲨
+  Shark_Tiger:
+    Inherit: Shark
+    Loot:
+      - Block: raw_fish
+        MinCount: 4
+        MaxCount: 5
+    Components:
+      Health:
+        AttackResilience: 80
+      Miner:
+        AttackPower: 4
+      FishModel:
+        TextureOverride: 'Textures/Creatures/Shark_Tiger'
+        SwimAnimationSpeed: 1.2
+        BoundingSphereRadius: 2
+        ModelName: 'Models/Shark_Tiger'
+      Body:
+        Mass: 400
+        BoxSize: [1.4, 0.7, 1.4]
+      Creature:
+        DisplayName: '[DisplayName:47]'
+        Description: '[Description:21]'
+      Locomotion:
+        SwimSpeed: 5
+        TurnSpeed: 4

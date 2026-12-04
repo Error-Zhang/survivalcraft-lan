@@ -57,14 +57,20 @@ namespace Game {
                         value = LanguageControl.GetDatabase("DisplayName", lp[1]);
                     }
                     if (!string.IsNullOrEmpty(value)) {
-                        int order = -1;
+                        int order = EntityResourceManager.TryGetDisplay(
+                            entitiesValuesDictionary.DatabaseObject.Name,
+                            out _,
+                            out int configuredOrder
+                        )
+                            ? configuredOrder
+                            : -1;
                         EggBlock.EggType eggType = eggBlock.GetEggTypeByCreatureTemplateName(
                             entitiesValuesDictionary.DatabaseObject.Name
                         );
                         ValuesDictionary value3 = entitiesValuesDictionary.GetValue<ValuesDictionary>("Player", null);
                         if (eggType != null
                             || value3 != null) {
-                            if (eggType != null) {
+                            if (eggType != null && order < 0) {
                                 order = eggType.EggTypeIndex;
                             }
                             ValuesDictionary valuesDictionary2 = DatabaseManager.FindValuesDictionaryForComponent(

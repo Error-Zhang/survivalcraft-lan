@@ -1,0 +1,134 @@
+Display:
+  Base:
+    # Bird 系列
+    Bird: 10
+    # Cetacean 系列
+    Cetacean: 20
+    # Fish 系列
+    Fish: 30
+    # FlightlessBird 系列
+    FlightlessBird: 40
+    # LandAnimal 系列
+    LandAnimal: 50
+    Ray:
+    Shark:
+  Land Animals:
+    # Alpaca 系列
+    Alpaca: 10
+    Alpaca_Shorn:
+    Alpaca_White:
+    # Bear 系列
+    Bear: 20
+    Bear_Black:
+    Bear_Brown:
+    Bear_Polar:
+    # Bison 系列
+    Bison: 30
+    # Bull 系列
+    Bull: 40
+    Bull_Black:
+    Bull_White:
+    # Camel 系列
+    Camel: 50
+    Camel_Saddled:
+    # Cow 系列
+    Cow: 60
+    Cow_Black:
+    Cow_Brown:
+    # Donkey 系列
+    Donkey: 70
+    Donkey_Saddled:
+    # Giraffe 系列
+    Giraffe: 80
+    # Gnu 系列
+    Gnu: 90
+    # Horse 系列
+    Horse: 100
+    Horse_Bay:
+    Horse_Bay_Saddled:
+    Horse_Black:
+    Horse_Black_Saddled:
+    Horse_Chestnut:
+    Horse_Chestnut_Saddled:
+    Horse_Palomino:
+    Horse_Palomino_Saddled:
+    Horse_White:
+    Horse_White_Saddled:
+    # Hyena 系列
+    Hyena: 110
+    # Jaguar 系列
+    Jaguar: 120
+    # Leopard 系列
+    Leopard: 130
+    # Lion 系列
+    Lion: 140
+    # Moose 系列
+    Moose: 150
+    # Reindeer 系列
+    Reindeer: 160
+    # Rhino 系列
+    Rhino: 170
+    # Tiger 系列
+    Tiger: 180
+    Tiger_White:
+    # Werewolf 系列
+    Werewolf: 190
+    # Wildboar 系列
+    Wildboar: 200
+    # Wolf 系列
+    Wolf: 210
+    Wolf_Coyote:
+    Wolf_Gray:
+    # Zebra 系列
+    Zebra: 220
+  Water Animals:
+    # Barracuda 系列
+    Barracuda: 10
+    # Bass_Freshwater 系列
+    Bass_Freshwater: 20
+    # Bass_Sea 系列
+    Bass_Sea: 30
+    # Beluga 系列
+    Beluga: 40
+    # Orca 系列
+    Orca: 50
+    # Piranha 系列
+    Piranha: 60
+    # Ray_Brown 系列
+    Ray_Brown: 70
+    # Ray_Yellow 系列
+    Ray_Yellow: 80
+    # Shark_Bull 系列
+    Shark_Bull: 90
+    # Shark_GreatWhite 系列
+    Shark_GreatWhite: 100
+    # Shark_Tiger 系列
+    Shark_Tiger: 110
+  Birds:
+    # Cassowary 系列
+    Cassowary: 10
+    # Duck 系列
+    Duck: 20
+    # Ostrich 系列
+    Ostrich: 30
+    # Pigeon 系列
+    Pigeon: 40
+    # Raven 系列
+    Raven: 50
+    # Seagull 系列
+    Seagull: 60
+    # Sparrow 系列
+    Sparrow: 70
+  Players and Special:
+    # Boat 系列
+    Boat: 10
+    # CraftingTable 系列
+    CraftingTable: 20
+    FemalePlayer:
+    # Furnace 系列
+    Furnace: 30
+    # IntroShip 系列
+    IntroShip: 40
+    MalePlayer:
+    # Player 系列
+    Player: 50

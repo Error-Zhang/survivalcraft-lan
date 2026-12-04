@@ -9,7 +9,6 @@ stone_axe:
     # 默认显示名，留空时由方块类和语言资源决定。
     DefaultDisplayName: ''
     # 在创造模式物品栏中的排序值。
-    DisplayOrder: 167
     # 创造模式默认物品的方块数据值。
     DefaultCreativeData: 0
 
@@ -266,7 +265,6 @@ copper_axe:
   ClassName: CopperAxeBlock
 
   Catalog:
-    DisplayOrder: 168
 
   Appearance:
     PartTextures:
@@ -326,7 +324,6 @@ iron_axe:
   ClassName: IronAxeBlock
 
   Catalog:
-    DisplayOrder: 169
 
   Appearance:
     PartTextures:
@@ -386,7 +383,6 @@ diamond_axe:
   ClassName: DiamondAxeBlock
 
   Catalog:
-    DisplayOrder: 170
 
   Appearance:
     PartTextures:
@@ -445,7 +441,6 @@ copper_shovel:
   ClassName: CopperShovelBlock
 
   Catalog:
-    DisplayOrder: 171
 
   Appearance:
     PartTextures:
@@ -505,7 +500,6 @@ iron_shovel:
   ClassName: IronShovelBlock
 
   Catalog:
-    DisplayOrder: 172
 
   Appearance:
     PartTextures:
@@ -565,7 +559,6 @@ diamond_shovel:
   ClassName: DiamondShovelBlock
 
   Catalog:
-    DisplayOrder: 173
 
   Appearance:
     PartTextures:
@@ -624,7 +617,6 @@ copper_pickaxe:
   ClassName: CopperPickaxeBlock
 
   Catalog:
-    DisplayOrder: 174
 
   Appearance:
     PartTextures:
@@ -683,7 +675,6 @@ iron_pickaxe:
   ClassName: IronPickaxeBlock
 
   Catalog:
-    DisplayOrder: 175
 
   Appearance:
     PartTextures:
@@ -742,7 +733,6 @@ diamond_pickaxe:
   ClassName: DiamondPickaxeBlock
 
   Catalog:
-    DisplayOrder: 176
 
   Appearance:
     PartTextures:
@@ -800,7 +790,6 @@ wooden_rake:
   ClassName: WoodenRakeBlock
 
   Catalog:
-    DisplayOrder: 177
 
   Appearance:
     PartTextures:
@@ -859,7 +848,6 @@ copper_rake:
   ClassName: CopperRakeBlock
 
   Catalog:
-    DisplayOrder: 178
 
   Appearance:
     PartTextures:
@@ -919,7 +907,6 @@ iron_rake:
   ClassName: IronRakeBlock
 
   Catalog:
-    DisplayOrder: 179
 
   Appearance:
     PartTextures:
@@ -979,7 +966,6 @@ diamond_rake:
   ClassName: DiamondRakeBlock
 
   Catalog:
-    DisplayOrder: 180
 
   Appearance:
     PartTextures:
@@ -1038,7 +1024,6 @@ empty_bucket:
   ClassName: EmptyBucketBlock
 
   Catalog:
-    DisplayOrder: 181
 
   Appearance:
     Texture: iron_ladder_tile
@@ -1135,7 +1120,6 @@ water_bucket:
   ClassName: WaterBucketBlock
 
   Catalog:
-    DisplayOrder: 182
 
   Appearance:
     PartTextures:
@@ -1175,7 +1159,6 @@ magma_bucket:
   ClassName: MagmaBucketBlock
 
   Catalog:
-    DisplayOrder: 183
 
   Appearance:
     PartTextures:
@@ -1215,7 +1198,6 @@ paint_stripper_bucket:
   ClassName: PaintStripperBucketBlock
 
   Catalog:
-    DisplayOrder: 184
 
   Appearance:
     PartTextures:
@@ -1265,7 +1247,6 @@ paint_bucket:
   ClassName: PaintBucketBlock
 
   Catalog:
-    DisplayOrder: 185
 
   Appearance:
     PartTextures:
@@ -1315,7 +1296,6 @@ match:
   ClassName: MatchBlock
 
   Catalog:
-    DisplayOrder: 186
 
   Appearance:
     Texture: match_tile
@@ -1363,7 +1343,6 @@ compass:
   ClassName: CompassBlock
 
   Catalog:
-    DisplayOrder: 187
 
   Appearance:
     Texture: wooden_ladder_tile
@@ -1414,7 +1393,6 @@ thermometer:
   ClassName: ThermometerBlock
 
   Catalog:
-    DisplayOrder: 188
 
   Appearance:
     Texture: iron_ladder_tile
@@ -1475,7 +1453,6 @@ hygrometer:
   ClassName: HygrometerBlock
 
   Catalog:
-    DisplayOrder: 189
 
   Appearance:
     Texture: iron_ladder_tile
@@ -1535,7 +1512,6 @@ iron_hammer:
   ClassName: IronHammerBlock
 
   Catalog:
-    DisplayOrder: 190
 
   Appearance:
     PartTextures:
@@ -1595,7 +1571,6 @@ whistle:
   ClassName: WhistleBlock
 
   Catalog:
-    DisplayOrder: 191
 
   Appearance:
     Texture: iron_ladder_tile

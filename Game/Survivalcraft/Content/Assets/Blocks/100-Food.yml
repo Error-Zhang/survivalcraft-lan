@@ -9,7 +9,6 @@ flour:
     # 默认显示名，留空时由方块类和语言资源决定。
     DefaultDisplayName: ''
     # 在创造模式物品栏中的排序值。
-    DisplayOrder: 213
     # 创造模式默认物品的方块数据值。
     DefaultCreativeData: 0
 
@@ -217,7 +216,6 @@ dough:
   ClassName: DoughBlock
 
   Catalog:
-    DisplayOrder: 214
 
   Appearance:
     PartTextures:
@@ -273,7 +271,6 @@ rotten_dough:
   ClassName: RottenDoughBlock
 
   Catalog:
-    DisplayOrder: 215
 
   Appearance:
     PartTextures:
@@ -317,7 +314,6 @@ bread:
   ClassName: BreadBlock
 
   Catalog:
-    DisplayOrder: 216
 
   Appearance:
     PartTextures:
@@ -373,7 +369,6 @@ rotten_bread:
   ClassName: RottenBreadBlock
 
   Catalog:
-    DisplayOrder: 217
 
   Appearance:
     PartTextures:
@@ -420,7 +415,6 @@ raw_bird:
   ClassName: RawBirdBlock
 
   Catalog:
-    DisplayOrder: 218
 
   Appearance:
     PartTextures:
@@ -467,7 +461,6 @@ cooked_bird:
   ClassName: CookedBirdBlock
 
   Catalog:
-    DisplayOrder: 219
 
   Appearance:
     PartTextures:
@@ -522,7 +515,6 @@ rotten_bird:
   ClassName: RottenBirdBlock
 
   Catalog:
-    DisplayOrder: 220
 
   Appearance:
     PartTextures:
@@ -568,7 +560,6 @@ raw_meat:
   ClassName: RawMeatBlock
 
   Catalog:
-    DisplayOrder: 221
 
   Appearance:
     PartTextures:
@@ -615,7 +606,6 @@ cooked_meat:
   ClassName: CookedMeatBlock
 
   Catalog:
-    DisplayOrder: 222
 
   Appearance:
     PartTextures:
@@ -670,7 +660,6 @@ rotten_meat:
   ClassName: RottenMeatBlock
 
   Catalog:
-    DisplayOrder: 223
 
   Appearance:
     PartTextures:
@@ -716,7 +705,6 @@ raw_fish:
   ClassName: RawFishBlock
 
   Catalog:
-    DisplayOrder: 224
 
   Appearance:
     PartTextures:
@@ -763,7 +751,6 @@ cooked_fish:
   ClassName: CookedFishBlock
 
   Catalog:
-    DisplayOrder: 225
 
   Appearance:
     PartTextures:
@@ -818,7 +805,6 @@ rotten_fish:
   ClassName: RottenFishBlock
 
   Catalog:
-    DisplayOrder: 226
 
   Appearance:
     PartTextures:
@@ -864,7 +850,6 @@ milk_bucket:
   ClassName: MilkBucketBlock
 
   Catalog:
-    DisplayOrder: 227
 
   Appearance:
     PartTextures:
@@ -909,7 +894,6 @@ rotten_milk_bucket:
   ClassName: RottenMilkBucketBlock
 
   Catalog:
-    DisplayOrder: 228
 
   Appearance:
     PartTextures:
@@ -953,7 +937,6 @@ rotten_egg:
   ClassName: RottenEggBlock
 
   Catalog:
-    DisplayOrder: 229
 
   Appearance:
     Texture: saltpeter_chunk_tile
@@ -996,7 +979,6 @@ pumpkin_soup_bucket:
   ClassName: PumpkinSoupBucketBlock
 
   Catalog:
-    DisplayOrder: 230
 
   Appearance:
     PartTextures:
@@ -1041,7 +1023,6 @@ rotten_pumpkin_soup_bucket:
   ClassName: RottenPumpkinSoupBucketBlock
 
   Catalog:
-    DisplayOrder: 231
 
   Appearance:
     PartTextures:

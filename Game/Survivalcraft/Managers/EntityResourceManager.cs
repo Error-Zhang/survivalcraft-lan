@@ -23,13 +23,33 @@ namespace Game {
             public float Probability;
         }
 
+        private sealed class EntityDisplay {
+            public string Category;
+            public int Order;
+        }
+
         private static readonly Dictionary<string, EntityResource> m_resources = new(StringComparer.Ordinal);
 
         private static readonly Dictionary<string, YamlMappingNode> m_entityOverrides = new(StringComparer.Ordinal);
 
+        private static readonly Dictionary<string, EntityDisplay> m_display = new(StringComparer.Ordinal);
+
         private static string m_overrideSource;
 
         public static void Load(string content, string source) {
+            BeginLoad(source);
+            LoadFile(content, source);
+            FinishLoad();
+        }
+
+        public static void BeginLoad(string source) {
+            m_resources.Clear();
+            m_entityOverrides.Clear();
+            m_display.Clear();
+            m_overrideSource = source;
+        }
+
+        public static void LoadFile(string content, string source) {
             YamlStream document = new();
             document.Load(new StringReader(content));
             if (document.Documents.Count != 1
@@ -39,9 +59,6 @@ namespace Game {
                 throw new InvalidDataException($"Entity resource '{source}' must contain a Creatures mapping.");
             }
 
-            m_resources.Clear();
-            m_entityOverrides.Clear();
-            m_overrideSource = source;
             foreach ((YamlNode nameNode, YamlNode definitionNode) in creatures.Children) {
                 string name = Scalar(nameNode, source);
                 if (definitionNode is not YamlMappingNode definition) {
@@ -56,9 +73,96 @@ namespace Game {
                     m_entityOverrides.Add(name, definition);
                 }
             }
+        }
+
+        public static void FinishLoad() {
             foreach (string name in m_resources.Keys.ToArray()) {
                 ResolveResource(name, []);
             }
+        }
+
+        public static void LoadDisplay(string content, string source) {
+            YamlStream document = new();
+            document.Load(new StringReader(content));
+            if (document.Documents.Count != 1
+                || document.Documents[0].RootNode is not YamlMappingNode root
+                || !TryGet(root, "Display", out YamlNode displayNode)
+                || displayNode is not YamlMappingNode display) {
+                throw new InvalidDataException($"Entity display resource '{source}' must contain a Display mapping.");
+            }
+            foreach ((YamlNode categoryNode, YamlNode itemsNode) in display.Children) {
+                string category = Scalar(categoryNode, source);
+                if (itemsNode is not YamlMappingNode items) {
+                    throw new InvalidDataException($"Entity display category '{category}' in '{source}' must contain a mapping.");
+                }
+                List<(string Name, int? Order)> entries = [];
+                foreach ((YamlNode nameNode, YamlNode valueNode) in items.Children) {
+                    string name = Scalar(nameNode, source);
+                    int? order = null;
+                    if (valueNode is YamlMappingNode definition) {
+                        if (TryGet(definition, "Order", out YamlNode orderNode)) {
+                            if (!int.TryParse(Scalar(orderNode, source), NumberStyles.Integer, CultureInfo.InvariantCulture, out int parsedOrder)) {
+                                throw new InvalidDataException($"Entity display entry '{name}' in '{source}' has an invalid Order.");
+                            }
+                            order = parsedOrder;
+                        }
+                    }
+                    else if (valueNode is YamlScalarNode { Value: string scalar } && !string.IsNullOrEmpty(scalar)
+                        ) {
+                        if (!int.TryParse(scalar, NumberStyles.Integer, CultureInfo.InvariantCulture, out int parsedOrder)) {
+                            throw new InvalidDataException($"Entity display entry '{name}' in '{source}' has an invalid Order.");
+                        }
+                        order = parsedOrder;
+                    }
+                    entries.Add((name, order));
+                }
+                for (int i = 0; i < entries.Count; i++) {
+                    (string name, int? explicitOrder) = entries[i];
+                    int order = explicitOrder ?? GetAutomaticOrder(entries, i);
+                    if (!m_display.TryAdd(name, new EntityDisplay { Category = category, Order = order })) {
+                        throw new InvalidDataException($"Entity display entry '{name}' is defined more than once.");
+                    }
+                }
+            }
+        }
+
+        private static int GetAutomaticOrder(List<(string Name, int? Order)> entries, int index) {
+            int previous = -1;
+            int next = -1;
+            for (int i = index - 1; i >= 0; i--) {
+                if (entries[i].Order.HasValue) {
+                    previous = i;
+                    break;
+                }
+            }
+            for (int i = index + 1; i < entries.Count; i++) {
+                if (entries[i].Order.HasValue) {
+                    next = i;
+                    break;
+                }
+            }
+            if (previous < 0 && next < 0) {
+                return (index + 1) * 10;
+            }
+            if (previous < 0) {
+                return entries[next].Order.Value - (next - index) * 10;
+            }
+            if (next < 0) {
+                return entries[previous].Order.Value + (index - previous) * 10;
+            }
+            return entries[previous].Order.Value
+                + (entries[next].Order.Value - entries[previous].Order.Value) * (index - previous) / (next - previous);
+        }
+
+        public static bool TryGetDisplay(string entityTemplateName, out string category, out int order) {
+            if (m_display.TryGetValue(entityTemplateName, out EntityDisplay display)) {
+                category = display.Category;
+                order = display.Order;
+                return true;
+            }
+            category = null;
+            order = 0;
+            return false;
         }
 
         public static bool TryGetLoot(string entityTemplateName, bool onFire, out List<ComponentLoot.Loot> loot) {

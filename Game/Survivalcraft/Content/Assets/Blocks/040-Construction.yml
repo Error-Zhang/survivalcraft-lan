@@ -9,7 +9,6 @@ planks:
     # 默认显示名，留空时由方块类和语言资源决定。
     DefaultDisplayName: ''
     # 在创造模式物品栏中的排序值。
-    DisplayOrder: 72
     # 创造模式默认物品的方块数据值。
     DefaultCreativeData: 0
 
@@ -229,7 +228,6 @@ cobblestone:
   ClassName: CobblestoneBlock
 
   Catalog:
-    DisplayOrder: 73
 
   Appearance:
     Variants:
@@ -276,7 +274,6 @@ stone_brick:
   ClassName: StoneBrickBlock
 
   Catalog:
-    DisplayOrder: 74
 
   Appearance:
     Variants:
@@ -333,7 +330,6 @@ bricks:
   ClassName: BricksBlock
 
   Catalog:
-    DisplayOrder: 75
 
   Appearance:
     Variants:
@@ -390,7 +386,6 @@ marble:
   ClassName: MarbleBlock
 
   Catalog:
-    DisplayOrder: 76
 
   Appearance:
     Variants:
@@ -447,7 +442,6 @@ malachite:
   ClassName: MalachiteBlock
 
   Catalog:
-    DisplayOrder: 77
 
   Appearance:
     Texture: malachite_tile
@@ -502,7 +496,6 @@ diamond:
   ClassName: DiamondBlock
 
   Catalog:
-    DisplayOrder: 78
 
   Appearance:
     Texture: diamond_tile
@@ -561,7 +554,6 @@ iron:
   ClassName: IronBlock
 
   Catalog:
-    DisplayOrder: 79
 
   Appearance:
     Texture: iron_tile
@@ -617,7 +609,6 @@ copper:
   ClassName: CopperBlock
 
   Catalog:
-    DisplayOrder: 80
 
   Appearance:
     Texture: copper_tile
@@ -673,7 +664,6 @@ semiconductor:
   ClassName: SemiconductorBlock
 
   Catalog:
-    DisplayOrder: 81
 
   Appearance:
     Texture: semiconductor_tile
@@ -727,7 +717,6 @@ glass:
   ClassName: GlassBlock
 
   Catalog:
-    DisplayOrder: 82
 
   Appearance:
     Texture: glass_tile
@@ -778,7 +767,6 @@ framed_glass:
   ClassName: FramedGlassBlock
 
   Catalog:
-    DisplayOrder: 83
 
   Appearance:
     Texture: framed_glass_tile
@@ -835,7 +823,6 @@ window:
   ClassName: WindowBlock
 
   Catalog:
-    DisplayOrder: 84
 
   Appearance:
     Texture: window_tile
@@ -895,7 +882,6 @@ dirt_stairs:
   ClassName: DirtStairsBlock
 
   Catalog:
-    DisplayOrder: 85
 
   Appearance:
     Variants:
@@ -956,7 +942,6 @@ wooden_stairs:
   ClassName: WoodenStairsBlock
 
   Catalog:
-    DisplayOrder: 86
 
   Appearance:
     Variants:
@@ -1022,7 +1007,6 @@ stone_stairs:
   ClassName: StoneStairsBlock
 
   Catalog:
-    DisplayOrder: 87
 
   Appearance:
     Variants:
@@ -1082,7 +1066,6 @@ cobblestone_stairs:
   ClassName: CobblestoneStairsBlock
 
   Catalog:
-    DisplayOrder: 88
 
   Appearance:
     Variants:
@@ -1142,7 +1125,6 @@ stone_brick_stairs:
   ClassName: StoneBrickStairsBlock
 
   Catalog:
-    DisplayOrder: 89
 
   Appearance:
     Variants:
@@ -1202,7 +1184,6 @@ brick_stairs:
   ClassName: BrickStairsBlock
 
   Catalog:
-    DisplayOrder: 90
 
   Appearance:
     Variants:
@@ -1262,7 +1243,6 @@ sandstone_stairs:
   ClassName: SandstoneStairsBlock
 
   Catalog:
-    DisplayOrder: 91
 
   Appearance:
     Variants:
@@ -1322,7 +1302,6 @@ marble_stairs:
   ClassName: MarbleStairsBlock
 
   Catalog:
-    DisplayOrder: 92
 
   Appearance:
     Variants:
@@ -1383,7 +1362,6 @@ basalt_stairs:
   ClassName: BasaltStairsBlock
 
   Catalog:
-    DisplayOrder: 93
 
   Appearance:
     Variants:
@@ -1443,7 +1421,6 @@ dirt_slab:
   ClassName: DirtSlabBlock
 
   Catalog:
-    DisplayOrder: 94
 
   Appearance:
     Variants:
@@ -1502,7 +1479,6 @@ wooden_slab:
   ClassName: WoodenSlabBlock
 
   Catalog:
-    DisplayOrder: 95
 
   Appearance:
     Variants:
@@ -1569,7 +1545,6 @@ stone_slab:
   ClassName: StoneSlabBlock
 
   Catalog:
-    DisplayOrder: 96
 
   Appearance:
     Variants:
@@ -1627,7 +1602,6 @@ cobblestone_slab:
   ClassName: CobblestoneSlabBlock
 
   Catalog:
-    DisplayOrder: 97
 
   Appearance:
     Variants:
@@ -1685,7 +1659,6 @@ stone_brick_slab:
   ClassName: StoneBrickSlabBlock
 
   Catalog:
-    DisplayOrder: 98
 
   Appearance:
     Variants:
@@ -1743,7 +1716,6 @@ brick_slab:
   ClassName: BrickSlabBlock
 
   Catalog:
-    DisplayOrder: 99
 
   Appearance:
     Variants:
@@ -1801,7 +1773,6 @@ sandstone_slab:
   ClassName: SandstoneSlabBlock
 
   Catalog:
-    DisplayOrder: 100
 
   Appearance:
     Variants:
@@ -1859,7 +1830,6 @@ marble_slab:
   ClassName: MarbleSlabBlock
 
   Catalog:
-    DisplayOrder: 101
 
   Appearance:
     Variants:
@@ -1918,7 +1888,6 @@ basalt_slab:
   ClassName: BasaltSlabBlock
 
   Catalog:
-    DisplayOrder: 102
 
   Appearance:
     Variants:

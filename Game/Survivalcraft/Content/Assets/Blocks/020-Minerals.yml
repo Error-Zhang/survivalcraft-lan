@@ -9,7 +9,6 @@ coal_ore:
     # 默认显示名，留空时由方块类和语言资源决定。
     DefaultDisplayName: ''
     # 在创造模式物品栏中的排序值。
-    DisplayOrder: 23
     # 创造模式默认物品的方块数据值。
     DefaultCreativeData: 0
 
@@ -197,7 +196,6 @@ copper_ore:
   ClassName: CopperOreBlock
 
   Catalog:
-    DisplayOrder: 24
 
   Appearance:
     Texture: copper_ore_tile
@@ -244,7 +242,6 @@ iron_ore:
   ClassName: IronOreBlock
 
   Catalog:
-    DisplayOrder: 25
 
   Appearance:
     Texture: iron_ore_tile
@@ -291,7 +288,6 @@ sulphur_ore:
   ClassName: SulphurOreBlock
 
   Catalog:
-    DisplayOrder: 26
 
   Appearance:
     Texture: sulphur_ore_tile
@@ -338,7 +334,6 @@ diamond_ore:
   ClassName: DiamondOreBlock
 
   Catalog:
-    DisplayOrder: 27
 
   Appearance:
     Texture: diamond_ore_tile
@@ -385,7 +380,6 @@ germanium_ore:
   ClassName: GermaniumOreBlock
 
   Catalog:
-    DisplayOrder: 28
 
   Appearance:
     Texture: germanium_ore_tile
@@ -432,7 +426,6 @@ saltpeter_ore:
   ClassName: SaltpeterOreBlock
 
   Catalog:
-    DisplayOrder: 29
 
   Appearance:
     Texture: saltpeter_ore_tile
@@ -479,7 +472,6 @@ coal:
   ClassName: CoalBlock
 
   Catalog:
-    DisplayOrder: 30
 
   Appearance:
     Texture: coal_tile
@@ -557,7 +549,6 @@ coal_chunk:
   ClassName: CoalChunkBlock
 
   Catalog:
-    DisplayOrder: 31
 
   Appearance:
     PartTextures:
@@ -623,7 +614,6 @@ malachite_chunk:
   ClassName: MalachiteChunkBlock
 
   Catalog:
-    DisplayOrder: 32
 
   Appearance:
     PartTextures:
@@ -677,7 +667,6 @@ iron_ore_chunk:
   ClassName: IronOreChunkBlock
 
   Catalog:
-    DisplayOrder: 33
 
   Appearance:
     PartTextures:
@@ -722,7 +711,6 @@ saltpeter_chunk:
   ClassName: SaltpeterChunkBlock
 
   Catalog:
-    DisplayOrder: 34
 
   Appearance:
     PartTextures:
@@ -771,7 +759,6 @@ sulphur_chunk:
   ClassName: SulphurChunkBlock
 
   Catalog:
-    DisplayOrder: 35
 
   Appearance:
     PartTextures:
@@ -820,7 +807,6 @@ germanium_ore_chunk:
   ClassName: GermaniumOreChunkBlock
 
   Catalog:
-    DisplayOrder: 36
 
   Appearance:
     PartTextures:
@@ -865,7 +851,6 @@ germanium_chunk:
   ClassName: GermaniumChunkBlock
 
   Catalog:
-    DisplayOrder: 37
 
   Appearance:
     PartTextures:
@@ -919,7 +904,6 @@ diamond_chunk:
   ClassName: DiamondChunkBlock
 
   Catalog:
-    DisplayOrder: 38
 
   Appearance:
     Texture: diamond_chunk_tile

@@ -9,7 +9,6 @@ fireworks:
     # 默认显示名，留空时由方块类和语言资源决定。
     DefaultDisplayName: ''
     # 在创造模式物品栏中的排序值。
-    DisplayOrder: 211
     # 创造模式默认物品的方块数据值。
     DefaultCreativeData: 0
 

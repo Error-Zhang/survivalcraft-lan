@@ -77,6 +77,7 @@ namespace Game {
             const string extension = ".yml";
             string[] blockFiles = ModFiles.Keys
                 .Where(path => path.StartsWith(blockDirectory, StringComparison.Ordinal) && path.EndsWith(extension, StringComparison.Ordinal))
+                .Where(path => !path.EndsWith("000-Display.yml", StringComparison.Ordinal))
                 .OrderBy(path => Path.GetFileName(path), StringComparer.Ordinal)
                 .ToArray();
             if (blockFiles.Length == 0) {
@@ -86,6 +87,9 @@ namespace Game {
             YamlCraftingRecipes craftingRecipes = new();
             YamlBlockDrops drops = new();
             YamlEggTypes eggTypes = new();
+            YamlBlockDisplay display = new();
+            display.Load(ContentManager.Get<string>("Blocks/000-Display", extension), "Assets/Blocks/000-Display.yml");
+            ContentManager.Dispose("Blocks/000-Display.yml");
             foreach (string path in blockFiles) {
                 string assetName = path[assetsPrefix.Length..^extension.Length];
                 string fileName = Path.GetFileName(assetName);
@@ -102,6 +106,7 @@ namespace Game {
                         craftingRecipes,
                         drops,
                         eggTypes,
+                        display,
                         path
                     );
                 }
@@ -109,7 +114,6 @@ namespace Game {
                     throw new InvalidDataException($"Failed to load built-in block definitions from '{path}'.", exception);
                 }
                 ContentManager.Dispose(assetName + extension);
-                BlocksManager.AddCategory(category);
             }
             drops.Apply();
             eggTypes.Apply();
@@ -164,9 +168,26 @@ namespace Game {
             LoadingScreen.Info($"[{modInfo?.Name}] {LanguageControl.Get(fName, "2")}");
             xElement = ContentManager.Get<XElement>("Database");
             ContentManager.Dispose("Database");
-            string entityResource = ContentManager.Get<string>("Entities/010-Creatures", ".yml");
-            EntityResourceManager.Load(entityResource, "Assets/Entities/010-Creatures.yml");
-            ContentManager.Dispose("Entities/010-Creatures.yml");
+            const string entitiesPrefix = "Assets/Entities/";
+            const string extension = ".yml";
+            string[] entityFiles = ModFiles.Keys
+                .Where(path => path.StartsWith(entitiesPrefix, StringComparison.Ordinal)
+                    && path.EndsWith(extension, StringComparison.Ordinal)
+                    && !path.EndsWith("000-Display.yml", StringComparison.Ordinal))
+                .OrderBy(path => Path.GetFileName(path), StringComparer.Ordinal)
+                .ToArray();
+            EntityResourceManager.BeginLoad("Assets/Entities");
+            EntityResourceManager.LoadDisplay(
+                ContentManager.Get<string>("Entities/000-Display", extension),
+                "Assets/Entities/000-Display.yml"
+            );
+            ContentManager.Dispose("Entities/000-Display.yml");
+            foreach (string path in entityFiles) {
+                string assetName = path[entitiesPrefix.Length..^extension.Length];
+                EntityResourceManager.LoadFile(ContentManager.Get<string>("Entities/" + assetName, extension), path);
+                ContentManager.Dispose("Entities/" + assetName + extension);
+            }
+            EntityResourceManager.FinishLoad();
         }
 
         public override void LoadCr(ref XElement xElement) {

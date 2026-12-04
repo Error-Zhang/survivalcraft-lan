@@ -9,7 +9,6 @@ wooden_club:
     # 默认显示名，留空时由方块类和语言资源决定。
     DefaultDisplayName: ''
     # 在创造模式物品栏中的排序值。
-    DisplayOrder: 193
     # 创造模式默认物品的方块数据值。
     DefaultCreativeData: 0
 
@@ -220,7 +219,6 @@ stone_club:
   ClassName: StoneClubBlock
 
   Catalog:
-    DisplayOrder: 194
 
   Appearance:
     PartTextures:
@@ -285,7 +283,6 @@ wooden_spear:
   ClassName: WoodenSpearBlock
 
   Catalog:
-    DisplayOrder: 195
 
   Appearance:
     PartTextures:
@@ -348,7 +345,6 @@ stone_spear:
   ClassName: StoneSpearBlock
 
   Catalog:
-    DisplayOrder: 196
 
   Appearance:
     PartTextures:
@@ -420,7 +416,6 @@ copper_spear:
   ClassName: CopperSpearBlock
 
   Catalog:
-    DisplayOrder: 197
 
   Appearance:
     PartTextures:
@@ -484,7 +479,6 @@ iron_spear:
   ClassName: IronSpearBlock
 
   Catalog:
-    DisplayOrder: 198
 
   Appearance:
     PartTextures:
@@ -548,7 +542,6 @@ diamond_spear:
   ClassName: DiamondSpearBlock
 
   Catalog:
-    DisplayOrder: 199
 
   Appearance:
     PartTextures:
@@ -611,7 +604,6 @@ copper_machete:
   ClassName: CopperMacheteBlock
 
   Catalog:
-    DisplayOrder: 200
 
   Appearance:
     PartTextures:
@@ -668,7 +660,6 @@ iron_machete:
   ClassName: IronMacheteBlock
 
   Catalog:
-    DisplayOrder: 201
 
   Appearance:
     PartTextures:
@@ -725,7 +716,6 @@ diamond_machete:
   ClassName: DiamondMacheteBlock
 
   Catalog:
-    DisplayOrder: 202
 
   Appearance:
     PartTextures:
@@ -781,7 +771,6 @@ bow:
   ClassName: BowBlock
 
   Catalog:
-    DisplayOrder: 203
 
   Appearance:
     Texture: transparent_tile
@@ -836,7 +825,6 @@ crossbow:
   ClassName: CrossbowBlock
 
   Catalog:
-    DisplayOrder: 204
 
   Appearance:
     Texture: transparent_tile
@@ -893,7 +881,6 @@ musket:
   ClassName: MusketBlock
 
   Catalog:
-    DisplayOrder: 205
 
   Appearance:
     Texture: transparent_tile
@@ -948,7 +935,6 @@ arrow:
   ClassName: ArrowBlock
 
   Catalog:
-    DisplayOrder: 206
 
   Appearance:
     Variants:
@@ -1126,7 +1112,6 @@ bullet:
   ClassName: BulletBlock
 
   Catalog:
-    DisplayOrder: 207
 
   Appearance:
     Variants:
@@ -1212,7 +1197,6 @@ bomb:
   ClassName: BombBlock
 
   Catalog:
-    DisplayOrder: 208
 
   Appearance:
     Texture: placeholder_tile_227
@@ -1268,7 +1252,6 @@ incendiary_bomb:
   ClassName: IncendiaryBombBlock
 
   Catalog:
-    DisplayOrder: 209
 
   Appearance:
     Texture: placeholder_tile_227

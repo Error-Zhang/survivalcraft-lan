@@ -9,7 +9,6 @@ oak_wood:
     # 默认显示名，留空时由方块类和语言资源决定。
     DefaultDisplayName: ''
     # 在创造模式物品栏中的排序值。
-    DisplayOrder: 40
     # 创造模式默认物品的方块数据值。
     DefaultCreativeData: 0
 
@@ -196,7 +195,6 @@ birch_wood:
   ClassName: BirchWoodBlock
 
   Catalog:
-    DisplayOrder: 41
 
   Appearance:
     FaceTextures:
@@ -252,7 +250,6 @@ spruce_wood:
   ClassName: SpruceWoodBlock
 
   Catalog:
-    DisplayOrder: 42
 
   Appearance:
     FaceTextures:
@@ -308,7 +305,6 @@ mimosa_wood:
   ClassName: MimosaWoodBlock
 
   Catalog:
-    DisplayOrder: 43
 
   Appearance:
     FaceTextures:
@@ -364,7 +360,6 @@ poplar_wood:
   ClassName: PoplarWoodBlock
 
   Catalog:
-    DisplayOrder: 44
 
   Appearance:
     FaceTextures:
@@ -420,7 +415,6 @@ fallen_leaves:
   ClassName: FallenLeavesBlock
 
   Catalog:
-    DisplayOrder: 45
 
   Appearance:
     Texture: fallen_leaves_tile
@@ -473,7 +467,6 @@ oak_leaves:
   ClassName: OakLeavesBlock
 
   Catalog:
-    DisplayOrder: 46
 
   Appearance:
     Variants:
@@ -540,7 +533,6 @@ birch_leaves:
   ClassName: BirchLeavesBlock
 
   Catalog:
-    DisplayOrder: 47
 
   Appearance:
     Variants:
@@ -598,7 +590,6 @@ spruce_leaves:
   ClassName: SpruceLeavesBlock
 
   Catalog:
-    DisplayOrder: 48
 
   Appearance:
     Texture: spruce_leaves_tile
@@ -653,7 +644,6 @@ tall_spruce_leaves:
   ClassName: TallSpruceLeavesBlock
 
   Catalog:
-    DisplayOrder: 49
 
   Appearance:
     Texture: spruce_leaves_tile
@@ -708,7 +698,6 @@ mimosa_leaves:
   ClassName: MimosaLeavesBlock
 
   Catalog:
-    DisplayOrder: 50
 
   Appearance:
     Variants:
@@ -766,7 +755,6 @@ poplar_leaves:
   ClassName: PoplarLeavesBlock
 
   Catalog:
-    DisplayOrder: 51
 
   Appearance:
     Variants:
@@ -826,7 +814,6 @@ tall_grass:
   ClassName: TallGrassBlock
 
   Catalog:
-    DisplayOrder: 52
 
   Appearance:
     Variants:
@@ -886,7 +873,6 @@ rye:
   ClassName: RyeBlock
 
   Catalog:
-    DisplayOrder: 53
 
   Appearance:
     Variants:
@@ -962,7 +948,6 @@ red_flower:
   ClassName: RedFlowerBlock
 
   Catalog:
-    DisplayOrder: 54
 
   Appearance:
     Variants:
@@ -1023,7 +1008,6 @@ purple_flower:
   ClassName: PurpleFlowerBlock
 
   Catalog:
-    DisplayOrder: 55
 
   Appearance:
     Variants:
@@ -1084,7 +1068,6 @@ white_flower:
   ClassName: WhiteFlowerBlock
 
   Catalog:
-    DisplayOrder: 56
 
   Appearance:
     Variants:
@@ -1145,7 +1128,6 @@ dry_bush:
   ClassName: DryBushBlock
 
   Catalog:
-    DisplayOrder: 57
 
   Appearance:
     Texture: dry_bush_tile
@@ -1194,7 +1176,6 @@ large_dry_bush:
   ClassName: LargeDryBushBlock
 
   Catalog:
-    DisplayOrder: 58
 
   Appearance:
     Texture: large_dry_bush_tile
@@ -1243,7 +1224,6 @@ sapling:
   ClassName: SaplingBlock
 
   Catalog:
-    DisplayOrder: 59
 
   Appearance:
     Variants:
@@ -1369,7 +1349,6 @@ cactus:
   ClassName: CactusBlock
 
   Catalog:
-    DisplayOrder: 60
 
   Appearance:
     Texture: cactus_tile
@@ -1424,7 +1403,6 @@ ivy:
   ClassName: IvyBlock
 
   Catalog:
-    DisplayOrder: 61
 
   Appearance:
     Texture: ivy_tile
@@ -1482,7 +1460,6 @@ pumpkin:
   ClassName: PumpkinBlock
 
   Catalog:
-    DisplayOrder: 62
 
   Appearance:
     PartTextures:
@@ -1543,7 +1520,6 @@ rotten_pumpkin:
   ClassName: RottenPumpkinBlock
 
   Catalog:
-    DisplayOrder: 63
 
   Appearance:
     PartTextures:
@@ -1601,7 +1577,6 @@ seeds:
   ClassName: SeedsBlock
 
   Catalog:
-    DisplayOrder: 64
 
   Appearance:
     Variants:
@@ -1701,7 +1676,6 @@ cotton:
   ClassName: CottonBlock
 
   Catalog:
-    DisplayOrder: 65
 
   Appearance:
     Variants:
@@ -1759,7 +1733,6 @@ cotton_wad:
   ClassName: CottonWadBlock
 
   Catalog:
-    DisplayOrder: 66
 
   Appearance:
     Texture: cotton_wad_tile
@@ -1804,7 +1777,6 @@ sea_urchin:
   ClassName: SeaUrchinBlock
 
   Catalog:
-    DisplayOrder: 67
 
   Appearance:
     Texture: water_tile
@@ -1863,7 +1835,6 @@ starfish:
   ClassName: StarfishBlock
 
   Catalog:
-    DisplayOrder: 68
 
   Appearance:
     PartTextures:
@@ -1919,7 +1890,6 @@ kelp:
   ClassName: KelpBlock
 
   Catalog:
-    DisplayOrder: 69
 
   Appearance:
     FaceTextures:
@@ -1974,7 +1944,6 @@ seagrass:
   ClassName: SeagrassBlock
 
   Catalog:
-    DisplayOrder: 70
 
   Appearance:
     FaceTextures:

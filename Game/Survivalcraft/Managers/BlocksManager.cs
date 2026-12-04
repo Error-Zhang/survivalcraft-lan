@@ -1074,6 +1074,7 @@ namespace Game {
             YamlCraftingRecipes craftingRecipes,
             YamlBlockDrops drops,
             YamlEggTypes eggTypes,
+            YamlBlockDisplay display,
             string source) {
             YamlStream document = new();
             document.Load(new StringReader(content));
@@ -1105,7 +1106,9 @@ namespace Game {
                 }
                 BlockIdToClassName[id] = className;
 
-                block.DefaultCategory = category;
+                (string displayCategory, int displayOrder) = display.Get(id, source);
+                block.DefaultCategory = displayCategory;
+                block.DisplayOrder = displayOrder;
                 ApplyBlockData(block, GetYamlBlockFields(block, id, properties));
                 YamlNode dropDefinition = null;
                 if (properties.Children.TryGetValue(miningKey, out YamlNode mining) && mining is YamlMappingNode miningFields) {

@@ -1,0 +1,133 @@
+Creatures:
+  # 鸟类模板
+  Bird:
+    Components:
+      Locomotion:
+        WalkSpeedWhenTurning: 0
+        SwimSpeed: 0
+        TurnSpeed: 8
+        LadderSpeed: 0
+      BirdModel:
+        FlyAnimationSpeed: 1
+      Creature:
+        Category: Bird
+      Health:
+        FireResilience: 10
+        AttackResilience: 2.5
+
+  # 鲸类模板
+  Cetacean:
+    Components:
+      Creature:
+        KillVerbs: 'crushed,killed'
+      StareBehavior:
+        StareRange: 8
+      Health:
+        AirCapacity: 180
+        CanStrand: true
+        FireResilience: 10
+      FishModel:
+        BoundingSphereRadius: 4
+      Body:
+        MaxSmoothRiseHeight: 0
+        Density: 1
+      Locomotion:
+        FlySpeed: 0
+        LadderSpeed: 0
+        InAirWalkFactor: 1
+        SwimSpeed: 4
+        WalkSpeed: 0.7
+        WalkSpeedWhenTurning: 0
+        TurnSpeed: 4
+        JumpSpeed: 3
+
+  # 鱼类模板
+  Fish:
+    Components:
+      Health:
+        BreathingMode: Water
+        FireResilience: 10
+      Body:
+        MaxSmoothRiseHeight: 0
+        Density: 1
+        CanEmbedInIce: true
+      StareBehavior:
+        StareRange: 8
+      Locomotion:
+        TurnSpeed: 5
+        SwimSpeed: 4
+        JumpSpeed: 3
+        FlySpeed: 0
+        WalkSpeedWhenTurning: 0
+        WalkSpeed: 0.7
+        LadderSpeed: 0
+        InAirWalkFactor: 1
+
+  # 不会飞的鸟类模板
+  FlightlessBird:
+    Components:
+      Health:
+        FireResilience: 10
+      Creature:
+        Category: LandOther
+      Locomotion:
+        TurnSpeed: 8
+        WalkSpeedWhenTurning: 0
+        SwimSpeed: 0
+        LadderSpeed: 0
+      LayEggBehavior:
+        LayFrequency: 0.0025
+
+  # 陆地动物模板
+  LandAnimal:
+    Components:
+      Locomotion:
+        SwimSpeed: 0
+
+  # 鳐鱼
+  Ray:
+    Inherit: Fish
+    Loot:
+      - Block: raw_fish
+    LootOnFire:
+      - Block: cooked_fish
+    Components:
+      Miner:
+        AttackPower: 1
+      FishModel:
+        SwimAnimationSpeed: 1.8
+        ModelName: 'Models/Ray'
+      DigInMudBehavior:
+        MaxDigInDepth: 0.072
+      Locomotion:
+        SwimSpeed: 3.5
+        TurnSpeed: 6
+        JumpSpeed: 2.5
+      Creature:
+        KillVerbs: 'stung'
+        Category: WaterOther
+      Body:
+        Density: 1.05
+        BoxSize: [0.65, 0.1, 0.65]
+        Mass: 20
+      Health:
+        AttackResilience: 15
+
+  # 鲨鱼
+  Shark:
+    Inherit: Fish
+    FoodFactors:
+      Fish: 1
+      Meat: 1
+    Components:
+      Creature:
+        KillVerbs: 'dismembered'
+        Category: WaterPredator
+      ChaseBehavior:
+        NightChaseRange: 16
+        NightChaseTime: 15
+        DayChaseRange: 8
+        ChaseNonPlayerProbability: 1
+        AutoChaseMask: LandPredator, LandOther, Bird
+      Body:
+        Density: 0.99

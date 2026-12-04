@@ -1,0 +1,258 @@
+Creatures:
+  # 食火鸡
+  Cassowary:
+    Inherit: FlightlessBird
+    Loot:
+      - Block: raw_bird
+        MinCount: 2
+        MaxCount: 2
+      - Block: feather
+        MinCount: 4
+        MaxCount: 6
+    LootOnFire:
+      - Block: cooked_bird
+        MinCount: 2
+        MaxCount: 2
+    FoodFactors:
+      Fruit: 1
+    Components:
+      HerdBehavior:
+        AutoNearbyCreaturesHelp: true
+        HerdName: 'Cassowary'
+      Creature:
+        DisplayName: '[DisplayName:95]'
+        Description: '[Description:42]'
+        KillVerbs: 'ripped open'
+      FlightlessBirdModel:
+        WalkAnimationSpeed: 0.65
+        WalkBobHeight: 0.05
+        ModelName: 'Models/Cassowary'
+        TextureOverride: 'Textures/Creatures/Cassowary'
+        WalkLegsAngle: 0.42
+      Health:
+        FallResilience: 15
+        AttackResilience: 15
+      Locomotion:
+        AccelerationFactor: 0.75
+        WalkSpeed: 4.5
+        FlySpeed: 0
+      ChaseBehavior:
+        AutoChaseMask: 0
+        DayChaseRange: 0
+        ChaseWhenAttackedProbability: 0.3
+        NightChaseRange: 0
+      Miner:
+        AttackPower: 2
+      CreatureSounds:
+        PainSound: 'Audio/Creatures/Raven'
+        IdleSoundMinDistance: 3.5
+        IdleSound: 'Audio/Creatures/Raven'
+      Body:
+        Density: 0.75
+        BoxSize: [0.9, 1.8, 0.9]
+        Mass: 100
+
+  # 鸭子
+  Duck:
+    Inherit: Bird
+    Loot:
+      - Block: raw_bird
+      - Block: feather
+    LootOnFire:
+      - Block: cooked_bird
+    Components:
+      BirdModel:
+        TextureOverride: 'Textures/Creatures/Duck'
+        WalkAnimationSpeed: 1.5
+        FlyAnimationSpeed: 3
+        ModelName: 'Models/Duck'
+      CreatureSounds:
+        IdleSound: 'Audio/Creatures/Duck'
+        IdleSoundMinDistance: 3.5
+        PainSound: 'Audio/Creatures/Duck'
+      Body:
+        Mass: 2
+        BoxSize: [0.6, 0.6, 0.6]
+        Density: 0.6
+      Locomotion:
+        WalkSpeed: 2.5
+      Creature:
+        DisplayName: '[DisplayName:41]'
+        Description: '[Description:18]'
+      HerdBehavior:
+        HerdName: 'Duck'
+
+  # 鸵鸟
+  Ostrich:
+    Inherit: FlightlessBird
+    Loot:
+      - Block: raw_bird
+        MinCount: 2
+        MaxCount: 2
+      - Block: feather
+        MinCount: 4
+        MaxCount: 6
+    LootOnFire:
+      - Block: cooked_bird
+    FoodFactors:
+      Fruit: 1
+    Components:
+      Body:
+        BoxSize: [0.9, 1.8, 0.9]
+        Density: 0.75
+        Mass: 100
+      Creature:
+        KillVerbs: 'kicked'
+        DisplayName: '[DisplayName:14]'
+        Description: '[Description:7]'
+      Locomotion:
+        WalkSpeed: 5
+        FlySpeed: 0
+        AccelerationFactor: 0.75
+      CreatureSounds:
+        IdleSoundMinDistance: 3.5
+        IdleSound: 'Audio/Creatures/Raven'
+        PainSound: 'Audio/Creatures/Raven'
+      FlightlessBirdModel:
+        WalkAnimationSpeed: 0.6
+        WalkLegsAngle: 0.42
+        TextureOverride: 'Textures/Creatures/Ostrich'
+        WalkBobHeight: 0.1
+        ModelName: 'Models/Ostrich'
+      Health:
+        AttackResilience: 20
+        FallResilience: 15
+      HerdBehavior:
+        HerdName: 'Ostrich'
+
+  # 鸽子
+  Pigeon:
+    Inherit: Bird
+    Loot:
+      - Block: rotten_bird
+      - Block: feather
+    LootOnFire:
+      - Block: rotten_bird
+    Components:
+      CreatureSounds:
+        IdleSound: 'Audio/Creatures/Pigeon'
+        IdleSoundMinDistance: 3.5
+        RareIdleSound: 'Audio/Creatures/PigeonRare'
+        RareIdleSoundMinDistance: 10
+        PainSound: 'Audio/Creatures/PigeonPain'
+      Creature:
+        DisplayName: '[DisplayName:100]'
+        Description: '[Description:46]'
+      BirdModel:
+        TextureOverride: 'Textures/Creatures/Pigeon'
+        ModelName: 'Models/Pigeon'
+        WalkAnimationSpeed: 2
+        PeckAnimationSpeed: 3
+        FlyAnimationSpeed: 4
+      Locomotion:
+        WalkSpeed: 2
+        FlySpeed: 5
+        TurnSpeed: 10
+        AccelerationFactor: 1.1
+      Health:
+        AttackResilience: 2
+      Body:
+        Density: 0.6
+        MaxSmoothRiseHeight: 0
+        Mass: 1
+        BoxSize: [0.4, 0.4, 0.4]
+
+  # 渡鸦
+  Raven:
+    Inherit: Bird
+    Loot:
+      - Block: raw_bird
+      - Block: feather
+    LootOnFire:
+      - Block: cooked_bird
+    Components:
+      Body:
+        Mass: 2
+        BoxSize: [0.6, 0.6, 0.6]
+        Density: 0.6
+      BirdModel:
+        FlyAnimationSpeed: 3
+        TextureOverride: 'Textures/Creatures/Raven'
+        WalkAnimationSpeed: 1.5
+        ModelName: 'Models/Raven'
+      Creature:
+        Description: '[Description:14]'
+        DisplayName: '[DisplayName:30]'
+      Locomotion:
+        FlySpeed: 7
+        WalkSpeed: 2.5
+      CreatureSounds:
+        IdleSound: 'Audio/Creatures/Raven'
+        IdleSoundMinDistance: 3.5
+        PainSound: 'Audio/Creatures/Raven'
+
+  # 海鸥
+  Seagull:
+    Inherit: Bird
+    Loot:
+      - Block: raw_bird
+      - Block: feather
+    LootOnFire:
+      - Block: cooked_bird
+    Components:
+      CreatureSounds:
+        PainSound: 'Audio/Creatures/Seagull'
+        IdleSound: 'Audio/Creatures/Seagull'
+        IdleSoundMinDistance: 3.5
+      Locomotion:
+        FlySpeed: 8
+        WalkSpeed: 2.5
+      Body:
+        Mass: 2
+        Density: 0.6
+        BoxSize: [0.6, 0.6, 0.6]
+      Creature:
+        DisplayName: '[DisplayName:83]'
+        Description: '[Description:36]'
+      BirdModel:
+        WalkAnimationSpeed: 1.5
+        ModelName: 'Models/Seagull'
+        FlyAnimationSpeed: 3
+        TextureOverride: 'Textures/Creatures/Seagull'
+
+  # 麻雀
+  Sparrow:
+    Inherit: Bird
+    Loot:
+      - Block: rotten_bird
+      - Block: feather
+    LootOnFire:
+      - Block: rotten_bird
+    Components:
+      Health:
+        AttackResilience: 1.5
+      CreatureSounds:
+        PainSound: 'Audio/Creatures/Sparrow'
+        IdleSoundMinDistance: 3.5
+        IdleSound: 'Audio/Creatures/Sparrow'
+      Locomotion:
+        TurnSpeed: 12
+        WalkSpeed: 2
+        FlySpeed: 4
+        AccelerationFactor: 1.2
+      BirdModel:
+        WalkAnimationSpeed: 2.5
+        FlyAnimationSpeed: 5
+        PeckAnimationSpeed: 4
+        TextureOverride: 'Textures/Creatures/Sparrow'
+        ModelName: 'Models/Sparrow'
+      Creature:
+        Description: '[Description:47]'
+        DisplayName: '[DisplayName:102]'
+      HerdBehavior:
+        HerdName: 'Sparrow'
+      Body:
+        Mass: 0.7
+        MaxSmoothRiseHeight: 0
+        Density: 0.6
+        BoxSize: [0.3, 0.3, 0.3]

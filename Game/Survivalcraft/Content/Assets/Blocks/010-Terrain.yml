@@ -9,7 +9,6 @@ dirt:
     # 默认显示名，留空时由方块类和语言资源决定。
     DefaultDisplayName: ''
     # 在创造模式物品栏中的排序值。
-    DisplayOrder: 6
     # 创造模式默认物品的方块数据值。
     DefaultCreativeData: 0
 
@@ -196,7 +195,6 @@ sandstone:
   ClassName: SandstoneBlock
 
   Catalog:
-    DisplayOrder: 11
 
   Appearance:
     Variants:
@@ -244,7 +242,6 @@ air:
   ClassName: AirBlock
 
   Catalog:
-    DisplayOrder: 3
     DefaultCreativeData: -1
 
   Appearance:
@@ -275,7 +272,6 @@ shadow:
   ClassName: ShadowBlock
 
   Catalog:
-    DisplayOrder: 4
     DefaultCreativeData: -1
 
   Appearance:
@@ -309,7 +305,6 @@ bedrock:
   ClassName: BedrockBlock
 
   Catalog:
-    DisplayOrder: 5
     DefaultCreativeData: -1
 
   Appearance:
@@ -350,7 +345,6 @@ soil:
   ClassName: SoilBlock
 
   Catalog:
-    DisplayOrder: 7
 
   Appearance:
     FaceTextures:
@@ -407,7 +401,6 @@ limestone:
   ClassName: LimestoneBlock
 
   Catalog:
-    DisplayOrder: 8
 
   Appearance:
     Texture: limestone_tile
@@ -452,7 +445,6 @@ granite:
   ClassName: GraniteBlock
 
   Catalog:
-    DisplayOrder: 9
 
   Appearance:
     Variants:
@@ -524,7 +516,6 @@ basalt:
   ClassName: BasaltBlock
 
   Catalog:
-    DisplayOrder: 10
 
   Appearance:
     Variants:
@@ -572,7 +563,6 @@ gravel:
   ClassName: GravelBlock
 
   Catalog:
-    DisplayOrder: 12
 
   Appearance:
     Texture: gravel_tile
@@ -625,7 +615,6 @@ clay:
   ClassName: ClayBlock
 
   Catalog:
-    DisplayOrder: 13
 
   Appearance:
     Variants:
@@ -673,7 +662,6 @@ sand:
   ClassName: SandBlock
 
   Catalog:
-    DisplayOrder: 14
 
   Appearance:
     Texture: sand_tile
@@ -722,7 +710,6 @@ grass:
   ClassName: GrassBlock
 
   Catalog:
-    DisplayOrder: 15
 
   Appearance:
     Variants:
@@ -774,7 +761,6 @@ water:
   ClassName: WaterBlock
 
   Catalog:
-    DisplayOrder: 16
     DefaultCreativeData: -1
 
   Appearance:
@@ -818,7 +804,6 @@ magma:
   ClassName: MagmaBlock
 
   Catalog:
-    DisplayOrder: 17
     DefaultCreativeData: -1
 
   Appearance:
@@ -867,7 +852,6 @@ snow:
   ClassName: SnowBlock
 
   Catalog:
-    DisplayOrder: 18
 
   Appearance:
     Texture: snow_tile
@@ -918,7 +902,6 @@ ice:
   ClassName: IceBlock
 
   Catalog:
-    DisplayOrder: 19
 
   Appearance:
     Texture: ice_tile
@@ -964,7 +947,6 @@ fire:
   ClassName: FireBlock
 
   Catalog:
-    DisplayOrder: 20
     DefaultCreativeData: -1
 
   Appearance:
@@ -1012,7 +994,6 @@ stone_chunk:
   ClassName: StoneChunkBlock
 
   Catalog:
-    DisplayOrder: 21
 
   Appearance:
     PartTextures:
