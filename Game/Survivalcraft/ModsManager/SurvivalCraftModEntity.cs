@@ -203,8 +203,20 @@ namespace Game {
 
         public override void LoadClo(ClothingBlock block, ref XElement xElement) {
             LoadingScreen.Info($"[{modInfo?.Name}] {LanguageControl.Get(fName, "4")}");
-            xElement = ContentManager.Get<XElement>("Clothes");
-            ContentManager.Dispose("Clothes");
+            if (ContentManager.ContainsKey("Clothes.xml")) {
+                xElement = new XElement(ContentManager.Get<XElement>("Clothes"));
+                ContentManager.Dispose("Clothes");
+                return;
+            }
+            const string prefix = "Assets/Clothes/";
+            const string extension = ".yml";
+            Dictionary<string, string> files = new(StringComparer.Ordinal);
+            foreach (string path in ModFiles.Keys.Where(path => path.StartsWith(prefix, StringComparison.Ordinal)
+                && path.EndsWith(extension, StringComparison.Ordinal) && !path.AsSpan(prefix.Length).Contains('/'))) {
+                string name = path[prefix.Length..];
+                files.Add(name, ContentManager.Get<string>("Clothes/" + name[..^extension.Length], extension));
+            }
+            xElement = YamlClothingData.Load(files);
         }
 
         public override void SaveSettings(XElement xElement) { }

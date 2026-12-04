@@ -79,8 +79,8 @@ graph TB
 │   ├── Widgets/             # 界面控件布局
 │   │
 │   ├── Blocks/             # 按用途分类的内置方块 YAML 定义
-│   ├── Clothes.xml          # 衣物数据
-│   ├── Clothes.xsd          # 衣物数据的架构定义
+│   ├── Clothes/             # 衣物定义、共享属性和显示顺序
+│   ├── Clothes.xsd          # XML 模组衣物表和补丁的架构定义
 │   ├── CraftingRecipes.xsd  # 旧版 XML 配方的架构定义
 │   ├── Database.xml         # 数据库
 │   ├── Database.xsd         # 数据库的架构定义
@@ -280,7 +280,7 @@ sequenceDiagram
 | 数据类型 | 游戏内文件 | 模组内文件 | 合并方式 |
 |----------|------------|------------|----------|
 | 方块表 | `Blocks/*.yml` | `*.csv` | 内置方块默认分类取自文件名，既有模组按类名追加或覆盖方块属性 |
-| 衣物表 | `Clothes.xml` | `*.clo` | 按 Index 匹配，支持 `New-` 前缀修改多个属性、`Remove` 删除元素 |
+| 衣物表 | `Clothes/*.yml` | `*.clo` | 按 Index 匹配，支持 `New-` 前缀修改多个属性、`Remove` 删除元素 |
 | 合成表 | `Blocks/*.yml` 中的 `Recipes` | `*.cr` | 内置配方随产物方块加载，旧模组可追加配方或修改匹配的配方 |
 | 数据库 | `Database.xml` | `*.xdb` | 追加新数据，按 Guid 匹配，支持 `New-` 前缀修改单个属性、`Remove` 删除元素 |
 | 语言字符串 | `Lang/*.json` | 同左 | 追加新字符串，覆盖同路径字符串 |
