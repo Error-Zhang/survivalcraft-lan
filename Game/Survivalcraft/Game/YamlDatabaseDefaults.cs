@@ -4,17 +4,17 @@ using YamlDotNet.Core;
 using YamlDotNet.RepresentationModel;
 
 namespace Game {
-    internal static class YamlSubsystemDefaults {
-        public static void Apply(XElement database, IEnumerable<(string Path, string Content)> files) {
+    internal static class YamlDatabaseDefaults {
+        public static void Apply(XElement database, string rootName, string templateName, IEnumerable<(string Path, string Content)> files) {
             XElement objects = database.Element("DatabaseObjects")
                 ?? throw new InvalidDataException("Database.xml: missing DatabaseObjects.");
             Dictionary<string, XElement> targets = new(StringComparer.Ordinal);
-            foreach (XElement template in objects.Descendants("SubsystemTemplate")) {
+            foreach (XElement template in objects.Descendants(templateName)) {
                 foreach (XElement parameter in template.Descendants("Parameter").Where(p => p.Attribute("Value") == null)) {
                     string key = string.Join('/', parameter.AncestorsAndSelf().TakeWhile(node => node != template).Reverse()
                         .Prepend(template).Select(node => (string)node.Attribute("Name")));
                     if (!targets.TryAdd(key, parameter)) {
-                        throw new InvalidDataException($"Database.xml: duplicate subsystem parameter '{key}'.");
+                        throw new InvalidDataException($"Database.xml: duplicate parameter '{key}' in {rootName}.");
                     }
                 }
             }
@@ -23,30 +23,30 @@ namespace Game {
             }
 
             List<(XElement Parameter, string Value)> values = [];
-            HashSet<string> subsystems = new(StringComparer.Ordinal);
+            HashSet<string> templates = new(StringComparer.Ordinal);
             foreach ((string path, string content) in files) {
                 YamlStream yaml = new();
                 try {
                     yaml.Load(new StringReader(content));
                 }
                 catch (YamlException error) {
-                    throw new InvalidDataException($"{path}: invalid subsystem defaults YAML.", error);
+                    throw new InvalidDataException($"{path}: invalid {rootName} defaults YAML.", error);
                 }
                 if (yaml.Documents.Count != 1 || yaml.Documents[0].RootNode is not YamlMappingNode root
-                    || root.Children.Count != 1 || !root.Children.TryGetValue(new YamlScalarNode("Subsystems"), out YamlNode definitions)
+                    || root.Children.Count != 1 || !root.Children.TryGetValue(new YamlScalarNode(rootName), out YamlNode definitions)
                     || definitions is not YamlMappingNode mapping) {
-                    throw new InvalidDataException($"{path}: expected one document with a Subsystems mapping.");
+                    throw new InvalidDataException($"{path}: expected one document with a {rootName} mapping.");
                 }
                 foreach ((YamlNode nameNode, YamlNode fields) in mapping.Children) {
                     string name = ReadKey(nameNode, path);
-                    if (!subsystems.Add(name)) {
-                        throw new InvalidDataException($"{path}: duplicate subsystem '{name}'.");
+                    if (!templates.Add(name)) {
+                        throw new InvalidDataException($"{path}: duplicate template '{name}'.");
                     }
                     ReadDefaults(fields, name, path, targets, values);
                 }
             }
             if (targets.Count > 0) {
-                throw new InvalidDataException($"Database.xml: missing YAML defaults for {string.Join(", ", targets.Keys.Order(StringComparer.Ordinal))}.");
+                throw new InvalidDataException($"Database.xml: missing {rootName} YAML defaults for {string.Join(", ", targets.Keys.Order(StringComparer.Ordinal))}.");
             }
             foreach ((XElement parameter, string value) in values) {
                 parameter.SetAttributeValue("Value", value);
@@ -81,8 +81,9 @@ namespace Game {
         static string ReadValue(YamlNode node, string typeName, string location) {
             string text;
             int vectorSize = typeName switch {
-                "Point2" => 2,
-                "Vector3" => 3,
+                "Point2" or "Vector2" => 2,
+                "Point3" or "Vector3" => 3,
+                "Color" or "Quaternion" => 4,
                 _ => 0
             };
             if (vectorSize > 0) {

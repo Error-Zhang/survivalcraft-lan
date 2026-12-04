@@ -1919,36 +1919,36 @@
         </ComponentTemplate>
         <ComponentTemplate Name="SwimAwayBehavior" Description="[DescriptionAttribute:93]" Guid="2e0632aa-8235-4adc-80fa-37d497ca8449" InheritanceParent="6cc7245f-56f2-4a77-a3db-5f628b6369b3">
           <Parameter Name="Class" Guid="07eedb10-9a38-47ad-8aae-af3553bfab3c" Value="Game.ComponentSwimAwayBehavior" Type="string" />
-          <Parameter Name="LowHealthToEscape" Description="[DescriptionAttribute:94]" Guid="faafd2e5-c92b-86dd-ea9e-1686d55cd9df" Value="0.33" Type="float" />
+          <Parameter Name="LowHealthToEscape" Description="[DescriptionAttribute:94]" Guid="faafd2e5-c92b-86dd-ea9e-1686d55cd9df" Type="float" />
         </ComponentTemplate>
         <ComponentTemplate Name="ChaseBehavior" Description="[DescriptionAttribute:95]" Guid="31894441-d90a-4549-9264-db9dbe20e234" InheritanceParent="6cc7245f-56f2-4a77-a3db-5f628b6369b3">
           <Parameter Name="Class" Guid="0bb9a8b6-796f-4aa7-bb73-543259efe513" Value="Game.ComponentChaseBehavior" Type="string" />
-          <Parameter Name="ChaseWhenAttackedProbability" Description="[DescriptionAttribute:96]" Guid="70b1024a-acd0-4536-bba4-9a510286a396" Value="1" Type="float" />
-          <Parameter Name="NightChaseTime" Description="[DescriptionAttribute:97]" Guid="759c6b1d-fd0a-4edf-bf34-7fb62ca2c92b" Value="10" Type="float" />
-          <Parameter Name="DayChaseRange" Description="[DescriptionAttribute:98]" Guid="78ff8af6-399c-4d1c-885d-86930f350c80" Value="1.5" Type="float" />
-          <Parameter Name="ChaseOnTouchProbability" Description="[DescriptionAttribute:99]" Guid="b2bd37c2-f5b7-4be5-94a5-810388bfcfdd" Value="1" Type="float" />
-          <Parameter Name="DayChaseTime" Description="[DescriptionAttribute:100]" Guid="bf9e09ac-89d4-4c6f-97f2-3184a5fde95c" Value="10" Type="float" />
-          <Parameter Name="NightChaseRange" Description="[DescriptionAttribute:101]" Guid="c5f8be48-0c8c-4d92-a5fe-af7c5e3a8370" Value="1.5" Type="float" />
-          <Parameter Name="AutoChaseMask" Description="[DescriptionAttribute:102]" Guid="fdf593ec-ea38-463f-bb81-15cbf66a631e" Value="LandOther, Bird" Type="Game.CreatureCategory" />
-          <Parameter Name="ChaseNonPlayerProbability" Description="[DescriptionAttribute:103]" Guid="ffbada42-c15c-48e3-bdf0-7e9a20de4a0e" Value="0" Type="float" />
+          <Parameter Name="ChaseWhenAttackedProbability" Description="[DescriptionAttribute:96]" Guid="70b1024a-acd0-4536-bba4-9a510286a396" Type="float" />
+          <Parameter Name="NightChaseTime" Description="[DescriptionAttribute:97]" Guid="759c6b1d-fd0a-4edf-bf34-7fb62ca2c92b" Type="float" />
+          <Parameter Name="DayChaseRange" Description="[DescriptionAttribute:98]" Guid="78ff8af6-399c-4d1c-885d-86930f350c80" Type="float" />
+          <Parameter Name="ChaseOnTouchProbability" Description="[DescriptionAttribute:99]" Guid="b2bd37c2-f5b7-4be5-94a5-810388bfcfdd" Type="float" />
+          <Parameter Name="DayChaseTime" Description="[DescriptionAttribute:100]" Guid="bf9e09ac-89d4-4c6f-97f2-3184a5fde95c" Type="float" />
+          <Parameter Name="NightChaseRange" Description="[DescriptionAttribute:101]" Guid="c5f8be48-0c8c-4d92-a5fe-af7c5e3a8370" Type="float" />
+          <Parameter Name="AutoChaseMask" Description="[DescriptionAttribute:102]" Guid="fdf593ec-ea38-463f-bb81-15cbf66a631e" Type="Game.CreatureCategory" />
+          <Parameter Name="ChaseNonPlayerProbability" Description="[DescriptionAttribute:103]" Guid="ffbada42-c15c-48e3-bdf0-7e9a20de4a0e" Type="float" />
         </ComponentTemplate>
         <ComponentTemplate Name="AvoidPlayerBehavior" Description="[DescriptionAttribute:104]" Guid="3942e891-6b50-467c-8da5-a15bc63e59e0" InheritanceParent="6cc7245f-56f2-4a77-a3db-5f628b6369b3">
-          <Parameter Name="DayRange" Guid="06a9df3f-01d2-4d65-911e-6d8a6a2c763c" Value="16" Type="float" />
+          <Parameter Name="DayRange" Guid="06a9df3f-01d2-4d65-911e-6d8a6a2c763c" Type="float" />
           <Parameter Name="Class" Guid="4d994cdc-05e2-4ee5-b1b6-59d450c4fede" Value="Game.ComponentAvoidPlayerBehavior" Type="string" />
-          <Parameter Name="NightRange" Guid="bcc95b19-7157-4046-ba05-bf72d642f365" Value="8" Type="float" />
+          <Parameter Name="NightRange" Guid="bcc95b19-7157-4046-ba05-bf72d642f365" Type="float" />
         </ComponentTemplate>
         <ComponentTemplate Name="RandomFeedBehavior" Description="[DescriptionAttribute:105]" Guid="3d5c9b46-1592-45de-ae90-9d050021a5ad" InheritanceParent="6cc7245f-56f2-4a77-a3db-5f628b6369b3">
           <Parameter Name="Class" Guid="6919d04b-1862-4ad1-9d86-88d99378f312" Value="Game.ComponentRandomFeedBehavior" Type="string" />
-          <Parameter Name="AutoFeed" Description="[DescriptionAttribute:106]" Guid="fb99a570-690d-4719-87ba-ab4227605795" Value="True" Type="bool" />
+          <Parameter Name="AutoFeed" Description="[DescriptionAttribute:106]" Guid="fb99a570-690d-4719-87ba-ab4227605795" Type="bool" />
         </ComponentTemplate>
         <ComponentTemplate Name="FishOutOfWaterBehavior" Description="[DescriptionAttribute:107]" Guid="401266cf-21ed-4a73-9855-19eb6d09020b" InheritanceParent="6cc7245f-56f2-4a77-a3db-5f628b6369b3">
           <Parameter Name="Class" Guid="5a4a1641-acc6-40e9-8fdd-7ee0101d3e66" Value="Game.ComponentFishOutOfWaterBehavior" Type="string" />
         </ComponentTemplate>
         <ComponentTemplate Name="FindPlayerBehavior" Description="[DescriptionAttribute:108]" Guid="44c9a961-258c-4eb3-81d1-d3ae249ae031" InheritanceParent="6cc7245f-56f2-4a77-a3db-5f628b6369b3">
-          <Parameter Name="DayRange" Guid="191a3c19-8119-4bac-bcb5-147a93d9f982" Value="0" Type="float" />
+          <Parameter Name="DayRange" Guid="191a3c19-8119-4bac-bcb5-147a93d9f982" Type="float" />
           <Parameter Name="Class" Guid="47c1f02c-0ff4-4005-90d0-c348a9adb299" Value="Game.ComponentFindPlayerBehavior" Type="string" />
-          <Parameter Name="MinRange" Guid="b4588d67-c255-4878-94f3-e5482c407be1" Value="8" Type="float" />
-          <Parameter Name="NightRange" Guid="c698df14-2139-4cbc-b750-a2f3b5f8ae52" Value="64" Type="float" />
+          <Parameter Name="MinRange" Guid="b4588d67-c255-4878-94f3-e5482c407be1" Type="float" />
+          <Parameter Name="NightRange" Guid="c698df14-2139-4cbc-b750-a2f3b5f8ae52" Type="float" />
         </ComponentTemplate>
         <ComponentTemplate Name="BehaviorSelector" Description="[DescriptionAttribute:109]" Guid="45cd8302-bb36-4c84-abf0-96fba5c2b9df" InheritanceParent="b05700ed-7e4e-4679-98f5-b597f421496b">
           <Parameter Name="Class" Guid="d110a2fa-e8a4-4dcb-974f-2ef827d91b68" Value="Game.ComponentBehaviorSelector" Type="string" />
@@ -1965,15 +1965,15 @@
         <ComponentTemplate Name="Behavior" Description="[DescriptionAttribute:113]" Guid="6cc7245f-56f2-4a77-a3db-5f628b6369b3" InheritanceParent="b05700ed-7e4e-4679-98f5-b597f421496b" />
         <ComponentTemplate Name="AvoidFireBehavior" Description="[DescriptionAttribute:114]" Guid="885b2df5-b47b-4c53-bda0-5c1a0c988a3c" InheritanceParent="6cc7245f-56f2-4a77-a3db-5f628b6369b3">
           <Parameter Name="Class" Guid="3b17a9e1-4b42-4496-af2c-5e3265237b46" Value="Game.ComponentAvoidFireBehavior" Type="string" />
-          <Parameter Name="DayRange" Guid="8d18ab75-e453-4600-8d44-d124bed097e7" Value="0" Type="float" />
-          <Parameter Name="NightRange" Guid="90dc84be-d05c-4d9b-b4e1-522ab0ec86bc" Value="20" Type="float" />
+          <Parameter Name="DayRange" Guid="8d18ab75-e453-4600-8d44-d124bed097e7" Type="float" />
+          <Parameter Name="NightRange" Guid="90dc84be-d05c-4d9b-b4e1-522ab0ec86bc" Type="float" />
         </ComponentTemplate>
         <ComponentTemplate Name="SummonBehavior" Description="[DescriptionAttribute:115]" Guid="8ff32cf0-32b0-4517-a9b7-16cceba7276a" InheritanceParent="6cc7245f-56f2-4a77-a3db-5f628b6369b3">
           <Parameter Name="Class" Guid="2bcfba78-99b0-46fe-a8c5-7b6d04ee492e" Value="Game.ComponentSummonBehavior" Type="string" />
-          <Parameter Name="IsEnabled" Description="[DescriptionAttribute:116]" Guid="4349e48f-10b2-481a-ab5e-e67445a66ec3" Value="False" Type="bool" />
+          <Parameter Name="IsEnabled" Description="[DescriptionAttribute:116]" Guid="4349e48f-10b2-481a-ab5e-e67445a66ec3" Type="bool" />
         </ComponentTemplate>
         <ComponentTemplate Name="LayEggBehavior" Description="[DescriptionAttribute:117]" Guid="9c8f236d-7a27-4cf4-b223-47a87cad977d" InheritanceParent="6cc7245f-56f2-4a77-a3db-5f628b6369b3">
-          <Parameter Name="LayFrequency" Description="[DescriptionAttribute:118]" Guid="5951f75e-f006-4b6b-8cc5-fec6036d3574" Value="0.004" Type="float" />
+          <Parameter Name="LayFrequency" Description="[DescriptionAttribute:118]" Guid="5951f75e-f006-4b6b-8cc5-fec6036d3574" Type="float" />
           <Parameter Name="Class" Guid="6b7aeb21-5c9f-429a-b805-d7fc757baafa" Value="Game.ComponentLayEggBehavior" Type="string" />
         </ComponentTemplate>
         <ComponentTemplate Name="WalkAroundBehavior" Description="[DescriptionAttribute:119]" Guid="aebb86ce-4ee6-4ca0-850d-cd60051e1d71" InheritanceParent="6cc7245f-56f2-4a77-a3db-5f628b6369b3">
@@ -1981,33 +1981,33 @@
         </ComponentTemplate>
         <ComponentTemplate Name="RunAwayBehavior" Description="[DescriptionAttribute:120]" Guid="b138cc15-930c-4805-8cfc-b91bfa7f767a" InheritanceParent="6cc7245f-56f2-4a77-a3db-5f628b6369b3">
           <Parameter Name="Class" Guid="6f538db3-f1fe-4e91-8ef5-627c0b1a74ba" Value="Game.ComponentRunAwayBehavior" Type="string" />
-          <Parameter Name="LowHealthToEscape" Description="[DescriptionAttribute:121]" Guid="79c85243-9b3b-aca9-28fb-1a9fce27518c" Value="0.33" Type="float" />
+          <Parameter Name="LowHealthToEscape" Description="[DescriptionAttribute:121]" Guid="79c85243-9b3b-aca9-28fb-1a9fce27518c" Type="float" />
         </ComponentTemplate>
         <ComponentTemplate Name="DigInMudBehavior" Description="[DescriptionAttribute:122]" Guid="b5d86d17-aa62-403c-b004-87d764980dee" InheritanceParent="6cc7245f-56f2-4a77-a3db-5f628b6369b3">
-          <Parameter Name="DigInBlockName" Description="[DescriptionAttribute:123]" Guid="8a3155e0-9d50-4fd0-ad0b-b423fc128b8a" Value="" Type="string" />
-          <Parameter Name="MaxDigInDepth" Description="[DescriptionAttribute:124]" Guid="95d36363-a281-4ead-92a0-95db5641d5d6" Value="0" Type="float" />
+          <Parameter Name="DigInBlockName" Description="[DescriptionAttribute:123]" Guid="8a3155e0-9d50-4fd0-ad0b-b423fc128b8a" Type="string" />
+          <Parameter Name="MaxDigInDepth" Description="[DescriptionAttribute:124]" Guid="95d36363-a281-4ead-92a0-95db5641d5d6" Type="float" />
           <Parameter Name="Class" Guid="d15837c1-4f1b-4979-91a9-03c5afbfbb13" Value="Game.ComponentDigInMudBehavior" Type="string" />
         </ComponentTemplate>
         <ComponentTemplate Name="StubbornSteedBehavior" Description="[DescriptionAttribute:125]" Guid="cd433c59-2fac-439a-b427-9e8ddeb88bd7" InheritanceParent="6cc7245f-56f2-4a77-a3db-5f628b6369b3">
-          <Parameter Name="StubbornProbability" Description="[DescriptionAttribute:126]" Guid="062aa415-95a3-4d1f-b20e-e9f81aec7f5c" Value="0.005" Type="float" />
+          <Parameter Name="StubbornProbability" Description="[DescriptionAttribute:126]" Guid="062aa415-95a3-4d1f-b20e-e9f81aec7f5c" Type="float" />
           <Parameter Name="Class" Guid="66d6b9e1-3125-4c17-80fb-0f5b76889d4b" Value="Game.ComponentStubbornSteedBehavior" Type="string" />
-          <Parameter Name="StubbornEndTime" Description="[DescriptionAttribute:127]" Guid="f9696b33-bc33-4c0a-89a5-a8d6f4368bed" Value="0" Type="double" />
+          <Parameter Name="StubbornEndTime" Description="[DescriptionAttribute:127]" Guid="f9696b33-bc33-4c0a-89a5-a8d6f4368bed" Type="double" />
         </ComponentTemplate>
         <ComponentTemplate Name="HowlBehavior" Description="[DescriptionAttribute:128]" Guid="d61fc062-ec8f-4b47-a34d-f0ad2ad67bae" InheritanceParent="6cc7245f-56f2-4a77-a3db-5f628b6369b3">
-          <Parameter Name="HowlSoundName" Description="[DescriptionAttribute:129]" Guid="3f8c39d6-4a85-4bc3-a051-e72e3d01ff64" Value="" Type="string" />
+          <Parameter Name="HowlSoundName" Description="[DescriptionAttribute:129]" Guid="3f8c39d6-4a85-4bc3-a051-e72e3d01ff64" Type="string" />
           <Parameter Name="Class" Guid="818db5e5-c374-40bc-bdd7-c269a648ca4c" Value="Game.ComponentHowlBehavior" Type="string" />
         </ComponentTemplate>
         <ComponentTemplate Name="HerdBehavior" Description="[DescriptionAttribute:130]" Guid="dfe7218e-ce14-4bde-8dac-f919c38e9efe" InheritanceParent="6cc7245f-56f2-4a77-a3db-5f628b6369b3">
-          <Parameter Name="AutoNearbyCreaturesHelp" Description="[DescriptionAttribute:131]" Guid="0d7915bd-5933-44aa-994d-a5a9638d2c8f" Value="False" Type="bool" />
-          <Parameter Name="HerdName" Description="[DescriptionAttribute:132]" Guid="8d6ba257-8360-4b22-bd15-165e440b8644" Value="KaalusGlitch" Type="string" />
+          <Parameter Name="AutoNearbyCreaturesHelp" Description="[DescriptionAttribute:131]" Guid="0d7915bd-5933-44aa-994d-a5a9638d2c8f" Type="bool" />
+          <Parameter Name="HerdName" Description="[DescriptionAttribute:132]" Guid="8d6ba257-8360-4b22-bd15-165e440b8644" Type="string" />
           <Parameter Name="Class" Guid="b66ad5ac-f597-43b4-95cf-218e9955332b" Value="Game.ComponentHerdBehavior" Type="string" />
-          <Parameter Name="HerdingRange" Description="[DescriptionAttribute:133]" Guid="ddc3be68-4581-4100-ba02-5f31277267ac" Value="32" Type="float" />
+          <Parameter Name="HerdingRange" Description="[DescriptionAttribute:133]" Guid="ddc3be68-4581-4100-ba02-5f31277267ac" Type="float" />
         </ComponentTemplate>
         <ComponentTemplate Name="RandomPeckBehavior" Description="[DescriptionAttribute:134]" Guid="e193cb0f-3adf-43e4-b5a0-9ec70caee9b8" InheritanceParent="6cc7245f-56f2-4a77-a3db-5f628b6369b3">
           <Parameter Name="Class" Guid="3350cf52-c47d-4ee0-b7a8-039f7f1f6acd" Value="Game.ComponentRandomPeckBehavior" Type="string" />
         </ComponentTemplate>
         <ComponentTemplate Name="StareBehavior" Description="[DescriptionAttribute:135]" Guid="e4fdbb74-183f-4075-9d92-c67f58d700b9" InheritanceParent="6cc7245f-56f2-4a77-a3db-5f628b6369b3">
-          <Parameter Name="StareRange" Description="[DescriptionAttribute:136]" Guid="49c420b8-cc06-439b-9226-6083f9602ec2" Value="12" Type="float" />
+          <Parameter Name="StareRange" Description="[DescriptionAttribute:136]" Guid="49c420b8-cc06-439b-9226-6083f9602ec2" Type="float" />
           <Parameter Name="Class" Guid="5c59b331-c197-45a0-8a28-7627d2391559" Value="Game.ComponentStareBehavior" Type="string" />
         </ComponentTemplate>
         <ComponentTemplate Name="CetaceanBreatheBehavior" Description="[DescriptionAttribute:137]" Guid="ea415063-d7a7-462d-a011-9d8bd17a2107" InheritanceParent="6cc7245f-56f2-4a77-a3db-5f628b6369b3">
@@ -2018,11 +2018,11 @@
         </ComponentTemplate>
         <ComponentTemplate Name="EatPickableBehavior" Description="[DescriptionAttribute:139]" Guid="f56c7b36-c306-4fa0-af09-c459780e58e1" InheritanceParent="6cc7245f-56f2-4a77-a3db-5f628b6369b3">
           <ParameterSet Name="FoodFactors" Guid="d626e77c-fe73-4591-8650-07d2d8c509e5">
-            <Parameter Name="Fruit" Description="[DescriptionAttribute:140]" Guid="5a8482e1-57e8-4e4d-8fdf-22581b429afd" Value="0" Type="float" />
-            <Parameter Name="Fish" Description="[DescriptionAttribute:141]" Guid="9d3a5d00-866a-4b68-8a4c-1d8c711fc5b7" Value="0" Type="float" />
-            <Parameter Name="Meat" Description="[DescriptionAttribute:142]" Guid="de70139d-5b63-4523-8a30-d7bec8cfe7cb" Value="0" Type="float" />
-            <Parameter Name="Bread" Description="[DescriptionAttribute:143]" Guid="e792a45c-094a-45c9-bf1b-987ee84ef125" Value="0" Type="float" />
-            <Parameter Name="Grass" Description="[DescriptionAttribute:144]" Guid="fe62d375-36da-4d00-9eac-981cd898d537" Value="0" Type="float" />
+            <Parameter Name="Fruit" Description="[DescriptionAttribute:140]" Guid="5a8482e1-57e8-4e4d-8fdf-22581b429afd" Type="float" />
+            <Parameter Name="Fish" Description="[DescriptionAttribute:141]" Guid="9d3a5d00-866a-4b68-8a4c-1d8c711fc5b7" Type="float" />
+            <Parameter Name="Meat" Description="[DescriptionAttribute:142]" Guid="de70139d-5b63-4523-8a30-d7bec8cfe7cb" Type="float" />
+            <Parameter Name="Bread" Description="[DescriptionAttribute:143]" Guid="e792a45c-094a-45c9-bf1b-987ee84ef125" Type="float" />
+            <Parameter Name="Grass" Description="[DescriptionAttribute:144]" Guid="fe62d375-36da-4d00-9eac-981cd898d537" Type="float" />
           </ParameterSet>
           <Parameter Name="Class" Guid="8cf4c8f9-fda2-42ef-9b29-5aabe03a3de7" Value="Game.ComponentEatPickableBehavior" Type="string" />
         </ComponentTemplate>
@@ -2033,45 +2033,45 @@
       <Folder Name="Gameplay" Guid="d3d4b692-acc9-4128-9b99-a5acf1de1fbb">
         <ComponentTemplate Name="BlockEntity" Description="[DescriptionAttribute:146]" Guid="09a85cba-d94e-41b8-9497-f20ed942c17e" InheritanceParent="b05700ed-7e4e-4679-98f5-b597f421496b">
           <Parameter Name="Class" Guid="5d97eae3-490b-4028-ba4d-bc9ef72eb069" Value="Game.ComponentBlockEntity" Type="string" />
-          <Parameter Name="Coordinates" Description="[DescriptionAttribute:147]" Guid="617a435a-514a-4177-b8d9-069ac586e6a8" Value="0,0,0" Type="Point3" />
+          <Parameter Name="Coordinates" Description="[DescriptionAttribute:147]" Guid="617a435a-514a-4177-b8d9-069ac586e6a8" Type="Point3" />
         </ComponentTemplate>
         <ComponentTemplate Name="Gui" Description="[DescriptionAttribute:148]" Guid="12fc0405-dbcc-417c-8ec8-005de26e670d" InheritanceParent="b05700ed-7e4e-4679-98f5-b597f421496b">
-          <Parameter Name="GamepadHelpMessageShown" Description="[DescriptionAttribute:149]" Guid="2c73a407-845f-4326-9c5e-066f50909807" Value="False" Type="bool" />
+          <Parameter Name="GamepadHelpMessageShown" Description="[DescriptionAttribute:149]" Guid="2c73a407-845f-4326-9c5e-066f50909807" Type="bool" />
           <Parameter Name="Class" Guid="8b3d07dc-6498-4691-9686-cf4edabb8f3f" Value="Game.ComponentGui" Type="string" />
-          <Parameter Name="KeyboardHelpMessageShown" Description="[DescriptionAttribute:150]" Guid="8ee44851-7d83-4249-8a92-9415af094eae" Value="False" Type="bool" />
+          <Parameter Name="KeyboardHelpMessageShown" Description="[DescriptionAttribute:150]" Guid="8ee44851-7d83-4249-8a92-9415af094eae" Type="bool" />
         </ComponentTemplate>
         <ComponentTemplate Name="Damage" Description="[DescriptionAttribute:151]" Guid="17bb7b53-159c-4eb3-b4bc-137b10bba88a" InheritanceParent="b05700ed-7e4e-4679-98f5-b597f421496b">
-          <Parameter Name="FallResilience" Description="[DescriptionAttribute:152]" Guid="3520ac5f-492d-468f-a295-442dca639c85" Value="7.5" Type="float" />
-          <Parameter Name="Hitpoints" Description="[DescriptionAttribute:153]" Guid="5d87c2b3-e047-466c-a4d5-458d373ad23f" Value="1" Type="float" />
-          <Parameter Name="DebrisTextureSlot" Description="[DescriptionAttribute:154]" Guid="5eecec1b-1be8-4574-b3d4-895acf178a47" Value="4" Type="int" />
+          <Parameter Name="FallResilience" Description="[DescriptionAttribute:152]" Guid="3520ac5f-492d-468f-a295-442dca639c85" Type="float" />
+          <Parameter Name="Hitpoints" Description="[DescriptionAttribute:153]" Guid="5d87c2b3-e047-466c-a4d5-458d373ad23f" Type="float" />
+          <Parameter Name="DebrisTextureSlot" Description="[DescriptionAttribute:154]" Guid="5eecec1b-1be8-4574-b3d4-895acf178a47" Type="int" />
           <Parameter Name="Class" Guid="7ad857be-6874-4ef3-b9cc-f70a79ef3dc4" Value="Game.ComponentDamage" Type="string" />
-          <Parameter Name="AttackResilience" Description="[DescriptionAttribute:155]" Guid="b08b5252-5e7a-4a94-9839-3a8763c17c44" Value="10" Type="float" />
-          <Parameter Name="DestructionSoundName" Description="[DescriptionAttribute:156]" Guid="b6d6d506-be97-476c-aedd-50d86f08f3e5" Value="Audio/Impacts/Wood" Type="string" />
-          <Parameter Name="FireResilience" Description="[DescriptionAttribute:157]" Guid="ca185b16-0edb-485c-a186-19bd40a7cf60" Value="20" Type="float" />
-          <Parameter Name="DebrisStrength" Description="[DescriptionAttribute:158]" Guid="ce69d844-bf7a-4418-851d-fa4224775590" Value="1.5" Type="float" />
-          <Parameter Name="DebrisScale" Description="[DescriptionAttribute:159]" Guid="fc2a0536-f8fe-4466-9ffc-096808e37e05" Value="1.5" Type="float" />
+          <Parameter Name="AttackResilience" Description="[DescriptionAttribute:155]" Guid="b08b5252-5e7a-4a94-9839-3a8763c17c44" Type="float" />
+          <Parameter Name="DestructionSoundName" Description="[DescriptionAttribute:156]" Guid="b6d6d506-be97-476c-aedd-50d86f08f3e5" Type="string" />
+          <Parameter Name="FireResilience" Description="[DescriptionAttribute:157]" Guid="ca185b16-0edb-485c-a186-19bd40a7cf60" Type="float" />
+          <Parameter Name="DebrisStrength" Description="[DescriptionAttribute:158]" Guid="ce69d844-bf7a-4418-851d-fa4224775590" Type="float" />
+          <Parameter Name="DebrisScale" Description="[DescriptionAttribute:159]" Guid="fc2a0536-f8fe-4466-9ffc-096808e37e05" Type="float" />
         </ComponentTemplate>
         <ComponentTemplate Name="CreativeTools" Description="[DescriptionAttribute:160]" Guid="17f412c1-3b2f-4162-b554-f48a1236bfd7" InheritanceParent="b05700ed-7e4e-4679-98f5-b597f421496b">
           <Parameter Name="Class" Guid="d448af3a-51b2-4767-8b9c-670e72c31ae1" Value="Game.ComponentCreativeTools" Type="string" />
         </ComponentTemplate>
         <ComponentTemplate Name="Sleep" Description="[DescriptionAttribute:161]" Guid="188816b9-23bd-4fb2-9a3b-ac78540b5e6b" InheritanceParent="b05700ed-7e4e-4679-98f5-b597f421496b">
-          <Parameter Name="SleepStartTime" Description="[DescriptionAttribute:162]" Guid="149cbf43-fe24-4260-b946-b4f896b29b14" Value="0" Type="double" />
+          <Parameter Name="SleepStartTime" Description="[DescriptionAttribute:162]" Guid="149cbf43-fe24-4260-b946-b4f896b29b14" Type="double" />
           <Parameter Name="Class" Guid="46dd5d8f-8a84-4bb6-bb7c-bc42afe926d4" Value="Game.ComponentSleep" Type="string" />
-          <Parameter Name="AllowManualWakeUp" Description="[DescriptionAttribute:163]" Guid="c8e25973-c8da-4aa6-a6bf-5a08c78972cf" Value="False" Type="bool" />
+          <Parameter Name="AllowManualWakeUp" Description="[DescriptionAttribute:163]" Guid="c8e25973-c8da-4aa6-a6bf-5a08c78972cf" Type="bool" />
         </ComponentTemplate>
         <ComponentTemplate Name="Udder" Description="[DescriptionAttribute:164]" Guid="32c8be61-7eca-4c96-98b3-5c5e7479129a" InheritanceParent="b05700ed-7e4e-4679-98f5-b597f421496b">
           <Parameter Name="Class" Guid="08425007-e131-472e-9746-78f493091c58" Value="Game.ComponentUdder" Type="string" />
-          <Parameter Name="MilkRegenerationTime" Description="[DescriptionAttribute:165]" Guid="23c5b42f-a0cc-4cb8-bb67-fc5b06bbdeae" Value="300" Type="float" />
-          <Parameter Name="LastMilkingTime" Description="[DescriptionAttribute:166]" Guid="f4ee9c68-02ca-4264-8c6b-03250866092e" Value="-1" Type="double" />
+          <Parameter Name="MilkRegenerationTime" Description="[DescriptionAttribute:165]" Guid="23c5b42f-a0cc-4cb8-bb67-fc5b06bbdeae" Type="float" />
+          <Parameter Name="LastMilkingTime" Description="[DescriptionAttribute:166]" Guid="f4ee9c68-02ca-4264-8c6b-03250866092e" Type="double" />
         </ComponentTemplate>
         <ComponentTemplate Name="VitalStats" Description="[DescriptionAttribute:167]" Guid="351c0abe-45ca-48fa-82e9-5f293c17e1f4" InheritanceParent="b05700ed-7e4e-4679-98f5-b597f421496b">
           <ParameterSet Name="Satiation" Description="[DescriptionAttribute:168]" Guid="6428c714-13c1-4f66-8acf-e03539944275" />
-          <Parameter Name="Stamina" Description="[DescriptionAttribute:169]" Guid="0b6690a0-8bcc-4a26-95fb-b6c93fb5f71f" Value="1" Type="float" />
-          <Parameter Name="Wetness" Description="[DescriptionAttribute:170]" Guid="68fbc96f-32c6-494c-89f3-960d7e52d135" Value="0" Type="float" />
-          <Parameter Name="Food" Description="[DescriptionAttribute:171]" Guid="8990a805-0a1f-4891-b16b-d67e003a5022" Value="1" Type="float" />
+          <Parameter Name="Stamina" Description="[DescriptionAttribute:169]" Guid="0b6690a0-8bcc-4a26-95fb-b6c93fb5f71f" Type="float" />
+          <Parameter Name="Wetness" Description="[DescriptionAttribute:170]" Guid="68fbc96f-32c6-494c-89f3-960d7e52d135" Type="float" />
+          <Parameter Name="Food" Description="[DescriptionAttribute:171]" Guid="8990a805-0a1f-4891-b16b-d67e003a5022" Type="float" />
           <Parameter Name="Class" Guid="aa7f845d-165e-4fff-95f0-453cd4e14cea" Value="Game.ComponentVitalStats" Type="string" />
-          <Parameter Name="Sleep" Description="[DescriptionAttribute:172]" Guid="c86afb56-dca6-4feb-8f80-1de8c3cbfac1" Value="1" Type="float" />
-          <Parameter Name="Temperature" Description="[DescriptionAttribute:173]" Guid="ca3b2eec-d485-4ca4-8d13-1225dc9aafbb" Value="12" Type="float" />
+          <Parameter Name="Sleep" Description="[DescriptionAttribute:172]" Guid="c86afb56-dca6-4feb-8f80-1de8c3cbfac1" Type="float" />
+          <Parameter Name="Temperature" Description="[DescriptionAttribute:173]" Guid="ca3b2eec-d485-4ca4-8d13-1225dc9aafbb" Type="float" />
         </ComponentTemplate>
         <ComponentTemplate Name="Boat" Description="[DescriptionAttribute:174]" Guid="472b36f3-6ee6-442a-900f-b4caba94be39" InheritanceParent="b05700ed-7e4e-4679-98f5-b597f421496b">
           <Parameter Name="Class" Guid="547229b2-7adc-4d13-8889-d94503c52184" Value="Game.ComponentBoat" Type="string" />
@@ -2080,135 +2080,135 @@
           <Parameter Name="Class" Guid="566663a5-0480-45c8-9266-18c8060a236c" Value="Game.ComponentCraftingTable" Type="string" />
         </ComponentTemplate>
         <ComponentTemplate Name="Creature" Description="[DescriptionAttribute:176]" Guid="4c6556e2-af4a-42ae-9543-4f27f9df6f39" InheritanceParent="b05700ed-7e4e-4679-98f5-b597f421496b">
-          <Parameter Name="LoadOrder" Guid="5613c655-47f9-4677-8f98-e509005712cb" Value="-1" Type="int" />
-          <Parameter Name="Description" Description="[DescriptionAttribute:177]" Guid="58bdf301-65b5-4418-9d17-45903de29a28" Value="[Description:45]" Type="string" />
-          <Parameter Name="Category" Guid="61947601-f041-4d1c-b7a4-988bedff5fd3" Value="0" Type="Game.CreatureCategory" />
-          <Parameter Name="DisplayName" Description="[DescriptionAttribute:178]" Guid="715ff548-ef2b-430e-8e6b-51b934e5da1d" Value="[DisplayName:99]" Type="string" />
-          <Parameter Name="ConstantSpawn" Description="[DescriptionAttribute:179]" Guid="98bda37f-1333-4ab4-8fc0-da09ac9bdb21" Value="False" Type="bool" />
-          <Parameter Name="KillVerbs" Description="[DescriptionAttribute:180]" Guid="e65a8612-16c6-4298-b782-93112d0cd082" Value="killed" Type="string" />
+          <Parameter Name="LoadOrder" Guid="5613c655-47f9-4677-8f98-e509005712cb" Type="int" />
+          <Parameter Name="Description" Description="[DescriptionAttribute:177]" Guid="58bdf301-65b5-4418-9d17-45903de29a28" Type="string" />
+          <Parameter Name="Category" Guid="61947601-f041-4d1c-b7a4-988bedff5fd3" Type="Game.CreatureCategory" />
+          <Parameter Name="DisplayName" Description="[DescriptionAttribute:178]" Guid="715ff548-ef2b-430e-8e6b-51b934e5da1d" Type="string" />
+          <Parameter Name="ConstantSpawn" Description="[DescriptionAttribute:179]" Guid="98bda37f-1333-4ab4-8fc0-da09ac9bdb21" Type="bool" />
+          <Parameter Name="KillVerbs" Description="[DescriptionAttribute:180]" Guid="e65a8612-16c6-4298-b782-93112d0cd082" Type="string" />
           <Parameter Name="Class" Guid="ed206458-a637-4a7a-955d-47924b113c35" Value="Game.ComponentCreature" Type="string" />
         </ComponentTemplate>
         <ComponentTemplate Name="Intro" Description="[DescriptionAttribute:181]" Guid="50f03b82-0a64-401f-8afa-0c0ea0017051" InheritanceParent="b05700ed-7e4e-4679-98f5-b597f421496b">
-          <Parameter Name="PlayIntro" Description="[DescriptionAttribute:182]" Guid="9f6b6785-60d7-46fb-ad3a-53b3d3867b6e" Value="False" Type="bool" />
+          <Parameter Name="PlayIntro" Description="[DescriptionAttribute:182]" Guid="9f6b6785-60d7-46fb-ad3a-53b3d3867b6e" Type="bool" />
           <Parameter Name="Class" Guid="f9a936d9-bf05-4197-908a-1ff45a461488" Value="Game.ComponentIntro" Type="string" />
         </ComponentTemplate>
         <ComponentTemplate Name="CreatureSounds" Description="[DescriptionAttribute:183]" Guid="514ed767-c2ba-4572-beae-6e6f285854b9" InheritanceParent="b05700ed-7e4e-4679-98f5-b597f421496b">
           <ParameterSet Name="CustomFootstepSounds" Description="[DescriptionAttribute:184]" Guid="420915a2-d6b8-461f-a864-727fd1941da0" />
-          <Parameter Name="PukeSound" Description="[DescriptionAttribute:185]" Guid="0a8d0c50-79d1-4167-ac9e-7ffb1c32fc2a" Value="" Type="string" />
-          <Parameter Name="PainSound" Description="[DescriptionAttribute:186]" Guid="1cb7d7ad-d9d9-49ff-a33a-2deec64ddae3" Value="" Type="string" />
-          <Parameter Name="PainSoundMinDistance" Description="[DescriptionAttribute:187]" Guid="24b51a16-84a4-4dde-b7c6-4028ca883074" Value="4" Type="float" />
-          <Parameter Name="IdleSoundMinDistance" Description="[DescriptionAttribute:188]" Guid="2ac96afc-6f46-4883-b4e9-e77e715f2d85" Value="2.5" Type="float" />
-          <Parameter Name="MoanSound" Description="[DescriptionAttribute:189]" Guid="39f8e70c-2327-4c7f-8824-dad6ee932d0b" Value="" Type="string" />
-          <Parameter Name="CoughSound" Description="[DescriptionAttribute:190]" Guid="3f9f4ec4-8762-47f9-9acf-2584a6c0a806" Value="" Type="string" />
-          <Parameter Name="RareIdleSoundMinDistance" Description="[DescriptionAttribute:191]" Guid="3fe9ecc3-4680-43f0-b2a7-999c6ab46fcf" Value="2.5" Type="float" />
-          <Parameter Name="PukeSoundMinDistance" Description="[DescriptionAttribute:192]" Guid="40f7509a-7f59-4156-b478-21e76fc9d12b" Value="4" Type="float" />
-          <Parameter Name="SneezeSound" Description="[DescriptionAttribute:193]" Guid="4e347007-7a6f-408e-9483-dab58d8fe8dd" Value="" Type="string" />
+          <Parameter Name="PukeSound" Description="[DescriptionAttribute:185]" Guid="0a8d0c50-79d1-4167-ac9e-7ffb1c32fc2a" Type="string" />
+          <Parameter Name="PainSound" Description="[DescriptionAttribute:186]" Guid="1cb7d7ad-d9d9-49ff-a33a-2deec64ddae3" Type="string" />
+          <Parameter Name="PainSoundMinDistance" Description="[DescriptionAttribute:187]" Guid="24b51a16-84a4-4dde-b7c6-4028ca883074" Type="float" />
+          <Parameter Name="IdleSoundMinDistance" Description="[DescriptionAttribute:188]" Guid="2ac96afc-6f46-4883-b4e9-e77e715f2d85" Type="float" />
+          <Parameter Name="MoanSound" Description="[DescriptionAttribute:189]" Guid="39f8e70c-2327-4c7f-8824-dad6ee932d0b" Type="string" />
+          <Parameter Name="CoughSound" Description="[DescriptionAttribute:190]" Guid="3f9f4ec4-8762-47f9-9acf-2584a6c0a806" Type="string" />
+          <Parameter Name="RareIdleSoundMinDistance" Description="[DescriptionAttribute:191]" Guid="3fe9ecc3-4680-43f0-b2a7-999c6ab46fcf" Type="float" />
+          <Parameter Name="PukeSoundMinDistance" Description="[DescriptionAttribute:192]" Guid="40f7509a-7f59-4156-b478-21e76fc9d12b" Type="float" />
+          <Parameter Name="SneezeSound" Description="[DescriptionAttribute:193]" Guid="4e347007-7a6f-408e-9483-dab58d8fe8dd" Type="string" />
           <Parameter Name="Class" Guid="638c61dd-3536-4c3a-bdd0-d1bc9a4f4777" Value="Game.ComponentCreatureSounds" Type="string" />
-          <Parameter Name="MoanSoundMinDistance" Description="[DescriptionAttribute:194]" Guid="6a3f0a30-d829-49c3-a6ad-4d652d44e8ab" Value="4" Type="float" />
-          <Parameter Name="SneezeSoundMinDistance" Description="[DescriptionAttribute:195]" Guid="7a4c4fd0-8fed-4164-8b86-4b9741e227a6" Value="4" Type="float" />
-          <Parameter Name="RareIdleSound" Description="[DescriptionAttribute:196]" Guid="a4be10fb-5aaf-44c5-b173-31a9b40d0efd" Value="" Type="string" />
-          <Parameter Name="CoughSoundMinDistance" Description="[DescriptionAttribute:197]" Guid="ba0bf4e3-45d9-44e6-bbd5-fff869d83242" Value="4" Type="float" />
-          <Parameter Name="IdleSound" Description="[DescriptionAttribute:198]" Guid="d42b8629-119b-43f3-9a51-0db39c3136ae" Value="" Type="string" />
-          <Parameter Name="AttackSound" Description="[DescriptionAttribute:199]" Guid="dab4845e-4b8a-45d7-83ca-19a618365d51" Value="" Type="string" />
-          <Parameter Name="AttackSoundMinDistance" Description="[DescriptionAttribute:200]" Guid="ec1757af-211b-4935-9039-600f5cbbe5a3" Value="4" Type="float" />
-          <Parameter Name="RareIdleSoundProbability" Description="[DescriptionAttribute:201]" Guid="ec6120a1-519d-4c0c-a46e-a2bbcbbf6974" Value="0.1" Type="float" />
+          <Parameter Name="MoanSoundMinDistance" Description="[DescriptionAttribute:194]" Guid="6a3f0a30-d829-49c3-a6ad-4d652d44e8ab" Type="float" />
+          <Parameter Name="SneezeSoundMinDistance" Description="[DescriptionAttribute:195]" Guid="7a4c4fd0-8fed-4164-8b86-4b9741e227a6" Type="float" />
+          <Parameter Name="RareIdleSound" Description="[DescriptionAttribute:196]" Guid="a4be10fb-5aaf-44c5-b173-31a9b40d0efd" Type="string" />
+          <Parameter Name="CoughSoundMinDistance" Description="[DescriptionAttribute:197]" Guid="ba0bf4e3-45d9-44e6-bbd5-fff869d83242" Type="float" />
+          <Parameter Name="IdleSound" Description="[DescriptionAttribute:198]" Guid="d42b8629-119b-43f3-9a51-0db39c3136ae" Type="string" />
+          <Parameter Name="AttackSound" Description="[DescriptionAttribute:199]" Guid="dab4845e-4b8a-45d7-83ca-19a618365d51" Type="string" />
+          <Parameter Name="AttackSoundMinDistance" Description="[DescriptionAttribute:200]" Guid="ec1757af-211b-4935-9039-600f5cbbe5a3" Type="float" />
+          <Parameter Name="RareIdleSoundProbability" Description="[DescriptionAttribute:201]" Guid="ec6120a1-519d-4c0c-a46e-a2bbcbbf6974" Type="float" />
         </ComponentTemplate>
         <ComponentTemplate Name="Spawn" Description="[DescriptionAttribute:202]" Guid="65268743-4076-4ee3-aefe-f02a54d16b36" InheritanceParent="b05700ed-7e4e-4679-98f5-b597f421496b">
-          <Parameter Name="AutoDespawn" Description="[DescriptionAttribute:203]" Guid="20547a7b-0a5a-4227-960f-f39dc56f6d1e" Value="True" Type="bool" />
+          <Parameter Name="AutoDespawn" Description="[DescriptionAttribute:203]" Guid="20547a7b-0a5a-4227-960f-f39dc56f6d1e" Type="bool" />
           <Parameter Name="Class" Guid="27be726d-dbde-4da0-953e-98c1886b683e" Value="Game.ComponentSpawn" Type="string" />
-          <Parameter Name="DespawnTime" Description="[DescriptionAttribute:204]" Guid="c182c082-9d7d-4524-9f48-9821fc9191f8" Value="-1" Type="double" />
-          <Parameter Name="SpawnTime" Description="[DescriptionAttribute:205]" Guid="d23e203e-5faa-4e7c-be76-9c7cae68058b" Value="-1" Type="double" />
+          <Parameter Name="DespawnTime" Description="[DescriptionAttribute:204]" Guid="c182c082-9d7d-4524-9f48-9821fc9191f8" Type="double" />
+          <Parameter Name="SpawnTime" Description="[DescriptionAttribute:205]" Guid="d23e203e-5faa-4e7c-be76-9c7cae68058b" Type="double" />
         </ComponentTemplate>
         <ComponentTemplate Name="Chest" Description="[DescriptionAttribute:206]" Guid="7312ec8c-10c7-4133-85b4-4a35bd44c956" InheritanceParent="81a44c6a-c30a-4f53-8d64-0c30aabab8f9">
-          <Parameter Name="SlotsCount" Guid="0b7d464d-f972-431b-9828-d30e0fbf33f1" Value="16" Type="int" />
+          <Parameter Name="SlotsCount" Guid="0b7d464d-f972-431b-9828-d30e0fbf33f1" Type="int" />
           <Parameter Name="Class" Guid="1caa89de-22f9-45aa-aae3-039ba73b12b6" Value="Game.ComponentChest" Type="string" />
         </ComponentTemplate>
         <ComponentTemplate Name="Player" Description="[DescriptionAttribute:207]" Guid="74a31f2d-3241-4f2e-a6ef-3add252691a7" InheritanceParent="4c6556e2-af4a-42ae-9543-4f27f9df6f39">
-          <Parameter Name="PlayerIndex" Description="[DescriptionAttribute:208]" Guid="03b8fd92-8a23-4c8e-b875-6c1e86638585" Value="1" Type="int" />
-          <Parameter Name="KillVerbs" Guid="5dc4375c-d47e-4eac-9da0-e30fc2792776" Value="murdered,killed" Type="string" />
+          <Parameter Name="PlayerIndex" Description="[DescriptionAttribute:208]" Guid="03b8fd92-8a23-4c8e-b875-6c1e86638585" Type="int" />
+          <Parameter Name="KillVerbs" Guid="5dc4375c-d47e-4eac-9da0-e30fc2792776" Type="string" />
           <Parameter Name="Class" Guid="7ecfafc4-4603-424c-87dd-1df59e7ef413" Value="Game.ComponentPlayer" Type="string" />
         </ComponentTemplate>
         <ComponentTemplate Name="Input" Description="[DescriptionAttribute:209]" Guid="74f93359-4e79-43ab-8cce-ff85a3ddedb3" InheritanceParent="b05700ed-7e4e-4679-98f5-b597f421496b">
           <Parameter Name="Class" Guid="ec809766-ba61-434e-bfde-e677f506b887" Value="Game.ComponentInput" Type="string" />
         </ComponentTemplate>
         <ComponentTemplate Name="CreativeInventory" Description="[DescriptionAttribute:210]" Guid="7d1b4260-39c0-4f23-b9f5-9ecf6d046396" InheritanceParent="b05700ed-7e4e-4679-98f5-b597f421496b">
-          <Parameter Name="ActiveSlotIndex" Description="[DescriptionAttribute:211]" Guid="04cfba09-f421-4307-b7f4-d07d47d6efaa" Value="0" Type="int" />
-          <Parameter Name="CategoryIndex" Description="[DescriptionAttribute:212]" Guid="0b626a24-73fd-401a-b05b-8c883548102b" Value="0" Type="int" />
+          <Parameter Name="ActiveSlotIndex" Description="[DescriptionAttribute:211]" Guid="04cfba09-f421-4307-b7f4-d07d47d6efaa" Type="int" />
+          <Parameter Name="CategoryIndex" Description="[DescriptionAttribute:212]" Guid="0b626a24-73fd-401a-b05b-8c883548102b" Type="int" />
           <Parameter Name="Class" Guid="412eb397-e85b-4b01-be86-a0cb3a4f83df" Value="Game.ComponentCreativeInventory" Type="string" />
-          <Parameter Name="OpenSlotsCount" Description="[DescriptionAttribute:213]" Guid="8c86a02f-99c7-4b97-8f78-cd6037660be2" Value="26" Type="int" />
-          <Parameter Name="PageIndex" Description="[DescriptionAttribute:214]" Guid="8ebc611d-a9ac-4c70-8edc-a35ee63832ea" Value="0" Type="int" />
+          <Parameter Name="OpenSlotsCount" Description="[DescriptionAttribute:213]" Guid="8c86a02f-99c7-4b97-8f78-cd6037660be2" Type="int" />
+          <Parameter Name="PageIndex" Description="[DescriptionAttribute:214]" Guid="8ebc611d-a9ac-4c70-8edc-a35ee63832ea" Type="int" />
         </ComponentTemplate>
         <ComponentTemplate Name="InventoryBase" Description="[DescriptionAttribute:215]" Guid="81a44c6a-c30a-4f53-8d64-0c30aabab8f9" InheritanceParent="b05700ed-7e4e-4679-98f5-b597f421496b">
           <ParameterSet Name="Slots" Description="[DescriptionAttribute:216]" Guid="ab4f2d01-ac8c-4943-841d-064726122409" />
-          <Parameter Name="SlotsCount" Description="[DescriptionAttribute:217]" Guid="db0f852e-38b4-4a74-a166-874fbe0c72c1" Value="0" Type="int" />
+          <Parameter Name="SlotsCount" Description="[DescriptionAttribute:217]" Guid="db0f852e-38b4-4a74-a166-874fbe0c72c1" Type="int" />
         </ComponentTemplate>
         <ComponentTemplate Name="Loot" Description="[DescriptionAttribute:218]" Guid="8547d74d-d347-4744-a839-14adf11731d0" InheritanceParent="b05700ed-7e4e-4679-98f5-b597f421496b">
           <ParameterSet Name="LootOnFire" Description="[DescriptionAttribute:219]" Guid="43714cc2-a990-4dcc-8ac7-12f617e38163" />
           <ParameterSet Name="Loot" Description="[DescriptionAttribute:220]" Guid="4f8e4d43-e9bc-4100-9dd1-726a26fc792a" />
           <Parameter Name="Class" Guid="1bbdd35e-8db2-4ed0-a99a-7f3c05513941" Value="Game.ComponentLoot" Type="string" />
-          <Parameter Name="LootDropped" Description="[DescriptionAttribute:221]" Guid="fb09baff-cfbc-49dd-9db8-a68c34b66cea" Value="False" Type="bool" />
+          <Parameter Name="LootDropped" Description="[DescriptionAttribute:221]" Guid="fb09baff-cfbc-49dd-9db8-a68c34b66cea" Type="bool" />
         </ComponentTemplate>
         <ComponentTemplate Name="Rider" Description="[DescriptionAttribute:222]" Guid="894cdf33-9691-4320-a342-3aba1fd1c746" InheritanceParent="b05700ed-7e4e-4679-98f5-b597f421496b">
-          <Parameter Name="RiderOffset" Description="[DescriptionAttribute:223]" Guid="706cbab7-673d-4ed1-8bbf-071c73ef4e7d" Value="0,0,0" Type="Vector3" />
+          <Parameter Name="RiderOffset" Description="[DescriptionAttribute:223]" Guid="706cbab7-673d-4ed1-8bbf-071c73ef4e7d" Type="Vector3" />
           <Parameter Name="Class" Guid="7ff0c501-812c-4376-94ae-f145de0cfd64" Value="Game.ComponentRider" Type="string" />
         </ComponentTemplate>
         <ComponentTemplate Name="Miner" Description="[DescriptionAttribute:224]" Guid="8acca888-ba39-464f-bcf5-6ae15e448c62" InheritanceParent="b05700ed-7e4e-4679-98f5-b597f421496b">
-          <Parameter Name="AutoInteractRate" Description="[DescriptionAttribute:225]" Guid="5c13f738-698a-44f9-ac48-3d2e084f750b" Value="0" Type="float" />
-          <Parameter Name="AttackPower" Description="[DescriptionAttribute:226]" Guid="674e7380-0763-49f6-a5f1-5791055a1966" Value="1" Type="float" />
-          <Parameter Name="HitInterval" Description="[DescriptionAttribute:227]" Guid="af6b9802-f394-de7a-324d-a623f4f2c6c6" Value="0.66" Type="float" />
+          <Parameter Name="AutoInteractRate" Description="[DescriptionAttribute:225]" Guid="5c13f738-698a-44f9-ac48-3d2e084f750b" Type="float" />
+          <Parameter Name="AttackPower" Description="[DescriptionAttribute:226]" Guid="674e7380-0763-49f6-a5f1-5791055a1966" Type="float" />
+          <Parameter Name="HitInterval" Description="[DescriptionAttribute:227]" Guid="af6b9802-f394-de7a-324d-a623f4f2c6c6" Type="float" />
           <Parameter Name="Class" Guid="9dc356e5-7dc8-45f6-8779-827ddee9966c" Value="Game.ComponentMiner" Type="string" />
         </ComponentTemplate>
         <ComponentTemplate Name="Body" Description="[DescriptionAttribute:228]" Guid="8edd1986-0dcc-424f-893a-491c089b821e" InheritanceParent="d981b2a9-4bf4-4b0d-ae4f-a088b3e19e8c">
-          <Parameter Name="CanCrouch" Description="[DescriptionAttribute:229]" Guid="1908dbe1-4b18-49ad-a4ec-cc3cb698eff2" Value="False" Type="bool" />
-          <Parameter Name="Mass" Description="[DescriptionAttribute:230]" Guid="2f640b28-1d73-4add-9f2c-f73d869666f4" Value="10" Type="float" />
-          <Parameter Name="MaxSmoothRiseHeight" Description="[DescriptionAttribute:231]" Guid="475b054f-35cb-4ce5-902a-97507c6fbdf5" Value="0.51" Type="float" />
-          <Parameter Name="WaterTurnSpeed" Description="[DescriptionAttribute:232]" Guid="4bfce00f-b9c6-4420-afa9-9664a094be44" Value="0.05" Type="float" />
-          <Parameter Name="Velocity" Description="[DescriptionAttribute:233]" Guid="6dc4fb53-4ea1-4c61-8d8a-3b8c46819652" Value="0,0,0" Type="Vector3" />
-          <Parameter Name="WaterDrag" Description="[DescriptionAttribute:234]" Guid="6f110dcd-64e4-47a5-9416-f8f243875d41" Value="5,4" Type="Vector2" />
+          <Parameter Name="CanCrouch" Description="[DescriptionAttribute:229]" Guid="1908dbe1-4b18-49ad-a4ec-cc3cb698eff2" Type="bool" />
+          <Parameter Name="Mass" Description="[DescriptionAttribute:230]" Guid="2f640b28-1d73-4add-9f2c-f73d869666f4" Type="float" />
+          <Parameter Name="MaxSmoothRiseHeight" Description="[DescriptionAttribute:231]" Guid="475b054f-35cb-4ce5-902a-97507c6fbdf5" Type="float" />
+          <Parameter Name="WaterTurnSpeed" Description="[DescriptionAttribute:232]" Guid="4bfce00f-b9c6-4420-afa9-9664a094be44" Type="float" />
+          <Parameter Name="Velocity" Description="[DescriptionAttribute:233]" Guid="6dc4fb53-4ea1-4c61-8d8a-3b8c46819652" Type="Vector3" />
+          <Parameter Name="WaterDrag" Description="[DescriptionAttribute:234]" Guid="6f110dcd-64e4-47a5-9416-f8f243875d41" Type="Vector2" />
           <Parameter Name="Class" Guid="7347a83f-2d46-4fdf-bce2-52677de0b568" Value="Game.ComponentBody" Type="string" />
-          <Parameter Name="WaterSwayAngle" Description="[DescriptionAttribute:235]" Guid="739cec60-7d40-429a-a36f-2e8d7f7ace47" Value="0.025" Type="float" />
-          <Parameter Name="WaterTurnAxis" Description="" Guid="b2c3d4e5-f6a7-8901-2345-678901234567" Value="0,1,0" Type="Vector3" />
-          <Parameter Name="WaterSwayAxis" Description="" Guid="87d0a834-c4aa-4169-a039-9a05102c6644" Value="1,0,0" Type="Vector3" />
-          <Parameter Name="CanEmbedInIce" Description="[DescriptionAttribute:236]" Guid="7a09bf66-5f99-4732-a861-c8a43ec34307" Value="False" Type="bool" />
-          <Parameter Name="BoxSize" Description="[DescriptionAttribute:237]" Guid="8cd981be-a456-44a2-a3d5-4f9657713159" Value="1,1,1" Type="Vector3" />
-          <Parameter Name="ParentBodyRotationOffset" Description="[DescriptionAttribute:238]" Guid="8eaf3a25-96a7-45fc-a98b-ae304134d8e6" Value="0,0,0,1" Type="Quaternion" />
-          <Parameter Name="Density" Description="[DescriptionAttribute:239]" Guid="9d2eb8af-b841-4df4-8af8-754c4372c24d" Value="0.8" Type="float" />
-          <Parameter Name="ParentBodyPositionOffset" Description="[DescriptionAttribute:240]" Guid="b69f3f30-04bf-4038-b678-a43dd952c787" Value="0,0,0" Type="Vector3" />
-          <Parameter Name="ParentBody" Description="[DescriptionAttribute:241]" Guid="ebf95053-93be-439d-87e8-08a39da937e9" Value="null:" Type="Game.EntityReference" />
-          <Parameter Name="AirDrag" Description="[DescriptionAttribute:242]" Guid="fcaf98a9-9607-4d21-ada7-8f1ee3bdb393" Value="0.25,0.25" Type="Vector2" />
+          <Parameter Name="WaterSwayAngle" Description="[DescriptionAttribute:235]" Guid="739cec60-7d40-429a-a36f-2e8d7f7ace47" Type="float" />
+          <Parameter Name="WaterTurnAxis" Description="" Guid="b2c3d4e5-f6a7-8901-2345-678901234567" Type="Vector3" />
+          <Parameter Name="WaterSwayAxis" Description="" Guid="87d0a834-c4aa-4169-a039-9a05102c6644" Type="Vector3" />
+          <Parameter Name="CanEmbedInIce" Description="[DescriptionAttribute:236]" Guid="7a09bf66-5f99-4732-a861-c8a43ec34307" Type="bool" />
+          <Parameter Name="BoxSize" Description="[DescriptionAttribute:237]" Guid="8cd981be-a456-44a2-a3d5-4f9657713159" Type="Vector3" />
+          <Parameter Name="ParentBodyRotationOffset" Description="[DescriptionAttribute:238]" Guid="8eaf3a25-96a7-45fc-a98b-ae304134d8e6" Type="Quaternion" />
+          <Parameter Name="Density" Description="[DescriptionAttribute:239]" Guid="9d2eb8af-b841-4df4-8af8-754c4372c24d" Type="float" />
+          <Parameter Name="ParentBodyPositionOffset" Description="[DescriptionAttribute:240]" Guid="b69f3f30-04bf-4038-b678-a43dd952c787" Type="Vector3" />
+          <Parameter Name="ParentBody" Description="[DescriptionAttribute:241]" Guid="ebf95053-93be-439d-87e8-08a39da937e9" Type="Game.EntityReference" />
+          <Parameter Name="AirDrag" Description="[DescriptionAttribute:242]" Guid="fcaf98a9-9607-4d21-ada7-8f1ee3bdb393" Type="Vector2" />
         </ComponentTemplate>
         <ComponentTemplate Name="Shapeshifter" Description="[DescriptionAttribute:243]" Guid="92e52f46-5d88-4273-80d2-1b5bfb7fdee8" InheritanceParent="b05700ed-7e4e-4679-98f5-b597f421496b">
-          <Parameter Name="NightEntityTemplateName" Description="[DescriptionAttribute:244]" Guid="3297e817-2b19-4366-b06d-a470edafa1aa" Value="" Type="string" />
+          <Parameter Name="NightEntityTemplateName" Description="[DescriptionAttribute:244]" Guid="3297e817-2b19-4366-b06d-a470edafa1aa" Type="string" />
           <Parameter Name="Class" Guid="425a3c67-908b-4b2a-b6dd-9965b57b8a75" Value="Game.ComponentShapeshifter" Type="string" />
-          <Parameter Name="DayEntityTemplateName" Description="[DescriptionAttribute:245]" Guid="b357227b-d9b6-464f-9d93-144f2742a4f5" Value="" Type="string" />
-          <Parameter Name="Probability" Description="[DescriptionAttribute:246]" Guid="d029069d-6e4c-4be0-931a-b733a7ecf56b" Value="0" Type="float" />
+          <Parameter Name="DayEntityTemplateName" Description="[DescriptionAttribute:245]" Guid="b357227b-d9b6-464f-9d93-144f2742a4f5" Type="string" />
+          <Parameter Name="Probability" Description="[DescriptionAttribute:246]" Guid="d029069d-6e4c-4be0-931a-b733a7ecf56b" Type="float" />
         </ComponentTemplate>
         <ComponentTemplate Name="OnFire" Description="[DescriptionAttribute:247]" Guid="93590d78-63b9-4cd6-bc41-e66864cbb050" InheritanceParent="b05700ed-7e4e-4679-98f5-b597f421496b">
           <Parameter Name="Class" Guid="70e6fe52-8205-464a-88d9-40d4faf39d74" Value="Game.ComponentOnFire" Type="string" />
-          <Parameter Name="FireDuration" Description="[DescriptionAttribute:248]" Guid="cb78656d-b3e0-4a41-97c5-0bf955fffdcc" Value="0" Type="float" />
+          <Parameter Name="FireDuration" Description="[DescriptionAttribute:248]" Guid="cb78656d-b3e0-4a41-97c5-0bf955fffdcc" Type="float" />
         </ComponentTemplate>
         <ComponentTemplate Name="IntroShip" Description="[DescriptionAttribute:249]" Guid="9d970192-07d5-4265-a867-b5a2a8206bb4" InheritanceParent="b05700ed-7e4e-4679-98f5-b597f421496b">
-          <Parameter Name="Heading" Description="[DescriptionAttribute:250]" Guid="3a661569-9c89-4d2f-b533-f889ef12c731" Value="0" Type="float" />
+          <Parameter Name="Heading" Description="[DescriptionAttribute:250]" Guid="3a661569-9c89-4d2f-b533-f889ef12c731" Type="float" />
           <Parameter Name="Class" Guid="928ccb9d-27a3-4364-bdfd-80242346951b" Value="Game.ComponentIntroShip" Type="string" />
         </ComponentTemplate>
         <ComponentTemplate Name="Sickness" Description="[DescriptionAttribute:251]" Guid="a753aca6-3dcb-4667-a655-70f4bfd875f6" InheritanceParent="b05700ed-7e4e-4679-98f5-b597f421496b">
-          <Parameter Name="SicknessDuration" Description="[DescriptionAttribute:252]" Guid="0ee19469-0ec6-44dd-9dab-3e66849621ef" Value="0" Type="float" />
+          <Parameter Name="SicknessDuration" Description="[DescriptionAttribute:252]" Guid="0ee19469-0ec6-44dd-9dab-3e66849621ef" Type="float" />
           <Parameter Name="Class" Guid="2ecdc324-1a9e-444f-941d-f313447c00a5" Value="Game.ComponentSickness" Type="string" />
         </ComponentTemplate>
         <ComponentTemplate Name="Clothing" Description="[DescriptionAttribute:253]" Guid="b7d5ba34-de1b-4f62-a24c-314e4e1b25ca" InheritanceParent="b05700ed-7e4e-4679-98f5-b597f421496b">
           <ParameterSet Name="Clothes" Description="[DescriptionAttribute:254]" Guid="1478d9a5-62e0-4810-820f-104230d9fb67">
-            <Parameter Name="Legs" Description="[DescriptionAttribute:255]" Guid="510a8ca1-1075-4369-81c6-24dc2a39a74f" Value="" Type="string" />
-            <Parameter Name="Feet" Description="[DescriptionAttribute:256]" Guid="a131fed9-1e61-40e5-90fa-c630b3ede938" Value="" Type="string" />
-            <Parameter Name="Torso" Description="[DescriptionAttribute:257]" Guid="d2e513e4-c3ab-419d-9168-ced1f8abc775" Value="" Type="string" />
-            <Parameter Name="Head" Description="[DescriptionAttribute:258]" Guid="d2e8538f-51c0-42f9-8e34-8f31ffef9b0d" Value="" Type="string" />
+            <Parameter Name="Legs" Description="[DescriptionAttribute:255]" Guid="510a8ca1-1075-4369-81c6-24dc2a39a74f" Type="string" />
+            <Parameter Name="Feet" Description="[DescriptionAttribute:256]" Guid="a131fed9-1e61-40e5-90fa-c630b3ede938" Type="string" />
+            <Parameter Name="Torso" Description="[DescriptionAttribute:257]" Guid="d2e513e4-c3ab-419d-9168-ced1f8abc775" Type="string" />
+            <Parameter Name="Head" Description="[DescriptionAttribute:258]" Guid="d2e8538f-51c0-42f9-8e34-8f31ffef9b0d" Type="string" />
           </ParameterSet>
-          <Parameter Name="ShowClothedTexture" Guid="fe23f225-45b9-40c3-8d15-ae6f30669c5c" Value="True" Type="bool" />
-          <Parameter Name="DrawClothedTexture" Guid="c713cfc8-9cd4-4900-8385-8b99541e284e" Value="True" Type="bool" />
+          <Parameter Name="ShowClothedTexture" Guid="fe23f225-45b9-40c3-8d15-ae6f30669c5c" Type="bool" />
+          <Parameter Name="DrawClothedTexture" Guid="c713cfc8-9cd4-4900-8385-8b99541e284e" Type="bool" />
           <Parameter Name="Class" Guid="1df4e627-c959-4e6a-bfa2-b7ee3ef08c99" Value="Game.ComponentClothing" Type="string" />
         </ComponentTemplate>
         <ComponentTemplate Name="Name" Description="[DescriptionAttribute:259]" Guid="be9d5f51-94da-4d6f-b14d-fb96061584da" InheritanceParent="b05700ed-7e4e-4679-98f5-b597f421496b">
           <Parameter Name="Class" Guid="224c3372-9bd3-4339-90ed-c4d8b3510cb5" Value="Game.ComponentName" Type="string" />
-          <Parameter Name="Name" Guid="62b2d180-3a3a-4df0-ba71-041e7e53bee9" Value="" Type="string" />
+          <Parameter Name="Name" Guid="62b2d180-3a3a-4df0-ba71-041e7e53bee9" Type="string" />
         </ComponentTemplate>
         <ComponentTemplate Name="Factors" Description="[DescriptionAttribute:260]" Guid="78b4c0b4-8bea-d601-b589-812d7c982e5f" InheritanceParent="b05700ed-7e4e-4679-98f5-b597f421496b">
           <Parameter Name="Class" Guid="f6b020bb-8994-6ae6-289b-a842e3eb9ca5" Value="Game.ComponentFactors" Type="string" />
@@ -2217,84 +2217,84 @@
           <Parameter Name="Class" Guid="a346c456-5087-48c4-835a-5829b3f35c68" Value="Game.ComponentLevel" Type="string" />
         </ComponentTemplate>
         <ComponentTemplate Name="FurnitureInventory" Description="[DescriptionAttribute:262]" Guid="c4b4f7d0-8439-4cb8-b316-cdd4342ee2ed" InheritanceParent="b05700ed-7e4e-4679-98f5-b597f421496b">
-          <Parameter Name="FurnitureSet" Description="[DescriptionAttribute:263]" Guid="95451ce8-eb15-4568-b42e-1c766fc48b7d" Value="" Type="string" />
+          <Parameter Name="FurnitureSet" Description="[DescriptionAttribute:263]" Guid="95451ce8-eb15-4568-b42e-1c766fc48b7d" Type="string" />
           <Parameter Name="Class" Guid="bbc4dbdd-e978-4527-ad22-9f12b1fdd9b9" Value="Game.ComponentFurnitureInventory" Type="string" />
         </ComponentTemplate>
         <ComponentTemplate Name="Furnace" Description="[DescriptionAttribute:264]" Guid="c91f7906-de35-4e94-ba6e-90cd55cd19d4" InheritanceParent="81a44c6a-c30a-4f53-8d64-0c30aabab8f9">
-          <Parameter Name="FireTimeRemaining" Description="[DescriptionAttribute:265]" Guid="2830cd84-3ff3-4165-aad1-19685e751850" Value="0" Type="float" />
-          <Parameter Name="HeatLevel" Description="[DescriptionAttribute:266]" Guid="b4667084-79c4-409e-b043-f9d3010d7e95" Value="0" Type="float" />
+          <Parameter Name="FireTimeRemaining" Description="[DescriptionAttribute:265]" Guid="2830cd84-3ff3-4165-aad1-19685e751850" Type="float" />
+          <Parameter Name="HeatLevel" Description="[DescriptionAttribute:266]" Guid="b4667084-79c4-409e-b043-f9d3010d7e95" Type="float" />
           <Parameter Name="Class" Guid="f04c23fe-1d3c-467e-81bc-1796f686be51" Value="Game.ComponentFurnace" Type="string" />
         </ComponentTemplate>
         <ComponentTemplate Name="Mount" Description="[DescriptionAttribute:267]" Guid="d0b14127-39ce-4490-af00-fb4111e9c51e" InheritanceParent="b05700ed-7e4e-4679-98f5-b597f421496b">
-          <Parameter Name="DismountOffset" Description="[DescriptionAttribute:268]" Guid="15a46491-82f9-412c-a21d-e94fe27df576" Value="0,0,0" Type="Vector3" />
-          <Parameter Name="MountOffset" Description="[DescriptionAttribute:269]" Guid="34f0ee46-c599-403e-9626-87ba55b52f67" Value="0,0,0" Type="Vector3" />
+          <Parameter Name="DismountOffset" Description="[DescriptionAttribute:268]" Guid="15a46491-82f9-412c-a21d-e94fe27df576" Type="Vector3" />
+          <Parameter Name="MountOffset" Description="[DescriptionAttribute:269]" Guid="34f0ee46-c599-403e-9626-87ba55b52f67" Type="Vector3" />
           <Parameter Name="Class" Guid="63d38a64-4e31-4d9c-9a25-8ce158a3e8b9" Value="Game.ComponentMount" Type="string" />
         </ComponentTemplate>
         <ComponentTemplate Name="Flu" Description="[DescriptionAttribute:270]" Guid="d0e949e1-b8d6-450a-9931-78a4284c77bb" InheritanceParent="b05700ed-7e4e-4679-98f5-b597f421496b">
-          <Parameter Name="FluDuration" Description="[DescriptionAttribute:271]" Guid="1feb1b5a-08ba-43ef-8417-4e0887ee5cd0" Value="0" Type="float" />
+          <Parameter Name="FluDuration" Description="[DescriptionAttribute:271]" Guid="1feb1b5a-08ba-43ef-8417-4e0887ee5cd0" Type="float" />
           <Parameter Name="Class" Guid="88c778ff-b238-4303-b1c5-468cb0f6c73a" Value="Game.ComponentFlu" Type="string" />
-          <Parameter Name="FluOnset" Description="[DescriptionAttribute:272]" Guid="e899dff7-6944-4bc9-aac9-b655fb029d14" Value="0" Type="float" />
+          <Parameter Name="FluOnset" Description="[DescriptionAttribute:272]" Guid="e899dff7-6944-4bc9-aac9-b655fb029d14" Type="float" />
         </ComponentTemplate>
         <ComponentTemplate Name="Health" Description="[DescriptionAttribute:273]" Guid="d7a50718-e128-4d0e-bac1-16f789d50ddd" InheritanceParent="b05700ed-7e4e-4679-98f5-b597f421496b">
-          <Parameter Name="Health" Description="[DescriptionAttribute:274]" Guid="04c98c5b-7276-47c6-8de8-386571d405b1" Value="1" Type="float" />
-          <Parameter Name="DeathTime" Description="[DescriptionAttribute:275]" Guid="21e42d7a-de00-4aa4-9edc-f8167943c00a" Value="-1" Type="double" />
-          <Parameter Name="AttackResilience" Description="[DescriptionAttribute:276]" Guid="3411b624-9674-450d-afee-f04f5a9dea3b" Value="10" Type="float" />
+          <Parameter Name="Health" Description="[DescriptionAttribute:274]" Guid="04c98c5b-7276-47c6-8de8-386571d405b1" Type="float" />
+          <Parameter Name="DeathTime" Description="[DescriptionAttribute:275]" Guid="21e42d7a-de00-4aa4-9edc-f8167943c00a" Type="double" />
+          <Parameter Name="AttackResilience" Description="[DescriptionAttribute:276]" Guid="3411b624-9674-450d-afee-f04f5a9dea3b" Type="float" />
           <Parameter Name="Class" Guid="4e14ce27-fdef-46ca-8ea0-26af43c215e5" Value="Game.ComponentHealth" Type="string" />
-          <Parameter Name="FallResilience" Description="[DescriptionAttribute:277]" Guid="4fd10c5a-8c06-4b4e-a556-512cc8c18f43" Value="7.5" Type="float" />
-          <Parameter Name="CorpseDuration" Description="[DescriptionAttribute:278]" Guid="6b6254f2-2e38-45af-b358-3ce5bb54fd87" Value="8" Type="float" />
-          <Parameter Name="Air" Description="[DescriptionAttribute:279]" Guid="b1200714-6145-4744-8e8b-03376e40e1eb" Value="1" Type="float" />
-          <Parameter Name="BreathingMode" Description="[DescriptionAttribute:280]" Guid="b7b7a44e-7638-43ff-823e-758c07bb9bc6" Value="Air" Type="Game.BreathingMode" />
-          <Parameter Name="CanStrand" Description="[DescriptionAttribute:281]" Guid="c83a6ce6-8320-4426-8944-2ec31289aeb5" Value="False" Type="bool" />
-          <Parameter Name="FireResilience" Description="[DescriptionAttribute:282]" Guid="d6e105a0-8950-4550-81ea-5726afca17e9" Value="20" Type="float" />
-          <Parameter Name="CauseOfDeath" Description="[DescriptionAttribute:283]" Guid="d80ab9ad-9782-49ff-9ee6-b1ad2ee7323c" Value="" Type="string" />
-          <Parameter Name="AirCapacity" Description="[DescriptionAttribute:284]" Guid="ef78e617-f31e-4940-9590-09837d0036dc" Value="10" Type="float" />
-          <Parameter Name="HealFactor" Description="[DescriptionAttribute:285]" Guid="400b6f37-bb76-79d7-cd2a-28a5bbdebc8e" Value="1" Type="float" />
-          <Parameter Name="VoidDamageFactor" Description="[DescriptionAttribute:286]" Guid="59028bf3-0003-41c1-2c02-f3196294fe40" Value="1" Type="float" />
-          <Parameter Name="AirLackResilience" Description="[DescriptionAttribute:287]" Guid="e76def38-d79c-0760-58cc-76a408f03508" Value="8.333" Type="float" />
-          <Parameter Name="MagmaResilience" Description="[DescriptionAttribute:288]" Guid="09385792-004e-7f5f-b989-3952e449dfba" Value="0.5" Type="float" />
-          <Parameter Name="CrushResilience" Description="[DescriptionAttribute:289]" Guid="cacf3868-e0df-c47f-462d-a647731ffa32" Value="5" Type="float" />
-          <Parameter Name="SpikeResilience" Description="[DescriptionAttribute:290]" Guid="bc9fa077-d6c1-9101-91d1-b0c88fc481c8" Value="10" Type="float" />
-          <Parameter Name="ExplosionResilience" Description="[DescriptionAttribute:291]" Guid="959d00cd-5e66-1db7-d763-c0d8dd2875e5" Value="1" Type="float" />
+          <Parameter Name="FallResilience" Description="[DescriptionAttribute:277]" Guid="4fd10c5a-8c06-4b4e-a556-512cc8c18f43" Type="float" />
+          <Parameter Name="CorpseDuration" Description="[DescriptionAttribute:278]" Guid="6b6254f2-2e38-45af-b358-3ce5bb54fd87" Type="float" />
+          <Parameter Name="Air" Description="[DescriptionAttribute:279]" Guid="b1200714-6145-4744-8e8b-03376e40e1eb" Type="float" />
+          <Parameter Name="BreathingMode" Description="[DescriptionAttribute:280]" Guid="b7b7a44e-7638-43ff-823e-758c07bb9bc6" Type="Game.BreathingMode" />
+          <Parameter Name="CanStrand" Description="[DescriptionAttribute:281]" Guid="c83a6ce6-8320-4426-8944-2ec31289aeb5" Type="bool" />
+          <Parameter Name="FireResilience" Description="[DescriptionAttribute:282]" Guid="d6e105a0-8950-4550-81ea-5726afca17e9" Type="float" />
+          <Parameter Name="CauseOfDeath" Description="[DescriptionAttribute:283]" Guid="d80ab9ad-9782-49ff-9ee6-b1ad2ee7323c" Type="string" />
+          <Parameter Name="AirCapacity" Description="[DescriptionAttribute:284]" Guid="ef78e617-f31e-4940-9590-09837d0036dc" Type="float" />
+          <Parameter Name="HealFactor" Description="[DescriptionAttribute:285]" Guid="400b6f37-bb76-79d7-cd2a-28a5bbdebc8e" Type="float" />
+          <Parameter Name="VoidDamageFactor" Description="[DescriptionAttribute:286]" Guid="59028bf3-0003-41c1-2c02-f3196294fe40" Type="float" />
+          <Parameter Name="AirLackResilience" Description="[DescriptionAttribute:287]" Guid="e76def38-d79c-0760-58cc-76a408f03508" Type="float" />
+          <Parameter Name="MagmaResilience" Description="[DescriptionAttribute:288]" Guid="09385792-004e-7f5f-b989-3952e449dfba" Type="float" />
+          <Parameter Name="CrushResilience" Description="[DescriptionAttribute:289]" Guid="cacf3868-e0df-c47f-462d-a647731ffa32" Type="float" />
+          <Parameter Name="SpikeResilience" Description="[DescriptionAttribute:290]" Guid="bc9fa077-d6c1-9101-91d1-b0c88fc481c8" Type="float" />
+          <Parameter Name="ExplosionResilience" Description="[DescriptionAttribute:291]" Guid="959d00cd-5e66-1db7-d763-c0d8dd2875e5" Type="float" />
         </ComponentTemplate>
         <ComponentTemplate Name="Frame" Description="[DescriptionAttribute:292]" Guid="d981b2a9-4bf4-4b0d-ae4f-a088b3e19e8c" InheritanceParent="b05700ed-7e4e-4679-98f5-b597f421496b">
           <Parameter Name="Class" Guid="1173344e-f6df-49fa-845a-545c27a66435" Value="Game.ComponentFrame" Type="string" />
-          <Parameter Name="Rotation" Description="[DescriptionAttribute:293]" Guid="4593a63e-9ca8-4a22-8cd0-78c81d8dfec8" Value="0,0,0,1" Type="Quaternion" />
-          <Parameter Name="Position" Description="[DescriptionAttribute:294]" Guid="622de328-a99c-45ca-b83c-fd0bbb3fc279" Value="0,0,0" Type="Vector3" />
+          <Parameter Name="Rotation" Description="[DescriptionAttribute:293]" Guid="4593a63e-9ca8-4a22-8cd0-78c81d8dfec8" Type="Quaternion" />
+          <Parameter Name="Position" Description="[DescriptionAttribute:294]" Guid="622de328-a99c-45ca-b83c-fd0bbb3fc279" Type="Vector3" />
         </ComponentTemplate>
         <ComponentTemplate Name="Inventory" Description="[DescriptionAttribute:295]" Guid="de5c0cb9-42d1-4ee4-b58f-bb9bb668b890" InheritanceParent="81a44c6a-c30a-4f53-8d64-0c30aabab8f9">
           <Parameter Name="Class" Guid="b4723611-8b4e-4763-a11d-b4ff19c6109f" Value="Game.ComponentInventory" Type="string" />
-          <Parameter Name="SlotsCount" Guid="c3a21e8b-d503-4c6d-af0f-67a67afaad96" Value="26" Type="int" />
-          <Parameter Name="ActiveSlotIndex" Description="[DescriptionAttribute:296]" Guid="f4215298-f311-4bbc-932d-9f783e5a6e66" Value="0" Type="int" />
+          <Parameter Name="SlotsCount" Guid="c3a21e8b-d503-4c6d-af0f-67a67afaad96" Type="int" />
+          <Parameter Name="ActiveSlotIndex" Description="[DescriptionAttribute:296]" Guid="f4215298-f311-4bbc-932d-9f783e5a6e66" Type="int" />
         </ComponentTemplate>
         <ComponentTemplate Name="AutoJump" Description="[DescriptionAttribute:297]" Guid="ef94c9db-75b0-4e0f-9971-f575ac88661b" InheritanceParent="b05700ed-7e4e-4679-98f5-b597f421496b">
-          <Parameter Name="JumpStrength" Description="[DescriptionAttribute:298]" Guid="5cb36296-c722-4e7b-bd6d-314539961d17" Value="1" Type="float" />
+          <Parameter Name="JumpStrength" Description="[DescriptionAttribute:298]" Guid="5cb36296-c722-4e7b-bd6d-314539961d17" Type="float" />
           <Parameter Name="Class" Guid="e301e8ff-fc97-4f0e-bd82-9769aa5ae157" Value="Game.ComponentAutoJump" Type="string" />
-          <Parameter Name="AlwaysEnabled" Description="[DescriptionAttribute:299]" Guid="efc0d959-118a-4d18-b438-bf950db6a9c6" Value="True" Type="bool" />
+          <Parameter Name="AlwaysEnabled" Description="[DescriptionAttribute:299]" Guid="efc0d959-118a-4d18-b438-bf950db6a9c6" Type="bool" />
         </ComponentTemplate>
         <ComponentTemplate Name="Locomotion" Description="[DescriptionAttribute:300]" Guid="f800ca88-e13e-455d-8def-849c99c615fa" InheritanceParent="b05700ed-7e4e-4679-98f5-b597f421496b">
-          <Parameter Name="FlySpeed" Description="[DescriptionAttribute:301]" Guid="2972317a-087a-44e3-9c1c-4b70bde47722" Value="6" Type="float" />
-          <Parameter Name="WalkSpeedWhenTurning" Description="[DescriptionAttribute:302]" Guid="51640769-fdd6-4db6-b176-80a9a52cb593" Value="0.3" Type="float" />
-          <Parameter Name="LookAutoLevelY" Description="[DescriptionAttribute:303]" Guid="8c8f7779-2344-40a4-b375-3f9e366a9916" Value="True" Type="bool" />
-          <Parameter Name="LoadOrder" Guid="960ebbe9-3a14-4ea2-8965-5e2b2780cc50" Value="-1" Type="int" />
-          <Parameter Name="Roll" Description="[DescriptionAttribute:304]" Guid="a5715fd6-70c9-4f9e-ade6-81e68e8e1234" Value="0" Type="float" />
+          <Parameter Name="FlySpeed" Description="[DescriptionAttribute:301]" Guid="2972317a-087a-44e3-9c1c-4b70bde47722" Type="float" />
+          <Parameter Name="WalkSpeedWhenTurning" Description="[DescriptionAttribute:302]" Guid="51640769-fdd6-4db6-b176-80a9a52cb593" Type="float" />
+          <Parameter Name="LookAutoLevelY" Description="[DescriptionAttribute:303]" Guid="8c8f7779-2344-40a4-b375-3f9e366a9916" Type="bool" />
+          <Parameter Name="LoadOrder" Guid="960ebbe9-3a14-4ea2-8965-5e2b2780cc50" Type="int" />
+          <Parameter Name="Roll" Description="[DescriptionAttribute:304]" Guid="a5715fd6-70c9-4f9e-ade6-81e68e8e1234" Type="float" />
           <Parameter Name="Class" Guid="a86d419e-fbd2-4688-9046-a9d08d3f4316" Value="Game.ComponentLocomotion" Type="string" />
-          <Parameter Name="LookAutoLevelX" Description="[DescriptionAttribute:305]" Guid="ab0014ed-fcff-4d3e-94c1-f8f919456264" Value="True" Type="bool" />
-          <Parameter Name="LadderSpeed" Description="[DescriptionAttribute:306]" Guid="b974b9f4-a94a-40dd-bc81-d6c15e7e0f6b" Value="2.5" Type="float" />
-          <Parameter Name="MinFrictionFactor" Description="[DescriptionAttribute:307]" Guid="bce87a11-44f4-4b36-a4a0-ca42d208f0f1" Value="0" Type="float" />
-          <Parameter Name="SwimSpeed" Description="[DescriptionAttribute:308]" Guid="c3983f50-48a2-46ca-a102-feb07bdb3947" Value="5" Type="float" />
-          <Parameter Name="Heading" Description="[DescriptionAttribute:309]" Guid="ccf045dd-8b9b-4a8b-9982-e279c4979aa3" Value="0" Type="float" />
-          <Parameter Name="LookSpeed" Description="[DescriptionAttribute:310]" Guid="deb68c46-65d4-48ce-af71-9014206f5ae0" Value="8" Type="float" />
-          <Parameter Name="InAirWalkFactor" Description="[DescriptionAttribute:311]" Guid="e40efa04-8bb0-488b-b0a8-4659a62ce530" Value="0.4" Type="float" />
-          <Parameter Name="WalkSpeed" Description="[DescriptionAttribute:312]" Guid="e4d9fdb1-69ce-4b87-adbd-c1dd8763a896" Value="4" Type="float" />
-          <Parameter Name="TurnSpeed" Description="[DescriptionAttribute:313]" Guid="f176aca2-7612-404d-8aa9-6cbba43ff77a" Value="4.5" Type="float" />
-          <Parameter Name="Pitch" Description="[DescriptionAttribute:314]" Guid="f3a04690-8a31-4114-b9a3-6c05b42f9574" Value="0" Type="float" />
-          <Parameter Name="IsCreativeFlyEnabled" Description="[DescriptionAttribute:315]" Guid="f3c0e985-2621-400f-ad0c-96ea95e88a93" Value="False" Type="bool" />
-          <Parameter Name="CreativeFlySpeed" Description="[DescriptionAttribute:316]" Guid="f51c8712-bd0d-43e8-810a-5abfd47db767" Value="16" Type="float" />
-          <Parameter Name="AccelerationFactor" Description="[DescriptionAttribute:317]" Guid="f52735a6-fdc6-49e0-88fa-be192a88ce66" Value="1" Type="float" />
-          <Parameter Name="JumpSpeed" Description="[DescriptionAttribute:318]" Guid="f6b501f7-a73b-4dcf-9b45-96babdabed98" Value="4.5" Type="float" />
+          <Parameter Name="LookAutoLevelX" Description="[DescriptionAttribute:305]" Guid="ab0014ed-fcff-4d3e-94c1-f8f919456264" Type="bool" />
+          <Parameter Name="LadderSpeed" Description="[DescriptionAttribute:306]" Guid="b974b9f4-a94a-40dd-bc81-d6c15e7e0f6b" Type="float" />
+          <Parameter Name="MinFrictionFactor" Description="[DescriptionAttribute:307]" Guid="bce87a11-44f4-4b36-a4a0-ca42d208f0f1" Type="float" />
+          <Parameter Name="SwimSpeed" Description="[DescriptionAttribute:308]" Guid="c3983f50-48a2-46ca-a102-feb07bdb3947" Type="float" />
+          <Parameter Name="Heading" Description="[DescriptionAttribute:309]" Guid="ccf045dd-8b9b-4a8b-9982-e279c4979aa3" Type="float" />
+          <Parameter Name="LookSpeed" Description="[DescriptionAttribute:310]" Guid="deb68c46-65d4-48ce-af71-9014206f5ae0" Type="float" />
+          <Parameter Name="InAirWalkFactor" Description="[DescriptionAttribute:311]" Guid="e40efa04-8bb0-488b-b0a8-4659a62ce530" Type="float" />
+          <Parameter Name="WalkSpeed" Description="[DescriptionAttribute:312]" Guid="e4d9fdb1-69ce-4b87-adbd-c1dd8763a896" Type="float" />
+          <Parameter Name="TurnSpeed" Description="[DescriptionAttribute:313]" Guid="f176aca2-7612-404d-8aa9-6cbba43ff77a" Type="float" />
+          <Parameter Name="Pitch" Description="[DescriptionAttribute:314]" Guid="f3a04690-8a31-4114-b9a3-6c05b42f9574" Type="float" />
+          <Parameter Name="IsCreativeFlyEnabled" Description="[DescriptionAttribute:315]" Guid="f3c0e985-2621-400f-ad0c-96ea95e88a93" Type="bool" />
+          <Parameter Name="CreativeFlySpeed" Description="[DescriptionAttribute:316]" Guid="f51c8712-bd0d-43e8-810a-5abfd47db767" Type="float" />
+          <Parameter Name="AccelerationFactor" Description="[DescriptionAttribute:317]" Guid="f52735a6-fdc6-49e0-88fa-be192a88ce66" Type="float" />
+          <Parameter Name="JumpSpeed" Description="[DescriptionAttribute:318]" Guid="f6b501f7-a73b-4dcf-9b45-96babdabed98" Type="float" />
         </ComponentTemplate>
         <ComponentTemplate Name="Dispenser" Description="[DescriptionAttribute:319]" Guid="fa15e6eb-9078-4abf-873f-4a8da609e287" InheritanceParent="81a44c6a-c30a-4f53-8d64-0c30aabab8f9">
-          <Parameter Name="SlotsCount" Guid="8bc760a1-06f0-4313-9162-480eaee2be4c" Value="8" Type="int" />
+          <Parameter Name="SlotsCount" Guid="8bc760a1-06f0-4313-9162-480eaee2be4c" Type="int" />
           <Parameter Name="Class" Guid="b2e68ecd-49fc-4c05-b784-424da13f8550" Value="Game.ComponentDispenser" Type="string" />
         </ComponentTemplate>
         <ComponentTemplate Name="PickableGathererPlayer" Description="[DescriptionAttribute:320]" Guid="fa2bb746-b851-8b94-c3f5-bf09ead351a6" InheritanceParent="81a44c6a-c30a-4f53-8d64-0c30aabab8f9">
@@ -2303,35 +2303,35 @@
       </Folder>
       <Folder Name="Rendering" Guid="dec469ce-9b77-465f-a2a8-36d2640424db">
         <ComponentTemplate Name="HumanModel" Description="[DescriptionAttribute:321]" Guid="0566662e-bb24-45f9-84d8-f3c1e5d083df" InheritanceParent="681a5886-5bff-418a-bf5f-ac84f290a311">
-          <Parameter Name="WalkAnimationSpeed" Description="[DescriptionAttribute:322]" Guid="1c664258-47cb-4ebf-b7c2-3fac0430a24e" Value="1" Type="float" />
-          <Parameter Name="WalkLegsAngle" Description="[DescriptionAttribute:323]" Guid="21eed3c6-cf56-4068-b79e-653fe740f495" Value="0.5" Type="float" />
-          <Parameter Name="WalkBobHeight" Description="[DescriptionAttribute:324]" Guid="2929455d-85a4-445e-a101-e33b75eb8959" Value="0.05" Type="float" />
+          <Parameter Name="WalkAnimationSpeed" Description="[DescriptionAttribute:322]" Guid="1c664258-47cb-4ebf-b7c2-3fac0430a24e" Type="float" />
+          <Parameter Name="WalkLegsAngle" Description="[DescriptionAttribute:323]" Guid="21eed3c6-cf56-4068-b79e-653fe740f495" Type="float" />
+          <Parameter Name="WalkBobHeight" Description="[DescriptionAttribute:324]" Guid="2929455d-85a4-445e-a101-e33b75eb8959" Type="float" />
           <Parameter Name="Class" Guid="fde7895d-e080-4bb6-876a-36d582f5eda2" Value="Game.ComponentHumanModel" Type="string" />
-          <Parameter Name="AnimationConfigPath" Guid="d4e5f6a7-b8c9-0123-def0-234567890123" Value="Animations/Human" Type="string" />
-          <Parameter Name="BaseInhandItemOffset" Guid="4db49451-6168-4558-b210-2ad8dadf8f18" Value="0.05, 0.05, -0.56" Type="Vector3" />
-          <Parameter Name="BaseInhandItemRotation" Guid="9ff645c2-5b41-4631-99c5-2fc94a644cd3" Value="0, 0, 0" Type="Vector3" />
+          <Parameter Name="AnimationConfigPath" Guid="d4e5f6a7-b8c9-0123-def0-234567890123" Type="string" />
+          <Parameter Name="BaseInhandItemOffset" Guid="4db49451-6168-4558-b210-2ad8dadf8f18" Type="Vector3" />
+          <Parameter Name="BaseInhandItemRotation" Guid="9ff645c2-5b41-4631-99c5-2fc94a644cd3" Type="Vector3" />
         </ComponentTemplate>
         <ComponentTemplate Name="BirdModel" Description="[DescriptionAttribute:325]" Guid="0cf15b57-00ff-422e-bb97-9dab5354d83b" InheritanceParent="681a5886-5bff-418a-bf5f-ac84f290a311">
-          <Parameter Name="BoundingSphereRadius" Guid="5f901b7b-9fab-475d-be36-6c66dc4b2b2f" Value="1" Type="float" />
+          <Parameter Name="BoundingSphereRadius" Guid="5f901b7b-9fab-475d-be36-6c66dc4b2b2f" Type="float" />
           <Parameter Name="Class" Guid="7168e4e6-6c8d-4959-b419-19b70e96a443" Value="Game.ComponentBirdModel" Type="string" />
-          <Parameter Name="WalkAnimationSpeed" Description="[DescriptionAttribute:326]" Guid="904ac951-ba53-46a4-8744-152547544e4b" Value="1" Type="float" />
-          <Parameter Name="FlyAnimationSpeed" Description="[DescriptionAttribute:327]" Guid="a58ccff6-c391-45ce-815d-edd194717aed" Value="1" Type="float" />
-          <Parameter Name="PeckAnimationSpeed" Description="[DescriptionAttribute:328]" Guid="ae7c2d6d-3377-4a42-9097-8231918f5265" Value="2" Type="float" />
-          <Parameter Name="WalkBobHeight" Description="[DescriptionAttribute:329]" Guid="b2086e51-f5d8-40d9-9409-e2690bdb5270" Value="0" Type="float" />
-          <Parameter Name="AnimationConfigPath" Guid="b2c3d4e5-f6a7-8901-bcde-f12345678901" Value="Animations/Bird" Type="string" />
+          <Parameter Name="WalkAnimationSpeed" Description="[DescriptionAttribute:326]" Guid="904ac951-ba53-46a4-8744-152547544e4b" Type="float" />
+          <Parameter Name="FlyAnimationSpeed" Description="[DescriptionAttribute:327]" Guid="a58ccff6-c391-45ce-815d-edd194717aed" Type="float" />
+          <Parameter Name="PeckAnimationSpeed" Description="[DescriptionAttribute:328]" Guid="ae7c2d6d-3377-4a42-9097-8231918f5265" Type="float" />
+          <Parameter Name="WalkBobHeight" Description="[DescriptionAttribute:329]" Guid="b2086e51-f5d8-40d9-9409-e2690bdb5270" Type="float" />
+          <Parameter Name="AnimationConfigPath" Guid="b2c3d4e5-f6a7-8901-bcde-f12345678901" Type="string" />
         </ComponentTemplate>
         <ComponentTemplate Name="FishModel" Description="[DescriptionAttribute:330]" Guid="210eecbb-7833-4a6b-b3d6-884e8baa6683" InheritanceParent="681a5886-5bff-418a-bf5f-ac84f290a311">
-          <Parameter Name="HasVerticalTail" Description="[DescriptionAttribute:331]" Guid="1d6ef613-224a-4639-b461-750775e2ca75" Value="False" Type="bool" />
+          <Parameter Name="HasVerticalTail" Description="[DescriptionAttribute:331]" Guid="1d6ef613-224a-4639-b461-750775e2ca75" Type="bool" />
           <Parameter Name="Class" Guid="784d4fb2-8fbb-47ee-b066-b445e947834b" Value="Game.ComponentFishModel" Type="string" />
-          <Parameter Name="SwimAnimationSpeed" Description="[DescriptionAttribute:332]" Guid="94b8c34f-0208-4a3d-8a21-a2d0480426f7" Value="1" Type="float" />
-          <Parameter Name="BoundingSphereRadius" Guid="dfaddf0f-b94e-41b0-8ed5-5dabe3fdadd1" Value="1" Type="float" />
-          <Parameter Name="AnimationConfigPath" Guid="6b14a679-d602-45b5-8eda-a4149683139d" Value="Animations/Fish" Type="string" />
+          <Parameter Name="SwimAnimationSpeed" Description="[DescriptionAttribute:332]" Guid="94b8c34f-0208-4a3d-8a21-a2d0480426f7" Type="float" />
+          <Parameter Name="BoundingSphereRadius" Guid="dfaddf0f-b94e-41b0-8ed5-5dabe3fdadd1" Type="float" />
+          <Parameter Name="AnimationConfigPath" Guid="6b14a679-d602-45b5-8eda-a4149683139d" Type="string" />
         </ComponentTemplate>
         <ComponentTemplate Name="BlockHighlight" Description="[DescriptionAttribute:333]" Guid="3a86f5a6-1d85-4f4c-8c3b-de5bdcbd1505" InheritanceParent="b05700ed-7e4e-4679-98f5-b597f421496b">
           <Parameter Name="Class" Guid="5103b421-e482-4625-9ae1-e9b9e61fdf38" Value="Game.ComponentBlockHighlight" Type="string" />
         </ComponentTemplate>
         <ComponentTemplate Name="FirstPersonModel" Description="[DescriptionAttribute:334]" Guid="3d4a5ce2-b578-4d90-b365-ce5a3cc693f1" InheritanceParent="b05700ed-7e4e-4679-98f5-b597f421496b">
-          <Parameter Name="HandModelName" Description="[DescriptionAttribute:335]" Guid="3e6cc102-3ab7-47da-b402-51ec439004d6" Value="" Type="string" />
+          <Parameter Name="HandModelName" Description="[DescriptionAttribute:335]" Guid="3e6cc102-3ab7-47da-b402-51ec439004d6" Type="string" />
           <Parameter Name="Class" Guid="bb0d545a-b76e-48a9-8966-022d79b4769a" Value="Game.ComponentFirstPersonModel" Type="string" />
         </ComponentTemplate>
         <ComponentTemplate Name="AimingSights" Description="[DescriptionAttribute:336]" Guid="5a459021-1d51-407c-8d55-03c73fb55210" InheritanceParent="b05700ed-7e4e-4679-98f5-b597f421496b">
@@ -2339,34 +2339,34 @@
         </ComponentTemplate>
         <ComponentTemplate Name="CreatureModel" Description="[DescriptionAttribute:337]" Guid="681a5886-5bff-418a-bf5f-ac84f290a311" InheritanceParent="79f776b5-94f4-4bce-b119-971a9cf6255c">
           <Parameter Name="Class" Guid="a7690b4e-1c92-4cae-8894-028d301faa17" Value="" Type="string" />
-          <Parameter Name="CastsShadow" Guid="d5b01713-aa32-48b9-b0b6-1713e8f41d50" Value="True" Type="bool" />
+          <Parameter Name="CastsShadow" Guid="d5b01713-aa32-48b9-b0b6-1713e8f41d50" Type="bool" />
         </ComponentTemplate>
         <ComponentTemplate Name="FourLeggedModel" Description="[DescriptionAttribute:338]" Guid="76d24f74-5f25-4d30-92ef-658c1a4d66c8" InheritanceParent="681a5886-5bff-418a-bf5f-ac84f290a311">
-          <Parameter Name="CanterLegsAngleFactor" Guid="51ffcd51-4814-4be3-9b40-84973db48b2a" Value="1.5" Type="float" />
-          <Parameter Name="CanCanter" Description="[DescriptionAttribute:339]" Guid="62a16cf8-1af8-4a45-a275-54f2b35dddef" Value="True" Type="bool" />
-          <Parameter Name="UseCanterSound" Description="[DescriptionAttribute:340]" Guid="88f7a06d-6e20-4dba-9adf-ff029a40190a" Value="True" Type="bool" />
-          <Parameter Name="WalkFrontLegsAngle" Description="[DescriptionAttribute:341]" Guid="aa6d7809-ce9c-43ad-b590-340efb766eda" Value="0.55" Type="float" />
-          <Parameter Name="WalkHindLegsAngle" Description="[DescriptionAttribute:342]" Guid="ad945b6b-421e-4448-a9b6-5ff626fda26c" Value="0.4" Type="float" />
-          <Parameter Name="WalkBobHeight" Description="[DescriptionAttribute:343]" Guid="d1e6352e-14d3-42a3-8e13-634bc3efdfbd" Value="0.025" Type="float" />
-          <Parameter Name="WalkAnimationSpeed" Description="[DescriptionAttribute:344]" Guid="e8d69ded-5c48-451c-8de9-0b7cc3a1f27c" Value="1" Type="float" />
-          <Parameter Name="CanTrot" Description="[DescriptionAttribute:345]" Guid="f0aa73f5-4105-4082-9948-dd827aa3c2ac" Value="False" Type="bool" />
-          <Parameter Name="MoveLegWhenFeeding" Description="[DescriptionAttribute:346]" Guid="f13387d5-0487-4052-9ab5-54def3956e8a" Value="False" Type="bool" />
+          <Parameter Name="CanterLegsAngleFactor" Guid="51ffcd51-4814-4be3-9b40-84973db48b2a" Type="float" />
+          <Parameter Name="CanCanter" Description="[DescriptionAttribute:339]" Guid="62a16cf8-1af8-4a45-a275-54f2b35dddef" Type="bool" />
+          <Parameter Name="UseCanterSound" Description="[DescriptionAttribute:340]" Guid="88f7a06d-6e20-4dba-9adf-ff029a40190a" Type="bool" />
+          <Parameter Name="WalkFrontLegsAngle" Description="[DescriptionAttribute:341]" Guid="aa6d7809-ce9c-43ad-b590-340efb766eda" Type="float" />
+          <Parameter Name="WalkHindLegsAngle" Description="[DescriptionAttribute:342]" Guid="ad945b6b-421e-4448-a9b6-5ff626fda26c" Type="float" />
+          <Parameter Name="WalkBobHeight" Description="[DescriptionAttribute:343]" Guid="d1e6352e-14d3-42a3-8e13-634bc3efdfbd" Type="float" />
+          <Parameter Name="WalkAnimationSpeed" Description="[DescriptionAttribute:344]" Guid="e8d69ded-5c48-451c-8de9-0b7cc3a1f27c" Type="float" />
+          <Parameter Name="CanTrot" Description="[DescriptionAttribute:345]" Guid="f0aa73f5-4105-4082-9948-dd827aa3c2ac" Type="bool" />
+          <Parameter Name="MoveLegWhenFeeding" Description="[DescriptionAttribute:346]" Guid="f13387d5-0487-4052-9ab5-54def3956e8a" Type="bool" />
           <Parameter Name="Class" Guid="f99bcc68-0362-4509-aba1-29e68b44372a" Value="Game.ComponentFourLeggedModel" Type="string" />
-          <Parameter Name="AnimationConfigPath" Guid="20565284-eef1-4fc9-95a6-62957716c4c0" Value="Animations/FourLegged" Type="string" />
+          <Parameter Name="AnimationConfigPath" Guid="20565284-eef1-4fc9-95a6-62957716c4c0" Type="string" />
         </ComponentTemplate>
         <ComponentTemplate Name="Model" Description="[DescriptionAttribute:347]" Guid="79f776b5-94f4-4bce-b119-971a9cf6255c" InheritanceParent="b05700ed-7e4e-4679-98f5-b597f421496b">
-          <Parameter Name="PrepareOrder" Description="[DescriptionAttribute:348]" Guid="0d918779-99d1-45de-aaf5-d1b706213853" Value="0" Type="int" />
-          <Parameter Name="BoundingSphereRadius" Description="[DescriptionAttribute:349]" Guid="63d3e786-7ee2-4bdd-afa6-e2c64bcbb9d7" Value="2" Type="float" />
-          <Parameter Name="ModelScale" Guid="63d3e786-8ee2-4bdd-afa6-e2c64bcbb9d7" Value="1" Type="float" />
-          <Parameter Name="Transparent" Guid="63d3e786-9ee2-4bdd-afa6-e2c64bcbb9d7" Value="1" Type="float" />
+          <Parameter Name="PrepareOrder" Description="[DescriptionAttribute:348]" Guid="0d918779-99d1-45de-aaf5-d1b706213853" Type="int" />
+          <Parameter Name="BoundingSphereRadius" Description="[DescriptionAttribute:349]" Guid="63d3e786-7ee2-4bdd-afa6-e2c64bcbb9d7" Type="float" />
+          <Parameter Name="ModelScale" Guid="63d3e786-8ee2-4bdd-afa6-e2c64bcbb9d7" Type="float" />
+          <Parameter Name="Transparent" Guid="63d3e786-9ee2-4bdd-afa6-e2c64bcbb9d7" Type="float" />
           <Parameter Name="Class" Guid="6c11bcce-b6f8-47d8-bf70-8b05d44208a2" Value="Game.ComponentModel" Type="string" />
-          <Parameter Name="ModelName" Description="[DescriptionAttribute:350]" Guid="b218aefe-9a39-4dda-b3a7-20fd2488b70f" Value="" Type="string" />
-          <Parameter Name="CastsShadow" Description="[DescriptionAttribute:351]" Guid="db4beb73-f071-49e3-9a46-8feb09c8f13d" Value="False" Type="bool" />
-          <Parameter Name="TextureOverride" Description="[DescriptionAttribute:352]" Guid="e7a927a4-a52a-4cbf-8170-d5eed845cea8" Value="" Type="string" />
-          <Parameter Name="AnimationConfigPath" Guid="5c28f597-d678-47bc-b0a8-9fecf4736177" Value="" Type="string" />
-          <Parameter Name="DisableAnimation" Guid="f8201a75-a1d4-46a0-857c-ad86dfb8bd98" Value="False" Type="bool" />
-          <Parameter Name="DisableDrawing" Guid="ee7cb5a0-58d0-4f72-bd97-e64a94016041" Value="False" Type="bool" />
-          <Parameter Name="VisibleInFppCamera" Guid="ac0039f5-2498-45db-ae2a-975ac9fbc48b" Value="False" Type="bool" />
+          <Parameter Name="ModelName" Description="[DescriptionAttribute:350]" Guid="b218aefe-9a39-4dda-b3a7-20fd2488b70f" Type="string" />
+          <Parameter Name="CastsShadow" Description="[DescriptionAttribute:351]" Guid="db4beb73-f071-49e3-9a46-8feb09c8f13d" Type="bool" />
+          <Parameter Name="TextureOverride" Description="[DescriptionAttribute:352]" Guid="e7a927a4-a52a-4cbf-8170-d5eed845cea8" Type="string" />
+          <Parameter Name="AnimationConfigPath" Guid="5c28f597-d678-47bc-b0a8-9fecf4736177" Type="string" />
+          <Parameter Name="DisableAnimation" Guid="f8201a75-a1d4-46a0-857c-ad86dfb8bd98" Type="bool" />
+          <Parameter Name="DisableDrawing" Guid="ee7cb5a0-58d0-4f72-bd97-e64a94016041" Type="bool" />
+          <Parameter Name="VisibleInFppCamera" Guid="ac0039f5-2498-45db-ae2a-975ac9fbc48b" Type="bool" />
         </ComponentTemplate>
         <ComponentTemplate Name="DiggingCracks" Description="[DescriptionAttribute:353]" Guid="7ea6062c-28be-4e76-8765-39b7a1f5be9b" InheritanceParent="b05700ed-7e4e-4679-98f5-b597f421496b">
           <Parameter Name="Class" Guid="239a3460-544e-49d1-832b-364f1fe2799c" Value="Game.ComponentDiggingCracks" Type="string" />
@@ -2375,26 +2375,26 @@
           <Parameter Name="Class" Guid="5bdf979f-df04-4ef1-b367-743533acabb4" Value="Game.ComponentScreenOverlays" Type="string" />
         </ComponentTemplate>
         <ComponentTemplate Name="GlowingEyes" Description="[DescriptionAttribute:355]" Guid="bb8701d3-3a4f-44f7-8a1f-3a455533f632" InheritanceParent="b05700ed-7e4e-4679-98f5-b597f421496b">
-          <Parameter Name="GlowingEyesOffset" Description="[DescriptionAttribute:356]" Guid="17285109-ace1-4312-bb0a-bfceeb50cbac" Value="0,0,0" Type="Vector3" />
-          <Parameter Name="GlowingEyesColor" Description="[DescriptionAttribute:357]" Guid="67ab35b1-7f8d-47ec-832b-313ff4bbecdd" Value="0,0,0,0" Type="Color" />
+          <Parameter Name="GlowingEyesOffset" Description="[DescriptionAttribute:356]" Guid="17285109-ace1-4312-bb0a-bfceeb50cbac" Type="Vector3" />
+          <Parameter Name="GlowingEyesColor" Description="[DescriptionAttribute:357]" Guid="67ab35b1-7f8d-47ec-832b-313ff4bbecdd" Type="Color" />
           <Parameter Name="Class" Guid="6ac22c72-6c7e-46b3-b4f0-8f681a09d92d" Value="Game.ComponentGlowingEyes" Type="string" />
         </ComponentTemplate>
         <ComponentTemplate Name="OuterClothingModel" Description="[DescriptionAttribute:358]" Guid="c2429b7f-55e0-4ca7-b435-2c569f112229" InheritanceParent="79f776b5-94f4-4bce-b119-971a9cf6255c">
-          <Parameter Name="PrepareOrder" Guid="2f3d6d31-5a74-45f1-a199-0114f9a694e1" Value="1" Type="int" />
+          <Parameter Name="PrepareOrder" Guid="2f3d6d31-5a74-45f1-a199-0114f9a694e1" Type="int" />
           <Parameter Name="Class" Guid="7b5f6c9a-cdb3-4d2b-99a1-bcaff3862a52" Value="Game.ComponentOuterClothingModel" Type="string" />
         </ComponentTemplate>
         <ComponentTemplate Name="SimpleModel" Description="[DescriptionAttribute:359]" Guid="cc5a4e72-0df9-4acf-a42e-ecb5a2a7baf4" InheritanceParent="79f776b5-94f4-4bce-b119-971a9cf6255c">
           <Parameter Name="Class" Guid="d5c76952-d156-4d4e-a250-9e88644e5e77" Value="Game.ComponentSimpleModel" Type="string" />
         </ComponentTemplate>
         <ComponentTemplate Name="FlightlessBirdModel" Description="[DescriptionAttribute:360]" Guid="f0e56b9e-befc-453b-ba44-064fcd341bdc" InheritanceParent="681a5886-5bff-418a-bf5f-ac84f290a311">
-          <Parameter Name="WalkLegsAngle" Description="[DescriptionAttribute:361]" Guid="0161a707-130c-4685-95fe-f8a9d924153b" Value="0.55" Type="float" />
-          <Parameter Name="WalkAnimationSpeed" Description="[DescriptionAttribute:362]" Guid="544396be-20d8-4f8b-8cf6-b1e48f35b40c" Value="1" Type="float" />
-          <Parameter Name="WalkBobHeight" Description="[DescriptionAttribute:363]" Guid="ad1a0716-5ac5-4d32-ac26-204dd99ddbf6" Value="0.025" Type="float" />
+          <Parameter Name="WalkLegsAngle" Description="[DescriptionAttribute:361]" Guid="0161a707-130c-4685-95fe-f8a9d924153b" Type="float" />
+          <Parameter Name="WalkAnimationSpeed" Description="[DescriptionAttribute:362]" Guid="544396be-20d8-4f8b-8cf6-b1e48f35b40c" Type="float" />
+          <Parameter Name="WalkBobHeight" Description="[DescriptionAttribute:363]" Guid="ad1a0716-5ac5-4d32-ac26-204dd99ddbf6" Type="float" />
           <Parameter Name="Class" Guid="d79645f5-0b54-4d68-ad53-228665b66dff" Value="Game.ComponentFlightlessBirdModel" Type="string" />
-          <Parameter Name="AnimationConfigPath" Guid="c3d4e5f6-a7b8-9012-cdef-123456789012" Value="Animations/FlightlessBird" Type="string" />
+          <Parameter Name="AnimationConfigPath" Guid="c3d4e5f6-a7b8-9012-cdef-123456789012" Type="string" />
         </ComponentTemplate>
         <ComponentTemplate Name="VrHandsModel" Description="[DescriptionAttribute:364]" Guid="f887d193-4c25-41a7-9d3b-ea4acb462e8c" InheritanceParent="b05700ed-7e4e-4679-98f5-b597f421496b">
-          <Parameter Name="VrHandModelName" Description="[DescriptionAttribute:365]" Guid="1134396a-490f-4bb2-9f01-9fa8212e25d4" Value="" Type="string" />
+          <Parameter Name="VrHandModelName" Description="[DescriptionAttribute:365]" Guid="1134396a-490f-4bb2-9f01-9fa8212e25d4" Type="string" />
           <Parameter Name="Class" Description="[DescriptionAttribute:366]" Guid="8da66911-b474-4492-bb71-ddd23bc12233" Value="Game.ComponentVrHandsModel" Type="string" />
         </ComponentTemplate>
         <ComponentTemplate Name="NoEffect" Description="[DescriptionAttribute:373]" Guid="2c76d042-d427-446c-b699-98ce8d54af06" InheritanceParent="b05700ed-7e4e-4679-98f5-b597f421496b">
@@ -2526,7 +2526,7 @@
         <Parameter Name="Dependencies" Description="[DescriptionAttribute:369]" Guid="d89cc06f-973a-423f-af9f-dc590c8d13a5" Value="" Type="string" />
       </SubsystemTemplate>
       <ComponentTemplate Name="Component" Guid="b05700ed-7e4e-4679-98f5-b597f421496b">
-        <Parameter Name="LoadOrder" Description="[DescriptionAttribute:370]" Guid="159a738a-dd51-43ae-b3df-16ebdcab85d1" Value="0" Type="int" />
+        <Parameter Name="LoadOrder" Description="[DescriptionAttribute:370]" Guid="159a738a-dd51-43ae-b3df-16ebdcab85d1" Type="int" />
         <Parameter Name="IsOptional" Description="[DescriptionAttribute:371]" Guid="9444b77f-0c70-4750-a17b-ed0407d48295" Value="False" Type="bool" />
         <Parameter Name="Class" Description="[DescriptionAttribute:372]" Guid="9bed65ad-a455-4e11-af6d-375175f91144" Value="" Type="string" />
       </ComponentTemplate>

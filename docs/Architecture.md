@@ -84,6 +84,7 @@ graph TB
 │   ├── CraftingRecipes.xsd  # 旧版 XML 配方的架构定义
 │   ├── Database.xml         # 数据库
 │   ├── Database.xsd         # 数据库的架构定义
+│   ├── Components/          # 组件模板默认值
 │   ├── Subsystems/          # 子系统模板默认值
 │   ├── NewWorldNames.txt    # 新世界名称列表
 │   └── RecoveryProject.xml  # 存档损坏后，用于尝试恢复的文件
@@ -169,7 +170,7 @@ sequenceDiagram
 
 ### 数据驱动设计
 
-实体和子系统的模板注册在 `Database.xml`。子系统的默认值从 [Subsystems](../Game/Survivalcraft/Content/Assets/Subsystems/README.md) 载入。模组可通过 `.xdb` 注册模板或按 GUID 修改默认值。
+实体、组件和子系统的模板注册在 `Database.xml`。组件和子系统的默认值从 YAML 载入。模组可通过 `.xdb` 注册模板或按 GUID 修改默认值。[组件配置](../Game/Survivalcraft/Content/Assets/Components/README.md) · [子系统配置](../Game/Survivalcraft/Content/Assets/Subsystems/README.md)
 
 **加载流程**：
 1. `Project` 根据存档中的 `Project.xml` 和 `DatabaseManager.GameDatabase` 进行实例化

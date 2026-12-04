@@ -171,16 +171,10 @@ namespace Game {
             LoadingScreen.Info($"[{modInfo?.Name}] {LanguageControl.Get(fName, "2")}");
             XElement database = new(ContentManager.Get<XElement>("Database"));
             ContentManager.Dispose("Database");
-            const string extension = ".yml";
-            const string subsystemPrefix = "Assets/Subsystems/";
-            YamlSubsystemDefaults.Apply(
-                database,
-                ModFiles.Keys.Where(path => path.StartsWith(subsystemPrefix, StringComparison.Ordinal)
-                    && path.EndsWith(extension, StringComparison.Ordinal) && !path.AsSpan(subsystemPrefix.Length).Contains('/'))
-                    .Order(StringComparer.Ordinal)
-                    .Select(path => (path, ContentManager.Get<string>(path["Assets/".Length..^extension.Length], extension)))
-            );
+            LoadDatabaseDefaults(database, "Subsystems", "SubsystemTemplate");
+            LoadDatabaseDefaults(database, "Components", "ComponentTemplate");
             xElement = database;
+            const string extension = ".yml";
             const string entitiesPrefix = "Assets/Entities/";
             string[] entityFiles = ModFiles.Keys
                 .Where(path => path.StartsWith(entitiesPrefix, StringComparison.Ordinal)
@@ -200,6 +194,21 @@ namespace Game {
                 ContentManager.Dispose("Entities/" + assetName + extension);
             }
             EntityResourceManager.FinishLoad();
+        }
+
+        private void LoadDatabaseDefaults(XElement database, string directory, string templateName) {
+            const string assetsPrefix = "Assets/";
+            const string extension = ".yml";
+            string prefix = assetsPrefix + directory + "/";
+            YamlDatabaseDefaults.Apply(
+                database,
+                directory,
+                templateName,
+                ModFiles.Keys.Where(path => path.StartsWith(prefix, StringComparison.Ordinal)
+                    && path.EndsWith(extension, StringComparison.Ordinal) && !path.AsSpan(prefix.Length).Contains('/'))
+                    .Order(StringComparer.Ordinal)
+                    .Select(path => (path, ContentManager.Get<string>(path[assetsPrefix.Length..^extension.Length], extension)))
+            );
         }
 
         public override void LoadCr(ref XElement xElement) {
