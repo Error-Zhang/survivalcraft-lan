@@ -27,5 +27,4 @@ Subsystems:
     VoltagesByCell: ''
 
   # 后处理
-  Postprocessor:
-    Postprocessor: ''
+  Postprocessor: ''

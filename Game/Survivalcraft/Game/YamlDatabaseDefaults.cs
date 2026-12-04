@@ -42,7 +42,12 @@ namespace Game {
                     if (!templates.Add(name)) {
                         throw new InvalidDataException($"{path}: duplicate template '{name}'.");
                     }
-                    ReadDefaults(fields, name, path, targets, values);
+                    if (fields is YamlMappingNode) {
+                        ReadDefaults(fields, name, path, targets, values);
+                    }
+                    else {
+                        ReadParameter(fields, $"{name}/{name}", $"{path}/{name}", targets, values);
+                    }
                 }
             }
             if (targets.Count > 0) {
@@ -67,11 +72,16 @@ namespace Game {
                     ReadDefaults(value, field, source, targets, values);
                     continue;
                 }
-                if (!targets.Remove(field, out XElement parameter)) {
-                    throw new InvalidDataException($"{source}/{field}: no corresponding parameter without Value in Database.xml.");
-                }
-                values.Add((parameter, ReadValue(value, (string)parameter.Attribute("Type"), $"{source}/{field}")));
+                ReadParameter(value, field, $"{source}/{field}", targets, values);
             }
+        }
+
+        static void ReadParameter(YamlNode value, string key, string location, Dictionary<string, XElement> targets,
+            List<(XElement Parameter, string Value)> values) {
+            if (!targets.Remove(key, out XElement parameter)) {
+                throw new InvalidDataException($"{location}: no corresponding parameter without Value in Database.xml.");
+            }
+            values.Add((parameter, ReadValue(value, (string)parameter.Attribute("Type"), location)));
         }
 
         static string ReadKey(YamlNode node, string source) =>

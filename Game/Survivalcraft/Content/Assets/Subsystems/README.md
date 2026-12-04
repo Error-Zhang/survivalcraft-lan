@@ -10,6 +10,7 @@
 
 - 文件名使用 `NNN-English Name.yml`。每个子系统只在一个文件中定义。条目上方仅写中文名称，字段名使用数据库中的英文原名。
 - `Database.xml` 保存子系统类型和参数 GUID。要把参数值交给 YAML 管理，保留对应的 `Parameter` 节点及其 `Name`、`Guid`、`Type`，移除它的 `Value`，并在 YAML 中填写一次。嵌套键与 `ParameterSet` 同名。
+- 模板只有一个待配置的同名字段时，直接在模板名后写值，例如 `Postprocessor: ''`。多字段模板用映射。
 - 模板声明的类型决定值的格式。坐标用数组，布尔值用 `true` 或 `false`，空字符串用 `''`，资源目录使用资源路径。
 - 加载时先填入 YAML 默认值，再合并模组的 `.xdb`。模组仍通过原参数 GUID 覆盖值。
 
@@ -73,8 +74,7 @@ Subsystems:                            # 子系统默认值映射
     VoltagesByCell: ''                 # 按方块位置保存的电压数据字符串
 
   # 后处理
-  Postprocessor:
-    Postprocessor: ''                  # 选用的后处理器
+  Postprocessor: ''                    # 选用的后处理器
 
   # 声音材质
   SoundMaterials:
