@@ -40,6 +40,7 @@ namespace Game {
         public static void LoadProject(byte[] messagePackData, ContainerWidget gamesWidget, bool useNetProj = true) {
             DisposeProject();
             IsNetworkProject = true;
+            BlocksManager.LoadBlocksStaticly = false;
             if (SettingsManager.LetRamdomStatic) Random.Counter = 0;
             var valuesDictionary = new ValuesDictionary();
             var valuesDictionary2 = new ValuesDictionary();

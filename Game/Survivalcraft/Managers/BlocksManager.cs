@@ -408,6 +408,14 @@ namespace Game {
                     }
                     Reserve(entry, index);
                 }
+                if (GameManager.IsNetworkProject) {
+                    string[] extras = definitions.Where(entry => !entry.Allocated).Select(entry => entry.ResourceId)
+                        .Order(StringComparer.Ordinal).ToArray();
+                    if (extras.Length > 0) {
+                        throw new InvalidDataException($"Client has block IDs outside the host's world table: {string.Join(", ", extras)}.");
+                    }
+                    return assignments;
+                }
             }
             else if (world != null) {
                 Dictionary<string, BlockAllocateData> oldNames = new(StringComparer.Ordinal);

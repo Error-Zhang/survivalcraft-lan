@@ -65,6 +65,7 @@ public class ConnectPacket : Packet {
                 DatabaseObject = project.m_projectTemplate
             }
         };
+        // The BlocksManager subsystem supplies the host's block IDs in this project payload.
         foreach (Subsystem subsystem in project.m_subsystems) {
             ValuesDictionary valuesDictionary = new ValuesDictionary();
             subsystem.Save(valuesDictionary);

@@ -103,11 +103,15 @@ public class GameLoadingScreen : Screen {
         m_stateMachine.AddState("LoadServerReply", null, delegate {
             SetSpwanDialogMessage("加载服务器 Project", 0.6f);
             if (NetworkManager.MyState == NetworkState.Connected) {
-                GameManager.LoadProject(m_projectXmlData, ScreensManager.FindScreen<GameScreen>("Game").Children.Find<ContainerWidget>("GamesWidget"));
+                try {
+                    GameManager.LoadProject(m_projectXmlData, ScreensManager.FindScreen<GameScreen>("Game").Children.Find<ContainerWidget>("GamesWidget"));
+                }
+                finally {
+                    m_projectXmlData = null;
+                    IsServerReply = false;
+                }
                 ModsManager.HookAction("OnNetworkPlayerStateChanged", loader => loader.OnNetworkPlayerStateChanged(NetworkState.ProjectLoaded));
                 ScreensManager.SwitchScreen("Game");
-                m_projectXmlData = null;
-                IsServerReply = false;
             }
         }, null);
 
