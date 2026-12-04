@@ -1,0 +1,38 @@
+# 游戏规则
+Gameplay:
+  GameMode: Survival
+  StartingPositionMode: Easy
+  IsAdventureRespawnAllowed: true
+  AreAdventureSurvivalMechanicsEnabled: true
+  AreSupernaturalCreaturesEnabled: true
+  IsFriendlyFireEnabled: true
+  RecoveryFactor: 1
+  RandomSpawnPosition: false
+
+# 环境与时间
+Environment:
+  EnvironmentBehaviorMode: Living
+  TimeOfDayMode: Changing
+  AreSeasonsChanging: true
+  YearDays: 24
+  TimeOfYear: MidSummer
+  AreWeatherEffectsEnabled: true
+  DaySpeed: 1
+
+# 地形
+Terrain:
+  TerrainGenerationMode: Continent
+  IslandSize: [400, 400]
+  BiomeSize: 1
+  TerrainLevel: 64
+  ShoreRoughness: 0.5
+  TerrainBlock: grass
+  OceanBlock: water
+  TemperatureOffset: 0
+  HumidityOffset: 0
+  SeaLevelOffset: 0
+
+# 联机
+Multiplayer:
+  MaxOnlinePlayerCount: 20
+  OpenToLan: false
