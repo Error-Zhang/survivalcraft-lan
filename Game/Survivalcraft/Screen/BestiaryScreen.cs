@@ -43,6 +43,7 @@ namespace Game {
             };
             m_creaturesList.ItemClicked += OnCreaturesListItemClicked;
             List<BestiaryCreatureInfo> list = new();
+            EggBlock eggBlock = BlocksManager.GetBlock<EggBlock>(true);
             foreach (ValuesDictionary entitiesValuesDictionary in DatabaseManager.EntitiesValuesDictionaries) {
                 ValuesDictionary valuesDictionary = DatabaseManager.FindValuesDictionaryForComponent(
                     entitiesValuesDictionary,
@@ -57,16 +58,14 @@ namespace Game {
                     }
                     if (!string.IsNullOrEmpty(value)) {
                         int order = -1;
-                        ValuesDictionary value2 = entitiesValuesDictionary.GetValue<ValuesDictionary>("CreatureEggData", null);
+                        EggBlock.EggType eggType = eggBlock.GetEggTypeByCreatureTemplateName(
+                            entitiesValuesDictionary.DatabaseObject.Name
+                        );
                         ValuesDictionary value3 = entitiesValuesDictionary.GetValue<ValuesDictionary>("Player", null);
-                        if (value2 != null
+                        if (eggType != null
                             || value3 != null) {
-                            if (value2 != null) {
-                                int value4 = value2.GetValue<int>("EggTypeIndex");
-                                if (value4 < 0) {
-                                    continue;
-                                }
-                                order = value4;
+                            if (eggType != null) {
+                                order = eggType.EggTypeIndex;
                             }
                             ValuesDictionary valuesDictionary2 = DatabaseManager.FindValuesDictionaryForComponent(
                                 entitiesValuesDictionary,
@@ -125,7 +124,7 @@ namespace Game {
                                 JumpHeight = MathUtils.Sqr(valuesDictionary6.GetValue<float>("JumpSpeed")) / 20f,
                                 IsHerding = valuesDictionary7 != null,
                                 CanBeRidden = valuesDictionary8 != null,
-                                HasSpawnerEgg = value2?.GetValue<bool>("ShowEgg") ?? false,
+                                HasSpawnerEgg = eggType?.ShowEgg ?? false,
                                 Loot = valuesDictionary9 != null
                                     ? ComponentLoot.ParseLootList(valuesDictionary9.GetValue<ValuesDictionary>("Loot"))
                                     : []

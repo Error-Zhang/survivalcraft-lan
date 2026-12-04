@@ -3,6 +3,517 @@
 egg:
   # 游戏里负责此方块行为的 C# 类名。
   ClassName: EggBlock
+  EggTypes:
+    # 每个蛋类型对应一个生物实体模板。
+    - Id: 0
+      # 生物实体模板名称。
+      Creature: Seagull
+      # 是否在创造模式中显示该蛋。
+      ShowEgg: true
+      # 显示名或语言资源占位符。
+      DisplayName: "[DisplayName:84]"
+      # 蛋的营养值。
+      NutritionalValue: 0.2
+      # 蛋模型使用的贴图 ID。
+      Texture: slot_147_tile
+      # 蛋模型颜色，顺序为 R、G、B、A。
+      Color: [255, 255, 255, 255]
+      # 蛋模型 UV 缩放。
+      ScaleUV: [1, 1]
+      # 是否交换模型 UV 轴。
+      SwapUV: false
+      # 蛋模型显示缩放。
+      Scale: 1.75
+    - Id: 1
+      Creature: Duck
+      ShowEgg: true
+      DisplayName: "[DisplayName:42]"
+      NutritionalValue: 0.2
+      Texture: slot_148_tile
+      Color: [255, 255, 255, 255]
+      ScaleUV: [1, 1]
+      SwapUV: false
+      Scale: 1.75
+    - Id: 2
+      Creature: Raven
+      ShowEgg: true
+      DisplayName: "[DisplayName:31]"
+      NutritionalValue: 0.2
+      Texture: slot_147_tile
+      Color: [150, 150, 140, 255]
+      ScaleUV: [1, 1]
+      SwapUV: false
+      Scale: 1.75
+    - Id: 3
+      Creature: Pigeon
+      ShowEgg: true
+      DisplayName: "[DisplayName:101]"
+      NutritionalValue: 0.1
+      Texture: slot_147_tile
+      Color: [220, 220, 220, 255]
+      ScaleUV: [1, 1]
+      SwapUV: false
+      Scale: 1.2
+    - Id: 4
+      Creature: Sparrow
+      ShowEgg: true
+      DisplayName: "[DisplayName:103]"
+      NutritionalValue: 0.05
+      Texture: slot_147_tile
+      Color: [200, 190, 170, 255]
+      ScaleUV: [1, 1]
+      SwapUV: false
+      Scale: 0.9
+    - Id: 5
+      Creature: Bull_Black
+      ShowEgg: true
+      DisplayName: "[DisplayName:62]"
+      NutritionalValue: 0
+      Texture: slot_163_tile
+      Color: [96, 96, 96, 255]
+      ScaleUV: [1, 1]
+      SwapUV: false
+      Scale: 1.75
+    - Id: 6
+      Creature: Bull_Brown
+      ShowEgg: true
+      DisplayName: "[DisplayName:38]"
+      NutritionalValue: 0
+      Texture: slot_163_tile
+      Color: [130, 83, 41, 255]
+      ScaleUV: [1, 1]
+      SwapUV: false
+      Scale: 1.75
+    - Id: 7
+      Creature: Bull_White
+      ShowEgg: false
+      DisplayName: "[DisplayName:1]"
+      NutritionalValue: 0
+      Texture: slot_147_tile
+      Color: [255, 255, 255, 255]
+      ScaleUV: [1, 1]
+      SwapUV: false
+      Scale: 1.75
+    - Id: 8
+      Creature: Cow_Black
+      ShowEgg: true
+      DisplayName: "[DisplayName:11]"
+      NutritionalValue: 0
+      Texture: slot_163_tile
+      Color: [96, 96, 96, 255]
+      ScaleUV: [1, 1]
+      SwapUV: true
+      Scale: 1.75
+    - Id: 9
+      Creature: Cow_Brown
+      ShowEgg: true
+      DisplayName: "[DisplayName:60]"
+      NutritionalValue: 0
+      Texture: slot_163_tile
+      Color: [130, 83, 41, 255]
+      ScaleUV: [1, 1]
+      SwapUV: true
+      Scale: 1.75
+    - Id: 10
+      Creature: Wolf_Coyote
+      ShowEgg: true
+      DisplayName: "[DisplayName:78]"
+      NutritionalValue: 0
+      Texture: slot_163_tile
+      Color: [199, 165, 94, 255]
+      ScaleUV: [1, 1]
+      SwapUV: false
+      Scale: 1.75
+    - Id: 11
+      Creature: Wolf_Gray
+      ShowEgg: true
+      DisplayName: "[DisplayName:23]"
+      NutritionalValue: 0
+      Texture: slot_163_tile
+      Color: [123, 123, 123, 255]
+      ScaleUV: [1, 1]
+      SwapUV: false
+      Scale: 1.75
+    - Id: 12
+      Creature: Bear_Black
+      ShowEgg: true
+      DisplayName: "[DisplayName:52]"
+      NutritionalValue: 0
+      Texture: slot_163_tile
+      Color: [32, 32, 32, 255]
+      ScaleUV: [1, 1]
+      SwapUV: true
+      Scale: 1.75
+    - Id: 13
+      Creature: Bear_Brown
+      ShowEgg: true
+      DisplayName: "[DisplayName:5]"
+      NutritionalValue: 0
+      Texture: slot_163_tile
+      Color: [82, 55, 15, 255]
+      ScaleUV: [1, 1]
+      SwapUV: true
+      Scale: 1.75
+    - Id: 14
+      Creature: Bear_Polar
+      ShowEgg: true
+      DisplayName: "[DisplayName:68]"
+      NutritionalValue: 0
+      Texture: slot_163_tile
+      Color: [223, 223, 215, 255]
+      ScaleUV: [1, 1]
+      SwapUV: true
+      Scale: 1.75
+    - Id: 15
+      Creature: Horse_Black
+      ShowEgg: true
+      DisplayName: "[DisplayName:50]"
+      NutritionalValue: 0
+      Texture: slot_163_tile
+      Color: [64, 64, 64, 255]
+      ScaleUV: [1, 1]
+      SwapUV: true
+      Scale: 1.75
+    - Id: 16
+      Creature: Horse_Bay
+      ShowEgg: true
+      DisplayName: "[DisplayName:70]"
+      NutritionalValue: 0
+      Texture: slot_163_tile
+      Color: [128, 64, 0, 255]
+      ScaleUV: [1, 1]
+      SwapUV: true
+      Scale: 1.75
+    - Id: 17
+      Creature: Horse_Chestnut
+      ShowEgg: true
+      DisplayName: "[DisplayName:7]"
+      NutritionalValue: 0
+      Texture: slot_163_tile
+      Color: [160, 112, 32, 255]
+      ScaleUV: [1, 1]
+      SwapUV: true
+      Scale: 1.75
+    - Id: 18
+      Creature: Horse_Palomino
+      ShowEgg: true
+      DisplayName: "[DisplayName:17]"
+      NutritionalValue: 0
+      Texture: slot_163_tile
+      Color: [192, 160, 80, 255]
+      ScaleUV: [1, 1]
+      SwapUV: true
+      Scale: 1.75
+    - Id: 19
+      Creature: Horse_White
+      ShowEgg: true
+      DisplayName: "[DisplayName:3]"
+      NutritionalValue: 0
+      Texture: slot_163_tile
+      Color: [255, 255, 255, 255]
+      ScaleUV: [1, 1]
+      SwapUV: true
+      Scale: 1.75
+    - Id: 20
+      Creature: Camel
+      ShowEgg: true
+      DisplayName: "[DisplayName:33]"
+      NutritionalValue: 0
+      Texture: slot_163_tile
+      Color: [250, 217, 169, 255]
+      ScaleUV: [1, 1]
+      SwapUV: false
+      Scale: 1.75
+    - Id: 21
+      Creature: Giraffe
+      ShowEgg: true
+      DisplayName: "[DisplayName:44]"
+      NutritionalValue: 0
+      Texture: slot_163_tile
+      Color: [206, 145, 84, 255]
+      ScaleUV: [1, 1]
+      SwapUV: false
+      Scale: 1.75
+    - Id: 22
+      Creature: Zebra
+      ShowEgg: true
+      DisplayName: "[DisplayName:94]"
+      NutritionalValue: 0
+      Texture: slot_163_tile
+      Color: [255, 255, 255, 255]
+      ScaleUV: [1, 1]
+      SwapUV: false
+      Scale: 1.75
+    - Id: 23
+      Creature: Rhino
+      ShowEgg: true
+      DisplayName: "[DisplayName:25]"
+      NutritionalValue: 0
+      Texture: slot_163_tile
+      Color: [80, 80, 80, 255]
+      ScaleUV: [1, 1]
+      SwapUV: false
+      Scale: 1.75
+    - Id: 24
+      Creature: Tiger
+      ShowEgg: true
+      DisplayName: "[DisplayName:56]"
+      NutritionalValue: 0
+      Texture: slot_163_tile
+      Color: [224, 112, 29, 255]
+      ScaleUV: [1, 1]
+      SwapUV: false
+      Scale: 1.75
+    - Id: 25
+      Creature: Tiger_White
+      ShowEgg: false
+      DisplayName: "[DisplayName:56]"
+      NutritionalValue: 0
+      Texture: slot_163_tile
+      Color: [224, 112, 29, 255]
+      ScaleUV: [1, 1]
+      SwapUV: false
+      Scale: 1.75
+    - Id: 26
+      Creature: Lion
+      ShowEgg: true
+      DisplayName: "[DisplayName:54]"
+      NutritionalValue: 0
+      Texture: slot_163_tile
+      Color: [224, 138, 39, 255]
+      ScaleUV: [1, 1]
+      SwapUV: false
+      Scale: 1.75
+    - Id: 27
+      Creature: Jaguar
+      ShowEgg: true
+      DisplayName: "[DisplayName:92]"
+      NutritionalValue: 0
+      Texture: slot_163_tile
+      Color: [48, 48, 48, 255]
+      ScaleUV: [1, 1]
+      SwapUV: true
+      Scale: 1.75
+    - Id: 28
+      Creature: Leopard
+      ShowEgg: true
+      DisplayName: "[DisplayName:19]"
+      NutritionalValue: 0
+      Texture: slot_163_tile
+      Color: [224, 170, 110, 255]
+      ScaleUV: [1, 1]
+      SwapUV: true
+      Scale: 1.75
+    - Id: 29
+      Creature: Reindeer
+      ShowEgg: true
+      DisplayName: "[DisplayName:27]"
+      NutritionalValue: 0
+      Texture: slot_163_tile
+      Color: [122, 109, 90, 255]
+      ScaleUV: [1, 1]
+      SwapUV: false
+      Scale: 1.75
+    - Id: 30
+      Creature: Moose
+      ShowEgg: true
+      DisplayName: "[DisplayName:74]"
+      NutritionalValue: 0
+      Texture: slot_163_tile
+      Color: [100, 75, 60, 255]
+      ScaleUV: [1, 1]
+      SwapUV: false
+      Scale: 1.75
+    - Id: 31
+      Creature: Bison
+      ShowEgg: true
+      DisplayName: "[DisplayName:90]"
+      NutritionalValue: 0
+      Texture: slot_163_tile
+      Color: [80, 55, 40, 255]
+      ScaleUV: [1, 1]
+      SwapUV: false
+      Scale: 1.75
+    - Id: 32
+      Creature: Donkey
+      ShowEgg: true
+      DisplayName: "[DisplayName:58]"
+      NutritionalValue: 0
+      Texture: slot_163_tile
+      Color: [181, 141, 135, 255]
+      ScaleUV: [1, 1]
+      SwapUV: false
+      Scale: 1.75
+    - Id: 33
+      Creature: Wildboar
+      ShowEgg: true
+      DisplayName: "[DisplayName:66]"
+      NutritionalValue: 0
+      Texture: slot_163_tile
+      Color: [91, 72, 81, 255]
+      ScaleUV: [1, 1]
+      SwapUV: false
+      Scale: 1.75
+    - Id: 34
+      Creature: Cassowary
+      ShowEgg: true
+      DisplayName: "[DisplayName:96]"
+      NutritionalValue: 0.4
+      Texture: slot_147_tile
+      Color: [190, 160, 190, 255]
+      ScaleUV: [1, 1]
+      SwapUV: true
+      Scale: 2
+    - Id: 35
+      Creature: Ostrich
+      ShowEgg: true
+      DisplayName: "[DisplayName:15]"
+      NutritionalValue: 0.4
+      Texture: slot_147_tile
+      Color: [160, 160, 170, 255]
+      ScaleUV: [1, 1]
+      SwapUV: true
+      Scale: 2.25
+    - Id: 36
+      Creature: Hyena
+      ShowEgg: true
+      DisplayName: "[DisplayName:82]"
+      NutritionalValue: 0
+      Texture: slot_163_tile
+      Color: [82, 55, 15, 255]
+      ScaleUV: [1, 1]
+      SwapUV: false
+      Scale: 1.75
+    - Id: 37
+      Creature: Gnu
+      ShowEgg: true
+      DisplayName: "[DisplayName:21]"
+      NutritionalValue: 0
+      Texture: slot_163_tile
+      Color: [142, 109, 87, 255]
+      ScaleUV: [1, 1]
+      SwapUV: false
+      Scale: 1.75
+    - Id: 38
+      Creature: Werewolf
+      ShowEgg: true
+      DisplayName: "[DisplayName:35]"
+      NutritionalValue: 0
+      Texture: slot_163_tile
+      Color: [160, 0, 0, 255]
+      ScaleUV: [1, 1]
+      SwapUV: false
+      Scale: 1.75
+    - Id: 39
+      Creature: Bass_Freshwater
+      ShowEgg: true
+      DisplayName: "[DisplayName:9]"
+      NutritionalValue: 0
+      Texture: slot_163_tile
+      Color: [120, 120, 80, 255]
+      ScaleUV: [1, 1]
+      SwapUV: true
+      Scale: 1.75
+    - Id: 40
+      Creature: Bass_Sea
+      ShowEgg: true
+      DisplayName: "[DisplayName:80]"
+      NutritionalValue: 0
+      Texture: slot_163_tile
+      Color: [130, 140, 170, 255]
+      ScaleUV: [1, 1]
+      SwapUV: true
+      Scale: 1.75
+    - Id: 41
+      Creature: Ray_Yellow
+      ShowEgg: true
+      DisplayName: "[DisplayName:72]"
+      NutritionalValue: 0
+      Texture: slot_163_tile
+      Color: [231, 220, 99, 255]
+      ScaleUV: [1, 1]
+      SwapUV: true
+      Scale: 1.75
+    - Id: 42
+      Creature: Ray_Brown
+      ShowEgg: true
+      DisplayName: "[DisplayName:76]"
+      NutritionalValue: 0
+      Texture: slot_163_tile
+      Color: [104, 71, 28, 255]
+      ScaleUV: [1, 1]
+      SwapUV: true
+      Scale: 1.75
+    - Id: 43
+      Creature: Barracuda
+      ShowEgg: true
+      DisplayName: "[DisplayName:29]"
+      NutritionalValue: 0
+      Texture: slot_163_tile
+      Color: [100, 120, 235, 255]
+      ScaleUV: [1, 1]
+      SwapUV: true
+      Scale: 1.75
+    - Id: 44
+      Creature: Shark_Bull
+      ShowEgg: true
+      DisplayName: "[DisplayName:46]"
+      NutritionalValue: 0
+      Texture: slot_163_tile
+      Color: [115, 144, 123, 255]
+      ScaleUV: [1, 1]
+      SwapUV: true
+      Scale: 1.75
+    - Id: 45
+      Creature: Shark_Tiger
+      ShowEgg: true
+      DisplayName: "[DisplayName:48]"
+      NutritionalValue: 0
+      Texture: slot_163_tile
+      Color: [115, 144, 144, 255]
+      ScaleUV: [1, 1]
+      SwapUV: true
+      Scale: 1.75
+    - Id: 46
+      Creature: Shark_GreatWhite
+      ShowEgg: true
+      DisplayName: "[DisplayName:88]"
+      NutritionalValue: 0
+      Texture: slot_163_tile
+      Color: [115, 144, 164, 255]
+      ScaleUV: [1, 1]
+      SwapUV: true
+      Scale: 1.75
+    - Id: 47
+      Creature: Piranha
+      ShowEgg: true
+      DisplayName: "[DisplayName:64]"
+      NutritionalValue: 0
+      Texture: slot_163_tile
+      Color: [210, 227, 235, 255]
+      ScaleUV: [1, 1]
+      SwapUV: true
+      Scale: 1.75
+    - Id: 48
+      Creature: Orca
+      ShowEgg: false
+      DisplayName: "[DisplayName:40]"
+      NutritionalValue: 0
+      Texture: slot_163_tile
+      Color: [96, 96, 96, 255]
+      ScaleUV: [1, 1]
+      SwapUV: true
+      Scale: 1.75
+    - Id: 49
+      Creature: Beluga
+      ShowEgg: false
+      DisplayName: "[DisplayName:13]"
+      NutritionalValue: 0
+      Texture: slot_163_tile
+      Color: [96, 96, 96, 255]
+      ScaleUV: [1, 1]
+      SwapUV: true
+      Scale: 1.75
 
   # 物品栏显示与分类。
   Catalog:

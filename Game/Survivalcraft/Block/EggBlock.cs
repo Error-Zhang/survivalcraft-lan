@@ -1,7 +1,6 @@
 using System.Globalization;
 using Engine;
 using Engine.Graphics;
-using TemplatesDatabase;
 
 namespace Game {
     public class EggBlock : Block {
@@ -34,39 +33,21 @@ namespace Game {
         public Dictionary<int, EggType> m_eggTypes = [];
         public ReadOnlyList<EggType> EggTypes => new(m_eggTypes.Values.ToList());
 
-        static int GetEggTextureSlot(DatabaseObject parameters) {
-            int legacySlot = parameters.GetNestedValue("TextureSlot", -1);
-            return legacySlot >= 0 ? legacySlot : BlockTextureAtlas.GetSlot(parameters.GetNestedValue<string>("EggTexture"));
+        internal void SetYamlEggTypes(IEnumerable<EggType> eggTypes) {
+            m_eggTypes.Clear();
+            foreach (EggType eggType in eggTypes) {
+                m_eggTypes.Add(eggType.EggTypeIndex, eggType);
+            }
         }
 
         public override void Initialize() {
-            m_eggTypes.Clear();
-            DatabaseObjectType parameterSetType = DatabaseManager.GameDatabase.ParameterSetType;
-            Guid eggParameterSetGuid = new("300ff557-775f-4c7c-a88a-26655369f00b");
-            foreach (DatabaseObject item in from o in DatabaseManager.GameDatabase.Database.Root.GetExplicitNestingChildren(parameterSetType, false)
-                                            where o.EffectiveInheritanceRoot.Guid == eggParameterSetGuid
-                                            select o) {
-                int nestedValue = item.GetNestedValue<int>("EggTypeIndex");
-                if (nestedValue >= 0) {
-                    nestedValue &= 0xFFF;
-                    string value = item.GetNestedValue<string>("DisplayName");
-                    if (value.StartsWith('[')
-                        && value.EndsWith(']')) {
-                        string[] lp = value.Substring(1, value.Length - 2).Split([":"], StringSplitOptions.RemoveEmptyEntries);
-                        value = LanguageControl.GetDatabase("DisplayName", lp[1]);
+            foreach (EggType eggType in m_eggTypes.Values) {
+                if (eggType.DisplayName.StartsWith('[')
+                    && eggType.DisplayName.EndsWith(']')) {
+                    string[] parts = eggType.DisplayName[1..^1].Split(':', StringSplitOptions.RemoveEmptyEntries);
+                    if (parts.Length == 2) {
+                        eggType.DisplayName = LanguageControl.GetDatabase(parts[0], parts[1]);
                     }
-                    m_eggTypes[nestedValue] = new EggType {
-                        EggTypeIndex = nestedValue,
-                        ShowEgg = item.GetNestedValue<bool>("ShowEgg"),
-                        DisplayName = value,
-                        TemplateName = item.NestingParent.Name,
-                        NutritionalValue = item.GetNestedValue<float>("NutritionalValue"),
-                        Color = item.GetNestedValue<Color>("Color"),
-                        ScaleUV = item.GetNestedValue<Vector2>("ScaleUV"),
-                        SwapUV = item.GetNestedValue<bool>("SwapUV"),
-                        Scale = item.GetNestedValue<float>("Scale"),
-                        TextureSlot = GetEggTextureSlot(item)
-                    };
                 }
             }
             Model model = ContentManager.Get<Model>("Models/Egg");

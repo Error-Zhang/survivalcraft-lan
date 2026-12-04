@@ -179,17 +179,6 @@
             <MemberComponentTemplate Name="BehaviorSelector" Guid="947322bc-5300-40c2-aaa1-5f7ef1ea49f1" InheritanceParent="45cd8302-bb36-4c84-abf0-96fba5c2b9df" />
             <MemberComponentTemplate Name="EatPickableBehavior" Guid="a03e6695-1f6a-47eb-b31d-6995ee2d1541" InheritanceParent="f56c7b36-c306-4fa0-af09-c459780e58e1" />
             <MemberComponentTemplate Name="Pathfinding" Guid="da93b9ad-acfa-4b82-83ac-0eb3bb1dfa11" InheritanceParent="125dc475-9340-4137-b694-e003f740ea2d" />
-            <ParameterSet Name="CreatureEggData" Description="[DescriptionAttribute:1]" Guid="300ff557-775f-4c7c-a88a-26655369f00b">
-              <Parameter Name="SwapUV" Description="[DescriptionAttribute:2]" Guid="077ef107-b791-41ab-a7ce-2de48a1778a8" Value="False" Type="bool" />
-              <Parameter Name="EggTexture" Description="[DescriptionAttribute:3]" Guid="0c1cf8b0-f2bd-42ae-8416-89fd6a7218aa" Value="slot_147_tile" Type="string" />
-              <Parameter Name="ShowEgg" Description="[DescriptionAttribute:4]" Guid="10aef59e-3086-4d81-b78f-4a5df6dc0aba" Value="True" Type="bool" />
-              <Parameter Name="Color" Description="[DescriptionAttribute:5]" Guid="36381956-cd1c-42d3-88ea-7b1267c43207" Value="255,255,255" Type="Color" />
-              <Parameter Name="NutritionalValue" Description="[DescriptionAttribute:6]" Guid="50cf0d56-0771-45aa-8bf8-82517506c632" Value="0" Type="float" />
-              <Parameter Name="ScaleUV" Description="[DescriptionAttribute:7]" Guid="5c8c5a07-a728-495b-b4b2-d137e28c7123" Value="1,1" Type="Vector2" />
-              <Parameter Name="DisplayName" Description="[DescriptionAttribute:8]" Guid="6037deae-8b26-4693-a38e-bd065e0f8acf" Value="[DisplayName:1]" Type="string" />
-              <Parameter Name="Scale" Description="[DescriptionAttribute:9]" Guid="a299f23f-3fd0-49a0-9f8a-17a841f7968c" Value="1.75" Type="float" />
-              <Parameter Name="EggTypeIndex" Description="[DescriptionAttribute:10]" Guid="b4d906ca-d90c-44e1-98f9-c32ea2991fea" Value="-1" Type="int" />
-            </ParameterSet>
           </EntityTemplate>
           <EntityTemplate Name="Bear" Guid="437e6af3-ea9f-4f3c-8b96-d81de6223831" InheritanceParent="e4275171-a39f-413f-8888-4c472868364d">
             <MemberComponentTemplate Name="AvoidFireBehavior" Guid="034c6e4a-dd60-4992-8435-007b623087de" InheritanceParent="885b2df5-b47b-4c53-bda0-5c1a0c988a3c" />
@@ -595,9 +584,6 @@
             <MemberComponentTemplate Name="Health" Guid="fa5b62b8-412c-4bf9-9382-b40848428758">
               <Parameter Name="AttackResilience" Guid="7122174a-0ca1-4762-8f42-3055e70a83b2" Value="15" Type="float" />
             </MemberComponentTemplate>
-            <ParameterSet Name="CreatureEggData" Guid="5f1c75a7-5746-4162-9d87-4de4259d1280">
-              <Parameter Name="EggTypeIndex" Guid="a7dbd1af-cb32-4c34-8b30-4e0057d7c4d7" Value="-1" Type="int" />
-            </ParameterSet>
           </EntityTemplate>
           <EntityTemplate Name="Creature" Guid="bc5be211-c1f8-4e50-9ffb-4fde625d2692">
             <MemberComponentTemplate Name="Spawn" Guid="72a78c8a-3d0f-4b4e-beec-738724994e50" InheritanceParent="65268743-4076-4ee3-aefe-f02a54d16b36" />
@@ -711,13 +697,6 @@
             <MemberComponentTemplate Name="FourLeggedModel" Guid="81aa0e0b-82d0-4c1b-8407-af750a7304c9">
               <Parameter Name="TextureOverride" Guid="db948f21-a1ce-4609-96c4-03025e0c4109" Value="Textures/Creatures/Horse_White" Type="string" />
             </MemberComponentTemplate>
-            <ParameterSet Name="CreatureEggData" Guid="38f40b35-333f-4788-9973-875652432590">
-              <Parameter Name="DisplayName" Guid="09023360-1452-4cce-88e8-5b3c593cc71c" Value="[DisplayName:3]" Type="string" />
-              <Parameter Name="EggTexture" Guid="36027e39-a83f-4b3e-b8a2-6e7a1f100bc0" Value="slot_163_tile" Type="string" />
-              <Parameter Name="Color" Guid="480fe1d2-2474-4fa9-a984-9a999d61b1c9" Value="255,255,255" Type="Color" />
-              <Parameter Name="SwapUV" Guid="50ca59e4-ca0e-4231-bb11-765c8cb639eb" Value="True" Type="bool" />
-              <Parameter Name="EggTypeIndex" Guid="792d2283-e6e6-4718-90da-7deb650d949b" Value="19" Type="int" />
-            </ParameterSet>
           </EntityTemplate>
           <EntityTemplate Name="Bear_Brown" Guid="0f54d16e-a877-48ac-aedc-9c0d0e1be36d" InheritanceParent="437e6af3-ea9f-4f3c-8b96-d81de6223831">
             <MemberComponentTemplate Name="FourLeggedModel" Guid="15f198d9-8904-4808-93a0-7e833bc3a4c1">
@@ -728,13 +707,6 @@
               <Parameter Name="Description" Guid="f61df618-3f3e-4ac6-a2ee-81d442e176ec" Value="[Description:3]" Type="string" />
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="ChaseBehavior" Guid="89e7ca08-e1b2-45af-9bc2-54600321a475" />
-            <ParameterSet Name="CreatureEggData" Guid="09133025-cd27-4c5b-b2ab-643d720e17d2">
-              <Parameter Name="Color" Guid="04a16a92-341a-4d08-943c-845293a50fe1" Value="82,55,15" Type="Color" />
-              <Parameter Name="SwapUV" Guid="2b20fa0c-b577-409d-a3c5-cfa8ea57b199" Value="True" Type="bool" />
-              <Parameter Name="DisplayName" Guid="6e3f4e7b-cf7d-4f03-a735-9127df85e674" Value="[DisplayName:5]" Type="string" />
-              <Parameter Name="EggTexture" Guid="90812f4e-6cbf-4667-9a9b-dd210e8518e8" Value="slot_163_tile" Type="string" />
-              <Parameter Name="EggTypeIndex" Guid="9676f9e3-1ca6-4c38-b6df-1639e214a9f8" Value="13" Type="int" />
-            </ParameterSet>
           </EntityTemplate>
           <EntityTemplate Name="Horse_Chestnut" Guid="11387979-378c-402f-aff7-31549765f65f" InheritanceParent="8907cec4-3a39-4d81-953b-82287de4c871">
             <MemberComponentTemplate Name="Creature" Guid="0b18f2dd-f25e-4da6-b9b4-651b167b4e10">
@@ -743,13 +715,6 @@
             <MemberComponentTemplate Name="FourLeggedModel" Guid="342a36dc-33b3-4c55-8479-f4b957103e1b">
               <Parameter Name="TextureOverride" Guid="861e4b2f-9761-470b-964d-6b7fd31031be" Value="Textures/Creatures/Horse_Chestnut" Type="string" />
             </MemberComponentTemplate>
-            <ParameterSet Name="CreatureEggData" Guid="64147288-5470-46d6-ad51-19d2ccce0178">
-              <Parameter Name="EggTexture" Guid="6a8209c0-17a6-4944-8362-fed2c0d5ff58" Value="slot_163_tile" Type="string" />
-              <Parameter Name="EggTypeIndex" Guid="6eed107c-609b-4605-b43b-ea98b9346eff" Value="17" Type="int" />
-              <Parameter Name="DisplayName" Guid="89cb8fc4-5c88-4aac-962e-29bbd6f973fd" Value="[DisplayName:7]" Type="string" />
-              <Parameter Name="SwapUV" Guid="8d1db208-d3b2-4162-9d54-f9adc80cc082" Value="True" Type="bool" />
-              <Parameter Name="Color" Guid="f1964223-07f1-46be-a2a0-2fec06b5359b" Value="160,112,32" Type="Color" />
-            </ParameterSet>
           </EntityTemplate>
           <EntityTemplate Name="Bass_Freshwater" Guid="12fedcd9-4a0f-41ee-81f5-07b4f449889e" InheritanceParent="fd4a36cf-ede3-4f5b-85c1-f5f3151d0051">
             <MemberComponentTemplate Name="Locomotion" Guid="02075ddc-1ca8-4ffd-b771-c6ecefa515cc">
@@ -789,13 +754,6 @@
                 <Parameter Name="1" Guid="2cf066ba-1512-4180-af56-bb619685decd" Value="RawFishBlock;1;1" Type="string" />
               </ParameterSet>
             </MemberComponentTemplate>
-            <ParameterSet Name="CreatureEggData" Guid="5a02924b-d14b-4187-a1e7-34a99db368d5">
-              <Parameter Name="Color" Guid="1d3e69a2-3d01-47e6-ba61-ee159620758d" Value="120,120,80" Type="Color" />
-              <Parameter Name="EggTypeIndex" Guid="3edb6cc9-5d0c-4216-bcda-92f7360dd5af" Value="39" Type="int" />
-              <Parameter Name="EggTexture" Guid="46301b9f-6f7c-4b73-a3b8-17df4ee73ed9" Value="slot_163_tile" Type="string" />
-              <Parameter Name="DisplayName" Guid="b609ebb4-574a-4a5b-b01b-d3a79411e068" Value="[DisplayName:9]" Type="string" />
-              <Parameter Name="SwapUV" Guid="b71840d9-fe0a-4f67-b207-6c3807b2c9bd" Value="True" Type="bool" />
-            </ParameterSet>
           </EntityTemplate>
           <EntityTemplate Name="Cow_Black" Guid="16cc06c8-2f23-45c6-ad97-c3eeeb457e03" InheritanceParent="1d117619-4104-4e47-b1a4-431854f94a24">
             <MemberComponentTemplate Name="ChaseBehavior" Guid="2400f87d-34d6-4f42-8e7d-46969ae46d04" />
@@ -812,13 +770,6 @@
             <MemberComponentTemplate Name="FourLeggedModel" Guid="fe9d9694-cd30-4d83-8f41-c37af88d8927">
               <Parameter Name="TextureOverride" Guid="7340252a-51ce-4761-bd2e-f75acd217dc5" Value="Textures/Creatures/Cow_Black" Type="string" />
             </MemberComponentTemplate>
-            <ParameterSet Name="CreatureEggData" Guid="90c0886c-9c73-4c63-8918-f3f5c9ac1626">
-              <Parameter Name="Color" Guid="265be12f-c002-48cf-9f84-6d8c0a3301ff" Value="96,96,96" Type="Color" />
-              <Parameter Name="EggTypeIndex" Guid="3c72c3db-a09e-4757-acf0-d5d9b26188dd" Value="8" Type="int" />
-              <Parameter Name="EggTexture" Guid="3e49f301-1d25-42bf-991d-e0b5cc6cf4f7" Value="slot_163_tile" Type="string" />
-              <Parameter Name="DisplayName" Guid="a648d912-8a9d-4384-99d3-4833847a334b" Value="[DisplayName:11]" Type="string" />
-              <Parameter Name="SwapUV" Guid="faeb0261-b70c-4ead-af9a-4ff3b168f1e5" Value="True" Type="bool" />
-            </ParameterSet>
           </EntityTemplate>
           <EntityTemplate Name="Horse_Bay_Saddled" Guid="185e0251-199c-4f35-a8a1-6c740cd84deb" InheritanceParent="bb3d0699-9373-429b-9f4f-2f4562e6ba5c">
             <MemberComponentTemplate Name="Loot" Guid="3ac25b4e-3c50-4710-ac81-0332b9f95cc2">
@@ -835,9 +786,6 @@
             <MemberComponentTemplate Name="HerdBehavior" Guid="f1d45414-f890-4eb1-ba74-2e039761648d">
               <Parameter Name="HerdingRange" Guid="0cc76504-e380-4ce0-a9be-a523e3c891b9" Value="0" Type="float" />
             </MemberComponentTemplate>
-            <ParameterSet Name="CreatureEggData" Guid="d9774f53-8e79-4a3b-a76c-3868e607a653">
-              <Parameter Name="EggTypeIndex" Guid="48668103-03d2-4b07-adff-dbe00fa9a7d9" Value="-1" Type="int" />
-            </ParameterSet>
           </EntityTemplate>
           <EntityTemplate Name="Donkey_Saddled" Guid="1fb86c83-ec28-420f-aa95-98c83951e3b4" InheritanceParent="9fd6d136-6824-4fc8-9564-e9cbb07588c9">
             <MemberComponentTemplate Name="StubbornSteedBehavior" Guid="33fb144e-3088-4fcf-8b65-84322f9192b4">
@@ -854,9 +802,6 @@
                 <Parameter Name="1" Guid="758edc17-277a-4e2d-99fa-6f55a2df79b7" Value="SaddleBlock;1;1" Type="string" />
               </ParameterSet>
             </MemberComponentTemplate>
-            <ParameterSet Name="CreatureEggData" Guid="850767b1-3d64-4e47-ad00-c1bdd63f323c">
-              <Parameter Name="EggTypeIndex" Guid="a857246d-c7aa-43a1-9079-e403d7185999" Value="-1" Type="int" />
-            </ParameterSet>
           </EntityTemplate>
           <EntityTemplate Name="Beluga" Guid="2260c463-4dfd-4395-aa25-28ba876ed391" InheritanceParent="c68b9c49-aeb4-4fe2-ba8f-c166b3d19158">
             <MemberComponentTemplate Name="HerdBehavior" Guid="0bb07b4c-c52e-4bcc-bcb1-5f5596a359c1" InheritanceParent="dfe7218e-ce14-4bde-8dac-f919c38e9efe">
@@ -911,14 +856,6 @@
                 <Parameter Name="1" Guid="0f383ef6-cf9d-4b4e-85f7-1e4d579eeb8e" Value="CookedFishBlock;15;20" Type="string" />
               </ParameterSet>
             </MemberComponentTemplate>
-            <ParameterSet Name="CreatureEggData" Guid="8c6c6cc6-6e75-4388-b609-989a9a386901">
-              <Parameter Name="EggTexture" Guid="26a95c79-0442-48b6-892c-b4a32a1aaf9a" Value="slot_163_tile" Type="string" />
-              <Parameter Name="DisplayName" Guid="46e46be3-7dc7-444b-a759-0cba250a8215" Value="[DisplayName:13]" Type="string" />
-              <Parameter Name="EggTypeIndex" Guid="61647c7e-0795-4a57-93bf-ef08234822f7" Value="49" Type="int" />
-              <Parameter Name="ShowEgg" Guid="726d9832-faa0-449b-a273-63d8dc5a4bb0" Value="False" Type="bool" />
-              <Parameter Name="SwapUV" Guid="9fe854fb-ea0a-4f70-9cb9-d9647e4d74fa" Value="True" Type="bool" />
-              <Parameter Name="Color" Guid="bf39719b-1bf7-4f10-a865-073c4b65a4d5" Value="96,96,96" Type="Color" />
-            </ParameterSet>
           </EntityTemplate>
           <EntityTemplate Name="Ostrich" Guid="28f03854-b0d9-4d5f-a345-a7b386a9b901" InheritanceParent="548cf071-2593-45c2-b1c5-623b7c473612">
             <MemberComponentTemplate Name="OnFire" Guid="19e6cf40-dc43-460c-a7cb-260788b0c092" />
@@ -972,15 +909,6 @@
             <MemberComponentTemplate Name="HerdBehavior" Guid="f090e67e-9917-4d66-b04a-2b0ed23cb253" InheritanceParent="dfe7218e-ce14-4bde-8dac-f919c38e9efe">
               <Parameter Name="HerdName" Guid="c84a09df-8cee-4ab5-b48b-e13264764c5b" Value="Ostrich" Type="string" />
             </MemberComponentTemplate>
-            <ParameterSet Name="CreatureEggData" Guid="2d0457bd-4ffb-4bdb-8176-f46c45a71345">
-              <Parameter Name="NutritionalValue" Guid="12866e5d-1297-419e-9ea5-8664182e896c" Value="0.4" Type="float" />
-              <Parameter Name="Color" Guid="401a191f-00e8-42f7-bf4c-9d95ca642cfb" Value="160,160,170" Type="Color" />
-              <Parameter Name="EggTypeIndex" Guid="49db6073-350a-4d70-af52-f9e19fd1bc2a" Value="35" Type="int" />
-              <Parameter Name="DisplayName" Guid="550604f6-4c9a-4f93-b762-4817d3538843" Value="[DisplayName:15]" Type="string" />
-              <Parameter Name="SwapUV" Guid="5f8f64c2-0723-4040-8ebd-ed66627621fb" Value="True" Type="bool" />
-              <Parameter Name="EggTexture" Guid="871097e9-5b32-448e-a264-5f69218500dd" Value="slot_147_tile" Type="string" />
-              <Parameter Name="Scale" Guid="cc68b0c6-66f9-4d97-9ca6-b2ea10974d54" Value="2.25" Type="float" />
-            </ParameterSet>
           </EntityTemplate>
           <EntityTemplate Name="Horse_Chestnut_Saddled" Guid="303f8a3d-08bc-422e-af16-957f2a4c56b9" InheritanceParent="11387979-378c-402f-aff7-31549765f65f">
             <MemberComponentTemplate Name="FourLeggedModel" Guid="5f44a7ac-0a57-4973-a3c3-ecdd64ae2aa5">
@@ -997,9 +925,6 @@
                 <Parameter Name="1" Guid="d7612659-541f-417d-a9e4-fdae8c0e5bc1" Value="SaddleBlock;1;1" Type="string" />
               </ParameterSet>
             </MemberComponentTemplate>
-            <ParameterSet Name="CreatureEggData" Guid="7bc3452b-03d6-4086-9e89-d0d9a9ea5aed">
-              <Parameter Name="EggTypeIndex" Guid="758ac9d8-812e-4de3-bc22-6d326b08dba9" Value="-1" Type="int" />
-            </ParameterSet>
           </EntityTemplate>
           <EntityTemplate Name="Horse_Palomino" Guid="35c74e15-469a-4520-99ca-bf1cbcc33046" InheritanceParent="8907cec4-3a39-4d81-953b-82287de4c871">
             <MemberComponentTemplate Name="StubbornSteedBehavior" Guid="0083fc1e-e7ab-4559-b6b5-b0eb58670468">
@@ -1011,13 +936,6 @@
             <MemberComponentTemplate Name="FourLeggedModel" Guid="e7494ddb-24d3-40a6-b547-40649e8e32bc">
               <Parameter Name="TextureOverride" Guid="af61a1e3-06e7-4ef5-8aab-2a98dff94db2" Value="Textures/Creatures/Horse_Palomino" Type="string" />
             </MemberComponentTemplate>
-            <ParameterSet Name="CreatureEggData" Guid="8affc63e-cdee-4191-b892-1cfbd17665c7">
-              <Parameter Name="EggTexture" Guid="142be20a-2fdf-4598-930b-b512f137cf2b" Value="slot_163_tile" Type="string" />
-              <Parameter Name="DisplayName" Guid="496b131d-f7aa-4b35-89fe-8c8c8804cc59" Value="[DisplayName:17]" Type="string" />
-              <Parameter Name="Color" Guid="c839965e-5c38-4614-80eb-66c129e47de5" Value="192,160,80" Type="Color" />
-              <Parameter Name="EggTypeIndex" Guid="e45256a0-46c4-4691-a7e4-c8a8f5b4405e" Value="18" Type="int" />
-              <Parameter Name="SwapUV" Guid="effab111-276b-405a-a0b2-723a9c5a71da" Value="True" Type="bool" />
-            </ParameterSet>
           </EntityTemplate>
           <EntityTemplate Name="Leopard" Guid="368d6525-a6df-4232-9c78-6737aa52dcab" InheritanceParent="e4275171-a39f-413f-8888-4c472868364d">
             <MemberComponentTemplate Name="Health" Guid="14dd26b9-d9f9-40ec-9e2b-2c8a738ec3e5">
@@ -1092,13 +1010,6 @@
               </ParameterSet>
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="AvoidFireBehavior" Guid="f1e461a2-6b98-429b-b013-2cfadace9f13" InheritanceParent="885b2df5-b47b-4c53-bda0-5c1a0c988a3c" />
-            <ParameterSet Name="CreatureEggData" Guid="d14d44d0-eff3-405f-a0b3-1e8e146fced1">
-              <Parameter Name="SwapUV" Guid="0f72465e-75c9-4553-a2b2-9950ea9fc7e5" Value="True" Type="bool" />
-              <Parameter Name="DisplayName" Guid="8a0b54b8-d96c-40b9-8758-cc1d6ed546dc" Value="[DisplayName:19]" Type="string" />
-              <Parameter Name="Color" Guid="bd1f8e7a-b558-4e2a-a5df-623dd501d229" Value="224,170,110" Type="Color" />
-              <Parameter Name="EggTexture" Guid="bfe296af-3a66-46df-ba83-becb97b70158" Value="slot_163_tile" Type="string" />
-              <Parameter Name="EggTypeIndex" Guid="eaa43b9b-a743-4484-ae27-937575532b07" Value="28" Type="int" />
-            </ParameterSet>
           </EntityTemplate>
           <EntityTemplate Name="Gnu" Guid="370d9585-5d51-42b0-8ced-ff5f7a91e3f8" InheritanceParent="e4275171-a39f-413f-8888-4c472868364d">
             <MemberComponentTemplate Name="HerdBehavior" Guid="017196e7-094f-46ef-ab75-78660b9b9d73" InheritanceParent="dfe7218e-ce14-4bde-8dac-f919c38e9efe">
@@ -1167,13 +1078,6 @@
             <MemberComponentTemplate Name="OnFire" Guid="d1d75f81-3ccf-49dc-bb8b-e81dce0c1451" />
             <MemberComponentTemplate Name="AvoidPlayerBehavior" Guid="d82a3fa5-055c-4d4e-8772-83beb012204e" InheritanceParent="3942e891-6b50-467c-8da5-a15bc63e59e0" />
             <MemberComponentTemplate Name="WalkAroundBehavior" Guid="ea876e1b-bdf9-40b1-9ec8-a05093ef77ff" InheritanceParent="aebb86ce-4ee6-4ca0-850d-cd60051e1d71" />
-            <ParameterSet Name="CreatureEggData" Guid="b5ebd5c1-c2af-4fd0-86d0-1a10cfd21d58">
-              <Parameter Name="DisplayName" Guid="30313035-97dc-4493-9d55-7762277f4765" Value="[DisplayName:21]" Type="string" />
-              <Parameter Name="SwapUV" Guid="6f0b7689-af7d-4a42-8ff4-85542cca8a18" Value="False" Type="bool" />
-              <Parameter Name="EggTypeIndex" Guid="7aa463c4-2124-4252-99fc-a069a848b1a3" Value="37" Type="int" />
-              <Parameter Name="Color" Guid="9e5dd164-ed4a-4748-a719-ecd22021e6aa" Value="142,109,87" Type="Color" />
-              <Parameter Name="EggTexture" Guid="bf26de22-c049-42f9-bb55-ca0a5de8e3c3" Value="slot_163_tile" Type="string" />
-            </ParameterSet>
           </EntityTemplate>
           <EntityTemplate Name="Wolf_Gray" Guid="3cec3729-3807-427c-82e1-07dda02a89ba" InheritanceParent="49a9845c-3810-4092-ba53-df213d10d563">
             <MemberComponentTemplate Name="Creature" Guid="249d70d3-5c4f-4063-a660-04955ac089e9">
@@ -1192,12 +1096,6 @@
             <MemberComponentTemplate Name="HerdBehavior" Guid="b50d7d4d-79d3-4227-8d55-9c6a690e34bc">
               <Parameter Name="HerdName" Guid="1df493df-6689-41c2-81a5-64d02e091c59" Value="GrayWolf" Type="string" />
             </MemberComponentTemplate>
-            <ParameterSet Name="CreatureEggData" Guid="1a12d4e9-b971-4b64-be45-11ab485b819f">
-              <Parameter Name="EggTypeIndex" Guid="02a62f20-26f1-41c0-b77c-9891f9feae8c" Value="11" Type="int" />
-              <Parameter Name="Color" Guid="15a8448b-f57a-48c5-94e9-9d31f7cc2331" Value="123,123,123" Type="Color" />
-              <Parameter Name="DisplayName" Guid="3b3b99cd-ee01-4e4a-b4ef-bc64d6045595" Value="[DisplayName:23]" Type="string" />
-              <Parameter Name="EggTexture" Guid="98db7435-29ba-4b31-8060-8abe5657ead7" Value="slot_163_tile" Type="string" />
-            </ParameterSet>
           </EntityTemplate>
           <EntityTemplate Name="Camel_Saddled" Guid="3cfbb40d-b60f-4026-a2c9-d8f6ce5d3fe0" InheritanceParent="621a317e-478a-4623-9b47-6137dae37de9">
             <MemberComponentTemplate Name="Loot" Guid="729c0c5a-a78d-436f-86f3-c32a014adac7">
@@ -1218,9 +1116,6 @@
             <MemberComponentTemplate Name="SummonBehavior" Guid="dba5f81a-6ab9-43a2-9f04-832feed3bc8f">
               <Parameter Name="IsEnabled" Guid="3432e3db-f73d-41f4-a955-4eb8eaaf1680" Value="True" Type="bool" />
             </MemberComponentTemplate>
-            <ParameterSet Name="CreatureEggData" Guid="e9d41101-9b10-481c-ae40-a3fe406cd94e">
-              <Parameter Name="EggTypeIndex" Guid="ea13cd23-75fb-4954-862e-27ff8bf985c3" Value="-1" Type="int" />
-            </ParameterSet>
           </EntityTemplate>
           <EntityTemplate Name="Rhino" Guid="4d02fd7e-3054-4121-b2a5-787db985df5f" InheritanceParent="e4275171-a39f-413f-8888-4c472868364d">
             <MemberComponentTemplate Name="WalkAroundBehavior" Guid="001e8c4f-41fb-4d72-bd95-82a802ab8ff4" InheritanceParent="aebb86ce-4ee6-4ca0-850d-cd60051e1d71" />
@@ -1285,13 +1180,6 @@
               <Parameter Name="NightChaseTime" Guid="dd371710-755c-4c5d-b744-626a67b954c3" Value="15" Type="float" />
               <Parameter Name="DayChaseRange" Guid="efdf0d42-89da-4b55-ba33-9ea31eb375bb" Value="16" Type="float" />
             </MemberComponentTemplate>
-            <ParameterSet Name="CreatureEggData" Guid="ad1c5f54-b4aa-463b-873e-308aae7cf337">
-              <Parameter Name="EggTypeIndex" Guid="333e2990-e318-42d1-8983-573b2b29fb7c" Value="23" Type="int" />
-              <Parameter Name="EggTexture" Guid="73c79ee2-189f-4b43-abb6-74be446eeef6" Value="slot_163_tile" Type="string" />
-              <Parameter Name="SwapUV" Guid="817861dd-ce5a-4b4d-a9d8-80ba66e19cd1" Value="False" Type="bool" />
-              <Parameter Name="Color" Guid="83f9f59c-cf9d-4613-ab5a-ade1e0e90ad3" Value="80,80,80" Type="Color" />
-              <Parameter Name="DisplayName" Guid="907e247c-9eea-4b25-8e4d-5aed7bf7f9f5" Value="[DisplayName:25]" Type="string" />
-            </ParameterSet>
           </EntityTemplate>
           <EntityTemplate Name="Reindeer" Guid="4e0b98d5-4986-49f8-a627-ab63e9097a89" InheritanceParent="e4275171-a39f-413f-8888-4c472868364d">
             <MemberComponentTemplate Name="CreatureSounds" Guid="34356507-f9e3-497e-ab22-7dd1acb3aea0">
@@ -1354,13 +1242,6 @@
               <Parameter Name="AttackPower" Guid="dc48cd1f-a251-4de7-856f-46e556d50828" Value="1" Type="float" />
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="FeedBehavior" Guid="fdf9b6c4-acfb-44f7-84fd-5697179ffe03" InheritanceParent="3d5c9b46-1592-45de-ae90-9d050021a5ad" />
-            <ParameterSet Name="CreatureEggData" Guid="807ccecb-bf3b-44d5-88ba-43367f41a9f8">
-              <Parameter Name="EggTexture" Guid="2350924c-504e-4341-a50b-38471647fbd3" Value="slot_163_tile" Type="string" />
-              <Parameter Name="SwapUV" Guid="41150bc6-71cf-45c4-9bf4-5515f8337f11" Value="False" Type="bool" />
-              <Parameter Name="Color" Guid="6335e616-d264-47b8-8496-91b4b6355dd1" Value="122,109,90" Type="Color" />
-              <Parameter Name="EggTypeIndex" Guid="d06ff3bf-bba4-479e-98a8-16f7aa2f2d7e" Value="29" Type="int" />
-              <Parameter Name="DisplayName" Guid="d98415d2-5573-41eb-9660-5afd9e17233d" Value="[DisplayName:27]" Type="string" />
-            </ParameterSet>
           </EntityTemplate>
           <EntityTemplate Name="Barracuda" Guid="5ff90ec7-5f83-4e23-aa20-4d4dfd5fdf74" InheritanceParent="fd4a36cf-ede3-4f5b-85c1-f5f3151d0051">
             <MemberComponentTemplate Name="SwimAroundBehavior" Guid="4893b7b4-64db-49f7-bf5b-4b19d8db7422" InheritanceParent="4a21d83b-8741-42e7-87a4-853ddc59d201" />
@@ -1409,13 +1290,6 @@
               <Parameter Name="Mass" Guid="4b0b8ddc-6190-49e4-a669-0ff546c7e3fa" Value="50" Type="float" />
               <Parameter Name="BoxSize" Guid="d88792b9-6ab7-416e-91fe-e7aac15a9364" Value="0.8,0.3,0.8" Type="Vector3" />
             </MemberComponentTemplate>
-            <ParameterSet Name="CreatureEggData" Guid="17752ac9-6843-4c4b-aa85-d3e55e8d2ce5">
-              <Parameter Name="EggTypeIndex" Guid="3ef4303b-21c9-4a0c-8b87-241798089e49" Value="43" Type="int" />
-              <Parameter Name="Color" Guid="3fb6a1c8-2aeb-4eea-83f0-5affc386126f" Value="100,120,235" Type="Color" />
-              <Parameter Name="SwapUV" Guid="9c82e477-242f-4d1e-b0ac-cb41aa547acb" Value="True" Type="bool" />
-              <Parameter Name="DisplayName" Guid="b39a7e13-1528-4150-80c9-56c4dac14b5c" Value="[DisplayName:29]" Type="string" />
-              <Parameter Name="EggTexture" Guid="fba633ae-40c2-4dde-a57f-06f2cf2c0046" Value="slot_163_tile" Type="string" />
-            </ParameterSet>
           </EntityTemplate>
           <EntityTemplate Name="Raven" Guid="60dc514b-2b8e-40a7-9bc3-09bb1efe0732" InheritanceParent="0cb14482-b936-410e-9317-66d385d7d2fd">
             <MemberComponentTemplate Name="OnFire" Guid="4ab421af-36f3-4d26-b238-60206381f954" />
@@ -1453,12 +1327,6 @@
               <Parameter Name="IdleSoundMinDistance" Guid="c46b88dd-3e33-4ca2-903c-dbe1f4da80b2" Value="3.5" Type="float" />
               <Parameter Name="PainSound" Guid="f5457a9c-135d-4757-a68a-8f4a5c24ca88" Value="Audio/Creatures/Raven" Type="string" />
             </MemberComponentTemplate>
-            <ParameterSet Name="CreatureEggData" Guid="3eae0f4a-6b4b-42e9-bb3f-89c9dfa98d1b">
-              <Parameter Name="Color" Guid="2dd4f8c8-be1a-4249-a5f5-11fd3c2d8fdf" Value="150,150,140" Type="Color" />
-              <Parameter Name="EggTypeIndex" Guid="594f44bb-1dd1-4ed1-a784-0839df242974" Value="2" Type="int" />
-              <Parameter Name="NutritionalValue" Guid="77339e58-b26d-4c51-a5dd-3b1fdd9f81d6" Value="0.2" Type="float" />
-              <Parameter Name="DisplayName" Guid="f89c01df-b6ac-4865-bbf2-2d68df09adc1" Value="[DisplayName:31]" Type="string" />
-            </ParameterSet>
           </EntityTemplate>
           <EntityTemplate Name="Camel" Guid="621a317e-478a-4623-9b47-6137dae37de9" InheritanceParent="e4275171-a39f-413f-8888-4c472868364d">
             <MemberComponentTemplate Name="Creature" Guid="039dd02a-179e-4162-a6a9-0d283bda9b23">
@@ -1541,13 +1409,6 @@
               <Parameter Name="IdleSound" Guid="45397b15-2e8f-4434-9f6c-ed959d4563cc" Value="Audio/Creatures/Camel" Type="string" />
               <Parameter Name="AttackSound" Guid="de06488a-bac4-4a0a-95f0-ca76e098ed6f" Value="Audio/Creatures/Camel" Type="string" />
             </MemberComponentTemplate>
-            <ParameterSet Name="CreatureEggData" Guid="d206d97d-a436-4f3e-b5cc-c8c1f8c0a42c">
-              <Parameter Name="Color" Guid="120411e0-81c2-48d3-abd2-87c23ef3fdde" Value="250,217,169" Type="Color" />
-              <Parameter Name="EggTypeIndex" Guid="402a94f1-3f18-416b-983e-67e90c2f7513" Value="20" Type="int" />
-              <Parameter Name="EggTexture" Guid="6b1b8225-f61d-417a-a90b-694b2ec28f70" Value="slot_163_tile" Type="string" />
-              <Parameter Name="SwapUV" Guid="b0353f8c-84d9-4d6b-984e-ddc09fcfa25a" Value="False" Type="bool" />
-              <Parameter Name="DisplayName" Guid="f11188d9-2a7a-4027-9140-a8807867e3ba" Value="[DisplayName:33]" Type="string" />
-            </ParameterSet>
           </EntityTemplate>
           <EntityTemplate Name="Werewolf" Guid="6a4c3ee2-bb65-4d45-9b91-e1ec3dc3e865" InheritanceParent="e4275171-a39f-413f-8888-4c472868364d">
             <MemberComponentTemplate Name="Creature" Guid="0d24a011-7626-40c4-927a-84be91eaf94d">
@@ -1621,13 +1482,6 @@
               <Parameter Name="DayEntityTemplateName" Guid="113a32bd-c760-4182-9053-64a5c466afe1" Value="Wolf_Gray" Type="string" />
               <Parameter Name="Probability" Guid="67514306-e1ee-4c99-8921-414aca490815" Value="1" Type="float" />
             </MemberComponentTemplate>
-            <ParameterSet Name="CreatureEggData" Guid="b928faee-ae2a-455a-ae38-8b25e5a1b068">
-              <Parameter Name="EggTexture" Guid="26f77697-8dd0-4c91-bd98-0ea5a5d97c8a" Value="slot_163_tile" Type="string" />
-              <Parameter Name="Color" Guid="b7fb588d-1d05-46c6-8081-1eda05332250" Value="160,0,0" Type="Color" />
-              <Parameter Name="SwapUV" Guid="d50bb299-55b2-4be4-b6dc-98bf64b0f257" Value="False" Type="bool" />
-              <Parameter Name="DisplayName" Guid="d81b2dba-5636-4fe8-9f03-b57cb8793e2e" Value="[DisplayName:35]" Type="string" />
-              <Parameter Name="EggTypeIndex" Guid="ea09b989-8c3c-4163-91c4-81ab61737db0" Value="38" Type="int" />
-            </ParameterSet>
           </EntityTemplate>
           <EntityTemplate Name="Tiger_White" Guid="6effc493-b96a-4168-8855-9f3dd2f1af85" InheritanceParent="9c11dd66-6496-48c8-bb78-7ac8652df1ff">
             <MemberComponentTemplate Name="Creature" Guid="697ff355-a387-4df0-a741-78b9f96c80af">
@@ -1642,10 +1496,6 @@
             <MemberComponentTemplate Name="ChaseBehavior" Guid="f9a39b09-f82d-4c78-ab96-215769f9cf71">
               <Parameter Name="ChaseNonPlayerProbability" Guid="0e890fc3-4de1-48d7-93a0-6fd07e149d6a" Value="0.1" Type="float" />
             </MemberComponentTemplate>
-            <ParameterSet Name="CreatureEggData" Guid="fda00c63-3dd2-4b84-a023-0c41c124cb2d">
-              <Parameter Name="ShowEgg" Guid="181b3b17-d552-4aee-b89e-880554f2b13e" Value="False" Type="bool" />
-              <Parameter Name="EggTypeIndex" Guid="d59d6e1b-c3aa-4090-9ce9-3f538f32b04d" Value="25" Type="int" />
-            </ParameterSet>
           </EntityTemplate>
           <EntityTemplate Name="Sparrow" Guid="724fa0ab-366d-4917-9202-251f914ebc32" InheritanceParent="0cb14482-b936-410e-9317-66d385d7d2fd">
             <MemberComponentTemplate Name="Loot" Guid="1b309975-b9b7-4715-ac51-ba14941e2bab">
@@ -1692,13 +1542,6 @@
               <Parameter Name="Density" Guid="bb8b3c97-c07c-4fd5-aabd-3ddc7812614b" Value="0.6" Type="float" />
               <Parameter Name="BoxSize" Guid="d391f8a8-f2af-417a-b0ab-19639e0a6ac1" Value="0.3,0.3,0.3" Type="Vector3" />
             </MemberComponentTemplate>
-            <ParameterSet Name="CreatureEggData" Guid="127564ab-336e-42d6-b16b-db5e6129221f">
-              <Parameter Name="EggTypeIndex" Guid="06b4ea91-a153-49ed-a7d4-6bfdb9ac16a6" Value="4" Type="int" />
-              <Parameter Name="Scale" Guid="1eaada81-0253-49c2-a035-590967c76acb" Value="0.9" Type="float" />
-              <Parameter Name="NutritionalValue" Guid="7380fb4d-7203-463c-9e2d-bdfbc1f7bc36" Value="0.05" Type="float" />
-              <Parameter Name="DisplayName" Guid="7fbb4825-c0aa-491c-9f49-a72b15f0dbab" Value="[DisplayName:103]" Type="string" />
-              <Parameter Name="Color" Guid="c3a04f35-0048-4497-980e-181d84ad72d2" Value="200,190,170" Type="Color" />
-            </ParameterSet>
           </EntityTemplate>
           <EntityTemplate Name="Alpaca_Shorn" Guid="7312aae3-382e-48a0-9cc2-a2bba6cec846" InheritanceParent="8e62c6e4-a544-4c09-a3fb-59fd37d5b998">
             <MemberComponentTemplate Name="FourLeggedModel" Guid="0f95edc3-500b-4d5f-8acb-a22f0421ea02">
@@ -1708,24 +1551,6 @@
             <MemberComponentTemplate Name="HerdBehavior" Guid="af94be60-26f0-4e95-b3b5-52765691fd2c">
               <Parameter Name="HerdName" Guid="54e07674-8caa-47e7-861e-e90c3354f419" Value="Alpaca" Type="string" />
             </MemberComponentTemplate>
-            <ParameterSet Name="CreatureEggData" Guid="db2518ea-6102-4216-8993-ad5e2fa461d5" />
-          </EntityTemplate>
-          <EntityTemplate Name="Bull_Brown" Guid="76555391-1202-4c5a-a34f-1d7acdfc370c" InheritanceParent="36262183-b7d8-42c1-8e54-775395f3d690">
-            <MemberComponentTemplate Name="HerdBehavior" Guid="6e2f2401-3db9-4468-9947-a260817afa3c">
-              <Parameter Name="HerdName" Guid="80086748-4bf3-4bff-b253-88cbe5f0ef96" Value="BrownCattle" Type="string" />
-            </MemberComponentTemplate>
-            <MemberComponentTemplate Name="FourLeggedModel" Guid="9e9da765-79eb-4ac2-94ce-cb155ae90ab6">
-              <Parameter Name="TextureOverride" Guid="a11b051a-b880-4e04-8fba-cf53bb82c3c3" Value="Textures/Creatures/Bull_Brown" Type="string" />
-            </MemberComponentTemplate>
-            <MemberComponentTemplate Name="Creature" Guid="c862f85c-12b6-471e-ab6b-4037285fdaf8">
-              <Parameter Name="DisplayName" Guid="4b8ee215-2572-4b0d-940b-d98cb9f526bc" Value="[DisplayName:37]" Type="string" />
-            </MemberComponentTemplate>
-            <ParameterSet Name="CreatureEggData" Guid="3646b636-c3d4-408e-9fa3-36facf471e5e">
-              <Parameter Name="EggTypeIndex" Guid="08049363-3327-426c-8706-6a2c067b5780" Value="6" Type="int" />
-              <Parameter Name="EggTexture" Guid="363f9163-5f93-4bf7-95f5-8ac3a5771a90" Value="slot_163_tile" Type="string" />
-              <Parameter Name="DisplayName" Guid="7422371b-832b-4cd0-92ed-7ad8391f24ed" Value="[DisplayName:38]" Type="string" />
-              <Parameter Name="Color" Guid="79d2d1a5-8d4a-4ca0-a060-d397dc99ca72" Value="130,83,41" Type="Color" />
-            </ParameterSet>
           </EntityTemplate>
           <EntityTemplate Name="Orca" Guid="78605a8d-e335-49b4-867d-5b4555e02fd4" InheritanceParent="c68b9c49-aeb4-4fe2-ba8f-c166b3d19158">
             <MemberComponentTemplate Name="Loot" Guid="02d94972-f761-442c-88c7-04c3d75d16be">
@@ -1781,14 +1606,6 @@
             <MemberComponentTemplate Name="Health" Guid="f86f9ee7-3097-4723-8b50-3a31c75b9828">
               <Parameter Name="AttackResilience" Guid="f212ee88-2640-49b0-ab97-24dbb6cccdd8" Value="300" Type="float" />
             </MemberComponentTemplate>
-            <ParameterSet Name="CreatureEggData" Guid="5216f738-838e-4f48-b9be-3d99e427a14d">
-              <Parameter Name="Color" Guid="1f761722-68bf-47cf-b64d-8507b2e618eb" Value="96,96,96" Type="Color" />
-              <Parameter Name="SwapUV" Guid="57fbd093-4baf-438c-9ebb-978020252ac8" Value="True" Type="bool" />
-              <Parameter Name="EggTexture" Guid="62b55e51-98dd-4b21-b5c7-f783d7cdf406" Value="slot_163_tile" Type="string" />
-              <Parameter Name="EggTypeIndex" Guid="c00f9bc1-327e-427a-8f2d-2cdb90f544f4" Value="48" Type="int" />
-              <Parameter Name="DisplayName" Guid="c02dad6d-bcf1-4a25-8146-8d286219c0a5" Value="[DisplayName:40]" Type="string" />
-              <Parameter Name="ShowEgg" Guid="e07c6721-2ea7-43e9-a5c3-85f2a55f117d" Value="False" Type="bool" />
-            </ParameterSet>
           </EntityTemplate>
           <EntityTemplate Name="Duck" Guid="7c04f9ec-a7c0-4a56-bd86-c0cfdecf7d94" InheritanceParent="0cb14482-b936-410e-9317-66d385d7d2fd">
             <MemberComponentTemplate Name="BirdModel" Guid="019185fc-e97f-41e3-bf67-eb6b13a2ef2f">
@@ -1828,12 +1645,6 @@
                 <Parameter Name="1" Guid="d04dfb11-9aa5-4dde-8bc2-5bd238e9a62e" Value="RawBirdBlock;1;1" Type="string" />
               </ParameterSet>
             </MemberComponentTemplate>
-            <ParameterSet Name="CreatureEggData" Guid="3ff2e2e1-4d77-41f2-b5bf-01f822a8671f">
-              <Parameter Name="EggTypeIndex" Guid="3109cd95-c997-4773-abf0-9cba4b857e9c" Value="1" Type="int" />
-              <Parameter Name="EggTexture" Guid="53a729b3-ad0f-480d-940f-e6f8bd39d497" Value="slot_148_tile" Type="string" />
-              <Parameter Name="NutritionalValue" Guid="6c02df0b-ad9e-4178-9625-ba1eaa1c99d2" Value="0.2" Type="float" />
-              <Parameter Name="DisplayName" Guid="b261c44c-39f7-4fce-8ea1-441fc33a9a08" Value="[DisplayName:42]" Type="string" />
-            </ParameterSet>
           </EntityTemplate>
           <EntityTemplate Name="Giraffe" Guid="7f07b877-5404-40ec-813f-03899189d1ae" InheritanceParent="e4275171-a39f-413f-8888-4c472868364d">
             <MemberComponentTemplate Name="Loot" Guid="060633ea-6470-4c93-badb-288d3c1ef825">
@@ -1906,13 +1717,6 @@
             <MemberComponentTemplate Name="AvoidPlayerBehavior" Guid="e51e81b3-2fa2-40a3-94c9-dec6c74060d3" InheritanceParent="3942e891-6b50-467c-8da5-a15bc63e59e0">
               <Parameter Name="DayRange" Guid="52b0657e-33b9-49e1-be65-883db016742f" Value="32" Type="float" />
             </MemberComponentTemplate>
-            <ParameterSet Name="CreatureEggData" Guid="7846d59a-eeea-4c6b-bf26-1c781a62fd34">
-              <Parameter Name="SwapUV" Guid="021fbd97-4682-4256-a97c-60127c178b98" Value="False" Type="bool" />
-              <Parameter Name="EggTypeIndex" Guid="1e074543-f285-4e66-9c99-7b4bc7683019" Value="21" Type="int" />
-              <Parameter Name="DisplayName" Guid="27316133-d599-4b0a-b4e7-b0172d648313" Value="[DisplayName:44]" Type="string" />
-              <Parameter Name="EggTexture" Guid="37791f52-c1ee-421a-a582-c0d3bbdf6d07" Value="slot_163_tile" Type="string" />
-              <Parameter Name="Color" Guid="605bbbaa-cefc-44d2-87a3-43936e5a7bcc" Value="206,145,84" Type="Color" />
-            </ParameterSet>
           </EntityTemplate>
           <EntityTemplate Name="Shark_Bull" Guid="8096e529-aa57-40c5-a47a-49f74c87cdbf" InheritanceParent="f5333076-a57d-4864-a30e-19072248224f">
             <MemberComponentTemplate Name="Health" Guid="1bc2b73e-e59d-41f6-b089-63ebd39b1540">
@@ -1942,13 +1746,6 @@
               <Parameter Name="Description" Guid="7e67a1ab-2146-42b1-b975-d6ef2db80e61" Value="[Description:20]" Type="string" />
               <Parameter Name="DisplayName" Guid="9bb6251f-f71f-452b-a983-3b682603da12" Value="[DisplayName:45]" Type="string" />
             </MemberComponentTemplate>
-            <ParameterSet Name="CreatureEggData" Guid="33e01fbc-14ff-4ae8-ad64-b9439656c9e5">
-              <Parameter Name="SwapUV" Guid="450670d3-3a02-4704-ac6c-19d7700bb76e" Value="True" Type="bool" />
-              <Parameter Name="EggTypeIndex" Guid="70f8ba3a-a273-47d5-aac9-6346e3fc2f71" Value="44" Type="int" />
-              <Parameter Name="Color" Guid="82c3c708-7aae-4fd6-936a-f792bb782171" Value="115,144,123" Type="Color" />
-              <Parameter Name="EggTexture" Guid="b0f41fe6-1a87-4191-a75c-649cfaffe95f" Value="slot_163_tile" Type="string" />
-              <Parameter Name="DisplayName" Guid="dd93a813-f37d-4f79-9585-1ae73888f869" Value="[DisplayName:46]" Type="string" />
-            </ParameterSet>
           </EntityTemplate>
           <EntityTemplate Name="Shark_Tiger" Guid="82f4d38b-df7f-4a86-8529-ea63168a568a" InheritanceParent="f5333076-a57d-4864-a30e-19072248224f">
             <MemberComponentTemplate Name="Health" Guid="074289d0-3deb-497d-af88-1a7a40ccc29f">
@@ -1980,13 +1777,6 @@
                 <Parameter Name="1" Guid="d5d3f553-7ed6-48ba-bde2-e1fbfa1c5517" Value="RawFishBlock;4;5" Type="string" />
               </ParameterSet>
             </MemberComponentTemplate>
-            <ParameterSet Name="CreatureEggData" Guid="3120a791-8a80-42f1-b835-7798591dba5e">
-              <Parameter Name="Color" Guid="44e6d44c-5bee-49c6-a208-b031acc2a6cc" Value="115,144,144" Type="Color" />
-              <Parameter Name="DisplayName" Guid="78869776-6351-4399-bd10-f1ba138f8223" Value="[DisplayName:48]" Type="string" />
-              <Parameter Name="EggTypeIndex" Guid="90dbf1f6-dfba-41bc-9ba2-8787ca2f082c" Value="45" Type="int" />
-              <Parameter Name="EggTexture" Guid="b73c6490-f150-42df-bb60-67aa4025dabd" Value="slot_163_tile" Type="string" />
-              <Parameter Name="SwapUV" Guid="df503963-8849-4a46-a6eb-818e10e5fb1d" Value="True" Type="bool" />
-            </ParameterSet>
           </EntityTemplate>
           <EntityTemplate Name="Horse_Black" Guid="853e2aef-2cc6-4140-82cb-924d47883c0a" InheritanceParent="8907cec4-3a39-4d81-953b-82287de4c871">
             <MemberComponentTemplate Name="FourLeggedModel" Guid="a9e1ec67-4187-4a26-bd4a-c9f72bb45557">
@@ -1995,13 +1785,6 @@
             <MemberComponentTemplate Name="Creature" Guid="e760bee5-d8dd-4442-8fd0-e2823e11320c">
               <Parameter Name="DisplayName" Guid="f8041141-afd0-4eb0-8bf9-55500953c6aa" Value="[DisplayName:49]" Type="string" />
             </MemberComponentTemplate>
-            <ParameterSet Name="CreatureEggData" Guid="ec2c28f4-b50b-461e-a6d6-63716f5c8ce0">
-              <Parameter Name="EggTypeIndex" Guid="4323414d-75d1-448d-a088-f61695cae468" Value="15" Type="int" />
-              <Parameter Name="SwapUV" Guid="5d40081a-e754-4f21-bb2d-fac97b7be299" Value="True" Type="bool" />
-              <Parameter Name="Color" Guid="b7b1d886-f628-4983-989d-579848007627" Value="64,64,64" Type="Color" />
-              <Parameter Name="EggTexture" Guid="e5e3c838-fd2c-4c89-a59e-61d99daa2bb7" Value="slot_163_tile" Type="string" />
-              <Parameter Name="DisplayName" Guid="ecde3485-90f2-4e18-8885-34ac0382589b" Value="[DisplayName:50]" Type="string" />
-            </ParameterSet>
           </EntityTemplate>
           <EntityTemplate Name="Bear_Black" Guid="88fb4748-b1fd-4cf4-94cc-f397a15c7303" InheritanceParent="437e6af3-ea9f-4f3c-8b96-d81de6223831">
             <MemberComponentTemplate Name="Creature" Guid="649ff8a5-797a-4181-a6ea-4dbc08d41d18">
@@ -2012,13 +1795,6 @@
               <Parameter Name="TextureOverride" Guid="d871ddc1-eccd-4bcc-b441-bfd86f3913b6" Value="Textures/Creatures/Bear_Black" Type="string" />
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="ChaseBehavior" Guid="c0c5f5ac-9f47-4b0e-b355-1b5d63cfced6" />
-            <ParameterSet Name="CreatureEggData" Guid="368f3406-4859-4e0a-a642-81ae515604a6">
-              <Parameter Name="EggTexture" Guid="79771809-d0ef-4bbe-8a55-0ac86ee2b227" Value="slot_163_tile" Type="string" />
-              <Parameter Name="DisplayName" Guid="82a34287-3fe5-441b-a48b-8d863eac3d04" Value="[DisplayName:52]" Type="string" />
-              <Parameter Name="Color" Guid="97d9b409-406b-4b12-b84e-c84fb775dd67" Value="32,32,32" Type="Color" />
-              <Parameter Name="EggTypeIndex" Guid="ce3b5828-aa7a-4fae-a1b9-6347624302f9" Value="12" Type="int" />
-              <Parameter Name="SwapUV" Guid="f37ce119-64d5-41ac-8dc2-cbdc2a44cbb1" Value="True" Type="bool" />
-            </ParameterSet>
           </EntityTemplate>
           <EntityTemplate Name="Lion" Guid="9430a185-85a1-426c-8bbb-1e681f9413f9" InheritanceParent="e4275171-a39f-413f-8888-4c472868364d">
             <MemberComponentTemplate Name="FeedBehavior" Guid="0231b16f-481e-4a57-89e6-4a5026495a3a" InheritanceParent="3d5c9b46-1592-45de-ae90-9d050021a5ad">
@@ -2090,13 +1866,6 @@
               <Parameter Name="FlySpeed" Guid="816c626a-bc48-4593-a186-94853e546265" Value="0" Type="float" />
               <Parameter Name="WalkSpeed" Guid="f9b94f45-7092-484b-9460-0375b45f15bd" Value="4.7" Type="float" />
             </MemberComponentTemplate>
-            <ParameterSet Name="CreatureEggData" Guid="58df160b-42f1-4be0-be23-14f18f57ef22">
-              <Parameter Name="Color" Guid="0532865b-ff05-41a0-a889-ea7af8a7ae9f" Value="224,138,39" Type="Color" />
-              <Parameter Name="EggTypeIndex" Guid="40410b86-86cb-4fbe-8483-1e71becdf8ee" Value="26" Type="int" />
-              <Parameter Name="DisplayName" Guid="4b4e6800-729c-4352-9eb8-8516b3fe700e" Value="[DisplayName:54]" Type="string" />
-              <Parameter Name="SwapUV" Guid="7d464535-911e-4f4c-a08a-9b423efeb030" Value="False" Type="bool" />
-              <Parameter Name="EggTexture" Guid="a855426c-a90a-4368-8528-1ac43125ea1c" Value="slot_163_tile" Type="string" />
-            </ParameterSet>
           </EntityTemplate>
           <EntityTemplate Name="Tiger" Guid="9c11dd66-6496-48c8-bb78-7ac8652df1ff" InheritanceParent="e4275171-a39f-413f-8888-4c472868364d">
             <MemberComponentTemplate Name="FourLeggedModel" Guid="0c1c3bb7-a720-4d54-8b1b-2aeed9185b61" InheritanceParent="76d24f74-5f25-4d30-92ef-658c1a4d66c8">
@@ -2168,13 +1937,6 @@
                 <Parameter Name="Meat" Guid="8cac164a-078d-4391-b65f-73d3359aef60" Value="1" Type="float" />
               </ParameterSet>
             </MemberComponentTemplate>
-            <ParameterSet Name="CreatureEggData" Guid="c940adbd-caeb-42fe-8820-37b1d06c8eb7">
-              <Parameter Name="SwapUV" Guid="10fec41f-7259-4f7e-af29-87b4c02da9b5" Value="False" Type="bool" />
-              <Parameter Name="EggTexture" Guid="5b80556d-d0fa-432e-bac2-c24b56a7b553" Value="slot_163_tile" Type="string" />
-              <Parameter Name="EggTypeIndex" Guid="67fc4091-850d-4dc5-a3ed-5eb2cc10aec6" Value="24" Type="int" />
-              <Parameter Name="DisplayName" Guid="9061378b-0bc2-47a2-97c8-728466f92836" Value="[DisplayName:56]" Type="string" />
-              <Parameter Name="Color" Guid="dcb15275-50f3-4240-8300-fd53fc25959e" Value="224,112,29" Type="Color" />
-            </ParameterSet>
           </EntityTemplate>
           <EntityTemplate Name="Horse_Black_Saddled" Guid="9d89b0fb-8222-4fb3-9fb9-e239d09000e6" InheritanceParent="853e2aef-2cc6-4140-82cb-924d47883c0a">
             <MemberComponentTemplate Name="SummonBehavior" Guid="78209f32-89fa-43ac-a835-3ecd4e62b75c">
@@ -2191,9 +1953,6 @@
             <MemberComponentTemplate Name="HerdBehavior" Guid="c30c258c-6b55-4130-a015-3237cb02a749">
               <Parameter Name="HerdingRange" Guid="ae7fd302-53b1-4181-8bde-f66be13c7c81" Value="0" Type="float" />
             </MemberComponentTemplate>
-            <ParameterSet Name="CreatureEggData" Guid="64af53fa-85a4-474e-80d0-fcc7d11c1f23">
-              <Parameter Name="EggTypeIndex" Guid="4b6690ad-c45b-4d02-ab00-aeefe5068cd9" Value="-1" Type="int" />
-            </ParameterSet>
           </EntityTemplate>
           <EntityTemplate Name="Donkey" Guid="9fd6d136-6824-4fc8-9564-e9cbb07588c9" InheritanceParent="e4275171-a39f-413f-8888-4c472868364d">
             <MemberComponentTemplate Name="OnFire" Guid="0449adee-329c-4cab-85f0-a30be2196eb6" />
@@ -2270,13 +2029,6 @@
               <Parameter Name="FireResilience" Guid="8b5c3742-b275-4416-9a6c-50aa5a4920e5" Value="20" Type="float" />
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="SteedBehavior" Guid="ff0e0d37-42e8-486a-b9f8-03e36b34b253" InheritanceParent="00cb9da1-b959-4cbf-bfff-ea28fa8c37c8" />
-            <ParameterSet Name="CreatureEggData" Guid="287b5f45-65f0-4ecf-9f38-5796c653e55b">
-              <Parameter Name="DisplayName" Guid="35a54e45-7123-43b2-be8d-d2e348fb3e0b" Value="[DisplayName:58]" Type="string" />
-              <Parameter Name="Color" Guid="636f2bc3-1e4f-4071-a1fa-667506326c9d" Value="181,141,135" Type="Color" />
-              <Parameter Name="SwapUV" Guid="9bec18d4-269b-40e5-978a-2205164a5d42" Value="False" Type="bool" />
-              <Parameter Name="EggTexture" Guid="a4ef002e-950d-4a18-88c3-274aafa42310" Value="slot_163_tile" Type="string" />
-              <Parameter Name="EggTypeIndex" Guid="a9a0cfbe-91fb-43bc-9e7c-382ab6bba8e4" Value="32" Type="int" />
-            </ParameterSet>
           </EntityTemplate>
           <EntityTemplate Name="Cow_Brown" Guid="a122813a-4898-4926-bb3b-75af391262ed" InheritanceParent="1d117619-4104-4e47-b1a4-431854f94a24">
             <MemberComponentTemplate Name="HerdBehavior" Guid="2bd85756-fcf5-4332-8240-128928169ab5">
@@ -2293,13 +2045,6 @@
             <MemberComponentTemplate Name="FourLeggedModel" Guid="de00b5c5-c0ea-444b-8740-0fdbb2116c59">
               <Parameter Name="TextureOverride" Guid="8fe933e0-1617-4c69-b928-2e9942a1df62" Value="Textures/Creatures/Cow_Brown" Type="string" />
             </MemberComponentTemplate>
-            <ParameterSet Name="CreatureEggData" Guid="a05fde7d-c61c-4afe-bff3-d9e39ddcec60">
-              <Parameter Name="DisplayName" Guid="4c5df065-bba6-4f76-8a91-f949cb4cdd0d" Value="[DisplayName:60]" Type="string" />
-              <Parameter Name="EggTexture" Guid="90270f4a-871a-483a-81dc-00089e505f85" Value="slot_163_tile" Type="string" />
-              <Parameter Name="Color" Guid="a00a40de-2e85-49fe-a4ad-1129ebec12ed" Value="130,83,41" Type="Color" />
-              <Parameter Name="EggTypeIndex" Guid="e0348aa1-b683-46bc-bbc6-9399465f6843" Value="9" Type="int" />
-              <Parameter Name="SwapUV" Guid="fa11bb3c-4657-42ac-abec-cf17677c97be" Value="True" Type="bool" />
-            </ParameterSet>
           </EntityTemplate>
           <EntityTemplate Name="Bull_Black" Guid="a78e277a-1f8e-4a22-9518-c29c0066e653" InheritanceParent="36262183-b7d8-42c1-8e54-775395f3d690">
             <MemberComponentTemplate Name="HerdBehavior" Guid="ccf813d1-0de6-47ef-8816-028846481130">
@@ -2311,12 +2056,6 @@
             <MemberComponentTemplate Name="FourLeggedModel" Guid="fb07901f-553c-4652-a000-8bc25629cbbc">
               <Parameter Name="TextureOverride" Guid="510b8328-b007-4407-898f-eac9c52d85b1" Value="Textures/Creatures/Bull_Black" Type="string" />
             </MemberComponentTemplate>
-            <ParameterSet Name="CreatureEggData" Guid="ba53a6e3-e873-4020-8a1b-ca5db91c1ef0">
-              <Parameter Name="EggTexture" Guid="04d5b40d-b0fe-4993-9242-a218528ac658" Value="slot_163_tile" Type="string" />
-              <Parameter Name="EggTypeIndex" Guid="993d4579-61ec-4937-a29b-c3010ae0d606" Value="5" Type="int" />
-              <Parameter Name="DisplayName" Guid="cecd3b45-11d2-463d-a055-0ce7c1fa7b77" Value="[DisplayName:62]" Type="string" />
-              <Parameter Name="Color" Guid="e5e51140-aa83-4b68-90ad-f8fe50edc4e0" Value="96,96,96" Type="Color" />
-            </ParameterSet>
           </EntityTemplate>
           <EntityTemplate Name="Piranha" Guid="abf17893-e4d4-4638-943d-50a545761ecc" InheritanceParent="fd4a36cf-ede3-4f5b-85c1-f5f3151d0051">
             <MemberComponentTemplate Name="Creature" Guid="0774fae8-ad2c-4a71-b36d-537a6feb9f85">
@@ -2368,13 +2107,6 @@
               <Parameter Name="AutoNearbyCreaturesHelp" Guid="4db5adec-ff06-4ac8-ac8f-3ef05bc04170" Value="True" Type="bool" />
               <Parameter Name="HerdName" Guid="53168f96-83fb-4da4-b74c-46a14e29e9c1" Value="Piranha" Type="string" />
             </MemberComponentTemplate>
-            <ParameterSet Name="CreatureEggData" Guid="94bdc2f5-613a-49bb-bf93-1f597ea6ca58">
-              <Parameter Name="EggTexture" Guid="079c1362-d6e2-4f58-bcfa-d7bfac58b849" Value="slot_163_tile" Type="string" />
-              <Parameter Name="SwapUV" Guid="4710096e-3cc3-4074-b8f6-9c580f811cfa" Value="True" Type="bool" />
-              <Parameter Name="EggTypeIndex" Guid="9666d538-addb-4874-b0a9-6f8979fbcf97" Value="47" Type="int" />
-              <Parameter Name="Color" Guid="d04d00e4-8689-42ba-a04a-7b7dd46ea8af" Value="210,227,235" Type="Color" />
-              <Parameter Name="DisplayName" Guid="f51c0e1e-6e85-43e9-a464-45c4416718d4" Value="[DisplayName:64]" Type="string" />
-            </ParameterSet>
           </EntityTemplate>
           <EntityTemplate Name="Wildboar" Guid="ae43396b-e4a6-4ead-aaa5-26c4feb458da" InheritanceParent="e4275171-a39f-413f-8888-4c472868364d">
             <MemberComponentTemplate Name="ChaseBehavior" Guid="1829db1b-2b51-4a6b-ae82-bf0e9e890e6c" InheritanceParent="31894441-d90a-4549-9264-db9dbe20e234">
@@ -2443,12 +2175,6 @@
               </ParameterSet>
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="WalkAroundBehavior" Guid="f7de998a-81f1-46d0-82dc-fe0ff59e4752" InheritanceParent="aebb86ce-4ee6-4ca0-850d-cd60051e1d71" />
-            <ParameterSet Name="CreatureEggData" Guid="a0fad3fd-73c7-4772-975d-303d28a0b7e2">
-              <Parameter Name="Color" Guid="35563b7b-6cff-480a-9eb4-0781377caf39" Value="91,72,81" Type="Color" />
-              <Parameter Name="EggTexture" Guid="39318289-bb90-479d-8556-c0644751888d" Value="slot_163_tile" Type="string" />
-              <Parameter Name="DisplayName" Guid="75f402de-ed50-40a5-a1c8-97008afbe37f" Value="[DisplayName:66]" Type="string" />
-              <Parameter Name="EggTypeIndex" Guid="88cd9196-db41-44a8-b6f9-813976b3e959" Value="33" Type="int" />
-            </ParameterSet>
           </EntityTemplate>
           <EntityTemplate Name="Horse_Palomino_Saddled" Guid="b2326e8f-cdc0-406c-bc14-f3e96be3c376" InheritanceParent="35c74e15-469a-4520-99ca-bf1cbcc33046">
             <MemberComponentTemplate Name="SummonBehavior" Guid="1d654370-970b-41d5-aa18-573a458a8111">
@@ -2465,9 +2191,6 @@
             <MemberComponentTemplate Name="HerdBehavior" Guid="fea535c0-8994-4fb4-8a49-983421844f92">
               <Parameter Name="HerdingRange" Guid="12bcbfd7-275e-43fe-8b81-981c777c1c18" Value="0" Type="float" />
             </MemberComponentTemplate>
-            <ParameterSet Name="CreatureEggData" Guid="89f2d745-3edb-4582-9edb-0eca093e0903">
-              <Parameter Name="EggTypeIndex" Guid="fe3f3a19-ab01-4f1e-bc8a-477d5a35a728" Value="-1" Type="int" />
-            </ParameterSet>
           </EntityTemplate>
           <EntityTemplate Name="Bear_Polar" Guid="b81fc74c-86c5-4987-a1bd-16fdcabf14ab" InheritanceParent="437e6af3-ea9f-4f3c-8b96-d81de6223831">
             <MemberComponentTemplate Name="Creature" Guid="1477d205-1d7f-4137-8932-f84c1912ebe9">
@@ -2495,13 +2218,6 @@
             <MemberComponentTemplate Name="Miner" Guid="f187e7f5-86fc-467b-a552-12f66a0ffe66">
               <Parameter Name="AttackPower" Guid="c026e432-a792-48c7-8010-d30ce0ba55d9" Value="4" Type="float" />
             </MemberComponentTemplate>
-            <ParameterSet Name="CreatureEggData" Guid="06d55e65-0fe0-4e95-828d-f4bcc21615f6">
-              <Parameter Name="SwapUV" Guid="633a5a73-37ff-4715-af04-4bf58d049233" Value="True" Type="bool" />
-              <Parameter Name="EggTexture" Guid="90877fa0-e63a-4139-bf3e-1b888ef1327a" Value="slot_163_tile" Type="string" />
-              <Parameter Name="Color" Guid="c22bc095-4589-4720-9fb5-2234119a1e57" Value="223,223,215" Type="Color" />
-              <Parameter Name="DisplayName" Guid="c5a3da8e-e3e5-416a-a897-bc95204dc673" Value="[DisplayName:68]" Type="string" />
-              <Parameter Name="EggTypeIndex" Guid="e41e3744-1600-4cbb-a0b8-d45c7d3fe1e5" Value="14" Type="int" />
-            </ParameterSet>
           </EntityTemplate>
           <EntityTemplate Name="Horse_White_Saddled" Guid="ba79c837-ba1d-4b21-af32-5e1f0a332206" InheritanceParent="01a02915-1fbc-45dc-801e-7bd15c75b9b9">
             <MemberComponentTemplate Name="StubbornSteedBehavior" Guid="0a687ea5-77c3-4998-97ff-391009244027" />
@@ -2519,9 +2235,6 @@
             <MemberComponentTemplate Name="FourLeggedModel" Guid="80b41707-0fe6-4644-913e-c2eaa64fd1f5">
               <Parameter Name="TextureOverride" Guid="cf804780-4af6-4f49-b7b6-507c8afd1e2b" Value="Textures/Creatures/Horse_White_Saddled" Type="string" />
             </MemberComponentTemplate>
-            <ParameterSet Name="CreatureEggData" Guid="9ee2b4a5-b90b-4ca5-83cc-04514d683885">
-              <Parameter Name="EggTypeIndex" Guid="eaff6fd7-cdfe-481f-b764-85d28ec0645f" Value="-1" Type="int" />
-            </ParameterSet>
           </EntityTemplate>
           <EntityTemplate Name="Horse_Bay" Guid="bb3d0699-9373-429b-9f4f-2f4562e6ba5c" InheritanceParent="8907cec4-3a39-4d81-953b-82287de4c871">
             <MemberComponentTemplate Name="Creature" Guid="2a6ea59c-5175-4675-aaea-d0ba7c749bd6">
@@ -2530,13 +2243,6 @@
             <MemberComponentTemplate Name="FourLeggedModel" Guid="a5a1d0fc-f578-41dc-9e92-da52ac384078">
               <Parameter Name="TextureOverride" Guid="4c3e72cd-b5bc-479e-bad4-529afe9c6c49" Value="Textures/Creatures/Horse_Bay" Type="string" />
             </MemberComponentTemplate>
-            <ParameterSet Name="CreatureEggData" Guid="e79c4285-d239-4a05-a221-88680aee2a41">
-              <Parameter Name="DisplayName" Guid="3296f107-2357-4936-b877-1e680b440260" Value="[DisplayName:70]" Type="string" />
-              <Parameter Name="EggTypeIndex" Guid="81780b3e-c985-4dae-8a91-19fbae927a28" Value="16" Type="int" />
-              <Parameter Name="Color" Guid="af96d88e-562e-4101-a4e0-57dd8b7cb248" Value="128,64,0" Type="Color" />
-              <Parameter Name="EggTexture" Guid="f7ef19a8-c88e-4a27-9305-0e7bb0f4de8f" Value="slot_163_tile" Type="string" />
-              <Parameter Name="SwapUV" Guid="ffe5a57a-9fbb-4a91-8119-91b834e4b6eb" Value="True" Type="bool" />
-            </ParameterSet>
           </EntityTemplate>
           <EntityTemplate Name="Ray_Yellow" Guid="bbc2c9ad-1b8b-4e91-a6b1-12495d1f9089" InheritanceParent="b36fa363-d4d4-4287-a3f3-744a813f6bb5">
             <MemberComponentTemplate Name="StareBehavior" Guid="1269c74c-fc2c-4128-91d1-7ec04fc7560c" InheritanceParent="e4fdbb74-183f-4075-9d92-c67f58d700b9" />
@@ -2553,13 +2259,6 @@
             <MemberComponentTemplate Name="Miner" Guid="f44ed205-bbb5-423b-940f-c45b7d496322" InheritanceParent="8acca888-ba39-464f-bcf5-6ae15e448c62">
               <Parameter Name="AttackPower" Guid="938cc1c7-e02a-4d5c-9b89-64f14a9ef3f9" Value="7" Type="float" />
             </MemberComponentTemplate>
-            <ParameterSet Name="CreatureEggData" Guid="f000bbc5-2498-4c7e-ad91-6b3b8f18da35">
-              <Parameter Name="EggTypeIndex" Guid="3e1dbf91-6187-4ff2-a174-e1b5a7432455" Value="41" Type="int" />
-              <Parameter Name="DisplayName" Guid="63c45947-b987-4a3d-bec6-fc089f4f81e0" Value="[DisplayName:72]" Type="string" />
-              <Parameter Name="Color" Guid="80dd926e-9639-41d2-8794-ae24de1b3144" Value="231,220,99" Type="Color" />
-              <Parameter Name="EggTexture" Guid="8ee021e3-a76b-4d5f-a1dc-3fd0aa700be7" Value="slot_163_tile" Type="string" />
-              <Parameter Name="SwapUV" Guid="aff95e47-58fd-4ff8-995e-a9846cbaffde" Value="True" Type="bool" />
-            </ParameterSet>
           </EntityTemplate>
           <EntityTemplate Name="Moose" Guid="c7df5fe5-216a-4683-8a2b-47a8da1575f1" InheritanceParent="e4275171-a39f-413f-8888-4c472868364d">
             <MemberComponentTemplate Name="Creature" Guid="0a13ac88-a9b7-4d17-8fd6-f14f811a91b2">
@@ -2626,13 +2325,6 @@
             <MemberComponentTemplate Name="Health" Guid="f5a540a7-78d3-4788-9524-7139b6df66ba">
               <Parameter Name="AttackResilience" Guid="a95ff5cb-4a80-4dcd-a205-6564c76996a0" Value="60" Type="float" />
             </MemberComponentTemplate>
-            <ParameterSet Name="CreatureEggData" Guid="ed737716-e9fb-481c-952c-51e64350e46f">
-              <Parameter Name="Color" Guid="0f8296dd-8654-4a8f-b263-30ac07f21ec0" Value="100,75,60" Type="Color" />
-              <Parameter Name="EggTexture" Guid="78bceeac-0460-4916-88d3-55c269e4ae38" Value="slot_163_tile" Type="string" />
-              <Parameter Name="SwapUV" Guid="b898be5e-ce55-4a87-afc6-ed538bf71826" Value="False" Type="bool" />
-              <Parameter Name="EggTypeIndex" Guid="e07888df-3357-4353-a1d4-b7b6e915b7ad" Value="30" Type="int" />
-              <Parameter Name="DisplayName" Guid="e2cf778f-9a86-4e2d-8d6b-02ecdc3d6a64" Value="[DisplayName:74]" Type="string" />
-            </ParameterSet>
           </EntityTemplate>
           <EntityTemplate Name="Ray_Brown" Guid="c7dfa822-ba6e-4f3f-905c-0241823edf15" InheritanceParent="b36fa363-d4d4-4287-a3f3-744a813f6bb5">
             <MemberComponentTemplate Name="DigInMudBehavior" Guid="2f99c953-4980-4794-af32-9b5123fd947f">
@@ -2649,13 +2341,6 @@
               <Parameter Name="DisplayName" Guid="58596079-8627-443d-8533-b3cedc495130" Value="[DisplayName:75]" Type="string" />
               <Parameter Name="Description" Guid="a1970c89-21d4-46b0-b175-1b28d99db5fe" Value="[Description:32]" Type="string" />
             </MemberComponentTemplate>
-            <ParameterSet Name="CreatureEggData" Guid="3d3d88d4-5243-4bab-bb11-d0a8ebfa1fe3">
-              <Parameter Name="EggTypeIndex" Guid="351592e2-e462-4fc0-8fa2-50a0d222586c" Value="42" Type="int" />
-              <Parameter Name="EggTexture" Guid="4d5c66fe-8783-4efa-be3f-40251feb8430" Value="slot_163_tile" Type="string" />
-              <Parameter Name="SwapUV" Guid="734ee27d-228e-4285-8f65-8c7fa688cc48" Value="True" Type="bool" />
-              <Parameter Name="DisplayName" Guid="78f2d36f-f497-4234-8e9c-01cbd34a458c" Value="[DisplayName:76]" Type="string" />
-              <Parameter Name="Color" Guid="ce40120d-59a5-4df2-9dfc-08733896b91b" Value="104,71,28" Type="Color" />
-            </ParameterSet>
           </EntityTemplate>
           <EntityTemplate Name="Wolf_Coyote" Guid="c82243d6-85be-4b45-b35c-175409f287d7" InheritanceParent="49a9845c-3810-4092-ba53-df213d10d563">
             <MemberComponentTemplate Name="HerdBehavior" Guid="0bf38a25-8911-49be-9dfc-92e590e9a290">
@@ -2670,12 +2355,6 @@
               <Parameter Name="DisplayName" Guid="f9a0e474-c330-4b99-8bbe-ef18ef1d347d" Value="[DisplayName:77]" Type="string" />
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="Health" Guid="fd68970a-2add-454d-bca3-3a86720d0164" />
-            <ParameterSet Name="CreatureEggData" Guid="0986b607-f571-43c0-b4eb-4c2c6d950774">
-              <Parameter Name="EggTypeIndex" Guid="8cf12c1f-6695-45af-9a8a-7c37e8491eba" Value="10" Type="int" />
-              <Parameter Name="Color" Guid="95a06449-4bb1-4b9d-9b0f-83b58a12b9bb" Value="199,165,94" Type="Color" />
-              <Parameter Name="EggTexture" Guid="dbe47aee-b363-46bf-9be2-69a65ca11327" Value="slot_163_tile" Type="string" />
-              <Parameter Name="DisplayName" Guid="dd61c1ec-203c-4f5d-8d02-4a4f69f28444" Value="[DisplayName:78]" Type="string" />
-            </ParameterSet>
           </EntityTemplate>
           <EntityTemplate Name="Bass_Sea" Guid="cdec5d3c-523b-4904-b9ea-e51b51a13345" InheritanceParent="fd4a36cf-ede3-4f5b-85c1-f5f3151d0051">
             <MemberComponentTemplate Name="Miner" Guid="0bfd716a-7abc-4ae3-b8ad-d528b2862bbf" InheritanceParent="8acca888-ba39-464f-bcf5-6ae15e448c62">
@@ -2715,13 +2394,6 @@
             <MemberComponentTemplate Name="EatPickableBehavior" Guid="e96b8adc-1522-4d21-9a74-36f829762f99">
               <ParameterSet Name="FoodFactors" Guid="6792af15-08d5-4520-b1fd-3c6c7413d489" />
             </MemberComponentTemplate>
-            <ParameterSet Name="CreatureEggData" Guid="bbde01b9-6454-4483-8a79-231afea4c3fb">
-              <Parameter Name="Color" Guid="584dad0e-ea98-4937-bd16-bde1049e690d" Value="130,140,170" Type="Color" />
-              <Parameter Name="EggTypeIndex" Guid="81536664-43db-48a5-bf3f-9de302ab1dc4" Value="40" Type="int" />
-              <Parameter Name="EggTexture" Guid="90d68a7e-cdd0-42f9-918b-df4a2e42a499" Value="slot_163_tile" Type="string" />
-              <Parameter Name="SwapUV" Guid="dffb0ae3-16a2-4331-a577-99d8f022f4f0" Value="True" Type="bool" />
-              <Parameter Name="DisplayName" Guid="e47c43e7-e6e3-43c6-a72d-e16bbcc18d25" Value="[DisplayName:80]" Type="string" />
-            </ParameterSet>
           </EntityTemplate>
           <EntityTemplate Name="Pigeon" Guid="d36b94f4-8549-4d74-8471-9f1fcc2e55aa" InheritanceParent="0cb14482-b936-410e-9317-66d385d7d2fd">
             <MemberComponentTemplate Name="CreatureSounds" Guid="0331fa8a-8207-414b-b066-de74ee38f6da">
@@ -2767,13 +2439,6 @@
               <Parameter Name="Mass" Guid="f061b507-def7-4ba3-8593-e0ed3d664c18" Value="1" Type="float" />
               <Parameter Name="BoxSize" Guid="f90a7b2f-b1e7-4258-b772-293a213933d1" Value="0.4,0.4,0.4" Type="Vector3" />
             </MemberComponentTemplate>
-            <ParameterSet Name="CreatureEggData" Guid="d60f31bf-1731-429b-84f6-87969f268b2f">
-              <Parameter Name="Scale" Guid="2b622964-84bd-42a8-af1d-61715eb40317" Value="1.2" Type="float" />
-              <Parameter Name="EggTypeIndex" Guid="4ccf2516-d49d-45e9-b45f-522d1ac2f8e6" Value="3" Type="int" />
-              <Parameter Name="DisplayName" Guid="b757f944-cfb9-403a-8eb5-400024564201" Value="[DisplayName:101]" Type="string" />
-              <Parameter Name="Color" Guid="c34f5b10-6983-4495-af6c-696852d3dda5" Value="220,220,220" Type="Color" />
-              <Parameter Name="NutritionalValue" Guid="f54919f3-e166-4373-94b4-2438a4d2e709" Value="0.1" Type="float" />
-            </ParameterSet>
           </EntityTemplate>
           <EntityTemplate Name="Hyena" Guid="da9a1c74-142c-4b2c-b61f-5c86def9f658" InheritanceParent="e4275171-a39f-413f-8888-4c472868364d">
             <MemberComponentTemplate Name="AvoidPlayerBehavior" Guid="0e16f131-badf-4572-8ff2-ed1cb3e5e42b" InheritanceParent="3942e891-6b50-467c-8da5-a15bc63e59e0">
@@ -2853,13 +2518,6 @@
               <Parameter Name="ChaseNonPlayerProbability" Guid="2c9c8f4b-41b9-484c-85c7-3e82adaa0399" Value="0.03" Type="float" />
               <Parameter Name="NightChaseTime" Guid="47ade34a-e445-41ba-90fc-ce45df99a722" Value="15" Type="float" />
             </MemberComponentTemplate>
-            <ParameterSet Name="CreatureEggData" Guid="91b73489-a61f-43a0-950b-d00d038c3345">
-              <Parameter Name="Color" Guid="1cccb9c1-5954-438c-b446-583df877ef80" Value="82,55,15" Type="Color" />
-              <Parameter Name="EggTexture" Guid="23399930-6b05-4dc2-82d5-281a7b5aba7c" Value="slot_163_tile" Type="string" />
-              <Parameter Name="SwapUV" Guid="4aa42d51-127b-47d6-9f2f-35e20ed8f64f" Value="False" Type="bool" />
-              <Parameter Name="DisplayName" Guid="7b53fc2e-1065-4b8c-b809-6fba16834d51" Value="[DisplayName:82]" Type="string" />
-              <Parameter Name="EggTypeIndex" Guid="d2a2998d-e560-4172-8129-9211172b98da" Value="36" Type="int" />
-            </ParameterSet>
           </EntityTemplate>
           <EntityTemplate Name="Seagull" Guid="dd2f737c-30f8-4762-8de3-9ab48559c3ae" InheritanceParent="0cb14482-b936-410e-9317-66d385d7d2fd">
             <MemberComponentTemplate Name="CreatureSounds" Guid="2936e9a5-de31-41b4-93c3-917059de6b12">
@@ -2897,11 +2555,6 @@
               <Parameter Name="FlyAnimationSpeed" Guid="5a2721d8-348c-4aaa-8d75-67c8c0a817b9" Value="3" Type="float" />
               <Parameter Name="TextureOverride" Guid="73cd3a5c-712b-4d70-be59-d7e234fb5f6c" Value="Textures/Creatures/Seagull" Type="string" />
             </MemberComponentTemplate>
-            <ParameterSet Name="CreatureEggData" Guid="09f2019a-163c-44bb-bc6f-c9d22027cddf">
-              <Parameter Name="DisplayName" Guid="48c75384-3dcc-4a6b-b566-5a2e4cbc1b17" Value="[DisplayName:84]" Type="string" />
-              <Parameter Name="NutritionalValue" Guid="61dd9c88-2de6-464e-9383-0d0c4a4d2c5c" Value="0.2" Type="float" />
-              <Parameter Name="EggTypeIndex" Guid="cabca66b-f9cd-4808-8f8b-9e5dda5882d4" Value="0" Type="int" />
-            </ParameterSet>
           </EntityTemplate>
           <EntityTemplate Name="Alpaca_White" Guid="e1e92a88-20a5-4945-a1d6-9e54b219067b" InheritanceParent="8e62c6e4-a544-4c09-a3fb-59fd37d5b998">
             <MemberComponentTemplate Name="HerdBehavior" Guid="11889cce-ecec-41b8-9676-1be59b9e7915">
@@ -2910,13 +2563,6 @@
             <MemberComponentTemplate Name="FourLeggedModel" Guid="bc0b9f13-e15f-4ba8-bfce-6c208e1027dc">
               <Parameter Name="TextureOverride" Guid="8c33a1cc-1ad9-4214-a354-91b7ccd4fe53" Value="Textures/Creatures/Alpaca_White" Type="string" />
             </MemberComponentTemplate>
-            <ParameterSet Name="CreatureEggData" Guid="83b2f5ba-58df-4ff4-ab7c-d5c4c9bac8f4">
-              <Parameter Name="Color" Guid="03ed3cbd-cc89-4d29-8a75-530b6793af93" Value="0,0,255" Type="Color" />
-              <Parameter Name="EggTexture" Guid="46d62aeb-d7dd-4095-a12b-95c70f037473" Value="slot_163_tile" Type="string" />
-              <Parameter Name="DisplayName" Guid="4ca63d93-7249-4e12-a9c1-a055cf6bc433" Value="[DisplayName:85]" Type="string" />
-              <Parameter Name="SwapUV" Guid="799213c4-9a75-464f-a2bf-9588758a87c7" Value="True" Type="bool" />
-              <Parameter Name="EggTypeIndex" Guid="d31ceb1f-1787-407d-b52e-b3b9deb96879" Value="-1" Type="int" />
-            </ParameterSet>
           </EntityTemplate>
           <EntityTemplate Name="Bull_White" Guid="eaef1318-a143-4013-9354-bbe37a611285" InheritanceParent="36262183-b7d8-42c1-8e54-775395f3d690">
             <MemberComponentTemplate Name="Miner" Guid="09cf1ee7-502e-47a9-8093-c8ba68883cb2">
@@ -2937,10 +2583,6 @@
                 <Parameter Name="1" Guid="1e14f04c-7311-4abf-a7cc-25b5a981daaa" Value="RawMeatBlock;6;8" Type="string" />
               </ParameterSet>
             </MemberComponentTemplate>
-            <ParameterSet Name="CreatureEggData" Guid="e1058002-a34d-4f19-b419-303267e13018">
-              <Parameter Name="EggTypeIndex" Guid="5e0c68eb-c6fb-4a9f-9416-5f328d1eeb3e" Value="7" Type="int" />
-              <Parameter Name="ShowEgg" Guid="dd79f256-3acd-497c-bc5c-da6b8a51f436" Value="False" Type="bool" />
-            </ParameterSet>
           </EntityTemplate>
           <EntityTemplate Name="Shark_GreatWhite" Guid="eb70714a-ee32-4812-8713-33726faaf1a3" InheritanceParent="f5333076-a57d-4864-a30e-19072248224f">
             <MemberComponentTemplate Name="Loot" Guid="23a34a02-5a53-48e4-9f89-407a8b96c74e">
@@ -2976,14 +2618,6 @@
             <MemberComponentTemplate Name="Health" Guid="fb985d83-8e19-4e42-9706-2917eb6a8eee">
               <Parameter Name="AttackResilience" Guid="c514ff74-36e7-41ed-bcf5-63f947a92324" Value="240" Type="float" />
             </MemberComponentTemplate>
-            <ParameterSet Name="CreatureEggData" Guid="a3ef76f7-ef54-4e08-aeff-33ea90da5fd2">
-              <Parameter Name="EggTypeIndex" Guid="087ae04f-f688-4bbc-aa42-5709cbe7cde9" Value="46" Type="int" />
-              <Parameter Name="EggTexture" Guid="1849c0ac-bfee-4398-bba0-c330bf3e705a" Value="slot_163_tile" Type="string" />
-              <Parameter Name="DisplayName" Guid="69addde5-b2f6-4225-9b79-6482c36368bf" Value="[DisplayName:88]" Type="string" />
-              <Parameter Name="SwapUV" Guid="bc53fafe-9d00-46f8-9419-c8b6517f042b" Value="True" Type="bool" />
-              <Parameter Name="ShowEgg" Guid="cb97a95f-6374-4496-af85-f65962099dc5" Value="True" Type="bool" />
-              <Parameter Name="Color" Guid="f6593a2e-9552-43e2-a83a-b9c4532c1a9e" Value="115,144,164" Type="Color" />
-            </ParameterSet>
           </EntityTemplate>
           <EntityTemplate Name="Bison" Guid="f00144f5-ede0-461c-96f9-2206babbbf06" InheritanceParent="e4275171-a39f-413f-8888-4c472868364d">
             <MemberComponentTemplate Name="CattleDriveBehavior" Guid="1a0d09a1-b0a9-44c3-bd21-69f8326b3077" InheritanceParent="106abfad-57fb-46e2-adb1-7d16c8182b62" />
@@ -3053,13 +2687,6 @@
               <Parameter Name="HerdingRange" Guid="a43382d9-a6db-45eb-8f6a-1f77ddd8f28e" Value="40" Type="float" />
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="AvoidPlayerBehavior" Guid="f4c1ec60-def8-45df-a9a2-718574dc283f" InheritanceParent="3942e891-6b50-467c-8da5-a15bc63e59e0" />
-            <ParameterSet Name="CreatureEggData" Guid="cac94661-7074-4335-9020-d391a9bb00bf">
-              <Parameter Name="EggTexture" Guid="1ed4cfc3-0f0c-4cc6-97c7-e49e75062471" Value="slot_163_tile" Type="string" />
-              <Parameter Name="EggTypeIndex" Guid="45348673-e657-44f9-bc72-c9c6d3b8c367" Value="31" Type="int" />
-              <Parameter Name="SwapUV" Guid="627b6fa0-fc8d-421c-8ca6-19c0a47c884a" Value="False" Type="bool" />
-              <Parameter Name="DisplayName" Guid="add24196-991e-4a8b-baf4-a7285765a41f" Value="[DisplayName:90]" Type="string" />
-              <Parameter Name="Color" Guid="eeb86078-a35f-48f6-8c01-46654d4296d5" Value="80,55,40" Type="Color" />
-            </ParameterSet>
           </EntityTemplate>
           <EntityTemplate Name="Jaguar" Guid="f36d8eea-f172-4960-ab15-99de3aa1d423" InheritanceParent="e4275171-a39f-413f-8888-4c472868364d">
             <MemberComponentTemplate Name="AvoidPlayerBehavior" Guid="029c165e-c598-48fc-b62d-2fa876f317b7" InheritanceParent="3942e891-6b50-467c-8da5-a15bc63e59e0">
@@ -3135,13 +2762,6 @@
             <MemberComponentTemplate Name="Miner" Guid="e645211f-6f00-483f-894b-de37b118cd5b" InheritanceParent="8acca888-ba39-464f-bcf5-6ae15e448c62">
               <Parameter Name="AttackPower" Guid="b53db76e-9de8-4da4-aa06-650dcd08e97f" Value="3.5" Type="float" />
             </MemberComponentTemplate>
-            <ParameterSet Name="CreatureEggData" Guid="2e9cb3d3-7507-450b-b796-2716ddd6a6ec">
-              <Parameter Name="SwapUV" Guid="02e2250c-246d-43b5-9c9f-b2579c1b5a51" Value="True" Type="bool" />
-              <Parameter Name="Color" Guid="0aa6f1ae-a1b8-4e97-b2a8-d6f71d0b53dc" Value="48,48,48" Type="Color" />
-              <Parameter Name="EggTexture" Guid="683f240b-b95b-45a3-9632-682f8072b658" Value="slot_163_tile" Type="string" />
-              <Parameter Name="DisplayName" Guid="bc7ab96b-a4af-4eb3-a937-59bc341b474b" Value="[DisplayName:92]" Type="string" />
-              <Parameter Name="EggTypeIndex" Guid="c95bf022-c698-4503-898a-8e8813a5cd19" Value="27" Type="int" />
-            </ParameterSet>
           </EntityTemplate>
           <EntityTemplate Name="Zebra" Guid="f3c6487d-6f75-4ea0-a31c-fb95285fd453" InheritanceParent="e4275171-a39f-413f-8888-4c472868364d">
             <MemberComponentTemplate Name="WalkAroundBehavior" Guid="22f6e3f5-c339-484f-b4b0-4998cfb4d17e" InheritanceParent="aebb86ce-4ee6-4ca0-850d-cd60051e1d71" />
@@ -3203,13 +2823,6 @@
                 <Parameter Name="Grass" Guid="1582b82b-0d7a-4184-b584-f88b59c70168" Value="1" Type="float" />
               </ParameterSet>
             </MemberComponentTemplate>
-            <ParameterSet Name="CreatureEggData" Guid="7aacf849-de3c-4f4e-94ea-248064386042">
-              <Parameter Name="SwapUV" Guid="2707a585-8221-4dc6-a208-e83e4fbafc2f" Value="False" Type="bool" />
-              <Parameter Name="DisplayName" Guid="73d98d93-767b-4c6f-8031-7c1718eb93f4" Value="[DisplayName:94]" Type="string" />
-              <Parameter Name="EggTypeIndex" Guid="85f5bc3f-efd3-4fad-a6f7-5f58ef62df13" Value="22" Type="int" />
-              <Parameter Name="EggTexture" Guid="bf7ca042-8989-453c-a481-14c60fef76b7" Value="slot_163_tile" Type="string" />
-              <Parameter Name="Color" Guid="f0af559a-7199-48bf-bdff-dba6d0edba92" Value="255,255,255" Type="Color" />
-            </ParameterSet>
           </EntityTemplate>
           <EntityTemplate Name="Cassowary" Guid="fca58e0a-965e-481d-8482-bcb7c78e4595" InheritanceParent="548cf071-2593-45c2-b1c5-623b7c473612">
             <MemberComponentTemplate Name="HerdBehavior" Guid="1c2c4175-8821-46ac-884f-645bfc5c7b62" InheritanceParent="dfe7218e-ce14-4bde-8dac-f919c38e9efe">
@@ -3271,15 +2884,6 @@
               <Parameter Name="BoxSize" Guid="b0a2e545-a2fa-4af3-8e91-fa85e90c9cd1" Value="0.9,1.8,0.9" Type="Vector3" />
               <Parameter Name="Mass" Guid="e46af734-c538-4110-8c73-40cb5eff2c02" Value="100" Type="float" />
             </MemberComponentTemplate>
-            <ParameterSet Name="CreatureEggData" Guid="3f671c09-30c7-4622-8156-c6f9a3dcea36">
-              <Parameter Name="NutritionalValue" Guid="3d221b5b-6b1a-4cda-ad05-9e32d3a54a0b" Value="0.4" Type="float" />
-              <Parameter Name="DisplayName" Guid="5bec00d7-17e2-4dd3-98c0-0b38a5cd5c94" Value="[DisplayName:96]" Type="string" />
-              <Parameter Name="SwapUV" Guid="64616d7a-7be1-4858-ab9d-eb2f161f97f3" Value="True" Type="bool" />
-              <Parameter Name="EggTypeIndex" Guid="83916ad1-e010-4e82-9523-1d309340e437" Value="34" Type="int" />
-              <Parameter Name="EggTexture" Guid="9b6ddf09-049f-413e-a1e1-4a32fb6d412a" Value="slot_147_tile" Type="string" />
-              <Parameter Name="Scale" Guid="c92e0511-eb12-4b10-98fd-1b91f71f0d98" Value="2" Type="float" />
-              <Parameter Name="Color" Guid="e5e48263-c051-4ba8-997e-6dd51a95f964" Value="190,160,190" Type="Color" />
-            </ParameterSet>
           </EntityTemplate>
         </Folder>
         <Folder Name="Players" Guid="73d6038f-40fe-4347-b85f-85d96311f6d2">

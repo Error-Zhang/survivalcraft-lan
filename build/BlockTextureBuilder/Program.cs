@@ -4,7 +4,6 @@ using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text.Json;
 using System.Text.RegularExpressions;
-using System.Xml.Linq;
 using Game;
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.Formats.Webp;
@@ -185,16 +184,6 @@ static void Pack(string contentPath, string texturePath, string archivePath, str
                     && entry.FullName.EndsWith(".yml", StringComparison.Ordinal)).ToArray()) {
                 ValidateBlockTextures(entry, names, animationRegions);
             }
-            if (archive.GetEntry("Assets/Database.xml") is { } database) {
-                using Stream stream = database.Open();
-                foreach (XElement parameter in XDocument.Load(stream).Descendants("Parameter")
-                    .Where(parameter => (string?)parameter.Attribute("Name") == "EggTexture")) {
-                    string? id = (string?)parameter.Attribute("Value");
-                    if (id == null || !names.ContainsKey(id)) {
-                        throw new InvalidDataException($"{database.FullName}: unknown egg texture '{id}'.");
-                    }
-                }
-            }
         }
         File.Move(temporaryPath, archivePath, overwrite: true);
     }
@@ -263,6 +252,9 @@ static void ValidateBlockTextures(ZipArchiveEntry entry, Dictionary<string, int>
             }
             continue;
         }
+        if (fields.Children.TryGetValue(new YamlScalarNode("EggTypes"), out YamlNode? eggTypes)) {
+            ValidateEggTypes(eggTypes, names, location);
+        }
         if (animation != null) {
             int anchor = animation == "Fire" ? regions[animation][0][0] : regions[animation][1][1];
             appearance.Children.TryGetValue(new YamlScalarNode("Texture"), out YamlNode? texture);
@@ -284,6 +276,28 @@ static void ValidateBlockTextures(ZipArchiveEntry entry, Dictionary<string, int>
                     }
                 }
             }
+        }
+    }
+}
+
+static void ValidateEggTypes(YamlNode node, Dictionary<string, int> names, string location) {
+    if (node is not YamlSequenceNode sequence || sequence.Children.Count == 0) {
+        throw new InvalidDataException($"{location}: EggTypes must be a non-empty sequence.");
+    }
+    HashSet<int> ids = [];
+    foreach (YamlNode item in sequence.Children) {
+        if (item is not YamlMappingNode fields
+            || !fields.Children.TryGetValue(new YamlScalarNode("Id"), out YamlNode? idNode)
+            || idNode is not YamlScalarNode { Value: string idText }
+            || !int.TryParse(idText, NumberStyles.Integer, CultureInfo.InvariantCulture, out int id)
+            || id < 0 || id > 4095
+            || !ids.Add(id)) {
+            throw new InvalidDataException($"{location}: EggTypes contains an invalid or duplicate Id.");
+        }
+        if (!fields.Children.TryGetValue(new YamlScalarNode("Texture"), out YamlNode? texture)
+            || texture is not YamlScalarNode { Value: string textureId }
+            || !names.ContainsKey(textureId)) {
+            throw new InvalidDataException($"{location}: EggTypes entry {id} references an unknown texture.");
         }
     }
 }

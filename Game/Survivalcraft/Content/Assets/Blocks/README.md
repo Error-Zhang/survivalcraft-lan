@@ -24,6 +24,13 @@
 - 状态由方块类计算。掉落项的 `Data` 可指定固定状态，省略时使用方块类计算的状态或 0。工具门槛沿用 `Mining.RequiredToolLevel` 和方块类现有的条件判断。
 - `Debris` 控制破坏碎屑，省略时沿用方块类的默认行为。
 
+## 蛋类型
+
+- `EggTypes` 只写在 `EggBlock` 条目下。每项的 `Id` 对应方块数据中的蛋类型位。
+- `Creature` 填实体模板名称。 `DisplayName` 支持数据库语言资源占位符，例如 `[DisplayName:84]`。
+- `Texture` 填图集中的贴图 ID。`Color` 按 `[R, G, B, A]` 填写，`ScaleUV` 按 `[X, Y]` 填写。
+- `ShowEgg`、`NutritionalValue`、`SwapUV` 和 `Scale` 由蛋方块、产蛋行为和图鉴共同读取。
+
 ## 配方
 
 - 配方写在产物方块的 `Recipes` 下。配方键使用小写下划线名称，在全部内置方块中唯一。

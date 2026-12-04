@@ -1057,7 +1057,12 @@ namespace Game {
         }
 
         internal static void LoadYamlBlocksData(
-            string content, string category, YamlCraftingRecipes craftingRecipes, YamlBlockDrops drops, string source) {
+            string content,
+            string category,
+            YamlCraftingRecipes craftingRecipes,
+            YamlBlockDrops drops,
+            YamlEggTypes eggTypes,
+            string source) {
             YamlStream document = new();
             document.Load(new StringReader(content));
             if (document.Documents.Count != 1
@@ -1069,6 +1074,7 @@ namespace Game {
             YamlScalarNode recipesKey = new("Recipes");
             YamlScalarNode miningKey = new("Mining");
             YamlScalarNode dropsKey = new("Drops");
+            YamlScalarNode eggTypesKey = new("EggTypes");
             foreach ((YamlNode idNode, YamlNode definition) in blocks.Children) {
                 string id = GetYamlBlockScalar(idNode);
                 if (definition is not YamlMappingNode properties
@@ -1087,6 +1093,8 @@ namespace Game {
                     miningFields.Children.TryGetValue(dropsKey, out dropDefinition);
                 }
                 drops.Add(id, block, dropDefinition, source);
+                properties.Children.TryGetValue(eggTypesKey, out YamlNode eggTypeDefinition);
+                eggTypes.Add(block, eggTypeDefinition, $"{source} ({id})");
                 if (properties.Children.TryGetValue(recipesKey, out YamlNode recipes)) {
                     craftingRecipes.Add(className, recipes, source);
                 }
@@ -1098,7 +1106,7 @@ namespace Game {
             HashSet<string> fieldNames = new(StringComparer.Ordinal);
             foreach ((YamlNode categoryKey, YamlNode categoryNode) in definition.Children) {
                 string category = GetYamlBlockScalar(categoryKey);
-                if (category is "ClassName" or "Recipes") {
+                    if (category is "ClassName" or "Recipes" or "EggTypes") {
                     continue;
                 }
                 if (categoryNode is not YamlMappingNode fields) {
