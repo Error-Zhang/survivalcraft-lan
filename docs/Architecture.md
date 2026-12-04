@@ -83,10 +83,11 @@ graph TB
 │   ├── Clothes/             # 衣物定义、共享属性和显示顺序
 │   ├── Clothes.xsd          # XML 模组衣物表和补丁的架构定义
 │   ├── CraftingRecipes.xsd  # 旧版 XML 配方的架构定义
-│   ├── Database.xml         # 数据库
-│   ├── Database.xsd         # 数据库的架构定义
-│   ├── Components/          # 组件模板默认值
-│   ├── Subsystems/          # 子系统模板默认值
+│   ├── Database/            # 数据库资源规范与历史标识
+│   ├── Entities/            # 实体模板、组件挂载和属性
+│   ├── Components/          # 组件模板与默认参数
+│   ├── Subsystems/          # 子系统模板与默认参数
+│   ├── Projects/            # 世界项目模板和子系统挂载
 │   ├── NewWorldNames.txt    # 新世界名称列表
 │   └── RecoveryProject.xml  # 存档损坏后，用于尝试恢复的文件
 │
@@ -171,7 +172,7 @@ sequenceDiagram
 
 ### 数据驱动设计
 
-实体、组件和子系统的模板注册在 `Database.xml`。组件和子系统的默认值从 YAML 载入。模组可通过 `.xdb` 注册模板或按 GUID 修改默认值。[组件配置](../Game/Survivalcraft/Content/Assets/Components/README.md) · [子系统配置](../Game/Survivalcraft/Content/Assets/Subsystems/README.md)
+内置实体、组件、子系统和项目模板由 YAML 加载。模板之间按名称引用。启动时构造内存数据库节点，再应用模组的 `.xdb` 补丁。[数据库资源规范](../Game/Survivalcraft/Content/Assets/Database/README.md)
 
 **加载流程**：
 1. `Project` 根据存档中的 `Project.xml` 和 `DatabaseManager.GameDatabase` 进行实例化
@@ -285,7 +286,7 @@ sequenceDiagram
 | 方块表 | `Blocks/*.yml` | `*.csv` | 内置方块默认分类取自文件名，既有模组按类名追加或覆盖方块属性 |
 | 衣物表 | `Clothes/*.yml` | `*.clo` | 按 Index 匹配，支持 `New-` 前缀修改多个属性、`Remove` 删除元素 |
 | 合成表 | `Blocks/*.yml` 中的 `Recipes` | `*.cr` | 内置配方随产物方块加载，旧模组可追加配方或修改匹配的配方 |
-| 数据库 | `Database.xml` | `*.xdb` | 追加新数据，按 Guid 匹配，支持 `New-` 前缀修改单个属性、`Remove` 删除元素 |
+| 数据库 | `Entities/`、`Components/`、`Subsystems/`、`Projects/` 下的 YAML | `*.xdb` | 追加新数据，按 GUID 匹配，支持 `New-` 前缀修改单个属性和 `Remove` 删除元素 |
 | 语言字符串 | `Lang/*.json` | 同左 | 追加新字符串，覆盖同路径字符串 |
 
 内置方块的文件命名、默认值和字段约定见 [方块资源 README](../Game/Survivalcraft/Content/Assets/Blocks/README.md)。

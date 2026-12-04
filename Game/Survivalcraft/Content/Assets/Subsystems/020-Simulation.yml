@@ -1,30 +1,217 @@
 Subsystems:
-  # 区块扫描
-  BlocksScanner:
-    PollPass: 0
-    PollPoint: [0, 0]
-    PollChunkCoordinates: [0, 0]
+  # 树叶检查
+  WoodBlockBehavior:
+    Folder: Subsystems/BlockBehaviors
+    Inherit: BlockBehavior
+    Parameters:
+      LeavesToCheck: ''
+      Class: Game.SubsystemWoodBlockBehavior
 
   # 腐坏
   RotBlockBehavior:
-    LastRotTime: 0
-    RotStep: 0
-
-  # 树叶检查
-  WoodBlockBehavior:
-    LeavesToCheck: ''
+    Folder: Subsystems/BlockBehaviors
+    Inherit: BlockBehavior
+    Parameters:
+      LastRotTime: !double 0
+      RotStep: 0
+      Dependencies: GameInfo
+      Class: Game.SubsystemRotBlockBehavior
 
   # 磁石
   MagnetBlockBehavior:
-    Magnets: ''
+    Folder: Subsystems/BlockBehaviors
+    Inherit: BlockBehavior
+    Parameters:
+      Magnets: ''
+      Class: Game.SubsystemMagnetBlockBehavior
+
+  # 允许按名称搜索实体
+  Names:
+    Folder: Subsystems/Gameplay
+    Inherit: Subsystem
+    Parameters:
+      Class: Game.SubsystemNames
 
   # 物品栏
   Inventories:
-    NextInventoryIndex: 0
+    Folder: Subsystems/Gameplay
+    Inherit: Subsystem
+    Parameters:
+      Class: Game.SubsystemInventories
+      NextInventoryIndex: 0
+
+  # 允许访问世界调色板的颜色和名称
+  Palette:
+    Folder: Subsystems/Gameplay
+    Inherit: Subsystem
+    Parameters:
+      Class: Game.SubsystemPalette
+      Dependencies: GameInfo
+
+  # 定期应用的单元格更新队列，以避免连续的区块更新
+  CellChangeQueue:
+    Folder: Subsystems/Gameplay
+    Inherit: Subsystem
+    Parameters:
+      Class: Game.SubsystemCellChangeQueue
+
+  # 在地形中寻找路径
+  Pathfinding:
+    Folder: Subsystems/Gameplay
+    Inherit: Subsystem
+    Parameters:
+      Class: Game.SubsystemPathfinding
+
+  # 管理掉落物（方块被采集时创建的物品）
+  Pickables:
+    Folder: Subsystems/Gameplay
+    Inherit: Subsystem
+    Parameters:
+      Pickables: {}
+      Class: Game.SubsystemPickables
+
+  # 定期扫描整个世界中的所有物品并触发列表中的事件
+  ItemsScanner:
+    Folder: Subsystems/Gameplay
+    Inherit: Subsystem
+    Parameters:
+      Class: Game.SubsystemItemsScanner
+
+  # 在视角位置周围自动生成和移除实体
+  Spawn:
+    Folder: Subsystems/Gameplay
+    Inherit: Subsystem
+    Parameters:
+      Chunks: {}
+      Class: Game.SubsystemSpawn
+
+  # 管理非持久的游戏时间
+  Time:
+    Folder: Subsystems/Gameplay
+    Inherit: Subsystem
+    Parameters:
+      Class: Game.SubsystemTime
+
+  Update:
+    Folder: Subsystems/Gameplay
+    Inherit: Subsystem
+    Parameters:
+      Class: Game.SubsystemUpdate
+
+  # 管理 AI 使用的噪声
+  Noise:
+    Folder: Subsystems/Gameplay
+    Inherit: Subsystem
+    Parameters:
+      Class: Game.SubsystemNoise
+
+  # 处理地形渲染、更新、序列化和碰撞
+  Terrain:
+    Folder: Subsystems/Gameplay
+    Inherit: Subsystem
+    Parameters:
+      Dependencies: GameInfo
+      Class: Game.SubsystemTerrain
+
+  # 区块扫描
+  BlocksScanner:
+    Folder: Subsystems/Gameplay
+    Inherit: Subsystem
+    Parameters:
+      PollPass: 0
+      Class: Game.SubsystemBlocksScanner
+      PollPoint: !Point2 [0, 0]
+      Dependencies: BlockBehaviors
+      PollChunkCoordinates: !Point2 [0, 0]
+
+  # 在视角位置周围生成生物
+  CreatureSpawn:
+    Folder: Subsystems/Gameplay
+    Inherit: Subsystem
+    Parameters:
+      CreatureSpawnRules: {}
+      Class: Game.SubsystemCreatureSpawn
+
+  # 处理移动方块
+  MovingBlocks:
+    Folder: Subsystems/Gameplay
+    Inherit: Subsystem
+    Parameters:
+      MovingBlockSets: {}
+      Class: Game.SubsystemMovingBlocks
+
+  # 管理物理身体并允许空间查询和射线检测
+  Bodies:
+    Folder: Subsystems/Gameplay
+    Inherit: Subsystem
+    Parameters:
+      Class: Game.SubsystemBodies
+
+  # 渲染天空和天体
+  Sky:
+    Folder: Subsystems/Gameplay
+    Inherit: Subsystem
+    Parameters:
+      Dependencies: "TimeOfDay, Seasons"
+      Class: Game.SubsystemSky
+
+  # 管理玩家统计数据
+  PlayerStats:
+    Folder: Subsystems/Gameplay
+    Inherit: Subsystem
+    Parameters:
+      Stats: {}
+      Class: Game.SubsystemPlayerStats
+
+  # 管理与地形方块关联的实体
+  BlockEntities:
+    Folder: Subsystems/Gameplay
+    Inherit: Subsystem
+    Parameters:
+      Class: Game.SubsystemBlockEntities
+
+  # 管理抛射物
+  Projectiles:
+    Folder: Subsystems/Gameplay
+    Inherit: Subsystem
+    Parameters:
+      Projectiles: {}
+      Class: Game.SubsystemProjectiles
 
   # 电路
   Electricity:
-    VoltagesByCell: ''
+    Folder: Subsystems/Gameplay
+    Inherit: Subsystem
+    Parameters:
+      VoltagesByCell: ''
+      Class: Game.SubsystemElectricity
+
+  # 管理季节
+  Seasons:
+    Folder: Subsystems/Gameplay
+    Inherit: Subsystem
+    Parameters:
+      Class: Game.SubsystemSeasons
+      Dependencies: GameInfo
+
+  # 播放音频并管理音频堵塞
+  BlockBehaviors:
+    Folder: Subsystems/Gameplay
+    Inherit: Subsystem
+    Parameters:
+      Class: Game.SubsystemBlockBehaviors
+
+  # 播放音频并管理音频堵塞
+  Explosions:
+    Folder: Subsystems/Gameplay
+    Inherit: Subsystem
+    Parameters:
+      Class: Game.SubsystemExplosions
 
   # 后处理
-  Postprocessor: ''
+  Postprocessor:
+    Folder: Subsystems/Rendering
+    Inherit: Subsystem
+    Parameters:
+      Postprocessor: ''
+      Class: Game.SubsystemPostprocessor

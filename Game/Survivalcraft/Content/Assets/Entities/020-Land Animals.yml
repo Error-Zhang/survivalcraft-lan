@@ -1,7 +1,22 @@
 Creatures:
   # 羊驼
   Alpaca:
+    Folder: Entities/Creatures/Abstract
     Inherit: LandAnimal
+    Mounts:
+      - EatPickableBehavior: _
+      - OnFire: _
+      - CreatureSounds: _
+      - Body: _
+      - Creature: _
+      - Loot: _
+      - Miner
+      - HerdBehavior
+      - FeedBehavior: RandomFeedBehavior
+      - WalkAroundBehavior
+      - FourLeggedModel
+      - Locomotion: _
+      - Health: _
     FoodFactors:
       Grass: 1
     Components:
@@ -32,7 +47,11 @@ Creatures:
 
   # 剪毛羊驼
   Alpaca_Shorn:
+    Folder: Entities/Creatures/Animals
     Inherit: Alpaca
+    Mounts:
+      - FourLeggedModel: _
+      - HerdBehavior: _
     Components:
       FourLeggedModel:
         TextureOverride: 'Textures/Creatures/Alpaca_Shorn'
@@ -42,7 +61,11 @@ Creatures:
 
   # 白羊驼
   Alpaca_White:
+    Folder: Entities/Creatures/Animals
     Inherit: Alpaca
+    Mounts:
+      - HerdBehavior: _
+      - FourLeggedModel: _
     Components:
       HerdBehavior:
         HerdName: 'Alpaca'
@@ -51,7 +74,23 @@ Creatures:
 
   # 熊
   Bear:
+    Folder: Entities/Creatures/Abstract
     Inherit: LandAnimal
+    Mounts:
+      - AvoidFireBehavior
+      - Health: _
+      - Body: _
+      - Loot: _
+      - ChaseBehavior
+      - Creature: _
+      - EatPickableBehavior: _
+      - WalkAroundBehavior
+      - CreatureSounds: _
+      - Locomotion: _
+      - FourLeggedModel
+      - OnFire: _
+      - FeedBehavior: RandomFeedBehavior
+      - Miner
     Loot:
       - Block: fur
         MinCount: 3
@@ -101,7 +140,12 @@ Creatures:
 
   # 黑熊
   Bear_Black:
+    Folder: Entities/Creatures/Animals
     Inherit: Bear
+    Mounts:
+      - Creature: _
+      - FourLeggedModel: _
+      - ChaseBehavior: _
     Components:
       Creature:
         Description: '[Description:22]'
@@ -111,7 +155,12 @@ Creatures:
 
   # 棕熊
   Bear_Brown:
+    Folder: Entities/Creatures/Animals
     Inherit: Bear
+    Mounts:
+      - FourLeggedModel: _
+      - Creature: _
+      - ChaseBehavior: _
     Components:
       FourLeggedModel:
         TextureOverride: 'Textures/Creatures/Bear_Brown'
@@ -121,7 +170,15 @@ Creatures:
 
   # 北极熊
   Bear_Polar:
+    Folder: Entities/Creatures/Animals
     Inherit: Bear
+    Mounts:
+      - Creature: _
+      - Locomotion: _
+      - FourLeggedModel: _
+      - ChaseBehavior: _
+      - Body: _
+      - Miner: _
     Components:
       Creature:
         DisplayName: '[DisplayName:67]'
@@ -144,7 +201,26 @@ Creatures:
 
   # 野牛
   Bison:
+    Folder: Entities/Creatures/Animals
     Inherit: LandAnimal
+    Mounts:
+      - CattleDriveBehavior
+      - Body: _
+      - FourLeggedModel
+      - Miner
+      - WalkAroundBehavior
+      - Locomotion: _
+      - ChaseBehavior
+      - OnFire: _
+      - Creature: _
+      - Health: _
+      - CreatureSounds: _
+      - AvoidFireBehavior
+      - FeedBehavior: RandomFeedBehavior
+      - EatPickableBehavior: _
+      - Loot: _
+      - HerdBehavior
+      - AvoidPlayerBehavior
     Loot:
       - Block: raw_meat
         MinCount: 2
@@ -199,7 +275,24 @@ Creatures:
 
   # 公牛
   Bull:
+    Folder: Entities/Creatures/Abstract
     Inherit: LandAnimal
+    Mounts:
+      - FeedBehavior: RandomFeedBehavior
+      - Locomotion: _
+      - ChaseBehavior
+      - EatPickableBehavior: _
+      - Miner
+      - FourLeggedModel
+      - Health: _
+      - HerdBehavior
+      - WalkAroundBehavior
+      - Creature: _
+      - Body: _
+      - OnFire: _
+      - CreatureSounds: _
+      - Loot: _
+      - CattleDriveBehavior
     Loot:
       - Block: raw_meat
         MinCount: 2
@@ -248,7 +341,12 @@ Creatures:
 
   # 黑公牛
   Bull_Black:
+    Folder: Entities/Creatures/Animals
     Inherit: Bull
+    Mounts:
+      - HerdBehavior: _
+      - Creature: _
+      - FourLeggedModel: _
     Components:
       HerdBehavior:
         HerdName: 'BlackCattle'
@@ -259,7 +357,12 @@ Creatures:
 
   # 棕公牛
   Bull_Brown:
+    Folder: Entities/Creatures/Animals
     Inherit: Bull
+    Mounts:
+      - HerdBehavior: _
+      - FourLeggedModel: _
+      - Creature: _
     Components:
       HerdBehavior:
         HerdName: 'BrownCattle'
@@ -270,7 +373,14 @@ Creatures:
 
   # 白化公牛
   Bull_White:
+    Folder: Entities/Creatures/Animals
     Inherit: Bull
+    Mounts:
+      - Miner: _
+      - HerdBehavior: _
+      - FourLeggedModel: _
+      - Creature: _
+      - Loot: _
     Loot:
       - Block: raw_meat
         MinCount: 6
@@ -286,7 +396,30 @@ Creatures:
 
   # 骆驼
   Camel:
+    Folder: Entities/Creatures/Animals
     Inherit: LandAnimal
+    Mounts:
+      - Creature: _
+      - ChaseBehavior
+      - Health: _
+      - OnFire: _
+      - Locomotion: _
+      - Loot: _
+      - Mount
+      - FourLeggedModel
+      - EatPickableBehavior: _
+      - AvoidPlayerBehavior
+      - CattleDriveBehavior
+      - FeedBehavior: RandomFeedBehavior
+      - SummonBehavior
+      - Miner
+      - WalkAroundBehavior
+      - SteedBehavior
+      - DumpRiderBehavior
+      - StubbornSteedBehavior
+      - Body: _
+      - HerdBehavior
+      - CreatureSounds: _
     Loot:
       - Block: leather
         MinCount: 4
@@ -347,7 +480,14 @@ Creatures:
 
   # 骆驼
   Camel_Saddled:
+    Folder: Entities/Creatures/Animals
     Inherit: Camel
+    Mounts:
+      - Loot: _
+      - HerdBehavior: _
+      - FourLeggedModel: _
+      - ChaseBehavior: _
+      - SummonBehavior: _
     Loot:
       - Block: saddle
       - Block: raw_meat
@@ -362,7 +502,25 @@ Creatures:
 
   # 奶牛
   Cow:
+    Folder: Entities/Creatures/Abstract
     Inherit: LandAnimal
+    Mounts:
+      - OnFire: _
+      - HerdBehavior
+      - CreatureSounds: _
+      - Loot: _
+      - EatPickableBehavior: _
+      - Miner
+      - WalkAroundBehavior
+      - ChaseBehavior
+      - FourLeggedModel
+      - Udder
+      - FeedBehavior: RandomFeedBehavior
+      - Creature: _
+      - CattleDriveBehavior
+      - Locomotion: _
+      - Body: _
+      - Health: _
     Loot:
       - Block: raw_meat
         MinCount: 2
@@ -411,7 +569,14 @@ Creatures:
 
   # 黑奶牛
   Cow_Black:
+    Folder: Entities/Creatures/Animals
     Inherit: Cow
+    Mounts:
+      - ChaseBehavior: _
+      - Udder: _
+      - Creature: _
+      - HerdBehavior: _
+      - FourLeggedModel: _
     Components:
       Udder:
         MilkRegenerationTime: 720
@@ -425,7 +590,14 @@ Creatures:
 
   # 棕奶牛
   Cow_Brown:
+    Folder: Entities/Creatures/Animals
     Inherit: Cow
+    Mounts:
+      - HerdBehavior: _
+      - Creature: _
+      - ChaseBehavior: _
+      - Udder: _
+      - FourLeggedModel: _
     Components:
       HerdBehavior:
         HerdName: 'BrownCattle'
@@ -439,7 +611,26 @@ Creatures:
 
   # 驴子
   Donkey:
+    Folder: Entities/Creatures/Animals
     Inherit: LandAnimal
+    Mounts:
+      - OnFire: _
+      - Body: _
+      - Creature: _
+      - FeedBehavior: RandomFeedBehavior
+      - EatPickableBehavior: _
+      - Mount
+      - FourLeggedModel
+      - Loot: _
+      - SummonBehavior
+      - CreatureSounds: _
+      - StubbornSteedBehavior
+      - Miner
+      - AutoJump: _
+      - WalkAroundBehavior
+      - Locomotion: _
+      - Health: _
+      - SteedBehavior
     Loot:
       - Block: leather
         MinCount: 2
@@ -496,7 +687,13 @@ Creatures:
 
   # 驴子
   Donkey_Saddled:
+    Folder: Entities/Creatures/Animals
     Inherit: Donkey
+    Mounts:
+      - StubbornSteedBehavior: _
+      - FourLeggedModel: _
+      - SummonBehavior: _
+      - Loot: _
     Loot:
       - Block: saddle
       - Block: raw_meat
@@ -511,7 +708,24 @@ Creatures:
 
   # 长颈鹿
   Giraffe:
+    Folder: Entities/Creatures/Animals
     Inherit: LandAnimal
+    Mounts:
+      - Loot: _
+      - CreatureSounds: _
+      - Locomotion: _
+      - Creature: _
+      - WalkAroundBehavior
+      - ChaseBehavior
+      - Miner
+      - EatPickableBehavior: _
+      - Health: _
+      - Body: _
+      - FeedBehavior: RandomFeedBehavior
+      - HerdBehavior
+      - FourLeggedModel
+      - OnFire: _
+      - AvoidPlayerBehavior
     Loot:
       - Block: leather
         MinCount: 8
@@ -572,7 +786,24 @@ Creatures:
 
   # 角马
   Gnu:
+    Folder: Entities/Creatures/Animals
     Inherit: LandAnimal
+    Mounts:
+      - HerdBehavior
+      - Creature: _
+      - CreatureSounds: _
+      - Loot: _
+      - FeedBehavior: RandomFeedBehavior
+      - FourLeggedModel
+      - Health: _
+      - EatPickableBehavior: _
+      - ChaseBehavior
+      - Miner
+      - Body: _
+      - Locomotion: _
+      - OnFire: _
+      - AvoidPlayerBehavior
+      - WalkAroundBehavior
     Loot:
       - Block: raw_meat
         MinCount: 2
@@ -626,7 +857,28 @@ Creatures:
 
   # 马
   Horse:
+    Folder: Entities/Creatures/Abstract
     Inherit: LandAnimal
+    Mounts:
+      - SteedBehavior
+      - Locomotion: _
+      - Creature: _
+      - StubbornSteedBehavior
+      - Health: _
+      - HerdBehavior
+      - AutoJump: _
+      - SummonBehavior
+      - OnFire: _
+      - WalkAroundBehavior
+      - FourLeggedModel
+      - DumpRiderBehavior
+      - CreatureSounds: _
+      - Loot: _
+      - FeedBehavior: RandomFeedBehavior
+      - Body: _
+      - Mount
+      - Miner
+      - EatPickableBehavior: _
     Loot:
       - Block: leather
         MinCount: 3
@@ -687,7 +939,11 @@ Creatures:
 
   # 枣红马
   Horse_Bay:
+    Folder: Entities/Creatures/Animals
     Inherit: Horse
+    Mounts:
+      - Creature: _
+      - FourLeggedModel: _
     Components:
       Creature:
         DisplayName: '[DisplayName:69]'
@@ -696,7 +952,13 @@ Creatures:
 
   # 枣红马
   Horse_Bay_Saddled:
+    Folder: Entities/Creatures/Animals
     Inherit: Horse_Bay
+    Mounts:
+      - Loot: _
+      - SummonBehavior: _
+      - FourLeggedModel: _
+      - HerdBehavior: _
     Loot:
       - Block: saddle
       - Block: raw_meat
@@ -712,7 +974,11 @@ Creatures:
 
   # 黑马
   Horse_Black:
+    Folder: Entities/Creatures/Animals
     Inherit: Horse
+    Mounts:
+      - FourLeggedModel: _
+      - Creature: _
     Components:
       FourLeggedModel:
         TextureOverride: 'Textures/Creatures/Horse_Black'
@@ -721,7 +987,13 @@ Creatures:
 
   # 黑马
   Horse_Black_Saddled:
+    Folder: Entities/Creatures/Animals
     Inherit: Horse_Black
+    Mounts:
+      - SummonBehavior: _
+      - FourLeggedModel: _
+      - Loot: _
+      - HerdBehavior: _
     Loot:
       - Block: saddle
       - Block: raw_meat
@@ -737,7 +1009,11 @@ Creatures:
 
   # 栗色马
   Horse_Chestnut:
+    Folder: Entities/Creatures/Animals
     Inherit: Horse
+    Mounts:
+      - Creature: _
+      - FourLeggedModel: _
     Components:
       Creature:
         DisplayName: '[DisplayName:6]'
@@ -746,7 +1022,13 @@ Creatures:
 
   # 栗色马
   Horse_Chestnut_Saddled:
+    Folder: Entities/Creatures/Animals
     Inherit: Horse_Chestnut
+    Mounts:
+      - FourLeggedModel: _
+      - SummonBehavior: _
+      - HerdBehavior: _
+      - Loot: _
     Loot:
       - Block: saddle
       - Block: raw_meat
@@ -762,7 +1044,12 @@ Creatures:
 
   # 银鬃马
   Horse_Palomino:
+    Folder: Entities/Creatures/Animals
     Inherit: Horse
+    Mounts:
+      - StubbornSteedBehavior: _
+      - Creature: _
+      - FourLeggedModel: _
     Components:
       StubbornSteedBehavior:
         StubbornProbability: 0
@@ -773,7 +1060,13 @@ Creatures:
 
   # 银鬃马
   Horse_Palomino_Saddled:
+    Folder: Entities/Creatures/Animals
     Inherit: Horse_Palomino
+    Mounts:
+      - SummonBehavior: _
+      - Loot: _
+      - FourLeggedModel: _
+      - HerdBehavior: _
     Loot:
       - Block: saddle
       - Block: raw_meat
@@ -789,7 +1082,11 @@ Creatures:
 
   # 白马
   Horse_White:
+    Folder: Entities/Creatures/Animals
     Inherit: Horse
+    Mounts:
+      - Creature: _
+      - FourLeggedModel: _
     Components:
       Creature:
         DisplayName: '[DisplayName:2]'
@@ -798,7 +1095,14 @@ Creatures:
 
   # 白马
   Horse_White_Saddled:
+    Folder: Entities/Creatures/Animals
     Inherit: Horse_White
+    Mounts:
+      - StubbornSteedBehavior: _
+      - HerdBehavior: _
+      - Loot: _
+      - SummonBehavior: _
+      - FourLeggedModel: _
     Loot:
       - Block: saddle
       - Block: raw_meat
@@ -814,7 +1118,27 @@ Creatures:
 
   # 鬣狗
   Hyena:
+    Folder: Entities/Creatures/Animals
     Inherit: LandAnimal
+    Mounts:
+      - AvoidPlayerBehavior
+      - EatPickableBehavior: _
+      - CreatureSounds: _
+      - AvoidFireBehavior
+      - Locomotion: _
+      - HowlBehavior
+      - Loot: _
+      - Body: _
+      - Creature: _
+      - FindPlayerBehavior
+      - Miner
+      - FourLeggedModel
+      - Health: _
+      - OnFire: _
+      - WalkAroundBehavior
+      - HerdBehavior
+      - FeedBehavior: RandomFeedBehavior
+      - ChaseBehavior
     Loot:
       - Block: leather
       - Block: rotten_meat
@@ -874,7 +1198,25 @@ Creatures:
 
   # 美洲豹
   Jaguar:
+    Folder: Entities/Creatures/Animals
     Inherit: LandAnimal
+    Mounts:
+      - AvoidPlayerBehavior
+      - WalkAroundBehavior
+      - AvoidFireBehavior
+      - EatPickableBehavior: _
+      - Creature: _
+      - Locomotion: _
+      - FourLeggedModel
+      - Body: _
+      - OnFire: _
+      - FeedBehavior: RandomFeedBehavior
+      - Health: _
+      - CreatureSounds: _
+      - Loot: _
+      - ChaseBehavior
+      - FindPlayerBehavior
+      - Miner
     Loot:
       - Block: leather
       - Block: rotten_meat
@@ -933,7 +1275,25 @@ Creatures:
 
   # 豹子
   Leopard:
+    Folder: Entities/Creatures/Animals
     Inherit: LandAnimal
+    Mounts:
+      - Health: _
+      - FindPlayerBehavior
+      - Loot: _
+      - Creature: _
+      - ChaseBehavior
+      - FeedBehavior: RandomFeedBehavior
+      - CreatureSounds: _
+      - AvoidPlayerBehavior
+      - OnFire: _
+      - Miner
+      - FourLeggedModel
+      - WalkAroundBehavior
+      - Locomotion: _
+      - Body: _
+      - EatPickableBehavior: _
+      - AvoidFireBehavior
     Loot:
       - Block: leather
       - Block: rotten_meat
@@ -991,7 +1351,25 @@ Creatures:
 
   # 狮子
   Lion:
+    Folder: Entities/Creatures/Animals
     Inherit: LandAnimal
+    Mounts:
+      - FeedBehavior: RandomFeedBehavior
+      - FourLeggedModel
+      - Miner
+      - ChaseBehavior
+      - Creature: _
+      - Health: _
+      - WalkAroundBehavior
+      - OnFire: _
+      - Body: _
+      - CreatureSounds: _
+      - Loot: _
+      - EatPickableBehavior: _
+      - AvoidPlayerBehavior
+      - FindPlayerBehavior
+      - AvoidFireBehavior
+      - Locomotion: _
     Loot:
       - Block: leather
       - Block: rotten_meat
@@ -1046,7 +1424,22 @@ Creatures:
 
   # 驼鹿
   Moose:
+    Folder: Entities/Creatures/Animals
     Inherit: LandAnimal
+    Mounts:
+      - Creature: _
+      - CreatureSounds: _
+      - Loot: _
+      - Miner
+      - Body: _
+      - FourLeggedModel
+      - OnFire: _
+      - ChaseBehavior
+      - FeedBehavior: RandomFeedBehavior
+      - Locomotion: _
+      - EatPickableBehavior: _
+      - WalkAroundBehavior
+      - Health: _
     Loot:
       - Block: raw_meat
         MinCount: 2
@@ -1102,7 +1495,23 @@ Creatures:
 
   # 驯鹿
   Reindeer:
+    Folder: Entities/Creatures/Animals
     Inherit: LandAnimal
+    Mounts:
+      - CreatureSounds: _
+      - WalkAroundBehavior
+      - Locomotion: _
+      - HerdBehavior
+      - EatPickableBehavior: _
+      - OnFire: _
+      - Body: _
+      - AvoidPlayerBehavior
+      - Creature: _
+      - Loot: _
+      - FourLeggedModel
+      - Health: _
+      - Miner
+      - FeedBehavior: RandomFeedBehavior
     Loot:
       - Block: raw_meat
         MinCount: 2
@@ -1151,7 +1560,23 @@ Creatures:
 
   # 犀牛
   Rhino:
+    Folder: Entities/Creatures/Animals
     Inherit: LandAnimal
+    Mounts:
+      - WalkAroundBehavior
+      - FourLeggedModel
+      - Health: _
+      - Loot: _
+      - EatPickableBehavior: _
+      - Locomotion: _
+      - CreatureSounds: _
+      - Creature: _
+      - HerdBehavior
+      - Body: _
+      - FeedBehavior: RandomFeedBehavior
+      - OnFire: _
+      - Miner
+      - ChaseBehavior
     Loot:
       - Block: raw_meat
         MinCount: 5
@@ -1203,7 +1628,24 @@ Creatures:
 
   # 老虎
   Tiger:
+    Folder: Entities/Creatures/Animals
     Inherit: LandAnimal
+    Mounts:
+      - FourLeggedModel
+      - FeedBehavior: RandomFeedBehavior
+      - Miner
+      - Body: _
+      - WalkAroundBehavior
+      - FindPlayerBehavior
+      - AvoidFireBehavior
+      - ChaseBehavior
+      - CreatureSounds: _
+      - OnFire: _
+      - Health: _
+      - Loot: _
+      - Creature: _
+      - Locomotion: _
+      - EatPickableBehavior: _
     Loot:
       - Block: leather
       - Block: rotten_meat
@@ -1259,7 +1701,13 @@ Creatures:
 
   # 白虎
   Tiger_White:
+    Folder: Entities/Creatures/Animals
     Inherit: Tiger
+    Mounts:
+      - Creature: _
+      - FourLeggedModel: _
+      - Loot: _
+      - ChaseBehavior: _
     Components:
       Creature:
         DisplayName: '[DisplayName:36]'
@@ -1268,7 +1716,25 @@ Creatures:
 
   # 狼人
   Werewolf:
+    Folder: Entities/Creatures/Animals
     Inherit: LandAnimal
+    Mounts:
+      - Creature: _
+      - Body: _
+      - WalkAroundBehavior
+      - CreatureSounds: _
+      - Loot: _
+      - StareBehavior: _
+      - GlowingEyes
+      - HowlBehavior
+      - Health: _
+      - HumanModel
+      - Miner
+      - ChaseBehavior
+      - AutoJump: _
+      - Locomotion: _
+      - FindPlayerBehavior
+      - Shapeshifter
     Loot:
       - Block: diamond_chunk
         Probability: 0.04
@@ -1327,7 +1793,24 @@ Creatures:
 
   # 野猪
   Wildboar:
+    Folder: Entities/Creatures/Animals
     Inherit: LandAnimal
+    Mounts:
+      - ChaseBehavior
+      - OnFire: _
+      - Health: _
+      - RunAwayBehavior
+      - Creature: _
+      - HerdBehavior
+      - FeedBehavior: RandomFeedBehavior
+      - Loot: _
+      - Miner
+      - Locomotion: _
+      - FourLeggedModel
+      - CreatureSounds: _
+      - Body: _
+      - EatPickableBehavior: _
+      - WalkAroundBehavior
     Loot:
       - Block: raw_meat
         MaxCount: 2
@@ -1380,7 +1863,27 @@ Creatures:
 
   # 狼
   Wolf:
+    Folder: Entities/Creatures/Abstract
     Inherit: LandAnimal
+    Mounts:
+      - HowlBehavior
+      - EatPickableBehavior: _
+      - Health: _
+      - Body: _
+      - Locomotion: _
+      - AvoidFireBehavior
+      - OnFire: _
+      - ChaseBehavior
+      - Miner
+      - FourLeggedModel
+      - WalkAroundBehavior
+      - FeedBehavior: RandomFeedBehavior
+      - FindPlayerBehavior
+      - AvoidPlayerBehavior
+      - HerdBehavior
+      - CreatureSounds: _
+      - Loot: _
+      - Creature: _
     Loot:
       - Block: leather
       - Block: rotten_meat
@@ -1433,7 +1936,14 @@ Creatures:
 
   # 郊狼
   Wolf_Coyote:
+    Folder: Entities/Creatures/Animals
     Inherit: Wolf
+    Mounts:
+      - HerdBehavior: _
+      - ChaseBehavior: _
+      - FourLeggedModel: _
+      - Creature: _
+      - Health: _
     Components:
       HerdBehavior:
         HerdName: 'Coyote'
@@ -1445,7 +1955,14 @@ Creatures:
 
   # 灰狼
   Wolf_Gray:
+    Folder: Entities/Creatures/Animals
     Inherit: Wolf
+    Mounts:
+      - Creature: _
+      - ChaseBehavior: _
+      - FourLeggedModel: _
+      - Shapeshifter
+      - HerdBehavior: _
     Components:
       Creature:
         DisplayName: '[DisplayName:22]'
@@ -1460,7 +1977,23 @@ Creatures:
 
   # 斑马
   Zebra:
+    Folder: Entities/Creatures/Animals
     Inherit: LandAnimal
+    Mounts:
+      - WalkAroundBehavior
+      - FourLeggedModel
+      - Health: _
+      - Loot: _
+      - Body: _
+      - Locomotion: _
+      - AvoidPlayerBehavior
+      - Creature: _
+      - CreatureSounds: _
+      - OnFire: _
+      - HerdBehavior
+      - Miner
+      - FeedBehavior: RandomFeedBehavior
+      - EatPickableBehavior: _
     Loot:
       - Block: leather
         MinCount: 2

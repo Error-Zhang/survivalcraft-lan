@@ -1,29 +1,47 @@
 Subsystems:
+  # 播放音频并管理音频堵塞
+  Audio:
+    Folder: Subsystems/Audio
+    Inherit: Subsystem
+    Parameters:
+      Class: Game.SubsystemAudio
+
+  # 播放环境音频
+  AmbientSounds:
+    Folder: Subsystems/Audio
+    Inherit: Subsystem
+    Parameters:
+      Class: Game.SubsystemAmbientSounds
+
   # 声音材质
   SoundMaterials:
-    FootstepSounds:
-      MetalLadder: Audio/Footsteps/MetalLadder
-      WoodenLadder: Audio/Footsteps/WoodenLadder
-      Soft: Audio/Footsteps/Soft
-      Snow: Audio/Footsteps/Snow
-      Metal: Audio/Footsteps/Metal
-      Leaves: Audio/Footsteps/Plant
-      Wood: Audio/Footsteps/Wood
-      Water: Audio/Footsteps/Water
-      Squishy: Audio/Footsteps/Squishy
-      Sand: Audio/Footsteps/Sand
-      Plant: Audio/Footsteps/Dirt
-      Glass: Audio/Footsteps/Stone
-      Stone: Audio/Footsteps/Stone
-      Dirt: Audio/Footsteps/Dirt
-    ImpactSounds:
-      Sand: Audio/Impacts/Dirt
-      Leaves: Audio/Impacts/Plant
-      Soft: Audio/Impacts/Soft
-      Plant: Audio/Impacts/Plant
-      Wood: Audio/Impacts/Wood
-      Dirt: Audio/Impacts/Dirt
-      Snow: Audio/Impacts/Dirt
-      Stone: Audio/Impacts/Stone
-      Glass: Audio/Impacts/Glass
-      Metal: Audio/Impacts/Metal
+    Folder: Subsystems/Audio
+    Inherit: Subsystem
+    Parameters:
+      FootstepSounds:
+        MetalLadder: Audio/Footsteps/MetalLadder
+        WoodenLadder: Audio/Footsteps/WoodenLadder
+        Soft: Audio/Footsteps/Soft
+        Snow: Audio/Footsteps/Snow
+        Metal: Audio/Footsteps/Metal
+        Leaves: Audio/Footsteps/Plant
+        Wood: Audio/Footsteps/Wood
+        Water: Audio/Footsteps/Water
+        Squishy: Audio/Footsteps/Squishy
+        Sand: Audio/Footsteps/Sand
+        Plant: Audio/Footsteps/Dirt
+        Glass: Audio/Footsteps/Stone
+        Stone: Audio/Footsteps/Stone
+        Dirt: Audio/Footsteps/Dirt
+      ImpactSounds:
+        Sand: Audio/Impacts/Dirt
+        Leaves: Audio/Impacts/Plant
+        Soft: Audio/Impacts/Soft
+        Plant: Audio/Impacts/Plant
+        Wood: Audio/Impacts/Wood
+        Dirt: Audio/Impacts/Dirt
+        Snow: Audio/Impacts/Dirt
+        Stone: Audio/Impacts/Stone
+        Glass: Audio/Impacts/Glass
+        Metal: Audio/Impacts/Metal
+      Class: Game.SubsystemSoundMaterials

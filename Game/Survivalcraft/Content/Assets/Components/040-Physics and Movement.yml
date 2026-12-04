@@ -1,71 +1,99 @@
 Components:
-  # 物理体
-  Body:
-    CanCrouch: false
-    Mass: 10
-    MaxSmoothRiseHeight: 0.51
-    WaterTurnSpeed: 0.05
-    Velocity: [0, 0, 0]
-    WaterDrag: [5, 4]
-    WaterSwayAngle: 0.025
-    WaterTurnAxis: [0, 1, 0]
-    WaterSwayAxis: [1, 0, 0]
-    CanEmbedInIce: false
-    BoxSize: [1, 1, 1]
-    ParentBodyRotationOffset: [0, 0, 0, 1]
-    Density: 0.8
-    ParentBodyPositionOffset: [0, 0, 0]
-    ParentBody: 'null:'
-    AirDrag: [0.25, 0.25]
-
-  # 空间变换
-  Frame:
-    Rotation: [0, 0, 0, 1]
-    Position: [0, 0, 0]
-
-  # 移动
-  Locomotion:
-    FlySpeed: 6
-    WalkSpeedWhenTurning: 0.3
-    LookAutoLevelY: true
-    LoadOrder: -1
-    Roll: 0
-    LookAutoLevelX: true
-    LadderSpeed: 2.5
-    MinFrictionFactor: 0
-    SwimSpeed: 5
-    Heading: 0
-    LookSpeed: 8
-    InAirWalkFactor: 0.4
-    WalkSpeed: 4
-    TurnSpeed: 4.5
-    Pitch: 0
-    IsCreativeFlyEnabled: false
-    CreativeFlySpeed: 16
-    AccelerationFactor: 1
-    JumpSpeed: 4.5
-
-  # 自动跳跃
-  AutoJump:
-    JumpStrength: 1
-    AlwaysEnabled: true
+  # 受损
+  Damage:
+    Folder: Components/Gameplay
+    Inherit: Component
+    Parameters:
+      FallResilience: !float 7.5
+      Hitpoints: !float 1
+      DebrisTextureSlot: 4
+      Class: Game.ComponentDamage
+      AttackResilience: !float 10
+      DestructionSoundName: Audio/Impacts/Wood
+      FireResilience: !float 20
+      DebrisStrength: !float 1.5
+      DebrisScale: !float 1.5
 
   # 骑乘者
   Rider:
-    RiderOffset: [0, 0, 0]
+    Folder: Components/Gameplay
+    Inherit: Component
+    Parameters:
+      RiderOffset: !Vector3 [0, 0, 0]
+      Class: Game.ComponentRider
+
+  # 物理体
+  Body:
+    Folder: Components/Gameplay
+    Inherit: Frame
+    Parameters:
+      CanCrouch: false
+      Mass: !float 10
+      MaxSmoothRiseHeight: !float 0.51
+      WaterTurnSpeed: !float 0.05
+      Velocity: !Vector3 [0, 0, 0]
+      WaterDrag: !Vector2 [5, 4]
+      Class: Game.ComponentBody
+      WaterSwayAngle: !float 0.025
+      WaterTurnAxis: !Vector3 [0, 1, 0]
+      WaterSwayAxis: !Vector3 [1, 0, 0]
+      CanEmbedInIce: false
+      BoxSize: !Vector3 [1, 1, 1]
+      ParentBodyRotationOffset: !Quaternion [0, 0, 0, 1]
+      Density: !float 0.8
+      ParentBodyPositionOffset: !Vector3 [0, 0, 0]
+      ParentBody: !Game.EntityReference 'null:'
+      AirDrag: !Vector2 [0.25, 0.25]
 
   # 坐骑
   Mount:
-    DismountOffset: [0, 0, 0]
-    MountOffset: [0, 0, 0]
+    Folder: Components/Gameplay
+    Inherit: Component
+    Parameters:
+      DismountOffset: !Vector3 [0, 0, 0]
+      MountOffset: !Vector3 [0, 0, 0]
+      Class: Game.ComponentMount
 
-  # 受损
-  Damage:
-    FallResilience: 7.5
-    Hitpoints: 1
-    DebrisTextureSlot: 4
-    AttackResilience: 10
-    DestructionSoundName: Audio/Impacts/Wood
-    FireResilience: 20
-    DebrisStrength: 1.5
-    DebrisScale: 1.5
+  # 空间变换
+  Frame:
+    Folder: Components/Gameplay
+    Inherit: Component
+    Parameters:
+      Class: Game.ComponentFrame
+      Rotation: !Quaternion [0, 0, 0, 1]
+      Position: !Vector3 [0, 0, 0]
+
+  # 自动跳跃
+  AutoJump:
+    Folder: Components/Gameplay
+    Inherit: Component
+    Parameters:
+      JumpStrength: !float 1
+      Class: Game.ComponentAutoJump
+      AlwaysEnabled: true
+
+  # 移动
+  Locomotion:
+    Folder: Components/Gameplay
+    Inherit: Component
+    Parameters:
+      FlySpeed: !float 6
+      WalkSpeedWhenTurning: !float 0.3
+      LookAutoLevelY: true
+      LoadOrder: -1
+      Roll: !float 0
+      Class: Game.ComponentLocomotion
+      LookAutoLevelX: true
+      LadderSpeed: !float 2.5
+      MinFrictionFactor: !float 0
+      SwimSpeed: !float 5
+      Heading: !float 0
+      LookSpeed: !float 8
+      InAirWalkFactor: !float 0.4
+      WalkSpeed: !float 4
+      TurnSpeed: !float 4.5
+      Pitch: !float 0
+      IsCreativeFlyEnabled: false
+      CreativeFlySpeed: !float 16
+      AccelerationFactor: !float 1
+      JumpSpeed: !float 4.5

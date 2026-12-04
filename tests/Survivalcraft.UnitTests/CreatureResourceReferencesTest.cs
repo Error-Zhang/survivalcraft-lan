@@ -1,4 +1,3 @@
-using System.Xml.Linq;
 using Xunit;
 using YamlDotNet.RepresentationModel;
 
@@ -8,7 +7,7 @@ public class CreatureResourceReferencesTest {
     [Fact]
     public void SpawnerEggsReferenceBuiltInEntityTemplates() {
         string directory = Path.Combine(AppContext.BaseDirectory, "CreatureResources");
-        HashSet<string> templates = XDocument.Load(Path.Combine(directory, "Database.xml")).Descendants("EntityTemplate")
+        var templates = YamlGameDatabaseTest.BuildBuiltInDatabase().Descendants("EntityTemplate")
             .Select(template => (string)template.Attribute("Name"))
             .ToHashSet(StringComparer.Ordinal);
 

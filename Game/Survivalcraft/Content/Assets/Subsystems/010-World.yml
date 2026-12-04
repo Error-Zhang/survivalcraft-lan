@@ -1,30 +1,49 @@
 Subsystems:
-  # 世界信息
-  GameInfo:
-    TerrainGenerationMode: Continent
-    EnvironmentBehaviorMode: Living
-    TimeOfDayMode: Changing
-    TerrainLevel: 64
-    TotalElapsedGameTime: 0
-    WorldSeed: 0
-    GameMode: Challenging
-    AreWeatherEffectsEnabled: true
-    WorldName: ''
-    WorldSeedString: ''
-
   # 玩家
   Players:
-    NextPlayerIndex: 1
-    GlobalSpawnPosition: [0, 0, 0]
-
-  # 昼夜
-  TimeOfDay:
-    TimeOfDayOffset: 0
+    Folder: Subsystems/Gameplay
+    Inherit: Subsystem
+    Parameters:
+      Players: {}
+      Class: Game.SubsystemPlayers
+      NextPlayerIndex: 1
+      GlobalSpawnPosition: !Vector3 [0, 0, 0]
+      Dependencies: "GameInfo, Terrain"
 
   # 天气
   Weather:
-    LightningIntensity: 0
-    WeatherStartTime: 0
-    WeatherEndTime: 0
-    FogStartTime: 0
-    FogEndTime: 0
+    Folder: Subsystems/Gameplay
+    Inherit: Subsystem
+    Parameters:
+      LightningIntensity: !float 0
+      WeatherStartTime: !double 0
+      WeatherEndTime: !double 0
+      Class: Game.SubsystemWeather
+      FogStartTime: !double 0
+      FogEndTime: !double 0
+
+  # 昼夜
+  TimeOfDay:
+    Folder: Subsystems/Gameplay
+    Inherit: Subsystem
+    Parameters:
+      Class: Game.SubsystemTimeOfDay
+      TimeOfDayOffset: !double 0
+      Dependencies: Seasons
+
+  # 世界信息
+  GameInfo:
+    Folder: Subsystems/Gameplay
+    Inherit: Subsystem
+    Parameters:
+      TerrainGenerationMode: !Game.TerrainGenerationMode Continent
+      EnvironmentBehaviorMode: !Game.EnvironmentBehaviorMode Living
+      TimeOfDayMode: !Game.TimeOfDayMode Changing
+      Class: Game.SubsystemGameInfo
+      TerrainLevel: 64
+      TotalElapsedGameTime: !double 0
+      WorldSeed: 0
+      GameMode: !Game.GameMode Challenging
+      AreWeatherEffectsEnabled: true
+      WorldName: ''
+      WorldSeedString: ''

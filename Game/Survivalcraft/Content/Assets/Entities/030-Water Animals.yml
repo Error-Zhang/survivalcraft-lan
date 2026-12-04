@@ -1,7 +1,20 @@
 Creatures:
   # 梭子鱼
   Barracuda:
+    Folder: Entities/Creatures/Animals
     Inherit: Fish
+    Mounts:
+      - SwimAroundBehavior
+      - Miner
+      - EatPickableBehavior: _
+      - FishModel: _
+      - ChaseBehavior
+      - Health: _
+      - Creature: _
+      - Loot: _
+      - Locomotion: _
+      - StareBehavior
+      - Body: _
     Loot:
       - Block: raw_fish
     LootOnFire:
@@ -36,7 +49,19 @@ Creatures:
 
   # 淡水鲈鱼
   Bass_Freshwater:
+    Folder: Entities/Creatures/Animals
     Inherit: Fish
+    Mounts:
+      - Locomotion: _
+      - Health: _
+      - Body: _
+      - EatPickableBehavior: _
+      - Creature: _
+      - Miner
+      - FishModel: _
+      - SwimAroundBehavior
+      - StareBehavior
+      - Loot: _
     Loot:
       - Block: raw_fish
     LootOnFire:
@@ -62,7 +87,19 @@ Creatures:
 
   # 海水鲈鱼
   Bass_Sea:
+    Folder: Entities/Creatures/Animals
     Inherit: Fish
+    Mounts:
+      - Miner
+      - Locomotion: _
+      - Creature: _
+      - FishModel: _
+      - Loot: _
+      - StareBehavior
+      - Body: _
+      - SwimAroundBehavior
+      - Health: _
+      - EatPickableBehavior: _
     Loot:
       - Block: raw_fish
     LootOnFire:
@@ -88,7 +125,20 @@ Creatures:
 
   # 白鲸
   Beluga:
+    Folder: Entities/Creatures/Animals
     Inherit: Cetacean
+    Mounts:
+      - HerdBehavior
+      - Miner
+      - Locomotion: _
+      - EatPickableBehavior: _
+      - FishModel: _
+      - Body: _
+      - SwimAroundBehavior
+      - Creature: _
+      - ChaseBehavior
+      - Health: _
+      - Loot: _
     Loot:
       - Block: raw_fish
         MinCount: 15
@@ -133,7 +183,20 @@ Creatures:
 
   # 虎鲸
   Orca:
+    Folder: Entities/Creatures/Animals
     Inherit: Cetacean
+    Mounts:
+      - Loot: _
+      - EatPickableBehavior: _
+      - Creature: _
+      - FishModel: _
+      - Body: _
+      - Miner
+      - SwimAroundBehavior
+      - ChaseBehavior
+      - HerdBehavior
+      - Locomotion: _
+      - Health: _
     Loot:
       - Block: raw_fish
         MinCount: 15
@@ -179,7 +242,21 @@ Creatures:
 
   # 食人鱼
   Piranha:
+    Folder: Entities/Creatures/Animals
     Inherit: Fish
+    Mounts:
+      - Creature: _
+      - StareBehavior
+      - Locomotion: _
+      - ChaseBehavior
+      - FishModel: _
+      - SwimAroundBehavior
+      - Health: _
+      - Body: _
+      - Miner
+      - EatPickableBehavior: _
+      - Loot: _
+      - HerdBehavior
     Loot:
       - Block: rotten_fish
         Probability: 0.5
@@ -217,7 +294,14 @@ Creatures:
 
   # 棕鳐鱼
   Ray_Brown:
+    Folder: Entities/Creatures/Animals
     Inherit: Ray
+    Mounts:
+      - DigInMudBehavior: _
+      - Miner
+      - FishModel: _
+      - StareBehavior
+      - Creature: _
     Components:
       DigInMudBehavior:
         DigInBlockName: 'DirtBlock'
@@ -229,7 +313,14 @@ Creatures:
 
   # 黄鳐
   Ray_Yellow:
+    Folder: Entities/Creatures/Animals
     Inherit: Ray
+    Mounts:
+      - StareBehavior
+      - FishModel: _
+      - DigInMudBehavior: _
+      - Creature: _
+      - Miner
     Components:
       FishModel:
         TextureOverride: 'Textures/Creatures/Ray_Yellow'
@@ -243,7 +334,16 @@ Creatures:
 
   # 牛鲨
   Shark_Bull:
+    Folder: Entities/Creatures/Animals
     Inherit: Shark
+    Mounts:
+      - Health: _
+      - Miner
+      - Loot: _
+      - FishModel: _
+      - Locomotion: _
+      - Body: _
+      - Creature: _
     Loot:
       - Block: raw_fish
         MaxCount: 2
@@ -265,7 +365,17 @@ Creatures:
 
   # 大白鲨
   Shark_GreatWhite:
+    Folder: Entities/Creatures/Animals
     Inherit: Shark
+    Mounts:
+      - Loot: _
+      - ChaseBehavior: _
+      - Creature: _
+      - Body: _
+      - Miner
+      - Locomotion: _
+      - FishModel: _
+      - Health: _
     Loot:
       - Block: raw_fish
         MinCount: 8
@@ -295,7 +405,16 @@ Creatures:
 
   # 虎鲨
   Shark_Tiger:
+    Folder: Entities/Creatures/Animals
     Inherit: Shark
+    Mounts:
+      - Health: _
+      - Miner
+      - FishModel: _
+      - Body: _
+      - Creature: _
+      - Locomotion: _
+      - Loot: _
     Loot:
       - Block: raw_fish
         MinCount: 4

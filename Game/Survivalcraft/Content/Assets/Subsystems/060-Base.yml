@@ -1,0 +1,22 @@
+Subsystems:
+  EditableItemBlockBehavior:
+    Folder: Subsystems/Abstract
+    Inherit: BlockBehavior
+    Parameters:
+      Items: {}
+      Blocks: {}
+
+  FluidBlockBehavior:
+    Folder: Subsystems/Abstract
+    Inherit: BlockBehavior
+
+  BlockBehavior:
+    Folder: Subsystems/Abstract
+    Inherit: Subsystem
+
+  Subsystem:
+    Folder: Abstract
+    Parameters:
+      IsOptional: false
+      Class: ""
+      Dependencies: ""

@@ -54,6 +54,10 @@ namespace Game {
                 throw new InvalidDataException($"Entity resource '{source}' must contain a Creatures mapping.");
             }
 
+            LoadEntries(creatures, source);
+        }
+
+        internal static void LoadEntries(YamlMappingNode creatures, string source) {
             foreach ((YamlNode nameNode, YamlNode definitionNode) in creatures.Children) {
                 string name = Scalar(nameNode, source);
                 if (definitionNode is not YamlMappingNode definition) {
@@ -187,6 +191,11 @@ namespace Game {
                 switch (field) {
                     case "Inherit":
                         result.Inherit = Scalar(valueNode, source);
+                        break;
+                    case "Folder":
+                    case "Description":
+                    case "Mounts":
+                    case "Parameters":
                         break;
                     case "Loot":
                         result.Loot = ParseLoot(valueNode, name, field, source);

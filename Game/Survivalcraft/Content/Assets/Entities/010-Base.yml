@@ -1,6 +1,42 @@
 Creatures:
+  # AI 生物基类
+  AICreature:
+    Folder: Entities/Creatures/Abstract
+    Inherit: Creature
+    Mounts:
+      - Loot
+      - Pilot
+      - BehaviorSelector
+      - EatPickableBehavior
+      - Pathfinding
+
+  # 生物基类
+  Creature:
+    Folder: Entities/Creatures/Abstract
+    Mounts:
+      - Spawn
+      - CreatureSounds
+      - Creature
+      - Body
+      - Locomotion
+      - Health
+      - OnFire
+      - Factors
+
   # 鸟类模板
   Bird:
+    Folder: Entities/Creatures/Abstract
+    Inherit: AICreature
+    Mounts:
+      - PeckBehavior: RandomPeckBehavior
+      - LookAroundBehavior
+      - Locomotion: _
+      - FlyAroundBehavior
+      - FlyAwayBehavior
+      - BirdModel
+      - LayEggBehavior
+      - Creature: _
+      - Health: _
     Components:
       Locomotion:
         WalkSpeedWhenTurning: 0
@@ -17,6 +53,17 @@ Creatures:
 
   # 鲸类模板
   Cetacean:
+    Folder: Entities/Creatures/Abstract
+    Inherit: AICreature
+    Mounts:
+      - SwimAwayBehavior
+      - Creature: _
+      - StareBehavior
+      - CetaceanBreatheBehavior
+      - Health: _
+      - FishModel
+      - Body: _
+      - Locomotion: _
     Components:
       Creature:
         KillVerbs: 'crushed,killed'
@@ -43,6 +90,16 @@ Creatures:
 
   # 鱼类模板
   Fish:
+    Folder: Entities/Creatures/Abstract
+    Inherit: AICreature
+    Mounts:
+      - SwimAwayBehavior
+      - Health: _
+      - Body: _
+      - StareBehavior
+      - FishOutOfWaterBehavior
+      - FishModel
+      - Locomotion: _
     Components:
       Health:
         BreathingMode: Water
@@ -65,6 +122,20 @@ Creatures:
 
   # 不会飞的鸟类模板
   FlightlessBird:
+    Folder: Entities/Creatures/Abstract
+    Inherit: AICreature
+    Mounts:
+      - StareBehavior
+      - Health: _
+      - RandomFeedBehavior
+      - FlightlessBirdModel
+      - Creature: _
+      - Locomotion: _
+      - LayEggBehavior
+      - RunAwayBehavior
+      - LookAroundBehavior
+      - WalkAroundBehavior
+      - AutoJump
     Components:
       Health:
         FireResilience: 10
@@ -80,13 +151,33 @@ Creatures:
 
   # 陆地动物模板
   LandAnimal:
+    Folder: Entities/Creatures/Abstract
+    Inherit: AICreature
+    Mounts:
+      - StareBehavior
+      - MoveAwayBehavior
+      - Locomotion: _
+      - AutoJump
+      - LookAroundBehavior
+      - RunAwayBehavior
     Components:
       Locomotion:
         SwimSpeed: 0
 
   # 鳐鱼
   Ray:
+    Folder: Entities/Creatures/Abstract
     Inherit: Fish
+    Mounts:
+      - SwimAroundBehavior
+      - Miner
+      - FishModel: _
+      - DigInMudBehavior
+      - Loot: _
+      - Locomotion: _
+      - Creature: _
+      - Body: _
+      - Health: _
     Loot:
       - Block: raw_fish
     LootOnFire:
@@ -115,7 +206,14 @@ Creatures:
 
   # 鲨鱼
   Shark:
+    Folder: Entities/Creatures/Abstract
     Inherit: Fish
+    Mounts:
+      - Creature: _
+      - EatPickableBehavior: _
+      - ChaseBehavior
+      - SwimAroundBehavior
+      - Body: _
     FoodFactors:
       Fish: 1
       Meat: 1

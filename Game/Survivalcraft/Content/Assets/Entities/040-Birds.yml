@@ -1,7 +1,21 @@
 Creatures:
   # 食火鸡
   Cassowary:
+    Folder: Entities/Creatures/Animals
     Inherit: FlightlessBird
+    Mounts:
+      - HerdBehavior
+      - Creature: _
+      - FlightlessBirdModel: _
+      - Loot: _
+      - Health: _
+      - Locomotion: _
+      - ChaseBehavior
+      - Miner
+      - OnFire: _
+      - EatPickableBehavior: _
+      - CreatureSounds: _
+      - Body: _
     Loot:
       - Block: raw_bird
         MinCount: 2
@@ -54,7 +68,18 @@ Creatures:
 
   # 鸭子
   Duck:
+    Folder: Entities/Creatures/Animals
     Inherit: Bird
+    Mounts:
+      - BirdModel: _
+      - CreatureSounds: _
+      - Body: _
+      - Locomotion: _
+      - Health: _
+      - Creature: _
+      - OnFire: _
+      - HerdBehavior
+      - Loot: _
     Loot:
       - Block: raw_bird
       - Block: feather
@@ -84,7 +109,21 @@ Creatures:
 
   # 鸵鸟
   Ostrich:
+    Folder: Entities/Creatures/Animals
     Inherit: FlightlessBird
+    Mounts:
+      - OnFire: _
+      - Body: _
+      - EatPickableBehavior: _
+      - Loot: _
+      - AvoidPlayerBehavior
+      - Creature: _
+      - Locomotion: _
+      - CreatureSounds: _
+      - CattleDriveBehavior
+      - FlightlessBirdModel: _
+      - Health: _
+      - HerdBehavior
     Loot:
       - Block: raw_bird
         MinCount: 2
@@ -127,7 +166,17 @@ Creatures:
 
   # 鸽子
   Pigeon:
+    Folder: Entities/Creatures/Animals
     Inherit: Bird
+    Mounts:
+      - CreatureSounds: _
+      - Creature: _
+      - Loot: _
+      - BirdModel: _
+      - OnFire: _
+      - Locomotion: _
+      - Health: _
+      - Body: _
     Loot:
       - Block: rotten_bird
         MinCount: 0
@@ -166,7 +215,17 @@ Creatures:
 
   # 渡鸦
   Raven:
+    Folder: Entities/Creatures/Animals
     Inherit: Bird
+    Mounts:
+      - OnFire: _
+      - Body: _
+      - Loot: _
+      - Health: _
+      - BirdModel: _
+      - Creature: _
+      - Locomotion: _
+      - CreatureSounds: _
     Loot:
       - Block: raw_bird
       - Block: feather
@@ -195,7 +254,17 @@ Creatures:
 
   # 海鸥
   Seagull:
+    Folder: Entities/Creatures/Animals
     Inherit: Bird
+    Mounts:
+      - CreatureSounds: _
+      - Locomotion: _
+      - Body: _
+      - Health: _
+      - Creature: _
+      - OnFire: _
+      - Loot: _
+      - BirdModel: _
     Loot:
       - Block: raw_bird
       - Block: feather
@@ -224,7 +293,18 @@ Creatures:
 
   # 麻雀
   Sparrow:
+    Folder: Entities/Creatures/Animals
     Inherit: Bird
+    Mounts:
+      - Loot: _
+      - Health: _
+      - CreatureSounds: _
+      - OnFire: _
+      - Locomotion: _
+      - BirdModel: _
+      - Creature: _
+      - HerdBehavior
+      - Body: _
     Loot:
       - Block: rotten_bird
         MinCount: 0

@@ -221,7 +221,7 @@ namespace Game {
             }
             // 配置驱动器参数
             if (AnimationController != null) {
-                // 把 Database.xml 中的参数传递给驱动器（会覆盖动画配置文件中的设置）
+                // 把实体模板的参数传递给驱动器（会覆盖动画配置文件中的设置）
                 AnimationController.Parameters.SetFloat("WalkAnimationSpeed", m_walkAnimationSpeed);
                 AnimationController.Parameters.SetFloat("WalkFrontLegsAngle", m_walkFrontLegsAngle);
                 AnimationController.Parameters.SetFloat("WalkHindLegsAngle", m_walkHindLegsAngle);

@@ -1,21 +1,40 @@
-# 子系统默认值
+# 子系统模板
 
-此目录定义子系统模板的初始值。存档中已有的字段由读档流程覆盖模板默认值。
+此目录按用途存放子系统模板、继承关系、C# 类和默认参数。
 
 | 文件 | 用途 |
 | --- | --- |
-| `010-World.yml` | 世界信息、玩家编号和出生点、昼夜与天气 |
-| `020-Simulation.yml` | 方块扫描、腐坏、树叶检查、磁石、物品栏、电路和后处理 |
-| `030-Sound.yml` | 各材质的脚步声与受击声目录 |
+| `010-World.yml` | 世界信息、玩家、昼夜和天气 |
+| `020-Simulation.yml` | 生物、方块扫描、存储、电路等模拟逻辑 |
+| `030-Sound.yml` | 音频服务和材质音效 |
+| `040-Block Behaviors.yml` | 方块行为 |
+| `050-Rendering.yml` | 相机、绘制和后处理 |
+| `060-Base.yml` | 子系统及方块行为基类 |
 
-- 文件名使用 `NNN-English Name.yml`。每个子系统只在一个文件中定义。条目上方仅写中文名称，字段名使用数据库中的英文原名。
-- `Database.xml` 保存子系统类型和参数 GUID。要把参数值交给 YAML 管理，保留对应的 `Parameter` 节点及其 `Name`、`Guid`、`Type`，移除它的 `Value`，并在 YAML 中填写一次。嵌套键与 `ParameterSet` 同名。
-- 模板只有一个待配置的同名字段时，直接在模板名后写值，例如 `Postprocessor: ''`。多字段模板用映射。
-- 模板声明的类型决定值的格式。坐标用数组，布尔值用 `true` 或 `false`，空字符串用 `''`，资源目录使用资源路径。
-- 加载时先填入 YAML 默认值，再合并模组的 `.xdb`。模组仍通过原参数 GUID 覆盖值。
+每个模板名只定义一次。名称和文件规则见 [数据库资源规范](../Database/README.md)。
+
+`Projects` 通过名称挂载这些子系统。存档字段覆盖加载后的默认值。
+
+## 模板示例
 
 ```yaml
-Subsystems:                            # 子系统默认值映射
+Subsystems:                                # 子系统模板映射
+  GameInfo:                                  # 子系统模板名称
+    Folder: Subsystems/Gameplay             # 运行时目录，省略时位于根目录
+    Inherit: Subsystem                       # 父子系统模板名，省略时无父模板
+    Description: "世界信息"                   # 可选说明，也支持本地化键
+    Parameters:                             # 子系统构造用的类名和默认参数
+      Class: Game.SubsystemGameInfo           # C# 子系统类
+      WorldSeed: 0                            # 世界种子整数
+      WorldName: ""                           # 世界名称
+      TotalElapsedGameTime: !double 0         # 已经过的游戏时间，单位秒
+```
+
+## 常用参数参考
+
+以下列表保留常用参数的名称与含义。填写时将字段放入模板的 `Parameters`。
+```text
+# Subsystems 原有参数及其说明                            # 子系统默认值映射
   # 世界信息
   GameInfo:
     TerrainGenerationMode: Continent  # 地形生成模式，使用 TerrainGenerationMode 枚举名称

@@ -10,11 +10,17 @@
     <PackageReference Include="xunit.runner.visualstudio" Version="2.5.7" PrivateAssets="all" />
     <ProjectReference Include="..\..\Mods\Survivalcraft.Multiplayer\Survivalcraft.Multiplayer.csproj" />
     <Compile Include="..\Survivalcraft.Test\Tests\Single\NetworkBodyInterpolationTest.cs" Link="NetworkBodyInterpolationTest.cs" />
-    <None Include="..\..\Game\Survivalcraft\Content\Assets\Database.xml"
-          Link="CreatureResources\Database.xml" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\Game\Survivalcraft\Content\Assets\Blocks\110-Spawner Eggs.yml"
           Link="CreatureResources\110-Spawner Eggs.yml" CopyToOutputDirectory="PreserveNewest" />
-    <None Include="..\..\Game\Survivalcraft\Content\Assets\Entities\000-Templates.yml"
-          Link="CreatureResources\000-Templates.yml" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\Game\Survivalcraft\Content\Assets\Database\LegacyIds.txt"
+          Link="CreatureResources\LegacyIds.txt" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\Game\Survivalcraft\Content\Assets\Entities\*.yml" Exclude="..\..\Game\Survivalcraft\Content\Assets\Entities\000-Display.yml"
+          Link="CreatureResources\Entities\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\Game\Survivalcraft\Content\Assets\Components\*.yml"
+          Link="CreatureResources\Components\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\Game\Survivalcraft\Content\Assets\Subsystems\*.yml"
+          Link="CreatureResources\Subsystems\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\Game\Survivalcraft\Content\Assets\Projects\*.yml"
+          Link="CreatureResources\Projects\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

@@ -1,0 +1,56 @@
+Subsystems:
+  # 渲染动画材质
+  AnimatedTextures:
+    Folder: Subsystems/Rendering
+    Inherit: Subsystem
+    Parameters:
+      Class: Game.SubsystemAnimatedTextures
+
+  # 渲染物体的阴影（原文如此）
+  Glow:
+    Folder: Subsystems/Rendering
+    Inherit: Subsystem
+    Parameters:
+      Class: Game.SubsystemGlow
+
+  # 管理 GameViewWidget 和摄像机
+  GameWidgets:
+    Folder: Subsystems/Rendering
+    Inherit: Subsystem
+    Parameters:
+      Class: Game.SubsystemGameWidgets
+      Dependencies: Players
+
+  ModelsRenderer:
+    Folder: Subsystems/Rendering
+    Inherit: Subsystem
+    Parameters:
+      Class: Game.SubsystemModelsRenderer
+
+  # 管理方块材质
+  BlocksTexture:
+    Folder: Subsystems/Rendering
+    Inherit: Subsystem
+    Parameters:
+      Dependencies: GameInfo
+      Class: Game.SubsystemBlocksTexture
+
+  Drawing:
+    Folder: Subsystems/Rendering
+    Inherit: Subsystem
+    Parameters:
+      Class: Game.SubsystemDrawing
+
+  # 创建、绘制和更新粒子系统
+  Particles:
+    Folder: Subsystems/Rendering
+    Inherit: Subsystem
+    Parameters:
+      Class: Game.SubsystemParticles
+
+  # 渲染物体的阴影
+  Shadows:
+    Folder: Subsystems/Rendering
+    Inherit: Subsystem
+    Parameters:
+      Class: Game.SubsystemShadows

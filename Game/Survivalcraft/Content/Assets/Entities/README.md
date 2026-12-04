@@ -1,38 +1,17 @@
 # 实体资源
 
-`000-Display.yml` 配置分类、子类注释和图鉴顺序。
+| 文件 | 用途 |
+| --- | --- |
+| `000-Display.yml` | 图鉴分类和显示顺序 |
+| `010-Base.yml` | 通用实体和动物基类 |
+| `020-Land Animals.yml` | 陆生动物和颜色变体 |
+| `030-Water Animals.yml` | 水生动物 |
+| `040-Birds.yml` | 鸟类 |
+| `050-Players and Special.yml` | 玩家、船只和方块实体 |
 
-`010-Base.yml`、`020-Land Animals.yml`、`030-Water Animals.yml`、`040-Birds.yml` 和 `050-Players and Special.yml` 按用途存放实体定义。
+每个实体只定义一次。实体条目上方只写中文名称。字段名和资源引用使用英文。[数据库资源规范](../Database/README.md)
 
-`000-Templates.yml` 管理实体模板的继承关系、组件挂载顺序和组件模板继承关系。实体属性仍写在分类文件的 `Components` 中，模板文件只描述数据库骨架。
-
-实体文件只保留实体名称注释。字段说明、类型和默认值集中在下面的完整示例与字段参考。
-
-`Inherit` 继承另一个实体的掉落和食物属性。组件覆盖沿用 `Database.xml` 的实体与组件继承关系。颜色变体通常只填写贴图和显示名。
-
-## 模板配置
-
-模板 ID 必须与数据库实体模板名一致。GUID 由数据库和加载器维护，实体 YAML 只填写模板名、继承关系、目录和组件挂载。组件的 `Inherit` 可以使用组件模板名或 GUID。
-
-```yaml
-Templates:
-  # 玩家模板
-  Player:
-    Folder: Entities/Creatures/Abstract
-    Components:
-      - Name: Player
-        Inherit: Player
-
-  # 男性玩家模板
-  MalePlayer:
-    Folder: Entities/Creatures/Players
-    Inherit: Player
-    Components:
-      - Name: Player
-      - Name: HumanModel
-```
-
-当前阶段模板 YAML 会与数据库中的同名实体模板逐项校验。后续迁移完成后，数据库实体模板将由这些 YAML 定义生成。
+颜色变体继承所属实体，按需覆盖贴图、显示名和其他差异。组件参数可省略并沿用继承值。
 
 ## 显示配置
 
@@ -66,8 +45,22 @@ Display:
 Creatures:
   # 奶牛
   Cow:
-    # 父资源的实体模板名。省略的掉落和食物属性从父资源读取。
+    # 运行时目录，省略时位于根目录。与文件分类独立。
+    Folder: Entities/Creatures/Abstract
+    # 可选的模板说明，支持普通文字或本地化键。
+    Description: 奶牛
+    # 父实体名，继承组件、掉落和食物属性。
     Inherit: LandAnimal
+    # 组件列表。按顺序挂载，未列出的父组件继续继承。
+    Mounts:
+      # 写组件名可直接使用同名组件模板。
+      - FourLeggedModel
+      # 用指定模板创建一个不同名的组件槽位。
+      - FeedBehavior: RandomFeedBehavior
+      # 沿用父实体的 Body 组件定义。
+      - Body: _
+    # 可选。模板自身的底层参数映射，值类型写法见数据库资源规范。
+    Parameters: {}
     # 普通死亡时的掉落列表。
     Loot:
       # 方块资源 ID，见 Blocks 目录。

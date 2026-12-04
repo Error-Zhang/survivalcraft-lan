@@ -1,0 +1,416 @@
+Subsystems:
+  BlocksManager:
+    Folder: Subsystems/BlockBehaviors
+    Inherit: BlockBehavior
+    Parameters:
+      Class: Game.SubsystemBlocksManager
+
+  UsedMods:
+    Folder: Subsystems/BlockBehaviors
+    Inherit: BlockBehavior
+    Parameters:
+      Class: Game.SubsystemUsedMods
+
+  ButtonBlockBehavior:
+    Folder: Subsystems/BlockBehaviors
+    Inherit: BlockBehavior
+    Parameters:
+      Class: Game.SubsystemButtonBlockBehavior
+
+  SignBlockBehavior:
+    Folder: Subsystems/BlockBehaviors
+    Inherit: BlockBehavior
+    Parameters:
+      Texts: {}
+      Dependencies: MovingBlocks
+      Class: Game.SubsystemSignBlockBehavior
+
+  EntityBlockBehavior:
+    Folder: Subsystems/BlockBehaviors
+    Inherit: FluidBlockBehavior
+    Parameters:
+      Class: Game.SubsystemEntityBlockBehavior
+
+  FertilizerBlockBehavior:
+    Folder: Subsystems/BlockBehaviors
+    Inherit: BlockBehavior
+    Parameters:
+      Class: Game.SubsystemFertilizerBlockBehavior
+
+  TruthTableCircuitBlockBehavior:
+    Folder: Subsystems/BlockBehaviors
+    Inherit: EditableItemBlockBehavior
+    Parameters:
+      Class: Game.SubsystemTruthTableCircuitBlockBehavior
+
+  FallenLeavesBlockBehavior:
+    Folder: Subsystems/BlockBehaviors
+    Inherit: BlockBehavior
+    Parameters:
+      Class: Game.SubsystemFallenLeavesBlockBehavior
+
+  TorchBlockBehavior:
+    Folder: Subsystems/BlockBehaviors
+    Inherit: BlockBehavior
+    Parameters:
+      Class: Game.SubsystemTorchBlockBehavior
+
+  FireBlockBehavior:
+    Folder: Subsystems/BlockBehaviors
+    Inherit: BlockBehavior
+    Parameters:
+      Class: Game.SubsystemFireBlockBehavior
+
+  LedBlockBehavior:
+    Folder: Subsystems/BlockBehaviors
+    Inherit: BlockBehavior
+    Parameters:
+      Class: Game.SubsystemLedBlockBehavior
+
+  LadderBlockBehavior:
+    Folder: Subsystems/BlockBehaviors
+    Inherit: BlockBehavior
+    Parameters:
+      Class: Game.SubsystemLadderBlockBehavior
+
+  DeciduousLeavesBlockBehavior:
+    Folder: Subsystems/BlockBehaviors
+    Inherit: BlockBehavior
+    Parameters:
+      Class: Game.SubsystemDeciduousLeavesBlockBehavior
+
+  MatchBlockBehavior:
+    Folder: Subsystems/BlockBehaviors
+    Inherit: BlockBehavior
+    Parameters:
+      Class: Game.SubsystemMatchBlockBehavior
+
+  PlantBlockBehavior:
+    Folder: Subsystems/BlockBehaviors
+    Inherit: BlockBehavior
+    Parameters:
+      Class: Game.SubsystemPlantBlockBehavior
+
+  RakeBlockBehavior:
+    Folder: Subsystems/BlockBehaviors
+    Inherit: BlockBehavior
+    Parameters:
+      Class: Game.SubsystemRakeBlockBehavior
+
+  SaplingBlockBehavior:
+    Folder: Subsystems/BlockBehaviors
+    Inherit: BlockBehavior
+    Parameters:
+      Saplings: {}
+      Class: Game.SubsystemSaplingBlockBehavior
+
+  CactusBlockBehavior:
+    Folder: Subsystems/BlockBehaviors
+    Inherit: BlockBehavior
+    Parameters:
+      Class: Game.SubsystemCactusBlockBehavior
+
+  TrapdoorBlockBehavior:
+    Folder: Subsystems/BlockBehaviors
+    Inherit: BlockBehavior
+    Parameters:
+      Class: Game.SubsystemTrapdoorBlockBehavior
+
+  BatteryBlockBehavior:
+    Folder: Subsystems/BlockBehaviors
+    Inherit: BlockBehavior
+    Parameters:
+      Class: Game.SubsystemBatteryBlockBehavior
+
+  MagmaBlockBehavior:
+    Folder: Subsystems/BlockBehaviors
+    Inherit: FluidBlockBehavior
+    Parameters:
+      Class: Game.SubsystemMagmaBlockBehavior
+
+  GravestoneBlockBehavior:
+    Folder: Subsystems/BlockBehaviors
+    Inherit: BlockBehavior
+    Parameters:
+      Class: Game.SubsystemGravestoneBlockBehavior
+
+  ElectricBlockBehavior:
+    Folder: Subsystems/BlockBehaviors
+    Inherit: BlockBehavior
+    Parameters:
+      Class: Game.SubsystemElectricBlockBehavior
+
+  SoilBlockBehavior:
+    Folder: Subsystems/BlockBehaviors
+    Inherit: BlockBehavior
+    Parameters:
+      Class: Game.SubsystemSoilBlockBehavior
+
+  SnowBlockBehavior:
+    Folder: Subsystems/BlockBehaviors
+    Inherit: BlockBehavior
+    Parameters:
+      Class: Game.SubsystemSnowBlockBehavior
+
+  CampfireBlockBehavior:
+    Folder: Subsystems/BlockBehaviors
+    Inherit: BlockBehavior
+    Parameters:
+      Class: Game.SubsystemCampfireBlockBehavior
+
+  MusketBlockBehavior:
+    Folder: Subsystems/BlockBehaviors
+    Inherit: BlockBehavior
+    Parameters:
+      Class: Game.SubsystemMusketBlockBehavior
+
+  GrassBlockBehavior:
+    Folder: Subsystems/BlockBehaviors
+    Inherit: BlockBehavior
+    Parameters:
+      Class: Game.SubsystemGrassBlockBehavior
+
+  GrassTrapBlockBehavior:
+    Folder: Subsystems/BlockBehaviors
+    Inherit: BlockBehavior
+    Parameters:
+      Class: Game.SubsystemGrassTrapBlockBehavior
+
+  FurnitureBlockBehavior:
+    Folder: Subsystems/BlockBehaviors
+    Inherit: BlockBehavior
+    Parameters:
+      FurnitureSets: {}
+      FurnitureDesigns: {}
+      Class: Game.SubsystemFurnitureBlockBehavior
+
+  IvyBlockBehavior:
+    Folder: Subsystems/BlockBehaviors
+    Inherit: BlockBehavior
+    Parameters:
+      Class: Game.SubsystemIvyBlockBehavior
+
+  BottomSuckerBlockBehavior:
+    Folder: Subsystems/BlockBehaviors
+    Inherit: InWaterBlockBehavior
+    Parameters:
+      Class: Game.SubsystemBottomSuckerBlockBehavior
+
+  BucketBlockBehavior:
+    Folder: Subsystems/BlockBehaviors
+    Inherit: BlockBehavior
+    Parameters:
+      Class: Game.SubsystemBucketBlockBehavior
+
+  TreasureGeneratorBlockBehavior:
+    Folder: Subsystems/BlockBehaviors
+    Inherit: BlockBehavior
+    Parameters:
+      Class: Game.SubsystemTreasureGeneratorBlockBehavior
+
+  SpikesBlockBehavior:
+    Folder: Subsystems/BlockBehaviors
+    Inherit: BlockBehavior
+    Parameters:
+      Class: Game.SubsystemSpikesBlockBehavior
+
+  MetersBlockBehavior:
+    Folder: Subsystems/BlockBehaviors
+    Inherit: BlockBehavior
+    Parameters:
+      Class: Game.SubsystemMetersBlockBehavior
+
+  SwitchBlockBehavior:
+    Folder: Subsystems/BlockBehaviors
+    Inherit: BlockBehavior
+    Parameters:
+      Class: Game.SubsystemSwitchBlockBehavior
+
+  ChestBlockBehavior:
+    Folder: Subsystems/BlockBehaviors
+    Inherit: BlockBehavior
+    Parameters:
+      Class: Game.SubsystemChestBlockBehavior
+
+  CrossbowBlockBehavior:
+    Folder: Subsystems/BlockBehaviors
+    Inherit: BlockBehavior
+    Parameters:
+      Class: Game.SubsystemCrossbowBlockBehavior
+
+  PistonBlockBehavior:
+    Folder: Subsystems/BlockBehaviors
+    Inherit: BlockBehavior
+    Parameters:
+      Class: Game.SubsystemPistonBlockBehavior
+
+  WaterPlantBlockBehavior:
+    Folder: Subsystems/BlockBehaviors
+    Inherit: InWaterBlockBehavior
+    Parameters:
+      Class: Game.SubsystemWaterPlantBlockBehavior
+
+  MemoryBankBlockBehavior:
+    Folder: Subsystems/BlockBehaviors
+    Inherit: EditableItemBlockBehavior
+    Parameters:
+      Class: Game.SubsystemMemoryBankBlockBehavior
+
+  FenceGateBlockBehavior:
+    Folder: Subsystems/BlockBehaviors
+    Inherit: BlockBehavior
+    Parameters:
+      Class: Game.SubsystemFenceGateBlockBehavior
+
+  FenceBlockBehavior:
+    Folder: Subsystems/BlockBehaviors
+    Inherit: BlockBehavior
+    Parameters:
+      Class: Game.SubsystemFenceBlockBehavior
+
+  SaddleBlockBehavior:
+    Folder: Subsystems/BlockBehaviors
+    Inherit: BlockBehavior
+    Parameters:
+      Class: Game.SubsystemSaddleBlockBehavior
+
+  CraftingTableBlockBehavior:
+    Folder: Subsystems/BlockBehaviors
+    Inherit: BlockBehavior
+    Parameters:
+      Class: Game.SubsystemCraftingTableBlockBehavior
+
+  BowBlockBehavior:
+    Folder: Subsystems/BlockBehaviors
+    Inherit: BlockBehavior
+    Parameters:
+      Class: Game.SubsystemBowBlockBehavior
+
+  BulletBlockBehavior:
+    Folder: Subsystems/BlockBehaviors
+    Inherit: BlockBehavior
+    Parameters:
+      Class: Game.SubsystemBulletBlockBehavior
+
+  WhistleBlockBehavior:
+    Folder: Subsystems/BlockBehaviors
+    Inherit: BlockBehavior
+    Parameters:
+      Class: Game.SubsystemWhistleBlockBehavior
+
+  FurnaceBlockBehavior:
+    Folder: Subsystems/BlockBehaviors
+    Inherit: BlockBehavior
+    Parameters:
+      Class: Game.SubsystemFurnaceBlockBehavior
+
+  ThrowableBlockBehavior:
+    Folder: Subsystems/BlockBehaviors
+    Inherit: BlockBehavior
+    Parameters:
+      Class: Game.SubsystemThrowableBlockBehavior
+
+  ArrowBlockBehavior:
+    Folder: Subsystems/BlockBehaviors
+    Inherit: BlockBehavior
+    Parameters:
+      Class: Game.SubsystemArrowBlockBehavior
+
+  FireworksBlockBehavior:
+    Folder: Subsystems/BlockBehaviors
+    Inherit: BlockBehavior
+    Parameters:
+      Class: Game.SubsystemFireworksBlockBehavior
+
+  WaterBlockBehavior:
+    Folder: Subsystems/BlockBehaviors
+    Inherit: FluidBlockBehavior
+    Parameters:
+      Class: Game.SubsystemWaterBlockBehavior
+
+  ExplosivesBlockBehavior:
+    Folder: Subsystems/BlockBehaviors
+    Inherit: BlockBehavior
+    Parameters:
+      Explosives: {}
+      Class: Game.SubsystemExplosivesBlockBehavior
+
+  InWaterBlockBehavior:
+    Folder: Subsystems/BlockBehaviors
+    Inherit: WaterBlockBehavior
+    Parameters:
+      Class: Game.SubsystemInWaterBlockBehavior
+
+  StairsBlockBehavior:
+    Folder: Subsystems/BlockBehaviors
+    Inherit: BlockBehavior
+    Parameters:
+      Class: Game.SubsystemStairsBlockBehavior
+
+  AdjustableDelayGateBlockBehavior:
+    Folder: Subsystems/BlockBehaviors
+    Inherit: BlockBehavior
+    Parameters:
+      Class: Game.SubsystemAdjustableDelayGateBlockBehavior
+
+  ImpactExplosivesBlockBehavior:
+    Folder: Subsystems/BlockBehaviors
+    Inherit: BlockBehavior
+    Parameters:
+      Class: Game.SubsystemImpactExplosivesBlockBehavior
+
+  DispenserBlockBehavior:
+    Folder: Subsystems/BlockBehaviors
+    Inherit: BlockBehavior
+    Parameters:
+      Class: Game.SubsystemDispenserBlockBehavior
+
+  BombBlockBehavior:
+    Folder: Subsystems/BlockBehaviors
+    Inherit: BlockBehavior
+    Parameters:
+      Class: Game.SubsystemBombBlockBehavior
+      Dependencies: "Projectiles, BlockBehaviors"
+
+  CarpetBlockBehavior:
+    Folder: Subsystems/BlockBehaviors
+    Inherit: BlockBehavior
+    Parameters:
+      Class: Game.SubsystemCarpetBlockBehavior
+
+  EggBlockBehavior:
+    Folder: Subsystems/BlockBehaviors
+    Inherit: BlockBehavior
+    Parameters:
+      Class: Game.SubsystemEggBlockBehavior
+
+  DoorBlockBehavior:
+    Folder: Subsystems/BlockBehaviors
+    Inherit: BlockBehavior
+    Parameters:
+      Class: Game.SubsystemDoorBlockBehavior
+
+  CollapsingBlockBehavior:
+    Folder: Subsystems/BlockBehaviors
+    Inherit: BlockBehavior
+    Parameters:
+      CollapsingBlocks: {}
+      Class: Game.SubsystemCollapsingBlockBehavior
+
+  HammerBlockBehavior:
+    Folder: Subsystems/BlockBehaviors
+    Inherit: BlockBehavior
+    Parameters:
+      Class: Game.SubsystemHammerBlockBehavior
+
+  BoatBlockBehavior:
+    Folder: Subsystems/BlockBehaviors
+    Inherit: BlockBehavior
+    Parameters:
+      Class: Game.SubsystemBoatBlockBehavior
+
+  ExperienceBlockBehavior:
+    Folder: Subsystems/BlockBehaviors
+    Inherit: FluidBlockBehavior
+    Parameters:
+      Class: Game.SubsystemExperienceBlockBehavior

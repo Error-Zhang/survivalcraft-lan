@@ -1,0 +1,1668 @@
+# 历史对象标识。供已有存档和 .xdb 补丁引用。
+Root	2c273f6a-efce-4bf1-a8ae-e3aea7ffb75c
+Folder/Entities	5fcdf35f-7001-442c-883e-e0502b15d291
+Folder/Entities/Creatures	beb2de3c-1a77-4950-b74f-9dd470f751fe
+Folder/Entities/Creatures/Abstract	662d69f8-483c-4271-966b-da9cbb4f5042
+EntityTemplate/Bird	0cb14482-b936-410e-9317-66d385d7d2fd
+EntityTemplate/Bird/PeckBehavior	5510b98d-b3c8-4b14-9465-f8187f33286c
+EntityTemplate/Bird/LookAroundBehavior	95ad6695-ee42-404c-9859-2c404b6af601
+EntityTemplate/Bird/Locomotion	a48283e2-1d14-408c-80db-1b938d21b6b8
+EntityTemplate/Bird/FlyAroundBehavior	b8b397e7-9ee8-4f07-824d-741096f324a0
+EntityTemplate/Bird/FlyAwayBehavior	c5ff5ec8-7547-4885-9654-feeb21e2cbf6
+EntityTemplate/Bird/BirdModel	d3f3cd30-ac64-4f40-8c91-dac94564944c
+EntityTemplate/Bird/LayEggBehavior	def275ff-8687-4b51-bafa-ad4ca638002e
+EntityTemplate/Bird/Creature	ee33b8a8-5e24-4d5c-8965-3b7c6dee9df9
+EntityTemplate/Bird/Health	f8814eba-7e1d-48b7-83ed-9d3fc75e4a1f
+EntityTemplate/Cow	1d117619-4104-4e47-b1a4-431854f94a24
+EntityTemplate/Cow/OnFire	0e698e21-8dfa-438c-a2f9-7f7427d70280
+EntityTemplate/Cow/HerdBehavior	21c3bd09-36af-430e-acac-f0d9b603074b
+EntityTemplate/Cow/CreatureSounds	248a1969-f096-4e9a-bf36-993e29da8a68
+EntityTemplate/Cow/Loot	2f932f16-82a4-4019-8ef4-2b4c1afadd34
+EntityTemplate/Cow/EatPickableBehavior	45dc3902-9691-4cb9-8460-83bed5a763b2
+EntityTemplate/Cow/Miner	5b86d75e-2cba-4ba0-8b2a-ec006435ee91
+EntityTemplate/Cow/WalkAroundBehavior	66376f13-c776-4cf1-b7a2-bfd789ef66db
+EntityTemplate/Cow/ChaseBehavior	70d0b6c0-966f-41ae-ac87-0e4bcbfa6f29
+EntityTemplate/Cow/FourLeggedModel	749e6ebb-b7b2-44d0-aff6-0b8c150176fc
+EntityTemplate/Cow/Udder	967f0d7c-12f7-45a7-b90d-87cd7a6fc963
+EntityTemplate/Cow/FeedBehavior	9fb82dad-ee89-4afe-a507-d32dc277f633
+EntityTemplate/Cow/Creature	b2d21984-d36d-4f2b-9d85-e33a07c524ea
+EntityTemplate/Cow/CattleDriveBehavior	bc2e7d44-9f20-4e48-8b08-43e3e30f95bb
+EntityTemplate/Cow/Locomotion	c11183d2-c96f-4bbb-a3e1-5c087c7ccd9d
+EntityTemplate/Cow/Body	cf0a7817-401b-4101-a47c-fa94d6ad2873
+EntityTemplate/Cow/Health	eadc878f-a94f-49c2-89ab-65bba29cbc61
+EntityTemplate/Bull	36262183-b7d8-42c1-8e54-775395f3d690
+EntityTemplate/Bull/FeedBehavior	16e4cf76-6b09-421f-b8a7-84a1b10f5898
+EntityTemplate/Bull/Locomotion	381b0e42-8912-4043-9d02-52f7d7b4a45a
+EntityTemplate/Bull/ChaseBehavior	527c9b8e-a371-4fb4-b7be-3530841627c7
+EntityTemplate/Bull/EatPickableBehavior	677411b4-0380-464c-87f4-e763c09a730b
+EntityTemplate/Bull/Miner	6feb3893-d875-4b01-9bdf-f5f0085a2ec4
+EntityTemplate/Bull/FourLeggedModel	8ba822e1-ad17-41ed-9c45-27821540bd3a
+EntityTemplate/Bull/Health	951a1477-f95e-48bb-91e8-83393859a27c
+EntityTemplate/Bull/HerdBehavior	961c3bd2-5ee7-4d85-9f9b-bb4a7df92445
+EntityTemplate/Bull/WalkAroundBehavior	9912ad36-4662-466c-a18c-0625cd63b8bf
+EntityTemplate/Bull/Creature	aea582d4-5f93-42b1-8003-12854abf0533
+EntityTemplate/Bull/Body	c08f0fd4-832e-4874-8813-36dc3e3ed589
+EntityTemplate/Bull/OnFire	c39a6d37-0337-46b5-a396-9cddea3ef0c2
+EntityTemplate/Bull/CreatureSounds	c8aa6938-eca4-4635-9336-fc6caa016b9c
+EntityTemplate/Bull/Loot	d31498ca-de39-49fc-998c-9a8e3afdead0
+EntityTemplate/Bull/CattleDriveBehavior	d510f9b3-4970-440b-bfe4-df630876db08
+EntityTemplate/AICreature	3f077159-f492-419b-859a-bb051de6339f
+EntityTemplate/AICreature/Loot	23796933-0c73-402d-b283-b491fb97535f
+EntityTemplate/AICreature/Pilot	52d48ca7-266b-4b02-b084-247631951ec6
+EntityTemplate/AICreature/BehaviorSelector	947322bc-5300-40c2-aaa1-5f7ef1ea49f1
+EntityTemplate/AICreature/EatPickableBehavior	a03e6695-1f6a-47eb-b31d-6995ee2d1541
+EntityTemplate/AICreature/Pathfinding	da93b9ad-acfa-4b82-83ac-0eb3bb1dfa11
+EntityTemplate/Bear	437e6af3-ea9f-4f3c-8b96-d81de6223831
+EntityTemplate/Bear/AvoidFireBehavior	034c6e4a-dd60-4992-8435-007b623087de
+EntityTemplate/Bear/Health	11b8bf02-f486-4206-adb5-ac180f1b9bd4
+EntityTemplate/Bear/Body	33553f8b-f53e-4b62-bb01-7465e88e1684
+EntityTemplate/Bear/Loot	3b448eab-3721-4821-b5f2-0d810f306c99
+EntityTemplate/Bear/ChaseBehavior	3f338b61-dc05-48a5-ba3c-9e639fc685ca
+EntityTemplate/Bear/Creature	427dc316-b539-4302-b79e-19e87933dac3
+EntityTemplate/Bear/EatPickableBehavior	5a9f3779-818b-4848-9b1d-ed676464e607
+EntityTemplate/Bear/WalkAroundBehavior	6f1abd87-eb91-49d9-a7b4-de4de711bba7
+EntityTemplate/Bear/CreatureSounds	870428e6-761c-4119-86a4-7fdc371f4055
+EntityTemplate/Bear/Locomotion	99d3a20d-ce66-47f6-80a7-7c4265fc5762
+EntityTemplate/Bear/FourLeggedModel	b7bde54b-a7db-4b93-ac93-7faddc736fa4
+EntityTemplate/Bear/OnFire	e3c96ba9-c5c4-4e32-8d63-f898a71f7fea
+EntityTemplate/Bear/FeedBehavior	ed19557e-0ef8-4f1b-ae61-1b0fcb0b2b4a
+EntityTemplate/Bear/Miner	fd015f55-328d-4b1b-9c06-4766769c8bd1
+EntityTemplate/Wolf	49a9845c-3810-4092-ba53-df213d10d563
+EntityTemplate/Wolf/HowlBehavior	0a834939-30f3-4e62-a543-906b6ce4c420
+EntityTemplate/Wolf/EatPickableBehavior	2300ed49-1296-47c0-a908-5a2182c450ca
+EntityTemplate/Wolf/Health	52f3fc29-0b2c-4ea8-a9a4-180d1baf83ee
+EntityTemplate/Wolf/Body	642267f3-3576-4687-9f07-0ecc8b96a15e
+EntityTemplate/Wolf/Locomotion	6ef0a6b0-cafa-4c6e-9c24-a5f7aa8fb3ac
+EntityTemplate/Wolf/AvoidFireBehavior	731581ba-e712-4216-abdb-ca54f1d6633c
+EntityTemplate/Wolf/OnFire	78ade436-dd9d-4d60-8f72-03b85b4c879f
+EntityTemplate/Wolf/ChaseBehavior	90d6debe-c122-49ac-9256-ffb4ffc05845
+EntityTemplate/Wolf/Miner	92d9e7b0-47bd-4bb8-a481-156bbb9039a0
+EntityTemplate/Wolf/FourLeggedModel	9aa00947-8978-4b11-8cda-6ceb1199ab75
+EntityTemplate/Wolf/WalkAroundBehavior	b07034d4-ac92-41bb-9309-47d73b13bbd7
+EntityTemplate/Wolf/FeedBehavior	bb605e39-5fb3-4b05-982b-cea029e07959
+EntityTemplate/Wolf/FindPlayerBehavior	c51a8ed2-e37c-47f6-856f-46856bb0f87f
+EntityTemplate/Wolf/AvoidPlayerBehavior	d5ea9ab5-c55d-421d-abcb-c20a9e52c096
+EntityTemplate/Wolf/HerdBehavior	e642607c-816e-4379-8451-6ca05d062e4e
+EntityTemplate/Wolf/CreatureSounds	e8366322-22af-4502-94e9-2864b37ff6d1
+EntityTemplate/Wolf/Loot	f2487a27-a098-4b2b-baa3-1e62ce312017
+EntityTemplate/Wolf/Creature	fc90b61e-b886-4f2c-ac4b-80897db03d40
+EntityTemplate/Player	4be6c1c5-d65d-4537-8a8b-a391969e6dc2
+EntityTemplate/Player/DiggingCracks	041f105b-eed2-40ec-8f30-8c88d60d7f85
+EntityTemplate/Player/CraftingTable	0b234d05-36eb-4902-9571-6a884d707b85
+EntityTemplate/Player/AutoJump	1381f0b2-ac0e-4bf8-bbde-daba5f821303
+EntityTemplate/Player/FirstPersonModel	1448636f-e4c0-44ed-889d-1434ba9d858d
+EntityTemplate/Player/CreativeInventory	233c3180-6478-4eb4-91bc-0f0989510e03
+EntityTemplate/Player/HumanModel	2ab30524-f17b-471e-8946-23061b62a569
+EntityTemplate/Player/AimingSights	4598a5ab-b2d5-4c02-aa5f-adbda64f21f0
+EntityTemplate/Player/Miner	4c2a4169-aecb-48e3-a9ed-a88156f5e304
+EntityTemplate/Player/OnFire	5aef1c90-bb24-4a6a-bebd-04919ca619d8
+EntityTemplate/Player/ScreenOverlays	615c6eab-80ad-4fe7-83a1-e29a92a7be90
+EntityTemplate/Player/VitalStats	6fbe5b56-9107-4c10-bdb8-6b77ccd6e2fd
+EntityTemplate/Player/Health	7d44674f-1ec9-4331-abf6-8e06ea5c6ff0
+EntityTemplate/Player/CreatureSounds	7d4762cc-fbdf-4eb4-b0d3-16e13f0ab656
+EntityTemplate/Player/VrHandsModel	7f8d6371-1525-43d1-89fd-e2f5d2c0219f
+EntityTemplate/Player/Rider	81e81ffe-235d-4596-9950-fc341f669ed5
+EntityTemplate/Player/OuterClothingModel	82c9ee8a-5ca2-4c76-8629-1a38e2ae75c6
+EntityTemplate/Player/FurnitureInventory	8b848d03-65ac-436b-a78a-494bd9c41d16
+EntityTemplate/Player/Player	91a25e4a-47bb-4e2e-b790-69fead86f4ec
+EntityTemplate/Player/Gui	a26abc20-9910-4365-a5eb-652b9486439c
+EntityTemplate/Player/Body	a5705516-97ee-494e-9bc3-398c0d0e2710
+EntityTemplate/Player/Sickness	b28c31da-30b0-4d1d-b47c-732786bc7fb1
+EntityTemplate/Player/Intro	bb81237e-2c8b-4fbc-802c-83c0a51e76b3
+EntityTemplate/Player/Spawn	c12d61a4-cd6c-4d5b-823b-6c557f030ced
+EntityTemplate/Player/Inventory	c636765b-a58e-4169-a643-8306119b22b9
+EntityTemplate/Player/Locomotion	d81c5357-fabb-4c19-8b46-7c493ebd91a0
+EntityTemplate/Player/Flu	dd135063-c7d4-4be5-aa3f-17b854bf2f69
+EntityTemplate/Player/Level	e036796e-e09d-4c18-bfe3-8cc16e24dc5f
+EntityTemplate/Player/Clothing	e2ce8219-5742-406b-8488-55490ae5472a
+EntityTemplate/Player/Sleep	e7b98f0e-317f-4589-8033-ca605f92ee15
+EntityTemplate/Player/Input	f5e5a7c3-b04e-4d95-8db4-2e7574adc4b9
+EntityTemplate/Player/BlockHighlight	f985c94e-37f3-4491-9887-d3c4162f48ac
+EntityTemplate/Player/PickableGathererPlayer	24696c7b-d41f-07c2-b997-29e03d88d973
+EntityTemplate/FlightlessBird	548cf071-2593-45c2-b1c5-623b7c473612
+EntityTemplate/FlightlessBird/StareBehavior	01664144-a8e3-4b08-9f2b-6c037a7a8ee7
+EntityTemplate/FlightlessBird/Health	0ed80253-1baa-492e-874a-3fdcf17dabe1
+EntityTemplate/FlightlessBird/RandomFeedBehavior	212187c5-4c5e-49cb-a45f-a1bac4bce659
+EntityTemplate/FlightlessBird/FlightlessBirdModel	2d39b970-95e3-4119-8743-ae4435e7507d
+EntityTemplate/FlightlessBird/Creature	4118c859-1e01-4267-9661-7bcf38f6d606
+EntityTemplate/FlightlessBird/Locomotion	42673eb1-5887-4cca-9b07-5c2f737da4bd
+EntityTemplate/FlightlessBird/LayEggBehavior	50f5b895-e6d3-42cd-bee7-9a60371e3ae4
+EntityTemplate/FlightlessBird/RunAwayBehavior	75c5c864-4374-45e6-bdbc-25326a6b28a7
+EntityTemplate/FlightlessBird/LookAroundBehavior	791ca818-b329-4280-b62a-7f26d6827bc7
+EntityTemplate/FlightlessBird/WalkAroundBehavior	87cab292-dd81-4171-aaa2-a049ba891a10
+EntityTemplate/FlightlessBird/AutoJump	c98078a5-4d0b-4c72-ab5b-cb08f5b32bbd
+EntityTemplate/Horse	8907cec4-3a39-4d81-953b-82287de4c871
+EntityTemplate/Horse/SteedBehavior	1b569ac1-7ab8-4a39-ad4b-d4ae72ca108a
+EntityTemplate/Horse/Locomotion	24b18bf0-783e-484b-b1a2-c61c96db0032
+EntityTemplate/Horse/Creature	39cf501d-571a-4940-9f6f-9c1eb208300a
+EntityTemplate/Horse/StubbornSteedBehavior	447d5b6b-69a1-4624-a932-b164405d8070
+EntityTemplate/Horse/Health	46f2c432-77af-4b48-b03e-931ec5f320f9
+EntityTemplate/Horse/HerdBehavior	5c066264-d007-430e-9cad-1bccf1dbe7b2
+EntityTemplate/Horse/AutoJump	6b3e9afe-366a-4ddb-b4a5-b2f0ffeb5781
+EntityTemplate/Horse/SummonBehavior	75202de1-ebab-45e3-9486-04a08d4ee341
+EntityTemplate/Horse/OnFire	7552f493-c8b6-47e1-94b1-616f9f89b850
+EntityTemplate/Horse/WalkAroundBehavior	7fbcbcdd-4f1b-4c58-8706-a0c88033a3fd
+EntityTemplate/Horse/FourLeggedModel	83bb81db-a578-44bd-9042-df7a012fbe68
+EntityTemplate/Horse/DumpRiderBehavior	bedc95be-6e94-4ea9-a281-8ebb8d2f69ef
+EntityTemplate/Horse/CreatureSounds	cca1d130-59ff-465a-8dc9-ad9b5558b41a
+EntityTemplate/Horse/Loot	cff515e7-3f7f-441d-a4ec-735534b468ea
+EntityTemplate/Horse/FeedBehavior	d11f7a32-f8ac-42c9-bcbc-049aa3a1b9c9
+EntityTemplate/Horse/Body	d55bdd14-4275-46bc-b0f3-de55406e054d
+EntityTemplate/Horse/Mount	d7695ac3-4c88-4e89-8018-83155cd7bfbc
+EntityTemplate/Horse/Miner	e33a4c5b-3a3c-4399-bc6b-3ca018613f6f
+EntityTemplate/Horse/EatPickableBehavior	fade71a9-240c-4a03-bb28-cdf72b13302d
+EntityTemplate/Alpaca	8e62c6e4-a544-4c09-a3fb-59fd37d5b998
+EntityTemplate/Alpaca/EatPickableBehavior	16b324ee-a0b8-458f-9020-1f38b164c474
+EntityTemplate/Alpaca/OnFire	16db2cd8-c7ea-4f38-8b7b-318f481fdcd7
+EntityTemplate/Alpaca/CreatureSounds	1e887c3e-d26e-43d5-b6fb-4a73185edcf5
+EntityTemplate/Alpaca/Body	2b953f6c-7d3c-4901-8244-cef8a3c6ec88
+EntityTemplate/Alpaca/Creature	2cf38f62-d898-4f93-9da8-451da20cf7d6
+EntityTemplate/Alpaca/Loot	75014821-6d52-462b-aa82-aa0349bdae6b
+EntityTemplate/Alpaca/Miner	7aee0a2f-2930-4fc2-a0d3-559f2f20e16d
+EntityTemplate/Alpaca/HerdBehavior	a619978f-f714-4053-ba8e-c64b3e653f7f
+EntityTemplate/Alpaca/FeedBehavior	a780e516-4f29-491e-9291-216fcdad3e8a
+EntityTemplate/Alpaca/WalkAroundBehavior	b848598b-4465-4625-a10f-f533b703347f
+EntityTemplate/Alpaca/FourLeggedModel	ebf7dfb5-7687-4a3e-b5bc-14f0eaac1b16
+EntityTemplate/Alpaca/Locomotion	f1b8db34-b97a-4eb3-b646-3f5796d2d1d3
+EntityTemplate/Alpaca/Health	fec4bd9d-e6d3-4cf1-a578-26b35ff28a23
+EntityTemplate/Ray	b36fa363-d4d4-4287-a3f3-744a813f6bb5
+EntityTemplate/Ray/SwimAroundBehavior	06ad13d2-4723-424e-9888-4da8ec69117d
+EntityTemplate/Ray/Miner	51158add-b19d-4238-8b11-6240d3c292d9
+EntityTemplate/Ray/FishModel	635c6c05-29f4-47a2-a569-13e386a722c7
+EntityTemplate/Ray/DigInMudBehavior	6a34744e-8798-4801-a0f7-8343f0f10850
+EntityTemplate/Ray/Loot	993c1461-10a9-47c2-8bda-33a0ea68f3e8
+EntityTemplate/Ray/Locomotion	cf696319-bae1-449a-8cb9-236b432cef0d
+EntityTemplate/Ray/Creature	f657bb3b-67a9-488e-97ae-e9022e94b59b
+EntityTemplate/Ray/Body	f6d77bf0-b2b7-4a4c-b7fc-210659a92c71
+EntityTemplate/Ray/Health	fa5b62b8-412c-4bf9-9382-b40848428758
+EntityTemplate/Creature	bc5be211-c1f8-4e50-9ffb-4fde625d2692
+EntityTemplate/Creature/Spawn	72a78c8a-3d0f-4b4e-beec-738724994e50
+EntityTemplate/Creature/CreatureSounds	84d9a622-94a6-401d-8739-a7460c3121cc
+EntityTemplate/Creature/Creature	8d32e39a-59c3-465c-ac4c-e43116471a51
+EntityTemplate/Creature/Body	b4fb535a-f97a-49b1-af68-9bbb0ff371a2
+EntityTemplate/Creature/Locomotion	b58b7742-cbee-4338-b9ec-5635f75b0072
+EntityTemplate/Creature/Health	c633da41-b5c4-42a7-a857-850107c3d348
+EntityTemplate/Creature/OnFire	d314318c-9d00-42b9-b23e-f2e1a70d5375
+EntityTemplate/Creature/Factors	bbe0bf82-a472-2876-7a66-fad1d6d70467
+EntityTemplate/Cetacean	c68b9c49-aeb4-4fe2-ba8f-c166b3d19158
+EntityTemplate/Cetacean/SwimAwayBehavior	19c9eac7-786f-4dec-b506-8dd5878f4afc
+EntityTemplate/Cetacean/Creature	1c8d17f0-3359-4ad3-b60b-6ccedc3ca230
+EntityTemplate/Cetacean/StareBehavior	2f2e728f-32fb-4faa-a712-4631d1b68125
+EntityTemplate/Cetacean/CetaceanBreatheBehavior	6ca9b34b-af37-4106-ad69-89a576961397
+EntityTemplate/Cetacean/Health	700ec760-afc3-49ad-b594-8bf3346f6e62
+EntityTemplate/Cetacean/FishModel	7809bc9e-f372-4c66-8337-65b7c9907d85
+EntityTemplate/Cetacean/Body	817fbc87-53e2-4bc2-b015-1f9032e2b3c6
+EntityTemplate/Cetacean/Locomotion	912bc41b-6cf6-4f55-9afa-a742e7b03468
+EntityTemplate/LandAnimal	e4275171-a39f-413f-8888-4c472868364d
+EntityTemplate/LandAnimal/StareBehavior	219d7344-44a2-4f93-8694-48de1fce7503
+EntityTemplate/LandAnimal/MoveAwayBehavior	490c8f99-65d8-4fe0-9a1c-f0539fc9594d
+EntityTemplate/LandAnimal/Locomotion	65784817-46af-4704-bdd1-1e7c67b3fa2f
+EntityTemplate/LandAnimal/AutoJump	820f6259-554d-434d-bc8c-4bf012470537
+EntityTemplate/LandAnimal/LookAroundBehavior	91e919a3-f4c2-44f3-9d25-7da4ab46c3ca
+EntityTemplate/LandAnimal/RunAwayBehavior	d6c2a5bc-4218-4a3a-8b3e-96901b5194db
+EntityTemplate/Shark	f5333076-a57d-4864-a30e-19072248224f
+EntityTemplate/Shark/Creature	1b91de66-7522-4fb4-80b5-65ceb343638c
+EntityTemplate/Shark/EatPickableBehavior	2d6c7c18-cb4e-4d25-a296-4468fa1a509d
+EntityTemplate/Shark/ChaseBehavior	3832a2db-34dc-4cb8-b5f6-d51539efeaf2
+EntityTemplate/Shark/SwimAroundBehavior	5088a6a4-229e-4180-9e3a-cbe2d1b50800
+EntityTemplate/Shark/Body	b1e4bfb4-c900-406b-a32d-80035890be30
+EntityTemplate/Fish	fd4a36cf-ede3-4f5b-85c1-f5f3151d0051
+EntityTemplate/Fish/SwimAwayBehavior	28691079-07ac-45b8-8316-ccc8cc889ca8
+EntityTemplate/Fish/Health	3e65fe53-397a-4987-8812-7f1e40c0da26
+EntityTemplate/Fish/Body	4873ee9d-dc5d-4fb0-b83b-c21ff36aef53
+EntityTemplate/Fish/StareBehavior	55ae7653-2b69-4d56-9916-997791fc3750
+EntityTemplate/Fish/FishOutOfWaterBehavior	7263aee0-b6ed-49c0-ab60-286a3c7080ba
+EntityTemplate/Fish/FishModel	ab810d34-ae93-43ce-ac3c-bc3ef31edf9f
+EntityTemplate/Fish/Locomotion	becf91fb-a8bb-459f-bd6d-1dd2c3b5d8a5
+Folder/Entities/Creatures/Animals	66a49cbb-cb12-4479-9b40-fbadd9db3425
+EntityTemplate/Horse_White	01a02915-1fbc-45dc-801e-7bd15c75b9b9
+EntityTemplate/Horse_White/Creature	16ce1cf4-24ec-4f73-bded-60df346a83df
+EntityTemplate/Horse_White/FourLeggedModel	81aa0e0b-82d0-4c1b-8407-af750a7304c9
+EntityTemplate/Bear_Brown	0f54d16e-a877-48ac-aedc-9c0d0e1be36d
+EntityTemplate/Bear_Brown/FourLeggedModel	15f198d9-8904-4808-93a0-7e833bc3a4c1
+EntityTemplate/Bear_Brown/Creature	758decc8-bc02-4444-9965-e4d87ca0f9cf
+EntityTemplate/Bear_Brown/ChaseBehavior	89e7ca08-e1b2-45af-9bc2-54600321a475
+EntityTemplate/Horse_Chestnut	11387979-378c-402f-aff7-31549765f65f
+EntityTemplate/Horse_Chestnut/Creature	0b18f2dd-f25e-4da6-b9b4-651b167b4e10
+EntityTemplate/Horse_Chestnut/FourLeggedModel	342a36dc-33b3-4c55-8479-f4b957103e1b
+EntityTemplate/Bass_Freshwater	12fedcd9-4a0f-41ee-81f5-07b4f449889e
+EntityTemplate/Bass_Freshwater/Locomotion	02075ddc-1ca8-4ffd-b771-c6ecefa515cc
+EntityTemplate/Bass_Freshwater/Health	1f6409ef-847d-464a-b85c-47b42995779e
+EntityTemplate/Bass_Freshwater/Body	40f44fcf-bb4c-4485-a4b4-15e8cfa88572
+EntityTemplate/Bass_Freshwater/EatPickableBehavior	44eb06bc-84d1-4c29-8974-00fac99fa666
+EntityTemplate/Bass_Freshwater/Creature	92171cd8-ab05-4c9d-b7c4-f5c857ba1163
+EntityTemplate/Bass_Freshwater/Miner	9a565a1e-6691-43f7-814c-25484c1780cd
+EntityTemplate/Bass_Freshwater/FishModel	9cbcfd39-1595-472a-ba1a-46db840ae6a6
+EntityTemplate/Bass_Freshwater/SwimAroundBehavior	9e4ecb1e-92f3-4573-8b07-fde465af4f73
+EntityTemplate/Bass_Freshwater/StareBehavior	ca247279-1261-4db1-9935-0479bca01f49
+EntityTemplate/Bass_Freshwater/Loot	db60c383-6b62-45cc-b77d-b1eef153e675
+EntityTemplate/Cow_Black	16cc06c8-2f23-45c6-ad97-c3eeeb457e03
+EntityTemplate/Cow_Black/ChaseBehavior	2400f87d-34d6-4f42-8e7d-46969ae46d04
+EntityTemplate/Cow_Black/Udder	272b9a2d-4241-4e33-acb8-0a7f482a568f
+EntityTemplate/Cow_Black/Creature	b57e7c0e-f1fa-40e2-81bc-3ed439e68a9f
+EntityTemplate/Cow_Black/HerdBehavior	bb365437-53b8-4f7c-918b-1bf75d80a304
+EntityTemplate/Cow_Black/FourLeggedModel	fe9d9694-cd30-4d83-8f41-c37af88d8927
+EntityTemplate/Horse_Bay_Saddled	185e0251-199c-4f35-a8a1-6c740cd84deb
+EntityTemplate/Horse_Bay_Saddled/Loot	3ac25b4e-3c50-4710-ac81-0332b9f95cc2
+EntityTemplate/Horse_Bay_Saddled/SummonBehavior	6dbf91ff-7cb4-4c92-a858-9ce404572fd2
+EntityTemplate/Horse_Bay_Saddled/FourLeggedModel	d03017e5-42cc-49e0-8888-c3d9ee34c12f
+EntityTemplate/Horse_Bay_Saddled/HerdBehavior	f1d45414-f890-4eb1-ba74-2e039761648d
+EntityTemplate/Donkey_Saddled	1fb86c83-ec28-420f-aa95-98c83951e3b4
+EntityTemplate/Donkey_Saddled/StubbornSteedBehavior	33fb144e-3088-4fcf-8b65-84322f9192b4
+EntityTemplate/Donkey_Saddled/FourLeggedModel	67e00f4b-7739-48fa-acaa-23ceff9f9c8d
+EntityTemplate/Donkey_Saddled/SummonBehavior	993ad613-7212-4277-a62b-9c4a271008de
+EntityTemplate/Donkey_Saddled/Loot	ee8ae41d-908c-4057-80b1-a0d1e993f094
+EntityTemplate/Beluga	2260c463-4dfd-4395-aa25-28ba876ed391
+EntityTemplate/Beluga/HerdBehavior	0bb07b4c-c52e-4bcc-bcb1-5f5596a359c1
+EntityTemplate/Beluga/Miner	0d9549b4-2bcd-4551-bb41-93dccff0cd3a
+EntityTemplate/Beluga/Locomotion	1c921919-809d-47d3-9bf8-12c4861fe251
+EntityTemplate/Beluga/EatPickableBehavior	3c05dee8-1cba-4b91-b0b9-aa972657ba6d
+EntityTemplate/Beluga/FishModel	6d6b0aba-39db-43be-8845-9f556ad35c37
+EntityTemplate/Beluga/Body	95e26911-c75a-437c-bd89-271f278f9cff
+EntityTemplate/Beluga/SwimAroundBehavior	a50c856f-48ed-47eb-b362-e3d256acf7dd
+EntityTemplate/Beluga/Creature	d38e286b-bd11-475d-bfed-eccefb0f3b44
+EntityTemplate/Beluga/ChaseBehavior	de1dd2f2-ceb3-4f37-b704-fa799d26fc6d
+EntityTemplate/Beluga/Health	f67bbea3-7b87-42d2-bc51-57a6038d1794
+EntityTemplate/Beluga/Loot	f7fb2077-d558-44e1-8c47-3bfa6c24fda4
+EntityTemplate/Ostrich	28f03854-b0d9-4d5f-a345-a7b386a9b901
+EntityTemplate/Ostrich/OnFire	19e6cf40-dc43-460c-a7cb-260788b0c092
+EntityTemplate/Ostrich/Body	1c263fbe-c0bf-4852-a518-68997b265270
+EntityTemplate/Ostrich/EatPickableBehavior	5b9fc5ce-ddff-4b84-8edc-6ccca2b8ab81
+EntityTemplate/Ostrich/Loot	759a0405-3b15-4ebc-a832-6b55a1996044
+EntityTemplate/Ostrich/AvoidPlayerBehavior	7fd8fce3-c990-4e49-b9b3-7aaba1be8915
+EntityTemplate/Ostrich/Creature	884f4f6d-48f3-4803-a27a-70e49eeb605d
+EntityTemplate/Ostrich/Locomotion	9e236c08-896b-48ef-bede-999430e97011
+EntityTemplate/Ostrich/CreatureSounds	9e5d951b-8f66-47fc-8033-177e0d146f1a
+EntityTemplate/Ostrich/CattleDriveBehavior	de4ac88a-3156-4d46-bcf0-38641d986cfb
+EntityTemplate/Ostrich/FlightlessBirdModel	deeff7b9-064b-4b57-9eaa-79f728861c01
+EntityTemplate/Ostrich/Health	e4aa1523-3bc0-40ed-98f6-c8b8c76bda9d
+EntityTemplate/Ostrich/HerdBehavior	f090e67e-9917-4d66-b04a-2b0ed23cb253
+EntityTemplate/Horse_Chestnut_Saddled	303f8a3d-08bc-422e-af16-957f2a4c56b9
+EntityTemplate/Horse_Chestnut_Saddled/FourLeggedModel	5f44a7ac-0a57-4973-a3c3-ecdd64ae2aa5
+EntityTemplate/Horse_Chestnut_Saddled/SummonBehavior	8c5ff6e6-eb07-42b8-86dd-4e0a48e9a430
+EntityTemplate/Horse_Chestnut_Saddled/HerdBehavior	ae19c3fe-ce98-413c-8a3c-89db6a9ad861
+EntityTemplate/Horse_Chestnut_Saddled/Loot	dda09872-f397-42f7-818d-a5a2a49d7718
+EntityTemplate/Horse_Palomino	35c74e15-469a-4520-99ca-bf1cbcc33046
+EntityTemplate/Horse_Palomino/StubbornSteedBehavior	0083fc1e-e7ab-4559-b6b5-b0eb58670468
+EntityTemplate/Horse_Palomino/Creature	57e76f43-4be6-4998-aae3-a209666fbb69
+EntityTemplate/Horse_Palomino/FourLeggedModel	e7494ddb-24d3-40a6-b547-40649e8e32bc
+EntityTemplate/Leopard	368d6525-a6df-4232-9c78-6737aa52dcab
+EntityTemplate/Leopard/Health	14dd26b9-d9f9-40ec-9e2b-2c8a738ec3e5
+EntityTemplate/Leopard/FindPlayerBehavior	18038f24-27a5-467e-8268-36cc83b092a6
+EntityTemplate/Leopard/Loot	2668454f-14aa-48ca-a086-d1ef13afd5b6
+EntityTemplate/Leopard/Creature	2c1c39c1-86e3-4d5e-864c-a43fc996faa4
+EntityTemplate/Leopard/ChaseBehavior	46ced06f-1818-4622-b1cc-8021eed7c257
+EntityTemplate/Leopard/FeedBehavior	766121be-3839-4d78-833f-6e627fa3e5d3
+EntityTemplate/Leopard/CreatureSounds	76e4d18b-1921-4f7e-96b3-cee55a7fde72
+EntityTemplate/Leopard/AvoidPlayerBehavior	77c64001-7ae2-4546-8654-9f5ba9a6b6bd
+EntityTemplate/Leopard/OnFire	7ca04670-1f1c-4d4d-8741-72a943644ea3
+EntityTemplate/Leopard/Miner	7da548f4-7942-4aa8-9f58-b790dd223bfe
+EntityTemplate/Leopard/FourLeggedModel	8054b151-5da5-4853-b4bd-4cfcd5a11494
+EntityTemplate/Leopard/WalkAroundBehavior	9356da42-39dc-4355-9b30-73a6aab2ec7c
+EntityTemplate/Leopard/Locomotion	aaea13f4-1320-4313-bee6-7b2a9fab8782
+EntityTemplate/Leopard/Body	cab8f880-084e-4ffd-a23a-8e176a0a3135
+EntityTemplate/Leopard/EatPickableBehavior	eb925d9b-f137-493e-9b72-6b78d8da3347
+EntityTemplate/Leopard/AvoidFireBehavior	f1e461a2-6b98-429b-b013-2cfadace9f13
+EntityTemplate/Gnu	370d9585-5d51-42b0-8ced-ff5f7a91e3f8
+EntityTemplate/Gnu/HerdBehavior	017196e7-094f-46ef-ab75-78660b9b9d73
+EntityTemplate/Gnu/Creature	3d6c49a0-6efd-4951-a22e-5fa6126a9115
+EntityTemplate/Gnu/CreatureSounds	3ea99776-0a5a-49d0-a4e8-1c6e5c0e3d67
+EntityTemplate/Gnu/Loot	462a6f81-dc4f-46a8-aeef-c373783fee15
+EntityTemplate/Gnu/FeedBehavior	5ecec0b2-fa69-452a-a537-d637cc9c5558
+EntityTemplate/Gnu/FourLeggedModel	767c6d15-f467-4f0b-ba04-18dfe89c5212
+EntityTemplate/Gnu/Health	7b3d6231-46d1-4007-a757-f9b220ac96ab
+EntityTemplate/Gnu/EatPickableBehavior	93b5584a-1671-46a1-b3a1-f615f03846c7
+EntityTemplate/Gnu/ChaseBehavior	9e9a672c-6d14-4f38-9e02-025b95b20c32
+EntityTemplate/Gnu/Miner	a42c654e-40ce-4519-9023-65e2c55eaf9a
+EntityTemplate/Gnu/Body	bc173581-1371-4ff8-a7f0-5b03e230d310
+EntityTemplate/Gnu/Locomotion	c901b0b5-094c-407a-98db-a780a9cd779c
+EntityTemplate/Gnu/OnFire	d1d75f81-3ccf-49dc-bb8b-e81dce0c1451
+EntityTemplate/Gnu/AvoidPlayerBehavior	d82a3fa5-055c-4d4e-8772-83beb012204e
+EntityTemplate/Gnu/WalkAroundBehavior	ea876e1b-bdf9-40b1-9ec8-a05093ef77ff
+EntityTemplate/Wolf_Gray	3cec3729-3807-427c-82e1-07dda02a89ba
+EntityTemplate/Wolf_Gray/Creature	249d70d3-5c4f-4063-a660-04955ac089e9
+EntityTemplate/Wolf_Gray/ChaseBehavior	2dfdcde0-9276-4076-a531-48a9fa434f7b
+EntityTemplate/Wolf_Gray/FourLeggedModel	8d91e5d4-c7b9-4a11-a53f-3223852fe350
+EntityTemplate/Wolf_Gray/Shapeshifter	a8f1f8e0-0cce-4a64-a2d6-b6dee2e83ea0
+EntityTemplate/Wolf_Gray/HerdBehavior	b50d7d4d-79d3-4227-8d55-9c6a690e34bc
+EntityTemplate/Camel_Saddled	3cfbb40d-b60f-4026-a2c9-d8f6ce5d3fe0
+EntityTemplate/Camel_Saddled/Loot	729c0c5a-a78d-436f-86f3-c32a014adac7
+EntityTemplate/Camel_Saddled/HerdBehavior	747bac1d-613d-4e31-9d24-96d504d2f565
+EntityTemplate/Camel_Saddled/FourLeggedModel	91fa08b5-00bb-4660-8bbc-ee8d8c01fc07
+EntityTemplate/Camel_Saddled/ChaseBehavior	ceacdd33-d8bd-4c08-a108-d7377b2f48ea
+EntityTemplate/Camel_Saddled/SummonBehavior	dba5f81a-6ab9-43a2-9f04-832feed3bc8f
+EntityTemplate/Rhino	4d02fd7e-3054-4121-b2a5-787db985df5f
+EntityTemplate/Rhino/WalkAroundBehavior	001e8c4f-41fb-4d72-bd95-82a802ab8ff4
+EntityTemplate/Rhino/FourLeggedModel	0fe9412b-1584-490c-a537-cc6b359b90a2
+EntityTemplate/Rhino/Health	0ff4fb07-2768-418e-bfac-b5aa6b8788e3
+EntityTemplate/Rhino/Loot	2b5f9b82-f7b2-4c8f-90f0-181a87e1e8c8
+EntityTemplate/Rhino/EatPickableBehavior	4927524e-fc1d-4e7c-9546-94e88dad3606
+EntityTemplate/Rhino/Locomotion	7e177c34-08a4-419f-a5ba-475d50278104
+EntityTemplate/Rhino/CreatureSounds	8940a010-4270-4fde-ba7d-857e60bc6e85
+EntityTemplate/Rhino/Creature	927bd3c8-c727-4cba-b8e8-6f228857531b
+EntityTemplate/Rhino/HerdBehavior	a3b39c80-c892-4174-b7ed-2b80f888a471
+EntityTemplate/Rhino/Body	aed62b9f-7c1f-44d2-8764-993d6fbf871c
+EntityTemplate/Rhino/FeedBehavior	b278d1c4-c127-4514-8c07-cd085e8933f6
+EntityTemplate/Rhino/OnFire	d74484e9-09fc-45fc-b40e-e27e96e845d2
+EntityTemplate/Rhino/Miner	e7c0cf13-2c39-43cd-aac9-5e5733be30c7
+EntityTemplate/Rhino/ChaseBehavior	fb3635b3-b702-497b-953a-207972dd2fe6
+EntityTemplate/Reindeer	4e0b98d5-4986-49f8-a627-ab63e9097a89
+EntityTemplate/Reindeer/CreatureSounds	34356507-f9e3-497e-ab22-7dd1acb3aea0
+EntityTemplate/Reindeer/WalkAroundBehavior	39560209-e143-4f8a-bda0-e3db58de1ee7
+EntityTemplate/Reindeer/Locomotion	3fb70eaa-61f6-49c5-b530-c03a8898866a
+EntityTemplate/Reindeer/HerdBehavior	4ec7a260-5ee0-4751-885c-f8d5ca21b2d5
+EntityTemplate/Reindeer/EatPickableBehavior	51de2f3f-eec0-44c8-aa0d-659e49ab25fa
+EntityTemplate/Reindeer/OnFire	706ec99e-5587-472b-a2c1-0797773efdc7
+EntityTemplate/Reindeer/Body	8235611f-3891-430c-a180-cdad7c05d21e
+EntityTemplate/Reindeer/AvoidPlayerBehavior	872b1a5b-1aa9-4300-8f06-01adf798bbcb
+EntityTemplate/Reindeer/Creature	9a5e9ebc-caa5-42bc-95e8-c1ec4c9492f9
+EntityTemplate/Reindeer/Loot	a45417ad-5de0-41d2-a712-746b07426daa
+EntityTemplate/Reindeer/FourLeggedModel	e1140d7a-acbf-403b-a56f-166fc036130b
+EntityTemplate/Reindeer/Health	e6618ad7-dba7-4cfa-8be2-3a276da5630d
+EntityTemplate/Reindeer/Miner	f1bc3181-a847-4ff5-acac-1b1a44d994f6
+EntityTemplate/Reindeer/FeedBehavior	fdf9b6c4-acfb-44f7-84fd-5697179ffe03
+EntityTemplate/Barracuda	5ff90ec7-5f83-4e23-aa20-4d4dfd5fdf74
+EntityTemplate/Barracuda/SwimAroundBehavior	4893b7b4-64db-49f7-bf5b-4b19d8db7422
+EntityTemplate/Barracuda/Miner	5b987ac6-a60e-4c75-b56f-53a883f30a5a
+EntityTemplate/Barracuda/EatPickableBehavior	6f7b3670-8a08-4d6c-a45e-2d7370736a05
+EntityTemplate/Barracuda/FishModel	86b02d6f-47b3-47dc-ae5c-a6fc7beb7332
+EntityTemplate/Barracuda/ChaseBehavior	9469022b-97f0-42eb-a52f-2135e1513d68
+EntityTemplate/Barracuda/Health	98badc5d-3ed6-48ea-a61e-bc159ee745a4
+EntityTemplate/Barracuda/Creature	ae3b4eb5-62b7-45e7-9834-c032f9382d0f
+EntityTemplate/Barracuda/Loot	ba53dfa1-d965-44fa-863c-05dee6c3f29d
+EntityTemplate/Barracuda/Locomotion	be53d79c-2c29-4d02-816b-12de6dbf3831
+EntityTemplate/Barracuda/StareBehavior	e5cd24e5-5470-40b6-b45c-1719f61c1c41
+EntityTemplate/Barracuda/Body	e6111a9d-f6f9-4a96-928a-c7bb53dfb3d1
+EntityTemplate/Raven	60dc514b-2b8e-40a7-9bc3-09bb1efe0732
+EntityTemplate/Raven/OnFire	4ab421af-36f3-4d26-b238-60206381f954
+EntityTemplate/Raven/Body	4c9114a6-c202-40f3-97e1-1cb6fa865d4c
+EntityTemplate/Raven/Loot	69e27329-49da-4f8c-a583-9ed36ecaafd3
+EntityTemplate/Raven/Health	8b6d90dd-a310-4fa8-b569-8c4ffc2dd43d
+EntityTemplate/Raven/BirdModel	b0d3b826-687c-4865-9521-9d6eb71bbae4
+EntityTemplate/Raven/Creature	d96936ce-c135-4df2-a39a-cf076aba2d1e
+EntityTemplate/Raven/Locomotion	dd9b62f4-206b-457f-a131-09a381136e37
+EntityTemplate/Raven/CreatureSounds	fdfe680d-3733-4d44-bd51-ae4ecb62a687
+EntityTemplate/Camel	621a317e-478a-4623-9b47-6137dae37de9
+EntityTemplate/Camel/Creature	039dd02a-179e-4162-a6a9-0d283bda9b23
+EntityTemplate/Camel/ChaseBehavior	134c5d60-fe0d-4368-bd5e-6a5cf49db288
+EntityTemplate/Camel/Health	155e0d70-b093-454d-a6a1-1446dadb2839
+EntityTemplate/Camel/OnFire	1852818b-425c-4821-97b4-6b0b35579340
+EntityTemplate/Camel/Locomotion	4df1e4f1-5d03-445c-8366-0048d15afe5a
+EntityTemplate/Camel/Loot	5a38f19e-f9b2-4557-bbee-ec9964001c23
+EntityTemplate/Camel/Mount	5bb7e670-9f90-4cdb-8adf-5c54d7470c54
+EntityTemplate/Camel/FourLeggedModel	75733577-57cd-49a2-8dbe-72c1e3bc3e44
+EntityTemplate/Camel/EatPickableBehavior	794d2d28-a2a0-4908-aef6-2f33cae35b20
+EntityTemplate/Camel/AvoidPlayerBehavior	811c064a-36f8-4c96-86c7-988136a0f07c
+EntityTemplate/Camel/CattleDriveBehavior	842a8a63-e165-4680-a398-a0d27dbc5e3f
+EntityTemplate/Camel/FeedBehavior	9b861c3a-f0a1-4374-88d6-6ddd5d4e0d03
+EntityTemplate/Camel/SummonBehavior	9e3e7372-82c5-45dd-a867-61ef5dea2738
+EntityTemplate/Camel/Miner	a0c5ccf9-46c9-40b8-876c-19a7f623d96c
+EntityTemplate/Camel/WalkAroundBehavior	b91054e3-2b19-475f-bb7b-d8da36ed6470
+EntityTemplate/Camel/SteedBehavior	ba54bd76-55bb-4937-81cd-02101a0de10c
+EntityTemplate/Camel/DumpRiderBehavior	bf35da82-c7d2-48de-ab39-533dc9a81895
+EntityTemplate/Camel/StubbornSteedBehavior	d12f89e6-fb66-4464-aec9-0a79563cc3ae
+EntityTemplate/Camel/Body	d4a57135-c28c-415e-a15c-bc10732d17ed
+EntityTemplate/Camel/HerdBehavior	d4d70efe-ea77-4f53-9a1b-05e338adf945
+EntityTemplate/Camel/CreatureSounds	f7e72396-6e2d-4fa5-8a28-dc5584f73805
+EntityTemplate/Werewolf	6a4c3ee2-bb65-4d45-9b91-e1ec3dc3e865
+EntityTemplate/Werewolf/Creature	0d24a011-7626-40c4-927a-84be91eaf94d
+EntityTemplate/Werewolf/Body	1692001a-4234-464a-9872-2c07d2de5811
+EntityTemplate/Werewolf/WalkAroundBehavior	1ca6e271-5dad-487a-a300-efc48bba45ef
+EntityTemplate/Werewolf/CreatureSounds	1d11ab82-f4ef-4486-a725-72763544e7ef
+EntityTemplate/Werewolf/Loot	242f3f0b-df6a-4414-9b61-18e1a251e370
+EntityTemplate/Werewolf/StareBehavior	2a3c054f-c08a-407e-acf6-5e5dd2788436
+EntityTemplate/Werewolf/GlowingEyes	5540f65a-5495-4be1-afa2-c202c549af83
+EntityTemplate/Werewolf/HowlBehavior	642f5fda-0d0c-4428-869d-378399f40746
+EntityTemplate/Werewolf/Health	73d93794-a123-4a8d-b732-eef6c3ccd0f9
+EntityTemplate/Werewolf/HumanModel	9ca7c9d5-6b1e-47c9-a0c4-21ea752301c6
+EntityTemplate/Werewolf/Miner	d47bf6eb-6d75-4b9f-9e37-5a97dc15d8fd
+EntityTemplate/Werewolf/ChaseBehavior	d71acd48-f5d5-4b5e-8baf-9a4a1db39841
+EntityTemplate/Werewolf/AutoJump	d8b4e649-ddfd-488a-8b3f-5c3c058b8023
+EntityTemplate/Werewolf/Locomotion	e34aa1f9-9046-4d41-8d71-82a9c9a07e90
+EntityTemplate/Werewolf/FindPlayerBehavior	e497cc8a-c35b-4ce3-9da8-501bb826009d
+EntityTemplate/Werewolf/Shapeshifter	ee661a93-cbb5-4889-9cd3-b9cfbe4f2d4e
+EntityTemplate/Tiger_White	6effc493-b96a-4168-8855-9f3dd2f1af85
+EntityTemplate/Tiger_White/Creature	697ff355-a387-4df0-a741-78b9f96c80af
+EntityTemplate/Tiger_White/FourLeggedModel	94411cf9-5b67-4a26-b83c-f06638fae786
+EntityTemplate/Tiger_White/Loot	e64b955f-9c7a-4336-a483-f4f15c1e0606
+EntityTemplate/Tiger_White/ChaseBehavior	f9a39b09-f82d-4c78-ab96-215769f9cf71
+EntityTemplate/Sparrow	724fa0ab-366d-4917-9202-251f914ebc32
+EntityTemplate/Sparrow/Loot	1b309975-b9b7-4715-ac51-ba14941e2bab
+EntityTemplate/Sparrow/Health	49c79f0f-ff48-4320-a624-cb833ab38383
+EntityTemplate/Sparrow/CreatureSounds	5205686a-48de-4ef0-9f28-6451f1b6a654
+EntityTemplate/Sparrow/OnFire	696d5314-9668-4aa5-b297-c66cfe690296
+EntityTemplate/Sparrow/Locomotion	6b5b82f7-f548-4c56-b6ca-8a3f7d3bde2d
+EntityTemplate/Sparrow/BirdModel	6f6e3ed5-72fa-4e43-bcc4-36b4b8e53c47
+EntityTemplate/Sparrow/Creature	85df988b-62cf-46ef-b989-156432ccca59
+EntityTemplate/Sparrow/HerdBehavior	a92160c2-0254-43b3-a54a-e918a2e99b3c
+EntityTemplate/Sparrow/Body	e18025b3-40cb-4f25-9918-5ecd42893e08
+EntityTemplate/Alpaca_Shorn	7312aae3-382e-48a0-9cc2-a2bba6cec846
+EntityTemplate/Alpaca_Shorn/FourLeggedModel	0f95edc3-500b-4d5f-8acb-a22f0421ea02
+EntityTemplate/Alpaca_Shorn/HerdBehavior	af94be60-26f0-4e95-b3b5-52765691fd2c
+EntityTemplate/Bull_Brown	76555391-1202-4c5a-a34f-1d7acdfc370c
+EntityTemplate/Bull_Brown/HerdBehavior	6e2f2401-3db9-4468-9947-a260817afa3c
+EntityTemplate/Bull_Brown/FourLeggedModel	9e9da765-79eb-4ac2-94ce-cb155ae90ab6
+EntityTemplate/Bull_Brown/Creature	c862f85c-12b6-471e-ab6b-4037285fdaf8
+EntityTemplate/Orca	78605a8d-e335-49b4-867d-5b4555e02fd4
+EntityTemplate/Orca/Loot	02d94972-f761-442c-88c7-04c3d75d16be
+EntityTemplate/Orca/EatPickableBehavior	06e2a50c-c76c-4594-8a01-8fc6aa6fad9e
+EntityTemplate/Orca/Creature	363fce18-7459-473b-85a1-8652f93bfa46
+EntityTemplate/Orca/FishModel	387b8762-cf5d-4760-aa8a-7fe8dbfeea2b
+EntityTemplate/Orca/Body	460a9ec3-8a58-485b-a2d8-9fe154b3b0a3
+EntityTemplate/Orca/Miner	4b8ff158-034b-465c-a8eb-304ae608a1b3
+EntityTemplate/Orca/SwimAroundBehavior	4b9d78a1-d389-4ac7-9b7d-f6259ee11e3f
+EntityTemplate/Orca/ChaseBehavior	5ee0ec91-91a7-4e4d-9745-63087773e290
+EntityTemplate/Orca/HerdBehavior	af5c62e7-7563-487a-b2ee-ea0942692494
+EntityTemplate/Orca/Locomotion	c22190d2-1ef5-4745-8c00-fb25471e32ec
+EntityTemplate/Orca/Health	f86f9ee7-3097-4723-8b50-3a31c75b9828
+EntityTemplate/Duck	7c04f9ec-a7c0-4a56-bd86-c0cfdecf7d94
+EntityTemplate/Duck/BirdModel	019185fc-e97f-41e3-bf67-eb6b13a2ef2f
+EntityTemplate/Duck/CreatureSounds	0fea1ab9-04da-4c6b-8f3e-4f8b8a259b79
+EntityTemplate/Duck/Body	13efbe71-92f3-42bf-aaa8-ad7bf919308f
+EntityTemplate/Duck/Locomotion	208143a5-2f41-46a6-b03b-bce177481181
+EntityTemplate/Duck/Health	337f71de-c9bc-411a-ad4c-27d9c52d2c3b
+EntityTemplate/Duck/Creature	50e304c8-5f8d-489d-bfaa-51582c8f0371
+EntityTemplate/Duck/OnFire	52cc3eab-5135-4955-8adb-f0ce22dbdec5
+EntityTemplate/Duck/HerdBehavior	55460b84-12b4-45e4-9d89-598c7891288c
+EntityTemplate/Duck/Loot	dcf6a403-1d10-40d0-84a5-bc23c78b32b6
+EntityTemplate/Giraffe	7f07b877-5404-40ec-813f-03899189d1ae
+EntityTemplate/Giraffe/Loot	060633ea-6470-4c93-badb-288d3c1ef825
+EntityTemplate/Giraffe/CreatureSounds	0aac4609-b49a-44a1-9c8e-35776d62b200
+EntityTemplate/Giraffe/Locomotion	186d975a-6197-4eae-abd8-089aae701c61
+EntityTemplate/Giraffe/Creature	3308b3b7-352d-43d4-83ce-f85510ab2a5d
+EntityTemplate/Giraffe/WalkAroundBehavior	34bee8d0-7d15-4e10-ba55-dc82842ec96f
+EntityTemplate/Giraffe/ChaseBehavior	5089a5e3-f3df-4d8b-84f8-d14a66f5d154
+EntityTemplate/Giraffe/Miner	5395842c-f31c-447d-96f2-1febda3d5446
+EntityTemplate/Giraffe/EatPickableBehavior	7cc9abf9-4f01-469b-89e5-8936a41ae97e
+EntityTemplate/Giraffe/Health	7d3a3086-95c6-40e5-a3ca-2bb1a70a33f3
+EntityTemplate/Giraffe/Body	7decf2b6-e8d1-4144-8c81-f68881da9304
+EntityTemplate/Giraffe/FeedBehavior	98858fe4-ad33-4e76-a87a-c874606aa8bc
+EntityTemplate/Giraffe/HerdBehavior	cfd56a74-9f2f-4537-907a-af5661354c42
+EntityTemplate/Giraffe/FourLeggedModel	d6e4c51a-ad69-459c-b631-a6d84bcb7d3f
+EntityTemplate/Giraffe/OnFire	db056566-972b-427a-8225-ce9086c2be4c
+EntityTemplate/Giraffe/AvoidPlayerBehavior	e51e81b3-2fa2-40a3-94c9-dec6c74060d3
+EntityTemplate/Shark_Bull	8096e529-aa57-40c5-a47a-49f74c87cdbf
+EntityTemplate/Shark_Bull/Health	1bc2b73e-e59d-41f6-b089-63ebd39b1540
+EntityTemplate/Shark_Bull/Miner	3a3ae6b6-84a0-43f5-b883-d6b2e392d564
+EntityTemplate/Shark_Bull/Loot	54ada608-7bff-4e74-8b5a-58e4383521c4
+EntityTemplate/Shark_Bull/FishModel	58d2c191-e05e-4925-8a45-dea83bc08a26
+EntityTemplate/Shark_Bull/Locomotion	778eb3b4-dc2e-4473-856f-3661a07ce0cb
+EntityTemplate/Shark_Bull/Body	9ad4c52a-1b0e-4ec4-88ae-1f83c86084a1
+EntityTemplate/Shark_Bull/Creature	c01fb855-e990-427f-b4f9-0c73c6ca5513
+EntityTemplate/Shark_Tiger	82f4d38b-df7f-4a86-8529-ea63168a568a
+EntityTemplate/Shark_Tiger/Health	074289d0-3deb-497d-af88-1a7a40ccc29f
+EntityTemplate/Shark_Tiger/Miner	0ccf5af9-863d-4795-9baa-671210d0fbce
+EntityTemplate/Shark_Tiger/FishModel	0ea40d57-bdf6-447a-be2d-2318ad2a76e7
+EntityTemplate/Shark_Tiger/Body	9b810046-0960-435f-9d78-c2d358d86ffc
+EntityTemplate/Shark_Tiger/Creature	a50c51c8-a9cc-47ce-a5f2-27d5a07e7e07
+EntityTemplate/Shark_Tiger/Locomotion	aeb7de82-3d25-494d-8bb5-419e33edbccf
+EntityTemplate/Shark_Tiger/Loot	da9f2070-2c7c-4e48-81b8-5398d9f9d591
+EntityTemplate/Horse_Black	853e2aef-2cc6-4140-82cb-924d47883c0a
+EntityTemplate/Horse_Black/FourLeggedModel	a9e1ec67-4187-4a26-bd4a-c9f72bb45557
+EntityTemplate/Horse_Black/Creature	e760bee5-d8dd-4442-8fd0-e2823e11320c
+EntityTemplate/Bear_Black	88fb4748-b1fd-4cf4-94cc-f397a15c7303
+EntityTemplate/Bear_Black/Creature	649ff8a5-797a-4181-a6ea-4dbc08d41d18
+EntityTemplate/Bear_Black/FourLeggedModel	7d7f4285-8a9e-46a5-bf81-74aca23e46bf
+EntityTemplate/Bear_Black/ChaseBehavior	c0c5f5ac-9f47-4b0e-b355-1b5d63cfced6
+EntityTemplate/Lion	9430a185-85a1-426c-8bbb-1e681f9413f9
+EntityTemplate/Lion/FeedBehavior	0231b16f-481e-4a57-89e6-4a5026495a3a
+EntityTemplate/Lion/FourLeggedModel	18eda354-6f37-40d4-8936-e7c79f45236e
+EntityTemplate/Lion/Miner	46ab77a3-58cd-4457-9072-d7733c311fdb
+EntityTemplate/Lion/ChaseBehavior	470b1156-830b-4324-99f2-fb292d2897f5
+EntityTemplate/Lion/Creature	492c92fa-eb11-457f-8fea-459ef4fe1d2b
+EntityTemplate/Lion/Health	644ccc2f-95bf-4888-a3cc-c799ba910ad6
+EntityTemplate/Lion/WalkAroundBehavior	67eb17c9-6c2f-4c15-be0c-ee7a9c490a5f
+EntityTemplate/Lion/OnFire	6a069da7-399c-4afc-b571-f4d9303ec102
+EntityTemplate/Lion/Body	6b9338ad-e8ec-4076-9738-018078f01d7b
+EntityTemplate/Lion/CreatureSounds	94f38cb9-25c6-4966-a9ed-d156e29f13c4
+EntityTemplate/Lion/Loot	9fddcc10-1bf6-4034-8430-e74ea68dcfbb
+EntityTemplate/Lion/EatPickableBehavior	a2f5d1a9-8ceb-449e-97c1-ecc224d0bf6d
+EntityTemplate/Lion/AvoidPlayerBehavior	ce4d5c7e-222c-496b-82cf-e74259e98986
+EntityTemplate/Lion/FindPlayerBehavior	dc53c311-a1a4-449e-a41c-a0fa6b3875c7
+EntityTemplate/Lion/AvoidFireBehavior	f5c17875-5e49-4b9b-90c0-1837d4b994db
+EntityTemplate/Lion/Locomotion	fda9d374-e7ef-4b8d-b17c-3cc484649a9d
+EntityTemplate/Tiger	9c11dd66-6496-48c8-bb78-7ac8652df1ff
+EntityTemplate/Tiger/FourLeggedModel	0c1c3bb7-a720-4d54-8b1b-2aeed9185b61
+EntityTemplate/Tiger/FeedBehavior	1f09f35b-c731-4a49-bb6d-f5ace3a2ce35
+EntityTemplate/Tiger/Miner	2b85c8a7-6de1-430c-8cab-9e7fbfe3f59f
+EntityTemplate/Tiger/Body	2d9ea64a-f9f0-4721-ac73-9c09cd523887
+EntityTemplate/Tiger/WalkAroundBehavior	30afdfc9-4f74-47f9-ac2c-86c2139155c6
+EntityTemplate/Tiger/FindPlayerBehavior	33e75692-35e5-4976-9944-2fe4b9e45465
+EntityTemplate/Tiger/AvoidFireBehavior	7a95336b-4f26-409e-bfb2-eb55a99c9119
+EntityTemplate/Tiger/ChaseBehavior	8e982560-e55f-4b6a-a594-934a1f651de4
+EntityTemplate/Tiger/CreatureSounds	ac1dca54-794a-4e74-b13b-c04d77901d6b
+EntityTemplate/Tiger/OnFire	ac2af11a-3d73-4822-8269-35867b17acec
+EntityTemplate/Tiger/Health	ac412bae-3567-483b-aaaa-27fd2c547eec
+EntityTemplate/Tiger/Loot	ad5c9a20-f6bc-4de9-bd6f-92bb274c6d8b
+EntityTemplate/Tiger/Creature	c4d9a55d-5d4a-410c-9d1b-bf80a20d1cb4
+EntityTemplate/Tiger/Locomotion	d1b7b519-a3b5-4938-ace3-150418847700
+EntityTemplate/Tiger/EatPickableBehavior	d866cc4d-03e1-4f63-a4bf-e566b1778ae1
+EntityTemplate/Horse_Black_Saddled	9d89b0fb-8222-4fb3-9fb9-e239d09000e6
+EntityTemplate/Horse_Black_Saddled/SummonBehavior	78209f32-89fa-43ac-a835-3ecd4e62b75c
+EntityTemplate/Horse_Black_Saddled/FourLeggedModel	a7cd2fd6-5d12-430b-b52e-d7204b08a769
+EntityTemplate/Horse_Black_Saddled/Loot	b10180b2-1cd2-4d88-972d-c4d10360a4ad
+EntityTemplate/Horse_Black_Saddled/HerdBehavior	c30c258c-6b55-4130-a015-3237cb02a749
+EntityTemplate/Donkey	9fd6d136-6824-4fc8-9564-e9cbb07588c9
+EntityTemplate/Donkey/OnFire	0449adee-329c-4cab-85f0-a30be2196eb6
+EntityTemplate/Donkey/Body	1091bc35-c3e4-4a33-84d2-da28b4be14b0
+EntityTemplate/Donkey/Creature	1867770f-0433-4552-8c2e-24f486eb211d
+EntityTemplate/Donkey/FeedBehavior	19699fb5-4209-404d-8483-a59b4b5493fe
+EntityTemplate/Donkey/EatPickableBehavior	28a1ccdc-62b8-4712-b7fb-cf9415e4fbc7
+EntityTemplate/Donkey/Mount	30520fd1-7afa-4389-9f8e-60275dc267a3
+EntityTemplate/Donkey/FourLeggedModel	3760b48f-50bf-42fb-949b-391247d048c6
+EntityTemplate/Donkey/Loot	3e18dcc2-2f48-4dce-b92e-cd9220b2cd78
+EntityTemplate/Donkey/SummonBehavior	4692aa8a-c162-4186-bc1d-9fdf316ba16d
+EntityTemplate/Donkey/CreatureSounds	4fb16761-1b9a-4b54-b05b-77860820fc1a
+EntityTemplate/Donkey/StubbornSteedBehavior	670f0650-c5d9-4932-8279-6aa7b16b36e4
+EntityTemplate/Donkey/Miner	67c5a4a9-28db-432a-9640-0ad9584a2a55
+EntityTemplate/Donkey/AutoJump	7c27b315-a67c-45cd-be3c-57ca4aca35a7
+EntityTemplate/Donkey/WalkAroundBehavior	a2350780-1b82-4bcb-9f3d-24c71b4817ec
+EntityTemplate/Donkey/Locomotion	b871a9ae-f00c-4b7c-b3d1-795aba784769
+EntityTemplate/Donkey/Health	b8f8618f-86f1-47dd-a56d-0c1b61cfd3d4
+EntityTemplate/Donkey/SteedBehavior	ff0e0d37-42e8-486a-b9f8-03e36b34b253
+EntityTemplate/Cow_Brown	a122813a-4898-4926-bb3b-75af391262ed
+EntityTemplate/Cow_Brown/HerdBehavior	2bd85756-fcf5-4332-8240-128928169ab5
+EntityTemplate/Cow_Brown/Creature	71d32b62-0e12-4dc8-9b21-f7118e4da033
+EntityTemplate/Cow_Brown/ChaseBehavior	b82913a1-2a7a-425a-a8fa-1d6afd6e3f93
+EntityTemplate/Cow_Brown/Udder	d0c42668-a707-47c6-b368-b4c9d855751c
+EntityTemplate/Cow_Brown/FourLeggedModel	de00b5c5-c0ea-444b-8740-0fdbb2116c59
+EntityTemplate/Bull_Black	a78e277a-1f8e-4a22-9518-c29c0066e653
+EntityTemplate/Bull_Black/HerdBehavior	ccf813d1-0de6-47ef-8816-028846481130
+EntityTemplate/Bull_Black/Creature	cd61bf64-59f4-4ede-aafa-0f4e755128de
+EntityTemplate/Bull_Black/FourLeggedModel	fb07901f-553c-4652-a000-8bc25629cbbc
+EntityTemplate/Piranha	abf17893-e4d4-4638-943d-50a545761ecc
+EntityTemplate/Piranha/Creature	0774fae8-ad2c-4a71-b36d-537a6feb9f85
+EntityTemplate/Piranha/StareBehavior	22c2de67-a57f-408e-a6e7-001a1d977127
+EntityTemplate/Piranha/Locomotion	33b08aaf-808f-4f2b-b5b3-5e689413dae0
+EntityTemplate/Piranha/ChaseBehavior	473b041a-9455-4897-8677-f4ee668b4e5d
+EntityTemplate/Piranha/FishModel	4d060213-fdb7-4c9c-a65b-0790796ced8b
+EntityTemplate/Piranha/SwimAroundBehavior	60916a66-db45-4ace-9514-5de959891d93
+EntityTemplate/Piranha/Health	7d4d13e3-865e-40ba-be4f-a7d949056582
+EntityTemplate/Piranha/Body	bc244982-3ec8-406b-84a9-45a8d6decba8
+EntityTemplate/Piranha/Miner	d3e123d7-dfd5-41da-a403-12e2cc42ecd5
+EntityTemplate/Piranha/EatPickableBehavior	d4922cd2-33fd-455d-b035-a54c0427be25
+EntityTemplate/Piranha/Loot	d68e7d60-bf57-4c2c-a897-34541ef5176e
+EntityTemplate/Piranha/HerdBehavior	e5a53099-ac5c-444a-8042-2bce12ddf7c7
+EntityTemplate/Wildboar	ae43396b-e4a6-4ead-aaa5-26c4feb458da
+EntityTemplate/Wildboar/ChaseBehavior	1829db1b-2b51-4a6b-ae82-bf0e9e890e6c
+EntityTemplate/Wildboar/OnFire	186367a2-e357-444f-806c-82b20da7d1d9
+EntityTemplate/Wildboar/Health	3f536006-c5d7-47e3-8eef-04fa02c6eba7
+EntityTemplate/Wildboar/RunAwayBehavior	47744a97-c8d7-4389-adfb-b59e14f87362
+EntityTemplate/Wildboar/Creature	4cd38e9a-3c4f-40fd-8b96-0ede289c231c
+EntityTemplate/Wildboar/HerdBehavior	6dfd3982-a2a3-4028-a97b-41fbaf335988
+EntityTemplate/Wildboar/FeedBehavior	9f26b331-6fb7-450b-b488-5326b0ede898
+EntityTemplate/Wildboar/Loot	b9d3bacd-0969-41c7-a89a-6c74d97bec03
+EntityTemplate/Wildboar/Miner	c1791138-0c87-4920-87c0-02df8f18cde1
+EntityTemplate/Wildboar/Locomotion	c2b4be30-b808-4735-b3db-157e5de6b2ea
+EntityTemplate/Wildboar/FourLeggedModel	c369a75e-0593-47de-a6e9-c7622771d79a
+EntityTemplate/Wildboar/CreatureSounds	d7812bed-a52c-4dbb-9a51-d5b4fdadf179
+EntityTemplate/Wildboar/Body	e012d80c-9ce0-43cf-9930-ef31c505ce2e
+EntityTemplate/Wildboar/EatPickableBehavior	e4653698-d5e0-4632-84a8-11d4aed21162
+EntityTemplate/Wildboar/WalkAroundBehavior	f7de998a-81f1-46d0-82dc-fe0ff59e4752
+EntityTemplate/Horse_Palomino_Saddled	b2326e8f-cdc0-406c-bc14-f3e96be3c376
+EntityTemplate/Horse_Palomino_Saddled/SummonBehavior	1d654370-970b-41d5-aa18-573a458a8111
+EntityTemplate/Horse_Palomino_Saddled/Loot	3421489d-f29f-40f8-a8e7-6cb74097e970
+EntityTemplate/Horse_Palomino_Saddled/FourLeggedModel	fca4cc99-2269-4140-a6fc-8296ca87539c
+EntityTemplate/Horse_Palomino_Saddled/HerdBehavior	fea535c0-8994-4fb4-8a49-983421844f92
+EntityTemplate/Bear_Polar	b81fc74c-86c5-4987-a1bd-16fdcabf14ab
+EntityTemplate/Bear_Polar/Creature	1477d205-1d7f-4137-8932-f84c1912ebe9
+EntityTemplate/Bear_Polar/Locomotion	18b7c7cb-02f8-4829-9782-0d3841bcc26f
+EntityTemplate/Bear_Polar/FourLeggedModel	415d1064-45c8-4de3-a365-3f8fdd3d3a77
+EntityTemplate/Bear_Polar/ChaseBehavior	91f900ac-ee18-42b7-a4e6-adb16032ebb3
+EntityTemplate/Bear_Polar/Body	b3c1b1fa-ec1c-4016-b8eb-07a7c57ea10e
+EntityTemplate/Bear_Polar/Miner	f187e7f5-86fc-467b-a552-12f66a0ffe66
+EntityTemplate/Horse_White_Saddled	ba79c837-ba1d-4b21-af32-5e1f0a332206
+EntityTemplate/Horse_White_Saddled/StubbornSteedBehavior	0a687ea5-77c3-4998-97ff-391009244027
+EntityTemplate/Horse_White_Saddled/HerdBehavior	26c535d1-28bf-48b3-8fed-432b301ab730
+EntityTemplate/Horse_White_Saddled/Loot	32a70870-63e6-42c7-a233-679332f6ff88
+EntityTemplate/Horse_White_Saddled/SummonBehavior	37c63612-4776-4721-99b6-319f705c4d79
+EntityTemplate/Horse_White_Saddled/FourLeggedModel	80b41707-0fe6-4644-913e-c2eaa64fd1f5
+EntityTemplate/Horse_Bay	bb3d0699-9373-429b-9f4f-2f4562e6ba5c
+EntityTemplate/Horse_Bay/Creature	2a6ea59c-5175-4675-aaea-d0ba7c749bd6
+EntityTemplate/Horse_Bay/FourLeggedModel	a5a1d0fc-f578-41dc-9e92-da52ac384078
+EntityTemplate/Ray_Yellow	bbc2c9ad-1b8b-4e91-a6b1-12495d1f9089
+EntityTemplate/Ray_Yellow/StareBehavior	1269c74c-fc2c-4128-91d1-7ec04fc7560c
+EntityTemplate/Ray_Yellow/FishModel	78e84734-2d96-4e4d-bc6e-dd7b4bbb0c22
+EntityTemplate/Ray_Yellow/DigInMudBehavior	8ce8d79b-ac73-4ca3-be9c-ba984dc434df
+EntityTemplate/Ray_Yellow/Creature	9843bf94-d87f-4c00-a00c-9acf1efe6d7a
+EntityTemplate/Ray_Yellow/Miner	f44ed205-bbb5-423b-940f-c45b7d496322
+EntityTemplate/Moose	c7df5fe5-216a-4683-8a2b-47a8da1575f1
+EntityTemplate/Moose/Creature	0a13ac88-a9b7-4d17-8fd6-f14f811a91b2
+EntityTemplate/Moose/CreatureSounds	0a5435e1-0465-49cc-b984-60bd3ef97f70
+EntityTemplate/Moose/Loot	1dc4ffdb-ef93-4dea-9d58-82687bba023a
+EntityTemplate/Moose/Miner	40fdb290-74a7-40df-b186-35af935038c1
+EntityTemplate/Moose/Body	436e31be-2d20-456b-ab10-fb296af8493e
+EntityTemplate/Moose/FourLeggedModel	465eff00-00df-4c22-b45f-14ac0f891faa
+EntityTemplate/Moose/OnFire	4f7ea4fa-3489-4c50-89a7-5b986d8bef24
+EntityTemplate/Moose/ChaseBehavior	72a99993-0e82-4ba2-b80c-2352880b829d
+EntityTemplate/Moose/FeedBehavior	c5ec14b2-26df-44c2-88fe-95ad3ece847d
+EntityTemplate/Moose/Locomotion	d3dc8cb7-4370-4482-9957-fa0c88cd88a8
+EntityTemplate/Moose/EatPickableBehavior	d93c1241-879f-44f6-8fef-c5c1dc7f4653
+EntityTemplate/Moose/WalkAroundBehavior	f2ba9d00-5da2-4e24-bd8e-651c62c50674
+EntityTemplate/Moose/Health	f5a540a7-78d3-4788-9524-7139b6df66ba
+EntityTemplate/Ray_Brown	c7dfa822-ba6e-4f3f-905c-0241823edf15
+EntityTemplate/Ray_Brown/DigInMudBehavior	2f99c953-4980-4794-af32-9b5123fd947f
+EntityTemplate/Ray_Brown/Miner	54338017-2959-4898-b54b-457f68257ec0
+EntityTemplate/Ray_Brown/FishModel	71d9c9ed-4d51-4f49-9190-1f7b410a0be3
+EntityTemplate/Ray_Brown/StareBehavior	a62427c0-c80b-4d4e-92fb-29938c450551
+EntityTemplate/Ray_Brown/Creature	dd73543e-ed7b-4521-9aa1-901e30034baf
+EntityTemplate/Wolf_Coyote	c82243d6-85be-4b45-b35c-175409f287d7
+EntityTemplate/Wolf_Coyote/HerdBehavior	0bf38a25-8911-49be-9dfc-92e590e9a290
+EntityTemplate/Wolf_Coyote/ChaseBehavior	916b1fa0-73b0-45ee-8523-8294428dd86b
+EntityTemplate/Wolf_Coyote/FourLeggedModel	aec81bb0-18a7-4bdf-a54e-d0aa43360dee
+EntityTemplate/Wolf_Coyote/Creature	e30a91bf-bb8c-419c-9c51-d67691be809b
+EntityTemplate/Wolf_Coyote/Health	fd68970a-2add-454d-bca3-3a86720d0164
+EntityTemplate/Bass_Sea	cdec5d3c-523b-4904-b9ea-e51b51a13345
+EntityTemplate/Bass_Sea/Miner	0bfd716a-7abc-4ae3-b8ad-d528b2862bbf
+EntityTemplate/Bass_Sea/Locomotion	22fb38a5-583a-4f7b-b271-4234cadb72f1
+EntityTemplate/Bass_Sea/Creature	518db0fd-f499-48b4-8dd3-15f921dc8c24
+EntityTemplate/Bass_Sea/FishModel	7c3ea52f-1fed-40fd-8578-f203f6ddec67
+EntityTemplate/Bass_Sea/Loot	8368c1dd-9779-46ed-90a7-120721404f4a
+EntityTemplate/Bass_Sea/StareBehavior	8ad93c7e-0c87-4ac6-8f99-b32445dc8506
+EntityTemplate/Bass_Sea/Body	b7cddb6a-68c8-49c3-a9d6-38cca81348af
+EntityTemplate/Bass_Sea/SwimAroundBehavior	be316273-531c-438e-883a-23be2a02d748
+EntityTemplate/Bass_Sea/Health	bfb70fbd-54ac-4451-9d49-2f2259ef15dd
+EntityTemplate/Bass_Sea/EatPickableBehavior	e96b8adc-1522-4d21-9a74-36f829762f99
+EntityTemplate/Pigeon	d36b94f4-8549-4d74-8471-9f1fcc2e55aa
+EntityTemplate/Pigeon/CreatureSounds	0331fa8a-8207-414b-b066-de74ee38f6da
+EntityTemplate/Pigeon/Creature	13cc626b-306d-4dbb-9c0b-b7f542418277
+EntityTemplate/Pigeon/Loot	13f3f266-1803-458f-baec-92d1859c5f1d
+EntityTemplate/Pigeon/BirdModel	7002803b-28c5-4f62-bed5-e8d2e3d7e7bd
+EntityTemplate/Pigeon/OnFire	87c2378b-48aa-4f68-83de-c6af7b01e0d9
+EntityTemplate/Pigeon/Locomotion	a35905ac-45f1-4c6a-8182-99603e6cf959
+EntityTemplate/Pigeon/Health	cc54f085-2be7-40b8-8464-2bfd62ef1b63
+EntityTemplate/Pigeon/Body	f726bff3-8cd9-4148-9d1f-fd2d33b8e739
+EntityTemplate/Hyena	da9a1c74-142c-4b2c-b61f-5c86def9f658
+EntityTemplate/Hyena/AvoidPlayerBehavior	0e16f131-badf-4572-8ff2-ed1cb3e5e42b
+EntityTemplate/Hyena/EatPickableBehavior	1244a8ca-ef22-4292-915e-9f75af22654e
+EntityTemplate/Hyena/CreatureSounds	134231ae-65ee-4da5-8c3e-4ff2ccad25e4
+EntityTemplate/Hyena/AvoidFireBehavior	2d9409a2-fadb-47fa-a987-501d3dbfc18c
+EntityTemplate/Hyena/Locomotion	326a3597-7997-4bc4-9d13-435addc0b967
+EntityTemplate/Hyena/HowlBehavior	3757f52b-8de0-41e7-8c97-354eed28ca17
+EntityTemplate/Hyena/Loot	6e3895e7-9750-48c3-a537-c346a02b0816
+EntityTemplate/Hyena/Body	7eac3b49-2f09-498e-bd6a-74d4f69b47b6
+EntityTemplate/Hyena/Creature	8db29f2c-131e-4893-917f-90c29c977e13
+EntityTemplate/Hyena/FindPlayerBehavior	ba5201f9-b06a-4b09-949e-4217be90a7c3
+EntityTemplate/Hyena/Miner	c1a2e28a-4292-4ec9-acce-7373a0c256a0
+EntityTemplate/Hyena/FourLeggedModel	cfb75881-6b1a-4eb0-ab65-12f6e11bcc03
+EntityTemplate/Hyena/Health	d337003f-ae19-47b9-b031-5ba66c2bb0b7
+EntityTemplate/Hyena/OnFire	d73978b1-f856-41bc-82bd-8f32a8801ed7
+EntityTemplate/Hyena/WalkAroundBehavior	de183181-266a-4973-bee4-d7fbec697875
+EntityTemplate/Hyena/HerdBehavior	f5c8f571-3f1d-4058-a392-f4ba15636940
+EntityTemplate/Hyena/FeedBehavior	facba0ad-1770-49d5-92e3-bbc87b406be3
+EntityTemplate/Hyena/ChaseBehavior	fc2e9dfc-66e8-4a6c-9ecb-ca2eab529d8f
+EntityTemplate/Seagull	dd2f737c-30f8-4762-8de3-9ab48559c3ae
+EntityTemplate/Seagull/CreatureSounds	2936e9a5-de31-41b4-93c3-917059de6b12
+EntityTemplate/Seagull/Locomotion	5b8d211c-d655-4e2f-911c-cfb47800d022
+EntityTemplate/Seagull/Body	6de05212-5c09-493a-8e6e-23311105a6ef
+EntityTemplate/Seagull/Health	8d9c2ab6-a0c2-4614-b23c-b110a314d5e2
+EntityTemplate/Seagull/Creature	ab05c57c-2eac-45ff-8a99-7f54c9d61c24
+EntityTemplate/Seagull/OnFire	ce7c7776-d2e0-4dc5-ada4-cf7b0e8a2947
+EntityTemplate/Seagull/Loot	dd5a77dd-7ba6-4a1a-8357-53879b784349
+EntityTemplate/Seagull/BirdModel	f3b33c6e-bb06-4f10-bc6d-2e0aca3b3dd7
+EntityTemplate/Alpaca_White	e1e92a88-20a5-4945-a1d6-9e54b219067b
+EntityTemplate/Alpaca_White/HerdBehavior	11889cce-ecec-41b8-9676-1be59b9e7915
+EntityTemplate/Alpaca_White/FourLeggedModel	bc0b9f13-e15f-4ba8-bfce-6c208e1027dc
+EntityTemplate/Bull_White	eaef1318-a143-4013-9354-bbe37a611285
+EntityTemplate/Bull_White/Miner	09cf1ee7-502e-47a9-8093-c8ba68883cb2
+EntityTemplate/Bull_White/HerdBehavior	23b5d0ef-96b1-431d-adad-ef96f5487833
+EntityTemplate/Bull_White/FourLeggedModel	8c02b096-cca0-4adf-9b4a-a1a697e94296
+EntityTemplate/Bull_White/Creature	cbd57a59-ecc7-4f81-9310-0b9e4376913c
+EntityTemplate/Bull_White/Loot	e59b7175-0915-43fa-a2cd-041e102b4489
+EntityTemplate/Shark_GreatWhite	eb70714a-ee32-4812-8713-33726faaf1a3
+EntityTemplate/Shark_GreatWhite/Loot	23a34a02-5a53-48e4-9f89-407a8b96c74e
+EntityTemplate/Shark_GreatWhite/ChaseBehavior	29922724-cd50-43af-a58f-cf753b093416
+EntityTemplate/Shark_GreatWhite/Creature	2eb77806-e2eb-4bfd-b1f3-948601d12705
+EntityTemplate/Shark_GreatWhite/Body	2fd1261a-6a06-4cc2-bc6d-fcea096f40c2
+EntityTemplate/Shark_GreatWhite/Miner	a2ac0dfd-8702-40be-95f6-eadd5206d1f4
+EntityTemplate/Shark_GreatWhite/Locomotion	be6fbafa-a80e-4b72-b7ad-a20f5c9e8571
+EntityTemplate/Shark_GreatWhite/FishModel	ef1f735e-db88-44f0-8ed6-7b7ea6bfb739
+EntityTemplate/Shark_GreatWhite/Health	fb985d83-8e19-4e42-9706-2917eb6a8eee
+EntityTemplate/Bison	f00144f5-ede0-461c-96f9-2206babbbf06
+EntityTemplate/Bison/CattleDriveBehavior	1a0d09a1-b0a9-44c3-bd21-69f8326b3077
+EntityTemplate/Bison/Body	244242ad-4ed0-44c5-bfd3-1ef23fa7ebcb
+EntityTemplate/Bison/FourLeggedModel	2f77e3cb-a8b7-4740-a43a-02ba56d5ee45
+EntityTemplate/Bison/Miner	49efc986-2d44-4d3d-a2e3-69a33a21e33d
+EntityTemplate/Bison/WalkAroundBehavior	4c6c1f06-5747-4566-912e-01782d98073b
+EntityTemplate/Bison/Locomotion	56e29880-a39d-4b0e-be22-9814fd7ae03f
+EntityTemplate/Bison/ChaseBehavior	5bd793c1-5bdc-4d31-b931-16954683c9a9
+EntityTemplate/Bison/OnFire	771d8ac1-7fad-4d35-90d7-9d07c31b36dc
+EntityTemplate/Bison/Creature	7acad7f1-91ed-4f6a-9c7a-a0d0af5db885
+EntityTemplate/Bison/Health	82bb8edd-9dd9-426c-9f61-b2d9d7e3ab31
+EntityTemplate/Bison/CreatureSounds	957ec4eb-d263-42c6-b8d7-ba1e7cee100d
+EntityTemplate/Bison/AvoidFireBehavior	9e9fa959-cd48-432b-ad1a-bfe0d752b18d
+EntityTemplate/Bison/FeedBehavior	d8af9cb5-b3d9-4222-884c-d2796cef379d
+EntityTemplate/Bison/EatPickableBehavior	de07e059-ba47-4a55-aab2-af2ae3bf9f76
+EntityTemplate/Bison/Loot	df09a8d7-2d39-445f-9727-01be80be9da2
+EntityTemplate/Bison/HerdBehavior	e25731b4-b609-46cd-887d-745852be1430
+EntityTemplate/Bison/AvoidPlayerBehavior	f4c1ec60-def8-45df-a9a2-718574dc283f
+EntityTemplate/Jaguar	f36d8eea-f172-4960-ab15-99de3aa1d423
+EntityTemplate/Jaguar/AvoidPlayerBehavior	029c165e-c598-48fc-b62d-2fa876f317b7
+EntityTemplate/Jaguar/WalkAroundBehavior	10985f08-b799-433a-993e-e80d5a9e9ba3
+EntityTemplate/Jaguar/AvoidFireBehavior	54147763-8725-4bd2-ae18-ff59964b3d98
+EntityTemplate/Jaguar/EatPickableBehavior	57a05858-c108-44f0-ad65-9b114d864841
+EntityTemplate/Jaguar/Creature	6b9c0aca-e242-453b-8791-585602a3c596
+EntityTemplate/Jaguar/Locomotion	71467789-dd04-4826-a814-cadfe037edde
+EntityTemplate/Jaguar/FourLeggedModel	7d241f42-25f3-49ec-8323-419f7790302f
+EntityTemplate/Jaguar/Body	7ecdacef-9f3b-4afb-9353-052b669586ff
+EntityTemplate/Jaguar/OnFire	82178c87-4d3f-4258-bae7-fc31094a0827
+EntityTemplate/Jaguar/FeedBehavior	8c88759a-b6c8-4933-8fd2-6e945cf9c624
+EntityTemplate/Jaguar/Health	90aa6b27-c2e7-4eb7-ae4c-9ac662c4e476
+EntityTemplate/Jaguar/CreatureSounds	92dfa12f-2d37-4d26-96dd-f7f45e10ac52
+EntityTemplate/Jaguar/Loot	a9e38235-ae8e-4829-8006-e302836e6703
+EntityTemplate/Jaguar/ChaseBehavior	c346c26d-6021-49aa-a4a8-8df79e93869f
+EntityTemplate/Jaguar/FindPlayerBehavior	d0f770cb-4178-45c4-b322-be94be76b294
+EntityTemplate/Jaguar/Miner	e645211f-6f00-483f-894b-de37b118cd5b
+EntityTemplate/Zebra	f3c6487d-6f75-4ea0-a31c-fb95285fd453
+EntityTemplate/Zebra/WalkAroundBehavior	22f6e3f5-c339-484f-b4b0-4998cfb4d17e
+EntityTemplate/Zebra/FourLeggedModel	33e93678-e6d4-4405-97f6-76e84c09bf77
+EntityTemplate/Zebra/Health	4607b991-7b11-4602-bf96-bee3b60366b5
+EntityTemplate/Zebra/Loot	5f1e44e7-c47d-4fd1-9758-b6033bca0661
+EntityTemplate/Zebra/Body	6350d378-2cd0-4fbd-bdf8-26bb158c7b4d
+EntityTemplate/Zebra/Locomotion	85bab9e9-e34e-4c77-8b42-3cd89ef7b550
+EntityTemplate/Zebra/AvoidPlayerBehavior	93ff6921-6dd6-4140-96fd-de1564f7206e
+EntityTemplate/Zebra/Creature	ad2bb3a6-39d8-4c0d-a2b6-8725718519bd
+EntityTemplate/Zebra/CreatureSounds	b8369e80-7cc4-4283-b796-25bd2d46bcb9
+EntityTemplate/Zebra/OnFire	b876994c-4492-4f99-8dd2-40af45ec7d49
+EntityTemplate/Zebra/HerdBehavior	ea6d55f1-17d7-4016-916b-56b4c89c8927
+EntityTemplate/Zebra/Miner	ec2f0a38-5b99-4146-97a8-217563e16980
+EntityTemplate/Zebra/FeedBehavior	f0ad8490-4ed9-447a-8e0a-9c2dbdfb038e
+EntityTemplate/Zebra/EatPickableBehavior	fbc53ebd-d790-463f-82fd-62bdf239621b
+EntityTemplate/Cassowary	fca58e0a-965e-481d-8482-bcb7c78e4595
+EntityTemplate/Cassowary/HerdBehavior	1c2c4175-8821-46ac-884f-645bfc5c7b62
+EntityTemplate/Cassowary/Creature	1ee1cd5b-687a-4292-a6ee-52c1824bc3f5
+EntityTemplate/Cassowary/FlightlessBirdModel	1fd8d1b6-c521-4f3d-b45c-9a3b220de18a
+EntityTemplate/Cassowary/Loot	2eae1256-d65d-4ede-908d-7687d65e09bc
+EntityTemplate/Cassowary/Health	5413cf99-b9b5-4f6d-92b7-02cc53b38041
+EntityTemplate/Cassowary/Locomotion	6bc31be5-8b87-4e86-aba9-73906bb3c3f9
+EntityTemplate/Cassowary/ChaseBehavior	7e2ede9c-62df-4c8c-9301-8849b1545103
+EntityTemplate/Cassowary/Miner	9f7d050f-84a3-42c9-91d0-be3501db2dc2
+EntityTemplate/Cassowary/OnFire	a50d2552-979e-41df-a989-58cb9fe2a59a
+EntityTemplate/Cassowary/EatPickableBehavior	a5781f0e-e111-4d1c-b094-cef3e52d4a5d
+EntityTemplate/Cassowary/CreatureSounds	ac9f7e07-55b0-439c-acea-c8c89cd9436c
+EntityTemplate/Cassowary/Body	e0479ee0-068a-4a9b-bfad-daa28d3376aa
+Folder/Entities/Creatures/Players	73d6038f-40fe-4347-b85f-85d96311f6d2
+EntityTemplate/FemalePlayer	7b37876b-5f60-46fc-9e95-f78c7aea02a3
+EntityTemplate/FemalePlayer/Locomotion	1520c64b-585c-4f64-85c3-7032deae208d
+EntityTemplate/FemalePlayer/CreatureSounds	325ac7e7-43cf-4835-aa82-ba5ef9b6efb3
+EntityTemplate/FemalePlayer/Player	459d33ed-7897-4b49-912c-8c97a4927ad7
+EntityTemplate/FemalePlayer/Health	781fd365-7a11-4a2d-9ea4-606d3c79b79b
+EntityTemplate/FemalePlayer/OuterClothingModel	8ac083f1-f7ce-4bb1-861a-bbdb7d3178d6
+EntityTemplate/FemalePlayer/HumanModel	9b17451e-4ad2-46b8-b6df-b558552ddf4b
+EntityTemplate/FemalePlayer/Body	a6e602f4-1377-4d79-84c7-b92e1250f61e
+EntityTemplate/FemalePlayer/Miner	b342d199-4015-4528-8676-87ac3def9291
+EntityTemplate/MalePlayer	bef1b918-6418-41c9-a598-95e8ffd39ab3
+EntityTemplate/MalePlayer/Health	4fb8bd3a-2df4-4842-adc6-21232b34d518
+EntityTemplate/MalePlayer/CreatureSounds	66241b32-3419-4540-9570-bffc93c76ab4
+EntityTemplate/MalePlayer/Player	6ff2595d-f888-4463-9849-5afb9265846c
+EntityTemplate/MalePlayer/Miner	8460235d-32a7-4572-9a20-aa4a57202ec2
+EntityTemplate/MalePlayer/Locomotion	892d6229-7499-4568-9836-dfcc1b747a85
+EntityTemplate/MalePlayer/OuterClothingModel	bbd32ff5-47dd-4b1d-b07d-39b748b8e960
+EntityTemplate/MalePlayer/HumanModel	e474ee74-90d9-432e-b302-8381399ffb04
+EntityTemplate/Chest	08550017-af17-4955-81fa-aafaf97b92bd
+EntityTemplate/Chest/Chest	0f192a00-ac7d-4b4c-97c7-df652ca11b51
+EntityTemplate/Chest/BlockEntity	a0d7dc3e-980d-461e-87ac-4358ed7d41b5
+EntityTemplate/IntroShip	35fbeb7a-8401-46a2-b3cb-ae5ee449297c
+EntityTemplate/IntroShip/Frame	0750dcef-4d3b-45cb-bb4e-a62cb58a9a78
+EntityTemplate/IntroShip/Model	33eb6034-9cfc-4678-8193-44a4ec5de4fb
+EntityTemplate/IntroShip/IntroShip	b5a30b68-bc57-4431-b3b3-59075449f4f4
+EntityTemplate/Boat	3c3abb7e-1ce4-43fa-9612-47d69bf788ba
+EntityTemplate/Boat/Boat	0372d5da-5307-4df6-929e-a51abcd70387
+EntityTemplate/Boat/SimpleModel	359a8ad1-0db8-4604-9ee8-8504dbd3c7b1
+EntityTemplate/Boat/Spawn	377ab3ff-6eef-4408-b891-a781377a1e77
+EntityTemplate/Boat/OnFire	7f7db5a2-2b5a-4c6d-98a8-9b5ad07b32e5
+EntityTemplate/Boat/Mount	91312b6e-c838-4f1f-a130-b2ed5ff96493
+EntityTemplate/Boat/Body	b68a0715-ddd6-407b-bd4d-7be14c05d3eb
+EntityTemplate/Boat/Damage	eb61269d-8903-41bd-b663-545dea83af91
+EntityTemplate/Dispenser	4f1a989d-f12c-4ed5-9334-eacf21815b74
+EntityTemplate/Dispenser/BlockEntity	15a366f9-3716-47fd-9ab2-16cab2e7695b
+EntityTemplate/Dispenser/Dispenser	3c1a1be7-2b4d-49b1-90ad-14611ebb2878
+EntityTemplate/CraftingTable	7fa6384c-5fa2-4df6-bb98-5878b645f215
+EntityTemplate/CraftingTable/BlockEntity	92f5fb14-96bc-4f0a-afa1-25e329cabd17
+EntityTemplate/CraftingTable/CraftingTable	e82420a8-10c6-4a2c-9ea5-725fffee2229
+EntityTemplate/Furnace	f4a43056-d37d-455f-9a43-803260a915a9
+EntityTemplate/Furnace/BlockEntity	a2d450cd-8233-4bee-ad3e-bde77df10654
+EntityTemplate/Furnace/Furnace	e7a41844-dfe9-4331-900e-4c5f3ce25348
+Folder/Subsystems	75acb50b-fb75-4c85-af38-a0fb51a9eb90
+Folder/Subsystems/BlockBehaviors	00c97f0f-731e-481c-9909-eae9cc5ee940
+SubsystemTemplate/BlocksManager	0d8a840a-b29e-e22c-f884-33970a877afc
+SubsystemTemplate/BlocksManager/Class	46dcfceb-86d7-b4d4-0fb8-8abbf3db0f06
+SubsystemTemplate/UsedMods	3154ece6-9389-5059-21c7-aaac6a81b1a0
+SubsystemTemplate/UsedMods/Class	61231118-2d97-acb0-ed01-622ecd8cb257
+SubsystemTemplate/ButtonBlockBehavior	0302cf98-4263-466a-8d01-985fa3d9b002
+SubsystemTemplate/ButtonBlockBehavior/Class	4407e30b-89ee-40c7-b1d2-eb100c2b8ac4
+SubsystemTemplate/SignBlockBehavior	039ea51e-c41d-4c93-99ae-a9b5a491c7aa
+SubsystemTemplate/SignBlockBehavior/Texts	bdafca01-cf4e-414d-854e-aaaa8a138d0e	[DescriptionAttribute:11]
+SubsystemTemplate/SignBlockBehavior/Dependencies	17fb151b-01dd-9391-a789-85d1db5dbdc3
+SubsystemTemplate/SignBlockBehavior/Class	e62ca7a9-a354-48ee-a504-e7d112d859b9
+SubsystemTemplate/EntityBlockBehavior	3adb82ac-b42c-485d-b393-4b017aba88d0
+SubsystemTemplate/EntityBlockBehavior/Class	706b9f2b-9721-89a1-105c-844d067c1030
+SubsystemTemplate/FertilizerBlockBehavior	05b0eac6-51df-4e52-b9e7-4495020a1b66
+SubsystemTemplate/FertilizerBlockBehavior/Class	f517920e-528f-4fae-9ae7-370e448d4c7d
+SubsystemTemplate/TruthTableCircuitBlockBehavior	0758eaf6-7242-44c6-958c-5d35471b0ac8
+SubsystemTemplate/TruthTableCircuitBlockBehavior/Class	a66d56a3-a8e1-4407-9a77-05ecdcb9766b
+SubsystemTemplate/FallenLeavesBlockBehavior	0a4bc5f7-5c06-4f21-97ff-2a825bcb4f2d
+SubsystemTemplate/FallenLeavesBlockBehavior/Class	acb9643b-ea94-490e-b69c-2d3d376987a9
+SubsystemTemplate/TorchBlockBehavior	1815d2e9-776d-40e3-abde-c46d1cc8b301
+SubsystemTemplate/TorchBlockBehavior/Class	5fb21b86-aa45-4991-97cf-0f78ce5ccde3
+SubsystemTemplate/FireBlockBehavior	1889526b-eecc-47f7-856b-e5a324ecbf9e
+SubsystemTemplate/FireBlockBehavior/Class	049e50e8-f0f4-4ae9-990f-965fe77b625c
+SubsystemTemplate/LedBlockBehavior	193767bc-77c2-4fcc-a604-7e8189823954
+SubsystemTemplate/LedBlockBehavior/Class	fa75afff-d548-4432-89a6-c3d225f0bc77
+SubsystemTemplate/LadderBlockBehavior	1b7c2a2b-867b-4a4e-823d-752df647bf29
+SubsystemTemplate/LadderBlockBehavior/Class	677d9c73-b3ff-4185-b4a6-4ca22cae8d84
+SubsystemTemplate/DeciduousLeavesBlockBehavior	2090a18e-9015-4102-b5c5-df077eb6953e
+SubsystemTemplate/DeciduousLeavesBlockBehavior/Class	ea363abf-49f7-4106-a487-1726304f8214
+SubsystemTemplate/MatchBlockBehavior	2b55476c-d33b-4012-89f8-dae22283ca67
+SubsystemTemplate/MatchBlockBehavior/Class	ec13fb0e-6ef8-405c-8501-3fd127bbbfdb
+SubsystemTemplate/PlantBlockBehavior	32d1d42c-cb28-446a-9401-3ee0abedc296
+SubsystemTemplate/PlantBlockBehavior/Class	1c95cd40-26be-44cf-938a-157b318ff086
+SubsystemTemplate/RakeBlockBehavior	349f7e10-7478-4ae9-ae17-278866421f39
+SubsystemTemplate/RakeBlockBehavior/Class	3c24a026-0ee6-4aca-b4fe-3a926f6e23f0
+SubsystemTemplate/SaplingBlockBehavior	3830d91c-64fd-4048-ac76-efe4b0e26315
+SubsystemTemplate/SaplingBlockBehavior/Saplings	6743c56e-9e37-411d-ba9b-ad9bf5631201	[DescriptionAttribute:12]
+SubsystemTemplate/SaplingBlockBehavior/Class	6dfdc7f1-530b-4f6d-a7f3-1691f021533d
+SubsystemTemplate/CactusBlockBehavior	3858a400-2708-4e12-bccf-0495889fff79
+SubsystemTemplate/CactusBlockBehavior/Class	765c87c0-ea8a-4513-9cbd-5cf89c72e2a9
+SubsystemTemplate/WoodBlockBehavior	41970dce-2f87-4633-ac0a-1ee6a0d6c49e
+SubsystemTemplate/WoodBlockBehavior/LeavesToCheck	628ddd80-5d43-4944-9286-3117feb6cf91	[DescriptionAttribute:13]
+SubsystemTemplate/WoodBlockBehavior/Class	814c0311-066e-4a75-8c99-0cc0804ace19
+SubsystemTemplate/TrapdoorBlockBehavior	441ffae0-b085-474c-b309-db17d5cac6b6
+SubsystemTemplate/TrapdoorBlockBehavior/Class	2576fcde-13ea-4fdf-a617-196239a22bfe
+SubsystemTemplate/RotBlockBehavior	4966d04e-9351-4766-9ee0-c31948e6d9dc
+SubsystemTemplate/RotBlockBehavior/LastRotTime	0959aab0-1bdd-4296-88c9-4f14bd31d0ec
+SubsystemTemplate/RotBlockBehavior/RotStep	3cd99a0a-2b2a-4998-b8ce-422b98963218
+SubsystemTemplate/RotBlockBehavior/Dependencies	62eab98b-caa2-426e-8884-f9959d6c39a8
+SubsystemTemplate/RotBlockBehavior/Class	794afcc5-7af7-43ee-92c9-a6ba54084068
+SubsystemTemplate/BatteryBlockBehavior	499ccd8e-0113-4f47-ada1-0e976cad1221
+SubsystemTemplate/BatteryBlockBehavior/Class	1c05e732-2ea1-4db4-b37a-0cd1ac6d7d73
+SubsystemTemplate/MagmaBlockBehavior	4ba68871-9bf0-450a-915a-2cebc57e9961
+SubsystemTemplate/MagmaBlockBehavior/Class	828db45d-1460-434d-8879-ccd0d3810518
+SubsystemTemplate/GravestoneBlockBehavior	4d1886bf-8d73-4f73-8f25-3187c066c9d3
+SubsystemTemplate/GravestoneBlockBehavior/Class	7a521525-26d1-4f93-b769-e5b582f8677c
+SubsystemTemplate/ElectricBlockBehavior	4eeb6084-e0bd-481d-a69d-a598a6ea2123
+SubsystemTemplate/ElectricBlockBehavior/Class	c8bfc36e-5f49-43e8-bf1e-b64270ecf9fd
+SubsystemTemplate/SoilBlockBehavior	59d44a4c-bc6a-499f-944e-39390092696e
+SubsystemTemplate/SoilBlockBehavior/Class	9ef8d250-edd0-4fe5-8979-49f7dd023cdb
+SubsystemTemplate/SnowBlockBehavior	69bdfe15-ad49-4073-810b-793728897b50
+SubsystemTemplate/SnowBlockBehavior/Class	104e3914-7858-4e4d-ba21-583cf299416d
+SubsystemTemplate/CampfireBlockBehavior	6bc87ada-d6f8-427b-b8f1-1a42b82f1752
+SubsystemTemplate/CampfireBlockBehavior/Class	4803e988-79fb-4a29-90cb-979084dbf63b
+SubsystemTemplate/MusketBlockBehavior	6bf6bba0-4ac1-44a9-9e83-b4c659038fc8
+SubsystemTemplate/MusketBlockBehavior/Class	f1d1ccfa-29ad-42ed-ad2e-ae59da4dbd62
+SubsystemTemplate/GrassBlockBehavior	6cca26bc-e617-4521-903d-173e2d8a5d16
+SubsystemTemplate/GrassBlockBehavior/Class	e167fcdc-6960-4487-ace1-6a56eecae003
+SubsystemTemplate/GrassTrapBlockBehavior	6cf6f046-36ca-4a67-a026-d73bc6b1a464
+SubsystemTemplate/GrassTrapBlockBehavior/Class	9cc7d810-e61d-426e-9248-8c6f00d354c0
+SubsystemTemplate/FurnitureBlockBehavior	74a7c18a-eb7d-478a-81b5-9113dc2925fd
+SubsystemTemplate/FurnitureBlockBehavior/FurnitureSets	5b8ffc52-a3f7-442f-b840-5119ad591acc	[DescriptionAttribute:14]
+SubsystemTemplate/FurnitureBlockBehavior/FurnitureDesigns	ea42db38-dfae-4a98-9483-81488486d65d	[DescriptionAttribute:15]
+SubsystemTemplate/FurnitureBlockBehavior/Class	777e2621-fbdf-4fb1-b883-541aa9de6c54
+SubsystemTemplate/IvyBlockBehavior	7aba3213-a92d-46ca-8665-5fe3036314fe
+SubsystemTemplate/IvyBlockBehavior/Class	b48add77-ab7d-4073-b22a-03a6fe73f584
+SubsystemTemplate/BottomSuckerBlockBehavior	7f3ab790-e878-4c17-a092-63e5eda27c7b
+SubsystemTemplate/BottomSuckerBlockBehavior/Class	d62ff6ce-b5d3-40ee-ae56-77b33f236a62
+SubsystemTemplate/BucketBlockBehavior	82ca76a7-5488-491d-9acc-077bd2c3a056
+SubsystemTemplate/BucketBlockBehavior/Class	cfe5aab1-2899-4995-a722-4a24000392a1
+SubsystemTemplate/TreasureGeneratorBlockBehavior	84edaa11-d20d-4bbd-b57e-c805e43e6f9b
+SubsystemTemplate/TreasureGeneratorBlockBehavior/Class	e364832c-d780-4481-bbd2-0ed347d9c477
+SubsystemTemplate/SpikesBlockBehavior	85671085-6307-4836-b6d8-b307b25c1449
+SubsystemTemplate/SpikesBlockBehavior/Class	03981da6-cd7b-4e92-bb97-49e98a4ddcca
+SubsystemTemplate/MetersBlockBehavior	85bef796-4594-4476-bf21-02eca977f35f
+SubsystemTemplate/MetersBlockBehavior/Class	1efae454-fb77-4262-a9f3-3b685d773ba0
+SubsystemTemplate/SwitchBlockBehavior	8717b547-e3eb-4465-946a-e4fb0b2fedb4
+SubsystemTemplate/SwitchBlockBehavior/Class	4e3b2bf3-e8b9-4317-b52a-26ce3070d2e3
+SubsystemTemplate/ChestBlockBehavior	8723c7b1-fe0c-4003-b41b-db3f4d46ac03
+SubsystemTemplate/ChestBlockBehavior/Class	fffc87b1-8fdf-4b13-8c37-9590cbb19928
+SubsystemTemplate/CrossbowBlockBehavior	9b12f4a8-683b-42ac-a2c8-d3387bb453f2
+SubsystemTemplate/CrossbowBlockBehavior/Class	a9435113-6670-4d7f-ba91-c60589a18595
+SubsystemTemplate/PistonBlockBehavior	9bbd943a-f452-42a1-b96a-7457d06ff34c
+SubsystemTemplate/PistonBlockBehavior/Class	937999c9-9570-4cbd-8390-23f1e4609cdd
+SubsystemTemplate/WaterPlantBlockBehavior	9db49874-ea24-4b74-a7be-a20800460065
+SubsystemTemplate/WaterPlantBlockBehavior/Class	4ce7b788-02e8-4b85-a2ad-64f18855c9d7
+SubsystemTemplate/MemoryBankBlockBehavior	afa0f291-980f-4f6e-b700-89cd387a6873
+SubsystemTemplate/MemoryBankBlockBehavior/Class	32a2d9ef-b01a-4f80-a6f8-5d2d5e9e9275
+SubsystemTemplate/FenceGateBlockBehavior	b5641f1c-7b30-4675-9891-40189f4ce801
+SubsystemTemplate/FenceGateBlockBehavior/Class	45c00d1e-e0e5-47f3-b581-b2bf3dabae3e
+SubsystemTemplate/FenceBlockBehavior	b9a7f98e-b2fd-4902-9e37-d2c0a73909c4
+SubsystemTemplate/FenceBlockBehavior/Class	2832011c-fa29-4d87-84a2-140ffde39452
+SubsystemTemplate/SaddleBlockBehavior	bbc85044-ea2e-400f-80c9-0ee35df9e3ee
+SubsystemTemplate/SaddleBlockBehavior/Class	d997674c-b8c0-4937-b94f-ef595a10612f
+SubsystemTemplate/CraftingTableBlockBehavior	bbd566b7-ccd4-4a36-a137-38d19e65f09d
+SubsystemTemplate/CraftingTableBlockBehavior/Class	8430ee24-038c-417b-a2b7-32770d7f0875
+SubsystemTemplate/BowBlockBehavior	bc4c17b6-cd36-43f4-b33e-50b4fba7a7fa
+SubsystemTemplate/BowBlockBehavior/Class	2199466f-d18c-406f-b210-e6b7a41b9b22
+SubsystemTemplate/BulletBlockBehavior	bf9989ae-bc28-4b68-ab40-22582ef75e5d
+SubsystemTemplate/BulletBlockBehavior/Class	dfb6e1e9-a70d-4dc2-b95c-cba662bfb7c8
+SubsystemTemplate/WhistleBlockBehavior	c07adbb0-3ad3-45d6-a91a-7bea44aabd96
+SubsystemTemplate/WhistleBlockBehavior/Class	87c04d2e-b460-4934-a59d-3b63261e16e4
+SubsystemTemplate/FurnaceBlockBehavior	c07f0e62-402f-4b96-987a-6050eb7ed2d4
+SubsystemTemplate/FurnaceBlockBehavior/Class	7618532b-5607-40f1-8704-4c42f35ec016
+SubsystemTemplate/ThrowableBlockBehavior	c8f7cc9d-ce57-46cc-ba8b-578bca6dd831
+SubsystemTemplate/ThrowableBlockBehavior/Class	4ace79aa-2818-401a-abef-d05077fabc77
+SubsystemTemplate/ArrowBlockBehavior	caa9e7c7-b031-458b-a834-c78efab295c7
+SubsystemTemplate/ArrowBlockBehavior/Class	d54744fc-4b2b-4086-a39b-4bba0678fcaa
+SubsystemTemplate/FireworksBlockBehavior	cbdc39d9-1144-47d3-aa6c-16c4f14bed32
+SubsystemTemplate/FireworksBlockBehavior/Class	0b869f02-ec67-4a19-8e59-9dca834c76b2
+SubsystemTemplate/WaterBlockBehavior	cc7a6ce9-9395-42e3-bd56-c21261e96b59
+SubsystemTemplate/WaterBlockBehavior/Class	4ecb005a-64f7-4036-b470-cc163fab65c2
+SubsystemTemplate/MagnetBlockBehavior	cd2693a0-a604-4e47-8ca4-ef9377ec1f6f
+SubsystemTemplate/MagnetBlockBehavior/Magnets	292653e2-854a-4805-ace9-e64bd00de984	[DescriptionAttribute:16]
+SubsystemTemplate/MagnetBlockBehavior/Class	7f281996-98af-4e8f-b3b5-7fdda8e62405
+SubsystemTemplate/ExplosivesBlockBehavior	ced0bc07-bf58-4116-b4c6-19b1499c6ae7
+SubsystemTemplate/ExplosivesBlockBehavior/Explosives	7216adbf-816d-4f5f-ba86-31a514547762	[DescriptionAttribute:17]
+SubsystemTemplate/ExplosivesBlockBehavior/Class	11007544-dd02-4e82-8db4-b393689c8b1a
+SubsystemTemplate/InWaterBlockBehavior	d2791711-8246-4aa7-992e-66dd36a14d42
+SubsystemTemplate/InWaterBlockBehavior/Class	d44ebe56-16e8-4b93-a66f-27ab01634eb4
+SubsystemTemplate/StairsBlockBehavior	d4b14f01-d52c-403a-8afa-e04c1a9b32be
+SubsystemTemplate/StairsBlockBehavior/Class	f8241bb5-e5b5-498f-830c-e3cd264201e3
+SubsystemTemplate/AdjustableDelayGateBlockBehavior	e0211467-e017-4d2d-bd48-877a0fefe234
+SubsystemTemplate/AdjustableDelayGateBlockBehavior/Class	64552991-c904-476c-a0bb-3b2710e54433
+SubsystemTemplate/ImpactExplosivesBlockBehavior	e1d4e2b6-3b31-4f67-9272-de4c00c89bcb
+SubsystemTemplate/ImpactExplosivesBlockBehavior/Class	ce7d1d93-7073-44f0-9272-398001e4ad7e
+SubsystemTemplate/DispenserBlockBehavior	e663c125-3b60-4dbc-8d70-ca2d7043161d
+SubsystemTemplate/DispenserBlockBehavior/Class	4c917896-d6dc-4e4d-b27f-f02deea0f241
+SubsystemTemplate/BombBlockBehavior	e8d530fa-cb89-46e8-8722-43c539dde579
+SubsystemTemplate/BombBlockBehavior/Class	15c34441-6176-4712-bce3-8dc38e4dae0f
+SubsystemTemplate/BombBlockBehavior/Dependencies	8636be65-5083-43cf-bff4-d53281070058
+SubsystemTemplate/CarpetBlockBehavior	edaebc7e-2119-4440-89a0-ece7503b15d3
+SubsystemTemplate/CarpetBlockBehavior/Class	34a43ef6-f96b-4b4e-a8f1-18ea5907b3c7
+SubsystemTemplate/EggBlockBehavior	efa35e1b-09b2-4e92-a61e-0ae7dfc5beb1
+SubsystemTemplate/EggBlockBehavior/Class	d5b482bc-1fd3-4774-84f6-0f7257deb2e5
+SubsystemTemplate/DoorBlockBehavior	f17a4d1b-20a4-4332-9962-8888a8e245df
+SubsystemTemplate/DoorBlockBehavior/Class	62e088f3-fe03-4352-bc0e-50430714379b
+SubsystemTemplate/CollapsingBlockBehavior	f47a3ccb-3c3d-443d-90fb-0eac53780343
+SubsystemTemplate/CollapsingBlockBehavior/CollapsingBlocks	7ac99186-cb37-426d-b775-11ea320d5b8a	[DescriptionAttribute:18]
+SubsystemTemplate/CollapsingBlockBehavior/Class	2fd5d0fb-7b5a-44bf-92d3-383b1f1b9032
+SubsystemTemplate/HammerBlockBehavior	f94892a5-b5b5-49b2-a242-8723d5873f0a
+SubsystemTemplate/HammerBlockBehavior/Class	d447f324-eda9-47d4-8671-af13a1a858cd
+SubsystemTemplate/BoatBlockBehavior	ff038d3d-e999-452c-959d-47eefb16457a
+SubsystemTemplate/BoatBlockBehavior/Class	f18571da-4268-41d7-90a9-9a066f2feea8
+SubsystemTemplate/ExperienceBlockBehavior	eb0f68d3-9790-b0d0-706f-cb0af24fabcd
+SubsystemTemplate/ExperienceBlockBehavior/Class	0d9bad71-acf9-0f5a-1cd9-1ef4b4f274a7
+Folder/Subsystems/Gameplay	23dd4cdf-442b-4951-b4b1-1043fe4f444e
+SubsystemTemplate/Names	1678591a-ffc1-4138-b2ee-d6729286d356	[DescriptionAttribute:19]
+SubsystemTemplate/Names/Class	6c7bbb07-0e6c-4b08-9200-652985616bc6
+SubsystemTemplate/Inventories	2858bdf6-d885-4d97-b760-d9a74283371f	Allows searching of inventories by id
+SubsystemTemplate/Inventories/Class	54942f65-6bbd-4feb-97b1-35d7aa61fbe5
+SubsystemTemplate/Inventories/NextInventoryIndex	34af3737-38fb-4343-9060-0711dbe77b9d	Next inventory index to use when adding a new inventory
+SubsystemTemplate/Palette	1a7137b3-6528-4aa8-8b64-e3ad329bf7f9	[DescriptionAttribute:20]
+SubsystemTemplate/Palette/Class	2cc28e1a-8ee8-4373-b21f-42929bba1c37
+SubsystemTemplate/Palette/Dependencies	3efcb2f8-31d0-4818-9772-06492753a27d
+SubsystemTemplate/Players	30b8559d-fc03-42cb-b716-e985aaac96c0	[DescriptionAttribute:21]
+SubsystemTemplate/Players/Players	dab7078b-7788-46cb-9022-1a95127e0ad7	[DescriptionAttribute:22]
+SubsystemTemplate/Players/Class	4a38c418-c0da-43e2-bef1-a599caa6bed6
+SubsystemTemplate/Players/NextPlayerIndex	bf962f77-766c-4d0a-b153-9eb1535606d5	[DescriptionAttribute:23]
+SubsystemTemplate/Players/GlobalSpawnPosition	f220b69c-8627-41b4-b251-24c8ef83c5f4	[DescriptionAttribute:24]
+SubsystemTemplate/Players/Dependencies	fb87c7e2-8011-4272-bfa3-b464a0a23d14
+SubsystemTemplate/CellChangeQueue	36751293-aade-4618-9412-762e1de60fe2	[DescriptionAttribute:25]
+SubsystemTemplate/CellChangeQueue/Class	52623009-18a5-4fa4-9297-48a2600d07a1
+SubsystemTemplate/Pathfinding	36854096-5b71-4530-a68d-a8f8ae5422af	[DescriptionAttribute:26]
+SubsystemTemplate/Pathfinding/Class	897c7368-a123-483c-bb62-88743d3384d9
+SubsystemTemplate/Pickables	4eeab2d1-c84c-4fa5-a784-5706f5626bf2	[DescriptionAttribute:27]
+SubsystemTemplate/Pickables/Pickables	27fcf1b1-0153-4f93-8379-37c59dcfab12	[DescriptionAttribute:28]
+SubsystemTemplate/Pickables/Class	32d392de-69c1-4d04-9e0b-5c7463201892
+SubsystemTemplate/ItemsScanner	5311584e-80e1-45f1-ab41-d204714643cb	[DescriptionAttribute:29]
+SubsystemTemplate/ItemsScanner/Class	0306bc40-bcb4-4067-8dfb-8dc907b766ed
+SubsystemTemplate/Spawn	6bae095b-8129-446e-8a8a-9e2184b442e0	[DescriptionAttribute:30]
+SubsystemTemplate/Spawn/Chunks	909c09de-1976-4513-94bb-ce481d1128f4	[DescriptionAttribute:31]
+SubsystemTemplate/Spawn/Class	09091863-1852-4c05-ade0-d57fe04289e3
+SubsystemTemplate/Weather	7101ee51-9ab5-43cf-93ca-fca178d719cc	[DescriptionAttribute:32]
+SubsystemTemplate/Weather/LightningIntensity	22035e67-3e26-4e2c-aa97-39fde222ab16	[DescriptionAttribute:33]
+SubsystemTemplate/Weather/WeatherStartTime	74e5495f-682d-4cbf-9303-445f08b76aa6	[DescriptionAttribute:34]
+SubsystemTemplate/Weather/WeatherEndTime	af82c1dd-09b6-4aed-abfa-57eb773de683	[DescriptionAttribute:35]
+SubsystemTemplate/Weather/Class	b4f7e5b0-df22-47ea-a1eb-df191df54f2e
+SubsystemTemplate/Weather/FogStartTime	bbf02b89-dfe3-4c93-8058-05fa040e0ee9	[DescriptionAttribute:36]
+SubsystemTemplate/Weather/FogEndTime	d23c9d31-e2d6-44a2-828f-23e1cb85df7e	[DescriptionAttribute:37]
+SubsystemTemplate/Time	73bbc39a-6cf8-470b-b008-fb9aef611caa	[DescriptionAttribute:38]
+SubsystemTemplate/Time/Class	54a4f6d5-98dd-4dc3-bf6d-04dfd972c6b7
+SubsystemTemplate/Update	743dceeb-03d9-4d12-9c0a-3e9774a6afe6	[DescriptionAttribute:39]
+SubsystemTemplate/Update/Class	16496c63-ab19-4dd4-91bd-7675ef472df5
+SubsystemTemplate/Noise	93d8dc8f-a3cb-4825-a66a-d5ad3b9195dc	[DescriptionAttribute:40]
+SubsystemTemplate/Noise/Class	3bc60bf2-7a1f-42a7-8b7d-a74e1e6b0283
+SubsystemTemplate/Terrain	99ba8fcf-22cd-4adc-97ab-cb7b326ec037	[DescriptionAttribute:41]
+SubsystemTemplate/Terrain/Dependencies	3ed80da6-fba1-4840-b0e8-a8a7aa24e01e
+SubsystemTemplate/Terrain/Class	e2636c38-f179-4aa1-b087-ed6920d66e8e
+SubsystemTemplate/BlocksScanner	a0a74e2a-ff7c-42a3-a393-9ab0d1c0a398	[DescriptionAttribute:42]
+SubsystemTemplate/BlocksScanner/PollPass	3abe5979-b090-4a35-92a4-048885ab739f	[DescriptionAttribute:43]
+SubsystemTemplate/BlocksScanner/Class	5864dcdb-4a59-419c-b33c-52f0de193aef
+SubsystemTemplate/BlocksScanner/PollPoint	73a4f2c0-5fea-421d-a1fa-880e5a6f9f89	[DescriptionAttribute:44]
+SubsystemTemplate/BlocksScanner/Dependencies	8e2147e2-6a84-45fe-a080-a957776e7c65
+SubsystemTemplate/BlocksScanner/PollChunkCoordinates	91ce1768-41fa-4c15-8814-0648f3451f21	[DescriptionAttribute:45]
+SubsystemTemplate/TimeOfDay	a41d6893-bc1b-4e4e-b097-c3aebf676d6f	[DescriptionAttribute:46]
+SubsystemTemplate/TimeOfDay/Class	1e884b27-fc1d-486a-bd0e-518e554b9734
+SubsystemTemplate/TimeOfDay/TimeOfDayOffset	291dad2b-078a-4510-aba8-e53e64439f80	[DescriptionAttribute:47]
+SubsystemTemplate/TimeOfDay/Dependencies	62804e73-f886-4681-923c-ed4bb2fba0eb
+SubsystemTemplate/GameInfo	af753bf7-a952-4222-8507-4289c3b7670b	[DescriptionAttribute:48]
+SubsystemTemplate/GameInfo/TerrainGenerationMode	1f272122-3918-49ab-96ed-6cb7df1588df	[DescriptionAttribute:49]
+SubsystemTemplate/GameInfo/EnvironmentBehaviorMode	3369f738-e249-4159-ac72-fd1bcf3b81ce	[DescriptionAttribute:50]
+SubsystemTemplate/GameInfo/TimeOfDayMode	4f952456-98f7-4a81-9848-2d39f37081dd	[DescriptionAttribute:51]
+SubsystemTemplate/GameInfo/Class	5d358a77-f64b-4972-81ee-6baa2d348109
+SubsystemTemplate/GameInfo/TerrainLevel	8973da65-a5ad-4703-8de7-d5395ac00201	[DescriptionAttribute:52]
+SubsystemTemplate/GameInfo/TotalElapsedGameTime	b037487c-c521-4da4-b4a6-95c4dbd34e2c	[DescriptionAttribute:53]
+SubsystemTemplate/GameInfo/WorldSeed	bd44aafa-752a-411d-baa4-9dbf61bd2e19	[DescriptionAttribute:54]
+SubsystemTemplate/GameInfo/GameMode	c39bc31c-7a39-4b76-8cf4-eb7cd412cf03	[DescriptionAttribute:55]
+SubsystemTemplate/GameInfo/AreWeatherEffectsEnabled	d00250b7-d95a-4a2d-9cc2-bb4a4321b910	[DescriptionAttribute:56]
+SubsystemTemplate/GameInfo/WorldName	d6c88d24-060f-45bf-af7b-f00c6466cec0	[DescriptionAttribute:57]
+SubsystemTemplate/GameInfo/WorldSeedString	d8fc12d6-29e4-4583-841f-d3d423c469c4	[DescriptionAttribute:58]
+SubsystemTemplate/CreatureSpawn	b3f8c7e3-ba45-4ba0-8bc6-ffb20e82b57e	[DescriptionAttribute:59]
+SubsystemTemplate/CreatureSpawn/CreatureSpawnRules	98c19e0b-ff62-4acc-8e58-def30e6257a3
+SubsystemTemplate/CreatureSpawn/Class	d3764c71-e1e7-48b1-b12a-17428daad169
+SubsystemTemplate/MovingBlocks	bb01254d-4991-4135-96f2-50ad9262a28e	[DescriptionAttribute:60]
+SubsystemTemplate/MovingBlocks/MovingBlockSets	f1b82bdb-c80f-4985-8ad4-e3ee1805bff3
+SubsystemTemplate/MovingBlocks/Class	1739995d-79de-4d04-9763-432c22b3f416
+SubsystemTemplate/Bodies	c4d99daf-a6ef-4290-8f20-2908e4e6c35e	[DescriptionAttribute:61]
+SubsystemTemplate/Bodies/Class	ee3b5830-8ad9-4512-9045-e145b1d859bd
+SubsystemTemplate/Sky	c5722262-a4f6-42de-afe7-ce272092f2d8	[DescriptionAttribute:62]
+SubsystemTemplate/Sky/Dependencies	1ec91ae3-5784-483f-b3d8-7ba3a61fca11
+SubsystemTemplate/Sky/Class	3c28d383-dc6e-4d55-8084-5d914abd4d79
+SubsystemTemplate/PlayerStats	c829cb1d-879e-47c4-8597-1507cdac7629	[DescriptionAttribute:63]
+SubsystemTemplate/PlayerStats/Stats	a5ca06a7-6644-4f5f-9cb6-ec9d89a947e1
+SubsystemTemplate/PlayerStats/Class	93ecf94c-074c-4598-81eb-4dd9b0d1b2f1
+SubsystemTemplate/BlockEntities	ccd8d745-1802-4dc7-80ed-8e01712fe611	[DescriptionAttribute:64]
+SubsystemTemplate/BlockEntities/Class	eee3dcbd-2520-4868-ab8b-895491f05bdc
+SubsystemTemplate/Projectiles	ce0db76f-3990-43be-b3ec-3a71bbe1d4e1	[DescriptionAttribute:65]
+SubsystemTemplate/Projectiles/Projectiles	d27d4103-cefd-4361-872d-d7760162f50d	[DescriptionAttribute:66]
+SubsystemTemplate/Projectiles/Class	dafb8e14-11b9-44b7-a208-424b770aeaa9
+SubsystemTemplate/Electricity	dbcd53c2-b8b7-44a4-ad54-5e4859ca8c27	[DescriptionAttribute:67]
+SubsystemTemplate/Electricity/VoltagesByCell	3134e9c7-aa53-4598-b631-21c182d2a832	[DescriptionAttribute:68]
+SubsystemTemplate/Electricity/Class	8b87d997-935b-45ee-8997-0c59c141c83e
+SubsystemTemplate/Seasons	ea787ac6-0207-4bbf-af0f-3e81a30d58c1	[DescriptionAttribute:69]
+SubsystemTemplate/Seasons/Class	bda673cd-8ab3-45a6-90b0-b540a0f5c4d5
+SubsystemTemplate/Seasons/Dependencies	ed544d03-1b4d-437a-9ac9-e5a734f51cdb
+SubsystemTemplate/BlockBehaviors	ebfc88a1-2c29-441a-8a08-72f44daf0604	[DescriptionAttribute:70]
+SubsystemTemplate/BlockBehaviors/Class	4b656a0c-515b-4e6e-91ec-e3d07c2351f9
+SubsystemTemplate/Explosions	f2149216-75c1-4a5d-b385-0038d60ba9fe	[DescriptionAttribute:71]
+SubsystemTemplate/Explosions/Class	96e79f99-a082-4190-9ab6-835dc49ebbdd
+Folder/Subsystems/Rendering	739164ab-9212-4610-aa8e-133159750b89
+SubsystemTemplate/AnimatedTextures	23271fad-714e-49b7-a01d-9301a9e4588b	[DescriptionAttribute:72]
+SubsystemTemplate/AnimatedTextures/Class	ee70e68e-4884-45f7-b8b5-a3a46756e195
+SubsystemTemplate/Glow	2871b57d-58c2-4c7d-80fd-ddce2b50a03b	[DescriptionAttribute:73]
+SubsystemTemplate/Glow/Class	3009b6f8-7012-4a04-89cf-6b43ced8ecf7
+SubsystemTemplate/GameWidgets	2e35e78b-680f-4eba-b8a4-fe7c186ae969	[DescriptionAttribute:74]
+SubsystemTemplate/GameWidgets/Class	6bf14dc6-32e7-4e8c-b3c4-438e0eee13ad
+SubsystemTemplate/GameWidgets/Dependencies	a9c5f123-1ed0-4728-988b-c6327089a13c
+SubsystemTemplate/ModelsRenderer	500c38fb-fb7f-4074-9cc7-9a4a0a79ef09	[DescriptionAttribute:75]
+SubsystemTemplate/ModelsRenderer/Class	83c48cb5-353c-4e6b-876f-f5f41f9afe50
+SubsystemTemplate/Postprocessor	7da47c66-2c8d-4b54-90ac-c270b42c333f	[DescriptionAttribute:76]
+SubsystemTemplate/Postprocessor/Postprocessor	e18c7827-d10f-440b-b1ea-8db9ade5ec4b	[DescriptionAttribute:77]
+SubsystemTemplate/Postprocessor/Class	ede66f8b-995b-4158-b20d-17c7b4010f2b
+SubsystemTemplate/BlocksTexture	959b7b8c-35b6-47c7-ab04-7bc6469cddad	[DescriptionAttribute:78]
+SubsystemTemplate/BlocksTexture/Dependencies	69148618-1aca-4f9d-8639-d960139a7f2f
+SubsystemTemplate/BlocksTexture/Class	cabc985a-92c8-4674-bf68-6793969a23d0
+SubsystemTemplate/Drawing	9d9f5cfd-17e8-461b-91aa-78bf6fe0cfde	[DescriptionAttribute:79]
+SubsystemTemplate/Drawing/Class	5e2f0374-15f7-48bf-926b-a59c3932df4c
+SubsystemTemplate/Particles	f3929cef-b001-4354-8dbb-8d293ac81c8f	[DescriptionAttribute:80]
+SubsystemTemplate/Particles/Class	43248114-53fc-4c9f-be35-ef145940c06c
+SubsystemTemplate/Shadows	f9bc658e-d0cc-4b74-8a20-b8f1c244de44	[DescriptionAttribute:81]
+SubsystemTemplate/Shadows/Class	ab1b3c22-b3b7-48a2-8a2a-90ee4086793b
+Folder/Subsystems/Audio	a7796e6d-2af2-4fb5-ae6c-314dc43a91ff
+SubsystemTemplate/Audio	1a7dc615-f95f-46b1-916e-4a05d502527d	[DescriptionAttribute:82]
+SubsystemTemplate/Audio/Class	1d287846-45b2-4aa3-9c02-ee519a9310ed
+SubsystemTemplate/AmbientSounds	45d23322-efe4-4c7a-8e89-05d270ecf5ba	[DescriptionAttribute:83]
+SubsystemTemplate/AmbientSounds/Class	c579d8b3-ccef-4309-9e1f-27e039e8f1aa
+SubsystemTemplate/SoundMaterials	5f06f071-e061-4554-a0ee-851c7cfb84dd	[DescriptionAttribute:84]
+SubsystemTemplate/SoundMaterials/FootstepSounds	4215c3ba-ec1c-469d-9c46-43d12da35b42	[DescriptionAttribute:85]
+SubsystemTemplate/SoundMaterials/FootstepSounds/MetalLadder	10ad6326-5b2f-4e4f-80e7-22ef914c992a
+SubsystemTemplate/SoundMaterials/FootstepSounds/WoodenLadder	58b0507d-f6f4-420f-a8fb-60ec0723bdd4
+SubsystemTemplate/SoundMaterials/FootstepSounds/Soft	6c26e558-e21d-4d4a-9e8e-ee23d0d4dcb1
+SubsystemTemplate/SoundMaterials/FootstepSounds/Snow	6e09e527-ad8d-439f-baea-a41301be17e6
+SubsystemTemplate/SoundMaterials/FootstepSounds/Metal	743273e2-3551-4804-b4d8-4b0dcd67203f
+SubsystemTemplate/SoundMaterials/FootstepSounds/Leaves	8c93f413-9343-430c-a975-6d4ffea58ac5
+SubsystemTemplate/SoundMaterials/FootstepSounds/Wood	957fa996-d59c-4ed8-a4ea-9899fae0e9fa
+SubsystemTemplate/SoundMaterials/FootstepSounds/Water	a45fbe96-1a94-4c77-bcdd-6fc0731a8568
+SubsystemTemplate/SoundMaterials/FootstepSounds/Squishy	c0714807-e30a-4bfd-84d9-d568ee21cd01
+SubsystemTemplate/SoundMaterials/FootstepSounds/Sand	c98d4199-8efe-48e2-8f0a-7d41ff4ccd7a
+SubsystemTemplate/SoundMaterials/FootstepSounds/Plant	cedc6cce-c167-47e9-82ff-8c55afb3b3e8
+SubsystemTemplate/SoundMaterials/FootstepSounds/Glass	d3387cf6-9bec-4bfe-a430-5da3c133ce6a
+SubsystemTemplate/SoundMaterials/FootstepSounds/Stone	ef374db8-4623-462a-be29-1311b7756618
+SubsystemTemplate/SoundMaterials/FootstepSounds/Dirt	f38d3845-62af-4ca7-9a59-c832a43a429b
+SubsystemTemplate/SoundMaterials/ImpactSounds	4b685282-ddf5-472b-9499-89398a9afe65
+SubsystemTemplate/SoundMaterials/ImpactSounds/Sand	0e27eeaf-7fd4-485a-93a8-19609c48f029
+SubsystemTemplate/SoundMaterials/ImpactSounds/Leaves	0f25fd81-23bd-424e-814e-13fb2e4cc636
+SubsystemTemplate/SoundMaterials/ImpactSounds/Soft	21c7a45c-9e98-441d-b02f-d6023a4bc169
+SubsystemTemplate/SoundMaterials/ImpactSounds/Plant	2ef04fca-2d5b-4c15-921f-7f653e6d1c07
+SubsystemTemplate/SoundMaterials/ImpactSounds/Wood	4f0a0039-08d1-4cb1-8196-5e6856657528
+SubsystemTemplate/SoundMaterials/ImpactSounds/Dirt	880e5fec-2959-4014-b558-82a98085d94e
+SubsystemTemplate/SoundMaterials/ImpactSounds/Snow	9b4bba2b-7223-4f04-8c05-1c942b9c22d0
+SubsystemTemplate/SoundMaterials/ImpactSounds/Stone	b7a6b051-02d8-4b37-9875-ab0ae1036c4d
+SubsystemTemplate/SoundMaterials/ImpactSounds/Glass	ba3d3c40-3fa5-4cb9-8562-bd47422bf32a
+SubsystemTemplate/SoundMaterials/ImpactSounds/Metal	c9de0a95-266f-407c-af9c-2421e4ac38d5
+SubsystemTemplate/SoundMaterials/Class	e797b244-0780-4532-93aa-cc26c75fe3eb
+Folder/Subsystems/Abstract	e6fcac21-922d-4234-97c0-fe6feb5a0697
+SubsystemTemplate/EditableItemBlockBehavior	aea46453-65b5-463a-9e0b-45f80bc41285
+SubsystemTemplate/EditableItemBlockBehavior/Items	b04ad8b3-485d-445c-b02c-ca516d48241f	[DescriptionAttribute:86]
+SubsystemTemplate/EditableItemBlockBehavior/Blocks	b1936acd-e9cf-42ec-ba48-2640daf1db47	[DescriptionAttribute:87]
+SubsystemTemplate/FluidBlockBehavior	f84d81fb-ee41-4908-b935-abce190ed017
+SubsystemTemplate/BlockBehavior	fefb9590-4972-4893-b02a-76063611b745
+Folder/Components	766da18a-636a-4a88-803c-4462aed106f3
+Folder/Components/AI	33dfd132-3c41-4dfa-a385-af3ba34ff86b
+ComponentTemplate/SteedBehavior	00cb9da1-b959-4cbf-bfff-ea28fa8c37c8	[DescriptionAttribute:88]
+ComponentTemplate/SteedBehavior/Class	77116651-9103-457c-9727-ed71b742b6c4
+ComponentTemplate/DumpRiderBehavior	0ceada0a-8d0d-4442-a251-021beb0c9608	[DescriptionAttribute:89]
+ComponentTemplate/DumpRiderBehavior/Class	bc7dacc6-607f-4213-a7d0-2335894d50ed
+ComponentTemplate/CattleDriveBehavior	106abfad-57fb-46e2-adb1-7d16c8182b62	[DescriptionAttribute:90]
+ComponentTemplate/CattleDriveBehavior/Class	5f7e85fb-1311-4391-a373-f74084382a60
+ComponentTemplate/FlyAroundBehavior	10711049-8dde-4762-bb48-e5ff91958884	[DescriptionAttribute:91]
+ComponentTemplate/FlyAroundBehavior/Class	cfbae175-d5f2-40f6-9dbd-b034904ac94a
+ComponentTemplate/Pathfinding	125dc475-9340-4137-b694-e003f740ea2d	[DescriptionAttribute:92]
+ComponentTemplate/Pathfinding/Class	228e5473-8ca6-483f-9825-2d4fa0d17856
+ComponentTemplate/SwimAwayBehavior	2e0632aa-8235-4adc-80fa-37d497ca8449	[DescriptionAttribute:93]
+ComponentTemplate/SwimAwayBehavior/Class	07eedb10-9a38-47ad-8aae-af3553bfab3c
+ComponentTemplate/SwimAwayBehavior/LowHealthToEscape	faafd2e5-c92b-86dd-ea9e-1686d55cd9df	[DescriptionAttribute:94]
+ComponentTemplate/ChaseBehavior	31894441-d90a-4549-9264-db9dbe20e234	[DescriptionAttribute:95]
+ComponentTemplate/ChaseBehavior/Class	0bb9a8b6-796f-4aa7-bb73-543259efe513
+ComponentTemplate/ChaseBehavior/ChaseWhenAttackedProbability	70b1024a-acd0-4536-bba4-9a510286a396	[DescriptionAttribute:96]
+ComponentTemplate/ChaseBehavior/NightChaseTime	759c6b1d-fd0a-4edf-bf34-7fb62ca2c92b	[DescriptionAttribute:97]
+ComponentTemplate/ChaseBehavior/DayChaseRange	78ff8af6-399c-4d1c-885d-86930f350c80	[DescriptionAttribute:98]
+ComponentTemplate/ChaseBehavior/ChaseOnTouchProbability	b2bd37c2-f5b7-4be5-94a5-810388bfcfdd	[DescriptionAttribute:99]
+ComponentTemplate/ChaseBehavior/DayChaseTime	bf9e09ac-89d4-4c6f-97f2-3184a5fde95c	[DescriptionAttribute:100]
+ComponentTemplate/ChaseBehavior/NightChaseRange	c5f8be48-0c8c-4d92-a5fe-af7c5e3a8370	[DescriptionAttribute:101]
+ComponentTemplate/ChaseBehavior/AutoChaseMask	fdf593ec-ea38-463f-bb81-15cbf66a631e	[DescriptionAttribute:102]
+ComponentTemplate/ChaseBehavior/ChaseNonPlayerProbability	ffbada42-c15c-48e3-bdf0-7e9a20de4a0e	[DescriptionAttribute:103]
+ComponentTemplate/AvoidPlayerBehavior	3942e891-6b50-467c-8da5-a15bc63e59e0	[DescriptionAttribute:104]
+ComponentTemplate/AvoidPlayerBehavior/DayRange	06a9df3f-01d2-4d65-911e-6d8a6a2c763c
+ComponentTemplate/AvoidPlayerBehavior/Class	4d994cdc-05e2-4ee5-b1b6-59d450c4fede
+ComponentTemplate/AvoidPlayerBehavior/NightRange	bcc95b19-7157-4046-ba05-bf72d642f365
+ComponentTemplate/RandomFeedBehavior	3d5c9b46-1592-45de-ae90-9d050021a5ad	[DescriptionAttribute:105]
+ComponentTemplate/RandomFeedBehavior/Class	6919d04b-1862-4ad1-9d86-88d99378f312
+ComponentTemplate/RandomFeedBehavior/AutoFeed	fb99a570-690d-4719-87ba-ab4227605795	[DescriptionAttribute:106]
+ComponentTemplate/FishOutOfWaterBehavior	401266cf-21ed-4a73-9855-19eb6d09020b	[DescriptionAttribute:107]
+ComponentTemplate/FishOutOfWaterBehavior/Class	5a4a1641-acc6-40e9-8fdd-7ee0101d3e66
+ComponentTemplate/FindPlayerBehavior	44c9a961-258c-4eb3-81d1-d3ae249ae031	[DescriptionAttribute:108]
+ComponentTemplate/FindPlayerBehavior/DayRange	191a3c19-8119-4bac-bcb5-147a93d9f982
+ComponentTemplate/FindPlayerBehavior/Class	47c1f02c-0ff4-4005-90d0-c348a9adb299
+ComponentTemplate/FindPlayerBehavior/MinRange	b4588d67-c255-4878-94f3-e5482c407be1
+ComponentTemplate/FindPlayerBehavior/NightRange	c698df14-2139-4cbc-b750-a2f3b5f8ae52
+ComponentTemplate/BehaviorSelector	45cd8302-bb36-4c84-abf0-96fba5c2b9df	[DescriptionAttribute:109]
+ComponentTemplate/BehaviorSelector/Class	d110a2fa-e8a4-4dcb-974f-2ef827d91b68
+ComponentTemplate/SwimAroundBehavior	4a21d83b-8741-42e7-87a4-853ddc59d201	[DescriptionAttribute:110]
+ComponentTemplate/SwimAroundBehavior/Class	427cdc11-3881-4805-a932-5e2c625dbc91
+ComponentTemplate/Pilot	53510bee-16d1-4245-9b55-05cf26064cfc	[DescriptionAttribute:111]
+ComponentTemplate/Pilot/Class	57b5c3e0-de5e-4229-a9a2-b994b7af6aa7
+ComponentTemplate/FlyAwayBehavior	6c05a3f7-0660-4527-be83-1ce82fed66d8	[DescriptionAttribute:112]
+ComponentTemplate/FlyAwayBehavior/Class	133f654f-836f-4caa-9848-b46b53d50f01
+ComponentTemplate/Behavior	6cc7245f-56f2-4a77-a3db-5f628b6369b3	[DescriptionAttribute:113]
+ComponentTemplate/AvoidFireBehavior	885b2df5-b47b-4c53-bda0-5c1a0c988a3c	[DescriptionAttribute:114]
+ComponentTemplate/AvoidFireBehavior/Class	3b17a9e1-4b42-4496-af2c-5e3265237b46
+ComponentTemplate/AvoidFireBehavior/DayRange	8d18ab75-e453-4600-8d44-d124bed097e7
+ComponentTemplate/AvoidFireBehavior/NightRange	90dc84be-d05c-4d9b-b4e1-522ab0ec86bc
+ComponentTemplate/SummonBehavior	8ff32cf0-32b0-4517-a9b7-16cceba7276a	[DescriptionAttribute:115]
+ComponentTemplate/SummonBehavior/Class	2bcfba78-99b0-46fe-a8c5-7b6d04ee492e
+ComponentTemplate/SummonBehavior/IsEnabled	4349e48f-10b2-481a-ab5e-e67445a66ec3	[DescriptionAttribute:116]
+ComponentTemplate/LayEggBehavior	9c8f236d-7a27-4cf4-b223-47a87cad977d	[DescriptionAttribute:117]
+ComponentTemplate/LayEggBehavior/LayFrequency	5951f75e-f006-4b6b-8cc5-fec6036d3574	[DescriptionAttribute:118]
+ComponentTemplate/LayEggBehavior/Class	6b7aeb21-5c9f-429a-b805-d7fc757baafa
+ComponentTemplate/WalkAroundBehavior	aebb86ce-4ee6-4ca0-850d-cd60051e1d71	[DescriptionAttribute:119]
+ComponentTemplate/WalkAroundBehavior/Class	c24588fb-47e3-453c-b63a-ede3b6b39651
+ComponentTemplate/RunAwayBehavior	b138cc15-930c-4805-8cfc-b91bfa7f767a	[DescriptionAttribute:120]
+ComponentTemplate/RunAwayBehavior/Class	6f538db3-f1fe-4e91-8ef5-627c0b1a74ba
+ComponentTemplate/RunAwayBehavior/LowHealthToEscape	79c85243-9b3b-aca9-28fb-1a9fce27518c	[DescriptionAttribute:121]
+ComponentTemplate/DigInMudBehavior	b5d86d17-aa62-403c-b004-87d764980dee	[DescriptionAttribute:122]
+ComponentTemplate/DigInMudBehavior/DigInBlockName	8a3155e0-9d50-4fd0-ad0b-b423fc128b8a	[DescriptionAttribute:123]
+ComponentTemplate/DigInMudBehavior/MaxDigInDepth	95d36363-a281-4ead-92a0-95db5641d5d6	[DescriptionAttribute:124]
+ComponentTemplate/DigInMudBehavior/Class	d15837c1-4f1b-4979-91a9-03c5afbfbb13
+ComponentTemplate/StubbornSteedBehavior	cd433c59-2fac-439a-b427-9e8ddeb88bd7	[DescriptionAttribute:125]
+ComponentTemplate/StubbornSteedBehavior/StubbornProbability	062aa415-95a3-4d1f-b20e-e9f81aec7f5c	[DescriptionAttribute:126]
+ComponentTemplate/StubbornSteedBehavior/Class	66d6b9e1-3125-4c17-80fb-0f5b76889d4b
+ComponentTemplate/StubbornSteedBehavior/StubbornEndTime	f9696b33-bc33-4c0a-89a5-a8d6f4368bed	[DescriptionAttribute:127]
+ComponentTemplate/HowlBehavior	d61fc062-ec8f-4b47-a34d-f0ad2ad67bae	[DescriptionAttribute:128]
+ComponentTemplate/HowlBehavior/HowlSoundName	3f8c39d6-4a85-4bc3-a051-e72e3d01ff64	[DescriptionAttribute:129]
+ComponentTemplate/HowlBehavior/Class	818db5e5-c374-40bc-bdd7-c269a648ca4c
+ComponentTemplate/HerdBehavior	dfe7218e-ce14-4bde-8dac-f919c38e9efe	[DescriptionAttribute:130]
+ComponentTemplate/HerdBehavior/AutoNearbyCreaturesHelp	0d7915bd-5933-44aa-994d-a5a9638d2c8f	[DescriptionAttribute:131]
+ComponentTemplate/HerdBehavior/HerdName	8d6ba257-8360-4b22-bd15-165e440b8644	[DescriptionAttribute:132]
+ComponentTemplate/HerdBehavior/Class	b66ad5ac-f597-43b4-95cf-218e9955332b
+ComponentTemplate/HerdBehavior/HerdingRange	ddc3be68-4581-4100-ba02-5f31277267ac	[DescriptionAttribute:133]
+ComponentTemplate/RandomPeckBehavior	e193cb0f-3adf-43e4-b5a0-9ec70caee9b8	[DescriptionAttribute:134]
+ComponentTemplate/RandomPeckBehavior/Class	3350cf52-c47d-4ee0-b7a8-039f7f1f6acd
+ComponentTemplate/StareBehavior	e4fdbb74-183f-4075-9d92-c67f58d700b9	[DescriptionAttribute:135]
+ComponentTemplate/StareBehavior/StareRange	49c420b8-cc06-439b-9226-6083f9602ec2	[DescriptionAttribute:136]
+ComponentTemplate/StareBehavior/Class	5c59b331-c197-45a0-8a28-7627d2391559
+ComponentTemplate/CetaceanBreatheBehavior	ea415063-d7a7-462d-a011-9d8bd17a2107	[DescriptionAttribute:137]
+ComponentTemplate/CetaceanBreatheBehavior/Class	f10caeaf-755c-4131-b854-93cbd9cad242
+ComponentTemplate/MoveAwayBehavior	ea5c25d3-2179-494b-b6e3-0534f08aee36	[DescriptionAttribute:138]
+ComponentTemplate/MoveAwayBehavior/Class	855378e1-408e-45e5-8a00-e4b649ae6250
+ComponentTemplate/EatPickableBehavior	f56c7b36-c306-4fa0-af09-c459780e58e1	[DescriptionAttribute:139]
+ComponentTemplate/EatPickableBehavior/FoodFactors	d626e77c-fe73-4591-8650-07d2d8c509e5
+ComponentTemplate/EatPickableBehavior/FoodFactors/Fruit	5a8482e1-57e8-4e4d-8fdf-22581b429afd	[DescriptionAttribute:140]
+ComponentTemplate/EatPickableBehavior/FoodFactors/Fish	9d3a5d00-866a-4b68-8a4c-1d8c711fc5b7	[DescriptionAttribute:141]
+ComponentTemplate/EatPickableBehavior/FoodFactors/Meat	de70139d-5b63-4523-8a30-d7bec8cfe7cb	[DescriptionAttribute:142]
+ComponentTemplate/EatPickableBehavior/FoodFactors/Bread	e792a45c-094a-45c9-bf1b-987ee84ef125	[DescriptionAttribute:143]
+ComponentTemplate/EatPickableBehavior/FoodFactors/Grass	fe62d375-36da-4d00-9eac-981cd898d537	[DescriptionAttribute:144]
+ComponentTemplate/EatPickableBehavior/Class	8cf4c8f9-fda2-42ef-9b29-5aabe03a3de7
+ComponentTemplate/LookAroundBehavior	faf5cd07-6752-4720-8761-a666831281e0	[DescriptionAttribute:145]
+ComponentTemplate/LookAroundBehavior/Class	a2c5fb42-ad96-46dc-9e37-20c0b7744720
+Folder/Components/Gameplay	d3d4b692-acc9-4128-9b99-a5acf1de1fbb
+ComponentTemplate/BlockEntity	09a85cba-d94e-41b8-9497-f20ed942c17e	[DescriptionAttribute:146]
+ComponentTemplate/BlockEntity/Class	5d97eae3-490b-4028-ba4d-bc9ef72eb069
+ComponentTemplate/BlockEntity/Coordinates	617a435a-514a-4177-b8d9-069ac586e6a8	[DescriptionAttribute:147]
+ComponentTemplate/Gui	12fc0405-dbcc-417c-8ec8-005de26e670d	[DescriptionAttribute:148]
+ComponentTemplate/Gui/GamepadHelpMessageShown	2c73a407-845f-4326-9c5e-066f50909807	[DescriptionAttribute:149]
+ComponentTemplate/Gui/Class	8b3d07dc-6498-4691-9686-cf4edabb8f3f
+ComponentTemplate/Gui/KeyboardHelpMessageShown	8ee44851-7d83-4249-8a92-9415af094eae	[DescriptionAttribute:150]
+ComponentTemplate/Damage	17bb7b53-159c-4eb3-b4bc-137b10bba88a	[DescriptionAttribute:151]
+ComponentTemplate/Damage/FallResilience	3520ac5f-492d-468f-a295-442dca639c85	[DescriptionAttribute:152]
+ComponentTemplate/Damage/Hitpoints	5d87c2b3-e047-466c-a4d5-458d373ad23f	[DescriptionAttribute:153]
+ComponentTemplate/Damage/DebrisTextureSlot	5eecec1b-1be8-4574-b3d4-895acf178a47	[DescriptionAttribute:154]
+ComponentTemplate/Damage/Class	7ad857be-6874-4ef3-b9cc-f70a79ef3dc4
+ComponentTemplate/Damage/AttackResilience	b08b5252-5e7a-4a94-9839-3a8763c17c44	[DescriptionAttribute:155]
+ComponentTemplate/Damage/DestructionSoundName	b6d6d506-be97-476c-aedd-50d86f08f3e5	[DescriptionAttribute:156]
+ComponentTemplate/Damage/FireResilience	ca185b16-0edb-485c-a186-19bd40a7cf60	[DescriptionAttribute:157]
+ComponentTemplate/Damage/DebrisStrength	ce69d844-bf7a-4418-851d-fa4224775590	[DescriptionAttribute:158]
+ComponentTemplate/Damage/DebrisScale	fc2a0536-f8fe-4466-9ffc-096808e37e05	[DescriptionAttribute:159]
+ComponentTemplate/CreativeTools	17f412c1-3b2f-4162-b554-f48a1236bfd7	[DescriptionAttribute:160]
+ComponentTemplate/CreativeTools/Class	d448af3a-51b2-4767-8b9c-670e72c31ae1
+ComponentTemplate/Sleep	188816b9-23bd-4fb2-9a3b-ac78540b5e6b	[DescriptionAttribute:161]
+ComponentTemplate/Sleep/SleepStartTime	149cbf43-fe24-4260-b946-b4f896b29b14	[DescriptionAttribute:162]
+ComponentTemplate/Sleep/Class	46dd5d8f-8a84-4bb6-bb7c-bc42afe926d4
+ComponentTemplate/Sleep/AllowManualWakeUp	c8e25973-c8da-4aa6-a6bf-5a08c78972cf	[DescriptionAttribute:163]
+ComponentTemplate/Udder	32c8be61-7eca-4c96-98b3-5c5e7479129a	[DescriptionAttribute:164]
+ComponentTemplate/Udder/Class	08425007-e131-472e-9746-78f493091c58
+ComponentTemplate/Udder/MilkRegenerationTime	23c5b42f-a0cc-4cb8-bb67-fc5b06bbdeae	[DescriptionAttribute:165]
+ComponentTemplate/Udder/LastMilkingTime	f4ee9c68-02ca-4264-8c6b-03250866092e	[DescriptionAttribute:166]
+ComponentTemplate/VitalStats	351c0abe-45ca-48fa-82e9-5f293c17e1f4	[DescriptionAttribute:167]
+ComponentTemplate/VitalStats/Satiation	6428c714-13c1-4f66-8acf-e03539944275	[DescriptionAttribute:168]
+ComponentTemplate/VitalStats/Stamina	0b6690a0-8bcc-4a26-95fb-b6c93fb5f71f	[DescriptionAttribute:169]
+ComponentTemplate/VitalStats/Wetness	68fbc96f-32c6-494c-89f3-960d7e52d135	[DescriptionAttribute:170]
+ComponentTemplate/VitalStats/Food	8990a805-0a1f-4891-b16b-d67e003a5022	[DescriptionAttribute:171]
+ComponentTemplate/VitalStats/Class	aa7f845d-165e-4fff-95f0-453cd4e14cea
+ComponentTemplate/VitalStats/Sleep	c86afb56-dca6-4feb-8f80-1de8c3cbfac1	[DescriptionAttribute:172]
+ComponentTemplate/VitalStats/Temperature	ca3b2eec-d485-4ca4-8d13-1225dc9aafbb	[DescriptionAttribute:173]
+ComponentTemplate/Boat	472b36f3-6ee6-442a-900f-b4caba94be39	[DescriptionAttribute:174]
+ComponentTemplate/Boat/Class	547229b2-7adc-4d13-8889-d94503c52184
+ComponentTemplate/CraftingTable	48fdc8bb-8ca8-4d0f-af8d-25bfe9b56a19	[DescriptionAttribute:175]
+ComponentTemplate/CraftingTable/Class	566663a5-0480-45c8-9266-18c8060a236c
+ComponentTemplate/Creature	4c6556e2-af4a-42ae-9543-4f27f9df6f39	[DescriptionAttribute:176]
+ComponentTemplate/Creature/LoadOrder	5613c655-47f9-4677-8f98-e509005712cb
+ComponentTemplate/Creature/Description	58bdf301-65b5-4418-9d17-45903de29a28	[DescriptionAttribute:177]
+ComponentTemplate/Creature/Category	61947601-f041-4d1c-b7a4-988bedff5fd3
+ComponentTemplate/Creature/DisplayName	715ff548-ef2b-430e-8e6b-51b934e5da1d	[DescriptionAttribute:178]
+ComponentTemplate/Creature/ConstantSpawn	98bda37f-1333-4ab4-8fc0-da09ac9bdb21	[DescriptionAttribute:179]
+ComponentTemplate/Creature/KillVerbs	e65a8612-16c6-4298-b782-93112d0cd082	[DescriptionAttribute:180]
+ComponentTemplate/Creature/Class	ed206458-a637-4a7a-955d-47924b113c35
+ComponentTemplate/Intro	50f03b82-0a64-401f-8afa-0c0ea0017051	[DescriptionAttribute:181]
+ComponentTemplate/Intro/PlayIntro	9f6b6785-60d7-46fb-ad3a-53b3d3867b6e	[DescriptionAttribute:182]
+ComponentTemplate/Intro/Class	f9a936d9-bf05-4197-908a-1ff45a461488
+ComponentTemplate/CreatureSounds	514ed767-c2ba-4572-beae-6e6f285854b9	[DescriptionAttribute:183]
+ComponentTemplate/CreatureSounds/CustomFootstepSounds	420915a2-d6b8-461f-a864-727fd1941da0	[DescriptionAttribute:184]
+ComponentTemplate/CreatureSounds/PukeSound	0a8d0c50-79d1-4167-ac9e-7ffb1c32fc2a	[DescriptionAttribute:185]
+ComponentTemplate/CreatureSounds/PainSound	1cb7d7ad-d9d9-49ff-a33a-2deec64ddae3	[DescriptionAttribute:186]
+ComponentTemplate/CreatureSounds/PainSoundMinDistance	24b51a16-84a4-4dde-b7c6-4028ca883074	[DescriptionAttribute:187]
+ComponentTemplate/CreatureSounds/IdleSoundMinDistance	2ac96afc-6f46-4883-b4e9-e77e715f2d85	[DescriptionAttribute:188]
+ComponentTemplate/CreatureSounds/MoanSound	39f8e70c-2327-4c7f-8824-dad6ee932d0b	[DescriptionAttribute:189]
+ComponentTemplate/CreatureSounds/CoughSound	3f9f4ec4-8762-47f9-9acf-2584a6c0a806	[DescriptionAttribute:190]
+ComponentTemplate/CreatureSounds/RareIdleSoundMinDistance	3fe9ecc3-4680-43f0-b2a7-999c6ab46fcf	[DescriptionAttribute:191]
+ComponentTemplate/CreatureSounds/PukeSoundMinDistance	40f7509a-7f59-4156-b478-21e76fc9d12b	[DescriptionAttribute:192]
+ComponentTemplate/CreatureSounds/SneezeSound	4e347007-7a6f-408e-9483-dab58d8fe8dd	[DescriptionAttribute:193]
+ComponentTemplate/CreatureSounds/Class	638c61dd-3536-4c3a-bdd0-d1bc9a4f4777
+ComponentTemplate/CreatureSounds/MoanSoundMinDistance	6a3f0a30-d829-49c3-a6ad-4d652d44e8ab	[DescriptionAttribute:194]
+ComponentTemplate/CreatureSounds/SneezeSoundMinDistance	7a4c4fd0-8fed-4164-8b86-4b9741e227a6	[DescriptionAttribute:195]
+ComponentTemplate/CreatureSounds/RareIdleSound	a4be10fb-5aaf-44c5-b173-31a9b40d0efd	[DescriptionAttribute:196]
+ComponentTemplate/CreatureSounds/CoughSoundMinDistance	ba0bf4e3-45d9-44e6-bbd5-fff869d83242	[DescriptionAttribute:197]
+ComponentTemplate/CreatureSounds/IdleSound	d42b8629-119b-43f3-9a51-0db39c3136ae	[DescriptionAttribute:198]
+ComponentTemplate/CreatureSounds/AttackSound	dab4845e-4b8a-45d7-83ca-19a618365d51	[DescriptionAttribute:199]
+ComponentTemplate/CreatureSounds/AttackSoundMinDistance	ec1757af-211b-4935-9039-600f5cbbe5a3	[DescriptionAttribute:200]
+ComponentTemplate/CreatureSounds/RareIdleSoundProbability	ec6120a1-519d-4c0c-a46e-a2bbcbbf6974	[DescriptionAttribute:201]
+ComponentTemplate/Spawn	65268743-4076-4ee3-aefe-f02a54d16b36	[DescriptionAttribute:202]
+ComponentTemplate/Spawn/AutoDespawn	20547a7b-0a5a-4227-960f-f39dc56f6d1e	[DescriptionAttribute:203]
+ComponentTemplate/Spawn/Class	27be726d-dbde-4da0-953e-98c1886b683e
+ComponentTemplate/Spawn/DespawnTime	c182c082-9d7d-4524-9f48-9821fc9191f8	[DescriptionAttribute:204]
+ComponentTemplate/Spawn/SpawnTime	d23e203e-5faa-4e7c-be76-9c7cae68058b	[DescriptionAttribute:205]
+ComponentTemplate/Chest	7312ec8c-10c7-4133-85b4-4a35bd44c956	[DescriptionAttribute:206]
+ComponentTemplate/Chest/SlotsCount	0b7d464d-f972-431b-9828-d30e0fbf33f1
+ComponentTemplate/Chest/Class	1caa89de-22f9-45aa-aae3-039ba73b12b6
+ComponentTemplate/Player	74a31f2d-3241-4f2e-a6ef-3add252691a7	[DescriptionAttribute:207]
+ComponentTemplate/Player/PlayerIndex	03b8fd92-8a23-4c8e-b875-6c1e86638585	[DescriptionAttribute:208]
+ComponentTemplate/Player/KillVerbs	5dc4375c-d47e-4eac-9da0-e30fc2792776
+ComponentTemplate/Player/Class	7ecfafc4-4603-424c-87dd-1df59e7ef413
+ComponentTemplate/Input	74f93359-4e79-43ab-8cce-ff85a3ddedb3	[DescriptionAttribute:209]
+ComponentTemplate/Input/Class	ec809766-ba61-434e-bfde-e677f506b887
+ComponentTemplate/CreativeInventory	7d1b4260-39c0-4f23-b9f5-9ecf6d046396	[DescriptionAttribute:210]
+ComponentTemplate/CreativeInventory/ActiveSlotIndex	04cfba09-f421-4307-b7f4-d07d47d6efaa	[DescriptionAttribute:211]
+ComponentTemplate/CreativeInventory/CategoryIndex	0b626a24-73fd-401a-b05b-8c883548102b	[DescriptionAttribute:212]
+ComponentTemplate/CreativeInventory/Class	412eb397-e85b-4b01-be86-a0cb3a4f83df
+ComponentTemplate/CreativeInventory/OpenSlotsCount	8c86a02f-99c7-4b97-8f78-cd6037660be2	[DescriptionAttribute:213]
+ComponentTemplate/CreativeInventory/PageIndex	8ebc611d-a9ac-4c70-8edc-a35ee63832ea	[DescriptionAttribute:214]
+ComponentTemplate/InventoryBase	81a44c6a-c30a-4f53-8d64-0c30aabab8f9	[DescriptionAttribute:215]
+ComponentTemplate/InventoryBase/Slots	ab4f2d01-ac8c-4943-841d-064726122409	[DescriptionAttribute:216]
+ComponentTemplate/InventoryBase/SlotsCount	db0f852e-38b4-4a74-a166-874fbe0c72c1	[DescriptionAttribute:217]
+ComponentTemplate/Loot	8547d74d-d347-4744-a839-14adf11731d0	[DescriptionAttribute:218]
+ComponentTemplate/Loot/LootOnFire	43714cc2-a990-4dcc-8ac7-12f617e38163	[DescriptionAttribute:219]
+ComponentTemplate/Loot/Loot	4f8e4d43-e9bc-4100-9dd1-726a26fc792a	[DescriptionAttribute:220]
+ComponentTemplate/Loot/Class	1bbdd35e-8db2-4ed0-a99a-7f3c05513941
+ComponentTemplate/Loot/LootDropped	fb09baff-cfbc-49dd-9db8-a68c34b66cea	[DescriptionAttribute:221]
+ComponentTemplate/Rider	894cdf33-9691-4320-a342-3aba1fd1c746	[DescriptionAttribute:222]
+ComponentTemplate/Rider/RiderOffset	706cbab7-673d-4ed1-8bbf-071c73ef4e7d	[DescriptionAttribute:223]
+ComponentTemplate/Rider/Class	7ff0c501-812c-4376-94ae-f145de0cfd64
+ComponentTemplate/Miner	8acca888-ba39-464f-bcf5-6ae15e448c62	[DescriptionAttribute:224]
+ComponentTemplate/Miner/AutoInteractRate	5c13f738-698a-44f9-ac48-3d2e084f750b	[DescriptionAttribute:225]
+ComponentTemplate/Miner/AttackPower	674e7380-0763-49f6-a5f1-5791055a1966	[DescriptionAttribute:226]
+ComponentTemplate/Miner/HitInterval	af6b9802-f394-de7a-324d-a623f4f2c6c6	[DescriptionAttribute:227]
+ComponentTemplate/Miner/Class	9dc356e5-7dc8-45f6-8779-827ddee9966c
+ComponentTemplate/Body	8edd1986-0dcc-424f-893a-491c089b821e	[DescriptionAttribute:228]
+ComponentTemplate/Body/CanCrouch	1908dbe1-4b18-49ad-a4ec-cc3cb698eff2	[DescriptionAttribute:229]
+ComponentTemplate/Body/Mass	2f640b28-1d73-4add-9f2c-f73d869666f4	[DescriptionAttribute:230]
+ComponentTemplate/Body/MaxSmoothRiseHeight	475b054f-35cb-4ce5-902a-97507c6fbdf5	[DescriptionAttribute:231]
+ComponentTemplate/Body/WaterTurnSpeed	4bfce00f-b9c6-4420-afa9-9664a094be44	[DescriptionAttribute:232]
+ComponentTemplate/Body/Velocity	6dc4fb53-4ea1-4c61-8d8a-3b8c46819652	[DescriptionAttribute:233]
+ComponentTemplate/Body/WaterDrag	6f110dcd-64e4-47a5-9416-f8f243875d41	[DescriptionAttribute:234]
+ComponentTemplate/Body/Class	7347a83f-2d46-4fdf-bce2-52677de0b568
+ComponentTemplate/Body/WaterSwayAngle	739cec60-7d40-429a-a36f-2e8d7f7ace47	[DescriptionAttribute:235]
+ComponentTemplate/Body/WaterTurnAxis	b2c3d4e5-f6a7-8901-2345-678901234567
+ComponentTemplate/Body/WaterSwayAxis	87d0a834-c4aa-4169-a039-9a05102c6644
+ComponentTemplate/Body/CanEmbedInIce	7a09bf66-5f99-4732-a861-c8a43ec34307	[DescriptionAttribute:236]
+ComponentTemplate/Body/BoxSize	8cd981be-a456-44a2-a3d5-4f9657713159	[DescriptionAttribute:237]
+ComponentTemplate/Body/ParentBodyRotationOffset	8eaf3a25-96a7-45fc-a98b-ae304134d8e6	[DescriptionAttribute:238]
+ComponentTemplate/Body/Density	9d2eb8af-b841-4df4-8af8-754c4372c24d	[DescriptionAttribute:239]
+ComponentTemplate/Body/ParentBodyPositionOffset	b69f3f30-04bf-4038-b678-a43dd952c787	[DescriptionAttribute:240]
+ComponentTemplate/Body/ParentBody	ebf95053-93be-439d-87e8-08a39da937e9	[DescriptionAttribute:241]
+ComponentTemplate/Body/AirDrag	fcaf98a9-9607-4d21-ada7-8f1ee3bdb393	[DescriptionAttribute:242]
+ComponentTemplate/Shapeshifter	92e52f46-5d88-4273-80d2-1b5bfb7fdee8	[DescriptionAttribute:243]
+ComponentTemplate/Shapeshifter/NightEntityTemplateName	3297e817-2b19-4366-b06d-a470edafa1aa	[DescriptionAttribute:244]
+ComponentTemplate/Shapeshifter/Class	425a3c67-908b-4b2a-b6dd-9965b57b8a75
+ComponentTemplate/Shapeshifter/DayEntityTemplateName	b357227b-d9b6-464f-9d93-144f2742a4f5	[DescriptionAttribute:245]
+ComponentTemplate/Shapeshifter/Probability	d029069d-6e4c-4be0-931a-b733a7ecf56b	[DescriptionAttribute:246]
+ComponentTemplate/OnFire	93590d78-63b9-4cd6-bc41-e66864cbb050	[DescriptionAttribute:247]
+ComponentTemplate/OnFire/Class	70e6fe52-8205-464a-88d9-40d4faf39d74
+ComponentTemplate/OnFire/FireDuration	cb78656d-b3e0-4a41-97c5-0bf955fffdcc	[DescriptionAttribute:248]
+ComponentTemplate/IntroShip	9d970192-07d5-4265-a867-b5a2a8206bb4	[DescriptionAttribute:249]
+ComponentTemplate/IntroShip/Heading	3a661569-9c89-4d2f-b533-f889ef12c731	[DescriptionAttribute:250]
+ComponentTemplate/IntroShip/Class	928ccb9d-27a3-4364-bdfd-80242346951b
+ComponentTemplate/Sickness	a753aca6-3dcb-4667-a655-70f4bfd875f6	[DescriptionAttribute:251]
+ComponentTemplate/Sickness/SicknessDuration	0ee19469-0ec6-44dd-9dab-3e66849621ef	[DescriptionAttribute:252]
+ComponentTemplate/Sickness/Class	2ecdc324-1a9e-444f-941d-f313447c00a5
+ComponentTemplate/Clothing	b7d5ba34-de1b-4f62-a24c-314e4e1b25ca	[DescriptionAttribute:253]
+ComponentTemplate/Clothing/Clothes	1478d9a5-62e0-4810-820f-104230d9fb67	[DescriptionAttribute:254]
+ComponentTemplate/Clothing/Clothes/Legs	510a8ca1-1075-4369-81c6-24dc2a39a74f	[DescriptionAttribute:255]
+ComponentTemplate/Clothing/Clothes/Feet	a131fed9-1e61-40e5-90fa-c630b3ede938	[DescriptionAttribute:256]
+ComponentTemplate/Clothing/Clothes/Torso	d2e513e4-c3ab-419d-9168-ced1f8abc775	[DescriptionAttribute:257]
+ComponentTemplate/Clothing/Clothes/Head	d2e8538f-51c0-42f9-8e34-8f31ffef9b0d	[DescriptionAttribute:258]
+ComponentTemplate/Clothing/ShowClothedTexture	fe23f225-45b9-40c3-8d15-ae6f30669c5c
+ComponentTemplate/Clothing/DrawClothedTexture	c713cfc8-9cd4-4900-8385-8b99541e284e
+ComponentTemplate/Clothing/Class	1df4e627-c959-4e6a-bfa2-b7ee3ef08c99
+ComponentTemplate/Name	be9d5f51-94da-4d6f-b14d-fb96061584da	[DescriptionAttribute:259]
+ComponentTemplate/Name/Class	224c3372-9bd3-4339-90ed-c4d8b3510cb5
+ComponentTemplate/Name/Name	62b2d180-3a3a-4df0-ba71-041e7e53bee9
+ComponentTemplate/Factors	78b4c0b4-8bea-d601-b589-812d7c982e5f	[DescriptionAttribute:260]
+ComponentTemplate/Factors/Class	f6b020bb-8994-6ae6-289b-a842e3eb9ca5
+ComponentTemplate/Level	c2473662-5d67-4116-9d77-1d12fdb2935a	[DescriptionAttribute:261]
+ComponentTemplate/Level/Class	a346c456-5087-48c4-835a-5829b3f35c68
+ComponentTemplate/FurnitureInventory	c4b4f7d0-8439-4cb8-b316-cdd4342ee2ed	[DescriptionAttribute:262]
+ComponentTemplate/FurnitureInventory/FurnitureSet	95451ce8-eb15-4568-b42e-1c766fc48b7d	[DescriptionAttribute:263]
+ComponentTemplate/FurnitureInventory/Class	bbc4dbdd-e978-4527-ad22-9f12b1fdd9b9
+ComponentTemplate/Furnace	c91f7906-de35-4e94-ba6e-90cd55cd19d4	[DescriptionAttribute:264]
+ComponentTemplate/Furnace/FireTimeRemaining	2830cd84-3ff3-4165-aad1-19685e751850	[DescriptionAttribute:265]
+ComponentTemplate/Furnace/HeatLevel	b4667084-79c4-409e-b043-f9d3010d7e95	[DescriptionAttribute:266]
+ComponentTemplate/Furnace/Class	f04c23fe-1d3c-467e-81bc-1796f686be51
+ComponentTemplate/Mount	d0b14127-39ce-4490-af00-fb4111e9c51e	[DescriptionAttribute:267]
+ComponentTemplate/Mount/DismountOffset	15a46491-82f9-412c-a21d-e94fe27df576	[DescriptionAttribute:268]
+ComponentTemplate/Mount/MountOffset	34f0ee46-c599-403e-9626-87ba55b52f67	[DescriptionAttribute:269]
+ComponentTemplate/Mount/Class	63d38a64-4e31-4d9c-9a25-8ce158a3e8b9
+ComponentTemplate/Flu	d0e949e1-b8d6-450a-9931-78a4284c77bb	[DescriptionAttribute:270]
+ComponentTemplate/Flu/FluDuration	1feb1b5a-08ba-43ef-8417-4e0887ee5cd0	[DescriptionAttribute:271]
+ComponentTemplate/Flu/Class	88c778ff-b238-4303-b1c5-468cb0f6c73a
+ComponentTemplate/Flu/FluOnset	e899dff7-6944-4bc9-aac9-b655fb029d14	[DescriptionAttribute:272]
+ComponentTemplate/Health	d7a50718-e128-4d0e-bac1-16f789d50ddd	[DescriptionAttribute:273]
+ComponentTemplate/Health/Health	04c98c5b-7276-47c6-8de8-386571d405b1	[DescriptionAttribute:274]
+ComponentTemplate/Health/DeathTime	21e42d7a-de00-4aa4-9edc-f8167943c00a	[DescriptionAttribute:275]
+ComponentTemplate/Health/AttackResilience	3411b624-9674-450d-afee-f04f5a9dea3b	[DescriptionAttribute:276]
+ComponentTemplate/Health/Class	4e14ce27-fdef-46ca-8ea0-26af43c215e5
+ComponentTemplate/Health/FallResilience	4fd10c5a-8c06-4b4e-a556-512cc8c18f43	[DescriptionAttribute:277]
+ComponentTemplate/Health/CorpseDuration	6b6254f2-2e38-45af-b358-3ce5bb54fd87	[DescriptionAttribute:278]
+ComponentTemplate/Health/Air	b1200714-6145-4744-8e8b-03376e40e1eb	[DescriptionAttribute:279]
+ComponentTemplate/Health/BreathingMode	b7b7a44e-7638-43ff-823e-758c07bb9bc6	[DescriptionAttribute:280]
+ComponentTemplate/Health/CanStrand	c83a6ce6-8320-4426-8944-2ec31289aeb5	[DescriptionAttribute:281]
+ComponentTemplate/Health/FireResilience	d6e105a0-8950-4550-81ea-5726afca17e9	[DescriptionAttribute:282]
+ComponentTemplate/Health/CauseOfDeath	d80ab9ad-9782-49ff-9ee6-b1ad2ee7323c	[DescriptionAttribute:283]
+ComponentTemplate/Health/AirCapacity	ef78e617-f31e-4940-9590-09837d0036dc	[DescriptionAttribute:284]
+ComponentTemplate/Health/HealFactor	400b6f37-bb76-79d7-cd2a-28a5bbdebc8e	[DescriptionAttribute:285]
+ComponentTemplate/Health/VoidDamageFactor	59028bf3-0003-41c1-2c02-f3196294fe40	[DescriptionAttribute:286]
+ComponentTemplate/Health/AirLackResilience	e76def38-d79c-0760-58cc-76a408f03508	[DescriptionAttribute:287]
+ComponentTemplate/Health/MagmaResilience	09385792-004e-7f5f-b989-3952e449dfba	[DescriptionAttribute:288]
+ComponentTemplate/Health/CrushResilience	cacf3868-e0df-c47f-462d-a647731ffa32	[DescriptionAttribute:289]
+ComponentTemplate/Health/SpikeResilience	bc9fa077-d6c1-9101-91d1-b0c88fc481c8	[DescriptionAttribute:290]
+ComponentTemplate/Health/ExplosionResilience	959d00cd-5e66-1db7-d763-c0d8dd2875e5	[DescriptionAttribute:291]
+ComponentTemplate/Frame	d981b2a9-4bf4-4b0d-ae4f-a088b3e19e8c	[DescriptionAttribute:292]
+ComponentTemplate/Frame/Class	1173344e-f6df-49fa-845a-545c27a66435
+ComponentTemplate/Frame/Rotation	4593a63e-9ca8-4a22-8cd0-78c81d8dfec8	[DescriptionAttribute:293]
+ComponentTemplate/Frame/Position	622de328-a99c-45ca-b83c-fd0bbb3fc279	[DescriptionAttribute:294]
+ComponentTemplate/Inventory	de5c0cb9-42d1-4ee4-b58f-bb9bb668b890	[DescriptionAttribute:295]
+ComponentTemplate/Inventory/Class	b4723611-8b4e-4763-a11d-b4ff19c6109f
+ComponentTemplate/Inventory/SlotsCount	c3a21e8b-d503-4c6d-af0f-67a67afaad96
+ComponentTemplate/Inventory/ActiveSlotIndex	f4215298-f311-4bbc-932d-9f783e5a6e66	[DescriptionAttribute:296]
+ComponentTemplate/AutoJump	ef94c9db-75b0-4e0f-9971-f575ac88661b	[DescriptionAttribute:297]
+ComponentTemplate/AutoJump/JumpStrength	5cb36296-c722-4e7b-bd6d-314539961d17	[DescriptionAttribute:298]
+ComponentTemplate/AutoJump/Class	e301e8ff-fc97-4f0e-bd82-9769aa5ae157
+ComponentTemplate/AutoJump/AlwaysEnabled	efc0d959-118a-4d18-b438-bf950db6a9c6	[DescriptionAttribute:299]
+ComponentTemplate/Locomotion	f800ca88-e13e-455d-8def-849c99c615fa	[DescriptionAttribute:300]
+ComponentTemplate/Locomotion/FlySpeed	2972317a-087a-44e3-9c1c-4b70bde47722	[DescriptionAttribute:301]
+ComponentTemplate/Locomotion/WalkSpeedWhenTurning	51640769-fdd6-4db6-b176-80a9a52cb593	[DescriptionAttribute:302]
+ComponentTemplate/Locomotion/LookAutoLevelY	8c8f7779-2344-40a4-b375-3f9e366a9916	[DescriptionAttribute:303]
+ComponentTemplate/Locomotion/LoadOrder	960ebbe9-3a14-4ea2-8965-5e2b2780cc50
+ComponentTemplate/Locomotion/Roll	a5715fd6-70c9-4f9e-ade6-81e68e8e1234	[DescriptionAttribute:304]
+ComponentTemplate/Locomotion/Class	a86d419e-fbd2-4688-9046-a9d08d3f4316
+ComponentTemplate/Locomotion/LookAutoLevelX	ab0014ed-fcff-4d3e-94c1-f8f919456264	[DescriptionAttribute:305]
+ComponentTemplate/Locomotion/LadderSpeed	b974b9f4-a94a-40dd-bc81-d6c15e7e0f6b	[DescriptionAttribute:306]
+ComponentTemplate/Locomotion/MinFrictionFactor	bce87a11-44f4-4b36-a4a0-ca42d208f0f1	[DescriptionAttribute:307]
+ComponentTemplate/Locomotion/SwimSpeed	c3983f50-48a2-46ca-a102-feb07bdb3947	[DescriptionAttribute:308]
+ComponentTemplate/Locomotion/Heading	ccf045dd-8b9b-4a8b-9982-e279c4979aa3	[DescriptionAttribute:309]
+ComponentTemplate/Locomotion/LookSpeed	deb68c46-65d4-48ce-af71-9014206f5ae0	[DescriptionAttribute:310]
+ComponentTemplate/Locomotion/InAirWalkFactor	e40efa04-8bb0-488b-b0a8-4659a62ce530	[DescriptionAttribute:311]
+ComponentTemplate/Locomotion/WalkSpeed	e4d9fdb1-69ce-4b87-adbd-c1dd8763a896	[DescriptionAttribute:312]
+ComponentTemplate/Locomotion/TurnSpeed	f176aca2-7612-404d-8aa9-6cbba43ff77a	[DescriptionAttribute:313]
+ComponentTemplate/Locomotion/Pitch	f3a04690-8a31-4114-b9a3-6c05b42f9574	[DescriptionAttribute:314]
+ComponentTemplate/Locomotion/IsCreativeFlyEnabled	f3c0e985-2621-400f-ad0c-96ea95e88a93	[DescriptionAttribute:315]
+ComponentTemplate/Locomotion/CreativeFlySpeed	f51c8712-bd0d-43e8-810a-5abfd47db767	[DescriptionAttribute:316]
+ComponentTemplate/Locomotion/AccelerationFactor	f52735a6-fdc6-49e0-88fa-be192a88ce66	[DescriptionAttribute:317]
+ComponentTemplate/Locomotion/JumpSpeed	f6b501f7-a73b-4dcf-9b45-96babdabed98	[DescriptionAttribute:318]
+ComponentTemplate/Dispenser	fa15e6eb-9078-4abf-873f-4a8da609e287	[DescriptionAttribute:319]
+ComponentTemplate/Dispenser/SlotsCount	8bc760a1-06f0-4313-9162-480eaee2be4c
+ComponentTemplate/Dispenser/Class	b2e68ecd-49fc-4c05-b784-424da13f8550
+ComponentTemplate/PickableGathererPlayer	fa2bb746-b851-8b94-c3f5-bf09ead351a6	[DescriptionAttribute:320]
+ComponentTemplate/PickableGathererPlayer/Class	dcb1a27b-64ab-dcc7-3a34-8e8097873d23
+Folder/Components/Rendering	dec469ce-9b77-465f-a2a8-36d2640424db
+ComponentTemplate/HumanModel	0566662e-bb24-45f9-84d8-f3c1e5d083df	[DescriptionAttribute:321]
+ComponentTemplate/HumanModel/WalkAnimationSpeed	1c664258-47cb-4ebf-b7c2-3fac0430a24e	[DescriptionAttribute:322]
+ComponentTemplate/HumanModel/WalkLegsAngle	21eed3c6-cf56-4068-b79e-653fe740f495	[DescriptionAttribute:323]
+ComponentTemplate/HumanModel/WalkBobHeight	2929455d-85a4-445e-a101-e33b75eb8959	[DescriptionAttribute:324]
+ComponentTemplate/HumanModel/Class	fde7895d-e080-4bb6-876a-36d582f5eda2
+ComponentTemplate/HumanModel/AnimationConfigPath	d4e5f6a7-b8c9-0123-def0-234567890123
+ComponentTemplate/HumanModel/BaseInhandItemOffset	4db49451-6168-4558-b210-2ad8dadf8f18
+ComponentTemplate/HumanModel/BaseInhandItemRotation	9ff645c2-5b41-4631-99c5-2fc94a644cd3
+ComponentTemplate/BirdModel	0cf15b57-00ff-422e-bb97-9dab5354d83b	[DescriptionAttribute:325]
+ComponentTemplate/BirdModel/BoundingSphereRadius	5f901b7b-9fab-475d-be36-6c66dc4b2b2f
+ComponentTemplate/BirdModel/Class	7168e4e6-6c8d-4959-b419-19b70e96a443
+ComponentTemplate/BirdModel/WalkAnimationSpeed	904ac951-ba53-46a4-8744-152547544e4b	[DescriptionAttribute:326]
+ComponentTemplate/BirdModel/FlyAnimationSpeed	a58ccff6-c391-45ce-815d-edd194717aed	[DescriptionAttribute:327]
+ComponentTemplate/BirdModel/PeckAnimationSpeed	ae7c2d6d-3377-4a42-9097-8231918f5265	[DescriptionAttribute:328]
+ComponentTemplate/BirdModel/WalkBobHeight	b2086e51-f5d8-40d9-9409-e2690bdb5270	[DescriptionAttribute:329]
+ComponentTemplate/BirdModel/AnimationConfigPath	b2c3d4e5-f6a7-8901-bcde-f12345678901
+ComponentTemplate/FishModel	210eecbb-7833-4a6b-b3d6-884e8baa6683	[DescriptionAttribute:330]
+ComponentTemplate/FishModel/HasVerticalTail	1d6ef613-224a-4639-b461-750775e2ca75	[DescriptionAttribute:331]
+ComponentTemplate/FishModel/Class	784d4fb2-8fbb-47ee-b066-b445e947834b
+ComponentTemplate/FishModel/SwimAnimationSpeed	94b8c34f-0208-4a3d-8a21-a2d0480426f7	[DescriptionAttribute:332]
+ComponentTemplate/FishModel/BoundingSphereRadius	dfaddf0f-b94e-41b0-8ed5-5dabe3fdadd1
+ComponentTemplate/FishModel/AnimationConfigPath	6b14a679-d602-45b5-8eda-a4149683139d
+ComponentTemplate/BlockHighlight	3a86f5a6-1d85-4f4c-8c3b-de5bdcbd1505	[DescriptionAttribute:333]
+ComponentTemplate/BlockHighlight/Class	5103b421-e482-4625-9ae1-e9b9e61fdf38
+ComponentTemplate/FirstPersonModel	3d4a5ce2-b578-4d90-b365-ce5a3cc693f1	[DescriptionAttribute:334]
+ComponentTemplate/FirstPersonModel/HandModelName	3e6cc102-3ab7-47da-b402-51ec439004d6	[DescriptionAttribute:335]
+ComponentTemplate/FirstPersonModel/Class	bb0d545a-b76e-48a9-8966-022d79b4769a
+ComponentTemplate/AimingSights	5a459021-1d51-407c-8d55-03c73fb55210	[DescriptionAttribute:336]
+ComponentTemplate/AimingSights/Class	59f9c747-fe98-4b8a-9d12-435eab6843a1
+ComponentTemplate/CreatureModel	681a5886-5bff-418a-bf5f-ac84f290a311	[DescriptionAttribute:337]
+ComponentTemplate/CreatureModel/Class	a7690b4e-1c92-4cae-8894-028d301faa17
+ComponentTemplate/CreatureModel/CastsShadow	d5b01713-aa32-48b9-b0b6-1713e8f41d50
+ComponentTemplate/FourLeggedModel	76d24f74-5f25-4d30-92ef-658c1a4d66c8	[DescriptionAttribute:338]
+ComponentTemplate/FourLeggedModel/CanterLegsAngleFactor	51ffcd51-4814-4be3-9b40-84973db48b2a
+ComponentTemplate/FourLeggedModel/CanCanter	62a16cf8-1af8-4a45-a275-54f2b35dddef	[DescriptionAttribute:339]
+ComponentTemplate/FourLeggedModel/UseCanterSound	88f7a06d-6e20-4dba-9adf-ff029a40190a	[DescriptionAttribute:340]
+ComponentTemplate/FourLeggedModel/WalkFrontLegsAngle	aa6d7809-ce9c-43ad-b590-340efb766eda	[DescriptionAttribute:341]
+ComponentTemplate/FourLeggedModel/WalkHindLegsAngle	ad945b6b-421e-4448-a9b6-5ff626fda26c	[DescriptionAttribute:342]
+ComponentTemplate/FourLeggedModel/WalkBobHeight	d1e6352e-14d3-42a3-8e13-634bc3efdfbd	[DescriptionAttribute:343]
+ComponentTemplate/FourLeggedModel/WalkAnimationSpeed	e8d69ded-5c48-451c-8de9-0b7cc3a1f27c	[DescriptionAttribute:344]
+ComponentTemplate/FourLeggedModel/CanTrot	f0aa73f5-4105-4082-9948-dd827aa3c2ac	[DescriptionAttribute:345]
+ComponentTemplate/FourLeggedModel/MoveLegWhenFeeding	f13387d5-0487-4052-9ab5-54def3956e8a	[DescriptionAttribute:346]
+ComponentTemplate/FourLeggedModel/Class	f99bcc68-0362-4509-aba1-29e68b44372a
+ComponentTemplate/FourLeggedModel/AnimationConfigPath	20565284-eef1-4fc9-95a6-62957716c4c0
+ComponentTemplate/Model	79f776b5-94f4-4bce-b119-971a9cf6255c	[DescriptionAttribute:347]
+ComponentTemplate/Model/PrepareOrder	0d918779-99d1-45de-aaf5-d1b706213853	[DescriptionAttribute:348]
+ComponentTemplate/Model/BoundingSphereRadius	63d3e786-7ee2-4bdd-afa6-e2c64bcbb9d7	[DescriptionAttribute:349]
+ComponentTemplate/Model/ModelScale	63d3e786-8ee2-4bdd-afa6-e2c64bcbb9d7
+ComponentTemplate/Model/Transparent	63d3e786-9ee2-4bdd-afa6-e2c64bcbb9d7
+ComponentTemplate/Model/Class	6c11bcce-b6f8-47d8-bf70-8b05d44208a2
+ComponentTemplate/Model/ModelName	b218aefe-9a39-4dda-b3a7-20fd2488b70f	[DescriptionAttribute:350]
+ComponentTemplate/Model/CastsShadow	db4beb73-f071-49e3-9a46-8feb09c8f13d	[DescriptionAttribute:351]
+ComponentTemplate/Model/TextureOverride	e7a927a4-a52a-4cbf-8170-d5eed845cea8	[DescriptionAttribute:352]
+ComponentTemplate/Model/AnimationConfigPath	5c28f597-d678-47bc-b0a8-9fecf4736177
+ComponentTemplate/Model/DisableAnimation	f8201a75-a1d4-46a0-857c-ad86dfb8bd98
+ComponentTemplate/Model/DisableDrawing	ee7cb5a0-58d0-4f72-bd97-e64a94016041
+ComponentTemplate/Model/VisibleInFppCamera	ac0039f5-2498-45db-ae2a-975ac9fbc48b
+ComponentTemplate/DiggingCracks	7ea6062c-28be-4e76-8765-39b7a1f5be9b	[DescriptionAttribute:353]
+ComponentTemplate/DiggingCracks/Class	239a3460-544e-49d1-832b-364f1fe2799c
+ComponentTemplate/ScreenOverlays	a37b6ac4-185a-4df8-99d0-4daee61df71d	[DescriptionAttribute:354]
+ComponentTemplate/ScreenOverlays/Class	5bdf979f-df04-4ef1-b367-743533acabb4
+ComponentTemplate/GlowingEyes	bb8701d3-3a4f-44f7-8a1f-3a455533f632	[DescriptionAttribute:355]
+ComponentTemplate/GlowingEyes/GlowingEyesOffset	17285109-ace1-4312-bb0a-bfceeb50cbac	[DescriptionAttribute:356]
+ComponentTemplate/GlowingEyes/GlowingEyesColor	67ab35b1-7f8d-47ec-832b-313ff4bbecdd	[DescriptionAttribute:357]
+ComponentTemplate/GlowingEyes/Class	6ac22c72-6c7e-46b3-b4f0-8f681a09d92d
+ComponentTemplate/OuterClothingModel	c2429b7f-55e0-4ca7-b435-2c569f112229	[DescriptionAttribute:358]
+ComponentTemplate/OuterClothingModel/PrepareOrder	2f3d6d31-5a74-45f1-a199-0114f9a694e1
+ComponentTemplate/OuterClothingModel/Class	7b5f6c9a-cdb3-4d2b-99a1-bcaff3862a52
+ComponentTemplate/SimpleModel	cc5a4e72-0df9-4acf-a42e-ecb5a2a7baf4	[DescriptionAttribute:359]
+ComponentTemplate/SimpleModel/Class	d5c76952-d156-4d4e-a250-9e88644e5e77
+ComponentTemplate/FlightlessBirdModel	f0e56b9e-befc-453b-ba44-064fcd341bdc	[DescriptionAttribute:360]
+ComponentTemplate/FlightlessBirdModel/WalkLegsAngle	0161a707-130c-4685-95fe-f8a9d924153b	[DescriptionAttribute:361]
+ComponentTemplate/FlightlessBirdModel/WalkAnimationSpeed	544396be-20d8-4f8b-8cf6-b1e48f35b40c	[DescriptionAttribute:362]
+ComponentTemplate/FlightlessBirdModel/WalkBobHeight	ad1a0716-5ac5-4d32-ac26-204dd99ddbf6	[DescriptionAttribute:363]
+ComponentTemplate/FlightlessBirdModel/Class	d79645f5-0b54-4d68-ad53-228665b66dff
+ComponentTemplate/FlightlessBirdModel/AnimationConfigPath	c3d4e5f6-a7b8-9012-cdef-123456789012
+ComponentTemplate/VrHandsModel	f887d193-4c25-41a7-9d3b-ea4acb462e8c	[DescriptionAttribute:364]
+ComponentTemplate/VrHandsModel/VrHandModelName	1134396a-490f-4bb2-9f01-9fa8212e25d4	[DescriptionAttribute:365]
+ComponentTemplate/VrHandsModel/Class	8da66911-b474-4492-bb71-ddd23bc12233	[DescriptionAttribute:366]
+ComponentTemplate/NoEffect	2c76d042-d427-446c-b699-98ce8d54af06	[DescriptionAttribute:373]
+ComponentTemplate/NoEffect/Class	d3f9cf88-a022-4bd7-87fa-020715737171
+Folder/Projects	aec7b5f9-de96-4ef0-8b6c-4a9e3b021ddf
+ProjectTemplate/GameProject	9e9a67f8-79df-4d05-8cfa-61bd8095661e
+ProjectTemplate/GameProject/TimeOfDay	1d4fcb82-7f61-4177-94a0-9f38c57d45d1
+Folder/Abstract	c6ba6a30-5042-4d3d-9bea-199cd4acc3fa
+ProjectTemplate/Project	85023bf8-1c90-4dd1-9442-e6c13691d078
+ProjectTemplate/Project/BlocksManager	a6e38fe2-d626-74cc-a4bc-6691556e63f0
+ProjectTemplate/Project/UsedMods	b4fb02e2-4121-9051-3665-1deac9b13446
+ProjectTemplate/Project/FenceBlockBehavior	00f400d3-adc4-41e1-b3ff-ee46631571b5
+ProjectTemplate/Project/PlayerStats	0d9c91b0-9f70-4754-b2dd-2667600eee95
+ProjectTemplate/Project/EntityBlockBehavior	192396e5-213a-ac2c-5393-12943c2350ff
+ProjectTemplate/Project/BombBlockBehavior	11630912-4eed-4b8f-931c-683a6d03855f
+ProjectTemplate/Project/Postprocessor	12ea3147-b243-44c7-b3b3-29e76f72810c
+ProjectTemplate/Project/RakeBlockBehavior	14c832ee-b501-4f78-8246-c6cac079c3cc
+ProjectTemplate/Project/Players	194f1d5a-9b95-40aa-8926-f9b373626a5f
+ProjectTemplate/Project/FallenLeavesBlockBehavior	19c9c0b3-2467-4e96-983e-5e34d0305350
+ProjectTemplate/Project/SaddleBlockBehavior	1ca8b755-b1b4-4738-8b6d-e213a3120ac7
+ProjectTemplate/Project/Spawn	1e3da1bc-96f7-4bad-ae5f-21d84f5e981c
+ProjectTemplate/Project/ButtonBlockBehavior	206c4ebd-d7f4-4da1-8d03-a8c8b9302a29
+ProjectTemplate/Project/BowBlockBehavior	2752d79c-2bc6-41b8-973d-db7f7654a132
+ProjectTemplate/Project/SoundMaterials	27c4fec7-b316-4b9a-8568-ee5974955736
+ProjectTemplate/Project/StairsBlockBehavior	2a494695-003b-435d-807f-4e9594dc14ac
+ProjectTemplate/Project/FireworksBlockBehavior	2c056dfa-a1c8-4786-bae4-3e95841b63a6
+ProjectTemplate/Project/AdjustableDelayGateBlockBehavior	2e17ce19-33c1-4f34-b1aa-afa72c9c4706
+ProjectTemplate/Project/Pickables	2ecad8c6-edd9-4018-b797-b0975cd20cba
+ProjectTemplate/Project/BlocksTexture	2f33ce6e-278e-4c15-ac45-c9b7e5b4c619
+ProjectTemplate/Project/Audio	31db6e8c-5358-4c3d-9346-ec53dfbbb6d0
+ProjectTemplate/Project/TreasureGeneratorBlockBehavior	32079992-8781-4b5b-9395-4ffefc5c418c
+ProjectTemplate/Project/SoilBlockBehavior	32f02f16-e4c2-4044-838e-1b7f9eb20f03
+ProjectTemplate/Project/BoatBlockBehavior	386af16d-6a33-4182-a334-9e287aa334a8
+ProjectTemplate/Project/HammerBlockBehavior	3a801281-205e-4bca-9cd4-2d8e858dd58d
+ProjectTemplate/Project/InWaterBlockBehavior	3c9d5733-b435-4506-ae8c-cea61e17a014
+ProjectTemplate/Project/BucketBlockBehavior	3cfc15a8-24b9-480c-b741-701c1bf54cd6
+ProjectTemplate/Project/FurnaceBehavior	427423c1-b193-4ceb-bdcf-7134638de8e1
+ProjectTemplate/Project/Views	42d8175d-de32-42d0-97b3-8a2cd747528d
+ProjectTemplate/Project/Pathfinding	4502e758-8845-4991-8aeb-06e173c3fd46
+ProjectTemplate/Project/PistonBlockBehavior	46c16e9b-9153-4e61-b8b1-09b66bcec451
+ProjectTemplate/Project/CellChangeQueue	47ddbfb6-83b0-4171-bc62-b5b6fd05e025
+ProjectTemplate/Project/Shadows	49c1bd92-3a09-47bc-91d1-1867f12fbfce
+ProjectTemplate/Project/FireBlockBehavior	4a534ac6-1ff0-4be9-b819-27c412d0065f
+ProjectTemplate/Project/ExplosivesBlockBehavior	4bbba319-3aa2-4067-8c3e-fa86b06a17e2
+ProjectTemplate/Project/CreatureSpawn	4df00fbe-fbb4-400d-8bf2-ff555a9f5d20
+ProjectTemplate/Project/ItemsScanner	4e725556-a758-4990-a46c-e803c6d84c74
+ProjectTemplate/Project/CrossbowBlockBehavior	4ed01703-69c0-4021-9f41-5602b7c083f3
+ProjectTemplate/Project/BottomSuckerBlockBehavior	4fc10464-3979-4073-bc41-9f5afa10850d
+ProjectTemplate/Project/DoorBehavior	5084969e-9f86-455c-82e1-3776fd9a26bd
+ProjectTemplate/Project/LadderBehavior	508d4970-7ecb-4ade-8e8b-6da1a3066b2d
+ProjectTemplate/Project/WoodBlockBehavior	54acfef5-c7d4-4d5e-8612-de9a49f4c65e
+ProjectTemplate/Project/TrapdoorBehavior	5781ac54-1d3e-4e50-a9eb-93738972d122
+ProjectTemplate/Project/CraftingTableBehavior	58c0a59b-4c77-4c14-8385-1a7dad8063ad
+ProjectTemplate/Project/MetersBlockBehavior	607b7a00-edc6-4925-9ef5-4745eb7bba4b
+ProjectTemplate/Project/Terrain	6097d356-4090-4216-b085-c020650fe185
+ProjectTemplate/Project/WaterPlantBlockBehavior	61aa08e2-3501-48d3-b5de-6c6593efc87c
+ProjectTemplate/Project/ThrowableBlockBehavior	64047966-d8dd-4fb4-b169-daa40f1e8401
+ProjectTemplate/Project/Glow	6625fccb-a744-459d-8813-84994cff7bf0
+ProjectTemplate/Project/BlockEntities	6bddfe21-5866-4fd2-9d6d-b023ec73a34c
+ProjectTemplate/Project/Weather	6c19da5c-c0ea-49a3-bc63-ae7e446e1665
+ProjectTemplate/Project/AnimatedTextures	6c2475d6-f132-4a60-afa3-cbfe78f86911
+ProjectTemplate/Project/FertilizerBlockBehavior	711f0197-36d8-4f81-ab6b-0d39df860c85
+ProjectTemplate/Project/MatchBlockBehavior	73f073bd-f8cc-46a5-9246-1c338ce23660
+ProjectTemplate/Project/IvyBlockBehavior	786b6f3d-a64b-458c-bd4e-e85a67b50263
+ProjectTemplate/Project/BlockBehaviors	79ac9469-4d69-4d04-9a5e-ce736b510799
+ProjectTemplate/Project/Drawing	7ef54900-f34d-42e5-92ba-b14ae143d3f1
+ProjectTemplate/Project/Explosions	831663af-e4ae-4acf-9917-842727c3a74c
+ProjectTemplate/Project/CactusBlockBehavior	87ca89c1-f95e-4a3c-85f2-2d99de0220f0
+ProjectTemplate/Project/Seasons	89222d4c-84ff-4f57-adaf-b3fd377f845f
+ProjectTemplate/Project/SignBlockBehavior	897fdf9a-574e-434f-aae3-89bf53a00fd7
+ProjectTemplate/Project/SwitchBlockBehavior	8a33158d-1fcd-4432-91f6-97772d51445d
+ProjectTemplate/Project/GraveBlockBehavior	8c3f5107-195a-4af1-83f1-cbfb4de5a76a
+ProjectTemplate/Project/SpikesBehavior	91a3d2eb-1fa3-4d48-bc97-66a01f7c1d49
+ProjectTemplate/Project/Inventories	5d909fdc-592d-4ca3-af37-476ef11b82cc
+ProjectTemplate/Project/Projectiles	92b52942-9839-4bf3-9763-1730c6e8453f
+ProjectTemplate/Project/FenceGateBlockBehavior	936f434a-bcb1-4646-8e77-64c737b83ea9
+ProjectTemplate/Project/Noise	96ab0397-b53d-4a4e-83f3-21a846117faa
+ProjectTemplate/Project/Names	97722e41-b7c0-4055-a5bd-dbbb44f3daa2
+ProjectTemplate/Project/MovingBlocks	9804a921-1b13-4591-a998-458f23a59e6f
+ProjectTemplate/Project/MemoryBankBlockBehavior	2f358320-0b5a-4757-b37f-fe4de7b94ca8
+ProjectTemplate/Project/TruthTableCircuitBlockBehavior	1a251c4f-0276-411b-b78a-cbc1b053b566
+ProjectTemplate/Project/CarpetBlockBehavior	9917da93-d6ba-45e2-8cc7-c316c3cf367a
+ProjectTemplate/Project/Update	9b516b86-f26d-4c3c-9bda-a5dde1654017
+ProjectTemplate/Project/EggBlockBehavior	a6e0c0e1-cf67-4075-8ccb-f983c8a68ba3
+ProjectTemplate/Project/ChestBehavior	a7a12f9d-951b-4254-8e57-20d7ed33055f
+ProjectTemplate/Project/ImpactExplosivesBlockBehavior	a88f438c-9e81-4914-a741-74545b2dc606
+ProjectTemplate/Project/DeciduousLeavesBlockBehavior	a91b81c8-ed81-4482-abd4-6ecee79161f4
+ProjectTemplate/Project/ArrowBlockBehavior	acbf239e-3b99-41b5-90a7-1401de32e149
+ProjectTemplate/Project/GameInfo	adbbb66b-ea04-4399-b20c-6175b2eac060
+ProjectTemplate/Project/BatteryBlockBehavior	aeaa8df3-39f9-4afe-94c4-2b550fcb3339
+ProjectTemplate/Project/CampfireBlockBehavior	b0f55055-7322-438d-9857-09cc4f24d7df
+ProjectTemplate/Project/MusketBlockBehavior	b6806e80-1340-4804-b5a1-324e1d2819cd
+ProjectTemplate/Project/AmbientSounds	b96c9f4d-c3e1-4ee1-be1c-6997bdab6bb4
+ProjectTemplate/Project/DispenserBlockBehavior	bab6a02a-f1bf-47a2-959b-b4e29c3520d1
+ProjectTemplate/Project/FurnitureBlockBehavior	bd5efc20-3e7a-4397-abf2-b5fa295d4455
+ProjectTemplate/Project/SnowBehavior	c1e2e600-cf48-4d17-9de7-f5752a892696
+ProjectTemplate/Project/Electricity	c2a8a076-04c2-4e01-a201-815194dd1808
+ProjectTemplate/Project/Palette	c48b8d5f-c736-4c0b-baaf-4df1596d6639
+ProjectTemplate/Project/ModelRenderer	c92e59a5-e519-4c7c-b2ac-b0d3dbb2598b
+ProjectTemplate/Project/GrassBlockBehavior	cb6f75b8-1abb-4a9f-9973-88d50f49066f
+ProjectTemplate/Project/WaterBehavior	d3acc3a2-5b11-47df-bc47-44d7fa3168bf
+ProjectTemplate/Project/Time	db4a79cb-e172-4cf5-a9ad-e048e434df28
+ProjectTemplate/Project/TorchBehavior	dbe3e57b-d722-4e0a-a820-4a5475e8c4ac
+ProjectTemplate/Project/Particles	dc1e2bf6-99e1-4d0f-ac15-819063d95872
+ProjectTemplate/Project/SaplingBlockBehavior	def570aa-83e8-4007-860d-efeda2e89fa8
+ProjectTemplate/Project/PlantBehavior	e2028b62-a57c-4017-ad16-8ba9a4dace17
+ProjectTemplate/Project/BlocksScanner	e295b1db-3bad-4ea1-be18-54c3f271cf4a
+ProjectTemplate/Project/WhistleBlockBehavior	e9bfce2d-46f6-4855-96eb-b4c651e7f358
+ProjectTemplate/Project/RotBlockBehavior	ed385f9d-a736-4086-bb0f-78d11d80ee17
+ProjectTemplate/Project/GrassTrapBehavior	ed80444a-0b49-4e2f-bb0d-5a06f18702e3
+ProjectTemplate/Project/MagnetBlockBehavior	edb4860b-db48-4a4a-a1d4-71da136070d6
+ProjectTemplate/Project/TimeOfDay	ef6b6cf0-48e1-4874-a08e-968603b2545b
+ProjectTemplate/Project/MagmaBlockBehavior	efc4a444-cabf-4950-8a0c-408c4559ea0a
+ProjectTemplate/Project/Sky	f06f3456-2807-42c8-94da-e355bab2f54f
+ProjectTemplate/Project/BulletBlockBehavior	f7c81f1c-bf2a-4c01-be67-15838303586e
+ProjectTemplate/Project/ElectricBlockBehavior	f7d73600-2734-410d-b9d2-91072c68ab19
+ProjectTemplate/Project/CollapsingBlockBehavior	f9d04c8d-363b-4c12-a311-001ece80b71d
+ProjectTemplate/Project/Bodies	fa8fcbe9-c7f5-4185-8110-922d5cd65143
+ProjectTemplate/Project/ExperienceBlockBehavior	844d7154-d14f-1441-eff9-2f654ed975c4
+SubsystemTemplate/Subsystem	a3914c13-7801-46a6-b23a-9e2b36e9defb
+SubsystemTemplate/Subsystem/IsOptional	3494e306-ec62-44ee-97e7-6a2937183891	[DescriptionAttribute:367]
+SubsystemTemplate/Subsystem/Class	708ed107-7848-41bc-a7a7-97b1e6684207	[DescriptionAttribute:368]
+SubsystemTemplate/Subsystem/Dependencies	d89cc06f-973a-423f-af9f-dc590c8d13a5	[DescriptionAttribute:369]
+ComponentTemplate/Component	b05700ed-7e4e-4679-98f5-b597f421496b
+ComponentTemplate/Component/LoadOrder	159a738a-dd51-43ae-b3df-16ebdcab85d1	[DescriptionAttribute:370]
+ComponentTemplate/Component/IsOptional	9444b77f-0c70-4750-a17b-ed0407d48295	[DescriptionAttribute:371]
+ComponentTemplate/Component/Class	9bed65ad-a455-4e11-af6d-375175f91144	[DescriptionAttribute:372]

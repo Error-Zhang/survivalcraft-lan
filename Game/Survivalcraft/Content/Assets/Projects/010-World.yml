@@ -1,0 +1,123 @@
+Projects:
+
+  # 游戏项目
+  GameProject:
+    Folder: Projects
+    Inherit: Project
+    Subsystems:
+      - TimeOfDay: _
+
+  # 项目基类
+  Project:
+    Folder: Abstract
+    Subsystems:
+      - BlocksManager
+      - UsedMods
+      - FenceBlockBehavior
+      - PlayerStats
+      - EntityBlockBehavior
+      - BombBlockBehavior
+      - Postprocessor
+      - RakeBlockBehavior
+      - Players
+      - FallenLeavesBlockBehavior
+      - SaddleBlockBehavior
+      - Spawn
+      - ButtonBlockBehavior
+      - BowBlockBehavior
+      - SoundMaterials
+      - StairsBlockBehavior
+      - FireworksBlockBehavior
+      - AdjustableDelayGateBlockBehavior
+      - Pickables
+      - BlocksTexture
+      - Audio
+      - TreasureGeneratorBlockBehavior
+      - SoilBlockBehavior
+      - BoatBlockBehavior
+      - HammerBlockBehavior
+      - InWaterBlockBehavior
+      - BucketBlockBehavior
+      - FurnaceBehavior: FurnaceBlockBehavior
+      - Views: GameWidgets
+      - Pathfinding
+      - PistonBlockBehavior
+      - CellChangeQueue
+      - Shadows
+      - FireBlockBehavior
+      - ExplosivesBlockBehavior
+      - CreatureSpawn
+      - ItemsScanner
+      - CrossbowBlockBehavior
+      - BottomSuckerBlockBehavior
+      - DoorBehavior: DoorBlockBehavior
+      - LadderBehavior: LadderBlockBehavior
+      - WoodBlockBehavior
+      - TrapdoorBehavior: TrapdoorBlockBehavior
+      - CraftingTableBehavior: CraftingTableBlockBehavior
+      - MetersBlockBehavior
+      - Terrain
+      - WaterPlantBlockBehavior
+      - ThrowableBlockBehavior
+      - Glow
+      - BlockEntities
+      - Weather
+      - AnimatedTextures
+      - FertilizerBlockBehavior
+      - MatchBlockBehavior
+      - IvyBlockBehavior
+      - BlockBehaviors
+      - Drawing
+      - Explosions
+      - CactusBlockBehavior
+      - Seasons
+      - SignBlockBehavior
+      - SwitchBlockBehavior
+      - GraveBlockBehavior: GravestoneBlockBehavior
+      - SpikesBehavior: SpikesBlockBehavior
+      - Inventories
+      - Projectiles
+      - FenceGateBlockBehavior
+      - Noise
+      - Names
+      - MovingBlocks
+      - MemoryBankBlockBehavior
+      - TruthTableCircuitBlockBehavior
+      - CarpetBlockBehavior
+      - Update
+      - EggBlockBehavior
+      - ChestBehavior: ChestBlockBehavior
+      - ImpactExplosivesBlockBehavior
+      - DeciduousLeavesBlockBehavior
+      - ArrowBlockBehavior
+      - GameInfo
+      - BatteryBlockBehavior
+      - CampfireBlockBehavior
+      - MusketBlockBehavior
+      - AmbientSounds
+      - DispenserBlockBehavior
+      - FurnitureBlockBehavior
+      - SnowBehavior: SnowBlockBehavior
+      - Electricity
+      - Palette
+      - ModelRenderer: ModelsRenderer
+      - GrassBlockBehavior
+      - WaterBehavior: WaterBlockBehavior
+      - Time
+      - TorchBehavior: TorchBlockBehavior
+      - Particles
+      - SaplingBlockBehavior
+      - PlantBehavior: PlantBlockBehavior
+      - BlocksScanner
+      - WhistleBlockBehavior
+      - RotBlockBehavior
+      - GrassTrapBehavior: GrassTrapBlockBehavior
+      - MagnetBlockBehavior
+      - TimeOfDay
+      - MagmaBlockBehavior
+      - Sky
+      - BulletBlockBehavior
+      - ElectricBlockBehavior
+      - CollapsingBlockBehavior
+      - Bodies
+      - ExperienceBlockBehavior

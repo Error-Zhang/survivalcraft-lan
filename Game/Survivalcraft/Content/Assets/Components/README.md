@@ -1,36 +1,52 @@
-# 组件模板默认值
+# 组件模板
 
-此目录配置组件模板的默认属性。实体可以在 `Entities/` 中覆盖自己的组件属性。读档时以存档中的字段值为准。
+此目录按用途存放组件模板、继承关系、C# 类和默认参数。
 
 | 文件 | 用途 |
 | --- | --- |
-| `010-Base.yml` | 共享的组件加载顺序 |
-| `020-AI.yml` | 寻路目标、追击、逃跑、觅食和结群等行为 |
-| `030-Creatures.yml` | 生物生命值、状态、音效和生成 |
+| `010-Base.yml` | 组件基类 |
+| `020-AI.yml` | 寻路、追击、逃跑、觅食和结群 |
+| `030-Creatures.yml` | 生命值、状态、音效和生成 |
 | `040-Physics and Movement.yml` | 物理体、位置、移动、骑乘和受损 |
 | `050-Inventory.yml` | 物品栏、容器、熔炉和衣物 |
-| `060-Player and World.yml` | 玩家操作、界面状态、开场和方块实体 |
-| `070-Rendering.yml` | 模型、动画和发光效果 |
+| `060-Player and World.yml` | 玩家操作、界面、开场和方块实体 |
+| `070-Rendering.yml` | 模型、动画和发光 |
 
-- 文件名使用 `NNN-English Name.yml`。每个组件只在一个文件里定义，组件上方只写中文名称。字段使用数据库中的英文原名。
-- `Database.xml` 记录组件和参数的类型及 GUID。迁移一个参数时，保留它的 `Parameter` 节点，移除 `Value`，并在对应组件下填写一次默认值。嵌套键对应 `ParameterSet`。
-- 模板只有一个待配置的同名字段时，直接在模板名后写值，例如 `Name: ''`。多字段模板用映射。
-- 坐标和向量按轴顺序写成数组。四元数按 X、Y、Z、W 排列，颜色按 R、G、B、A 排列。使用 `true`、`false` 和 `''` 表示布尔值及空字符串。
-- YAML 默认值在 `.xdb` 补丁前填入。模组使用原参数 GUID 覆盖值。
+每个模板名只定义一次。名称和文件规则见 [数据库资源规范](../Database/README.md)。
 
-## `010-Base.yml`
+实体可在 `Components` 中覆盖组件参数。存档字段覆盖加载后的默认值。
+
+## 模板示例
 
 ```yaml
-Components:
+Components:                                # 组件模板映射
+  Body:                                     # 组件模板名称
+    Folder: Components/Gameplay             # 运行时目录，省略时位于根目录
+    Inherit: Frame                           # 父组件模板名，省略时无父模板
+    Description: "[DescriptionAttribute:228]" # 可选的本地化说明
+    Parameters:                             # 组件构造用的类名和共享参数
+      Class: Game.ComponentBody              # C# 组件类
+      Mass: !float 10                        # 质量
+      BoxSize: !Vector3 [1, 1, 1]             # 碰撞盒长、宽、高，按 X、Y、Z 顺序
+      CanCrouch: false                       # 是否允许蹲下
+```
+
+## 常用参数参考
+
+以下列表保留常用参数的名称与含义。填写时将字段放入模板的 `Parameters`。
+### `010-Base.yml`
+
+```text
+# Components 原有参数及其说明
   # 组件基类
   Component:
     LoadOrder: 0                                      # 组件初始化顺序，较小值先加载
 ```
 
-## `020-AI.yml`
+### `020-AI.yml`
 
-```yaml
-Components:
+```text
+# Components 原有参数及其说明
   # 游泳逃离
   SwimAwayBehavior:
     LowHealthToEscape: 0.33                           # 当生命值低于该值时逃跑
@@ -112,10 +128,10 @@ Components:
       Grass: 0                                        # 生物有多喜欢草和花，0到无穷大
 ```
 
-## `030-Creatures.yml`
+### `030-Creatures.yml`
 
-```yaml
-Components:
+```text
+# Components 原有参数及其说明
   # 生命状态
   VitalStats:
     Stamina: 1                                        # 耐力水平，0到1
@@ -209,10 +225,10 @@ Components:
     LootDropped: false                                # 掉落物是否已掉落
 ```
 
-## `040-Physics and Movement.yml`
+### `040-Physics and Movement.yml`
 
-```yaml
-Components:
+```text
+# Components 原有参数及其说明
   # 物理体
   Body:
     CanCrouch: false                                  # 身体是否可以蹲下以降低其碰撞箱高度
@@ -285,10 +301,10 @@ Components:
     DebrisScale: 1.5                                  # 破坏碎片的缩放比例
 ```
 
-## `050-Inventory.yml`
+### `050-Inventory.yml`
 
-```yaml
-Components:
+```text
+# Components 原有参数及其说明
   # 物品栏基础
   InventoryBase:
     SlotsCount: 0                                     # 物品栏槽位数量
@@ -333,10 +349,10 @@ Components:
     DrawClothedTexture: true                          # 是否绘制衣物到穿衣贴图
 ```
 
-## `060-Player and World.yml`
+### `060-Player and World.yml`
 
-```yaml
-Components:
+```text
+# Components 原有参数及其说明
   # 玩家
   Player:
     PlayerIndex: 1                                    # 玩家索引
@@ -374,10 +390,10 @@ Components:
   Name: ''                                            # 实体名称
 ```
 
-## `070-Rendering.yml`
+### `070-Rendering.yml`
 
-```yaml
-Components:
+```text
+# Components 原有参数及其说明
   # 模型基础
   Model:
     PrepareOrder: 0                                   # 模型准备绘制的顺序

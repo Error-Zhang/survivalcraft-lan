@@ -181,7 +181,7 @@ namespace Game {
 
             // 配置驱动器参数
             if (AnimationController != null) {
-                // 把 Database.xml 中的参数传递给驱动器
+                // 把实体模板的参数传递给驱动器
                 AnimationController.Parameters.SetFloat("FlyAnimationSpeed", m_flyAnimationSpeed);
                 AnimationController.Parameters.SetFloat("WalkAnimationSpeed", m_walkAnimationSpeed);
                 AnimationController.Parameters.SetFloat("PeckAnimationSpeed", m_peckAnimationSpeed);

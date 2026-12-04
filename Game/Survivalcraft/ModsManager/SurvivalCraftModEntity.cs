@@ -171,56 +171,44 @@ namespace Game {
 
         public override void LoadXdb(ref XElement xElement) {
             LoadingScreen.Info($"[{modInfo?.Name}] {LanguageControl.Get(fName, "2")}");
-            XElement database = new(ContentManager.Get<XElement>("Database"));
-            ContentManager.Dispose("Database");
-            LoadDatabaseDefaults(database, "Subsystems", "SubsystemTemplate");
-            LoadDatabaseDefaults(database, "Components", "ComponentTemplate");
-            const string templatesPath = "Assets/Entities/000-Templates.yml";
-            if (ModFiles.ContainsKey(templatesPath)) {
-                YamlEntityTemplates.Apply(
-                    database,
-                    ContentManager.Get<string>("Entities/000-Templates", ".yml"),
-                    templatesPath
-                );
-                ContentManager.Dispose("Entities/000-Templates.yml");
-            }
-            xElement = database;
             const string extension = ".yml";
-            const string entitiesPrefix = "Assets/Entities/";
-            string[] entityFiles = ModFiles.Keys
-                .Where(path => path.StartsWith(entitiesPrefix, StringComparison.Ordinal)
-                    && path.EndsWith(extension, StringComparison.Ordinal)
-                    && !path.EndsWith("000-Display.yml", StringComparison.Ordinal)
-                    && !path.EndsWith("000-Templates.yml", StringComparison.Ordinal))
-                .OrderBy(path => Path.GetFileName(path), StringComparer.Ordinal)
-                .ToArray();
+            const string legacyIds = "Database/LegacyIds";
+            YamlGameDatabase database = new(ContentManager.Get<string>(legacyIds, ".txt"));
+            ContentManager.Dispose(legacyIds + ".txt");
+            LoadDatabaseFiles(database, "Components", "Components");
+            LoadDatabaseFiles(database, "Subsystems", "Subsystems");
+            LoadDatabaseFiles(database, "Projects", "Projects");
             EntityResourceManager.BeginLoad("Assets/Entities");
             EntityResourceManager.LoadDisplay(
                 ContentManager.Get<string>("Entities/000-Display", extension),
                 "Assets/Entities/000-Display.yml"
             );
             ContentManager.Dispose("Entities/000-Display.yml");
-            foreach (string path in entityFiles) {
-                string assetName = path[entitiesPrefix.Length..^extension.Length];
-                EntityResourceManager.LoadFile(ContentManager.Get<string>("Entities/" + assetName, extension), path);
-                ContentManager.Dispose("Entities/" + assetName + extension);
-            }
+            LoadDatabaseFiles(database, "Entities", "Creatures");
             EntityResourceManager.FinishLoad();
+            xElement = database.Build();
         }
 
-        private void LoadDatabaseDefaults(XElement database, string directory, string templateName) {
+        private void LoadDatabaseFiles(YamlGameDatabase database, string directory, string section) {
             const string assetsPrefix = "Assets/";
             const string extension = ".yml";
             string prefix = assetsPrefix + directory + "/";
-            YamlDatabaseDefaults.Apply(
-                database,
-                directory,
-                templateName,
-                ModFiles.Keys.Where(path => path.StartsWith(prefix, StringComparison.Ordinal)
-                    && path.EndsWith(extension, StringComparison.Ordinal) && !path.AsSpan(prefix.Length).Contains('/'))
-                    .Order(StringComparer.Ordinal)
-                    .Select(path => (path, ContentManager.Get<string>(path[assetsPrefix.Length..^extension.Length], extension)))
-            );
+            string[] paths = ModFiles.Keys.Where(path => path.StartsWith(prefix, StringComparison.Ordinal)
+                && path.EndsWith(extension, StringComparison.Ordinal)
+                && !path.AsSpan(prefix.Length).Contains('/')
+                && path != "Assets/Entities/000-Display.yml")
+                .Order(StringComparer.Ordinal).ToArray();
+            if (paths.Length == 0) {
+                throw new InvalidDataException($"No database resources found in '{prefix}'.");
+            }
+            foreach (string path in paths) {
+                string asset = path[assetsPrefix.Length..^extension.Length];
+                var entries = database.AddFile(path, ContentManager.Get<string>(asset, extension), section);
+                ContentManager.Dispose(asset + extension);
+                if (section == "Creatures") {
+                    EntityResourceManager.LoadEntries(entries, path);
+                }
+            }
         }
 
         public override void LoadCr(ref XElement xElement) {

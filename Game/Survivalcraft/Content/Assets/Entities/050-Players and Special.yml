@@ -1,6 +1,40 @@
 Creatures:
   # 玩家
   Player:
+    Folder: Entities/Creatures/Abstract
+    Mounts:
+      - DiggingCracks
+      - CraftingTable
+      - AutoJump
+      - FirstPersonModel
+      - CreativeInventory
+      - HumanModel
+      - AimingSights
+      - Miner
+      - OnFire
+      - ScreenOverlays
+      - VitalStats
+      - Health
+      - CreatureSounds
+      - VrHandsModel
+      - Rider
+      - OuterClothingModel
+      - FurnitureInventory
+      - Player
+      - Gui
+      - Body
+      - Sickness
+      - Intro
+      - Spawn
+      - Inventory
+      - Locomotion
+      - Flu
+      - Level
+      - Clothing
+      - Sleep
+      - Input
+      - BlockHighlight
+      - PickableGathererPlayer
     Components:
       CraftingTable:
         SlotsCount: 6
@@ -42,7 +76,17 @@ Creatures:
 
   # 女性玩家
   FemalePlayer:
+    Folder: Entities/Creatures/Players
     Inherit: Player
+    Mounts:
+      - Locomotion: _
+      - CreatureSounds: _
+      - Player: _
+      - Health: _
+      - OuterClothingModel: _
+      - HumanModel: _
+      - Body: _
+      - Miner: _
     Components:
       Locomotion:
         InAirWalkFactor: 0.5
@@ -67,7 +111,16 @@ Creatures:
 
   # 男性玩家
   MalePlayer:
+    Folder: Entities/Creatures/Players
     Inherit: Player
+    Mounts:
+      - Health: _
+      - CreatureSounds: _
+      - Player: _
+      - Miner: _
+      - Locomotion: _
+      - OuterClothingModel: _
+      - HumanModel: _
     Components:
       CreatureSounds:
         SneezeSound: 'Audio/Creatures/MaleSneeze'
@@ -88,6 +141,15 @@ Creatures:
 
   # 船
   Boat:
+    Folder: Entities
+    Mounts:
+      - Boat
+      - SimpleModel
+      - Spawn
+      - OnFire
+      - Mount
+      - Body
+      - Damage
     Components:
       SimpleModel:
         ModelName: 'Models/Boat'
@@ -109,6 +171,11 @@ Creatures:
 
   # 开场船只
   IntroShip:
+    Folder: Entities
+    Mounts:
+      - Frame
+      - Model
+      - IntroShip
     Components:
       Model:
         ModelName: 'Models/IntroShip'
@@ -117,12 +184,34 @@ Creatures:
 
   # 工作台
   CraftingTable:
+    Folder: Entities
+    Mounts:
+      - BlockEntity
+      - CraftingTable
     Components:
       CraftingTable:
         SlotsCount: 11
 
   # 熔炉
   Furnace:
+    Folder: Entities
+    Mounts:
+      - BlockEntity
+      - Furnace
     Components:
       Furnace:
         SlotsCount: 5
+
+  # 箱子
+  Chest:
+    Folder: Entities
+    Mounts:
+      - Chest
+      - BlockEntity
+
+  # 发射器
+  Dispenser:
+    Folder: Entities
+    Mounts:
+      - BlockEntity
+      - Dispenser
