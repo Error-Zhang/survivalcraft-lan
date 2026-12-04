@@ -62,7 +62,7 @@ namespace Game {
                 bool constantSpawn = ReadBoolean(rule, "ConstantSpawn", location);
                 Func<SpawnPoint, bool> conditions = ReadConditions(Get(rule, "Conditions"), location);
                 Func<SpawnPoint, float> weight = ReadWeights(rule, location);
-                var spawn = ReadSpawn(rule, location);
+                var spawn = ReadSpawn(rule, name, location);
                 rules.Add(new SubsystemCreatureSpawn.CreatureType(name, spawnLocation, randomSpawn, constantSpawn) {
                     SpawnSuitabilityFunction = (_, point) => {
                         SpawnPoint candidate = new(subsystem, point);
@@ -107,13 +107,13 @@ namespace Game {
             return weight > 0 ? weight : throw new InvalidDataException($"{location}: Weight must be positive.");
         }
 
-        static Func<SubsystemCreatureSpawn.CreatureType, SpawnPoint, int> ReadSpawn(YamlMappingNode rule, string location) {
+        static Func<SubsystemCreatureSpawn.CreatureType, SpawnPoint, int> ReadSpawn(YamlMappingNode rule, string ruleId, string location) {
             string[] modes = ["Entity", "Spawns", "Herd", "Choose", "SelectByBottom"];
             string[] specified = modes.Where(mode => Get(rule, mode) != null).ToArray();
-            if (specified.Length != 1 || (specified[0] != "Entity" && Get(rule, "Count") != null)) {
-                throw new InvalidDataException($"{location}: specify one of {string.Join(", ", modes)}. Count applies to Entity.");
+            if (specified.Length > 1 || (specified.Length == 1 && specified[0] != "Entity" && Get(rule, "Count") != null)) {
+                throw new InvalidDataException($"{location}: specify at most one of {string.Join(", ", modes)}. Count applies to single-entity rules.");
             }
-            string mode = specified[0];
+            string mode = specified.SingleOrDefault() ?? "Entity";
             string modeLocation = $"{location}/{mode}";
             YamlNode node = Get(rule, mode);
             switch (mode) {
@@ -126,7 +126,7 @@ namespace Game {
                 }
                 case "SelectByBottom": return ReadBottomSelection(node, modeLocation);
                 default: {
-                    string entity = ReadEntity(node, modeLocation);
+                    string entity = ValidateEntity(node == null ? ruleId : Scalar(node, modeLocation), modeLocation);
                     Func<Random, int> count = ReadCount(Get(rule, "Count"), $"{location}/Count");
                     return (type, point) => Spawn(type, point, entity, count(point.Subsystem.m_random));
                 }
@@ -212,12 +212,12 @@ namespace Game {
         static int Spawn(SubsystemCreatureSpawn.CreatureType type, SpawnPoint point, string entity, int count) =>
             point.Subsystem.SpawnCreatures(type, entity, point.Point, count).Count;
 
-        static string ReadEntity(YamlNode node, string location) {
-            string name = Scalar(node, location);
-            return DatabaseManager.FindEntityValuesDictionary(name, false) != null
+        static string ReadEntity(YamlNode node, string location) => ValidateEntity(Scalar(node, location), location);
+
+        static string ValidateEntity(string name, string location) =>
+            DatabaseManager.FindEntityValuesDictionary(name, false) != null
                 ? name
                 : throw new InvalidDataException($"{location}: unknown entity template '{name}'.");
-        }
 
         static Func<SpawnPoint, bool> ReadConditions(YamlNode node, string location) {
             if (node == null) {

@@ -5,7 +5,6 @@ using YamlDotNet.RepresentationModel;
 
 namespace Game {
     internal static class YamlClothingData {
-        const string DisplayFile = "000-Display.yml";
         const string BaseFile = "010-Base.yml";
 
         static readonly Dictionary<string, string> Defaults = new(StringComparer.Ordinal) {
@@ -22,10 +21,9 @@ namespace Game {
         };
 
         public static XElement Load(IReadOnlyDictionary<string, string> files, out Dictionary<string, int> resourceIndices) {
-            if (!files.TryGetValue(DisplayFile, out string displayContent) || !files.TryGetValue(BaseFile, out string baseContent)) {
-                throw new InvalidDataException($"Clothes: expected '{DisplayFile}' and '{BaseFile}'.");
+            if (!files.TryGetValue(BaseFile, out string baseContent)) {
+                throw new InvalidDataException($"Clothes: expected '{BaseFile}'.");
             }
-            YamlResourceDisplay display = new(displayContent, $"Clothes/{DisplayFile}");
             string baseLocation = $"Clothes/{BaseFile}";
             YamlMappingNode baseFile = ReadDocument(baseContent, baseLocation);
             if (baseFile.Children.Count != 1 || !baseFile.Children.TryGetValue(new YamlScalarNode("Profiles"), out YamlNode profilesNode)) {
@@ -39,18 +37,15 @@ namespace Game {
 
             resourceIndices = new(StringComparer.Ordinal);
             HashSet<string> indexes = new(StringComparer.Ordinal);
-            List<(int Position, XElement Element)> entries = [];
-            foreach ((string file, string content) in files) {
-                if (file is DisplayFile or BaseFile) {
+            XElement clothes = new("Clothes");
+            foreach ((string file, string content) in files.OrderBy(file => file.Key, StringComparer.Ordinal)) {
+                if (file == BaseFile) {
                     continue;
                 }
                 string source = $"Clothes/{file}";
                 foreach ((YamlNode idNode, YamlNode entryNode) in ReadDocument(content, source).Children) {
                     string id = NonEmpty(idNode, source);
                     string location = $"{source}/{id}";
-                    if (!display.TryGet(id, out YamlResourceDisplay.Entry displayEntry)) {
-                        throw new InvalidDataException($"{location}: missing from '{DisplayFile}'.");
-                    }
                     Dictionary<string, string> fields = ReadFields(entryNode, location, false);
                     string index = Require(fields, "Index", location);
                     if (!resourceIndices.TryAdd(id, int.Parse(index, CultureInfo.InvariantCulture))) {
@@ -81,14 +76,13 @@ namespace Game {
                     Require(attributes, "Sturdiness", location);
                     Require(attributes, "TextureName", location);
                     XElement element = new("ClothingData", attributes.Select(field => new XAttribute(field.Key, field.Value)));
-                    entries.Add((displayEntry.Position, element));
+                    clothes.Add(element);
                 }
             }
-            if (entries.Count == 0 || entries.Count != display.Count) {
-                throw new InvalidDataException($"Clothes/{DisplayFile}: expected each defined clothing ID exactly once.");
+            if (resourceIndices.Count == 0) {
+                throw new InvalidDataException("Clothes: no clothing items defined.");
             }
-            // The mod API applies its overrides to a fresh XML tree on every initialization.
-            return new XElement("Clothes", entries.OrderBy(entry => entry.Position).Select(entry => entry.Element));
+            return clothes;
         }
 
         static Dictionary<string, string> ReadFields(YamlNode node, string location, bool isProfile) {

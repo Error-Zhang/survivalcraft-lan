@@ -14,6 +14,7 @@ namespace Game {
         public const int MaxAllowedWorlds = 30;
 
         public const string ProjectFormatVersion = "1";
+        public const string WorldProjectTemplateName = "GameProject";
 
         public static ReadOnlyList<string> NewWorldNames => m_newWorldNames;
 
@@ -234,7 +235,7 @@ namespace Game {
             ValuesDictionary valuesDictionary2 = new();
             valuesDictionary2.SetValue("Players", new ValuesDictionary());
             XElement xElement = new("Project");
-            XmlUtils.SetAttributeValue(xElement, "Name", "GameProject");
+            XmlUtils.SetAttributeValue(xElement, "Name", WorldProjectTemplateName);
             XmlUtils.SetAttributeValue(xElement, "Version", ProjectFormatVersion);
             XmlUtils.SetAttributeValue(xElement, "APIVersion", ModsManager.APIVersionString);
             XElement xElement2 = new("Subsystems");

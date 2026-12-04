@@ -21,7 +21,8 @@ public class YamlGameDatabaseTest {
         Assert.Equal(83, root.GetExplicitNestingChildren(database.EntityTemplateType, true).Count());
         Assert.Equal(90, root.GetExplicitNestingChildren(database.ComponentTemplateType, true).Count());
         Assert.Equal(115, root.GetExplicitNestingChildren(database.SubsystemTemplateType, true).Count());
-        Assert.Equal(2, root.GetExplicitNestingChildren(database.ProjectTemplateType, true).Count());
+        DatabaseObject project = Assert.Single(root.GetExplicitNestingChildren(database.ProjectTemplateType, true));
+        Assert.Equal(WorldsManager.WorldProjectTemplateName, project.Name);
 
         string playersFile = Path.Combine(ResourcesPath, "Entities", "050-Players and Special.yml");
         try {

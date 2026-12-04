@@ -7,7 +7,6 @@ Pigeon:
     AtSurface: true
     Ground: { Leaves: true, Blocks: [grass, dirt, sand] }
   Weight: 1.5
-  Entity: Pigeon
 
 # 麻雀
 Sparrow:
@@ -18,5 +17,4 @@ Sparrow:
     AtSurface: true
     Ground: { Leaves: true, Blocks: [grass, dirt, sand] }
   Weight: 1.5
-  Entity: Sparrow
   Count: [1, 2]

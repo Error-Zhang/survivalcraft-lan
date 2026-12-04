@@ -256,7 +256,7 @@ dirt:
 ## 配方
 
 - 配方写在产物方块的 `Recipes` 下。配方键使用小写下划线名称，在全部内置方块中唯一。
-- 产物类取自方块的 `ClassName`。按需填写 `ResultData`、`ResultCount`、`RequiredHeatLevel` 和 `RequiredPlayerLevel`。
+- 产物就是声明配方的方块。按需填写 `ResultData`、`ResultCount`、`RequiredHeatLevel` 和 `RequiredPlayerLevel`。
 - `Ingredients` 每行最多三格，共一到三行。填 `CraftingId` 或带数据值的原料名，空格写 `null`。
-- 产量和玩家等级默认 1，热量默认 0，描述默认 `'[0]'`。返还物用 `Remains` 和 `RemainsCount`。
+- 产量和玩家等级默认 1，热量默认 0，描述默认 `'[0]'`。`Remains` 填返还物的方块资源 ID，如 `empty_bucket`。需要指定状态时写 `'方块ID:数据值'`。`RemainsCount` 默认 1。
 - `Order` 可指定配方加载顺序，省略时按文件和条目顺序加载。`DisplayOrder` 决定图鉴排序，默认 0。`Description` 填描述或语言占位符，`Message` 填配方提示。

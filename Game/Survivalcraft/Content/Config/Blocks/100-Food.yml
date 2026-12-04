@@ -154,8 +154,7 @@ dough:
   Recipes:
     craft_dough_0:
       ResultData: 0
-      Remains: EmptyBucketBlock
-      RemainsCount: 1
+      Remains: empty_bucket
       Ingredients:
         - [flour, waterbucket]
       Order: 30020

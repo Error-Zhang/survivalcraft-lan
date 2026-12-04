@@ -1,11 +1,6 @@
 Projects:
-
   # 游戏项目
   GameProject:
-    Inherit: Project
-
-  # 项目基类
-  Project:
     Subsystems:
       - BlocksManager
       - UsedMods

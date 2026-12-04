@@ -36,7 +36,6 @@ Bass_Sea:
   Conditions:
     ShoreDistance: { MaxExclusive: -2 }
   Weight: 1
-  Entity: Bass_Sea
 
 # 淡水鲈鱼
 Bass_Freshwater:
@@ -45,7 +44,6 @@ Bass_Freshwater:
     ShoreDistance: { MinExclusive: 10 }
     Temperature: { Min: 4 }
   Weight: 1
-  Entity: Bass_Freshwater
   Count: [1, 2]
 
 # 鳐鱼

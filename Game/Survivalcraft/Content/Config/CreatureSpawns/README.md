@@ -13,10 +13,11 @@
 文件名使用 `NNN-English Name.yml`，编号按 `010`、`020`、`030` 递增。加载时按文件名排序，同文件内按书写顺序加载。
 规则 ID 跨文件唯一，沿用已有英文名称。每条规则上方仅写一行中文名称注释，省略默认值。
 方块引用使用 `Blocks/` 中的资源 ID。实体引用使用 `Entities/` 或模组中已注册的实体模板名。加载生成规则时会检查引用，错误消息包含文件、规则 ID 和字段路径。
+单实体规则直接用实体 ID 作为规则 ID 时可省略 `Entity`。规则 ID 与实体 ID 不同时填写 `Entity`。
 
 ```yaml
 # 地表单种生物示例
-Example Duck:                         # 规则 ID
+Duck:                                 # 规则 ID，省略 Entity 时生成同名实体
   Location: Surface                   # 候选点类型，Surface（默认）、Cave 或 Water
   RandomSpawn: true                   # 参与定时随机生成，默认 false
   ConstantSpawn: false                # 参与已探索区块的补充生成，默认 false
@@ -36,7 +37,6 @@ Example Duck:                         # 规则 ID
       - Humidity: { MinExclusive: 10 }
         CellLight: { Max: 6 }
   Weight: 2.5                         # 正数，决定候选间的相对抽选权重
-  Entity: Duck                        # 单种生成的实体模板名
   Count: [1, 2]                       # 正整数或含两端的随机区间，省略为 1，[1, 1] 也消耗一次随机数
 
 # 分段权重和按水底选种示例

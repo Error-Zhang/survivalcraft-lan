@@ -7,42 +7,41 @@ namespace Game {
     internal sealed class YamlCraftingRecipes {
         private static readonly Regex m_recipeId = new(@"\A[a-z][a-z0-9_]*\z", RegexOptions.CultureInvariant);
         private readonly Dictionary<string, string> m_recipeSources = new(StringComparer.Ordinal);
-        private readonly List<(string BlockClass, YamlNode Node, string Location)> m_definitions = [];
+        private readonly List<(Block ResultBlock, YamlNode Node, string Location)> m_definitions = [];
 
-        public void Add(string blockClass, YamlNode definitions, string source) {
+        public void Add(string blockId, Block block, YamlNode definitions, string source) {
             foreach ((string id, YamlNode recipeNode) in GetFields(definitions, source)) {
-                string location = $"{source} ({blockClass}, {id})";
+                string location = $"{source} ({blockId}, {id})";
                 if (!m_recipeId.IsMatch(id)) {
                     throw new InvalidDataException($"{location}: expected a lowercase recipe ID with no namespace.");
                 }
                 if (!m_recipeSources.TryAdd(id, location)) {
                     throw new InvalidDataException($"Duplicate recipe ID '{id}' in '{m_recipeSources[id]}' and '{location}'.");
                 }
-                m_definitions.Add((blockClass, recipeNode, location));
+                m_definitions.Add((block, recipeNode, location));
             }
         }
 
         public IEnumerable<CraftingRecipe> CreateRecipes() {
-            return m_definitions.Select(definition => ReadRecipe(definition.BlockClass, definition.Node, definition.Location))
+            return m_definitions.Select(definition => ReadRecipe(definition.ResultBlock, definition.Node, definition.Location))
                 .OrderBy(item => item.Order ?? int.MaxValue)
                 .Select(item => item.Recipe);
         }
 
-        private static (int? Order, CraftingRecipe Recipe) ReadRecipe(string blockClass, YamlNode node, string location) {
+        private static (int? Order, CraftingRecipe Recipe) ReadRecipe(Block resultBlock, YamlNode node, string location) {
             Dictionary<string, YamlNode> fields = GetFields(node, location);
-            string result = blockClass;
-            if (TakeScalar(fields, "ResultData", location) is string data) {
-                ReadInteger(data, 0, 0x3FFFF, location, "ResultData");
-                result += ":" + data;
-            }
+            string resultData = TakeScalar(fields, "ResultData", location);
+            int data = resultData == null ? 0 : ReadInteger(resultData, 0, 0x3FFFF, location, "ResultData");
+            string resultName = resultBlock.GetType().Name;
+            string descriptionKey = resultData == null ? resultName : $"{resultName}:{resultData}";
 
             string description = TakeScalar(fields, "Description", location) ?? "[0]";
             if (description.StartsWith('[') && description.EndsWith(']')
-                && LanguageControl.TryGetBlock(result, $"CRDescription:{description[1..^1]}", out string localizedDescription)) {
+                && LanguageControl.TryGetBlock(descriptionKey, $"CRDescription:{description[1..^1]}", out string localizedDescription)) {
                 description = localizedDescription;
             }
             CraftingRecipe recipe = new() {
-                ResultValue = CraftingRecipesManager.DecodeResult(result),
+                ResultValue = Terrain.MakeBlockValue(resultBlock.BlockIndex, 0, data),
                 ResultCount = ReadInteger(TakeScalar(fields, "ResultCount", location) ?? "1", 1, int.MaxValue, location, "ResultCount"),
                 RequiredHeatLevel = ReadNonNegativeFloat(TakeScalar(fields, "RequiredHeatLevel", location) ?? "0", location, "RequiredHeatLevel"),
                 RequiredPlayerLevel = ReadNonNegativeFloat(TakeScalar(fields, "RequiredPlayerLevel", location) ?? "1", location, "RequiredPlayerLevel"),
@@ -54,7 +53,13 @@ namespace Game {
             string remains = TakeScalar(fields, "Remains", location);
             string remainsCount = TakeScalar(fields, "RemainsCount", location);
             if (remains != null) {
-                recipe.RemainsValue = CraftingRecipesManager.DecodeResult(remains);
+                string[] parts = remains.Split(':', 2);
+                int remainsIndex = BlocksManager.GetBlockIndexById(parts[0]);
+                if (remainsIndex < 0) {
+                    throw new InvalidDataException($"{location}: unknown Remains block ID '{parts[0]}'.");
+                }
+                int remainsData = parts.Length == 2 ? ReadInteger(parts[1], 0, 0x3FFFF, location, "Remains") : 0;
+                recipe.RemainsValue = Terrain.MakeBlockValue(remainsIndex, 0, remainsData);
                 recipe.RemainsCount = ReadInteger(remainsCount ?? "1", 1, int.MaxValue, location, "RemainsCount");
             }
             else if (remainsCount != null) {

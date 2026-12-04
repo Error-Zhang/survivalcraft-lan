@@ -1098,7 +1098,7 @@ namespace Game {
                 properties.Children.TryGetValue(eggTypesKey, out YamlNode eggTypeDefinition);
                 eggTypes.Add(block, eggTypeDefinition, $"{source} ({id})");
                 if (properties.Children.TryGetValue(recipesKey, out YamlNode recipes)) {
-                    craftingRecipes.Add(className, recipes, source);
+                    craftingRecipes.Add(id, block, recipes, source);
                 }
             }
         }

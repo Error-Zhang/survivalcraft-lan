@@ -347,7 +347,7 @@ namespace Survivalcraft.Multiplayer {
 
         public override void ConfigureDatabase(GameDatabase gameDatabase) {
             Database database = gameDatabase.Database;
-            DatabaseObject project = database.FindDatabaseObject("Project", gameDatabase.ProjectTemplateType, true);
+            DatabaseObject project = database.FindDatabaseObject(WorldsManager.WorldProjectTemplateName, gameDatabase.ProjectTemplateType, true);
             DatabaseObject subsystem = new(gameDatabase.SubsystemTemplateType, "Network") {
                 NestingParent = database.Root,
                 ExplicitInheritanceParent = database.FindDatabaseObject("Subsystem", gameDatabase.SubsystemTemplateType, true)

@@ -17,6 +17,12 @@
 | [NewWorldNames.txt](NewWorldNames.txt) | 新世界的随机名称列表 |
 | [modinfo.json](modinfo.json) 和 [modinfo-scheme.json](modinfo-scheme.json) | 内置资源包信息和字段校验规则 |
 
+## 跨文件引用
+
+- 跨文件引用填写目标定义的 ID，例如起始装备引用衣物 ID，掉落和返还物引用方块 ID。
+- 配方产物取自所属方块。单实体生成规则省略 `Entity` 时取规则 ID。
+- 衣物按定义文件及条目的书写顺序展示。方块和实体的独立分类与排序在各自的 `000-Display.yml` 中配置。
+
 ## 模板规则
 
 - 文件名使用 `NNN-English Name.yml`。模板名在同类资源内唯一，条目上方用中文名称作注释。
