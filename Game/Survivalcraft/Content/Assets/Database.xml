@@ -1528,15 +1528,15 @@
           <Parameter Name="Class" Guid="765c87c0-ea8a-4513-9cbd-5cf89c72e2a9" Value="Game.SubsystemCactusBlockBehavior" Type="string" />
         </SubsystemTemplate>
         <SubsystemTemplate Name="WoodBlockBehavior" Guid="41970dce-2f87-4633-ac0a-1ee6a0d6c49e" InheritanceParent="fefb9590-4972-4893-b02a-76063611b745">
-          <Parameter Name="LeavesToCheck" Description="[DescriptionAttribute:13]" Guid="628ddd80-5d43-4944-9286-3117feb6cf91" Value="" Type="string" />
+          <Parameter Name="LeavesToCheck" Description="[DescriptionAttribute:13]" Guid="628ddd80-5d43-4944-9286-3117feb6cf91" Type="string" />
           <Parameter Name="Class" Guid="814c0311-066e-4a75-8c99-0cc0804ace19" Value="Game.SubsystemWoodBlockBehavior" Type="string" />
         </SubsystemTemplate>
         <SubsystemTemplate Name="TrapdoorBlockBehavior" Guid="441ffae0-b085-474c-b309-db17d5cac6b6" InheritanceParent="fefb9590-4972-4893-b02a-76063611b745">
           <Parameter Name="Class" Guid="2576fcde-13ea-4fdf-a617-196239a22bfe" Value="Game.SubsystemTrapdoorBlockBehavior" Type="string" />
         </SubsystemTemplate>
         <SubsystemTemplate Name="RotBlockBehavior" Guid="4966d04e-9351-4766-9ee0-c31948e6d9dc" InheritanceParent="fefb9590-4972-4893-b02a-76063611b745">
-          <Parameter Name="LastRotTime" Guid="0959aab0-1bdd-4296-88c9-4f14bd31d0ec" Value="0" Type="double" />
-          <Parameter Name="RotStep" Guid="3cd99a0a-2b2a-4998-b8ce-422b98963218" Value="0" Type="int" />
+          <Parameter Name="LastRotTime" Guid="0959aab0-1bdd-4296-88c9-4f14bd31d0ec" Type="double" />
+          <Parameter Name="RotStep" Guid="3cd99a0a-2b2a-4998-b8ce-422b98963218" Type="int" />
           <Parameter Name="Dependencies" Guid="62eab98b-caa2-426e-8884-f9959d6c39a8" Value="GameInfo" Type="string" />
           <Parameter Name="Class" Guid="794afcc5-7af7-43ee-92c9-a6ba54084068" Value="Game.SubsystemRotBlockBehavior" Type="string" />
         </SubsystemTemplate>
@@ -1648,7 +1648,7 @@
           <Parameter Name="Class" Guid="4ecb005a-64f7-4036-b470-cc163fab65c2" Value="Game.SubsystemWaterBlockBehavior" Type="string" />
         </SubsystemTemplate>
         <SubsystemTemplate Name="MagnetBlockBehavior" Guid="cd2693a0-a604-4e47-8ca4-ef9377ec1f6f" InheritanceParent="fefb9590-4972-4893-b02a-76063611b745">
-          <Parameter Name="Magnets" Description="[DescriptionAttribute:16]" Guid="292653e2-854a-4805-ace9-e64bd00de984" Value="" Type="string" />
+          <Parameter Name="Magnets" Description="[DescriptionAttribute:16]" Guid="292653e2-854a-4805-ace9-e64bd00de984" Type="string" />
           <Parameter Name="Class" Guid="7f281996-98af-4e8f-b3b5-7fdda8e62405" Value="Game.SubsystemMagnetBlockBehavior" Type="string" />
         </SubsystemTemplate>
         <SubsystemTemplate Name="ExplosivesBlockBehavior" Guid="ced0bc07-bf58-4116-b4c6-19b1499c6ae7" InheritanceParent="fefb9590-4972-4893-b02a-76063611b745">
@@ -1703,7 +1703,7 @@
         </SubsystemTemplate>
         <SubsystemTemplate Name="Inventories" Description="Allows searching of inventories by id" Guid="2858bdf6-d885-4d97-b760-d9a74283371f" InheritanceParent="a3914c13-7801-46a6-b23a-9e2b36e9defb">
           <Parameter Name="Class" Guid="54942f65-6bbd-4feb-97b1-35d7aa61fbe5" Value="Game.SubsystemInventories" Type="string" />
-          <Parameter Name="NextInventoryIndex" Description="Next inventory index to use when adding a new inventory" Guid="34af3737-38fb-4343-9060-0711dbe77b9d" Value="0" Type="int" />
+          <Parameter Name="NextInventoryIndex" Description="Next inventory index to use when adding a new inventory" Guid="34af3737-38fb-4343-9060-0711dbe77b9d" Type="int" />
         </SubsystemTemplate>
         <SubsystemTemplate Name="Palette" Description="[DescriptionAttribute:20]" Guid="1a7137b3-6528-4aa8-8b64-e3ad329bf7f9" InheritanceParent="a3914c13-7801-46a6-b23a-9e2b36e9defb">
           <Parameter Name="Class" Guid="2cc28e1a-8ee8-4373-b21f-42929bba1c37" Value="Game.SubsystemPalette" Type="string" />
@@ -1712,8 +1712,8 @@
         <SubsystemTemplate Name="Players" Description="[DescriptionAttribute:21]" Guid="30b8559d-fc03-42cb-b716-e985aaac96c0" InheritanceParent="a3914c13-7801-46a6-b23a-9e2b36e9defb">
           <ParameterSet Name="Players" Description="[DescriptionAttribute:22]" Guid="dab7078b-7788-46cb-9022-1a95127e0ad7" />
           <Parameter Name="Class" Guid="4a38c418-c0da-43e2-bef1-a599caa6bed6" Value="Game.SubsystemPlayers" Type="string" />
-          <Parameter Name="NextPlayerIndex" Description="[DescriptionAttribute:23]" Guid="bf962f77-766c-4d0a-b153-9eb1535606d5" Value="1" Type="int" />
-          <Parameter Name="GlobalSpawnPosition" Description="[DescriptionAttribute:24]" Guid="f220b69c-8627-41b4-b251-24c8ef83c5f4" Value="0,0,0" Type="Vector3" />
+          <Parameter Name="NextPlayerIndex" Description="[DescriptionAttribute:23]" Guid="bf962f77-766c-4d0a-b153-9eb1535606d5" Type="int" />
+          <Parameter Name="GlobalSpawnPosition" Description="[DescriptionAttribute:24]" Guid="f220b69c-8627-41b4-b251-24c8ef83c5f4" Type="Vector3" />
           <Parameter Name="Dependencies" Guid="fb87c7e2-8011-4272-bfa3-b464a0a23d14" Value="GameInfo, Terrain" Type="string" />
         </SubsystemTemplate>
         <SubsystemTemplate Name="CellChangeQueue" Description="[DescriptionAttribute:25]" Guid="36751293-aade-4618-9412-762e1de60fe2" InheritanceParent="a3914c13-7801-46a6-b23a-9e2b36e9defb">
@@ -1734,12 +1734,12 @@
           <Parameter Name="Class" Guid="09091863-1852-4c05-ade0-d57fe04289e3" Value="Game.SubsystemSpawn" Type="string" />
         </SubsystemTemplate>
         <SubsystemTemplate Name="Weather" Description="[DescriptionAttribute:32]" Guid="7101ee51-9ab5-43cf-93ca-fca178d719cc" InheritanceParent="a3914c13-7801-46a6-b23a-9e2b36e9defb">
-          <Parameter Name="LightningIntensity" Description="[DescriptionAttribute:33]" Guid="22035e67-3e26-4e2c-aa97-39fde222ab16" Value="0" Type="float" />
-          <Parameter Name="WeatherStartTime" Description="[DescriptionAttribute:34]" Guid="74e5495f-682d-4cbf-9303-445f08b76aa6" Value="0" Type="double" />
-          <Parameter Name="WeatherEndTime" Description="[DescriptionAttribute:35]" Guid="af82c1dd-09b6-4aed-abfa-57eb773de683" Value="0" Type="double" />
+          <Parameter Name="LightningIntensity" Description="[DescriptionAttribute:33]" Guid="22035e67-3e26-4e2c-aa97-39fde222ab16" Type="float" />
+          <Parameter Name="WeatherStartTime" Description="[DescriptionAttribute:34]" Guid="74e5495f-682d-4cbf-9303-445f08b76aa6" Type="double" />
+          <Parameter Name="WeatherEndTime" Description="[DescriptionAttribute:35]" Guid="af82c1dd-09b6-4aed-abfa-57eb773de683" Type="double" />
           <Parameter Name="Class" Guid="b4f7e5b0-df22-47ea-a1eb-df191df54f2e" Value="Game.SubsystemWeather" Type="string" />
-          <Parameter Name="FogStartTime" Description="[DescriptionAttribute:36]" Guid="bbf02b89-dfe3-4c93-8058-05fa040e0ee9" Value="0" Type="double" />
-          <Parameter Name="FogEndTime" Description="[DescriptionAttribute:37]" Guid="d23c9d31-e2d6-44a2-828f-23e1cb85df7e" Value="0" Type="double" />
+          <Parameter Name="FogStartTime" Description="[DescriptionAttribute:36]" Guid="bbf02b89-dfe3-4c93-8058-05fa040e0ee9" Type="double" />
+          <Parameter Name="FogEndTime" Description="[DescriptionAttribute:37]" Guid="d23c9d31-e2d6-44a2-828f-23e1cb85df7e" Type="double" />
         </SubsystemTemplate>
         <SubsystemTemplate Name="Time" Description="[DescriptionAttribute:38]" Guid="73bbc39a-6cf8-470b-b008-fb9aef611caa" InheritanceParent="a3914c13-7801-46a6-b23a-9e2b36e9defb">
           <Parameter Name="Class" Guid="54a4f6d5-98dd-4dc3-bf6d-04dfd972c6b7" Value="Game.SubsystemTime" Type="string" />
@@ -1755,29 +1755,29 @@
           <Parameter Name="Class" Guid="e2636c38-f179-4aa1-b087-ed6920d66e8e" Value="Game.SubsystemTerrain" Type="string" />
         </SubsystemTemplate>
         <SubsystemTemplate Name="BlocksScanner" Description="[DescriptionAttribute:42]" Guid="a0a74e2a-ff7c-42a3-a393-9ab0d1c0a398" InheritanceParent="a3914c13-7801-46a6-b23a-9e2b36e9defb">
-          <Parameter Name="PollPass" Description="[DescriptionAttribute:43]" Guid="3abe5979-b090-4a35-92a4-048885ab739f" Value="0" Type="int" />
+          <Parameter Name="PollPass" Description="[DescriptionAttribute:43]" Guid="3abe5979-b090-4a35-92a4-048885ab739f" Type="int" />
           <Parameter Name="Class" Guid="5864dcdb-4a59-419c-b33c-52f0de193aef" Value="Game.SubsystemBlocksScanner" Type="string" />
-          <Parameter Name="PollPoint" Description="[DescriptionAttribute:44]" Guid="73a4f2c0-5fea-421d-a1fa-880e5a6f9f89" Value="0,0" Type="Point2" />
+          <Parameter Name="PollPoint" Description="[DescriptionAttribute:44]" Guid="73a4f2c0-5fea-421d-a1fa-880e5a6f9f89" Type="Point2" />
           <Parameter Name="Dependencies" Guid="8e2147e2-6a84-45fe-a080-a957776e7c65" Value="BlockBehaviors" Type="string" />
-          <Parameter Name="PollChunkCoordinates" Description="[DescriptionAttribute:45]" Guid="91ce1768-41fa-4c15-8814-0648f3451f21" Value="0,0" Type="Point2" />
+          <Parameter Name="PollChunkCoordinates" Description="[DescriptionAttribute:45]" Guid="91ce1768-41fa-4c15-8814-0648f3451f21" Type="Point2" />
         </SubsystemTemplate>
         <SubsystemTemplate Name="TimeOfDay" Description="[DescriptionAttribute:46]" Guid="a41d6893-bc1b-4e4e-b097-c3aebf676d6f" InheritanceParent="a3914c13-7801-46a6-b23a-9e2b36e9defb">
           <Parameter Name="Class" Guid="1e884b27-fc1d-486a-bd0e-518e554b9734" Value="Game.SubsystemTimeOfDay" Type="string" />
-          <Parameter Name="TimeOfDayOffset" Description="[DescriptionAttribute:47]" Guid="291dad2b-078a-4510-aba8-e53e64439f80" Value="0" Type="double" />
+          <Parameter Name="TimeOfDayOffset" Description="[DescriptionAttribute:47]" Guid="291dad2b-078a-4510-aba8-e53e64439f80" Type="double" />
           <Parameter Name="Dependencies" Guid="62804e73-f886-4681-923c-ed4bb2fba0eb" Value="Seasons" Type="string" />
         </SubsystemTemplate>
         <SubsystemTemplate Name="GameInfo" Description="[DescriptionAttribute:48]" Guid="af753bf7-a952-4222-8507-4289c3b7670b" InheritanceParent="a3914c13-7801-46a6-b23a-9e2b36e9defb">
-          <Parameter Name="TerrainGenerationMode" Description="[DescriptionAttribute:49]" Guid="1f272122-3918-49ab-96ed-6cb7df1588df" Value="Continent" Type="Game.TerrainGenerationMode" />
-          <Parameter Name="EnvironmentBehaviorMode" Description="[DescriptionAttribute:50]" Guid="3369f738-e249-4159-ac72-fd1bcf3b81ce" Value="Living" Type="Game.EnvironmentBehaviorMode" />
-          <Parameter Name="TimeOfDayMode" Description="[DescriptionAttribute:51]" Guid="4f952456-98f7-4a81-9848-2d39f37081dd" Value="Changing" Type="Game.TimeOfDayMode" />
+          <Parameter Name="TerrainGenerationMode" Description="[DescriptionAttribute:49]" Guid="1f272122-3918-49ab-96ed-6cb7df1588df" Type="Game.TerrainGenerationMode" />
+          <Parameter Name="EnvironmentBehaviorMode" Description="[DescriptionAttribute:50]" Guid="3369f738-e249-4159-ac72-fd1bcf3b81ce" Type="Game.EnvironmentBehaviorMode" />
+          <Parameter Name="TimeOfDayMode" Description="[DescriptionAttribute:51]" Guid="4f952456-98f7-4a81-9848-2d39f37081dd" Type="Game.TimeOfDayMode" />
           <Parameter Name="Class" Guid="5d358a77-f64b-4972-81ee-6baa2d348109" Value="Game.SubsystemGameInfo" Type="string" />
-          <Parameter Name="TerrainLevel" Description="[DescriptionAttribute:52]" Guid="8973da65-a5ad-4703-8de7-d5395ac00201" Value="64" Type="int" />
-          <Parameter Name="TotalElapsedGameTime" Description="[DescriptionAttribute:53]" Guid="b037487c-c521-4da4-b4a6-95c4dbd34e2c" Value="0" Type="double" />
-          <Parameter Name="WorldSeed" Description="[DescriptionAttribute:54]" Guid="bd44aafa-752a-411d-baa4-9dbf61bd2e19" Value="0" Type="int" />
-          <Parameter Name="GameMode" Description="[DescriptionAttribute:55]" Guid="c39bc31c-7a39-4b76-8cf4-eb7cd412cf03" Value="Challenging" Type="Game.GameMode" />
-          <Parameter Name="AreWeatherEffectsEnabled" Description="[DescriptionAttribute:56]" Guid="d00250b7-d95a-4a2d-9cc2-bb4a4321b910" Value="True" Type="bool" />
-          <Parameter Name="WorldName" Description="[DescriptionAttribute:57]" Guid="d6c88d24-060f-45bf-af7b-f00c6466cec0" Value="" Type="string" />
-          <Parameter Name="WorldSeedString" Description="[DescriptionAttribute:58]" Guid="d8fc12d6-29e4-4583-841f-d3d423c469c4" Value="" Type="string" />
+          <Parameter Name="TerrainLevel" Description="[DescriptionAttribute:52]" Guid="8973da65-a5ad-4703-8de7-d5395ac00201" Type="int" />
+          <Parameter Name="TotalElapsedGameTime" Description="[DescriptionAttribute:53]" Guid="b037487c-c521-4da4-b4a6-95c4dbd34e2c" Type="double" />
+          <Parameter Name="WorldSeed" Description="[DescriptionAttribute:54]" Guid="bd44aafa-752a-411d-baa4-9dbf61bd2e19" Type="int" />
+          <Parameter Name="GameMode" Description="[DescriptionAttribute:55]" Guid="c39bc31c-7a39-4b76-8cf4-eb7cd412cf03" Type="Game.GameMode" />
+          <Parameter Name="AreWeatherEffectsEnabled" Description="[DescriptionAttribute:56]" Guid="d00250b7-d95a-4a2d-9cc2-bb4a4321b910" Type="bool" />
+          <Parameter Name="WorldName" Description="[DescriptionAttribute:57]" Guid="d6c88d24-060f-45bf-af7b-f00c6466cec0" Type="string" />
+          <Parameter Name="WorldSeedString" Description="[DescriptionAttribute:58]" Guid="d8fc12d6-29e4-4583-841f-d3d423c469c4" Type="string" />
         </SubsystemTemplate>
         <SubsystemTemplate Name="CreatureSpawn" Description="[DescriptionAttribute:59]" Guid="b3f8c7e3-ba45-4ba0-8bc6-ffb20e82b57e" InheritanceParent="a3914c13-7801-46a6-b23a-9e2b36e9defb">
           <ParameterSet Name="CreatureSpawnRules" Guid="98c19e0b-ff62-4acc-8e58-def30e6257a3" />
@@ -1806,7 +1806,7 @@
           <Parameter Name="Class" Guid="dafb8e14-11b9-44b7-a208-424b770aeaa9" Value="Game.SubsystemProjectiles" Type="string" />
         </SubsystemTemplate>
         <SubsystemTemplate Name="Electricity" Description="[DescriptionAttribute:67]" Guid="dbcd53c2-b8b7-44a4-ad54-5e4859ca8c27" InheritanceParent="a3914c13-7801-46a6-b23a-9e2b36e9defb">
-          <Parameter Name="VoltagesByCell" Description="[DescriptionAttribute:68]" Guid="3134e9c7-aa53-4598-b631-21c182d2a832" Value="" Type="string" />
+          <Parameter Name="VoltagesByCell" Description="[DescriptionAttribute:68]" Guid="3134e9c7-aa53-4598-b631-21c182d2a832" Type="string" />
           <Parameter Name="Class" Guid="8b87d997-935b-45ee-8997-0c59c141c83e" Value="Game.SubsystemElectricity" Type="string" />
         </SubsystemTemplate>
         <SubsystemTemplate Name="Seasons" Description="[DescriptionAttribute:69]" Guid="ea787ac6-0207-4bbf-af0f-3e81a30d58c1" InheritanceParent="a3914c13-7801-46a6-b23a-9e2b36e9defb">
@@ -1835,7 +1835,7 @@
           <Parameter Name="Class" Guid="83c48cb5-353c-4e6b-876f-f5f41f9afe50" Value="Game.SubsystemModelsRenderer" Type="string" />
         </SubsystemTemplate>
         <SubsystemTemplate Name="Postprocessor" Description="[DescriptionAttribute:76]" Guid="7da47c66-2c8d-4b54-90ac-c270b42c333f" InheritanceParent="a3914c13-7801-46a6-b23a-9e2b36e9defb">
-          <Parameter Name="Postprocessor" Description="[DescriptionAttribute:77]" Guid="e18c7827-d10f-440b-b1ea-8db9ade5ec4b" Value="" Type="string" />
+          <Parameter Name="Postprocessor" Description="[DescriptionAttribute:77]" Guid="e18c7827-d10f-440b-b1ea-8db9ade5ec4b" Type="string" />
           <Parameter Name="Class" Guid="ede66f8b-995b-4158-b20d-17c7b4010f2b" Value="Game.SubsystemPostprocessor" Type="string" />
         </SubsystemTemplate>
         <SubsystemTemplate Name="BlocksTexture" Description="[DescriptionAttribute:78]" Guid="959b7b8c-35b6-47c7-ab04-7bc6469cddad" InheritanceParent="a3914c13-7801-46a6-b23a-9e2b36e9defb">
@@ -1861,32 +1861,32 @@
         </SubsystemTemplate>
         <SubsystemTemplate Name="SoundMaterials" Description="[DescriptionAttribute:84]" Guid="5f06f071-e061-4554-a0ee-851c7cfb84dd" InheritanceParent="a3914c13-7801-46a6-b23a-9e2b36e9defb">
           <ParameterSet Name="FootstepSounds" Description="[DescriptionAttribute:85]" Guid="4215c3ba-ec1c-469d-9c46-43d12da35b42">
-            <Parameter Name="MetalLadder" Guid="10ad6326-5b2f-4e4f-80e7-22ef914c992a" Value="Audio/Footsteps/MetalLadder" Type="string" />
-            <Parameter Name="WoodenLadder" Guid="58b0507d-f6f4-420f-a8fb-60ec0723bdd4" Value="Audio/Footsteps/WoodenLadder" Type="string" />
-            <Parameter Name="Soft" Guid="6c26e558-e21d-4d4a-9e8e-ee23d0d4dcb1" Value="Audio/Footsteps/Soft" Type="string" />
-            <Parameter Name="Snow" Guid="6e09e527-ad8d-439f-baea-a41301be17e6" Value="Audio/Footsteps/Snow" Type="string" />
-            <Parameter Name="Metal" Guid="743273e2-3551-4804-b4d8-4b0dcd67203f" Value="Audio/Footsteps/Metal" Type="string" />
-            <Parameter Name="Leaves" Guid="8c93f413-9343-430c-a975-6d4ffea58ac5" Value="Audio/Footsteps/Plant" Type="string" />
-            <Parameter Name="Wood" Guid="957fa996-d59c-4ed8-a4ea-9899fae0e9fa" Value="Audio/Footsteps/Wood" Type="string" />
-            <Parameter Name="Water" Guid="a45fbe96-1a94-4c77-bcdd-6fc0731a8568" Value="Audio/Footsteps/Water" Type="string" />
-            <Parameter Name="Squishy" Guid="c0714807-e30a-4bfd-84d9-d568ee21cd01" Value="Audio/Footsteps/Squishy" Type="string" />
-            <Parameter Name="Sand" Guid="c98d4199-8efe-48e2-8f0a-7d41ff4ccd7a" Value="Audio/Footsteps/Sand" Type="string" />
-            <Parameter Name="Plant" Guid="cedc6cce-c167-47e9-82ff-8c55afb3b3e8" Value="Audio/Footsteps/Dirt" Type="string" />
-            <Parameter Name="Glass" Guid="d3387cf6-9bec-4bfe-a430-5da3c133ce6a" Value="Audio/Footsteps/Stone" Type="string" />
-            <Parameter Name="Stone" Guid="ef374db8-4623-462a-be29-1311b7756618" Value="Audio/Footsteps/Stone" Type="string" />
-            <Parameter Name="Dirt" Guid="f38d3845-62af-4ca7-9a59-c832a43a429b" Value="Audio/Footsteps/Dirt" Type="string" />
+            <Parameter Name="MetalLadder" Guid="10ad6326-5b2f-4e4f-80e7-22ef914c992a" Type="string" />
+            <Parameter Name="WoodenLadder" Guid="58b0507d-f6f4-420f-a8fb-60ec0723bdd4" Type="string" />
+            <Parameter Name="Soft" Guid="6c26e558-e21d-4d4a-9e8e-ee23d0d4dcb1" Type="string" />
+            <Parameter Name="Snow" Guid="6e09e527-ad8d-439f-baea-a41301be17e6" Type="string" />
+            <Parameter Name="Metal" Guid="743273e2-3551-4804-b4d8-4b0dcd67203f" Type="string" />
+            <Parameter Name="Leaves" Guid="8c93f413-9343-430c-a975-6d4ffea58ac5" Type="string" />
+            <Parameter Name="Wood" Guid="957fa996-d59c-4ed8-a4ea-9899fae0e9fa" Type="string" />
+            <Parameter Name="Water" Guid="a45fbe96-1a94-4c77-bcdd-6fc0731a8568" Type="string" />
+            <Parameter Name="Squishy" Guid="c0714807-e30a-4bfd-84d9-d568ee21cd01" Type="string" />
+            <Parameter Name="Sand" Guid="c98d4199-8efe-48e2-8f0a-7d41ff4ccd7a" Type="string" />
+            <Parameter Name="Plant" Guid="cedc6cce-c167-47e9-82ff-8c55afb3b3e8" Type="string" />
+            <Parameter Name="Glass" Guid="d3387cf6-9bec-4bfe-a430-5da3c133ce6a" Type="string" />
+            <Parameter Name="Stone" Guid="ef374db8-4623-462a-be29-1311b7756618" Type="string" />
+            <Parameter Name="Dirt" Guid="f38d3845-62af-4ca7-9a59-c832a43a429b" Type="string" />
           </ParameterSet>
           <ParameterSet Name="ImpactSounds" Guid="4b685282-ddf5-472b-9499-89398a9afe65">
-            <Parameter Name="Sand" Guid="0e27eeaf-7fd4-485a-93a8-19609c48f029" Value="Audio/Impacts/Dirt" Type="string" />
-            <Parameter Name="Leaves" Guid="0f25fd81-23bd-424e-814e-13fb2e4cc636" Value="Audio/Impacts/Plant" Type="string" />
-            <Parameter Name="Soft" Guid="21c7a45c-9e98-441d-b02f-d6023a4bc169" Value="Audio/Impacts/Soft" Type="string" />
-            <Parameter Name="Plant" Guid="2ef04fca-2d5b-4c15-921f-7f653e6d1c07" Value="Audio/Impacts/Plant" Type="string" />
-            <Parameter Name="Wood" Guid="4f0a0039-08d1-4cb1-8196-5e6856657528" Value="Audio/Impacts/Wood" Type="string" />
-            <Parameter Name="Dirt" Guid="880e5fec-2959-4014-b558-82a98085d94e" Value="Audio/Impacts/Dirt" Type="string" />
-            <Parameter Name="Snow" Guid="9b4bba2b-7223-4f04-8c05-1c942b9c22d0" Value="Audio/Impacts/Dirt" Type="string" />
-            <Parameter Name="Stone" Guid="b7a6b051-02d8-4b37-9875-ab0ae1036c4d" Value="Audio/Impacts/Stone" Type="string" />
-            <Parameter Name="Glass" Guid="ba3d3c40-3fa5-4cb9-8562-bd47422bf32a" Value="Audio/Impacts/Glass" Type="string" />
-            <Parameter Name="Metal" Guid="c9de0a95-266f-407c-af9c-2421e4ac38d5" Value="Audio/Impacts/Metal" Type="string" />
+            <Parameter Name="Sand" Guid="0e27eeaf-7fd4-485a-93a8-19609c48f029" Type="string" />
+            <Parameter Name="Leaves" Guid="0f25fd81-23bd-424e-814e-13fb2e4cc636" Type="string" />
+            <Parameter Name="Soft" Guid="21c7a45c-9e98-441d-b02f-d6023a4bc169" Type="string" />
+            <Parameter Name="Plant" Guid="2ef04fca-2d5b-4c15-921f-7f653e6d1c07" Type="string" />
+            <Parameter Name="Wood" Guid="4f0a0039-08d1-4cb1-8196-5e6856657528" Type="string" />
+            <Parameter Name="Dirt" Guid="880e5fec-2959-4014-b558-82a98085d94e" Type="string" />
+            <Parameter Name="Snow" Guid="9b4bba2b-7223-4f04-8c05-1c942b9c22d0" Type="string" />
+            <Parameter Name="Stone" Guid="b7a6b051-02d8-4b37-9875-ab0ae1036c4d" Type="string" />
+            <Parameter Name="Glass" Guid="ba3d3c40-3fa5-4cb9-8562-bd47422bf32a" Type="string" />
+            <Parameter Name="Metal" Guid="c9de0a95-266f-407c-af9c-2421e4ac38d5" Type="string" />
           </ParameterSet>
           <Parameter Name="Class" Guid="e797b244-0780-4532-93aa-cc26c75fe3eb" Value="Game.SubsystemSoundMaterials" Type="string" />
         </SubsystemTemplate>

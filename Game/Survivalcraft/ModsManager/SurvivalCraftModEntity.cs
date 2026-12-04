@@ -169,10 +169,19 @@ namespace Game {
 
         public override void LoadXdb(ref XElement xElement) {
             LoadingScreen.Info($"[{modInfo?.Name}] {LanguageControl.Get(fName, "2")}");
-            xElement = ContentManager.Get<XElement>("Database");
+            XElement database = new(ContentManager.Get<XElement>("Database"));
             ContentManager.Dispose("Database");
-            const string entitiesPrefix = "Assets/Entities/";
             const string extension = ".yml";
+            const string subsystemPrefix = "Assets/Subsystems/";
+            YamlSubsystemDefaults.Apply(
+                database,
+                ModFiles.Keys.Where(path => path.StartsWith(subsystemPrefix, StringComparison.Ordinal)
+                    && path.EndsWith(extension, StringComparison.Ordinal) && !path.AsSpan(subsystemPrefix.Length).Contains('/'))
+                    .Order(StringComparer.Ordinal)
+                    .Select(path => (path, ContentManager.Get<string>(path["Assets/".Length..^extension.Length], extension)))
+            );
+            xElement = database;
+            const string entitiesPrefix = "Assets/Entities/";
             string[] entityFiles = ModFiles.Keys
                 .Where(path => path.StartsWith(entitiesPrefix, StringComparison.Ordinal)
                     && path.EndsWith(extension, StringComparison.Ordinal)
