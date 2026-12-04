@@ -69,13 +69,14 @@ graph TB
 │   │   ├── Atlases/          # 精灵图集与坐标表
 │   │   └── Textures/Blocks/  # 方块贴图源图
 │   └── Config/               # 游戏数据、界面布局和语言
-│       ├── Animations/       # 动画参数与播放规则
+│       ├── Animations/       # 动画模板、参数与播放规则
 │       ├── Blocks/           # 方块属性、配方和掉落
 │       ├── Clothes/          # 衣物定义与显示顺序
 │       ├── Entities/         # 实体模板和组件参数
 │       ├── Components/       # 组件模板
 │       ├── Subsystems/       # 子系统模板
-│       ├── Projects/         # 世界项目模板
+│       ├── Worlds/           # 项目模板、新世界设置和起始装备
+│       ├── UI/               # 对话框、页面、样式和控件
 │       └── NewWorldNames.txt # 新世界名称列表
 │
 ├── Animation/               # 3D 模型动画帮助类和内置驱动
@@ -272,7 +273,7 @@ sequenceDiagram
 | --- | --- |
 | 方块及其配方 | `Blocks/*.yml`，分类和顺序见同目录的 `000-Display.yml` |
 | 衣物 | `Clothes/*.yml` |
-| 实体和项目模板 | `Entities/`、`Components/`、`Subsystems/`、`Projects/` 中的 YAML |
+| 实体和项目模板 | `Entities/`、`Components/`、`Subsystems/`、`Worlds/030-Projects.yml` 中的 YAML |
 | 语言字符串 | `Lang/*.json`，模组可追加字符串或覆盖同路径字符串 |
 
 联机模组通过 `ModLoader.ConfigureDatabase` 注册自己的子系统。内置方块字段见 [方块资源 README](../Game/Survivalcraft/Content/Config/Blocks/README.md)。

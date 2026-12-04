@@ -5,7 +5,7 @@ using YamlDotNet.RepresentationModel;
 
 namespace Game {
     internal sealed class PlayerStartLoadouts {
-        const string Asset = "PlayerStarts/010-Loadouts";
+        const string Asset = "Worlds/040-Loadouts";
         static readonly string[] ClothingSlots = ["Feet", "Legs", "Torso", "Head"];
 
         sealed record Outfit(string BuiltInSkinContains, Dictionary<string, string> Clothes);

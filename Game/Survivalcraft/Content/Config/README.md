@@ -9,12 +9,10 @@
 | [Entities](Entities/README.md) | 实体继承、组件参数、掉落和食物权重 |
 | [Components](Components/README.md) | 组件类型、继承和默认参数 |
 | [Subsystems](Subsystems/README.md) | 子系统类型、继承和默认参数 |
-| [Projects](Projects/README.md) | 世界项目模板及其启用的子系统 |
 | [CreatureSpawns](CreatureSpawns/README.md) | 生物的生成条件与数量 |
-| [PlayerStarts](PlayerStarts/README.md) | 玩家初始物品和装备 |
-| [Worlds](Worlds/README.md) | 新世界的默认设置和调色板 |
-| [Animations](Animations/) 和 [AnimationTemplates](AnimationTemplates/) | 生物动画配置和共享模板，字段见 [动画配置参考](../../../../docs/AnimationConfigReference.md) |
-| [Dialogs](Dialogs/)、[Screens](Screens/)、[Styles](Styles/) 和 [Widgets](Widgets/) | UI 布局、样式和可复用控件，写法见 [UI 系统](../../../../docs/UiSystem.md) |
+| [Worlds](Worlds/README.md) | 项目模板、默认设置、调色板和玩家初始装备 |
+| [Animations](Animations/README.md) | 生物动画配置和共享模板 |
+| [UI](UI/) | 对话框、页面、样式和可复用控件，写法见 [UI 系统](../../../../docs/UiSystem.md) |
 | [Lang](Lang/) | 按语言维护的游戏文本 |
 | [NewWorldNames.txt](NewWorldNames.txt) | 新世界的随机名称列表 |
 | [modinfo.json](modinfo.json) 和 [modinfo-scheme.json](modinfo-scheme.json) | 内置资源包信息和字段校验规则 |

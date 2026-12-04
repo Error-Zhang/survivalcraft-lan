@@ -1,10 +1,10 @@
 using System.Collections.Generic;
-using System.Text.Json.Nodes;
 using Engine;
 using Engine.Animation;
 using Engine.Animation.RootMotion;
 using Engine.Graphics;
 using Engine.Serialization;
+using Game.Animation;
 using GameEntitySystem;
 using TemplatesDatabase;
 
@@ -58,10 +58,9 @@ namespace Game {
         public string AnimationTemplateName { get; private set; }
 
         /// <summary>
-        /// 动画配置文件路径（可选）
-        /// 如果指定，将使用 AnimationConfigLoader 加载配置并创建控制器
+        /// 动画配置名称（可选）
         /// </summary>
-        public string AnimationConfigJson { get; private set; }
+        public string AnimationConfigName { get; private set; }
 
         /// <summary>
         ///     模型偏移
@@ -351,11 +350,7 @@ namespace Game {
             Transparent = valuesDictionary.GetValue("Transparent", 1f);
             ModelScale = valuesDictionary.GetValue("ModelScale", 1f);
             m_boundingSphereRadius = valuesDictionary.GetValue<float>("BoundingSphereRadius");
-            // 读取动画配置路径（可选）
-            string animationConfigPath = valuesDictionary.GetValue("AnimationConfigPath", "");
-            if (!string.IsNullOrEmpty(animationConfigPath)) {
-                AnimationConfigJson = ContentManager.Get<string>(animationConfigPath, ".json");
-            }
+            AnimationConfigName = valuesDictionary.GetValue("AnimationConfigName", "");
             DisableAnimation = valuesDictionary.GetValue<bool>("DisableAnimation", false);
             DisableDrawing = valuesDictionary.GetValue<bool>("DisableDrawing", false);
             VisibleInFppCamera = valuesDictionary.GetValue<bool>("VisibleInFppCamera", false);
@@ -386,11 +381,10 @@ namespace Game {
                 MeshDrawOrders = Enumerable.Range(0, m_model.Meshes.Count).ToArray();
 
                 // 初始化动画控制器
-                // 优先级：AnimationConfigPath > AnimationTemplateName > 自动播放
-                if (!string.IsNullOrEmpty(AnimationConfigJson)) {
+                if (!string.IsNullOrEmpty(AnimationConfigName)) {
                     // 使用配置文件创建控制器
                     var loader = new AnimationConfigLoader();
-                    AnimationConfig config = loader.LoadFromJsonNode(JsonNode.Parse(AnimationConfigJson));
+                    AnimationConfig config = AnimationResources.Get(AnimationConfigName);
                     AnimationController = loader.CreateController(config, m_model);
 
                     // 应用动画配置中的模型缩放（覆盖 ValuesDictionary 中的值）

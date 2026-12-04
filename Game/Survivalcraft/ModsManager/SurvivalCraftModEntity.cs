@@ -175,7 +175,9 @@ namespace Game {
             YamlGameDatabase database = new();
             LoadDatabaseFiles(database, "Components", "Components");
             LoadDatabaseFiles(database, "Subsystems", "Subsystems");
-            LoadDatabaseFiles(database, "Projects", "Projects");
+            const string projects = "Worlds/030-Projects";
+            database.AddFile(projects + extension, ContentManager.Get<string>(projects, extension), "Projects");
+            ContentManager.Dispose(projects + extension);
             EntityResourceManager.BeginLoad("Assets/Entities");
             EntityResourceManager.LoadDisplay(
                 ContentManager.Get<string>("Entities/000-Display", extension),

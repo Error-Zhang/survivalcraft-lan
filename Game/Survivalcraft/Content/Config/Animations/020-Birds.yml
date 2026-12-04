@@ -1,0 +1,126 @@
+Animations:
+  # 飞鸟
+  Bird:
+    Template: Bird
+    Layers:
+      Base:
+        Driver:
+          Type: BirdFly
+          Properties:
+            WingAngle: 1.2
+            WingGroundAngle: 0.3
+            FlyLegAngle: 60.0
+      Head:
+        Driver:
+          Type: BirdPeck
+          Properties:
+            PeckAngle: 1.25
+      Death:
+        Driver:
+          Type: BirdDeath
+          Properties:
+            DeathRollAngle: 90.0
+    States:
+      locomotion:
+        Layer: Base
+        Rules:
+          - Condition: 'true'
+            Animation: driver:BirdFly
+      activity:
+        Layer: Head
+        Rules:
+          - Condition: '[PeckPhase] > 0 && [KickPhase] == 0'
+            Animation: driver:BirdPeck
+          - Condition: '[KickPhase] > 0'
+            Animation: driver:BirdAttack
+          - Condition: 'true'
+      death:
+        Layer: Death
+        Rules:
+          - Condition: '[DeathPhase] > 0'
+            Animation: driver:BirdDeath
+          - Condition: 'true'
+    Parameters:
+      FlyAnimationSpeed: 1.0
+      WalkAnimationSpeed: 1.0
+      PeckAnimationSpeed: 1.0
+      WalkBobHeight: 0.1
+      MovementPhase: 0.0
+      FlyPhase: 1.0
+      PeckPhase: 0.0
+      KickPhase: 0.0
+      AttackFactor: 0.0
+      Bob: 0.0
+      IsOnGround: true
+      ImmersionFactor: 0.0
+      FlySpeed: 0.0
+      BodyHeight: 1.0
+      LookAngleX: 0.0
+      LookAngleY: 0.0
+      Rotation: [0, 0, 0]
+      Position: [0, 0, 0]
+      DeathPhase: 0.0
+      DeathSpeed: 3.0
+
+  # 走禽
+  FlightlessBird:
+    Template: FlightlessBird
+    Layers:
+      Base:
+        Driver:
+          Type: FlightlessBirdWalk
+          Properties:
+            WalkLegAngle: 0.55
+            HeadBobAmount: 0.3
+            SmoothSpeed: 12.0
+      Head:
+        Driver:
+          Type: FlightlessBirdFeed
+          Properties:
+            PeckAngle: 1.25
+      Death:
+        Driver:
+          Type: FlightlessBirdDeath
+          Properties:
+            DeathRollAngle: 90.0
+    States:
+      locomotion:
+        Layer: Base
+        Rules:
+          - Condition: 'true'
+            Animation: driver:FlightlessBirdWalk
+      activity:
+        Layer: Head
+        Rules:
+          - Condition: '[FeedFactor] > 0'
+            Animation: driver:FlightlessBirdFeed
+          - Condition: 'true'
+      death:
+        Layer: Death
+        Rules:
+          - Condition: '[DeathPhase] > 0'
+            Animation: driver:FlightlessBirdDeath
+          - Condition: 'true'
+    Parameters:
+      WalkAnimationSpeed: 1.0
+      WalkLegsAngle: 0.55
+      WalkBobHeight: 0.025
+      WalkSpeed: 1.0
+      Speed: 0.0
+      MovementPhase: 0.0
+      Bob: 0.0
+      RotationY: 0.0
+      Position: [0, 0, 0]
+      FeedFactor: 0.0
+      KickPhase: 0.0
+      KickFactor: 0.0
+      AttackFactor: 0.0
+      LookAngleX: 0.0
+      LookAngleY: 0.0
+      IsOnGround: true
+      ImmersionFactor: 0.0
+      DeathPhase: 0.0
+      DeathCauseOffset: [0, 0, 0]
+      BodyHeight: 1.0
+      DeathSpeed: 3.0
+      GameTime: 0.0

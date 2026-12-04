@@ -207,8 +207,8 @@ Components:
     PeckAnimationSpeed: 2
     # float，默认值 0
     WalkBobHeight: 0
-    # string，默认值 Animations/Bird
-    AnimationConfigPath: 'Animations/Bird'
+    # string，默认值 Bird
+    AnimationConfigName: 'Bird'
 ```
 
 ### `Body`
@@ -454,8 +454,8 @@ Components:
     SwimAnimationSpeed: 1
     # float，默认值 1
     BoundingSphereRadius: 1
-    # string，默认值 Animations/Fish
-    AnimationConfigPath: 'Animations/Fish'
+    # string，默认值 Fish
+    AnimationConfigName: 'Fish'
 ```
 
 ### `FlightlessBirdModel`
@@ -493,8 +493,8 @@ Components:
     WalkAnimationSpeed: 1
     # float，默认值 0.025
     WalkBobHeight: 0.025
-    # string，默认值 Animations/FlightlessBird
-    AnimationConfigPath: 'Animations/FlightlessBird'
+    # string，默认值 FlightlessBird
+    AnimationConfigName: 'FlightlessBird'
 ```
 
 ### `FourLeggedModel`
@@ -544,8 +544,8 @@ Components:
     CanTrot: false
     # bool，默认值 False
     MoveLegWhenFeeding: false
-    # string，默认值 Animations/FourLegged
-    AnimationConfigPath: 'Animations/FourLegged'
+    # string，默认值 FourLegged
+    AnimationConfigName: 'FourLegged'
 ```
 
 ### `Furnace`
@@ -693,8 +693,8 @@ Components:
     WalkLegsAngle: 0.5
     # float，默认值 0.05
     WalkBobHeight: 0.05
-    # string，默认值 Animations/Human
-    AnimationConfigPath: 'Animations/Human'
+    # string，默认值 Human
+    AnimationConfigName: 'Human'
     # Vector3，默认值 0.05, 0.05, -0.56
     BaseInhandItemOffset: [0.05, 0.05, -0.56]
     # Vector3，默认值 0, 0, 0
@@ -802,7 +802,7 @@ Components:
     # string，默认值 空
     TextureOverride: ''
     # string，默认值 空
-    AnimationConfigPath: ''
+    AnimationConfigName: ''
     # bool，默认值 False
     DisableAnimation: false
     # bool，默认值 False
@@ -848,7 +848,7 @@ Components:
     # string，默认值 空
     TextureOverride: ''
     # string，默认值 空
-    AnimationConfigPath: ''
+    AnimationConfigName: ''
     # bool，默认值 False
     DisableAnimation: false
     # bool，默认值 False
@@ -936,7 +936,7 @@ Components:
     # string，默认值 空
     TextureOverride: ''
     # string，默认值 空
-    AnimationConfigPath: ''
+    AnimationConfigName: ''
     # bool，默认值 False
     DisableAnimation: false
     # bool，默认值 False

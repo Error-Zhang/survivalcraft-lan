@@ -1,0 +1,100 @@
+Animations:
+  # 四足动物
+  FourLegged:
+    Template: FourLegged
+    Layers:
+      Base:
+        Driver:
+          Type: FourLeggedWalk
+          Properties:
+            WalkPhases: [0.0, 0.5, 0.25, 0.75]
+            TrotPhases: [0.0, 0.5, 0.5, 0.0]
+            CanterPhases: [0.0, 0.25, 0.15, 0.4]
+            CanterSpeedFactor: 0.7
+            TrotSpeedFactor: 1.0
+            WalkSpeedFactor: 1.0
+            SmoothSpeed: 12.0
+            HeadMaxAngleX: 65.0
+            HeadMaxAngleY: 55.0
+            HeadRatio: 0.4
+            NeckRatio: 0.6
+            WalkHeadAngle: 3.0
+            TrotHeadAngle: 3.0
+            CanterHeadAngle: 8.0
+            WalkHeadFrequency: 4.0
+            TrotHeadFrequency: 4.0
+            CanterHeadFrequency: 2.0
+      Head:
+        Driver:
+          Type: FourLeggedFeed
+          Properties:
+            HeadDownAngle: 0.5
+      Death:
+        Driver:
+          Type: FourLeggedDeath
+          Properties:
+            DeathRollAngle: 90.0
+    States:
+      gait:
+        Layer: Base
+        Rules:
+          - Condition: '[CanCanter] && [Speed] > 0.7 * [WalkSpeed]'
+            Animation:
+              Source: driver:FourLeggedWalk
+              DriverArgs:
+                Gait: 2
+          - Condition: '[CanTrot] && [Speed] > 0.5 * [WalkSpeed]'
+            Animation:
+              Source: driver:FourLeggedWalk
+              DriverArgs:
+                Gait: 1
+          - Condition: 'true'
+            Animation:
+              Source: driver:FourLeggedWalk
+              DriverArgs:
+                Gait: 0
+      activity:
+        Layer: Head
+        Rules:
+          - Condition: '[FeedFactor] > 0'
+            Animation: driver:FourLeggedFeed
+          - Condition: '[ButtFactor] > 0'
+            Animation: driver:FourLeggedAttack
+          - Condition: 'true'
+      death:
+        Layer: Death
+        Rules:
+          - Condition: '[DeathPhase] > 0'
+            Animation: driver:FourLeggedDeath
+          - Condition: 'true'
+    Parameters:
+      WalkFrontLegsAngle: 0.55
+      WalkHindLegsAngle: 0.4
+      WalkSpeed: 1.0
+      CanCanter: true
+      CanTrot: true
+      MovementPhase: 0.0
+      CanterLegsAngleFactor: 1.5
+      Gait: 0
+      WalkAnimationSpeed: 1.0
+      WalkBobHeight: 0.025
+      FeedFactor: 0.0
+      ButtFactor: 0.0
+      ButtPhase: 0.0
+      FeedSpeed: 2.0
+      AttackSpeed: 4.0
+      AttackPhaseSpeed: 2.0
+      DeathSpeed: 3.0
+      DeltaTime: 0.016
+      Speed: 0.0
+      SpeedAbs: 0.0
+      IsOnGround: true
+      ImmersionFactor: 0.0
+      LookAngleX: 0.0
+      LookAngleY: 0.0
+      RotationY: 0.0
+      Position: [0, 0, 0]
+      DeathPhase: 0.0
+      DeathCauseOffset: [0, 0, 0]
+      BodyHeight: 1.0
+      GameTime: 0.0

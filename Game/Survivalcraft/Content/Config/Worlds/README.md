@@ -1,15 +1,16 @@
-# 新建世界设置
+# 世界配置
 
 | 文件 | 用途 |
 | --- | --- |
 | `010-Settings.yml` | 新建世界界面载入的游戏规则、环境、地形和联机设置 |
 | `020-Palette.yml` | 新世界的 16 个初始调色板色位 |
+| `030-Projects.yml` | 世界项目模板与子系统挂载 |
+| `040-Loadouts.yml` | 玩家首次出生时的衣物与物品栏 |
 
 - 按字段名填初始值。方块使用 `Blocks/` 中的资源 ID，游戏规则使用相应的枚举名称。
 - 非创造模式在创建世界时应用该游戏模式的选项约束，包括地形模式、环境行为、昼夜和天气。
 - 色位编号 0 至 15 各写一次。颜色名称由当前语言提供，颜色值按 RGB 顺序填写。新世界会把自定义颜色值存入存档。
-- 读档时使用存档中的设置。旧存档的空色位按原版调色板解释。
-- 修复世界时优先使用 `Project.bak`。旧版世界还有 `Chunks.dat` 时，可按首个区块的位置生成恢复用的 `Project.xml`，随后走存档升级流程。
+- 读档时使用存档中的设置。修复当前格式的世界时读取 `Project.bak`。
 
 ## `010-Settings.yml`
 
@@ -74,4 +75,59 @@ Colors:                                      # 色位编号对应 [红, 绿, 蓝
   13: [24, 116, 24]                          # 绿色
   14: [136, 32, 32]                          # 红色
   15: [24, 24, 24]                           # 黑色
+```
+
+## `030-Projects.yml`
+
+`030-Projects.yml` 定义新建世界使用的 `GameProject` 和它的父模板 `Project`。各子系统的 C# 类与参数在 [Subsystems](../Subsystems/README.md) 中维护。
+
+```yaml
+Projects:                         # 项目模板映射
+  # 游戏项目
+  GameProject:                    # 存档使用的项目模板名
+    Inherit: Project              # 父项目模板名，省略时无父模板
+    Subsystems:                   # 子系统列表，未列出的父级子系统继续继承
+      - BlocksManager             # 用同名子系统模板挂载 BlocksManager
+      - Views: GameWidgets        # 用 GameWidgets 模板挂载名为 Views 的子系统
+```
+
+## `040-Loadouts.yml`
+
+`040-Loadouts.yml` 定义玩家首次出生时穿的衣物和物品栏里的物品。联机时由主机应用配置。重生时各套装部位为空，配置的物品数量为零。
+
+- `Male` 和 `Female` 各有一套 `Default`，也可按顺序写多套皮肤变体。内置皮肤使用首个匹配的变体。自定义皮肤使用对应角色类别的默认套装。
+- 衣物 ID 来自 `Clothes/`，物品的方块 ID 来自 `Blocks/`。每个部位的衣物按书写顺序由内到外穿戴，部位省略时为空。
+- 物品栏槽位从 0 开始。每个槽位写一次。游戏模式未匹配时，该槽位的初始数量为零。
+
+```yaml
+Outfits:                                         # 首次出生使用的套装
+  Male:                                          # 男性角色配置
+    # 男性默认套装
+    Default:                                     # 该角色类别的默认套装
+      Head: { old_hat: _ }                      # 头部，衣物 ID 对应调色板颜色，_ 表示不染色
+      Torso: { old_tank_top: _, old_shirt: 9 }   # 躯干，颜色范围 0 到 15
+      Legs: { old_pants: 12 }                    # 腿部
+      Feet: { cotton_socks: 6, leather_sandals: _ } # 脚部
+
+    # 男性套装二
+    Skin2:                                       # 变体 ID，每个角色类别内唯一
+      BuiltInSkinContains: '2'                   # 内置皮肤名称须包含的文本，区分大小写
+      Torso: { cotton_shirt: _, leather_jerkin: _ }
+      Legs: { cotton_long_johns: 8 }
+      Feet: { cotton_socks: 6, leather_sandals: _ }
+
+  Female:                                        # 女性角色配置，套装字段与 Male 相同
+    # 女性默认套装
+    Default:
+      Head: { cotton_fedora: 12 }
+      Torso: { old_tank_top: 3, old_shirt: 3 }
+      Legs: { old_pants: 12 }
+      Feet: { cotton_socks: 6, leather_sandals: _ }
+
+Inventory:                                       # 两类角色共用的初始物品栏
+  # 熟鱼
+  1:                                              # 槽位编号
+    Block: cooked_fish                           # 物品的方块 ID
+    Count: 1                                     # 正整数，省略时发放 1 件
+    GameModes: [Creative, Harmless, Survival]     # 发放模式，省略时适用所有模式
 ```

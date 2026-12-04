@@ -55,7 +55,7 @@
 YourMod/
 ├── Assets/
 │   ├── Animations/
-│   │   └── YourCreature.json      # 动画配置
+│   │   └── 010-Your Creature.yml # 动画配置
 │   ├── Lang/
 │   │   ├── en-US.json             # 英文本地化
 │   │   └── zh-CN.json             # 中文本地化
@@ -197,8 +197,8 @@ YourMod/
     <!-- 指向模型文件（不含扩展名） -->
     <Parameter Name="ModelName" Value="Models/YourCreature/Creature" Type="string" />
 
-    <!-- 指向动画配置（不含 .json 扩展名） -->
-    <Parameter Name="AnimationConfigPath" Value="Animations/YourCreature" Type="string" />
+    <!-- 引用动画配置的条目 ID -->
+    <Parameter Name="AnimationConfigName" Value="YourCreature" Type="string" />
 
     <!-- 关闭旧过程式动画参数 -->
     <Parameter Name="WalkFrontLegsAngle" Value="0" Type="float" />
@@ -232,119 +232,37 @@ YourMod/
 
 ## 6. 动画配置文件
 
-动画配置文件（`.json`）是 glTF 生物模组的核心，定义了动画如何播放和切换。
+在模组的 `Assets/Animations/010-Your Creature.yml` 中定义动画。模型组件的 `AnimationConfigName` 填 `YourCreature`。
 
-### 最小化配置
-
-以下是一个使用 FourLegged 内置模板的最小配置：
-
-```json
-{
-  "template": "FourLegged",
-  "rootBoneRotation": 180,
-  "modelScale": 0.01,
-
-  "animations": {
-    "idle": {
-      "source": "Survey",
-      "speed": 1.0,
-      "loop": true,
-      "blendDuration": 0.3
-    },
-    "walk": {
-      "source": "Walk",
-      "speed": "[SpeedAbs] * 0.65",
-      "loop": true,
-      "blendDuration": 0.2
-    },
-    "run": {
-      "source": "Run",
-      "speed": "[SpeedAbs] * 0.5",
-      "loop": true,
-      "blendDuration": 0.15
-    }
-  },
-
-  "states": {
-    "gait": {
-      "layer": "Base",
-      "rules": [
-        {
-          "condition": "IsDead",
-          "animation": null
-        },
-        {
-          "condition": "[SpeedAbs] > 0.7 * [WalkSpeed]",
-          "animation": { "source": "run" }
-        },
-        {
-          "condition": "[SpeedAbs] > 0.3",
-          "animation": { "source": "walk" }
-        },
-        {
-          "condition": "true",
-          "animation": { "source": "idle" }
-        }
-      ]
-    },
-    "death": {
-      "layer": "Death",
-      "rules": [
-        {
-          "condition": "[DeathPhase] > 0",
-          "animation": { "source": "driver:Death" }
-        },
-        {
-          "condition": "true",
-          "animation": null
-        }
-      ]
-    }
-  }
-}
+```yaml
+Animations:
+  # 自定义生物
+  YourCreature:
+    Template: FourLegged
+    RootBoneRotation: 180
+    ModelScale: 0.01
+    Animations:
+      Idle: animation://Survey
+      Walk:
+        Source: animation://Walk
+        Speed: '[SpeedAbs] * 0.65'
+      Run:
+        Source: animation://Run
+        Speed: '[SpeedAbs] * 0.5'
+    States:
+      Gait:
+        Layer: Base
+        Rules:
+          - Condition: '[IsDead]'
+          - Condition: '[SpeedAbs] > 0.7 * [WalkSpeed]'
+            Animation: Run
+          - Condition: '[SpeedAbs] > 0.3'
+            Animation: Walk
+          - Condition: 'true'
+            Animation: Idle
 ```
 
-### 顶层属性说明
-
-| 属性 | 类型 | 说明 |
-|------|------|------|
-| `template` | string | 动画模板名称：`Simple`、`FourLegged`、`Human`、`Bird`、`FlightlessBird`、`Fish`，或自定义模板路径。可选——省略时直接用本配置内联的 `layers` 定义层栈（写 `index`/`blendMode`），详见 [AnimationConfigReference.md](AnimationConfigReference.md) 的"内联层栈" |
-| `rootBoneRotation` | float | 根骨骼旋转修正（度），用于修正模型朝向。常见值：`0`（模型面向 +Z）或 `180`（模型面向 -Z） |
-| `modelScale` | float | 模型缩放。`1.0` 为原始大小，`0.01` 用于厘米单位的模型 |
-| `layers` | object | 层级覆盖配置（可选，覆盖模板默认值） |
-| `animations` | object | 动画别名定义 |
-| `states` | object | 状态规则 |
-| `parameters` | object | 初始参数值 |
-
-### 选择模板
-
-| 模板 | 适用生物 | 预设层级 |
-|------|----------|----------|
-| `Simple` | 简单实体 | Base |
-| `FourLegged` | 四足动物 | Base, Head, Death |
-| `Human` | 人形 | Base, Activity, Ride, Death |
-| `Bird` | 鸟类 | Base, Head, Death |
-| `FlightlessBird` | 不会飞的鸟 | Base, Head, Death |
-| `Fish` | 鱼类 | Base, Head, Death |
-
-详细的模板内容和 JSON 格式参见 [AnimationConfigReference.md](AnimationConfigReference.md)。
-
-### speed 表达式
-
-动画的 `speed` 属性支持表达式，使用 `[参数名]` 引用运行时参数：
-
-```json
-"speed": "[SpeedAbs] * 0.65"
-```
-
-常用参数：
-- `[SpeedAbs]`：生物当前移动速度的绝对值
-- `[WalkSpeed]`：生物的行走速度设定值
-- `[DeathPhase]`：死亡阶段（0-1）
-
-更多表达式用法参见 [AnimationConfigReference.md](AnimationConfigReference.md)。
-
----
+模板、字段和继承规则见 [动画 YAML 字段参考](AnimationConfigReference.md)。
 
 ## 7. 添加自定义行为（C# 代码）
 
@@ -454,10 +372,10 @@ public class ComponentYourJumpController : ComponentAnimationParticipant
 ```xml
 <EntityTemplate Name="YourCreature" Guid="..." InheritanceParent="...">
 
-  <!-- 模型组件保持原样，只追加 AnimationConfigPath -->
+  <!-- 模型组件保持原样，只追加 AnimationConfigName -->
   <MemberComponentTemplate Name="FourLeggedModel" Guid="...">
     <Parameter Name="ModelName" Value="Models/YourCreature/Creature" Type="string" />
-    <Parameter Name="AnimationConfigPath" Value="Animations/YourCreature" Type="string" />
+    <Parameter Name="AnimationConfigName" Value="YourCreature" Type="string" />
   </MemberComponentTemplate>
 
   <!-- 新增参与者组件 -->
@@ -534,14 +452,13 @@ bool isManual = AnimationController.IsManualControl("UpperBodyAction");
 
 在动画配置中定义事件，在 C# 中处理：
 
-```json
-"bite": {
-  "source": "Bite",
-  "loop": true,
-  "events": [
-    { "time": 0.577, "name": "AttackHit" }
-  ]
-}
+```yaml
+Animations:
+  Bite:
+    Source: animation://Bite
+    Events:
+      - Time: 0.577
+        Name: AttackHit
 ```
 
 ```csharp
@@ -582,14 +499,14 @@ public class ComponentYourCreatureModel : ComponentCreatureModel
   <Parameter Name="Class" Value="Game.ComponentYourCreatureModel" Type="string" />
   <Parameter Name="ModelName" Value="" Type="string" />
   <Parameter Name="TextureOverride" Value="" Type="string" />
-  <Parameter Name="AnimationConfigPath" Value="" Type="string" />
+  <Parameter Name="AnimationConfigName" Value="" Type="string" />
 </ComponentTemplate>
 
 <!-- 在实体中使用 -->
 <MemberComponentTemplate Name="YourCreatureModel" Guid="..."
                          InheritanceParent="your-component-template-guid">
   <Parameter Name="ModelName" Value="Models/YourCreature/Model" Type="string" />
-  <Parameter Name="AnimationConfigPath" Value="Animations/YourCreature" Type="string" />
+  <Parameter Name="AnimationConfigName" Value="YourCreature" Type="string" />
 </MemberComponentTemplate>
 ```
 
@@ -632,6 +549,6 @@ dotnet build
 | **AdvancedGltfFoxMod** | 高级四足生物。包含自定义模型组件、IK 头部追踪、动画驱动的跳跃、嚎叫/坐下行为、攻击动画、Root Motion 跳跃等。 |
 
 更多 API 细节参见：
-- [AnimationConfigReference.md](AnimationConfigReference.md) — 动画配置 JSON 完整参考
+- [AnimationConfigReference.md](AnimationConfigReference.md) — 动画 YAML 字段参考
 - [AnimationAdvancedTopics.md](AnimationAdvancedTopics.md) — IK、Root Motion、表达式等高级主题
 - [CreatureModelSystem.md](CreatureModelSystem.md) — 模型系统整体架构

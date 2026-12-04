@@ -36,6 +36,7 @@ catch (Exception exception) {
 static void Pack(string contentPath, string texturePath, string archivePath, string[] modPaths) {
     string assetsPath = Path.Combine(contentPath, "Assets");
     string configPath = Path.Combine(contentPath, "Config");
+    string uiPath = Path.Combine(configPath, "UI");
     Dictionary<string, int> names = new(StringComparer.Ordinal);
     Dictionary<int, string> sources = new();
     List<string> namedPaths = new();
@@ -160,7 +161,9 @@ static void Pack(string contentPath, string texturePath, string archivePath, str
         using (ZipArchive archive = ZipFile.Open(temporaryPath, ZipArchiveMode.Create)) {
             HashSet<string> entries = new(StringComparer.Ordinal) { AtlasPath, LayoutPath, "Assets/Textures/Blocks.webp" };
             AddContentFiles(archive, entries, assetsPath, ["icon.webp"], excludedDirectory: texturePath);
-            AddContentFiles(archive, entries, configPath, ["modinfo.json", "modinfo-scheme.json"], excludedFile: AnimationConfig);
+            AddContentFiles(archive, entries, configPath, ["modinfo.json", "modinfo-scheme.json"], excludedDirectory: uiPath,
+                excludedFile: AnimationConfig);
+            AddContentFiles(archive, entries, uiPath, []);
             using (Stream destination = archive.CreateEntry(AtlasPath).Open()) {
                 atlas.SaveAsWebp(destination, new WebpEncoder {
                     FileFormat = WebpFileFormatType.Lossless,

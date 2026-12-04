@@ -1,0 +1,39 @@
+Templates:
+  # 基础模板
+  Simple:
+    Layers:
+      Base: _
+
+  # 人形
+  Human:
+    Layers:
+      Base: _
+      Activity:
+        BlendMode: Additive
+        BoneMask: [Hand1, Hand2]
+      Ride: _
+      Death: _
+
+  # 四足动物
+  FourLegged:
+    Layers:
+      Base: _
+      Head:
+        BoneMask: [Head, Neck]
+      Death: _
+
+  # 飞鸟
+  Bird:
+    Inherit: FourLegged
+
+  # 走禽
+  FlightlessBird:
+    Inherit: FourLegged
+
+  # 鱼类
+  Fish:
+    Layers:
+      Base: _
+      Head:
+        BoneMask: [Jaw]
+      Death: _

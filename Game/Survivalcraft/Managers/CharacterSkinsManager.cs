@@ -1,7 +1,7 @@
-using System.Text.Json;
 using Engine;
 using Engine.Graphics;
 using Engine.Media;
+using Game.Animation;
 using TemplatesDatabase;
 
 namespace Game {
@@ -190,20 +190,10 @@ namespace Game {
                     humanModelValueDictionary = playerValuesDictionary.GetValue<ValuesDictionary>("HumanModel");
                 }
                 model = ContentManager.Get<Model>(humanModelValueDictionary.GetValue<string>("ModelName"));
-                // 应用骨骼别名表：此路径在 ClothingBlock.Initialize / PlayerModelWidget 等“方块/UI 上下文”中加载玩家模型，
-                // 它们会用旧硬编码骨骼名（Hand1/Leg1/...）调用 throwing FindBone。glTF 玩家模型没有这些骨骼，
-                // 必须在这里（模型加载并缓存时）把 AnimationConfig.boneAliases 写入 Model.BoneAliases，
-                // 与 ComponentModel.SetModel 的运行时路径保持一致，否则这些 throwing 调用会崩溃。
-                string animationConfigPath = humanModelValueDictionary.GetValue("AnimationConfigPath", "");
-                if (!string.IsNullOrEmpty(animationConfigPath)) {
-                    string configJson = ContentManager.Get<string>(animationConfigPath, ".json");
-                    // 注意：这里只反序列化提取 boneAliases，不调用 LoadFromJsonNode/ValidateConfig。
-                    // 原因：ClothingBlock.Initialize 在方块加载阶段运行（LoadingScreen 第 489 行），早于
-                    // AnimationTemplateRegistration.Register（第 528 行），此时 Human 模板尚未注册，
-                    // ValidateConfig 会因 "Unknown template" 抛异常。这里不需要控制器/状态规则，只需别名。
-                    var config = System.Text.Json.Nodes.JsonNode.Parse(configJson)
-                        .Deserialize<Engine.Animation.AnimationConfig>(Engine.Animation.AnimationConfigLoader.s_jsonOptions);
-                    model.BoneAliases = config?.BoneAliases;
+                // 衣物和预览界面直接读取模型，需要和实体使用同一套骨骼名称。
+                string animationConfigName = humanModelValueDictionary.GetValue("AnimationConfigName", "");
+                if (!string.IsNullOrEmpty(animationConfigName)) {
+                    model.BoneAliases = AnimationResources.Get(animationConfigName).BoneAliases;
                 }
                 m_playerModels.Add(playerClass, model);
             }

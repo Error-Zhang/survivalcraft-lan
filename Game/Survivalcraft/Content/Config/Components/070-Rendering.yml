@@ -6,7 +6,7 @@ Components:
     WalkLegsAngle: 0.5
     WalkBobHeight: 0.05
     Class: Game.ComponentHumanModel
-    AnimationConfigPath: Animations/Human
+    AnimationConfigName: Human
     BaseInhandItemOffset: [0.05, 0.05, -0.56]
     BaseInhandItemRotation: [0, 0, 0]
 
@@ -19,7 +19,7 @@ Components:
     FlyAnimationSpeed: 1.0
     PeckAnimationSpeed: 2.0
     WalkBobHeight: 0.0
-    AnimationConfigPath: Animations/Bird
+    AnimationConfigName: Bird
 
   # 鱼类模型
   FishModel:
@@ -28,7 +28,7 @@ Components:
     Class: Game.ComponentFishModel
     SwimAnimationSpeed: 1.0
     BoundingSphereRadius: 1.0
-    AnimationConfigPath: Animations/Fish
+    AnimationConfigName: Fish
 
   # 当玩家指向方块时将其高亮
   BlockHighlight:
@@ -62,7 +62,7 @@ Components:
     CanTrot: false
     MoveLegWhenFeeding: false
     Class: Game.ComponentFourLeggedModel
-    AnimationConfigPath: Animations/FourLegged
+    AnimationConfigName: FourLegged
 
   # 模型基础
   Model:
@@ -74,7 +74,7 @@ Components:
     ModelName: ''
     CastsShadow: false
     TextureOverride: ''
-    AnimationConfigPath: ''
+    AnimationConfigName: ''
     DisableAnimation: false
     DisableDrawing: false
     VisibleInFppCamera: false
@@ -111,7 +111,7 @@ Components:
     WalkAnimationSpeed: 1.0
     WalkBobHeight: 0.025
     Class: Game.ComponentFlightlessBirdModel
-    AnimationConfigPath: Animations/FlightlessBird
+    AnimationConfigName: FlightlessBird
 
   # VR 手部模型
   VrHandsModel:

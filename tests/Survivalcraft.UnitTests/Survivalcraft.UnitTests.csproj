@@ -18,7 +18,7 @@
           Link="CreatureResources\Components\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\Game\Survivalcraft\Content\Config\Subsystems\*.yml"
           Link="CreatureResources\Subsystems\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
-    <None Include="..\..\Game\Survivalcraft\Content\Config\Projects\*.yml"
+    <None Include="..\..\Game\Survivalcraft\Content\Config\Worlds\030-Projects.yml"
           Link="CreatureResources\Projects\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

@@ -525,6 +525,10 @@ namespace Game {
                     Info($"{LanguageControl.Get(fName, "3")}({stopwatch.ElapsedMilliseconds}ms)");
                 }
             );
+            AddLoadAction(() => {
+                AnimationDriverRegistration.Register();
+                AnimationResources.Load();
+            });
             AddLoadAction(
                 delegate { // 初始化方块管理器
                     Stopwatch stopwatch = Stopwatch.StartNew();
@@ -562,11 +566,6 @@ namespace Game {
                     expression.Parameters.Add("N", 0.5f);
                     object expressionResult = expression.Evaluate();
                     _ = Convert.ToBoolean(expressionResult);
-                }
-            );
-            AddLoadAction(() => {
-                    AnimationDriverRegistration.Register();
-                    AnimationTemplateRegistration.Register();
                 }
             );
             AddLoadAction(

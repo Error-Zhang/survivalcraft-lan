@@ -1,0 +1,57 @@
+Animations:
+  # 鱼类
+  Fish:
+    Template: Fish
+    Layers:
+      Base:
+        Driver:
+          Type: FishSwim
+          Properties:
+            TailSwimAngle: 0.6
+            BodySwimAngle: 0.15
+            TailBendSpeed: 2.0
+      Head:
+        Driver:
+          Type: FishAttack
+          Properties:
+            BiteAngle: 0.3
+      Death:
+        Driver:
+          Type: FishDeath
+          Properties:
+            DeathRollAngle: 90.0
+    States:
+      swim:
+        Layer: Base
+        Rules:
+          - Condition: 'true'
+            Animation: driver:FishSwim
+      activity:
+        Layer: Head
+        Rules:
+          - Condition: '[BitingPhase] > 0'
+            Animation: driver:FishAttack
+          - Condition: 'true'
+      death:
+        Layer: Death
+        Rules:
+          - Condition: '[DeathPhase] > 0'
+            Animation: driver:FishDeath
+          - Condition: 'true'
+    Parameters:
+      SwimAnimationSpeed: 1.0
+      HasVerticalTail: false
+      TailWagPhase: 0.0
+      TailTurnX: 0.0
+      TailTurnY: 0.0
+      DigInDepth: 0.0
+      DigInTailPhase: 0.0
+      IsEmbeddedInIce: false
+      BitingPhase: 0.0
+      AttackSpeed: 1.0
+      Speed: 0.0
+      MovementPhase: 0.0
+      RotationY: 0.0
+      Position: [0, 0, 0]
+      DeathPhase: 0.0
+      DeathSpeed: 3.0

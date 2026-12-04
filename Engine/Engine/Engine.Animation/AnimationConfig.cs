@@ -231,7 +231,7 @@ namespace Engine.Animation {
         /// 模板名称。可选：
         /// - 省略或空：使用本配置内联的 layers 定义层栈（见 <see cref="Layers"/>）；
         ///   layers 也为空时退回默认 Simple 层栈（单 Base/Override 层）
-        /// - 非空：必须是已注册的模板（内置或 AnimationTemplates/*.template.json），
+        /// - 非空：必须是已注册的模板，
         ///   此时 layers 仅作驱动器/遮罩/权重的按层覆盖
         /// </summary>
         public string Template { get; set; }

@@ -401,7 +401,7 @@ Components:                         # 组件模板映射
     ModelName: ''                                     # 模型名称
     CastsShadow: false                                # 是否投射阴影
     TextureOverride: ''                               # 模型上使用的纹理，如果使用模型内纹理则为空字符串
-    AnimationConfigPath: ''                           # 动画配置资源路径
+    AnimationConfigName: ''                           # 动画配置 ID
     DisableAnimation: false                           # 是否关闭模型动画
     DisableDrawing: false                             # 是否禁用模型绘制
     VisibleInFppCamera: false                         # 是否允许第一人称相机绘制该模型
@@ -415,7 +415,7 @@ Components:                         # 组件模板映射
     WalkAnimationSpeed: 1                             # 行走动画速度，单位为循环次数/米
     WalkLegsAngle: 0.5                                # 腿部动画角度，单位弧度
     WalkBobHeight: 0.05                               # 生物行走时的摆动高度，单位米
-    AnimationConfigPath: Animations/Human             # 动画配置资源路径
+    AnimationConfigName: Human             # 动画配置 ID
     BaseInhandItemOffset: [0.05, 0.05, -0.56]         # 手持物应用的基础位置偏移，按 X、Y、Z 排列
     BaseInhandItemRotation: [0, 0, 0]                 # 手持物应用的基础旋转偏移，按 X、Y、Z 排列
 
@@ -426,21 +426,21 @@ Components:                         # 组件模板映射
     FlyAnimationSpeed: 1                              # 飞行动画速度
     PeckAnimationSpeed: 2                             # 啄食动画速度，单位周期/秒
     WalkBobHeight: 0                                  # 生物行走时的摆动高度，单位米
-    AnimationConfigPath: Animations/Bird              # 动画配置资源路径
+    AnimationConfigName: Bird              # 动画配置 ID
 
   # 不会飞行的鸟类模型
   FlightlessBirdModel:
     WalkLegsAngle: 0.55                               # 腿部动画角度，单位弧度
     WalkAnimationSpeed: 1                             # 行走动画速度，单位为循环次数/米
     WalkBobHeight: 0.025                              # 生物行走时的摆动高度，单位米
-    AnimationConfigPath: Animations/FlightlessBird    # 动画配置资源路径
+    AnimationConfigName: FlightlessBird    # 动画配置 ID
 
   # 鱼类模型
   FishModel:
     HasVerticalTail: false                            # 鱼是否有垂直摆动的尾巴
     SwimAnimationSpeed: 1                             # 游泳动画速度
     BoundingSphereRadius: 1                           # 用于可见性剔除的包围球半径
-    AnimationConfigPath: Animations/Fish              # 动画配置资源路径
+    AnimationConfigName: Fish              # 动画配置 ID
 
   # 四足模型
   FourLeggedModel:
@@ -453,7 +453,7 @@ Components:                         # 组件模板映射
     WalkAnimationSpeed: 1                             # 行走动画速度，单位为循环次数/米
     CanTrot: false                                    # 生物是否可以小跑
     MoveLegWhenFeeding: false                         # 进食时模型是否应移动前腿
-    AnimationConfigPath: Animations/FourLegged        # 动画配置资源路径
+    AnimationConfigName: FourLegged        # 动画配置 ID
 
   # 外层衣物模型
   OuterClothingModel:

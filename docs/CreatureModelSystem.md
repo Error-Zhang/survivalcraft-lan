@@ -456,10 +456,10 @@ public virtual void SetModel(Model model) {
 
     m_model = model;
     if (m_model != null) {
-        // 1. AnimationConfigPath（JSON 配置文件）→ 创建 AnimationController
-        if (!string.IsNullOrEmpty(AnimationConfigJson)) {
+        // 1. AnimationConfigName（YAML 条目 ID）→ 创建 AnimationController
+        if (!string.IsNullOrEmpty(AnimationConfigName)) {
             var loader = new AnimationConfigLoader();
-            AnimationConfig config = loader.LoadFromJsonNode(...);
+            AnimationConfig config = AnimationResources.Get(AnimationConfigName);
             AnimationController = loader.CreateController(config, m_model);
         }
         // 2. AnimationTemplateName → 从模板创建
@@ -691,7 +691,7 @@ flowchart TD
 
 详细用法参见：
 - [GltfCreatureModTutorial.md](GltfCreatureModTutorial.md) — 创建 glTF 生物模组的教程
-- [AnimationConfigReference.md](AnimationConfigReference.md) — 动画配置 JSON 格式参考
+- [AnimationConfigReference.md](AnimationConfigReference.md) — 动画 YAML 字段参考
 - [AnimationAdvancedTopics.md](AnimationAdvancedTopics.md) — IK、Root Motion 等高级主题
 
 ### 4.2 AnimationPlayer（简单播放）
@@ -1007,7 +1007,7 @@ public class ComponentFishModel : ComponentCreatureModel {
 
 glTF 模型不使用上述过程式动画类。模组开发者可以：
 
-1. **纯数据驱动**：在数据库模板中使用 `FourLeggedModel` 等内置组件，配合 `AnimationConfigPath` 参数指向 JSON 配置文件。无需 C# 代码。
+1. **纯数据驱动**：在数据库模板中使用 `FourLeggedModel` 等内置组件，配合 `AnimationConfigName` 参数引用 YAML 中的动画配置 ID。无需 C# 代码。
 
 2. **动画参与者（推荐，轻量）**：新建 `ComponentAnimationParticipant` 子类，override `SyncAnimationParameters`/`HandleAnimationEvent`/`OnControllerCreated`。挂在实体上即可参与动画，**不替换模型组件类**。适合只需追加少量参数同步或事件处理的场景（如跳跃相位状态机）。详见 [3.7 节](#37-componentanimationparticipant---动画参与者)。
 
@@ -1066,5 +1066,5 @@ glTF 模型的骨骼名称由建模软件决定，没有固定命名约定。在
 ## 相关文档
 
 - [GltfCreatureModTutorial.md](GltfCreatureModTutorial.md) — glTF 生物模组开发教程
-- [AnimationConfigReference.md](AnimationConfigReference.md) — 动画配置 JSON 参考
+- [AnimationConfigReference.md](AnimationConfigReference.md) — 动画 YAML 字段参考
 - [AnimationAdvancedTopics.md](AnimationAdvancedTopics.md) — 动画系统高级主题（IK、Root Motion、表达式）

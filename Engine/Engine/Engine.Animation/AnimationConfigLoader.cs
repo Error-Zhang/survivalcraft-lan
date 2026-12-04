@@ -110,7 +110,9 @@ namespace Engine.Animation {
         /// </summary>
         /// <param name="config">要验证的配置</param>
         /// <exception cref="AnimationConfigValidationException">验证失败</exception>
-        public void ValidateConfig(AnimationConfig config) {
+        public void ValidateConfig(AnimationConfig config) => ValidateConfig(config, AnimationTemplateManager.Exists);
+
+        public void ValidateConfig(AnimationConfig config, Func<string, bool> templateExists) {
             if (config == null) {
                 throw new AnimationConfigValidationException("Config is null");
             }
@@ -118,7 +120,7 @@ namespace Engine.Animation {
 
             // 验证模板名称（可选：为空时使用内联 layers；非空时必须已注册）
             if (!string.IsNullOrEmpty(config.Template)
-                && !AnimationTemplateManager.Exists(config.Template)) {
+                && !templateExists(config.Template)) {
                 errors.Add($"Unknown template: {config.Template}");
             }
 
