@@ -2,6 +2,7 @@ using Engine;
 
 
 namespace Game {
+    [SubsystemTemplate("TruthTableCircuitBlockBehavior")]
     public class SubsystemTruthTableCircuitBlockBehavior : SubsystemEditableItemBehavior<TruthTableData> {
         public override int[] HandledBlocks => [188];
 

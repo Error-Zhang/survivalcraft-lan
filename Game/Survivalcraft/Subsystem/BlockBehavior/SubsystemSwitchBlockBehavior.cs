@@ -1,6 +1,7 @@
 
 
 namespace Game {
+    [SubsystemTemplate("SwitchBlockBehavior")]
     public class SubsystemSwitchBlockBehavior : SubsystemBlockBehavior {
         public override int[] HandledBlocks => [141];
 

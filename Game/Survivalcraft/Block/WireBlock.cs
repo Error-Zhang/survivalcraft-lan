@@ -2,6 +2,7 @@ using Engine;
 using Engine.Graphics;
 
 namespace Game {
+    [BlockId("wire")]
     public class WireBlock : Block, IElectricWireElementBlock, IPaintableBlock {
         public static int Index = 133;
 

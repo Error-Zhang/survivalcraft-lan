@@ -5,6 +5,7 @@ using TemplatesDatabase;
 
 namespace Game;
 
+[SubsystemTemplate("GameWidgets")]
 public class SubsystemGameWidgets : Subsystem, IUpdateable {
     public const int MaxMassageCount = 200;
 

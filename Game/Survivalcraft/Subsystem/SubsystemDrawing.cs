@@ -5,6 +5,7 @@ using GameEntitySystem;
 using TemplatesDatabase;
 
 namespace Game {
+    [SubsystemTemplate("Drawing")]
     public class SubsystemDrawing : Subsystem {
         public Dictionary<IDrawable, bool> m_drawables = [];
 

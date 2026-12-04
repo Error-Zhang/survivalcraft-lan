@@ -3,6 +3,7 @@ using GameEntitySystem;
 using TemplatesDatabase;
 
 namespace Game {
+    [ComponentTemplate("Frame")]
     public class ComponentFrame : Component {
         public Vector3 m_position;
 

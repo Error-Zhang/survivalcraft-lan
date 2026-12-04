@@ -3,6 +3,7 @@ using GameEntitySystem;
 using TemplatesDatabase;
 
 namespace Game {
+    [ComponentTemplate("BehaviorSelector")]
     public class ComponentBehaviorSelector : Component, IUpdateable {
         public ComponentCreature m_componentCreature;
 

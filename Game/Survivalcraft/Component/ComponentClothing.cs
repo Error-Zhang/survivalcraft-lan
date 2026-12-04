@@ -5,6 +5,7 @@ using GameEntitySystem;
 using TemplatesDatabase;
 
 namespace Game {
+    [ComponentTemplate("Clothing")]
     public class ComponentClothing : Component, IUpdateable, IInventory {
         public SubsystemGameInfo m_subsystemGameInfo;
 

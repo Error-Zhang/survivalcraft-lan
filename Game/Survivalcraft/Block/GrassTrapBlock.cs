@@ -2,6 +2,7 @@ using Engine;
 using Engine.Graphics;
 
 namespace Game {
+    [BlockId("grass_trap")]
     public class GrassTrapBlock : Block {
         public static int Index = 87;
 

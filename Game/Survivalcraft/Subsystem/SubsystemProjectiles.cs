@@ -7,6 +7,7 @@ using GameEntitySystem;
 using TemplatesDatabase;
 
 namespace Game {
+    [SubsystemTemplate("Projectiles")]
     public class SubsystemProjectiles : Subsystem, IUpdateable, IDrawable {
 
         public SubsystemAudio m_subsystemAudio;

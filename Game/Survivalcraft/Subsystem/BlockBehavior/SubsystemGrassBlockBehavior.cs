@@ -2,6 +2,7 @@ using Engine;
 using TemplatesDatabase;
 
 namespace Game {
+    [SubsystemTemplate("GrassBlockBehavior")]
     public class SubsystemGrassBlockBehavior : SubsystemPollableBlockBehavior, IUpdateable {
         public SubsystemGameInfo m_subsystemGameInfo;
 

@@ -3,6 +3,7 @@ using Engine;
 using Engine.Graphics;
 
 namespace Game {
+    [BlockId("fireworks")]
     public class FireworksBlock : Block {
         public enum Shape {
             SmallBurst = 0,

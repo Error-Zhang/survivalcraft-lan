@@ -3,6 +3,7 @@ using GameEntitySystem;
 using TemplatesDatabase;
 
 namespace Game {
+    [SubsystemTemplate("Noise")]
     public class SubsystemNoise : Subsystem {
         public SubsystemBodies m_subsystemBodies;
 

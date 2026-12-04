@@ -4,6 +4,7 @@ using GameEntitySystem;
 using TemplatesDatabase;
 
 namespace Game {
+    [ComponentTemplate("Locomotion")]
     public class ComponentLocomotion : Component, IUpdateable {
         public SubsystemTime m_subsystemTime;
         public SubsystemNoise m_subsystemNoise;

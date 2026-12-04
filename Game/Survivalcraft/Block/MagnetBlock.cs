@@ -2,6 +2,7 @@ using Engine;
 using Engine.Graphics;
 
 namespace Game {
+    [BlockId("magnet")]
     public class MagnetBlock : Block {
         public static int Index = 167;
 

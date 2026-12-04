@@ -1,6 +1,5 @@
 # 面粉
 flour:
-  ClassName: FlourBlock
 
   Catalog:
     DefaultDisplayName: ''
@@ -111,7 +110,6 @@ flour:
 
 # 面团
 dough:
-  ClassName: DoughBlock
 
   Appearance:
     PartTextures:
@@ -161,7 +159,6 @@ dough:
 
 # 发霉的面团
 rotten_dough:
-  ClassName: RottenDoughBlock
 
   Appearance:
     PartTextures:
@@ -202,7 +199,6 @@ rotten_dough:
 
 # 面包
 bread:
-  ClassName: BreadBlock
 
   Appearance:
     PartTextures:
@@ -253,7 +249,6 @@ bread:
 
 # 发霉的面包
 rotten_bread:
-  ClassName: RottenBreadBlock
 
   Appearance:
     PartTextures:
@@ -297,7 +292,6 @@ rotten_bread:
 
 # 生鸟肉
 raw_bird:
-  ClassName: RawBirdBlock
 
   Appearance:
     PartTextures:
@@ -341,7 +335,6 @@ raw_bird:
 
 # 熟鸟肉
 cooked_bird:
-  ClassName: CookedBirdBlock
 
   Appearance:
     PartTextures:
@@ -391,7 +384,6 @@ cooked_bird:
 
 # 腐烂的鸟肉
 rotten_bird:
-  ClassName: RottenBirdBlock
 
   Appearance:
     PartTextures:
@@ -434,7 +426,6 @@ rotten_bird:
 
 # 生肉
 raw_meat:
-  ClassName: RawMeatBlock
 
   Appearance:
     PartTextures:
@@ -478,7 +469,6 @@ raw_meat:
 
 # 熟肉
 cooked_meat:
-  ClassName: CookedMeatBlock
 
   Appearance:
     PartTextures:
@@ -528,7 +518,6 @@ cooked_meat:
 
 # 腐烂的肉
 rotten_meat:
-  ClassName: RottenMeatBlock
 
   Appearance:
     PartTextures:
@@ -571,7 +560,6 @@ rotten_meat:
 
 # 生鱼
 raw_fish:
-  ClassName: RawFishBlock
 
   Appearance:
     PartTextures:
@@ -615,7 +603,6 @@ raw_fish:
 
 # 熟鱼
 cooked_fish:
-  ClassName: CookedFishBlock
 
   Appearance:
     PartTextures:
@@ -665,7 +652,6 @@ cooked_fish:
 
 # 腐烂的鱼
 rotten_fish:
-  ClassName: RottenFishBlock
 
   Appearance:
     PartTextures:
@@ -708,7 +694,6 @@ rotten_fish:
 
 # 牛奶
 milk_bucket:
-  ClassName: MilkBucketBlock
 
   Appearance:
     PartTextures:
@@ -750,7 +735,6 @@ milk_bucket:
 
 # 变质的牛奶
 rotten_milk_bucket:
-  ClassName: RottenMilkBucketBlock
 
   Appearance:
     PartTextures:
@@ -791,7 +775,6 @@ rotten_milk_bucket:
 
 # 腐烂的蛋
 rotten_egg:
-  ClassName: RottenEggBlock
 
   Appearance:
     Texture: saltpeter_chunk_tile
@@ -831,7 +814,6 @@ rotten_egg:
 
 # 南瓜汤
 pumpkin_soup_bucket:
-  ClassName: PumpkinSoupBucketBlock
 
   Appearance:
     PartTextures:
@@ -873,7 +855,6 @@ pumpkin_soup_bucket:
 
 # 腐烂的南瓜汤
 rotten_pumpkin_soup_bucket:
-  ClassName: RottenPumpkinSoupBucketBlock
 
   Appearance:
     PartTextures:

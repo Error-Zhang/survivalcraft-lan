@@ -3,6 +3,7 @@ using GameEntitySystem;
 using TemplatesDatabase;
 
 namespace Game {
+    [ComponentTemplate("CattleDriveBehavior")]
     public class ComponentCattleDriveBehavior : ComponentBehavior, IUpdateable, INoiseListener {
         public SubsystemTime m_subsystemTime;
 

@@ -2,6 +2,7 @@ using Engine;
 using Engine.Graphics;
 
 namespace Game {
+    [BlockId("water")]
     public class WaterBlock : FluidBlock {
         public static int Index = 18;
 

@@ -3,6 +3,7 @@ using GameEntitySystem;
 using TemplatesDatabase;
 
 namespace Game {
+    [ComponentTemplate("OuterClothingModel")]
     public class ComponentOuterClothingModel : ComponentModel {
         public ComponentHumanModel m_componentHumanModel;
 

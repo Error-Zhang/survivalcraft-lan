@@ -1,4 +1,5 @@
 namespace Game {
+    [BlockId("memory_bank")]
     public class MemoryBankBlock : RotateableMountedElectricElementBlock {
         public static int Index = 186;
 

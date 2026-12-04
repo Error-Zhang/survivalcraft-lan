@@ -2,6 +2,7 @@ using Engine;
 using Engine.Graphics;
 
 namespace Game {
+    [BlockId("jack_o_lantern")]
     public class JackOLanternBlock : Block {
         public static int Index = 132;
 

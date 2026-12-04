@@ -2,6 +2,7 @@ using Engine;
 using Engine.Graphics;
 
 namespace Game {
+    [BlockId("hygrometer")]
     public class HygrometerBlock : Block, IElectricElementBlock {
         public static int Index = 121;
 

@@ -2,6 +2,7 @@ using Engine;
 using TemplatesDatabase;
 
 namespace Game {
+    [SubsystemTemplate("MatchBlockBehavior")]
     public class SubsystemMatchBlockBehavior : SubsystemBlockBehavior {
         public SubsystemAudio m_subsystemAudio;
 

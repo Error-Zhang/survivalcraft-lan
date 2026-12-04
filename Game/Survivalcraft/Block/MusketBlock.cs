@@ -2,6 +2,7 @@ using Engine;
 using Engine.Graphics;
 
 namespace Game {
+    [BlockId("musket")]
     public class MusketBlock : Block {
         public enum LoadState {
             Empty = 0,

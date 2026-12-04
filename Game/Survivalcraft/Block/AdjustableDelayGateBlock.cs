@@ -1,4 +1,5 @@
 namespace Game {
+    [BlockId("adjustable_delay_gate")]
     public class AdjustableDelayGateBlock : RotateableMountedElectricElementBlock {
         public static int Index = 224;
 

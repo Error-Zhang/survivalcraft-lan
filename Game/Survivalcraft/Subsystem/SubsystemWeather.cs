@@ -5,6 +5,7 @@ using GameEntitySystem;
 using TemplatesDatabase;
 
 namespace Game {
+    [SubsystemTemplate("Weather")]
     public class SubsystemWeather : Subsystem, IDrawable, IUpdateable {
 
         public SubsystemGameInfo m_subsystemGameInfo;

@@ -4,6 +4,7 @@ using GameEntitySystem;
 using TemplatesDatabase;
 
 namespace Game {
+    [SubsystemTemplate("FurnaceBlockBehavior")]
     public class SubsystemFurnaceBlockBehavior : SubsystemEntityBlockBehavior, IUpdateable {
         public SubsystemParticles m_subsystemParticles;
         public SubsystemBlockEntities m_subsystemBlockEntities;

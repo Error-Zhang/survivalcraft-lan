@@ -1,76 +1,59 @@
 Components:
   # 方块实体
   BlockEntity:
-    Class: Game.ComponentBlockEntity
     Coordinates: !Point3 [0, 0, 0]
 
   # 玩家界面
   Gui:
     GamepadHelpMessageShown: false
-    Class: Game.ComponentGui
     KeyboardHelpMessageShown: false
 
   # 处理创造工具
-  CreativeTools:
-    Class: Game.ComponentCreativeTools
-
   # 睡眠
   Sleep:
     SleepStartTime: !double 0
-    Class: Game.ComponentSleep
     AllowManualWakeUp: false
 
   # 获取玩家输入并用其控制生物
-  Boat:
-    Class: Game.ComponentBoat
+  Boat: {}
 
   # 工作台
   CraftingTable:
     Inherit: InventoryBase
-    Class: Game.ComponentCraftingTable
 
   # 开场
   Intro:
     PlayIntro: false
-    Class: Game.ComponentIntro
 
   # 玩家
   Player:
     Inherit: Creature
     PlayerIndex: 1
     KillVerbs: 'murdered,killed'
-    Class: Game.ComponentPlayer
 
   # 收集玩家输入
-  Input:
-    Class: Game.ComponentInput
+  Input: {}
 
   # 采掘与交互
   Miner:
     AutoInteractRate: 0.0
     AttackPower: 1.0
     HitInterval: 0.66
-    Class: Game.ComponentMiner
 
   # 开场船只
   IntroShip:
     Heading: 0.0
-    Class: Game.ComponentIntroShip
 
   # 名称
   Name:
-    Class: Game.ComponentName
     Name: ''
 
   # 处理生物性能系数
-  Factors:
-    Class: Game.ComponentFactors
+  Factors: {}
 
   # 处理生物等级和性能系数
-  Level:
-    Class: Game.ComponentLevel
+  Level: {}
 
   # 控制玩家拾取掉落物的组件
   PickableGathererPlayer:
     Inherit: InventoryBase
-    Class: Game.ComponentPickableGathererPlayer

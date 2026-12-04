@@ -3,6 +3,7 @@ using Engine;
 using Engine.Graphics;
 
 namespace Game {
+    [BlockId("egg")]
     public class EggBlock : Block {
         public class EggType {
             public int EggTypeIndex;

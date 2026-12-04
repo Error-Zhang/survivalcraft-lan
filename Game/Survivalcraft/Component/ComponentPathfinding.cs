@@ -3,6 +3,7 @@ using GameEntitySystem;
 using TemplatesDatabase;
 
 namespace Game {
+    [ComponentTemplate("Pathfinding")]
     public class ComponentPathfinding : Component, IUpdateable {
         public SubsystemTime m_subsystemTime;
 

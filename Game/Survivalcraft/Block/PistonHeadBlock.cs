@@ -2,6 +2,7 @@ using Engine;
 using Engine.Graphics;
 
 namespace Game {
+    [BlockId("piston_head")]
     public class PistonHeadBlock : Block {
         public static int Index = 238;
 

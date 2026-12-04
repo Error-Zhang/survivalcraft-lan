@@ -4,6 +4,7 @@ using GameEntitySystem;
 using TemplatesDatabase;
 
 namespace Game {
+    [ComponentTemplate("Input")]
     public class ComponentInput : Component, IUpdateable {
         public static volatile float VrFadeAlpha;
         public static float VrSnapBodyRotation;

@@ -4,6 +4,7 @@ using GameEntitySystem;
 using TemplatesDatabase;
 
 namespace Game {
+    [SubsystemTemplate("AnimatedTextures")]
     public class SubsystemAnimatedTextures : Subsystem, IUpdateable {
         public SubsystemTime m_subsystemTime;
 

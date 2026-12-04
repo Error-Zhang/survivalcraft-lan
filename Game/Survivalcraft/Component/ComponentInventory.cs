@@ -3,6 +3,7 @@ using GameEntitySystem;
 using TemplatesDatabase;
 
 namespace Game {
+    [ComponentTemplate("Inventory")]
     public class ComponentInventory : ComponentInventoryBase {
         public int m_activeSlotIndex;
 

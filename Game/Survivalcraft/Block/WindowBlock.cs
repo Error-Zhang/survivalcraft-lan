@@ -1,4 +1,5 @@
 namespace Game {
+    [BlockId("window")]
     public class WindowBlock : AlphaTestCubeBlock {
         public static int Index = 60;
 

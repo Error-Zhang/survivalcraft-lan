@@ -2,6 +2,7 @@ using TemplatesDatabase;
 
 namespace Game;
 
+[SubsystemTemplate("BedrockBlockBehavior", OptionalMount = true)]
 public class SubsystemBedrockBlockBehavior : SubsystemBlockBehavior, IDrawable {
     public override int[] HandledBlocks => [1];
 

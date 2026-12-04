@@ -4,6 +4,7 @@ using GameEntitySystem;
 using TemplatesDatabase;
 
 namespace Game {
+    [ComponentTemplate("DiggingCracks")]
     public class ComponentDiggingCracks : Component, IDrawable {
         public SubsystemTerrain m_subsystemTerrain;
 

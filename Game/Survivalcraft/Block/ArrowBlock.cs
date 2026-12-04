@@ -2,6 +2,7 @@ using Engine;
 using Engine.Graphics;
 
 namespace Game {
+    [BlockId("arrow")]
     public class ArrowBlock : Block {
         public enum ArrowType {
             WoodenArrow = 0,

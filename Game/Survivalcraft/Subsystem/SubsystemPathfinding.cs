@@ -3,6 +3,7 @@ using GameEntitySystem;
 using TemplatesDatabase;
 
 namespace Game {
+    [SubsystemTemplate("Pathfinding")]
     public class SubsystemPathfinding : Subsystem {
         public class Request {
             public Vector3 Start;

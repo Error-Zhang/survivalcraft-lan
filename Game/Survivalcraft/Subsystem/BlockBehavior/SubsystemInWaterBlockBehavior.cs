@@ -1,4 +1,5 @@
 namespace Game {
+    [SubsystemTemplate("InWaterBlockBehavior")]
     public class SubsystemInWaterBlockBehavior : SubsystemWaterBlockBehavior {
         public override int[] HandledBlocks => [];
 

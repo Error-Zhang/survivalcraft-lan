@@ -2,6 +2,7 @@ using Engine;
 using Engine.Graphics;
 
 namespace Game {
+    [BlockId("rotten_pumpkin_soup_bucket")]
     public class RottenPumpkinSoupBucketBlock : BucketBlock {
         public static int Index = 252;
 

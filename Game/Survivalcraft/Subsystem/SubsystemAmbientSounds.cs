@@ -4,6 +4,7 @@ using GameEntitySystem;
 using TemplatesDatabase;
 
 namespace Game {
+    [SubsystemTemplate("AmbientSounds")]
     public class SubsystemAmbientSounds : Subsystem, IUpdateable {
         public Sound m_fireSound;
 

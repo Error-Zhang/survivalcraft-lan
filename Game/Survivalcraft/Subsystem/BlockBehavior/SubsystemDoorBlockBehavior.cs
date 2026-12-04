@@ -2,6 +2,7 @@ using Engine;
 using TemplatesDatabase;
 
 namespace Game {
+    [SubsystemTemplate("DoorBlockBehavior")]
     public class SubsystemDoorBlockBehavior : SubsystemBlockBehavior {
         public SubsystemElectricity m_subsystemElectricity;
 

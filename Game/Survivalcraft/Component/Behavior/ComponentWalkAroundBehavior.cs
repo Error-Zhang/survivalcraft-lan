@@ -3,6 +3,7 @@ using GameEntitySystem;
 using TemplatesDatabase;
 
 namespace Game {
+    [ComponentTemplate("WalkAroundBehavior")]
     public class ComponentWalkAroundBehavior : ComponentBehavior, IUpdateable {
         public SubsystemTerrain m_subsystemTerrain;
 

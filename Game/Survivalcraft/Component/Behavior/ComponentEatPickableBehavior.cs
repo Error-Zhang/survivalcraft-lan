@@ -6,6 +6,7 @@ using System.Linq;
 using TemplatesDatabase;
 
 namespace Game {
+    [ComponentTemplate("EatPickableBehavior")]
     public class ComponentEatPickableBehavior : ComponentBehavior, IUpdateable {
         public SubsystemTime m_subsystemTime;
 

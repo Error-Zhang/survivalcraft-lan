@@ -1,6 +1,7 @@
 
 
 namespace Game {
+    [SubsystemTemplate("AdjustableDelayGateBlockBehavior")]
     public class SubsystemAdjustableDelayGateBlockBehavior : SubsystemBlockBehavior {
         public override int[] HandledBlocks => [224];
 

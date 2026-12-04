@@ -3,6 +3,7 @@ using GameEntitySystem;
 using TemplatesDatabase;
 
 namespace Game {
+    [SubsystemTemplate("SoundMaterials")]
     public class SubsystemSoundMaterials : Subsystem {
         public SubsystemTerrain m_subsystemTerrain;
 

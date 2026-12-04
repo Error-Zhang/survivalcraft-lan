@@ -2,6 +2,7 @@ using Engine;
 using Engine.Graphics;
 
 namespace Game {
+    [BlockId("pressure_plate")]
     public class PressurePlateBlock : MountedElectricElementBlock {
         public static int Index = 144;
 

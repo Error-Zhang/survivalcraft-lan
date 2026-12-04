@@ -1,6 +1,7 @@
 using Engine;
 
 namespace Game {
+    [BlockId("chest")]
     public class ChestBlock : CubeBlock {
         public static int Index = 45;
 

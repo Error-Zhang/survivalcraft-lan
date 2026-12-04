@@ -3,6 +3,7 @@ using Engine;
 using Engine.Graphics;
 
 namespace Game {
+    [BlockId("gravestone")]
     public class GravestoneBlock : Block {
         public static int Index = 189;
 

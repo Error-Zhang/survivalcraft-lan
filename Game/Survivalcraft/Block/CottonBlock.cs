@@ -2,6 +2,7 @@ using Engine;
 using Engine.Graphics;
 
 namespace Game {
+    [BlockId("cotton")]
     public class CottonBlock : CrossBlock {
         public static int Index = 204;
         public const string fName = "CottonBlock";

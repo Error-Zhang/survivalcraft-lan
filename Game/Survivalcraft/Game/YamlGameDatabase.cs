@@ -68,9 +68,45 @@ namespace Game {
                 if (!m_templates.TryGetValue((reference.TargetKind, reference.Target), out DatabaseObject target)) {
                     throw new InvalidDataException($"{reference.Location}: unknown template '{reference.Target}'.");
                 }
+                if ((reference.Node.Type.Name is "MemberComponentTemplate" or "MemberSubsystemTemplate")
+                    && string.IsNullOrEmpty(target.GetNestedValue("Class", string.Empty))) {
+                    throw new InvalidDataException($"{reference.Location}: cannot mount abstract template '{reference.Target}'.");
+                }
                 reference.Node.ExplicitInheritanceParent = target;
             }
+            if (m_definitions.Keys.Any(key => key.Kind == "ProjectTemplate")) {
+                ValidateBuiltInProject();
+            }
             return database;
+        }
+
+        void ValidateBuiltInProject() {
+            if (!m_templates.TryGetValue(("ProjectTemplate", WorldsManager.WorldProjectTemplateName), out DatabaseObject project)) {
+                throw new InvalidDataException($"Missing built-in project template '{WorldsManager.WorldProjectTemplateName}'.");
+            }
+            foreach (string id in ResourceBindings.Components.Keys) {
+                if (!m_templates.ContainsKey(("ComponentTemplate", id))) {
+                    throw new InvalidDataException($"Component binding '{id}' has no YAML template.");
+                }
+            }
+            DatabaseObject[] members = project.GetEffectiveNestingChildren(m_types["MemberSubsystemTemplate"], true).ToArray();
+            HashSet<string> mountedIds = members.Select(member => member.EffectiveInheritanceParent.Name).ToHashSet(StringComparer.Ordinal);
+            HashSet<string> names = members.Select(member => member.Name).ToHashSet(StringComparer.Ordinal);
+            foreach ((string id, var binding) in ResourceBindings.Subsystems) {
+                if (!m_templates.ContainsKey(("SubsystemTemplate", id))) {
+                    throw new InvalidDataException($"Subsystem binding '{id}' has no YAML template.");
+                }
+                if (!binding.Attribute.OptionalMount && !mountedIds.Contains(id)) {
+                    throw new InvalidDataException($"{project.Name}: missing subsystem '{id}'.");
+                }
+            }
+            foreach (DatabaseObject member in members) {
+                foreach (string dependency in member.GetNestedValue("Dependencies", Array.Empty<string>())) {
+                    if (!names.Contains(dependency)) {
+                        throw new InvalidDataException($"{project.Name}/{member.Name}/Dependencies: unknown subsystem mount '{dependency}'.");
+                    }
+                }
+            }
         }
 
         void AddTemplate(DatabaseObject root, Definition definition) {
@@ -83,10 +119,10 @@ namespace Game {
             }
             switch (kind) {
                 case "ComponentTemplate":
-                    AddParameters(template, fields.Children.Where(entry => ReadName(entry.Key, location) != "Inherit"), location);
+                    AddBoundParameters(template, definition, ResourceBindings.Components, hasDependencies: false);
                     break;
                 case "SubsystemTemplate":
-                    AddSubsystemParameters(template, definition);
+                    AddBoundParameters(template, definition, ResourceBindings.Subsystems, hasDependencies: true);
                     break;
                 case "ProjectTemplate":
                 case "EntityTemplate":
@@ -165,6 +201,9 @@ namespace Game {
                 string name = ReadName(key, location);
                 string itemLocation = $"{location}/{name}";
                 if (entry is YamlMappingNode parameters) {
+                    if (Get(parameters, "Class") != null) {
+                        throw new InvalidDataException($"{itemLocation}/Class: select a component template with Use.");
+                    }
                     YamlNode use = Get(parameters, "Use");
                     yield return (name, use == null ? null : ReadName(use, $"{itemLocation}/Use"));
                 }
@@ -195,7 +234,9 @@ namespace Game {
             }
         }
 
-        void AddSubsystemParameters(DatabaseObject template, Definition definition) {
+        void AddBoundParameters<TAttribute>(DatabaseObject template, Definition definition,
+            IReadOnlyDictionary<string, ResourceBindings.Binding<TAttribute>> bindings, bool hasDependencies)
+            where TAttribute : ResourceBindingAttribute {
             string location = definition.Source;
             YamlMappingNode fields = definition.Fields;
             bool abstractTemplate = false;
@@ -203,20 +244,27 @@ namespace Game {
                 && !bool.TryParse(ReadScalar(abstractNode, $"{location}/Abstract"), out abstractTemplate)) {
                 throw new InvalidDataException($"{location}/Abstract: expected true or false.");
             }
-            if (Get(fields, "Class") == null) {
-                template.SetNestedValue("Class", abstractTemplate ? string.Empty : $"Game.Subsystem{definition.Name}");
+            if (Get(fields, "Class") != null) {
+                throw new InvalidDataException($"{location}/Class: bind the template ID with {typeof(TAttribute).Name}.");
             }
-            else if (abstractTemplate) {
-                throw new InvalidDataException($"{location}/Class: an abstract template cannot specify a class.");
+            bool hasBinding = bindings.TryGetValue(definition.Name, out var binding);
+            if (abstractTemplate == hasBinding) {
+                throw new InvalidDataException(abstractTemplate
+                    ? $"{location}: an abstract template cannot bind a class."
+                    : $"{location}: no class declares {typeof(TAttribute).Name} with ID '{definition.Name}'.");
             }
-            if (Get(fields, "Dependencies") is YamlNode dependencyNode) {
+            template.SetNestedValue("Class", binding?.Type.FullName ?? string.Empty);
+            if (hasDependencies && Get(fields, "Dependencies") is YamlNode dependencyNode) {
                 if (dependencyNode is not YamlSequenceNode dependencies) {
                     throw new InvalidDataException($"{location}/Dependencies: expected an array of subsystem names.");
                 }
                 string[] names = dependencies.Children.Select(node => ReadName(node, $"{location}/Dependencies")).ToArray();
                 template.SetNestedValue("Dependencies", names);
             }
-            AddParameters(template, fields.Children.Where(entry => ReadName(entry.Key, location) is not ("Inherit" or "Abstract" or "Dependencies")), location);
+            AddParameters(template, fields.Children.Where(entry => {
+                string name = ReadName(entry.Key, location);
+                return name is not ("Inherit" or "Abstract") && (!hasDependencies || name != "Dependencies");
+            }), location);
         }
 
         void AddParameters(DatabaseObject parent, IEnumerable<KeyValuePair<YamlNode, YamlNode>> fields, string location) {

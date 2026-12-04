@@ -2,6 +2,7 @@ using Engine;
 using Engine.Graphics;
 
 namespace Game {
+    [BlockId("fur")]
     public class FurBlock : Block {
         public static int Index = 207;
 

@@ -2,6 +2,7 @@ using Engine;
 using TemplatesDatabase;
 
 namespace Game {
+    [SubsystemTemplate("CrossbowBlockBehavior")]
     public class SubsystemCrossbowBlockBehavior : SubsystemBlockBehavior {
         public SubsystemTime m_subsystemTime;
 

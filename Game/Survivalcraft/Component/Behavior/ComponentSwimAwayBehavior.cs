@@ -3,6 +3,7 @@ using GameEntitySystem;
 using TemplatesDatabase;
 
 namespace Game {
+    [ComponentTemplate("SwimAwayBehavior")]
     public class ComponentSwimAwayBehavior : ComponentBehavior, IUpdateable, IComponentEscapeBehavior {
         public SubsystemTerrain m_subsystemTerrain;
 

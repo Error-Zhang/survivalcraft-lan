@@ -4,6 +4,7 @@ using GameEntitySystem;
 using TemplatesDatabase;
 
 namespace Game {
+    [SubsystemTemplate("Explosions")]
     public class SubsystemExplosions : Subsystem, IUpdateable {
         public class SparseSpatialArray<T> {
             public const int m_bits1 = 4;

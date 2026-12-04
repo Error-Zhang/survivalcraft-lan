@@ -4,6 +4,7 @@ using System;
 using TemplatesDatabase;
 
 namespace Game {
+    [ComponentTemplate("Flu")]
     public class ComponentFlu : Component, IUpdateable {
         public SubsystemGameInfo m_subsystemGameInfo;
 

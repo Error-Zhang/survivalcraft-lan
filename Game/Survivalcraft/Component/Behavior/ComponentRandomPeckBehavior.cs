@@ -4,6 +4,7 @@ using System;
 using TemplatesDatabase;
 
 namespace Game {
+    [ComponentTemplate("RandomPeckBehavior")]
     public class ComponentRandomPeckBehavior : ComponentBehavior, IUpdateable {
         public SubsystemTerrain m_subsystemTerrain;
 

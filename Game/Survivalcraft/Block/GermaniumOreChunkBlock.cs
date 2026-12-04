@@ -1,6 +1,7 @@
 using Engine;
 
 namespace Game {
+    [BlockId("germanium_ore_chunk")]
     public class GermaniumOreChunkBlock : ChunkBlock {
         public static int Index = 250;
 

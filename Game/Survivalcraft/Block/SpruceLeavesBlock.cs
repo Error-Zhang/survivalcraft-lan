@@ -1,5 +1,6 @@
 using Engine;
 namespace Game {
+    [BlockId("spruce_leaves")]
     public class SpruceLeavesBlock : EvergreenLeavesBlock {
         public static int Index = 14;
 

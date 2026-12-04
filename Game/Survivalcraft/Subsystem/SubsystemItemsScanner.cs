@@ -3,6 +3,7 @@ using GameEntitySystem;
 using TemplatesDatabase;
 
 namespace Game {
+    [SubsystemTemplate("ItemsScanner")]
     public class SubsystemItemsScanner : Subsystem, IUpdateable {
         public const float m_automaticScanPeriod = 60f;
 

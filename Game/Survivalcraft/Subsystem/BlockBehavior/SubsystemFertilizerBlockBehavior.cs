@@ -2,6 +2,7 @@ using Engine;
 using TemplatesDatabase;
 
 namespace Game {
+    [SubsystemTemplate("FertilizerBlockBehavior")]
     public class SubsystemFertilizerBlockBehavior : SubsystemBlockBehavior {
         public SubsystemTerrain m_subsystemTerrain;
 

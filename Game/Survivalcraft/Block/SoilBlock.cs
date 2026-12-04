@@ -2,6 +2,7 @@ using Engine;
 using Engine.Graphics;
 
 namespace Game {
+    [BlockId("soil")]
     public class SoilBlock : CubeBlock {
         public static int Index = 168;
 

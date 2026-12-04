@@ -20,6 +20,9 @@
 ## 跨文件引用
 
 - 跨文件引用填写目标定义的 ID，例如起始装备引用衣物 ID，掉落和返还物引用方块 ID。
+- 内置类用 `[BlockId("dirt")]`、`[ComponentTemplate("Body")]` 或 `[SubsystemTemplate("Players")]` 声明 ID。YAML 用同一 ID 定义参数，C# 类可直接改名。
+- 项目通过 `Subsystems` 选择挂载的模板，实体通过 `Components` 选择和覆盖组件。挂载名与模板名不同时显式填写对应关系。
+- 加载时校验重复 ID、缺失的定义或特性、抽象模板挂载和项目子系统依赖。新增子系统默认要求在 `GameProject` 挂载，可选子系统用 `OptionalMount = true` 标记。
 - 配方产物取自所属方块。单实体生成规则省略 `Entity` 时取规则 ID。
 - 衣物按定义文件及条目的书写顺序展示。方块和实体的独立分类与排序在各自的 `000-Display.yml` 中配置。
 
@@ -27,7 +30,7 @@
 
 - 文件名使用 `NNN-English Name.yml`。模板名在同类资源内唯一，条目上方用中文名称作注释。
 - 模板之间按名称引用。同一个模板移到另一个 YAML 文件时沿用原名称。
-- `Class` 指定运行的 C# 类。子系统可按模板 ID 推导类名，并在文件顶层声明默认父模板。组件和子系统的默认参数直接写在条目下。`Inherit` 可指定父模板，组件默认继承 `Component`，子系统的默认规则见 [Subsystems](Subsystems/README.md)。
+- 组件和子系统的默认参数直接写在条目下。只用于继承的模板写 `Abstract: true`。`Inherit` 可指定父模板，组件默认继承 `Component`，子系统的默认规则见 [Subsystems](Subsystems/README.md)。
 - 在组件和子系统模板里，`10` 是整数，`10.0` 是单精度浮点数，`true` 和 `false` 是布尔值。数字或布尔值作为文本时加引号，空字符串写 `''`。
 - `[1, 2]` 和 `[1, 2, 3]` 分别是二维和三维向量。其他类型用 `!类型名`，例如 `!double 0`、`!Point2 [0, 0]`、`!Point3 [0, 0, 0]`、`!Quaternion [0, 0, 0, 1]`、`!Color [255, 255, 255, 255]` 或 `!Game.CreatureCategory LandOther`。向量、坐标和四元数按轴顺序填写，颜色按 R、G、B、A 排列。
 - 实体覆盖参数时使用组件已定义的类型。例如模板写 `Mass: 10.0`，奶牛可以直接写 `Mass: 350`。

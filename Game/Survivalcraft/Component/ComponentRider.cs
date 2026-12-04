@@ -5,6 +5,7 @@ using System.Linq;
 using TemplatesDatabase;
 
 namespace Game {
+    [ComponentTemplate("Rider")]
     public class ComponentRider : Component, IUpdateable {
         public SubsystemBodies m_subsystemBodies;
 

@@ -13,9 +13,9 @@
 
 每个模板名只定义一次。名称和文件规则见 [模板规则](../README.md#模板规则)。
 
-- `Class` 默认取 `Game.Subsystem` 加模板 ID。类名不符合此规则时填写完整类名。
+- C# 子系统类使用 `[SubsystemTemplate("Players")]` 绑定模板 ID `Players`。YAML 的模板键使用同一个 ID。
 - 文件顶层可写 `DefaultInherit`，为该文件的子系统指定默认父模板。条目的 `Inherit` 优先。省略两者时继承 `Subsystem`。
-- 只用于继承的模板写 `Abstract: true`。使用默认类和父模板且没有参数的条目写 `{}`。
+- 只用于继承的模板写 `Abstract: true`。没有参数的具体模板写 `{}`。
 - `Dependencies` 填项目中挂载的子系统名称数组，按数组顺序处理。省略时沿用父模板，`[]` 清空继承值。
 
 `Projects` 通过名称挂载这些子系统。存档字段覆盖加载后的默认值。

@@ -4,6 +4,7 @@ using TemplatesDatabase;
 using static Game.BlocksManager;
 
 namespace Game {
+    [SubsystemTemplate("BlocksManager")]
     public class SubsystemBlocksManager : Subsystem {
         internal const string BlockIdsKey = "BlockIds";
 

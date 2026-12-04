@@ -1,4 +1,5 @@
 namespace Game {
+    [BlockId("diamond")]
     public class DiamondBlock : CubeBlock {
         public static int Index = 126;
 

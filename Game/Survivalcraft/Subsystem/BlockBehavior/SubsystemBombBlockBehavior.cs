@@ -2,6 +2,7 @@ using Engine;
 using TemplatesDatabase;
 
 namespace Game {
+    [SubsystemTemplate("BombBlockBehavior")]
     public class SubsystemBombBlockBehavior : SubsystemBlockBehavior, IUpdateable {
         public SubsystemGameInfo m_subsystemGameInfo;
 

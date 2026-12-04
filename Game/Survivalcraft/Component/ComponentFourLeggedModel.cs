@@ -4,6 +4,7 @@ using GameEntitySystem;
 using TemplatesDatabase;
 
 namespace Game {
+    [ComponentTemplate("FourLeggedModel")]
     public class ComponentFourLeggedModel : ComponentCreatureModel {
         public enum Gait {
             Walk,

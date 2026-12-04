@@ -2,6 +2,7 @@ using Engine;
 using Engine.Graphics;
 
 namespace Game {
+    [BlockId("motion_detector")]
     public class MotionDetectorBlock : MountedElectricElementBlock {
         public static int Index = 179;
 

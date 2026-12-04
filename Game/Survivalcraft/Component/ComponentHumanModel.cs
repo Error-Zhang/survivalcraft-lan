@@ -5,6 +5,7 @@ using System;
 using TemplatesDatabase;
 
 namespace Game {
+    [ComponentTemplate("HumanModel")]
     public class ComponentHumanModel : ComponentCreatureModel {
         public SubsystemTerrain m_subsystemTerrain;
 

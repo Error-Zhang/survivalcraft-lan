@@ -4,6 +4,7 @@ using GameEntitySystem;
 using TemplatesDatabase;
 
 namespace Game {
+    [ComponentTemplate("CreativeInventory")]
     public class ComponentCreativeInventory : Component, IInventory {
         internal class Order {
             public Block block;

@@ -2,6 +2,7 @@ using Engine;
 using Engine.Graphics;
 
 namespace Game {
+    [BlockId("detonator")]
     public class DetonatorBlock : MountedElectricElementBlock {
         public static int Index = 147;
 

@@ -1,4 +1,5 @@
 namespace Game {
+    [BlockId("sound_generator")]
     public class SoundGeneratorBlock : RotateableMountedElectricElementBlock {
         public static int Index = 183;
 

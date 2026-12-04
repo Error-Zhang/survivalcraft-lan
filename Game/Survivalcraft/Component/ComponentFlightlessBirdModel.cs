@@ -4,6 +4,7 @@ using GameEntitySystem;
 using TemplatesDatabase;
 
 namespace Game {
+    [ComponentTemplate("FlightlessBirdModel")]
     public class ComponentFlightlessBirdModel : ComponentCreatureModel {
         public ModelBone m_bodyBone;
         public ModelBone m_neckBone;

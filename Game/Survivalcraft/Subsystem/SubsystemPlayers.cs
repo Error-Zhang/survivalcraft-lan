@@ -4,6 +4,7 @@ using GameEntitySystem;
 using TemplatesDatabase;
 
 namespace Game {
+    [SubsystemTemplate("Players")]
     public class SubsystemPlayers : Subsystem, IUpdateable {
         public SubsystemTime m_subsystemTime;
 

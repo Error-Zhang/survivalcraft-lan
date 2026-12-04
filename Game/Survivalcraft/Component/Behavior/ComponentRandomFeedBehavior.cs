@@ -4,6 +4,7 @@ using System;
 using TemplatesDatabase;
 
 namespace Game {
+    [ComponentTemplate("RandomFeedBehavior")]
     public class ComponentRandomFeedBehavior : ComponentBehavior, IUpdateable {
         public SubsystemTerrain m_subsystemTerrain;
 

@@ -2,6 +2,7 @@ using Engine;
 using Engine.Graphics;
 
 namespace Game {
+    [BlockId("lightbulb")]
     public class LightbulbBlock : MountedElectricElementBlock, IPaintableBlock {
         public static int Index = 139;
 

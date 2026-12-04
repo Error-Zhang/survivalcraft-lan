@@ -3,6 +3,7 @@ using GameEntitySystem;
 using TemplatesDatabase;
 
 namespace Game {
+    [SubsystemTemplate("SpikesBlockBehavior")]
     public class SubsystemSpikesBlockBehavior : SubsystemBlockBehavior, IUpdateable {
         public static Random m_random = new();
 

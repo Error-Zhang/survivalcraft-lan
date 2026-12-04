@@ -2,6 +2,7 @@ using GameEntitySystem;
 using TemplatesDatabase;
 
 namespace Game {
+    [ComponentTemplate("Udder")]
     public class ComponentUdder : Component {
         public SubsystemGameInfo m_subsystemGameInfo;
 

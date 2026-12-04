@@ -3,6 +3,7 @@ using GameEntitySystem;
 using TemplatesDatabase;
 
 namespace Game {
+    [SubsystemTemplate("Palette")]
     public class SubsystemPalette : Subsystem {
         public static readonly Color[] m_defaultFabricColors;
         public static string m_nameFormat = LanguageControl.Get("SubsystemPalette", "1");

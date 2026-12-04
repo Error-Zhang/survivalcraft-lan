@@ -6,6 +6,7 @@ using Engine.Media;
 using TemplatesDatabase;
 
 namespace Game {
+    [SubsystemTemplate("SignBlockBehavior")]
     public class SubsystemSignBlockBehavior : SubsystemBlockBehavior, IDrawable, IUpdateable {
         public class TextData {
             public Point3 Point;

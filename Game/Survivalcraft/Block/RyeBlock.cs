@@ -2,6 +2,7 @@ using Engine;
 using Engine.Graphics;
 
 namespace Game {
+    [BlockId("rye")]
     public class RyeBlock : CrossBlock {
         public static int Index = 174;
 

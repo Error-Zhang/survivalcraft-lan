@@ -2,6 +2,7 @@ using Engine;
 using Engine.Graphics;
 
 namespace Game {
+    [BlockId("spiked_plank")]
     public class SpikedPlankBlock : MountedElectricElementBlock {
         public static int Index = 86;
 

@@ -4,6 +4,7 @@ using GameEntitySystem;
 using TemplatesDatabase;
 
 namespace Game {
+    [ComponentTemplate("Miner")]
     public class ComponentMiner : Component, IUpdateable {
         public SubsystemTerrain m_subsystemTerrain;
 

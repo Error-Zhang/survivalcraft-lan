@@ -6,6 +6,7 @@ using GameEntitySystem;
 using TemplatesDatabase;
 
 namespace Game {
+    [SubsystemTemplate("Electricity")]
     public class SubsystemElectricity : Subsystem, IUpdateable {
         public class NetSimulate {
             public int StartStep;

@@ -2,6 +2,7 @@ using Engine;
 using Engine.Graphics;
 
 namespace Game {
+    [BlockId("pigment")]
     public class PigmentBlock : FlatBlock {
         public static int Index = 130;
 

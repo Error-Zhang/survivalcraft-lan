@@ -3,6 +3,7 @@ using GameEntitySystem;
 using TemplatesDatabase;
 
 namespace Game {
+    [ComponentTemplate("CetaceanBreatheBehavior")]
     public class ComponentCetaceanBreatheBehavior : ComponentBehavior, IUpdateable {
         public SubsystemParticles m_subsystemParticles;
 

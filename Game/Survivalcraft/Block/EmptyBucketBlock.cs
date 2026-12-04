@@ -2,6 +2,7 @@ using Engine;
 using Engine.Graphics;
 
 namespace Game {
+    [BlockId("empty_bucket")]
     public class EmptyBucketBlock : BucketBlock {
         public static int Index = 90;
 

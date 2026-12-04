@@ -4,6 +4,7 @@ using System;
 using TemplatesDatabase;
 
 namespace Game {
+    [ComponentTemplate("ChaseBehavior")]
     public class ComponentChaseBehavior : ComponentBehavior, IUpdateable {
         // ReSharper disable UnusedMember.Local
         Dictionary<ModLoader, Action> Hooks = [];

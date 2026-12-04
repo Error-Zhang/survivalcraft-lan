@@ -1,6 +1,7 @@
 using Engine;
 
 namespace Game {
+    [SubsystemTemplate("GrassTrapBlockBehavior")]
     public class SubsystemGrassTrapBlockBehavior : SubsystemBlockBehavior, IUpdateable {
         public class TrapValue {
             public float Damage;

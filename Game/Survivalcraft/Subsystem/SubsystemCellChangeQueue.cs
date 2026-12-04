@@ -3,6 +3,7 @@ using GameEntitySystem;
 using TemplatesDatabase;
 
 namespace Game {
+    [SubsystemTemplate("CellChangeQueue")]
     public class SubsystemCellChangeQueue : Subsystem, IUpdateable {
         struct CellChange {
             public int RequiredValue;

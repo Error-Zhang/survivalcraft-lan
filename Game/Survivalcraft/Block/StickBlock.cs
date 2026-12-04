@@ -2,6 +2,7 @@ using Engine;
 using Engine.Graphics;
 
 namespace Game {
+    [BlockId("stick")]
     public class StickBlock : Block {
         public static int Index = 23;
 

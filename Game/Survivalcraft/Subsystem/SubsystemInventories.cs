@@ -3,6 +3,7 @@ using GameEntitySystem;
 
 namespace Game;
 
+[SubsystemTemplate("Inventories")]
 public class SubsystemInventories : Subsystem {
     private readonly Dictionary<int, IInventory> inventories = new Dictionary<int, IInventory>();
 

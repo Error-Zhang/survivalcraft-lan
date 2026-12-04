@@ -2,6 +2,7 @@ using GameEntitySystem;
 using TemplatesDatabase;
 
 namespace Game {
+    [ComponentTemplate("StubbornSteedBehavior")]
     public class ComponentStubbornSteedBehavior : ComponentBehavior, IUpdateable {
         public SubsystemTime m_subsystemTime;
 

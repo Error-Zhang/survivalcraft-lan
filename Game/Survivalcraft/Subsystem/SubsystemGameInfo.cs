@@ -3,6 +3,7 @@ using GameEntitySystem;
 using TemplatesDatabase;
 
 namespace Game {
+    [SubsystemTemplate("GameInfo")]
     public class SubsystemGameInfo : Subsystem, IUpdateable {
 
         public double? m_lastTotalElapsedGameTime;

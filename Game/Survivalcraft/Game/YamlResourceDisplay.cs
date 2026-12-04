@@ -7,11 +7,12 @@ namespace Game {
 
         private readonly Dictionary<string, Entry> m_entries = new(StringComparer.Ordinal);
         private readonly List<string> m_categories = [];
+        private readonly string m_source;
 
         public IReadOnlyList<string> Categories => m_categories;
-        public int Count => m_entries.Count;
 
         public YamlResourceDisplay(string content, string source) {
+            m_source = source;
             YamlStream document = new();
             document.Load(new StringReader(content));
             if (document.Documents.Count != 1
@@ -52,5 +53,13 @@ namespace Game {
         }
 
         public bool TryGet(string id, out Entry entry) => m_entries.TryGetValue(id, out entry);
+
+        public void ValidateReferences(Func<string, bool> exists) {
+            foreach (string id in m_entries.Keys) {
+                if (!exists(id)) {
+                    throw new InvalidDataException($"{m_source}: display entry '{id}' has no definition.");
+                }
+            }
+        }
     }
 }

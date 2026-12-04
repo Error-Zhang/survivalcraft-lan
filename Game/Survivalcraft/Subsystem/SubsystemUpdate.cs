@@ -5,6 +5,7 @@ using GameEntitySystem;
 using TemplatesDatabase;
 
 namespace Game {
+    [SubsystemTemplate("Update")]
     public class SubsystemUpdate : Subsystem {
         public class UpdateableInfo {
             public float FloatUpdateOrder;
@@ -219,5 +220,6 @@ namespace Game {
         }
     }
 
+    [SubsystemTemplate("Postprocessor")]
     public class SubsystemPostprocessor : Subsystem { }
 }

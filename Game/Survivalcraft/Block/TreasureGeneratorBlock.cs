@@ -2,6 +2,7 @@ using Engine;
 using Engine.Graphics;
 
 namespace Game {
+    [BlockId("treasure_generator")]
     public class TreasureGeneratorBlock : Block {
         public static int Index = 190;
 

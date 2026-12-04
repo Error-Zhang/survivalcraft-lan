@@ -1,4 +1,5 @@
 namespace Game {
+    [BlockId("truth_table_circuit")]
     public class TruthTableCircuitBlock : RotateableMountedElectricElementBlock {
         public static int Index = 188;
 

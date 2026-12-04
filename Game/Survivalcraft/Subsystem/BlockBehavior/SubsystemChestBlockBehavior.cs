@@ -3,6 +3,7 @@ using Engine;
 using TemplatesDatabase;
 
 namespace Game {
+    [SubsystemTemplate("ChestBlockBehavior")]
     public class SubsystemChestBlockBehavior : SubsystemEntityBlockBehavior {
         public override int[] HandledBlocks => [45];
 

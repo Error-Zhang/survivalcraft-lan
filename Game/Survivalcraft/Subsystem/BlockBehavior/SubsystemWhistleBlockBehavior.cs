@@ -2,6 +2,7 @@ using Engine;
 using TemplatesDatabase;
 
 namespace Game {
+    [SubsystemTemplate("WhistleBlockBehavior")]
     public class SubsystemWhistleBlockBehavior : SubsystemBlockBehavior {
         public SubsystemBodies m_subsystemBodies;
 

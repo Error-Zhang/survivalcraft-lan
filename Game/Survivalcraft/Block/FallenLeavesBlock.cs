@@ -2,6 +2,7 @@ using Engine;
 using Engine.Graphics;
 
 namespace Game {
+    [BlockId("fallen_leaves")]
     public class FallenLeavesBlock : CubeBlock {
         public const int Index = 261;
 

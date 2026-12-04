@@ -6,6 +6,7 @@ using GameEntitySystem;
 using TemplatesDatabase;
 
 namespace Game {
+    [SubsystemTemplate("Spawn")]
     public class SubsystemSpawn : Subsystem, IUpdateable {
         public SubsystemGameInfo m_subsystemGameInfo;
 

@@ -3,6 +3,7 @@ using Engine;
 using TemplatesDatabase;
 
 namespace Game {
+    [SubsystemTemplate("PistonBlockBehavior")]
     public class SubsystemPistonBlockBehavior : SubsystemBlockBehavior, IUpdateable {
         public class QueuedAction {
             public int StoppedFrame;

@@ -4,6 +4,7 @@ using GameEntitySystem;
 using TemplatesDatabase;
 
 namespace Game {
+    [ComponentTemplate("GlowingEyes")]
     public class ComponentGlowingEyes : Component, IDrawable {
         public SubsystemGlow m_subsystemGlow;
 

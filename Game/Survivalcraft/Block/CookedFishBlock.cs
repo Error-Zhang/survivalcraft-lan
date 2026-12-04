@@ -1,6 +1,7 @@
 using Engine;
 
 namespace Game {
+    [BlockId("cooked_fish")]
     public class CookedFishBlock : FoodBlock {
         public static int Index = 162;
 

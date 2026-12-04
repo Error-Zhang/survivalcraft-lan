@@ -4,6 +4,7 @@ using GameEntitySystem;
 using TemplatesDatabase;
 
 namespace Game {
+    [SubsystemTemplate("Shadows")]
     public class SubsystemShadows : Subsystem, IDrawable {
         public SubsystemTerrain m_subsystemTerrain;
 

@@ -2,6 +2,7 @@ using Engine;
 using TemplatesDatabase;
 
 namespace Game {
+    [SubsystemTemplate("CollapsingBlockBehavior")]
     public class SubsystemCollapsingBlockBehavior : SubsystemBlockBehavior {
         public const string IdString = "CollapsingBlock";
 

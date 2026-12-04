@@ -2,6 +2,7 @@ using Engine;
 using TemplatesDatabase;
 
 namespace Game {
+    [SubsystemTemplate("MetersBlockBehavior")]
     public class SubsystemMetersBlockBehavior : SubsystemBlockBehavior, IUpdateable {
         public SubsystemTime m_subsystemTime;
 

@@ -2,6 +2,7 @@ using Engine;
 using Engine.Graphics;
 
 namespace Game {
+    [BlockId("thermometer")]
     public class ThermometerBlock : Block, IElectricElementBlock {
         public static int Index = 120;
 

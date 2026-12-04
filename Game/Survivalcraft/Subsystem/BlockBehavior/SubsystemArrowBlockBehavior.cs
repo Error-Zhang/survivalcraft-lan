@@ -2,6 +2,7 @@ using Engine;
 using TemplatesDatabase;
 
 namespace Game {
+    [SubsystemTemplate("ArrowBlockBehavior")]
     public class SubsystemArrowBlockBehavior : SubsystemBlockBehavior {
         public SubsystemProjectiles m_subsystemProjectiles;
 

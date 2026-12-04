@@ -3,6 +3,7 @@ using GameEntitySystem;
 using TemplatesDatabase;
 
 namespace Game {
+    [ComponentTemplate("AvoidFireBehavior")]
     public class ComponentAvoidFireBehavior : ComponentBehavior, IUpdateable {
         public SubsystemTime m_subsystemTime;
 

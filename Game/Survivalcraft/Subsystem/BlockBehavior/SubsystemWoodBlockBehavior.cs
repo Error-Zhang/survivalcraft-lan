@@ -3,6 +3,7 @@ using Engine.Serialization;
 using TemplatesDatabase;
 
 namespace Game {
+    [SubsystemTemplate("WoodBlockBehavior")]
     public class SubsystemWoodBlockBehavior : SubsystemBlockBehavior, IUpdateable {
         public const int m_radius = 3;
 

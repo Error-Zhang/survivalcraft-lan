@@ -1,6 +1,7 @@
 using Engine;
 
 namespace Game {
+    [BlockId("gunpowder")]
     public class GunpowderBlock : ChunkBlock {
         public static int Index = 109;
 

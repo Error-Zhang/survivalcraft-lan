@@ -1,6 +1,7 @@
 using Engine;
 
 namespace Game {
+    [SubsystemTemplate("ExperienceBlockBehavior")]
     public class SubsystemExperienceBlockBehavior : SubsystemBlockBehavior {
         public override void OnPickableGathered(Pickable pickable, ComponentPickableGatherer target, Vector3 distanceToTarget) {
             float distanceSquared = distanceToTarget.LengthSquared();

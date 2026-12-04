@@ -2,6 +2,7 @@ using Engine;
 using Engine.Graphics;
 
 namespace Game {
+    [BlockId("magma_bucket")]
     public class MagmaBucketBlock : BucketBlock {
         public static int Index = 93;
 

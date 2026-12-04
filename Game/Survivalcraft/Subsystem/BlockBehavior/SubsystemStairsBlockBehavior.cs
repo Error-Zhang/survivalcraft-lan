@@ -1,6 +1,7 @@
 using Engine;
 
 namespace Game {
+    [SubsystemTemplate("StairsBlockBehavior")]
     public class SubsystemStairsBlockBehavior : SubsystemBlockBehavior {
         public int[] m_handledBlocks;
 

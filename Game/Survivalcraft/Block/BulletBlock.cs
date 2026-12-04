@@ -2,6 +2,7 @@ using Engine;
 using Engine.Graphics;
 
 namespace Game {
+    [BlockId("bullet")]
     public class BulletBlock : FlatBlock {
         public enum BulletType {
             MusketBall = 0,

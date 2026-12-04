@@ -2,6 +2,7 @@ using Engine;
 using TemplatesDatabase;
 
 namespace Game {
+    [SubsystemTemplate("SoilBlockBehavior")]
     public class SubsystemSoilBlockBehavior : SubsystemPollableBlockBehavior, IUpdateable {
         public SubsystemTime m_subsystemTime;
 

@@ -4,6 +4,7 @@ using GameEntitySystem;
 using TemplatesDatabase;
 
 namespace Game {
+    [ComponentTemplate("BlockHighlight")]
     public class ComponentBlockHighlight : Component, IDrawable, IUpdateable {
         public SubsystemTerrain m_subsystemTerrain;
 

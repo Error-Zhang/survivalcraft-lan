@@ -3,6 +3,7 @@ using GameEntitySystem;
 using TemplatesDatabase;
 
 namespace Game {
+    [SubsystemTemplate("BlocksTexture")]
     public class SubsystemBlocksTexture : Subsystem {
         public Texture2D BlocksTexture { get; set; }
 

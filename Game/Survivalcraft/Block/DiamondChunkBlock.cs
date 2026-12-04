@@ -2,6 +2,7 @@ using Engine;
 using Engine.Graphics;
 
 namespace Game {
+    [BlockId("diamond_chunk")]
     public class DiamondChunkBlock : Block {
         public static int Index = 111;
 

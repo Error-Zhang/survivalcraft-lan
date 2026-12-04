@@ -1,4 +1,5 @@
 namespace Game {
+    [BlockId("or_gate")]
     public class OrGateBlock : RotateableMountedElectricElementBlock {
         public static int Index = 143;
 

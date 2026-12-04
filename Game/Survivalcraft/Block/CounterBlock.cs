@@ -1,4 +1,5 @@
 namespace Game {
+    [BlockId("counter")]
     public class CounterBlock : RotateableMountedElectricElementBlock {
         public static int Index = 184;
 

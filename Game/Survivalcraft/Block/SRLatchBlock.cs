@@ -1,4 +1,5 @@
 namespace Game {
+    [BlockId("sr_latch")]
     public class SRLatchBlock : RotateableMountedElectricElementBlock {
         public static int Index = 146;
 

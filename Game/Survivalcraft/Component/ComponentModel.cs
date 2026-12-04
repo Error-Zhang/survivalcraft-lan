@@ -9,6 +9,7 @@ using GameEntitySystem;
 using TemplatesDatabase;
 
 namespace Game {
+    [ComponentTemplate("Model")]
     public class ComponentModel : Component {
         public SubsystemSky m_subsystemSky;
 

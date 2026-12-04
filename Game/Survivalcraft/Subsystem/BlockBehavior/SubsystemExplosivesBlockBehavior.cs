@@ -4,6 +4,7 @@ using Engine.Audio;
 using TemplatesDatabase;
 
 namespace Game {
+    [SubsystemTemplate("ExplosivesBlockBehavior")]
     public class SubsystemExplosivesBlockBehavior : SubsystemBlockBehavior, IUpdateable {
         public class ExplosiveData {
             public Point3 Point;

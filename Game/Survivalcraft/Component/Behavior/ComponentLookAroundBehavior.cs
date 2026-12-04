@@ -2,6 +2,7 @@ using GameEntitySystem;
 using TemplatesDatabase;
 
 namespace Game {
+    [ComponentTemplate("LookAroundBehavior")]
     public class ComponentLookAroundBehavior : ComponentBehavior, IUpdateable {
         public SubsystemTime m_subsystemTime;
 

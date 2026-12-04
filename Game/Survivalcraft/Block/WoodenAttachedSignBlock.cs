@@ -1,4 +1,5 @@
 namespace Game {
+    [BlockId("wooden_attached_sign")]
     public class WoodenAttachedSignBlock : AttachedSignBlock {
         public static int Index = 98;
 

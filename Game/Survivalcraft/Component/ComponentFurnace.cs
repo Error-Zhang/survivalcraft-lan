@@ -5,6 +5,7 @@ using System;
 using TemplatesDatabase;
 
 namespace Game {
+    [ComponentTemplate("Furnace")]
     public class ComponentFurnace : ComponentInventoryBase, IUpdateable {
         public SubsystemTerrain m_subsystemTerrain;
 

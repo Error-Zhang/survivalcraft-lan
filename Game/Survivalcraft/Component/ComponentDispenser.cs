@@ -3,6 +3,7 @@ using GameEntitySystem;
 using TemplatesDatabase;
 
 namespace Game {
+    [ComponentTemplate("Dispenser")]
     public class ComponentDispenser : ComponentInventoryBase {
         public SubsystemTerrain m_subsystemTerrain;
 

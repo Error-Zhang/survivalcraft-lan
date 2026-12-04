@@ -1,4 +1,5 @@
 namespace Game {
+    [BlockId("large_dry_bush")]
     public class LargeDryBushBlock : CrossBlock {
         public static int Index = 99;
 

@@ -2,6 +2,7 @@ using Engine;
 using Engine.Graphics;
 
 namespace Game {
+    [BlockId("air")]
     public class AirBlock : Block {
         public const string fName = "AirBlock";
 

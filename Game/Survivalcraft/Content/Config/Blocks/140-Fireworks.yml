@@ -1,6 +1,5 @@
 # 烟花
 fireworks:
-  ClassName: FireworksBlock
 
   Catalog:
     DefaultDisplayName: ''

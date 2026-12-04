@@ -3,6 +3,7 @@ using GameEntitySystem;
 using TemplatesDatabase;
 
 namespace Game {
+    [SubsystemTemplate("PlayerStats")]
     public class SubsystemPlayerStats : Subsystem {
         public Dictionary<int, PlayerStats> m_playerStats = [];
 

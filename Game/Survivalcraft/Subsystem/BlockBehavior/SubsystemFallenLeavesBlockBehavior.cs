@@ -1,6 +1,7 @@
 using TemplatesDatabase;
 
 namespace Game {
+    [SubsystemTemplate("FallenLeavesBlockBehavior")]
     public class SubsystemFallenLeavesBlockBehavior : SubsystemPollableBlockBehavior {
         public SubsystemTerrain m_subsystemTerrain;
 

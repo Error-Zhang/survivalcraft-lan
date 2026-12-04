@@ -2,6 +2,7 @@ using GameEntitySystem;
 using TemplatesDatabase;
 
 namespace Game {
+    [ComponentTemplate("Name")]
     public class ComponentName : Component {
         public string m_name;
 

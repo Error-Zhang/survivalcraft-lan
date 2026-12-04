@@ -3,6 +3,7 @@ using GameEntitySystem;
 using TemplatesDatabase;
 
 namespace Game {
+    [ComponentTemplate("SimpleModel")]
     public class ComponentSimpleModel : ComponentModel {
         public SubsystemGameInfo m_subsystemGameInfo;
 

@@ -2,6 +2,7 @@ using Engine;
 using Engine.Graphics;
 
 namespace Game {
+    [BlockId("cotton_wad")]
     public class CottonWadBlock : FlatBlock {
         public static int Index = 205;
 

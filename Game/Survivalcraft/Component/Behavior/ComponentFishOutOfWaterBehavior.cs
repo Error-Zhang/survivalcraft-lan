@@ -4,6 +4,7 @@ using System;
 using TemplatesDatabase;
 
 namespace Game {
+    [ComponentTemplate("FishOutOfWaterBehavior")]
     public class ComponentFishOutOfWaterBehavior : ComponentBehavior, IUpdateable {
         public SubsystemTerrain m_subsystemTerrain;
 

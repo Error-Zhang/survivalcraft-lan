@@ -6,6 +6,7 @@ using System;
 using TemplatesDatabase;
 
 namespace Game {
+    [ComponentTemplate("VitalStats")]
     public class ComponentVitalStats : Component, IUpdateable {
         public SubsystemGameInfo m_subsystemGameInfo;
 

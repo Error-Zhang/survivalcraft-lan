@@ -1,4 +1,5 @@
 namespace Game {
+    [BlockId("small_incendiary_keg")]
     public class SmallIncendiaryKegBlock : GunpowderKegBlock {
         public static int Index = 234;
 

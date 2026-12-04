@@ -269,11 +269,10 @@ static void ValidateBlockTextures(string path, Dictionary<string, int> names, Di
         }
 
         string location = $"{path} ({blockId})";
-        fields.Children.TryGetValue(new YamlScalarNode("ClassName"), out YamlNode? classNameNode);
-        string? animation = (classNameNode as YamlScalarNode)?.Value switch {
-            "WaterBlock" => "Water",
-            "MagmaBlock" => "Magma",
-            "FireBlock" => "Fire",
+        string? animation = (blockId as YamlScalarNode)?.Value switch {
+            "water" => "Water",
+            "magma" => "Magma",
+            "fire" => "Fire",
             _ => null
         };
         if (!fields.Children.TryGetValue(appearanceKey, out YamlNode? appearanceNode)

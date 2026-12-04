@@ -8,6 +8,7 @@ using GameEntitySystem;
 using TemplatesDatabase;
 
 namespace Game {
+    [SubsystemTemplate("MovingBlocks")]
     public class SubsystemMovingBlocks : Subsystem, IUpdateable, IDrawable {
         public class MovingBlockSet : IMovingBlockSet, IDisposable {
             public string Id;

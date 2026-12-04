@@ -14,6 +14,8 @@
 
 每个模板名只定义一次。名称和文件规则见 [模板规则](../README.md#模板规则)。
 
+C# 类使用 `[ComponentTemplate("Body")]` 绑定模板 ID `Body`。只用于继承的模板写 `Abstract: true`。实体的 `Components` 或 `Use` 引用模板 ID。
+
 实体可在 `Components` 中覆盖组件参数。存档字段覆盖加载后的默认值。
 
 ## 模板示例
@@ -22,7 +24,6 @@
 Components:                         # 组件模板映射
   Body:                             # 组件模板名称
     Inherit: Frame                  # 父模板名，省略时继承 Component
-    Class: Game.ComponentBody       # C# 组件类
     Mass: 10.0                      # 质量
     BoxSize: [1, 1, 1]              # 碰撞盒尺寸，按 X、Y、Z 顺序
     CanCrouch: false                # 是否允许蹲下

@@ -3,4 +3,4 @@ Components:
   Component:
     LoadOrder: 0
     IsOptional: false
-    Class: ""
+    Abstract: true

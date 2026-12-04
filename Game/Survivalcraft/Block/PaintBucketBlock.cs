@@ -3,6 +3,7 @@ using Engine;
 using Engine.Graphics;
 
 namespace Game {
+    [BlockId("paint_bucket")]
     public class PaintBucketBlock : BucketBlock {
         public static int Index = 129;
 

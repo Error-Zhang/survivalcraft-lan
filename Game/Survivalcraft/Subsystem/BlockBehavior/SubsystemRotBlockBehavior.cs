@@ -2,6 +2,7 @@ using Engine;
 using TemplatesDatabase;
 
 namespace Game {
+    [SubsystemTemplate("RotBlockBehavior")]
     public class SubsystemRotBlockBehavior : SubsystemPollableBlockBehavior {
         public const int MaxRot = 1;
 

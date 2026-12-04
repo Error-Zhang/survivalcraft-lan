@@ -1,6 +1,7 @@
 using Engine;
 
 namespace Game {
+    [BlockId("dispenser")]
     public class DispenserBlock : CubeBlock, IElectricElementBlock {
         public enum Mode {
             Dispense = 0,

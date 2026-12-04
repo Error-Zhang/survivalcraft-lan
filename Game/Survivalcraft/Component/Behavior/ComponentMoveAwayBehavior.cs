@@ -3,6 +3,7 @@ using GameEntitySystem;
 using TemplatesDatabase;
 
 namespace Game {
+    [ComponentTemplate("MoveAwayBehavior")]
     public class ComponentMoveAwayBehavior : ComponentBehavior, IUpdateable {
         public ComponentCreature m_componentCreature;
 

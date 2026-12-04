@@ -3,6 +3,7 @@ using Engine;
 using Engine.Graphics;
 
 namespace Game {
+    [BlockId("led")]
     public class LedBlock : MountedElectricElementBlock {
         public static int Index = 152;
         public static readonly Color[] LedColors = [

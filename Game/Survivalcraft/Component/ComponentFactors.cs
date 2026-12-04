@@ -3,6 +3,7 @@ using TemplatesDatabase;
 using static Game.ComponentLevel;
 
 namespace Game {
+    [ComponentTemplate("Factors")]
     public class ComponentFactors : Component, IUpdateable {
         public Random m_random = new();
 

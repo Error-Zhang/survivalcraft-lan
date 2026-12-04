@@ -3,6 +3,7 @@ using Engine;
 using Engine.Graphics;
 
 namespace Game {
+    [BlockId("four_led")]
     public class FourLedBlock : MountedElectricElementBlock {
         public static int Index = 182;
         public BlockMesh m_standaloneBlockMesh;

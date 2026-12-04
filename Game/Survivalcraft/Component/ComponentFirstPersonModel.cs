@@ -4,6 +4,7 @@ using GameEntitySystem;
 using TemplatesDatabase;
 
 namespace Game {
+    [ComponentTemplate("FirstPersonModel")]
     public class ComponentFirstPersonModel : Component, IDrawable, IUpdateable {
         public SubsystemTerrain m_subsystemTerrain;
 

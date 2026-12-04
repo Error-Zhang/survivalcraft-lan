@@ -1,4 +1,5 @@
 namespace Game {
+    [BlockId("framed_glass")]
     public class FramedGlassBlock : AlphaTestCubeBlock {
         public static int Index = 44;
         public bool IsCollapseSupportBlock_ = false;

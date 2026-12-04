@@ -1,6 +1,5 @@
 # 旧裤子
 clothing:
-  ClassName: ClothingBlock
 
   Catalog:
     DefaultDisplayName: ''

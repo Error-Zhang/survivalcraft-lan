@@ -1,4 +1,5 @@
 namespace Game {
+    [BlockId("sapling")]
     public class SaplingBlock : CrossBlock {
         public static int Index = 119;
 

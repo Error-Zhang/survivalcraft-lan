@@ -3,6 +3,7 @@ using GameEntitySystem;
 using TemplatesDatabase;
 
 namespace Game {
+    [SubsystemTemplate("Terrain")]
     public class SubsystemTerrain : Subsystem, IDrawable, IUpdateable {
         public static bool TerrainRenderingEnabled = true;
         public static bool TerrainUpdaterEnabled = true;

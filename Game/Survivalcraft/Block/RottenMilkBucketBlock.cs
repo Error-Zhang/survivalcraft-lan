@@ -2,6 +2,7 @@ using Engine;
 using Engine.Graphics;
 
 namespace Game {
+    [BlockId("rotten_milk_bucket")]
     public class RottenMilkBucketBlock : BucketBlock {
         public static int Index = 245;
 

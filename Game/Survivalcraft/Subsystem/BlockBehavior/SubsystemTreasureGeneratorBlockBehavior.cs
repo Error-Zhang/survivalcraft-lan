@@ -2,6 +2,7 @@ using Engine;
 using TemplatesDatabase;
 
 namespace Game {
+    [SubsystemTemplate("TreasureGeneratorBlockBehavior")]
     public class SubsystemTreasureGeneratorBlockBehavior : SubsystemBlockBehavior {
         public struct TreasureData {
             public TreasureData() { }

@@ -1,6 +1,5 @@
 # 红砖
 brick:
-  ClassName: BrickBlock
 
   Catalog:
     DefaultDisplayName: ''
@@ -126,7 +125,6 @@ brick:
 
 # 雪球
 snowball:
-  ClassName: SnowballBlock
 
   Appearance:
     Texture: snow_tile
@@ -162,7 +160,6 @@ snowball:
 
 # 木门
 wooden_door:
-  ClassName: WoodenDoorBlock
 
   Appearance:
     Texture: planks_tile
@@ -219,7 +216,6 @@ wooden_door:
 
 # 铁门
 iron_door:
-  ClassName: IronDoorBlock
 
   Appearance:
     Texture: iron_door_tile
@@ -270,7 +266,6 @@ iron_door:
 
 # 铁栅门
 cell_door:
-  ClassName: CellDoorBlock
 
   Appearance:
     Texture: cell_door_tile
@@ -321,7 +316,6 @@ cell_door:
 
 # 木活板门
 wooden_trapdoor:
-  ClassName: WoodenTrapdoorBlock
 
   Appearance:
     Texture: wooden_trapdoor_tile
@@ -379,7 +373,6 @@ wooden_trapdoor:
 
 # 铁活板门
 cell_trapdoor:
-  ClassName: CellTrapdoorBlock
 
   Appearance:
     Texture: cell_trapdoor_tile
@@ -435,7 +428,6 @@ cell_trapdoor:
 
 # 木梯子
 wooden_ladder:
-  ClassName: WoodenLadderBlock
 
   Appearance:
     Texture: wooden_ladder_tile
@@ -489,7 +481,6 @@ wooden_ladder:
 
 # 铁梯子
 iron_ladder:
-  ClassName: IronLadderBlock
 
   Appearance:
     Texture: iron_ladder_tile
@@ -538,7 +529,6 @@ iron_ladder:
 
 # 柳条灯
 wicker_lamp:
-  ClassName: WickerLampBlock
 
   Appearance:
     FaceTextures:
@@ -596,7 +586,6 @@ wicker_lamp:
 
 # 火把
 torch:
-  ClassName: TorchBlock
 
   Appearance:
     Texture: torch_tile
@@ -649,7 +638,6 @@ torch:
 
 # 木棍
 stick:
-  ClassName: StickBlock
 
   Appearance:
     Texture: transparent_tile
@@ -699,7 +687,6 @@ stick:
 
 # 铁锭
 iron_ingot:
-  ClassName: IronIngotBlock
 
   Appearance:
     Texture: iron_ingot_tile
@@ -745,7 +732,6 @@ iron_ingot:
 
 # 铜锭
 copper_ingot:
-  ClassName: CopperIngotBlock
 
   Appearance:
     Texture: copper_ingot_tile
@@ -791,7 +777,6 @@ copper_ingot:
 
 # 铁棍
 rod:
-  ClassName: RodBlock
 
   Appearance:
     Texture: placeholder_tile
@@ -834,7 +819,6 @@ rod:
 
 # 工作台
 crafting_table:
-  ClassName: CraftingTableBlock
 
   Appearance:
     Texture: planks_tile
@@ -893,7 +877,6 @@ crafting_table:
 
 # 熔炉
 furnace:
-  ClassName: FurnaceBlock
 
   Appearance:
     Texture: cobblestone_tile
@@ -946,7 +929,6 @@ furnace:
 
 # 熔炉
 lit_furnace:
-  ClassName: LitFurnaceBlock
 
   Catalog:
     DefaultCreativeData: -1
@@ -999,7 +981,6 @@ lit_furnace:
 
 # 箱子
 chest:
-  ClassName: ChestBlock
 
   Appearance:
     FaceTextures:
@@ -1064,7 +1045,6 @@ chest:
 
 # 发射器
 dispenser:
-  ClassName: DispenserBlock
 
   Appearance:
     FaceTextures:
@@ -1126,7 +1106,6 @@ dispenser:
 
 # 钉板
 spiked_plank:
-  ClassName: SpikedPlankBlock
 
   Appearance:
     Texture: planks_tile
@@ -1183,7 +1162,6 @@ spiked_plank:
 
 # 草皮陷阱
 grass_trap:
-  ClassName: GrassTrapBlock
 
   Appearance:
     Texture: grass_trap_tile
@@ -1238,7 +1216,6 @@ grass_trap:
 
 # 木栅栏
 wooden_fence:
-  ClassName: WoodenFenceBlock
 
   Appearance:
     Variants:
@@ -1299,7 +1276,6 @@ wooden_fence:
 
 # 木栅栏门
 wooden_fence_gate:
-  ClassName: WoodenFenceGateBlock
 
   Appearance:
     Variants:
@@ -1361,7 +1337,6 @@ wooden_fence_gate:
 
 # 铁栅栏
 iron_fence:
-  ClassName: IronFenceBlock
 
   Appearance:
     Variants:
@@ -1420,7 +1395,6 @@ iron_fence:
 
 # 铁栅栏门
 iron_fence_gate:
-  ClassName: IronFenceGateBlock
 
   Appearance:
     Variants:
@@ -1480,7 +1454,6 @@ iron_fence_gate:
 
 # 石栅栏
 stone_fence:
-  ClassName: StoneFenceBlock
 
   Appearance:
     Variants:
@@ -1539,7 +1512,6 @@ stone_fence:
 
 # 红砖栅栏
 brick_fence:
-  ClassName: BrickFenceBlock
 
   Appearance:
     Variants:
@@ -1598,7 +1570,6 @@ brick_fence:
 
 # 玄武岩栅栏
 basalt_fence:
-  ClassName: BasaltFenceBlock
 
   Appearance:
     Variants:
@@ -1657,7 +1628,6 @@ basalt_fence:
 
 # 木告示牌
 wooden_posted_sign:
-  ClassName: WoodenPostedSignBlock
 
   Appearance:
     Variants:
@@ -1716,7 +1686,6 @@ wooden_posted_sign:
 
 # 木告示牌
 wooden_attached_sign:
-  ClassName: WoodenAttachedSignBlock
 
   Catalog:
     DefaultCreativeData: -1
@@ -1771,7 +1740,6 @@ wooden_attached_sign:
 
 # 铁告示牌
 iron_posted_sign:
-  ClassName: IronPostedSignBlock
 
   Appearance:
     Variants:
@@ -1828,7 +1796,6 @@ iron_posted_sign:
 
 # 铁告示牌
 iron_attached_sign:
-  ClassName: IronAttachedSignBlock
 
   Catalog:
     DefaultCreativeData: -1
@@ -1881,7 +1848,6 @@ iron_attached_sign:
 
 # 小型火药桶
 small_gunpowder_keg:
-  ClassName: SmallGunpowderKegBlock
 
   Appearance:
     PartTextures:
@@ -1938,7 +1904,6 @@ small_gunpowder_keg:
 
 # 中型火药桶
 medium_gunpowder_keg:
-  ClassName: MediumGunpowderKegBlock
 
   Appearance:
     PartTextures:
@@ -1996,7 +1961,6 @@ medium_gunpowder_keg:
 
 # 大型火药桶
 large_gunpowder_keg:
-  ClassName: LargeGunpowderKegBlock
 
   Appearance:
     PartTextures:
@@ -2055,7 +2019,6 @@ large_gunpowder_keg:
 
 # 小型燃烧火药桶
 small_incendiary_keg:
-  ClassName: SmallIncendiaryKegBlock
 
   Appearance:
     PartTextures:
@@ -2113,7 +2076,6 @@ small_incendiary_keg:
 
 # 中型燃烧火药桶
 medium_incendiary_keg:
-  ClassName: MediumIncendiaryKegBlock
 
   Appearance:
     PartTextures:
@@ -2171,7 +2133,6 @@ medium_incendiary_keg:
 
 # 大型燃烧火药桶
 large_incendiary_keg:
-  ClassName: LargeIncendiaryKegBlock
 
   Appearance:
     PartTextures:
@@ -2229,7 +2190,6 @@ large_incendiary_keg:
 
 # 墓碑
 gravestone:
-  ClassName: GravestoneBlock
 
   Appearance:
     Texture: granite_tile
@@ -2341,7 +2301,6 @@ gravestone:
 
 # 船
 boat:
-  ClassName: BoatBlock
 
   Appearance:
     Texture: planks_tile
@@ -2383,7 +2342,6 @@ boat:
 
 # 羽毛
 feather:
-  ClassName: FeatherBlock
 
   Appearance:
     Texture: iron_ingot_tile
@@ -2420,7 +2378,6 @@ feather:
 
 # 线
 string:
-  ClassName: StringBlock
 
   Appearance:
     Texture: copper_ingot_tile
@@ -2473,7 +2430,6 @@ string:
 
 # 帆布
 canvas:
-  ClassName: CanvasBlock
 
   Appearance:
     Texture: canvas_tile
@@ -2520,7 +2476,6 @@ canvas:
 
 # 地毯
 carpet:
-  ClassName: CarpetBlock
 
   Appearance:
     Texture: carpet_tile
@@ -2582,7 +2537,6 @@ carpet:
 
 # 营火
 campfire:
-  ClassName: CampfireBlock
 
   Appearance:
     Texture: coal_tile
@@ -2641,7 +2595,6 @@ campfire:
 
 # 火药
 gunpowder:
-  ClassName: GunpowderBlock
 
   Appearance:
     PartTextures:
@@ -2693,7 +2646,6 @@ gunpowder:
 
 # 白色颜料
 pigment:
-  ClassName: PigmentBlock
 
   Appearance:
     Texture: pigment_tile
@@ -2733,7 +2685,6 @@ pigment:
 
 # 南瓜灯
 jack_o_lantern:
-  ClassName: JackOLanternBlock
 
   Appearance:
     Texture: pumpkin_tile
@@ -2789,7 +2740,6 @@ jack_o_lantern:
 
 # 磁铁
 magnet:
-  ClassName: MagnetBlock
 
   Appearance:
     Texture: iron_ladder_tile
@@ -2844,7 +2794,6 @@ magnet:
 
 # 毛皮
 fur:
-  ClassName: FurBlock
 
   Appearance:
     Texture: fur_tile
@@ -2877,7 +2826,6 @@ fur:
 
 # 皮革
 leather:
-  ClassName: LeatherBlock
 
   Appearance:
     Texture: canvas_tile
@@ -2911,7 +2859,6 @@ leather:
 
 # 鞍
 saddle:
-  ClassName: SaddleBlock
 
   Appearance:
     Texture: canvas_tile
@@ -2954,7 +2901,6 @@ saddle:
 
 # 圣诞树
 christmas_tree:
-  ClassName: ChristmasTreeBlock
 
   Appearance:
     Texture: spruce_leaves_tile
@@ -3014,7 +2960,6 @@ christmas_tree:
 
 # 家具
 furniture:
-  ClassName: FurnitureBlock
 
   Catalog:
     DefaultCreativeData: -1
@@ -3067,7 +3012,6 @@ furniture:
 
 # 宝物生成器
 treasure_generator:
-  ClassName: TreasureGeneratorBlock
 
   Catalog:
     DefaultCreativeData: -1
@@ -3109,7 +3053,6 @@ treasure_generator:
 
 # 经验球
 experience:
-  ClassName: ExperienceBlock
 
   Appearance:
     Texture: placeholder_tile
@@ -3151,7 +3094,6 @@ experience:
 
 # 堆石标
 cairn:
-  ClassName: CairnBlock
 
   Appearance:
     Texture: iron_ladder_tile

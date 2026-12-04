@@ -3,6 +3,7 @@ using GameEntitySystem;
 using TemplatesDatabase;
 
 namespace Game {
+    [ComponentTemplate("Loot")]
     public class ComponentLoot : Component, IUpdateable {
         public struct Loot {
             public Loot() { }

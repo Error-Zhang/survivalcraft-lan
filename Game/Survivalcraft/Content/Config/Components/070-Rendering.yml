@@ -5,7 +5,6 @@ Components:
     WalkAnimationSpeed: 1.0
     WalkLegsAngle: 0.5
     WalkBobHeight: 0.05
-    Class: Game.ComponentHumanModel
     AnimationConfigName: Human
     BaseInhandItemOffset: [0.05, 0.05, -0.56]
     BaseInhandItemRotation: [0, 0, 0]
@@ -14,7 +13,6 @@ Components:
   BirdModel:
     Inherit: CreatureModel
     BoundingSphereRadius: 1.0
-    Class: Game.ComponentBirdModel
     WalkAnimationSpeed: 1.0
     FlyAnimationSpeed: 1.0
     PeckAnimationSpeed: 2.0
@@ -25,28 +23,24 @@ Components:
   FishModel:
     Inherit: CreatureModel
     HasVerticalTail: false
-    Class: Game.ComponentFishModel
     SwimAnimationSpeed: 1.0
     BoundingSphereRadius: 1.0
     AnimationConfigName: Fish
 
   # 当玩家指向方块时将其高亮
-  BlockHighlight:
-    Class: Game.ComponentBlockHighlight
+  BlockHighlight: {}
 
   # 第一人称模型
   FirstPersonModel:
     HandModelName: ''
-    Class: Game.ComponentFirstPersonModel
 
   # 绘制准星
-  AimingSights:
-    Class: Game.ComponentAimingSights
+  AimingSights: {}
 
   # 生物模型
   CreatureModel:
     Inherit: Model
-    Class: ""
+    Abstract: true
     CastsShadow: true
 
   # 四足模型
@@ -61,7 +55,6 @@ Components:
     WalkAnimationSpeed: 1.0
     CanTrot: false
     MoveLegWhenFeeding: false
-    Class: Game.ComponentFourLeggedModel
     AnimationConfigName: FourLegged
 
   # 模型基础
@@ -70,7 +63,6 @@ Components:
     BoundingSphereRadius: 2.0
     ModelScale: 1.0
     Transparent: 1.0
-    Class: Game.ComponentModel
     ModelName: ''
     CastsShadow: false
     TextureOverride: ''
@@ -80,29 +72,24 @@ Components:
     VisibleInFppCamera: false
 
   # Miner 挖掘时绘制裂缝
-  DiggingCracks:
-    Class: Game.ComponentDiggingCracks
+  DiggingCracks: {}
 
   # 渲染屏幕覆盖层
-  ScreenOverlays:
-    Class: Game.ComponentScreenOverlays
+  ScreenOverlays: {}
 
   # 发光眼睛
   GlowingEyes:
     GlowingEyesOffset: [0, 0, 0]
     GlowingEyesColor: !Color [0, 0, 0, 0]
-    Class: Game.ComponentGlowingEyes
 
   # 外层衣物模型
   OuterClothingModel:
     Inherit: Model
     PrepareOrder: 1
-    Class: Game.ComponentOuterClothingModel
 
   # 从附加框架获取根骨骼变换的模型
   SimpleModel:
     Inherit: Model
-    Class: Game.ComponentSimpleModel
 
   # 不会飞行的鸟类模型
   FlightlessBirdModel:
@@ -110,14 +97,11 @@ Components:
     WalkLegsAngle: 0.55
     WalkAnimationSpeed: 1.0
     WalkBobHeight: 0.025
-    Class: Game.ComponentFlightlessBirdModel
     AnimationConfigName: FlightlessBird
 
   # VR 手部模型
   VrHandsModel:
     VrHandModelName: ''
-    Class: Game.ComponentVrHandsModel
 
   # 无作用，仅用于替换一个组件为空组件
-  NoEffect:
-    Class: Game.ComponentNoEffect
+  NoEffect: {}

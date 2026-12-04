@@ -3,6 +3,7 @@ using GameEntitySystem;
 using TemplatesDatabase;
 
 namespace Game {
+    [ComponentTemplate("Intro")]
     public class ComponentIntro : Component, IUpdateable {
         public SubsystemTime m_subsystemTime;
 

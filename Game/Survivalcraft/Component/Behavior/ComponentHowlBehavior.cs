@@ -3,6 +3,7 @@ using GameEntitySystem;
 using TemplatesDatabase;
 
 namespace Game {
+    [ComponentTemplate("HowlBehavior")]
     public class ComponentHowlBehavior : ComponentBehavior, IUpdateable {
         public SubsystemSky m_subsystemSky;
 

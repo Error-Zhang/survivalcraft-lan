@@ -4,6 +4,7 @@ using GameEntitySystem;
 using TemplatesDatabase;
 
 namespace Game {
+    [SubsystemTemplate("Glow")]
     public class SubsystemGlow : Subsystem, IDrawable {
         public SubsystemSky m_subsystemSky;
 

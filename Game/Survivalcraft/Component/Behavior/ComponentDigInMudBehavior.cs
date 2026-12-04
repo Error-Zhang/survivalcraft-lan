@@ -4,6 +4,7 @@ using System;
 using TemplatesDatabase;
 
 namespace Game {
+    [ComponentTemplate("DigInMudBehavior")]
     public class ComponentDigInMudBehavior : ComponentBehavior, IUpdateable {
         public SubsystemTerrain m_subsystemTerrain;
 

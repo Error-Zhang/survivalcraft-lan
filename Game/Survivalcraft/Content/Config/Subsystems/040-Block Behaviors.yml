@@ -24,7 +24,8 @@ Subsystems:
 
   FireBlockBehavior: {}
 
-  LedBlockBehavior: {}
+  # 基岩行为，供项目显式挂载
+  BedrockBlockBehavior: {}
 
   LadderBlockBehavior: {}
 

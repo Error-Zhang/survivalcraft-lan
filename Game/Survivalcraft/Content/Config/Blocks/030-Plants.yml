@@ -1,6 +1,5 @@
 # 橡木
 oak_wood:
-  ClassName: OakWoodBlock
 
   Catalog:
     DefaultDisplayName: ''
@@ -105,7 +104,6 @@ oak_wood:
 
 # 白桦木
 birch_wood:
-  ClassName: BirchWoodBlock
 
   Appearance:
     FaceTextures:
@@ -158,7 +156,6 @@ birch_wood:
 
 # 云杉木
 spruce_wood:
-  ClassName: SpruceWoodBlock
 
   Appearance:
     FaceTextures:
@@ -211,7 +208,6 @@ spruce_wood:
 
 # 金合欢木
 mimosa_wood:
-  ClassName: MimosaWoodBlock
 
   Appearance:
     FaceTextures:
@@ -264,7 +260,6 @@ mimosa_wood:
 
 # 杨木
 poplar_wood:
-  ClassName: PoplarWoodBlock
 
   Appearance:
     FaceTextures:
@@ -317,7 +312,6 @@ poplar_wood:
 
 # 落叶
 fallen_leaves:
-  ClassName: FallenLeavesBlock
 
   Appearance:
     Texture: fallen_leaves_tile
@@ -367,7 +361,6 @@ fallen_leaves:
 
 # 橡树叶
 oak_leaves:
-  ClassName: OakLeavesBlock
 
   Appearance:
     Variants:
@@ -431,7 +424,6 @@ oak_leaves:
 
 # 白桦树叶
 birch_leaves:
-  ClassName: BirchLeavesBlock
 
   Appearance:
     Variants:
@@ -486,7 +478,6 @@ birch_leaves:
 
 # 云杉树叶
 spruce_leaves:
-  ClassName: SpruceLeavesBlock
 
   Appearance:
     Texture: spruce_leaves_tile
@@ -538,7 +529,6 @@ spruce_leaves:
 
 # 高云杉树叶
 tall_spruce_leaves:
-  ClassName: TallSpruceLeavesBlock
 
   Appearance:
     Texture: spruce_leaves_tile
@@ -590,7 +580,6 @@ tall_spruce_leaves:
 
 # 金合欢树叶
 mimosa_leaves:
-  ClassName: MimosaLeavesBlock
 
   Appearance:
     Variants:
@@ -645,7 +634,6 @@ mimosa_leaves:
 
 # 杨树叶
 poplar_leaves:
-  ClassName: PoplarLeavesBlock
 
   Appearance:
     Variants:
@@ -702,7 +690,6 @@ poplar_leaves:
 
 # 高草
 tall_grass:
-  ClassName: TallGrassBlock
 
   Appearance:
     Variants:
@@ -759,7 +746,6 @@ tall_grass:
 
 # 黑麦
 rye:
-  ClassName: RyeBlock
 
   Appearance:
     Variants:
@@ -832,7 +818,6 @@ rye:
 
 # 红花
 red_flower:
-  ClassName: RedFlowerBlock
 
   Appearance:
     Variants:
@@ -890,7 +875,6 @@ red_flower:
 
 # 紫花
 purple_flower:
-  ClassName: PurpleFlowerBlock
 
   Appearance:
     Variants:
@@ -948,7 +932,6 @@ purple_flower:
 
 # 白花
 white_flower:
-  ClassName: WhiteFlowerBlock
 
   Appearance:
     Variants:
@@ -1006,7 +989,6 @@ white_flower:
 
 # 枯灌木丛
 dry_bush:
-  ClassName: DryBushBlock
 
   Appearance:
     Texture: dry_bush_tile
@@ -1052,7 +1034,6 @@ dry_bush:
 
 # 大枯灌木丛
 large_dry_bush:
-  ClassName: LargeDryBushBlock
 
   Appearance:
     Texture: large_dry_bush_tile
@@ -1098,7 +1079,6 @@ large_dry_bush:
 
 # 橡树树苗
 sapling:
-  ClassName: SaplingBlock
 
   Appearance:
     Variants:
@@ -1196,7 +1176,6 @@ sapling:
 
 # 仙人掌
 cactus:
-  ClassName: CactusBlock
 
   Appearance:
     Texture: cactus_tile
@@ -1248,7 +1227,6 @@ cactus:
 
 # 常春藤
 ivy:
-  ClassName: IvyBlock
 
   Appearance:
     Texture: ivy_tile
@@ -1303,7 +1281,6 @@ ivy:
 
 # 南瓜
 pumpkin:
-  ClassName: PumpkinBlock
 
   Appearance:
     PartTextures:
@@ -1361,7 +1338,6 @@ pumpkin:
 
 # 腐烂的南瓜
 rotten_pumpkin:
-  ClassName: RottenPumpkinBlock
 
   Appearance:
     PartTextures:
@@ -1416,7 +1392,6 @@ rotten_pumpkin:
 
 # 高草种子
 seeds:
-  ClassName: SeedsBlock
 
   Appearance:
     Variants:
@@ -1501,7 +1476,6 @@ seeds:
 
 # 棉花
 cotton:
-  ClassName: CottonBlock
 
   Appearance:
     Variants:
@@ -1556,7 +1530,6 @@ cotton:
 
 # 棉花团
 cotton_wad:
-  ClassName: CottonWadBlock
 
   Appearance:
     Texture: cotton_wad_tile
@@ -1598,7 +1571,6 @@ cotton_wad:
 
 # 海胆
 sea_urchin:
-  ClassName: SeaUrchinBlock
 
   Appearance:
     Texture: water_tile
@@ -1654,7 +1626,6 @@ sea_urchin:
 
 # 海星
 starfish:
-  ClassName: StarfishBlock
 
   Appearance:
     PartTextures:
@@ -1707,7 +1678,6 @@ starfish:
 
 # 海带
 kelp:
-  ClassName: KelpBlock
 
   Appearance:
     FaceTextures:
@@ -1759,7 +1729,6 @@ kelp:
 
 # 海草
 seagrass:
-  ClassName: SeagrassBlock
 
   Appearance:
     FaceTextures:

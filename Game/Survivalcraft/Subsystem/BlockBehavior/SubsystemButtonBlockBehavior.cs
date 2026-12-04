@@ -1,6 +1,7 @@
 
 
 namespace Game {
+    [SubsystemTemplate("ButtonBlockBehavior")]
     public class SubsystemButtonBlockBehavior : SubsystemBlockBehavior {
         public override int[] HandledBlocks => [142];
 

@@ -1,6 +1,7 @@
 using System.Reflection;
 using System.Xml.Linq;
 using Game.IContentReader;
+using YamlDotNet.RepresentationModel;
 using StringReader = Game.IContentReader.StringReader;
 #if !BROWSER
 using Engine;
@@ -101,6 +102,24 @@ namespace Game {
                     throw new InvalidDataException($"Failed to load built-in block definitions from '{path}'.", exception);
                 }
             }
+            HashSet<string> ids = new(StringComparer.Ordinal);
+            YamlScalarNode className = new("ClassName");
+            foreach (BlocksManager.YamlBlockDefinition definition in definitions) {
+                if (!ids.Add(definition.Id)) {
+                    throw new InvalidDataException($"{definition.Source}: duplicate block ID '{definition.Id}'.");
+                }
+                if (!ResourceBindings.Blocks.ContainsKey(definition.Id)) {
+                    throw new InvalidDataException($"{definition.Source}: no BlockId attribute declares '{definition.Id}'.");
+                }
+                if (definition.Properties.Children.ContainsKey(className)) {
+                    throw new InvalidDataException($"{definition.Source}/{definition.Id}: bind the block ID with BlockIdAttribute.");
+                }
+            }
+            foreach (string id in ResourceBindings.Blocks.Keys) {
+                if (!ids.Contains(id)) {
+                    throw new InvalidDataException($"Block binding '{id}' has no YAML definition.");
+                }
+            }
             m_blockDefinitions = definitions;
             return definitions;
         }
@@ -115,6 +134,7 @@ namespace Game {
                 ContentManager.Get<string>("Blocks/000-Display", extension),
                 "Assets/Blocks/000-Display.yml"
             );
+            display.ValidateReferences(ResourceBindings.Blocks.ContainsKey);
             ContentManager.Dispose("Blocks/000-Display.yml");
             foreach (string category in display.Categories) {
                 BlocksManager.AddCategory(category);

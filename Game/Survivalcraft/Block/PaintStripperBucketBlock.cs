@@ -2,6 +2,7 @@ using Engine;
 using Engine.Graphics;
 
 namespace Game {
+    [BlockId("paint_stripper_bucket")]
     public class PaintStripperBucketBlock : BucketBlock {
         public static int Index = 128;
 

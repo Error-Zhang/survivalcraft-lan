@@ -1,6 +1,5 @@
 # 蛋
 egg:
-  ClassName: EggBlock
   EggTypes:
     - Id: 0
       Creature: Seagull

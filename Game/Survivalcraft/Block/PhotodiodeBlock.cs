@@ -2,6 +2,7 @@ using Engine;
 using Engine.Graphics;
 
 namespace Game {
+    [BlockId("photodiode")]
     public class PhotodiodeBlock : MountedElectricElementBlock {
         public static int Index = 151;
 

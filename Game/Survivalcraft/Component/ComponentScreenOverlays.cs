@@ -5,6 +5,7 @@ using GameEntitySystem;
 using TemplatesDatabase;
 
 namespace Game {
+    [ComponentTemplate("ScreenOverlays")]
     public class ComponentScreenOverlays : Component, IDrawable, IUpdateable {
         public SubsystemTime m_subsystemTime;
 

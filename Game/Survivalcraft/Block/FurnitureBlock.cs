@@ -2,6 +2,7 @@ using Engine;
 using Engine.Graphics;
 
 namespace Game {
+    [BlockId("furniture")]
     public class FurnitureBlock : Block, IPaintableBlock, IElectricElementBlock {
         public static int Index = 227;
         public Matrix[] m_matrices = new Matrix[4];

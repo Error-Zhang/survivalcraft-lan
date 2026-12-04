@@ -4,6 +4,7 @@ using GameEntitySystem;
 using TemplatesDatabase;
 
 namespace Game {
+    [ComponentTemplate("VrHandsModel")]
     public class ComponentVrHandsModel : Component, IDrawable, IUpdateable {
         public SubsystemTerrain m_subsystemTerrain;
 

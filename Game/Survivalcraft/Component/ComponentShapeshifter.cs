@@ -2,6 +2,7 @@ using GameEntitySystem;
 using TemplatesDatabase;
 
 namespace Game {
+    [ComponentTemplate("Shapeshifter")]
     public class ComponentShapeshifter : Component, IUpdateable {
         public SubsystemGameInfo m_subsystemGameInfo;
 

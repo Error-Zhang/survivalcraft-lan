@@ -2,6 +2,7 @@ using Engine;
 using TemplatesDatabase;
 
 namespace Game {
+    [SubsystemTemplate("FireworksBlockBehavior")]
     public class SubsystemFireworksBlockBehavior : SubsystemBlockBehavior, IUpdateable {
         public SubsystemTerrain m_subsystemTerrain;
 

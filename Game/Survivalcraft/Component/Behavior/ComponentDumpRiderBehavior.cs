@@ -3,6 +3,7 @@ using GameEntitySystem;
 using TemplatesDatabase;
 
 namespace Game {
+    [ComponentTemplate("DumpRiderBehavior")]
     public class ComponentDumpRiderBehavior : ComponentBehavior, IUpdateable {
         public SubsystemTime m_subsystemTime;
 

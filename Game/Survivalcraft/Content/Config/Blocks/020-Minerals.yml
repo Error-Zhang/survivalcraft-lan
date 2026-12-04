@@ -1,6 +1,5 @@
 # 煤矿
 coal_ore:
-  ClassName: CoalOreBlock
 
   Catalog:
     DefaultDisplayName: ''
@@ -105,7 +104,6 @@ coal_ore:
 
 # 铜矿
 copper_ore:
-  ClassName: CopperOreBlock
 
   Appearance:
     Texture: copper_ore_tile
@@ -149,7 +147,6 @@ copper_ore:
 
 # 铁矿
 iron_ore:
-  ClassName: IronOreBlock
 
   Appearance:
     Texture: iron_ore_tile
@@ -193,7 +190,6 @@ iron_ore:
 
 # 硫磺矿
 sulphur_ore:
-  ClassName: SulphurOreBlock
 
   Appearance:
     Texture: sulphur_ore_tile
@@ -237,7 +233,6 @@ sulphur_ore:
 
 # 钻石矿
 diamond_ore:
-  ClassName: DiamondOreBlock
 
   Appearance:
     Texture: diamond_ore_tile
@@ -281,7 +276,6 @@ diamond_ore:
 
 # 锗矿
 germanium_ore:
-  ClassName: GermaniumOreBlock
 
   Appearance:
     Texture: germanium_ore_tile
@@ -325,7 +319,6 @@ germanium_ore:
 
 # 硝石矿
 saltpeter_ore:
-  ClassName: SaltpeterOreBlock
 
   Appearance:
     Texture: saltpeter_ore_tile
@@ -369,7 +362,6 @@ saltpeter_ore:
 
 # 煤块
 coal:
-  ClassName: CoalBlock
 
   Appearance:
     Texture: coal_tile
@@ -429,7 +421,6 @@ coal:
 
 # 煤炭
 coal_chunk:
-  ClassName: CoalChunkBlock
 
   Appearance:
     PartTextures:
@@ -488,7 +479,6 @@ coal_chunk:
 
 # 孔雀石
 malachite_chunk:
-  ClassName: MalachiteChunkBlock
 
   Appearance:
     PartTextures:
@@ -537,7 +527,6 @@ malachite_chunk:
 
 # 铁矿石
 iron_ore_chunk:
-  ClassName: IronOreChunkBlock
 
   Appearance:
     PartTextures:
@@ -579,7 +568,6 @@ iron_ore_chunk:
 
 # 硝石
 saltpeter_chunk:
-  ClassName: SaltpeterChunkBlock
 
   Appearance:
     PartTextures:
@@ -625,7 +613,6 @@ saltpeter_chunk:
 
 # 硫磺
 sulphur_chunk:
-  ClassName: SulphurChunkBlock
 
   Appearance:
     PartTextures:
@@ -671,7 +658,6 @@ sulphur_chunk:
 
 # 锗矿石
 germanium_ore_chunk:
-  ClassName: GermaniumOreChunkBlock
 
   Appearance:
     PartTextures:
@@ -713,7 +699,6 @@ germanium_ore_chunk:
 
 # 锗晶
 germanium_chunk:
-  ClassName: GermaniumChunkBlock
 
   Appearance:
     PartTextures:
@@ -762,7 +747,6 @@ germanium_chunk:
 
 # 钻石
 diamond_chunk:
-  ClassName: DiamondChunkBlock
 
   Appearance:
     Texture: diamond_chunk_tile

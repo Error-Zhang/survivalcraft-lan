@@ -4,7 +4,6 @@ Components:
     FallResilience: 7.5
     Hitpoints: 1.0
     DebrisTextureSlot: 4
-    Class: Game.ComponentDamage
     AttackResilience: 10.0
     DestructionSoundName: Audio/Impacts/Wood
     FireResilience: 20.0
@@ -14,7 +13,6 @@ Components:
   # 骑乘者
   Rider:
     RiderOffset: [0, 0, 0]
-    Class: Game.ComponentRider
 
   # 物理体
   Body:
@@ -25,7 +23,6 @@ Components:
     WaterTurnSpeed: 0.05
     Velocity: [0, 0, 0]
     WaterDrag: [5, 4]
-    Class: Game.ComponentBody
     WaterSwayAngle: 0.025
     WaterTurnAxis: [0, 1, 0]
     WaterSwayAxis: [1, 0, 0]
@@ -41,18 +38,15 @@ Components:
   Mount:
     DismountOffset: [0, 0, 0]
     MountOffset: [0, 0, 0]
-    Class: Game.ComponentMount
 
   # 空间变换
   Frame:
-    Class: Game.ComponentFrame
     Rotation: !Quaternion [0, 0, 0, 1]
     Position: [0, 0, 0]
 
   # 自动跳跃
   AutoJump:
     JumpStrength: 1.0
-    Class: Game.ComponentAutoJump
     AlwaysEnabled: true
 
   # 移动
@@ -62,7 +56,6 @@ Components:
     LookAutoLevelY: true
     LoadOrder: -1
     Roll: 0.0
-    Class: Game.ComponentLocomotion
     LookAutoLevelX: true
     LadderSpeed: 2.5
     MinFrictionFactor: 0.0

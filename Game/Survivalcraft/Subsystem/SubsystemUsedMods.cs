@@ -2,6 +2,7 @@ using GameEntitySystem;
 using TemplatesDatabase;
 
 namespace Game {
+    [SubsystemTemplate("UsedMods")]
     public class SubsystemUsedMods : Subsystem {
         public override void Save(ValuesDictionary valuesDictionary) {
             ValuesDictionary modsDict = new();

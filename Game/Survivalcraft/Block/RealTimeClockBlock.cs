@@ -1,4 +1,5 @@
 namespace Game {
+    [BlockId("real_time_clock")]
     public class RealTimeClockBlock : RotateableMountedElectricElementBlock {
         public static int Index = 187;
 

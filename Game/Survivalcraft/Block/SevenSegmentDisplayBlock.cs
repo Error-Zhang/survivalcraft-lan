@@ -3,6 +3,7 @@ using Engine;
 using Engine.Graphics;
 
 namespace Game {
+    [BlockId("seven_segment_display")]
     public class SevenSegmentDisplayBlock : MountedElectricElementBlock {
         public static int Index = 185;
 

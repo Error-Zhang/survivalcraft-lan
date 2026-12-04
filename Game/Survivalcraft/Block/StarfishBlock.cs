@@ -2,6 +2,7 @@ using Engine;
 using Engine.Graphics;
 
 namespace Game {
+    [BlockId("starfish")]
     public class StarfishBlock : BottomSuckerBlock {
         public new const int Index = 229;
 

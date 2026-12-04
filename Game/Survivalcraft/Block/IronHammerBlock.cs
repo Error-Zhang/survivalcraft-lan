@@ -1,4 +1,5 @@
 namespace Game {
+    [BlockId("iron_hammer")]
     public class IronHammerBlock : HammerBlock {
         public static int Index = 230;
 

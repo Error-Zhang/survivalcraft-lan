@@ -3,6 +3,7 @@ using Engine.Serialization;
 using TemplatesDatabase;
 
 namespace Game {
+    [SubsystemTemplate("MagnetBlockBehavior")]
     public class SubsystemMagnetBlockBehavior : SubsystemBlockBehavior {
         public SubsystemPlayers m_subsystemPlayers;
 

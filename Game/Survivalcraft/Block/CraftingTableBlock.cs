@@ -2,6 +2,7 @@ using Engine;
 using Engine.Graphics;
 
 namespace Game {
+    [BlockId("crafting_table")]
     public class CraftingTableBlock : Block {
         public static int Index = 27;
 

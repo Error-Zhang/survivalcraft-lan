@@ -1,6 +1,7 @@
 using TemplatesDatabase;
 
 namespace Game {
+    [SubsystemTemplate("CactusBlockBehavior")]
     public class SubsystemCactusBlockBehavior : SubsystemPollableBlockBehavior {
         public SubsystemTime m_subsystemTime;
 

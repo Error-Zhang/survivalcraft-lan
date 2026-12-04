@@ -3,6 +3,7 @@ using GameEntitySystem;
 using TemplatesDatabase;
 
 namespace Game {
+    [ComponentTemplate("Mount")]
     public class ComponentMount : Component {
         public ComponentBody ComponentBody { get; set; }
 

@@ -1,6 +1,5 @@
 # 木棍棒
 wooden_club:
-  ClassName: WoodenClubBlock
 
   Catalog:
     DefaultDisplayName: ''
@@ -113,7 +112,6 @@ wooden_club:
 
 # 狼牙棒
 stone_club:
-  ClassName: StoneClubBlock
 
   Appearance:
     PartTextures:
@@ -169,7 +167,6 @@ stone_club:
 
 # 木矛
 wooden_spear:
-  ClassName: WoodenSpearBlock
 
   Appearance:
     PartTextures:
@@ -226,7 +223,6 @@ wooden_spear:
 
 # 石矛
 stone_spear:
-  ClassName: StoneSpearBlock
 
   Appearance:
     PartTextures:
@@ -289,7 +285,6 @@ stone_spear:
 
 # 铜矛
 copper_spear:
-  ClassName: CopperSpearBlock
 
   Appearance:
     PartTextures:
@@ -347,7 +342,6 @@ copper_spear:
 
 # 铁矛
 iron_spear:
-  ClassName: IronSpearBlock
 
   Appearance:
     PartTextures:
@@ -405,7 +399,6 @@ iron_spear:
 
 # 钻石矛
 diamond_spear:
-  ClassName: DiamondSpearBlock
 
   Appearance:
     PartTextures:
@@ -462,7 +455,6 @@ diamond_spear:
 
 # 铜刀
 copper_machete:
-  ClassName: CopperMacheteBlock
 
   Appearance:
     PartTextures:
@@ -513,7 +505,6 @@ copper_machete:
 
 # 铁刀
 iron_machete:
-  ClassName: IronMacheteBlock
 
   Appearance:
     PartTextures:
@@ -564,7 +555,6 @@ iron_machete:
 
 # 钻石刀
 diamond_machete:
-  ClassName: DiamondMacheteBlock
 
   Appearance:
     PartTextures:
@@ -614,7 +604,6 @@ diamond_machete:
 
 # 弓
 bow:
-  ClassName: BowBlock
 
   Appearance:
     Texture: transparent_tile
@@ -664,7 +653,6 @@ bow:
 
 # 弩
 crossbow:
-  ClassName: CrossbowBlock
 
   Appearance:
     Texture: transparent_tile
@@ -715,7 +703,6 @@ crossbow:
 
 # 火枪
 musket:
-  ClassName: MusketBlock
 
   Appearance:
     Texture: transparent_tile
@@ -764,7 +751,6 @@ musket:
 
 # 箭
 arrow:
-  ClassName: ArrowBlock
 
   Appearance:
     Variants:
@@ -920,7 +906,6 @@ arrow:
 
 # 子弹
 bullet:
-  ClassName: BulletBlock
 
   Appearance:
     Variants:
@@ -995,7 +980,6 @@ bullet:
 
 # 炸弹
 bomb:
-  ClassName: BombBlock
 
   Appearance:
     Texture: placeholder_tile
@@ -1046,7 +1030,6 @@ bomb:
 
 # 燃烧弹
 incendiary_bomb:
-  ClassName: IncendiaryBombBlock
 
   Appearance:
     Texture: placeholder_tile

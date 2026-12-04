@@ -5,6 +5,7 @@ using System;
 using TemplatesDatabase;
 
 namespace Game {
+    [ComponentTemplate("Player")]
     public partial class ComponentPlayer : ComponentCreature, IUpdateable {
 
         public SubsystemGameInfo m_subsystemGameInfo;

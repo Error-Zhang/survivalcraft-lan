@@ -3,6 +3,7 @@ using System;
 using TemplatesDatabase;
 
 namespace Game {
+    [ComponentTemplate("CreatureSounds")]
     public class ComponentCreatureSounds : Component {
         public SubsystemTime m_subsystemTime;
 

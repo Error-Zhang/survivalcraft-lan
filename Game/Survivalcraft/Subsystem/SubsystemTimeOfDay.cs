@@ -3,6 +3,7 @@ using GameEntitySystem;
 using TemplatesDatabase;
 
 namespace Game {
+    [SubsystemTemplate("TimeOfDay")]
     public class SubsystemTimeOfDay : Subsystem {
         public SubsystemGameInfo m_subsystemGameInfo;
 

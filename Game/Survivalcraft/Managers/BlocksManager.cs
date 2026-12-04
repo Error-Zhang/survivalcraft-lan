@@ -46,7 +46,6 @@ namespace Game {
 
         //将ModBlock和BlockIndex联系起来的表格。
         public static Dictionary<string, int> BlockNameToIndex = new();
-        public static Dictionary<string, string> BlockIdToClassName = new(StringComparer.Ordinal);
         public static Dictionary<Type, int> BlockTypeToIndex = new();
         private static Dictionary<string, int> m_blockIndicesById = new(StringComparer.Ordinal);
         private static string[] m_blockIdsByIndex = new string[Terrain.ContentsMask + 1];
@@ -160,9 +159,6 @@ namespace Game {
             if (m_blockIndicesById.TryGetValue(blockId, out int index)) {
                 return index;
             }
-            if (BlockIdToClassName.TryGetValue(blockId, out string className)) {
-                return GetBlockIndex(className, throwIfNotFound);
-            }
             if (throwIfNotFound) {
                 throw new KeyNotFoundException($"Block with resource ID <{blockId}> is not found.");
             }
@@ -273,14 +269,9 @@ namespace Game {
         }
 
         public static void InitializeBlocks(SubsystemBlocksManager subsystemBlocksManager) {
-            Dictionary<string, string> builtInIds = new(StringComparer.Ordinal);
             SurvivalCraftModEntity builtIn = ModsManager.SurvivalCraftModEntity;
             if (builtIn != null && ModsManager.ModList.Contains(builtIn)) {
-                foreach (YamlBlockDefinition definition in builtIn.PrepareBlockDefinitions()) {
-                    if (!builtInIds.TryAdd(definition.ClassName, definition.Id)) {
-                        throw new InvalidDataException($"{definition.Source}: multiple resource IDs for '{definition.ClassName}'.");
-                    }
-                }
+                builtIn.PrepareBlockDefinitions();
             }
             List<BlockAllocateData> definitions = [];
             foreach (ModEntity entity in ModsManager.ModList) {
@@ -308,8 +299,8 @@ namespace Game {
                         }
                         string resourceId = block.ResourceId;
                         if (ReferenceEquals(entity, builtIn)) {
-                            resourceId = builtInIds.GetValueOrDefault(type.Name)
-                                ?? throw new InvalidDataException($"Built-in block '{type.Name}' has no YAML definition.");
+                            resourceId = type.GetCustomAttribute<BlockIdAttribute>(inherit: false)?.Id
+                                ?? throw new InvalidDataException($"Built-in block '{type.Name}' has no BlockId attribute.");
                         }
                         if (string.IsNullOrEmpty(resourceId) || resourceId.Any(char.IsWhiteSpace)) {
                             throw new InvalidDataException($"Block '{type.FullName}' must declare a resource ID.");
@@ -424,14 +415,12 @@ namespace Game {
         private static void PublishBlockIds() {
             Dictionary<string, int> indices = new(StringComparer.Ordinal);
             string[] ids = new string[Terrain.ContentsMask + 1];
-            BlockIdToClassName.Clear();
             foreach (BlockAllocateData entry in BlocksAllocateData.Where(entry => entry.Allocated)) {
                 if (ids[entry.Index] != null) {
                     throw new InvalidDataException($"Block index {entry.Index} is shared by '{ids[entry.Index]}' and '{entry.ResourceId}'.");
                 }
                 indices.Add(entry.ResourceId, entry.Index);
                 ids[entry.Index] = entry.ResourceId;
-                BlockIdToClassName.Add(entry.ResourceId, entry.Block.GetType().Name);
             }
             m_blockIndicesById = indices;
             m_blockIdsByIndex = ids;
@@ -1046,7 +1035,7 @@ namespace Game {
             return value;
         }
 
-        internal sealed record YamlBlockDefinition(string Id, string ClassName, YamlMappingNode Properties, string Source);
+        internal sealed record YamlBlockDefinition(string Id, YamlMappingNode Properties, string Source);
 
         internal static IEnumerable<YamlBlockDefinition> ReadYamlBlockDefinitions(string content, string source) {
             YamlStream document = new();
@@ -1056,15 +1045,13 @@ namespace Game {
                 throw new InvalidDataException("A YAML block file must contain one mapping of block IDs to properties.");
             }
 
-            YamlScalarNode classNameKey = new("ClassName");
             foreach ((YamlNode idNode, YamlNode definition) in blocks.Children) {
                 string id = GetYamlBlockScalar(idNode);
-                if (definition is not YamlMappingNode properties
-                    || !properties.Children.TryGetValue(classNameKey, out YamlNode classNameNode)) {
-                    throw new InvalidDataException($"YAML block '{id}' must define ClassName and its properties.");
+                if (definition is not YamlMappingNode properties) {
+                    throw new InvalidDataException($"{source}/{id}: expected a block property mapping.");
                 }
 
-                yield return new YamlBlockDefinition(id, GetYamlBlockScalar(classNameNode), properties, source);
+                yield return new YamlBlockDefinition(id, properties, source);
             }
         }
 
@@ -1079,10 +1066,10 @@ namespace Game {
             YamlScalarNode dropsKey = new("Drops");
             YamlScalarNode eggTypesKey = new("EggTypes");
             foreach (YamlBlockDefinition definition in blocks) {
-                var (id, className, properties, source) = definition;
+                var (id, properties, source) = definition;
                 int index = GetBlockIndexById(id);
                 Block block = index >= 0 ? m_blocks[index]
-                    : throw new InvalidDataException($"YAML block '{id}' refers to unknown block class '{className}'.");
+                    : throw new InvalidDataException($"{source}/{id}: block is missing from the registry.");
 
                 if (!display.TryGet(id, out YamlResourceDisplay.Entry entry)) {
                     throw new InvalidDataException($"Block '{id}' in '{source}' has no display configuration.");
@@ -1108,7 +1095,7 @@ namespace Game {
             HashSet<string> fieldNames = new(StringComparer.Ordinal);
             foreach ((YamlNode categoryKey, YamlNode categoryNode) in definition.Children) {
                 string category = GetYamlBlockScalar(categoryKey);
-                    if (category is "ClassName" or "Recipes" or "EggTypes") {
+                    if (category is "Recipes" or "EggTypes") {
                     continue;
                 }
                 if (categoryNode is not YamlMappingNode fields) {

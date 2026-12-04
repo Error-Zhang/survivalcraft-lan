@@ -2,6 +2,7 @@ using Engine;
 using Engine.Graphics;
 
 namespace Game {
+    [BlockId("multicolored_led")]
     public class MulticoloredLedBlock : MountedElectricElementBlock {
         public static int Index = 254;
 

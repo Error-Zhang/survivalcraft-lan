@@ -2,6 +2,7 @@ using Engine;
 using TemplatesDatabase;
 
 namespace Game {
+    [SubsystemTemplate("CampfireBlockBehavior")]
     public class SubsystemCampfireBlockBehavior : SubsystemBlockBehavior, IUpdateable {
         public SubsystemTime m_subsystemTime;
 

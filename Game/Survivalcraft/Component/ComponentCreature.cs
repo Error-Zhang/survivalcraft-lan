@@ -4,6 +4,7 @@ using GameEntitySystem;
 using TemplatesDatabase;
 
 namespace Game {
+    [ComponentTemplate("Creature")]
     public class ComponentCreature : Component {
         public SubsystemPlayerStats m_subsystemPlayerStats;
 

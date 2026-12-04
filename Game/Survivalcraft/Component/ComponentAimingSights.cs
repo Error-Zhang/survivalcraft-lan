@@ -4,6 +4,7 @@ using GameEntitySystem;
 using TemplatesDatabase;
 
 namespace Game {
+    [ComponentTemplate("AimingSights")]
     public class ComponentAimingSights : Component, IUpdateable, IDrawable {
         public ComponentPlayer m_componentPlayer;
 

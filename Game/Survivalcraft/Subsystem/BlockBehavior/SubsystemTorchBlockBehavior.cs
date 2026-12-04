@@ -2,6 +2,7 @@ using Engine;
 using TemplatesDatabase;
 
 namespace Game {
+    [SubsystemTemplate("TorchBlockBehavior")]
     public class SubsystemTorchBlockBehavior : SubsystemBlockBehavior {
         public SubsystemParticles m_subsystemParticles;
 

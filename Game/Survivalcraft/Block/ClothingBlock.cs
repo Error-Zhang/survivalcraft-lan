@@ -4,6 +4,7 @@ using Engine.Graphics;
 using Engine.Serialization;
 
 namespace Game {
+    [BlockId("clothing")]
     public class ClothingBlock : Block {
         public static int Index = 203;
 

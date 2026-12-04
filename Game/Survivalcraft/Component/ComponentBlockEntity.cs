@@ -3,6 +3,7 @@ using GameEntitySystem;
 using TemplatesDatabase;
 
 namespace Game {
+    [ComponentTemplate("BlockEntity")]
     public class ComponentBlockEntity : Component {
         public SubsystemMovingBlocks m_subsystemMovingBlocks;
 

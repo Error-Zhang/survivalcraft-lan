@@ -1,6 +1,5 @@
 # 导线
 wire:
-  ClassName: WireBlock
 
   Catalog:
     DefaultDisplayName: ''
@@ -114,7 +113,6 @@ wire:
 
 # 逻辑非门
 not_gate:
-  ClassName: NotGateBlock
 
   Appearance:
     Texture: semiconductor_tile
@@ -171,7 +169,6 @@ not_gate:
 
 # 逻辑与门
 and_gate:
-  ClassName: AndGateBlock
 
   Appearance:
     Texture: semiconductor_tile
@@ -228,7 +225,6 @@ and_gate:
 
 # 逻辑或门
 or_gate:
-  ClassName: OrGateBlock
 
   Appearance:
     Texture: semiconductor_tile
@@ -285,7 +281,6 @@ or_gate:
 
 # 逻辑异或门
 xor_gate:
-  ClassName: XorGateBlock
 
   Appearance:
     Texture: semiconductor_tile
@@ -342,7 +337,6 @@ xor_gate:
 
 # 逻辑与非门
 nand_gate:
-  ClassName: NandGateBlock
 
   Appearance:
     Texture: semiconductor_tile
@@ -399,7 +393,6 @@ nand_gate:
 
 # 逻辑或非门
 nor_gate:
-  ClassName: NorGateBlock
 
   Appearance:
     Texture: semiconductor_tile
@@ -456,7 +449,6 @@ nor_gate:
 
 # 延迟门
 delay_gate:
-  ClassName: DelayGateBlock
 
   Appearance:
     Texture: semiconductor_tile
@@ -513,7 +505,6 @@ delay_gate:
 
 # 可调延时门
 adjustable_delay_gate:
-  ClassName: AdjustableDelayGateBlock
 
   Appearance:
     Texture: semiconductor_tile
@@ -571,7 +562,6 @@ adjustable_delay_gate:
 
 # SR 锁存器
 sr_latch:
-  ClassName: SRLatchBlock
 
   Appearance:
     Texture: semiconductor_tile
@@ -628,7 +618,6 @@ sr_latch:
 
 # 4 位计数器
 counter:
-  ClassName: CounterBlock
 
   Appearance:
     Texture: semiconductor_tile
@@ -684,7 +673,6 @@ counter:
 
 # 存储器
 memory_bank:
-  ClassName: MemoryBankBlock
 
   Appearance:
     Texture: semiconductor_tile
@@ -743,7 +731,6 @@ memory_bank:
 
 # 真值表
 truth_table_circuit:
-  ClassName: TruthTableCircuitBlock
 
   Appearance:
     Texture: semiconductor_tile
@@ -801,7 +788,6 @@ truth_table_circuit:
 
 # 实时钟
 real_time_clock:
-  ClassName: RealTimeClockBlock
 
   Appearance:
     Texture: semiconductor_tile
@@ -858,7 +844,6 @@ real_time_clock:
 
 # 随机信号发生器
 random_generator:
-  ClassName: RandomGeneratorBlock
 
   Appearance:
     Texture: semiconductor_tile
@@ -915,7 +900,6 @@ random_generator:
 
 # 数模转换器
 digital_to_analog_converter:
-  ClassName: DigitalToAnalogConverterBlock
 
   Appearance:
     Texture: semiconductor_tile
@@ -971,7 +955,6 @@ digital_to_analog_converter:
 
 # 模数转换器
 analog_to_digital_converter:
-  ClassName: AnalogToDigitalConverterBlock
 
   Appearance:
     Texture: semiconductor_tile
@@ -1027,7 +1010,6 @@ analog_to_digital_converter:
 
 # 声音发生器
 sound_generator:
-  ClassName: SoundGeneratorBlock
 
   Appearance:
     Texture: semiconductor_tile
@@ -1083,7 +1065,6 @@ sound_generator:
 
 # 电池
 battery:
-  ClassName: BatteryBlock
 
   Appearance:
     Texture: semiconductor_tile
@@ -1139,7 +1120,6 @@ battery:
 
 # 电灯
 lightbulb:
-  ClassName: LightbulbBlock
 
   Appearance:
     PartTextures:
@@ -1203,7 +1183,6 @@ lightbulb:
 
 # 开关
 switch:
-  ClassName: SwitchBlock
 
   Appearance:
     Texture: semiconductor_tile
@@ -1260,7 +1239,6 @@ switch:
 
 # 按钮
 button:
-  ClassName: ButtonBlock
 
   Appearance:
     Texture: semiconductor_tile
@@ -1316,7 +1294,6 @@ button:
 
 # 木质压力板
 pressure_plate:
-  ClassName: PressurePlateBlock
 
   Appearance:
     Variants:
@@ -1383,7 +1360,6 @@ pressure_plate:
 
 # 运动传感器
 motion_detector:
-  ClassName: MotionDetectorBlock
 
   Appearance:
     Texture: semiconductor_tile
@@ -1437,7 +1413,6 @@ motion_detector:
 
 # 活塞
 piston:
-  ClassName: PistonBlock
 
   Appearance:
     PartTextures:
@@ -1513,7 +1488,6 @@ piston:
 
 # 活塞头
 piston_head:
-  ClassName: PistonHeadBlock
 
   Catalog:
     DefaultCreativeData: -1
@@ -1566,7 +1540,6 @@ piston_head:
 
 # 穿线木板
 wire_through_planks:
-  ClassName: WireThroughPlanksBlock
 
   Appearance:
     FaceTextures:
@@ -1627,7 +1600,6 @@ wire_through_planks:
 
 # 穿线花岗岩
 wire_through_stone:
-  ClassName: WireThroughStoneBlock
 
   Appearance:
     FaceTextures:
@@ -1679,7 +1651,6 @@ wire_through_stone:
 
 # 穿线红砖块
 wire_through_bricks:
-  ClassName: WireThroughBricksBlock
 
   Appearance:
     FaceTextures:
@@ -1731,7 +1702,6 @@ wire_through_bricks:
 
 # 穿线锗块
 wire_through_semiconductor:
-  ClassName: WireThroughSemiconductorBlock
 
   Appearance:
     FaceTextures:
@@ -1783,7 +1753,6 @@ wire_through_semiconductor:
 
 # 穿线圆石
 wire_through_cobblestone:
-  ClassName: WireThroughCobblestoneBlock
 
   Appearance:
     FaceTextures:
@@ -1835,7 +1804,6 @@ wire_through_cobblestone:
 
 # LED 灯
 led:
-  ClassName: LedBlock
 
   Appearance:
     Texture: semiconductor_tile
@@ -1881,7 +1849,6 @@ led:
 
 # 4-LED 灯
 four_led:
-  ClassName: FourLedBlock
 
   Appearance:
     Texture: semiconductor_tile
@@ -1927,7 +1894,6 @@ four_led:
 
 # 7 段显示器
 seven_segment_display:
-  ClassName: SevenSegmentDisplayBlock
 
   Appearance:
     Texture: semiconductor_tile
@@ -1973,7 +1939,6 @@ seven_segment_display:
 
 # 彩色 LED 灯
 multicolored_led:
-  ClassName: MulticoloredLedBlock
 
   Appearance:
     Texture: semiconductor_tile
@@ -2019,7 +1984,6 @@ multicolored_led:
 
 # 1 面 LED 灯
 one_led:
-  ClassName: OneLedBlock
 
   Appearance:
     Texture: semiconductor_tile
@@ -2065,7 +2029,6 @@ one_led:
 
 # 光敏二极管
 photodiode:
-  ClassName: PhotodiodeBlock
 
   Appearance:
     Texture: semiconductor_tile
@@ -2118,7 +2081,6 @@ photodiode:
 
 # 靶子
 target:
-  ClassName: TargetBlock
 
   Appearance:
     Texture: target_tile
@@ -2174,7 +2136,6 @@ target:
 
 # 电子雷管
 detonator:
-  ClassName: DetonatorBlock
 
   Appearance:
     Texture: detonator_tile

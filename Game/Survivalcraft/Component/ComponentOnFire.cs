@@ -4,6 +4,7 @@ using System;
 using TemplatesDatabase;
 
 namespace Game {
+    [ComponentTemplate("OnFire")]
     public class ComponentOnFire : Component, IUpdateable {
         public SubsystemTime m_subsystemTime;
 

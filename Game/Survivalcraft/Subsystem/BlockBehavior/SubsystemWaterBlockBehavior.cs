@@ -1,6 +1,7 @@
 using Engine;
 
 namespace Game {
+    [SubsystemTemplate("WaterBlockBehavior")]
     public class SubsystemWaterBlockBehavior : SubsystemFluidBlockBehavior, IUpdateable {
         public Random m_random = new();
 

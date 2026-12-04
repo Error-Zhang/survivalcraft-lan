@@ -2,37 +2,30 @@ Components:
   # 使生物服从骑乘者命令的行为
   SteedBehavior:
     Inherit: Behavior
-    Class: Game.ComponentSteedBehavior
 
   # 甩掉不想要的骑乘者的行为
   DumpRiderBehavior:
     Inherit: Behavior
-    Class: Game.ComponentDumpRiderBehavior
 
   # 使生物因噪音而与其他动物一起奔跑的行为
   CattleDriveBehavior:
     Inherit: Behavior
-    Class: Game.ComponentCattleDriveBehavior
 
   # 使鸟类四处随机飞行的行为
   FlyAroundBehavior:
     Inherit: Behavior
-    Class: Game.ComponentFlyAroundBehavior
 
   # 寻路到目的地并使用 Pilot 到达该处
-  Pathfinding:
-    Class: Game.ComponentPathfinding
+  Pathfinding: {}
 
   # 游泳逃离
   SwimAwayBehavior:
     Inherit: Behavior
-    Class: Game.ComponentSwimAwayBehavior
     LowHealthToEscape: 0.33
 
   # 追击
   ChaseBehavior:
     Inherit: Behavior
-    Class: Game.ComponentChaseBehavior
     ChaseWhenAttackedProbability: 1.0
     NightChaseTime: 10.0
     DayChaseRange: 1.5
@@ -46,77 +39,65 @@ Components:
   AvoidPlayerBehavior:
     Inherit: Behavior
     DayRange: 16.0
-    Class: Game.ComponentAvoidPlayerBehavior
     NightRange: 8.0
 
   # 随机觅食
   RandomFeedBehavior:
     Inherit: Behavior
-    Class: Game.ComponentRandomFeedBehavior
     AutoFeed: true
 
   # 使鱼四处跳出水面的行为
   FishOutOfWaterBehavior:
     Inherit: Behavior
-    Class: Game.ComponentFishOutOfWaterBehavior
 
   # 搜寻玩家
   FindPlayerBehavior:
     Inherit: Behavior
     DayRange: 0.0
-    Class: Game.ComponentFindPlayerBehavior
     MinRange: 8.0
     NightRange: 64.0
 
   # 根据重要性值选择活动行为
-  BehaviorSelector:
-    Class: Game.ComponentBehaviorSelector
+  BehaviorSelector: {}
 
   # 使鱼四处随机游动的行为
   SwimAroundBehavior:
     Inherit: Behavior
-    Class: Game.ComponentSwimAroundBehavior
 
   # 获取目标位置并控制生物到达该位置
-  Pilot:
-    Class: Game.ComponentPilot
+  Pilot: {}
 
   # 使鸟飞往安全地方的行为
   FlyAwayBehavior:
     Inherit: Behavior
-    Class: Game.ComponentFlyAwayBehavior
 
   # 所有行为的基础组件
-  Behavior: {}
+  Behavior:
+    Abstract: true
 
   # 避火
   AvoidFireBehavior:
     Inherit: Behavior
-    Class: Game.ComponentAvoidFireBehavior
     DayRange: 0.0
     NightRange: 20.0
 
   # 响应召唤
   SummonBehavior:
     Inherit: Behavior
-    Class: Game.ComponentSummonBehavior
     IsEnabled: false
 
   # 产蛋
   LayEggBehavior:
     Inherit: Behavior
     LayFrequency: 0.004
-    Class: Game.ComponentLayEggBehavior
 
   # 使生物四处随机走动的行为
   WalkAroundBehavior:
     Inherit: Behavior
-    Class: Game.ComponentWalkAroundBehavior
 
   # 逃跑
   RunAwayBehavior:
     Inherit: Behavior
-    Class: Game.ComponentRunAwayBehavior
     LowHealthToEscape: 0.33
 
   # 钻沙泥
@@ -124,49 +105,41 @@ Components:
     Inherit: Behavior
     DigInBlockName: ''
     MaxDigInDepth: 0.0
-    Class: Game.ComponentDigInMudBehavior
 
   # 坐骑抗拒
   StubbornSteedBehavior:
     Inherit: Behavior
     StubbornProbability: 0.005
-    Class: Game.ComponentStubbornSteedBehavior
     StubbornEndTime: !double 0
 
   # 嚎叫
   HowlBehavior:
     Inherit: Behavior
     HowlSoundName: ''
-    Class: Game.ComponentHowlBehavior
 
   # 结群
   HerdBehavior:
     Inherit: Behavior
     AutoNearbyCreaturesHelp: false
     HerdName: KaalusGlitch
-    Class: Game.ComponentHerdBehavior
     HerdingRange: 32.0
 
   # 使鸟啄食并随机移动小段距离的行为
   RandomPeckBehavior:
     Inherit: Behavior
-    Class: Game.ComponentRandomPeckBehavior
 
   # 注视
   StareBehavior:
     Inherit: Behavior
     StareRange: 12.0
-    Class: Game.ComponentStareBehavior
 
   # 使鱼浮出水面呼吸的行为
   CetaceanBreatheBehavior:
     Inherit: Behavior
-    Class: Game.ComponentCetaceanBreatheBehavior
 
   # 使生物远离玩家的行为
   MoveAwayBehavior:
     Inherit: Behavior
-    Class: Game.ComponentMoveAwayBehavior
 
   # 拾食
   EatPickableBehavior:
@@ -177,9 +150,7 @@ Components:
       Meat: 0.0
       Bread: 0.0
       Grass: 0.0
-    Class: Game.ComponentEatPickableBehavior
 
   # 使生物随机四处张望的行为
   LookAroundBehavior:
     Inherit: Behavior
-    Class: Game.ComponentLookAroundBehavior

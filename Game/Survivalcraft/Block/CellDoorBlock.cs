@@ -1,4 +1,5 @@
 namespace Game {
+    [BlockId("cell_door")]
     public class CellDoorBlock : DoorBlock {
         public static int Index = 58;
 

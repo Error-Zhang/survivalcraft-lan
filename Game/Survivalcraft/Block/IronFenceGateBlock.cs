@@ -1,5 +1,6 @@
 using Engine;
 namespace Game {
+    [BlockId("iron_fence_gate")]
     public class IronFenceGateBlock : FenceGateBlock {
         public static int Index = 194;
 

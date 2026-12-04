@@ -4,6 +4,7 @@ using GameEntitySystem;
 using TemplatesDatabase;
 
 namespace Game {
+    [SubsystemTemplate("Bodies")]
     public class SubsystemBodies : Subsystem, IUpdateable {
 
         public const float m_areaSize = 8f;

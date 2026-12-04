@@ -2,6 +2,7 @@ using Engine;
 using GameEntitySystem;
 
 namespace Game {
+    [SubsystemTemplate("BlockEntities")]
     public class SubsystemBlockEntities : Subsystem {
         public Dictionary<Point3, ComponentBlockEntity> m_blockEntities = [];
 

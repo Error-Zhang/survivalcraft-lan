@@ -4,6 +4,7 @@ using System;
 using TemplatesDatabase;
 
 namespace Game {
+    [ComponentTemplate("Gui")]
     public class ComponentGui : Component, IUpdateable, IDrawable {
         public class ModalPanelAnimationData {
             public Widget NewWidget;

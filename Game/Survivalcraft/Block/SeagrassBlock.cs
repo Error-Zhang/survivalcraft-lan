@@ -2,6 +2,7 @@ using Engine;
 using Engine.Graphics;
 
 namespace Game {
+    [BlockId("seagrass")]
     public class SeagrassBlock : WaterPlantBlock {
         public new const int Index = 233;
 

@@ -6,6 +6,7 @@ using GameEntitySystem;
 using TemplatesDatabase;
 
 namespace Game {
+    [SubsystemTemplate("Sky")]
     public class SubsystemSky : Subsystem, IDrawable, IUpdateable {
         public struct SkyVertex {
             public Vector3 Position;

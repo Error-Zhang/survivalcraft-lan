@@ -1,6 +1,5 @@
 # 木板
 planks:
-  ClassName: PlanksBlock
 
   Catalog:
     DefaultDisplayName: ''
@@ -120,7 +119,6 @@ planks:
 
 # 圆石
 cobblestone:
-  ClassName: CobblestoneBlock
 
   Appearance:
     Variants:
@@ -164,7 +162,6 @@ cobblestone:
 
 # 石砖
 stone_brick:
-  ClassName: StoneBrickBlock
 
   Appearance:
     Variants:
@@ -216,7 +213,6 @@ stone_brick:
 
 # 红砖墙
 bricks:
-  ClassName: BricksBlock
 
   Appearance:
     Variants:
@@ -268,7 +264,6 @@ bricks:
 
 # 大理石
 marble:
-  ClassName: MarbleBlock
 
   Appearance:
     Variants:
@@ -320,7 +315,6 @@ marble:
 
 # 孔雀石块
 malachite:
-  ClassName: MalachiteBlock
 
   Appearance:
     Texture: malachite_tile
@@ -370,7 +364,6 @@ malachite:
 
 # 钻石块
 diamond:
-  ClassName: DiamondBlock
 
   Appearance:
     Texture: diamond_tile
@@ -424,7 +417,6 @@ diamond:
 
 # 铁块
 iron:
-  ClassName: IronBlock
 
   Appearance:
     Texture: iron_tile
@@ -475,7 +467,6 @@ iron:
 
 # 铜块
 copper:
-  ClassName: CopperBlock
 
   Appearance:
     Texture: copper_tile
@@ -526,7 +517,6 @@ copper:
 
 # 锗块
 semiconductor:
-  ClassName: SemiconductorBlock
 
   Appearance:
     Texture: semiconductor_tile
@@ -575,7 +565,6 @@ semiconductor:
 
 # 玻璃
 glass:
-  ClassName: GlassBlock
 
   Appearance:
     Texture: glass_tile
@@ -621,7 +610,6 @@ glass:
 
 # 玻璃框
 framed_glass:
-  ClassName: FramedGlassBlock
 
   Appearance:
     Texture: framed_glass_tile
@@ -672,7 +660,6 @@ framed_glass:
 
 # 窗户
 window:
-  ClassName: WindowBlock
 
   Appearance:
     Texture: window_tile
@@ -726,7 +713,6 @@ window:
 
 # 泥土楼梯
 dirt_stairs:
-  ClassName: DirtStairsBlock
 
   Appearance:
     Variants:
@@ -782,7 +768,6 @@ dirt_stairs:
 
 # 木楼梯
 wooden_stairs:
-  ClassName: WoodenStairsBlock
 
   Appearance:
     Variants:
@@ -843,7 +828,6 @@ wooden_stairs:
 
 # 石楼梯
 stone_stairs:
-  ClassName: StoneStairsBlock
 
   Appearance:
     Variants:
@@ -898,7 +882,6 @@ stone_stairs:
 
 # 圆石楼梯
 cobblestone_stairs:
-  ClassName: CobblestoneStairsBlock
 
   Appearance:
     Variants:
@@ -953,7 +936,6 @@ cobblestone_stairs:
 
 # 石砖楼梯
 stone_brick_stairs:
-  ClassName: StoneBrickStairsBlock
 
   Appearance:
     Variants:
@@ -1008,7 +990,6 @@ stone_brick_stairs:
 
 # 红砖楼梯
 brick_stairs:
-  ClassName: BrickStairsBlock
 
   Appearance:
     Variants:
@@ -1063,7 +1044,6 @@ brick_stairs:
 
 # 砂岩楼梯
 sandstone_stairs:
-  ClassName: SandstoneStairsBlock
 
   Appearance:
     Variants:
@@ -1118,7 +1098,6 @@ sandstone_stairs:
 
 # 大理石楼梯
 marble_stairs:
-  ClassName: MarbleStairsBlock
 
   Appearance:
     Variants:
@@ -1174,7 +1153,6 @@ marble_stairs:
 
 # 玄武岩楼梯
 basalt_stairs:
-  ClassName: BasaltStairsBlock
 
   Appearance:
     Variants:
@@ -1229,7 +1207,6 @@ basalt_stairs:
 
 # 泥土台阶
 dirt_slab:
-  ClassName: DirtSlabBlock
 
   Appearance:
     Variants:
@@ -1283,7 +1260,6 @@ dirt_slab:
 
 # 木台阶
 wooden_slab:
-  ClassName: WoodenSlabBlock
 
   Appearance:
     Variants:
@@ -1345,7 +1321,6 @@ wooden_slab:
 
 # 石台阶
 stone_slab:
-  ClassName: StoneSlabBlock
 
   Appearance:
     Variants:
@@ -1398,7 +1373,6 @@ stone_slab:
 
 # 圆石台阶
 cobblestone_slab:
-  ClassName: CobblestoneSlabBlock
 
   Appearance:
     Variants:
@@ -1451,7 +1425,6 @@ cobblestone_slab:
 
 # 石砖台阶
 stone_brick_slab:
-  ClassName: StoneBrickSlabBlock
 
   Appearance:
     Variants:
@@ -1504,7 +1477,6 @@ stone_brick_slab:
 
 # 红砖台阶
 brick_slab:
-  ClassName: BrickSlabBlock
 
   Appearance:
     Variants:
@@ -1557,7 +1529,6 @@ brick_slab:
 
 # 砂岩台阶
 sandstone_slab:
-  ClassName: SandstoneSlabBlock
 
   Appearance:
     Variants:
@@ -1610,7 +1581,6 @@ sandstone_slab:
 
 # 大理石台阶
 marble_slab:
-  ClassName: MarbleSlabBlock
 
   Appearance:
     Variants:
@@ -1664,7 +1634,6 @@ marble_slab:
 
 # 玄武岩台阶
 basalt_slab:
-  ClassName: BasaltSlabBlock
 
   Appearance:
     Variants:

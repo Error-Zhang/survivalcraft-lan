@@ -4,6 +4,7 @@ using GameEntitySystem;
 using TemplatesDatabase;
 
 namespace Game {
+    [SubsystemTemplate("BlockBehaviors")]
     public class SubsystemBlockBehaviors : Subsystem {
         public SubsystemBlockBehavior[][] m_blockBehaviorsByContents;
 

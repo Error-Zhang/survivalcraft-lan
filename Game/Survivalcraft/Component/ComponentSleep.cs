@@ -4,6 +4,7 @@ using System;
 using TemplatesDatabase;
 
 namespace Game {
+    [ComponentTemplate("Sleep")]
     public class ComponentSleep : Component, IUpdateable {
         public Dictionary<string, Func<string>> m_conditionsToSleep = [];
 

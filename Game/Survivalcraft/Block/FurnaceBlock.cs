@@ -2,6 +2,7 @@ using Engine;
 using Engine.Graphics;
 
 namespace Game {
+    [BlockId("furnace")]
     public class FurnaceBlock : Block {
         public static int Index = 64;
 

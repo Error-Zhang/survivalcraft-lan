@@ -1,4 +1,5 @@
 namespace Game {
+    [BlockId("random_generator")]
     public class RandomGeneratorBlock : RotateableMountedElectricElementBlock {
         public static int Index = 157;
 

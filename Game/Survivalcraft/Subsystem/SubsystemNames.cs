@@ -1,6 +1,7 @@
 using GameEntitySystem;
 
 namespace Game {
+    [SubsystemTemplate("Names")]
     public class SubsystemNames : Subsystem {
         public Dictionary<string, ComponentName> m_componentsByName = [];
 

@@ -4,6 +4,7 @@ using GameEntitySystem;
 using TemplatesDatabase;
 
 namespace Game {
+    [ComponentTemplate("CraftingTable")]
     public class ComponentCraftingTable : ComponentInventoryBase {
         public int m_craftingGridSize;
 

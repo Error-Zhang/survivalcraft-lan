@@ -1,6 +1,7 @@
 using Engine;
 
 namespace Game {
+    [SubsystemTemplate("LadderBlockBehavior")]
     public class SubsystemLadderBlockBehavior : SubsystemBlockBehavior {
         public override int[] HandledBlocks => [59, 213];
 

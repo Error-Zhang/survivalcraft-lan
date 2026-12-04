@@ -1,4 +1,5 @@
 namespace Game {
+    [BlockId("digital_to_analog_converter")]
     public class DigitalToAnalogConverterBlock : RotateableMountedElectricElementBlock {
         public static int Index = 180;
 

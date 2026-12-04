@@ -2,6 +2,7 @@ using Engine;
 using TemplatesDatabase;
 
 namespace Game {
+    [SubsystemTemplate("HammerBlockBehavior")]
     public class SubsystemHammerBlockBehavior : SubsystemBlockBehavior {
         public SubsystemFurnitureBlockBehavior m_subsystemFurnitureBlockBehavior;
 

@@ -6,6 +6,7 @@ using GameEntitySystem;
 using TemplatesDatabase;
 
 namespace Game {
+    [SubsystemTemplate("Pickables")]
     public class SubsystemPickables : Subsystem, IDrawable, IUpdateable {
 
         public SubsystemAudio m_subsystemAudio;

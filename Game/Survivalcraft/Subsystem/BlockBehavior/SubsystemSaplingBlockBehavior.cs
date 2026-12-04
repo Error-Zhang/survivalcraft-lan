@@ -5,6 +5,7 @@ using Engine.Serialization;
 using TemplatesDatabase;
 
 namespace Game {
+    [SubsystemTemplate("SaplingBlockBehavior")]
     public class SubsystemSaplingBlockBehavior : SubsystemBlockBehavior, IUpdateable {
         public class SaplingData {
             public Point3 Point;

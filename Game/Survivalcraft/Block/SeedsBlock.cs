@@ -2,6 +2,7 @@ using Engine;
 using Engine.Graphics;
 
 namespace Game {
+    [BlockId("seeds")]
     public class SeedsBlock : FlatBlock {
         public enum SeedType {
             TallGrass = 0,

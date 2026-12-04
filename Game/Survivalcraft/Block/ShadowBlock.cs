@@ -2,6 +2,7 @@ using Engine;
 using Engine.Graphics;
 
 namespace Game {
+    [BlockId("shadow")]
     public class ShadowBlock : Block {
         public static int Index = 257;
 

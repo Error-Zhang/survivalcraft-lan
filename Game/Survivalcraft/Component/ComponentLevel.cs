@@ -10,6 +10,7 @@ namespace Game {
         Add
     }
 
+    [ComponentTemplate("Level")]
     public class ComponentLevel : ComponentFactors {
         /// <summary>
         ///     这里的Factor类型从struct改为class，是由于模组在修改Factor的时候，通常是需要修改引用的值。

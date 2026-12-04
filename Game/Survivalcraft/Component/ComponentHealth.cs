@@ -4,6 +4,7 @@ using GameEntitySystem;
 using TemplatesDatabase;
 
 namespace Game {
+    [ComponentTemplate("Health")]
     public class ComponentHealth : Component, IUpdateable {
         public SubsystemTime m_subsystemTime;
         public SubsystemTimeOfDay m_subsystemTimeOfDay;

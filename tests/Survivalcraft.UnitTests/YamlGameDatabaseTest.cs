@@ -19,7 +19,7 @@ public class YamlGameDatabaseTest {
         };
         DatabaseObject root = database.Database.Root;
         Assert.Equal(83, root.GetExplicitNestingChildren(database.EntityTemplateType, true).Count());
-        Assert.Equal(90, root.GetExplicitNestingChildren(database.ComponentTemplateType, true).Count());
+        Assert.Equal(89, root.GetExplicitNestingChildren(database.ComponentTemplateType, true).Count());
         Assert.Equal(115, root.GetExplicitNestingChildren(database.SubsystemTemplateType, true).Count());
         DatabaseObject project = Assert.Single(root.GetExplicitNestingChildren(database.ProjectTemplateType, true));
         Assert.Equal(WorldsManager.WorldProjectTemplateName, project.Name);
@@ -62,22 +62,23 @@ public class YamlGameDatabaseTest {
                   Body:
                     Mass: 350
                   Feed:
-                    Use: ManualFeed
+                    Use: RandomPeckBehavior
                     Enabled: false
               Base:
                 Components:
                   Body: _
-                  Feed: AutoFeed
+                  Feed: RandomFeedBehavior
             """;
         object loader = Activator.CreateInstance(LoaderType);
         AddFile.Invoke(loader, ["components.yml", """
             Components:
-              Component: {}
+              Component:
+                Abstract: true
               Body:
                 Mass: 10.0
-              AutoFeed:
+              RandomFeedBehavior:
                 Enabled: true
-              ManualFeed:
+              RandomPeckBehavior:
                 Enabled: true
             """, "Components"]);
         AddFile.Invoke(loader, ["entities.yml", entities, "Creatures"]);
@@ -92,7 +93,7 @@ public class YamlGameDatabaseTest {
             ValuesDictionary values = database.CreateEntityTemplateValues(variant);
             Assert.Equal(350f, values.GetValue<ValuesDictionary>("Body").GetValue<float>("Mass"));
             ValuesDictionary feed = values.GetValue<ValuesDictionary>("Feed");
-            Assert.Equal("ManualFeed", feed.DatabaseObject.ExplicitInheritanceParent.Name);
+            Assert.Equal("RandomPeckBehavior", feed.DatabaseObject.ExplicitInheritanceParent.Name);
             Assert.False(feed.GetValue<bool>("Enabled"));
             Assert.False(feed.ContainsKey("Use"));
         }
@@ -115,15 +116,25 @@ public class YamlGameDatabaseTest {
         Assert.Contains("MissingComponent", error.InnerException.Message);
     }
 
+    [Fact]
+    public void MissingRequiredSubsystemReportsItsId() {
+        TargetInvocationException error = Assert.Throws<TargetInvocationException>(() => BuildBuiltInDatabase(removedMount: "Players"));
+        Assert.Contains("GameProject: missing subsystem 'Players'", Assert.IsType<InvalidDataException>(error.InnerException).Message);
+    }
+
     static string ResourcesPath => Path.Combine(AppContext.BaseDirectory, "CreatureResources");
 
-    internal static Database BuildBuiltInDatabase() {
+    internal static Database BuildBuiltInDatabase(string removedMount = null) {
         object loader = Activator.CreateInstance(LoaderType);
         foreach ((string directory, string section) in new[] {
             ("Components", "Components"), ("Subsystems", "Subsystems"), ("Projects", "Projects"), ("Entities", "Creatures")
         }) {
             foreach (string path in Directory.GetFiles(Path.Combine(ResourcesPath, directory), "*.yml").Order(StringComparer.Ordinal)) {
-                AddFile.Invoke(loader, [path, File.ReadAllText(path), section]);
+                string content = File.ReadAllText(path);
+                if (section == "Projects" && removedMount != null) {
+                    content = string.Join('\n', content.Split('\n').Where(line => line.Trim() != $"- {removedMount}"));
+                }
+                AddFile.Invoke(loader, [path, content, section]);
             }
         }
         return (Database)Build.Invoke(loader, null);

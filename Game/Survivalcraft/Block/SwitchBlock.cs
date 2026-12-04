@@ -2,6 +2,7 @@ using Engine;
 using Engine.Graphics;
 
 namespace Game {
+    [BlockId("switch")]
     public class SwitchBlock : MountedElectricElementBlock {
         public static int Index = 141;
 

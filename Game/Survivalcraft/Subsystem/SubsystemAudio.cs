@@ -5,6 +5,7 @@ using TemplatesDatabase;
 using Vector3 = Engine.Vector3;
 
 namespace Game {
+    [SubsystemTemplate("Audio")]
     public class SubsystemAudio : Subsystem, IUpdateable {
         public class Congestion {
             public double LastUpdateTime;

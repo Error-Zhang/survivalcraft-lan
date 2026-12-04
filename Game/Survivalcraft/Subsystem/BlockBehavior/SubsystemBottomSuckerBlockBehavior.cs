@@ -2,6 +2,7 @@ using Engine;
 using TemplatesDatabase;
 
 namespace Game {
+    [SubsystemTemplate("BottomSuckerBlockBehavior")]
     public class SubsystemBottomSuckerBlockBehavior : SubsystemInWaterBlockBehavior {
         public override int[] HandledBlocks => [];
 

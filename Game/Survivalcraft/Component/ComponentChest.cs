@@ -2,6 +2,7 @@ using GameEntitySystem;
 using TemplatesDatabase;
 
 namespace Game {
+    [ComponentTemplate("Chest")]
     public class ComponentChest : ComponentInventoryBase {
         ComponentBlockEntity m_componentBlockEntity;
 

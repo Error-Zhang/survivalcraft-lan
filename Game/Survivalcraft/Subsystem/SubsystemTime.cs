@@ -3,6 +3,7 @@ using GameEntitySystem;
 using TemplatesDatabase;
 
 namespace Game {
+    [SubsystemTemplate("Time")]
     public class SubsystemTime : Subsystem {
         public struct DelayedExecutionRequest {
             public double GameTime;

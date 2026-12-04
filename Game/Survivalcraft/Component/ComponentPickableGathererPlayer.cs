@@ -2,6 +2,7 @@ using GameEntitySystem;
 using TemplatesDatabase;
 
 namespace Game {
+    [ComponentTemplate("PickableGathererPlayer")]
     public class ComponentPickableGathererPlayer : ComponentPickableGatherer, IUpdateable {
         public ComponentPlayer m_componentPlayer;
 

@@ -3,6 +3,7 @@ using GameEntitySystem;
 using TemplatesDatabase;
 
 namespace Game {
+    [SubsystemTemplate("SaddleBlockBehavior")]
     public class SubsystemSaddleBlockBehavior : SubsystemBlockBehavior {
         public SubsystemAudio m_subsystemAudio;
 

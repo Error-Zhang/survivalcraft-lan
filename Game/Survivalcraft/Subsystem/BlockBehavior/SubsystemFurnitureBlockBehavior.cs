@@ -6,6 +6,7 @@ using Engine.Serialization;
 using TemplatesDatabase;
 
 namespace Game {
+    [SubsystemTemplate("FurnitureBlockBehavior")]
     public class SubsystemFurnitureBlockBehavior : SubsystemBlockBehavior {
         public const int MaxFurnitureSetNameLength = 64;
 

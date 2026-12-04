@@ -2,6 +2,7 @@ using Engine;
 using TemplatesDatabase;
 
 namespace Game {
+    [SubsystemTemplate("MagmaBlockBehavior")]
     public class SubsystemMagmaBlockBehavior : SubsystemFluidBlockBehavior, IUpdateable {
         public Random m_random = new();
 

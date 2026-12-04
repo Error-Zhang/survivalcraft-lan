@@ -4,6 +4,7 @@ using GameEntitySystem;
 using TemplatesDatabase;
 
 namespace Game {
+    [ComponentTemplate("BirdModel")]
     public class ComponentBirdModel : ComponentCreatureModel {
         public bool m_hasWings;
 

@@ -1,7 +1,6 @@
 Components:
   # 产奶
   Udder:
-    Class: Game.ComponentUdder
     MilkRegenerationTime: 300.0
     LastMilkingTime: !double -1
 
@@ -11,7 +10,6 @@ Components:
     Stamina: 1.0
     Wetness: 0.0
     Food: 1.0
-    Class: Game.ComponentVitalStats
     Sleep: 1.0
     Temperature: 12.0
 
@@ -23,7 +21,6 @@ Components:
     DisplayName: '[DisplayName:99]'
     ConstantSpawn: false
     KillVerbs: killed
-    Class: Game.ComponentCreature
 
   # 生物音效
   CreatureSounds:
@@ -37,7 +34,6 @@ Components:
     RareIdleSoundMinDistance: 2.5
     PukeSoundMinDistance: 4.0
     SneezeSound: ''
-    Class: Game.ComponentCreatureSounds
     MoanSoundMinDistance: 4.0
     SneezeSoundMinDistance: 4.0
     RareIdleSound: ''
@@ -50,7 +46,6 @@ Components:
   # 生成与消失
   Spawn:
     AutoDespawn: true
-    Class: Game.ComponentSpawn
     DespawnTime: !double -1
     SpawnTime: !double -1
 
@@ -58,30 +53,25 @@ Components:
   Loot:
     LootOnFire: {}
     Loot: {}
-    Class: Game.ComponentLoot
     LootDropped: false
 
   # 变形
   Shapeshifter:
     NightEntityTemplateName: ''
-    Class: Game.ComponentShapeshifter
     DayEntityTemplateName: ''
     Probability: 0.0
 
   # 着火
   OnFire:
-    Class: Game.ComponentOnFire
     FireDuration: 0.0
 
   # 生病
   Sickness:
     SicknessDuration: 0.0
-    Class: Game.ComponentSickness
 
   # 流感
   Flu:
     FluDuration: 0.0
-    Class: Game.ComponentFlu
     FluOnset: 0.0
 
   # 生命值
@@ -89,7 +79,6 @@ Components:
     Health: 1.0
     DeathTime: !double -1
     AttackResilience: 10.0
-    Class: Game.ComponentHealth
     FallResilience: 7.5
     CorpseDuration: 8.0
     Air: 1.0

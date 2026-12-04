@@ -19,7 +19,6 @@ public class WorldBlockIdentityTest : IDisposable {
         ReplaceField(typeof(BlocksManager), nameof(BlocksManager.m_blocks), new Block[1024]);
         ReplaceField(typeof(BlocksManager), nameof(BlocksManager.m_fluidBlocks), new FluidBlock[1024]);
         ReplaceField(typeof(BlocksManager), nameof(BlocksManager.BlockNameToIndex), new Dictionary<string, int>());
-        ReplaceField(typeof(BlocksManager), nameof(BlocksManager.BlockIdToClassName), new Dictionary<string, string>());
         ReplaceField(typeof(BlocksManager), nameof(BlocksManager.BlockTypeToIndex), new Dictionary<Type, int>());
         ReplaceField(typeof(BlocksManager), nameof(BlocksManager.BlockTypeToOriginalIndex), new Dictionary<Type, int>());
         ReplaceField(typeof(BlocksManager), nameof(BlocksManager.BlocksAllocateData), new List<BlockAllocateData>());

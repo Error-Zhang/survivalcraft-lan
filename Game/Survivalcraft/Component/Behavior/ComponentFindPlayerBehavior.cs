@@ -3,6 +3,7 @@ using GameEntitySystem;
 using TemplatesDatabase;
 
 namespace Game {
+    [ComponentTemplate("FindPlayerBehavior")]
     public class ComponentFindPlayerBehavior : ComponentBehavior, IUpdateable {
         public SubsystemGameInfo m_subsystemGameInfo;
 

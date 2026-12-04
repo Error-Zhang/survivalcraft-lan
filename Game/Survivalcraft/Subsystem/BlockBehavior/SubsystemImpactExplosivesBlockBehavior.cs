@@ -1,6 +1,7 @@
 using TemplatesDatabase;
 
 namespace Game {
+    [SubsystemTemplate("ImpactExplosivesBlockBehavior")]
     public class SubsystemImpactExplosivesBlockBehavior : SubsystemBlockBehavior {
         public SubsystemExplosions m_subsystemExplosions;
 

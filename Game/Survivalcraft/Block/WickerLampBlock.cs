@@ -1,4 +1,5 @@
 namespace Game {
+    [BlockId("wicker_lamp")]
     public class WickerLampBlock : AlphaTestCubeBlock {
         public static int Index = 17;
 

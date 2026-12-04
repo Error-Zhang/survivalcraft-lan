@@ -1,4 +1,5 @@
 namespace Game {
+    [BlockId("dirt_stairs")]
     public class DirtStairsBlock : StairsBlock {
         public const int Index = 260;
 

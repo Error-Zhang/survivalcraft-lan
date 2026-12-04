@@ -21,6 +21,7 @@ namespace Game {
         GroundDrag = 8,
     }
 
+    [ComponentTemplate("Body")]
     public class ComponentBody : ComponentFrame, IUpdateable {
         public struct CollisionBox {
             public CollisionBox() { }

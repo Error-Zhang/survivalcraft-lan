@@ -3,6 +3,7 @@ using GameEntitySystem;
 using TemplatesDatabase;
 
 namespace Game {
+    [SubsystemTemplate("CreatureSpawn")]
     public class SubsystemCreatureSpawn : Subsystem, IUpdateable {
         public class CreatureType {
             public string Name;

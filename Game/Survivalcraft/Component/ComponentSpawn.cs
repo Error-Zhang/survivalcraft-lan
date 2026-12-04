@@ -2,6 +2,7 @@ using GameEntitySystem;
 using TemplatesDatabase;
 
 namespace Game {
+    [ComponentTemplate("Spawn")]
     public class ComponentSpawn : Component, IUpdateable {
         public SubsystemGameInfo m_subsystemGameInfo;
 

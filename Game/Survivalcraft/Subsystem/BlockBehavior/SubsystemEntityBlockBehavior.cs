@@ -3,6 +3,7 @@ using GameEntitySystem;
 using TemplatesDatabase;
 
 namespace Game {
+    [SubsystemTemplate("EntityBlockBehavior")]
     public class SubsystemEntityBlockBehavior : SubsystemBlockBehavior {
         public SubsystemTerrain m_subsystemTerrain;
 

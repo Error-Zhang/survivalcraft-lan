@@ -5,6 +5,7 @@ using GameEntitySystem;
 using TemplatesDatabase;
 
 namespace Game {
+    [SubsystemTemplate("ModelsRenderer")]
     public class SubsystemModelsRenderer : Subsystem, IDrawable {
         public class ModelData : IComparable<ModelData> {
             public ComponentModel ComponentModel;

@@ -3,6 +3,7 @@ using GameEntitySystem;
 using TemplatesDatabase;
 
 namespace Game {
+    [ComponentTemplate("FurnitureInventory")]
     public class ComponentFurnitureInventory : Component, IInventory {
         public SubsystemFurnitureBlockBehavior m_subsystemFurnitureBlockBehavior;
 

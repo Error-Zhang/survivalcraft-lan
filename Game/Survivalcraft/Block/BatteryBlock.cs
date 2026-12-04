@@ -2,6 +2,7 @@ using Engine;
 using Engine.Graphics;
 
 namespace Game {
+    [BlockId("battery")]
     public class BatteryBlock : Block, IElectricElementBlock {
         public static int Index = 138;
 

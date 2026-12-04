@@ -2,6 +2,7 @@ using Engine;
 using Engine.Graphics;
 
 namespace Game {
+    [BlockId("flour")]
     public class FlourBlock : FlatBlock {
         public static int Index = 175;
 

@@ -5,6 +5,7 @@ using System;
 using TemplatesDatabase;
 
 namespace Game {
+    [ComponentTemplate("Damage")]
     public class ComponentDamage : Component, IUpdateable {
         public SubsystemTerrain m_subsystemTerrain;
 

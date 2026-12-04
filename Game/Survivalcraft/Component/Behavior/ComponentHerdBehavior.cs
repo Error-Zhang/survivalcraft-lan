@@ -3,6 +3,7 @@ using GameEntitySystem;
 using TemplatesDatabase;
 
 namespace Game {
+    [ComponentTemplate("HerdBehavior")]
     public class ComponentHerdBehavior : ComponentBehavior, IUpdateable {
         public SubsystemCreatureSpawn m_subsystemCreatureSpawn;
 

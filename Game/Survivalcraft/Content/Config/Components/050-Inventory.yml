@@ -3,18 +3,17 @@ Components:
   Chest:
     Inherit: InventoryBase
     SlotsCount: 16
-    Class: Game.ComponentChest
 
   # 创造物品栏
   CreativeInventory:
     ActiveSlotIndex: 0
     CategoryIndex: 0
-    Class: Game.ComponentCreativeInventory
     OpenSlotsCount: 26
     PageIndex: 0
 
   # 物品栏基础
   InventoryBase:
+    Abstract: true
     Slots: {}
     SlotsCount: 0
 
@@ -27,24 +26,20 @@ Components:
       Head: ''
     ShowClothedTexture: true
     DrawClothedTexture: true
-    Class: Game.ComponentClothing
 
   # 家具物品栏
   FurnitureInventory:
     FurnitureSet: ''
-    Class: Game.ComponentFurnitureInventory
 
   # 熔炉
   Furnace:
     Inherit: InventoryBase
     FireTimeRemaining: 0.0
     HeatLevel: 0.0
-    Class: Game.ComponentFurnace
 
   # 物品栏
   Inventory:
     Inherit: InventoryBase
-    Class: Game.ComponentInventory
     SlotsCount: 26
     ActiveSlotIndex: 0
 
@@ -52,4 +47,3 @@ Components:
   Dispenser:
     Inherit: InventoryBase
     SlotsCount: 8
-    Class: Game.ComponentDispenser

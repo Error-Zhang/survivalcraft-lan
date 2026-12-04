@@ -75,6 +75,7 @@ namespace Game {
         }
 
         public static void FinishLoad() {
+            m_display?.ValidateReferences(m_resources.ContainsKey);
             foreach (string name in m_resources.Keys.ToArray()) {
                 ResolveResource(name, []);
             }
