@@ -1,28 +1,22 @@
+using System.Globalization;
 using GameEntitySystem;
 using TemplatesDatabase;
 using static Game.BlocksManager;
 
 namespace Game {
     public class SubsystemBlocksManager : Subsystem {
-        //以ClassName, BlockContent的形式存储和读取方块信息
+        internal const string BlockIdsKey = "BlockIds";
 
-        /*流程：
-         * 在加载世界时Load调用（需要将这个调整为高优先级加载）
-         * BlocksManager加载原版和所有mod的静态ID方块
-         * 调用SubsystemBlocksManager.CallAllocate()调用分配动态ID方块
-         * BlocksManager加载项目声明的动态ID方块
-         * BlocksManager加载剩下的动态ID方块
-         * PostProcess进行后处理
-         */
-
-        //BlocksManager存储的是类名Name，SubsystemBlockManager存储的也是类名
-        public Dictionary<string, int> DynamicBlockNameToIndex = new();
-
+        public Dictionary<string, int> DynamicBlockNameToIndex = new(StringComparer.Ordinal);
         public ValuesDictionary m_savedValuesDictionary;
+
+        internal Dictionary<int, string> SavedBlockIds { get; private set; }
+        private readonly Dictionary<int, string> m_blockIds = [];
 
         public override void Initialize(Project project, ValuesDictionary valuesDictionary) {
             base.Initialize(project, valuesDictionary);
             DynamicBlockNameToIndex.Clear();
+            SavedBlockIds = null;
             m_savedValuesDictionary = valuesDictionary;
             InitializeBlocks(this);
             PostProcessBlocksLoad();
@@ -30,33 +24,64 @@ namespace Game {
         }
 
         public virtual void CallAllocate() {
-            //int tick1 = Environment.TickCount;
-            for (int i = SurvivalCraftBlockCount + 1; i < 1024; i++) {
-                string blockName = m_savedValuesDictionary.GetValue(i.ToString(), string.Empty);
-                if (!string.IsNullOrEmpty(blockName)) {
-                    DynamicBlockNameToIndex[blockName] = i;
-                }
-                /*
-                if (!String.IsNullOrEmpty(fullName))
-                {
-                    foreach(var blockAllocateData in BlocksAllocateData)
-                    {
-                        if(blockAllocateData.Block.GetType().FullName == fullName)
-                        {
-                            DynamicBlockNameToIndex[blockAllocateData.Block.GetType().FullName] = i;
-                            Log.Information("加载方块：" + fullName + ", Index = " + i);
-                            break;
-                        }
-                    }
-                }*/
+            if (m_savedValuesDictionary.TryGetValue(BlockIdsKey, out object savedIds)) {
+                SavedBlockIds = ReadBlockIds(savedIds);
+                return;
             }
-            //int tick2 = Environment.TickCount;
-            //Engine.Log.Information("加载项目方块系统耗时" + (tick2 - tick1).ToString() + "ms");
+            foreach ((string key, object value) in m_savedValuesDictionary) {
+                if (!int.TryParse(key, NumberStyles.None, CultureInfo.InvariantCulture, out int index)) {
+                    continue;
+                }
+                if (value is string { Length: 0 }) {
+                    continue;
+                }
+                if (index <= SurvivalCraftBlockCount || index > Terrain.ContentsMask
+                    || value is not string className || string.IsNullOrWhiteSpace(className)
+                    || !DynamicBlockNameToIndex.TryAdd(className, index)) {
+                    throw new InvalidDataException($"Invalid legacy block mapping at '{key}'.");
+                }
+            }
+        }
+
+        private static Dictionary<int, string> ReadBlockIds(object value) {
+            if (value is not ValuesDictionary saved || saved.Count == 0) {
+                throw new InvalidDataException("The world block ID table is empty or invalid.");
+            }
+            Dictionary<int, string> ids = [];
+            HashSet<string> seen = new(StringComparer.Ordinal);
+            foreach ((string key, object entry) in saved) {
+                if (!int.TryParse(key, NumberStyles.None, CultureInfo.InvariantCulture, out int index)
+                    || index > Terrain.ContentsMask || entry is not string id || string.IsNullOrWhiteSpace(id)
+                    || !seen.Add(id) || !ids.TryAdd(index, id)) {
+                    throw new InvalidDataException($"Invalid world block mapping at '{key}'.");
+                }
+            }
+            return ids;
+        }
+
+        internal void CaptureBlockIds(BlockAllocateData[] assignments) {
+            DynamicBlockNameToIndex.Clear();
+            m_blockIds.Clear();
+            for (int index = 0; index < assignments.Length; index++) {
+                if (assignments[index] is BlockAllocateData entry) {
+                    m_blockIds.Add(index, entry.ResourceId);
+                    if (index > SurvivalCraftBlockCount) {
+                        DynamicBlockNameToIndex.Add(entry.Block.GetType().Name, index);
+                    }
+                }
+            }
         }
 
         public override void Save(ValuesDictionary valuesDictionary) {
-            foreach (KeyValuePair<string, int> item in DynamicBlockNameToIndex) {
-                valuesDictionary.SetValue(item.Value.ToString(), item.Key);
+            ValuesDictionary ids = new();
+            foreach ((int index, string id) in m_blockIds) {
+                ids.SetValue(index.ToString(CultureInfo.InvariantCulture), id);
+            }
+            if (ids.Count > 0) {
+                valuesDictionary.SetValue(BlockIdsKey, ids);
+            }
+            foreach ((string name, int index) in DynamicBlockNameToIndex) {
+                valuesDictionary.SetValue(index.ToString(CultureInfo.InvariantCulture), name);
             }
         }
     }

@@ -296,12 +296,7 @@ namespace Game {
                     }
                 }
             }
-            for (int i = 0; i < m_blocks.Length; i++) {
-                m_blocks[i] = null;
-            }
-            BlockNameToIndex.Clear();
-            BlockTypeToIndex.Clear();
-            BlocksAllocateData.Clear();
+            List<BlockAllocateData> definitions = [];
             foreach (ModEntity entity in ModsManager.ModList) {
                 for (int i = 0; i < entity.BlockTypes.Count; i++) {
                     Type type = entity.BlockTypes[i];
@@ -341,16 +336,16 @@ namespace Game {
                         bool staticBlockIndexBefore = false;
                         //对重名方块进行移除。复杂度n^2，如果严重影响性能可以考虑使用字典。
                         BlockAllocateData blockAllocateDataToRemove =
-                            BlocksAllocateData.FirstOrDefault(b => b.Block.GetType().Name == block.GetType().Name);
+                            definitions.FirstOrDefault(b => b.Block.GetType().Name == block.GetType().Name);
                         if (blockAllocateDataToRemove != null) {
                             if (block.ResourceId != null || blockAllocateDataToRemove.Block.ResourceId != null) {
                                 throw new InvalidDataException($"Multiple block classes use the name '{type.Name}'.");
                             }
-                            BlocksAllocateData.Remove(blockAllocateDataToRemove);
+                            definitions.Remove(blockAllocateDataToRemove);
                             staticBlockIndexBefore = blockAllocateDataToRemove.StaticBlockIndex;
                             //Log.Information("Block覆盖：" + blockAllocateDataToRemove.Block.GetType().AssemblyQualifiedName + " => " + block.GetType().AssemblyQualifiedName);
                         }
-                        BlocksAllocateData.Add(
+                        definitions.Add(
                             new BlockAllocateData {
                                 Block = block,
                                 ResourceId = resourceId,
@@ -371,98 +366,120 @@ namespace Game {
                 }
             }
             Dictionary<string, BlockAllocateData> identities = new(StringComparer.Ordinal);
-            foreach (BlockAllocateData entry in BlocksAllocateData) {
+            foreach (BlockAllocateData entry in definitions) {
                 if (!identities.TryAdd(entry.ResourceId, entry)) {
                     throw new InvalidDataException($"Duplicate block resource ID '{entry.ResourceId}' in '{identities[entry.ResourceId].PackageName}' and '{entry.PackageName}'.");
                 }
             }
-            //分配静态ID方块
-            if (LoadBlocksStaticly) {
-                Log.Information("[BlocksManager]Blocks Loaded Statically");
-            }
-            for (int i = 0; i < BlocksAllocateData.Count; i++) {
-                try {
-                    BlockAllocateData allocateData = BlocksAllocateData[i];
-                    if (allocateData.Block.BlockIndex >= 0) {
-                        BlockTypeToOriginalIndex.TryGetValue(allocateData.Block.GetType(), out int originalIndex);
-                        if (originalIndex == 0) {
-                            originalIndex = allocateData.Block.BlockIndex;
-                        }
-                        if (allocateData.StaticBlockIndex) {
-                            if (m_blocks[originalIndex] != null
-                                && !ReferenceEquals(m_blocks[originalIndex], allocateData.Block)) {
-                                Log.Warning(
-                                    $"[BlocksManager] Static block ID {originalIndex} is already occupied by "
-                                    + $"{m_blocks[originalIndex].GetType().Name}; "
-                                    + $"{allocateData.Block.GetType().Name} will use a dynamic ID."
-                                );
-                            }
-                            else {
-                                AllocateBlock(allocateData, originalIndex);
-                            }
-                        }
-                        else if (LoadBlocksStaticly && originalIndex >= 0) //负ID方块不进行分配
-                        {
-                            AllocateBlock(allocateData, originalIndex);
-                            if (subsystemBlocksManager != null) {
-                                subsystemBlocksManager.DynamicBlockNameToIndex[m_blocks[allocateData.Block.BlockIndex].GetType().Name] =
-                                    originalIndex;
-                            }
-                        }
-                    }
-                }
-                catch (Exception ex) {
-                    Log.Error(ex);
-                }
-            }
-            //进行排序
-            BlocksAllocateData.Sort(BlockAllocateDataComparer.Instance);
-            //调用SubsystemBlocksManager，加载Project对于<动态Mod方块-方块ID>的匹配信息。
-            if (subsystemBlocksManager != null) {
-                subsystemBlocksManager.CallAllocate();
-                //分配在SubsystemBlocksManager声明的动态方块
-                for (int i = 0; i < BlocksAllocateData.Count; i++) {
-                    BlockAllocateData allocateData = BlocksAllocateData[i];
-                    if (!allocateData.Allocated) {
-                        bool containsKey = subsystemBlocksManager.DynamicBlockNameToIndex.TryGetValue(
-                            allocateData.Block.GetType().Name,
-                            out int blockValue
-                        );
-                        if (containsKey) {
-                            AllocateBlock(allocateData, blockValue);
-                        }
-                    }
-                }
-            }
-            //分配剩余动态ID方块
-            int allocateDataIndex = 0;
-            for (int num = SurvivalCraftBlockCount + 1; allocateDataIndex < BlocksAllocateData.Count; num++) {
-                if (num == 1024) {
-                    throw new Exception("Too many blocks! Please reduce the mods count.");
-                }
-                if (m_blocks[num] == null) {
-                    try {
-                        while (allocateDataIndex < BlocksAllocateData.Count
-                            && BlocksAllocateData[allocateDataIndex].Allocated) {
-                            allocateDataIndex++;
-                        }
-                        if (allocateDataIndex == BlocksAllocateData.Count) {
-                            break;
-                        }
-                        AllocateBlock(BlocksAllocateData[allocateDataIndex], num);
-                        if (subsystemBlocksManager != null) {
-                            subsystemBlocksManager.DynamicBlockNameToIndex[m_blocks[num].GetType().Name] = num;
-                        }
-                    }
-                    catch {
-                        // ignored
-                    }
+            subsystemBlocksManager?.CallAllocate();
+            BlockAllocateData[] assignments = PlanBlockAllocation(definitions, identities, subsystemBlocksManager);
+            Array.Clear(m_blocks);
+            Array.Clear(m_fluidBlocks);
+            BlockNameToIndex.Clear();
+            BlockTypeToIndex.Clear();
+            BlocksAllocateData.Clear();
+            BlocksAllocateData.AddRange(definitions);
+            for (int index = 0; index < assignments.Length; index++) {
+                if (assignments[index] is BlockAllocateData entry) {
+                    AllocateBlock(entry, index);
                 }
             }
             PublishBlockIds();
-            //对未分配方块进行空置操作
-            for (int num = 0; num < m_blocks.Length; num++) {
-                m_blocks[num] ??= Blocks[0];
+            subsystemBlocksManager?.CaptureBlockIds(assignments);
+            for (int index = 0; index < m_blocks.Length; index++) {
+                m_blocks[index] ??= m_blocks[0];
+            }
+        }
+
+        private static BlockAllocateData[] PlanBlockAllocation(List<BlockAllocateData> definitions,
+            Dictionary<string, BlockAllocateData> identities, SubsystemBlocksManager world) {
+            BlockAllocateData[] assignments = new BlockAllocateData[Terrain.ContentsMask + 1];
+            if (world?.SavedBlockIds is { } saved) {
+                Dictionary<string, BlockAllocateData> previousIds = new(StringComparer.Ordinal);
+                foreach (BlockAllocateData entry in definitions) {
+                    foreach (string name in entry.Block.LegacyClassNames.Prepend(entry.Block.GetType().Name)) {
+                        AddAlias(previousIds, $"legacy:{entry.PackageName}/{name}", entry);
+                    }
+                }
+                foreach ((int index, string resourceId) in saved) {
+                    if (!identities.TryGetValue(resourceId, out BlockAllocateData entry)
+                        && !previousIds.TryGetValue(resourceId, out entry)) {
+                        throw new InvalidDataException($"World block index {index} requires missing resource ID '{resourceId}'.");
+                    }
+                    Reserve(entry, index);
+                }
+            }
+            else if (world != null) {
+                Dictionary<string, BlockAllocateData> oldNames = new(StringComparer.Ordinal);
+                foreach (BlockAllocateData entry in definitions) {
+                    Type type = entry.Block.GetType();
+                    AddAlias(oldNames, type.Name, entry);
+                    AddAlias(oldNames, type.FullName, entry);
+                    foreach (string name in entry.Block.LegacyClassNames) {
+                        AddAlias(oldNames, name, entry);
+                    }
+                }
+                foreach ((string oldName, int index) in world.DynamicBlockNameToIndex) {
+                    if (!oldNames.TryGetValue(oldName, out BlockAllocateData entry)) {
+                        throw new InvalidDataException($"World block index {index} requires missing legacy class '{oldName}'.");
+                    }
+                    Reserve(entry, index);
+                }
+            }
+
+            foreach (BlockAllocateData entry in definitions) {
+                int index = entry.Block.BlockIndex;
+                if (entry.Allocated || index < 0 || (!entry.StaticBlockIndex && !LoadBlocksStaticly)) {
+                    continue;
+                }
+                if (index >= assignments.Length) {
+                    throw new InvalidDataException($"Block '{entry.ResourceId}' declares index {index} outside the terrain format.");
+                }
+                if (assignments[index] != null) {
+                    Log.Warning($"Block index {index} is occupied by '{assignments[index].ResourceId}'. '{entry.ResourceId}' will get a dynamic index.");
+                    continue;
+                }
+                Reserve(entry, index);
+            }
+
+            definitions.Sort(BlockAllocateDataComparer.Instance);
+            int freeIndex = SurvivalCraftBlockCount + 1;
+            foreach (BlockAllocateData entry in definitions) {
+                if (entry.Allocated) {
+                    continue;
+                }
+                while (freeIndex < assignments.Length && assignments[freeIndex] != null) {
+                    freeIndex++;
+                }
+                if (freeIndex == assignments.Length) {
+                    throw new InvalidDataException($"No block index is available for '{entry.ResourceId}'.");
+                }
+                Reserve(entry, freeIndex);
+            }
+            return assignments;
+
+            void Reserve(BlockAllocateData entry, int index) {
+                if ((uint)index >= assignments.Length || (index == 0 && entry.Block is not AirBlock)) {
+                    throw new InvalidDataException($"Invalid index {index} for block '{entry.ResourceId}'.");
+                }
+                if (entry.Allocated) {
+                    throw new InvalidDataException($"Block '{entry.ResourceId}' has more than one saved index.");
+                }
+                if (assignments[index] != null) {
+                    throw new InvalidDataException($"Block index {index} is shared by '{assignments[index].ResourceId}' and '{entry.ResourceId}'.");
+                }
+                entry.Index = index;
+                entry.Allocated = true;
+                assignments[index] = entry;
+            }
+        }
+
+        private static void AddAlias(Dictionary<string, BlockAllocateData> aliases, string name, BlockAllocateData entry) {
+            if (string.IsNullOrWhiteSpace(name)) {
+                throw new InvalidDataException($"Block '{entry.ResourceId}' has an empty class alias.");
+            }
+            if (!aliases.TryAdd(name, entry) && !ReferenceEquals(aliases[name], entry)) {
+                throw new InvalidDataException($"Block class alias '{name}' is shared by '{aliases[name].ResourceId}' and '{entry.ResourceId}'.");
             }
         }
 
