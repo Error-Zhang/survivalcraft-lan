@@ -54,6 +54,8 @@ namespace Game {
 
 
         public Func<int, bool> IsClientOnline;
+        private PlayerStartLoadouts m_startLoadouts;
+        internal PlayerStartLoadouts StartLoadouts => m_startLoadouts ??= PlayerStartLoadouts.Load();
 
         public ComponentPlayer MainPlayer => MainPlayerData?.ComponentPlayer;
 

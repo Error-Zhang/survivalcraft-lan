@@ -573,12 +573,16 @@ namespace Game {
         }
 
         public virtual void SpawnPlayer(Vector3 position, SpawnMode spawnMode) {
+            bool respawn = spawnMode == SpawnMode.Respawn;
+            PlayerStartLoadouts loadouts = SubsystemPlayers.StartLoadouts;
+            ValuesDictionary clothes = loadouts.CreateClothes(PlayerClass, CharacterSkinName, respawn);
+            ValuesDictionary inventory = loadouts.CreateInventory(m_subsystemGameInfo.WorldSettings.GameMode, respawn);
             if (LastDeadPlayer != null) {
                 m_project.RemoveEntity(LastDeadPlayer, false);
             }
             m_playerDeathTick = null;
             ComponentMount componentMount = null;
-            if (spawnMode != SpawnMode.Respawn
+            if (!respawn
                 && CheckIsPointInWater(Terrain.ToCell(position))) {
                 Entity entity = DatabaseManager.CreateEntity(m_project, "Boat", true);
                 entity.FindComponent<ComponentBody>(true).Position = position;
@@ -587,83 +591,11 @@ namespace Game {
                 m_project.AddEntity(entity);
                 position.Y += entity.FindComponent<ComponentBody>(true).BoxSize.Y;
             }
-            string value = "";
-            string value2 = "";
-            string value3 = "";
-            string value4 = "";
-            int value5 = 0;
-            if (spawnMode != SpawnMode.Respawn) {
-                if (PlayerClass == PlayerClass.Female) {
-                    if (CharacterSkinsManager.IsBuiltIn(CharacterSkinName)
-                        && CharacterSkinName.Contains("2")) {
-                        value = "";
-                        value2 = MakeClothingValue(37, 2);
-                        value3 = MakeClothingValue(16, 14);
-                        value4 = $"{MakeClothingValue(26, 6)};{MakeClothingValue(27, 0)}";
-                    }
-                    else if (CharacterSkinsManager.IsBuiltIn(CharacterSkinName)
-                        && CharacterSkinName.Contains("3")) {
-                        value = MakeClothingValue(31, 0);
-                        value2 = $"{MakeClothingValue(13, 7)};{MakeClothingValue(5, 0)}";
-                        value3 = MakeClothingValue(17, 15);
-                        value4 = MakeClothingValue(29, 0);
-                    }
-                    else if (CharacterSkinsManager.IsBuiltIn(CharacterSkinName)
-                        && CharacterSkinName.Contains("4")) {
-                        value = MakeClothingValue(30, 7);
-                        value2 = MakeClothingValue(14, 6);
-                        value3 = MakeClothingValue(25, 7);
-                        value4 = $"{MakeClothingValue(26, 6)};{MakeClothingValue(8, 0)}";
-                    }
-                    else {
-                        value = MakeClothingValue(30, 12);
-                        value2 = $"{MakeClothingValue(37, 3)};{MakeClothingValue(1, 3)}";
-                        value3 = MakeClothingValue(0, 12);
-                        value4 = $"{MakeClothingValue(26, 6)};{MakeClothingValue(29, 0)}";
-                    }
-                }
-                else if (CharacterSkinsManager.IsBuiltIn(CharacterSkinName)
-                    && CharacterSkinName.Contains("2")) {
-                    value = "";
-                    value2 = $"{MakeClothingValue(13, 0)};{MakeClothingValue(5, 0)}";
-                    value3 = MakeClothingValue(25, 8);
-                    value4 = $"{MakeClothingValue(26, 6)};{MakeClothingValue(29, 0)}";
-                }
-                else if (CharacterSkinsManager.IsBuiltIn(CharacterSkinName)
-                    && CharacterSkinName.Contains("3")) {
-                    value = MakeClothingValue(32, 0);
-                    value2 = MakeClothingValue(37, 5);
-                    value3 = MakeClothingValue(0, 15);
-                    value4 = $"{MakeClothingValue(26, 6)};{MakeClothingValue(8, 0)}";
-                }
-                else if (CharacterSkinsManager.IsBuiltIn(CharacterSkinName)
-                    && CharacterSkinName.Contains("4")) {
-                    value = MakeClothingValue(31, 0);
-                    value2 = MakeClothingValue(15, 14);
-                    value3 = MakeClothingValue(0, 0);
-                    value4 = $"{MakeClothingValue(26, 6)};{MakeClothingValue(8, 0)}";
-                }
-                else {
-                    value = MakeClothingValue(32, 0);
-                    value2 = $"{MakeClothingValue(37, 0)};{MakeClothingValue(1, 9)}";
-                    value3 = MakeClothingValue(0, 12);
-                    value4 = $"{MakeClothingValue(26, 6)};{MakeClothingValue(29, 0)}";
-                }
-                value5 = m_subsystemGameInfo.WorldSettings.GameMode <= GameMode.Survival ? 1 : 0;
-            }
             ValuesDictionary overrides = new() {
-                { "Player",new ValuesDictionary { { "PlayerIndex", PlayerIndex } } },
-                { "Intro", new ValuesDictionary { { "PlayIntro", spawnMode == SpawnMode.InitialIntro } } }, {
-                    "Clothing",
-                    new ValuesDictionary {
-                        { "Clothes", new ValuesDictionary { { "Feet", value4 }, { "Legs", value3 }, { "Torso", value2 }, { "Head", value } } }
-                    }
-                }, {
-                    "Inventory",
-                    new ValuesDictionary {
-                        { "Slots", new ValuesDictionary { { "Slot1", new ValuesDictionary { { "Contents", 162 }, { "Count", value5 } } } } }
-                    }
-                }
+                { "Player", new ValuesDictionary { { "PlayerIndex", PlayerIndex } } },
+                { "Intro", new ValuesDictionary { { "PlayIntro", spawnMode == SpawnMode.InitialIntro } } },
+                { "Clothing", new ValuesDictionary { { "Clothes", clothes } } },
+                { "Inventory", new ValuesDictionary { { "Slots", inventory } } }
             };
             Vector2 v = ComponentIntro.FindOceanDirection(m_subsystemTerrain.TerrainContentsGenerator, position.XZ);
             string entityTemplateName = PlayerClass == PlayerClass.Male ? "MalePlayer" : "FemalePlayer";
