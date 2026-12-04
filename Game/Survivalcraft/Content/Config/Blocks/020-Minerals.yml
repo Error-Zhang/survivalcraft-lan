@@ -434,7 +434,7 @@ coal_chunk:
   Appearance:
     PartTextures:
       Body: coal_tile
-    Texture: placeholder_tile_227
+    Texture: placeholder_tile
     DefaultIconViewOffset: [0, 0, 1]
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
@@ -493,7 +493,7 @@ malachite_chunk:
   Appearance:
     PartTextures:
       Body: malachite_tile
-    Texture: placeholder_tile_226
+    Texture: placeholder_tile
     DefaultIconViewOffset: [0, 0, 1]
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
@@ -542,7 +542,7 @@ iron_ore_chunk:
   Appearance:
     PartTextures:
       Body: iron_ladder_tile
-    Texture: placeholder_tile_228
+    Texture: placeholder_tile
     DefaultIconViewOffset: [0, 0, 1]
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
@@ -630,7 +630,7 @@ sulphur_chunk:
   Appearance:
     PartTextures:
       Body: slot_113_tile
-    Texture: placeholder_tile_224
+    Texture: placeholder_tile
     DefaultIconViewOffset: [0, 0, 1]
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
@@ -676,7 +676,7 @@ germanium_ore_chunk:
   Appearance:
     PartTextures:
       Body: slot_113_tile
-    Texture: placeholder_tile_228
+    Texture: placeholder_tile
     DefaultIconViewOffset: [0, 0, 1]
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
@@ -718,7 +718,7 @@ germanium_chunk:
   Appearance:
     PartTextures:
       Body: semiconductor_tile
-    Texture: placeholder_tile_228
+    Texture: placeholder_tile
     DefaultIconViewOffset: [0, 0, 1]
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]

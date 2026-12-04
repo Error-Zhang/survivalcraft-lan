@@ -12,9 +12,9 @@ using YamlDotNet.RepresentationModel;
 
 const int TileSize = 32;
 const int BuiltInSlotCount = 256;
-const string AtlasPath = "Assets/Textures/BlockAtlas.webp";
-const string LayoutPath = "Assets/Textures/BlockAtlas.json";
-const string BlocksPath = "Assets/Blocks/";
+const string AtlasPath = "Assets/Textures/Blocks/BlockAtlas.webp";
+const string LayoutPath = "Assets/Textures/Blocks/BlockAtlas.json";
+const string AnimationConfig = "Blocks/000-AnimationRegions.yml";
 
 if (args.Length < 3) {
     Console.Error.WriteLine("Usage: BlockTextureBuilder <content directory> <built-in texture directory> <content zip> [mod texture directory ...]");
@@ -34,6 +34,8 @@ catch (Exception exception) {
 }
 
 static void Pack(string contentPath, string texturePath, string archivePath, string[] modPaths) {
+    string assetsPath = Path.Combine(contentPath, "Assets");
+    string configPath = Path.Combine(contentPath, "Config");
     Dictionary<string, int> names = new(StringComparer.Ordinal);
     Dictionary<int, string> sources = new();
     List<string> namedPaths = new();
@@ -53,44 +55,29 @@ static void Pack(string contentPath, string texturePath, string archivePath, str
         AddSource(sources, slot, path);
     }
 
-    string aliasPath = Path.Combine(texturePath, "Aliases.yml");
-    using (StreamReader reader = File.OpenText(aliasPath)) {
-        YamlStream aliases = ReadYaml(reader, aliasPath);
-        foreach ((YamlNode key, YamlNode entries) in ((YamlMappingNode)aliases.Documents[0].RootNode).Children) {
-            if (key is not YamlScalarNode { Value: string name } || !names.TryGetValue(name, out int sourceSlot)) {
-                throw new InvalidDataException($"{aliasPath}: unknown source texture '{key}'.");
-            }
-            if (entries is not YamlSequenceNode sequence) {
-                throw new InvalidDataException($"{aliasPath}: expected a list of slots for '{name}'.");
-            }
-            foreach (YamlNode entry in sequence.Children) {
-                if (entry is not YamlScalarNode { Value: string value } || !TryParseSlot(value, out int slot)) {
-                    throw new InvalidDataException($"{aliasPath}: invalid slot '{entry}' for '{name}'.");
-                }
-                AddSource(sources, slot, sources[sourceSlot]);
-                AddName(names, FormattableString.Invariant($"{name}_{slot:D3}"), slot, aliasPath);
-            }
-        }
+    if (!names.TryGetValue("placeholder_tile", out int placeholderSlot)) {
+        throw new InvalidDataException($"{texturePath}: missing placeholder_tile source texture.");
     }
-
-    for (int slot = 0; slot < BuiltInSlotCount; slot++) {
-        if (!sources.ContainsKey(slot)) {
-            throw new InvalidDataException($"{texturePath}: no texture assigned to slot {slot:000}.");
-        }
-    }
+    int nextSlot = BuiltInSlotCount;
     foreach (string path in namedPaths.Concat(modPaths.SelectMany(directory => Directory.EnumerateFiles(directory, "*.png")))
         .OrderBy(path => Path.GetFileName(path), StringComparer.Ordinal).ThenBy(path => path, StringComparer.Ordinal)) {
         if (!namedFileName.IsMatch(Path.GetFileName(path))) {
             throw new InvalidDataException($"{path}: expected a lowercase texture ID followed by .png.");
         }
-        int slot = sources.Count;
+        int slot = nextSlot++;
         AddName(names, Path.GetFileNameWithoutExtension(path), slot, path);
         AddSource(sources, slot, path);
     }
 
-    Dictionary<string, int[][]> animationRegions = ReadAnimationRegions(Path.Combine(texturePath, "AnimationRegions.yml"), names);
+    string animationPath = Path.GetFullPath(Path.Combine(configPath, AnimationConfig));
+    Dictionary<string, int[][]> animationRegions = ReadAnimationRegions(animationPath, names, sources, ref nextSlot);
+    foreach (string path in Directory.EnumerateFiles(Path.Combine(configPath, "Blocks"), "*.yml", SearchOption.AllDirectories)) {
+        if (Path.GetFullPath(path) != animationPath) {
+            ValidateBlockTextures(path, names, animationRegions);
+        }
+    }
     HashSet<int> animated = animationRegions.Values.SelectMany(region => region).SelectMany(row => row).ToHashSet();
-    int[] locations = new int[sources.Count];
+    int[] locations = new int[nextSlot];
     Dictionary<string, Rgba32[]> pixels = new(StringComparer.Ordinal);
     Dictionary<string, string> pixelHashes = new(StringComparer.Ordinal);
     foreach (string path in sources.Values.Distinct(StringComparer.Ordinal)) {
@@ -146,6 +133,12 @@ static void Pack(string contentPath, string texturePath, string archivePath, str
     for (int cell = nextCell + 1; cell < cells.Length; cell++) {
         cells[cell] ??= cells[nextCell];
     }
+    // Model UVs still address the original numbered grid. Empty positions share one tile.
+    for (int slot = 0; slot < BuiltInSlotCount; slot++) {
+        if (!sources.ContainsKey(slot)) {
+            locations[slot] = locations[placeholderSlot];
+        }
+    }
 
     using Image<Rgba32> atlas = new(columns * TileSize, rows * TileSize);
     foreach (var tileCells in Enumerable.Range(0, cells.Length).GroupBy(cell => cells[cell], StringComparer.Ordinal)) {
@@ -162,20 +155,12 @@ static void Pack(string contentPath, string texturePath, string archivePath, str
     }
 
     archivePath = Path.GetFullPath(archivePath);
-    string textureSourcePrefix = Path.TrimEndingDirectorySeparator(Path.GetRelativePath(contentPath, texturePath))
-        .Replace(Path.DirectorySeparatorChar, '/') + "/";
     string temporaryPath = archivePath + "." + Guid.NewGuid().ToString("N") + ".tmp";
     try {
-        ZipFile.CreateFromDirectory(contentPath, temporaryPath);
-        using (ZipArchive archive = ZipFile.Open(temporaryPath, ZipArchiveMode.Update)) {
-            foreach (ZipArchiveEntry entry in archive.Entries
-                .Where(entry => entry.FullName.StartsWith(textureSourcePrefix, StringComparison.Ordinal)).ToArray()) {
-                entry.Delete();
-            }
-            if (archive.GetEntry(AtlasPath) != null || archive.GetEntry(LayoutPath) != null
-                || archive.GetEntry("Assets/Textures/Blocks.webp") != null) {
-                throw new InvalidDataException("Remove generated block atlas files from the content source directory.");
-            }
+        using (ZipArchive archive = ZipFile.Open(temporaryPath, ZipArchiveMode.Create)) {
+            HashSet<string> entries = new(StringComparer.Ordinal) { AtlasPath, LayoutPath, "Assets/Textures/Blocks.webp" };
+            AddContentFiles(archive, entries, assetsPath, ["icon.webp"], excludedDirectory: texturePath);
+            AddContentFiles(archive, entries, configPath, ["modinfo.json", "modinfo-scheme.json"], excludedFile: AnimationConfig);
             using (Stream destination = archive.CreateEntry(AtlasPath).Open()) {
                 atlas.SaveAsWebp(destination, new WebpEncoder {
                     FileFormat = WebpFileFormatType.Lossless,
@@ -185,11 +170,6 @@ static void Pack(string contentPath, string texturePath, string archivePath, str
             using (Stream destination = archive.CreateEntry(LayoutPath).Open()) {
                 JsonSerializer.Serialize(destination, new { Columns = columns, Rows = rows, TileSize, Slots = locations, Names = names, Animations = animationRegions });
             }
-            foreach (ZipArchiveEntry entry in archive.Entries
-                .Where(entry => entry.FullName.StartsWith(BlocksPath, StringComparison.Ordinal)
-                    && entry.FullName.EndsWith(".yml", StringComparison.Ordinal)).ToArray()) {
-                ValidateBlockTextures(entry, names, animationRegions);
-            }
         }
         File.Move(temporaryPath, archivePath, overwrite: true);
     }
@@ -198,18 +178,60 @@ static void Pack(string contentPath, string texturePath, string archivePath, str
     }
 }
 
-static Dictionary<string, int[][]> ReadAnimationRegions(string path, Dictionary<string, int> names) {
+static void AddContentFiles(ZipArchive archive, HashSet<string> entries, string directory, string[] packageRootFiles,
+    string? excludedDirectory = null, string? excludedFile = null) {
+    // Both source folders publish into the game's shared resource namespace.
+    string? excludedPrefix = excludedDirectory == null
+        ? null
+        : Path.GetRelativePath(directory, excludedDirectory).Replace(Path.DirectorySeparatorChar, '/') + "/";
+    foreach (string path in Directory.EnumerateFiles(directory, "*", SearchOption.AllDirectories).Order(StringComparer.Ordinal)) {
+        string relativePath = Path.GetRelativePath(directory, path).Replace(Path.DirectorySeparatorChar, '/');
+        if (relativePath == excludedFile || (excludedPrefix != null && relativePath.StartsWith(excludedPrefix, StringComparison.Ordinal))) {
+            continue;
+        }
+        string entryName = packageRootFiles.Contains(relativePath, StringComparer.Ordinal) ? relativePath : $"Assets/{relativePath}";
+        if (!entries.Add(entryName)) {
+            throw new InvalidDataException($"{path}: duplicate or reserved package path '{entryName}'.");
+        }
+        archive.CreateEntryFromFile(path, entryName);
+    }
+}
+
+static Dictionary<string, int[][]> ReadAnimationRegions(string path, Dictionary<string, int> names,
+    Dictionary<int, string> sources, ref int nextSlot) {
     using StreamReader reader = File.OpenText(path);
     YamlStream document = ReadYaml(reader, path);
     Dictionary<string, int[][]> regions = new(StringComparer.Ordinal);
     HashSet<int> assigned = [];
     foreach ((YamlNode key, YamlNode definition) in ((YamlMappingNode)document.Documents[0].RootNode).Children) {
-        if (key is not YamlScalarNode { Value: string name }
-            || name is not ("Magma" or "Water" or "Fire")
-            || definition is not YamlSequenceNode rows || rows.Children.Count != 3) {
+        if (key is not YamlScalarNode { Value: "Magma" or "Water" or "Fire" } kind) {
+            throw new InvalidDataException($"{path}: unknown animation '{key}'.");
+        }
+        string name = kind.Value!;
+        if (name == "Fire") {
+            if (definition is not YamlMappingNode { Children.Count: 2 } fire
+                || !fire.Children.TryGetValue(new YamlScalarNode("Id"), out YamlNode? idNode)
+                || idNode is not YamlScalarNode { Value: string fireId }
+                || !Regex.IsMatch(fireId, @"\A[a-z][a-z0-9_]*\z", RegexOptions.CultureInvariant)
+                || !fire.Children.TryGetValue(new YamlScalarNode("Texture"), out YamlNode? textureNode)
+                || textureNode is not YamlScalarNode { Value: string textureId }
+                || !names.TryGetValue(textureId, out int sourceSlot)) {
+                throw new InvalidDataException($"{path}: Fire requires an Id and the ID of an existing Texture.");
+            }
+            AddName(names, fireId, nextSlot, path);
+            int[][] fireRegion = new int[3][];
+            for (int y = 0; y < fireRegion.Length; y++) {
+                int frame = nextSlot++;
+                AddSource(sources, frame, sources[sourceSlot]);
+                fireRegion[y] = [frame];
+            }
+            regions.Add(name, fireRegion);
+            continue;
+        }
+        if (definition is not YamlSequenceNode rows || rows.Children.Count != 3) {
             throw new InvalidDataException($"{path}: expected three rows for '{key}'.");
         }
-        int width = name == "Fire" ? 1 : 3;
+        const int width = 3;
         int[][] region = new int[3][];
         for (int y = 0; y < region.Length; y++) {
             if (rows.Children[y] is not YamlSequenceNode row || row.Children.Count != width) {
@@ -234,16 +256,16 @@ static Dictionary<string, int[][]> ReadAnimationRegions(string path, Dictionary<
     return regions;
 }
 
-static void ValidateBlockTextures(ZipArchiveEntry entry, Dictionary<string, int> names, Dictionary<string, int[][]> regions) {
-    using StreamReader reader = new(entry.Open());
-    YamlStream document = ReadYaml(reader, entry.FullName);
+static void ValidateBlockTextures(string path, Dictionary<string, int> names, Dictionary<string, int[][]> regions) {
+    using StreamReader reader = File.OpenText(path);
+    YamlStream document = ReadYaml(reader, path);
     YamlScalarNode appearanceKey = new("Appearance");
     foreach ((YamlNode blockId, YamlNode definition) in ((YamlMappingNode)document.Documents[0].RootNode).Children) {
         if (definition is not YamlMappingNode fields) {
             continue;
         }
 
-        string location = $"{entry.FullName} ({blockId})";
+        string location = $"{path} ({blockId})";
         fields.Children.TryGetValue(new YamlScalarNode("ClassName"), out YamlNode? classNameNode);
         string? animation = (classNameNode as YamlScalarNode)?.Value switch {
             "WaterBlock" => "Water",

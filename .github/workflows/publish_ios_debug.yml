@@ -28,7 +28,7 @@ jobs:
 
     - name: Archive ContentPak
       run: |
-        dotnet run --project build/BlockTextureBuilder -c Release -- Game/Survivalcraft/Content Game/Survivalcraft/Content/Assets/BlockTextures Game/Survivalcraft/Content.zip
+        dotnet run --project build/BlockTextureBuilder -c Release -- Game/Survivalcraft/Content Game/Survivalcraft/Content/Assets/Textures/Blocks Game/Survivalcraft/Content.zip
 
     - name: Build IPA
       run: |

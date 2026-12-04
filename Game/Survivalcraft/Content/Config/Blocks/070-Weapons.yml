@@ -998,7 +998,7 @@ bomb:
   ClassName: BombBlock
 
   Appearance:
-    Texture: placeholder_tile_227
+    Texture: placeholder_tile
     DefaultIconViewOffset: [1, 0.75, 0]
     DefaultIconViewScale: 0.85
     FirstPersonScale: 0.4
@@ -1049,7 +1049,7 @@ incendiary_bomb:
   ClassName: IncendiaryBombBlock
 
   Appearance:
-    Texture: placeholder_tile_227
+    Texture: placeholder_tile
     DefaultIconViewOffset: [1, 0.75, 0]
     DefaultIconViewScale: 0.85
     FirstPersonScale: 0.4

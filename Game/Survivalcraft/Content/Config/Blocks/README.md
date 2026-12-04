@@ -1,6 +1,6 @@
 # 方块资源
 
-`000-Display.yml` 设置创造物品栏与方块图鉴的分类和顺序。`010-Terrain.yml` 等分类文件保存方块属性、配方和掉落。
+`000-Display.yml` 设置创造物品栏与方块图鉴的分类和顺序。`000-AnimationRegions.yml` 设置方块图集的动画区域。`010-Terrain.yml` 等分类文件保存方块属性、配方和掉落。
 
 ## 通用
 
@@ -15,7 +15,12 @@
 - 条目键使用全局唯一的小写下划线名称，条目上方写中文名。`ClassName` 填已注册的 C# 类名，其余属性名使用 C# 字段名。
 - 省略字段或填空字符串时，使用方块类的默认值。三维向量写成 `[X, Y, Z]`。
 - 方块引用加引号。`'#'` 引用当前方块，`'#DirtBlock'` 引用指定 C# 类。
-- `Appearance` 下的贴图字段按 [方块贴图规则](../BlockTextures/README.md) 填写。
+- `Appearance` 下的贴图字段按 [方块贴图规则](../../Assets/Textures/Blocks/README.md) 填写。
+
+### 贴图动画
+
+- `Magma` 和 `Water` 各填三行三列贴图 ID，按图集位置从上到下、从左到右排列。中心 ID 填入对应方块的 `Appearance.Texture`。
+- `Fire.Id` 是火焰方块的 `Appearance.Texture`。 `Fire.Texture` 是三个动画格共用的源图 ID。
 
 ### 显示配置
 

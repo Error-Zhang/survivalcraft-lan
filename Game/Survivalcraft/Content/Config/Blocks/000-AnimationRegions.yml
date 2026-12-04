@@ -7,6 +7,5 @@ Water:
   - [water_west_tile, water_tile, water_east_tile]
   - [water_southwest_tile, water_south_tile, water_southeast_tile]
 Fire:
-  - [transparent_tile_123]
-  - [transparent_tile_139]
-  - [transparent_tile_155]
+  Id: fire_tile
+  Texture: transparent_tile

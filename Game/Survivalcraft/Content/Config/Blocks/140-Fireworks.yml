@@ -7,7 +7,7 @@ fireworks:
     DefaultCreativeData: 0
 
   Appearance:
-    Texture: placeholder_tile_227
+    Texture: placeholder_tile
     IsTransparent: false
     GenerateFacesForSameNeighbors: false
     DestructionDebrisScale: 1

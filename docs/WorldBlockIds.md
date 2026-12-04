@@ -1,6 +1,6 @@
 # 方块 ID、存档与联机
 
-- 内置方块使用 `Assets/Blocks/` 中的 YAML 键作为资源 ID。模组方块通过 `Block.ResourceId` 声明全局唯一的 ID。
+- 内置方块使用 `Content/Config/Blocks/` 中的 YAML 键作为资源 ID。模组方块通过 `Block.ResourceId` 声明全局唯一的 ID。
 - 方块类更名时沿用资源 ID。
 - 运行时按整数编号访问区块、物品和方块属性。`BlocksManager.GetBlockIndexById` 和 `GetBlockId` 在资源 ID 和当前世界编号之间查询。
 - 新存档在 `BlocksManager/BlockIds` 中记录编号与资源 ID。读档先分配已保存的编号，再为新增方块分配可用编号。缺少记录中的方块时，加载报出编号和资源 ID。

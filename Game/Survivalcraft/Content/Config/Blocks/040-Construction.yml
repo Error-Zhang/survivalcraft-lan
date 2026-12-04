@@ -170,7 +170,7 @@ stone_brick:
     Variants:
       Painted:
         Texture: slot_050_tile
-    Texture: shared_tile_054
+    Texture: shared_tile
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
     FirstPersonRotation: [0, 40, 0]
@@ -959,7 +959,7 @@ stone_brick_stairs:
     Variants:
       Painted:
         Texture: slot_050_tile
-    Texture: shared_tile_054
+    Texture: shared_tile
     IsTransparent: true
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
@@ -1457,7 +1457,7 @@ stone_brick_slab:
     Variants:
       Painted:
         Texture: slot_050_tile
-    Texture: shared_tile_054
+    Texture: shared_tile
     IsTransparent: true
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]

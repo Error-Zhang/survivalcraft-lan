@@ -57,7 +57,7 @@
         <PropertyGroup Condition="'$(BlockTextureSourceDirectories)' != ''">
             <_BlockTextureSourceArgument>--mod-sources &quot;$(BlockTextureSourceDirectories)&quot;</_BlockTextureSourceArgument>
         </PropertyGroup>
-        <Exec Command="dotnet &quot;@(_BlockTextureBuilder)&quot; &quot;..\Survivalcraft\Content&quot; &quot;..\Survivalcraft\Content\Assets\BlockTextures&quot; &quot;..\Survivalcraft\Content.zip&quot; $(_BlockTextureSourceArgument)" />
+        <Exec Command="dotnet &quot;@(_BlockTextureBuilder)&quot; &quot;..\Survivalcraft\Content&quot; &quot;..\Survivalcraft\Content\Assets\Textures\Blocks&quot; &quot;..\Survivalcraft\Content.zip&quot; $(_BlockTextureSourceArgument)" />
     </Target>
   <Import Project="..\..\build\NetworkMod.targets" />
   <Import Project="..\..\build\DebugMods.targets" />

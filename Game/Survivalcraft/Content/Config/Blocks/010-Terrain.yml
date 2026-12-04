@@ -825,7 +825,7 @@ fire:
     DefaultCreativeData: -1
 
   Appearance:
-    Texture: transparent_tile_123
+    Texture: fire_tile
     IsTransparent: true
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
@@ -871,7 +871,7 @@ stone_chunk:
   Appearance:
     PartTextures:
       Body: gravel_tile
-    Texture: placeholder_tile_210
+    Texture: placeholder_tile
     DefaultIconViewOffset: [0, 0, 1]
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]

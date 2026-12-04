@@ -115,7 +115,7 @@ namespace Game {
         public static void Initialize() {
             GameManager.ProjectDisposed += delegate { m_imageExtrusionsCache.Clear(); };
             GameManager.ProjectDisposed += delegate { m_blockDrawDemandCache.Clear(); };
-            BlockTextureAtlas.Load(ContentManager.GetStream("Textures/BlockAtlas.json")
+            BlockTextureAtlas.Load(ContentManager.GetStream(BlocksTexturesManager.DefaultAtlasAsset + ".json")
                 ?? throw new InvalidDataException("Missing generated block atlas layout."));
             CalculateSlotTexCoordTables();
             InitializeBlocks(null);

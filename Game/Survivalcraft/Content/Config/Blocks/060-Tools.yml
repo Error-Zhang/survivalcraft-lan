@@ -258,7 +258,7 @@ diamond_axe:
     PartTextures:
       Handle: wooden_ladder_tile
       Head: diamond_tile
-    Texture: placeholder_tile_234
+    Texture: placeholder_tile
     DefaultIconViewOffset: [-1, 0.5, 0]
     DefaultIconViewScale: 0.85
     FirstPersonScale: 0.4
@@ -630,7 +630,7 @@ wooden_rake:
     PartTextures:
       Handle: wooden_ladder_tile
       Head: planks_tile
-    Texture: placeholder_tile_228
+    Texture: placeholder_tile
     DefaultIconViewOffset: [-1, 0.5, 1]
     DefaultIconViewScale: 0.85
     FirstPersonScale: 0.4
@@ -791,7 +791,7 @@ diamond_rake:
     PartTextures:
       Handle: wooden_ladder_tile
       Head: diamond_tile
-    Texture: placeholder_tile_234
+    Texture: placeholder_tile
     DefaultIconViewOffset: [-1, 0.5, 1]
     DefaultIconViewScale: 0.85
     FirstPersonScale: 0.4

@@ -1212,7 +1212,7 @@ public virtual void AssignDrawItemsLayers() {
 
 ### 9.1 XML 布局定义
 
-UI 可通过 XML 文件定义，存放在 `Content/Assets/Widgets/` 或 `Content/Assets/Screens/` 目录：
+UI 可通过 XML 文件定义，存放在 `Content/Config/Widgets/` 或 `Content/Config/Screens/` 目录：
 
 ```xml
 <CanvasWidget xmlns="runtime-namespace:Game" Size="400, 300">

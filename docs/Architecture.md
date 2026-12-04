@@ -64,29 +64,19 @@ graph TB
 游戏本体 [`Game/Survivalcraft/`](../Game/Survivalcraft/) 的主要目录：
 
 ```text
-├── Content/Assets/          # 游戏资源（贴图、音频、模型、XML数据）
-│   ├── Atlases/             # 精灵图集
-│   ├── Audio/               # 音频资源
-│   ├── BlockTextures/       # 方块贴图源图和图集配置
-│   ├── Dialogs/             # 对话框布局
-│   ├── Fonts/               # 字体
-│   ├── Lang/                # 语言字符串
-│   ├── Models/              # 模型资源
-│   ├── Music/               # 音乐资源
-│   ├── Screens/             # 全屏界面布局
-│   ├── Shaders/             # 着色器
-│   ├── Styles/              # 界面样式
-│   ├── Textures/            # 纹理资源
-│   ├── Widgets/             # 界面控件布局
-│   │
-│   ├── Blocks/             # 按用途分类的内置方块 YAML 定义
-│   ├── Clothes/             # 衣物定义、共享属性和显示顺序
-│   ├── Database/            # 数据库资源规范与历史标识
-│   ├── Entities/            # 实体模板、组件挂载和属性
-│   ├── Components/          # 组件模板与默认参数
-│   ├── Subsystems/          # 子系统模板与默认参数
-│   ├── Projects/            # 世界项目模板和子系统挂载
-│   └── NewWorldNames.txt    # 新世界名称列表
+├── Content/
+│   ├── Assets/               # 音频、模型、贴图、字体和着色器
+│   │   ├── Atlases/          # 精灵图集与坐标表
+│   │   └── Textures/Blocks/  # 方块贴图源图
+│   └── Config/               # 游戏数据、界面布局和语言
+│       ├── Animations/       # 动画参数与播放规则
+│       ├── Blocks/           # 方块属性、配方和掉落
+│       ├── Clothes/          # 衣物定义与显示顺序
+│       ├── Entities/         # 实体模板和组件参数
+│       ├── Components/       # 组件模板
+│       ├── Subsystems/       # 子系统模板
+│       ├── Projects/         # 世界项目模板
+│       └── NewWorldNames.txt # 新世界名称列表
 │
 ├── Animation/               # 3D 模型动画帮助类和内置驱动
 ├── Block/                   # 全部方块定义
@@ -169,7 +159,7 @@ sequenceDiagram
 
 ### 数据驱动设计
 
-内置实体、组件、子系统和项目模板由 YAML 加载。模板之间按名称引用。启动时直接构造运行时数据库。世界存档和联机项目数据通过名称引用模板。[数据库资源规范](../Game/Survivalcraft/Content/Assets/Database/README.md)
+内置实体、组件、子系统和项目模板由 YAML 加载。模板之间按名称引用。启动时直接构造运行时数据库。世界存档和联机项目数据通过名称引用模板。[数据库资源规范](../Game/Survivalcraft/Content/Config/Database/README.md)
 
 **加载流程**：
 1. `Project` 根据存档中的 `Project.xml` 和 `DatabaseManager.GameDatabase` 进行实例化
@@ -221,7 +211,9 @@ Windows 端内置了基于 [ANGLE](https://github.com/google/angle) 的兼容模
 
 ## 7. 资源管线
 
-游戏加载过程会将 `Content.zip/Assets/` 和所有模组的 `*.scmod/Assets/` 合并到 `ContentManager<br/>.Resources` 中，具有相同路径的文件将按加载顺序覆盖  
+打包器将 `Content/Assets/` 和 `Content/Config/` 的运行时文件映射到 `Content.zip/Assets/`。包图标和元数据位于归档根目录。方块源图和图集配置在构建时生成 `Assets/Textures/Blocks/` 下的图集与布局。
+
+游戏将 `Content.zip/Assets/` 和模组包的 `Assets/` 合并到 `ContentManager.Resources` 中，相同路径按加载顺序覆盖。
 游戏运行时，通过 `ContentManager.Get<T>(string name)` 方法来获取转换为指定类型的资源，大致流程如下
 
 ```mermaid
@@ -283,7 +275,7 @@ sequenceDiagram
 | 实体和项目模板 | `Entities/`、`Components/`、`Subsystems/`、`Projects/` 中的 YAML |
 | 语言字符串 | `Lang/*.json`，模组可追加字符串或覆盖同路径字符串 |
 
-联机模组通过 `ModLoader.ConfigureDatabase` 注册自己的子系统。内置方块字段见 [方块资源 README](../Game/Survivalcraft/Content/Assets/Blocks/README.md)。
+联机模组通过 `ModLoader.ConfigureDatabase` 注册自己的子系统。内置方块字段见 [方块资源 README](../Game/Survivalcraft/Content/Config/Blocks/README.md)。
 
 ### ModLoader 钩子系统
 

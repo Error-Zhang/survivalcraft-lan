@@ -2,7 +2,7 @@
 
 本文档是 glTF 生物动画配置文件的完整格式参考。动画配置文件定义了动画如何播放、切换和混合。
 
-配置文件位于 `Assets/Animations/` 目录，在数据库模板中通过 `AnimationConfigPath` 参数引用（不含 `.json` 扩展名）。
+本体动画配置位于 `Content/Config/Animations/`。数据库模板的 `AnimationConfigPath` 填资源键，如 `Animations/Fox`。
 
 ## 目录
 
@@ -144,7 +144,7 @@
 
 ### 自定义模板
 
-当内置模板不满足需求时，可以在 `Assets/AnimationTemplates/` 目录下创建自定义模板文件。
+当内置模板不满足需求时，本体自定义模板放在 `Content/Config/AnimationTemplates/`，模组模板放在包内的 `Assets/AnimationTemplates/`。
 
 自定义模板文件格式：
 

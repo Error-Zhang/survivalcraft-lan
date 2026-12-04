@@ -794,7 +794,7 @@ rod:
   ClassName: RodBlock
 
   Appearance:
-    Texture: placeholder_tile_227
+    Texture: placeholder_tile
     DefaultIconViewOffset: [-1, 0.5, 0]
     DefaultIconViewScale: 0.85
     FirstPersonScale: 0.4
@@ -3112,7 +3112,7 @@ experience:
   ClassName: ExperienceBlock
 
   Appearance:
-    Texture: placeholder_tile_234
+    Texture: placeholder_tile
     IsTransparent: true
     DefaultIconViewOffset: [0, 0, -1]
     FirstPersonScale: 0.4
