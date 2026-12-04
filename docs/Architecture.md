@@ -159,7 +159,7 @@ sequenceDiagram
 
 ### 数据驱动设计
 
-内置实体、组件、子系统和项目模板由 YAML 加载。模板之间按名称引用。启动时直接构造运行时数据库。世界存档和联机项目数据通过名称引用模板。[数据库资源规范](../Game/Survivalcraft/Content/Config/Database/README.md)
+内置实体、组件、子系统和项目模板由 YAML 加载。模板之间按名称引用。启动时直接构造运行时数据库。世界存档和联机项目数据通过名称引用模板。[模板规则](../Game/Survivalcraft/Content/Config/README.md#模板规则)
 
 **加载流程**：
 1. `Project` 根据存档中的 `Project.xml` 和 `DatabaseManager.GameDatabase` 进行实例化
