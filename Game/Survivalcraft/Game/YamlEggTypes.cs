@@ -37,6 +37,9 @@ namespace Game {
                     throw new InvalidDataException($"{location}: egg type ID {id} is duplicated or outside 0..4095.");
                 }
                 string creature = ReadString(fields, "Creature", location);
+                if (DatabaseManager.FindEntityValuesDictionary(creature, false) == null) {
+                    throw new InvalidDataException($"{location}/EggTypes/{id}/Creature: unknown entity template '{creature}'.");
+                }
                 string displayName = ReadString(fields, "DisplayName", location);
                 string textureId = ReadString(fields, "Texture", location);
                 YamlSequenceNode color = ReadSequence(fields, "Color", location, 3, 4);

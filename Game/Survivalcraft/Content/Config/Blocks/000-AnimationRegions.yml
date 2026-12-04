@@ -1,11 +1,14 @@
+# 岩浆
 Magma:
   - [magma_northwest_tile, magma_north_tile, magma_northeast_tile]
   - [magma_west_tile, magma_tile, magma_east_tile]
   - [magma_southwest_tile, magma_south_tile, magma_southeast_tile]
+# 水面
 Water:
   - [water_northwest_tile, water_north_tile, water_northeast_tile]
   - [water_west_tile, water_tile, water_east_tile]
   - [water_southwest_tile, water_south_tile, water_southeast_tile]
+# 火焰
 Fire:
   Id: fire_tile
   Texture: transparent_tile

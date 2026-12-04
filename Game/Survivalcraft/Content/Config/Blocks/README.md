@@ -19,8 +19,19 @@
 
 ### 贴图动画
 
-- `Magma` 和 `Water` 各填三行三列贴图 ID，按图集位置从上到下、从左到右排列。中心 ID 填入对应方块的 `Appearance.Texture`。
-- `Fire.Id` 是火焰方块的 `Appearance.Texture`。 `Fire.Texture` 是三个动画格共用的源图 ID。
+```yaml
+Magma:                                  # 岩浆的三乘三动画区，逐行写贴图 ID
+  - [magma_northwest_tile, magma_north_tile, magma_northeast_tile]
+  - [magma_west_tile, magma_tile, magma_east_tile]  # 中心填给方块的 Appearance.Texture
+  - [magma_southwest_tile, magma_south_tile, magma_southeast_tile]
+Water:                                  # 水面动画区，使用相同的三乘三排列
+  - [water_northwest_tile, water_north_tile, water_northeast_tile]
+  - [water_west_tile, water_tile, water_east_tile]
+  - [water_southwest_tile, water_south_tile, water_southeast_tile]
+Fire:
+  Id: fire_tile                         # 火焰方块引用的动画区域 ID
+  Texture: transparent_tile             # 三个火焰动画格共用的源图 ID
+```
 
 ### 显示配置
 
@@ -245,10 +256,22 @@ dirt:
 
 ## 蛋类型
 
-- `EggTypes` 只写在 `EggBlock` 条目下。每项的 `Id` 对应方块数据中的蛋类型位。
-- `Creature` 填实体模板名称。 `DisplayName` 支持数据库语言资源占位符，例如 `[DisplayName:84]`。
-- `Texture` 填图集中的贴图 ID。`Color` 按 `[R, G, B, A]` 填写，`ScaleUV` 按 `[X, Y]` 填写。
-- `ShowEgg`、`NutritionalValue`、`SwapUV` 和 `Scale` 由蛋方块、产蛋行为和图鉴共同读取。
+`EggTypes` 只写在 `egg` 条目下。蛋的类型编号对应方块数据中的类型位，修改编号会改变已有蛋的含义。
+
+```yaml
+egg:
+  EggTypes:
+    - Id: 0                            # 类型编号，范围 0 到 4095，同一列表内唯一
+      Creature: Seagull                # Entities 中定义的实体模板名称
+      ShowEgg: true                    # 是否向创造物品栏添加该类型的蛋，营养值大于 0 时也添加熟蛋
+      DisplayName: '[DisplayName:84]'  # 蛋名称或语言资源占位符
+      NutritionalValue: 0.3            # 食用普通蛋时的营养值
+      Texture: slot_147_tile           # 图集中的贴图 ID
+      Color: [255, 255, 255, 255]      # 染色分量，按 RGB 或 RGBA 填写，省略 A 时为 255
+      ScaleUV: [1, 1]                  # 蛋模型的 U、V 贴图坐标缩放
+      SwapUV: false                    # 是否交换 U、V 贴图坐标
+      Scale: 1.0                       # 蛋模型的缩放
+```
 
 ## 配方
 

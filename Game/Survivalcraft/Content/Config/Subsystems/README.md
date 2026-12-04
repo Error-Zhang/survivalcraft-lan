@@ -32,7 +32,39 @@ Subsystems:                              # 子系统模板映射
     Dependencies: [GameInfo, Terrain]    # 先加载这些子系统
 ```
 
-## 常用参数参考
+## 参数参考
+
+`IsOptional` 默认为 `false`，控制运行时缺少绑定类时能否跳过实例化。C# 特性中的 `OptionalMount` 控制内置项目是否必须挂载该模板。
+
+```yaml
+Subsystems:
+  Pickables:
+    Pickables: {}                   # 世界中的掉落物记录，默认空
+  Spawn:
+    Chunks: {}                      # 生成子系统维护的区块记录，默认空
+  CreatureSpawn:
+    CreatureSpawnRules: {}          # 代码注册规则的实例列表，内置自然生成规则写在 CreatureSpawns
+  MovingBlocks:
+    MovingBlockSets: {}             # 正在移动的成组方块，默认空
+  PlayerStats:
+    Stats: {}                       # 按玩家编号保存的统计，默认空
+  Projectiles:
+    Projectiles: {}                 # 世界中的投射物记录，默认空
+  SignBlockBehavior:
+    Texts: {}                       # 按告示牌位置保存正文、颜色和链接，默认空
+  SaplingBlockBehavior:
+    Saplings: {}                    # 待长成树木的树苗，默认空
+  FurnitureBlockBehavior:
+    FurnitureSets: {}               # 家具集合及其信息，默认空
+    FurnitureDesigns: {}            # 家具设计及体素数据，默认空
+  ExplosivesBlockBehavior:
+    Explosives: {}                  # 已点燃且待爆炸的方块，默认空
+  CollapsingBlockBehavior:
+    CollapsingBlocks: {}            # 发生坍塌的方块记录，默认空
+  EditableItemBlockBehavior:
+    Items: {}                       # 可编辑物品使用的数据，按物品数据编号保存
+    Blocks: {}                      # 已放置的可编辑方块数据，按坐标保存
+```
 
 以下列表保留常用参数的名称与含义。填写时将参数直接写在模板名下。
 

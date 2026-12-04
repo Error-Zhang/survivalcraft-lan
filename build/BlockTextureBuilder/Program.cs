@@ -189,7 +189,8 @@ static void AddContentFiles(ZipArchive archive, HashSet<string> entries, string 
         : Path.GetRelativePath(directory, excludedDirectory).Replace(Path.DirectorySeparatorChar, '/') + "/";
     foreach (string path in Directory.EnumerateFiles(directory, "*", SearchOption.AllDirectories).Order(StringComparer.Ordinal)) {
         string relativePath = Path.GetRelativePath(directory, path).Replace(Path.DirectorySeparatorChar, '/');
-        if (relativePath == excludedFile || (excludedPrefix != null && relativePath.StartsWith(excludedPrefix, StringComparison.Ordinal))) {
+        if (relativePath == excludedFile || Path.GetFileName(path).Equals("README.md", StringComparison.OrdinalIgnoreCase)
+            || (excludedPrefix != null && relativePath.StartsWith(excludedPrefix, StringComparison.Ordinal))) {
             continue;
         }
         string entryName = packageRootFiles.Contains(relativePath, StringComparer.Ordinal) ? relativePath : $"Assets/{relativePath}";

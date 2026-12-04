@@ -24,7 +24,9 @@ Components:
 
   # 生物音效
   CreatureSounds:
-    CustomFootstepSounds: {}
+    CustomFootstepSounds:
+      Stone: ''
+      Wood: ''
     PukeSound: ''
     PainSound: ''
     PainSoundMinDistance: 4.0

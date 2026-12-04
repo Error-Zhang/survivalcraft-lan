@@ -6,6 +6,7 @@ using YamlDotNet.RepresentationModel;
 namespace Game {
     public static class EntityResourceManager {
         private sealed class EntityResource {
+            public string Source;
             public string Inherit;
             public List<LootEntry> Loot = [];
             public List<LootEntry> LootOnFire = [];
@@ -29,19 +30,17 @@ namespace Game {
 
         private static YamlResourceDisplay m_display;
 
-        private static string m_overrideSource;
 
         public static void Load(string content, string source) {
-            BeginLoad(source);
+            BeginLoad();
             LoadFile(content, source);
             FinishLoad();
         }
 
-        public static void BeginLoad(string source) {
+        public static void BeginLoad() {
             m_resources.Clear();
             m_entityOverrides.Clear();
             m_display = null;
-            m_overrideSource = source;
         }
 
         public static void LoadFile(string content, string source) {
@@ -87,6 +86,21 @@ namespace Game {
         }
 
         internal static void LoadDisplay(string content, string source) => m_display = new YamlResourceDisplay(content, source);
+
+        internal static void ValidateBlockReferences() {
+            foreach ((string name, EntityResource resource) in m_resources) {
+                ValidateLoot(resource.Loot, $"{resource.Source}/{name}/Loot");
+                ValidateLoot(resource.LootOnFire, $"{resource.Source}/{name}/LootOnFire");
+            }
+
+            static void ValidateLoot(List<LootEntry> entries, string path) {
+                for (int i = 0; i < entries.Count; i++) {
+                    if (BlocksManager.GetBlockIndexById(entries[i].BlockId) < 0) {
+                        throw new InvalidDataException($"{path}/{i + 1}/Block: unknown block ID '{entries[i].BlockId}'.");
+                    }
+                }
+            }
+        }
 
         public static bool TryGetDisplay(string entityTemplateName, out string category, out int order) {
             if (m_display != null && m_display.TryGet(entityTemplateName, out YamlResourceDisplay.Entry entry)) {
@@ -158,11 +172,12 @@ namespace Game {
             string entityName,
             (string Name, YamlMappingNode Parameters)[] components,
             bool inherited) {
+            string source = m_resources[entityName].Source;
             foreach ((string componentName, YamlMappingNode componentFields) in components) {
                 ValuesDictionary componentValues = entityValuesDictionary.GetValue<ValuesDictionary>(componentName, null);
                 if (componentValues == null) {
                     throw new InvalidDataException(
-                        $"Entity '{entityName}' component '{componentName}' from '{m_overrideSource}' is not present in the database template."
+                        $"{source}/{entityName}/Components/{componentName}: component is not present in the database template."
                     );
                 }
                 if (inherited
@@ -170,7 +185,7 @@ namespace Game {
                     && componentValues.DatabaseObject?.ExplicitInheritanceParent != null) {
                     continue;
                 }
-                ApplyMapping(componentValues, componentFields, $"{entityName}.{componentName}", skipTemplateReference: true);
+                ApplyMapping(componentValues, componentFields, $"{source}/{entityName}/Components/{componentName}", skipTemplateReference: true);
             }
         }
 
@@ -181,7 +196,7 @@ namespace Game {
         }
 
         private static EntityResource ParseEntity(string name, YamlMappingNode definition, string source) {
-            EntityResource result = new();
+            EntityResource result = new() { Source = source };
             foreach ((YamlNode fieldNode, YamlNode valueNode) in definition.Children) {
                 string field = Scalar(fieldNode, source);
                 switch (field) {
@@ -314,58 +329,41 @@ namespace Game {
 
         private static void ApplyMapping(ValuesDictionary values, YamlMappingNode mapping, string path, bool skipTemplateReference = false) {
             foreach ((YamlNode keyNode, YamlNode valueNode) in mapping.Children) {
-                string key = Scalar(keyNode, m_overrideSource);
+                string key = Scalar(keyNode, path);
                 if (skipTemplateReference && key == "Use") {
                     continue;
                 }
-                if (valueNode is YamlMappingNode nestedMapping) {
-                    ValuesDictionary nestedValues = values.GetValue<ValuesDictionary>(key, null);
-                    if (nestedValues == null) {
-                        nestedValues = new ValuesDictionary();
-                        values.SetValue(key, nestedValues);
+                string field = $"{path}/{key}";
+                if (!values.TryGetValue<object>(key, out object existingValue) || key == "Class" && skipTemplateReference) {
+                    throw new InvalidDataException($"{field}: parameter is not declared by the component template.");
+                }
+                if (existingValue is ValuesDictionary nestedValues) {
+                    if (valueNode is not YamlMappingNode nestedMapping) {
+                        throw new InvalidDataException($"{field}: expected a parameter mapping.");
                     }
-                    ApplyMapping(nestedValues, nestedMapping, $"{path}.{key}");
+                    ApplyMapping(nestedValues, nestedMapping, field);
                     continue;
                 }
 
-                object existingValue = values.GetValue<object>(key, null);
-                string value = GetYamlValue(valueNode, path, key);
-                values.SetValue(key, ConvertValue(value, existingValue, path, key));
+                string value = GetYamlValue(valueNode, field);
+                Type type = existingValue.GetType();
+                try {
+                    values.SetValue(key, HumanReadableConverter.ConvertFromString(type, value));
+                }
+                catch (Exception exception) {
+                    throw new InvalidDataException($"{field}: cannot convert to {type.Name}.", exception);
+                }
             }
         }
 
-        private static string GetYamlValue(YamlNode node, string path, string key) {
+        private static string GetYamlValue(YamlNode node, string path) {
             if (node is YamlScalarNode { Value: string scalar }) {
                 return scalar;
             }
             if (node is YamlSequenceNode sequence) {
-                return string.Join(",", sequence.Children.Select(child => Scalar(child, m_overrideSource)));
+                return string.Join(",", sequence.Children.Select(child => Scalar(child, path)));
             }
-            throw new InvalidDataException($"Entity override field '{path}.{key}' in '{m_overrideSource}' must be scalar or sequence.");
-        }
-
-        private static object ConvertValue(string value, object existingValue, string path, string key) {
-            if (existingValue != null) {
-                try {
-                    return HumanReadableConverter.ConvertFromString(existingValue.GetType(), value);
-                }
-                catch (Exception exception) {
-                    throw new InvalidDataException(
-                        $"Entity override field '{path}.{key}' in '{m_overrideSource}' cannot be converted to {existingValue.GetType().Name}.",
-                        exception
-                    );
-                }
-            }
-            if (bool.TryParse(value, out bool boolean)) {
-                return boolean;
-            }
-            if (int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out int integer)) {
-                return integer;
-            }
-            if (float.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out float number)) {
-                return number;
-            }
-            return value;
+            throw new InvalidDataException($"{path}: expected a scalar or sequence.");
         }
 
         private static string Scalar(YamlNode node, string source) {

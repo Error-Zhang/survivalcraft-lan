@@ -48,7 +48,7 @@ public class YamlGameDatabaseTest {
             Assert.Equal("Game.ComponentPlayer", playerValues.GetValue<string>("Class"));
         }
         finally {
-            EntityResourceManager.BeginLoad("");
+            EntityResourceManager.BeginLoad();
         }
     }
 
@@ -98,7 +98,7 @@ public class YamlGameDatabaseTest {
             Assert.False(feed.ContainsKey("Use"));
         }
         finally {
-            EntityResourceManager.BeginLoad("");
+            EntityResourceManager.BeginLoad();
         }
     }
 
@@ -114,6 +114,43 @@ public class YamlGameDatabaseTest {
         TargetInvocationException error = Assert.Throws<TargetInvocationException>(() => Build.Invoke(loader, null));
         Assert.Contains("sample.yml/Sample/Components/MissingComponent", Assert.IsType<InvalidDataException>(error.InnerException).Message);
         Assert.Contains("MissingComponent", error.InnerException.Message);
+    }
+
+    [Theory]
+    [InlineData("Msaas", "350", "parameter is not declared")]
+    [InlineData("Mass", "heavy", "cannot convert to Single")]
+    public void InvalidOverrideReportsItsFileAndField(string field, string value, string diagnostic) {
+        const string source = "020-Land Animals.yml";
+        string entities = $"""
+            Creatures:
+              Animal:
+                Components:
+                  - Body:
+                      {field}: {value}
+            """;
+        object loader = Activator.CreateInstance(LoaderType);
+        AddFile.Invoke(loader, ["components.yml", """
+            Components:
+              Component:
+                Abstract: true
+              Body:
+                Mass: 10.0
+            """, "Components"]);
+        AddFile.Invoke(loader, [source, entities, "Creatures"]);
+
+        try {
+            EntityResourceManager.Load(entities, source);
+            GameDatabase database = new((Database)Build.Invoke(loader, null)) {
+                ApplyEntityTemplateDefaults = EntityResourceManager.ApplyOverrides
+            };
+            DatabaseObject animal = database.Database.FindDatabaseObject("Animal", database.EntityTemplateType, true);
+            InvalidDataException error = Assert.Throws<InvalidDataException>(() => database.CreateEntityTemplateValues(animal));
+            Assert.Contains($"{source}/Animal/Components/Body/{field}", error.Message);
+            Assert.Contains(diagnostic, error.Message);
+        }
+        finally {
+            EntityResourceManager.BeginLoad();
+        }
     }
 
     [Fact]

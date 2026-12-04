@@ -12,7 +12,9 @@ namespace Game {
         public new const string fName = "SurvivalCraftModEntity";
         private YamlCraftingRecipes m_builtinCraftingRecipes;
 
-        public SurvivalCraftModEntity() {
+        public SurvivalCraftModEntity() : this(null) { }
+
+        internal SurvivalCraftModEntity(Stream content) {
             List<IContentReader.IContentReader> readers = new();
             readers.AddRange(
                 [
@@ -49,21 +51,19 @@ namespace Game {
             Size = memoryStream.Length;
             ModArchive = ZipArchive.Open(memoryStream);
 #else
-            MemoryStream memoryStream = new();
-            const string ContentPath = "app:/Content.zip";
-            if (Storage.FileExists(ContentPath)) //检测外置资源是否存在，如果不存在就使用内置资源
-            {
-                Storage.OpenFile(ContentPath, OpenFileMode.Read).CopyTo(memoryStream);
+            if (content == null) {
+                const string contentPath = "app:/Content.zip";
+                using Stream source = Storage.FileExists(contentPath)
+                    ? Storage.OpenFile(contentPath, OpenFileMode.Read)
+                    : Assembly.GetExecutingAssembly().GetManifestResourceStream("Game.Content.zip")
+                        ?? throw new FileNotFoundException("Unable to load Content.zip.");
+                MemoryStream buffer = new();
+                source.CopyTo(buffer);
+                buffer.Position = 0;
+                content = buffer;
             }
-            else {
-                Assembly.GetExecutingAssembly().GetManifestResourceStream("Game.Content.zip")?.CopyTo(memoryStream);
-            }
-            if (memoryStream == null) {
-                throw new Exception("Unable to load Content.zip file.");
-            }
-            Size = memoryStream.Length;
-            memoryStream.Position = 0L;
-            ModArchive = ZipArchive.Open(memoryStream);
+            Size = content.Length;
+            ModArchive = ZipArchive.Open(content);
 #endif
             InitResources();
             if (modInfo != null) {
@@ -196,9 +196,9 @@ namespace Game {
             LoadDatabaseFiles(database, "Components", "Components");
             LoadDatabaseFiles(database, "Subsystems", "Subsystems");
             const string projects = "Worlds/030-Projects";
-            database.AddFile(projects + extension, ContentManager.Get<string>(projects, extension), "Projects");
+            database.AddFile("Assets/" + projects + extension, ContentManager.Get<string>(projects, extension), "Projects");
             ContentManager.Dispose(projects + extension);
-            EntityResourceManager.BeginLoad("Assets/Entities");
+            EntityResourceManager.BeginLoad();
             EntityResourceManager.LoadDisplay(
                 ContentManager.Get<string>("Entities/000-Display", extension),
                 "Assets/Entities/000-Display.yml"

@@ -29,7 +29,23 @@ Components:                         # 组件模板映射
     CanCrouch: false                # 是否允许蹲下
 ```
 
-## 常用参数参考
+## 参数参考
+
+`IsOptional` 默认 `false`。设为 `true` 后，如果运行时找不到绑定的类，实体可以跳过此组件。YAML 中挂载时仍须使用已定义的模板 ID。
+
+```yaml
+Components:
+  CreatureSounds:
+    CustomFootstepSounds:            # 材质 ID 对应此生物专用的脚步音效目录
+      Stone: ''                      # 石质表面，空字符串沿用 SoundMaterials 的默认音效
+      Wood: ''                       # 木质表面，规则同 Stone
+  VitalStats:
+    Satiation: {}                    # 按食物编号记录饱腹值，默认空
+  Loot:
+    LootOnFire: {}                   # 旧式组件参数的燃烧掉落映射，内置实体在实体条目中写 LootOnFire
+  Inventory:
+    Slots: {}                        # 物品槽映射，键为 Slot0 等槽位名，内容为 Contents 和 Count
+```
 
 以下列表保留常用参数的名称与含义。填写时将参数直接写在模板名下。
 

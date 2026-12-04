@@ -53,6 +53,8 @@ namespace Game.Animation {
             s_animations = resolvedAnimations;
         }
 
+        internal static bool Contains(string name) => s_animations.ContainsKey(name);
+
         public static AnimationConfig Get(string name) => s_animations.TryGetValue(name, out Definition definition)
             ? Deserialize<AnimationConfig>(definition, s_animationOptions)
             : throw new InvalidDataException($"Unknown animation configuration '{name}'.");

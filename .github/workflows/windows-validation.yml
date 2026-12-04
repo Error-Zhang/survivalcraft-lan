@@ -16,7 +16,7 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.x'
-      - name: Build the game without internal mod packaging
-        run: dotnet build Game/Survivalcraft.Windows/Survivalcraft.Windows.csproj -c Release
+      - name: Build the game and validate the packaged resources
+        run: dotnet build Game/Survivalcraft.Windows/Survivalcraft.Windows.csproj -c Release -t:ValidateResources
       - name: Run tests without starting the game
         run: dotnet test tests/Survivalcraft.UnitTests/Survivalcraft.UnitTests.csproj -c Release

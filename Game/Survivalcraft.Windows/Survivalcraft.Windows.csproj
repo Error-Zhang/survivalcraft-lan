@@ -59,6 +59,9 @@
         </PropertyGroup>
         <Exec Command="dotnet &quot;@(_BlockTextureBuilder)&quot; &quot;..\Survivalcraft\Content&quot; &quot;..\Survivalcraft\Content\Assets\Textures\Blocks&quot; &quot;..\Survivalcraft\Content.zip&quot; $(_BlockTextureSourceArgument)" />
     </Target>
+  <Target Name="ValidateResources" DependsOnTargets="Build">
+      <Exec Command="dotnet &quot;$(TargetPath)&quot; --validate-resources" />
+  </Target>
   <Import Project="..\..\build\NetworkMod.targets" />
   <Import Project="..\..\build\DebugMods.targets" />
   <!-- Register generated packages at execution time, including on a clean publish. -->

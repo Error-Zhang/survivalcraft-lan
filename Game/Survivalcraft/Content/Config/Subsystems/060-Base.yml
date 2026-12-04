@@ -1,17 +1,21 @@
 Subsystems:
+  # 可编辑物品行为模板
   EditableItemBlockBehavior:
     Abstract: true
     Inherit: BlockBehavior
     Items: {}
     Blocks: {}
 
+  # 流体方块行为模板
   FluidBlockBehavior:
     Abstract: true
     Inherit: BlockBehavior
 
+  # 方块行为模板
   BlockBehavior:
     Abstract: true
 
+  # 子系统基础模板
   Subsystem:
     Abstract: true
     IsOptional: false

@@ -33,6 +33,10 @@
 - 组件和子系统的默认参数直接写在条目下。只用于继承的模板写 `Abstract: true`。`Inherit` 可指定父模板，组件默认继承 `Component`，子系统的默认规则见 [Subsystems](Subsystems/README.md)。
 - 在组件和子系统模板里，`10` 是整数，`10.0` 是单精度浮点数，`true` 和 `false` 是布尔值。数字或布尔值作为文本时加引号，空字符串写 `''`。
 - `[1, 2]` 和 `[1, 2, 3]` 分别是二维和三维向量。其他类型用 `!类型名`，例如 `!double 0`、`!Point2 [0, 0]`、`!Point3 [0, 0, 0]`、`!Quaternion [0, 0, 0, 1]`、`!Color [255, 255, 255, 255]` 或 `!Game.CreatureCategory LandOther`。向量、坐标和四元数按轴顺序填写，颜色按 R、G、B、A 排列。
-- 实体覆盖参数时使用组件已定义的类型。例如模板写 `Mass: 10.0`，奶牛可以直接写 `Mass: 350`。
+- 实体只覆盖组件模板或其父模板已声明的字段。覆盖值沿用模板中的类型，例如模板写 `Mass: 10.0`，实体可写 `Mass: 350`。新增参数先在组件模板里声明默认值。
 - 参数组用嵌套映射。`{}` 表示空的参数组。
 - 世界存档和联机项目数据通过模板名称引用实体和项目。模板用于创建新实例，存档负责记录实例状态。
+
+## 发布包校验
+
+`dotnet build Game/Survivalcraft.Windows/Survivalcraft.Windows.csproj -c Release -t:ValidateResources` 构建并校验输出目录里的 `Content.zip`。Windows CI 使用同一命令。维护用 README 留在源码目录。

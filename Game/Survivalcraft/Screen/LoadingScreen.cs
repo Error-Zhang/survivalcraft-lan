@@ -513,23 +513,18 @@ namespace Game {
                     TextureAtlasManager.Initialize();
                 }
             );
-            AddLoadAction(
+            AddResourceLoadAction(
                 delegate {
                     Stopwatch stopwatch = Stopwatch.StartNew();
-                    try {
-                        DatabaseManager.Load(ModsManager.SurvivalCraftModEntity.LoadDatabase());
-                    }
-                    catch (Exception e) {
-                        Error(e.ToString());
-                    }
+                    DatabaseManager.Load(ModsManager.SurvivalCraftModEntity.LoadDatabase());
                     Info($"{LanguageControl.Get(fName, "3")}({stopwatch.ElapsedMilliseconds}ms)");
                 }
             );
-            AddLoadAction(() => {
+            AddResourceLoadAction(() => {
                 AnimationDriverRegistration.Register();
                 AnimationResources.Load();
             });
-            AddLoadAction(
+            AddResourceLoadAction(
                 delegate { // 初始化方块管理器
                     Stopwatch stopwatch = Stopwatch.StartNew();
                     BlocksManager.Initialize();
@@ -537,7 +532,7 @@ namespace Game {
                     Info($"{LanguageControl.Get(fName, "4")}({stopwatch.ElapsedMilliseconds}ms)");
                 }
             );
-            AddLoadAction(CraftingRecipesManager.Initialize); // 初始化合成谱
+            AddResourceLoadAction(CraftingRecipesManager.Initialize);
             AddLoadAction(
                 delegate {
                     Info(LanguageControl.Get(fName, "7"));
@@ -676,6 +671,24 @@ namespace Game {
 
         public void AddScreen(string name, Screen screen) {
             ScreensManager.AddScreen(name, screen);
+        }
+
+        void AddResourceLoadAction(Action action) {
+            AddLoadAction(() => {
+                try {
+                    action();
+                }
+                catch (Exception exception) {
+                    Error(exception.ToString());
+                    LoadingActoins.RemoveRange(1, LoadingActoins.Count - 1);
+                    ModLoadingActoins.Clear();
+                    ScreensManager.SwitchScreen(new LoadingFailedScreen(
+                        "Game resources failed to load 游戏资源加载失败",
+                        exception.ToString().Split('\n'),
+                        ["Check the resource file and field shown above. 请检查上方所示的资源文件和字段。"]
+                    ));
+                }
+            });
         }
 
         void AddLoadAction(Action action) {

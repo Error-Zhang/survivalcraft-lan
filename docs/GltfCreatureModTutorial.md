@@ -1,18 +1,18 @@
-# glTF 生物模组开发教程
+# glTF 生物资源配置
 
-本教程讲解如何在 Survivalcraft API 中使用 glTF/GLB 模型创建生物模组。支持两种方式：无需编写代码的纯数据驱动模式，以及需要编写 C# 组件的高级模式。
+在本仓库中可用 glTF/GLB 模型、动画和实体 YAML 添加生物。有额外行为时，可通过 C# 组件扩展动画。
 
 ## 目录
 
 1. [概述](#1-概述)
 2. [前置要求](#2-前置要求)
-3. [纯数据驱动：最小化生物模组](#3-纯数据驱动最小化生物模组)
+3. [资源位置](#3-资源位置)
 4. [项目结构详解](#4-项目结构详解)
-5. [数据库模板配置](#5-数据库模板配置)
+5. [实体模板配置](#5-实体模板配置)
 6. [动画配置文件](#6-动画配置文件)
 7. [添加自定义行为（C# 代码）](#7-添加自定义行为c-代码)
-8. [构建与安装](#8-构建与安装)
-9. [完整示例参考](#9-完整示例参考)
+8. [构建与验证](#8-构建与验证)
+9. [相关参考](#9-相关参考)
 
 ---
 
@@ -23,7 +23,7 @@
 与游戏原有的 `.dae`（Collada）模型相比，glTF 模型具有以下优势：
 
 - **关键帧动画支持**：直接使用模型文件中自带的动画片段，无需 C# 代码手动驱动骨骼
-- **无代码创建生物**：仅需配置文件即可完成一个完整生物模组
+- **数据驱动**：用模型、动画 YAML 和实体 YAML 定义内置生物
 - **丰富的模型资源**：可利用大量公开的 glTF 模型资源（如 [glTF-Sample-Assets](https://github.com/KhronosGroup/glTF-Sample-Assets)）
 - **标准化格式**：glTF 是 Khronos 制定的 3D 资源标准
 
@@ -40,71 +40,23 @@
 ## 2. 前置要求
 
 - [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)
-- Survivalcraft API 模组模板：[SurvivalcraftTemplateModForAPI](https://atomgit.com/SC-SPM/SurvivalcraftTemplateModForAPI)
 - 一个包含骨骼绑定的 glTF 或 GLB 模型文件（需带动画片段）
 
 ---
 
-## 3. 纯数据驱动：最小化生物模组
+## 3. 资源位置
 
-这是最简方式——**无需编写任何 C# 代码**。只需准备模型文件、动画配置和数据库模板。
+以 `Game/Survivalcraft/Content/` 为根目录。
 
-### 需要准备的文件
+| 文件 | 用途 |
+| --- | --- |
+| `Assets/Models/YourCreature/Creature.gltf` | 模型，引用的二进制文件和贴图放在同一目录 |
+| `Config/Entities/020-Land Animals.yml` | 陆地动物模板，按实体用途选择同目录的定义文件 |
+| `Config/Entities/000-Display.yml` | 图鉴分类与显示顺序 |
+| `Config/Animations/040-Quadrupeds.yml` | 四足动物的动画配置 |
+| `Config/Lang/zh-CN.json`、`en-US.json` | `Database` 下的显示名和描述 |
 
-```
-YourMod/
-├── Assets/
-│   ├── Animations/
-│   │   └── 010-Your Creature.yml # 动画配置
-│   ├── Lang/
-│   │   ├── en-US.json             # 英文本地化
-│   │   └── zh-CN.json             # 中文本地化
-│   ├── Models/
-│   │   └── YourCreature/
-│   │       ├── Creature.gltf      # glTF 模型
-│   │       ├── Creature.bin       # 顶点/索引数据
-│   │       └── Texture.png        # 贴图
-│   └── YourDatabase.xdb           # 数据库模板
-├── modinfo.json                   # 模组元数据
-└── YourMod.csproj                 # 项目文件
-```
-
-### modinfo.json
-
-```json
-{
-  "Name": "YourCreatureMod",
-  "Version": "1.0.0",
-  "ApiVersion": "1.9.5.1",
-  "Description": "Adds a creature using glTF model",
-  "ScVersion": "2.4",
-  "GameplayImpactLevel": "Cosmetic",
-  "PackageName": "yourname.YourCreatureMod",
-  "Author": "YourName"
-}
-```
-
-> `GameplayImpactLevel` 设为 `Cosmetic` 表示此模组仅添加外观内容，不影响游戏平衡。
-
-### 本地化文件
-
-`Assets/Lang/en-US.json`:
-```json
-{
-  "DisplayName:YourCreature": "Your Creature",
-  "Description:YourCreature": "A creature with glTF model"
-}
-```
-
-`Assets/Lang/zh-CN.json`:
-```json
-{
-  "DisplayName:YourCreature": "你的生物",
-  "Description:YourCreature": "使用 glTF 模型的生物"
-}
-```
-
----
+模组可在 `Assets/Animations/` 下发布独立动画 YAML。模组新增实体或组件模板时，使用 `ModLoader.ConfigureDatabase` 注册，内置实体 YAML 由内置包的文件清单加载。
 
 ## 4. 项目结构详解
 
@@ -117,9 +69,8 @@ YourMod/
 
 游戏中通过 `ModelName` 参数引用，路径不含扩展名：
 
-```xml
-<!-- 引用 Assets/Models/YourCreature/Creature.gltf -->
-<Parameter Name="ModelName" Value="Models/YourCreature/Creature" Type="string" />
+```yaml
+ModelName: Models/YourCreature/Creature # 引用 Assets/Models/YourCreature/Creature.gltf
 ```
 
 ### 模型中的动画片段
@@ -128,111 +79,36 @@ YourMod/
 
 查看模型中的动画片段名称：可以使用 [gltf-report](https://github.com/nicebyte/gltf-report) 或任何 glTF 查看器。
 
-### csproj 配置
+## 5. 实体模板配置
 
-```xml
-<Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
-    <EnableDefaultItems>false</EnableDefaultItems>
-  </PropertyGroup>
+在 `Config/Entities/020-Land Animals.yml` 的 `Creatures` 下追加条目。通用组件来自 `LandAnimal`，带参数的组件在列表项下展开。
 
-  <ItemGroup>
-    <PackageReference Include="SurvivalcraftAPI.Survivalcraft" Version="1.9.1.3" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Content Include="Assets\**" CopyToOutputDirectory="PreserveNewest" />
-    <Content Include="modinfo.json" CopyToOutputDirectory="PreserveNewest" />
-  </ItemGroup>
-
-  <Target Name="PackageMod" AfterTargets="Build">
-    <ZipDirectory SourceDirectory="$(OutputPath)"
-                  DestinationFile="$(OutputPath)..\$(AssemblyName).scmod"
-                  Overwrite="true" />
-  </Target>
-</Project>
+```yaml
+Creatures:
+  # 示例生物
+  YourCreature:
+    Inherit: LandAnimal                         # 复用陆地动物的通用配置
+    Components:
+      - Body:
+          BoxSize: [0.6, 0.6, 0.6]               # 碰撞盒尺寸
+          Mass: 40                               # 沿用 Body 模板的浮点类型
+      - Locomotion:
+          WalkSpeed: 5
+          TurnSpeed: 10
+      - FourLeggedModel:
+          ModelName: Models/YourCreature/Creature
+          AnimationConfigName: YourCreature      # Config/Animations 中的配置 ID
+      - Creature:
+          Category: LandOther
+          DisplayName: '[DisplayName:YourCreature]'
+          Description: '[Description:YourCreature]'
 ```
 
----
-
-## 5. 数据库模板配置
-
-数据库模板（`.xdb` 文件）定义生物的属性和行为。关键是通过继承已有模板来减少配置量。
-
-### 继承已有生物
-
-最简方式是继承一个已有生物模板，仅覆盖需要修改的参数。以下是常用父模板：
-
-| 父模板 | Guid | 适用场景 |
-|--------|------|----------|
-| Wolf（狼） | `e4275171-a39f-413f-8888-4c472868364d` | 四足地面生物 |
-| LandAnimal（陆地动物） | `3f077159-f492-419b-859a-bb051de6339f` | 通用陆地生物 |
-| Bird（鸟） | 参见游戏数据库 | 飞行生物 |
-
-### 四足动物示例
-
-继承 Wolf 模板，替换模型和动画配置，关闭旧的过程式动画：
-
-```xml
-<EntityTemplate Name="YourCreature"
-               Guid="your-guid-here"
-               InheritanceParent="e4275171-a39f-413f-8888-4c472868364d">
-
-  <!-- 身体尺寸和质量 -->
-  <MemberComponentTemplate Name="Body" Guid="...">
-    <Parameter Name="BoxSize" Value="0.6,0.6,0.6" Type="Vector3" />
-    <Parameter Name="Mass" Value="40" Type="float" />
-  </MemberComponentTemplate>
-
-  <!-- 移动参数 -->
-  <MemberComponentTemplate Name="Locomotion" Guid="...">
-    <Parameter Name="WalkSpeed" Value="5" Type="float" />
-    <Parameter Name="TurnSpeed" Value="10" Type="float" />
-  </MemberComponentTemplate>
-
-  <!-- 关键：配置 glTF 模型和动画 -->
-  <MemberComponentTemplate Name="FourLeggedModel" Guid="..."
-                           InheritanceParent="76d24f74-5f25-4d30-92ef-658c1a4d66c8">
-    <!-- 指向模型文件（不含扩展名） -->
-    <Parameter Name="ModelName" Value="Models/YourCreature/Creature" Type="string" />
-
-    <!-- 引用动画配置的条目 ID -->
-    <Parameter Name="AnimationConfigName" Value="YourCreature" Type="string" />
-
-    <!-- 关闭旧过程式动画参数 -->
-    <Parameter Name="WalkFrontLegsAngle" Value="0" Type="float" />
-    <Parameter Name="WalkHindLegsAngle" Value="0" Type="float" />
-    <Parameter Name="CanTrot" Value="False" Type="bool" />
-  </MemberComponentTemplate>
-
-  <!-- 生物分类 -->
-  <MemberComponentTemplate Name="Creature" Guid="...">
-    <Parameter Name="Category" Value="LandPredator" Type="Game.CreatureCategory" />
-    <Parameter Name="DisplayName" Value="[DisplayName:YourCreature]" Type="string" />
-    <Parameter Name="Description" Value="[Description:YourCreature]" Type="string" />
-  </MemberComponentTemplate>
-
-  <!-- 刷怪蛋 -->
-  <ParameterSet Name="CreatureEggData" Guid="...">
-    <Parameter Name="TextureSlot" Value="15" Type="int" />
-    <Parameter Name="Color" Value="204,102,0" Type="Color" />
-    <Parameter Name="EggTypeIndex" Value="682" Type="int" />
-  </ParameterSet>
-</EntityTemplate>
-```
-
-### 关键配置说明
-
-- **`InheritanceParent`**：继承已有生物模板，自动获得其所有组件和行为
-- **`FourLeggedModel`** 的 `InheritanceParent`：必须继承 `76d24f74-5f25-4d30-92ef-658c1a4d66c8`（FourLeggedModel 基础模板）
-- **关闭旧动画参数**：将 `WalkFrontLegsAngle` 和 `WalkHindLegsAngle` 设为 `0`，`CanTrot` 设为 `False`，确保不与 glTF 关键帧动画冲突
-
----
+需要刷怪蛋时，在 `Config/Blocks/110-Spawner Eggs.yml` 的 `egg.EggTypes` 下添加条目，`Creature` 填 `YourCreature`。自然生成规则写到 `Config/CreatureSpawns/`。
 
 ## 6. 动画配置文件
 
-在模组的 `Assets/Animations/010-Your Creature.yml` 中定义动画。模型组件的 `AnimationConfigName` 填 `YourCreature`。
+在 `Config/Animations/040-Quadrupeds.yml` 中定义动画。模型组件的 `AnimationConfigName` 填 `YourCreature`。
 
 ```yaml
 Animations:
@@ -273,32 +149,9 @@ Animations:
 
 两者最终都把参数写入同一个 `AnimationController.Parameters`，状态规则据此切换动画。下面先讲推荐方式（参与者），再讲重量级方式（自定义模型组件）。
 
-### 7.1 项目配置
+### 7.1 注册组件
 
-```xml
-<Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
-    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
-  </PropertyGroup>
-
-  <ItemGroup>
-    <PackageReference Include="SurvivalcraftAPI.Survivalcraft" Version="1.9.1.3" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Compile Include="Components\*.cs" />
-    <Content Include="Assets\**" CopyToOutputDirectory="PreserveNewest" />
-    <Content Include="modinfo.json" CopyToOutputDirectory="PreserveNewest" />
-  </ItemGroup>
-
-  <Target Name="PackageMod" AfterTargets="Build">
-    <ZipDirectory SourceDirectory="$(OutputPath)"
-                  DestinationFile="$(OutputPath)..\$(AssemblyName).scmod"
-                  Overwrite="true" />
-  </Target>
-</Project>
-```
+内置 C# 组件放在 `Game/Survivalcraft/Component/`。在具体类上加 `[ComponentTemplate("YourJumpController")]`，再在 `Config/Components/` 以同名 ID 声明模板。模组将类和模板通过各自的 `ModLoader.ConfigureDatabase` 注册。
 
 ### 7.2 动画参与者（推荐方式）
 
@@ -312,6 +165,7 @@ using TemplatesDatabase;
 namespace Game;
 
 /// <summary>跳跃相位状态机参与者：维护 JumpPhase 参数驱动三段滞空动画。</summary>
+[ComponentTemplate("YourJumpController")]
 public class ComponentYourJumpController : ComponentAnimationParticipant
 {
     private ComponentCreature m_creature;
@@ -365,32 +219,17 @@ public class ComponentYourJumpController : ComponentAnimationParticipant
 
 > **多 model 实体必读**：每个 `ComponentModel` 独立收集参与者，默认全部纳入 → 参与者每帧被它的每个 model 调一次。若 `SyncAnimationParameters` 有状态推进（如本例 `m_prevOnGround` 边沿检测），被多个 model 调用会一帧推进多次 → 相位机错乱。**必须 override `ShouldApplyTo` 限定到单一 model**（如 `=> componentModel.AnimationController != null`），这样每帧只调一次。单 model 实体无需 override。
 
-#### 在数据库模板挂载参与者
+#### 在实体模板挂载参与者
 
-参与者无需替换模型组件 `Class`，直接 `MemberComponentTemplate` 新增一个组件：
+先在 `Config/Components/070-Rendering.yml` 登记模板。组件没有额外参数时用空映射。
 
-```xml
-<EntityTemplate Name="YourCreature" Guid="..." InheritanceParent="...">
-
-  <!-- 模型组件保持原样，只追加 AnimationConfigName -->
-  <MemberComponentTemplate Name="FourLeggedModel" Guid="...">
-    <Parameter Name="ModelName" Value="Models/YourCreature/Creature" Type="string" />
-    <Parameter Name="AnimationConfigName" Value="YourCreature" Type="string" />
-  </MemberComponentTemplate>
-
-  <!-- 新增参与者组件 -->
-  <MemberComponentTemplate Name="YourJumpController" Guid="..."
-                           InheritanceParent="your-component-template-guid" />
-</EntityTemplate>
-
-<!-- 参与者的 ComponentTemplate（定义 Class），放在 Gameplay 文件夹合并引用处 -->
-<ComponentTemplate Name="ComponentYourJumpController" Guid="your-component-template-guid"
-                   InheritanceParent="root-component-template-guid">
-  <Parameter Name="Class" Guid="..." Value="Game.ComponentYourJumpController" Type="string" />
-</ComponentTemplate>
+```yaml
+Components:
+  # 跳跃动画参与者
+  YourJumpController: {}
 ```
 
-`InheritanceParent` 指向根 `Component` 模板（纯定义 `Class`，不带模型/动画参数）。无需 `LoadOrder`——收集发生在 `OnEntityAdded`（所有组件 `Load` 完成后），与加载顺序无关。
+在实体的 `Components` 列表追加 `- YourJumpController`。参与者在 `OnEntityAdded` 收集。
 
 ### 7.3 自定义模型组件（替代方案）
 
@@ -488,67 +327,39 @@ public class ComponentYourCreatureModel : ComponentCreatureModel
 >
 > 若用**参与者方式**（7.2），事件由 `ComponentModel` 转发到 `ComponentAnimationParticipant.HandleAnimationEvent(controller, evt)`，无需继承模型组件。
 
-### 7.6 在数据库中注册自定义模型组件
+### 7.6 注册自定义模型组件
 
-```xml
-<!-- 定义组件模板 -->
-<ComponentTemplate Name="YourCreatureModel"
-                   Description="Custom creature model"
-                   Guid="your-guid"
-                   InheritanceParent="681a5886-5bff-418a-bf5f-ac84f290a311">
-  <Parameter Name="Class" Value="Game.ComponentYourCreatureModel" Type="string" />
-  <Parameter Name="ModelName" Value="" Type="string" />
-  <Parameter Name="TextureOverride" Value="" Type="string" />
-  <Parameter Name="AnimationConfigName" Value="" Type="string" />
-</ComponentTemplate>
+在 C# 类上添加 `[ComponentTemplate("YourCreatureModel")]`。在 `Config/Components/070-Rendering.yml` 声明模板及父模板。
 
-<!-- 在实体中使用 -->
-<MemberComponentTemplate Name="YourCreatureModel" Guid="..."
-                         InheritanceParent="your-component-template-guid">
-  <Parameter Name="ModelName" Value="Models/YourCreature/Model" Type="string" />
-  <Parameter Name="AnimationConfigName" Value="YourCreature" Type="string" />
-</MemberComponentTemplate>
+```yaml
+Components:
+  # 自定义生物模型
+  YourCreatureModel:
+    Inherit: CreatureModel                       # 继承生物模型的默认值
 ```
 
-> `InheritanceParent="681a5886-5bff-418a-bf5f-ac84f290a311"` 指向 ComponentCreatureModel 基础模板。
+在实体条目的 `Components` 中挂载自定义模型。示例保留 `FourLeggedModel` 的挂载名，用 `Use` 选用新的模板。
 
----
-
-## 8. 构建与安装
-
-### 构建
-
-```bash
-dotnet build
+```yaml
+Components:
+  - FourLeggedModel:
+      Use: YourCreatureModel
+      ModelName: Models/YourCreature/Creature
+      AnimationConfigName: YourCreature
 ```
 
-构建成功后，`.scmod` 文件会生成在 `bin/Debug/` 目录。
+## 8. 构建与验证
 
-### 安装
+```powershell
+dotnet build Game/Survivalcraft.Windows/Survivalcraft.Windows.csproj -c Release -t:ValidateResources
+```
 
-将 `.scmod` 文件复制到游戏的 Mods 目录：
+命令会生成并校验 `Content.zip`。需要检查模型实际姿态和动画时，在游戏中用对应的刷怪蛋生成该实体。
 
-- **Windows**：`Game/Survivalcraft.Windows/bin/Debug/Mods/`（开发环境）
-- 或游戏安装目录下的 `Mods/` 文件夹
+## 9. 相关参考
 
-### 测试
-
-1. 启动游戏
-2. 使用对应生物的刷怪蛋生成实体
-3. 观察模型加载和动画播放
-
----
-
-## 9. 完整示例参考
-
-本教程的内容基于两个完整示例模组：
-
-| 模组 | 说明 |
-|------|------|
-| **BaseGltfFoxMod** | 无代码纯数据驱动的四足生物。使用 FourLegged 模板，包含 Survey/Walk/Run 三个动画。 |
-| **AdvancedGltfFoxMod** | 高级四足生物。包含自定义模型组件、IK 头部追踪、动画驱动的跳跃、嚎叫/坐下行为、攻击动画、Root Motion 跳跃等。 |
-
-更多 API 细节参见：
-- [AnimationConfigReference.md](AnimationConfigReference.md) — 动画 YAML 字段参考
-- [AnimationAdvancedTopics.md](AnimationAdvancedTopics.md) — IK、Root Motion、表达式等高级主题
-- [CreatureModelSystem.md](CreatureModelSystem.md) — 模型系统整体架构
+- [实体 YAML](../Game/Survivalcraft/Content/Config/Entities/README.md)
+- [动画 YAML](../Game/Survivalcraft/Content/Config/Animations/README.md)
+- [动画配置参考](AnimationConfigReference.md)
+- [动画高级主题](AnimationAdvancedTopics.md)
+- [生物模型系统](CreatureModelSystem.md)
