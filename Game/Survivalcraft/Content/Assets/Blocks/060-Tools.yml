@@ -158,8 +158,6 @@ stone_axe:
 copper_axe:
   ClassName: CopperAxeBlock
 
-  Catalog:
-
   Appearance:
     PartTextures:
       Handle: wooden_ladder_tile
@@ -215,8 +213,6 @@ copper_axe:
 # 铁斧
 iron_axe:
   ClassName: IronAxeBlock
-
-  Catalog:
 
   Appearance:
     PartTextures:
@@ -274,8 +270,6 @@ iron_axe:
 diamond_axe:
   ClassName: DiamondAxeBlock
 
-  Catalog:
-
   Appearance:
     PartTextures:
       Handle: wooden_ladder_tile
@@ -330,8 +324,6 @@ diamond_axe:
 # 铜铲
 copper_shovel:
   ClassName: CopperShovelBlock
-
-  Catalog:
 
   Appearance:
     PartTextures:
@@ -389,8 +381,6 @@ copper_shovel:
 iron_shovel:
   ClassName: IronShovelBlock
 
-  Catalog:
-
   Appearance:
     PartTextures:
       Handle: wooden_ladder_tile
@@ -447,8 +437,6 @@ iron_shovel:
 diamond_shovel:
   ClassName: DiamondShovelBlock
 
-  Catalog:
-
   Appearance:
     PartTextures:
       Handle: wooden_ladder_tile
@@ -503,8 +491,6 @@ diamond_shovel:
 # 铜镐
 copper_pickaxe:
   ClassName: CopperPickaxeBlock
-
-  Catalog:
 
   Appearance:
     PartTextures:
@@ -561,8 +547,6 @@ copper_pickaxe:
 iron_pickaxe:
   ClassName: IronPickaxeBlock
 
-  Catalog:
-
   Appearance:
     PartTextures:
       Handle: wooden_ladder_tile
@@ -618,8 +602,6 @@ iron_pickaxe:
 diamond_pickaxe:
   ClassName: DiamondPickaxeBlock
 
-  Catalog:
-
   Appearance:
     PartTextures:
       Handle: wooden_ladder_tile
@@ -673,8 +655,6 @@ diamond_pickaxe:
 # 木耙
 wooden_rake:
   ClassName: WoodenRakeBlock
-
-  Catalog:
 
   Appearance:
     PartTextures:
@@ -730,8 +710,6 @@ wooden_rake:
 # 铜耙
 copper_rake:
   ClassName: CopperRakeBlock
-
-  Catalog:
 
   Appearance:
     PartTextures:
@@ -789,8 +767,6 @@ copper_rake:
 iron_rake:
   ClassName: IronRakeBlock
 
-  Catalog:
-
   Appearance:
     PartTextures:
       Handle: wooden_ladder_tile
@@ -847,8 +823,6 @@ iron_rake:
 diamond_rake:
   ClassName: DiamondRakeBlock
 
-  Catalog:
-
   Appearance:
     PartTextures:
       Handle: wooden_ladder_tile
@@ -903,8 +877,6 @@ diamond_rake:
 # 桶
 empty_bucket:
   ClassName: EmptyBucketBlock
-
-  Catalog:
 
   Appearance:
     Texture: iron_ladder_tile
@@ -992,8 +964,6 @@ empty_bucket:
 water_bucket:
   ClassName: WaterBucketBlock
 
-  Catalog:
-
   Appearance:
     PartTextures:
       Contents: water_tile
@@ -1031,8 +1001,6 @@ water_bucket:
 magma_bucket:
   ClassName: MagmaBucketBlock
 
-  Catalog:
-
   Appearance:
     PartTextures:
       Contents: magma_tile
@@ -1069,8 +1037,6 @@ magma_bucket:
 # 脱漆剂桶
 paint_stripper_bucket:
   ClassName: PaintStripperBucketBlock
-
-  Catalog:
 
   Appearance:
     PartTextures:
@@ -1118,8 +1084,6 @@ paint_stripper_bucket:
 paint_bucket:
   ClassName: PaintBucketBlock
 
-  Catalog:
-
   Appearance:
     PartTextures:
       Contents: saltpeter_chunk_tile
@@ -1166,8 +1130,6 @@ paint_bucket:
 match:
   ClassName: MatchBlock
 
-  Catalog:
-
   Appearance:
     Texture: match_tile
     DefaultIconViewOffset: [0, 0, 1]
@@ -1211,8 +1173,6 @@ match:
 # 指南针
 compass:
   ClassName: CompassBlock
-
-  Catalog:
 
   Appearance:
     Texture: wooden_ladder_tile
@@ -1260,8 +1220,6 @@ compass:
 # 温度计
 thermometer:
   ClassName: ThermometerBlock
-
-  Catalog:
 
   Appearance:
     Texture: iron_ladder_tile
@@ -1320,8 +1278,6 @@ thermometer:
 hygrometer:
   ClassName: HygrometerBlock
 
-  Catalog:
-
   Appearance:
     Texture: iron_ladder_tile
     IsTransparent: true
@@ -1378,8 +1334,6 @@ hygrometer:
 iron_hammer:
   ClassName: IronHammerBlock
 
-  Catalog:
-
   Appearance:
     PartTextures:
       Handle: wooden_ladder_tile
@@ -1435,8 +1389,6 @@ iron_hammer:
 # 口哨
 whistle:
   ClassName: WhistleBlock
-
-  Catalog:
 
   Appearance:
     Texture: iron_ladder_tile

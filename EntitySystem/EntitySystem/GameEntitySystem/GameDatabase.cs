@@ -1,3 +1,4 @@
+using System;
 using TemplatesDatabase;
 
 namespace GameEntitySystem {
@@ -21,6 +22,15 @@ namespace GameEntitySystem {
         public DatabaseObjectType ParameterSetType { get; set; }
 
         public DatabaseObjectType ParameterType { get; set; }
+
+        public Action<ValuesDictionary> ApplyEntityTemplateDefaults { get; set; }
+
+        public ValuesDictionary CreateEntityTemplateValues(DatabaseObject template) {
+            ValuesDictionary values = new();
+            values.PopulateFromDatabaseObject(template);
+            ApplyEntityTemplateDefaults?.Invoke(values);
+            return values;
+        }
 
         public GameDatabase(Database database) {
             Database = database;

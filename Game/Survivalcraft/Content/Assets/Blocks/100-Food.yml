@@ -114,8 +114,6 @@ flour:
 dough:
   ClassName: DoughBlock
 
-  Catalog:
-
   Appearance:
     PartTextures:
       Body: saltpeter_chunk_tile
@@ -168,8 +166,6 @@ dough:
 rotten_dough:
   ClassName: RottenDoughBlock
 
-  Catalog:
-
   Appearance:
     PartTextures:
       Body: rotten_pumpkin_tile
@@ -210,8 +206,6 @@ rotten_dough:
 # 面包
 bread:
   ClassName: BreadBlock
-
-  Catalog:
 
   Appearance:
     PartTextures:
@@ -265,8 +259,6 @@ bread:
 rotten_bread:
   ClassName: RottenBreadBlock
 
-  Catalog:
-
   Appearance:
     PartTextures:
       Body: rotten_pumpkin_tile
@@ -311,8 +303,6 @@ rotten_bread:
 raw_bird:
   ClassName: RawBirdBlock
 
-  Catalog:
-
   Appearance:
     PartTextures:
       Body: iron_ladder_tile
@@ -356,8 +346,6 @@ raw_bird:
 # 熟鸟肉
 cooked_bird:
   ClassName: CookedBirdBlock
-
-  Catalog:
 
   Appearance:
     PartTextures:
@@ -410,8 +398,6 @@ cooked_bird:
 rotten_bird:
   ClassName: RottenBirdBlock
 
-  Catalog:
-
   Appearance:
     PartTextures:
       Body: rotten_pumpkin_tile
@@ -454,8 +440,6 @@ rotten_bird:
 # 生肉
 raw_meat:
   ClassName: RawMeatBlock
-
-  Catalog:
 
   Appearance:
     PartTextures:
@@ -500,8 +484,6 @@ raw_meat:
 # 熟肉
 cooked_meat:
   ClassName: CookedMeatBlock
-
-  Catalog:
 
   Appearance:
     PartTextures:
@@ -554,8 +536,6 @@ cooked_meat:
 rotten_meat:
   ClassName: RottenMeatBlock
 
-  Catalog:
-
   Appearance:
     PartTextures:
       Body: rotten_pumpkin_tile
@@ -598,8 +578,6 @@ rotten_meat:
 # 生鱼
 raw_fish:
   ClassName: RawFishBlock
-
-  Catalog:
 
   Appearance:
     PartTextures:
@@ -644,8 +622,6 @@ raw_fish:
 # 熟鱼
 cooked_fish:
   ClassName: CookedFishBlock
-
-  Catalog:
 
   Appearance:
     PartTextures:
@@ -698,8 +674,6 @@ cooked_fish:
 rotten_fish:
   ClassName: RottenFishBlock
 
-  Catalog:
-
   Appearance:
     PartTextures:
       Body: rotten_pumpkin_tile
@@ -743,8 +717,6 @@ rotten_fish:
 milk_bucket:
   ClassName: MilkBucketBlock
 
-  Catalog:
-
   Appearance:
     PartTextures:
       Contents: saltpeter_chunk_tile
@@ -787,8 +759,6 @@ milk_bucket:
 rotten_milk_bucket:
   ClassName: RottenMilkBucketBlock
 
-  Catalog:
-
   Appearance:
     PartTextures:
       Contents: rotten_pumpkin_tile
@@ -830,8 +800,6 @@ rotten_milk_bucket:
 rotten_egg:
   ClassName: RottenEggBlock
 
-  Catalog:
-
   Appearance:
     Texture: saltpeter_chunk_tile
     DestructionDebrisScale: 0.75
@@ -871,8 +839,6 @@ rotten_egg:
 # 南瓜汤
 pumpkin_soup_bucket:
   ClassName: PumpkinSoupBucketBlock
-
-  Catalog:
 
   Appearance:
     PartTextures:
@@ -915,8 +881,6 @@ pumpkin_soup_bucket:
 # 腐烂的南瓜汤
 rotten_pumpkin_soup_bucket:
   ClassName: RottenPumpkinSoupBucketBlock
-
-  Catalog:
 
   Appearance:
     PartTextures:

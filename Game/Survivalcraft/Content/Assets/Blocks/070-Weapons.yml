@@ -117,8 +117,6 @@ wooden_club:
 stone_club:
   ClassName: StoneClubBlock
 
-  Catalog:
-
   Appearance:
     PartTextures:
       Handle: wooden_ladder_tile
@@ -179,8 +177,6 @@ stone_club:
 wooden_spear:
   ClassName: WoodenSpearBlock
 
-  Catalog:
-
   Appearance:
     PartTextures:
       Handle: wooden_ladder_tile
@@ -239,8 +235,6 @@ wooden_spear:
 # 石矛
 stone_spear:
   ClassName: StoneSpearBlock
-
-  Catalog:
 
   Appearance:
     PartTextures:
@@ -309,8 +303,6 @@ stone_spear:
 copper_spear:
   ClassName: CopperSpearBlock
 
-  Catalog:
-
   Appearance:
     PartTextures:
       Handle: wooden_ladder_tile
@@ -370,8 +362,6 @@ copper_spear:
 # 铁矛
 iron_spear:
   ClassName: IronSpearBlock
-
-  Catalog:
 
   Appearance:
     PartTextures:
@@ -433,8 +423,6 @@ iron_spear:
 diamond_spear:
   ClassName: DiamondSpearBlock
 
-  Catalog:
-
   Appearance:
     PartTextures:
       Handle: wooden_ladder_tile
@@ -494,8 +482,6 @@ diamond_spear:
 copper_machete:
   ClassName: CopperMacheteBlock
 
-  Catalog:
-
   Appearance:
     PartTextures:
       Handle: wooden_ladder_tile
@@ -548,8 +534,6 @@ copper_machete:
 # 铁刀
 iron_machete:
   ClassName: IronMacheteBlock
-
-  Catalog:
 
   Appearance:
     PartTextures:
@@ -604,8 +588,6 @@ iron_machete:
 diamond_machete:
   ClassName: DiamondMacheteBlock
 
-  Catalog:
-
   Appearance:
     PartTextures:
       Handle: wooden_ladder_tile
@@ -658,8 +640,6 @@ diamond_machete:
 bow:
   ClassName: BowBlock
 
-  Catalog:
-
   Appearance:
     Texture: transparent_tile
     DefaultIconBlockOffset: [0, -0.25, -0.1]
@@ -710,8 +690,6 @@ bow:
 # 弩
 crossbow:
   ClassName: CrossbowBlock
-
-  Catalog:
 
   Appearance:
     Texture: transparent_tile
@@ -766,8 +744,6 @@ crossbow:
 musket:
   ClassName: MusketBlock
 
-  Catalog:
-
   Appearance:
     Texture: transparent_tile
     DefaultIconViewOffset: [-1, 0.5, 0]
@@ -818,8 +794,6 @@ musket:
 # 箭
 arrow:
   ClassName: ArrowBlock
-
-  Catalog:
 
   Appearance:
     Variants:
@@ -987,8 +961,6 @@ arrow:
 bullet:
   ClassName: BulletBlock
 
-  Catalog:
-
   Appearance:
     Variants:
       MusketBall:
@@ -1068,8 +1040,6 @@ bullet:
 bomb:
   ClassName: BombBlock
 
-  Catalog:
-
   Appearance:
     Texture: placeholder_tile_227
     DefaultIconViewOffset: [1, 0.75, 0]
@@ -1121,8 +1091,6 @@ bomb:
 # 燃烧弹
 incendiary_bomb:
   ClassName: IncendiaryBombBlock
-
-  Catalog:
 
   Appearance:
     Texture: placeholder_tile_227

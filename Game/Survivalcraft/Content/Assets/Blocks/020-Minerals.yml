@@ -107,8 +107,6 @@ coal_ore:
 copper_ore:
   ClassName: CopperOreBlock
 
-  Catalog:
-
   Appearance:
     Texture: copper_ore_tile
     FirstPersonScale: 0.4
@@ -152,8 +150,6 @@ copper_ore:
 # 铁矿
 iron_ore:
   ClassName: IronOreBlock
-
-  Catalog:
 
   Appearance:
     Texture: iron_ore_tile
@@ -199,8 +195,6 @@ iron_ore:
 sulphur_ore:
   ClassName: SulphurOreBlock
 
-  Catalog:
-
   Appearance:
     Texture: sulphur_ore_tile
     FirstPersonScale: 0.4
@@ -244,8 +238,6 @@ sulphur_ore:
 # 钻石矿
 diamond_ore:
   ClassName: DiamondOreBlock
-
-  Catalog:
 
   Appearance:
     Texture: diamond_ore_tile
@@ -291,8 +283,6 @@ diamond_ore:
 germanium_ore:
   ClassName: GermaniumOreBlock
 
-  Catalog:
-
   Appearance:
     Texture: germanium_ore_tile
     FirstPersonScale: 0.4
@@ -337,8 +327,6 @@ germanium_ore:
 saltpeter_ore:
   ClassName: SaltpeterOreBlock
 
-  Catalog:
-
   Appearance:
     Texture: saltpeter_ore_tile
     FirstPersonScale: 0.4
@@ -382,8 +370,6 @@ saltpeter_ore:
 # 煤块
 coal:
   ClassName: CoalBlock
-
-  Catalog:
 
   Appearance:
     Texture: coal_tile
@@ -446,8 +432,6 @@ coal:
 coal_chunk:
   ClassName: CoalChunkBlock
 
-  Catalog:
-
   Appearance:
     PartTextures:
       Body: coal_tile
@@ -509,8 +493,6 @@ coal_chunk:
 malachite_chunk:
   ClassName: MalachiteChunkBlock
 
-  Catalog:
-
   Appearance:
     PartTextures:
       Body: malachite_tile
@@ -561,8 +543,6 @@ malachite_chunk:
 iron_ore_chunk:
   ClassName: IronOreChunkBlock
 
-  Catalog:
-
   Appearance:
     PartTextures:
       Body: iron_ladder_tile
@@ -604,8 +584,6 @@ iron_ore_chunk:
 # 硝石
 saltpeter_chunk:
   ClassName: SaltpeterChunkBlock
-
-  Catalog:
 
   Appearance:
     PartTextures:
@@ -653,8 +631,6 @@ saltpeter_chunk:
 sulphur_chunk:
   ClassName: SulphurChunkBlock
 
-  Catalog:
-
   Appearance:
     PartTextures:
       Body: slot_113_tile
@@ -701,8 +677,6 @@ sulphur_chunk:
 germanium_ore_chunk:
   ClassName: GermaniumOreChunkBlock
 
-  Catalog:
-
   Appearance:
     PartTextures:
       Body: slot_113_tile
@@ -744,8 +718,6 @@ germanium_ore_chunk:
 # 锗晶
 germanium_chunk:
   ClassName: GermaniumChunkBlock
-
-  Catalog:
 
   Appearance:
     PartTextures:
@@ -796,8 +768,6 @@ germanium_chunk:
 # 钻石
 diamond_chunk:
   ClassName: DiamondChunkBlock
-
-  Catalog:
 
   Appearance:
     Texture: diamond_chunk_tile

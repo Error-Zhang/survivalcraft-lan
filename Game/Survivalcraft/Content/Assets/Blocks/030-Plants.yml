@@ -107,8 +107,6 @@ oak_wood:
 birch_wood:
   ClassName: BirchWoodBlock
 
-  Catalog:
-
   Appearance:
     FaceTextures:
       End: log_end_tile
@@ -161,8 +159,6 @@ birch_wood:
 # 云杉木
 spruce_wood:
   ClassName: SpruceWoodBlock
-
-  Catalog:
 
   Appearance:
     FaceTextures:
@@ -217,8 +213,6 @@ spruce_wood:
 mimosa_wood:
   ClassName: MimosaWoodBlock
 
-  Catalog:
-
   Appearance:
     FaceTextures:
       End: log_end_tile
@@ -271,8 +265,6 @@ mimosa_wood:
 # 杨木
 poplar_wood:
   ClassName: PoplarWoodBlock
-
-  Catalog:
 
   Appearance:
     FaceTextures:
@@ -327,8 +319,6 @@ poplar_wood:
 fallen_leaves:
   ClassName: FallenLeavesBlock
 
-  Catalog:
-
   Appearance:
     Texture: fallen_leaves_tile
     IsTransparent: true
@@ -378,8 +368,6 @@ fallen_leaves:
 # 橡树叶
 oak_leaves:
   ClassName: OakLeavesBlock
-
-  Catalog:
 
   Appearance:
     Variants:
@@ -445,8 +433,6 @@ oak_leaves:
 birch_leaves:
   ClassName: BirchLeavesBlock
 
-  Catalog:
-
   Appearance:
     Variants:
       Winter:
@@ -502,8 +488,6 @@ birch_leaves:
 spruce_leaves:
   ClassName: SpruceLeavesBlock
 
-  Catalog:
-
   Appearance:
     Texture: spruce_leaves_tile
     IsTransparent: true
@@ -556,8 +540,6 @@ spruce_leaves:
 tall_spruce_leaves:
   ClassName: TallSpruceLeavesBlock
 
-  Catalog:
-
   Appearance:
     Texture: spruce_leaves_tile
     IsTransparent: true
@@ -609,8 +591,6 @@ tall_spruce_leaves:
 # 金合欢树叶
 mimosa_leaves:
   ClassName: MimosaLeavesBlock
-
-  Catalog:
 
   Appearance:
     Variants:
@@ -666,8 +646,6 @@ mimosa_leaves:
 # 杨树叶
 poplar_leaves:
   ClassName: PoplarLeavesBlock
-
-  Catalog:
 
   Appearance:
     Variants:
@@ -726,8 +704,6 @@ poplar_leaves:
 tall_grass:
   ClassName: TallGrassBlock
 
-  Catalog:
-
   Appearance:
     Variants:
       Small:
@@ -784,8 +760,6 @@ tall_grass:
 # 黑麦
 rye:
   ClassName: RyeBlock
-
-  Catalog:
 
   Appearance:
     Variants:
@@ -860,8 +834,6 @@ rye:
 red_flower:
   ClassName: RedFlowerBlock
 
-  Catalog:
-
   Appearance:
     Variants:
       Small:
@@ -919,8 +891,6 @@ red_flower:
 # 紫花
 purple_flower:
   ClassName: PurpleFlowerBlock
-
-  Catalog:
 
   Appearance:
     Variants:
@@ -980,8 +950,6 @@ purple_flower:
 white_flower:
   ClassName: WhiteFlowerBlock
 
-  Catalog:
-
   Appearance:
     Variants:
       Small:
@@ -1040,8 +1008,6 @@ white_flower:
 dry_bush:
   ClassName: DryBushBlock
 
-  Catalog:
-
   Appearance:
     Texture: dry_bush_tile
     IsTransparent: true
@@ -1088,8 +1054,6 @@ dry_bush:
 large_dry_bush:
   ClassName: LargeDryBushBlock
 
-  Catalog:
-
   Appearance:
     Texture: large_dry_bush_tile
     IsTransparent: true
@@ -1135,8 +1099,6 @@ large_dry_bush:
 # 橡树树苗
 sapling:
   ClassName: SaplingBlock
-
-  Catalog:
 
   Appearance:
     Variants:
@@ -1242,8 +1204,6 @@ sapling:
 cactus:
   ClassName: CactusBlock
 
-  Catalog:
-
   Appearance:
     Texture: cactus_tile
     IsTransparent: true
@@ -1295,8 +1255,6 @@ cactus:
 # 常春藤
 ivy:
   ClassName: IvyBlock
-
-  Catalog:
 
   Appearance:
     Texture: ivy_tile
@@ -1352,8 +1310,6 @@ ivy:
 # 南瓜
 pumpkin:
   ClassName: PumpkinBlock
-
-  Catalog:
 
   Appearance:
     PartTextures:
@@ -1413,8 +1369,6 @@ pumpkin:
 rotten_pumpkin:
   ClassName: RottenPumpkinBlock
 
-  Catalog:
-
   Appearance:
     PartTextures:
       Body: rotten_pumpkin_tile
@@ -1469,8 +1423,6 @@ rotten_pumpkin:
 # 高草种子
 seeds:
   ClassName: SeedsBlock
-
-  Catalog:
 
   Appearance:
     Variants:
@@ -1563,8 +1515,6 @@ seeds:
 cotton:
   ClassName: CottonBlock
 
-  Catalog:
-
   Appearance:
     Variants:
       Seedling:
@@ -1620,8 +1570,6 @@ cotton:
 cotton_wad:
   ClassName: CottonWadBlock
 
-  Catalog:
-
   Appearance:
     Texture: cotton_wad_tile
     IsTransparent: true
@@ -1663,8 +1611,6 @@ cotton_wad:
 # 海胆
 sea_urchin:
   ClassName: SeaUrchinBlock
-
-  Catalog:
 
   Appearance:
     Texture: water_tile
@@ -1722,8 +1668,6 @@ sea_urchin:
 starfish:
   ClassName: StarfishBlock
 
-  Catalog:
-
   Appearance:
     PartTextures:
       Body: iron_ladder_tile
@@ -1777,8 +1721,6 @@ starfish:
 kelp:
   ClassName: KelpBlock
 
-  Catalog:
-
   Appearance:
     FaceTextures:
       Inventory: slot_104_tile
@@ -1830,8 +1772,6 @@ kelp:
 # 海草
 seagrass:
   ClassName: SeagrassBlock
-
-  Catalog:
 
   Appearance:
     FaceTextures:

@@ -60,7 +60,8 @@ public sealed class GameStartupTest : IClassFixture<GameFixture> {
 
         await client.PushCommandAsync("CLICK_WIDGET PlayButton");
         bool intoPlaying = await client.WaitLogAsync("Player into playing.");
-        Assert.True(intoPlaying, "Failed into playing state");
+        Assert.True(intoPlaying,
+            $"Client did not enter the playing state.\nClient log:\n{client.GetRecentLogText(140)}\nServer log:\n{server.GetRecentLogText(140)}");
     }
 
     //[Fact, TestOrder(Priority = 3)]

@@ -26,8 +26,7 @@ namespace GameEntitySystem {
                 }
                 databaseObject = gameDatabase.Database.FindDatabaseObject(attributeValue2, gameDatabase.EntityTemplateType, true);
             }
-            ValuesDictionary = [];
-            ValuesDictionary.PopulateFromDatabaseObject(databaseObject);
+            ValuesDictionary = gameDatabase.CreateEntityTemplateValues(databaseObject);
             ValuesDictionary.ApplyOverrides(entityNode);
         }
 
@@ -45,8 +44,7 @@ namespace GameEntitySystem {
                 }
                 databaseObject = gameDatabase.Database.FindDatabaseObject(attributeValue2, gameDatabase.EntityTemplateType, true);
             }
-            ValuesDictionary = [];
-            ValuesDictionary.PopulateFromDatabaseObject(databaseObject);
+            ValuesDictionary = gameDatabase.CreateEntityTemplateValues(databaseObject);
             ValuesDictionary.ApplyOverrides(valuesDictionary.GetValue<ValuesDictionary>("Overrides"));
         }
 

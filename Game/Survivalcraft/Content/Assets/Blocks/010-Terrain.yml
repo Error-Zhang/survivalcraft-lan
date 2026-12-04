@@ -106,8 +106,6 @@ dirt:
 sandstone:
   ClassName: SandstoneBlock
 
-  Catalog:
-
   Appearance:
     Variants:
       Painted:
@@ -256,8 +254,6 @@ bedrock:
 soil:
   ClassName: SoilBlock
 
-  Catalog:
-
   Appearance:
     FaceTextures:
       Top: slot_037_tile
@@ -312,8 +308,6 @@ soil:
 limestone:
   ClassName: LimestoneBlock
 
-  Catalog:
-
   Appearance:
     Texture: limestone_tile
     FirstPersonScale: 0.4
@@ -355,8 +349,6 @@ limestone:
 # 花岗岩
 granite:
   ClassName: GraniteBlock
-
-  Catalog:
 
   Appearance:
     Variants:
@@ -413,8 +405,6 @@ granite:
 basalt:
   ClassName: BasaltBlock
 
-  Catalog:
-
   Appearance:
     Variants:
       Painted:
@@ -459,8 +449,6 @@ basalt:
 # 沙砾
 gravel:
   ClassName: GravelBlock
-
-  Catalog:
 
   Appearance:
     Texture: gravel_tile
@@ -512,8 +500,6 @@ gravel:
 clay:
   ClassName: ClayBlock
 
-  Catalog:
-
   Appearance:
     Variants:
       Painted:
@@ -558,8 +544,6 @@ clay:
 # 沙子
 sand:
   ClassName: SandBlock
-
-  Catalog:
 
   Appearance:
     Texture: sand_tile
@@ -606,8 +590,6 @@ sand:
 # 草地
 grass:
   ClassName: GrassBlock
-
-  Catalog:
 
   Appearance:
     Variants:
@@ -749,8 +731,6 @@ magma:
 snow:
   ClassName: SnowBlock
 
-  Catalog:
-
   Appearance:
     Texture: snow_tile
     IsTransparent: true
@@ -798,8 +778,6 @@ snow:
 # 冰
 ice:
   ClassName: IceBlock
-
-  Catalog:
 
   Appearance:
     Texture: ice_tile
@@ -890,8 +868,6 @@ fire:
 # 石块
 stone_chunk:
   ClassName: StoneChunkBlock
-
-  Catalog:
 
   Appearance:
     PartTextures:

@@ -30,14 +30,14 @@ namespace Game {
 
         public static void LoadDataBaseFromXml(XElement node) {
             m_valueDictionaries.Clear();
-            m_gameDatabase = new GameDatabase(XmlDatabaseSerializer.LoadDatabase(node));
+            m_gameDatabase = new GameDatabase(XmlDatabaseSerializer.LoadDatabase(node)) {
+                ApplyEntityTemplateDefaults = EntityResourceManager.ApplyOverrides
+            };
             foreach (DatabaseObject explicitNestingChild in GameDatabase.Database.Root.GetExplicitNestingChildren(
                     GameDatabase.EntityTemplateType,
                     false
                 )) {
-                ValuesDictionary valuesDictionary = new();
-                valuesDictionary.PopulateFromDatabaseObject(explicitNestingChild);
-                EntityResourceManager.ApplyOverrides(valuesDictionary);
+                ValuesDictionary valuesDictionary = GameDatabase.CreateEntityTemplateValues(explicitNestingChild);
                 m_valueDictionaries.Add(explicitNestingChild.Name, valuesDictionary);
             }
         }
