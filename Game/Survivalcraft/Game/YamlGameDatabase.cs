@@ -170,7 +170,8 @@ namespace Game {
             DatabaseObject template = m_templates[(kind, name)];
             HashSet<string> declared = new(StringComparer.Ordinal);
             IEnumerable<(string Name, string Template)> declarations = entity
-                ? ReadEntityMembers(Get(fields, "Components"), $"{location}/Components")
+                ? ReadEntityComponents(Get(fields, "Components"), $"{location}/Components")
+                    .Select(component => (component.Name, component.Template))
                 : ReadProjectMembers(Get(fields, "Subsystems"), $"{location}/Subsystems");
             foreach ((string member, string source) in declarations) {
                 string memberLocation = $"{location}/{(entity ? "Components" : "Subsystems")}/{member}";
@@ -190,27 +191,51 @@ namespace Game {
             return effective;
         }
 
-        static IEnumerable<(string, string)> ReadEntityMembers(YamlNode node, string location) {
-            if (node == null) {
-                yield break;
-            }
-            if (node is not YamlMappingNode fields) {
-                throw new InvalidDataException($"{location}: expected a component mapping.");
-            }
-            foreach ((YamlNode key, YamlNode entry) in fields.Children) {
+        internal static IEnumerable<(string Name, string Template, YamlMappingNode Parameters)> ReadEntityComponents(
+            YamlNode node, string location) {
+            HashSet<string> names = new(StringComparer.Ordinal);
+            foreach ((YamlNode key, YamlNode entry) in ReadComponentEntries(node, location)) {
                 string name = ReadName(key, location);
                 string itemLocation = $"{location}/{name}";
+                if (!names.Add(name)) {
+                    throw new InvalidDataException($"{itemLocation}: duplicate component.");
+                }
                 if (entry is YamlMappingNode parameters) {
                     if (Get(parameters, "Class") != null) {
                         throw new InvalidDataException($"{itemLocation}/Class: select a component template with Use.");
                     }
                     YamlNode use = Get(parameters, "Use");
-                    yield return (name, use == null ? null : ReadName(use, $"{itemLocation}/Use"));
+                    yield return (name, use == null ? null : ReadName(use, $"{itemLocation}/Use"), parameters);
                 }
                 else {
-                    string source = ReadName(entry, itemLocation);
-                    yield return (name, source == "_" ? name : source);
+                    string source = entry == null ? name : ReadName(entry, itemLocation);
+                    yield return (name, source == "_" ? name : source, null);
                 }
+            }
+        }
+
+        static IEnumerable<(YamlNode Key, YamlNode Value)> ReadComponentEntries(YamlNode node, string location) {
+            if (node is YamlMappingNode mapping) {
+                foreach ((YamlNode key, YamlNode value) in mapping.Children) {
+                    yield return (key, value);
+                }
+            }
+            else if (node is YamlSequenceNode entries) {
+                foreach (YamlNode entry in entries.Children) {
+                    if (entry is YamlScalarNode) {
+                        yield return (entry, null);
+                    }
+                    else if (entry is YamlMappingNode { Children.Count: 1 } component) {
+                        (YamlNode key, YamlNode value) = component.Children.Single();
+                        yield return (key, value);
+                    }
+                    else {
+                        throw new InvalidDataException($"{location}: expected a component name or single-component mapping at {entry.Start}.");
+                    }
+                }
+            }
+            else if (node != null) {
+                throw new InvalidDataException($"{location}: expected a list of components.");
             }
         }
 

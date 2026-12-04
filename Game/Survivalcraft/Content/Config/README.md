@@ -21,7 +21,7 @@
 
 - 跨文件引用填写目标定义的 ID，例如起始装备引用衣物 ID，掉落和返还物引用方块 ID。
 - 内置类用 `[BlockId("dirt")]`、`[ComponentTemplate("Body")]` 或 `[SubsystemTemplate("Players")]` 声明 ID。YAML 用同一 ID 定义参数，C# 类可直接改名。
-- 项目通过 `Subsystems` 选择挂载的模板，实体通过 `Components` 选择和覆盖组件。挂载名与模板名不同时显式填写对应关系。
+- 项目通过 `Subsystems` 列表挂载模板。实体通过 `Components` 列表挂载组件，有参数时在组件名下展开。挂载名与模板名不同时显式填写对应关系。
 - 加载时校验重复 ID、缺失的定义或特性、抽象模板挂载和项目子系统依赖。新增子系统默认要求在 `GameProject` 挂载，可选子系统用 `OptionalMount = true` 标记。
 - 配方产物取自所属方块。单实体生成规则省略 `Entity` 时取规则 ID。
 - 衣物按定义文件及条目的书写顺序展示。方块和实体的独立分类与排序在各自的 `000-Display.yml` 中配置。

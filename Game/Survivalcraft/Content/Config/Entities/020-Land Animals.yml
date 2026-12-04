@@ -3,33 +3,33 @@ Creatures:
   Alpaca:
     Inherit: LandAnimal
     Components:
-      CreatureSounds:
-        IdleSound: 'Audio/Creatures/CowIdle'
-        PainSound: 'Audio/Creatures/CowIdle'
-        AttackSound: 'Audio/Creatures/CowIdle'
-      Body:
-        Mass: 100
-        BoxSize: [1, 1.3, 1]
-      Creature:
-        Category: LandOther
-      Miner:
-        AttackPower: 1
-      HerdBehavior: _
-      FeedBehavior: RandomFeedBehavior
-      WalkAroundBehavior: _
-      FourLeggedModel:
-        UseCanterSound: false
-        ModelName: 'Models/Alpaca'
-        WalkAnimationSpeed: 0.55
-      Locomotion:
-        InAirWalkFactor: 0.8
-        FlySpeed: 0
-        WalkSpeed: 3
-        LadderSpeed: 0
-      Health:
-        FireResilience: 10
-        FallResilience: 15
-        AttackResilience: 20
+      - CreatureSounds:
+          IdleSound: 'Audio/Creatures/CowIdle'
+          PainSound: 'Audio/Creatures/CowIdle'
+          AttackSound: 'Audio/Creatures/CowIdle'
+      - Body:
+          Mass: 100
+          BoxSize: [1, 1.3, 1]
+      - Creature:
+          Category: LandOther
+      - Miner:
+          AttackPower: 1
+      - HerdBehavior
+      - FeedBehavior: RandomFeedBehavior
+      - WalkAroundBehavior
+      - FourLeggedModel:
+          UseCanterSound: false
+          ModelName: 'Models/Alpaca'
+          WalkAnimationSpeed: 0.55
+      - Locomotion:
+          InAirWalkFactor: 0.8
+          FlySpeed: 0
+          WalkSpeed: 3
+          LadderSpeed: 0
+      - Health:
+          FireResilience: 10
+          FallResilience: 15
+          AttackResilience: 20
     FoodFactors:
       Grass: 1
 
@@ -37,62 +37,62 @@ Creatures:
   Alpaca_Shorn:
     Inherit: Alpaca
     Components:
-      FourLeggedModel:
-        TextureOverride: 'Textures/Creatures/Alpaca_Shorn'
-        ModelName: 'Models/Alpaca_Shorn'
-      HerdBehavior:
-        HerdName: 'Alpaca'
+      - FourLeggedModel:
+          TextureOverride: 'Textures/Creatures/Alpaca_Shorn'
+          ModelName: 'Models/Alpaca_Shorn'
+      - HerdBehavior:
+          HerdName: 'Alpaca'
 
   # 白羊驼
   Alpaca_White:
     Inherit: Alpaca
     Components:
-      HerdBehavior:
-        HerdName: 'Alpaca'
-      FourLeggedModel:
-        TextureOverride: 'Textures/Creatures/Alpaca_White'
+      - HerdBehavior:
+          HerdName: 'Alpaca'
+      - FourLeggedModel:
+          TextureOverride: 'Textures/Creatures/Alpaca_White'
 
   # 熊
   Bear:
     Inherit: LandAnimal
     Components:
-      AvoidFireBehavior: _
-      Health:
-        AttackResilience: 70
-      Body:
-        BoxSize: [0.9, 1.2, 0.9]
-        Mass: 400
-      ChaseBehavior:
-        NightChaseRange: 10
-        AutoChaseMask: LandOther, WaterOther, Bird
-        DayChaseTime: 10
-        NightChaseTime: 15
-        DayChaseRange: 8
-        ChaseNonPlayerProbability: 0.03
-      Creature:
-        KillVerbs: 'mauled'
-        Category: LandPredator
-      WalkAroundBehavior: _
-      CreatureSounds:
-        AttackSound: 'Audio/Creatures/BearAngry'
-        IdleSound: 'Audio/Creatures/BearIdle'
-        PainSound: 'Audio/Creatures/BearAngry'
-      Locomotion:
-        FlySpeed: 0
-        LadderSpeed: 0
-        WalkSpeed: 4.3
-        AccelerationFactor: 0.75
-        LookSpeed: 4
-      FourLeggedModel:
-        ModelName: 'Models/Bear'
-        WalkBobHeight: 0.05
-        WalkAnimationSpeed: 0.65
-        WalkHindLegsAngle: 0.4
-        WalkFrontLegsAngle: 0.5
-        CanterLegsAngleFactor: 1.65
-      FeedBehavior: RandomFeedBehavior
-      Miner:
-        AttackPower: 3.5
+      - AvoidFireBehavior
+      - Health:
+          AttackResilience: 70
+      - Body:
+          BoxSize: [0.9, 1.2, 0.9]
+          Mass: 400
+      - ChaseBehavior:
+          NightChaseRange: 10
+          AutoChaseMask: LandOther, WaterOther, Bird
+          DayChaseTime: 10
+          NightChaseTime: 15
+          DayChaseRange: 8
+          ChaseNonPlayerProbability: 0.03
+      - Creature:
+          KillVerbs: 'mauled'
+          Category: LandPredator
+      - WalkAroundBehavior
+      - CreatureSounds:
+          AttackSound: 'Audio/Creatures/BearAngry'
+          IdleSound: 'Audio/Creatures/BearIdle'
+          PainSound: 'Audio/Creatures/BearAngry'
+      - Locomotion:
+          FlySpeed: 0
+          LadderSpeed: 0
+          WalkSpeed: 4.3
+          AccelerationFactor: 0.75
+          LookSpeed: 4
+      - FourLeggedModel:
+          ModelName: 'Models/Bear'
+          WalkBobHeight: 0.05
+          WalkAnimationSpeed: 0.65
+          WalkHindLegsAngle: 0.4
+          WalkFrontLegsAngle: 0.5
+          CanterLegsAngleFactor: 1.65
+      - FeedBehavior: RandomFeedBehavior
+      - Miner:
+          AttackPower: 3.5
     Loot:
       - Block: fur
         MinCount: 3
@@ -109,91 +109,91 @@ Creatures:
   Bear_Black:
     Inherit: Bear
     Components:
-      Creature:
-        Description: '[Description:22]'
-        DisplayName: '[DisplayName:51]'
-      FourLeggedModel:
-        TextureOverride: 'Textures/Creatures/Bear_Black'
+      - Creature:
+          Description: '[Description:22]'
+          DisplayName: '[DisplayName:51]'
+      - FourLeggedModel:
+          TextureOverride: 'Textures/Creatures/Bear_Black'
 
   # 棕熊
   Bear_Brown:
     Inherit: Bear
     Components:
-      FourLeggedModel:
-        TextureOverride: 'Textures/Creatures/Bear_Brown'
-      Creature:
-        DisplayName: '[DisplayName:4]'
-        Description: '[Description:3]'
+      - FourLeggedModel:
+          TextureOverride: 'Textures/Creatures/Bear_Brown'
+      - Creature:
+          DisplayName: '[DisplayName:4]'
+          Description: '[Description:3]'
 
   # 北极熊
   Bear_Polar:
     Inherit: Bear
     Components:
-      Creature:
-        DisplayName: '[DisplayName:67]'
-        Description: '[Description:29]'
-      Locomotion:
-        WalkSpeed: 4.5
-        MinFrictionFactor: 0.75
-      FourLeggedModel:
-        WalkAnimationSpeed: 0.55
-        TextureOverride: 'Textures/Creatures/Bear_Polar'
-        ModelName: 'Models/PolarBear'
-      ChaseBehavior:
-        ChaseNonPlayerProbability: 0.1
-        DayChaseRange: 10
-      Body:
-        Mass: 500
-        BoxSize: [1.3, 1.4, 1.3]
-      Miner:
-        AttackPower: 4
+      - Creature:
+          DisplayName: '[DisplayName:67]'
+          Description: '[Description:29]'
+      - Locomotion:
+          WalkSpeed: 4.5
+          MinFrictionFactor: 0.75
+      - FourLeggedModel:
+          WalkAnimationSpeed: 0.55
+          TextureOverride: 'Textures/Creatures/Bear_Polar'
+          ModelName: 'Models/PolarBear'
+      - ChaseBehavior:
+          ChaseNonPlayerProbability: 0.1
+          DayChaseRange: 10
+      - Body:
+          Mass: 500
+          BoxSize: [1.3, 1.4, 1.3]
+      - Miner:
+          AttackPower: 4
 
   # 野牛
   Bison:
     Inherit: LandAnimal
     Components:
-      CattleDriveBehavior: _
-      Body:
-        Mass: 500
-        BoxSize: [1.4, 1.5, 1.4]
-      FourLeggedModel:
-        WalkBobHeight: 0.05
-        CanTrot: true
-        TextureOverride: 'Textures/Creatures/Bison'
-        WalkAnimationSpeed: 0.55
-        ModelName: 'Models/Bison'
-        CanterLegsAngleFactor: 1.65
-        WalkFrontLegsAngle: 0.37
-        WalkHindLegsAngle: 0.3
-      Miner:
-        AttackPower: 3
-      WalkAroundBehavior: _
-      Locomotion:
-        AccelerationFactor: 0.75
-        WalkSpeed: 4.2
-        FlySpeed: 0
-        LadderSpeed: 0
-        LookSpeed: 4
-      ChaseBehavior:
-        AutoChaseMask: LandPredator
-      Creature:
-        Description: '[Description:39]'
-        Category: LandOther
-        KillVerbs: 'trampled'
-        DisplayName: '[DisplayName:89]'
-      Health:
-        AttackResilience: 75
-      CreatureSounds:
-        IdleSound: 'Audio/Creatures/Bison'
-        IdleSoundMinDistance: 3.5
-        AttackSound: 'Audio/Creatures/BisonAngry'
-        PainSound: 'Audio/Creatures/BisonAngry'
-      AvoidFireBehavior: _
-      FeedBehavior: RandomFeedBehavior
-      HerdBehavior:
-        AutoNearbyCreaturesHelp: true
-        HerdingRange: 40
-      AvoidPlayerBehavior: _
+      - CattleDriveBehavior
+      - Body:
+          Mass: 500
+          BoxSize: [1.4, 1.5, 1.4]
+      - FourLeggedModel:
+          WalkBobHeight: 0.05
+          CanTrot: true
+          TextureOverride: 'Textures/Creatures/Bison'
+          WalkAnimationSpeed: 0.55
+          ModelName: 'Models/Bison'
+          CanterLegsAngleFactor: 1.65
+          WalkFrontLegsAngle: 0.37
+          WalkHindLegsAngle: 0.3
+      - Miner:
+          AttackPower: 3
+      - WalkAroundBehavior
+      - Locomotion:
+          AccelerationFactor: 0.75
+          WalkSpeed: 4.2
+          FlySpeed: 0
+          LadderSpeed: 0
+          LookSpeed: 4
+      - ChaseBehavior:
+          AutoChaseMask: LandPredator
+      - Creature:
+          Description: '[Description:39]'
+          Category: LandOther
+          KillVerbs: 'trampled'
+          DisplayName: '[DisplayName:89]'
+      - Health:
+          AttackResilience: 75
+      - CreatureSounds:
+          IdleSound: 'Audio/Creatures/Bison'
+          IdleSoundMinDistance: 3.5
+          AttackSound: 'Audio/Creatures/BisonAngry'
+          PainSound: 'Audio/Creatures/BisonAngry'
+      - AvoidFireBehavior
+      - FeedBehavior: RandomFeedBehavior
+      - HerdBehavior:
+          AutoNearbyCreaturesHelp: true
+          HerdingRange: 40
+      - AvoidPlayerBehavior
     Loot:
       - Block: raw_meat
         MinCount: 2
@@ -212,43 +212,43 @@ Creatures:
   Bull:
     Inherit: LandAnimal
     Components:
-      FeedBehavior: RandomFeedBehavior
-      Locomotion:
-        LadderSpeed: 0
-        LookSpeed: 4
-        AccelerationFactor: 0.75
-        FlySpeed: 0
-      ChaseBehavior:
-        AutoChaseMask: 0
-        ChaseOnTouchProbability: 0.5
-        DayChaseTime: 6
-      Miner:
-        AttackPower: 1.75
-      FourLeggedModel:
-        ModelName: 'Models/Bull'
-        WalkHindLegsAngle: 0.35
-        WalkBobHeight: 0.05
-        WalkAnimationSpeed: 0.6
-        CanterLegsAngleFactor: 1.5
-        WalkFrontLegsAngle: 0.45
-      Health:
-        AttackResilience: 60
-      HerdBehavior:
-        AutoNearbyCreaturesHelp: true
-        HerdingRange: 40
-      WalkAroundBehavior: _
-      Creature:
-        Category: LandOther
-        Description: '[Description:1]'
-        KillVerbs: 'trampled'
-      Body:
-        Mass: 400
-        BoxSize: [1.3, 1.4, 1.3]
-      CreatureSounds:
-        IdleSound: 'Audio/Creatures/CowIdle'
-        PainSound: 'Audio/Creatures/CowIdle'
-        AttackSound: 'Audio/Creatures/CowIdle'
-      CattleDriveBehavior: _
+      - FeedBehavior: RandomFeedBehavior
+      - Locomotion:
+          LadderSpeed: 0
+          LookSpeed: 4
+          AccelerationFactor: 0.75
+          FlySpeed: 0
+      - ChaseBehavior:
+          AutoChaseMask: 0
+          ChaseOnTouchProbability: 0.5
+          DayChaseTime: 6
+      - Miner:
+          AttackPower: 1.75
+      - FourLeggedModel:
+          ModelName: 'Models/Bull'
+          WalkHindLegsAngle: 0.35
+          WalkBobHeight: 0.05
+          WalkAnimationSpeed: 0.6
+          CanterLegsAngleFactor: 1.5
+          WalkFrontLegsAngle: 0.45
+      - Health:
+          AttackResilience: 60
+      - HerdBehavior:
+          AutoNearbyCreaturesHelp: true
+          HerdingRange: 40
+      - WalkAroundBehavior
+      - Creature:
+          Category: LandOther
+          Description: '[Description:1]'
+          KillVerbs: 'trampled'
+      - Body:
+          Mass: 400
+          BoxSize: [1.3, 1.4, 1.3]
+      - CreatureSounds:
+          IdleSound: 'Audio/Creatures/CowIdle'
+          PainSound: 'Audio/Creatures/CowIdle'
+          AttackSound: 'Audio/Creatures/CowIdle'
+      - CattleDriveBehavior
     Loot:
       - Block: raw_meat
         MinCount: 2
@@ -264,35 +264,35 @@ Creatures:
   Bull_Black:
     Inherit: Bull
     Components:
-      HerdBehavior:
-        HerdName: 'BlackCattle'
-      Creature:
-        DisplayName: '[DisplayName:61]'
-      FourLeggedModel:
-        TextureOverride: 'Textures/Creatures/Bull_Black'
+      - HerdBehavior:
+          HerdName: 'BlackCattle'
+      - Creature:
+          DisplayName: '[DisplayName:61]'
+      - FourLeggedModel:
+          TextureOverride: 'Textures/Creatures/Bull_Black'
 
   # 棕公牛
   Bull_Brown:
     Inherit: Bull
     Components:
-      HerdBehavior:
-        HerdName: 'BrownCattle'
-      FourLeggedModel:
-        TextureOverride: 'Textures/Creatures/Bull_Brown'
-      Creature:
-        DisplayName: '[DisplayName:37]'
+      - HerdBehavior:
+          HerdName: 'BrownCattle'
+      - FourLeggedModel:
+          TextureOverride: 'Textures/Creatures/Bull_Brown'
+      - Creature:
+          DisplayName: '[DisplayName:37]'
 
   # 白化公牛
   Bull_White:
     Inherit: Bull
     Components:
-      Miner:
-        AttackPower: 3
-      FourLeggedModel:
-        TextureOverride: 'Textures/Creatures/Bull_White'
-      Creature:
-        DisplayName: '[DisplayName:86]'
-        Description: '[Description:37]'
+      - Miner:
+          AttackPower: 3
+      - FourLeggedModel:
+          TextureOverride: 'Textures/Creatures/Bull_White'
+      - Creature:
+          DisplayName: '[DisplayName:86]'
+          Description: '[Description:37]'
     Loot:
       - Block: raw_meat
         MinCount: 6
@@ -302,61 +302,61 @@ Creatures:
   Camel:
     Inherit: LandAnimal
     Components:
-      Creature:
-        KillVerbs: 'kicked'
-        Category: LandOther
-        DisplayName: '[DisplayName:32]'
-        Description: '[Description:15]'
-      ChaseBehavior:
-        DayChaseRange: 0
-        ChaseWhenAttackedProbability: 0.2
-        AutoChaseMask: 0
-        ChaseOnTouchProbability: 0
-        NightChaseRange: 0
-      Health:
-        FireResilience: 15
-        AttackResilience: 40
-      Locomotion:
-        FlySpeed: 0
-        WalkSpeed: 6.2
-        LadderSpeed: 0
-        AccelerationFactor: 0.75
-        LookSpeed: 4
-        JumpSpeed: 5
-      Mount:
-        DismountOffset: [1.5, 0.3, 0]
-        MountOffset: [0, 1.86, 0.12]
-      FourLeggedModel:
-        WalkBobHeight: 0.05
-        WalkAnimationSpeed: 0.35
-        TextureOverride: 'Textures/Creatures/Camel'
-        CanTrot: true
-        ModelName: 'Models/Camel'
-        WalkHindLegsAngle: 0.35
-        WalkFrontLegsAngle: 0.4
-        CanCanter: false
-      AvoidPlayerBehavior: _
-      CattleDriveBehavior: _
-      FeedBehavior:
-        Use: RandomFeedBehavior
-        AutoFeed: false
-      SummonBehavior: _
-      Miner:
-        AttackPower: 1.5
-      WalkAroundBehavior: _
-      SteedBehavior: _
-      DumpRiderBehavior: _
-      StubbornSteedBehavior:
-        StubbornProbability: 0.0025
-      Body:
-        BoxSize: [1.4, 1.9, 1.4]
-        Mass: 600
-      HerdBehavior:
-        HerdName: 'Camel'
-      CreatureSounds:
-        PainSound: 'Audio/Creatures/Camel'
-        IdleSound: 'Audio/Creatures/Camel'
-        AttackSound: 'Audio/Creatures/Camel'
+      - Creature:
+          KillVerbs: 'kicked'
+          Category: LandOther
+          DisplayName: '[DisplayName:32]'
+          Description: '[Description:15]'
+      - ChaseBehavior:
+          DayChaseRange: 0
+          ChaseWhenAttackedProbability: 0.2
+          AutoChaseMask: 0
+          ChaseOnTouchProbability: 0
+          NightChaseRange: 0
+      - Health:
+          FireResilience: 15
+          AttackResilience: 40
+      - Locomotion:
+          FlySpeed: 0
+          WalkSpeed: 6.2
+          LadderSpeed: 0
+          AccelerationFactor: 0.75
+          LookSpeed: 4
+          JumpSpeed: 5
+      - Mount:
+          DismountOffset: [1.5, 0.3, 0]
+          MountOffset: [0, 1.86, 0.12]
+      - FourLeggedModel:
+          WalkBobHeight: 0.05
+          WalkAnimationSpeed: 0.35
+          TextureOverride: 'Textures/Creatures/Camel'
+          CanTrot: true
+          ModelName: 'Models/Camel'
+          WalkHindLegsAngle: 0.35
+          WalkFrontLegsAngle: 0.4
+          CanCanter: false
+      - AvoidPlayerBehavior
+      - CattleDriveBehavior
+      - FeedBehavior:
+          Use: RandomFeedBehavior
+          AutoFeed: false
+      - SummonBehavior
+      - Miner:
+          AttackPower: 1.5
+      - WalkAroundBehavior
+      - SteedBehavior
+      - DumpRiderBehavior
+      - StubbornSteedBehavior:
+          StubbornProbability: 0.0025
+      - Body:
+          BoxSize: [1.4, 1.9, 1.4]
+          Mass: 600
+      - HerdBehavior:
+          HerdName: 'Camel'
+      - CreatureSounds:
+          PainSound: 'Audio/Creatures/Camel'
+          IdleSound: 'Audio/Creatures/Camel'
+          AttackSound: 'Audio/Creatures/Camel'
     Loot:
       - Block: leather
         MinCount: 4
@@ -370,13 +370,13 @@ Creatures:
   Camel_Saddled:
     Inherit: Camel
     Components:
-      HerdBehavior:
-        HerdingRange: 0
-      FourLeggedModel:
-        ModelName: 'Models/Camel_Saddled'
-        TextureOverride: 'Textures/Creatures/Camel_Saddled'
-      SummonBehavior:
-        IsEnabled: true
+      - HerdBehavior:
+          HerdingRange: 0
+      - FourLeggedModel:
+          ModelName: 'Models/Camel_Saddled'
+          TextureOverride: 'Textures/Creatures/Camel_Saddled'
+      - SummonBehavior:
+          IsEnabled: true
     Loot:
       - Block: saddle
       - Block: raw_meat
@@ -385,44 +385,44 @@ Creatures:
   Cow:
     Inherit: LandAnimal
     Components:
-      HerdBehavior:
-        HerdingRange: 40
-      CreatureSounds:
-        AttackSound: 'Audio/Creatures/CowIdle'
-        IdleSound: 'Audio/Creatures/CowIdle'
-        PainSound: 'Audio/Creatures/CowIdle'
-      Miner:
-        AttackPower: 1
-      WalkAroundBehavior: _
-      ChaseBehavior:
-        DayChaseRange: 0
-        ChaseWhenAttackedProbability: 0.1
-        NightChaseRange: 0
-        ChaseOnTouchProbability: 0
-        AutoChaseMask: 0
-      FourLeggedModel:
-        ModelName: 'Models/Cow'
-        WalkHindLegsAngle: 0.35
-        CanterLegsAngleFactor: 1.5
-        WalkFrontLegsAngle: 0.45
-        WalkBobHeight: 0.05
-        WalkAnimationSpeed: 0.6
-      Udder: _
-      FeedBehavior: RandomFeedBehavior
-      Creature:
-        Category: LandOther
-        KillVerbs: 'trampled'
-      CattleDriveBehavior: _
-      Locomotion:
-        LookSpeed: 4
-        FlySpeed: 0
-        AccelerationFactor: 0.75
-        LadderSpeed: 0
-      Body:
-        BoxSize: [1.3, 1.4, 1.3]
-        Mass: 350
-      Health:
-        AttackResilience: 35
+      - HerdBehavior:
+          HerdingRange: 40
+      - CreatureSounds:
+          AttackSound: 'Audio/Creatures/CowIdle'
+          IdleSound: 'Audio/Creatures/CowIdle'
+          PainSound: 'Audio/Creatures/CowIdle'
+      - Miner:
+          AttackPower: 1
+      - WalkAroundBehavior
+      - ChaseBehavior:
+          DayChaseRange: 0
+          ChaseWhenAttackedProbability: 0.1
+          NightChaseRange: 0
+          ChaseOnTouchProbability: 0
+          AutoChaseMask: 0
+      - FourLeggedModel:
+          ModelName: 'Models/Cow'
+          WalkHindLegsAngle: 0.35
+          CanterLegsAngleFactor: 1.5
+          WalkFrontLegsAngle: 0.45
+          WalkBobHeight: 0.05
+          WalkAnimationSpeed: 0.6
+      - Udder
+      - FeedBehavior: RandomFeedBehavior
+      - Creature:
+          Category: LandOther
+          KillVerbs: 'trampled'
+      - CattleDriveBehavior
+      - Locomotion:
+          LookSpeed: 4
+          FlySpeed: 0
+          AccelerationFactor: 0.75
+          LadderSpeed: 0
+      - Body:
+          BoxSize: [1.3, 1.4, 1.3]
+          Mass: 350
+      - Health:
+          AttackResilience: 35
     Loot:
       - Block: raw_meat
         MinCount: 2
@@ -438,81 +438,81 @@ Creatures:
   Cow_Black:
     Inherit: Cow
     Components:
-      Udder:
-        MilkRegenerationTime: 720
-      Creature:
-        Description: '[Description:5]'
-        DisplayName: '[DisplayName:10]'
-      HerdBehavior:
-        HerdName: 'BlackCattle'
-      FourLeggedModel:
-        TextureOverride: 'Textures/Creatures/Cow_Black'
+      - Udder:
+          MilkRegenerationTime: 720
+      - Creature:
+          Description: '[Description:5]'
+          DisplayName: '[DisplayName:10]'
+      - HerdBehavior:
+          HerdName: 'BlackCattle'
+      - FourLeggedModel:
+          TextureOverride: 'Textures/Creatures/Cow_Black'
 
   # 棕奶牛
   Cow_Brown:
     Inherit: Cow
     Components:
-      HerdBehavior:
-        HerdName: 'BrownCattle'
-      Creature:
-        DisplayName: '[DisplayName:59]'
-        Description: '[Description:26]'
-      Udder:
-        MilkRegenerationTime: 900
-      FourLeggedModel:
-        TextureOverride: 'Textures/Creatures/Cow_Brown'
+      - HerdBehavior:
+          HerdName: 'BrownCattle'
+      - Creature:
+          DisplayName: '[DisplayName:59]'
+          Description: '[Description:26]'
+      - Udder:
+          MilkRegenerationTime: 900
+      - FourLeggedModel:
+          TextureOverride: 'Textures/Creatures/Cow_Brown'
 
   # 驴子
   Donkey:
     Inherit: LandAnimal
     Components:
-      Body:
-        BoxSize: [1.2, 1.4, 1.2]
-        Mass: 300
-      Creature:
-        DisplayName: '[DisplayName:57]'
-        KillVerbs: 'kicked'
-        Category: LandOther
-        Description: '[Description:25]'
-      FeedBehavior:
-        Use: RandomFeedBehavior
-        AutoFeed: false
-      Mount:
-        MountOffset: [0, 1.27, 0.1]
-        DismountOffset: [1.5, 0.3, 0]
-      FourLeggedModel:
-        WalkFrontLegsAngle: 0.48
-        WalkAnimationSpeed: 0.5
-        CanTrot: true
-        ModelName: 'Models/Donkey'
-        WalkBobHeight: 0.05
-        TextureOverride: 'Textures/Creatures/Donkey'
-        WalkHindLegsAngle: 0.37
-        CanterLegsAngleFactor: 1.7
-      SummonBehavior: _
-      CreatureSounds:
-        AttackSound: 'Audio/Creatures/Donkey'
-        PainSound: 'Audio/Creatures/Donkey'
-        CustomFootstepSounds:
-          Stone: 'Audio/Footsteps/HoovesStone'
-          Wood: 'Audio/Footsteps/HoovesStone'
-      StubbornSteedBehavior:
-        StubbornProbability: 0.5
-      Miner:
-        AttackPower: 1
-      WalkAroundBehavior: _
-      Locomotion:
-        LookSpeed: 4
-        FlySpeed: 0
-        AccelerationFactor: 0.75
-        JumpSpeed: 5
-        TurnSpeed: 4
-        LadderSpeed: 0
-        WalkSpeed: 5.8
-      Health:
-        FallResilience: 10
-        AttackResilience: 30
-      SteedBehavior: _
+      - Body:
+          BoxSize: [1.2, 1.4, 1.2]
+          Mass: 300
+      - Creature:
+          DisplayName: '[DisplayName:57]'
+          KillVerbs: 'kicked'
+          Category: LandOther
+          Description: '[Description:25]'
+      - FeedBehavior:
+          Use: RandomFeedBehavior
+          AutoFeed: false
+      - Mount:
+          MountOffset: [0, 1.27, 0.1]
+          DismountOffset: [1.5, 0.3, 0]
+      - FourLeggedModel:
+          WalkFrontLegsAngle: 0.48
+          WalkAnimationSpeed: 0.5
+          CanTrot: true
+          ModelName: 'Models/Donkey'
+          WalkBobHeight: 0.05
+          TextureOverride: 'Textures/Creatures/Donkey'
+          WalkHindLegsAngle: 0.37
+          CanterLegsAngleFactor: 1.7
+      - SummonBehavior
+      - CreatureSounds:
+          AttackSound: 'Audio/Creatures/Donkey'
+          PainSound: 'Audio/Creatures/Donkey'
+          CustomFootstepSounds:
+            Stone: 'Audio/Footsteps/HoovesStone'
+            Wood: 'Audio/Footsteps/HoovesStone'
+      - StubbornSteedBehavior:
+          StubbornProbability: 0.5
+      - Miner:
+          AttackPower: 1
+      - WalkAroundBehavior
+      - Locomotion:
+          LookSpeed: 4
+          FlySpeed: 0
+          AccelerationFactor: 0.75
+          JumpSpeed: 5
+          TurnSpeed: 4
+          LadderSpeed: 0
+          WalkSpeed: 5.8
+      - Health:
+          FallResilience: 10
+          AttackResilience: 30
+      - SteedBehavior
     Loot:
       - Block: leather
         MinCount: 2
@@ -527,12 +527,12 @@ Creatures:
   Donkey_Saddled:
     Inherit: Donkey
     Components:
-      StubbornSteedBehavior:
-        StubbornProbability: 0.025
-      FourLeggedModel:
-        TextureOverride: 'Textures/Creatures/Donkey_Saddled'
-      SummonBehavior:
-        IsEnabled: true
+      - StubbornSteedBehavior:
+          StubbornProbability: 0.025
+      - FourLeggedModel:
+          TextureOverride: 'Textures/Creatures/Donkey_Saddled'
+      - SummonBehavior:
+          IsEnabled: true
     Loot:
       - Block: saddle
       - Block: raw_meat
@@ -542,51 +542,51 @@ Creatures:
   Giraffe:
     Inherit: LandAnimal
     Components:
-      CreatureSounds:
-        IdleSound: 'Audio/Creatures/Camel'
-        PainSound: 'Audio/Creatures/Camel'
-        AttackSound: 'Audio/Creatures/Camel'
-      Locomotion:
-        LadderSpeed: 0
-        WalkSpeed: 5.7
-        FlySpeed: 0
-        LookSpeed: 4
-        AccelerationFactor: 0.5
-      Creature:
-        Category: LandOther
-        KillVerbs: 'kicked'
-        Description: '[Description:19]'
-        DisplayName: '[DisplayName:43]'
-      WalkAroundBehavior: _
-      ChaseBehavior:
-        ChaseWhenAttackedProbability: 0.2
-        AutoChaseMask: 0
-        ChaseOnTouchProbability: 0
-        DayChaseRange: 0
-        NightChaseRange: 0
-      Miner:
-        AttackPower: 2
-      Health:
-        AttackResilience: 80
-      Body:
-        Density: 0.9
-        BoxSize: [1.2, 3.1, 1.2]
-        Mass: 1500
-      FeedBehavior: RandomFeedBehavior
-      HerdBehavior:
-        HerdName: 'Giraffe'
-      FourLeggedModel:
-        WalkHindLegsAngle: 0.25
-        WalkFrontLegsAngle: 0.3
-        CanTrot: true
-        WalkAnimationSpeed: 0.4
-        CanterLegsAngleFactor: 1.65
-        WalkBobHeight: 0.05
-        TextureOverride: 'Textures/Creatures/Giraffe'
-        ModelName: 'Models/Giraffe'
-        BoundingSphereRadius: 5
-      AvoidPlayerBehavior:
-        DayRange: 32
+      - CreatureSounds:
+          IdleSound: 'Audio/Creatures/Camel'
+          PainSound: 'Audio/Creatures/Camel'
+          AttackSound: 'Audio/Creatures/Camel'
+      - Locomotion:
+          LadderSpeed: 0
+          WalkSpeed: 5.7
+          FlySpeed: 0
+          LookSpeed: 4
+          AccelerationFactor: 0.5
+      - Creature:
+          Category: LandOther
+          KillVerbs: 'kicked'
+          Description: '[Description:19]'
+          DisplayName: '[DisplayName:43]'
+      - WalkAroundBehavior
+      - ChaseBehavior:
+          ChaseWhenAttackedProbability: 0.2
+          AutoChaseMask: 0
+          ChaseOnTouchProbability: 0
+          DayChaseRange: 0
+          NightChaseRange: 0
+      - Miner:
+          AttackPower: 2
+      - Health:
+          AttackResilience: 80
+      - Body:
+          Density: 0.9
+          BoxSize: [1.2, 3.1, 1.2]
+          Mass: 1500
+      - FeedBehavior: RandomFeedBehavior
+      - HerdBehavior:
+          HerdName: 'Giraffe'
+      - FourLeggedModel:
+          WalkHindLegsAngle: 0.25
+          WalkFrontLegsAngle: 0.3
+          CanTrot: true
+          WalkAnimationSpeed: 0.4
+          CanterLegsAngleFactor: 1.65
+          WalkBobHeight: 0.05
+          TextureOverride: 'Textures/Creatures/Giraffe'
+          ModelName: 'Models/Giraffe'
+          BoundingSphereRadius: 5
+      - AvoidPlayerBehavior:
+          DayRange: 32
     Loot:
       - Block: leather
         MinCount: 8
@@ -605,48 +605,48 @@ Creatures:
   Gnu:
     Inherit: LandAnimal
     Components:
-      HerdBehavior:
-        AutoNearbyCreaturesHelp: true
-        HerdName: 'Gnu'
-      Creature:
-        DisplayName: '[DisplayName:20]'
-        KillVerbs: 'kicked'
-        Description: '[Description:9]'
-        Category: LandOther
-      CreatureSounds:
-        AttackSound: 'Audio/Creatures/Gnu'
-        IdleSound: 'Audio/Creatures/Gnu'
-        PainSound: 'Audio/Creatures/Gnu'
-      FeedBehavior: RandomFeedBehavior
-      FourLeggedModel:
-        CanterLegsAngleFactor: 1.65
-        ModelName: 'Models/Gnu'
-        CanTrot: true
-        WalkBobHeight: 0.05
-        TextureOverride: 'Textures/Creatures/Gnu'
-        WalkHindLegsAngle: 0.32
-        WalkAnimationSpeed: 0.6
-        WalkFrontLegsAngle: 0.45
-      Health:
-        AttackResilience: 40
-      ChaseBehavior:
-        AutoChaseMask: 0
-        DayChaseRange: 0
-        NightChaseRange: 0
-        ChaseWhenAttackedProbability: 0.2
-      Miner:
-        AttackPower: 1.5
-      Body:
-        BoxSize: [1.2, 1.25, 1.2]
-        Mass: 250
-      Locomotion:
-        FlySpeed: 0
-        LadderSpeed: 0
-        WalkSpeed: 4.7
-        AccelerationFactor: 0.75
-        LookSpeed: 4
-      AvoidPlayerBehavior: _
-      WalkAroundBehavior: _
+      - HerdBehavior:
+          AutoNearbyCreaturesHelp: true
+          HerdName: 'Gnu'
+      - Creature:
+          DisplayName: '[DisplayName:20]'
+          KillVerbs: 'kicked'
+          Description: '[Description:9]'
+          Category: LandOther
+      - CreatureSounds:
+          AttackSound: 'Audio/Creatures/Gnu'
+          IdleSound: 'Audio/Creatures/Gnu'
+          PainSound: 'Audio/Creatures/Gnu'
+      - FeedBehavior: RandomFeedBehavior
+      - FourLeggedModel:
+          CanterLegsAngleFactor: 1.65
+          ModelName: 'Models/Gnu'
+          CanTrot: true
+          WalkBobHeight: 0.05
+          TextureOverride: 'Textures/Creatures/Gnu'
+          WalkHindLegsAngle: 0.32
+          WalkAnimationSpeed: 0.6
+          WalkFrontLegsAngle: 0.45
+      - Health:
+          AttackResilience: 40
+      - ChaseBehavior:
+          AutoChaseMask: 0
+          DayChaseRange: 0
+          NightChaseRange: 0
+          ChaseWhenAttackedProbability: 0.2
+      - Miner:
+          AttackPower: 1.5
+      - Body:
+          BoxSize: [1.2, 1.25, 1.2]
+          Mass: 250
+      - Locomotion:
+          FlySpeed: 0
+          LadderSpeed: 0
+          WalkSpeed: 4.7
+          AccelerationFactor: 0.75
+          LookSpeed: 4
+      - AvoidPlayerBehavior
+      - WalkAroundBehavior
     Loot:
       - Block: raw_meat
         MinCount: 2
@@ -662,57 +662,57 @@ Creatures:
   Horse:
     Inherit: LandAnimal
     Components:
-      SteedBehavior: _
-      Locomotion:
-        WalkSpeed: 6.7
-        TurnSpeed: 4
-        LadderSpeed: 0
-        FlySpeed: 0
-        JumpSpeed: 5.2
-        AccelerationFactor: 0.75
-        LookSpeed: 4
-      Creature:
-        KillVerbs: 'kicked'
-        Category: LandOther
-        Description: '[Description:2]'
-      StubbornSteedBehavior:
-        StubbornProbability: 0.00125
-      Health:
-        AttackResilience: 30
-        FireResilience: 15
-      HerdBehavior:
-        HerdName: 'Horse'
-      AutoJump:
-        JumpStrength: 0.7
-      SummonBehavior: _
-      WalkAroundBehavior: _
-      FourLeggedModel:
-        CanTrot: true
-        CanterLegsAngleFactor: 1.7
-        WalkFrontLegsAngle: 0.48
-        ModelName: 'Models/Horse'
-        WalkBobHeight: 0.05
-        WalkAnimationSpeed: 0.52
-        WalkHindLegsAngle: 0.37
-      DumpRiderBehavior: _
-      CreatureSounds:
-        IdleSound: 'Audio/Creatures/Horse'
-        PainSound: 'Audio/Creatures/Horse'
-        AttackSound: 'Audio/Creatures/Horse'
-        CustomFootstepSounds:
-          Wood: 'Audio/Footsteps/HoovesStone'
-          Stone: 'Audio/Footsteps/HoovesStone'
-      FeedBehavior:
-        Use: RandomFeedBehavior
-        AutoFeed: false
-      Body:
-        BoxSize: [1.2, 1.55, 1.2]
-        Mass: 400
-      Mount:
-        DismountOffset: [1.5, 0.3, 0]
-        MountOffset: [0, 1.35, 0.15]
-      Miner:
-        AttackPower: 1
+      - SteedBehavior
+      - Locomotion:
+          WalkSpeed: 6.7
+          TurnSpeed: 4
+          LadderSpeed: 0
+          FlySpeed: 0
+          JumpSpeed: 5.2
+          AccelerationFactor: 0.75
+          LookSpeed: 4
+      - Creature:
+          KillVerbs: 'kicked'
+          Category: LandOther
+          Description: '[Description:2]'
+      - StubbornSteedBehavior:
+          StubbornProbability: 0.00125
+      - Health:
+          AttackResilience: 30
+          FireResilience: 15
+      - HerdBehavior:
+          HerdName: 'Horse'
+      - AutoJump:
+          JumpStrength: 0.7
+      - SummonBehavior
+      - WalkAroundBehavior
+      - FourLeggedModel:
+          CanTrot: true
+          CanterLegsAngleFactor: 1.7
+          WalkFrontLegsAngle: 0.48
+          ModelName: 'Models/Horse'
+          WalkBobHeight: 0.05
+          WalkAnimationSpeed: 0.52
+          WalkHindLegsAngle: 0.37
+      - DumpRiderBehavior
+      - CreatureSounds:
+          IdleSound: 'Audio/Creatures/Horse'
+          PainSound: 'Audio/Creatures/Horse'
+          AttackSound: 'Audio/Creatures/Horse'
+          CustomFootstepSounds:
+            Wood: 'Audio/Footsteps/HoovesStone'
+            Stone: 'Audio/Footsteps/HoovesStone'
+      - FeedBehavior:
+          Use: RandomFeedBehavior
+          AutoFeed: false
+      - Body:
+          BoxSize: [1.2, 1.55, 1.2]
+          Mass: 400
+      - Mount:
+          DismountOffset: [1.5, 0.3, 0]
+          MountOffset: [0, 1.35, 0.15]
+      - Miner:
+          AttackPower: 1
     Loot:
       - Block: leather
         MinCount: 3
@@ -728,21 +728,21 @@ Creatures:
   Horse_Bay:
     Inherit: Horse
     Components:
-      Creature:
-        DisplayName: '[DisplayName:69]'
-      FourLeggedModel:
-        TextureOverride: 'Textures/Creatures/Horse_Bay'
+      - Creature:
+          DisplayName: '[DisplayName:69]'
+      - FourLeggedModel:
+          TextureOverride: 'Textures/Creatures/Horse_Bay'
 
   # 枣红马
   Horse_Bay_Saddled:
     Inherit: Horse_Bay
     Components:
-      SummonBehavior:
-        IsEnabled: true
-      FourLeggedModel:
-        TextureOverride: 'Textures/Creatures/Horse_Bay_Saddled'
-      HerdBehavior:
-        HerdingRange: 0
+      - SummonBehavior:
+          IsEnabled: true
+      - FourLeggedModel:
+          TextureOverride: 'Textures/Creatures/Horse_Bay_Saddled'
+      - HerdBehavior:
+          HerdingRange: 0
     Loot:
       - Block: saddle
       - Block: raw_meat
@@ -753,21 +753,21 @@ Creatures:
   Horse_Black:
     Inherit: Horse
     Components:
-      FourLeggedModel:
-        TextureOverride: 'Textures/Creatures/Horse_Black'
-      Creature:
-        DisplayName: '[DisplayName:49]'
+      - FourLeggedModel:
+          TextureOverride: 'Textures/Creatures/Horse_Black'
+      - Creature:
+          DisplayName: '[DisplayName:49]'
 
   # 黑马
   Horse_Black_Saddled:
     Inherit: Horse_Black
     Components:
-      SummonBehavior:
-        IsEnabled: true
-      FourLeggedModel:
-        TextureOverride: 'Textures/Creatures/Horse_Black_Saddled'
-      HerdBehavior:
-        HerdingRange: 0
+      - SummonBehavior:
+          IsEnabled: true
+      - FourLeggedModel:
+          TextureOverride: 'Textures/Creatures/Horse_Black_Saddled'
+      - HerdBehavior:
+          HerdingRange: 0
     Loot:
       - Block: saddle
       - Block: raw_meat
@@ -778,21 +778,21 @@ Creatures:
   Horse_Chestnut:
     Inherit: Horse
     Components:
-      Creature:
-        DisplayName: '[DisplayName:6]'
-      FourLeggedModel:
-        TextureOverride: 'Textures/Creatures/Horse_Chestnut'
+      - Creature:
+          DisplayName: '[DisplayName:6]'
+      - FourLeggedModel:
+          TextureOverride: 'Textures/Creatures/Horse_Chestnut'
 
   # 栗色马
   Horse_Chestnut_Saddled:
     Inherit: Horse_Chestnut
     Components:
-      FourLeggedModel:
-        TextureOverride: 'Textures/Creatures/Horse_Chestnut_Saddled'
-      SummonBehavior:
-        IsEnabled: true
-      HerdBehavior:
-        HerdingRange: 0
+      - FourLeggedModel:
+          TextureOverride: 'Textures/Creatures/Horse_Chestnut_Saddled'
+      - SummonBehavior:
+          IsEnabled: true
+      - HerdBehavior:
+          HerdingRange: 0
     Loot:
       - Block: saddle
       - Block: raw_meat
@@ -803,23 +803,23 @@ Creatures:
   Horse_Palomino:
     Inherit: Horse
     Components:
-      StubbornSteedBehavior:
-        StubbornProbability: 0
-      Creature:
-        DisplayName: '[DisplayName:16]'
-      FourLeggedModel:
-        TextureOverride: 'Textures/Creatures/Horse_Palomino'
+      - StubbornSteedBehavior:
+          StubbornProbability: 0
+      - Creature:
+          DisplayName: '[DisplayName:16]'
+      - FourLeggedModel:
+          TextureOverride: 'Textures/Creatures/Horse_Palomino'
 
   # 银鬃马
   Horse_Palomino_Saddled:
     Inherit: Horse_Palomino
     Components:
-      SummonBehavior:
-        IsEnabled: true
-      FourLeggedModel:
-        TextureOverride: 'Textures/Creatures/Horse_Palomino_Saddled'
-      HerdBehavior:
-        HerdingRange: 0
+      - SummonBehavior:
+          IsEnabled: true
+      - FourLeggedModel:
+          TextureOverride: 'Textures/Creatures/Horse_Palomino_Saddled'
+      - HerdBehavior:
+          HerdingRange: 0
     Loot:
       - Block: saddle
       - Block: raw_meat
@@ -830,21 +830,21 @@ Creatures:
   Horse_White:
     Inherit: Horse
     Components:
-      Creature:
-        DisplayName: '[DisplayName:2]'
-      FourLeggedModel:
-        TextureOverride: 'Textures/Creatures/Horse_White'
+      - Creature:
+          DisplayName: '[DisplayName:2]'
+      - FourLeggedModel:
+          TextureOverride: 'Textures/Creatures/Horse_White'
 
   # 白马
   Horse_White_Saddled:
     Inherit: Horse_White
     Components:
-      HerdBehavior:
-        HerdingRange: 0
-      SummonBehavior:
-        IsEnabled: true
-      FourLeggedModel:
-        TextureOverride: 'Textures/Creatures/Horse_White_Saddled'
+      - HerdBehavior:
+          HerdingRange: 0
+      - SummonBehavior:
+          IsEnabled: true
+      - FourLeggedModel:
+          TextureOverride: 'Textures/Creatures/Horse_White_Saddled'
     Loot:
       - Block: saddle
       - Block: raw_meat
@@ -855,58 +855,58 @@ Creatures:
   Hyena:
     Inherit: LandAnimal
     Components:
-      AvoidPlayerBehavior:
-        DayRange: 20
-        NightRange: 0
-      CreatureSounds:
-        PainSound: 'Audio/Creatures/HyenaPain'
-        IdleSound: 'Audio/Creatures/HyenaPain'
-        AttackSound: 'Audio/Creatures/HyenaPain'
-      AvoidFireBehavior: _
-      Locomotion:
-        AccelerationFactor: 1.2
-        FlySpeed: 0
-        TurnSpeed: 8
-        WalkSpeed: 4.2
-        LadderSpeed: 0
-      HowlBehavior:
-        HowlSoundName: 'Audio/Creatures/HyenaHowl'
-      Body:
-        Mass: 60
-        BoxSize: [0.9, 0.95, 0.9]
-      Creature:
-        DisplayName: '[DisplayName:81]'
-        Category: LandPredator
-        Description: '[Description:35]'
-        KillVerbs: 'eaten'
-      FindPlayerBehavior: _
-      Miner:
-        AttackPower: 1.5
-      FourLeggedModel:
-        ModelName: 'Models/Hyena'
-        WalkHindLegsAngle: 0.4
-        WalkAnimationSpeed: 0.7
-        TextureOverride: 'Textures/Creatures/Hyena'
-        WalkFrontLegsAngle: 0.45
-        CanTrot: true
-        MoveLegWhenFeeding: true
-        CanterLegsAngleFactor: 1.65
-        UseCanterSound: false
-      Health:
-        FireResilience: 15
-        AttackResilience: 15
-      WalkAroundBehavior: _
-      HerdBehavior:
-        HerdName: 'Hyena'
-        AutoNearbyCreaturesHelp: true
-      FeedBehavior:
-        Use: RandomFeedBehavior
-        AutoFeed: false
-      ChaseBehavior:
-        DayChaseRange: 6
-        NightChaseRange: 10
-        ChaseNonPlayerProbability: 0.03
-        NightChaseTime: 15
+      - AvoidPlayerBehavior:
+          DayRange: 20
+          NightRange: 0
+      - CreatureSounds:
+          PainSound: 'Audio/Creatures/HyenaPain'
+          IdleSound: 'Audio/Creatures/HyenaPain'
+          AttackSound: 'Audio/Creatures/HyenaPain'
+      - AvoidFireBehavior
+      - Locomotion:
+          AccelerationFactor: 1.2
+          FlySpeed: 0
+          TurnSpeed: 8
+          WalkSpeed: 4.2
+          LadderSpeed: 0
+      - HowlBehavior:
+          HowlSoundName: 'Audio/Creatures/HyenaHowl'
+      - Body:
+          Mass: 60
+          BoxSize: [0.9, 0.95, 0.9]
+      - Creature:
+          DisplayName: '[DisplayName:81]'
+          Category: LandPredator
+          Description: '[Description:35]'
+          KillVerbs: 'eaten'
+      - FindPlayerBehavior
+      - Miner:
+          AttackPower: 1.5
+      - FourLeggedModel:
+          ModelName: 'Models/Hyena'
+          WalkHindLegsAngle: 0.4
+          WalkAnimationSpeed: 0.7
+          TextureOverride: 'Textures/Creatures/Hyena'
+          WalkFrontLegsAngle: 0.45
+          CanTrot: true
+          MoveLegWhenFeeding: true
+          CanterLegsAngleFactor: 1.65
+          UseCanterSound: false
+      - Health:
+          FireResilience: 15
+          AttackResilience: 15
+      - WalkAroundBehavior
+      - HerdBehavior:
+          HerdName: 'Hyena'
+          AutoNearbyCreaturesHelp: true
+      - FeedBehavior:
+          Use: RandomFeedBehavior
+          AutoFeed: false
+      - ChaseBehavior:
+          DayChaseRange: 6
+          NightChaseRange: 10
+          ChaseNonPlayerProbability: 0.03
+          NightChaseTime: 15
     Loot:
       - Block: leather
       - Block: rotten_meat
@@ -919,57 +919,57 @@ Creatures:
   Jaguar:
     Inherit: LandAnimal
     Components:
-      AvoidPlayerBehavior:
-        DayRange: 10
-        NightRange: 0
-      WalkAroundBehavior: _
-      AvoidFireBehavior: _
-      Creature:
-        KillVerbs: 'hunted,dismembered,eaten'
-        Category: LandPredator
-        DisplayName: '[DisplayName:91]'
-        Description: '[Description:40]'
-      Locomotion:
-        FlySpeed: 0
-        JumpSpeed: 6
-        LadderSpeed: 0
-        TurnSpeed: 8
-        WalkSpeed: 4.5
-        AccelerationFactor: 1.2
-        InAirWalkFactor: 1
-      FourLeggedModel:
-        WalkHindLegsAngle: 0.4
-        WalkFrontLegsAngle: 0.55
-        WalkAnimationSpeed: 0.62
-        CanTrot: true
-        ModelName: 'Models/Jaguar'
-        TextureOverride: 'Textures/Creatures/Jaguar'
-        UseCanterSound: false
-        WalkBobHeight: 0.03
-        CanterLegsAngleFactor: 1.65
-      Body:
-        Mass: 100
-        BoxSize: [0.95, 0.9, 0.95]
-      FeedBehavior:
-        Use: RandomFeedBehavior
-        AutoFeed: false
-      Health:
-        AttackResilience: 35
-        FireResilience: 15
-        FallResilience: 10
-      CreatureSounds:
-        AttackSound: 'Audio/Creatures/LeopardRoar'
-        IdleSound: 'Audio/Creatures/LeopardIdle'
-        PainSound: 'Audio/Creatures/LeopardRoar'
-      ChaseBehavior:
-        ChaseNonPlayerProbability: 0.1
-        NightChaseRange: 10
-        DayChaseRange: 8
-        NightChaseTime: 15
-        DayChaseTime: 15
-      FindPlayerBehavior: _
-      Miner:
-        AttackPower: 3.5
+      - AvoidPlayerBehavior:
+          DayRange: 10
+          NightRange: 0
+      - WalkAroundBehavior
+      - AvoidFireBehavior
+      - Creature:
+          KillVerbs: 'hunted,dismembered,eaten'
+          Category: LandPredator
+          DisplayName: '[DisplayName:91]'
+          Description: '[Description:40]'
+      - Locomotion:
+          FlySpeed: 0
+          JumpSpeed: 6
+          LadderSpeed: 0
+          TurnSpeed: 8
+          WalkSpeed: 4.5
+          AccelerationFactor: 1.2
+          InAirWalkFactor: 1
+      - FourLeggedModel:
+          WalkHindLegsAngle: 0.4
+          WalkFrontLegsAngle: 0.55
+          WalkAnimationSpeed: 0.62
+          CanTrot: true
+          ModelName: 'Models/Jaguar'
+          TextureOverride: 'Textures/Creatures/Jaguar'
+          UseCanterSound: false
+          WalkBobHeight: 0.03
+          CanterLegsAngleFactor: 1.65
+      - Body:
+          Mass: 100
+          BoxSize: [0.95, 0.9, 0.95]
+      - FeedBehavior:
+          Use: RandomFeedBehavior
+          AutoFeed: false
+      - Health:
+          AttackResilience: 35
+          FireResilience: 15
+          FallResilience: 10
+      - CreatureSounds:
+          AttackSound: 'Audio/Creatures/LeopardRoar'
+          IdleSound: 'Audio/Creatures/LeopardIdle'
+          PainSound: 'Audio/Creatures/LeopardRoar'
+      - ChaseBehavior:
+          ChaseNonPlayerProbability: 0.1
+          NightChaseRange: 10
+          DayChaseRange: 8
+          NightChaseTime: 15
+          DayChaseTime: 15
+      - FindPlayerBehavior
+      - Miner:
+          AttackPower: 3.5
     Loot:
       - Block: leather
       - Block: rotten_meat
@@ -982,56 +982,56 @@ Creatures:
   Leopard:
     Inherit: LandAnimal
     Components:
-      Health:
-        FireResilience: 15
-        AttackResilience: 30
-        FallResilience: 10
-      FindPlayerBehavior: _
-      Creature:
-        Category: LandPredator
-        Description: '[Description:8]'
-        DisplayName: '[DisplayName:18]'
-        KillVerbs: 'hunted,dismembered,eaten'
-      ChaseBehavior:
-        NightChaseTime: 15
-        DayChaseRange: 8
-        ChaseNonPlayerProbability: 0.1
-        NightChaseRange: 10
-        DayChaseTime: 15
-      FeedBehavior:
-        Use: RandomFeedBehavior
-        AutoFeed: false
-      CreatureSounds:
-        AttackSound: 'Audio/Creatures/LeopardRoar'
-        IdleSound: 'Audio/Creatures/LeopardIdle'
-        PainSound: 'Audio/Creatures/LeopardRoar'
-      AvoidPlayerBehavior:
-        NightRange: 0
-      Miner:
-        AttackPower: 3
-      FourLeggedModel:
-        WalkAnimationSpeed: 0.65
-        TextureOverride: 'Textures/Creatures/Leopard'
-        CanTrot: true
-        WalkHindLegsAngle: 0.4
-        WalkBobHeight: 0.02
-        UseCanterSound: false
-        ModelName: 'Models/Leopard'
-        CanterLegsAngleFactor: 1.65
-        WalkFrontLegsAngle: 0.55
-      WalkAroundBehavior: _
-      Locomotion:
-        AccelerationFactor: 1.2
-        FlySpeed: 0
-        LadderSpeed: 0
-        InAirWalkFactor: 1
-        WalkSpeed: 4.5
-        TurnSpeed: 8
-        JumpSpeed: 6
-      Body:
-        Mass: 80
-        BoxSize: [0.95, 0.8, 0.95]
-      AvoidFireBehavior: _
+      - Health:
+          FireResilience: 15
+          AttackResilience: 30
+          FallResilience: 10
+      - FindPlayerBehavior
+      - Creature:
+          Category: LandPredator
+          Description: '[Description:8]'
+          DisplayName: '[DisplayName:18]'
+          KillVerbs: 'hunted,dismembered,eaten'
+      - ChaseBehavior:
+          NightChaseTime: 15
+          DayChaseRange: 8
+          ChaseNonPlayerProbability: 0.1
+          NightChaseRange: 10
+          DayChaseTime: 15
+      - FeedBehavior:
+          Use: RandomFeedBehavior
+          AutoFeed: false
+      - CreatureSounds:
+          AttackSound: 'Audio/Creatures/LeopardRoar'
+          IdleSound: 'Audio/Creatures/LeopardIdle'
+          PainSound: 'Audio/Creatures/LeopardRoar'
+      - AvoidPlayerBehavior:
+          NightRange: 0
+      - Miner:
+          AttackPower: 3
+      - FourLeggedModel:
+          WalkAnimationSpeed: 0.65
+          TextureOverride: 'Textures/Creatures/Leopard'
+          CanTrot: true
+          WalkHindLegsAngle: 0.4
+          WalkBobHeight: 0.02
+          UseCanterSound: false
+          ModelName: 'Models/Leopard'
+          CanterLegsAngleFactor: 1.65
+          WalkFrontLegsAngle: 0.55
+      - WalkAroundBehavior
+      - Locomotion:
+          AccelerationFactor: 1.2
+          FlySpeed: 0
+          LadderSpeed: 0
+          InAirWalkFactor: 1
+          WalkSpeed: 4.5
+          TurnSpeed: 8
+          JumpSpeed: 6
+      - Body:
+          Mass: 80
+          BoxSize: [0.95, 0.8, 0.95]
+      - AvoidFireBehavior
     Loot:
       - Block: leather
       - Block: rotten_meat
@@ -1044,53 +1044,53 @@ Creatures:
   Lion:
     Inherit: LandAnimal
     Components:
-      FeedBehavior:
-        Use: RandomFeedBehavior
-        AutoFeed: false
-      FourLeggedModel:
-        CanTrot: true
-        WalkBobHeight: 0.03
-        CanterLegsAngleFactor: 1.65
-        UseCanterSound: false
-        ModelName: 'Models/Lion'
-        WalkAnimationSpeed: 0.6
-        WalkHindLegsAngle: 0.4
-        WalkFrontLegsAngle: 0.55
-        TextureOverride: 'Textures/Creatures/Lion'
-      Miner:
-        AttackPower: 3.5
-      ChaseBehavior:
-        ChaseNonPlayerProbability: 0.03
-        DayChaseRange: 8
-        NightChaseRange: 10
-        NightChaseTime: 15
-      Creature:
-        Description: '[Description:23]'
-        KillVerbs: 'hunted,eaten'
-        Category: LandPredator
-        DisplayName: '[DisplayName:53]'
-      Health:
-        AttackResilience: 40
-        FireResilience: 15
-      WalkAroundBehavior: _
-      Body:
-        BoxSize: [0.95, 0.95, 0.95]
-        Mass: 200
-      CreatureSounds:
-        IdleSound: 'Audio/Creatures/LionIdle'
-        AttackSound: 'Audio/Creatures/LionRoar'
-        PainSound: 'Audio/Creatures/LionRoar'
-      AvoidPlayerBehavior:
-        NightRange: 0
-        DayRange: 12
-      FindPlayerBehavior: _
-      AvoidFireBehavior: _
-      Locomotion:
-        AccelerationFactor: 0.75
-        TurnSpeed: 6
-        LadderSpeed: 0
-        FlySpeed: 0
-        WalkSpeed: 4.7
+      - FeedBehavior:
+          Use: RandomFeedBehavior
+          AutoFeed: false
+      - FourLeggedModel:
+          CanTrot: true
+          WalkBobHeight: 0.03
+          CanterLegsAngleFactor: 1.65
+          UseCanterSound: false
+          ModelName: 'Models/Lion'
+          WalkAnimationSpeed: 0.6
+          WalkHindLegsAngle: 0.4
+          WalkFrontLegsAngle: 0.55
+          TextureOverride: 'Textures/Creatures/Lion'
+      - Miner:
+          AttackPower: 3.5
+      - ChaseBehavior:
+          ChaseNonPlayerProbability: 0.03
+          DayChaseRange: 8
+          NightChaseRange: 10
+          NightChaseTime: 15
+      - Creature:
+          Description: '[Description:23]'
+          KillVerbs: 'hunted,eaten'
+          Category: LandPredator
+          DisplayName: '[DisplayName:53]'
+      - Health:
+          AttackResilience: 40
+          FireResilience: 15
+      - WalkAroundBehavior
+      - Body:
+          BoxSize: [0.95, 0.95, 0.95]
+          Mass: 200
+      - CreatureSounds:
+          IdleSound: 'Audio/Creatures/LionIdle'
+          AttackSound: 'Audio/Creatures/LionRoar'
+          PainSound: 'Audio/Creatures/LionRoar'
+      - AvoidPlayerBehavior:
+          NightRange: 0
+          DayRange: 12
+      - FindPlayerBehavior
+      - AvoidFireBehavior
+      - Locomotion:
+          AccelerationFactor: 0.75
+          TurnSpeed: 6
+          LadderSpeed: 0
+          FlySpeed: 0
+          WalkSpeed: 4.7
     Loot:
       - Block: leather
       - Block: rotten_meat
@@ -1103,46 +1103,46 @@ Creatures:
   Moose:
     Inherit: LandAnimal
     Components:
-      Creature:
-        Category: LandOther
-        DisplayName: '[DisplayName:73]'
-        KillVerbs: 'kicked,trampled'
-        Description: '[Description:31]'
-      CreatureSounds:
-        AttackSound: 'Audio/Creatures/Moose'
-        IdleSoundMinDistance: 3.5
-        IdleSound: 'Audio/Creatures/Moose'
-        PainSound: 'Audio/Creatures/Moose'
-      Miner:
-        AttackPower: 2
-      Body:
-        BoxSize: [1.5, 1.6, 1.5]
-        Mass: 450
-      FourLeggedModel:
-        WalkAnimationSpeed: 0.55
-        ModelName: 'Models/Moose'
-        TextureOverride: 'Textures/Creatures/Moose'
-        WalkFrontLegsAngle: 0.37
-        WalkHindLegsAngle: 0.3
-        CanterLegsAngleFactor: 1.65
-        WalkBobHeight: 0.05
-        CanTrot: true
-      ChaseBehavior:
-        NightChaseRange: 0
-        AutoChaseMask: 0
-        DayChaseRange: 0
-        ChaseWhenAttackedProbability: 0.2
-      FeedBehavior: RandomFeedBehavior
-      Locomotion:
-        LadderSpeed: 0
-        FlySpeed: 0
-        MinFrictionFactor: 0.2
-        AccelerationFactor: 0.75
-        WalkSpeed: 4.5
-        LookSpeed: 4
-      WalkAroundBehavior: _
-      Health:
-        AttackResilience: 60
+      - Creature:
+          Category: LandOther
+          DisplayName: '[DisplayName:73]'
+          KillVerbs: 'kicked,trampled'
+          Description: '[Description:31]'
+      - CreatureSounds:
+          AttackSound: 'Audio/Creatures/Moose'
+          IdleSoundMinDistance: 3.5
+          IdleSound: 'Audio/Creatures/Moose'
+          PainSound: 'Audio/Creatures/Moose'
+      - Miner:
+          AttackPower: 2
+      - Body:
+          BoxSize: [1.5, 1.6, 1.5]
+          Mass: 450
+      - FourLeggedModel:
+          WalkAnimationSpeed: 0.55
+          ModelName: 'Models/Moose'
+          TextureOverride: 'Textures/Creatures/Moose'
+          WalkFrontLegsAngle: 0.37
+          WalkHindLegsAngle: 0.3
+          CanterLegsAngleFactor: 1.65
+          WalkBobHeight: 0.05
+          CanTrot: true
+      - ChaseBehavior:
+          NightChaseRange: 0
+          AutoChaseMask: 0
+          DayChaseRange: 0
+          ChaseWhenAttackedProbability: 0.2
+      - FeedBehavior: RandomFeedBehavior
+      - Locomotion:
+          LadderSpeed: 0
+          FlySpeed: 0
+          MinFrictionFactor: 0.2
+          AccelerationFactor: 0.75
+          WalkSpeed: 4.5
+          LookSpeed: 4
+      - WalkAroundBehavior
+      - Health:
+          AttackResilience: 60
     Loot:
       - Block: raw_meat
         MinCount: 2
@@ -1161,43 +1161,43 @@ Creatures:
   Reindeer:
     Inherit: LandAnimal
     Components:
-      CreatureSounds:
-        AttackSound: 'Audio/Creatures/Reindeer'
-        PainSound: 'Audio/Creatures/Reindeer'
-        IdleSound: 'Audio/Creatures/Reindeer'
-      WalkAroundBehavior: _
-      Locomotion:
-        WalkSpeed: 4.7
-        FlySpeed: 0
-        MinFrictionFactor: 0.2
-        LadderSpeed: 0
-        LookSpeed: 4
-        AccelerationFactor: 0.75
-      HerdBehavior:
-        HerdName: 'Reindeer'
-      Body:
-        BoxSize: [1.2, 1.2, 1.2]
-        Mass: 220
-      AvoidPlayerBehavior: _
-      Creature:
-        DisplayName: '[DisplayName:26]'
-        KillVerbs: 'kicked,trampled'
-        Category: LandOther
-        Description: '[Description:12]'
-      FourLeggedModel:
-        WalkAnimationSpeed: 0.6
-        WalkHindLegsAngle: 0.32
-        CanterLegsAngleFactor: 1.65
-        WalkBobHeight: 0.05
-        CanTrot: true
-        TextureOverride: 'Textures/Creatures/Reindeer'
-        ModelName: 'Models/Reindeer'
-        WalkFrontLegsAngle: 0.45
-      Health:
-        AttackResilience: 30
-      Miner:
-        AttackPower: 1
-      FeedBehavior: RandomFeedBehavior
+      - CreatureSounds:
+          AttackSound: 'Audio/Creatures/Reindeer'
+          PainSound: 'Audio/Creatures/Reindeer'
+          IdleSound: 'Audio/Creatures/Reindeer'
+      - WalkAroundBehavior
+      - Locomotion:
+          WalkSpeed: 4.7
+          FlySpeed: 0
+          MinFrictionFactor: 0.2
+          LadderSpeed: 0
+          LookSpeed: 4
+          AccelerationFactor: 0.75
+      - HerdBehavior:
+          HerdName: 'Reindeer'
+      - Body:
+          BoxSize: [1.2, 1.2, 1.2]
+          Mass: 220
+      - AvoidPlayerBehavior
+      - Creature:
+          DisplayName: '[DisplayName:26]'
+          KillVerbs: 'kicked,trampled'
+          Category: LandOther
+          Description: '[Description:12]'
+      - FourLeggedModel:
+          WalkAnimationSpeed: 0.6
+          WalkHindLegsAngle: 0.32
+          CanterLegsAngleFactor: 1.65
+          WalkBobHeight: 0.05
+          CanTrot: true
+          TextureOverride: 'Textures/Creatures/Reindeer'
+          ModelName: 'Models/Reindeer'
+          WalkFrontLegsAngle: 0.45
+      - Health:
+          AttackResilience: 30
+      - Miner:
+          AttackPower: 1
+      - FeedBehavior: RandomFeedBehavior
     Loot:
       - Block: raw_meat
         MinCount: 2
@@ -1213,46 +1213,46 @@ Creatures:
   Rhino:
     Inherit: LandAnimal
     Components:
-      WalkAroundBehavior: _
-      FourLeggedModel:
-        TextureOverride: 'Textures/Creatures/Rhino'
-        WalkBobHeight: 0.05
-        ModelName: 'Models/Rhino'
-        CanterLegsAngleFactor: 1.65
-        WalkFrontLegsAngle: 0.55
-        WalkHindLegsAngle: 0.5
-        WalkAnimationSpeed: 0.5
-      Health:
-        AttackResilience: 150
-      Locomotion:
-        WalkSpeed: 5
-        AccelerationFactor: 0.5
-        FlySpeed: 0
-        LadderSpeed: 0
-        LookSpeed: 4
-      CreatureSounds:
-        AttackSound: 'Audio/Creatures/Rhino'
-        IdleSound: 'Audio/Creatures/Rhino'
-        PainSound: 'Audio/Creatures/Rhino'
-      Creature:
-        Description: '[Description:11]'
-        KillVerbs: 'trampled,mauled'
-        Category: LandOther
-        DisplayName: '[DisplayName:24]'
-      HerdBehavior: _
-      Body:
-        BoxSize: [1.75, 1.5, 1.75]
-        Mass: 1500
-      FeedBehavior: RandomFeedBehavior
-      Miner:
-        AttackPower: 5
-      ChaseBehavior:
-        AutoChaseMask: LandPredator
-        DayChaseTime: 15
-        ChaseNonPlayerProbability: 0.5
-        NightChaseRange: 16
-        NightChaseTime: 15
-        DayChaseRange: 16
+      - WalkAroundBehavior
+      - FourLeggedModel:
+          TextureOverride: 'Textures/Creatures/Rhino'
+          WalkBobHeight: 0.05
+          ModelName: 'Models/Rhino'
+          CanterLegsAngleFactor: 1.65
+          WalkFrontLegsAngle: 0.55
+          WalkHindLegsAngle: 0.5
+          WalkAnimationSpeed: 0.5
+      - Health:
+          AttackResilience: 150
+      - Locomotion:
+          WalkSpeed: 5
+          AccelerationFactor: 0.5
+          FlySpeed: 0
+          LadderSpeed: 0
+          LookSpeed: 4
+      - CreatureSounds:
+          AttackSound: 'Audio/Creatures/Rhino'
+          IdleSound: 'Audio/Creatures/Rhino'
+          PainSound: 'Audio/Creatures/Rhino'
+      - Creature:
+          Description: '[Description:11]'
+          KillVerbs: 'trampled,mauled'
+          Category: LandOther
+          DisplayName: '[DisplayName:24]'
+      - HerdBehavior
+      - Body:
+          BoxSize: [1.75, 1.5, 1.75]
+          Mass: 1500
+      - FeedBehavior: RandomFeedBehavior
+      - Miner:
+          AttackPower: 5
+      - ChaseBehavior:
+          AutoChaseMask: LandPredator
+          DayChaseTime: 15
+          ChaseNonPlayerProbability: 0.5
+          NightChaseRange: 16
+          NightChaseTime: 15
+          DayChaseRange: 16
     Loot:
       - Block: raw_meat
         MinCount: 5
@@ -1268,54 +1268,54 @@ Creatures:
   Tiger:
     Inherit: LandAnimal
     Components:
-      FourLeggedModel:
-        WalkAnimationSpeed: 0.6
-        WalkHindLegsAngle: 0.4
-        ModelName: 'Models/Tiger'
-        UseCanterSound: false
-        CanTrot: true
-        WalkBobHeight: 0.03
-        WalkFrontLegsAngle: 0.55
-        CanterLegsAngleFactor: 1.65
-        TextureOverride: 'Textures/Creatures/Tiger'
-      FeedBehavior:
-        Use: RandomFeedBehavior
-        AutoFeed: false
-      Miner:
-        AttackPower: 4
-      Body:
-        Mass: 250
-        BoxSize: [0.95, 1.1, 0.95]
-      WalkAroundBehavior: _
-      FindPlayerBehavior: _
-      AvoidFireBehavior: _
-      ChaseBehavior:
-        ChaseNonPlayerProbability: 0.1
-        DayChaseTime: 15
-        NightChaseTime: 15
-        NightChaseRange: 10
-        DayChaseRange: 8
-      CreatureSounds:
-        AttackSound: 'Audio/Creatures/TigerRoar'
-        PainSound: 'Audio/Creatures/TigerRoar'
-        IdleSound: 'Audio/Creatures/TigerIdle'
-      Health:
-        FireResilience: 15
-        AttackResilience: 50
-        FallResilience: 10
-      Creature:
-        DisplayName: '[DisplayName:55]'
-        Category: LandPredator
-        KillVerbs: 'hunted,dismembered,eaten'
-        Description: '[Description:24]'
-      Locomotion:
-        WalkSpeed: 5
-        TurnSpeed: 6
-        InAirWalkFactor: 1
-        AccelerationFactor: 0.75
-        FlySpeed: 0
-        JumpSpeed: 6
-        LadderSpeed: 0
+      - FourLeggedModel:
+          WalkAnimationSpeed: 0.6
+          WalkHindLegsAngle: 0.4
+          ModelName: 'Models/Tiger'
+          UseCanterSound: false
+          CanTrot: true
+          WalkBobHeight: 0.03
+          WalkFrontLegsAngle: 0.55
+          CanterLegsAngleFactor: 1.65
+          TextureOverride: 'Textures/Creatures/Tiger'
+      - FeedBehavior:
+          Use: RandomFeedBehavior
+          AutoFeed: false
+      - Miner:
+          AttackPower: 4
+      - Body:
+          Mass: 250
+          BoxSize: [0.95, 1.1, 0.95]
+      - WalkAroundBehavior
+      - FindPlayerBehavior
+      - AvoidFireBehavior
+      - ChaseBehavior:
+          ChaseNonPlayerProbability: 0.1
+          DayChaseTime: 15
+          NightChaseTime: 15
+          NightChaseRange: 10
+          DayChaseRange: 8
+      - CreatureSounds:
+          AttackSound: 'Audio/Creatures/TigerRoar'
+          PainSound: 'Audio/Creatures/TigerRoar'
+          IdleSound: 'Audio/Creatures/TigerIdle'
+      - Health:
+          FireResilience: 15
+          AttackResilience: 50
+          FallResilience: 10
+      - Creature:
+          DisplayName: '[DisplayName:55]'
+          Category: LandPredator
+          KillVerbs: 'hunted,dismembered,eaten'
+          Description: '[Description:24]'
+      - Locomotion:
+          WalkSpeed: 5
+          TurnSpeed: 6
+          InAirWalkFactor: 1
+          AccelerationFactor: 0.75
+          FlySpeed: 0
+          JumpSpeed: 6
+          LadderSpeed: 0
     Loot:
       - Block: leather
       - Block: rotten_meat
@@ -1328,67 +1328,67 @@ Creatures:
   Tiger_White:
     Inherit: Tiger
     Components:
-      Creature:
-        DisplayName: '[DisplayName:36]'
-      FourLeggedModel:
-        TextureOverride: 'Textures/Creatures/Tiger_White'
+      - Creature:
+          DisplayName: '[DisplayName:36]'
+      - FourLeggedModel:
+          TextureOverride: 'Textures/Creatures/Tiger_White'
 
   # 狼人
   Werewolf:
     Inherit: LandAnimal
     Components:
-      Creature:
-        Description: '[Description:16]'
-        Category: LandPredator
-        DisplayName: '[DisplayName:34]'
-        ConstantSpawn: true
-        KillVerbs: 'massacred'
-      Body:
-        BoxSize: [0.7, 1.8, 0.7]
-        Mass: 120
-      WalkAroundBehavior: _
-      CreatureSounds:
-        PainSound: 'Audio/Creatures/WolfBark'
-        AttackSound: 'Audio/Creatures/WolfBark'
-        IdleSound: 'Audio/Creatures/WolfGrowl'
-      StareBehavior:
-        StareRange: 40
-      GlowingEyes:
-        GlowingEyesColor: [255, 0, 0]
-        GlowingEyesOffset: [0.061, 0.1025, 0.32]
-      HowlBehavior:
-        HowlSoundName: 'Audio/Creatures/WolfHowl'
-      Health:
-        AttackResilience: 45
-        FallResilience: 15
-        FireResilience: 15
-      HumanModel:
-        WalkLegsAngle: 0.35
-        ModelName: 'Models/Werewolf'
-        TextureOverride: 'Textures/Creatures/Werewolf'
-        WalkAnimationSpeed: 0.65
-      Miner:
-        AttackPower: 3
-        AutoInteractRate: 0.5
-      ChaseBehavior:
-        ChaseNonPlayerProbability: 0.253
-        NightChaseRange: 20
-        NightChaseTime: 15
-      AutoJump:
-        JumpStrength: 0.7
-      Locomotion:
-        WalkSpeedWhenTurning: 0
-        LadderSpeed: 0
-        InAirWalkFactor: 1
-        WalkSpeed: 4.7
-        FlySpeed: 0
-        TurnSpeed: 8
-        JumpSpeed: 7
-        AccelerationFactor: 1.2
-      FindPlayerBehavior: _
-      Shapeshifter:
-        DayEntityTemplateName: 'Wolf_Gray'
-        Probability: 1
+      - Creature:
+          Description: '[Description:16]'
+          Category: LandPredator
+          DisplayName: '[DisplayName:34]'
+          ConstantSpawn: true
+          KillVerbs: 'massacred'
+      - Body:
+          BoxSize: [0.7, 1.8, 0.7]
+          Mass: 120
+      - WalkAroundBehavior
+      - CreatureSounds:
+          PainSound: 'Audio/Creatures/WolfBark'
+          AttackSound: 'Audio/Creatures/WolfBark'
+          IdleSound: 'Audio/Creatures/WolfGrowl'
+      - StareBehavior:
+          StareRange: 40
+      - GlowingEyes:
+          GlowingEyesColor: [255, 0, 0]
+          GlowingEyesOffset: [0.061, 0.1025, 0.32]
+      - HowlBehavior:
+          HowlSoundName: 'Audio/Creatures/WolfHowl'
+      - Health:
+          AttackResilience: 45
+          FallResilience: 15
+          FireResilience: 15
+      - HumanModel:
+          WalkLegsAngle: 0.35
+          ModelName: 'Models/Werewolf'
+          TextureOverride: 'Textures/Creatures/Werewolf'
+          WalkAnimationSpeed: 0.65
+      - Miner:
+          AttackPower: 3
+          AutoInteractRate: 0.5
+      - ChaseBehavior:
+          ChaseNonPlayerProbability: 0.253
+          NightChaseRange: 20
+          NightChaseTime: 15
+      - AutoJump:
+          JumpStrength: 0.7
+      - Locomotion:
+          WalkSpeedWhenTurning: 0
+          LadderSpeed: 0
+          InAirWalkFactor: 1
+          WalkSpeed: 4.7
+          FlySpeed: 0
+          TurnSpeed: 8
+          JumpSpeed: 7
+          AccelerationFactor: 1.2
+      - FindPlayerBehavior
+      - Shapeshifter:
+          DayEntityTemplateName: 'Wolf_Gray'
+          Probability: 1
     Loot:
       - Block: diamond_chunk
         Probability: 0.04
@@ -1398,48 +1398,48 @@ Creatures:
   Wildboar:
     Inherit: LandAnimal
     Components:
-      ChaseBehavior:
-        AutoChaseMask: 0
-        NightChaseRange: 4
-      Health:
-        AttackResilience: 30
-        FireResilience: 15
-      RunAwayBehavior: _
-      Creature:
-        Description: '[Description:28]'
-        Category: LandOther
-        KillVerbs: 'mauled'
-        DisplayName: '[DisplayName:65]'
-      HerdBehavior:
-        HerdName: 'Wildboar'
-        HerdingRange: 40
-        AutoNearbyCreaturesHelp: true
-      FeedBehavior: RandomFeedBehavior
-      Miner:
-        AttackPower: 1
-      Locomotion:
-        TurnSpeed: 6
-        WalkSpeed: 3.5
-        FlySpeed: 0
-        LadderSpeed: 0
-      FourLeggedModel:
-        MoveLegWhenFeeding: true
-        WalkFrontLegsAngle: 0.65
-        TextureOverride: 'Textures/Creatures/Wildboar'
-        WalkAnimationSpeed: 0.8
-        WalkHindLegsAngle: 0.5
-        ModelName: 'Models/Wildboar'
-        UseCanterSound: false
-        CanterLegsAngleFactor: 1.5
-        CanTrot: true
-      CreatureSounds:
-        AttackSound: 'Audio/Creatures/WildboarIdle'
-        IdleSound: 'Audio/Creatures/WildboarIdle'
-        PainSound: 'Audio/Creatures/WildboarPain'
-      Body:
-        BoxSize: [0.8, 0.85, 0.8]
-        Mass: 120
-      WalkAroundBehavior: _
+      - ChaseBehavior:
+          AutoChaseMask: 0
+          NightChaseRange: 4
+      - Health:
+          AttackResilience: 30
+          FireResilience: 15
+      - RunAwayBehavior
+      - Creature:
+          Description: '[Description:28]'
+          Category: LandOther
+          KillVerbs: 'mauled'
+          DisplayName: '[DisplayName:65]'
+      - HerdBehavior:
+          HerdName: 'Wildboar'
+          HerdingRange: 40
+          AutoNearbyCreaturesHelp: true
+      - FeedBehavior: RandomFeedBehavior
+      - Miner:
+          AttackPower: 1
+      - Locomotion:
+          TurnSpeed: 6
+          WalkSpeed: 3.5
+          FlySpeed: 0
+          LadderSpeed: 0
+      - FourLeggedModel:
+          MoveLegWhenFeeding: true
+          WalkFrontLegsAngle: 0.65
+          TextureOverride: 'Textures/Creatures/Wildboar'
+          WalkAnimationSpeed: 0.8
+          WalkHindLegsAngle: 0.5
+          ModelName: 'Models/Wildboar'
+          UseCanterSound: false
+          CanterLegsAngleFactor: 1.5
+          CanTrot: true
+      - CreatureSounds:
+          AttackSound: 'Audio/Creatures/WildboarIdle'
+          IdleSound: 'Audio/Creatures/WildboarIdle'
+          PainSound: 'Audio/Creatures/WildboarPain'
+      - Body:
+          BoxSize: [0.8, 0.85, 0.8]
+          Mass: 120
+      - WalkAroundBehavior
     Loot:
       - Block: raw_meat
         MaxCount: 2
@@ -1454,51 +1454,51 @@ Creatures:
   Wolf:
     Inherit: LandAnimal
     Components:
-      HowlBehavior:
-        HowlSoundName: 'Audio/Creatures/WolfHowl'
-      Health:
-        AttackResilience: 20
-        FireResilience: 15
-      Body:
-        BoxSize: [0.8, 0.8, 0.8]
-        Mass: 40
-      Locomotion:
-        FlySpeed: 0
-        AccelerationFactor: 1.2
-        LadderSpeed: 0
-        TurnSpeed: 8
-      AvoidFireBehavior: _
-      ChaseBehavior:
-        NightChaseRange: 10
-        DayChaseRange: 4
-        NightChaseTime: 15
-        ChaseNonPlayerProbability: 0.03
-      Miner:
-        AttackPower: 1
-      FourLeggedModel:
-        UseCanterSound: false
-        WalkFrontLegsAngle: 0.55
-        CanterLegsAngleFactor: 1.65
-        WalkHindLegsAngle: 0.4
-        ModelName: 'Models/Wolf'
-        CanTrot: true
-        WalkAnimationSpeed: 0.9
-      WalkAroundBehavior: _
-      FeedBehavior:
-        Use: RandomFeedBehavior
-        AutoFeed: false
-      FindPlayerBehavior: _
-      AvoidPlayerBehavior:
-        NightRange: 0
-        DayRange: 20
-      HerdBehavior:
-        AutoNearbyCreaturesHelp: true
-      CreatureSounds:
-        IdleSound: 'Audio/Creatures/WolfGrowl'
-        AttackSound: 'Audio/Creatures/WolfBark'
-        PainSound: 'Audio/Creatures/WolfBark'
-      Creature:
-        Category: LandPredator
+      - HowlBehavior:
+          HowlSoundName: 'Audio/Creatures/WolfHowl'
+      - Health:
+          AttackResilience: 20
+          FireResilience: 15
+      - Body:
+          BoxSize: [0.8, 0.8, 0.8]
+          Mass: 40
+      - Locomotion:
+          FlySpeed: 0
+          AccelerationFactor: 1.2
+          LadderSpeed: 0
+          TurnSpeed: 8
+      - AvoidFireBehavior
+      - ChaseBehavior:
+          NightChaseRange: 10
+          DayChaseRange: 4
+          NightChaseTime: 15
+          ChaseNonPlayerProbability: 0.03
+      - Miner:
+          AttackPower: 1
+      - FourLeggedModel:
+          UseCanterSound: false
+          WalkFrontLegsAngle: 0.55
+          CanterLegsAngleFactor: 1.65
+          WalkHindLegsAngle: 0.4
+          ModelName: 'Models/Wolf'
+          CanTrot: true
+          WalkAnimationSpeed: 0.9
+      - WalkAroundBehavior
+      - FeedBehavior:
+          Use: RandomFeedBehavior
+          AutoFeed: false
+      - FindPlayerBehavior
+      - AvoidPlayerBehavior:
+          NightRange: 0
+          DayRange: 20
+      - HerdBehavior:
+          AutoNearbyCreaturesHelp: true
+      - CreatureSounds:
+          IdleSound: 'Audio/Creatures/WolfGrowl'
+          AttackSound: 'Audio/Creatures/WolfBark'
+          PainSound: 'Audio/Creatures/WolfBark'
+      - Creature:
+          Category: LandPredator
     Loot:
       - Block: leather
       - Block: rotten_meat
@@ -1511,71 +1511,71 @@ Creatures:
   Wolf_Coyote:
     Inherit: Wolf
     Components:
-      HerdBehavior:
-        HerdName: 'Coyote'
-      FourLeggedModel:
-        TextureOverride: 'Textures/Creatures/Wolf_Coyote'
-      Creature:
-        Description: '[Description:33]'
-        DisplayName: '[DisplayName:77]'
+      - HerdBehavior:
+          HerdName: 'Coyote'
+      - FourLeggedModel:
+          TextureOverride: 'Textures/Creatures/Wolf_Coyote'
+      - Creature:
+          Description: '[Description:33]'
+          DisplayName: '[DisplayName:77]'
 
   # 灰狼
   Wolf_Gray:
     Inherit: Wolf
     Components:
-      Creature:
-        DisplayName: '[DisplayName:22]'
-        Description: '[Description:10]'
-      FourLeggedModel:
-        TextureOverride: 'Textures/Creatures/Wolf_Gray'
-      Shapeshifter:
-        Probability: 1
-        NightEntityTemplateName: 'Werewolf'
-      HerdBehavior:
-        HerdName: 'GrayWolf'
+      - Creature:
+          DisplayName: '[DisplayName:22]'
+          Description: '[Description:10]'
+      - FourLeggedModel:
+          TextureOverride: 'Textures/Creatures/Wolf_Gray'
+      - Shapeshifter:
+          Probability: 1
+          NightEntityTemplateName: 'Werewolf'
+      - HerdBehavior:
+          HerdName: 'GrayWolf'
 
   # 斑马
   Zebra:
     Inherit: LandAnimal
     Components:
-      WalkAroundBehavior: _
-      FourLeggedModel:
-        CanterLegsAngleFactor: 1.65
-        ModelName: 'Models/Zebra'
-        WalkHindLegsAngle: 0.4
-        WalkFrontLegsAngle: 0.5
-        CanTrot: true
-        WalkBobHeight: 0.05
-        WalkAnimationSpeed: 0.5
-        TextureOverride: 'Textures/Creatures/Zebra'
-        MoveLegWhenFeeding: true
-      Health:
-        AttackResilience: 35
-      Body:
-        BoxSize: [1.1, 1.45, 1.1]
-        Mass: 300
-      Locomotion:
-        FlySpeed: 0
-        WalkSpeed: 6
-        LookSpeed: 4
-        LadderSpeed: 0
-        AccelerationFactor: 0.75
-      AvoidPlayerBehavior:
-        DayRange: 32
-      Creature:
-        DisplayName: '[DisplayName:93]'
-        KillVerbs: 'kicked,trampled'
-        Category: LandOther
-        Description: '[Description:41]'
-      CreatureSounds:
-        IdleSound: 'Audio/Creatures/Horse'
-        AttackSound: 'Audio/Creatures/Horse'
-        PainSound: 'Audio/Creatures/Horse'
-      HerdBehavior:
-        HerdName: 'Zebra'
-      Miner:
-        AttackPower: 1
-      FeedBehavior: RandomFeedBehavior
+      - WalkAroundBehavior
+      - FourLeggedModel:
+          CanterLegsAngleFactor: 1.65
+          ModelName: 'Models/Zebra'
+          WalkHindLegsAngle: 0.4
+          WalkFrontLegsAngle: 0.5
+          CanTrot: true
+          WalkBobHeight: 0.05
+          WalkAnimationSpeed: 0.5
+          TextureOverride: 'Textures/Creatures/Zebra'
+          MoveLegWhenFeeding: true
+      - Health:
+          AttackResilience: 35
+      - Body:
+          BoxSize: [1.1, 1.45, 1.1]
+          Mass: 300
+      - Locomotion:
+          FlySpeed: 0
+          WalkSpeed: 6
+          LookSpeed: 4
+          LadderSpeed: 0
+          AccelerationFactor: 0.75
+      - AvoidPlayerBehavior:
+          DayRange: 32
+      - Creature:
+          DisplayName: '[DisplayName:93]'
+          KillVerbs: 'kicked,trampled'
+          Category: LandOther
+          Description: '[Description:41]'
+      - CreatureSounds:
+          IdleSound: 'Audio/Creatures/Horse'
+          AttackSound: 'Audio/Creatures/Horse'
+          PainSound: 'Audio/Creatures/Horse'
+      - HerdBehavior:
+          HerdName: 'Zebra'
+      - Miner:
+          AttackPower: 1
+      - FeedBehavior: RandomFeedBehavior
     Loot:
       - Block: leather
         MinCount: 2

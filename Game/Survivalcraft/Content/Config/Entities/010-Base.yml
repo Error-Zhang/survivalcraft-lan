@@ -3,161 +3,161 @@ Creatures:
   AICreature:
     Inherit: Creature
     Components:
-      Loot: _
-      Pilot: _
-      BehaviorSelector: _
-      EatPickableBehavior: _
-      Pathfinding: _
+      - Loot
+      - Pilot
+      - BehaviorSelector
+      - EatPickableBehavior
+      - Pathfinding
 
   # 生物基类
   Creature:
     Components:
-      Spawn: _
-      CreatureSounds: _
-      Creature: _
-      Body: _
-      Locomotion: _
-      Health: _
-      OnFire: _
-      Factors: _
+      - Spawn
+      - CreatureSounds
+      - Creature
+      - Body
+      - Locomotion
+      - Health
+      - OnFire
+      - Factors
 
   # 鸟类模板
   Bird:
     Inherit: AICreature
     Components:
-      PeckBehavior: RandomPeckBehavior
-      LookAroundBehavior: _
-      Locomotion:
-        WalkSpeedWhenTurning: 0
-        SwimSpeed: 0
-        TurnSpeed: 8
-        LadderSpeed: 0
-      FlyAroundBehavior: _
-      FlyAwayBehavior: _
-      BirdModel:
-        FlyAnimationSpeed: 1
-      LayEggBehavior: _
-      Creature:
-        Category: Bird
-      Health:
-        FireResilience: 10
-        AttackResilience: 2.5
+      - PeckBehavior: RandomPeckBehavior
+      - LookAroundBehavior
+      - Locomotion:
+          WalkSpeedWhenTurning: 0
+          SwimSpeed: 0
+          TurnSpeed: 8
+          LadderSpeed: 0
+      - FlyAroundBehavior
+      - FlyAwayBehavior
+      - BirdModel:
+          FlyAnimationSpeed: 1
+      - LayEggBehavior
+      - Creature:
+          Category: Bird
+      - Health:
+          FireResilience: 10
+          AttackResilience: 2.5
 
   # 鲸类模板
   Cetacean:
     Inherit: AICreature
     Components:
-      SwimAwayBehavior: _
-      Creature:
-        KillVerbs: 'crushed,killed'
-      StareBehavior:
-        StareRange: 8
-      CetaceanBreatheBehavior: _
-      Health:
-        AirCapacity: 180
-        CanStrand: true
-        FireResilience: 10
-      FishModel:
-        BoundingSphereRadius: 4
-      Body:
-        MaxSmoothRiseHeight: 0
-        Density: 1
-      Locomotion:
-        FlySpeed: 0
-        LadderSpeed: 0
-        InAirWalkFactor: 1
-        SwimSpeed: 4
-        WalkSpeed: 0.7
-        WalkSpeedWhenTurning: 0
-        TurnSpeed: 4
-        JumpSpeed: 3
+      - SwimAwayBehavior
+      - Creature:
+          KillVerbs: 'crushed,killed'
+      - StareBehavior:
+          StareRange: 8
+      - CetaceanBreatheBehavior
+      - Health:
+          AirCapacity: 180
+          CanStrand: true
+          FireResilience: 10
+      - FishModel:
+          BoundingSphereRadius: 4
+      - Body:
+          MaxSmoothRiseHeight: 0
+          Density: 1
+      - Locomotion:
+          FlySpeed: 0
+          LadderSpeed: 0
+          InAirWalkFactor: 1
+          SwimSpeed: 4
+          WalkSpeed: 0.7
+          WalkSpeedWhenTurning: 0
+          TurnSpeed: 4
+          JumpSpeed: 3
 
   # 鱼类模板
   Fish:
     Inherit: AICreature
     Components:
-      SwimAwayBehavior: _
-      Health:
-        BreathingMode: Water
-        FireResilience: 10
-      Body:
-        MaxSmoothRiseHeight: 0
-        Density: 1
-        CanEmbedInIce: true
-      StareBehavior:
-        StareRange: 8
-      FishOutOfWaterBehavior: _
-      FishModel: _
-      Locomotion:
-        TurnSpeed: 5
-        SwimSpeed: 4
-        JumpSpeed: 3
-        FlySpeed: 0
-        WalkSpeedWhenTurning: 0
-        WalkSpeed: 0.7
-        LadderSpeed: 0
-        InAirWalkFactor: 1
+      - SwimAwayBehavior
+      - Health:
+          BreathingMode: Water
+          FireResilience: 10
+      - Body:
+          MaxSmoothRiseHeight: 0
+          Density: 1
+          CanEmbedInIce: true
+      - StareBehavior:
+          StareRange: 8
+      - FishOutOfWaterBehavior
+      - FishModel
+      - Locomotion:
+          TurnSpeed: 5
+          SwimSpeed: 4
+          JumpSpeed: 3
+          FlySpeed: 0
+          WalkSpeedWhenTurning: 0
+          WalkSpeed: 0.7
+          LadderSpeed: 0
+          InAirWalkFactor: 1
 
   # 不会飞的鸟类模板
   FlightlessBird:
     Inherit: AICreature
     Components:
-      StareBehavior: _
-      Health:
-        FireResilience: 10
-      RandomFeedBehavior: _
-      FlightlessBirdModel: _
-      Creature:
-        Category: LandOther
-      Locomotion:
-        TurnSpeed: 8
-        WalkSpeedWhenTurning: 0
-        SwimSpeed: 0
-        LadderSpeed: 0
-      LayEggBehavior:
-        LayFrequency: 0.0025
-      RunAwayBehavior: _
-      LookAroundBehavior: _
-      WalkAroundBehavior: _
-      AutoJump: _
+      - StareBehavior
+      - Health:
+          FireResilience: 10
+      - RandomFeedBehavior
+      - FlightlessBirdModel
+      - Creature:
+          Category: LandOther
+      - Locomotion:
+          TurnSpeed: 8
+          WalkSpeedWhenTurning: 0
+          SwimSpeed: 0
+          LadderSpeed: 0
+      - LayEggBehavior:
+          LayFrequency: 0.0025
+      - RunAwayBehavior
+      - LookAroundBehavior
+      - WalkAroundBehavior
+      - AutoJump
 
   # 陆地动物模板
   LandAnimal:
     Inherit: AICreature
     Components:
-      StareBehavior: _
-      MoveAwayBehavior: _
-      Locomotion:
-        SwimSpeed: 0
-      AutoJump: _
-      LookAroundBehavior: _
-      RunAwayBehavior: _
+      - StareBehavior
+      - MoveAwayBehavior
+      - Locomotion:
+          SwimSpeed: 0
+      - AutoJump
+      - LookAroundBehavior
+      - RunAwayBehavior
 
   # 鳐鱼
   Ray:
     Inherit: Fish
     Components:
-      SwimAroundBehavior: _
-      Miner:
-        AttackPower: 1
-      FishModel:
-        SwimAnimationSpeed: 1.8
-        ModelName: 'Models/Ray'
-      DigInMudBehavior:
-        MaxDigInDepth: 0.072
-      Locomotion:
-        SwimSpeed: 3.5
-        TurnSpeed: 6
-        JumpSpeed: 2.5
-      Creature:
-        KillVerbs: 'stung'
-        Category: WaterOther
-      Body:
-        Density: 1.05
-        BoxSize: [0.65, 0.1, 0.65]
-        Mass: 20
-      Health:
-        AttackResilience: 15
+      - SwimAroundBehavior
+      - Miner:
+          AttackPower: 1
+      - FishModel:
+          SwimAnimationSpeed: 1.8
+          ModelName: 'Models/Ray'
+      - DigInMudBehavior:
+          MaxDigInDepth: 0.072
+      - Locomotion:
+          SwimSpeed: 3.5
+          TurnSpeed: 6
+          JumpSpeed: 2.5
+      - Creature:
+          KillVerbs: 'stung'
+          Category: WaterOther
+      - Body:
+          Density: 1.05
+          BoxSize: [0.65, 0.1, 0.65]
+          Mass: 20
+      - Health:
+          AttackResilience: 15
     Loot:
       - Block: raw_fish
     LootOnFire:
@@ -167,18 +167,18 @@ Creatures:
   Shark:
     Inherit: Fish
     Components:
-      Creature:
-        KillVerbs: 'dismembered'
-        Category: WaterPredator
-      ChaseBehavior:
-        NightChaseRange: 16
-        NightChaseTime: 15
-        DayChaseRange: 8
-        ChaseNonPlayerProbability: 1
-        AutoChaseMask: LandPredator, LandOther, Bird
-      SwimAroundBehavior: _
-      Body:
-        Density: 0.99
+      - Creature:
+          KillVerbs: 'dismembered'
+          Category: WaterPredator
+      - ChaseBehavior:
+          NightChaseRange: 16
+          NightChaseTime: 15
+          DayChaseRange: 8
+          ChaseNonPlayerProbability: 1
+          AutoChaseMask: LandPredator, LandOther, Bird
+      - SwimAroundBehavior
+      - Body:
+          Density: 0.99
     FoodFactors:
       Fish: 1
       Meat: 1

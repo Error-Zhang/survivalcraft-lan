@@ -25,7 +25,7 @@ namespace Game {
 
         private static readonly Dictionary<string, EntityResource> m_resources = new(StringComparer.Ordinal);
 
-        private static readonly Dictionary<string, YamlMappingNode> m_entityOverrides = new(StringComparer.Ordinal);
+        private static readonly Dictionary<string, (string Name, YamlMappingNode Parameters)[]> m_entityOverrides = new(StringComparer.Ordinal);
 
         private static YamlResourceDisplay m_display;
 
@@ -67,9 +67,14 @@ namespace Game {
                 if (!m_resources.TryAdd(name, resource)) {
                     throw new InvalidDataException($"Entity resource '{name}' is defined more than once in '{source}'.");
                 }
-                if (TryGet(definition, "Components", out YamlNode componentsNode)
-                    && componentsNode is YamlMappingNode) {
-                    m_entityOverrides.Add(name, definition);
+                if (TryGet(definition, "Components", out YamlNode componentsNode)) {
+                    var overrides = YamlGameDatabase.ReadEntityComponents(componentsNode, $"{source}/{name}/Components")
+                        .Where(component => component.Parameters != null)
+                        .Select(component => (component.Name, component.Parameters))
+                        .ToArray();
+                    if (overrides.Length > 0) {
+                        m_entityOverrides.Add(name, overrides);
+                    }
                 }
             }
         }
@@ -133,8 +138,8 @@ namespace Game {
             }
 
             ApplyInheritedOverrides(entityValuesDictionary, entityValuesDictionary.DatabaseObject?.EffectiveInheritanceParent);
-            if (m_entityOverrides.TryGetValue(entityName, out YamlMappingNode definition)) {
-                ApplyEntityDefinition(entityValuesDictionary, entityName, definition, false);
+            if (m_entityOverrides.TryGetValue(entityName, out var components)) {
+                ApplyEntityDefinition(entityValuesDictionary, entityName, components, false);
             }
         }
 
@@ -143,30 +148,17 @@ namespace Game {
                 return;
             }
             ApplyInheritedOverrides(entityValuesDictionary, parent.EffectiveInheritanceParent);
-            if (m_entityOverrides.TryGetValue(parent.Name, out YamlMappingNode definition)) {
-                ApplyEntityDefinition(entityValuesDictionary, parent.Name, definition, true);
+            if (m_entityOverrides.TryGetValue(parent.Name, out var components)) {
+                ApplyEntityDefinition(entityValuesDictionary, parent.Name, components, true);
             }
         }
 
         private static void ApplyEntityDefinition(
             ValuesDictionary entityValuesDictionary,
             string entityName,
-            YamlMappingNode definition,
+            (string Name, YamlMappingNode Parameters)[] components,
             bool inherited) {
-            if (!TryGet(definition, "Components", out YamlNode componentsNode)
-                || componentsNode is not YamlMappingNode components) {
-                throw new InvalidDataException($"Entity '{entityName}' in '{m_overrideSource}' must contain a Components mapping.");
-            }
-            foreach ((YamlNode componentNameNode, YamlNode componentNode) in components.Children) {
-                string componentName = Scalar(componentNameNode, m_overrideSource);
-                if (componentNode is YamlScalarNode) {
-                    continue;
-                }
-                if (componentNode is not YamlMappingNode componentFields) {
-                    throw new InvalidDataException(
-                        $"Entity '{entityName}' component '{componentName}' in '{m_overrideSource}' must contain a mapping."
-                    );
-                }
+            foreach ((string componentName, YamlMappingNode componentFields) in components) {
                 ValuesDictionary componentValues = entityValuesDictionary.GetValue<ValuesDictionary>(componentName, null);
                 if (componentValues == null) {
                     throw new InvalidDataException(
@@ -209,9 +201,6 @@ namespace Game {
                         result.FoodFactorsDefined = true;
                         break;
                     case "Components":
-                        if (valueNode is not YamlMappingNode) {
-                            throw new InvalidDataException($"Entity '{name}' field 'Components' in '{source}' must be a mapping.");
-                        }
                         break;
                     default:
                         throw new InvalidDataException($"Entity '{name}' in '{source}' has unknown field '{field}'.");

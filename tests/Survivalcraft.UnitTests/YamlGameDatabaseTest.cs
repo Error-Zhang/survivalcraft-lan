@@ -59,15 +59,15 @@ public class YamlGameDatabaseTest {
               Variant:
                 Inherit: Base
                 Components:
-                  Body:
-                    Mass: 350
-                  Feed:
-                    Use: RandomPeckBehavior
-                    Enabled: false
+                  - Body:
+                      Mass: 350
+                  - Feed:
+                      Use: RandomPeckBehavior
+                      Enabled: false
               Base:
                 Components:
-                  Body: _
-                  Feed: RandomFeedBehavior
+                  - Body
+                  - Feed: RandomFeedBehavior
             """;
         object loader = Activator.CreateInstance(LoaderType);
         AddFile.Invoke(loader, ["components.yml", """
@@ -109,7 +109,7 @@ public class YamlGameDatabaseTest {
             Creatures:
               Sample:
                 Components:
-                  MissingComponent: _
+                  - MissingComponent
             """, "Creatures"]);
         TargetInvocationException error = Assert.Throws<TargetInvocationException>(() => Build.Invoke(loader, null));
         Assert.Contains("sample.yml/Sample/Components/MissingComponent", Assert.IsType<InvalidDataException>(error.InnerException).Message);

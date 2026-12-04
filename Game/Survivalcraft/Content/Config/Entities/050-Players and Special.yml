@@ -2,166 +2,166 @@ Creatures:
   # 玩家
   Player:
     Components:
-      DiggingCracks: _
-      CraftingTable:
-        SlotsCount: 6
-      AutoJump:
-        AlwaysEnabled: false
-        JumpStrength: 0.95
-      FirstPersonModel:
-        HandModelName: 'Models/FirstPersonHand'
-      CreativeInventory: _
-      HumanModel:
-        WalkAnimationSpeed: 0.48
-        WalkLegsAngle: 0.6
-      AimingSights: _
-      Miner: _
-      OnFire: _
-      ScreenOverlays: _
-      VitalStats:
-        Food: 0.55
-      Health:
-        CorpseDuration: 0
-        AttackResilience: 10
-      CreatureSounds: _
-      VrHandsModel:
-        VrHandModelName: 'Models/VrHand'
-      Rider:
-        RiderOffset: [0, -0.71, 0]
-      OuterClothingModel: _
-      FurnitureInventory: _
-      Player:
-        Category: LandOther
-      Gui: _
-      Body:
-        Mass: 70
-        WaterTurnSpeed: 0.02
-        CanCrouch: true
-        BoxSize: [0.5, 1.77, 0.5]
-      Sickness: _
-      Intro: _
-      Spawn:
-        AutoDespawn: false
-      Inventory: _
-      Locomotion:
-        WalkSpeed: 3.1
-        LookAutoLevelY: false
-        SwimSpeed: 0
-        JumpSpeed: 4.5
-        WalkSpeedWhenTurning: 0
-        LadderSpeed: 2.5
-        FlySpeed: 0
-        TurnSpeed: 8
-      Flu: _
-      Level: _
-      Clothing: _
-      Sleep: _
-      Input: _
-      BlockHighlight: _
-      PickableGathererPlayer: _
+      - DiggingCracks
+      - CraftingTable:
+          SlotsCount: 6
+      - AutoJump:
+          AlwaysEnabled: false
+          JumpStrength: 0.95
+      - FirstPersonModel:
+          HandModelName: 'Models/FirstPersonHand'
+      - CreativeInventory
+      - HumanModel:
+          WalkAnimationSpeed: 0.48
+          WalkLegsAngle: 0.6
+      - AimingSights
+      - Miner
+      - OnFire
+      - ScreenOverlays
+      - VitalStats:
+          Food: 0.55
+      - Health:
+          CorpseDuration: 0
+          AttackResilience: 10
+      - CreatureSounds
+      - VrHandsModel:
+          VrHandModelName: 'Models/VrHand'
+      - Rider:
+          RiderOffset: [0, -0.71, 0]
+      - OuterClothingModel
+      - FurnitureInventory
+      - Player:
+          Category: LandOther
+      - Gui
+      - Body:
+          Mass: 70
+          WaterTurnSpeed: 0.02
+          CanCrouch: true
+          BoxSize: [0.5, 1.77, 0.5]
+      - Sickness
+      - Intro
+      - Spawn:
+          AutoDespawn: false
+      - Inventory
+      - Locomotion:
+          WalkSpeed: 3.1
+          LookAutoLevelY: false
+          SwimSpeed: 0
+          JumpSpeed: 4.5
+          WalkSpeedWhenTurning: 0
+          LadderSpeed: 2.5
+          FlySpeed: 0
+          TurnSpeed: 8
+      - Flu
+      - Level
+      - Clothing
+      - Sleep
+      - Input
+      - BlockHighlight
+      - PickableGathererPlayer
 
   # 女性玩家
   FemalePlayer:
     Inherit: Player
     Components:
-      Locomotion:
-        InAirWalkFactor: 0.5
-        AccelerationFactor: 1.2
-      CreatureSounds:
-        PukeSound: 'Audio/Creatures/FemalePuke'
-        PainSound: 'Audio/Creatures/FemalePain'
-        CoughSound: 'Audio/Creatures/FemaleCough'
-        SneezeSound: 'Audio/Creatures/FemaleSneeze'
-        MoanSound: 'Audio/Creatures/FemaleMoan'
-      Player:
-        DisplayName: '[DisplayName:97]'
-        Description: '[Description:43]'
-      OuterClothingModel:
-        ModelName: 'Models/OuterClothingFemale'
-      HumanModel:
-        TextureOverride: 'Textures/Creatures/HumanFemale1'
-        ModelName: 'Models/HumanFemale'
-      Body:
-        Mass: 55
-        BoxSize: [0.47, 1.68, 0.47]
+      - Locomotion:
+          InAirWalkFactor: 0.5
+          AccelerationFactor: 1.2
+      - CreatureSounds:
+          PukeSound: 'Audio/Creatures/FemalePuke'
+          PainSound: 'Audio/Creatures/FemalePain'
+          CoughSound: 'Audio/Creatures/FemaleCough'
+          SneezeSound: 'Audio/Creatures/FemaleSneeze'
+          MoanSound: 'Audio/Creatures/FemaleMoan'
+      - Player:
+          DisplayName: '[DisplayName:97]'
+          Description: '[Description:43]'
+      - OuterClothingModel:
+          ModelName: 'Models/OuterClothingFemale'
+      - HumanModel:
+          TextureOverride: 'Textures/Creatures/HumanFemale1'
+          ModelName: 'Models/HumanFemale'
+      - Body:
+          Mass: 55
+          BoxSize: [0.47, 1.68, 0.47]
 
   # 男性玩家
   MalePlayer:
     Inherit: Player
     Components:
-      CreatureSounds:
-        SneezeSound: 'Audio/Creatures/MaleSneeze'
-        PukeSound: 'Audio/Creatures/MalePuke'
-        MoanSound: 'Audio/Creatures/MaleMoan'
-        PainSound: 'Audio/Creatures/MalePain'
-        CoughSound: 'Audio/Creatures/MaleCough'
-      Player:
-        DisplayName: '[DisplayName:98]'
-        Description: '[Description:44]'
-      Locomotion:
-        AccelerationFactor: 1.3
-      OuterClothingModel:
-        ModelName: 'Models/OuterClothingMale'
-      HumanModel:
-        TextureOverride: 'Textures/Creatures/HumanMale1'
-        ModelName: 'Models/HumanMale'
+      - CreatureSounds:
+          SneezeSound: 'Audio/Creatures/MaleSneeze'
+          PukeSound: 'Audio/Creatures/MalePuke'
+          MoanSound: 'Audio/Creatures/MaleMoan'
+          PainSound: 'Audio/Creatures/MalePain'
+          CoughSound: 'Audio/Creatures/MaleCough'
+      - Player:
+          DisplayName: '[DisplayName:98]'
+          Description: '[Description:44]'
+      - Locomotion:
+          AccelerationFactor: 1.3
+      - OuterClothingModel:
+          ModelName: 'Models/OuterClothingMale'
+      - HumanModel:
+          TextureOverride: 'Textures/Creatures/HumanMale1'
+          ModelName: 'Models/HumanMale'
 
   # 船
   Boat:
     Components:
-      Boat: _
-      SimpleModel:
-        ModelName: 'Models/Boat'
-        CastsShadow: true
-        TextureOverride: 'Textures/Boat'
-      Spawn: _
-      OnFire: _
-      Mount:
-        MountOffset: [0, 0.75, -0.2]
-        DismountOffset: [0, 0.5, 0.4]
-      Body:
-        WaterSwayAngle: 0.04
-        MaxSmoothRiseHeight: 0.3
-        BoxSize: [1.45, 0.5, 1.45]
-        WaterDrag: [6, 4]
-        Mass: 250
-        AirDrag: [0.25, 0.5]
-        Density: 0.2
-      Damage:
-        AttackResilience: 200
+      - Boat
+      - SimpleModel:
+          ModelName: 'Models/Boat'
+          CastsShadow: true
+          TextureOverride: 'Textures/Boat'
+      - Spawn
+      - OnFire
+      - Mount:
+          MountOffset: [0, 0.75, -0.2]
+          DismountOffset: [0, 0.5, 0.4]
+      - Body:
+          WaterSwayAngle: 0.04
+          MaxSmoothRiseHeight: 0.3
+          BoxSize: [1.45, 0.5, 1.45]
+          WaterDrag: [6, 4]
+          Mass: 250
+          AirDrag: [0.25, 0.5]
+          Density: 0.2
+      - Damage:
+          AttackResilience: 200
 
   # 开场船只
   IntroShip:
     Components:
-      Frame: _
-      Model:
-        ModelName: 'Models/IntroShip'
-        TextureOverride: 'Textures/IntroShip'
-        BoundingSphereRadius: 10
-      IntroShip: _
+      - Frame
+      - Model:
+          ModelName: 'Models/IntroShip'
+          TextureOverride: 'Textures/IntroShip'
+          BoundingSphereRadius: 10
+      - IntroShip
 
   # 工作台
   CraftingTable:
     Components:
-      BlockEntity: _
-      CraftingTable:
-        SlotsCount: 11
+      - BlockEntity
+      - CraftingTable:
+          SlotsCount: 11
 
   # 熔炉
   Furnace:
     Components:
-      BlockEntity: _
-      Furnace:
-        SlotsCount: 5
+      - BlockEntity
+      - Furnace:
+          SlotsCount: 5
 
   # 箱子
   Chest:
     Components:
-      Chest: _
-      BlockEntity: _
+      - Chest
+      - BlockEntity
 
   # 发射器
   Dispenser:
     Components:
-      BlockEntity: _
-      Dispenser: _
+      - BlockEntity
+      - Dispenser

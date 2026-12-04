@@ -3,31 +3,31 @@ Creatures:
   Barracuda:
     Inherit: Fish
     Components:
-      SwimAroundBehavior: _
-      Miner:
-        AttackPower: 1.5
-      FishModel:
-        TextureOverride: 'Textures/Creatures/Barracuda'
-        SwimAnimationSpeed: 1.5
-        ModelName: 'Models/Barracuda'
-      ChaseBehavior:
-        AutoChaseMask: LandPredator, LandOther, Bird
-        NightChaseRange: 20
-        DayChaseRange: 10
-        ChaseNonPlayerProbability: 0.1
-      Health:
-        AttackResilience: 20
-      Creature:
-        Description: '[Description:13]'
-        DisplayName: '[DisplayName:28]'
-        Category: WaterPredator
-        KillVerbs: 'bitten'
-      Locomotion:
-        SwimSpeed: 4.5
-      StareBehavior: _
-      Body:
-        Mass: 50
-        BoxSize: [0.8, 0.3, 0.8]
+      - SwimAroundBehavior
+      - Miner:
+          AttackPower: 1.5
+      - FishModel:
+          TextureOverride: 'Textures/Creatures/Barracuda'
+          SwimAnimationSpeed: 1.5
+          ModelName: 'Models/Barracuda'
+      - ChaseBehavior:
+          AutoChaseMask: LandPredator, LandOther, Bird
+          NightChaseRange: 20
+          DayChaseRange: 10
+          ChaseNonPlayerProbability: 0.1
+      - Health:
+          AttackResilience: 20
+      - Creature:
+          Description: '[Description:13]'
+          DisplayName: '[DisplayName:28]'
+          Category: WaterPredator
+          KillVerbs: 'bitten'
+      - Locomotion:
+          SwimSpeed: 4.5
+      - StareBehavior
+      - Body:
+          Mass: 50
+          BoxSize: [0.8, 0.3, 0.8]
     Loot:
       - Block: raw_fish
     LootOnFire:
@@ -40,25 +40,25 @@ Creatures:
   Bass_Freshwater:
     Inherit: Fish
     Components:
-      Locomotion:
-        SwimSpeed: 3.5
-      Health:
-        AttackResilience: 20
-      Body:
-        BoxSize: [0.6, 0.3, 0.6]
-        Mass: 40
-      Creature:
-        Description: '[Description:4]'
-        DisplayName: '[DisplayName:8]'
-        Category: WaterOther
-      Miner:
-        AttackPower: 1
-      FishModel:
-        SwimAnimationSpeed: 1.5
-        ModelName: 'Models/Bass'
-        TextureOverride: 'Textures/Creatures/Bass_Freshwater'
-      SwimAroundBehavior: _
-      StareBehavior: _
+      - Locomotion:
+          SwimSpeed: 3.5
+      - Health:
+          AttackResilience: 20
+      - Body:
+          BoxSize: [0.6, 0.3, 0.6]
+          Mass: 40
+      - Creature:
+          Description: '[Description:4]'
+          DisplayName: '[DisplayName:8]'
+          Category: WaterOther
+      - Miner:
+          AttackPower: 1
+      - FishModel:
+          SwimAnimationSpeed: 1.5
+          ModelName: 'Models/Bass'
+          TextureOverride: 'Textures/Creatures/Bass_Freshwater'
+      - SwimAroundBehavior
+      - StareBehavior
     Loot:
       - Block: raw_fish
     LootOnFire:
@@ -68,25 +68,25 @@ Creatures:
   Bass_Sea:
     Inherit: Fish
     Components:
-      Miner:
-        AttackPower: 1
-      Locomotion:
-        SwimSpeed: 3.5
-      Creature:
-        Category: WaterOther
-        Description: '[Description:34]'
-        DisplayName: '[DisplayName:79]'
-      FishModel:
-        TextureOverride: 'Textures/Creatures/Bass_Sea'
-        SwimAnimationSpeed: 1.5
-        ModelName: 'Models/Bass'
-      StareBehavior: _
-      Body:
-        Mass: 40
-        BoxSize: [0.6, 0.3, 0.6]
-      SwimAroundBehavior: _
-      Health:
-        AttackResilience: 20
+      - Miner:
+          AttackPower: 1
+      - Locomotion:
+          SwimSpeed: 3.5
+      - Creature:
+          Category: WaterOther
+          Description: '[Description:34]'
+          DisplayName: '[DisplayName:79]'
+      - FishModel:
+          TextureOverride: 'Textures/Creatures/Bass_Sea'
+          SwimAnimationSpeed: 1.5
+          ModelName: 'Models/Bass'
+      - StareBehavior
+      - Body:
+          Mass: 40
+          BoxSize: [0.6, 0.3, 0.6]
+      - SwimAroundBehavior
+      - Health:
+          AttackResilience: 20
     Loot:
       - Block: raw_fish
     LootOnFire:
@@ -96,36 +96,36 @@ Creatures:
   Beluga:
     Inherit: Cetacean
     Components:
-      HerdBehavior:
-        AutoNearbyCreaturesHelp: true
-        HerdName: 'Beluga'
-      Miner:
-        AttackPower: 6
-      Locomotion:
-        TurnSpeed: 2
-        SwimSpeed: 5.5
-        AccelerationFactor: 0.15
-      FishModel:
-        HasVerticalTail: true
-        ModelName: 'Models/Beluga'
-        TextureOverride: 'Textures/Creatures/Beluga'
-        SwimAnimationSpeed: 0.4
-      Body:
-        Mass: 2000
-        BoxSize: [3.1, 0.8, 3.1]
-        Density: 0.99
-      SwimAroundBehavior: _
-      Creature:
-        DisplayName: '[DisplayName:12]'
-        Category: WaterOther
-        Description: '[Description:6]'
-      ChaseBehavior:
-        ChaseOnTouchProbability: 0
-        NightChaseRange: 0
-        DayChaseRange: 0
-        AutoChaseMask: 0
-      Health:
-        AttackResilience: 240
+      - HerdBehavior:
+          AutoNearbyCreaturesHelp: true
+          HerdName: 'Beluga'
+      - Miner:
+          AttackPower: 6
+      - Locomotion:
+          TurnSpeed: 2
+          SwimSpeed: 5.5
+          AccelerationFactor: 0.15
+      - FishModel:
+          HasVerticalTail: true
+          ModelName: 'Models/Beluga'
+          TextureOverride: 'Textures/Creatures/Beluga'
+          SwimAnimationSpeed: 0.4
+      - Body:
+          Mass: 2000
+          BoxSize: [3.1, 0.8, 3.1]
+          Density: 0.99
+      - SwimAroundBehavior
+      - Creature:
+          DisplayName: '[DisplayName:12]'
+          Category: WaterOther
+          Description: '[Description:6]'
+      - ChaseBehavior:
+          ChaseOnTouchProbability: 0
+          NightChaseRange: 0
+          DayChaseRange: 0
+          AutoChaseMask: 0
+      - Health:
+          AttackResilience: 240
     Loot:
       - Block: raw_fish
         MinCount: 15
@@ -142,37 +142,37 @@ Creatures:
   Orca:
     Inherit: Cetacean
     Components:
-      Creature:
-        Category: WaterPredator
-        DisplayName: '[DisplayName:39]'
-        Description: '[Description:17]'
-      FishModel:
-        HasVerticalTail: true
-        TextureOverride: 'Textures/Creatures/Orca'
-        ModelName: 'Models/Orca'
-        SwimAnimationSpeed: 0.3
-      Body:
-        Mass: 2500
-        Density: 0.99
-        BoxSize: [3.5, 1, 3.5]
-      Miner:
-        AttackPower: 10
-      SwimAroundBehavior: _
-      ChaseBehavior:
-        NightChaseTime: 15
-        ChaseNonPlayerProbability: 0.25
-        NightChaseRange: 32
-        AutoChaseMask: LandPredator, LandOther
-        DayChaseRange: 32
-      HerdBehavior:
-        AutoNearbyCreaturesHelp: true
-        HerdName: 'Orca'
-      Locomotion:
-        TurnSpeed: 2
-        AccelerationFactor: 0.15
-        SwimSpeed: 6
-      Health:
-        AttackResilience: 300
+      - Creature:
+          Category: WaterPredator
+          DisplayName: '[DisplayName:39]'
+          Description: '[Description:17]'
+      - FishModel:
+          HasVerticalTail: true
+          TextureOverride: 'Textures/Creatures/Orca'
+          ModelName: 'Models/Orca'
+          SwimAnimationSpeed: 0.3
+      - Body:
+          Mass: 2500
+          Density: 0.99
+          BoxSize: [3.5, 1, 3.5]
+      - Miner:
+          AttackPower: 10
+      - SwimAroundBehavior
+      - ChaseBehavior:
+          NightChaseTime: 15
+          ChaseNonPlayerProbability: 0.25
+          NightChaseRange: 32
+          AutoChaseMask: LandPredator, LandOther
+          DayChaseRange: 32
+      - HerdBehavior:
+          AutoNearbyCreaturesHelp: true
+          HerdName: 'Orca'
+      - Locomotion:
+          TurnSpeed: 2
+          AccelerationFactor: 0.15
+          SwimSpeed: 6
+      - Health:
+          AttackResilience: 300
     Loot:
       - Block: raw_fish
         MinCount: 15
@@ -189,35 +189,35 @@ Creatures:
   Piranha:
     Inherit: Fish
     Components:
-      Creature:
-        KillVerbs: 'eaten'
-        Category: WaterPredator
-        DisplayName: '[DisplayName:63]'
-        Description: '[Description:27]'
-      StareBehavior: _
-      Locomotion:
-        SwimSpeed: 3.5
-        TurnSpeed: 6
-      ChaseBehavior:
-        NightChaseRange: 10
-        DayChaseRange: 10
-        ChaseNonPlayerProbability: 0.25
-        AutoChaseMask: LandPredator, LandOther, Bird
-      FishModel:
-        ModelName: 'Models/Piranha'
-        TextureOverride: 'Textures/Creatures/Piranha'
-        SwimAnimationSpeed: 1.6
-      SwimAroundBehavior: _
-      Health:
-        AttackResilience: 15
-      Body:
-        BoxSize: [0.6, 0.35, 0.6]
-        Mass: 30
-      Miner:
-        AttackPower: 0.5
-      HerdBehavior:
-        AutoNearbyCreaturesHelp: true
-        HerdName: 'Piranha'
+      - Creature:
+          KillVerbs: 'eaten'
+          Category: WaterPredator
+          DisplayName: '[DisplayName:63]'
+          Description: '[Description:27]'
+      - StareBehavior
+      - Locomotion:
+          SwimSpeed: 3.5
+          TurnSpeed: 6
+      - ChaseBehavior:
+          NightChaseRange: 10
+          DayChaseRange: 10
+          ChaseNonPlayerProbability: 0.25
+          AutoChaseMask: LandPredator, LandOther, Bird
+      - FishModel:
+          ModelName: 'Models/Piranha'
+          TextureOverride: 'Textures/Creatures/Piranha'
+          SwimAnimationSpeed: 1.6
+      - SwimAroundBehavior
+      - Health:
+          AttackResilience: 15
+      - Body:
+          BoxSize: [0.6, 0.35, 0.6]
+          Mass: 30
+      - Miner:
+          AttackPower: 0.5
+      - HerdBehavior:
+          AutoNearbyCreaturesHelp: true
+          HerdName: 'Piranha'
     Loot:
       - Block: rotten_fish
         Probability: 0.5
@@ -229,50 +229,50 @@ Creatures:
   Ray_Brown:
     Inherit: Ray
     Components:
-      DigInMudBehavior:
-        DigInBlockName: 'DirtBlock'
-      Miner: _
-      FishModel:
-        TextureOverride: 'Textures/Creatures/Ray_Brown'
-      StareBehavior: _
-      Creature:
-        DisplayName: '[DisplayName:75]'
-        Description: '[Description:32]'
+      - DigInMudBehavior:
+          DigInBlockName: 'DirtBlock'
+      - Miner
+      - FishModel:
+          TextureOverride: 'Textures/Creatures/Ray_Brown'
+      - StareBehavior
+      - Creature:
+          DisplayName: '[DisplayName:75]'
+          Description: '[Description:32]'
 
   # 黄鳐
   Ray_Yellow:
     Inherit: Ray
     Components:
-      StareBehavior: _
-      FishModel:
-        TextureOverride: 'Textures/Creatures/Ray_Yellow'
-      DigInMudBehavior:
-        DigInBlockName: 'SandBlock'
-      Creature:
-        DisplayName: '[DisplayName:71]'
-        Description: '[Description:30]'
-      Miner:
-        Use: Miner
-        AttackPower: 7
+      - StareBehavior
+      - FishModel:
+          TextureOverride: 'Textures/Creatures/Ray_Yellow'
+      - DigInMudBehavior:
+          DigInBlockName: 'SandBlock'
+      - Creature:
+          DisplayName: '[DisplayName:71]'
+          Description: '[Description:30]'
+      - Miner:
+          Use: Miner
+          AttackPower: 7
 
   # 牛鲨
   Shark_Bull:
     Inherit: Shark
     Components:
-      Health:
-        AttackResilience: 40
-      Miner:
-        AttackPower: 3
-      FishModel:
-        SwimAnimationSpeed: 1.4
-        TextureOverride: 'Textures/Creatures/Shark_Bull'
-        ModelName: 'Models/Shark_Bull'
-      Body:
-        Mass: 90
-        BoxSize: [0.8, 0.4, 0.8]
-      Creature:
-        Description: '[Description:20]'
-        DisplayName: '[DisplayName:45]'
+      - Health:
+          AttackResilience: 40
+      - Miner:
+          AttackPower: 3
+      - FishModel:
+          SwimAnimationSpeed: 1.4
+          TextureOverride: 'Textures/Creatures/Shark_Bull'
+          ModelName: 'Models/Shark_Bull'
+      - Body:
+          Mass: 90
+          BoxSize: [0.8, 0.4, 0.8]
+      - Creature:
+          Description: '[Description:20]'
+          DisplayName: '[DisplayName:45]'
     Loot:
       - Block: raw_fish
         MaxCount: 2
@@ -281,27 +281,27 @@ Creatures:
   Shark_GreatWhite:
     Inherit: Shark
     Components:
-      ChaseBehavior:
-        NightChaseRange: 20
-        DayChaseRange: 10
-      Creature:
-        DisplayName: '[DisplayName:87]'
-        Description: '[Description:38]'
-      Body:
-        BoxSize: [2.9, 0.8, 2.9]
-        Mass: 1000
-      Miner:
-        AttackPower: 7
-      Locomotion:
-        TurnSpeed: 3
-        SwimSpeed: 5.5
-      FishModel:
-        ModelName: 'Models/Shark_GreatWhite'
-        TextureOverride: 'Textures/Creatures/Shark_GreatWhite'
-        BoundingSphereRadius: 4
-        SwimAnimationSpeed: 0.9
-      Health:
-        AttackResilience: 240
+      - ChaseBehavior:
+          NightChaseRange: 20
+          DayChaseRange: 10
+      - Creature:
+          DisplayName: '[DisplayName:87]'
+          Description: '[Description:38]'
+      - Body:
+          BoxSize: [2.9, 0.8, 2.9]
+          Mass: 1000
+      - Miner:
+          AttackPower: 7
+      - Locomotion:
+          TurnSpeed: 3
+          SwimSpeed: 5.5
+      - FishModel:
+          ModelName: 'Models/Shark_GreatWhite'
+          TextureOverride: 'Textures/Creatures/Shark_GreatWhite'
+          BoundingSphereRadius: 4
+          SwimAnimationSpeed: 0.9
+      - Health:
+          AttackResilience: 240
     Loot:
       - Block: raw_fish
         MinCount: 8
@@ -311,24 +311,24 @@ Creatures:
   Shark_Tiger:
     Inherit: Shark
     Components:
-      Health:
-        AttackResilience: 80
-      Miner:
-        AttackPower: 4
-      FishModel:
-        TextureOverride: 'Textures/Creatures/Shark_Tiger'
-        SwimAnimationSpeed: 1.2
-        BoundingSphereRadius: 2
-        ModelName: 'Models/Shark_Tiger'
-      Body:
-        Mass: 400
-        BoxSize: [1.4, 0.7, 1.4]
-      Creature:
-        DisplayName: '[DisplayName:47]'
-        Description: '[Description:21]'
-      Locomotion:
-        SwimSpeed: 5
-        TurnSpeed: 4
+      - Health:
+          AttackResilience: 80
+      - Miner:
+          AttackPower: 4
+      - FishModel:
+          TextureOverride: 'Textures/Creatures/Shark_Tiger'
+          SwimAnimationSpeed: 1.2
+          BoundingSphereRadius: 2
+          ModelName: 'Models/Shark_Tiger'
+      - Body:
+          Mass: 400
+          BoxSize: [1.4, 0.7, 1.4]
+      - Creature:
+          DisplayName: '[DisplayName:47]'
+          Description: '[Description:21]'
+      - Locomotion:
+          SwimSpeed: 5
+          TurnSpeed: 4
     Loot:
       - Block: raw_fish
         MinCount: 4
