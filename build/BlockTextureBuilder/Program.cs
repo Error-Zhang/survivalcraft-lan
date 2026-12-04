@@ -162,10 +162,16 @@ static void Pack(string contentPath, string texturePath, string archivePath, str
     }
 
     archivePath = Path.GetFullPath(archivePath);
+    string textureSourcePrefix = Path.TrimEndingDirectorySeparator(Path.GetRelativePath(contentPath, texturePath))
+        .Replace(Path.DirectorySeparatorChar, '/') + "/";
     string temporaryPath = archivePath + "." + Guid.NewGuid().ToString("N") + ".tmp";
     try {
         ZipFile.CreateFromDirectory(contentPath, temporaryPath);
         using (ZipArchive archive = ZipFile.Open(temporaryPath, ZipArchiveMode.Update)) {
+            foreach (ZipArchiveEntry entry in archive.Entries
+                .Where(entry => entry.FullName.StartsWith(textureSourcePrefix, StringComparison.Ordinal)).ToArray()) {
+                entry.Delete();
+            }
             if (archive.GetEntry(AtlasPath) != null || archive.GetEntry(LayoutPath) != null
                 || archive.GetEntry("Assets/Textures/Blocks.webp") != null) {
                 throw new InvalidDataException("Remove generated block atlas files from the content source directory.");

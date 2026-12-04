@@ -67,6 +67,7 @@ graph TB
 ├── Content/Assets/          # 游戏资源（贴图、音频、模型、XML数据）
 │   ├── Atlases/             # 精灵图集
 │   ├── Audio/               # 音频资源
+│   ├── BlockTextures/       # 方块贴图源图和图集配置
 │   ├── Dialogs/             # 对话框布局
 │   ├── Fonts/               # 字体
 │   ├── Lang/                # 语言字符串
