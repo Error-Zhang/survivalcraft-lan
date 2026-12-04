@@ -120,12 +120,13 @@ namespace Game {
                 case "Spawns": return ReadSpawns(node, modeLocation);
                 case "Herd": return ReadHerd(node, modeLocation);
                 case "Choose": {
-                    string[] entities = Sequence(node, modeLocation).Children.Select(entity => Scalar(entity, modeLocation)).ToArray();
+                    string[] entities = Sequence(node, modeLocation).Children
+                        .Select((entity, index) => ReadEntity(entity, $"{modeLocation}/{index + 1}")).ToArray();
                     return (type, point) => Spawn(type, point, entities[point.Subsystem.m_random.Int(0, entities.Length - 1)], 1);
                 }
                 case "SelectByBottom": return ReadBottomSelection(node, modeLocation);
                 default: {
-                    string entity = Scalar(node, modeLocation);
+                    string entity = ReadEntity(node, modeLocation);
                     Func<Random, int> count = ReadCount(Get(rule, "Count"), $"{location}/Count");
                     return (type, point) => Spawn(type, point, entity, count(point.Subsystem.m_random));
                 }
@@ -143,7 +144,7 @@ namespace Game {
                     throw new InvalidDataException($"{entryLocation}: Chance must be greater than zero and at most one.");
                 }
                 entries.Add((
-                    Scalar(Require(fields, "Entity", entryLocation), entryLocation),
+                    ReadEntity(Require(fields, "Entity", entryLocation), $"{entryLocation}/Entity"),
                     ReadCount(Get(fields, "Count"), $"{entryLocation}/Count"),
                     chance,
                     ReadConditions(Get(fields, "Conditions"), entryLocation)
@@ -165,11 +166,12 @@ namespace Game {
             YamlMappingNode herd = Mapping(node, location);
             CheckFields(herd, location, "Count", "First", "Remainder");
             Func<Random, int> totalCount = ReadCount(Require(herd, "Count", location), $"{location}/Count");
-            YamlMappingNode first = Mapping(Require(herd, "First", location), $"{location}/First");
-            CheckFields(first, $"{location}/First", "Entity", "Count");
-            string firstEntity = Scalar(Require(first, "Entity", location), $"{location}/First/Entity");
-            Func<Random, int> firstCount = ReadCount(Get(first, "Count"), $"{location}/First/Count");
-            string remainder = Scalar(Require(herd, "Remainder", location), $"{location}/Remainder");
+            string firstLocation = $"{location}/First";
+            YamlMappingNode first = Mapping(Require(herd, "First", location), firstLocation);
+            CheckFields(first, firstLocation, "Entity", "Count");
+            string firstEntity = ReadEntity(Require(first, "Entity", firstLocation), $"{firstLocation}/Entity");
+            Func<Random, int> firstCount = ReadCount(Get(first, "Count"), $"{firstLocation}/Count");
+            string remainder = ReadEntity(Require(herd, "Remainder", location), $"{location}/Remainder");
             return (type, point) => {
                 Random random = point.Subsystem.m_random;
                 int total = totalCount(random);
@@ -182,10 +184,11 @@ namespace Game {
             YamlMappingNode selection = Mapping(node, location);
             CheckFields(selection, location, "StartBlock", "Blocks", "Default");
             int startBlock = ResolveBlock(Require(selection, "StartBlock", location), $"{location}/StartBlock");
-            string defaultEntity = Scalar(Require(selection, "Default", location), $"{location}/Default");
+            string defaultEntity = ReadEntity(Require(selection, "Default", location), $"{location}/Default");
             Dictionary<int, string> entities = [];
             foreach ((YamlNode block, YamlNode entity) in Mapping(Require(selection, "Blocks", location), $"{location}/Blocks").Children) {
-                if (!entities.TryAdd(ResolveBlock(block, location), Scalar(entity, location))) {
+                string blockLocation = $"{location}/Blocks/{Scalar(block, location)}";
+                if (!entities.TryAdd(ResolveBlock(block, blockLocation), ReadEntity(entity, blockLocation))) {
                     throw new InvalidDataException($"{location}: multiple entries resolve to block '{block}'.");
                 }
             }
@@ -208,6 +211,13 @@ namespace Game {
 
         static int Spawn(SubsystemCreatureSpawn.CreatureType type, SpawnPoint point, string entity, int count) =>
             point.Subsystem.SpawnCreatures(type, entity, point.Point, count).Count;
+
+        static string ReadEntity(YamlNode node, string location) {
+            string name = Scalar(node, location);
+            return DatabaseManager.FindEntityValuesDictionary(name, false) != null
+                ? name
+                : throw new InvalidDataException($"{location}: unknown entity template '{name}'.");
+        }
 
         static Func<SpawnPoint, bool> ReadConditions(YamlNode node, string location) {
             if (node == null) {

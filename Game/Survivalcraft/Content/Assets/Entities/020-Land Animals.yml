@@ -257,6 +257,17 @@ Creatures:
       FourLeggedModel:
         TextureOverride: 'Textures/Creatures/Bull_Black'
 
+  # 棕公牛
+  Bull_Brown:
+    Inherit: Bull
+    Components:
+      HerdBehavior:
+        HerdName: 'BrownCattle'
+      Creature:
+        DisplayName: '[DisplayName:37]'
+      FourLeggedModel:
+        TextureOverride: 'Textures/Creatures/Bull_Brown'
+
   # 白化公牛
   Bull_White:
     Inherit: Bull

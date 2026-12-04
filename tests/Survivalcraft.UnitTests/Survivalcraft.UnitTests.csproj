@@ -10,5 +10,9 @@
     <PackageReference Include="xunit.runner.visualstudio" Version="2.5.7" PrivateAssets="all" />
     <ProjectReference Include="..\..\Mods\Survivalcraft.Multiplayer\Survivalcraft.Multiplayer.csproj" />
     <Compile Include="..\Survivalcraft.Test\Tests\Single\NetworkBodyInterpolationTest.cs" Link="NetworkBodyInterpolationTest.cs" />
+    <None Include="..\..\Game\Survivalcraft\Content\Assets\Database.xml"
+          Link="CreatureResources\Database.xml" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\Game\Survivalcraft\Content\Assets\Blocks\110-Spawner Eggs.yml"
+          Link="CreatureResources\110-Spawner Eggs.yml" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

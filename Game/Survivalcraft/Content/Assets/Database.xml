@@ -770,6 +770,11 @@
             <MemberComponentTemplate Name="HerdBehavior" Guid="af94be60-26f0-4e95-b3b5-52765691fd2c">
             </MemberComponentTemplate>
           </EntityTemplate>
+          <EntityTemplate Name="Bull_Brown" Guid="76555391-1202-4c5a-a34f-1d7acdfc370c" InheritanceParent="36262183-b7d8-42c1-8e54-775395f3d690">
+            <MemberComponentTemplate Name="HerdBehavior" Guid="6e2f2401-3db9-4468-9947-a260817afa3c" />
+            <MemberComponentTemplate Name="FourLeggedModel" Guid="9e9da765-79eb-4ac2-94ce-cb155ae90ab6" />
+            <MemberComponentTemplate Name="Creature" Guid="c862f85c-12b6-471e-ab6b-4037285fdaf8" />
+          </EntityTemplate>
           <EntityTemplate Name="Orca" Guid="78605a8d-e335-49b4-867d-5b4555e02fd4" InheritanceParent="c68b9c49-aeb4-4fe2-ba8f-c166b3d19158">
             <MemberComponentTemplate Name="Loot" Guid="02d94972-f761-442c-88c7-04c3d75d16be">
             </MemberComponentTemplate>

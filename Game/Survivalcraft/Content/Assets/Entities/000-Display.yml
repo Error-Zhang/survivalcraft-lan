@@ -28,6 +28,7 @@ Display:
     # 公牛系列
     Bull: 40
     Bull_Black: _
+    Bull_Brown: _
     Bull_White: _
     # 奶牛系列
     Cow: 50
