@@ -1,5 +1,160 @@
 Templates:
 
+  # 鸟类模板
+  Bird:
+    Folder: Entities/Creatures/Abstract
+    Inherit: AICreature
+    Components:
+      - Name: PeckBehavior
+        Inherit: RandomPeckBehavior
+      - Name: LookAroundBehavior
+        Inherit: LookAroundBehavior
+      - Name: Locomotion
+      - Name: FlyAroundBehavior
+        Inherit: FlyAroundBehavior
+      - Name: FlyAwayBehavior
+        Inherit: FlyAwayBehavior
+      - Name: BirdModel
+        Inherit: BirdModel
+      - Name: LayEggBehavior
+        Inherit: LayEggBehavior
+      - Name: Creature
+      - Name: Health
+
+  # Cow
+  Cow:
+    Folder: Entities/Creatures/Abstract
+    Inherit: LandAnimal
+    Components:
+      - Name: OnFire
+      - Name: HerdBehavior
+        Inherit: HerdBehavior
+      - Name: CreatureSounds
+      - Name: Loot
+      - Name: EatPickableBehavior
+      - Name: Miner
+        Inherit: Miner
+      - Name: WalkAroundBehavior
+        Inherit: WalkAroundBehavior
+      - Name: ChaseBehavior
+        Inherit: ChaseBehavior
+      - Name: FourLeggedModel
+        Inherit: FourLeggedModel
+      - Name: Udder
+        Inherit: Udder
+      - Name: FeedBehavior
+        Inherit: RandomFeedBehavior
+      - Name: Creature
+      - Name: CattleDriveBehavior
+        Inherit: CattleDriveBehavior
+      - Name: Locomotion
+      - Name: Body
+      - Name: Health
+
+  # Bull
+  Bull:
+    Folder: Entities/Creatures/Abstract
+    Inherit: LandAnimal
+    Components:
+      - Name: FeedBehavior
+        Inherit: RandomFeedBehavior
+      - Name: Locomotion
+      - Name: ChaseBehavior
+        Inherit: ChaseBehavior
+      - Name: EatPickableBehavior
+      - Name: Miner
+        Inherit: Miner
+      - Name: FourLeggedModel
+        Inherit: FourLeggedModel
+      - Name: Health
+      - Name: HerdBehavior
+        Inherit: HerdBehavior
+      - Name: WalkAroundBehavior
+        Inherit: WalkAroundBehavior
+      - Name: Creature
+      - Name: Body
+      - Name: OnFire
+      - Name: CreatureSounds
+      - Name: Loot
+      - Name: CattleDriveBehavior
+        Inherit: CattleDriveBehavior
+
+  # AICreature
+  AICreature:
+    Folder: Entities/Creatures/Abstract
+    Inherit: Creature
+    Components:
+      - Name: Loot
+        Inherit: Loot
+      - Name: Pilot
+        Inherit: Pilot
+      - Name: BehaviorSelector
+        Inherit: BehaviorSelector
+      - Name: EatPickableBehavior
+        Inherit: EatPickableBehavior
+      - Name: Pathfinding
+        Inherit: Pathfinding
+
+  # Bear
+  Bear:
+    Folder: Entities/Creatures/Abstract
+    Inherit: LandAnimal
+    Components:
+      - Name: AvoidFireBehavior
+        Inherit: AvoidFireBehavior
+      - Name: Health
+      - Name: Body
+      - Name: Loot
+      - Name: ChaseBehavior
+        Inherit: ChaseBehavior
+      - Name: Creature
+      - Name: EatPickableBehavior
+      - Name: WalkAroundBehavior
+        Inherit: WalkAroundBehavior
+      - Name: CreatureSounds
+      - Name: Locomotion
+      - Name: FourLeggedModel
+        Inherit: FourLeggedModel
+      - Name: OnFire
+      - Name: FeedBehavior
+        Inherit: RandomFeedBehavior
+      - Name: Miner
+        Inherit: Miner
+
+  # Wolf
+  Wolf:
+    Folder: Entities/Creatures/Abstract
+    Inherit: LandAnimal
+    Components:
+      - Name: HowlBehavior
+        Inherit: HowlBehavior
+      - Name: EatPickableBehavior
+      - Name: Health
+      - Name: Body
+      - Name: Locomotion
+      - Name: AvoidFireBehavior
+        Inherit: AvoidFireBehavior
+      - Name: OnFire
+      - Name: ChaseBehavior
+        Inherit: ChaseBehavior
+      - Name: Miner
+        Inherit: Miner
+      - Name: FourLeggedModel
+        Inherit: FourLeggedModel
+      - Name: WalkAroundBehavior
+        Inherit: WalkAroundBehavior
+      - Name: FeedBehavior
+        Inherit: RandomFeedBehavior
+      - Name: FindPlayerBehavior
+        Inherit: FindPlayerBehavior
+      - Name: AvoidPlayerBehavior
+        Inherit: AvoidPlayerBehavior
+      - Name: HerdBehavior
+        Inherit: HerdBehavior
+      - Name: CreatureSounds
+      - Name: Loot
+      - Name: Creature
+
   # 玩家模板
   Player:
     Folder: Entities/Creatures/Abstract
@@ -69,32 +224,631 @@ Templates:
       - Name: PickableGathererPlayer
         Inherit: PickableGathererPlayer
 
-  # 男性玩家模板
-  MalePlayer:
-    Folder: Entities/Creatures/Players
-    Inherit: Player
+  # 不会飞的鸟类模板
+  FlightlessBird:
+    Folder: Entities/Creatures/Abstract
+    Inherit: AICreature
     Components:
+      - Name: StareBehavior
+        Inherit: StareBehavior
       - Name: Health
-      - Name: CreatureSounds
-      - Name: Player
-      - Name: Miner
+      - Name: RandomFeedBehavior
+        Inherit: RandomFeedBehavior
+      - Name: FlightlessBirdModel
+        Inherit: FlightlessBirdModel
+      - Name: Creature
       - Name: Locomotion
-      - Name: OuterClothingModel
-      - Name: HumanModel
+      - Name: LayEggBehavior
+        Inherit: LayEggBehavior
+      - Name: RunAwayBehavior
+        Inherit: RunAwayBehavior
+      - Name: LookAroundBehavior
+        Inherit: LookAroundBehavior
+      - Name: WalkAroundBehavior
+        Inherit: WalkAroundBehavior
+      - Name: AutoJump
+        Inherit: AutoJump
 
-  # 女性玩家模板
-  FemalePlayer:
-    Folder: Entities/Creatures/Players
-    Inherit: Player
+  # Horse
+  Horse:
+    Folder: Entities/Creatures/Abstract
+    Inherit: LandAnimal
+    Components:
+      - Name: SteedBehavior
+        Inherit: SteedBehavior
+      - Name: Locomotion
+      - Name: Creature
+      - Name: StubbornSteedBehavior
+        Inherit: StubbornSteedBehavior
+      - Name: Health
+      - Name: HerdBehavior
+        Inherit: HerdBehavior
+      - Name: AutoJump
+      - Name: SummonBehavior
+        Inherit: SummonBehavior
+      - Name: OnFire
+      - Name: WalkAroundBehavior
+        Inherit: WalkAroundBehavior
+      - Name: FourLeggedModel
+        Inherit: FourLeggedModel
+      - Name: DumpRiderBehavior
+        Inherit: DumpRiderBehavior
+      - Name: CreatureSounds
+      - Name: Loot
+      - Name: FeedBehavior
+        Inherit: RandomFeedBehavior
+      - Name: Body
+      - Name: Mount
+        Inherit: Mount
+      - Name: Miner
+        Inherit: Miner
+      - Name: EatPickableBehavior
+
+  # Alpaca
+  Alpaca:
+    Folder: Entities/Creatures/Abstract
+    Inherit: LandAnimal
+    Components:
+      - Name: EatPickableBehavior
+      - Name: OnFire
+      - Name: CreatureSounds
+      - Name: Body
+      - Name: Creature
+      - Name: Loot
+      - Name: Miner
+        Inherit: Miner
+      - Name: HerdBehavior
+        Inherit: HerdBehavior
+      - Name: FeedBehavior
+        Inherit: RandomFeedBehavior
+      - Name: WalkAroundBehavior
+        Inherit: WalkAroundBehavior
+      - Name: FourLeggedModel
+        Inherit: FourLeggedModel
+      - Name: Locomotion
+      - Name: Health
+
+  # 鳐鱼模板
+  Ray:
+    Folder: Entities/Creatures/Abstract
+    Inherit: Fish
+    Components:
+      - Name: SwimAroundBehavior
+        Inherit: SwimAroundBehavior
+      - Name: Miner
+        Inherit: Miner
+      - Name: FishModel
+      - Name: DigInMudBehavior
+        Inherit: DigInMudBehavior
+      - Name: Loot
+      - Name: Locomotion
+      - Name: Creature
+      - Name: Body
+      - Name: Health
+
+  # Creature
+  Creature:
+    Folder: Entities/Creatures/Abstract
+    Components:
+      - Name: Spawn
+        Inherit: Spawn
+      - Name: CreatureSounds
+        Inherit: CreatureSounds
+      - Name: Creature
+        Inherit: Creature
+      - Name: Body
+        Inherit: Body
+      - Name: Locomotion
+        Inherit: Locomotion
+      - Name: Health
+        Inherit: Health
+      - Name: OnFire
+        Inherit: OnFire
+      - Name: Factors
+        Inherit: Factors
+
+  # 鲸类模板
+  Cetacean:
+    Folder: Entities/Creatures/Abstract
+    Inherit: AICreature
+    Components:
+      - Name: SwimAwayBehavior
+        Inherit: SwimAwayBehavior
+      - Name: Creature
+      - Name: StareBehavior
+        Inherit: StareBehavior
+      - Name: CetaceanBreatheBehavior
+        Inherit: CetaceanBreatheBehavior
+      - Name: Health
+      - Name: FishModel
+        Inherit: FishModel
+      - Name: Body
+      - Name: Locomotion
+
+  # 陆地动物模板
+  LandAnimal:
+    Folder: Entities/Creatures/Abstract
+    Inherit: AICreature
+    Components:
+      - Name: StareBehavior
+        Inherit: StareBehavior
+      - Name: MoveAwayBehavior
+        Inherit: MoveAwayBehavior
+      - Name: Locomotion
+      - Name: AutoJump
+        Inherit: AutoJump
+      - Name: LookAroundBehavior
+        Inherit: LookAroundBehavior
+      - Name: RunAwayBehavior
+        Inherit: RunAwayBehavior
+
+  # 鲨鱼模板
+  Shark:
+    Folder: Entities/Creatures/Abstract
+    Inherit: Fish
+    Components:
+      - Name: Creature
+      - Name: EatPickableBehavior
+      - Name: ChaseBehavior
+        Inherit: ChaseBehavior
+      - Name: SwimAroundBehavior
+        Inherit: SwimAroundBehavior
+      - Name: Body
+
+  # 鱼类模板
+  Fish:
+    Folder: Entities/Creatures/Abstract
+    Inherit: AICreature
+    Components:
+      - Name: SwimAwayBehavior
+        Inherit: SwimAwayBehavior
+      - Name: Health
+      - Name: Body
+      - Name: StareBehavior
+        Inherit: StareBehavior
+      - Name: FishOutOfWaterBehavior
+        Inherit: FishOutOfWaterBehavior
+      - Name: FishModel
+        Inherit: FishModel
+      - Name: Locomotion
+
+  # Horse_White
+  Horse_White:
+    Folder: Entities/Creatures/Animals
+    Inherit: Horse
+    Components:
+      - Name: Creature
+      - Name: FourLeggedModel
+
+  # Bear_Brown
+  Bear_Brown:
+    Folder: Entities/Creatures/Animals
+    Inherit: Bear
+    Components:
+      - Name: FourLeggedModel
+      - Name: Creature
+      - Name: ChaseBehavior
+
+  # Horse_Chestnut
+  Horse_Chestnut:
+    Folder: Entities/Creatures/Animals
+    Inherit: Horse
+    Components:
+      - Name: Creature
+      - Name: FourLeggedModel
+
+  # Bass_Freshwater
+  Bass_Freshwater:
+    Folder: Entities/Creatures/Animals
+    Inherit: Fish
     Components:
       - Name: Locomotion
-      - Name: CreatureSounds
-      - Name: Player
       - Name: Health
-      - Name: OuterClothingModel
+      - Name: Body
+      - Name: EatPickableBehavior
+      - Name: Creature
+      - Name: Miner
+        Inherit: Miner
+      - Name: FishModel
+      - Name: SwimAroundBehavior
+        Inherit: SwimAroundBehavior
+      - Name: StareBehavior
+        Inherit: StareBehavior
+      - Name: Loot
+
+  # Cow_Black
+  Cow_Black:
+    Folder: Entities/Creatures/Animals
+    Inherit: Cow
+    Components:
+      - Name: ChaseBehavior
+      - Name: Udder
+      - Name: Creature
+      - Name: HerdBehavior
+      - Name: FourLeggedModel
+
+  # Horse_Bay_Saddled
+  Horse_Bay_Saddled:
+    Folder: Entities/Creatures/Animals
+    Inherit: Horse_Bay
+    Components:
+      - Name: Loot
+      - Name: SummonBehavior
+      - Name: FourLeggedModel
+      - Name: HerdBehavior
+
+  # Donkey_Saddled
+  Donkey_Saddled:
+    Folder: Entities/Creatures/Animals
+    Inherit: Donkey
+    Components:
+      - Name: StubbornSteedBehavior
+      - Name: FourLeggedModel
+      - Name: SummonBehavior
+      - Name: Loot
+
+  # Beluga
+  Beluga:
+    Folder: Entities/Creatures/Animals
+    Inherit: Cetacean
+    Components:
+      - Name: HerdBehavior
+        Inherit: HerdBehavior
+      - Name: Miner
+        Inherit: Miner
+      - Name: Locomotion
+      - Name: EatPickableBehavior
+      - Name: FishModel
+      - Name: Body
+      - Name: SwimAroundBehavior
+        Inherit: SwimAroundBehavior
+      - Name: Creature
+      - Name: ChaseBehavior
+        Inherit: ChaseBehavior
+      - Name: Health
+      - Name: Loot
+
+  # Ostrich
+  Ostrich:
+    Folder: Entities/Creatures/Animals
+    Inherit: FlightlessBird
+    Components:
+      - Name: OnFire
+      - Name: Body
+      - Name: EatPickableBehavior
+      - Name: Loot
+      - Name: AvoidPlayerBehavior
+        Inherit: AvoidPlayerBehavior
+      - Name: Creature
+      - Name: Locomotion
+      - Name: CreatureSounds
+      - Name: CattleDriveBehavior
+        Inherit: CattleDriveBehavior
+      - Name: FlightlessBirdModel
+      - Name: Health
+      - Name: HerdBehavior
+        Inherit: HerdBehavior
+
+  # Horse_Chestnut_Saddled
+  Horse_Chestnut_Saddled:
+    Folder: Entities/Creatures/Animals
+    Inherit: Horse_Chestnut
+    Components:
+      - Name: FourLeggedModel
+      - Name: SummonBehavior
+      - Name: HerdBehavior
+      - Name: Loot
+
+  # Horse_Palomino
+  Horse_Palomino:
+    Folder: Entities/Creatures/Animals
+    Inherit: Horse
+    Components:
+      - Name: StubbornSteedBehavior
+      - Name: Creature
+      - Name: FourLeggedModel
+
+  # Leopard
+  Leopard:
+    Folder: Entities/Creatures/Animals
+    Inherit: LandAnimal
+    Components:
+      - Name: Health
+      - Name: FindPlayerBehavior
+        Inherit: FindPlayerBehavior
+      - Name: Loot
+      - Name: Creature
+      - Name: ChaseBehavior
+        Inherit: ChaseBehavior
+      - Name: FeedBehavior
+        Inherit: RandomFeedBehavior
+      - Name: CreatureSounds
+      - Name: AvoidPlayerBehavior
+        Inherit: AvoidPlayerBehavior
+      - Name: OnFire
+      - Name: Miner
+        Inherit: Miner
+      - Name: FourLeggedModel
+        Inherit: FourLeggedModel
+      - Name: WalkAroundBehavior
+        Inherit: WalkAroundBehavior
+      - Name: Locomotion
+      - Name: Body
+      - Name: EatPickableBehavior
+      - Name: AvoidFireBehavior
+        Inherit: AvoidFireBehavior
+
+  # Gnu
+  Gnu:
+    Folder: Entities/Creatures/Animals
+    Inherit: LandAnimal
+    Components:
+      - Name: HerdBehavior
+        Inherit: HerdBehavior
+      - Name: Creature
+      - Name: CreatureSounds
+      - Name: Loot
+      - Name: FeedBehavior
+        Inherit: RandomFeedBehavior
+      - Name: FourLeggedModel
+        Inherit: FourLeggedModel
+      - Name: Health
+      - Name: EatPickableBehavior
+      - Name: ChaseBehavior
+        Inherit: ChaseBehavior
+      - Name: Miner
+        Inherit: Miner
+      - Name: Body
+      - Name: Locomotion
+      - Name: OnFire
+      - Name: AvoidPlayerBehavior
+        Inherit: AvoidPlayerBehavior
+      - Name: WalkAroundBehavior
+        Inherit: WalkAroundBehavior
+
+  # Wolf_Gray
+  Wolf_Gray:
+    Folder: Entities/Creatures/Animals
+    Inherit: Wolf
+    Components:
+      - Name: Creature
+      - Name: ChaseBehavior
+      - Name: FourLeggedModel
+      - Name: Shapeshifter
+        Inherit: Shapeshifter
+      - Name: HerdBehavior
+
+  # Camel_Saddled
+  Camel_Saddled:
+    Folder: Entities/Creatures/Animals
+    Inherit: Camel
+    Components:
+      - Name: Loot
+      - Name: HerdBehavior
+      - Name: FourLeggedModel
+      - Name: ChaseBehavior
+      - Name: SummonBehavior
+
+  # Rhino
+  Rhino:
+    Folder: Entities/Creatures/Animals
+    Inherit: LandAnimal
+    Components:
+      - Name: WalkAroundBehavior
+        Inherit: WalkAroundBehavior
+      - Name: FourLeggedModel
+        Inherit: FourLeggedModel
+      - Name: Health
+      - Name: Loot
+      - Name: EatPickableBehavior
+      - Name: Locomotion
+      - Name: CreatureSounds
+      - Name: Creature
+      - Name: HerdBehavior
+        Inherit: HerdBehavior
+      - Name: Body
+      - Name: FeedBehavior
+        Inherit: RandomFeedBehavior
+      - Name: OnFire
+      - Name: Miner
+        Inherit: Miner
+      - Name: ChaseBehavior
+        Inherit: ChaseBehavior
+
+  # Reindeer
+  Reindeer:
+    Folder: Entities/Creatures/Animals
+    Inherit: LandAnimal
+    Components:
+      - Name: CreatureSounds
+      - Name: WalkAroundBehavior
+        Inherit: WalkAroundBehavior
+      - Name: Locomotion
+      - Name: HerdBehavior
+        Inherit: HerdBehavior
+      - Name: EatPickableBehavior
+      - Name: OnFire
+      - Name: Body
+      - Name: AvoidPlayerBehavior
+        Inherit: AvoidPlayerBehavior
+      - Name: Creature
+      - Name: Loot
+      - Name: FourLeggedModel
+        Inherit: FourLeggedModel
+      - Name: Health
+      - Name: Miner
+        Inherit: Miner
+      - Name: FeedBehavior
+        Inherit: RandomFeedBehavior
+
+  # Barracuda
+  Barracuda:
+    Folder: Entities/Creatures/Animals
+    Inherit: Fish
+    Components:
+      - Name: SwimAroundBehavior
+        Inherit: SwimAroundBehavior
+      - Name: Miner
+        Inherit: Miner
+      - Name: EatPickableBehavior
+      - Name: FishModel
+      - Name: ChaseBehavior
+        Inherit: ChaseBehavior
+      - Name: Health
+      - Name: Creature
+      - Name: Loot
+      - Name: Locomotion
+      - Name: StareBehavior
+        Inherit: StareBehavior
+      - Name: Body
+
+  # Raven
+  Raven:
+    Folder: Entities/Creatures/Animals
+    Inherit: Bird
+    Components:
+      - Name: OnFire
+      - Name: Body
+      - Name: Loot
+      - Name: Health
+      - Name: BirdModel
+      - Name: Creature
+      - Name: Locomotion
+      - Name: CreatureSounds
+
+  # Camel
+  Camel:
+    Folder: Entities/Creatures/Animals
+    Inherit: LandAnimal
+    Components:
+      - Name: Creature
+      - Name: ChaseBehavior
+        Inherit: ChaseBehavior
+      - Name: Health
+      - Name: OnFire
+      - Name: Locomotion
+      - Name: Loot
+      - Name: Mount
+        Inherit: Mount
+      - Name: FourLeggedModel
+        Inherit: FourLeggedModel
+      - Name: EatPickableBehavior
+      - Name: AvoidPlayerBehavior
+        Inherit: AvoidPlayerBehavior
+      - Name: CattleDriveBehavior
+        Inherit: CattleDriveBehavior
+      - Name: FeedBehavior
+        Inherit: RandomFeedBehavior
+      - Name: SummonBehavior
+        Inherit: SummonBehavior
+      - Name: Miner
+        Inherit: Miner
+      - Name: WalkAroundBehavior
+        Inherit: WalkAroundBehavior
+      - Name: SteedBehavior
+        Inherit: SteedBehavior
+      - Name: DumpRiderBehavior
+        Inherit: DumpRiderBehavior
+      - Name: StubbornSteedBehavior
+        Inherit: StubbornSteedBehavior
+      - Name: Body
+      - Name: HerdBehavior
+        Inherit: HerdBehavior
+      - Name: CreatureSounds
+
+  # Werewolf
+  Werewolf:
+    Folder: Entities/Creatures/Animals
+    Inherit: LandAnimal
+    Components:
+      - Name: Creature
+      - Name: Body
+      - Name: WalkAroundBehavior
+        Inherit: WalkAroundBehavior
+      - Name: CreatureSounds
+      - Name: Loot
+      - Name: StareBehavior
+      - Name: GlowingEyes
+        Inherit: GlowingEyes
+      - Name: HowlBehavior
+        Inherit: HowlBehavior
+      - Name: Health
       - Name: HumanModel
+        Inherit: HumanModel
+      - Name: Miner
+        Inherit: Miner
+      - Name: ChaseBehavior
+        Inherit: ChaseBehavior
+      - Name: AutoJump
+      - Name: Locomotion
+      - Name: FindPlayerBehavior
+        Inherit: FindPlayerBehavior
+      - Name: Shapeshifter
+        Inherit: Shapeshifter
+
+  # Tiger_White
+  Tiger_White:
+    Folder: Entities/Creatures/Animals
+    Inherit: Tiger
+    Components:
+      - Name: Creature
+      - Name: FourLeggedModel
+      - Name: Loot
+      - Name: ChaseBehavior
+
+  # Sparrow
+  Sparrow:
+    Folder: Entities/Creatures/Animals
+    Inherit: Bird
+    Components:
+      - Name: Loot
+      - Name: Health
+      - Name: CreatureSounds
+      - Name: OnFire
+      - Name: Locomotion
+      - Name: BirdModel
+      - Name: Creature
+      - Name: HerdBehavior
+        Inherit: HerdBehavior
+      - Name: Body
+
+  # Alpaca_Shorn
+  Alpaca_Shorn:
+    Folder: Entities/Creatures/Animals
+    Inherit: Alpaca
+    Components:
+      - Name: FourLeggedModel
+      - Name: HerdBehavior
+
+  # Bull_Brown
+  Bull_Brown:
+    Folder: Entities/Creatures/Animals
+    Inherit: Bull
+    Components:
+      - Name: HerdBehavior
+      - Name: FourLeggedModel
+      - Name: Creature
+
+  # Orca
+  Orca:
+    Folder: Entities/Creatures/Animals
+    Inherit: Cetacean
+    Components:
+      - Name: Loot
+      - Name: EatPickableBehavior
+      - Name: Creature
+      - Name: FishModel
       - Name: Body
       - Name: Miner
+        Inherit: Miner
+      - Name: SwimAroundBehavior
+        Inherit: SwimAroundBehavior
+      - Name: ChaseBehavior
+        Inherit: ChaseBehavior
+      - Name: HerdBehavior
+        Inherit: HerdBehavior
+      - Name: Locomotion
+      - Name: Health
 
   # 鸭子实体
   Duck:
@@ -111,3 +865,665 @@ Templates:
       - Name: HerdBehavior
         Inherit: HerdBehavior
       - Name: Loot
+
+  # Giraffe
+  Giraffe:
+    Folder: Entities/Creatures/Animals
+    Inherit: LandAnimal
+    Components:
+      - Name: Loot
+      - Name: CreatureSounds
+      - Name: Locomotion
+      - Name: Creature
+      - Name: WalkAroundBehavior
+        Inherit: WalkAroundBehavior
+      - Name: ChaseBehavior
+        Inherit: ChaseBehavior
+      - Name: Miner
+        Inherit: Miner
+      - Name: EatPickableBehavior
+      - Name: Health
+      - Name: Body
+      - Name: FeedBehavior
+        Inherit: RandomFeedBehavior
+      - Name: HerdBehavior
+        Inherit: HerdBehavior
+      - Name: FourLeggedModel
+        Inherit: FourLeggedModel
+      - Name: OnFire
+      - Name: AvoidPlayerBehavior
+        Inherit: AvoidPlayerBehavior
+
+  # Shark_Bull
+  Shark_Bull:
+    Folder: Entities/Creatures/Animals
+    Inherit: Shark
+    Components:
+      - Name: Health
+      - Name: Miner
+        Inherit: Miner
+      - Name: Loot
+      - Name: FishModel
+      - Name: Locomotion
+      - Name: Body
+      - Name: Creature
+
+  # Shark_Tiger
+  Shark_Tiger:
+    Folder: Entities/Creatures/Animals
+    Inherit: Shark
+    Components:
+      - Name: Health
+      - Name: Miner
+        Inherit: Miner
+      - Name: FishModel
+      - Name: Body
+      - Name: Creature
+      - Name: Locomotion
+      - Name: Loot
+
+  # Horse_Black
+  Horse_Black:
+    Folder: Entities/Creatures/Animals
+    Inherit: Horse
+    Components:
+      - Name: FourLeggedModel
+      - Name: Creature
+
+  # Bear_Black
+  Bear_Black:
+    Folder: Entities/Creatures/Animals
+    Inherit: Bear
+    Components:
+      - Name: Creature
+      - Name: FourLeggedModel
+      - Name: ChaseBehavior
+
+  # Lion
+  Lion:
+    Folder: Entities/Creatures/Animals
+    Inherit: LandAnimal
+    Components:
+      - Name: FeedBehavior
+        Inherit: RandomFeedBehavior
+      - Name: FourLeggedModel
+        Inherit: FourLeggedModel
+      - Name: Miner
+        Inherit: Miner
+      - Name: ChaseBehavior
+        Inherit: ChaseBehavior
+      - Name: Creature
+      - Name: Health
+      - Name: WalkAroundBehavior
+        Inherit: WalkAroundBehavior
+      - Name: OnFire
+      - Name: Body
+      - Name: CreatureSounds
+      - Name: Loot
+      - Name: EatPickableBehavior
+      - Name: AvoidPlayerBehavior
+        Inherit: AvoidPlayerBehavior
+      - Name: FindPlayerBehavior
+        Inherit: FindPlayerBehavior
+      - Name: AvoidFireBehavior
+        Inherit: AvoidFireBehavior
+      - Name: Locomotion
+
+  # Tiger
+  Tiger:
+    Folder: Entities/Creatures/Animals
+    Inherit: LandAnimal
+    Components:
+      - Name: FourLeggedModel
+        Inherit: FourLeggedModel
+      - Name: FeedBehavior
+        Inherit: RandomFeedBehavior
+      - Name: Miner
+        Inherit: Miner
+      - Name: Body
+      - Name: WalkAroundBehavior
+        Inherit: WalkAroundBehavior
+      - Name: FindPlayerBehavior
+        Inherit: FindPlayerBehavior
+      - Name: AvoidFireBehavior
+        Inherit: AvoidFireBehavior
+      - Name: ChaseBehavior
+        Inherit: ChaseBehavior
+      - Name: CreatureSounds
+      - Name: OnFire
+      - Name: Health
+      - Name: Loot
+      - Name: Creature
+      - Name: Locomotion
+      - Name: EatPickableBehavior
+
+  # Horse_Black_Saddled
+  Horse_Black_Saddled:
+    Folder: Entities/Creatures/Animals
+    Inherit: Horse_Black
+    Components:
+      - Name: SummonBehavior
+      - Name: FourLeggedModel
+      - Name: Loot
+      - Name: HerdBehavior
+
+  # Donkey
+  Donkey:
+    Folder: Entities/Creatures/Animals
+    Inherit: LandAnimal
+    Components:
+      - Name: OnFire
+      - Name: Body
+      - Name: Creature
+      - Name: FeedBehavior
+        Inherit: RandomFeedBehavior
+      - Name: EatPickableBehavior
+      - Name: Mount
+        Inherit: Mount
+      - Name: FourLeggedModel
+        Inherit: FourLeggedModel
+      - Name: Loot
+      - Name: SummonBehavior
+        Inherit: SummonBehavior
+      - Name: CreatureSounds
+      - Name: StubbornSteedBehavior
+        Inherit: StubbornSteedBehavior
+      - Name: Miner
+        Inherit: Miner
+      - Name: AutoJump
+      - Name: WalkAroundBehavior
+        Inherit: WalkAroundBehavior
+      - Name: Locomotion
+      - Name: Health
+      - Name: SteedBehavior
+        Inherit: SteedBehavior
+
+  # Cow_Brown
+  Cow_Brown:
+    Folder: Entities/Creatures/Animals
+    Inherit: Cow
+    Components:
+      - Name: HerdBehavior
+      - Name: Creature
+      - Name: ChaseBehavior
+      - Name: Udder
+      - Name: FourLeggedModel
+
+  # Bull_Black
+  Bull_Black:
+    Folder: Entities/Creatures/Animals
+    Inherit: Bull
+    Components:
+      - Name: HerdBehavior
+      - Name: Creature
+      - Name: FourLeggedModel
+
+  # Piranha
+  Piranha:
+    Folder: Entities/Creatures/Animals
+    Inherit: Fish
+    Components:
+      - Name: Creature
+      - Name: StareBehavior
+        Inherit: StareBehavior
+      - Name: Locomotion
+      - Name: ChaseBehavior
+        Inherit: ChaseBehavior
+      - Name: FishModel
+      - Name: SwimAroundBehavior
+        Inherit: SwimAroundBehavior
+      - Name: Health
+      - Name: Body
+      - Name: Miner
+        Inherit: Miner
+      - Name: EatPickableBehavior
+      - Name: Loot
+      - Name: HerdBehavior
+        Inherit: HerdBehavior
+
+  # Wildboar
+  Wildboar:
+    Folder: Entities/Creatures/Animals
+    Inherit: LandAnimal
+    Components:
+      - Name: ChaseBehavior
+        Inherit: ChaseBehavior
+      - Name: OnFire
+      - Name: Health
+      - Name: RunAwayBehavior
+        Inherit: RunAwayBehavior
+      - Name: Creature
+      - Name: HerdBehavior
+        Inherit: HerdBehavior
+      - Name: FeedBehavior
+        Inherit: RandomFeedBehavior
+      - Name: Loot
+      - Name: Miner
+        Inherit: Miner
+      - Name: Locomotion
+      - Name: FourLeggedModel
+        Inherit: FourLeggedModel
+      - Name: CreatureSounds
+      - Name: Body
+      - Name: EatPickableBehavior
+      - Name: WalkAroundBehavior
+        Inherit: WalkAroundBehavior
+
+  # Horse_Palomino_Saddled
+  Horse_Palomino_Saddled:
+    Folder: Entities/Creatures/Animals
+    Inherit: Horse_Palomino
+    Components:
+      - Name: SummonBehavior
+      - Name: Loot
+      - Name: FourLeggedModel
+      - Name: HerdBehavior
+
+  # Bear_Polar
+  Bear_Polar:
+    Folder: Entities/Creatures/Animals
+    Inherit: Bear
+    Components:
+      - Name: Creature
+      - Name: Locomotion
+      - Name: FourLeggedModel
+      - Name: ChaseBehavior
+      - Name: Body
+      - Name: Miner
+
+  # Horse_White_Saddled
+  Horse_White_Saddled:
+    Folder: Entities/Creatures/Animals
+    Inherit: Horse_White
+    Components:
+      - Name: StubbornSteedBehavior
+      - Name: HerdBehavior
+      - Name: Loot
+      - Name: SummonBehavior
+      - Name: FourLeggedModel
+
+  # Horse_Bay
+  Horse_Bay:
+    Folder: Entities/Creatures/Animals
+    Inherit: Horse
+    Components:
+      - Name: Creature
+      - Name: FourLeggedModel
+
+  # Ray_Yellow
+  Ray_Yellow:
+    Folder: Entities/Creatures/Animals
+    Inherit: Ray
+    Components:
+      - Name: StareBehavior
+        Inherit: StareBehavior
+      - Name: FishModel
+      - Name: DigInMudBehavior
+      - Name: Creature
+      - Name: Miner
+        Inherit: Miner
+
+  # Moose
+  Moose:
+    Folder: Entities/Creatures/Animals
+    Inherit: LandAnimal
+    Components:
+      - Name: Creature
+      - Name: CreatureSounds
+      - Name: Loot
+      - Name: Miner
+        Inherit: Miner
+      - Name: Body
+      - Name: FourLeggedModel
+        Inherit: FourLeggedModel
+      - Name: OnFire
+      - Name: ChaseBehavior
+        Inherit: ChaseBehavior
+      - Name: FeedBehavior
+        Inherit: RandomFeedBehavior
+      - Name: Locomotion
+      - Name: EatPickableBehavior
+      - Name: WalkAroundBehavior
+        Inherit: WalkAroundBehavior
+      - Name: Health
+
+  # Ray_Brown
+  Ray_Brown:
+    Folder: Entities/Creatures/Animals
+    Inherit: Ray
+    Components:
+      - Name: DigInMudBehavior
+      - Name: Miner
+        Inherit: Miner
+      - Name: FishModel
+      - Name: StareBehavior
+        Inherit: StareBehavior
+      - Name: Creature
+
+  # Wolf_Coyote
+  Wolf_Coyote:
+    Folder: Entities/Creatures/Animals
+    Inherit: Wolf
+    Components:
+      - Name: HerdBehavior
+      - Name: ChaseBehavior
+      - Name: FourLeggedModel
+      - Name: Creature
+      - Name: Health
+
+  # Bass_Sea
+  Bass_Sea:
+    Folder: Entities/Creatures/Animals
+    Inherit: Fish
+    Components:
+      - Name: Miner
+        Inherit: Miner
+      - Name: Locomotion
+      - Name: Creature
+      - Name: FishModel
+      - Name: Loot
+      - Name: StareBehavior
+        Inherit: StareBehavior
+      - Name: Body
+      - Name: SwimAroundBehavior
+        Inherit: SwimAroundBehavior
+      - Name: Health
+      - Name: EatPickableBehavior
+
+  # Pigeon
+  Pigeon:
+    Folder: Entities/Creatures/Animals
+    Inherit: Bird
+    Components:
+      - Name: CreatureSounds
+      - Name: Creature
+      - Name: Loot
+      - Name: BirdModel
+      - Name: OnFire
+      - Name: Locomotion
+      - Name: Health
+      - Name: Body
+
+  # Hyena
+  Hyena:
+    Folder: Entities/Creatures/Animals
+    Inherit: LandAnimal
+    Components:
+      - Name: AvoidPlayerBehavior
+        Inherit: AvoidPlayerBehavior
+      - Name: EatPickableBehavior
+      - Name: CreatureSounds
+      - Name: AvoidFireBehavior
+        Inherit: AvoidFireBehavior
+      - Name: Locomotion
+      - Name: HowlBehavior
+        Inherit: HowlBehavior
+      - Name: Loot
+      - Name: Body
+      - Name: Creature
+      - Name: FindPlayerBehavior
+        Inherit: FindPlayerBehavior
+      - Name: Miner
+        Inherit: Miner
+      - Name: FourLeggedModel
+        Inherit: FourLeggedModel
+      - Name: Health
+      - Name: OnFire
+      - Name: WalkAroundBehavior
+        Inherit: WalkAroundBehavior
+      - Name: HerdBehavior
+        Inherit: HerdBehavior
+      - Name: FeedBehavior
+        Inherit: RandomFeedBehavior
+      - Name: ChaseBehavior
+        Inherit: ChaseBehavior
+
+  # Seagull
+  Seagull:
+    Folder: Entities/Creatures/Animals
+    Inherit: Bird
+    Components:
+      - Name: CreatureSounds
+      - Name: Locomotion
+      - Name: Body
+      - Name: Health
+      - Name: Creature
+      - Name: OnFire
+      - Name: Loot
+      - Name: BirdModel
+
+  # Alpaca_White
+  Alpaca_White:
+    Folder: Entities/Creatures/Animals
+    Inherit: Alpaca
+    Components:
+      - Name: HerdBehavior
+      - Name: FourLeggedModel
+
+  # Bull_White
+  Bull_White:
+    Folder: Entities/Creatures/Animals
+    Inherit: Bull
+    Components:
+      - Name: Miner
+      - Name: HerdBehavior
+      - Name: FourLeggedModel
+      - Name: Creature
+      - Name: Loot
+
+  # Shark_GreatWhite
+  Shark_GreatWhite:
+    Folder: Entities/Creatures/Animals
+    Inherit: Shark
+    Components:
+      - Name: Loot
+      - Name: ChaseBehavior
+      - Name: Creature
+      - Name: Body
+      - Name: Miner
+        Inherit: Miner
+      - Name: Locomotion
+      - Name: FishModel
+      - Name: Health
+
+  # Bison
+  Bison:
+    Folder: Entities/Creatures/Animals
+    Inherit: LandAnimal
+    Components:
+      - Name: CattleDriveBehavior
+        Inherit: CattleDriveBehavior
+      - Name: Body
+      - Name: FourLeggedModel
+        Inherit: FourLeggedModel
+      - Name: Miner
+        Inherit: Miner
+      - Name: WalkAroundBehavior
+        Inherit: WalkAroundBehavior
+      - Name: Locomotion
+      - Name: ChaseBehavior
+        Inherit: ChaseBehavior
+      - Name: OnFire
+      - Name: Creature
+      - Name: Health
+      - Name: CreatureSounds
+      - Name: AvoidFireBehavior
+        Inherit: AvoidFireBehavior
+      - Name: FeedBehavior
+        Inherit: RandomFeedBehavior
+      - Name: EatPickableBehavior
+      - Name: Loot
+      - Name: HerdBehavior
+        Inherit: HerdBehavior
+      - Name: AvoidPlayerBehavior
+        Inherit: AvoidPlayerBehavior
+
+  # Jaguar
+  Jaguar:
+    Folder: Entities/Creatures/Animals
+    Inherit: LandAnimal
+    Components:
+      - Name: AvoidPlayerBehavior
+        Inherit: AvoidPlayerBehavior
+      - Name: WalkAroundBehavior
+        Inherit: WalkAroundBehavior
+      - Name: AvoidFireBehavior
+        Inherit: AvoidFireBehavior
+      - Name: EatPickableBehavior
+      - Name: Creature
+      - Name: Locomotion
+      - Name: FourLeggedModel
+        Inherit: FourLeggedModel
+      - Name: Body
+      - Name: OnFire
+      - Name: FeedBehavior
+        Inherit: RandomFeedBehavior
+      - Name: Health
+      - Name: CreatureSounds
+      - Name: Loot
+      - Name: ChaseBehavior
+        Inherit: ChaseBehavior
+      - Name: FindPlayerBehavior
+        Inherit: FindPlayerBehavior
+      - Name: Miner
+        Inherit: Miner
+
+  # Zebra
+  Zebra:
+    Folder: Entities/Creatures/Animals
+    Inherit: LandAnimal
+    Components:
+      - Name: WalkAroundBehavior
+        Inherit: WalkAroundBehavior
+      - Name: FourLeggedModel
+        Inherit: FourLeggedModel
+      - Name: Health
+      - Name: Loot
+      - Name: Body
+      - Name: Locomotion
+      - Name: AvoidPlayerBehavior
+        Inherit: AvoidPlayerBehavior
+      - Name: Creature
+      - Name: CreatureSounds
+      - Name: OnFire
+      - Name: HerdBehavior
+        Inherit: HerdBehavior
+      - Name: Miner
+        Inherit: Miner
+      - Name: FeedBehavior
+        Inherit: RandomFeedBehavior
+      - Name: EatPickableBehavior
+
+  # Cassowary
+  Cassowary:
+    Folder: Entities/Creatures/Animals
+    Inherit: FlightlessBird
+    Components:
+      - Name: HerdBehavior
+        Inherit: HerdBehavior
+      - Name: Creature
+      - Name: FlightlessBirdModel
+      - Name: Loot
+      - Name: Health
+      - Name: Locomotion
+      - Name: ChaseBehavior
+        Inherit: ChaseBehavior
+      - Name: Miner
+        Inherit: Miner
+      - Name: OnFire
+      - Name: EatPickableBehavior
+      - Name: CreatureSounds
+      - Name: Body
+
+  # 女性玩家模板
+  FemalePlayer:
+    Folder: Entities/Creatures/Players
+    Inherit: Player
+    Components:
+      - Name: Locomotion
+      - Name: CreatureSounds
+      - Name: Player
+      - Name: Health
+      - Name: OuterClothingModel
+      - Name: HumanModel
+      - Name: Body
+      - Name: Miner
+
+  # 男性玩家模板
+  MalePlayer:
+    Folder: Entities/Creatures/Players
+    Inherit: Player
+    Components:
+      - Name: Health
+      - Name: CreatureSounds
+      - Name: Player
+      - Name: Miner
+      - Name: Locomotion
+      - Name: OuterClothingModel
+      - Name: HumanModel
+
+  # Chest
+  Chest:
+    Folder: Entities
+    Components:
+      - Name: Chest
+        Inherit: Chest
+      - Name: BlockEntity
+        Inherit: BlockEntity
+
+  # IntroShip
+  IntroShip:
+    Folder: Entities
+    Components:
+      - Name: Frame
+        Inherit: Frame
+      - Name: Model
+        Inherit: Model
+      - Name: IntroShip
+        Inherit: IntroShip
+
+  # Boat
+  Boat:
+    Folder: Entities
+    Components:
+      - Name: Boat
+        Inherit: Boat
+      - Name: SimpleModel
+        Inherit: SimpleModel
+      - Name: Spawn
+        Inherit: Spawn
+      - Name: OnFire
+        Inherit: OnFire
+      - Name: Mount
+        Inherit: Mount
+      - Name: Body
+        Inherit: Body
+      - Name: Damage
+        Inherit: Damage
+
+  # Dispenser
+  Dispenser:
+    Folder: Entities
+    Components:
+      - Name: BlockEntity
+        Inherit: BlockEntity
+      - Name: Dispenser
+        Inherit: Dispenser
+
+  # CraftingTable
+  CraftingTable:
+    Folder: Entities
+    Components:
+      - Name: BlockEntity
+        Inherit: BlockEntity
+      - Name: CraftingTable
+        Inherit: CraftingTable
+
+  # Furnace
+  Furnace:
+    Folder: Entities
+    Components:
+      - Name: BlockEntity
+        Inherit: BlockEntity
+      - Name: Furnace
+        Inherit: Furnace

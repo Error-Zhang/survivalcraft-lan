@@ -15,7 +15,7 @@ public class EntityTemplateYamlTest {
         MethodInfo apply = loader.GetMethod("Apply", BindingFlags.Static | BindingFlags.Public);
         apply.Invoke(null, [database, yaml, "Entities/000-Templates.yml"]);
 
-        foreach (string name in new[] { "Player", "MalePlayer", "FemalePlayer", "Duck" }) {
+        foreach (string name in before.Descendants("EntityTemplate").Select(item => (string)item.Attribute("Name"))) {
             XElement expected = before.Descendants("EntityTemplate").Single(item => (string)item.Attribute("Name") == name);
             XElement actual = database.Descendants("EntityTemplate").Single(item => (string)item.Attribute("Name") == name);
             if (!Equivalent(expected, actual)) {
