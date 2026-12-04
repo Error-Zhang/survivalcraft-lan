@@ -1,6 +1,5 @@
 using System.Globalization;
 using System.Reflection;
-using System.Runtime.CompilerServices;
 using Engine;
 using Engine.Graphics;
 using Engine.Media;
@@ -49,6 +48,8 @@ namespace Game {
         public static Dictionary<string, int> BlockNameToIndex = new();
         public static Dictionary<string, string> BlockIdToClassName = new(StringComparer.Ordinal);
         public static Dictionary<Type, int> BlockTypeToIndex = new();
+        private static Dictionary<string, int> m_blockIndicesById = new(StringComparer.Ordinal);
+        private static string[] m_blockIdsByIndex = new string[Terrain.ContentsMask + 1];
 
         public static ReadOnlyList<string> Categories => new(m_categories);
 
@@ -74,21 +75,13 @@ namespace Game {
                 if (blockAllocate != 0) {
                     return blockAllocate;
                 }
-                //然后比对mod信息：同 mod 的方块聚到一起，保证连续分配 BlockIndex
-                //用引用哈希(RuntimeHelpers.GetHashCode)做稳定标识，与 ModEntity 重写的值相等语义解耦；
-                //比较而非相减，避免 int 溢出破坏传递性导致排序异常
-                int modHash1 = RuntimeHelpers.GetHashCode(u1.ModEntity);
-                int modHash2 = RuntimeHelpers.GetHashCode(u2.ModEntity);
-                if (modHash1 != modHash2) {
-                    return modHash1 < modHash2 ? -1 : 1;
+                int comparison = StringComparer.Ordinal.Compare(u1.PackageName, u2.PackageName);
+                if (comparison != 0) {
+                    return comparison;
                 }
-                //mod相同，则比对BlockIndex
-                int blockIndexSub = u1.Block.BlockIndex - u2.Block.BlockIndex;
-                return blockIndexSub != 0
-                    ? blockIndexSub
-                    :
-                    //方块的Index相同（均未分配），则按方块名顺序分配
-                    string.Compare(u1.Block.GetType().Name, u2.Block.GetType().Name, CultureInfo.InvariantCulture, CompareOptions.None);
+                comparison = u1.Block.BlockIndex.CompareTo(u2.Block.BlockIndex);
+                return comparison != 0 ? comparison
+                    : StringComparer.Ordinal.Compare(u1.ResourceId ?? u1.Block.GetType().Name, u2.ResourceId ?? u2.Block.GetType().Name);
             }
         }
 
@@ -179,6 +172,9 @@ namespace Game {
         }
 
         public static int GetBlockIndexById(string blockId, bool throwIfNotFound = false) {
+            if (m_blockIndicesById.TryGetValue(blockId, out int index)) {
+                return index;
+            }
             if (BlockIdToClassName.TryGetValue(blockId, out string className)) {
                 return GetBlockIndex(className, throwIfNotFound);
             }
@@ -187,6 +183,9 @@ namespace Game {
             }
             return -1;
         }
+
+        public static string GetBlockId(int index) =>
+            (uint)index < m_blockIdsByIndex.Length ? m_blockIdsByIndex[index] : null;
 
         /// <summary>
         ///     获取方块的Index
@@ -289,9 +288,19 @@ namespace Game {
         }
 
         public static void InitializeBlocks(SubsystemBlocksManager subsystemBlocksManager) {
+            Dictionary<string, string> builtInIds = new(StringComparer.Ordinal);
+            if (ModsManager.SurvivalCraftModEntity is SurvivalCraftModEntity builtIn && ModsManager.ModList.Contains(builtIn)) {
+                foreach (YamlBlockDefinition definition in builtIn.PrepareBlockDefinitions()) {
+                    if (!builtInIds.TryAdd(definition.ClassName, definition.Id)) {
+                        throw new InvalidDataException($"{definition.Source}: multiple resource IDs for '{definition.ClassName}'.");
+                    }
+                }
+            }
             for (int i = 0; i < m_blocks.Length; i++) {
                 m_blocks[i] = null;
             }
+            BlockNameToIndex.Clear();
+            BlockTypeToIndex.Clear();
             BlocksAllocateData.Clear();
             foreach (ModEntity entity in ModsManager.ModList) {
                 for (int i = 0; i < entity.BlockTypes.Count; i++) {
@@ -306,17 +315,37 @@ namespace Game {
                     if (fieldInfo != null
                         && fieldInfo.FieldType == typeof(int)) {
                         int staticIndex = (int)fieldInfo.GetValue(null)!;
-                        block.BlockIndex = staticIndex;
+                        block.BlockIndex = BlockTypeToOriginalIndex.GetValueOrDefault(type, staticIndex);
                     }
                     else {
                         block.BlockIndex = -1;
                     }
                     if (block.ShouldBeAddedToProject(subsystemBlocksManager)) {
+                        string packageName = entity.modInfo?.PackageName;
+                        if (string.IsNullOrEmpty(packageName)) {
+                            packageName = type.Assembly.GetName().Name;
+                        }
+                        string resourceId = block.ResourceId;
+                        if (builtInIds.TryGetValue(type.Name, out string builtInId)) {
+                            if (resourceId != null && resourceId != builtInId) {
+                                throw new InvalidDataException($"Replacement for '{type.Name}' must use resource ID '{builtInId}', found '{resourceId}'.");
+                            }
+                            resourceId = builtInId;
+                        }
+                        else if (resourceId == null) {
+                            resourceId = $"legacy:{packageName}/{type.Name}";
+                        }
+                        else if (resourceId.Length == 0 || resourceId.Any(char.IsWhiteSpace) || resourceId.StartsWith("legacy:", StringComparison.Ordinal)) {
+                            throw new InvalidDataException($"Invalid block resource ID '{resourceId}' for '{type.FullName}'.");
+                        }
                         bool staticBlockIndexBefore = false;
                         //对重名方块进行移除。复杂度n^2，如果严重影响性能可以考虑使用字典。
                         BlockAllocateData blockAllocateDataToRemove =
                             BlocksAllocateData.FirstOrDefault(b => b.Block.GetType().Name == block.GetType().Name);
                         if (blockAllocateDataToRemove != null) {
+                            if (block.ResourceId != null || blockAllocateDataToRemove.Block.ResourceId != null) {
+                                throw new InvalidDataException($"Multiple block classes use the name '{type.Name}'.");
+                            }
                             BlocksAllocateData.Remove(blockAllocateDataToRemove);
                             staticBlockIndexBefore = blockAllocateDataToRemove.StaticBlockIndex;
                             //Log.Information("Block覆盖：" + blockAllocateDataToRemove.Block.GetType().AssemblyQualifiedName + " => " + block.GetType().AssemblyQualifiedName);
@@ -324,6 +353,8 @@ namespace Game {
                         BlocksAllocateData.Add(
                             new BlockAllocateData {
                                 Block = block,
+                                ResourceId = resourceId,
+                                PackageName = packageName,
                                 Index = 0,
                                 Allocated = false,
                                 // Survivalcraft 2.3 mods used the public static Index field as
@@ -337,6 +368,12 @@ namespace Game {
                             }
                         );
                     }
+                }
+            }
+            Dictionary<string, BlockAllocateData> identities = new(StringComparer.Ordinal);
+            foreach (BlockAllocateData entry in BlocksAllocateData) {
+                if (!identities.TryAdd(entry.ResourceId, entry)) {
+                    throw new InvalidDataException($"Duplicate block resource ID '{entry.ResourceId}' in '{identities[entry.ResourceId].PackageName}' and '{entry.PackageName}'.");
                 }
             }
             //分配静态ID方块
@@ -422,16 +459,32 @@ namespace Game {
                     }
                 }
             }
+            PublishBlockIds();
             //对未分配方块进行空置操作
             for (int num = 0; num < m_blocks.Length; num++) {
                 m_blocks[num] ??= Blocks[0];
             }
         }
 
+        private static void PublishBlockIds() {
+            Dictionary<string, int> indices = new(StringComparer.Ordinal);
+            string[] ids = new string[Terrain.ContentsMask + 1];
+            BlockIdToClassName.Clear();
+            foreach (BlockAllocateData entry in BlocksAllocateData.Where(entry => entry.Allocated)) {
+                if (ids[entry.Index] != null) {
+                    throw new InvalidDataException($"Block index {entry.Index} is shared by '{ids[entry.Index]}' and '{entry.ResourceId}'.");
+                }
+                indices.Add(entry.ResourceId, entry.Index);
+                ids[entry.Index] = entry.ResourceId;
+                BlockIdToClassName.Add(entry.ResourceId, entry.Block.GetType().Name);
+            }
+            m_blockIndicesById = indices;
+            m_blockIdsByIndex = ids;
+        }
+
         public static void PostProcessBlocksLoad() {
             InitializeCategories();
             ResetBlocks();
-            BlockIdToClassName.Clear();
             foreach (ModEntity modEntity in ModsManager.ModList) {
                 modEntity.LoadBlocksData();
             }
@@ -1068,13 +1121,9 @@ namespace Game {
             }
         }
 
-        internal static void LoadYamlBlocksData(
-            string content,
-            YamlCraftingRecipes craftingRecipes,
-            YamlBlockDrops drops,
-            YamlEggTypes eggTypes,
-            YamlResourceDisplay display,
-            string source) {
+        internal sealed record YamlBlockDefinition(string Id, string ClassName, YamlMappingNode Properties, string Source);
+
+        internal static IEnumerable<YamlBlockDefinition> ReadYamlBlockDefinitions(string content, string source) {
             YamlStream document = new();
             document.Load(new StringReader(content));
             if (document.Documents.Count != 1
@@ -1083,10 +1132,6 @@ namespace Game {
             }
 
             YamlScalarNode classNameKey = new("ClassName");
-            YamlScalarNode recipesKey = new("Recipes");
-            YamlScalarNode miningKey = new("Mining");
-            YamlScalarNode dropsKey = new("Drops");
-            YamlScalarNode eggTypesKey = new("EggTypes");
             foreach ((YamlNode idNode, YamlNode definition) in blocks.Children) {
                 string id = GetYamlBlockScalar(idNode);
                 if (definition is not YamlMappingNode properties
@@ -1094,16 +1139,25 @@ namespace Game {
                     throw new InvalidDataException($"YAML block '{id}' must define ClassName and its properties.");
                 }
 
-                string className = GetYamlBlockScalar(classNameNode);
-                Block block = m_blocks.FirstOrDefault(value => value.GetType().Name == className)
-                    ?? throw new InvalidDataException($"YAML block '{id}' refers to unknown block class '{className}'.");
+                yield return new YamlBlockDefinition(id, GetYamlBlockScalar(classNameNode), properties, source);
+            }
+        }
 
-                if (BlockIdToClassName.TryGetValue(id, out string existingClassName)) {
-                    throw new InvalidDataException(
-                        $"YAML block ID '{id}' is already assigned to block class '{existingClassName}'."
-                    );
-                }
-                BlockIdToClassName[id] = className;
+        internal static void LoadYamlBlocksData(
+            IEnumerable<YamlBlockDefinition> blocks,
+            YamlCraftingRecipes craftingRecipes,
+            YamlBlockDrops drops,
+            YamlEggTypes eggTypes,
+            YamlResourceDisplay display) {
+            YamlScalarNode recipesKey = new("Recipes");
+            YamlScalarNode miningKey = new("Mining");
+            YamlScalarNode dropsKey = new("Drops");
+            YamlScalarNode eggTypesKey = new("EggTypes");
+            foreach (YamlBlockDefinition definition in blocks) {
+                var (id, className, properties, source) = definition;
+                int index = GetBlockIndexById(id);
+                Block block = index >= 0 ? m_blocks[index]
+                    : throw new InvalidDataException($"YAML block '{id}' refers to unknown block class '{className}'.");
 
                 if (!display.TryGet(id, out YamlResourceDisplay.Entry entry)) {
                     throw new InvalidDataException($"Block '{id}' in '{source}' has no display configuration.");

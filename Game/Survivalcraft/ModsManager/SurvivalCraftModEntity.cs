@@ -70,8 +70,9 @@ namespace Game {
             }
         }
 
-        public override void LoadBlocksData() {
-            LoadingScreen.Info($"[{modInfo?.Name}] {LanguageControl.Get(fName, "1")}");
+        private List<BlocksManager.YamlBlockDefinition> m_blockDefinitions;
+
+        internal IReadOnlyList<BlocksManager.YamlBlockDefinition> PrepareBlockDefinitions() {
             const string assetsPrefix = "Assets/";
             const string blockDirectory = assetsPrefix + "Blocks/";
             const string extension = ".yml";
@@ -84,6 +85,29 @@ namespace Game {
                 throw new InvalidDataException($"No built-in block definitions were found in '{blockDirectory}'.");
             }
 
+            List<BlocksManager.YamlBlockDefinition> definitions = [];
+            foreach (string path in blockFiles) {
+                string assetName = path[assetsPrefix.Length..^extension.Length];
+                string fileName = Path.GetFileName(assetName);
+                if (fileName.Length <= 4 || fileName[3] != '-'
+                    || !char.IsAsciiDigit(fileName[0]) || !char.IsAsciiDigit(fileName[1]) || !char.IsAsciiDigit(fileName[2])) {
+                    throw new InvalidDataException($"Expected a block file name in the format 000-Category.yml, found '{path}'.");
+                }
+
+                try {
+                    definitions.AddRange(BlocksManager.ReadYamlBlockDefinitions(ContentManager.Get<string>(assetName, extension), path));
+                }
+                catch (Exception exception) {
+                    throw new InvalidDataException($"Failed to load built-in block definitions from '{path}'.", exception);
+                }
+            }
+            m_blockDefinitions = definitions;
+            return definitions;
+        }
+
+        public override void LoadBlocksData() {
+            LoadingScreen.Info($"[{modInfo?.Name}] {LanguageControl.Get(fName, "1")}");
+            const string extension = ".yml";
             YamlCraftingRecipes craftingRecipes = new();
             YamlBlockDrops drops = new();
             YamlEggTypes eggTypes = new();
@@ -95,29 +119,7 @@ namespace Game {
             foreach (string category in display.Categories) {
                 BlocksManager.AddCategory(category);
             }
-            foreach (string path in blockFiles) {
-                string assetName = path[assetsPrefix.Length..^extension.Length];
-                string fileName = Path.GetFileName(assetName);
-                if (fileName.Length <= 4 || fileName[3] != '-'
-                    || !char.IsAsciiDigit(fileName[0]) || !char.IsAsciiDigit(fileName[1]) || !char.IsAsciiDigit(fileName[2])) {
-                    throw new InvalidDataException($"Expected a block file name in the format 000-Category.yml, found '{path}'.");
-                }
-
-                try {
-                    BlocksManager.LoadYamlBlocksData(
-                        ContentManager.Get<string>(assetName, extension),
-                        craftingRecipes,
-                        drops,
-                        eggTypes,
-                        display,
-                        path
-                    );
-                }
-                catch (Exception exception) {
-                    throw new InvalidDataException($"Failed to load built-in block definitions from '{path}'.", exception);
-                }
-                ContentManager.Dispose(assetName + extension);
-            }
+            BlocksManager.LoadYamlBlocksData(m_blockDefinitions ?? PrepareBlockDefinitions(), craftingRecipes, drops, eggTypes, display);
             drops.Apply();
             eggTypes.Apply();
             m_builtinCraftingRecipes = craftingRecipes.CreateXml();
