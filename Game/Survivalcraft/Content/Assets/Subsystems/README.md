@@ -18,21 +18,18 @@
 ## 模板示例
 
 ```yaml
-Subsystems:                                # 子系统模板映射
-  GameInfo:                                  # 子系统模板名称
-    Folder: Subsystems/Gameplay             # 运行时目录，省略时位于根目录
-    Inherit: Subsystem                       # 父子系统模板名，省略时无父模板
-    Description: "世界信息"                   # 可选说明，也支持本地化键
-    Parameters:                             # 子系统构造用的类名和默认参数
-      Class: Game.SubsystemGameInfo           # C# 子系统类
-      WorldSeed: 0                            # 世界种子整数
-      WorldName: ""                           # 世界名称
-      TotalElapsedGameTime: !double 0         # 已经过的游戏时间，单位秒
+Subsystems:                              # 子系统模板映射
+  GameInfo:                              # 子系统模板名称
+    Class: Game.SubsystemGameInfo        # C# 子系统类
+    WorldSeed: 0                         # 世界种子整数
+    WorldName: ''                        # 世界名称
+    TotalElapsedGameTime: !double 0      # 已经过的游戏时间，单位秒
 ```
 
 ## 常用参数参考
 
-以下列表保留常用参数的名称与含义。填写时将字段放入模板的 `Parameters`。
+以下列表保留常用参数的名称与含义。填写时将参数直接写在模板名下。
+
 ```text
 # Subsystems 原有参数及其说明                            # 子系统默认值映射
   # 世界信息

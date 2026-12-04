@@ -1,34 +1,7 @@
 Creatures:
   # 食火鸡
   Cassowary:
-    Folder: Entities/Creatures/Animals
     Inherit: FlightlessBird
-    Mounts:
-      - HerdBehavior
-      - Creature: _
-      - FlightlessBirdModel: _
-      - Loot: _
-      - Health: _
-      - Locomotion: _
-      - ChaseBehavior
-      - Miner
-      - OnFire: _
-      - EatPickableBehavior: _
-      - CreatureSounds: _
-      - Body: _
-    Loot:
-      - Block: raw_bird
-        MinCount: 2
-        MaxCount: 2
-      - Block: feather
-        MinCount: 4
-        MaxCount: 6
-    LootOnFire:
-      - Block: cooked_bird
-        MinCount: 2
-        MaxCount: 2
-    FoodFactors:
-      Fruit: 1
     Components:
       HerdBehavior:
         AutoNearbyCreaturesHelp: true
@@ -65,26 +38,23 @@ Creatures:
         Density: 0.75
         BoxSize: [0.9, 1.8, 0.9]
         Mass: 100
+    Loot:
+      - Block: raw_bird
+        MinCount: 2
+        MaxCount: 2
+      - Block: feather
+        MinCount: 4
+        MaxCount: 6
+    LootOnFire:
+      - Block: cooked_bird
+        MinCount: 2
+        MaxCount: 2
+    FoodFactors:
+      Fruit: 1
 
   # 鸭子
   Duck:
-    Folder: Entities/Creatures/Animals
     Inherit: Bird
-    Mounts:
-      - BirdModel: _
-      - CreatureSounds: _
-      - Body: _
-      - Locomotion: _
-      - Health: _
-      - Creature: _
-      - OnFire: _
-      - HerdBehavior
-      - Loot: _
-    Loot:
-      - Block: raw_bird
-      - Block: feather
-    LootOnFire:
-      - Block: cooked_bird
     Components:
       BirdModel:
         TextureOverride: 'Textures/Creatures/Duck'
@@ -106,40 +76,21 @@ Creatures:
         Description: '[Description:18]'
       HerdBehavior:
         HerdName: 'Duck'
+    Loot:
+      - Block: raw_bird
+      - Block: feather
+    LootOnFire:
+      - Block: cooked_bird
 
   # 鸵鸟
   Ostrich:
-    Folder: Entities/Creatures/Animals
     Inherit: FlightlessBird
-    Mounts:
-      - OnFire: _
-      - Body: _
-      - EatPickableBehavior: _
-      - Loot: _
-      - AvoidPlayerBehavior
-      - Creature: _
-      - Locomotion: _
-      - CreatureSounds: _
-      - CattleDriveBehavior
-      - FlightlessBirdModel: _
-      - Health: _
-      - HerdBehavior
-    Loot:
-      - Block: raw_bird
-        MinCount: 2
-        MaxCount: 2
-      - Block: feather
-        MinCount: 4
-        MaxCount: 6
-    LootOnFire:
-      - Block: cooked_bird
-    FoodFactors:
-      Fruit: 1
     Components:
       Body:
         BoxSize: [0.9, 1.8, 0.9]
         Density: 0.75
         Mass: 100
+      AvoidPlayerBehavior: _
       Creature:
         KillVerbs: 'kicked'
         DisplayName: '[DisplayName:14]'
@@ -152,6 +103,7 @@ Creatures:
         IdleSoundMinDistance: 3.5
         IdleSound: 'Audio/Creatures/Raven'
         PainSound: 'Audio/Creatures/Raven'
+      CattleDriveBehavior: _
       FlightlessBirdModel:
         WalkAnimationSpeed: 0.6
         WalkLegsAngle: 0.42
@@ -163,27 +115,21 @@ Creatures:
         FallResilience: 15
       HerdBehavior:
         HerdName: 'Ostrich'
+    Loot:
+      - Block: raw_bird
+        MinCount: 2
+        MaxCount: 2
+      - Block: feather
+        MinCount: 4
+        MaxCount: 6
+    LootOnFire:
+      - Block: cooked_bird
+    FoodFactors:
+      Fruit: 1
 
   # 鸽子
   Pigeon:
-    Folder: Entities/Creatures/Animals
     Inherit: Bird
-    Mounts:
-      - CreatureSounds: _
-      - Creature: _
-      - Loot: _
-      - BirdModel: _
-      - OnFire: _
-      - Locomotion: _
-      - Health: _
-      - Body: _
-    Loot:
-      - Block: rotten_bird
-        MinCount: 0
-      - Block: feather
-    LootOnFire:
-      - Block: rotten_bird
-        MinCount: 0
     Components:
       CreatureSounds:
         IdleSound: 'Audio/Creatures/Pigeon'
@@ -212,25 +158,17 @@ Creatures:
         MaxSmoothRiseHeight: 0
         Mass: 1
         BoxSize: [0.4, 0.4, 0.4]
+    Loot:
+      - Block: rotten_bird
+        MinCount: 0
+      - Block: feather
+    LootOnFire:
+      - Block: rotten_bird
+        MinCount: 0
 
   # 渡鸦
   Raven:
-    Folder: Entities/Creatures/Animals
     Inherit: Bird
-    Mounts:
-      - OnFire: _
-      - Body: _
-      - Loot: _
-      - Health: _
-      - BirdModel: _
-      - Creature: _
-      - Locomotion: _
-      - CreatureSounds: _
-    Loot:
-      - Block: raw_bird
-      - Block: feather
-    LootOnFire:
-      - Block: cooked_bird
     Components:
       Body:
         Mass: 2
@@ -251,25 +189,15 @@ Creatures:
         IdleSound: 'Audio/Creatures/Raven'
         IdleSoundMinDistance: 3.5
         PainSound: 'Audio/Creatures/Raven'
-
-  # 海鸥
-  Seagull:
-    Folder: Entities/Creatures/Animals
-    Inherit: Bird
-    Mounts:
-      - CreatureSounds: _
-      - Locomotion: _
-      - Body: _
-      - Health: _
-      - Creature: _
-      - OnFire: _
-      - Loot: _
-      - BirdModel: _
     Loot:
       - Block: raw_bird
       - Block: feather
     LootOnFire:
       - Block: cooked_bird
+
+  # 海鸥
+  Seagull:
+    Inherit: Bird
     Components:
       CreatureSounds:
         PainSound: 'Audio/Creatures/Seagull'
@@ -290,28 +218,15 @@ Creatures:
         ModelName: 'Models/Seagull'
         FlyAnimationSpeed: 3
         TextureOverride: 'Textures/Creatures/Seagull'
+    Loot:
+      - Block: raw_bird
+      - Block: feather
+    LootOnFire:
+      - Block: cooked_bird
 
   # 麻雀
   Sparrow:
-    Folder: Entities/Creatures/Animals
     Inherit: Bird
-    Mounts:
-      - Loot: _
-      - Health: _
-      - CreatureSounds: _
-      - OnFire: _
-      - Locomotion: _
-      - BirdModel: _
-      - Creature: _
-      - HerdBehavior
-      - Body: _
-    Loot:
-      - Block: rotten_bird
-        MinCount: 0
-      - Block: feather
-    LootOnFire:
-      - Block: rotten_bird
-        MinCount: 0
     Components:
       Health:
         AttackResilience: 1.5
@@ -340,3 +255,10 @@ Creatures:
         MaxSmoothRiseHeight: 0
         Density: 0.6
         BoxSize: [0.3, 0.3, 0.3]
+    Loot:
+      - Block: rotten_bird
+        MinCount: 0
+      - Block: feather
+    LootOnFire:
+      - Block: rotten_bird
+        MinCount: 0

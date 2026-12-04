@@ -13,6 +13,39 @@
 
 颜色变体继承所属实体，按需覆盖贴图、显示名和其他差异。组件参数可省略并沿用继承值。
 
+## 怎么读一条实体定义
+
+奶牛继承陆地动物，通过 `Components` 增加组件或填写自己的参数。[奶牛定义](./020-Land%20Animals.yml)
+
+```yaml
+Creatures:
+  Cow:
+    Inherit: LandAnimal
+    Components:
+      Body:
+        Mass: 350                           # 沿用父实体的 Body，只改质量
+      WalkAroundBehavior: _                 # 挂载同名组件模板，使用模板默认值
+      FeedBehavior: RandomFeedBehavior      # 左边是组件名，右边是模板名
+      FourLeggedModel:
+        ModelName: Models/Cow
+  Cow_Black:
+    Inherit: Cow
+    Components:
+      FourLeggedModel:
+        TextureOverride: Textures/Creatures/Cow_Black
+```
+
+只改黑奶牛的贴图时，只写贴图字段。已有组件和其他参数自动继承。改通用质量时，在物理体组件模板的 `Body` 下改 `Mass`。[物理体组件模板](../Components/040-Physics%20and%20Movement.yml)
+
+组件名后接参数映射时，优先沿用父实体中的同名组件。父实体没有该组件时使用同名模板。需要指定模板并同时填参数时，用 `Use` 指定模板名，参数直接写在同一级。
+
+```yaml
+    Components:
+      FeedBehavior:
+        Use: RandomFeedBehavior
+        AutoFeed: true
+```
+
 ## 显示配置
 
 大类使用英文键，上方写一行中文注释。小类上方写一行中文说明，首项写 10、20、30 等递增锚点，其余条目用 `_` 按声明顺序排列在两个锚点之间。
@@ -45,22 +78,8 @@ Display:
 Creatures:
   # 奶牛
   Cow:
-    # 运行时目录，省略时位于根目录。与文件分类独立。
-    Folder: Entities/Creatures/Abstract
-    # 可选的模板说明，支持普通文字或本地化键。
-    Description: 奶牛
     # 父实体名，继承组件、掉落和食物属性。
     Inherit: LandAnimal
-    # 组件列表。按顺序挂载，未列出的父组件继续继承。
-    Mounts:
-      # 写组件名可直接使用同名组件模板。
-      - FourLeggedModel
-      # 用指定模板创建一个不同名的组件槽位。
-      - FeedBehavior: RandomFeedBehavior
-      # 沿用父实体的 Body 组件定义。
-      - Body: _
-    # 可选。模板自身的底层参数映射，值类型写法见数据库资源规范。
-    Parameters: {}
     # 普通死亡时的掉落列表。
     Loot:
       # 方块资源 ID，见 Blocks 目录。
@@ -82,8 +101,12 @@ Creatures:
     FoodFactors:
       # 草类食物权重。其他键使用 FoodType 枚举名。
       Grass: 1
-    # 按数据库的组件名覆盖参数。
+    # 增加组件并设置该实体的参数。父实体已有的组件自动继承。
     Components:
+      WalkAroundBehavior: _                  # 挂载同名模板
+      FeedBehavior:                          # 按组件名访问该条目
+        Use: RandomFeedBehavior              # 选择不同名模板
+        AutoFeed: true                       # 启用随机进食
       Body:
         # 碰撞盒大小，按 X、Y、Z 顺序填写。
         BoxSize: [1.3, 1.4, 1.3]

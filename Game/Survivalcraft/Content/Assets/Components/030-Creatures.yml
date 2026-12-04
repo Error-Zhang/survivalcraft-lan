@@ -1,140 +1,107 @@
 Components:
   # 产奶
   Udder:
-    Folder: Components/Gameplay
-    Inherit: Component
-    Parameters:
-      Class: Game.ComponentUdder
-      MilkRegenerationTime: !float 300
-      LastMilkingTime: !double -1
+    Class: Game.ComponentUdder
+    MilkRegenerationTime: 300.0
+    LastMilkingTime: !double -1
 
   # 生命状态
   VitalStats:
-    Folder: Components/Gameplay
-    Inherit: Component
-    Parameters:
-      Satiation: {}
-      Stamina: !float 1
-      Wetness: !float 0
-      Food: !float 1
-      Class: Game.ComponentVitalStats
-      Sleep: !float 1
-      Temperature: !float 12
+    Satiation: {}
+    Stamina: 1.0
+    Wetness: 0.0
+    Food: 1.0
+    Class: Game.ComponentVitalStats
+    Sleep: 1.0
+    Temperature: 12.0
 
   # 生物
   Creature:
-    Folder: Components/Gameplay
-    Inherit: Component
-    Parameters:
-      LoadOrder: -1
-      Description: '[Description:45]'
-      Category: !Game.CreatureCategory 0
-      DisplayName: '[DisplayName:99]'
-      ConstantSpawn: false
-      KillVerbs: killed
-      Class: Game.ComponentCreature
+    LoadOrder: -1
+    Description: '[Description:45]'
+    Category: !Game.CreatureCategory 0
+    DisplayName: '[DisplayName:99]'
+    ConstantSpawn: false
+    KillVerbs: killed
+    Class: Game.ComponentCreature
 
   # 生物音效
   CreatureSounds:
-    Folder: Components/Gameplay
-    Inherit: Component
-    Parameters:
-      CustomFootstepSounds: {}
-      PukeSound: ''
-      PainSound: ''
-      PainSoundMinDistance: !float 4
-      IdleSoundMinDistance: !float 2.5
-      MoanSound: ''
-      CoughSound: ''
-      RareIdleSoundMinDistance: !float 2.5
-      PukeSoundMinDistance: !float 4
-      SneezeSound: ''
-      Class: Game.ComponentCreatureSounds
-      MoanSoundMinDistance: !float 4
-      SneezeSoundMinDistance: !float 4
-      RareIdleSound: ''
-      CoughSoundMinDistance: !float 4
-      IdleSound: ''
-      AttackSound: ''
-      AttackSoundMinDistance: !float 4
-      RareIdleSoundProbability: !float 0.1
+    CustomFootstepSounds: {}
+    PukeSound: ''
+    PainSound: ''
+    PainSoundMinDistance: 4.0
+    IdleSoundMinDistance: 2.5
+    MoanSound: ''
+    CoughSound: ''
+    RareIdleSoundMinDistance: 2.5
+    PukeSoundMinDistance: 4.0
+    SneezeSound: ''
+    Class: Game.ComponentCreatureSounds
+    MoanSoundMinDistance: 4.0
+    SneezeSoundMinDistance: 4.0
+    RareIdleSound: ''
+    CoughSoundMinDistance: 4.0
+    IdleSound: ''
+    AttackSound: ''
+    AttackSoundMinDistance: 4.0
+    RareIdleSoundProbability: 0.1
 
   # 生成与消失
   Spawn:
-    Folder: Components/Gameplay
-    Inherit: Component
-    Parameters:
-      AutoDespawn: true
-      Class: Game.ComponentSpawn
-      DespawnTime: !double -1
-      SpawnTime: !double -1
+    AutoDespawn: true
+    Class: Game.ComponentSpawn
+    DespawnTime: !double -1
+    SpawnTime: !double -1
 
   # 掉落
   Loot:
-    Folder: Components/Gameplay
-    Inherit: Component
-    Parameters:
-      LootOnFire: {}
-      Loot: {}
-      Class: Game.ComponentLoot
-      LootDropped: false
+    LootOnFire: {}
+    Loot: {}
+    Class: Game.ComponentLoot
+    LootDropped: false
 
   # 变形
   Shapeshifter:
-    Folder: Components/Gameplay
-    Inherit: Component
-    Parameters:
-      NightEntityTemplateName: ''
-      Class: Game.ComponentShapeshifter
-      DayEntityTemplateName: ''
-      Probability: !float 0
+    NightEntityTemplateName: ''
+    Class: Game.ComponentShapeshifter
+    DayEntityTemplateName: ''
+    Probability: 0.0
 
   # 着火
   OnFire:
-    Folder: Components/Gameplay
-    Inherit: Component
-    Parameters:
-      Class: Game.ComponentOnFire
-      FireDuration: !float 0
+    Class: Game.ComponentOnFire
+    FireDuration: 0.0
 
   # 生病
   Sickness:
-    Folder: Components/Gameplay
-    Inherit: Component
-    Parameters:
-      SicknessDuration: !float 0
-      Class: Game.ComponentSickness
+    SicknessDuration: 0.0
+    Class: Game.ComponentSickness
 
   # 流感
   Flu:
-    Folder: Components/Gameplay
-    Inherit: Component
-    Parameters:
-      FluDuration: !float 0
-      Class: Game.ComponentFlu
-      FluOnset: !float 0
+    FluDuration: 0.0
+    Class: Game.ComponentFlu
+    FluOnset: 0.0
 
   # 生命值
   Health:
-    Folder: Components/Gameplay
-    Inherit: Component
-    Parameters:
-      Health: !float 1
-      DeathTime: !double -1
-      AttackResilience: !float 10
-      Class: Game.ComponentHealth
-      FallResilience: !float 7.5
-      CorpseDuration: !float 8
-      Air: !float 1
-      BreathingMode: !Game.BreathingMode Air
-      CanStrand: false
-      FireResilience: !float 20
-      CauseOfDeath: ''
-      AirCapacity: !float 10
-      HealFactor: !float 1
-      VoidDamageFactor: !float 1
-      AirLackResilience: !float 8.333
-      MagmaResilience: !float 0.5
-      CrushResilience: !float 5
-      SpikeResilience: !float 10
-      ExplosionResilience: !float 1
+    Health: 1.0
+    DeathTime: !double -1
+    AttackResilience: 10.0
+    Class: Game.ComponentHealth
+    FallResilience: 7.5
+    CorpseDuration: 8.0
+    Air: 1.0
+    BreathingMode: !Game.BreathingMode Air
+    CanStrand: false
+    FireResilience: 20.0
+    CauseOfDeath: ''
+    AirCapacity: 10.0
+    HealFactor: 1.0
+    VoidDamageFactor: 1.0
+    AirLackResilience: 8.333
+    MagmaResilience: 0.5
+    CrushResilience: 5.0
+    SpikeResilience: 10.0
+    ExplosionResilience: 1.0

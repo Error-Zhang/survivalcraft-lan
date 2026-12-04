@@ -1,50 +1,42 @@
 Creatures:
   # AI 生物基类
   AICreature:
-    Folder: Entities/Creatures/Abstract
     Inherit: Creature
-    Mounts:
-      - Loot
-      - Pilot
-      - BehaviorSelector
-      - EatPickableBehavior
-      - Pathfinding
+    Components:
+      Loot: _
+      Pilot: _
+      BehaviorSelector: _
+      EatPickableBehavior: _
+      Pathfinding: _
 
   # 生物基类
   Creature:
-    Folder: Entities/Creatures/Abstract
-    Mounts:
-      - Spawn
-      - CreatureSounds
-      - Creature
-      - Body
-      - Locomotion
-      - Health
-      - OnFire
-      - Factors
+    Components:
+      Spawn: _
+      CreatureSounds: _
+      Creature: _
+      Body: _
+      Locomotion: _
+      Health: _
+      OnFire: _
+      Factors: _
 
   # 鸟类模板
   Bird:
-    Folder: Entities/Creatures/Abstract
     Inherit: AICreature
-    Mounts:
-      - PeckBehavior: RandomPeckBehavior
-      - LookAroundBehavior
-      - Locomotion: _
-      - FlyAroundBehavior
-      - FlyAwayBehavior
-      - BirdModel
-      - LayEggBehavior
-      - Creature: _
-      - Health: _
     Components:
+      PeckBehavior: RandomPeckBehavior
+      LookAroundBehavior: _
       Locomotion:
         WalkSpeedWhenTurning: 0
         SwimSpeed: 0
         TurnSpeed: 8
         LadderSpeed: 0
+      FlyAroundBehavior: _
+      FlyAwayBehavior: _
       BirdModel:
         FlyAnimationSpeed: 1
+      LayEggBehavior: _
       Creature:
         Category: Bird
       Health:
@@ -53,22 +45,14 @@ Creatures:
 
   # 鲸类模板
   Cetacean:
-    Folder: Entities/Creatures/Abstract
     Inherit: AICreature
-    Mounts:
-      - SwimAwayBehavior
-      - Creature: _
-      - StareBehavior
-      - CetaceanBreatheBehavior
-      - Health: _
-      - FishModel
-      - Body: _
-      - Locomotion: _
     Components:
+      SwimAwayBehavior: _
       Creature:
         KillVerbs: 'crushed,killed'
       StareBehavior:
         StareRange: 8
+      CetaceanBreatheBehavior: _
       Health:
         AirCapacity: 180
         CanStrand: true
@@ -90,17 +74,9 @@ Creatures:
 
   # 鱼类模板
   Fish:
-    Folder: Entities/Creatures/Abstract
     Inherit: AICreature
-    Mounts:
-      - SwimAwayBehavior
-      - Health: _
-      - Body: _
-      - StareBehavior
-      - FishOutOfWaterBehavior
-      - FishModel
-      - Locomotion: _
     Components:
+      SwimAwayBehavior: _
       Health:
         BreathingMode: Water
         FireResilience: 10
@@ -110,6 +86,8 @@ Creatures:
         CanEmbedInIce: true
       StareBehavior:
         StareRange: 8
+      FishOutOfWaterBehavior: _
+      FishModel: _
       Locomotion:
         TurnSpeed: 5
         SwimSpeed: 4
@@ -122,23 +100,13 @@ Creatures:
 
   # 不会飞的鸟类模板
   FlightlessBird:
-    Folder: Entities/Creatures/Abstract
     Inherit: AICreature
-    Mounts:
-      - StareBehavior
-      - Health: _
-      - RandomFeedBehavior
-      - FlightlessBirdModel
-      - Creature: _
-      - Locomotion: _
-      - LayEggBehavior
-      - RunAwayBehavior
-      - LookAroundBehavior
-      - WalkAroundBehavior
-      - AutoJump
     Components:
+      StareBehavior: _
       Health:
         FireResilience: 10
+      RandomFeedBehavior: _
+      FlightlessBirdModel: _
       Creature:
         Category: LandOther
       Locomotion:
@@ -148,41 +116,28 @@ Creatures:
         LadderSpeed: 0
       LayEggBehavior:
         LayFrequency: 0.0025
+      RunAwayBehavior: _
+      LookAroundBehavior: _
+      WalkAroundBehavior: _
+      AutoJump: _
 
   # 陆地动物模板
   LandAnimal:
-    Folder: Entities/Creatures/Abstract
     Inherit: AICreature
-    Mounts:
-      - StareBehavior
-      - MoveAwayBehavior
-      - Locomotion: _
-      - AutoJump
-      - LookAroundBehavior
-      - RunAwayBehavior
     Components:
+      StareBehavior: _
+      MoveAwayBehavior: _
       Locomotion:
         SwimSpeed: 0
+      AutoJump: _
+      LookAroundBehavior: _
+      RunAwayBehavior: _
 
   # 鳐鱼
   Ray:
-    Folder: Entities/Creatures/Abstract
     Inherit: Fish
-    Mounts:
-      - SwimAroundBehavior
-      - Miner
-      - FishModel: _
-      - DigInMudBehavior
-      - Loot: _
-      - Locomotion: _
-      - Creature: _
-      - Body: _
-      - Health: _
-    Loot:
-      - Block: raw_fish
-    LootOnFire:
-      - Block: cooked_fish
     Components:
+      SwimAroundBehavior: _
       Miner:
         AttackPower: 1
       FishModel:
@@ -203,20 +158,14 @@ Creatures:
         Mass: 20
       Health:
         AttackResilience: 15
+    Loot:
+      - Block: raw_fish
+    LootOnFire:
+      - Block: cooked_fish
 
   # 鲨鱼
   Shark:
-    Folder: Entities/Creatures/Abstract
     Inherit: Fish
-    Mounts:
-      - Creature: _
-      - EatPickableBehavior: _
-      - ChaseBehavior
-      - SwimAroundBehavior
-      - Body: _
-    FoodFactors:
-      Fish: 1
-      Meat: 1
     Components:
       Creature:
         KillVerbs: 'dismembered'
@@ -227,5 +176,9 @@ Creatures:
         DayChaseRange: 8
         ChaseNonPlayerProbability: 1
         AutoChaseMask: LandPredator, LandOther, Bird
+      SwimAroundBehavior: _
       Body:
         Density: 0.99
+    FoodFactors:
+      Fish: 1
+      Meat: 1

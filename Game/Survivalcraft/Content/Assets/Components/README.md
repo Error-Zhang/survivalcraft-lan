@@ -19,21 +19,19 @@
 ## 模板示例
 
 ```yaml
-Components:                                # 组件模板映射
-  Body:                                     # 组件模板名称
-    Folder: Components/Gameplay             # 运行时目录，省略时位于根目录
-    Inherit: Frame                           # 父组件模板名，省略时无父模板
-    Description: "[DescriptionAttribute:228]" # 可选的本地化说明
-    Parameters:                             # 组件构造用的类名和共享参数
-      Class: Game.ComponentBody              # C# 组件类
-      Mass: !float 10                        # 质量
-      BoxSize: !Vector3 [1, 1, 1]             # 碰撞盒长、宽、高，按 X、Y、Z 顺序
-      CanCrouch: false                       # 是否允许蹲下
+Components:                         # 组件模板映射
+  Body:                             # 组件模板名称
+    Inherit: Frame                  # 父模板名，省略时继承 Component
+    Class: Game.ComponentBody       # C# 组件类
+    Mass: 10.0                      # 质量
+    BoxSize: [1, 1, 1]              # 碰撞盒尺寸，按 X、Y、Z 顺序
+    CanCrouch: false                # 是否允许蹲下
 ```
 
 ## 常用参数参考
 
-以下列表保留常用参数的名称与含义。填写时将字段放入模板的 `Parameters`。
+以下列表保留常用参数的名称与含义。填写时将参数直接写在模板名下。
+
 ### `010-Base.yml`
 
 ```text

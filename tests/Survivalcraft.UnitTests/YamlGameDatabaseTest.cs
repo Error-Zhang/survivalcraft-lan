@@ -47,6 +47,57 @@ public class YamlGameDatabaseTest {
     }
 
     [Fact]
+    public void ComponentOverridesReuseInheritedMembersAndCanSelectAnotherTemplate() {
+        const string entities = """
+            Creatures:
+              Variant:
+                Inherit: Base
+                Components:
+                  Body:
+                    Mass: 350
+                  Feed:
+                    Use: ManualFeed
+                    Enabled: false
+              Base:
+                Components:
+                  Body: _
+                  Feed: AutoFeed
+            """;
+        object loader = Activator.CreateInstance(LoaderType, "");
+        AddFile.Invoke(loader, ["components.yml", """
+            Components:
+              Component: {}
+              Body:
+                Mass: 10.0
+              AutoFeed:
+                Enabled: true
+              ManualFeed:
+                Enabled: true
+            """, "Components"]);
+        AddFile.Invoke(loader, ["entities.yml", entities, "Creatures"]);
+
+        XElement node = (XElement)Build.Invoke(loader, null);
+        XElement variantNode = node.Descendants("EntityTemplate").Single(template => (string)template.Attribute("Name") == "Variant");
+        Assert.Equal("Feed", (string)Assert.Single(variantNode.Elements("MemberComponentTemplate")).Attribute("Name"));
+        try {
+            EntityResourceManager.Load(entities, "entities.yml");
+            GameDatabase database = new(XmlDatabaseSerializer.LoadDatabase(node)) {
+                ApplyEntityTemplateDefaults = EntityResourceManager.ApplyOverrides
+            };
+            DatabaseObject variant = database.Database.FindDatabaseObject("Variant", database.EntityTemplateType, true);
+            ValuesDictionary values = database.CreateEntityTemplateValues(variant);
+            Assert.Equal(350f, values.GetValue<ValuesDictionary>("Body").GetValue<float>("Mass"));
+            ValuesDictionary feed = values.GetValue<ValuesDictionary>("Feed");
+            Assert.Equal("ManualFeed", feed.DatabaseObject.ExplicitInheritanceParent.Name);
+            Assert.False(feed.GetValue<bool>("Enabled"));
+            Assert.False(feed.ContainsKey("Use"));
+        }
+        finally {
+            EntityResourceManager.BeginLoad("");
+        }
+    }
+
+    [Fact]
     public void LegacyXdbCanPatchParameterFromYaml() {
         XElement database = BuildBuiltInDatabase();
         using MemoryStream patch = new(System.Text.Encoding.UTF8.GetBytes("""
@@ -69,11 +120,11 @@ public class YamlGameDatabaseTest {
         AddFile.Invoke(loader, ["sample.yml", """
             Creatures:
               Sample:
-                Mounts:
-                  - MissingComponent
+                Components:
+                  MissingComponent: _
             """, "Creatures"]);
         TargetInvocationException error = Assert.Throws<TargetInvocationException>(() => Build.Invoke(loader, null));
-        Assert.Contains("sample.yml/Sample/Mounts/1", Assert.IsType<InvalidDataException>(error.InnerException).Message);
+        Assert.Contains("sample.yml/Sample/Components/MissingComponent", Assert.IsType<InvalidDataException>(error.InnerException).Message);
         Assert.Contains("MissingComponent", error.InnerException.Message);
     }
 

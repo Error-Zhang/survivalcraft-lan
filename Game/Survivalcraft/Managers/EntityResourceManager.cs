@@ -158,6 +158,9 @@ namespace Game {
             }
             foreach ((YamlNode componentNameNode, YamlNode componentNode) in components.Children) {
                 string componentName = Scalar(componentNameNode, m_overrideSource);
+                if (componentNode is YamlScalarNode) {
+                    continue;
+                }
                 if (componentNode is not YamlMappingNode componentFields) {
                     throw new InvalidDataException(
                         $"Entity '{entityName}' component '{componentName}' in '{m_overrideSource}' must contain a mapping."
@@ -174,7 +177,7 @@ namespace Game {
                     && componentValues.DatabaseObject?.ExplicitInheritanceParent != null) {
                     continue;
                 }
-                ApplyMapping(componentValues, componentFields, $"{entityName}.{componentName}");
+                ApplyMapping(componentValues, componentFields, $"{entityName}.{componentName}", skipTemplateReference: true);
             }
         }
 
@@ -324,9 +327,12 @@ namespace Game {
         private static bool TryGet(YamlMappingNode mapping, string name, out YamlNode value) =>
             mapping.Children.TryGetValue(new YamlScalarNode(name), out value);
 
-        private static void ApplyMapping(ValuesDictionary values, YamlMappingNode mapping, string path) {
+        private static void ApplyMapping(ValuesDictionary values, YamlMappingNode mapping, string path, bool skipTemplateReference = false) {
             foreach ((YamlNode keyNode, YamlNode valueNode) in mapping.Children) {
                 string key = Scalar(keyNode, m_overrideSource);
+                if (skipTemplateReference && key == "Use") {
+                    continue;
+                }
                 if (valueNode is YamlMappingNode nestedMapping) {
                     ValuesDictionary nestedValues = values.GetValue<ValuesDictionary>(key, null);
                     if (nestedValues == null) {

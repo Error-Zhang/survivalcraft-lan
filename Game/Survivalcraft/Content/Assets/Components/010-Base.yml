@@ -1,8 +1,6 @@
 Components:
   # 组件基类
   Component:
-    Folder: Abstract
-    Parameters:
-      LoadOrder: 0
-      IsOptional: false
-      Class: ""
+    LoadOrder: 0
+    IsOptional: false
+    Class: ""

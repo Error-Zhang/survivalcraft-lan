@@ -1,250 +1,185 @@
 Components:
   # 使生物服从骑乘者命令的行为
   SteedBehavior:
-    Folder: Components/AI
     Inherit: Behavior
-    Parameters:
-      Class: Game.ComponentSteedBehavior
+    Class: Game.ComponentSteedBehavior
 
   # 甩掉不想要的骑乘者的行为
   DumpRiderBehavior:
-    Folder: Components/AI
     Inherit: Behavior
-    Parameters:
-      Class: Game.ComponentDumpRiderBehavior
+    Class: Game.ComponentDumpRiderBehavior
 
   # 使生物因噪音而与其他动物一起奔跑的行为
   CattleDriveBehavior:
-    Folder: Components/AI
     Inherit: Behavior
-    Parameters:
-      Class: Game.ComponentCattleDriveBehavior
+    Class: Game.ComponentCattleDriveBehavior
 
   # 使鸟类四处随机飞行的行为
   FlyAroundBehavior:
-    Folder: Components/AI
     Inherit: Behavior
-    Parameters:
-      Class: Game.ComponentFlyAroundBehavior
+    Class: Game.ComponentFlyAroundBehavior
 
   # 寻路到目的地并使用 Pilot 到达该处
   Pathfinding:
-    Folder: Components/AI
-    Inherit: Component
-    Parameters:
-      Class: Game.ComponentPathfinding
+    Class: Game.ComponentPathfinding
 
   # 游泳逃离
   SwimAwayBehavior:
-    Folder: Components/AI
     Inherit: Behavior
-    Parameters:
-      Class: Game.ComponentSwimAwayBehavior
-      LowHealthToEscape: !float 0.33
+    Class: Game.ComponentSwimAwayBehavior
+    LowHealthToEscape: 0.33
 
   # 追击
   ChaseBehavior:
-    Folder: Components/AI
     Inherit: Behavior
-    Parameters:
-      Class: Game.ComponentChaseBehavior
-      ChaseWhenAttackedProbability: !float 1
-      NightChaseTime: !float 10
-      DayChaseRange: !float 1.5
-      ChaseOnTouchProbability: !float 1
-      DayChaseTime: !float 10
-      NightChaseRange: !float 1.5
-      AutoChaseMask: !Game.CreatureCategory 'LandOther, Bird'
-      ChaseNonPlayerProbability: !float 0
+    Class: Game.ComponentChaseBehavior
+    ChaseWhenAttackedProbability: 1.0
+    NightChaseTime: 10.0
+    DayChaseRange: 1.5
+    ChaseOnTouchProbability: 1.0
+    DayChaseTime: 10.0
+    NightChaseRange: 1.5
+    AutoChaseMask: !Game.CreatureCategory 'LandOther, Bird'
+    ChaseNonPlayerProbability: 0.0
 
   # 避开玩家
   AvoidPlayerBehavior:
-    Folder: Components/AI
     Inherit: Behavior
-    Parameters:
-      DayRange: !float 16
-      Class: Game.ComponentAvoidPlayerBehavior
-      NightRange: !float 8
+    DayRange: 16.0
+    Class: Game.ComponentAvoidPlayerBehavior
+    NightRange: 8.0
 
   # 随机觅食
   RandomFeedBehavior:
-    Folder: Components/AI
     Inherit: Behavior
-    Parameters:
-      Class: Game.ComponentRandomFeedBehavior
-      AutoFeed: true
+    Class: Game.ComponentRandomFeedBehavior
+    AutoFeed: true
 
   # 使鱼四处跳出水面的行为
   FishOutOfWaterBehavior:
-    Folder: Components/AI
     Inherit: Behavior
-    Parameters:
-      Class: Game.ComponentFishOutOfWaterBehavior
+    Class: Game.ComponentFishOutOfWaterBehavior
 
   # 搜寻玩家
   FindPlayerBehavior:
-    Folder: Components/AI
     Inherit: Behavior
-    Parameters:
-      DayRange: !float 0
-      Class: Game.ComponentFindPlayerBehavior
-      MinRange: !float 8
-      NightRange: !float 64
+    DayRange: 0.0
+    Class: Game.ComponentFindPlayerBehavior
+    MinRange: 8.0
+    NightRange: 64.0
 
   # 根据重要性值选择活动行为
   BehaviorSelector:
-    Folder: Components/AI
-    Inherit: Component
-    Parameters:
-      Class: Game.ComponentBehaviorSelector
+    Class: Game.ComponentBehaviorSelector
 
   # 使鱼四处随机游动的行为
   SwimAroundBehavior:
-    Folder: Components/AI
     Inherit: Behavior
-    Parameters:
-      Class: Game.ComponentSwimAroundBehavior
+    Class: Game.ComponentSwimAroundBehavior
 
   # 获取目标位置并控制生物到达该位置
   Pilot:
-    Folder: Components/AI
-    Inherit: Component
-    Parameters:
-      Class: Game.ComponentPilot
+    Class: Game.ComponentPilot
 
   # 使鸟飞往安全地方的行为
   FlyAwayBehavior:
-    Folder: Components/AI
     Inherit: Behavior
-    Parameters:
-      Class: Game.ComponentFlyAwayBehavior
+    Class: Game.ComponentFlyAwayBehavior
 
   # 所有行为的基础组件
-  Behavior:
-    Folder: Components/AI
-    Inherit: Component
+  Behavior: {}
 
   # 避火
   AvoidFireBehavior:
-    Folder: Components/AI
     Inherit: Behavior
-    Parameters:
-      Class: Game.ComponentAvoidFireBehavior
-      DayRange: !float 0
-      NightRange: !float 20
+    Class: Game.ComponentAvoidFireBehavior
+    DayRange: 0.0
+    NightRange: 20.0
 
   # 响应召唤
   SummonBehavior:
-    Folder: Components/AI
     Inherit: Behavior
-    Parameters:
-      Class: Game.ComponentSummonBehavior
-      IsEnabled: false
+    Class: Game.ComponentSummonBehavior
+    IsEnabled: false
 
   # 产蛋
   LayEggBehavior:
-    Folder: Components/AI
     Inherit: Behavior
-    Parameters:
-      LayFrequency: !float 0.004
-      Class: Game.ComponentLayEggBehavior
+    LayFrequency: 0.004
+    Class: Game.ComponentLayEggBehavior
 
   # 使生物四处随机走动的行为
   WalkAroundBehavior:
-    Folder: Components/AI
     Inherit: Behavior
-    Parameters:
-      Class: Game.ComponentWalkAroundBehavior
+    Class: Game.ComponentWalkAroundBehavior
 
   # 逃跑
   RunAwayBehavior:
-    Folder: Components/AI
     Inherit: Behavior
-    Parameters:
-      Class: Game.ComponentRunAwayBehavior
-      LowHealthToEscape: !float 0.33
+    Class: Game.ComponentRunAwayBehavior
+    LowHealthToEscape: 0.33
 
   # 钻沙泥
   DigInMudBehavior:
-    Folder: Components/AI
     Inherit: Behavior
-    Parameters:
-      DigInBlockName: ''
-      MaxDigInDepth: !float 0
-      Class: Game.ComponentDigInMudBehavior
+    DigInBlockName: ''
+    MaxDigInDepth: 0.0
+    Class: Game.ComponentDigInMudBehavior
 
   # 坐骑抗拒
   StubbornSteedBehavior:
-    Folder: Components/AI
     Inherit: Behavior
-    Parameters:
-      StubbornProbability: !float 0.005
-      Class: Game.ComponentStubbornSteedBehavior
-      StubbornEndTime: !double 0
+    StubbornProbability: 0.005
+    Class: Game.ComponentStubbornSteedBehavior
+    StubbornEndTime: !double 0
 
   # 嚎叫
   HowlBehavior:
-    Folder: Components/AI
     Inherit: Behavior
-    Parameters:
-      HowlSoundName: ''
-      Class: Game.ComponentHowlBehavior
+    HowlSoundName: ''
+    Class: Game.ComponentHowlBehavior
 
   # 结群
   HerdBehavior:
-    Folder: Components/AI
     Inherit: Behavior
-    Parameters:
-      AutoNearbyCreaturesHelp: false
-      HerdName: KaalusGlitch
-      Class: Game.ComponentHerdBehavior
-      HerdingRange: !float 32
+    AutoNearbyCreaturesHelp: false
+    HerdName: KaalusGlitch
+    Class: Game.ComponentHerdBehavior
+    HerdingRange: 32.0
 
   # 使鸟啄食并随机移动小段距离的行为
   RandomPeckBehavior:
-    Folder: Components/AI
     Inherit: Behavior
-    Parameters:
-      Class: Game.ComponentRandomPeckBehavior
+    Class: Game.ComponentRandomPeckBehavior
 
   # 注视
   StareBehavior:
-    Folder: Components/AI
     Inherit: Behavior
-    Parameters:
-      StareRange: !float 12
-      Class: Game.ComponentStareBehavior
+    StareRange: 12.0
+    Class: Game.ComponentStareBehavior
 
   # 使鱼浮出水面呼吸的行为
   CetaceanBreatheBehavior:
-    Folder: Components/AI
     Inherit: Behavior
-    Parameters:
-      Class: Game.ComponentCetaceanBreatheBehavior
+    Class: Game.ComponentCetaceanBreatheBehavior
 
   # 使生物远离玩家的行为
   MoveAwayBehavior:
-    Folder: Components/AI
     Inherit: Behavior
-    Parameters:
-      Class: Game.ComponentMoveAwayBehavior
+    Class: Game.ComponentMoveAwayBehavior
 
   # 拾食
   EatPickableBehavior:
-    Folder: Components/AI
     Inherit: Behavior
-    Parameters:
-      FoodFactors:
-        Fruit: !float 0
-        Fish: !float 0
-        Meat: !float 0
-        Bread: !float 0
-        Grass: !float 0
-      Class: Game.ComponentEatPickableBehavior
+    FoodFactors:
+      Fruit: 0.0
+      Fish: 0.0
+      Meat: 0.0
+      Bread: 0.0
+      Grass: 0.0
+    Class: Game.ComponentEatPickableBehavior
 
   # 使生物随机四处张望的行为
   LookAroundBehavior:
-    Folder: Components/AI
     Inherit: Behavior
-    Parameters:
-      Class: Game.ComponentLookAroundBehavior
+    Class: Game.ComponentLookAroundBehavior

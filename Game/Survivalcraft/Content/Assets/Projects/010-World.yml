@@ -2,14 +2,10 @@ Projects:
 
   # 游戏项目
   GameProject:
-    Folder: Projects
     Inherit: Project
-    Subsystems:
-      - TimeOfDay: _
 
   # 项目基类
   Project:
-    Folder: Abstract
     Subsystems:
       - BlocksManager
       - UsedMods

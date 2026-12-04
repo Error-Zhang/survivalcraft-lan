@@ -1,166 +1,123 @@
 Components:
   # 人形模型
   HumanModel:
-    Folder: Components/Rendering
     Inherit: CreatureModel
-    Parameters:
-      WalkAnimationSpeed: !float 1
-      WalkLegsAngle: !float 0.5
-      WalkBobHeight: !float 0.05
-      Class: Game.ComponentHumanModel
-      AnimationConfigPath: Animations/Human
-      BaseInhandItemOffset: !Vector3 [0.05, 0.05, -0.56]
-      BaseInhandItemRotation: !Vector3 [0, 0, 0]
+    WalkAnimationSpeed: 1.0
+    WalkLegsAngle: 0.5
+    WalkBobHeight: 0.05
+    Class: Game.ComponentHumanModel
+    AnimationConfigPath: Animations/Human
+    BaseInhandItemOffset: [0.05, 0.05, -0.56]
+    BaseInhandItemRotation: [0, 0, 0]
 
   # 鸟类模型
   BirdModel:
-    Folder: Components/Rendering
     Inherit: CreatureModel
-    Parameters:
-      BoundingSphereRadius: !float 1
-      Class: Game.ComponentBirdModel
-      WalkAnimationSpeed: !float 1
-      FlyAnimationSpeed: !float 1
-      PeckAnimationSpeed: !float 2
-      WalkBobHeight: !float 0
-      AnimationConfigPath: Animations/Bird
+    BoundingSphereRadius: 1.0
+    Class: Game.ComponentBirdModel
+    WalkAnimationSpeed: 1.0
+    FlyAnimationSpeed: 1.0
+    PeckAnimationSpeed: 2.0
+    WalkBobHeight: 0.0
+    AnimationConfigPath: Animations/Bird
 
   # 鱼类模型
   FishModel:
-    Folder: Components/Rendering
     Inherit: CreatureModel
-    Parameters:
-      HasVerticalTail: false
-      Class: Game.ComponentFishModel
-      SwimAnimationSpeed: !float 1
-      BoundingSphereRadius: !float 1
-      AnimationConfigPath: Animations/Fish
+    HasVerticalTail: false
+    Class: Game.ComponentFishModel
+    SwimAnimationSpeed: 1.0
+    BoundingSphereRadius: 1.0
+    AnimationConfigPath: Animations/Fish
 
   # 当玩家指向方块时将其高亮
   BlockHighlight:
-    Folder: Components/Rendering
-    Inherit: Component
-    Parameters:
-      Class: Game.ComponentBlockHighlight
+    Class: Game.ComponentBlockHighlight
 
   # 第一人称模型
   FirstPersonModel:
-    Folder: Components/Rendering
-    Inherit: Component
-    Parameters:
-      HandModelName: ''
-      Class: Game.ComponentFirstPersonModel
+    HandModelName: ''
+    Class: Game.ComponentFirstPersonModel
 
   # 绘制准星
   AimingSights:
-    Folder: Components/Rendering
-    Inherit: Component
-    Parameters:
-      Class: Game.ComponentAimingSights
+    Class: Game.ComponentAimingSights
 
   # 生物模型
   CreatureModel:
-    Folder: Components/Rendering
     Inherit: Model
-    Parameters:
-      Class: ""
-      CastsShadow: true
+    Class: ""
+    CastsShadow: true
 
   # 四足模型
   FourLeggedModel:
-    Folder: Components/Rendering
     Inherit: CreatureModel
-    Parameters:
-      CanterLegsAngleFactor: !float 1.5
-      CanCanter: true
-      UseCanterSound: true
-      WalkFrontLegsAngle: !float 0.55
-      WalkHindLegsAngle: !float 0.4
-      WalkBobHeight: !float 0.025
-      WalkAnimationSpeed: !float 1
-      CanTrot: false
-      MoveLegWhenFeeding: false
-      Class: Game.ComponentFourLeggedModel
-      AnimationConfigPath: Animations/FourLegged
+    CanterLegsAngleFactor: 1.5
+    CanCanter: true
+    UseCanterSound: true
+    WalkFrontLegsAngle: 0.55
+    WalkHindLegsAngle: 0.4
+    WalkBobHeight: 0.025
+    WalkAnimationSpeed: 1.0
+    CanTrot: false
+    MoveLegWhenFeeding: false
+    Class: Game.ComponentFourLeggedModel
+    AnimationConfigPath: Animations/FourLegged
 
   # 模型基础
   Model:
-    Folder: Components/Rendering
-    Inherit: Component
-    Parameters:
-      PrepareOrder: 0
-      BoundingSphereRadius: !float 2
-      ModelScale: !float 1
-      Transparent: !float 1
-      Class: Game.ComponentModel
-      ModelName: ''
-      CastsShadow: false
-      TextureOverride: ''
-      AnimationConfigPath: ''
-      DisableAnimation: false
-      DisableDrawing: false
-      VisibleInFppCamera: false
+    PrepareOrder: 0
+    BoundingSphereRadius: 2.0
+    ModelScale: 1.0
+    Transparent: 1.0
+    Class: Game.ComponentModel
+    ModelName: ''
+    CastsShadow: false
+    TextureOverride: ''
+    AnimationConfigPath: ''
+    DisableAnimation: false
+    DisableDrawing: false
+    VisibleInFppCamera: false
 
   # Miner 挖掘时绘制裂缝
   DiggingCracks:
-    Folder: Components/Rendering
-    Inherit: Component
-    Parameters:
-      Class: Game.ComponentDiggingCracks
+    Class: Game.ComponentDiggingCracks
 
   # 渲染屏幕覆盖层
   ScreenOverlays:
-    Folder: Components/Rendering
-    Inherit: Component
-    Parameters:
-      Class: Game.ComponentScreenOverlays
+    Class: Game.ComponentScreenOverlays
 
   # 发光眼睛
   GlowingEyes:
-    Folder: Components/Rendering
-    Inherit: Component
-    Parameters:
-      GlowingEyesOffset: !Vector3 [0, 0, 0]
-      GlowingEyesColor: !Color [0, 0, 0, 0]
-      Class: Game.ComponentGlowingEyes
+    GlowingEyesOffset: [0, 0, 0]
+    GlowingEyesColor: !Color [0, 0, 0, 0]
+    Class: Game.ComponentGlowingEyes
 
   # 外层衣物模型
   OuterClothingModel:
-    Folder: Components/Rendering
     Inherit: Model
-    Parameters:
-      PrepareOrder: 1
-      Class: Game.ComponentOuterClothingModel
+    PrepareOrder: 1
+    Class: Game.ComponentOuterClothingModel
 
   # 从附加框架获取根骨骼变换的模型
   SimpleModel:
-    Folder: Components/Rendering
     Inherit: Model
-    Parameters:
-      Class: Game.ComponentSimpleModel
+    Class: Game.ComponentSimpleModel
 
   # 不会飞行的鸟类模型
   FlightlessBirdModel:
-    Folder: Components/Rendering
     Inherit: CreatureModel
-    Parameters:
-      WalkLegsAngle: !float 0.55
-      WalkAnimationSpeed: !float 1
-      WalkBobHeight: !float 0.025
-      Class: Game.ComponentFlightlessBirdModel
-      AnimationConfigPath: Animations/FlightlessBird
+    WalkLegsAngle: 0.55
+    WalkAnimationSpeed: 1.0
+    WalkBobHeight: 0.025
+    Class: Game.ComponentFlightlessBirdModel
+    AnimationConfigPath: Animations/FlightlessBird
 
   # VR 手部模型
   VrHandsModel:
-    Folder: Components/Rendering
-    Inherit: Component
-    Parameters:
-      VrHandModelName: ''
-      Class: Game.ComponentVrHandsModel
+    VrHandModelName: ''
+    Class: Game.ComponentVrHandsModel
 
   # 无作用，仅用于替换一个组件为空组件
   NoEffect:
-    Folder: Components/Rendering
-    Inherit: Component
-    Parameters:
-      Class: Game.ComponentNoEffect
+    Class: Game.ComponentNoEffect

@@ -1,49 +1,37 @@
 Subsystems:
   # 玩家
   Players:
-    Folder: Subsystems/Gameplay
-    Inherit: Subsystem
-    Parameters:
-      Players: {}
-      Class: Game.SubsystemPlayers
-      NextPlayerIndex: 1
-      GlobalSpawnPosition: !Vector3 [0, 0, 0]
-      Dependencies: "GameInfo, Terrain"
+    Players: {}
+    Class: Game.SubsystemPlayers
+    NextPlayerIndex: 1
+    GlobalSpawnPosition: [0, 0, 0]
+    Dependencies: "GameInfo, Terrain"
 
   # 天气
   Weather:
-    Folder: Subsystems/Gameplay
-    Inherit: Subsystem
-    Parameters:
-      LightningIntensity: !float 0
-      WeatherStartTime: !double 0
-      WeatherEndTime: !double 0
-      Class: Game.SubsystemWeather
-      FogStartTime: !double 0
-      FogEndTime: !double 0
+    LightningIntensity: 0.0
+    WeatherStartTime: !double 0
+    WeatherEndTime: !double 0
+    Class: Game.SubsystemWeather
+    FogStartTime: !double 0
+    FogEndTime: !double 0
 
   # 昼夜
   TimeOfDay:
-    Folder: Subsystems/Gameplay
-    Inherit: Subsystem
-    Parameters:
-      Class: Game.SubsystemTimeOfDay
-      TimeOfDayOffset: !double 0
-      Dependencies: Seasons
+    Class: Game.SubsystemTimeOfDay
+    TimeOfDayOffset: !double 0
+    Dependencies: Seasons
 
   # 世界信息
   GameInfo:
-    Folder: Subsystems/Gameplay
-    Inherit: Subsystem
-    Parameters:
-      TerrainGenerationMode: !Game.TerrainGenerationMode Continent
-      EnvironmentBehaviorMode: !Game.EnvironmentBehaviorMode Living
-      TimeOfDayMode: !Game.TimeOfDayMode Changing
-      Class: Game.SubsystemGameInfo
-      TerrainLevel: 64
-      TotalElapsedGameTime: !double 0
-      WorldSeed: 0
-      GameMode: !Game.GameMode Challenging
-      AreWeatherEffectsEnabled: true
-      WorldName: ''
-      WorldSeedString: ''
+    TerrainGenerationMode: !Game.TerrainGenerationMode Continent
+    EnvironmentBehaviorMode: !Game.EnvironmentBehaviorMode Living
+    TimeOfDayMode: !Game.TimeOfDayMode Changing
+    Class: Game.SubsystemGameInfo
+    TerrainLevel: 64
+    TotalElapsedGameTime: !double 0
+    WorldSeed: 0
+    GameMode: !Game.GameMode Challenging
+    AreWeatherEffectsEnabled: true
+    WorldName: ''
+    WorldSeedString: ''

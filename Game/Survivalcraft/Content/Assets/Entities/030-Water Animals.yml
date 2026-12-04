@@ -1,28 +1,9 @@
 Creatures:
   # 梭子鱼
   Barracuda:
-    Folder: Entities/Creatures/Animals
     Inherit: Fish
-    Mounts:
-      - SwimAroundBehavior
-      - Miner
-      - EatPickableBehavior: _
-      - FishModel: _
-      - ChaseBehavior
-      - Health: _
-      - Creature: _
-      - Loot: _
-      - Locomotion: _
-      - StareBehavior
-      - Body: _
-    Loot:
-      - Block: raw_fish
-    LootOnFire:
-      - Block: cooked_fish
-    FoodFactors:
-      Fish: 1
-      Meat: 1
     Components:
+      SwimAroundBehavior: _
       Miner:
         AttackPower: 1.5
       FishModel:
@@ -43,29 +24,21 @@ Creatures:
         KillVerbs: 'bitten'
       Locomotion:
         SwimSpeed: 4.5
+      StareBehavior: _
       Body:
         Mass: 50
         BoxSize: [0.8, 0.3, 0.8]
-
-  # 淡水鲈鱼
-  Bass_Freshwater:
-    Folder: Entities/Creatures/Animals
-    Inherit: Fish
-    Mounts:
-      - Locomotion: _
-      - Health: _
-      - Body: _
-      - EatPickableBehavior: _
-      - Creature: _
-      - Miner
-      - FishModel: _
-      - SwimAroundBehavior
-      - StareBehavior
-      - Loot: _
     Loot:
       - Block: raw_fish
     LootOnFire:
       - Block: cooked_fish
+    FoodFactors:
+      Fish: 1
+      Meat: 1
+
+  # 淡水鲈鱼
+  Bass_Freshwater:
+    Inherit: Fish
     Components:
       Locomotion:
         SwimSpeed: 3.5
@@ -84,26 +57,16 @@ Creatures:
         SwimAnimationSpeed: 1.5
         ModelName: 'Models/Bass'
         TextureOverride: 'Textures/Creatures/Bass_Freshwater'
-
-  # 海水鲈鱼
-  Bass_Sea:
-    Folder: Entities/Creatures/Animals
-    Inherit: Fish
-    Mounts:
-      - Miner
-      - Locomotion: _
-      - Creature: _
-      - FishModel: _
-      - Loot: _
-      - StareBehavior
-      - Body: _
-      - SwimAroundBehavior
-      - Health: _
-      - EatPickableBehavior: _
+      SwimAroundBehavior: _
+      StareBehavior: _
     Loot:
       - Block: raw_fish
     LootOnFire:
       - Block: cooked_fish
+
+  # 海水鲈鱼
+  Bass_Sea:
+    Inherit: Fish
     Components:
       Miner:
         AttackPower: 1
@@ -117,39 +80,21 @@ Creatures:
         TextureOverride: 'Textures/Creatures/Bass_Sea'
         SwimAnimationSpeed: 1.5
         ModelName: 'Models/Bass'
+      StareBehavior: _
       Body:
         Mass: 40
         BoxSize: [0.6, 0.3, 0.6]
+      SwimAroundBehavior: _
       Health:
         AttackResilience: 20
+    Loot:
+      - Block: raw_fish
+    LootOnFire:
+      - Block: cooked_fish
 
   # 白鲸
   Beluga:
-    Folder: Entities/Creatures/Animals
     Inherit: Cetacean
-    Mounts:
-      - HerdBehavior
-      - Miner
-      - Locomotion: _
-      - EatPickableBehavior: _
-      - FishModel: _
-      - Body: _
-      - SwimAroundBehavior
-      - Creature: _
-      - ChaseBehavior
-      - Health: _
-      - Loot: _
-    Loot:
-      - Block: raw_fish
-        MinCount: 15
-        MaxCount: 20
-    LootOnFire:
-      - Block: cooked_fish
-        MinCount: 15
-        MaxCount: 20
-    FoodFactors:
-      Fish: 1
-      Meat: 1
     Components:
       HerdBehavior:
         AutoNearbyCreaturesHelp: true
@@ -169,6 +114,7 @@ Creatures:
         Mass: 2000
         BoxSize: [3.1, 0.8, 3.1]
         Density: 0.99
+      SwimAroundBehavior: _
       Creature:
         DisplayName: '[DisplayName:12]'
         Category: WaterOther
@@ -180,23 +126,6 @@ Creatures:
         AutoChaseMask: 0
       Health:
         AttackResilience: 240
-
-  # 虎鲸
-  Orca:
-    Folder: Entities/Creatures/Animals
-    Inherit: Cetacean
-    Mounts:
-      - Loot: _
-      - EatPickableBehavior: _
-      - Creature: _
-      - FishModel: _
-      - Body: _
-      - Miner
-      - SwimAroundBehavior
-      - ChaseBehavior
-      - HerdBehavior
-      - Locomotion: _
-      - Health: _
     Loot:
       - Block: raw_fish
         MinCount: 15
@@ -208,6 +137,10 @@ Creatures:
     FoodFactors:
       Fish: 1
       Meat: 1
+
+  # 虎鲸
+  Orca:
+    Inherit: Cetacean
     Components:
       Creature:
         Category: WaterPredator
@@ -224,6 +157,7 @@ Creatures:
         BoxSize: [3.5, 1, 3.5]
       Miner:
         AttackPower: 10
+      SwimAroundBehavior: _
       ChaseBehavior:
         NightChaseTime: 15
         ChaseNonPlayerProbability: 0.25
@@ -239,36 +173,28 @@ Creatures:
         SwimSpeed: 6
       Health:
         AttackResilience: 300
-
-  # 食人鱼
-  Piranha:
-    Folder: Entities/Creatures/Animals
-    Inherit: Fish
-    Mounts:
-      - Creature: _
-      - StareBehavior
-      - Locomotion: _
-      - ChaseBehavior
-      - FishModel: _
-      - SwimAroundBehavior
-      - Health: _
-      - Body: _
-      - Miner
-      - EatPickableBehavior: _
-      - Loot: _
-      - HerdBehavior
     Loot:
-      - Block: rotten_fish
-        Probability: 0.5
+      - Block: raw_fish
+        MinCount: 15
+        MaxCount: 20
+    LootOnFire:
+      - Block: cooked_fish
+        MinCount: 15
+        MaxCount: 20
     FoodFactors:
       Fish: 1
       Meat: 1
+
+  # 食人鱼
+  Piranha:
+    Inherit: Fish
     Components:
       Creature:
         KillVerbs: 'eaten'
         Category: WaterPredator
         DisplayName: '[DisplayName:63]'
         Description: '[Description:27]'
+      StareBehavior: _
       Locomotion:
         SwimSpeed: 3.5
         TurnSpeed: 6
@@ -281,6 +207,7 @@ Creatures:
         ModelName: 'Models/Piranha'
         TextureOverride: 'Textures/Creatures/Piranha'
         SwimAnimationSpeed: 1.6
+      SwimAroundBehavior: _
       Health:
         AttackResilience: 15
       Body:
@@ -291,37 +218,32 @@ Creatures:
       HerdBehavior:
         AutoNearbyCreaturesHelp: true
         HerdName: 'Piranha'
+    Loot:
+      - Block: rotten_fish
+        Probability: 0.5
+    FoodFactors:
+      Fish: 1
+      Meat: 1
 
   # 棕鳐鱼
   Ray_Brown:
-    Folder: Entities/Creatures/Animals
     Inherit: Ray
-    Mounts:
-      - DigInMudBehavior: _
-      - Miner
-      - FishModel: _
-      - StareBehavior
-      - Creature: _
     Components:
       DigInMudBehavior:
         DigInBlockName: 'DirtBlock'
+      Miner: _
       FishModel:
         TextureOverride: 'Textures/Creatures/Ray_Brown'
+      StareBehavior: _
       Creature:
         DisplayName: '[DisplayName:75]'
         Description: '[Description:32]'
 
   # 黄鳐
   Ray_Yellow:
-    Folder: Entities/Creatures/Animals
     Inherit: Ray
-    Mounts:
-      - StareBehavior
-      - FishModel: _
-      - DigInMudBehavior: _
-      - Creature: _
-      - Miner
     Components:
+      StareBehavior: _
       FishModel:
         TextureOverride: 'Textures/Creatures/Ray_Yellow'
       DigInMudBehavior:
@@ -330,23 +252,12 @@ Creatures:
         DisplayName: '[DisplayName:71]'
         Description: '[Description:30]'
       Miner:
+        Use: Miner
         AttackPower: 7
 
   # 牛鲨
   Shark_Bull:
-    Folder: Entities/Creatures/Animals
     Inherit: Shark
-    Mounts:
-      - Health: _
-      - Miner
-      - Loot: _
-      - FishModel: _
-      - Locomotion: _
-      - Body: _
-      - Creature: _
-    Loot:
-      - Block: raw_fish
-        MaxCount: 2
     Components:
       Health:
         AttackResilience: 40
@@ -362,24 +273,13 @@ Creatures:
       Creature:
         Description: '[Description:20]'
         DisplayName: '[DisplayName:45]'
+    Loot:
+      - Block: raw_fish
+        MaxCount: 2
 
   # 大白鲨
   Shark_GreatWhite:
-    Folder: Entities/Creatures/Animals
     Inherit: Shark
-    Mounts:
-      - Loot: _
-      - ChaseBehavior: _
-      - Creature: _
-      - Body: _
-      - Miner
-      - Locomotion: _
-      - FishModel: _
-      - Health: _
-    Loot:
-      - Block: raw_fish
-        MinCount: 8
-        MaxCount: 10
     Components:
       ChaseBehavior:
         NightChaseRange: 20
@@ -402,23 +302,14 @@ Creatures:
         SwimAnimationSpeed: 0.9
       Health:
         AttackResilience: 240
+    Loot:
+      - Block: raw_fish
+        MinCount: 8
+        MaxCount: 10
 
   # 虎鲨
   Shark_Tiger:
-    Folder: Entities/Creatures/Animals
     Inherit: Shark
-    Mounts:
-      - Health: _
-      - Miner
-      - FishModel: _
-      - Body: _
-      - Creature: _
-      - Locomotion: _
-      - Loot: _
-    Loot:
-      - Block: raw_fish
-        MinCount: 4
-        MaxCount: 5
     Components:
       Health:
         AttackResilience: 80
@@ -438,3 +329,7 @@ Creatures:
       Locomotion:
         SwimSpeed: 5
         TurnSpeed: 4
+    Loot:
+      - Block: raw_fish
+        MinCount: 4
+        MaxCount: 5

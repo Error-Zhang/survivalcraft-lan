@@ -11,7 +11,8 @@ namespace Game {
         sealed record Definition(string Source, string Kind, string Name, YamlMappingNode Fields);
         sealed record Reference(XElement Node, string TargetKind, string Target, string Location);
 
-        readonly Dictionary<string, (Guid Id, string Description)> m_legacyIds = new(StringComparer.Ordinal);
+        readonly Dictionary<string, (Guid Id, string Description, string Folder)> m_legacyIds = new(StringComparer.Ordinal);
+        readonly Dictionary<string, List<string>> m_legacyMembers = new(StringComparer.Ordinal);
         readonly Dictionary<(string Kind, string Name), Definition> m_definitions = [];
         readonly Dictionary<string, XElement> m_folders = new(StringComparer.Ordinal);
         readonly Dictionary<(string Kind, string Name), XElement> m_templates = [];
@@ -24,10 +25,19 @@ namespace Game {
                 if (line.Length == 0 || line.StartsWith('#')) {
                     continue;
                 }
-                string[] fields = line.Split('\t', 3);
+                string[] fields = line.Split('\t', 4);
                 if (fields.Length < 2 || !Guid.TryParseExact(fields[1], "D", out Guid id)
-                    || !ids.Add(id) || !m_legacyIds.TryAdd(fields[0], (id, fields.ElementAtOrDefault(2)))) {
+                    || !ids.Add(id) || !m_legacyIds.TryAdd(fields[0], (id, fields.ElementAtOrDefault(2), fields.ElementAtOrDefault(3)))) {
                     throw new InvalidDataException($"Database/LegacyIds.txt: invalid or duplicate identity '{fields[0]}'.");
+                }
+                string[] path = fields[0].Split('/');
+                if (path.Length == 3 && path[0] is "EntityTemplate" or "ProjectTemplate") {
+                    string owner = $"{path[0]}/{path[1]}";
+                    if (!m_legacyMembers.TryGetValue(owner, out List<string> members)) {
+                        members = [];
+                        m_legacyMembers.Add(owner, members);
+                    }
+                    members.Add(path[2]);
                 }
             }
         }
@@ -70,6 +80,11 @@ namespace Game {
             foreach (Definition definition in m_definitions.Values) {
                 AddTemplate(definition);
             }
+            Dictionary<(string, string), HashSet<string>> populated = [];
+            HashSet<(string, string)> pending = [];
+            foreach (Definition definition in m_definitions.Values.Where(item => item.Kind is "EntityTemplate" or "ProjectTemplate")) {
+                AddMembers(definition, populated, pending);
+            }
             foreach (Reference reference in m_references) {
                 if (!m_templates.TryGetValue((reference.TargetKind, reference.Target), out XElement target)) {
                     throw new InvalidDataException($"{reference.Location}: unknown template '{reference.Target}'.");
@@ -85,83 +100,147 @@ namespace Game {
 
         void AddTemplate(Definition definition) {
             (string location, string kind, string name, YamlMappingNode fields) = definition;
-            string memberField = kind switch {
-                "EntityTemplate" => "Mounts",
-                "ProjectTemplate" => "Subsystems",
-                _ => null
-            };
-            foreach (YamlNode key in fields.Children.Keys) {
-                string field = ReadName(key, location);
-                if (field is "Folder" or "Inherit" or "Description" || field == memberField
-                    || (field == "Parameters" && kind != "ProjectTemplate")
-                    || (kind == "EntityTemplate" && field is ("Loot" or "LootOnFire" or "FoodFactors" or "Components"))) {
-                    continue;
-                }
-                throw new InvalidDataException($"{location}: unknown field '{field}'.");
-            }
             string identity = $"{kind}/{name}";
             XElement template = CreateObject(kind, name, identity);
             m_templates.Add((kind, name), template);
-            if (Get(fields, "Description") is YamlNode description) {
-                template.SetAttributeValue("Description", ReadScalar(description, $"{location}/Description"));
+            string parent = ReadParent(definition);
+            if (parent != null) {
+                m_references.Add(new(template, kind, parent, $"{location}/Inherit"));
             }
-            if (Get(fields, "Inherit") is YamlNode inherit) {
-                m_references.Add(new(template, kind, ReadName(inherit, $"{location}/Inherit"), $"{location}/Inherit"));
+            switch (kind) {
+                case "ComponentTemplate":
+                case "SubsystemTemplate":
+                    AddParameters(template, fields.Children.Where(entry => ReadName(entry.Key, location) != "Inherit"), identity, location);
+                    break;
+                case "ProjectTemplate":
+                case "EntityTemplate":
+                    foreach (YamlNode key in fields.Children.Keys) {
+                        string field = ReadName(key, location);
+                        if (field != "Inherit"
+                            && !(kind == "ProjectTemplate" && field == "Subsystems")
+                            && !(kind == "EntityTemplate" && field is ("Loot" or "LootOnFire" or "FoodFactors" or "Components"))) {
+                            throw new InvalidDataException($"{location}: unknown field '{field}'.");
+                        }
+                    }
+                    break;
             }
-            AddParameters(template, Get(fields, "Parameters"), identity, $"{location}/Parameters");
-            if (memberField != null && Get(fields, memberField) is YamlNode members) {
-                string memberKind = kind == "EntityTemplate" ? "ComponentTemplate" : "SubsystemTemplate";
-                AddMounts(template, members, memberKind, identity, $"{location}/{memberField}");
-            }
-            string folder = Get(fields, "Folder") is YamlNode folderNode
-                ? ReadScalar(folderNode, $"{location}/Folder")
-                : "";
-            GetFolder(folder, location).Add(template);
+            GetFolder(GetIdentity(identity).Folder ?? "", location).Add(template);
         }
 
-        void AddMounts(XElement template, YamlNode node, string kind, string identity, string location) {
-            if (node is not YamlSequenceNode members) {
-                throw new InvalidDataException($"{location}: expected a list of template names or mappings.");
+        static string ReadParent(Definition definition) {
+            if (Get(definition.Fields, "Inherit") is YamlNode inherit) {
+                return ReadName(inherit, $"{definition.Source}/Inherit");
             }
-            HashSet<string> names = new(StringComparer.Ordinal);
-            for (int index = 0; index < members.Children.Count; index++) {
-                string itemLocation = $"{location}/{index + 1}";
-                YamlNode entry = members.Children[index];
-                string name;
-                string target;
-                if (entry is YamlMappingNode { Children.Count: 1 } mapping) {
-                    (YamlNode key, YamlNode value) = mapping.Children.Single();
-                    name = ReadName(key, itemLocation);
-                    target = ReadName(value, itemLocation);
-                }
-                else {
-                    name = target = ReadName(entry, itemLocation);
-                }
-                if (!names.Add(name)) {
-                    throw new InvalidDataException($"{itemLocation}: duplicate mount '{name}'.");
-                }
-                XElement member = CreateObject("Member" + kind, name, $"{identity}/{name}");
-                if (target != "_") {
-                    m_references.Add(new(member, kind, target, itemLocation));
-                }
-                template.Add(member);
-            }
+            return definition.Kind switch {
+                "ComponentTemplate" when definition.Name != "Component" => "Component",
+                "SubsystemTemplate" when definition.Name != "Subsystem" => "Subsystem",
+                _ => null
+            };
         }
 
-        void AddParameters(XElement parent, YamlNode node, string identity, string location) {
+        HashSet<string> AddMembers(Definition definition, Dictionary<(string, string), HashSet<string>> populated,
+            HashSet<(string, string)> pending) {
+            (string location, string kind, string name, YamlMappingNode fields) = definition;
+            if (populated.TryGetValue((kind, name), out HashSet<string> effective)) {
+                return effective;
+            }
+            if (!pending.Add((kind, name))) {
+                throw new InvalidDataException($"{location}/Inherit: inheritance cycle.");
+            }
+            HashSet<string> inherited = new(StringComparer.Ordinal);
+            if (ReadParent(definition) is string parent) {
+                if (!m_definitions.TryGetValue((kind, parent), out Definition baseDefinition)) {
+                    throw new InvalidDataException($"{location}/Inherit: unknown template '{parent}'.");
+                }
+                inherited = AddMembers(baseDefinition, populated, pending);
+            }
+            string identity = $"{kind}/{name}";
+            bool entity = kind == "EntityTemplate";
+            string memberKind = entity ? "ComponentTemplate" : "SubsystemTemplate";
+            List<XElement> members = [];
+            HashSet<string> declared = new(StringComparer.Ordinal);
+            IEnumerable<(string Name, string Template)> declarations = entity
+                ? ReadEntityMembers(Get(fields, "Components"), $"{location}/Components")
+                : ReadProjectMembers(Get(fields, "Subsystems"), $"{location}/Subsystems");
+            foreach ((string member, string source) in declarations) {
+                string memberLocation = $"{location}/{(entity ? "Components" : "Subsystems")}/{member}";
+                if (!declared.Add(member)) {
+                    throw new InvalidDataException($"{memberLocation}: duplicate member.");
+                }
+                string target = source ?? (inherited.Contains(member) ? null : member);
+                if (target != null) {
+                    XElement mounted = CreateObject("Member" + memberKind, member, $"{identity}/{member}");
+                    members.Add(mounted);
+                    m_references.Add(new(mounted, memberKind, target, memberLocation));
+                }
+            }
+            // Keep addressable inherited entries from the former database for legacy patches.
+            if (m_legacyMembers.TryGetValue(identity, out List<string> legacy)) {
+                HashSet<string> bound = members.Select(item => (string)item.Attribute("Name")).ToHashSet(StringComparer.Ordinal);
+                for (int index = 0; index < legacy.Count; index++) {
+                    string member = legacy[index];
+                    if (inherited.Contains(member) && !bound.Contains(member)) {
+                        members.Insert(Math.Min(index, members.Count), CreateObject("Member" + memberKind, member, $"{identity}/{member}"));
+                    }
+                }
+            }
+            m_templates[(kind, name)].Add(members);
+            effective = new(inherited, StringComparer.Ordinal);
+            effective.UnionWith(declared);
+            populated.Add((kind, name), effective);
+            pending.Remove((kind, name));
+            return effective;
+        }
+
+        static IEnumerable<(string, string)> ReadEntityMembers(YamlNode node, string location) {
             if (node == null) {
-                return;
+                yield break;
             }
             if (node is not YamlMappingNode fields) {
-                throw new InvalidDataException($"{location}: expected a parameter mapping.");
+                throw new InvalidDataException($"{location}: expected a component mapping.");
             }
-            foreach ((YamlNode key, YamlNode value) in fields.Children) {
+            foreach ((YamlNode key, YamlNode entry) in fields.Children) {
+                string name = ReadName(key, location);
+                string itemLocation = $"{location}/{name}";
+                if (entry is YamlMappingNode parameters) {
+                    YamlNode use = Get(parameters, "Use");
+                    yield return (name, use == null ? null : ReadName(use, $"{itemLocation}/Use"));
+                }
+                else {
+                    string source = ReadName(entry, itemLocation);
+                    yield return (name, source == "_" ? name : source);
+                }
+            }
+        }
+
+        static IEnumerable<(string, string)> ReadProjectMembers(YamlNode node, string location) {
+            if (node == null) {
+                yield break;
+            }
+            if (node is not YamlSequenceNode entries) {
+                throw new InvalidDataException($"{location}: expected a list of subsystem names.");
+            }
+            foreach (YamlNode entry in entries.Children) {
+                if (entry is YamlMappingNode { Children.Count: 1 } mapping) {
+                    (YamlNode key, YamlNode value) = mapping.Children.Single();
+                    string source = ReadName(value, location);
+                    yield return (ReadName(key, location), source == "_" ? null : source);
+                }
+                else {
+                    string name = ReadName(entry, location);
+                    yield return (name, name);
+                }
+            }
+        }
+
+        void AddParameters(XElement parent, IEnumerable<KeyValuePair<YamlNode, YamlNode>> fields, string identity, string location) {
+            foreach ((YamlNode key, YamlNode value) in fields) {
                 string name = ReadName(key, location);
                 string keyPath = $"{identity}/{name}";
                 string fieldLocation = $"{location}/{name}";
-                if (value is YamlMappingNode) {
+                if (value is YamlMappingNode children) {
                     XElement group = CreateObject("ParameterSet", name, keyPath);
-                    AddParameters(group, value, keyPath, fieldLocation);
+                    AddParameters(group, children.Children, keyPath, fieldLocation);
                     parent.Add(group);
                     continue;
                 }
@@ -189,20 +268,20 @@ namespace Game {
         }
 
         XElement CreateObject(string kind, string name, string identity) {
-            (Guid id, string description) = GetIdentity(identity);
+            (Guid id, string description, _) = GetIdentity(identity);
             XElement node = new(kind, new XAttribute("Name", name), new XAttribute("Guid", id));
-            if (description != null) {
+            if (!string.IsNullOrEmpty(description)) {
                 node.SetAttributeValue("Description", description);
             }
             return node;
         }
 
-        (Guid Id, string Description) GetIdentity(string path) {
+        (Guid Id, string Description, string Folder) GetIdentity(string path) {
             if (m_legacyIds.TryGetValue(path, out var legacy)) {
                 return legacy;
             }
             byte[] hash = SHA256.HashData(Encoding.UTF8.GetBytes($"Survivalcraft/database/{path}"));
-            return (new Guid(hash.AsSpan(0, 16)), null);
+            return (new Guid(hash.AsSpan(0, 16)), null, null);
         }
 
         static string ReadParameterType(YamlNode node, string location) {
@@ -213,15 +292,25 @@ namespace Game {
                 }
                 throw new InvalidDataException($"{location}: use a local type tag such as !float.");
             }
-            if (node is not YamlScalarNode { Value: string value } scalar) {
-                throw new InvalidDataException($"{location}: arrays need a type tag such as !Vector3.");
+            if (node is YamlSequenceNode vector) {
+                return vector.Children.Count switch {
+                    2 => "Vector2",
+                    3 => "Vector3",
+                    _ => throw new InvalidDataException($"{location}: specify the array type.")
+                };
             }
+            string value = ReadScalar(node, location);
+            YamlScalarNode scalar = (YamlScalarNode)node;
             if (scalar.Style == ScalarStyle.Plain) {
                 if (value is "true" or "false") {
                     return "bool";
                 }
                 if (int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out _)) {
                     return "int";
+                }
+                if ((value.Contains('.') || value.Contains('e') || value.Contains('E'))
+                    && float.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out _)) {
+                    return "float";
                 }
             }
             return "string";

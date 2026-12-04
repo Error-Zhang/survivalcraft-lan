@@ -1,75 +1,55 @@
 Components:
   # 箱子
   Chest:
-    Folder: Components/Gameplay
     Inherit: InventoryBase
-    Parameters:
-      SlotsCount: 16
-      Class: Game.ComponentChest
+    SlotsCount: 16
+    Class: Game.ComponentChest
 
   # 创造物品栏
   CreativeInventory:
-    Folder: Components/Gameplay
-    Inherit: Component
-    Parameters:
-      ActiveSlotIndex: 0
-      CategoryIndex: 0
-      Class: Game.ComponentCreativeInventory
-      OpenSlotsCount: 26
-      PageIndex: 0
+    ActiveSlotIndex: 0
+    CategoryIndex: 0
+    Class: Game.ComponentCreativeInventory
+    OpenSlotsCount: 26
+    PageIndex: 0
 
   # 物品栏基础
   InventoryBase:
-    Folder: Components/Gameplay
-    Inherit: Component
-    Parameters:
-      Slots: {}
-      SlotsCount: 0
+    Slots: {}
+    SlotsCount: 0
 
   # 衣物
   Clothing:
-    Folder: Components/Gameplay
-    Inherit: Component
-    Parameters:
-      Clothes:
-        Legs: ''
-        Feet: ''
-        Torso: ''
-        Head: ''
-      ShowClothedTexture: true
-      DrawClothedTexture: true
-      Class: Game.ComponentClothing
+    Clothes:
+      Legs: ''
+      Feet: ''
+      Torso: ''
+      Head: ''
+    ShowClothedTexture: true
+    DrawClothedTexture: true
+    Class: Game.ComponentClothing
 
   # 家具物品栏
   FurnitureInventory:
-    Folder: Components/Gameplay
-    Inherit: Component
-    Parameters:
-      FurnitureSet: ''
-      Class: Game.ComponentFurnitureInventory
+    FurnitureSet: ''
+    Class: Game.ComponentFurnitureInventory
 
   # 熔炉
   Furnace:
-    Folder: Components/Gameplay
     Inherit: InventoryBase
-    Parameters:
-      FireTimeRemaining: !float 0
-      HeatLevel: !float 0
-      Class: Game.ComponentFurnace
+    FireTimeRemaining: 0.0
+    HeatLevel: 0.0
+    Class: Game.ComponentFurnace
 
   # 物品栏
   Inventory:
-    Folder: Components/Gameplay
     Inherit: InventoryBase
-    Parameters:
-      Class: Game.ComponentInventory
-      SlotsCount: 26
-      ActiveSlotIndex: 0
+    Class: Game.ComponentInventory
+    SlotsCount: 26
+    ActiveSlotIndex: 0
 
   # 发射器
   Dispenser:
-    Folder: Components/Gameplay
     Inherit: InventoryBase
-    Parameters:
-      SlotsCount: 8
-      Class: Game.ComponentDispenser
+    SlotsCount: 8
+    Class: Game.ComponentDispenser

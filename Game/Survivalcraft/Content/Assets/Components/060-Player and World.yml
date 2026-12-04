@@ -1,118 +1,76 @@
 Components:
   # 方块实体
   BlockEntity:
-    Folder: Components/Gameplay
-    Inherit: Component
-    Parameters:
-      Class: Game.ComponentBlockEntity
-      Coordinates: !Point3 [0, 0, 0]
+    Class: Game.ComponentBlockEntity
+    Coordinates: !Point3 [0, 0, 0]
 
   # 玩家界面
   Gui:
-    Folder: Components/Gameplay
-    Inherit: Component
-    Parameters:
-      GamepadHelpMessageShown: false
-      Class: Game.ComponentGui
-      KeyboardHelpMessageShown: false
+    GamepadHelpMessageShown: false
+    Class: Game.ComponentGui
+    KeyboardHelpMessageShown: false
 
   # 处理创造工具
   CreativeTools:
-    Folder: Components/Gameplay
-    Inherit: Component
-    Parameters:
-      Class: Game.ComponentCreativeTools
+    Class: Game.ComponentCreativeTools
 
   # 睡眠
   Sleep:
-    Folder: Components/Gameplay
-    Inherit: Component
-    Parameters:
-      SleepStartTime: !double 0
-      Class: Game.ComponentSleep
-      AllowManualWakeUp: false
+    SleepStartTime: !double 0
+    Class: Game.ComponentSleep
+    AllowManualWakeUp: false
 
   # 获取玩家输入并用其控制生物
   Boat:
-    Folder: Components/Gameplay
-    Inherit: Component
-    Parameters:
-      Class: Game.ComponentBoat
+    Class: Game.ComponentBoat
 
   # 工作台
   CraftingTable:
-    Folder: Components/Gameplay
     Inherit: InventoryBase
-    Parameters:
-      Class: Game.ComponentCraftingTable
+    Class: Game.ComponentCraftingTable
 
   # 开场
   Intro:
-    Folder: Components/Gameplay
-    Inherit: Component
-    Parameters:
-      PlayIntro: false
-      Class: Game.ComponentIntro
+    PlayIntro: false
+    Class: Game.ComponentIntro
 
   # 玩家
   Player:
-    Folder: Components/Gameplay
     Inherit: Creature
-    Parameters:
-      PlayerIndex: 1
-      KillVerbs: 'murdered,killed'
-      Class: Game.ComponentPlayer
+    PlayerIndex: 1
+    KillVerbs: 'murdered,killed'
+    Class: Game.ComponentPlayer
 
   # 收集玩家输入
   Input:
-    Folder: Components/Gameplay
-    Inherit: Component
-    Parameters:
-      Class: Game.ComponentInput
+    Class: Game.ComponentInput
 
   # 采掘与交互
   Miner:
-    Folder: Components/Gameplay
-    Inherit: Component
-    Parameters:
-      AutoInteractRate: !float 0
-      AttackPower: !float 1
-      HitInterval: !float 0.66
-      Class: Game.ComponentMiner
+    AutoInteractRate: 0.0
+    AttackPower: 1.0
+    HitInterval: 0.66
+    Class: Game.ComponentMiner
 
   # 开场船只
   IntroShip:
-    Folder: Components/Gameplay
-    Inherit: Component
-    Parameters:
-      Heading: !float 0
-      Class: Game.ComponentIntroShip
+    Heading: 0.0
+    Class: Game.ComponentIntroShip
 
   # 名称
   Name:
-    Folder: Components/Gameplay
-    Inherit: Component
-    Parameters:
-      Class: Game.ComponentName
-      Name: ''
+    Class: Game.ComponentName
+    Name: ''
 
   # 处理生物性能系数
   Factors:
-    Folder: Components/Gameplay
-    Inherit: Component
-    Parameters:
-      Class: Game.ComponentFactors
+    Class: Game.ComponentFactors
 
   # 处理生物等级和性能系数
   Level:
-    Folder: Components/Gameplay
-    Inherit: Component
-    Parameters:
-      Class: Game.ComponentLevel
+    Class: Game.ComponentLevel
 
   # 控制玩家拾取掉落物的组件
   PickableGathererPlayer:
-    Folder: Components/Gameplay
     Inherit: InventoryBase
-    Parameters:
-      Class: Game.ComponentPickableGathererPlayer
+    Class: Game.ComponentPickableGathererPlayer
