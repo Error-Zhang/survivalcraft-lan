@@ -1,0 +1,97 @@
+# 牛鲨
+Bull Sharks:
+  Location: Water
+  Conditions:
+    ShoreDistance: { MaxExclusive: -2 }
+  Weight: 0.4
+  Entity: Shark_Bull
+
+# 虎鲨
+Tiger Sharks:
+  Location: Water
+  Conditions:
+    ShoreDistance: { MaxExclusive: -5 }
+  Weight: 0.3
+  Entity: Shark_Tiger
+
+# 大白鲨
+Great White Sharks:
+  Location: Water
+  Conditions:
+    ShoreDistance: { MaxExclusive: -20 }
+  Weight: 0.2
+  Entity: Shark_GreatWhite
+
+# 梭鱼
+Barracudas:
+  Location: Water
+  Conditions:
+    ShoreDistance: { MaxExclusive: -2 }
+  Weight: 0.5
+  Entity: Barracuda
+
+# 海鲈鱼
+Bass_Sea:
+  Location: Water
+  Conditions:
+    ShoreDistance: { MaxExclusive: -2 }
+  Weight: 1
+  Entity: Bass_Sea
+
+# 淡水鲈鱼
+Bass_Freshwater:
+  Location: Water
+  Conditions:
+    ShoreDistance: { MinExclusive: 10 }
+    Temperature: { Min: 4 }
+  Weight: 1
+  Entity: Bass_Freshwater
+  Count: [1, 2]
+
+# 鳐鱼
+Rays:
+  Location: Water
+  Weights:
+    - Conditions:
+        ShoreDistance: { MaxExclusive: 10 }
+      Weight: 0.5
+    - Weight: 1
+  SelectByBottom:
+    StartBlock: water
+    Blocks: { dirt: Ray_Brown, sand: Ray_Yellow }
+    Default: Ray_Brown
+
+# 食人鱼
+Piranhas:
+  Location: Water
+  Conditions:
+    ShoreDistance: { MinExclusive: 10 }
+    Humidity: { Min: 4 }
+    Temperature: { Min: 7 }
+  Weight: 1
+  Entity: Piranha
+  Count: [2, 4]
+
+# 虎鲸
+Orcas:
+  Location: Water
+  Weights:
+    - Conditions:
+        ShoreDistance: { MaxExclusive: -100 }
+      Weight: 0.05
+    - Conditions:
+        ShoreDistance: { MaxExclusive: -20 }
+      Weight: 0.01
+  Entity: Orca
+
+# 白鲸
+Belugas:
+  Location: Water
+  Weights:
+    - Conditions:
+        ShoreDistance: { MaxExclusive: -100 }
+      Weight: 0.05
+    - Conditions:
+        ShoreDistance: { MaxExclusive: -20 }
+      Weight: 0.01
+  Entity: Beluga

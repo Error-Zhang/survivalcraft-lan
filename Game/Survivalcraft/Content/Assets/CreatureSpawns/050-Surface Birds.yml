@@ -1,0 +1,22 @@
+# 鸽子
+Pigeon:
+  RandomSpawn: true
+  Conditions:
+    Temperature: { MinExclusive: 3 }
+    ShoreDistance: { MinExclusive: 30 }
+    AtSurface: true
+    Ground: { Leaves: true, Blocks: [grass, dirt, sand] }
+  Weight: 1.5
+  Entity: Pigeon
+
+# 麻雀
+Sparrow:
+  RandomSpawn: true
+  Conditions:
+    Temperature: { MinExclusive: 3 }
+    ShoreDistance: { MinExclusive: 20 }
+    AtSurface: true
+    Ground: { Leaves: true, Blocks: [grass, dirt, sand] }
+  Weight: 1.5
+  Entity: Sparrow
+  Count: [1, 2]

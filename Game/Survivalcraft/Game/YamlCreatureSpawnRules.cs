@@ -11,6 +11,27 @@ namespace Game {
             public int Ground => Game.Terrain.ExtractContents(Terrain.GetCellValueFast(Point.X, Point.Y - 1, Point.Z));
         }
 
+        public static List<SubsystemCreatureSpawn.CreatureType> Load(SubsystemCreatureSpawn subsystem) {
+            const string directory = "CreatureSpawns";
+            HashSet<string> names = new(StringComparer.Ordinal);
+            List<SubsystemCreatureSpawn.CreatureType> rules = [];
+            foreach (ContentInfo file in ContentManager.List(directory)
+                .Where(file => file.ContentSuffix == ".yml" && !file.ContentPath.AsSpan(directory.Length + 1).Contains('/'))
+                .OrderBy(file => file.Filename, StringComparer.Ordinal)) {
+                string content = ContentManager.Get<string>(file.ContentPath, file.ContentSuffix);
+                foreach (SubsystemCreatureSpawn.CreatureType rule in Load(subsystem, content, file.AbsolutePath)) {
+                    if (!names.Add(rule.Name)) {
+                        throw new InvalidDataException($"{file.AbsolutePath}: duplicate creature spawn rule '{rule.Name}'.");
+                    }
+                    rules.Add(rule);
+                }
+            }
+            if (rules.Count == 0) {
+                throw new InvalidDataException($"No creature spawn rules found in '{directory}'.");
+            }
+            return rules;
+        }
+
         public static List<SubsystemCreatureSpawn.CreatureType> Load(SubsystemCreatureSpawn subsystem, string content, string source) {
             YamlStream stream = new();
             try {
@@ -27,7 +48,8 @@ namespace Game {
                 string name = Scalar(nameNode, source);
                 string location = $"{source}/{name}";
                 YamlMappingNode rule = Mapping(ruleNode, location);
-                CheckFields(rule, location, "Location", "RandomSpawn", "Conditions", "Weight", "Entity", "Count");
+                CheckFields(rule, location, "Location", "RandomSpawn", "ConstantSpawn", "Conditions",
+                    "Weight", "Weights", "Entity", "Count", "Spawns", "Herd", "Choose", "SelectByBottom");
                 SpawnLocationType spawnLocation = Get(rule, "Location") is YamlNode locationNode
                     ? Scalar(locationNode, location) switch {
                         "Surface" => SpawnLocationType.Surface,
@@ -37,20 +59,155 @@ namespace Game {
                     }
                     : SpawnLocationType.Surface;
                 bool randomSpawn = ReadBoolean(rule, "RandomSpawn", location);
+                bool constantSpawn = ReadBoolean(rule, "ConstantSpawn", location);
                 Func<SpawnPoint, bool> conditions = ReadConditions(Get(rule, "Conditions"), location);
-                float weight = ReadNumber(Require(rule, "Weight", location), $"{location}/Weight");
-                if (weight <= 0) {
-                    throw new InvalidDataException($"{location}: Weight must be positive.");
-                }
-                string entity = Scalar(Require(rule, "Entity", location), $"{location}/Entity");
-                int count = Get(rule, "Count") is YamlNode countNode ? ReadCount(countNode, $"{location}/Count") : 1;
-                rules.Add(new SubsystemCreatureSpawn.CreatureType(name, spawnLocation, randomSpawn, false) {
-                    SpawnSuitabilityFunction = (_, point) => conditions(new SpawnPoint(subsystem, point)) ? weight : 0f,
-                    SpawnFunction = (type, point) => subsystem.SpawnCreatures(type, entity, point, count).Count
+                Func<SpawnPoint, float> weight = ReadWeights(rule, location);
+                var spawn = ReadSpawn(rule, location);
+                rules.Add(new SubsystemCreatureSpawn.CreatureType(name, spawnLocation, randomSpawn, constantSpawn) {
+                    SpawnSuitabilityFunction = (_, point) => {
+                        SpawnPoint candidate = new(subsystem, point);
+                        return conditions(candidate) ? weight(candidate) : 0f;
+                    },
+                    SpawnFunction = (type, point) => spawn(type, new SpawnPoint(subsystem, point))
                 });
             }
             return rules;
         }
+
+        static Func<SpawnPoint, float> ReadWeights(YamlMappingNode rule, string location) {
+            YamlNode fixedWeight = Get(rule, "Weight");
+            YamlNode weights = Get(rule, "Weights");
+            if ((fixedWeight == null) == (weights == null)) {
+                throw new InvalidDataException($"{location}: specify exactly one of Weight and Weights.");
+            }
+            if (fixedWeight != null) {
+                float weight = ReadPositiveWeight(fixedWeight, $"{location}/Weight");
+                return _ => weight;
+            }
+            List<(Func<SpawnPoint, bool> Matches, float Weight)> bands = [];
+            foreach (YamlNode node in Sequence(weights, $"{location}/Weights").Children) {
+                string bandLocation = $"{location}/Weights/{bands.Count + 1}";
+                YamlMappingNode band = Mapping(node, bandLocation);
+                CheckFields(band, bandLocation, "Conditions", "Weight");
+                bands.Add((ReadConditions(Get(band, "Conditions"), bandLocation),
+                    ReadPositiveWeight(Require(band, "Weight", bandLocation), bandLocation)));
+            }
+            return point => {
+                foreach (var band in bands) {
+                    if (band.Matches(point)) {
+                        return band.Weight;
+                    }
+                }
+                return 0f;
+            };
+        }
+
+        static float ReadPositiveWeight(YamlNode node, string location) {
+            float weight = ReadNumber(node, location);
+            return weight > 0 ? weight : throw new InvalidDataException($"{location}: Weight must be positive.");
+        }
+
+        static Func<SubsystemCreatureSpawn.CreatureType, SpawnPoint, int> ReadSpawn(YamlMappingNode rule, string location) {
+            string[] modes = ["Entity", "Spawns", "Herd", "Choose", "SelectByBottom"];
+            string[] specified = modes.Where(mode => Get(rule, mode) != null).ToArray();
+            if (specified.Length != 1 || (specified[0] != "Entity" && Get(rule, "Count") != null)) {
+                throw new InvalidDataException($"{location}: specify one of {string.Join(", ", modes)}. Count applies to Entity.");
+            }
+            string mode = specified[0];
+            string modeLocation = $"{location}/{mode}";
+            YamlNode node = Get(rule, mode);
+            switch (mode) {
+                case "Spawns": return ReadSpawns(node, modeLocation);
+                case "Herd": return ReadHerd(node, modeLocation);
+                case "Choose": {
+                    string[] entities = Sequence(node, modeLocation).Children.Select(entity => Scalar(entity, modeLocation)).ToArray();
+                    return (type, point) => Spawn(type, point, entities[point.Subsystem.m_random.Int(0, entities.Length - 1)], 1);
+                }
+                case "SelectByBottom": return ReadBottomSelection(node, modeLocation);
+                default: {
+                    string entity = Scalar(node, modeLocation);
+                    Func<Random, int> count = ReadCount(Get(rule, "Count"), $"{location}/Count");
+                    return (type, point) => Spawn(type, point, entity, count(point.Subsystem.m_random));
+                }
+            }
+        }
+
+        static Func<SubsystemCreatureSpawn.CreatureType, SpawnPoint, int> ReadSpawns(YamlNode node, string location) {
+            List<(string Entity, Func<Random, int> Count, float? Chance, Func<SpawnPoint, bool> Matches)> entries = [];
+            foreach (YamlNode entry in Sequence(node, location).Children) {
+                string entryLocation = $"{location}/{entries.Count + 1}";
+                YamlMappingNode fields = Mapping(entry, entryLocation);
+                CheckFields(fields, entryLocation, "Entity", "Count", "Chance", "Conditions");
+                float? chance = Get(fields, "Chance") is YamlNode chanceNode ? ReadNumber(chanceNode, entryLocation) : null;
+                if (chance is <= 0f or > 1f) {
+                    throw new InvalidDataException($"{entryLocation}: Chance must be greater than zero and at most one.");
+                }
+                entries.Add((
+                    Scalar(Require(fields, "Entity", entryLocation), entryLocation),
+                    ReadCount(Get(fields, "Count"), $"{entryLocation}/Count"),
+                    chance,
+                    ReadConditions(Get(fields, "Conditions"), entryLocation)
+                ));
+            }
+            return (type, point) => {
+                int total = 0;
+                Random random = point.Subsystem.m_random;
+                foreach (var entry in entries) {
+                    if (entry.Matches(point) && (entry.Chance == null || random.Float(0f, 1f) < entry.Chance.Value)) {
+                        total += Spawn(type, point, entry.Entity, entry.Count(random));
+                    }
+                }
+                return total;
+            };
+        }
+
+        static Func<SubsystemCreatureSpawn.CreatureType, SpawnPoint, int> ReadHerd(YamlNode node, string location) {
+            YamlMappingNode herd = Mapping(node, location);
+            CheckFields(herd, location, "Count", "First", "Remainder");
+            Func<Random, int> totalCount = ReadCount(Require(herd, "Count", location), $"{location}/Count");
+            YamlMappingNode first = Mapping(Require(herd, "First", location), $"{location}/First");
+            CheckFields(first, $"{location}/First", "Entity", "Count");
+            string firstEntity = Scalar(Require(first, "Entity", location), $"{location}/First/Entity");
+            Func<Random, int> firstCount = ReadCount(Get(first, "Count"), $"{location}/First/Count");
+            string remainder = Scalar(Require(herd, "Remainder", location), $"{location}/Remainder");
+            return (type, point) => {
+                Random random = point.Subsystem.m_random;
+                int total = totalCount(random);
+                int firstSize = Math.Min(firstCount(random), total);
+                return Spawn(type, point, firstEntity, firstSize) + Spawn(type, point, remainder, total - firstSize);
+            };
+        }
+
+        static Func<SubsystemCreatureSpawn.CreatureType, SpawnPoint, int> ReadBottomSelection(YamlNode node, string location) {
+            YamlMappingNode selection = Mapping(node, location);
+            CheckFields(selection, location, "StartBlock", "Blocks", "Default");
+            int startBlock = ResolveBlock(Require(selection, "StartBlock", location), $"{location}/StartBlock");
+            string defaultEntity = Scalar(Require(selection, "Default", location), $"{location}/Default");
+            Dictionary<int, string> entities = [];
+            foreach ((YamlNode block, YamlNode entity) in Mapping(Require(selection, "Blocks", location), $"{location}/Blocks").Children) {
+                if (!entities.TryAdd(ResolveBlock(block, location), Scalar(entity, location))) {
+                    throw new InvalidDataException($"{location}: multiple entries resolve to block '{block}'.");
+                }
+            }
+            if (entities.Count == 0) {
+                throw new InvalidDataException($"{location}: specify at least one block and entity.");
+            }
+            return (type, point) => {
+                var (x, y, z) = (point.Point.X, point.Point.Y, point.Point.Z);
+                Terrain terrain = point.Terrain;
+                if (terrain.GetCellContents(x, y, z) == startBlock) {
+                    for (int below = y - 1; below > 0; below--) {
+                        if (entities.TryGetValue(terrain.GetCellContents(x, below, z), out string entity)) {
+                            return Spawn(type, point, entity, 1);
+                        }
+                    }
+                }
+                return Spawn(type, point, defaultEntity, 1);
+            };
+        }
+
+        static int Spawn(SubsystemCreatureSpawn.CreatureType type, SpawnPoint point, string entity, int count) =>
+            point.Subsystem.SpawnCreatures(type, entity, point.Point, count).Count;
 
         static Func<SpawnPoint, bool> ReadConditions(YamlNode node, string location) {
             if (node == null) {
@@ -65,10 +222,13 @@ namespace Game {
                     "Temperature" => ReadRange(value, conditionLocation, p => p.Terrain.GetTemperature(p.Point.X, p.Point.Z)),
                     "ShoreDistance" => ReadRange(value, conditionLocation, p => p.ShoreDistance),
                     "Height" => ReadRange(value, conditionLocation, p => p.Point.Y),
+                    "CellLight" => ReadRange(value, conditionLocation, p => p.Terrain.GetCellLightFast(p.Point.X, p.Point.Y + 1, p.Point.Z)),
+                    "SkyLight" => ReadRange(value, conditionLocation, p => p.Subsystem.m_subsystemSky.SkyLightIntensity),
                     "AtSurface" => ReadBool(value, conditionLocation)
                         ? p => p.Point.Y >= p.Terrain.GetTopHeight(p.Point.X, p.Point.Z)
                         : p => p.Point.Y < p.Terrain.GetTopHeight(p.Point.X, p.Point.Z),
                     "Ground" => ReadGround(value, conditionLocation),
+                    "Any" => ReadAny(value, conditionLocation),
                     _ => throw new InvalidDataException($"{location}: unknown condition '{name}'.")
                 });
             }
@@ -79,6 +239,18 @@ namespace Game {
                     }
                 }
                 return true;
+            };
+        }
+
+        static Func<SpawnPoint, bool> ReadAny(YamlNode node, string location) {
+            var alternatives = Sequence(node, location).Children.Select(branch => ReadConditions(branch, location)).ToArray();
+            return point => {
+                foreach (var alternative in alternatives) {
+                    if (alternative(point)) {
+                        return true;
+                    }
+                }
+                return false;
             };
         }
 
@@ -99,10 +271,14 @@ namespace Game {
             if (min > max || (min == max && (exclusiveMin != null || exclusiveMax != null))) {
                 throw new InvalidDataException($"{location}: range has no values.");
             }
+            bool hasLower = lower != null;
+            bool hasUpper = upper != null;
+            bool includeLower = inclusiveMin != null;
+            bool includeUpper = inclusiveMax != null;
             return point => {
                 float value = read(point);
-                return (lower == null || (inclusiveMin != null ? value >= min : value > min))
-                    && (upper == null || (inclusiveMax != null ? value <= max : value < max));
+                return (!hasLower || (includeLower ? value >= min : value > min))
+                    && (!hasUpper || (includeUpper ? value <= max : value < max));
             };
         }
 
@@ -158,7 +334,23 @@ namespace Game {
             float.TryParse(Scalar(node, location), NumberStyles.Float, CultureInfo.InvariantCulture, out float value) && float.IsFinite(value)
                 ? value : throw new InvalidDataException($"{location}: expected a finite number.");
 
-        static int ReadCount(YamlNode node, string location) =>
+        static Func<Random, int> ReadCount(YamlNode node, string location) {
+            if (node == null) {
+                return _ => 1;
+            }
+            if (node is YamlSequenceNode { Children.Count: 2 } range) {
+                int min = ReadPositiveInteger(range.Children[0], location);
+                int max = ReadPositiveInteger(range.Children[1], location);
+                if (min > max) {
+                    throw new InvalidDataException($"{location}: count range must be in ascending order.");
+                }
+                return random => random.Int(min, max);
+            }
+            int count = ReadPositiveInteger(node, location);
+            return _ => count;
+        }
+
+        static int ReadPositiveInteger(YamlNode node, string location) =>
             int.TryParse(Scalar(node, location), NumberStyles.None, CultureInfo.InvariantCulture, out int value) && value > 0
                 ? value : throw new InvalidDataException($"{location}: expected a positive integer.");
 

@@ -1,0 +1,138 @@
+# 灰狼补充生成
+Constant Gray Wolves:
+  ConstantSpawn: true
+  Conditions:
+    SkyLight: { MaxExclusive: 0.1 }
+    Any:
+      - ShoreDistance: { MinExclusive: 20 }
+        Humidity: { Min: 8 }
+      - Temperature: { Max: 8 }
+        Height: { MaxExclusive: 90 }
+        CellLight: { Max: 7 }
+    Ground: { Blocks: [grass, dirt] }
+  Weight: 2
+  Entity: Wolf_Gray
+  Count: [1, 3]
+
+# 郊狼补充生成
+Constant Coyotes:
+  ConstantSpawn: true
+  Conditions:
+    SkyLight: { MaxExclusive: 0.1 }
+    ShoreDistance: { MinExclusive: 20 }
+    Temperature: { MinExclusive: 8 }
+    Humidity: { MaxExclusive: 8 }
+    Height: { MaxExclusive: 90 }
+    CellLight: { Max: 7 }
+    Ground: { Blocks: [sand] }
+  Weight: 2
+  Entity: Wolf_Coyote
+  Count: [1, 3]
+
+# 棕熊补充生成
+Constant Brown Bears:
+  ConstantSpawn: true
+  Conditions:
+    SkyLight: { MaxExclusive: 0.1 }
+    ShoreDistance: { MinExclusive: 20 }
+    Humidity: { Min: 4 }
+    Temperature: { Min: 8 }
+    Height: { MaxExclusive: 100 }
+    CellLight: { Max: 7 }
+    Ground: { Blocks: [grass, dirt, granite] }
+  Weight: 0.5
+  Entity: Bear_Brown
+
+# 黑熊补充生成
+Constant Black Bears:
+  ConstantSpawn: true
+  Conditions:
+    SkyLight: { MaxExclusive: 0.1 }
+    ShoreDistance: { MinExclusive: 20 }
+    Temperature: { MaxExclusive: 8 }
+    Height: { MaxExclusive: 110 }
+    CellLight: { Max: 7 }
+    Ground: { Blocks: [grass, dirt, granite] }
+  Weight: 0.5
+  Entity: Bear_Black
+
+# 北极熊补充生成
+Constant Polar Bears:
+  ConstantSpawn: true
+  Conditions:
+    SkyLight: { MaxExclusive: 0.1 }
+    ShoreDistance: { MinExclusive: -40 }
+    Temperature: { MaxExclusive: 8 }
+    Height: { MaxExclusive: 90 }
+    CellLight: { Max: 7 }
+    Ground: { Blocks: [ice] }
+  Weight: 0.25
+  Entity: Bear_Black
+
+# 老虎补充生成
+Constant Tigers:
+  ConstantSpawn: true
+  Conditions:
+    SkyLight: { MaxExclusive: 0.1 }
+    ShoreDistance: { MinExclusive: 20 }
+    Humidity: { MinExclusive: 8 }
+    Height: { MaxExclusive: 90 }
+    CellLight: { Max: 7 }
+    Ground: { Blocks: [grass, dirt, granite] }
+  Weight: 0.05
+  Entity: Tiger
+
+# 狮子补充生成
+Constant Lions:
+  ConstantSpawn: true
+  Conditions:
+    SkyLight: { MaxExclusive: 0.1 }
+    ShoreDistance: { MinExclusive: 20 }
+    Temperature: { MinExclusive: 8 }
+    Height: { MaxExclusive: 90 }
+    CellLight: { Max: 7 }
+    Ground: { Blocks: [grass, dirt, granite, sand] }
+  Weight: 0.25
+  Entity: Lion
+  Count: [1, 2]
+
+# 美洲豹补充生成
+Constant Jaguars:
+  ConstantSpawn: true
+  Conditions:
+    SkyLight: { MaxExclusive: 0.1 }
+    ShoreDistance: { MinExclusive: 20 }
+    Temperature: { MinExclusive: 8 }
+    Humidity: { MinExclusive: 8 }
+    Height: { MaxExclusive: 100 }
+    CellLight: { Max: 7 }
+    Ground: { Blocks: [grass, dirt, granite, oak_leaves] }
+  Weight: 0.25
+  Entity: Jaguar
+
+# 花豹补充生成
+Constant Leopards:
+  ConstantSpawn: true
+  Conditions:
+    SkyLight: { MaxExclusive: 0.1 }
+    ShoreDistance: { MinExclusive: 20 }
+    Temperature: { MinExclusive: 8 }
+    Height: { MaxExclusive: 110 }
+    CellLight: { Max: 7 }
+    Ground: { Blocks: [grass, dirt, granite, oak_leaves] }
+  Weight: 0.25
+  Entity: Leopard
+
+# 鬣狗补充生成
+Constant Hyenas:
+  ConstantSpawn: true
+  Conditions:
+    SkyLight: { MaxExclusive: 0.1 }
+    ShoreDistance: { MinExclusive: 20 }
+    Temperature: { MinExclusive: 8 }
+    Height: { MaxExclusive: 100 }
+    CellLight: { Max: 7 }
+    Ground: { Blocks: [grass, dirt, granite, sand] }
+  Weight: 1
+  Entity: Hyena
+  Count: [1, 2]

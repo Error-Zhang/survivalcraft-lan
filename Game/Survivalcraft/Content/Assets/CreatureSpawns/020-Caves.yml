@@ -1,0 +1,50 @@
+# 洞穴熊
+Cave Bears:
+  Location: Cave
+  Conditions:
+    Ground: { Blocks: [granite, basalt, sandstone, limestone, dirt, sand] }
+  Weight: 1
+  Choose: [Bear_Black, Bear_Brown]
+
+# 洞穴虎
+Cave Tigers:
+  Location: Cave
+  Conditions:
+    Ground: { Blocks: [granite, basalt, sandstone, limestone, dirt, sand] }
+  Weight: 0.25
+  Entity: Tiger
+
+# 洞穴狮
+Cave Lions:
+  Location: Cave
+  Conditions:
+    Ground: { Blocks: [granite, basalt, sandstone, limestone, dirt, sand] }
+    Temperature: { MinExclusive: 8 }
+    Humidity: { MaxExclusive: 8 }
+  Weight: 0.25
+  Entity: Lion
+
+# 洞穴美洲豹
+Cave Jaguars:
+  Location: Cave
+  Conditions:
+    Ground: { Blocks: [granite, basalt, sandstone, limestone, dirt, sand] }
+  Weight: 0.5
+  Entity: Jaguar
+
+# 洞穴花豹
+Cave Leopards:
+  Location: Cave
+  Conditions:
+    Ground: { Blocks: [granite, basalt, sandstone, limestone, dirt, sand] }
+  Weight: 0.25
+  Entity: Leopard
+
+# 洞穴鬣狗
+Cave Hyenas:
+  Location: Cave
+  Conditions:
+    Ground: { Blocks: [granite, basalt, sandstone, limestone, dirt, sand] }
+    Temperature: { MinExclusive: 8 }
+  Weight: 1
+  Entity: Hyena

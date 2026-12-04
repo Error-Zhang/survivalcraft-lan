@@ -10,6 +10,19 @@ Duck:
   Weight: 2.5
   Entity: Duck
 
+# 渡鸦
+Raven:
+  RandomSpawn: true
+  Conditions:
+    Any:
+      - Humidity: { Max: 8 }
+      - Temperature: { Max: 4 }
+    ShoreDistance: { MinExclusive: 40 }
+    AtSurface: true
+    Ground: { Blocks: [ice, grass, dirt, sand], Leaves: true }
+  Weight: 2.5
+  Entity: Raven
+
 # 海鸥
 Seagull:
   RandomSpawn: true
@@ -29,3 +42,306 @@ Wildboar:
     Ground: { Blocks: [grass, dirt] }
   Weight: 0.25
   Entity: Wildboar
+
+# 棕色牛群
+Brown Cattle:
+  Conditions:
+    ShoreDistance: { MinExclusive: 20 }
+    Humidity: { MinExclusive: 4 }
+    Temperature: { Min: 8 }
+    Height: { MaxExclusive: 70 }
+    Ground: { Blocks: [grass, dirt] }
+  Weight: 0.05
+  Herd:
+    Count: [3, 5]
+    First: { Entity: Bull_Brown, Count: [1, 3] }
+    Remainder: Cow_Brown
+
+# 黑色牛群
+Black Cattle:
+  Conditions:
+    ShoreDistance: { MinExclusive: 20 }
+    Humidity: { MinExclusive: 4 }
+    Temperature: { MaxExclusive: 8 }
+    Height: { MaxExclusive: 70 }
+    Ground: { Blocks: [grass, dirt] }
+  Weight: 0.05
+  Herd:
+    Count: [3, 5]
+    First: { Entity: Bull_Black, Count: [1, 3] }
+    Remainder: Cow_Black
+
+# 白化公牛
+White Bull:
+  Conditions:
+    ShoreDistance: { MinExclusive: 20 }
+    Humidity: { MinExclusive: 8 }
+    Temperature: { MaxExclusive: 4 }
+    Height: { MaxExclusive: 70 }
+    Ground: { Blocks: [grass, dirt] }
+  Weight: 0.01
+  Entity: Bull_White
+
+# 灰狼
+Gray Wolves:
+  Conditions:
+    ShoreDistance: { MinExclusive: 40 }
+    Humidity: { Min: 8 }
+    Height: { MaxExclusive: 100 }
+    Ground: { Blocks: [grass, dirt] }
+  Weight: 0.075
+  Entity: Wolf_Gray
+  Count: [1, 3]
+
+# 郊狼
+Coyotes:
+  Conditions:
+    ShoreDistance: { MinExclusive: 40 }
+    Temperature: { MinExclusive: 8 }
+    Humidity: { MaxExclusive: 8, Min: 2 }
+    Height: { MaxExclusive: 100 }
+    Ground: { Blocks: [sand] }
+  Weight: 0.075
+  Entity: Wolf_Coyote
+  Count: [1, 3]
+
+# 棕熊
+Brown Bears:
+  Conditions:
+    ShoreDistance: { MinExclusive: 40 }
+    Humidity: { Min: 4 }
+    Temperature: { Min: 8 }
+    Height: { MaxExclusive: 110 }
+    Ground: { Blocks: [grass, dirt, granite] }
+  Weight: 0.1
+  Entity: Bear_Brown
+
+# 黑熊
+Black Bears:
+  Conditions:
+    ShoreDistance: { MinExclusive: 40 }
+    Humidity: { Min: 4 }
+    Temperature: { MaxExclusive: 8 }
+    Height: { MaxExclusive: 120 }
+    Ground: { Blocks: [grass, dirt, granite] }
+  Weight: 0.1
+  Entity: Bear_Black
+
+# 北极熊
+Polar Bears:
+  Conditions:
+    ShoreDistance: { MinExclusive: -40 }
+    Temperature: { MaxExclusive: 8 }
+    Height: { MaxExclusive: 80 }
+    Ground: { Blocks: [ice] }
+  Weight: 0.1
+  Entity: Bear_Polar
+
+# 马
+Horses:
+  Conditions:
+    ShoreDistance: { MinExclusive: 20 }
+    Temperature: { MinExclusive: 3 }
+    Humidity: { MinExclusive: 6 }
+    Height: { MaxExclusive: 80 }
+    Ground: { Blocks: [grass, dirt, granite] }
+  Weight: 0.05
+  Spawns:
+    - Entity: Horse_Black
+      Chance: 0.35
+    - Entity: Horse_Bay
+      Chance: 0.5
+    - Entity: Horse_Chestnut
+      Chance: 0.5
+    - Entity: Horse_Palomino
+      Chance: 0.3
+      Conditions:
+        Temperature: { MinExclusive: 8 }
+    - Entity: Horse_White
+      Chance: 0.3
+      Conditions:
+        Temperature: { MaxExclusive: 8 }
+
+# 骆驼
+Camels:
+  Conditions:
+    ShoreDistance: { MinExclusive: 20 }
+    Temperature: { MinExclusive: 8 }
+    Humidity: { MaxExclusive: 8 }
+    Height: { MaxExclusive: 80 }
+    Ground: { Blocks: [sand] }
+  Weight: 0.05
+  Entity: Camel
+  Count: [1, 2]
+
+# 驴
+Donkeys:
+  Conditions:
+    ShoreDistance: { MinExclusive: 20 }
+    Temperature: { MinExclusive: 6 }
+    Height: { MaxExclusive: 120 }
+    Ground: { Blocks: [grass, dirt, granite, sand] }
+  Weight: 0.05
+  Entity: Donkey
+
+# 长颈鹿
+Giraffes:
+  Conditions:
+    ShoreDistance: { MinExclusive: 20 }
+    Temperature: { MinExclusive: 8 }
+    Humidity: { MinExclusive: 7 }
+    Height: { MaxExclusive: 75 }
+    Ground: { Blocks: [grass, dirt, granite] }
+  Weight: 0.03
+  Entity: Giraffe
+  Count: [1, 2]
+
+# 犀牛
+Rhinos:
+  Conditions:
+    ShoreDistance: { MinExclusive: 40 }
+    Temperature: { MinExclusive: 8 }
+    Humidity: { MinExclusive: 7 }
+    Height: { MaxExclusive: 75 }
+    Ground: { Blocks: [grass, dirt, granite] }
+  Weight: 0.03
+  Entity: Rhino
+
+# 老虎
+Tigers:
+  Conditions:
+    ShoreDistance: { MinExclusive: 40 }
+    Humidity: { MinExclusive: 8 }
+    Height: { MaxExclusive: 80 }
+    Ground: { Blocks: [grass, dirt, granite, sand] }
+  Weight: 0.025
+  Entity: Tiger
+
+# 白虎
+White Tigers:
+  Conditions:
+    ShoreDistance: { MinExclusive: 40 }
+    Temperature: { MaxExclusive: 2 }
+    Height: { MaxExclusive: 90 }
+    Ground: { Blocks: [grass, dirt, granite, sand, ice] }
+  Weight: 0.02
+  Entity: Tiger_White
+
+# 狮子
+Lions:
+  Conditions:
+    ShoreDistance: { MinExclusive: 40 }
+    Temperature: { MinExclusive: 8 }
+    Height: { MaxExclusive: 80 }
+    Ground: { Blocks: [grass, dirt, granite, sand] }
+  Weight: 0.04
+  Entity: Lion
+
+# 美洲豹
+Jaguars:
+  Conditions:
+    ShoreDistance: { MinExclusive: 40 }
+    Humidity: { MinExclusive: 8 }
+    Temperature: { MinExclusive: 8 }
+    Height: { MaxExclusive: 100 }
+    Ground: { Blocks: [grass, dirt, granite, sand, oak_leaves] }
+  Weight: 0.03
+  Entity: Jaguar
+
+# 花豹
+Leopards:
+  Conditions:
+    ShoreDistance: { MinExclusive: 40 }
+    Temperature: { MinExclusive: 8 }
+    Height: { MaxExclusive: 120 }
+    Ground: { Blocks: [grass, dirt, granite, sand, oak_leaves] }
+  Weight: 0.03
+  Entity: Leopard
+
+# 斑马
+Zebras:
+  Conditions:
+    ShoreDistance: { MinExclusive: 20 }
+    Temperature: { MinExclusive: 8 }
+    Humidity: { MinExclusive: 7 }
+    Height: { MaxExclusive: 80 }
+    Ground: { Blocks: [grass, dirt, granite] }
+  Weight: 0.05
+  Entity: Zebra
+  Count: [1, 2]
+
+# 角马
+Gnus:
+  Conditions:
+    ShoreDistance: { MinExclusive: 20 }
+    Temperature: { MinExclusive: 8 }
+    Height: { MaxExclusive: 80 }
+    Ground: { Blocks: [grass, dirt, granite] }
+  Weight: 0.05
+  Entity: Gnu
+  Count: [1, 2]
+
+# 驯鹿
+Reindeers:
+  Conditions:
+    Temperature: { MaxExclusive: 3 }
+    Height: { MaxExclusive: 90 }
+    Ground: { Blocks: [grass, dirt, granite, ice] }
+  Weight: 0.05
+  Entity: Reindeer
+  Count: [1, 3]
+
+# 驼鹿
+Mooses:
+  Conditions:
+    Temperature: { MaxExclusive: 7 }
+    Height: { MaxExclusive: 90 }
+    Ground: { Blocks: [grass, dirt, granite, ice] }
+  Weight: 0.1
+  Entity: Moose
+  Count: [1, 1]
+
+# 野牛
+Bisons:
+  Conditions:
+    Temperature: { MaxExclusive: 10 }
+    Humidity: { MaxExclusive: 12 }
+    Height: { MaxExclusive: 80 }
+    Ground: { Blocks: [grass, dirt, granite, ice] }
+  Weight: 0.1
+  Entity: Bison
+  Count: [1, 4]
+
+# 鸵鸟
+Ostriches:
+  Conditions:
+    ShoreDistance: { MinExclusive: 20 }
+    Temperature: { MinExclusive: 8 }
+    Humidity: { MaxExclusive: 8 }
+    Height: { MaxExclusive: 75 }
+    Ground: { Blocks: [grass, dirt, sand] }
+  Weight: 0.05
+  Entity: Ostrich
+  Count: [1, 2]
+
+# 食火鸡
+Cassowaries:
+  Conditions:
+    ShoreDistance: { MinExclusive: 20 }
+    Temperature: { MinExclusive: 8 }
+    Humidity: { MaxExclusive: 12 }
+    Height: { MaxExclusive: 75 }
+    Ground: { Blocks: [grass, dirt, sand] }
+  Weight: 0.05
+  Entity: Cassowary
+
+# 鬣狗
+Hyenas:
+  Conditions:
+    ShoreDistance: { MinExclusive: 40 }
+    Temperature: { MinExclusive: 8 }
+    Height: { MaxExclusive: 80 }
+    Ground: { Blocks: [grass, dirt, sand] }
+  Weight: 0.05
+  Entity: Hyena
+  Count: [1, 2]
