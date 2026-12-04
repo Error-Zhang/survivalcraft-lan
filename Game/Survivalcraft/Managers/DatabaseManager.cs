@@ -37,6 +37,7 @@ namespace Game {
                 )) {
                 ValuesDictionary valuesDictionary = new();
                 valuesDictionary.PopulateFromDatabaseObject(explicitNestingChild);
+                EntityResourceManager.ApplyOverrides(valuesDictionary);
                 m_valueDictionaries.Add(explicitNestingChild.Name, valuesDictionary);
             }
         }

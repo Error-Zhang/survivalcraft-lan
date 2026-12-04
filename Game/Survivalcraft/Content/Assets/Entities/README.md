@@ -2,7 +2,9 @@
 
 `010-Creatures.yml` 保存生物实体的运行时配置。每个实体用模板名作为键，当前文件承载生物死亡掉落和主动进食规则。
 
-游戏加载实体数据库时，`SurvivalCraftModEntity` 同时加载这个目录下的 YAML。实体创建后，`ComponentLoot` 和 `ComponentEatPickableBehavior` 按实体模板名查询资源。方块资源 ID 在方块 YAML 注册后转换成运行时方块值。
+`020-Creature Components.yml` 保存实体对组件参数的直接覆盖。例如移动速度、模型、生命值、攻击力和声音都写在对应实体的 `Components` 下。组件名称和参数名称沿用代码中的名称，组件的默认值与继承关系继续由数据库模板提供。
+
+游戏加载实体数据库时，`SurvivalCraftModEntity` 同时加载这个目录下的 YAML。数据库解析完成后，实体组件覆盖会写入对应的 `ValuesDictionary`。实体创建后，`ComponentLoot` 和 `ComponentEatPickableBehavior` 按实体模板名查询资源。方块资源 ID 在方块 YAML 注册后转换成运行时方块值。
 
 文件中的中文注释只服务于维护者，不参与游戏运行。实体键保留代码和数据库使用的英文模板名，注释提供对应的中文名称。
 
@@ -16,3 +18,4 @@
 - `MinCount`、`MaxCount`、`Probability` 和 `Data` 的默认值分别是 `1`、`1`、`1` 和 `0`。使用默认值时省略字段。
 - `FoodFactors` 使用 `FoodType` 枚举名作为键，数值是进食权重。省略的类型为 0。
 - 新实体资源优先于 `Database.xml`，未迁移实体继续读取旧组件参数。
+- `020-Creature Components.yml` 中的覆盖值优先于数据库模板中的同名值。

@@ -1,4 +1,6 @@
 using System.Globalization;
+using Engine.Serialization;
+using TemplatesDatabase;
 using YamlDotNet.RepresentationModel;
 
 namespace Game {
@@ -21,6 +23,10 @@ namespace Game {
         }
 
         private static readonly Dictionary<string, EntityResource> m_resources = new(StringComparer.Ordinal);
+
+        private static readonly Dictionary<string, YamlMappingNode> m_entityOverrides = new(StringComparer.Ordinal);
+
+        private static string m_overrideSource;
 
         public static void Load(string content, string source) {
             YamlStream document = new();
@@ -74,6 +80,90 @@ namespace Game {
             }
             foodFactors = null;
             return false;
+        }
+
+        public static void LoadOverrides(string content, string source) {
+            YamlStream document = new();
+            document.Load(new StringReader(content));
+            if (document.Documents.Count != 1
+                || document.Documents[0].RootNode is not YamlMappingNode root
+                || !TryGet(root, "Entities", out YamlNode entitiesNode)
+                || entitiesNode is not YamlMappingNode entities) {
+                throw new InvalidDataException($"Entity override resource '{source}' must contain an Entities mapping.");
+            }
+
+            m_entityOverrides.Clear();
+            m_overrideSource = source;
+            foreach ((YamlNode nameNode, YamlNode definitionNode) in entities.Children) {
+                string name = Scalar(nameNode, source);
+                if (definitionNode is not YamlMappingNode definition
+                    || !TryGet(definition, "Components", out YamlNode componentsNode)
+                    || componentsNode is not YamlMappingNode) {
+                    throw new InvalidDataException($"Entity '{name}' in '{source}' must contain a Components mapping.");
+                }
+                if (!m_entityOverrides.TryAdd(name, definition)) {
+                    throw new InvalidDataException($"Entity override '{name}' is defined more than once in '{source}'.");
+                }
+            }
+        }
+
+        public static void ApplyOverrides(ValuesDictionary entityValuesDictionary) {
+            string entityName = entityValuesDictionary.DatabaseObject?.Name;
+            if (string.IsNullOrEmpty(entityName)) {
+                return;
+            }
+
+            ApplyInheritedOverrides(entityValuesDictionary, entityValuesDictionary.DatabaseObject?.EffectiveInheritanceParent);
+            if (m_entityOverrides.TryGetValue(entityName, out YamlMappingNode definition)) {
+                ApplyEntityDefinition(entityValuesDictionary, entityName, definition, false);
+            }
+        }
+
+        private static void ApplyInheritedOverrides(ValuesDictionary entityValuesDictionary, DatabaseObject parent) {
+            if (parent == null || parent.Type.Name != "EntityTemplate") {
+                return;
+            }
+            ApplyInheritedOverrides(entityValuesDictionary, parent.EffectiveInheritanceParent);
+            if (m_entityOverrides.TryGetValue(parent.Name, out YamlMappingNode definition)) {
+                ApplyEntityDefinition(entityValuesDictionary, parent.Name, definition, true);
+            }
+        }
+
+        private static void ApplyEntityDefinition(
+            ValuesDictionary entityValuesDictionary,
+            string entityName,
+            YamlMappingNode definition,
+            bool inherited) {
+            if (!TryGet(definition, "Components", out YamlNode componentsNode)
+                || componentsNode is not YamlMappingNode components) {
+                throw new InvalidDataException($"Entity '{entityName}' in '{m_overrideSource}' must contain a Components mapping.");
+            }
+            foreach ((YamlNode componentNameNode, YamlNode componentNode) in components.Children) {
+                string componentName = Scalar(componentNameNode, m_overrideSource);
+                if (componentNode is not YamlMappingNode componentFields) {
+                    throw new InvalidDataException(
+                        $"Entity '{entityName}' component '{componentName}' in '{m_overrideSource}' must contain a mapping."
+                    );
+                }
+                ValuesDictionary componentValues = entityValuesDictionary.GetValue<ValuesDictionary>(componentName, null);
+                if (componentValues == null) {
+                    throw new InvalidDataException(
+                        $"Entity '{entityName}' component '{componentName}' from '{m_overrideSource}' is not present in the database template."
+                    );
+                }
+                if (inherited
+                    && HasExplicitComponent(entityValuesDictionary.DatabaseObject, componentName)
+                    && componentValues.DatabaseObject?.ExplicitInheritanceParent != null) {
+                    continue;
+                }
+                ApplyMapping(componentValues, componentFields, $"{entityName}.{componentName}");
+            }
+        }
+
+        private static bool HasExplicitComponent(DatabaseObject entityDatabaseObject, string componentName) {
+            return entityDatabaseObject?.GetExplicitNestingChildren(null, true).Any(
+                child => child.Type.Name == "MemberComponentTemplate" && child.Name == componentName
+            ) ?? false;
         }
 
         private static EntityResource ParseEntity(string name, YamlMappingNode definition, string source) {
@@ -175,6 +265,59 @@ namespace Game {
 
         private static bool TryGet(YamlMappingNode mapping, string name, out YamlNode value) =>
             mapping.Children.TryGetValue(new YamlScalarNode(name), out value);
+
+        private static void ApplyMapping(ValuesDictionary values, YamlMappingNode mapping, string path) {
+            foreach ((YamlNode keyNode, YamlNode valueNode) in mapping.Children) {
+                string key = Scalar(keyNode, m_overrideSource);
+                if (valueNode is YamlMappingNode nestedMapping) {
+                    ValuesDictionary nestedValues = values.GetValue<ValuesDictionary>(key, null);
+                    if (nestedValues == null) {
+                        nestedValues = new ValuesDictionary();
+                        values.SetValue(key, nestedValues);
+                    }
+                    ApplyMapping(nestedValues, nestedMapping, $"{path}.{key}");
+                    continue;
+                }
+
+                object existingValue = values.GetValue<object>(key, null);
+                string value = GetYamlValue(valueNode, path, key);
+                values.SetValue(key, ConvertValue(value, existingValue, path, key));
+            }
+        }
+
+        private static string GetYamlValue(YamlNode node, string path, string key) {
+            if (node is YamlScalarNode { Value: string scalar }) {
+                return scalar;
+            }
+            if (node is YamlSequenceNode sequence) {
+                return string.Join(",", sequence.Children.Select(child => Scalar(child, m_overrideSource)));
+            }
+            throw new InvalidDataException($"Entity override field '{path}.{key}' in '{m_overrideSource}' must be scalar or sequence.");
+        }
+
+        private static object ConvertValue(string value, object existingValue, string path, string key) {
+            if (existingValue != null) {
+                try {
+                    return HumanReadableConverter.ConvertFromString(existingValue.GetType(), value);
+                }
+                catch (Exception exception) {
+                    throw new InvalidDataException(
+                        $"Entity override field '{path}.{key}' in '{m_overrideSource}' cannot be converted to {existingValue.GetType().Name}.",
+                        exception
+                    );
+                }
+            }
+            if (bool.TryParse(value, out bool boolean)) {
+                return boolean;
+            }
+            if (int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out int integer)) {
+                return integer;
+            }
+            if (float.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out float number)) {
+                return number;
+            }
+            return value;
+        }
 
         private static string Scalar(YamlNode node, string source) {
             if (node is YamlScalarNode { Value: string value }) {

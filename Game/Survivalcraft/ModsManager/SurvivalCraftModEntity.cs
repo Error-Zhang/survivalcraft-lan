@@ -167,6 +167,9 @@ namespace Game {
             string entityResource = ContentManager.Get<string>("Entities/010-Creatures", ".yml");
             EntityResourceManager.Load(entityResource, "Assets/Entities/010-Creatures.yml");
             ContentManager.Dispose("Entities/010-Creatures.yml");
+            string entityOverrides = ContentManager.Get<string>("Entities/020-Creature Components", ".yml");
+            EntityResourceManager.LoadOverrides(entityOverrides, "Assets/Entities/020-Creature Components.yml");
+            ContentManager.Dispose("Entities/020-Creature Components.yml");
         }
 
         public override void LoadCr(ref XElement xElement) {
