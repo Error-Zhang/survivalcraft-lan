@@ -6,6 +6,7 @@ using YamlDotNet.RepresentationModel;
 namespace Game {
     public static class EntityResourceManager {
         private sealed class EntityResource {
+            public string Inherit;
             public List<LootEntry> Loot = [];
             public List<LootEntry> LootOnFire = [];
             public Dictionary<string, float> FoodFactors = new(StringComparer.Ordinal);
@@ -39,14 +40,24 @@ namespace Game {
             }
 
             m_resources.Clear();
+            m_entityOverrides.Clear();
+            m_overrideSource = source;
             foreach ((YamlNode nameNode, YamlNode definitionNode) in creatures.Children) {
                 string name = Scalar(nameNode, source);
                 if (definitionNode is not YamlMappingNode definition) {
                     throw new InvalidDataException($"Entity '{name}' in '{source}' must contain a mapping.");
                 }
-                if (!m_resources.TryAdd(name, ParseEntity(name, definition, source))) {
+                EntityResource resource = ParseEntity(name, definition, source);
+                if (!m_resources.TryAdd(name, resource)) {
                     throw new InvalidDataException($"Entity resource '{name}' is defined more than once in '{source}'.");
                 }
+                if (TryGet(definition, "Components", out YamlNode componentsNode)
+                    && componentsNode is YamlMappingNode) {
+                    m_entityOverrides.Add(name, definition);
+                }
+            }
+            foreach (string name in m_resources.Keys.ToArray()) {
+                ResolveResource(name, []);
             }
         }
 
@@ -80,31 +91,6 @@ namespace Game {
             }
             foodFactors = null;
             return false;
-        }
-
-        public static void LoadOverrides(string content, string source) {
-            YamlStream document = new();
-            document.Load(new StringReader(content));
-            if (document.Documents.Count != 1
-                || document.Documents[0].RootNode is not YamlMappingNode root
-                || !TryGet(root, "Entities", out YamlNode entitiesNode)
-                || entitiesNode is not YamlMappingNode entities) {
-                throw new InvalidDataException($"Entity override resource '{source}' must contain an Entities mapping.");
-            }
-
-            m_entityOverrides.Clear();
-            m_overrideSource = source;
-            foreach ((YamlNode nameNode, YamlNode definitionNode) in entities.Children) {
-                string name = Scalar(nameNode, source);
-                if (definitionNode is not YamlMappingNode definition
-                    || !TryGet(definition, "Components", out YamlNode componentsNode)
-                    || componentsNode is not YamlMappingNode) {
-                    throw new InvalidDataException($"Entity '{name}' in '{source}' must contain a Components mapping.");
-                }
-                if (!m_entityOverrides.TryAdd(name, definition)) {
-                    throw new InvalidDataException($"Entity override '{name}' is defined more than once in '{source}'.");
-                }
-            }
         }
 
         public static void ApplyOverrides(ValuesDictionary entityValuesDictionary) {
@@ -171,6 +157,9 @@ namespace Game {
             foreach ((YamlNode fieldNode, YamlNode valueNode) in definition.Children) {
                 string field = Scalar(fieldNode, source);
                 switch (field) {
+                    case "Inherit":
+                        result.Inherit = Scalar(valueNode, source);
+                        break;
                     case "Loot":
                         result.Loot = ParseLoot(valueNode, name, field, source);
                         result.LootDefined = true;
@@ -183,11 +172,43 @@ namespace Game {
                         result.FoodFactors = ParseFoodFactors(valueNode, name, source);
                         result.FoodFactorsDefined = true;
                         break;
+                    case "Components":
+                        if (valueNode is not YamlMappingNode) {
+                            throw new InvalidDataException($"Entity '{name}' field 'Components' in '{source}' must be a mapping.");
+                        }
+                        break;
                     default:
                         throw new InvalidDataException($"Entity '{name}' in '{source}' has unknown field '{field}'.");
                 }
             }
             return result;
+        }
+
+        private static EntityResource ResolveResource(string name, HashSet<string> path) {
+            if (!m_resources.TryGetValue(name, out EntityResource resource)) {
+                throw new InvalidDataException($"Entity resource '{name}' is referenced but not defined.");
+            }
+            if (string.IsNullOrEmpty(resource.Inherit)) {
+                return resource;
+            }
+            if (!path.Add(name)) {
+                throw new InvalidDataException($"Entity resource inheritance contains a cycle at '{name}'.");
+            }
+            EntityResource parent = ResolveResource(resource.Inherit, path);
+            if (!resource.LootDefined && parent.LootDefined) {
+                resource.Loot = [.. parent.Loot];
+                resource.LootDefined = true;
+            }
+            if (!resource.LootOnFireDefined && parent.LootOnFireDefined) {
+                resource.LootOnFire = [.. parent.LootOnFire];
+                resource.LootOnFireDefined = true;
+            }
+            if (!resource.FoodFactorsDefined && parent.FoodFactorsDefined) {
+                resource.FoodFactors = new Dictionary<string, float>(parent.FoodFactors, StringComparer.Ordinal);
+                resource.FoodFactorsDefined = true;
+            }
+            path.Remove(name);
+            return resource;
         }
 
         private static List<LootEntry> ParseLoot(YamlNode node, string entityName, string field, string source) {
