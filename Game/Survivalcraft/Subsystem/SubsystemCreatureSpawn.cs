@@ -1,4 +1,4 @@
-﻿using Engine;
+using Engine;
 using GameEntitySystem;
 using TemplatesDatabase;
 
@@ -125,25 +125,10 @@ namespace Game {
         }
 
         public virtual void InitializeCreatureTypes() {
-            m_creatureTypes.Add(
-                new CreatureType("Duck", SpawnLocationType.Surface, true, false) {
-                    SpawnSuitabilityFunction = delegate (CreatureType _, Point3 point) {
-                        float shoreDistance = m_subsystemTerrain.TerrainContentsGenerator.CalculateOceanShoreDistance(point.X, point.Z);
-                        int humidity = m_subsystemTerrain.Terrain.GetHumidity(point.X, point.Z);
-                        int temperature = m_subsystemTerrain.Terrain.GetTemperature(point.X, point.Z);
-                        int contents = Terrain.ExtractContents(m_subsystemTerrain.Terrain.GetCellValueFast(point.X, point.Y - 1, point.Z));
-                        int topHeight = m_subsystemTerrain.Terrain.GetTopHeight(point.X, point.Z);
-                        return humidity > 8
-                            && temperature > 4
-                            && shoreDistance > 40f
-                            && point.Y >= topHeight
-                            && (BlocksManager.Blocks[contents] is LeavesBlock || contents == 18 || contents == 8 || contents == 2)
-                                ? 2.5f
-                                : 0f;
-                    },
-                    SpawnFunction = (creatureType, point) => SpawnCreatures(creatureType, "Duck", point, 1).Count
-                }
-            );
+            const string source = "CreatureSpawns/010-Surface";
+            Dictionary<string, CreatureType> rules = YamlCreatureSpawnRules.Load(this, ContentManager.Get<string>(source, ".yml"), source)
+                .ToDictionary(rule => rule.Name, StringComparer.Ordinal);
+            m_creatureTypes.Add(rules["Duck"]);
             m_creatureTypes.Add(
                 new CreatureType("Raven", SpawnLocationType.Surface, true, false) {
                     SpawnSuitabilityFunction = delegate (CreatureType _, Point3 point) {
@@ -162,30 +147,8 @@ namespace Game {
                     SpawnFunction = (creatureType, point) => SpawnCreatures(creatureType, "Raven", point, 1).Count
                 }
             );
-            m_creatureTypes.Add(
-                new CreatureType("Seagull", SpawnLocationType.Surface, true, false) {
-                    SpawnSuitabilityFunction = delegate (CreatureType _, Point3 point) {
-                        float num93 = m_subsystemTerrain.TerrainContentsGenerator.CalculateOceanShoreDistance(point.X, point.Z);
-                        int num94 = Terrain.ExtractContents(m_subsystemTerrain.Terrain.GetCellValueFast(point.X, point.Y - 1, point.Z));
-                        int topHeight = m_subsystemTerrain.Terrain.GetTopHeight(point.X, point.Z);
-                        return num93 > -100f && num93 < 40f && point.Y >= topHeight && (num94 == 18 || num94 == 7 || num94 == 6 || num94 == 62)
-                            ? 2.5f
-                            : 0f;
-                    },
-                    SpawnFunction = (creatureType, point) => SpawnCreatures(creatureType, "Seagull", point, 1).Count
-                }
-            );
-            m_creatureTypes.Add(
-                new CreatureType("Wildboar", SpawnLocationType.Surface, false, false) {
-                    SpawnSuitabilityFunction = delegate (CreatureType _, Point3 point) {
-                        float num91 = m_subsystemTerrain.TerrainContentsGenerator.CalculateOceanShoreDistance(point.X, point.Z);
-                        int humidity24 = m_subsystemTerrain.Terrain.GetHumidity(point.X, point.Z);
-                        int num92 = Terrain.ExtractContents(m_subsystemTerrain.Terrain.GetCellValueFast(point.X, point.Y - 1, point.Z));
-                        return num91 > 20f && humidity24 > 8 && point.Y < 80 && (num92 == 8 || num92 == 2) ? 0.25f : 0f;
-                    },
-                    SpawnFunction = (creatureType, point) => SpawnCreatures(creatureType, "Wildboar", point, 1).Count
-                }
-            );
+            m_creatureTypes.Add(rules["Seagull"]);
+            m_creatureTypes.Add(rules["Wildboar"]);
             m_creatureTypes.Add(
                 new CreatureType("Brown Cattle", SpawnLocationType.Surface, false, false) {
                     SpawnSuitabilityFunction = delegate (CreatureType _, Point3 point) {

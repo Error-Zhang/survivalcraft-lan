@@ -1,0 +1,31 @@
+# 鸭子
+Duck:
+  RandomSpawn: true
+  Conditions:
+    Humidity: { MinExclusive: 8 }
+    Temperature: { MinExclusive: 4 }
+    ShoreDistance: { MinExclusive: 40 }
+    AtSurface: true
+    Ground: { Blocks: [water, grass, dirt], Leaves: true }
+  Weight: 2.5
+  Entity: Duck
+
+# 海鸥
+Seagull:
+  RandomSpawn: true
+  Conditions:
+    ShoreDistance: { MinExclusive: -100, MaxExclusive: 40 }
+    AtSurface: true
+    Ground: { Blocks: [water, sand, gravel, ice] }
+  Weight: 2.5
+  Entity: Seagull
+
+# 野猪
+Wildboar:
+  Conditions:
+    ShoreDistance: { MinExclusive: 20 }
+    Humidity: { MinExclusive: 8 }
+    Height: { MaxExclusive: 80 }
+    Ground: { Blocks: [grass, dirt] }
+  Weight: 0.25
+  Entity: Wildboar
