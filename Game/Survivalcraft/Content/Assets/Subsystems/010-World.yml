@@ -1,0 +1,30 @@
+Subsystems:
+  # 世界信息
+  GameInfo:
+    TerrainGenerationMode: Continent
+    EnvironmentBehaviorMode: Living
+    TimeOfDayMode: Changing
+    TerrainLevel: 64
+    TotalElapsedGameTime: 0
+    WorldSeed: 0
+    GameMode: Challenging
+    AreWeatherEffectsEnabled: true
+    WorldName: ''
+    WorldSeedString: ''
+
+  # 玩家
+  Players:
+    NextPlayerIndex: 1
+    GlobalSpawnPosition: [0, 0, 0]
+
+  # 昼夜
+  TimeOfDay:
+    TimeOfDayOffset: 0
+
+  # 天气
+  Weather:
+    LightningIntensity: 0
+    WeatherStartTime: 0
+    WeatherEndTime: 0
+    FogStartTime: 0
+    FogEndTime: 0

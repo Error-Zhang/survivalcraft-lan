@@ -1,0 +1,31 @@
+Subsystems:
+  # 区块扫描
+  BlocksScanner:
+    PollPass: 0
+    PollPoint: [0, 0]
+    PollChunkCoordinates: [0, 0]
+
+  # 腐坏
+  RotBlockBehavior:
+    LastRotTime: 0
+    RotStep: 0
+
+  # 树叶检查
+  WoodBlockBehavior:
+    LeavesToCheck: ''
+
+  # 磁石
+  MagnetBlockBehavior:
+    Magnets: ''
+
+  # 物品栏
+  Inventories:
+    NextInventoryIndex: 0
+
+  # 电路
+  Electricity:
+    VoltagesByCell: ''
+
+  # 后处理
+  Postprocessor:
+    Postprocessor: ''
