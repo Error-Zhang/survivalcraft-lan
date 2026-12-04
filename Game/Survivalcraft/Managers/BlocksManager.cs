@@ -1056,7 +1056,8 @@ namespace Game {
             }
         }
 
-        internal static void LoadYamlBlocksData(string content, string category, YamlCraftingRecipes craftingRecipes, string source) {
+        internal static void LoadYamlBlocksData(
+            string content, string category, YamlCraftingRecipes craftingRecipes, YamlBlockDrops drops, string source) {
             YamlStream document = new();
             document.Load(new StringReader(content));
             if (document.Documents.Count != 1
@@ -1066,6 +1067,8 @@ namespace Game {
 
             YamlScalarNode classNameKey = new("ClassName");
             YamlScalarNode recipesKey = new("Recipes");
+            YamlScalarNode miningKey = new("Mining");
+            YamlScalarNode dropsKey = new("Drops");
             foreach ((YamlNode idNode, YamlNode definition) in blocks.Children) {
                 string id = GetYamlBlockScalar(idNode);
                 if (definition is not YamlMappingNode properties
@@ -1079,6 +1082,11 @@ namespace Game {
 
                 block.DefaultCategory = category;
                 ApplyBlockData(block, GetYamlBlockFields(block, id, properties));
+                YamlNode dropDefinition = null;
+                if (properties.Children.TryGetValue(miningKey, out YamlNode mining) && mining is YamlMappingNode miningFields) {
+                    miningFields.Children.TryGetValue(dropsKey, out dropDefinition);
+                }
+                drops.Add(id, block, dropDefinition, source);
                 if (properties.Children.TryGetValue(recipesKey, out YamlNode recipes)) {
                     craftingRecipes.Add(className, recipes, source);
                 }
@@ -1104,6 +1112,12 @@ namespace Game {
                     }
                     if (BlockTextureFields.IsSlotField(fieldName)) {
                         throw new InvalidDataException($"YAML block '{id}' must use a texture ID in Appearance instead of '{fieldName}'.");
+                    }
+                    if (fieldName is nameof(Block.DefaultDropContent) or nameof(Block.DefaultDropCount) or nameof(Block.DefaultExperienceCount)) {
+                        throw new InvalidDataException($"YAML block '{id}' declares drops under Mining.Drops.");
+                    }
+                    if (category == "Mining" && fieldName == "Drops") {
+                        continue;
                     }
                     if (category == "Appearance" && BlockTextureFields.IsTextureField(fieldName)) {
                         foreach (BlockTextureBinding binding in BlockTextureFields.Read(fieldName, value)) {

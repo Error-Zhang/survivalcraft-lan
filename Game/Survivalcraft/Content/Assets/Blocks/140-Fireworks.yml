@@ -1,6 +1,6 @@
 # 文件名前三位数字决定分类顺序，连字符后的名称是默认分类。其他省略字段沿用类默认值。
 # 烟花
-base:fireworks:
+fireworks:
   # 游戏里负责此方块行为的 C# 类名。
   ClassName: FireworksBlock
 
@@ -101,12 +101,6 @@ base:fireworks:
     DigResilience: ''
     # 获得掉落所需的最低工具等级。
     RequiredToolLevel: ''
-    # 挖掘掉落的方块。'#' 引用自身，'#类名' 引用指定方块。
-    DefaultDropContent: ''
-    # 挖掘时的默认掉落数量。
-    DefaultDropCount: ''
-    # 挖掘时的默认经验量。
-    DefaultExperienceCount: ''
 
   # 合成标识、堆叠和复制。
   Item:

@@ -153,8 +153,7 @@ namespace Game {
             List<BlockDropValue> dropValues,
             out bool showDebris) {
             int color = GetColor(Terrain.ExtractData(oldValue));
-            dropValues.Add(new BlockDropValue { Value = Terrain.MakeBlockValue(152, 0, SetColor(0, color)), Count = 1 });
-            showDebris = true;
+            showDebris = AddStateDrops(dropValues, SetColor(0, color), 152);
         }
 
         public override BoundingBox[] GetCustomCollisionBoxes(SubsystemTerrain terrain, int value) {

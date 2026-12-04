@@ -115,8 +115,7 @@ namespace Game {
             List<BlockDropValue> dropValues,
             out bool showDebris) {
             int material = GetMaterial(Terrain.ExtractData(oldValue));
-            dropValues.Add(new BlockDropValue { Value = Terrain.MakeBlockValue(144, 0, SetMaterial(0, material)), Count = 1 });
-            showDebris = true;
+            showDebris = AddStateDrops(dropValues, SetMaterial(0, material), 144);
         }
 
         public override BoundingBox[] GetCustomCollisionBoxes(SubsystemTerrain terrain, int value) {

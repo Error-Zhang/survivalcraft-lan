@@ -1,6 +1,6 @@
 # 文件名前三位数字决定分类顺序，连字符后的名称是默认分类。其他省略字段沿用类默认值。
 # 泥土
-base:dirt:
+dirt:
   # 游戏里负责此方块行为的 C# 类名。
   ClassName: DirtBlock
 
@@ -101,12 +101,11 @@ base:dirt:
     DigResilience: 1.5
     # 获得掉落所需的最低工具等级。
     RequiredToolLevel: 0
-    # 挖掘掉落的方块。'#' 引用自身，'#类名' 引用指定方块。
-    DefaultDropContent: '#'
-    # 挖掘时的默认掉落数量。
-    DefaultDropCount: 1
-    # 挖掘时的默认经验量。
-    DefaultExperienceCount: 0.005
+    # 掉落物使用当前方块 self 或方块资源 ID。单项数量默认 1，经验默认 0。
+    Drops:
+      Items:
+        - Block: self
+      Experience: 0.005
 
   # 合成标识、堆叠和复制。
   Item:
@@ -193,7 +192,7 @@ base:dirt:
     DefaultRotPeriod: ''
 
 # 砂岩
-base:sandstone:
+sandstone:
   ClassName: SandstoneBlock
 
   Catalog:
@@ -222,8 +221,10 @@ base:sandstone:
   Mining:
     DigMethod: Quarry
     DigResilience: 12
-    DefaultDropContent: '#'
-    DefaultExperienceCount: 0.01
+    Drops:
+      Items:
+        - Block: self
+      Experience: 0.01
 
   Item:
     CraftingId: sandstone
@@ -239,7 +240,7 @@ base:sandstone:
     ExplosionResilience: 50
 
 # 空气
-base:air:
+air:
   ClassName: AirBlock
 
   Catalog:
@@ -270,7 +271,7 @@ base:air:
     ToolLevel: 1
 
 # 阴影方块
-base:shadow:
+shadow:
   ClassName: ShadowBlock
 
   Catalog:
@@ -304,7 +305,7 @@ base:shadow:
     ToolLevel: 1
 
 # 基岩
-base:bedrock:
+bedrock:
   ClassName: BedrockBlock
 
   Catalog:
@@ -345,7 +346,7 @@ base:bedrock:
     ExplosionResilience: Infinity
 
 # 耕地
-base:soil:
+soil:
   ClassName: SoilBlock
 
   Catalog:
@@ -384,7 +385,9 @@ base:soil:
   Mining:
     DigMethod: Shovel
     DigResilience: 1.5
-    DefaultDropContent: '#DirtBlock'
+    Drops:
+      Items:
+        - Block: "dirt"
 
   Item:
     CraftingId: soil
@@ -400,7 +403,7 @@ base:soil:
     ExplosionResilience: 25
 
 # 石灰岩
-base:limestone:
+limestone:
   ClassName: LimestoneBlock
 
   Catalog:
@@ -426,8 +429,10 @@ base:limestone:
   Mining:
     DigMethod: Quarry
     DigResilience: 12
-    DefaultDropContent: '#'
-    DefaultExperienceCount: 0.01
+    Drops:
+      Items:
+        - Block: self
+      Experience: 0.01
 
   Item:
     CraftingId: limestone
@@ -443,7 +448,7 @@ base:limestone:
     ExplosionResilience: 50
 
 # 花岗岩
-base:granite:
+granite:
   ClassName: GraniteBlock
 
   Catalog:
@@ -472,8 +477,10 @@ base:granite:
   Mining:
     DigMethod: Quarry
     DigResilience: 14
-    DefaultDropContent: '#CobblestoneBlock'
-    DefaultExperienceCount: 0.01
+    Drops:
+      Items:
+        - Block: "cobblestone"
+      Experience: 0.01
 
   Item:
     CraftingId: granite
@@ -513,7 +520,7 @@ base:granite:
         Order: '010-Smelting/020'
 
 # 玄武岩
-base:basalt:
+basalt:
   ClassName: BasaltBlock
 
   Catalog:
@@ -542,8 +549,10 @@ base:basalt:
   Mining:
     DigMethod: Quarry
     DigResilience: 22
-    DefaultDropContent: '#'
-    DefaultExperienceCount: 0.01
+    Drops:
+      Items:
+        - Block: self
+      Experience: 0.01
 
   Item:
     CraftingId: basalt
@@ -559,7 +568,7 @@ base:basalt:
     ExplosionResilience: 80
 
 # 沙砾
-base:gravel:
+gravel:
   ClassName: GravelBlock
 
   Catalog:
@@ -588,8 +597,16 @@ base:gravel:
   Mining:
     DigMethod: Shovel
     DigResilience: 3
-    DefaultDropContent: '#'
-    DefaultExperienceCount: 0.005
+    Drops:
+      Alternatives:
+        - Chance: 0.33
+          Items:
+            - Block: self
+          Experience: 0.005
+        - Items:
+            - Block: "stone_chunk"
+              Count: [1, 3]
+          Debris: true
 
   Item:
     CraftingId: gravel
@@ -604,7 +621,7 @@ base:gravel:
     ExplosionResilience: 25
 
 # 粘土
-base:clay:
+clay:
   ClassName: ClayBlock
 
   Catalog:
@@ -633,8 +650,10 @@ base:clay:
   Mining:
     DigMethod: Shovel
     DigResilience: 3
-    DefaultDropContent: '#'
-    DefaultExperienceCount: 0.005
+    Drops:
+      Items:
+        - Block: self
+      Experience: 0.005
 
   Item:
     CraftingId: clay
@@ -650,7 +669,7 @@ base:clay:
     ExplosionResilience: 25
 
 # 沙子
-base:sand:
+sand:
   ClassName: SandBlock
 
   Catalog:
@@ -680,8 +699,10 @@ base:sand:
   Mining:
     DigMethod: Shovel
     DigResilience: 1.5
-    DefaultDropContent: '#'
-    DefaultExperienceCount: 0.005
+    Drops:
+      Items:
+        - Block: self
+      Experience: 0.005
 
   Item:
     CraftingId: sand
@@ -697,7 +718,7 @@ base:sand:
     ExplosionResilience: 25
 
 # 草地
-base:grass:
+grass:
   ClassName: GrassBlock
 
   Catalog:
@@ -733,8 +754,10 @@ base:grass:
   Mining:
     DigMethod: Shovel
     DigResilience: 2
-    DefaultDropContent: '#DirtBlock'
-    DefaultExperienceCount: 0.005
+    Drops:
+      Items:
+        - Block: "dirt"
+      Experience: 0.005
 
   Tool:
     ToolLevel: 1
@@ -747,7 +770,7 @@ base:grass:
     ExplosionResilience: 25
 
 # 水
-base:water:
+water:
   ClassName: WaterBlock
 
   Catalog:
@@ -791,7 +814,7 @@ base:water:
     ExplosionResilience: 50
 
 # 岩浆
-base:magma:
+magma:
   ClassName: MagmaBlock
 
   Catalog:
@@ -840,7 +863,7 @@ base:magma:
     ExplosionResilience: 50
 
 # 雪
-base:snow:
+snow:
   ClassName: SnowBlock
 
   Catalog:
@@ -872,7 +895,11 @@ base:snow:
   Mining:
     DigMethod: Shovel
     RequiredToolLevel: 1
-    DefaultDropCount: 0
+    Drops:
+      Items:
+        - Block: "snowball"
+          Count: [1, 3]
+      Debris: true
 
   Item:
     CraftingId: snow
@@ -887,7 +914,7 @@ base:snow:
     ExplosionResilience: 2
 
 # 冰
-base:ice:
+ice:
   ClassName: IceBlock
 
   Catalog:
@@ -915,7 +942,9 @@ base:ice:
   Mining:
     DigMethod: Quarry
     DigResilience: 4
-    DefaultDropContent: '#WaterBlock'
+    Drops:
+      Items:
+        - Block: "water"
 
   Item:
     CraftingId: ice
@@ -931,7 +960,7 @@ base:ice:
     ExplosionResilience: 25
 
 # 火
-base:fire:
+fire:
   ClassName: FireBlock
 
   Catalog:
@@ -979,7 +1008,7 @@ base:fire:
     DefaultHeat: 1
 
 # 石块
-base:stone_chunk:
+stone_chunk:
   ClassName: StoneChunkBlock
 
   Catalog:

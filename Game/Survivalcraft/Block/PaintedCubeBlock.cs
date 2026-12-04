@@ -87,7 +87,7 @@ namespace Game {
             if (GetColor(data).HasValue) {
                 showDebris = true;
                 if (toolLevel >= RequiredToolLevel) {
-                    dropValues.Add(new BlockDropValue { Value = Terrain.MakeBlockValue(DefaultDropContent, 0, data), Count = (int)DefaultDropCount });
+                    showDebris = AddStateDrops(dropValues, data, DefaultDropContent, (int)DefaultDropCount, includeExperience: false);
                 }
             }
             else {

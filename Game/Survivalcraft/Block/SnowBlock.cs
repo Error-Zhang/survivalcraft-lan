@@ -67,21 +67,6 @@ namespace Game {
             }
         }
 
-        public override void GetDropValues(SubsystemTerrain subsystemTerrain,
-            int oldValue,
-            int newValue,
-            int toolLevel,
-            List<BlockDropValue> dropValues,
-            out bool showDebris) {
-            showDebris = true;
-            if (toolLevel >= RequiredToolLevel) {
-                int num = Random.Int(1, 3);
-                for (int i = 0; i < num; i++) {
-                    dropValues.Add(new BlockDropValue { Value = Terrain.MakeBlockValue(85), Count = 1 });
-                }
-            }
-        }
-
         public override BoundingBox[] GetCustomCollisionBoxes(SubsystemTerrain terrain, int value) => m_collisionBoxes;
     }
 }

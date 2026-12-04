@@ -1,6 +1,6 @@
 # 文件名前三位数字决定分类顺序，连字符后的名称是默认分类。其他省略字段沿用类默认值。
 # 木板
-base:planks:
+planks:
   # 游戏里负责此方块行为的 C# 类名。
   ClassName: PlanksBlock
 
@@ -104,12 +104,10 @@ base:planks:
     DigResilience: 5
     # 获得掉落所需的最低工具等级。
     RequiredToolLevel: 0
-    # 挖掘掉落的方块。'#' 引用自身，'#类名' 引用指定方块。
-    DefaultDropContent: '#'
-    # 挖掘时的默认掉落数量。
-    DefaultDropCount: 1
-    # 挖掘时的默认经验量。
-    DefaultExperienceCount: ''
+    # 掉落物使用当前方块 self 或方块资源 ID。单项数量默认 1，经验默认 0。
+    Drops:
+      Items:
+        - Block: self
 
   # 合成标识、堆叠和复制。
   Item:
@@ -227,7 +225,7 @@ base:planks:
         Order: '050-Dismantling/060'
 
 # 圆石
-base:cobblestone:
+cobblestone:
   ClassName: CobblestoneBlock
 
   Catalog:
@@ -256,7 +254,9 @@ base:cobblestone:
   Mining:
     DigMethod: Quarry
     DigResilience: 14
-    DefaultDropContent: '#'
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: cobblestone
@@ -272,7 +272,7 @@ base:cobblestone:
     ExplosionResilience: 140
 
 # 石砖
-base:stone_brick:
+stone_brick:
   ClassName: StoneBrickBlock
 
   Catalog:
@@ -301,7 +301,9 @@ base:stone_brick:
   Mining:
     DigMethod: Quarry
     DigResilience: 18
-    DefaultDropContent: '#'
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: stonebrickblock
@@ -327,7 +329,7 @@ base:stone_brick:
         Order: '040-Materials/080'
 
 # 红砖墙
-base:bricks:
+bricks:
   ClassName: BricksBlock
 
   Catalog:
@@ -356,7 +358,9 @@ base:bricks:
   Mining:
     DigMethod: Quarry
     DigResilience: 14
-    DefaultDropContent: '#'
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: brickblock
@@ -382,7 +386,7 @@ base:bricks:
         Order: '040-Materials/070'
 
 # 大理石
-base:marble:
+marble:
   ClassName: MarbleBlock
 
   Catalog:
@@ -411,7 +415,9 @@ base:marble:
   Mining:
     DigMethod: Quarry
     DigResilience: 10
-    DefaultDropContent: '#'
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: marble
@@ -437,7 +443,7 @@ base:marble:
         Order: '010-Smelting/040'
 
 # 孔雀石块
-base:malachite:
+malachite:
   ClassName: MalachiteBlock
 
   Catalog:
@@ -463,7 +469,9 @@ base:malachite:
   Mining:
     DigMethod: Quarry
     DigResilience: 10
-    DefaultDropContent: '#'
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: malachiteblock
@@ -490,7 +498,7 @@ base:malachite:
         Order: '040-Materials/140'
 
 # 钻石块
-base:diamond:
+diamond:
   ClassName: DiamondBlock
 
   Catalog:
@@ -516,7 +524,9 @@ base:diamond:
   Mining:
     DigMethod: Quarry
     DigResilience: 40
-    DefaultDropContent: '#'
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: diamondblock
@@ -547,7 +557,7 @@ base:diamond:
         Order: '040-Materials/150'
 
 # 铁块
-base:iron:
+iron:
   ClassName: IronBlock
 
   Catalog:
@@ -573,7 +583,9 @@ base:iron:
   Mining:
     DigMethod: Quarry
     DigResilience: 24
-    DefaultDropContent: '#'
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: ironblock
@@ -601,7 +613,7 @@ base:iron:
         Order: '040-Materials/110'
 
 # 铜块
-base:copper:
+copper:
   ClassName: CopperBlock
 
   Catalog:
@@ -627,7 +639,9 @@ base:copper:
   Mining:
     DigMethod: Quarry
     DigResilience: 24
-    DefaultDropContent: '#'
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: copperblock
@@ -655,7 +669,7 @@ base:copper:
         Order: '040-Materials/120'
 
 # 锗块
-base:semiconductor:
+semiconductor:
   ClassName: SemiconductorBlock
 
   Catalog:
@@ -681,7 +695,9 @@ base:semiconductor:
   Mining:
     DigMethod: Quarry
     DigResilience: 10
-    DefaultDropContent: '#'
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: semiconductorblock
@@ -707,7 +723,7 @@ base:semiconductor:
         Order: '040-Materials/130'
 
 # 玻璃
-base:glass:
+glass:
   ClassName: GlassBlock
 
   Catalog:
@@ -758,7 +774,7 @@ base:glass:
         Order: '010-Smelting/030'
 
 # 玻璃框
-base:framed_glass:
+framed_glass:
   ClassName: FramedGlassBlock
 
   Catalog:
@@ -784,7 +800,9 @@ base:framed_glass:
   Mining:
     DigMethod: Quarry
     DigResilience: 3
-    DefaultDropContent: '#StickBlock'
+    Drops:
+      Items:
+        - Block: "stick"
 
   Item:
     CraftingId: framedglass
@@ -813,7 +831,7 @@ base:framed_glass:
         Symbols: ba
 
 # 窗户
-base:window:
+window:
   ClassName: WindowBlock
 
   Catalog:
@@ -839,8 +857,10 @@ base:window:
   Mining:
     DigMethod: Quarry
     DigResilience: 3
-    DefaultDropContent: '#StickBlock'
-    DefaultDropCount: 2
+    Drops:
+      Items:
+        - Block: "stick"
+          Count: 2
 
   Item:
     CraftingId: window
@@ -871,7 +891,7 @@ base:window:
         Symbols: ba
 
 # 泥土楼梯
-base:dirt_stairs:
+dirt_stairs:
   ClassName: DirtStairsBlock
 
   Catalog:
@@ -902,7 +922,9 @@ base:dirt_stairs:
   Mining:
     DigMethod: Shovel
     DigResilience: 1.5
-    DefaultDropContent: '#'
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: dirtstairs
@@ -930,7 +952,7 @@ base:dirt_stairs:
         Order: '150-Items/120'
 
 # 木楼梯
-base:wooden_stairs:
+wooden_stairs:
   ClassName: WoodenStairsBlock
 
   Catalog:
@@ -961,7 +983,9 @@ base:wooden_stairs:
   Mining:
     DigMethod: Hack
     DigResilience: 5
-    DefaultDropContent: '#'
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: woodenstairs
@@ -994,7 +1018,7 @@ base:wooden_stairs:
         Order: '150-Items/130'
 
 # 石楼梯
-base:stone_stairs:
+stone_stairs:
   ClassName: StoneStairsBlock
 
   Catalog:
@@ -1025,7 +1049,9 @@ base:stone_stairs:
   Mining:
     DigMethod: Quarry
     DigResilience: 14
-    DefaultDropContent: '#'
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: stonestairs
@@ -1052,7 +1078,7 @@ base:stone_stairs:
         Order: '150-Items/070'
 
 # 圆石楼梯
-base:cobblestone_stairs:
+cobblestone_stairs:
   ClassName: CobblestoneStairsBlock
 
   Catalog:
@@ -1083,7 +1109,9 @@ base:cobblestone_stairs:
   Mining:
     DigMethod: Quarry
     DigResilience: 14
-    DefaultDropContent: '#'
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: cobblestonestairs
@@ -1110,7 +1138,7 @@ base:cobblestone_stairs:
         Order: '150-Items/080'
 
 # 石砖楼梯
-base:stone_brick_stairs:
+stone_brick_stairs:
   ClassName: StoneBrickStairsBlock
 
   Catalog:
@@ -1141,7 +1169,9 @@ base:stone_brick_stairs:
   Mining:
     DigMethod: Quarry
     DigResilience: 18
-    DefaultDropContent: '#'
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: stonebrickstairs
@@ -1168,7 +1198,7 @@ base:stone_brick_stairs:
         Order: '150-Items/090'
 
 # 红砖楼梯
-base:brick_stairs:
+brick_stairs:
   ClassName: BrickStairsBlock
 
   Catalog:
@@ -1199,7 +1229,9 @@ base:brick_stairs:
   Mining:
     DigMethod: Quarry
     DigResilience: 14
-    DefaultDropContent: '#'
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: brickstairs
@@ -1226,7 +1258,7 @@ base:brick_stairs:
         Order: '150-Items/100'
 
 # 砂岩楼梯
-base:sandstone_stairs:
+sandstone_stairs:
   ClassName: SandstoneStairsBlock
 
   Catalog:
@@ -1257,7 +1289,9 @@ base:sandstone_stairs:
   Mining:
     DigMethod: Quarry
     DigResilience: 12
-    DefaultDropContent: '#'
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: sandstonestairs
@@ -1284,7 +1318,7 @@ base:sandstone_stairs:
         Order: '150-Items/110'
 
 # 大理石楼梯
-base:marble_stairs:
+marble_stairs:
   ClassName: MarbleStairsBlock
 
   Catalog:
@@ -1315,7 +1349,9 @@ base:marble_stairs:
   Mining:
     DigMethod: Quarry
     DigResilience: 10
-    DefaultDropContent: '#'
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: marblestairs
@@ -1343,7 +1379,7 @@ base:marble_stairs:
         Order: '150-Items/140'
 
 # 玄武岩楼梯
-base:basalt_stairs:
+basalt_stairs:
   ClassName: BasaltStairsBlock
 
   Catalog:
@@ -1374,7 +1410,9 @@ base:basalt_stairs:
   Mining:
     DigMethod: Quarry
     DigResilience: 22
-    DefaultDropContent: '#'
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: basaltstairs
@@ -1401,7 +1439,7 @@ base:basalt_stairs:
         Order: '150-Items/150'
 
 # 泥土台阶
-base:dirt_slab:
+dirt_slab:
   ClassName: DirtSlabBlock
 
   Catalog:
@@ -1432,7 +1470,9 @@ base:dirt_slab:
   Mining:
     DigMethod: Shovel
     DigResilience: 1.5
-    DefaultDropContent: '#'
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: dirtslab
@@ -1458,7 +1498,7 @@ base:dirt_slab:
         Order: '150-Items/160'
 
 # 木台阶
-base:wooden_slab:
+wooden_slab:
   ClassName: WoodenSlabBlock
 
   Catalog:
@@ -1492,7 +1532,9 @@ base:wooden_slab:
   Mining:
     DigMethod: Hack
     DigResilience: 5
-    DefaultDropContent: '#'
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: woodenslab
@@ -1523,7 +1565,7 @@ base:wooden_slab:
         Order: '150-Items/220'
 
 # 石台阶
-base:stone_slab:
+stone_slab:
   ClassName: StoneSlabBlock
 
   Catalog:
@@ -1554,7 +1596,9 @@ base:stone_slab:
   Mining:
     DigMethod: Quarry
     DigResilience: 14
-    DefaultDropContent: '#'
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: stoneslab
@@ -1579,7 +1623,7 @@ base:stone_slab:
         Order: '150-Items/170'
 
 # 圆石台阶
-base:cobblestone_slab:
+cobblestone_slab:
   ClassName: CobblestoneSlabBlock
 
   Catalog:
@@ -1610,7 +1654,9 @@ base:cobblestone_slab:
   Mining:
     DigMethod: Quarry
     DigResilience: 14
-    DefaultDropContent: '#'
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: cobblestoneslab
@@ -1635,7 +1681,7 @@ base:cobblestone_slab:
         Order: '150-Items/180'
 
 # 石砖台阶
-base:stone_brick_slab:
+stone_brick_slab:
   ClassName: StoneBrickSlabBlock
 
   Catalog:
@@ -1666,7 +1712,9 @@ base:stone_brick_slab:
   Mining:
     DigMethod: Quarry
     DigResilience: 18
-    DefaultDropContent: '#'
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: stonebrickslab
@@ -1691,7 +1739,7 @@ base:stone_brick_slab:
         Order: '150-Items/190'
 
 # 红砖台阶
-base:brick_slab:
+brick_slab:
   ClassName: BrickSlabBlock
 
   Catalog:
@@ -1722,7 +1770,9 @@ base:brick_slab:
   Mining:
     DigMethod: Quarry
     DigResilience: 14
-    DefaultDropContent: '#'
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: brickslab
@@ -1747,7 +1797,7 @@ base:brick_slab:
         Order: '150-Items/200'
 
 # 砂岩台阶
-base:sandstone_slab:
+sandstone_slab:
   ClassName: SandstoneSlabBlock
 
   Catalog:
@@ -1778,7 +1828,9 @@ base:sandstone_slab:
   Mining:
     DigMethod: Quarry
     DigResilience: 12
-    DefaultDropContent: '#'
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: sandstoneslab
@@ -1803,7 +1855,7 @@ base:sandstone_slab:
         Order: '150-Items/210'
 
 # 大理石台阶
-base:marble_slab:
+marble_slab:
   ClassName: MarbleSlabBlock
 
   Catalog:
@@ -1834,7 +1886,9 @@ base:marble_slab:
   Mining:
     DigMethod: Quarry
     DigResilience: 10
-    DefaultDropContent: '#'
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: marbleslab
@@ -1860,7 +1914,7 @@ base:marble_slab:
         Order: '150-Items/230'
 
 # 玄武岩台阶
-base:basalt_slab:
+basalt_slab:
   ClassName: BasaltSlabBlock
 
   Catalog:
@@ -1891,7 +1945,9 @@ base:basalt_slab:
   Mining:
     DigMethod: Quarry
     DigResilience: 22
-    DefaultDropContent: '#'
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: basaltslab

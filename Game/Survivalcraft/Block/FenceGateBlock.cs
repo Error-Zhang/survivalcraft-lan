@@ -176,9 +176,8 @@ namespace Game {
             int toolLevel,
             List<BlockDropValue> dropValues,
             out bool showDebris) {
-            showDebris = true;
             int data = SetVariant(Terrain.ExtractData(oldValue), 0);
-            dropValues.Add(new BlockDropValue { Value = Terrain.MakeBlockValue(BlockIndex, 0, data), Count = 1 });
+            showDebris = AddStateDrops(dropValues, data, BlockIndex);
         }
 
         public override BlockPlacementData GetPlacementValue(SubsystemTerrain subsystemTerrain,

@@ -44,7 +44,7 @@ namespace Game {
             showDebris = true;
             if (toolLevel >= RequiredToolLevel) {
                 int data = Terrain.ExtractData(oldValue);
-                dropValues.Add(new BlockDropValue { Value = Terrain.MakeBlockValue(138, 0, data), Count = 1 });
+                showDebris = AddStateDrops(dropValues, data, 138);
             }
         }
 

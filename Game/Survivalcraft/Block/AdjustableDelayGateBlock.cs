@@ -14,7 +14,7 @@ namespace Game {
             if (toolLevel >= RequiredToolLevel) {
                 int delay = GetDelay(Terrain.ExtractData(oldValue));
                 int data = SetDelay(0, delay);
-                dropValues.Add(new BlockDropValue { Value = Terrain.MakeBlockValue(224, 0, data), Count = 1 });
+                showDebris = AddStateDrops(dropValues, data, 224);
             }
         }
 

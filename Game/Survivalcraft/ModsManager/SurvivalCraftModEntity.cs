@@ -84,6 +84,7 @@ namespace Game {
             }
 
             YamlCraftingRecipes craftingRecipes = new();
+            YamlBlockDrops drops = new();
             foreach (string path in blockFiles) {
                 string assetName = path[assetsPrefix.Length..^extension.Length];
                 string fileName = Path.GetFileName(assetName);
@@ -94,7 +95,7 @@ namespace Game {
 
                 string category = fileName[4..];
                 try {
-                    BlocksManager.LoadYamlBlocksData(ContentManager.Get<string>(assetName, extension), category, craftingRecipes, path);
+                    BlocksManager.LoadYamlBlocksData(ContentManager.Get<string>(assetName, extension), category, craftingRecipes, drops, path);
                 }
                 catch (Exception exception) {
                     throw new InvalidDataException($"Failed to load built-in block definitions from '{path}'.", exception);
@@ -102,6 +103,7 @@ namespace Game {
                 ContentManager.Dispose(assetName + extension);
                 BlocksManager.AddCategory(category);
             }
+            drops.Apply();
             m_builtinCraftingRecipes = craftingRecipes.CreateXml();
         }
 

@@ -1,6 +1,6 @@
 # 文件名前三位数字决定分类顺序，连字符后的名称是默认分类。其他省略字段沿用类默认值。
 # 石斧
-base:stone_axe:
+stone_axe:
   # 游戏里负责此方块行为的 C# 类名。
   ClassName: StoneAxeBlock
 
@@ -104,12 +104,6 @@ base:stone_axe:
     DigResilience: ''
     # 获得掉落所需的最低工具等级。
     RequiredToolLevel: ''
-    # 挖掘掉落的方块。'#' 引用自身，'#类名' 引用指定方块。
-    DefaultDropContent: ''
-    # 挖掘时的默认掉落数量。
-    DefaultDropCount: ''
-    # 挖掘时的默认经验量。
-    DefaultExperienceCount: ''
 
   # 合成标识、堆叠和复制。
   Item:
@@ -268,7 +262,7 @@ base:stone_axe:
         Symbols: ba
 
 # 铜斧
-base:copper_axe:
+copper_axe:
   ClassName: CopperAxeBlock
 
   Catalog:
@@ -328,7 +322,7 @@ base:copper_axe:
         Symbols: ba
 
 # 铁斧
-base:iron_axe:
+iron_axe:
   ClassName: IronAxeBlock
 
   Catalog:
@@ -388,7 +382,7 @@ base:iron_axe:
         Symbols: ba
 
 # 钻石斧
-base:diamond_axe:
+diamond_axe:
   ClassName: DiamondAxeBlock
 
   Catalog:
@@ -447,7 +441,7 @@ base:diamond_axe:
         Symbols: ba
 
 # 铜铲
-base:copper_shovel:
+copper_shovel:
   ClassName: CopperShovelBlock
 
   Catalog:
@@ -507,7 +501,7 @@ base:copper_shovel:
         Symbols: ba
 
 # 铁铲
-base:iron_shovel:
+iron_shovel:
   ClassName: IronShovelBlock
 
   Catalog:
@@ -567,7 +561,7 @@ base:iron_shovel:
         Symbols: ba
 
 # 钻石铲
-base:diamond_shovel:
+diamond_shovel:
   ClassName: DiamondShovelBlock
 
   Catalog:
@@ -626,7 +620,7 @@ base:diamond_shovel:
         Symbols: ba
 
 # 铜镐
-base:copper_pickaxe:
+copper_pickaxe:
   ClassName: CopperPickaxeBlock
 
   Catalog:
@@ -685,7 +679,7 @@ base:copper_pickaxe:
         Symbols: ba
 
 # 铁镐
-base:iron_pickaxe:
+iron_pickaxe:
   ClassName: IronPickaxeBlock
 
   Catalog:
@@ -744,7 +738,7 @@ base:iron_pickaxe:
         Symbols: ba
 
 # 钻石镐
-base:diamond_pickaxe:
+diamond_pickaxe:
   ClassName: DiamondPickaxeBlock
 
   Catalog:
@@ -802,7 +796,7 @@ base:diamond_pickaxe:
         Symbols: ba
 
 # 木耙
-base:wooden_rake:
+wooden_rake:
   ClassName: WoodenRakeBlock
 
   Catalog:
@@ -861,7 +855,7 @@ base:wooden_rake:
         Symbols: ba
 
 # 铜耙
-base:copper_rake:
+copper_rake:
   ClassName: CopperRakeBlock
 
   Catalog:
@@ -921,7 +915,7 @@ base:copper_rake:
         Symbols: ba
 
 # 铁耙
-base:iron_rake:
+iron_rake:
   ClassName: IronRakeBlock
 
   Catalog:
@@ -981,7 +975,7 @@ base:iron_rake:
         Symbols: ba
 
 # 钻石钉耙
-base:diamond_rake:
+diamond_rake:
   ClassName: DiamondRakeBlock
 
   Catalog:
@@ -1040,7 +1034,7 @@ base:diamond_rake:
         Symbols: ba
 
 # 桶
-base:empty_bucket:
+empty_bucket:
   ClassName: EmptyBucketBlock
 
   Catalog:
@@ -1137,7 +1131,7 @@ base:empty_bucket:
         Order: '120-OtherTools/010'
 
 # 水桶
-base:water_bucket:
+water_bucket:
   ClassName: WaterBucketBlock
 
   Catalog:
@@ -1177,7 +1171,7 @@ base:water_bucket:
     ProjectileSpeed: 0
 
 # 岩浆桶
-base:magma_bucket:
+magma_bucket:
   ClassName: MagmaBucketBlock
 
   Catalog:
@@ -1217,7 +1211,7 @@ base:magma_bucket:
     ProjectileSpeed: 0
 
 # 脱漆剂桶
-base:paint_stripper_bucket:
+paint_stripper_bucket:
   ClassName: PaintStripperBucketBlock
 
   Catalog:
@@ -1267,7 +1261,7 @@ base:paint_stripper_bucket:
         Order: '020-Pigments/030'
 
 # 油漆桶
-base:paint_bucket:
+paint_bucket:
   ClassName: PaintBucketBlock
 
   Catalog:
@@ -1317,7 +1311,7 @@ base:paint_bucket:
         Order: '020-Pigments/020'
 
 # 火柴
-base:match:
+match:
   ClassName: MatchBlock
 
   Catalog:
@@ -1365,7 +1359,7 @@ base:match:
         Symbols: ba
 
 # 指南针
-base:compass:
+compass:
   ClassName: CompassBlock
 
   Catalog:
@@ -1416,7 +1410,7 @@ base:compass:
         Order: '120-OtherTools/030'
 
 # 温度计
-base:thermometer:
+thermometer:
   ClassName: ThermometerBlock
 
   Catalog:
@@ -1447,7 +1441,9 @@ base:thermometer:
   Mining:
     DigMethod: Quarry
     DigResilience: 3
-    DefaultDropContent: '#'
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: thermometer
@@ -1475,7 +1471,7 @@ base:thermometer:
         Symbols: ba
 
 # 湿度计
-base:hygrometer:
+hygrometer:
   ClassName: HygrometerBlock
 
   Catalog:
@@ -1506,7 +1502,9 @@ base:hygrometer:
   Mining:
     DigMethod: Quarry
     DigResilience: 3
-    DefaultDropContent: '#'
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: hygrometer
@@ -1533,7 +1531,7 @@ base:hygrometer:
         Order: '120-OtherTools/050'
 
 # 铁锤
-base:iron_hammer:
+iron_hammer:
   ClassName: IronHammerBlock
 
   Catalog:
@@ -1593,7 +1591,7 @@ base:iron_hammer:
         Symbols: ba
 
 # 口哨
-base:whistle:
+whistle:
   ClassName: WhistleBlock
 
   Catalog:

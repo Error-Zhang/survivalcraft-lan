@@ -84,7 +84,7 @@ namespace Game {
             int toolLevel,
             List<BlockDropValue> dropValues,
             out bool showDebris) {
-            showDebris = true;
+            showDebris = !HasConfiguredDrops || AddStateDrops(dropValues, 0, 0);
         }
 
         public override BoundingBox[] GetCustomCollisionBoxes(SubsystemTerrain terrain, int value) => m_collisionBoxes;

@@ -92,12 +92,12 @@ namespace Game {
             int toolLevel,
             List<BlockDropValue> dropValues,
             out bool showDebris) {
+            showDebris = true;
             if (toolLevel >= GetRequiredToolLevel(oldValue)) {
                 int data = Terrain.ExtractData(oldValue);
                 data = SetCutFace(data, 4);
-                dropValues.Add(new BlockDropValue { Value = Terrain.MakeBlockValue(BlockIndex, 0, data), Count = 1 });
+                showDebris = AddStateDrops(dropValues, data, BlockIndex);
             }
-            showDebris = true;
         }
 
         public static int GetCutFace(int data) {

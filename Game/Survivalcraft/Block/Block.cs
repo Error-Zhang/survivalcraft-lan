@@ -90,6 +90,23 @@ namespace Game {
 
         public float DefaultExperienceCount;
 
+        BlockDropTable m_dropTable;
+
+        protected bool HasConfiguredDrops { get; private set; }
+
+        internal void SetDropTable(BlockDropTable table) {
+            HasConfiguredDrops = true;
+            if (table.TryGetDefaultFields(out int contents, out float count, out float experience)) {
+                DefaultDropContent = contents;
+                DefaultDropCount = count;
+                DefaultExperienceCount = experience;
+                m_dropTable = null;
+            }
+            else {
+                m_dropTable = table;
+            }
+        }
+
         public int RequiredToolLevel;
 
         public int MaxStacking = 40;
@@ -493,29 +510,43 @@ namespace Game {
             int toolLevel,
             List<BlockDropValue> dropValues,
             out bool showDebris) {
-            showDebris = DestructionDebrisScale > 0f;
+            showDebris = m_dropTable?.DefaultDebris ?? DestructionDebrisScale > 0f;
             if (toolLevel < RequiredToolLevel) {
                 return;
             }
-            BlockDropValue item;
+            if (m_dropTable != null) {
+                BlockDropOutcome outcome = m_dropTable.Choose(Random);
+                outcome.AddDrops(Random, dropValues, 0, stackItems: false, includeExperience: true);
+                showDebris = outcome.Debris ?? showDebris;
+                return;
+            }
             if (DefaultDropContent != 0) {
-                int num = (int)DefaultDropCount;
-                if (Random.Bool(DefaultDropCount - num)) {
-                    num++;
-                }
-                for (int i = 0; i < num; i++) {
-                    item = new BlockDropValue { Value = Terrain.MakeBlockValue(DefaultDropContent), Count = 1 };
-                    dropValues.Add(item);
-                }
+                int count = new BlockDropQuantity(DefaultDropCount).Roll(Random, rollWholeNumbers: true);
+                BlockDropOutcome.AddItems(dropValues, Terrain.MakeBlockValue(DefaultDropContent), count, stackItems: false);
             }
-            int num2 = (int)DefaultExperienceCount;
-            if (Random.Bool(DefaultExperienceCount - num2)) {
-                num2++;
+            BlockDropOutcome.AddExperience(Random, dropValues, DefaultExperienceCount, rollWholeNumbers: true);
+        }
+
+        protected bool AddStateDrops(List<BlockDropValue> drops, int data, int fallbackContents, int fallbackCount = 1,
+            Random random = null, bool includeExperience = true) {
+            if (!HasConfiguredDrops) {
+                drops.Add(new BlockDropValue { Value = Terrain.MakeBlockValue(fallbackContents, 0, data), Count = fallbackCount });
+                return true;
             }
-            for (int j = 0; j < num2; j++) {
-                item = new BlockDropValue { Value = Terrain.MakeBlockValue(248), Count = 1 };
-                dropValues.Add(item);
+            random ??= Random;
+            if (m_dropTable != null) {
+                BlockDropOutcome outcome = m_dropTable.Choose(random);
+                outcome.AddDrops(random, drops, data, stackItems: true, includeExperience);
+                return outcome.Debris ?? true;
             }
+            if (DefaultDropContent != 0) {
+                int count = new BlockDropQuantity(DefaultDropCount).Roll(random, rollWholeNumbers: false);
+                BlockDropOutcome.AddItems(drops, Terrain.MakeBlockValue(DefaultDropContent, 0, data), count, stackItems: true);
+            }
+            if (includeExperience && DefaultExperienceCount > 0f) {
+                BlockDropOutcome.AddExperience(random, drops, DefaultExperienceCount, rollWholeNumbers: false);
+            }
+            return true;
         }
 
         public virtual int GetDamage(int value) => (Terrain.ExtractData(value) >> 4) & 0xFFF;

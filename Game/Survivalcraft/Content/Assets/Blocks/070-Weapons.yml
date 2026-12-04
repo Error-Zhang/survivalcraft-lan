@@ -1,6 +1,6 @@
 # 文件名前三位数字决定分类顺序，连字符后的名称是默认分类。其他省略字段沿用类默认值。
 # 木棍棒
-base:wooden_club:
+wooden_club:
   # 游戏里负责此方块行为的 C# 类名。
   ClassName: WoodenClubBlock
 
@@ -103,12 +103,6 @@ base:wooden_club:
     DigResilience: ''
     # 获得掉落所需的最低工具等级。
     RequiredToolLevel: ''
-    # 挖掘掉落的方块。'#' 引用自身，'#类名' 引用指定方块。
-    DefaultDropContent: ''
-    # 挖掘时的默认掉落数量。
-    DefaultDropCount: ''
-    # 挖掘时的默认经验量。
-    DefaultExperienceCount: ''
 
   # 合成标识、堆叠和复制。
   Item:
@@ -222,7 +216,7 @@ base:wooden_club:
         Symbols: ba
 
 # 狼牙棒
-base:stone_club:
+stone_club:
   ClassName: StoneClubBlock
 
   Catalog:
@@ -287,7 +281,7 @@ base:stone_club:
         Symbols: ba
 
 # 木矛
-base:wooden_spear:
+wooden_spear:
   ClassName: WoodenSpearBlock
 
   Catalog:
@@ -350,7 +344,7 @@ base:wooden_spear:
         Symbols: ba
 
 # 石矛
-base:stone_spear:
+stone_spear:
   ClassName: StoneSpearBlock
 
   Catalog:
@@ -422,7 +416,7 @@ base:stone_spear:
         Symbols: ba
 
 # 铜矛
-base:copper_spear:
+copper_spear:
   ClassName: CopperSpearBlock
 
   Catalog:
@@ -486,7 +480,7 @@ base:copper_spear:
         Symbols: ba
 
 # 铁矛
-base:iron_spear:
+iron_spear:
   ClassName: IronSpearBlock
 
   Catalog:
@@ -550,7 +544,7 @@ base:iron_spear:
         Symbols: ba
 
 # 钻石矛
-base:diamond_spear:
+diamond_spear:
   ClassName: DiamondSpearBlock
 
   Catalog:
@@ -613,7 +607,7 @@ base:diamond_spear:
         Symbols: ba
 
 # 铜刀
-base:copper_machete:
+copper_machete:
   ClassName: CopperMacheteBlock
 
   Catalog:
@@ -670,7 +664,7 @@ base:copper_machete:
         Symbols: ba
 
 # 铁刀
-base:iron_machete:
+iron_machete:
   ClassName: IronMacheteBlock
 
   Catalog:
@@ -727,7 +721,7 @@ base:iron_machete:
         Symbols: ba
 
 # 钻石刀
-base:diamond_machete:
+diamond_machete:
   ClassName: DiamondMacheteBlock
 
   Catalog:
@@ -783,7 +777,7 @@ base:diamond_machete:
         Symbols: ba
 
 # 弓
-base:bow:
+bow:
   ClassName: BowBlock
 
   Catalog:
@@ -838,7 +832,7 @@ base:bow:
         Order: '130-Weapons/130'
 
 # 弩
-base:crossbow:
+crossbow:
   ClassName: CrossbowBlock
 
   Catalog:
@@ -895,7 +889,7 @@ base:crossbow:
         Symbols: acb
 
 # 火枪
-base:musket:
+musket:
   ClassName: MusketBlock
 
   Catalog:
@@ -950,7 +944,7 @@ base:musket:
         Symbols: cba
 
 # 箭
-base:arrow:
+arrow:
   ClassName: ArrowBlock
 
   Catalog:
@@ -1128,7 +1122,7 @@ base:arrow:
         Order: '130-Weapons/240'
 
 # 子弹
-base:bullet:
+bullet:
   ClassName: BulletBlock
 
   Catalog:
@@ -1214,7 +1208,7 @@ base:bullet:
         Order: '130-Weapons/280'
 
 # 炸弹
-base:bomb:
+bomb:
   ClassName: BombBlock
 
   Catalog:
@@ -1270,7 +1264,7 @@ base:bomb:
         Order: '130-Weapons/290'
 
 # 燃烧弹
-base:incendiary_bomb:
+incendiary_bomb:
   ClassName: IncendiaryBombBlock
 
   Catalog:

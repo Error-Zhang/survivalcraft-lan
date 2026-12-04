@@ -188,7 +188,7 @@ namespace Game {
             for (int i = 0; i < 6; i++) {
                 if (WireExistsOnFace(oldValue, i)
                     && !WireExistsOnFace(newValue, i)) {
-                    dropValues.Add(new BlockDropValue { Value = Terrain.MakeBlockValue(133, 0, SetColor(0, paintColor)), Count = 1 });
+                    AddStateDrops(dropValues, SetColor(0, paintColor), 133);
                 }
             }
             showDebris = dropValues.Count > 0;

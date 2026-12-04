@@ -397,11 +397,9 @@ namespace Game {
             int toolLevel,
             List<BlockDropValue> dropValues,
             out bool showDebris) {
-            showDebris = true;
             int data = Terrain.ExtractData(oldValue);
             int data2 = SetColor(0, GetColor(data));
-            int value = Terrain.MakeBlockValue(BlockIndex, 0, data2);
-            dropValues.Add(new BlockDropValue { Value = value, Count = 1 });
+            showDebris = AddStateDrops(dropValues, data2, BlockIndex);
         }
 
         public override BlockDebrisParticleSystem CreateDebrisParticleSystem(SubsystemTerrain subsystemTerrain,

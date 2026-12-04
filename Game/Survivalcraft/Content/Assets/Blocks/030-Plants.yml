@@ -1,6 +1,6 @@
 # 文件名前三位数字决定分类顺序，连字符后的名称是默认分类。其他省略字段沿用类默认值。
 # 橡木
-base:oak_wood:
+oak_wood:
   # 游戏里负责此方块行为的 C# 类名。
   ClassName: OakWoodBlock
 
@@ -102,12 +102,10 @@ base:oak_wood:
     DigResilience: 5
     # 获得掉落所需的最低工具等级。
     RequiredToolLevel: 0
-    # 挖掘掉落的方块。'#' 引用自身，'#类名' 引用指定方块。
-    DefaultDropContent: '#'
-    # 挖掘时的默认掉落数量。
-    DefaultDropCount: 1
-    # 挖掘时的默认经验量。
-    DefaultExperienceCount: 0.01
+    # 掉落物使用当前方块 self 或方块资源 ID。单项数量默认 1，经验默认 0。
+    Drops:
+      Items:
+        - Block: self
 
   # 合成标识、堆叠和复制。
   Item:
@@ -194,7 +192,7 @@ base:oak_wood:
     DefaultRotPeriod: ''
 
 # 白桦木
-base:birch_wood:
+birch_wood:
   ClassName: BirchWoodBlock
 
   Catalog:
@@ -226,8 +224,9 @@ base:birch_wood:
   Mining:
     DigMethod: Hack
     DigResilience: 5
-    DefaultDropContent: '#'
-    DefaultExperienceCount: 0.01
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: wood
@@ -249,7 +248,7 @@ base:birch_wood:
     ExplosionResilience: 20
 
 # 云杉木
-base:spruce_wood:
+spruce_wood:
   ClassName: SpruceWoodBlock
 
   Catalog:
@@ -281,8 +280,9 @@ base:spruce_wood:
   Mining:
     DigMethod: Hack
     DigResilience: 5
-    DefaultDropContent: '#'
-    DefaultExperienceCount: 0.01
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: wood
@@ -304,7 +304,7 @@ base:spruce_wood:
     ExplosionResilience: 20
 
 # 金合欢木
-base:mimosa_wood:
+mimosa_wood:
   ClassName: MimosaWoodBlock
 
   Catalog:
@@ -336,8 +336,9 @@ base:mimosa_wood:
   Mining:
     DigMethod: Hack
     DigResilience: 5
-    DefaultDropContent: '#'
-    DefaultExperienceCount: 0.01
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: wood
@@ -359,7 +360,7 @@ base:mimosa_wood:
     ExplosionResilience: 20
 
 # 杨木
-base:poplar_wood:
+poplar_wood:
   ClassName: PoplarWoodBlock
 
   Catalog:
@@ -391,8 +392,9 @@ base:poplar_wood:
   Mining:
     DigMethod: Hack
     DigResilience: 5
-    DefaultDropContent: '#'
-    DefaultExperienceCount: 0.01
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: wood
@@ -414,7 +416,7 @@ base:poplar_wood:
     ExplosionResilience: 20
 
 # 落叶
-base:fallen_leaves:
+fallen_leaves:
   ClassName: FallenLeavesBlock
 
   Catalog:
@@ -448,7 +450,8 @@ base:fallen_leaves:
   Mining:
     DigMethod: Hack
     DigResilience: 0
-    DefaultDropCount: 0
+    Drops:
+      Items: []
 
   Tool:
     ToolLevel: 1
@@ -466,7 +469,7 @@ base:fallen_leaves:
     ExplosionResilience: 2
 
 # 橡树叶
-base:oak_leaves:
+oak_leaves:
   ClassName: OakLeavesBlock
 
   Catalog:
@@ -505,7 +508,14 @@ base:oak_leaves:
     DigMethod: Hack
     DigResilience: 0
     RequiredToolLevel: 1
-    DefaultDropContent: '#'
+    Drops: &deciduous_leaf_drops
+      Alternatives:
+        - Chance: 0.25
+          Items:
+            - Block: "stick"
+              Data: 0
+        - Items:
+            - Block: self
 
   Item:
     CraftingId: oakleaves
@@ -526,7 +536,7 @@ base:oak_leaves:
     ExplosionResilience: 2
 
 # 白桦树叶
-base:birch_leaves:
+birch_leaves:
   ClassName: BirchLeavesBlock
 
   Catalog:
@@ -563,7 +573,7 @@ base:birch_leaves:
     DigMethod: Hack
     DigResilience: 0
     RequiredToolLevel: 1
-    DefaultDropContent: '#'
+    Drops: *deciduous_leaf_drops
 
   Item:
     CraftingId: birchleaves
@@ -584,7 +594,7 @@ base:birch_leaves:
     ExplosionResilience: 2
 
 # 云杉树叶
-base:spruce_leaves:
+spruce_leaves:
   ClassName: SpruceLeavesBlock
 
   Catalog:
@@ -616,7 +626,9 @@ base:spruce_leaves:
     DigMethod: Hack
     DigResilience: 0
     RequiredToolLevel: 1
-    DefaultDropContent: '#'
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: spruceleaves
@@ -637,7 +649,7 @@ base:spruce_leaves:
     ExplosionResilience: 2
 
 # 高云杉树叶
-base:tall_spruce_leaves:
+tall_spruce_leaves:
   ClassName: TallSpruceLeavesBlock
 
   Catalog:
@@ -669,7 +681,9 @@ base:tall_spruce_leaves:
     DigMethod: Hack
     DigResilience: 0
     RequiredToolLevel: 1
-    DefaultDropContent: '#'
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: tallspruceleaves
@@ -690,7 +704,7 @@ base:tall_spruce_leaves:
     ExplosionResilience: 2
 
 # 金合欢树叶
-base:mimosa_leaves:
+mimosa_leaves:
   ClassName: MimosaLeavesBlock
 
   Catalog:
@@ -727,7 +741,7 @@ base:mimosa_leaves:
     DigMethod: Hack
     DigResilience: 0
     RequiredToolLevel: 1
-    DefaultDropContent: '#'
+    Drops: *deciduous_leaf_drops
 
   Item:
     CraftingId: mimosaleaves
@@ -748,7 +762,7 @@ base:mimosa_leaves:
     ExplosionResilience: 2
 
 # 杨树叶
-base:poplar_leaves:
+poplar_leaves:
   ClassName: PoplarLeavesBlock
 
   Catalog:
@@ -787,7 +801,7 @@ base:poplar_leaves:
     DigMethod: Hack
     DigResilience: 0
     RequiredToolLevel: 1
-    DefaultDropContent: '#'
+    Drops: *deciduous_leaf_drops
 
   Item:
     CraftingId: poplarleaves
@@ -808,7 +822,7 @@ base:poplar_leaves:
     ExplosionResilience: 2
 
 # 高草
-base:tall_grass:
+tall_grass:
   ClassName: TallGrassBlock
 
   Catalog:
@@ -868,7 +882,7 @@ base:tall_grass:
     FoodType: Grass
 
 # 黑麦
-base:rye:
+rye:
   ClassName: RyeBlock
 
   Catalog:
@@ -944,7 +958,7 @@ base:rye:
     FoodType: Grass
 
 # 红花
-base:red_flower:
+red_flower:
   ClassName: RedFlowerBlock
 
   Catalog:
@@ -980,7 +994,9 @@ base:red_flower:
   Mining:
     DigMethod: Hack
     DigResilience: 0
-    DefaultDropContent: '#'
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: redflower
@@ -1003,7 +1019,7 @@ base:red_flower:
     FoodType: Grass
 
 # 紫花
-base:purple_flower:
+purple_flower:
   ClassName: PurpleFlowerBlock
 
   Catalog:
@@ -1039,7 +1055,9 @@ base:purple_flower:
   Mining:
     DigMethod: Hack
     DigResilience: 0
-    DefaultDropContent: '#'
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: purpleflower
@@ -1062,7 +1080,7 @@ base:purple_flower:
     FoodType: Grass
 
 # 白花
-base:white_flower:
+white_flower:
   ClassName: WhiteFlowerBlock
 
   Catalog:
@@ -1098,7 +1116,9 @@ base:white_flower:
   Mining:
     DigMethod: Hack
     DigResilience: 0
-    DefaultDropContent: '#'
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: whiteflower
@@ -1121,7 +1141,7 @@ base:white_flower:
     FoodType: Grass
 
 # 枯灌木丛
-base:dry_bush:
+dry_bush:
   ClassName: DryBushBlock
 
   Catalog:
@@ -1170,7 +1190,7 @@ base:dry_bush:
     ExplosionResilience: 2
 
 # 大枯灌木丛
-base:large_dry_bush:
+large_dry_bush:
   ClassName: LargeDryBushBlock
 
   Catalog:
@@ -1219,7 +1239,7 @@ base:large_dry_bush:
     ExplosionResilience: 2
 
 # 橡树树苗
-base:sapling:
+sapling:
   ClassName: SaplingBlock
 
   Catalog:
@@ -1345,7 +1365,7 @@ base:sapling:
         Order: '060-Plants/060'
 
 # 仙人掌
-base:cactus:
+cactus:
   ClassName: CactusBlock
 
   Catalog:
@@ -1376,7 +1396,9 @@ base:cactus:
   Mining:
     DigMethod: Hack
     DigResilience: 3
-    DefaultDropContent: '#'
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: cactus
@@ -1398,7 +1420,7 @@ base:cactus:
     ExplosionResilience: 10
 
 # 常春藤
-base:ivy:
+ivy:
   ClassName: IvyBlock
 
   Catalog:
@@ -1431,7 +1453,9 @@ base:ivy:
   Mining:
     DigMethod: Hack
     DigResilience: 0
-    DefaultDropContent: '#'
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: ivy
@@ -1454,7 +1478,7 @@ base:ivy:
     FoodType: Grass
 
 # 南瓜
-base:pumpkin:
+pumpkin:
   ClassName: PumpkinBlock
 
   Catalog:
@@ -1487,7 +1511,9 @@ base:pumpkin:
   Mining:
     DigMethod: Hack
     DigResilience: 1.5
-    DefaultDropContent: '#'
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: pumpkin
@@ -1513,7 +1539,7 @@ base:pumpkin:
     DefaultRotPeriod: 80
 
 # 腐烂的南瓜
-base:rotten_pumpkin:
+rotten_pumpkin:
   ClassName: RottenPumpkinBlock
 
   Catalog:
@@ -1543,7 +1569,9 @@ base:rotten_pumpkin:
   Mining:
     DigMethod: Hack
     DigResilience: 1.5
-    DefaultDropContent: '#'
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: rottenpumpkin
@@ -1569,7 +1597,7 @@ base:rotten_pumpkin:
     FoodType: Fruit
 
 # 高草种子
-base:seeds:
+seeds:
   ClassName: SeedsBlock
 
   Catalog:
@@ -1669,7 +1697,7 @@ base:seeds:
         Order: '060-Plants/120'
 
 # 棉花
-base:cotton:
+cotton:
   ClassName: CottonBlock
 
   Catalog:
@@ -1727,7 +1755,7 @@ base:cotton:
     FoodType: Grass
 
 # 棉花团
-base:cotton_wad:
+cotton_wad:
   ClassName: CottonWadBlock
 
   Catalog:
@@ -1772,7 +1800,7 @@ base:cotton_wad:
     FireDuration: 8
 
 # 海胆
-base:sea_urchin:
+sea_urchin:
   ClassName: SeaUrchinBlock
 
   Catalog:
@@ -1807,7 +1835,9 @@ base:sea_urchin:
   Mining:
     DigMethod: Hack
     DigResilience: 1.5
-    DefaultDropContent: '#'
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: urchin
@@ -1829,7 +1859,7 @@ base:sea_urchin:
     FoodType: Fish
 
 # 海星
-base:starfish:
+starfish:
   ClassName: StarfishBlock
 
   Catalog:
@@ -1866,7 +1896,9 @@ base:starfish:
   Mining:
     DigMethod: Hack
     DigResilience: 1.5
-    DefaultDropContent: '#'
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: starfish
@@ -1883,7 +1915,7 @@ base:starfish:
     ExplosionResilience: 2
 
 # 海带
-base:kelp:
+kelp:
   ClassName: KelpBlock
 
   Catalog:
@@ -1921,7 +1953,9 @@ base:kelp:
   Mining:
     DigMethod: Hack
     DigResilience: 0
-    DefaultDropContent: '#'
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: kelp
@@ -1936,7 +1970,7 @@ base:kelp:
     ExplosionResilience: 1
 
 # 海草
-base:seagrass:
+seagrass:
   ClassName: SeagrassBlock
 
   Catalog:
@@ -1974,7 +2008,9 @@ base:seagrass:
   Mining:
     DigMethod: Hack
     DigResilience: 0
-    DefaultDropContent: '#'
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: seagrass

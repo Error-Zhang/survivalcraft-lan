@@ -173,8 +173,7 @@ namespace Game {
             List<BlockDropValue> dropValues,
             out bool showDebris) {
             int data = Terrain.ExtractData(oldValue);
-            dropValues.Add(new BlockDropValue { Value = Terrain.MakeBlockValue(237, 0, SetFace(SetIsExtended(data, false), 0)), Count = 1 });
-            showDebris = true;
+            showDebris = AddStateDrops(dropValues, SetFace(SetIsExtended(data, false), 0), 237);
         }
 
         public static bool GetIsExtended(int data) => (data & 1) != 0;

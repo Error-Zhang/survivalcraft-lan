@@ -159,12 +159,12 @@ namespace Game {
             int toolLevel,
             List<BlockDropValue> dropValues,
             out bool showDebris) {
+            showDebris = true;
             int size = GetSize(Terrain.ExtractData(oldValue));
             if (size >= 1) {
                 int value = SetDamage(Terrain.MakeBlockValue(BlockIndex, 0, SetSize(SetIsDead(0, true), size)), GetDamage(oldValue));
-                dropValues.Add(new BlockDropValue { Value = value, Count = 1 });
+                showDebris = AddStateDrops(dropValues, Terrain.ExtractData(value), BlockIndex);
             }
-            showDebris = true;
         }
 
         public override BlockDebrisParticleSystem CreateDebrisParticleSystem(SubsystemTerrain subsystemTerrain,

@@ -1,6 +1,6 @@
 # 文件名前三位数字决定分类顺序，连字符后的名称是默认分类。其他省略字段沿用类默认值。
 # 红砖
-base:brick:
+brick:
   # 游戏里负责此方块行为的 C# 类名。
   ClassName: BrickBlock
 
@@ -101,12 +101,6 @@ base:brick:
     DigResilience: ''
     # 获得掉落所需的最低工具等级。
     RequiredToolLevel: 0
-    # 挖掘掉落的方块。'#' 引用自身，'#类名' 引用指定方块。
-    DefaultDropContent: ''
-    # 挖掘时的默认掉落数量。
-    DefaultDropCount: 1
-    # 挖掘时的默认经验量。
-    DefaultExperienceCount: ''
 
   # 合成标识、堆叠和复制。
   Item:
@@ -240,7 +234,7 @@ base:brick:
         Order: '050-Dismantling/090'
 
 # 雪球
-base:snowball:
+snowball:
   ClassName: SnowballBlock
 
   Catalog:
@@ -279,7 +273,7 @@ base:snowball:
     DisintegratesOnHit: true
 
 # 木门
-base:wooden_door:
+wooden_door:
   ClassName: WoodenDoorBlock
 
   Catalog:
@@ -308,7 +302,9 @@ base:wooden_door:
   Mining:
     DigMethod: Hack
     DigResilience: 5
-    DefaultDropContent: '#'
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: woodendoor
@@ -339,7 +335,7 @@ base:wooden_door:
         Order: '150-Items/250'
 
 # 铁门
-base:iron_door:
+iron_door:
   ClassName: IronDoorBlock
 
   Catalog:
@@ -368,7 +364,9 @@ base:iron_door:
   Mining:
     DigMethod: Quarry
     DigResilience: 14
-    DefaultDropContent: '#'
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: irondoor
@@ -393,7 +391,7 @@ base:iron_door:
         Order: '150-Items/260'
 
 # 铁栅门
-base:cell_door:
+cell_door:
   ClassName: CellDoorBlock
 
   Catalog:
@@ -422,7 +420,9 @@ base:cell_door:
   Mining:
     DigMethod: Quarry
     DigResilience: 12
-    DefaultDropContent: '#'
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: celldoor
@@ -447,7 +447,7 @@ base:cell_door:
         Order: '150-Items/270'
 
 # 木活板门
-base:wooden_trapdoor:
+wooden_trapdoor:
   ClassName: WoodenTrapdoorBlock
 
   Catalog:
@@ -478,7 +478,9 @@ base:wooden_trapdoor:
   Mining:
     DigMethod: Hack
     DigResilience: 5
-    DefaultDropContent: '#'
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: woodentrapdoor
@@ -508,7 +510,7 @@ base:wooden_trapdoor:
         Order: '150-Items/280'
 
 # 铁活板门
-base:cell_trapdoor:
+cell_trapdoor:
   ClassName: CellTrapdoorBlock
 
   Catalog:
@@ -539,7 +541,9 @@ base:cell_trapdoor:
   Mining:
     DigMethod: Quarry
     DigResilience: 10
-    DefaultDropContent: '#'
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: celltrapdoor
@@ -567,7 +571,7 @@ base:cell_trapdoor:
         Order: '150-Items/290'
 
 # 木梯子
-base:wooden_ladder:
+wooden_ladder:
   ClassName: WoodenLadderBlock
 
   Catalog:
@@ -593,7 +597,9 @@ base:wooden_ladder:
   Mining:
     DigMethod: Hack
     DigResilience: 4
-    DefaultDropContent: '#'
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: woodenladder
@@ -624,7 +630,7 @@ base:wooden_ladder:
         Order: '150-Items/300'
 
 # 铁梯子
-base:iron_ladder:
+iron_ladder:
   ClassName: IronLadderBlock
 
   Catalog:
@@ -650,7 +656,9 @@ base:iron_ladder:
   Mining:
     DigMethod: Quarry
     DigResilience: 10
-    DefaultDropContent: '#'
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: ironladder
@@ -676,7 +684,7 @@ base:iron_ladder:
         Order: '150-Items/310'
 
 # 柳条灯
-base:wicker_lamp:
+wicker_lamp:
   ClassName: WickerLampBlock
 
   Catalog:
@@ -706,7 +714,9 @@ base:wicker_lamp:
   Mining:
     DigMethod: Hack
     DigResilience: 4
-    DefaultDropContent: '#'
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: wickerlamp
@@ -738,7 +748,7 @@ base:wicker_lamp:
         Symbols: bca
 
 # 火把
-base:torch:
+torch:
   ClassName: TorchBlock
 
   Catalog:
@@ -768,7 +778,9 @@ base:torch:
 
   Mining:
     DigMethod: Hack
-    DefaultDropContent: '#'
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: torch
@@ -795,7 +807,7 @@ base:torch:
         Symbols: ba
 
 # 木棍
-base:stick:
+stick:
   ClassName: StickBlock
 
   Catalog:
@@ -850,7 +862,7 @@ base:stick:
         Order: '040-Materials/020'
 
 # 铁锭
-base:iron_ingot:
+iron_ingot:
   ClassName: IronIngotBlock
 
   Catalog:
@@ -903,7 +915,7 @@ base:iron_ingot:
         Order: '050-Dismantling/010'
 
 # 铜锭
-base:copper_ingot:
+copper_ingot:
   ClassName: CopperIngotBlock
 
   Catalog:
@@ -956,7 +968,7 @@ base:copper_ingot:
         Order: '050-Dismantling/020'
 
 # 铁棍
-base:rod:
+rod:
   ClassName: RodBlock
 
   Catalog:
@@ -1004,7 +1016,7 @@ base:rod:
         Order: '010-Smelting/090'
 
 # 工作台
-base:crafting_table:
+crafting_table:
   ClassName: CraftingTableBlock
 
   Catalog:
@@ -1036,7 +1048,9 @@ base:crafting_table:
   Mining:
     DigMethod: Hack
     DigResilience: 5
-    DefaultDropContent: '#'
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: craftingtable
@@ -1066,7 +1080,7 @@ base:crafting_table:
         Order: '150-Items/030'
 
 # 熔炉
-base:furnace:
+furnace:
   ClassName: FurnaceBlock
 
   Catalog:
@@ -1096,7 +1110,9 @@ base:furnace:
   Mining:
     DigMethod: Quarry
     DigResilience: 10
-    DefaultDropContent: '#'
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: furnace
@@ -1122,7 +1138,7 @@ base:furnace:
         Order: '150-Items/060'
 
 # 熔炉
-base:lit_furnace:
+lit_furnace:
   ClassName: LitFurnaceBlock
 
   Catalog:
@@ -1155,7 +1171,9 @@ base:lit_furnace:
   Mining:
     DigMethod: Quarry
     DigResilience: 10
-    DefaultDropContent: '#FurnaceBlock'
+    Drops:
+      Items:
+        - Block: "furnace"
 
   Item:
     CraftingId: furnace
@@ -1174,7 +1192,7 @@ base:lit_furnace:
     ExplosionResilience: 10
 
 # 箱子
-base:chest:
+chest:
   ClassName: ChestBlock
 
   Catalog:
@@ -1210,7 +1228,9 @@ base:chest:
   Mining:
     DigMethod: Hack
     DigResilience: 5
-    DefaultDropContent: '#'
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: chest
@@ -1242,7 +1262,7 @@ base:chest:
         Order: '150-Items/040'
 
 # 发射器
-base:dispenser:
+dispenser:
   ClassName: DispenserBlock
 
   Catalog:
@@ -1275,7 +1295,9 @@ base:dispenser:
   Mining:
     DigMethod: Hack
     DigResilience: 5
-    DefaultDropContent: '#'
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: dispenser
@@ -1307,7 +1329,7 @@ base:dispenser:
         Order: '150-Items/050'
 
 # 钉板
-base:spiked_plank:
+spiked_plank:
   ClassName: SpikedPlankBlock
 
   Catalog:
@@ -1337,7 +1359,9 @@ base:spiked_plank:
   Mining:
     DigMethod: Hack
     DigResilience: 3
-    DefaultDropContent: '#'
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: spikedplank
@@ -1367,7 +1391,7 @@ base:spiked_plank:
         Order: '150-Items/330'
 
 # 草皮陷阱
-base:grass_trap:
+grass_trap:
   ClassName: GrassTrapBlock
 
   Catalog:
@@ -1428,7 +1452,7 @@ base:grass_trap:
         Symbols: ba
 
 # 木栅栏
-base:wooden_fence:
+wooden_fence:
   ClassName: WoodenFenceBlock
 
   Catalog:
@@ -1462,7 +1486,9 @@ base:wooden_fence:
   Mining:
     DigMethod: Hack
     DigResilience: 4
-    DefaultDropContent: '#'
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: woodenfence
@@ -1492,7 +1518,7 @@ base:wooden_fence:
         Order: '150-Items/350'
 
 # 木栅栏门
-base:wooden_fence_gate:
+wooden_fence_gate:
   ClassName: WoodenFenceGateBlock
 
   Catalog:
@@ -1527,7 +1553,9 @@ base:wooden_fence_gate:
   Mining:
     DigMethod: Hack
     DigResilience: 5
-    DefaultDropContent: '#'
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: woodenfencegate
@@ -1557,7 +1585,7 @@ base:wooden_fence_gate:
         Order: '150-Items/360'
 
 # 铁栅栏
-base:iron_fence:
+iron_fence:
   ClassName: IronFenceBlock
 
   Catalog:
@@ -1591,7 +1619,9 @@ base:iron_fence:
   Mining:
     DigMethod: Quarry
     DigResilience: 10
-    DefaultDropContent: '#'
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: ironfence
@@ -1619,7 +1649,7 @@ base:iron_fence:
         Order: '150-Items/370'
 
 # 铁栅栏门
-base:iron_fence_gate:
+iron_fence_gate:
   ClassName: IronFenceGateBlock
 
   Catalog:
@@ -1654,7 +1684,9 @@ base:iron_fence_gate:
   Mining:
     DigMethod: Quarry
     DigResilience: 10
-    DefaultDropContent: '#'
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: ironfencegate
@@ -1682,7 +1714,7 @@ base:iron_fence_gate:
         Order: '150-Items/380'
 
 # 石栅栏
-base:stone_fence:
+stone_fence:
   ClassName: StoneFenceBlock
 
   Catalog:
@@ -1716,7 +1748,9 @@ base:stone_fence:
   Mining:
     DigMethod: Quarry
     DigResilience: 10
-    DefaultDropContent: '#'
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: stonefence
@@ -1744,7 +1778,7 @@ base:stone_fence:
         Order: '150-Items/390'
 
 # 红砖栅栏
-base:brick_fence:
+brick_fence:
   ClassName: BrickFenceBlock
 
   Catalog:
@@ -1778,7 +1812,9 @@ base:brick_fence:
   Mining:
     DigMethod: Quarry
     DigResilience: 10
-    DefaultDropContent: '#'
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: brickfence
@@ -1806,7 +1842,7 @@ base:brick_fence:
         Order: '150-Items/400'
 
 # 玄武岩栅栏
-base:basalt_fence:
+basalt_fence:
   ClassName: BasaltFenceBlock
 
   Catalog:
@@ -1840,7 +1876,9 @@ base:basalt_fence:
   Mining:
     DigMethod: Quarry
     DigResilience: 10
-    DefaultDropContent: '#'
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: brickfence
@@ -1868,7 +1906,7 @@ base:basalt_fence:
         Order: '150-Items/410'
 
 # 木告示牌
-base:wooden_posted_sign:
+wooden_posted_sign:
   ClassName: WoodenPostedSignBlock
 
   Catalog:
@@ -1900,7 +1938,9 @@ base:wooden_posted_sign:
   Mining:
     DigMethod: Hack
     DigResilience: 3
-    DefaultDropContent: '#'
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: woodenpostedsign
@@ -1930,7 +1970,7 @@ base:wooden_posted_sign:
         Order: '150-Items/420'
 
 # 木告示牌
-base:wooden_attached_sign:
+wooden_attached_sign:
   ClassName: WoodenAttachedSignBlock
 
   Catalog:
@@ -1964,7 +2004,9 @@ base:wooden_attached_sign:
   Mining:
     DigMethod: Hack
     DigResilience: 3
-    DefaultDropContent: '#WoodenPostedSignBlock'
+    Drops:
+      Items:
+        - Block: "wooden_posted_sign"
 
   Item:
     CraftingId: woodenattachedsign
@@ -1984,7 +2026,7 @@ base:wooden_attached_sign:
     ExplosionResilience: 3
 
 # 铁告示牌
-base:iron_posted_sign:
+iron_posted_sign:
   ClassName: IronPostedSignBlock
 
   Catalog:
@@ -2016,7 +2058,9 @@ base:iron_posted_sign:
   Mining:
     DigMethod: Quarry
     DigResilience: 3
-    DefaultDropContent: '#'
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: ironpostedsign
@@ -2044,7 +2088,7 @@ base:iron_posted_sign:
         Order: '150-Items/430'
 
 # 铁告示牌
-base:iron_attached_sign:
+iron_attached_sign:
   ClassName: IronAttachedSignBlock
 
   Catalog:
@@ -2078,7 +2122,9 @@ base:iron_attached_sign:
   Mining:
     DigMethod: Quarry
     DigResilience: 3
-    DefaultDropContent: '#IronPostedSignBlock'
+    Drops:
+      Items:
+        - Block: "iron_posted_sign"
 
   Item:
     CraftingId: ironattachedsign
@@ -2096,7 +2142,7 @@ base:iron_attached_sign:
     ExplosionResilience: 20
 
 # 小型火药桶
-base:small_gunpowder_keg:
+small_gunpowder_keg:
   ClassName: SmallGunpowderKegBlock
 
   Catalog:
@@ -2127,7 +2173,9 @@ base:small_gunpowder_keg:
   Mining:
     DigMethod: Hack
     DigResilience: 3
-    DefaultDropContent: '#'
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: smallgunpowderkeg
@@ -2156,7 +2204,7 @@ base:small_gunpowder_keg:
         Order: '140-Explosives/030'
 
 # 中型火药桶
-base:medium_gunpowder_keg:
+medium_gunpowder_keg:
   ClassName: MediumGunpowderKegBlock
 
   Catalog:
@@ -2187,7 +2235,9 @@ base:medium_gunpowder_keg:
   Mining:
     DigMethod: Hack
     DigResilience: 3
-    DefaultDropContent: '#'
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: mediumgunpowderkeg
@@ -2217,7 +2267,7 @@ base:medium_gunpowder_keg:
         Order: '140-Explosives/040'
 
 # 大型火药桶
-base:large_gunpowder_keg:
+large_gunpowder_keg:
   ClassName: LargeGunpowderKegBlock
 
   Catalog:
@@ -2248,7 +2298,9 @@ base:large_gunpowder_keg:
   Mining:
     DigMethod: Hack
     DigResilience: 3
-    DefaultDropContent: '#'
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: largegunpowderkeg
@@ -2279,7 +2331,7 @@ base:large_gunpowder_keg:
         Order: '140-Explosives/050'
 
 # 小型燃烧火药桶
-base:small_incendiary_keg:
+small_incendiary_keg:
   ClassName: SmallIncendiaryKegBlock
 
   Catalog:
@@ -2310,7 +2362,9 @@ base:small_incendiary_keg:
   Mining:
     DigMethod: Hack
     DigResilience: 3
-    DefaultDropContent: '#'
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: smallincendiarykeg
@@ -2340,7 +2394,7 @@ base:small_incendiary_keg:
         Order: '140-Explosives/060'
 
 # 中型燃烧火药桶
-base:medium_incendiary_keg:
+medium_incendiary_keg:
   ClassName: MediumIncendiaryKegBlock
 
   Catalog:
@@ -2371,7 +2425,9 @@ base:medium_incendiary_keg:
   Mining:
     DigMethod: Hack
     DigResilience: 3
-    DefaultDropContent: '#'
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: mediumincendiarykeg
@@ -2401,7 +2457,7 @@ base:medium_incendiary_keg:
         Order: '140-Explosives/070'
 
 # 大型燃烧火药桶
-base:large_incendiary_keg:
+large_incendiary_keg:
   ClassName: LargeIncendiaryKegBlock
 
   Catalog:
@@ -2432,7 +2488,9 @@ base:large_incendiary_keg:
   Mining:
     DigMethod: Hack
     DigResilience: 3
-    DefaultDropContent: '#'
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: largeincendiarykeg
@@ -2462,7 +2520,7 @@ base:large_incendiary_keg:
         Order: '140-Explosives/080'
 
 # 墓碑
-base:gravestone:
+gravestone:
   ClassName: GravestoneBlock
 
   Catalog:
@@ -2494,7 +2552,9 @@ base:gravestone:
   Mining:
     DigMethod: Quarry
     DigResilience: 10
-    DefaultDropContent: '#'
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: gravestone
@@ -2595,7 +2655,7 @@ base:gravestone:
         Order: '150-Items/550'
 
 # 船
-base:boat:
+boat:
   ClassName: BoatBlock
 
   Catalog:
@@ -2642,7 +2702,7 @@ base:boat:
         Order: '150-Items/460'
 
 # 羽毛
-base:feather:
+feather:
   ClassName: FeatherBlock
 
   Catalog:
@@ -2682,7 +2742,7 @@ base:feather:
     FuelFireDuration: 1
 
 # 线
-base:string:
+string:
   ClassName: StringBlock
 
   Catalog:
@@ -2742,7 +2802,7 @@ base:string:
         Order: '040-Materials/040'
 
 # 帆布
-base:canvas:
+canvas:
   ClassName: CanvasBlock
 
   Catalog:
@@ -2794,7 +2854,7 @@ base:canvas:
         Order: '040-Materials/050'
 
 # 地毯
-base:carpet:
+carpet:
   ClassName: CarpetBlock
 
   Catalog:
@@ -2826,7 +2886,9 @@ base:carpet:
   Mining:
     DigMethod: Hack
     DigResilience: 2
-    DefaultDropContent: '#'
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: carpet
@@ -2859,7 +2921,7 @@ base:carpet:
         Order: '040-Materials/060'
 
 # 营火
-base:campfire:
+campfire:
   ClassName: CampfireBlock
 
   Catalog:
@@ -2923,7 +2985,7 @@ base:campfire:
         Order: '150-Items/560'
 
 # 火药
-base:gunpowder:
+gunpowder:
   ClassName: GunpowderBlock
 
   Catalog:
@@ -2980,7 +3042,7 @@ base:gunpowder:
         Order: '140-Explosives/020'
 
 # 白色颜料
-base:pigment:
+pigment:
   ClassName: PigmentBlock
 
   Catalog:
@@ -3025,7 +3087,7 @@ base:pigment:
         Order: '020-Pigments/010'
 
 # 南瓜灯
-base:jack_o_lantern:
+jack_o_lantern:
   ClassName: JackOLanternBlock
 
   Catalog:
@@ -3055,7 +3117,9 @@ base:jack_o_lantern:
     DigMethod: Hack
     DigResilience: 1.5
     RequiredToolLevel: 1
-    DefaultDropContent: '#'
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: jackolantern
@@ -3084,7 +3148,7 @@ base:jack_o_lantern:
         Order: '150-Items/440'
 
 # 磁铁
-base:magnet:
+magnet:
   ClassName: MagnetBlock
 
   Catalog:
@@ -3116,7 +3180,9 @@ base:magnet:
   Mining:
     DigMethod: Quarry
     DigResilience: 4
-    DefaultDropContent: '#'
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: magnet
@@ -3143,7 +3209,7 @@ base:magnet:
         TrailingSpaces: [1, 0, 1]
 
 # 毛皮
-base:fur:
+fur:
   ClassName: FurBlock
 
   Catalog:
@@ -3179,7 +3245,7 @@ base:fur:
     ProjectileSpeed: 0
 
 # 皮革
-base:leather:
+leather:
   ClassName: LeatherBlock
 
   Catalog:
@@ -3216,7 +3282,7 @@ base:leather:
     ProjectileSpeed: 0
 
 # 鞍
-base:saddle:
+saddle:
   ClassName: SaddleBlock
 
   Catalog:
@@ -3264,7 +3330,7 @@ base:saddle:
         Order: '150-Items/450'
 
 # 圣诞树
-base:christmas_tree:
+christmas_tree:
   ClassName: ChristmasTreeBlock
 
   Catalog:
@@ -3295,8 +3361,10 @@ base:christmas_tree:
   Mining:
     DigMethod: Hack
     DigResilience: 3
-    DefaultDropContent: '#SpruceLeavesBlock'
-    DefaultDropCount: 3
+    Drops:
+      Items:
+        - Block: "spruce_leaves"
+          Count: 3
 
   Item:
     CraftingId: christmastree
@@ -3328,7 +3396,7 @@ base:christmas_tree:
         Symbols: bac
 
 # 家具
-base:furniture:
+furniture:
   ClassName: FurnitureBlock
 
   Catalog:
@@ -3360,7 +3428,9 @@ base:furniture:
   Mining:
     DigMethod: Hack
     DigResilience: 3
-    DefaultDropContent: '#'
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: furniture
@@ -3380,7 +3450,7 @@ base:furniture:
     ExplosionResilience: 1
 
 # 宝物生成器
-base:treasure_generator:
+treasure_generator:
   ClassName: TreasureGeneratorBlock
 
   Catalog:
@@ -3423,7 +3493,7 @@ base:treasure_generator:
     ProjectileSpeed: 0
 
 # 经验球
-base:experience:
+experience:
   ClassName: ExperienceBlock
 
   Catalog:
@@ -3468,7 +3538,7 @@ base:experience:
     ProjectileDamping: 0.9
 
 # 堆石标
-base:cairn:
+cairn:
   ClassName: CairnBlock
 
   Catalog:

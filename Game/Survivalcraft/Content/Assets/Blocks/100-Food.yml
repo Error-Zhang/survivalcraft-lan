@@ -1,6 +1,6 @@
 # 文件名前三位数字决定分类顺序，连字符后的名称是默认分类。其他省略字段沿用类默认值。
 # 面粉
-base:flour:
+flour:
   # 游戏里负责此方块行为的 C# 类名。
   ClassName: FlourBlock
 
@@ -101,12 +101,6 @@ base:flour:
     DigResilience: ''
     # 获得掉落所需的最低工具等级。
     RequiredToolLevel: ''
-    # 挖掘掉落的方块。'#' 引用自身，'#类名' 引用指定方块。
-    DefaultDropContent: ''
-    # 挖掘时的默认掉落数量。
-    DefaultDropCount: ''
-    # 挖掘时的默认经验量。
-    DefaultExperienceCount: ''
 
   # 合成标识、堆叠和复制。
   Item:
@@ -219,7 +213,7 @@ base:flour:
         Order: '030-Food/010'
 
 # 面团
-base:dough:
+dough:
   ClassName: DoughBlock
 
   Catalog:
@@ -275,7 +269,7 @@ base:dough:
         Order: '030-Food/020'
 
 # 发霉的面团
-base:rotten_dough:
+rotten_dough:
   ClassName: RottenDoughBlock
 
   Catalog:
@@ -319,7 +313,7 @@ base:rotten_dough:
     DefaultRotPeriod: 120
 
 # 面包
-base:bread:
+bread:
   ClassName: BreadBlock
 
   Catalog:
@@ -375,7 +369,7 @@ base:bread:
         Order: '030-Food/030'
 
 # 发霉的面包
-base:rotten_bread:
+rotten_bread:
   ClassName: RottenBreadBlock
 
   Catalog:
@@ -422,7 +416,7 @@ base:rotten_bread:
     DefaultRotPeriod: 120
 
 # 生鸟肉
-base:raw_bird:
+raw_bird:
   ClassName: RawBirdBlock
 
   Catalog:
@@ -469,7 +463,7 @@ base:raw_bird:
     DefaultRotPeriod: 30
 
 # 熟鸟肉
-base:cooked_bird:
+cooked_bird:
   ClassName: CookedBirdBlock
 
   Catalog:
@@ -524,7 +518,7 @@ base:cooked_bird:
         Order: '030-Food/040'
 
 # 腐烂的鸟肉
-base:rotten_bird:
+rotten_bird:
   ClassName: RottenBirdBlock
 
   Catalog:
@@ -570,7 +564,7 @@ base:rotten_bird:
     DefaultRotPeriod: 120
 
 # 生肉
-base:raw_meat:
+raw_meat:
   ClassName: RawMeatBlock
 
   Catalog:
@@ -617,7 +611,7 @@ base:raw_meat:
     DefaultRotPeriod: 30
 
 # 熟肉
-base:cooked_meat:
+cooked_meat:
   ClassName: CookedMeatBlock
 
   Catalog:
@@ -672,7 +666,7 @@ base:cooked_meat:
         Order: '030-Food/050'
 
 # 腐烂的肉
-base:rotten_meat:
+rotten_meat:
   ClassName: RottenMeatBlock
 
   Catalog:
@@ -718,7 +712,7 @@ base:rotten_meat:
     DefaultRotPeriod: 120
 
 # 生鱼
-base:raw_fish:
+raw_fish:
   ClassName: RawFishBlock
 
   Catalog:
@@ -765,7 +759,7 @@ base:raw_fish:
     DefaultRotPeriod: 20
 
 # 熟鱼
-base:cooked_fish:
+cooked_fish:
   ClassName: CookedFishBlock
 
   Catalog:
@@ -820,7 +814,7 @@ base:cooked_fish:
         Order: '030-Food/060'
 
 # 腐烂的鱼
-base:rotten_fish:
+rotten_fish:
   ClassName: RottenFishBlock
 
   Catalog:
@@ -866,7 +860,7 @@ base:rotten_fish:
     DefaultRotPeriod: 120
 
 # 牛奶
-base:milk_bucket:
+milk_bucket:
   ClassName: MilkBucketBlock
 
   Catalog:
@@ -911,7 +905,7 @@ base:milk_bucket:
     DefaultRotPeriod: 80
 
 # 变质的牛奶
-base:rotten_milk_bucket:
+rotten_milk_bucket:
   ClassName: RottenMilkBucketBlock
 
   Catalog:
@@ -955,7 +949,7 @@ base:rotten_milk_bucket:
     DefaultSicknessProbability: 0.75
 
 # 腐烂的蛋
-base:rotten_egg:
+rotten_egg:
   ClassName: RottenEggBlock
 
   Catalog:
@@ -998,7 +992,7 @@ base:rotten_egg:
     DefaultSicknessProbability: 0.75
 
 # 南瓜汤
-base:pumpkin_soup_bucket:
+pumpkin_soup_bucket:
   ClassName: PumpkinSoupBucketBlock
 
   Catalog:
@@ -1043,7 +1037,7 @@ base:pumpkin_soup_bucket:
     DefaultRotPeriod: 80
 
 # 腐烂的南瓜汤
-base:rotten_pumpkin_soup_bucket:
+rotten_pumpkin_soup_bucket:
   ClassName: RottenPumpkinSoupBucketBlock
 
   Catalog:

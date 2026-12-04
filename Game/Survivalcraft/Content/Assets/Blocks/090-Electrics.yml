@@ -1,6 +1,6 @@
 # 文件名前三位数字决定分类顺序，连字符后的名称是默认分类。其他省略字段沿用类默认值。
 # 导线
-base:wire:
+wire:
   # 游戏里负责此方块行为的 C# 类名。
   ClassName: WireBlock
 
@@ -103,12 +103,10 @@ base:wire:
     DigResilience: 1
     # 获得掉落所需的最低工具等级。
     RequiredToolLevel: 0
-    # 挖掘掉落的方块。'#' 引用自身，'#类名' 引用指定方块。
-    DefaultDropContent: ''
-    # 挖掘时的默认掉落数量。
-    DefaultDropCount: ''
-    # 挖掘时的默认经验量。
-    DefaultExperienceCount: ''
+    # 掉落物使用当前方块 self 或方块资源 ID。单项数量默认 1，经验默认 0。
+    Drops:
+      Items:
+        - Block: self
 
   # 合成标识、堆叠和复制。
   Item:
@@ -219,7 +217,7 @@ base:wire:
         Order: '160-Electrics/010'
 
 # 逻辑非门
-base:not_gate:
+not_gate:
   ClassName: NotGateBlock
 
   Catalog:
@@ -253,7 +251,9 @@ base:not_gate:
 
   Mining:
     DigMethod: Hack
-    DefaultDropContent: '#'
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: notgate
@@ -279,7 +279,7 @@ base:not_gate:
         Order: '160-Electrics/020'
 
 # 逻辑与门
-base:and_gate:
+and_gate:
   ClassName: AndGateBlock
 
   Catalog:
@@ -313,7 +313,9 @@ base:and_gate:
 
   Mining:
     DigMethod: Hack
-    DefaultDropContent: '#'
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: andgate
@@ -339,7 +341,7 @@ base:and_gate:
         Order: '160-Electrics/030'
 
 # 逻辑或门
-base:or_gate:
+or_gate:
   ClassName: OrGateBlock
 
   Catalog:
@@ -373,7 +375,9 @@ base:or_gate:
 
   Mining:
     DigMethod: Hack
-    DefaultDropContent: '#'
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: orgate
@@ -399,7 +403,7 @@ base:or_gate:
         Order: '160-Electrics/040'
 
 # 逻辑异或门
-base:xor_gate:
+xor_gate:
   ClassName: XorGateBlock
 
   Catalog:
@@ -433,7 +437,9 @@ base:xor_gate:
 
   Mining:
     DigMethod: Hack
-    DefaultDropContent: '#'
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: xorgate
@@ -459,7 +465,7 @@ base:xor_gate:
         Order: '160-Electrics/050'
 
 # 逻辑与非门
-base:nand_gate:
+nand_gate:
   ClassName: NandGateBlock
 
   Catalog:
@@ -493,7 +499,9 @@ base:nand_gate:
 
   Mining:
     DigMethod: Hack
-    DefaultDropContent: '#'
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: andgate
@@ -519,7 +527,7 @@ base:nand_gate:
         Order: '160-Electrics/170'
 
 # 逻辑或非门
-base:nor_gate:
+nor_gate:
   ClassName: NorGateBlock
 
   Catalog:
@@ -553,7 +561,9 @@ base:nor_gate:
 
   Mining:
     DigMethod: Hack
-    DefaultDropContent: '#'
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: orgate
@@ -579,7 +589,7 @@ base:nor_gate:
         Order: '160-Electrics/180'
 
 # 延迟门
-base:delay_gate:
+delay_gate:
   ClassName: DelayGateBlock
 
   Catalog:
@@ -613,7 +623,9 @@ base:delay_gate:
 
   Mining:
     DigMethod: Hack
-    DefaultDropContent: '#'
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: delaygate
@@ -639,7 +651,7 @@ base:delay_gate:
         Order: '160-Electrics/060'
 
 # 可调延时门
-base:adjustable_delay_gate:
+adjustable_delay_gate:
   ClassName: AdjustableDelayGateBlock
 
   Catalog:
@@ -674,7 +686,9 @@ base:adjustable_delay_gate:
 
   Mining:
     DigMethod: Hack
-    DefaultDropContent: '#'
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: adjustabledelaygate
@@ -701,7 +715,7 @@ base:adjustable_delay_gate:
         Symbols: cab
 
 # SR 锁存器
-base:sr_latch:
+sr_latch:
   ClassName: SRLatchBlock
 
   Catalog:
@@ -735,7 +749,9 @@ base:sr_latch:
 
   Mining:
     DigMethod: Hack
-    DefaultDropContent: '#'
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: srlatch
@@ -761,7 +777,7 @@ base:sr_latch:
         Order: '160-Electrics/080'
 
 # 4 位计数器
-base:counter:
+counter:
   ClassName: CounterBlock
 
   Catalog:
@@ -794,7 +810,9 @@ base:counter:
 
   Mining:
     DigMethod: Hack
-    DefaultDropContent: '#'
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: counter
@@ -820,7 +838,7 @@ base:counter:
         Order: '160-Electrics/090'
 
 # 存储器
-base:memory_bank:
+memory_bank:
   ClassName: MemoryBankBlock
 
   Catalog:
@@ -855,7 +873,9 @@ base:memory_bank:
 
   Mining:
     DigMethod: Hack
-    DefaultDropContent: '#'
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: memorybank
@@ -882,7 +902,7 @@ base:memory_bank:
         Order: '160-Electrics/100'
 
 # 真值表
-base:truth_table_circuit:
+truth_table_circuit:
   ClassName: TruthTableCircuitBlock
 
   Catalog:
@@ -916,7 +936,9 @@ base:truth_table_circuit:
 
   Mining:
     DigMethod: Hack
-    DefaultDropContent: '#'
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: truthtablecircuit
@@ -943,7 +965,7 @@ base:truth_table_circuit:
         Order: '160-Electrics/110'
 
 # 实时钟
-base:real_time_clock:
+real_time_clock:
   ClassName: RealTimeClockBlock
 
   Catalog:
@@ -977,7 +999,9 @@ base:real_time_clock:
 
   Mining:
     DigMethod: Hack
-    DefaultDropContent: '#'
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: realtimeclock
@@ -1004,7 +1028,7 @@ base:real_time_clock:
         Symbols: cba
 
 # 随机信号发生器
-base:random_generator:
+random_generator:
   ClassName: RandomGeneratorBlock
 
   Catalog:
@@ -1038,7 +1062,9 @@ base:random_generator:
 
   Mining:
     DigMethod: Hack
-    DefaultDropContent: '#'
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: randomgenerator
@@ -1064,7 +1090,7 @@ base:random_generator:
         Order: '160-Electrics/130'
 
 # 数模转换器
-base:digital_to_analog_converter:
+digital_to_analog_converter:
   ClassName: DigitalToAnalogConverterBlock
 
   Catalog:
@@ -1097,7 +1123,9 @@ base:digital_to_analog_converter:
 
   Mining:
     DigMethod: Hack
-    DefaultDropContent: '#'
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: digitaltoanalogconverter
@@ -1123,7 +1151,7 @@ base:digital_to_analog_converter:
         Order: '160-Electrics/140'
 
 # 模数转换器
-base:analog_to_digital_converter:
+analog_to_digital_converter:
   ClassName: AnalogToDigitalConverterBlock
 
   Catalog:
@@ -1156,7 +1184,9 @@ base:analog_to_digital_converter:
 
   Mining:
     DigMethod: Hack
-    DefaultDropContent: '#'
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: analogtodigitalconverter
@@ -1182,7 +1212,7 @@ base:analog_to_digital_converter:
         Order: '160-Electrics/150'
 
 # 声音发生器
-base:sound_generator:
+sound_generator:
   ClassName: SoundGeneratorBlock
 
   Catalog:
@@ -1215,7 +1245,9 @@ base:sound_generator:
 
   Mining:
     DigMethod: Hack
-    DefaultDropContent: '#'
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: soundgenerator
@@ -1242,7 +1274,7 @@ base:sound_generator:
         Symbols: cba
 
 # 电池
-base:battery:
+battery:
   ClassName: BatteryBlock
 
   Catalog:
@@ -1272,7 +1304,9 @@ base:battery:
 
   Mining:
     DigMethod: Hack
-    DefaultDropContent: '#'
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: battery
@@ -1301,7 +1335,7 @@ base:battery:
         Order: '160-Electrics/190'
 
 # 电灯
-base:lightbulb:
+lightbulb:
   ClassName: LightbulbBlock
 
   Catalog:
@@ -1341,7 +1375,9 @@ base:lightbulb:
 
   Mining:
     DigMethod: Hack
-    DefaultDropContent: '#'
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: lightbulb
@@ -1368,7 +1404,7 @@ base:lightbulb:
         Order: '160-Electrics/200'
 
 # 开关
-base:switch:
+switch:
   ClassName: SwitchBlock
 
   Catalog:
@@ -1403,7 +1439,9 @@ base:switch:
 
   Mining:
     DigMethod: Hack
-    DefaultDropContent: '#'
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: switch
@@ -1429,7 +1467,7 @@ base:switch:
         Symbols: ba
 
 # 按钮
-base:button:
+button:
   ClassName: ButtonBlock
 
   Catalog:
@@ -1463,7 +1501,9 @@ base:button:
 
   Mining:
     DigMethod: Hack
-    DefaultDropContent: '#'
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: button
@@ -1489,7 +1529,7 @@ base:button:
         Symbols: ba
 
 # 木质压力板
-base:pressure_plate:
+pressure_plate:
   ClassName: PressurePlateBlock
 
   Catalog:
@@ -1526,6 +1566,9 @@ base:pressure_plate:
 
   Mining:
     DigMethod: Hack
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: pressureplate
@@ -1562,7 +1605,7 @@ base:pressure_plate:
         Symbols: ba
 
 # 运动传感器
-base:motion_detector:
+motion_detector:
   ClassName: MotionDetectorBlock
 
   Catalog:
@@ -1593,7 +1636,9 @@ base:motion_detector:
 
   Mining:
     DigMethod: Hack
-    DefaultDropContent: '#'
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: motiondetector
@@ -1620,7 +1665,7 @@ base:motion_detector:
         Symbols: bca
 
 # 活塞
-base:piston:
+piston:
   ClassName: PistonBlock
 
   Catalog:
@@ -1660,7 +1705,9 @@ base:piston:
   Mining:
     DigMethod: Quarry
     DigResilience: 4
-    DefaultDropContent: '#'
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: piston
@@ -1706,7 +1753,7 @@ base:piston:
         Symbols: ba
 
 # 活塞头
-base:piston_head:
+piston_head:
   ClassName: PistonHeadBlock
 
   Catalog:
@@ -1760,7 +1807,7 @@ base:piston_head:
     ExplosionResilience: 20
 
 # 穿线木板
-base:wire_through_planks:
+wire_through_planks:
   ClassName: WireThroughPlanksBlock
 
   Catalog:
@@ -1792,7 +1839,9 @@ base:wire_through_planks:
   Mining:
     DigMethod: Hack
     DigResilience: 5
-    DefaultDropContent: '#'
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: wirethroughplanks
@@ -1825,7 +1874,7 @@ base:wire_through_planks:
         Symbols: ba
 
 # 穿线花岗岩
-base:wire_through_stone:
+wire_through_stone:
   ClassName: WireThroughStoneBlock
 
   Catalog:
@@ -1854,7 +1903,9 @@ base:wire_through_stone:
   Mining:
     DigMethod: Quarry
     DigResilience: 14
-    DefaultDropContent: '#'
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: wirethroughstone
@@ -1881,7 +1932,7 @@ base:wire_through_stone:
         Symbols: ba
 
 # 穿线红砖块
-base:wire_through_bricks:
+wire_through_bricks:
   ClassName: WireThroughBricksBlock
 
   Catalog:
@@ -1910,7 +1961,9 @@ base:wire_through_bricks:
   Mining:
     DigMethod: Quarry
     DigResilience: 14
-    DefaultDropContent: '#'
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: wirethroughbricks
@@ -1937,7 +1990,7 @@ base:wire_through_bricks:
         Symbols: ba
 
 # 穿线锗块
-base:wire_through_semiconductor:
+wire_through_semiconductor:
   ClassName: WireThroughSemiconductorBlock
 
   Catalog:
@@ -1966,7 +2019,9 @@ base:wire_through_semiconductor:
   Mining:
     DigMethod: Hack
     DigResilience: 5
-    DefaultDropContent: '#'
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: wirethroughsemiconductor
@@ -1993,7 +2048,7 @@ base:wire_through_semiconductor:
         Symbols: ba
 
 # 穿线圆石
-base:wire_through_cobblestone:
+wire_through_cobblestone:
   ClassName: WireThroughCobblestoneBlock
 
   Catalog:
@@ -2022,7 +2077,9 @@ base:wire_through_cobblestone:
   Mining:
     DigMethod: Quarry
     DigResilience: 14
-    DefaultDropContent: '#'
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: wirethroughcobblestone
@@ -2049,7 +2106,7 @@ base:wire_through_cobblestone:
         Symbols: ba
 
 # LED 灯
-base:led:
+led:
   ClassName: LedBlock
 
   Catalog:
@@ -2081,7 +2138,9 @@ base:led:
 
   Mining:
     DigMethod: Hack
-    DefaultDropContent: '#'
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: led
@@ -2096,7 +2155,7 @@ base:led:
     ExplosionResilience: 5
 
 # 4-LED 灯
-base:four_led:
+four_led:
   ClassName: FourLedBlock
 
   Catalog:
@@ -2128,7 +2187,9 @@ base:four_led:
 
   Mining:
     DigMethod: Hack
-    DefaultDropContent: '#'
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: fourled
@@ -2143,7 +2204,7 @@ base:four_led:
     ExplosionResilience: 5
 
 # 7 段显示器
-base:seven_segment_display:
+seven_segment_display:
   ClassName: SevenSegmentDisplayBlock
 
   Catalog:
@@ -2175,7 +2236,9 @@ base:seven_segment_display:
 
   Mining:
     DigMethod: Hack
-    DefaultDropContent: '#'
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: sevensegmentdisplay
@@ -2190,7 +2253,7 @@ base:seven_segment_display:
     ExplosionResilience: 5
 
 # 彩色 LED 灯
-base:multicolored_led:
+multicolored_led:
   ClassName: MulticoloredLedBlock
 
   Catalog:
@@ -2222,7 +2285,9 @@ base:multicolored_led:
 
   Mining:
     DigMethod: Hack
-    DefaultDropContent: '#'
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: multicoloredled
@@ -2237,7 +2302,7 @@ base:multicolored_led:
     ExplosionResilience: 5
 
 # 1 面 LED 灯
-base:one_led:
+one_led:
   ClassName: OneLedBlock
 
   Catalog:
@@ -2269,7 +2334,9 @@ base:one_led:
 
   Mining:
     DigMethod: Hack
-    DefaultDropContent: '#'
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: oneled
@@ -2284,7 +2351,7 @@ base:one_led:
     ExplosionResilience: 5
 
 # 光敏二极管
-base:photodiode:
+photodiode:
   ClassName: PhotodiodeBlock
 
   Catalog:
@@ -2315,7 +2382,9 @@ base:photodiode:
 
   Mining:
     DigMethod: Hack
-    DefaultDropContent: '#'
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: photodiode
@@ -2341,7 +2410,7 @@ base:photodiode:
         Symbols: ba
 
 # 靶子
-base:target:
+target:
   ClassName: TargetBlock
 
   Catalog:
@@ -2371,7 +2440,9 @@ base:target:
 
   Mining:
     DigMethod: Hack
-    DefaultDropContent: '#'
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: target
@@ -2401,7 +2472,7 @@ base:target:
         Symbols: ba
 
 # 电子雷管
-base:detonator:
+detonator:
   ClassName: DetonatorBlock
 
   Catalog:
@@ -2434,7 +2505,9 @@ base:detonator:
 
   Mining:
     DigMethod: Hack
-    DefaultDropContent: '#'
+    Drops:
+      Items:
+        - Block: self
 
   Item:
     CraftingId: detonator
