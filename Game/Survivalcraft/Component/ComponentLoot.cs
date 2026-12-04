@@ -38,6 +38,9 @@ namespace Game {
 
         public static List<Loot> ParseLootList(ValuesDictionary lootVd) {
             List<Loot> list = new();
+            if (lootVd == null) {
+                return list;
+            }
             foreach (string value in lootVd.Values) {
                 list.Add(ParseLoot(value));
             }
@@ -80,8 +83,13 @@ namespace Game {
             m_subsystemPickables = Project.FindSubsystem<SubsystemPickables>(true);
             m_componentCreature = Entity.FindComponent<ComponentCreature>(true);
             m_lootDropped = valuesDictionary.GetValue<bool>("LootDropped");
-            m_lootList = ParseLootList(valuesDictionary.GetValue<ValuesDictionary>("Loot"));
-            m_lootOnFireList = ParseLootList(valuesDictionary.GetValue<ValuesDictionary>("LootOnFire"));
+            string entityTemplateName = Entity.ValuesDictionary.DatabaseObject.Name;
+            m_lootList = EntityResourceManager.TryGetLoot(entityTemplateName, false, out List<Loot> loot)
+                ? loot
+                : ParseLootList(valuesDictionary.GetValue<ValuesDictionary>("Loot", null));
+            m_lootOnFireList = EntityResourceManager.TryGetLoot(entityTemplateName, true, out List<Loot> lootOnFire)
+                ? lootOnFire
+                : ParseLootList(valuesDictionary.GetValue<ValuesDictionary>("LootOnFire", null));
         }
 
         public override void Save(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap) {

@@ -105,6 +105,11 @@ namespace Game {
                                 string[] lp = dy.Substring(1, dy.Length - 2).Split(':', StringSplitOptions.RemoveEmptyEntries);
                                 dy = LanguageControl.GetDatabase("Description", lp[1]);
                             }
+                            List<ComponentLoot.Loot> loot = [];
+                            if (!EntityResourceManager.TryGetLoot(entitiesValuesDictionary.DatabaseObject.Name, false, out loot)
+                                && valuesDictionary9 != null) {
+                                loot = ComponentLoot.ParseLootList(valuesDictionary9.GetValue<ValuesDictionary>("Loot", null));
+                            }
                             BestiaryCreatureInfo bestiaryCreatureInfo = new() {
                                 EntityValuesDictionary = entitiesValuesDictionary,
                                 Order = order,
@@ -125,9 +130,7 @@ namespace Game {
                                 IsHerding = valuesDictionary7 != null,
                                 CanBeRidden = valuesDictionary8 != null,
                                 HasSpawnerEgg = eggType?.ShowEgg ?? false,
-                                Loot = valuesDictionary9 != null
-                                    ? ComponentLoot.ParseLootList(valuesDictionary9.GetValue<ValuesDictionary>("Loot"))
-                                    : []
+                                Loot = loot
                             };
                             if (value3 != null
                                 && entitiesValuesDictionary.DatabaseObject.Name.ToLower().Contains("female")) {

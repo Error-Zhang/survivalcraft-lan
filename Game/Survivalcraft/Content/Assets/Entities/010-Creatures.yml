@@ -1,0 +1,867 @@
+# 生物资源按实体模板名索引。Loot 和 LootOnFire 的 Block 使用方块资源 ID。
+# 未列出的掉落字段沿用默认值。FoodFactors 省略的食物类型默认为 0。
+Creatures:
+  AICreature:
+    Loot:
+      []
+    LootOnFire:
+      []
+    FoodFactors:
+      {}
+  Alpaca:
+    Loot:
+      []
+    LootOnFire:
+      []
+    FoodFactors:
+      Grass: 1
+  Alpaca_Shorn:
+    Loot:
+      []
+    LootOnFire:
+      []
+    FoodFactors:
+      Grass: 1
+  Alpaca_White:
+    Loot:
+      []
+    LootOnFire:
+      []
+    FoodFactors:
+      Grass: 1
+  Barracuda:
+    Loot:
+      - Block: raw_fish
+        MinCount: 1
+        MaxCount: 1
+    LootOnFire:
+      - Block: cooked_fish
+        MinCount: 1
+        MaxCount: 1
+    FoodFactors:
+      Fish: 1
+      Meat: 1
+  Bass_Freshwater:
+    Loot:
+      - Block: raw_fish
+        MinCount: 1
+        MaxCount: 1
+    LootOnFire:
+      - Block: cooked_fish
+        MinCount: 1
+        MaxCount: 1
+    FoodFactors:
+      {}
+  Bass_Sea:
+    Loot:
+      - Block: raw_fish
+        MinCount: 1
+        MaxCount: 1
+    LootOnFire:
+      - Block: cooked_fish
+        MinCount: 1
+        MaxCount: 1
+    FoodFactors:
+      {}
+  Bear:
+    Loot:
+      - Block: fur
+        MinCount: 3
+        MaxCount: 6
+      - Block: rotten_meat
+        MinCount: 1
+        MaxCount: 1
+        Probability: 0.5
+    LootOnFire:
+      []
+    FoodFactors:
+      Bread: 1
+      Fish: 1
+      Fruit: 1
+      Meat: 1
+  Bear_Black:
+    Loot:
+      - Block: fur
+        MinCount: 3
+        MaxCount: 6
+      - Block: rotten_meat
+        MinCount: 1
+        MaxCount: 1
+        Probability: 0.5
+    LootOnFire:
+      []
+    FoodFactors:
+      Bread: 1
+      Fish: 1
+      Fruit: 1
+      Meat: 1
+  Bear_Brown:
+    Loot:
+      - Block: fur
+        MinCount: 3
+        MaxCount: 6
+      - Block: rotten_meat
+        MinCount: 1
+        MaxCount: 1
+        Probability: 0.5
+    LootOnFire:
+      []
+    FoodFactors:
+      Bread: 1
+      Fish: 1
+      Fruit: 1
+      Meat: 1
+  Bear_Polar:
+    Loot:
+      - Block: fur
+        MinCount: 3
+        MaxCount: 6
+      - Block: rotten_meat
+        MinCount: 1
+        MaxCount: 1
+        Probability: 0.5
+    LootOnFire:
+      []
+    FoodFactors:
+      Bread: 1
+      Fish: 1
+      Fruit: 1
+      Meat: 1
+  Beluga:
+    Loot:
+      - Block: raw_fish
+        MinCount: 15
+        MaxCount: 20
+    LootOnFire:
+      - Block: cooked_fish
+        MinCount: 15
+        MaxCount: 20
+    FoodFactors:
+      Fish: 1
+      Meat: 1
+  Bird:
+    Loot:
+      []
+    LootOnFire:
+      []
+    FoodFactors:
+      {}
+  Bison:
+    Loot:
+      - Block: raw_meat
+        MinCount: 2
+        MaxCount: 4
+      - Block: fur
+        MinCount: 3
+        MaxCount: 5
+    LootOnFire:
+      - Block: cooked_meat
+        MinCount: 2
+        MaxCount: 4
+    FoodFactors:
+      Grass: 1
+  Bull:
+    Loot:
+      - Block: raw_meat
+        MinCount: 2
+        MaxCount: 4
+    LootOnFire:
+      - Block: cooked_meat
+        MinCount: 2
+        MaxCount: 4
+    FoodFactors:
+      Grass: 1
+  Bull_Black:
+    Loot:
+      - Block: raw_meat
+        MinCount: 2
+        MaxCount: 4
+    LootOnFire:
+      - Block: cooked_meat
+        MinCount: 2
+        MaxCount: 4
+    FoodFactors:
+      Grass: 1
+  Bull_White:
+    Loot:
+      - Block: raw_meat
+        MinCount: 6
+        MaxCount: 8
+    LootOnFire:
+      - Block: cooked_meat
+        MinCount: 2
+        MaxCount: 4
+    FoodFactors:
+      Grass: 1
+  Camel:
+    Loot:
+      - Block: leather
+        MinCount: 4
+        MaxCount: 4
+      - Block: raw_meat
+        MinCount: 1
+        MaxCount: 1
+    LootOnFire:
+      []
+    FoodFactors:
+      Bread: 1
+      Grass: 1
+  Camel_Saddled:
+    Loot:
+      - Block: saddle
+        MinCount: 1
+        MaxCount: 1
+      - Block: raw_meat
+        MinCount: 1
+        MaxCount: 1
+    LootOnFire:
+      []
+    FoodFactors:
+      Bread: 1
+      Grass: 1
+  Cassowary:
+    Loot:
+      - Block: raw_bird
+        MinCount: 2
+        MaxCount: 2
+      - Block: feather
+        MinCount: 4
+        MaxCount: 6
+    LootOnFire:
+      - Block: cooked_bird
+        MinCount: 2
+        MaxCount: 2
+    FoodFactors:
+      Fruit: 1
+  Cetacean:
+    Loot:
+      []
+    LootOnFire:
+      []
+    FoodFactors:
+      {}
+  Cow:
+    Loot:
+      - Block: raw_meat
+        MinCount: 2
+        MaxCount: 4
+    LootOnFire:
+      - Block: cooked_meat
+        MinCount: 2
+        MaxCount: 4
+    FoodFactors:
+      Grass: 1
+  Cow_Black:
+    Loot:
+      - Block: raw_meat
+        MinCount: 2
+        MaxCount: 4
+    LootOnFire:
+      - Block: cooked_meat
+        MinCount: 2
+        MaxCount: 4
+    FoodFactors:
+      Grass: 1
+  Cow_Brown:
+    Loot:
+      - Block: raw_meat
+        MinCount: 2
+        MaxCount: 4
+    LootOnFire:
+      - Block: cooked_meat
+        MinCount: 2
+        MaxCount: 4
+    FoodFactors:
+      Grass: 1
+  Donkey:
+    Loot:
+      - Block: leather
+        MinCount: 2
+        MaxCount: 3
+      - Block: raw_meat
+        MinCount: 1
+        MaxCount: 2
+    LootOnFire:
+      []
+    FoodFactors:
+      Bread: 1
+      Grass: 1
+  Donkey_Saddled:
+    Loot:
+      - Block: saddle
+        MinCount: 1
+        MaxCount: 1
+      - Block: raw_meat
+        MinCount: 1
+        MaxCount: 2
+    LootOnFire:
+      []
+    FoodFactors:
+      Bread: 1
+      Grass: 1
+  Duck:
+    Loot:
+      - Block: raw_bird
+        MinCount: 1
+        MaxCount: 1
+      - Block: feather
+        MinCount: 1
+        MaxCount: 1
+    LootOnFire:
+      - Block: cooked_bird
+        MinCount: 1
+        MaxCount: 1
+    FoodFactors:
+      {}
+  Fish:
+    Loot:
+      []
+    LootOnFire:
+      []
+    FoodFactors:
+      {}
+  FlightlessBird:
+    Loot:
+      []
+    LootOnFire:
+      []
+    FoodFactors:
+      {}
+  Giraffe:
+    Loot:
+      - Block: leather
+        MinCount: 8
+        MaxCount: 8
+      - Block: raw_meat
+        MinCount: 5
+        MaxCount: 6
+    LootOnFire:
+      - Block: cooked_meat
+        MinCount: 5
+        MaxCount: 6
+    FoodFactors:
+      Grass: 1
+  Gnu:
+    Loot:
+      - Block: raw_meat
+        MinCount: 2
+        MaxCount: 3
+    LootOnFire:
+      - Block: cooked_meat
+        MinCount: 2
+        MaxCount: 3
+    FoodFactors:
+      Grass: 1
+  Horse:
+    Loot:
+      - Block: leather
+        MinCount: 3
+        MaxCount: 3
+      - Block: raw_meat
+        MinCount: 2
+        MaxCount: 2
+    LootOnFire:
+      []
+    FoodFactors:
+      Bread: 1
+      Grass: 1
+  Horse_Bay:
+    Loot:
+      - Block: leather
+        MinCount: 3
+        MaxCount: 3
+      - Block: raw_meat
+        MinCount: 2
+        MaxCount: 2
+    LootOnFire:
+      []
+    FoodFactors:
+      Bread: 1
+      Grass: 1
+  Horse_Bay_Saddled:
+    Loot:
+      - Block: saddle
+        MinCount: 1
+        MaxCount: 1
+      - Block: raw_meat
+        MinCount: 2
+        MaxCount: 2
+    LootOnFire:
+      []
+    FoodFactors:
+      Bread: 1
+      Grass: 1
+  Horse_Black:
+    Loot:
+      - Block: leather
+        MinCount: 3
+        MaxCount: 3
+      - Block: raw_meat
+        MinCount: 2
+        MaxCount: 2
+    LootOnFire:
+      []
+    FoodFactors:
+      Bread: 1
+      Grass: 1
+  Horse_Black_Saddled:
+    Loot:
+      - Block: saddle
+        MinCount: 1
+        MaxCount: 1
+      - Block: raw_meat
+        MinCount: 2
+        MaxCount: 2
+    LootOnFire:
+      []
+    FoodFactors:
+      Bread: 1
+      Grass: 1
+  Horse_Chestnut:
+    Loot:
+      - Block: leather
+        MinCount: 3
+        MaxCount: 3
+      - Block: raw_meat
+        MinCount: 2
+        MaxCount: 2
+    LootOnFire:
+      []
+    FoodFactors:
+      Bread: 1
+      Grass: 1
+  Horse_Chestnut_Saddled:
+    Loot:
+      - Block: saddle
+        MinCount: 1
+        MaxCount: 1
+      - Block: raw_meat
+        MinCount: 2
+        MaxCount: 2
+    LootOnFire:
+      []
+    FoodFactors:
+      Bread: 1
+      Grass: 1
+  Horse_Palomino:
+    Loot:
+      - Block: leather
+        MinCount: 3
+        MaxCount: 3
+      - Block: raw_meat
+        MinCount: 2
+        MaxCount: 2
+    LootOnFire:
+      []
+    FoodFactors:
+      Bread: 1
+      Grass: 1
+  Horse_Palomino_Saddled:
+    Loot:
+      - Block: saddle
+        MinCount: 1
+        MaxCount: 1
+      - Block: raw_meat
+        MinCount: 2
+        MaxCount: 2
+    LootOnFire:
+      []
+    FoodFactors:
+      Bread: 1
+      Grass: 1
+  Horse_White:
+    Loot:
+      - Block: leather
+        MinCount: 3
+        MaxCount: 3
+      - Block: raw_meat
+        MinCount: 2
+        MaxCount: 2
+    LootOnFire:
+      []
+    FoodFactors:
+      Bread: 1
+      Grass: 1
+  Horse_White_Saddled:
+    Loot:
+      - Block: saddle
+        MinCount: 1
+        MaxCount: 1
+      - Block: raw_meat
+        MinCount: 2
+        MaxCount: 2
+    LootOnFire:
+      []
+    FoodFactors:
+      Bread: 1
+      Grass: 1
+  Hyena:
+    Loot:
+      - Block: leather
+        MinCount: 1
+        MaxCount: 1
+      - Block: rotten_meat
+        MinCount: 1
+        MaxCount: 1
+        Probability: 0.5
+    LootOnFire:
+      []
+    FoodFactors:
+      Fish: 1
+      Meat: 1
+  Jaguar:
+    Loot:
+      - Block: leather
+        MinCount: 1
+        MaxCount: 1
+      - Block: rotten_meat
+        MinCount: 1
+        MaxCount: 1
+        Probability: 0.5
+    LootOnFire:
+      []
+    FoodFactors:
+      Fish: 1
+      Meat: 1
+  LandAnimal:
+    Loot:
+      []
+    LootOnFire:
+      []
+    FoodFactors:
+      {}
+  Leopard:
+    Loot:
+      - Block: leather
+        MinCount: 1
+        MaxCount: 1
+      - Block: rotten_meat
+        MinCount: 1
+        MaxCount: 1
+        Probability: 0.5
+    LootOnFire:
+      []
+    FoodFactors:
+      Fish: 1
+      Meat: 1
+  Lion:
+    Loot:
+      - Block: leather
+        MinCount: 1
+        MaxCount: 1
+      - Block: rotten_meat
+        MinCount: 1
+        MaxCount: 1
+        Probability: 0.5
+    LootOnFire:
+      []
+    FoodFactors:
+      Fish: 1
+      Meat: 1
+  Moose:
+    Loot:
+      - Block: raw_meat
+        MinCount: 2
+        MaxCount: 4
+      - Block: fur
+        MinCount: 2
+        MaxCount: 4
+    LootOnFire:
+      - Block: cooked_meat
+        MinCount: 2
+        MaxCount: 4
+    FoodFactors:
+      Grass: 1
+  Orca:
+    Loot:
+      - Block: raw_fish
+        MinCount: 15
+        MaxCount: 20
+    LootOnFire:
+      - Block: cooked_fish
+        MinCount: 15
+        MaxCount: 20
+    FoodFactors:
+      Fish: 1
+      Meat: 1
+  Ostrich:
+    Loot:
+      - Block: raw_bird
+        MinCount: 2
+        MaxCount: 2
+      - Block: feather
+        MinCount: 4
+        MaxCount: 6
+    LootOnFire:
+      - Block: cooked_bird
+        MinCount: 1
+        MaxCount: 1
+    FoodFactors:
+      Fruit: 1
+  Pigeon:
+    Loot:
+      - Block: rotten_bird
+        MinCount: 0
+        MaxCount: 1
+      - Block: feather
+        MinCount: 1
+        MaxCount: 1
+    LootOnFire:
+      - Block: rotten_bird
+        MinCount: 0
+        MaxCount: 1
+    FoodFactors:
+      {}
+  Piranha:
+    Loot:
+      - Block: rotten_fish
+        MinCount: 1
+        MaxCount: 1
+        Probability: 0.5
+    LootOnFire:
+      []
+    FoodFactors:
+      Fish: 1
+      Meat: 1
+  Raven:
+    Loot:
+      - Block: raw_bird
+        MinCount: 1
+        MaxCount: 1
+      - Block: feather
+        MinCount: 1
+        MaxCount: 1
+    LootOnFire:
+      - Block: cooked_bird
+        MinCount: 1
+        MaxCount: 1
+    FoodFactors:
+      {}
+  Ray:
+    Loot:
+      - Block: raw_fish
+        MinCount: 1
+        MaxCount: 1
+    LootOnFire:
+      - Block: cooked_fish
+        MinCount: 1
+        MaxCount: 1
+    FoodFactors:
+      {}
+  Ray_Brown:
+    Loot:
+      - Block: raw_fish
+        MinCount: 1
+        MaxCount: 1
+    LootOnFire:
+      - Block: cooked_fish
+        MinCount: 1
+        MaxCount: 1
+    FoodFactors:
+      {}
+  Ray_Yellow:
+    Loot:
+      - Block: raw_fish
+        MinCount: 1
+        MaxCount: 1
+    LootOnFire:
+      - Block: cooked_fish
+        MinCount: 1
+        MaxCount: 1
+    FoodFactors:
+      {}
+  Reindeer:
+    Loot:
+      - Block: raw_meat
+        MinCount: 2
+        MaxCount: 2
+    LootOnFire:
+      - Block: cooked_meat
+        MinCount: 2
+        MaxCount: 2
+    FoodFactors:
+      Grass: 1
+  Rhino:
+    Loot:
+      - Block: raw_meat
+        MinCount: 5
+        MaxCount: 6
+    LootOnFire:
+      - Block: cooked_meat
+        MinCount: 5
+        MaxCount: 6
+    FoodFactors:
+      Grass: 1
+  Seagull:
+    Loot:
+      - Block: raw_bird
+        MinCount: 1
+        MaxCount: 1
+      - Block: feather
+        MinCount: 1
+        MaxCount: 1
+    LootOnFire:
+      - Block: cooked_bird
+        MinCount: 1
+        MaxCount: 1
+    FoodFactors:
+      {}
+  Shark:
+    Loot:
+      []
+    LootOnFire:
+      []
+    FoodFactors:
+      Fish: 1
+      Meat: 1
+  Shark_Bull:
+    Loot:
+      - Block: raw_fish
+        MinCount: 1
+        MaxCount: 2
+    LootOnFire:
+      []
+    FoodFactors:
+      Fish: 1
+      Meat: 1
+  Shark_GreatWhite:
+    Loot:
+      - Block: raw_fish
+        MinCount: 8
+        MaxCount: 10
+    LootOnFire:
+      []
+    FoodFactors:
+      Fish: 1
+      Meat: 1
+  Shark_Tiger:
+    Loot:
+      - Block: raw_fish
+        MinCount: 4
+        MaxCount: 5
+    LootOnFire:
+      []
+    FoodFactors:
+      Fish: 1
+      Meat: 1
+  Sparrow:
+    Loot:
+      - Block: rotten_bird
+        MinCount: 0
+        MaxCount: 1
+      - Block: feather
+        MinCount: 1
+        MaxCount: 1
+    LootOnFire:
+      - Block: rotten_bird
+        MinCount: 0
+        MaxCount: 1
+    FoodFactors:
+      {}
+  Tiger:
+    Loot:
+      - Block: leather
+        MinCount: 1
+        MaxCount: 1
+      - Block: rotten_meat
+        MinCount: 1
+        MaxCount: 1
+        Probability: 0.5
+    LootOnFire:
+      []
+    FoodFactors:
+      Fish: 1
+      Meat: 1
+  Tiger_White:
+    Loot:
+      - Block: leather
+        MinCount: 1
+        MaxCount: 1
+      - Block: rotten_meat
+        MinCount: 1
+        MaxCount: 1
+        Probability: 0.5
+    LootOnFire:
+      []
+    FoodFactors:
+      Fish: 1
+      Meat: 1
+  Werewolf:
+    Loot:
+      - Block: diamond_chunk
+        MinCount: 1
+        MaxCount: 1
+        Probability: 0.04
+      - Block: rotten_meat
+        MinCount: 1
+        MaxCount: 1
+    LootOnFire:
+      []
+    FoodFactors:
+      {}
+  Wildboar:
+    Loot:
+      - Block: raw_meat
+        MinCount: 1
+        MaxCount: 2
+    LootOnFire:
+      - Block: cooked_meat
+        MinCount: 1
+        MaxCount: 2
+    FoodFactors:
+      Bread: 1
+      Fruit: 1
+  Wolf:
+    Loot:
+      - Block: leather
+        MinCount: 1
+        MaxCount: 1
+      - Block: rotten_meat
+        MinCount: 1
+        MaxCount: 1
+        Probability: 0.5
+    LootOnFire:
+      []
+    FoodFactors:
+      Fish: 1
+      Meat: 1
+  Wolf_Coyote:
+    Loot:
+      - Block: leather
+        MinCount: 1
+        MaxCount: 1
+      - Block: rotten_meat
+        MinCount: 1
+        MaxCount: 1
+        Probability: 0.5
+    LootOnFire:
+      []
+    FoodFactors:
+      Fish: 1
+      Meat: 1
+  Wolf_Gray:
+    Loot:
+      - Block: leather
+        MinCount: 1
+        MaxCount: 1
+      - Block: rotten_meat
+        MinCount: 1
+        MaxCount: 1
+        Probability: 0.5
+    LootOnFire:
+      []
+    FoodFactors:
+      Fish: 1
+      Meat: 1
+  Zebra:
+    Loot:
+      - Block: leather
+        MinCount: 2
+        MaxCount: 2
+      - Block: raw_meat
+        MinCount: 2
+        MaxCount: 2
+    LootOnFire:
+      []
+    FoodFactors:
+      Grass: 1

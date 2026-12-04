@@ -164,6 +164,9 @@ namespace Game {
             LoadingScreen.Info($"[{modInfo?.Name}] {LanguageControl.Get(fName, "2")}");
             xElement = ContentManager.Get<XElement>("Database");
             ContentManager.Dispose("Database");
+            string entityResource = ContentManager.Get<string>("Entities/010-Creatures", ".yml");
+            EntityResourceManager.Load(entityResource, "Assets/Entities/010-Creatures.yml");
+            ContentManager.Dispose("Entities/010-Creatures.yml");
         }
 
         public override void LoadCr(ref XElement xElement) {

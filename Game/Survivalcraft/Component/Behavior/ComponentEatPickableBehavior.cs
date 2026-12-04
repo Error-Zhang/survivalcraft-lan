@@ -77,9 +77,20 @@ namespace Game {
             m_componentCreature = Entity.FindComponent<ComponentCreature>(true);
             m_componentPathfinding = Entity.FindComponent<ComponentPathfinding>(true);
             m_foodFactors = new float[EnumUtils.GetEnumValues<FoodType>().Max() + 1];
-            foreach (KeyValuePair<string, object> item in valuesDictionary.GetValue<ValuesDictionary>("FoodFactors")) {
-                FoodType foodType = (FoodType)Enum.Parse(typeof(FoodType), item.Key, false);
-                m_foodFactors[(int)foodType] = (float)item.Value;
+            if (EntityResourceManager.TryGetFoodFactors(Entity.ValuesDictionary.DatabaseObject.Name, out Dictionary<string, float> foodFactors)) {
+                foreach (KeyValuePair<string, float> item in foodFactors) {
+                    FoodType foodType = (FoodType)Enum.Parse(typeof(FoodType), item.Key, false);
+                    m_foodFactors[(int)foodType] = item.Value;
+                }
+            }
+            else {
+                ValuesDictionary legacyFoodFactors = valuesDictionary.GetValue<ValuesDictionary>("FoodFactors", null);
+                if (legacyFoodFactors != null) {
+                    foreach (KeyValuePair<string, object> item in legacyFoodFactors) {
+                        FoodType foodType = (FoodType)Enum.Parse(typeof(FoodType), item.Key, false);
+                        m_foodFactors[(int)foodType] = (float)item.Value;
+                    }
+                }
             }
             m_subsystemPickables.PickableAdded += pickable => {
                 if (TryAddPickable(pickable)

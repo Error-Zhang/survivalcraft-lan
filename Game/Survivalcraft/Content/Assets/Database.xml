@@ -54,17 +54,8 @@
               <Parameter Name="PainSound" Guid="b71daa21-50c4-4894-9ff9-6a9451b9ef67" Value="Audio/Creatures/CowIdle" Type="string" />
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="Loot" Guid="2f932f16-82a4-4019-8ef4-2b4c1afadd34">
-              <ParameterSet Name="Loot" Guid="0893024e-f311-4263-848e-3eb207cff9e6">
-                <Parameter Name="1" Guid="9a916b0b-2da3-4fa9-953f-fe4d88570386" Value="RawMeatBlock;2;4" Type="string" />
-              </ParameterSet>
-              <ParameterSet Name="LootOnFire" Guid="0d508c78-21c0-4544-ab41-3f00065415ea">
-                <Parameter Name="1" Guid="9c509617-de14-47ca-b383-071efd3c0da7" Value="CookedMeatBlock;2;4" Type="string" />
-              </ParameterSet>
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="EatPickableBehavior" Guid="45dc3902-9691-4cb9-8460-83bed5a763b2">
-              <ParameterSet Name="FoodFactors" Guid="b243412d-00f7-4b5e-a33e-9da1741f1ce0">
-                <Parameter Name="Grass" Guid="29a5933f-de35-435b-a0fc-3290c339ff65" Value="1" Type="float" />
-              </ParameterSet>
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="Miner" Guid="5b86d75e-2cba-4ba0-8b2a-ec006435ee91" InheritanceParent="8acca888-ba39-464f-bcf5-6ae15e448c62">
               <Parameter Name="AttackPower" Guid="4610014f-10ff-4035-bd80-22388a6e98f8" Value="1" Type="float" />
@@ -123,10 +114,6 @@
               <Parameter Name="DayChaseTime" Guid="7cf11d2a-f762-40d7-9f53-2f653ee531f5" Value="6" Type="float" />
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="EatPickableBehavior" Guid="677411b4-0380-464c-87f4-e763c09a730b">
-              <ParameterSet Name="FoodFactors" Guid="48be9d87-c84c-4abe-a5e6-47bfaa96ba4f">
-                <Parameter Name="Fruit" Guid="6c4a4a5f-79ce-4c63-9c0f-f507010d5191" Value="0" Type="float" />
-                <Parameter Name="Grass" Guid="d8136755-9059-44ae-b187-50b07d114616" Value="1" Type="float" />
-              </ParameterSet>
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="Miner" Guid="6feb3893-d875-4b01-9bdf-f5f0085a2ec4" InheritanceParent="8acca888-ba39-464f-bcf5-6ae15e448c62">
               <Parameter Name="AttackPower" Guid="595210eb-d2df-436b-b5a5-461c903aa195" Value="1.75" Type="float" />
@@ -164,12 +151,6 @@
               <Parameter Name="AttackSound" Guid="962ffb5b-7700-4aff-806d-c310484770a0" Value="Audio/Creatures/CowIdle" Type="string" />
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="Loot" Guid="d31498ca-de39-49fc-998c-9a8e3afdead0">
-              <ParameterSet Name="Loot" Guid="19fcd2bc-3174-42d9-b237-d42b423da1fd">
-                <Parameter Name="1" Guid="e9ff0647-c89c-4135-9b24-9e23da6adeca" Value="RawMeatBlock;2;4" Type="string" />
-              </ParameterSet>
-              <ParameterSet Name="LootOnFire" Guid="74203a10-63a3-4f88-b309-69819cbbf14f">
-                <Parameter Name="1" Guid="8af749dc-e7ad-4f22-ab29-82a1c9e94d19" Value="CookedMeatBlock;2;4" Type="string" />
-              </ParameterSet>
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="CattleDriveBehavior" Guid="d510f9b3-4970-440b-bfe4-df630876db08" InheritanceParent="106abfad-57fb-46e2-adb1-7d16c8182b62" />
           </EntityTemplate>
@@ -190,11 +171,6 @@
               <Parameter Name="Mass" Guid="b716df7f-710e-4def-a443-141fec7fd1b4" Value="400" Type="float" />
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="Loot" Guid="3b448eab-3721-4821-b5f2-0d810f306c99">
-              <ParameterSet Name="Loot" Guid="98c17cd9-03a0-4ade-8c1f-deff17e38d0a">
-                <Parameter Name="1" Guid="33a26294-cbc9-4391-8284-ab7cb23a0e92" Value="FurBlock;3;6" Type="string" />
-                <Parameter Name="2" Guid="b3c4fb4b-6739-43db-a3c4-af655dba4ae2" Value="RottenMeatBlock;1;1;0.5" Type="string" />
-              </ParameterSet>
-              <ParameterSet Name="LootOnFire" Guid="bfdcffe2-d6f7-4fad-b052-6645f1014a72" />
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="ChaseBehavior" Guid="3f338b61-dc05-48a5-ba3c-9e639fc685ca" InheritanceParent="31894441-d90a-4549-9264-db9dbe20e234">
               <Parameter Name="NightChaseRange" Guid="11f6f11a-c794-47ee-ae2b-b0789be2dd0b" Value="10" Type="float" />
@@ -209,12 +185,6 @@
               <Parameter Name="Category" Guid="fd9142b5-5cb1-475f-a331-131409a78489" Value="LandPredator" Type="Game.CreatureCategory" />
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="EatPickableBehavior" Guid="5a9f3779-818b-4848-9b1d-ed676464e607">
-              <ParameterSet Name="FoodFactors" Guid="f85127ce-ab8e-4c7b-ad3d-333038b90945">
-                <Parameter Name="Meat" Guid="48ef50a9-98fd-43cd-89ac-a8e2ea057610" Value="1" Type="float" />
-                <Parameter Name="Bread" Guid="cfa6ce5b-dec9-44a6-899e-5fd68aa4121b" Value="1" Type="float" />
-                <Parameter Name="Fish" Guid="ebf17de5-35f4-4374-a221-71df839d21c6" Value="1" Type="float" />
-                <Parameter Name="Fruit" Guid="f6c5afba-173c-49ad-b28d-c97b190aa222" Value="1" Type="float" />
-              </ParameterSet>
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="WalkAroundBehavior" Guid="6f1abd87-eb91-49d9-a7b4-de4de711bba7" InheritanceParent="aebb86ce-4ee6-4ca0-850d-cd60051e1d71" />
             <MemberComponentTemplate Name="CreatureSounds" Guid="870428e6-761c-4119-86a4-7fdc371f4055">
@@ -249,10 +219,6 @@
               <Parameter Name="HowlSoundName" Guid="fa1d0d25-5ec6-4930-9c87-948aa7c85e44" Value="Audio/Creatures/WolfHowl" Type="string" />
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="EatPickableBehavior" Guid="2300ed49-1296-47c0-a908-5a2182c450ca">
-              <ParameterSet Name="FoodFactors" Guid="f81cb7fe-cefe-4810-a993-4987981b9208">
-                <Parameter Name="Fish" Guid="43510526-8875-47b5-b2a6-d7192814d6c1" Value="1" Type="float" />
-                <Parameter Name="Meat" Guid="9a18a69f-dfea-4d3e-99f7-fef99f1b7dce" Value="1" Type="float" />
-              </ParameterSet>
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="Health" Guid="52f3fc29-0b2c-4ea8-a9a4-180d1baf83ee">
               <Parameter Name="AttackResilience" Guid="222b0c92-b59e-4fd7-a774-29df81e827d1" Value="20" Type="float" />
@@ -308,11 +274,6 @@
               <Parameter Name="PainSound" Guid="cf033d3f-6743-4758-8208-ce66045c5919" Value="Audio/Creatures/WolfBark" Type="string" />
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="Loot" Guid="f2487a27-a098-4b2b-baa3-1e62ce312017">
-              <ParameterSet Name="Loot" Guid="57646c8a-c8d3-4d2a-8841-d52b378f3fe7">
-                <Parameter Name="1" Guid="0ab73479-4ea5-4ae9-a055-163807d37435" Value="LeatherBlock;1;1" Type="string" />
-                <Parameter Name="2" Guid="1bcb1e75-f307-4130-a99a-536666707918" Value="RottenMeatBlock;1;1;0.5" Type="string" />
-              </ParameterSet>
-              <ParameterSet Name="LootOnFire" Guid="7757a63e-a613-4fff-ab02-105ea96f3104" />
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="Creature" Guid="fc90b61e-b886-4f2c-ac4b-80897db03d40">
               <Parameter Name="Category" Guid="07e839ad-a1c6-4d60-94a4-9c99b92422cb" Value="LandPredator" Type="Game.CreatureCategory" />
@@ -472,11 +433,6 @@
               <Parameter Name="AttackSound" Guid="ee5b3508-074b-4551-969a-dcc16c1c7a63" Value="Audio/Creatures/Horse" Type="string" />
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="Loot" Guid="cff515e7-3f7f-441d-a4ec-735534b468ea">
-              <ParameterSet Name="Loot" Guid="1916856c-0ffa-4b58-adb7-878ae32eecb1">
-                <Parameter Name="1" Guid="a13ad05e-cbe4-4222-b8ae-0ed70c201039" Value="LeatherBlock;3;3" Type="string" />
-                <Parameter Name="2" Guid="b886543b-b573-4f49-89cc-812963296f7d" Value="RawMeatBlock;2;2" Type="string" />
-              </ParameterSet>
-              <ParameterSet Name="LootOnFire" Guid="1e625837-4c64-46b4-b477-4a8718d636e6" />
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="FeedBehavior" Guid="d11f7a32-f8ac-42c9-bcbc-049aa3a1b9c9" InheritanceParent="3d5c9b46-1592-45de-ae90-9d050021a5ad">
               <Parameter Name="AutoFeed" Guid="411456c2-c533-4856-b3b7-dfc685978f73" Value="False" Type="bool" />
@@ -493,17 +449,10 @@
               <Parameter Name="AttackPower" Guid="9e889537-b16c-4d5e-8858-4d7133550fa7" Value="1" Type="float" />
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="EatPickableBehavior" Guid="fade71a9-240c-4a03-bb28-cdf72b13302d">
-              <ParameterSet Name="FoodFactors" Guid="a7dbe9ae-7ab6-43fd-b026-fa053596813f">
-                <Parameter Name="Bread" Guid="6889333e-4daf-4a40-bedb-f0a36bf7191f" Value="1" Type="float" />
-                <Parameter Name="Grass" Guid="a2fe49d1-3713-4575-81c6-3d4009227d2b" Value="1" Type="float" />
-              </ParameterSet>
             </MemberComponentTemplate>
           </EntityTemplate>
           <EntityTemplate Name="Alpaca" Guid="8e62c6e4-a544-4c09-a3fb-59fd37d5b998" InheritanceParent="e4275171-a39f-413f-8888-4c472868364d">
             <MemberComponentTemplate Name="EatPickableBehavior" Guid="16b324ee-a0b8-458f-9020-1f38b164c474">
-              <ParameterSet Name="FoodFactors" Guid="67f4e20f-ecdd-4421-9a8a-4932fa59bb78">
-                <Parameter Name="Grass" Guid="c0329dc0-c2dd-4c42-bd0c-10ab3bd79db0" Value="1" Type="float" />
-              </ParameterSet>
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="OnFire" Guid="16db2cd8-c7ea-4f38-8b7b-318f481fdcd7" />
             <MemberComponentTemplate Name="CreatureSounds" Guid="1e887c3e-d26e-43d5-b6fb-4a73185edcf5">
@@ -519,8 +468,6 @@
               <Parameter Name="Category" Guid="1914b71d-f918-42b4-9e7c-7c201b6bad1d" Value="LandOther" Type="Game.CreatureCategory" />
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="Loot" Guid="75014821-6d52-462b-aa82-aa0349bdae6b">
-              <ParameterSet Name="LootOnFire" Guid="0185b2a6-c823-4e42-8b0c-8097e414c519" />
-              <ParameterSet Name="Loot" Guid="d4ffdad6-22f6-49d5-ae1d-514645919180" />
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="Miner" Guid="7aee0a2f-2930-4fc2-a0d3-559f2f20e16d" InheritanceParent="8acca888-ba39-464f-bcf5-6ae15e448c62">
               <Parameter Name="AttackPower" Guid="d13e7516-41c8-409f-824a-2d3df7116422" Value="1" Type="float" />
@@ -560,12 +507,6 @@
               <Parameter Name="MaxDigInDepth" Guid="6d4192c8-b554-4312-ac4d-b67993bd52f5" Value="0.072" Type="float" />
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="Loot" Guid="993c1461-10a9-47c2-8bda-33a0ea68f3e8">
-              <ParameterSet Name="LootOnFire" Guid="41d87825-a421-474f-abae-1cac72bd54e8">
-                <Parameter Name="1" Guid="df6d7cf1-0e26-4d73-afe4-b12df3b77f07" Value="CookedFishBlock;1;1" Type="string" />
-              </ParameterSet>
-              <ParameterSet Name="Loot" Guid="c741151d-4c34-4d5b-8749-6e7ad80c07c9">
-                <Parameter Name="1" Guid="57c5e383-1321-4cb3-a3fb-6eef8b4ee698" Value="RawFishBlock;1;1" Type="string" />
-              </ParameterSet>
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="Locomotion" Guid="cf696319-bae1-449a-8cb9-236b432cef0d">
               <Parameter Name="SwimSpeed" Guid="51dd059c-8abf-499f-bcc2-ffbe12c4472c" Value="3.5" Type="float" />
@@ -644,10 +585,6 @@
               <Parameter Name="Category" Guid="8e556f95-1934-4fcf-b91c-ae74e5fda93b" Value="WaterPredator" Type="Game.CreatureCategory" />
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="EatPickableBehavior" Guid="2d6c7c18-cb4e-4d25-a296-4468fa1a509d">
-              <ParameterSet Name="FoodFactors" Guid="d6638dbf-66cb-49c5-a90d-4bffcf55b7af">
-                <Parameter Name="Fish" Guid="1c516b66-4d98-4293-ad2c-5e67cc4675c4" Value="1" Type="float" />
-                <Parameter Name="Meat" Guid="366621e3-04c9-4237-9c99-a2774b3cd675" Value="1" Type="float" />
-              </ParameterSet>
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="ChaseBehavior" Guid="3832a2db-34dc-4cb8-b5f6-d51539efeaf2" InheritanceParent="31894441-d90a-4549-9264-db9dbe20e234">
               <Parameter Name="NightChaseRange" Guid="5bb5ea92-1484-4c88-a58b-60209f7d5e57" Value="16" Type="float" />
@@ -729,7 +666,6 @@
               <Parameter Name="Mass" Guid="cb8bb2d9-399b-44e4-bf9c-097e653e64fd" Value="40" Type="float" />
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="EatPickableBehavior" Guid="44eb06bc-84d1-4c29-8974-00fac99fa666">
-              <ParameterSet Name="FoodFactors" Guid="bc713ce6-d112-473c-964d-1dafeda76df5" />
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="Creature" Guid="92171cd8-ab05-4c9d-b7c4-f5c857ba1163">
               <Parameter Name="Description" Guid="3f144d4a-9ea9-46db-b11d-4b74b38cd897" Value="[Description:4]" Type="string" />
@@ -747,12 +683,6 @@
             <MemberComponentTemplate Name="SwimAroundBehavior" Guid="9e4ecb1e-92f3-4573-8b07-fde465af4f73" InheritanceParent="4a21d83b-8741-42e7-87a4-853ddc59d201" />
             <MemberComponentTemplate Name="StareBehavior" Guid="ca247279-1261-4db1-9935-0479bca01f49" InheritanceParent="e4fdbb74-183f-4075-9d92-c67f58d700b9" />
             <MemberComponentTemplate Name="Loot" Guid="db60c383-6b62-45cc-b77d-b1eef153e675">
-              <ParameterSet Name="LootOnFire" Guid="8abc5683-c516-4fa1-902e-58c82464bffa">
-                <Parameter Name="1" Guid="6ed29230-ca6f-406d-9b99-1faeaaa5503e" Value="CookedFishBlock;1;1" Type="string" />
-              </ParameterSet>
-              <ParameterSet Name="Loot" Guid="fe736f53-c9a0-4c02-959a-4f31cbeb02e4">
-                <Parameter Name="1" Guid="2cf066ba-1512-4180-af56-bb619685decd" Value="RawFishBlock;1;1" Type="string" />
-              </ParameterSet>
             </MemberComponentTemplate>
           </EntityTemplate>
           <EntityTemplate Name="Cow_Black" Guid="16cc06c8-2f23-45c6-ad97-c3eeeb457e03" InheritanceParent="1d117619-4104-4e47-b1a4-431854f94a24">
@@ -773,9 +703,6 @@
           </EntityTemplate>
           <EntityTemplate Name="Horse_Bay_Saddled" Guid="185e0251-199c-4f35-a8a1-6c740cd84deb" InheritanceParent="bb3d0699-9373-429b-9f4f-2f4562e6ba5c">
             <MemberComponentTemplate Name="Loot" Guid="3ac25b4e-3c50-4710-ac81-0332b9f95cc2">
-              <ParameterSet Name="Loot" Guid="1f39f493-7def-4a81-9924-825598728eb2">
-                <Parameter Name="1" Guid="e34b8e94-38e6-4f10-abd4-2c1a30b5d0d8" Value="SaddleBlock;1;1" Type="string" />
-              </ParameterSet>
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="SummonBehavior" Guid="6dbf91ff-7cb4-4c92-a858-9ce404572fd2">
               <Parameter Name="IsEnabled" Guid="b32afee2-06b2-47f3-a961-f0a49f012209" Value="True" Type="bool" />
@@ -798,9 +725,6 @@
               <Parameter Name="IsEnabled" Guid="80a738e3-3450-4b3a-a268-adccef1b6966" Value="True" Type="bool" />
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="Loot" Guid="ee8ae41d-908c-4057-80b1-a0d1e993f094">
-              <ParameterSet Name="Loot" Guid="1afb5e07-25dd-4c30-9078-52fa9b8949c9">
-                <Parameter Name="1" Guid="758edc17-277a-4e2d-99fa-6f55a2df79b7" Value="SaddleBlock;1;1" Type="string" />
-              </ParameterSet>
             </MemberComponentTemplate>
           </EntityTemplate>
           <EntityTemplate Name="Beluga" Guid="2260c463-4dfd-4395-aa25-28ba876ed391" InheritanceParent="c68b9c49-aeb4-4fe2-ba8f-c166b3d19158">
@@ -817,10 +741,6 @@
               <Parameter Name="AccelerationFactor" Guid="9fbebc06-3aec-4e34-a7f6-830895b0a637" Value="0.15" Type="float" />
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="EatPickableBehavior" Guid="3c05dee8-1cba-4b91-b0b9-aa972657ba6d">
-              <ParameterSet Name="FoodFactors" Guid="aca7e60b-f1c4-410f-9095-e1ec89fa52e0">
-                <Parameter Name="Meat" Guid="a005731f-20ef-4550-91c8-35d98715e676" Value="1" Type="float" />
-                <Parameter Name="Fish" Guid="aecdb581-9239-4657-babe-64818624ba81" Value="1" Type="float" />
-              </ParameterSet>
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="FishModel" Guid="6d6b0aba-39db-43be-8845-9f556ad35c37">
               <Parameter Name="HasVerticalTail" Guid="4993897e-96a5-4f53-8fd5-6b2dd323110e" Value="True" Type="bool" />
@@ -849,12 +769,6 @@
               <Parameter Name="AttackResilience" Guid="5d45f314-6c85-40d1-a01d-f62008c88c56" Value="240" Type="float" />
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="Loot" Guid="f7fb2077-d558-44e1-8c47-3bfa6c24fda4">
-              <ParameterSet Name="Loot" Guid="8694e091-98da-493b-9f62-705d03b1efbd">
-                <Parameter Name="1" Guid="d1ed9465-bcda-4adc-b1e7-fe772633eb31" Value="RawFishBlock;15;20" Type="string" />
-              </ParameterSet>
-              <ParameterSet Name="LootOnFire" Guid="f43a66bf-0c3e-4712-b4cd-9f5da1f7b6c9">
-                <Parameter Name="1" Guid="0f383ef6-cf9d-4b4e-85f7-1e4d579eeb8e" Value="CookedFishBlock;15;20" Type="string" />
-              </ParameterSet>
             </MemberComponentTemplate>
           </EntityTemplate>
           <EntityTemplate Name="Ostrich" Guid="28f03854-b0d9-4d5f-a345-a7b386a9b901" InheritanceParent="548cf071-2593-45c2-b1c5-623b7c473612">
@@ -865,18 +779,8 @@
               <Parameter Name="Mass" Guid="e4458e53-964b-4f0f-9914-632eac4d1b37" Value="100" Type="float" />
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="EatPickableBehavior" Guid="5b9fc5ce-ddff-4b84-8edc-6ccca2b8ab81">
-              <ParameterSet Name="FoodFactors" Guid="fdc5a6cd-a6f9-4833-adee-7d569ac17ad8">
-                <Parameter Name="Fruit" Guid="55dfe885-2c7b-4005-abe0-5d085af999a1" Value="1" Type="float" />
-              </ParameterSet>
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="Loot" Guid="759a0405-3b15-4ebc-a832-6b55a1996044">
-              <ParameterSet Name="LootOnFire" Guid="1f9cf156-44d2-46c6-96e0-fd82d6fb955e">
-                <Parameter Name="1" Guid="ea109471-9167-41c8-bbda-32ffef919451" Value="CookedBirdBlock;1;1" Type="string" />
-              </ParameterSet>
-              <ParameterSet Name="Loot" Guid="b4b536a7-2618-4e14-96ca-1999509831ab">
-                <Parameter Name="1" Guid="d0f56e47-598d-45a5-90e1-557a734f8f65" Value="RawBirdBlock;2;2" Type="string" />
-                <Parameter Name="2" Guid="fe2c8fab-39c9-470e-b8fb-750e460caa26" Value="FeatherBlock;4;6" Type="string" />
-              </ParameterSet>
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="AvoidPlayerBehavior" Guid="7fd8fce3-c990-4e49-b9b3-7aaba1be8915" InheritanceParent="3942e891-6b50-467c-8da5-a15bc63e59e0" />
             <MemberComponentTemplate Name="Creature" Guid="884f4f6d-48f3-4803-a27a-70e49eeb605d">
@@ -921,9 +825,6 @@
               <Parameter Name="HerdingRange" Guid="31a40ef6-667b-4bca-be66-8e71b1dfd67e" Value="0" Type="float" />
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="Loot" Guid="dda09872-f397-42f7-818d-a5a2a49d7718">
-              <ParameterSet Name="Loot" Guid="930f5f03-d1dc-49af-982e-2f66cc0c5e9e">
-                <Parameter Name="1" Guid="d7612659-541f-417d-a9e4-fdae8c0e5bc1" Value="SaddleBlock;1;1" Type="string" />
-              </ParameterSet>
             </MemberComponentTemplate>
           </EntityTemplate>
           <EntityTemplate Name="Horse_Palomino" Guid="35c74e15-469a-4520-99ca-bf1cbcc33046" InheritanceParent="8907cec4-3a39-4d81-953b-82287de4c871">
@@ -945,10 +846,6 @@
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="FindPlayerBehavior" Guid="18038f24-27a5-467e-8268-36cc83b092a6" InheritanceParent="44c9a961-258c-4eb3-81d1-d3ae249ae031" />
             <MemberComponentTemplate Name="Loot" Guid="2668454f-14aa-48ca-a086-d1ef13afd5b6">
-              <ParameterSet Name="Loot" Guid="c0e9f4c1-03c1-4f50-85eb-f2b3e500c4ec">
-                <Parameter Name="2" Guid="b1a3709a-bc2b-4462-b4cb-f9fb49d593cd" Value="RottenMeatBlock;1;1;0.5" Type="string" />
-                <Parameter Name="1" Guid="fd55825f-c727-4f82-b0d0-7fef51fb9c79" Value="LeatherBlock;1;1" Type="string" />
-              </ParameterSet>
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="Creature" Guid="2c1c39c1-86e3-4d5e-864c-a43fc996faa4">
               <Parameter Name="Category" Guid="3360edf0-5b8e-4373-ae16-38180a65b74d" Value="LandPredator" Type="Game.CreatureCategory" />
@@ -1004,10 +901,6 @@
               <Parameter Name="BoxSize" Guid="a553293d-63ec-4b86-94e0-6a4d69580148" Value="0.95,0.8,0.95" Type="Vector3" />
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="EatPickableBehavior" Guid="eb925d9b-f137-493e-9b72-6b78d8da3347">
-              <ParameterSet Name="FoodFactors" Guid="90989990-495a-4df3-a178-22f77ccf4b24">
-                <Parameter Name="Meat" Guid="9b5def85-156f-4655-b94c-24127b5e2eb6" Value="1" Type="float" />
-                <Parameter Name="Fish" Guid="e488da21-5f68-4887-8b7e-33626aec6cea" Value="1" Type="float" />
-              </ParameterSet>
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="AvoidFireBehavior" Guid="f1e461a2-6b98-429b-b013-2cfadace9f13" InheritanceParent="885b2df5-b47b-4c53-bda0-5c1a0c988a3c" />
           </EntityTemplate>
@@ -1028,12 +921,6 @@
               <Parameter Name="PainSound" Guid="fab28668-98c8-42df-8827-dfc620e31377" Value="Audio/Creatures/Gnu" Type="string" />
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="Loot" Guid="462a6f81-dc4f-46a8-aeef-c373783fee15">
-              <ParameterSet Name="Loot" Guid="bb9b9e7d-312a-4163-884e-3cb9f2e04ea2">
-                <Parameter Name="1" Guid="d9025fde-94ba-4778-91e5-30372bdf4f97" Value="RawMeatBlock;2;3" Type="string" />
-              </ParameterSet>
-              <ParameterSet Name="LootOnFire" Guid="e81d2cac-73a2-47cc-93a5-d766fbdc8d47">
-                <Parameter Name="1" Guid="95bcc148-5da6-4013-b0ec-3abaacae244c" Value="CookedMeatBlock;2;3" Type="string" />
-              </ParameterSet>
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="FeedBehavior" Guid="5ecec0b2-fa69-452a-a537-d637cc9c5558" InheritanceParent="3d5c9b46-1592-45de-ae90-9d050021a5ad" />
             <MemberComponentTemplate Name="FourLeggedModel" Guid="767c6d15-f467-4f0b-ba04-18dfe89c5212" InheritanceParent="76d24f74-5f25-4d30-92ef-658c1a4d66c8">
@@ -1050,9 +937,6 @@
               <Parameter Name="AttackResilience" Guid="f592499c-ed2c-4d2f-905b-6cd38dd9b1f8" Value="40" Type="float" />
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="EatPickableBehavior" Guid="93b5584a-1671-46a1-b3a1-f615f03846c7">
-              <ParameterSet Name="FoodFactors" Guid="ae27941f-7534-4d8d-9422-720a64e16404">
-                <Parameter Name="Grass" Guid="8446c5fc-2177-4f0d-8ba8-ee3f11748dcf" Value="1" Type="float" />
-              </ParameterSet>
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="ChaseBehavior" Guid="9e9a672c-6d14-4f38-9e02-025b95b20c32" InheritanceParent="31894441-d90a-4549-9264-db9dbe20e234">
               <Parameter Name="AutoChaseMask" Guid="078dedd0-239d-4a31-b775-5fb20696d0c2" Value="0" Type="Game.CreatureCategory" />
@@ -1099,9 +983,6 @@
           </EntityTemplate>
           <EntityTemplate Name="Camel_Saddled" Guid="3cfbb40d-b60f-4026-a2c9-d8f6ce5d3fe0" InheritanceParent="621a317e-478a-4623-9b47-6137dae37de9">
             <MemberComponentTemplate Name="Loot" Guid="729c0c5a-a78d-436f-86f3-c32a014adac7">
-              <ParameterSet Name="Loot" Guid="d26faf81-cbe0-4846-81ba-16767cd8f517">
-                <Parameter Name="1" Guid="34347c4e-6a11-47c0-82c2-4d9e73df3c65" Value="SaddleBlock;1;1" Type="string" />
-              </ParameterSet>
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="HerdBehavior" Guid="747bac1d-613d-4e31-9d24-96d504d2f565">
               <Parameter Name="HerdingRange" Guid="3815b0c2-79f2-4865-a46d-8dc1c52b1216" Value="0" Type="float" />
@@ -1132,17 +1013,8 @@
               <Parameter Name="AttackResilience" Guid="dc77d282-0e1b-4b5d-9054-7b124b691182" Value="150" Type="float" />
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="Loot" Guid="2b5f9b82-f7b2-4c8f-90f0-181a87e1e8c8">
-              <ParameterSet Name="LootOnFire" Guid="3b098654-2e0f-4713-ac35-feff27933099">
-                <Parameter Name="1" Guid="60ee7695-f03c-46f3-8ca2-1e8795223a93" Value="CookedMeatBlock;5;6" Type="string" />
-              </ParameterSet>
-              <ParameterSet Name="Loot" Guid="c52f327b-1aea-48ab-ae2b-abe64d58e90a">
-                <Parameter Name="1" Guid="aa16d66e-4d27-4234-a502-bfac33ac2db6" Value="RawMeatBlock;5;6" Type="string" />
-              </ParameterSet>
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="EatPickableBehavior" Guid="4927524e-fc1d-4e7c-9546-94e88dad3606">
-              <ParameterSet Name="FoodFactors" Guid="1a57f746-9019-4e22-a13e-2c11d7ce495d">
-                <Parameter Name="Grass" Guid="09d3b074-242a-4afb-bd60-394de430628c" Value="1" Type="float" />
-              </ParameterSet>
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="Locomotion" Guid="7e177c34-08a4-419f-a5ba-475d50278104">
               <Parameter Name="WalkSpeed" Guid="3c36f163-9387-415b-8599-1acba8aad649" Value="5" Type="float" />
@@ -1200,9 +1072,6 @@
               <Parameter Name="HerdName" Guid="bfa3f7dc-5275-469b-9a2b-971101420695" Value="Reindeer" Type="string" />
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="EatPickableBehavior" Guid="51de2f3f-eec0-44c8-aa0d-659e49ab25fa">
-              <ParameterSet Name="FoodFactors" Guid="34cfee5f-cad1-46bd-82cd-26f111bb763a">
-                <Parameter Name="Grass" Guid="3cba90f4-aa06-4072-885f-a49a1e19eea7" Value="1" Type="float" />
-              </ParameterSet>
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="OnFire" Guid="706ec99e-5587-472b-a2c1-0797773efdc7" />
             <MemberComponentTemplate Name="Body" Guid="8235611f-3891-430c-a180-cdad7c05d21e">
@@ -1218,12 +1087,6 @@
               <Parameter Name="Description" Guid="ffab8aae-5bac-4044-b879-faf0313cb426" Value="[Description:12]" Type="string" />
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="Loot" Guid="a45417ad-5de0-41d2-a712-746b07426daa">
-              <ParameterSet Name="Loot" Guid="f1b6f0ba-70b9-46df-b236-56ac043b719a">
-                <Parameter Name="1" Guid="5f55b02b-b55a-4a63-8cee-1a5fa91a7189" Value="RawMeatBlock;2;2" Type="string" />
-              </ParameterSet>
-              <ParameterSet Name="LootOnFire" Guid="fdfc4d27-15b0-486c-ac5a-4e95897b194c">
-                <Parameter Name="1" Guid="381e96cb-b787-41b3-824e-93b91a597d92" Value="CookedMeatBlock;2;2" Type="string" />
-              </ParameterSet>
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="FourLeggedModel" Guid="e1140d7a-acbf-403b-a56f-166fc036130b" InheritanceParent="76d24f74-5f25-4d30-92ef-658c1a4d66c8">
               <Parameter Name="WalkAnimationSpeed" Guid="63868280-3ca7-4dd3-88e0-237498db7c72" Value="0.6" Type="float" />
@@ -1249,10 +1112,6 @@
               <Parameter Name="AttackPower" Guid="baec7d99-76af-44df-86c6-80c00395b73d" Value="1.5" Type="float" />
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="EatPickableBehavior" Guid="6f7b3670-8a08-4d6c-a45e-2d7370736a05">
-              <ParameterSet Name="FoodFactors" Guid="89066ada-3329-4f59-8138-afacba2eed7d">
-                <Parameter Name="Meat" Guid="e06d55ad-0bf9-48f5-85de-171992c5fad5" Value="1" Type="float" />
-                <Parameter Name="Fish" Guid="e9826e20-a113-41ec-8327-8948cf38e157" Value="1" Type="float" />
-              </ParameterSet>
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="FishModel" Guid="86b02d6f-47b3-47dc-ae5c-a6fc7beb7332">
               <Parameter Name="TextureOverride" Guid="026f2328-fe30-4067-a5a7-d97eee2d533c" Value="Textures/Creatures/Barracuda" Type="string" />
@@ -1275,12 +1134,6 @@
               <Parameter Name="KillVerbs" Guid="a7f10817-24c3-451f-a4b1-5f103a5286cb" Value="bitten" Type="string" />
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="Loot" Guid="ba53dfa1-d965-44fa-863c-05dee6c3f29d">
-              <ParameterSet Name="LootOnFire" Guid="cc44ba5d-ccaa-492c-96ab-400dfe922a51">
-                <Parameter Name="1" Guid="e34807a7-873f-4100-9eaf-1aab829b99e9" Value="CookedFishBlock;1;1" Type="string" />
-              </ParameterSet>
-              <ParameterSet Name="Loot" Guid="e009f55f-580f-4c17-9aed-e4f4372764b8">
-                <Parameter Name="1" Guid="9febdb9f-ce68-4086-8ea9-641dab23c5f5" Value="RawFishBlock;1;1" Type="string" />
-              </ParameterSet>
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="Locomotion" Guid="be53d79c-2c29-4d02-816b-12de6dbf3831">
               <Parameter Name="SwimSpeed" Guid="8772051c-9ab9-4e8a-9041-396cab229428" Value="4.5" Type="float" />
@@ -1299,13 +1152,6 @@
               <Parameter Name="Density" Guid="974bd3ad-735d-4d87-90fe-f67f6a11a7c8" Value="0.6" Type="float" />
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="Loot" Guid="69e27329-49da-4f8c-a583-9ed36ecaafd3">
-              <ParameterSet Name="Loot" Guid="2eacad39-4e7b-4614-ab76-da91521d493f">
-                <Parameter Name="1" Guid="559a16fc-613c-41a1-a6c4-f35df0a65fa7" Value="RawBirdBlock;1;1" Type="string" />
-                <Parameter Name="2" Guid="82d00fc0-ee3c-4100-a0fe-62ffd4a25e90" Value="FeatherBlock;1;1" Type="string" />
-              </ParameterSet>
-              <ParameterSet Name="LootOnFire" Guid="cd5fc131-a9fe-4e5a-ac1a-2ca95f11eb81">
-                <Parameter Name="1" Guid="6a122ebe-123e-4cf7-b299-aa1470fad0cc" Value="CookedBirdBlock;1;1" Type="string" />
-              </ParameterSet>
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="Health" Guid="8b6d90dd-a310-4fa8-b569-8c4ffc2dd43d" />
             <MemberComponentTemplate Name="BirdModel" Guid="b0d3b826-687c-4865-9521-9d6eb71bbae4">
@@ -1356,11 +1202,6 @@
               <Parameter Name="JumpSpeed" Guid="52b0157d-e6c1-47ee-a9df-3fa00bf57c37" Value="5" Type="float" />
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="Loot" Guid="5a38f19e-f9b2-4557-bbee-ec9964001c23">
-              <ParameterSet Name="LootOnFire" Guid="038dac20-0938-4141-8a36-b3d144a9748d" />
-              <ParameterSet Name="Loot" Guid="1ef66f63-f4f1-4ea5-a48b-c9b2eb2bab50">
-                <Parameter Name="1" Guid="1474de58-6852-4659-8f20-ec98162df0ad" Value="LeatherBlock;4;4" Type="string" />
-                <Parameter Name="2" Guid="6088a747-bbb2-46e6-9812-746319c6e87b" Value="RawMeatBlock;1;1" Type="string" />
-              </ParameterSet>
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="Mount" Guid="5bb7e670-9f90-4cdb-8adf-5c54d7470c54" InheritanceParent="d0b14127-39ce-4490-af00-fb4111e9c51e">
               <Parameter Name="DismountOffset" Guid="0355e39c-b0ae-4a2d-8ddf-eb947cc3131d" Value="1.5,0.3,0" Type="Vector3" />
@@ -1377,10 +1218,6 @@
               <Parameter Name="CanCanter" Guid="ead80b7d-7175-4d2e-9c97-fcae8690b34f" Value="False" Type="bool" />
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="EatPickableBehavior" Guid="794d2d28-a2a0-4908-aef6-2f33cae35b20">
-              <ParameterSet Name="FoodFactors" Guid="3b9b503c-3b71-423f-bf61-14137073925b">
-                <Parameter Name="Grass" Guid="1be56c90-6a64-444c-9e08-3e7677a72cec" Value="1" Type="float" />
-                <Parameter Name="Bread" Guid="aaff4978-10d4-43f8-b782-6561b4509cf8" Value="1" Type="float" />
-              </ParameterSet>
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="AvoidPlayerBehavior" Guid="811c064a-36f8-4c96-86c7-988136a0f07c" InheritanceParent="3942e891-6b50-467c-8da5-a15bc63e59e0" />
             <MemberComponentTemplate Name="CattleDriveBehavior" Guid="842a8a63-e165-4680-a398-a0d27dbc5e3f" InheritanceParent="106abfad-57fb-46e2-adb1-7d16c8182b62" />
@@ -1429,10 +1266,6 @@
               <Parameter Name="IdleSound" Guid="df8fabcb-9c3d-4f4d-b54c-892b4d1b6034" Value="Audio/Creatures/WolfGrowl" Type="string" />
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="Loot" Guid="242f3f0b-df6a-4414-9b61-18e1a251e370">
-              <ParameterSet Name="Loot" Guid="00a4f5b5-f0be-4887-9361-20e333771583">
-                <Parameter Name="1" Guid="5cd5df7f-1df9-4ca4-b08f-2627c3ae6b47" Value="DiamondChunkBlock;1;1;0.04" Type="string" />
-                <Parameter Name="2" Guid="ee7a0dee-ad4d-4510-997c-0fbc0b8cc66a" Value="RottenMeatBlock;1;1" Type="string" />
-              </ParameterSet>
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="StareBehavior" Guid="2a3c054f-c08a-407e-acf6-5e5dd2788436">
               <Parameter Name="StareRange" Guid="ae1bc0a9-ec68-4866-9923-e3294923dbca" Value="40" Type="float" />
@@ -1491,7 +1324,6 @@
               <Parameter Name="TextureOverride" Guid="c3af6070-cadc-4dbf-a989-c9fe3616f21b" Value="Textures/Creatures/Tiger_White" Type="string" />
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="Loot" Guid="e64b955f-9c7a-4336-a483-f4f15c1e0606">
-              <ParameterSet Name="Loot" Guid="4c8b3db6-4a90-4080-aa68-359852161fac" />
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="ChaseBehavior" Guid="f9a39b09-f82d-4c78-ab96-215769f9cf71">
               <Parameter Name="ChaseNonPlayerProbability" Guid="0e890fc3-4de1-48d7-93a0-6fd07e149d6a" Value="0.1" Type="float" />
@@ -1499,13 +1331,6 @@
           </EntityTemplate>
           <EntityTemplate Name="Sparrow" Guid="724fa0ab-366d-4917-9202-251f914ebc32" InheritanceParent="0cb14482-b936-410e-9317-66d385d7d2fd">
             <MemberComponentTemplate Name="Loot" Guid="1b309975-b9b7-4715-ac51-ba14941e2bab">
-              <ParameterSet Name="LootOnFire" Guid="a61cdff7-3bb9-4700-a179-0997e1d5197e">
-                <Parameter Name="1" Guid="8421ef2b-89fa-41d8-b0f6-5f5c30eacff7" Value="RottenBirdBlock;0;1" Type="string" />
-              </ParameterSet>
-              <ParameterSet Name="Loot" Guid="e8b154f9-4831-45e4-8ea5-921d1cfb9cb4">
-                <Parameter Name="2" Guid="55fed4d2-f19f-4e1d-9035-a6fce145e1d2" Value="FeatherBlock;1;1" Type="string" />
-                <Parameter Name="1" Guid="609343ef-9d96-4ae6-aa1f-7066d0446fc8" Value="RottenBirdBlock;0;1" Type="string" />
-              </ParameterSet>
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="Health" Guid="49c79f0f-ff48-4320-a624-cb833ab38383">
               <Parameter Name="AttackResilience" Guid="4a0cdca0-ee59-4cbb-a372-4eaf071d5150" Value="1.5" Type="float" />
@@ -1554,18 +1379,8 @@
           </EntityTemplate>
           <EntityTemplate Name="Orca" Guid="78605a8d-e335-49b4-867d-5b4555e02fd4" InheritanceParent="c68b9c49-aeb4-4fe2-ba8f-c166b3d19158">
             <MemberComponentTemplate Name="Loot" Guid="02d94972-f761-442c-88c7-04c3d75d16be">
-              <ParameterSet Name="LootOnFire" Guid="34880e35-d0c8-49ea-a00f-97ca7b8a15ec">
-                <Parameter Name="1" Guid="8e51474d-ae25-4b63-bf34-476fb266853d" Value="CookedFishBlock;15;20" Type="string" />
-              </ParameterSet>
-              <ParameterSet Name="Loot" Guid="601ce699-dc72-4e34-8915-18036efab3f3">
-                <Parameter Name="1" Guid="705adbd5-6f2b-4a2e-8f03-aeaaa002c178" Value="RawFishBlock;15;20" Type="string" />
-              </ParameterSet>
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="EatPickableBehavior" Guid="06e2a50c-c76c-4594-8a01-8fc6aa6fad9e">
-              <ParameterSet Name="FoodFactors" Guid="c21a3023-608b-44e6-901a-b76ba47ba809">
-                <Parameter Name="Fish" Guid="196d619c-98a1-46ac-b3de-a3054de2edba" Value="1" Type="float" />
-                <Parameter Name="Meat" Guid="8682dd81-44b3-4178-8399-dab05acc38a5" Value="1" Type="float" />
-              </ParameterSet>
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="Creature" Guid="363fce18-7459-473b-85a1-8652f93bfa46">
               <Parameter Name="Category" Guid="195f002d-fb5a-491a-81d2-4f2ce762a45a" Value="WaterPredator" Type="Game.CreatureCategory" />
@@ -1637,24 +1452,10 @@
               <Parameter Name="HerdName" Guid="1523db96-eedb-4df1-ad47-c3a4b02ff256" Value="Duck" Type="string" />
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="Loot" Guid="dcf6a403-1d10-40d0-84a5-bc23c78b32b6">
-              <ParameterSet Name="LootOnFire" Guid="18333c3e-5ee2-4a5a-abc2-6479ac9be607">
-                <Parameter Name="1" Guid="06cf4a46-506f-4203-a6e3-bcd376525104" Value="CookedBirdBlock;1;1" Type="string" />
-              </ParameterSet>
-              <ParameterSet Name="Loot" Guid="8fbe9b87-63a0-42be-925f-7b1733e124d1">
-                <Parameter Name="2" Guid="5a2d1299-b1e5-4a83-9f69-5c542d9ddbd0" Value="FeatherBlock;1;1" Type="string" />
-                <Parameter Name="1" Guid="d04dfb11-9aa5-4dde-8bc2-5bd238e9a62e" Value="RawBirdBlock;1;1" Type="string" />
-              </ParameterSet>
             </MemberComponentTemplate>
           </EntityTemplate>
           <EntityTemplate Name="Giraffe" Guid="7f07b877-5404-40ec-813f-03899189d1ae" InheritanceParent="e4275171-a39f-413f-8888-4c472868364d">
             <MemberComponentTemplate Name="Loot" Guid="060633ea-6470-4c93-badb-288d3c1ef825">
-              <ParameterSet Name="LootOnFire" Guid="08a00a26-b517-45bc-af28-e2bffd4a87ac">
-                <Parameter Name="1" Guid="83ca3635-a751-4020-9237-70b111ed0380" Value="CookedMeatBlock;5;6" Type="string" />
-              </ParameterSet>
-              <ParameterSet Name="Loot" Guid="dd794151-a0ea-4551-887d-8372d5e5fd49">
-                <Parameter Name="2" Guid="00bdb9cf-6edf-45e5-a470-e4925999266e" Value="RawMeatBlock;5;6" Type="string" />
-                <Parameter Name="1" Guid="a6cfc787-2dd4-45af-a462-3469f4c2c49d" Value="LeatherBlock;8;8" Type="string" />
-              </ParameterSet>
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="CreatureSounds" Guid="0aac4609-b49a-44a1-9c8e-35776d62b200">
               <Parameter Name="IdleSound" Guid="5a88fd92-a71d-46a8-b6cd-46976cbb5e90" Value="Audio/Creatures/Camel" Type="string" />
@@ -1686,9 +1487,6 @@
               <Parameter Name="AttackPower" Guid="84fb4bc2-4fbd-48a4-9590-0deabd203ab9" Value="2" Type="float" />
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="EatPickableBehavior" Guid="7cc9abf9-4f01-469b-89e5-8936a41ae97e">
-              <ParameterSet Name="FoodFactors" Guid="81966fa2-9162-4501-bb30-74f91cb368a4">
-                <Parameter Name="Grass" Guid="dd6b68ae-8a57-496a-8fcc-52293d79aa92" Value="1" Type="float" />
-              </ParameterSet>
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="Health" Guid="7d3a3086-95c6-40e5-a3ca-2bb1a70a33f3">
               <Parameter Name="AttackResilience" Guid="880fa353-3fae-4f3b-86fa-f48709fd25b3" Value="80" Type="float" />
@@ -1726,9 +1524,6 @@
               <Parameter Name="AttackPower" Guid="e2ec184c-3398-473a-9b3b-8df9f7baaa58" Value="3" Type="float" />
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="Loot" Guid="54ada608-7bff-4e74-8b5a-58e4383521c4">
-              <ParameterSet Name="Loot" Guid="24ff8399-a4d6-4022-82e5-b46711a125d7">
-                <Parameter Name="1" Guid="8d03d16a-7944-43b2-b59a-8a0f41ef1523" Value="RawFishBlock;1;2" Type="string" />
-              </ParameterSet>
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="FishModel" Guid="58d2c191-e05e-4925-8a45-dea83bc08a26">
               <Parameter Name="SwimAnimationSpeed" Guid="0d2628ac-628a-4e11-b5df-a15fbff3b47e" Value="1.4" Type="float" />
@@ -1773,9 +1568,6 @@
               <Parameter Name="TurnSpeed" Guid="c97027ec-251e-477e-bd7b-18b557d78dc5" Value="4" Type="float" />
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="Loot" Guid="da9f2070-2c7c-4e48-81b8-5398d9f9d591">
-              <ParameterSet Name="Loot" Guid="aeaa9df8-f1b8-4659-b184-2df5584d0a49">
-                <Parameter Name="1" Guid="d5d3f553-7ed6-48ba-bde2-e1fbfa1c5517" Value="RawFishBlock;4;5" Type="string" />
-              </ParameterSet>
             </MemberComponentTemplate>
           </EntityTemplate>
           <EntityTemplate Name="Horse_Black" Guid="853e2aef-2cc6-4140-82cb-924d47883c0a" InheritanceParent="8907cec4-3a39-4d81-953b-82287de4c871">
@@ -1842,16 +1634,8 @@
               <Parameter Name="PainSound" Guid="a656a2ac-35d6-444b-a8d2-bb2e9fbdfe25" Value="Audio/Creatures/LionRoar" Type="string" />
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="Loot" Guid="9fddcc10-1bf6-4034-8430-e74ea68dcfbb">
-              <ParameterSet Name="Loot" Guid="236a99d6-e535-4411-88c1-c2a65ca4beb5">
-                <Parameter Name="1" Guid="d7b7995b-43b8-43af-9901-90076b9e630d" Value="LeatherBlock;1;1" Type="string" />
-                <Parameter Name="2" Guid="fd689d53-f99d-475a-9e2f-61200742ae83" Value="RottenMeatBlock;1;1;0.5" Type="string" />
-              </ParameterSet>
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="EatPickableBehavior" Guid="a2f5d1a9-8ceb-449e-97c1-ecc224d0bf6d">
-              <ParameterSet Name="FoodFactors" Guid="40152ab3-c4a6-404d-92fa-b8e934cea96f">
-                <Parameter Name="Fish" Guid="4062f03a-0b65-4851-b81b-88cf2840aee4" Value="1" Type="float" />
-                <Parameter Name="Meat" Guid="b117b2bb-74b8-4de5-98cd-e1d2f1e16616" Value="1" Type="float" />
-              </ParameterSet>
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="AvoidPlayerBehavior" Guid="ce4d5c7e-222c-496b-82cf-e74259e98986" InheritanceParent="3942e891-6b50-467c-8da5-a15bc63e59e0">
               <Parameter Name="NightRange" Guid="5ddd1da2-cdf1-4ce7-bc29-d6b7b191b094" Value="0" Type="float" />
@@ -1911,10 +1695,6 @@
               <Parameter Name="FallResilience" Guid="c3a923e9-e085-4c32-bd00-5e32e64ac0ce" Value="10" Type="float" />
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="Loot" Guid="ad5c9a20-f6bc-4de9-bd6f-92bb274c6d8b">
-              <ParameterSet Name="Loot" Guid="fc24bb34-b6a2-4c96-b5d4-ccbc7f2df981">
-                <Parameter Name="1" Guid="3f62251c-5b8d-4e13-80c0-ae0e221d465f" Value="LeatherBlock;1;1" Type="string" />
-                <Parameter Name="2" Guid="fedf711b-c922-435b-afcb-89daf6de3704" Value="RottenMeatBlock;1;1;0.5" Type="string" />
-              </ParameterSet>
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="Creature" Guid="c4d9a55d-5d4a-410c-9d1b-bf80a20d1cb4">
               <Parameter Name="DisplayName" Guid="03fedd28-204f-4510-9766-83deb9e94175" Value="[DisplayName:55]" Type="string" />
@@ -1932,10 +1712,6 @@
               <Parameter Name="LadderSpeed" Guid="f5c57c72-c222-474e-968c-35d6a1b436c9" Value="0" Type="float" />
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="EatPickableBehavior" Guid="d866cc4d-03e1-4f63-a4bf-e566b1778ae1">
-              <ParameterSet Name="FoodFactors" Guid="3f2900b6-57b3-429d-b2eb-c14fb4371827">
-                <Parameter Name="Fish" Guid="6dd4d98a-4f19-4c8a-b8b3-3353a164ed2b" Value="1" Type="float" />
-                <Parameter Name="Meat" Guid="8cac164a-078d-4391-b65f-73d3359aef60" Value="1" Type="float" />
-              </ParameterSet>
             </MemberComponentTemplate>
           </EntityTemplate>
           <EntityTemplate Name="Horse_Black_Saddled" Guid="9d89b0fb-8222-4fb3-9fb9-e239d09000e6" InheritanceParent="853e2aef-2cc6-4140-82cb-924d47883c0a">
@@ -1946,9 +1722,6 @@
               <Parameter Name="TextureOverride" Guid="94cb5ec0-3177-4b15-972a-0684aef23455" Value="Textures/Creatures/Horse_Black_Saddled" Type="string" />
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="Loot" Guid="b10180b2-1cd2-4d88-972d-c4d10360a4ad">
-              <ParameterSet Name="Loot" Guid="34d020c9-0ebc-4cf8-9e80-b5d6641a33d4">
-                <Parameter Name="1" Guid="fdae35c9-b491-4ee8-b953-eaa13172b8e0" Value="SaddleBlock;1;1" Type="string" />
-              </ParameterSet>
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="HerdBehavior" Guid="c30c258c-6b55-4130-a015-3237cb02a749">
               <Parameter Name="HerdingRange" Guid="ae7fd302-53b1-4181-8bde-f66be13c7c81" Value="0" Type="float" />
@@ -1970,10 +1743,6 @@
               <Parameter Name="AutoFeed" Guid="b16e4f53-0321-45b3-856f-3e7f7279a52c" Value="False" Type="bool" />
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="EatPickableBehavior" Guid="28a1ccdc-62b8-4712-b7fb-cf9415e4fbc7">
-              <ParameterSet Name="FoodFactors" Guid="016a2667-93d6-49f9-8858-621d6896b4dd">
-                <Parameter Name="Grass" Guid="a35e4698-ed68-47d5-96bd-02bf543816d0" Value="1" Type="float" />
-                <Parameter Name="Bread" Guid="c4e0e698-2770-42d0-8e04-8d0d3e78828c" Value="1" Type="float" />
-              </ParameterSet>
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="Mount" Guid="30520fd1-7afa-4389-9f8e-60275dc267a3" InheritanceParent="d0b14127-39ce-4490-af00-fb4111e9c51e">
               <Parameter Name="MountOffset" Guid="460a1209-2c89-42c7-b816-8cb01f0c9c94" Value="0,1.27,0.1" Type="Vector3" />
@@ -1990,11 +1759,6 @@
               <Parameter Name="CanterLegsAngleFactor" Guid="d0d2c98a-7d69-44f2-bee5-cb8de4156604" Value="1.7" Type="float" />
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="Loot" Guid="3e18dcc2-2f48-4dce-b92e-cd9220b2cd78">
-              <ParameterSet Name="LootOnFire" Guid="83a1b020-1717-440e-a46c-1ef0ed205a70" />
-              <ParameterSet Name="Loot" Guid="9c06ef94-7a3a-40ed-8cdb-5f35b513a7b9">
-                <Parameter Name="1" Guid="9406985b-d5c8-4a84-a749-7e3b3c394c35" Value="LeatherBlock;2;3" Type="string" />
-                <Parameter Name="2" Guid="f936c9c0-9cef-4e09-a7a2-887351c9d85e" Value="RawMeatBlock;1;2" Type="string" />
-              </ParameterSet>
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="SummonBehavior" Guid="4692aa8a-c162-4186-bc1d-9fdf316ba16d" InheritanceParent="8ff32cf0-32b0-4517-a9b7-16cceba7276a" />
             <MemberComponentTemplate Name="CreatureSounds" Guid="4fb16761-1b9a-4b54-b05b-77860820fc1a">
@@ -2093,15 +1857,8 @@
               <Parameter Name="AttackPower" Guid="70fa9480-d5a2-4637-8c7a-b90925fc4632" Value="0.5" Type="float" />
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="EatPickableBehavior" Guid="d4922cd2-33fd-455d-b035-a54c0427be25">
-              <ParameterSet Name="FoodFactors" Guid="b28ed8c3-b9e3-491f-8489-e29f416c2610">
-                <Parameter Name="Meat" Guid="45761ec9-ccc0-4f5f-996b-8fe31792b64f" Value="1" Type="float" />
-                <Parameter Name="Fish" Guid="9bfc9a26-a954-40b5-9230-d4f75637f227" Value="1" Type="float" />
-              </ParameterSet>
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="Loot" Guid="d68e7d60-bf57-4c2c-a897-34541ef5176e">
-              <ParameterSet Name="Loot" Guid="46921e3d-376a-4d2c-a126-4ab2ba349fb8">
-                <Parameter Name="1" Guid="621be3c6-feb2-43c5-8c72-54fda154e1cd" Value="RottenFishBlock;1;1;0.5" Type="string" />
-              </ParameterSet>
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="HerdBehavior" Guid="e5a53099-ac5c-444a-8042-2bce12ddf7c7" InheritanceParent="dfe7218e-ce14-4bde-8dac-f919c38e9efe">
               <Parameter Name="AutoNearbyCreaturesHelp" Guid="4db5adec-ff06-4ac8-ac8f-3ef05bc04170" Value="True" Type="bool" />
@@ -2132,12 +1889,6 @@
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="FeedBehavior" Guid="9f26b331-6fb7-450b-b488-5326b0ede898" InheritanceParent="3d5c9b46-1592-45de-ae90-9d050021a5ad" />
             <MemberComponentTemplate Name="Loot" Guid="b9d3bacd-0969-41c7-a89a-6c74d97bec03">
-              <ParameterSet Name="LootOnFire" Guid="4690d863-eca3-4674-83a3-9cd378dd5e84">
-                <Parameter Name="1" Guid="098c58d8-5f82-4a76-933a-19840427dee7" Value="CookedMeatBlock;1;2" Type="string" />
-              </ParameterSet>
-              <ParameterSet Name="Loot" Guid="d1c4fb4d-6398-4643-b356-68b6032b5c7d">
-                <Parameter Name="1" Guid="1eee96b3-d5b1-4f61-8eb9-474a315e884f" Value="RawMeatBlock;1;2" Type="string" />
-              </ParameterSet>
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="Miner" Guid="c1791138-0c87-4920-87c0-02df8f18cde1" InheritanceParent="8acca888-ba39-464f-bcf5-6ae15e448c62">
               <Parameter Name="AttackPower" Guid="2500fb51-48ec-4f3d-b572-e5747813d61d" Value="1" Type="float" />
@@ -2169,10 +1920,6 @@
               <Parameter Name="Mass" Guid="60c74f2c-19b5-4600-a230-c0fc38871d53" Value="120" Type="float" />
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="EatPickableBehavior" Guid="e4653698-d5e0-4632-84a8-11d4aed21162">
-              <ParameterSet Name="FoodFactors" Guid="b5a7a06f-81a6-4a21-88f6-2fa04735ab47">
-                <Parameter Name="Fruit" Guid="02d28889-3838-4b54-85b8-01fbdadac006" Value="1" Type="float" />
-                <Parameter Name="Bread" Guid="3a0b0ae5-3827-4eca-9e8d-43d19991c151" Value="1" Type="float" />
-              </ParameterSet>
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="WalkAroundBehavior" Guid="f7de998a-81f1-46d0-82dc-fe0ff59e4752" InheritanceParent="aebb86ce-4ee6-4ca0-850d-cd60051e1d71" />
           </EntityTemplate>
@@ -2181,9 +1928,6 @@
               <Parameter Name="IsEnabled" Guid="5a3864e7-8351-4b1b-a98f-c541edf64946" Value="True" Type="bool" />
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="Loot" Guid="3421489d-f29f-40f8-a8e7-6cb74097e970">
-              <ParameterSet Name="Loot" Guid="5c400f6f-63d8-4288-8db1-dd0ae7deaae2">
-                <Parameter Name="1" Guid="fece71a0-eb5f-413c-8f69-c80b93e696fe" Value="SaddleBlock;1;1" Type="string" />
-              </ParameterSet>
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="FourLeggedModel" Guid="fca4cc99-2269-4140-a6fc-8296ca87539c">
               <Parameter Name="TextureOverride" Guid="bd9f428b-0cd3-42a4-ae5e-2cdf7d6c93de" Value="Textures/Creatures/Horse_Palomino_Saddled" Type="string" />
@@ -2225,9 +1969,6 @@
               <Parameter Name="HerdingRange" Guid="9cfcbeee-f4bf-4da5-a224-8a27a3f0a388" Value="0" Type="float" />
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="Loot" Guid="32a70870-63e6-42c7-a233-679332f6ff88">
-              <ParameterSet Name="Loot" Guid="fc6e38ed-0100-40c4-bd8c-d49fb9ad8b83">
-                <Parameter Name="1" Guid="87d737ae-bc24-4ee9-b096-e74b229f3e77" Value="SaddleBlock;1;1" Type="string" />
-              </ParameterSet>
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="SummonBehavior" Guid="37c63612-4776-4721-99b6-319f705c4d79">
               <Parameter Name="IsEnabled" Guid="b34b7ef6-1a93-4ce9-8e32-b423a2387930" Value="True" Type="bool" />
@@ -2274,13 +2015,6 @@
               <Parameter Name="PainSound" Guid="fb214722-69fc-4980-aecb-a9a5845982e4" Value="Audio/Creatures/Moose" Type="string" />
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="Loot" Guid="1dc4ffdb-ef93-4dea-9d58-82687bba023a">
-              <ParameterSet Name="LootOnFire" Guid="2c038970-b461-427d-a5e1-2370e728d0f7">
-                <Parameter Name="1" Guid="255c6281-4f5d-441d-8174-50edeb72cb0d" Value="CookedMeatBlock;2;4" Type="string" />
-              </ParameterSet>
-              <ParameterSet Name="Loot" Guid="4a0c3565-6912-4229-9e40-ba772381abf6">
-                <Parameter Name="1" Guid="4a90c483-02db-4bc0-bd62-dbf742229d75" Value="RawMeatBlock;2;4" Type="string" />
-                <Parameter Name="2" Guid="9733d71f-3a81-4521-9539-9d0f3d1d5ac7" Value="FurBlock;2;4" Type="string" />
-              </ParameterSet>
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="Miner" Guid="40fdb290-74a7-40df-b186-35af935038c1" InheritanceParent="8acca888-ba39-464f-bcf5-6ae15e448c62">
               <Parameter Name="AttackPower" Guid="00b38b8a-eab9-4e05-befe-7c96901d6003" Value="2" Type="float" />
@@ -2317,9 +2051,6 @@
               <Parameter Name="LookSpeed" Guid="cda6d35d-1da9-4f0a-8466-3c8d1c47170d" Value="4" Type="float" />
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="EatPickableBehavior" Guid="d93c1241-879f-44f6-8fef-c5c1dc7f4653">
-              <ParameterSet Name="FoodFactors" Guid="92ebe50d-61f3-4b79-a9b7-b9b26f23c2ee">
-                <Parameter Name="Grass" Guid="ffa21808-4e47-414d-9b72-019e2d8d7d74" Value="1" Type="float" />
-              </ParameterSet>
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="WalkAroundBehavior" Guid="f2ba9d00-5da2-4e24-bd8e-651c62c50674" InheritanceParent="aebb86ce-4ee6-4ca0-850d-cd60051e1d71" />
             <MemberComponentTemplate Name="Health" Guid="f5a540a7-78d3-4788-9524-7139b6df66ba">
@@ -2374,12 +2105,6 @@
               <Parameter Name="ModelName" Guid="a5c773bc-6d45-4500-bc3b-76bb93d5173a" Value="Models/Bass" Type="string" />
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="Loot" Guid="8368c1dd-9779-46ed-90a7-120721404f4a">
-              <ParameterSet Name="LootOnFire" Guid="1e40bb51-5f00-4feb-8a80-3697440d9508">
-                <Parameter Name="1" Guid="103a2f09-c688-41ad-ad50-1481faf76a13" Value="CookedFishBlock;1;1" Type="string" />
-              </ParameterSet>
-              <ParameterSet Name="Loot" Guid="25daee3d-2cd6-431f-8fdf-70c62c4d3e7b">
-                <Parameter Name="1" Guid="5f54fde8-f9b8-4ad9-961c-26759b9c480c" Value="RawFishBlock;1;1" Type="string" />
-              </ParameterSet>
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="StareBehavior" Guid="8ad93c7e-0c87-4ac6-8f99-b32445dc8506" InheritanceParent="e4fdbb74-183f-4075-9d92-c67f58d700b9" />
             <MemberComponentTemplate Name="Body" Guid="b7cddb6a-68c8-49c3-a9d6-38cca81348af">
@@ -2392,7 +2117,6 @@
               <Parameter Name="AttackResilience" Guid="25234d38-9f05-4d5c-9bf8-514ec127bc00" Value="20" Type="float" />
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="EatPickableBehavior" Guid="e96b8adc-1522-4d21-9a74-36f829762f99">
-              <ParameterSet Name="FoodFactors" Guid="6792af15-08d5-4520-b1fd-3c6c7413d489" />
             </MemberComponentTemplate>
           </EntityTemplate>
           <EntityTemplate Name="Pigeon" Guid="d36b94f4-8549-4d74-8471-9f1fcc2e55aa" InheritanceParent="0cb14482-b936-410e-9317-66d385d7d2fd">
@@ -2408,13 +2132,6 @@
               <Parameter Name="Description" Guid="dad637dc-38cf-4fd5-8ac7-238c6b6cb92a" Value="[Description:46]" Type="string" />
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="Loot" Guid="13f3f266-1803-458f-baec-92d1859c5f1d">
-              <ParameterSet Name="Loot" Guid="2b1f9494-7465-48cc-994c-26da3e9d74eb">
-                <Parameter Name="1" Guid="1a40bbc2-57dd-40ce-a073-a3245df408dc" Value="RottenBirdBlock;0;1" Type="string" />
-                <Parameter Name="2" Guid="84b4bee5-4b98-4732-9689-b5b3fdc99303" Value="FeatherBlock;1;1" Type="string" />
-              </ParameterSet>
-              <ParameterSet Name="LootOnFire" Guid="c8a41fa7-50d9-4148-b784-3fa6c4204455">
-                <Parameter Name="1" Guid="301716df-918e-4cb5-8eb7-83df52120655" Value="RottenBirdBlock;0;1" Type="string" />
-              </ParameterSet>
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="BirdModel" Guid="7002803b-28c5-4f62-bed5-e8d2e3d7e7bd">
               <Parameter Name="TextureOverride" Guid="04b5fca6-8ea3-42c0-884f-90d01c1c3562" Value="Textures/Creatures/Pigeon" Type="string" />
@@ -2446,10 +2163,6 @@
               <Parameter Name="NightRange" Guid="4a91f09d-f273-43e3-a56e-ce84d2ed8b5d" Value="0" Type="float" />
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="EatPickableBehavior" Guid="1244a8ca-ef22-4292-915e-9f75af22654e">
-              <ParameterSet Name="FoodFactors" Guid="afe314cc-7ae4-4325-8c57-cf36a9e1387f">
-                <Parameter Name="Fish" Guid="59e55ccb-f276-4407-8758-772c323f3e97" Value="1" Type="float" />
-                <Parameter Name="Meat" Guid="d4e381af-ead3-4cb6-b77e-63cb8b31220b" Value="1" Type="float" />
-              </ParameterSet>
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="CreatureSounds" Guid="134231ae-65ee-4da5-8c3e-4ff2ccad25e4">
               <Parameter Name="PainSound" Guid="1a30d737-8d9a-4165-89f0-0229399d6730" Value="Audio/Creatures/HyenaPain" Type="string" />
@@ -2468,11 +2181,6 @@
               <Parameter Name="HowlSoundName" Guid="e623c790-cfd9-4739-a45a-6b2bb68ffe92" Value="Audio/Creatures/HyenaHowl" Type="string" />
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="Loot" Guid="6e3895e7-9750-48c3-a537-c346a02b0816">
-              <ParameterSet Name="Loot" Guid="06d9ad2f-3d30-44bc-899b-a7ad0b9829f6">
-                <Parameter Name="1" Guid="2c4fdb30-e032-44c2-9fdc-7d58f17add29" Value="LeatherBlock;1;1" Type="string" />
-                <Parameter Name="2" Guid="f4111177-8e86-4bd8-af7e-2e73c15e4d7a" Value="RottenMeatBlock;1;1;0.5" Type="string" />
-              </ParameterSet>
-              <ParameterSet Name="LootOnFire" Guid="56ac1204-6aa3-4a40-9ea3-16186603ee21" />
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="Body" Guid="7eac3b49-2f09-498e-bd6a-74d4f69b47b6">
               <Parameter Name="Mass" Guid="3233c444-dd74-4d8c-812b-c25d52b305a1" Value="60" Type="float" />
@@ -2541,13 +2249,6 @@
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="OnFire" Guid="ce7c7776-d2e0-4dc5-ada4-cf7b0e8a2947" />
             <MemberComponentTemplate Name="Loot" Guid="dd5a77dd-7ba6-4a1a-8357-53879b784349">
-              <ParameterSet Name="LootOnFire" Guid="03390972-54ba-4440-9f8d-90b6d9ab6368">
-                <Parameter Name="1" Guid="b6201882-a1cc-49f9-9095-b46df9641b61" Value="CookedBirdBlock;1;1" Type="string" />
-              </ParameterSet>
-              <ParameterSet Name="Loot" Guid="823346f9-972f-4bf1-9592-3939191fa802">
-                <Parameter Name="1" Guid="add1d807-f980-44a9-b84e-75fe9f36e607" Value="RawBirdBlock;1;1" Type="string" />
-                <Parameter Name="2" Guid="c1e45187-f76b-4f1b-af54-c792698a07d9" Value="FeatherBlock;1;1" Type="string" />
-              </ParameterSet>
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="BirdModel" Guid="f3b33c6e-bb06-4f10-bc6d-2e0aca3b3dd7">
               <Parameter Name="WalkAnimationSpeed" Guid="1f317e93-237c-4509-a368-a4108652ed4b" Value="1.5" Type="float" />
@@ -2579,16 +2280,10 @@
               <Parameter Name="Description" Guid="d42c6272-510c-4a9e-9c9a-726da087cab8" Value="[Description:37]" Type="string" />
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="Loot" Guid="e59b7175-0915-43fa-a2cd-041e102b4489">
-              <ParameterSet Name="Loot" Guid="e570137d-c5c1-4957-8cd1-7ab152fe2176">
-                <Parameter Name="1" Guid="1e14f04c-7311-4abf-a7cc-25b5a981daaa" Value="RawMeatBlock;6;8" Type="string" />
-              </ParameterSet>
             </MemberComponentTemplate>
           </EntityTemplate>
           <EntityTemplate Name="Shark_GreatWhite" Guid="eb70714a-ee32-4812-8713-33726faaf1a3" InheritanceParent="f5333076-a57d-4864-a30e-19072248224f">
             <MemberComponentTemplate Name="Loot" Guid="23a34a02-5a53-48e4-9f89-407a8b96c74e">
-              <ParameterSet Name="Loot" Guid="d53f4801-7595-4882-a916-c28074b8507b">
-                <Parameter Name="1" Guid="b16d8590-2463-46eb-879f-e3b0bf013762" Value="RawFishBlock;8;10" Type="string" />
-              </ParameterSet>
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="ChaseBehavior" Guid="29922724-cd50-43af-a58f-cf753b093416">
               <Parameter Name="NightChaseRange" Guid="4302a6da-b752-474d-a1f0-627d3f21d47b" Value="20" Type="float" />
@@ -2669,18 +2364,8 @@
             <MemberComponentTemplate Name="AvoidFireBehavior" Guid="9e9fa959-cd48-432b-ad1a-bfe0d752b18d" InheritanceParent="885b2df5-b47b-4c53-bda0-5c1a0c988a3c" />
             <MemberComponentTemplate Name="FeedBehavior" Guid="d8af9cb5-b3d9-4222-884c-d2796cef379d" InheritanceParent="3d5c9b46-1592-45de-ae90-9d050021a5ad" />
             <MemberComponentTemplate Name="EatPickableBehavior" Guid="de07e059-ba47-4a55-aab2-af2ae3bf9f76">
-              <ParameterSet Name="FoodFactors" Guid="13cde38b-e997-437c-9cfe-e5e187702060">
-                <Parameter Name="Grass" Guid="ea56a89b-95fe-412e-8236-07ee3c81bec5" Value="1" Type="float" />
-              </ParameterSet>
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="Loot" Guid="df09a8d7-2d39-445f-9727-01be80be9da2">
-              <ParameterSet Name="Loot" Guid="6d37d656-ba46-4552-8564-cc720068db30">
-                <Parameter Name="1" Guid="0d3ada9a-4899-49d7-902b-81d259dc4076" Value="RawMeatBlock;2;4" Type="string" />
-                <Parameter Name="2" Guid="d5c18fdb-70cc-4a37-bcc8-a0fa07a20801" Value="FurBlock;3;5" Type="string" />
-              </ParameterSet>
-              <ParameterSet Name="LootOnFire" Guid="842682ca-df12-4fbc-b136-881757d32e82">
-                <Parameter Name="1" Guid="733d3860-a202-45d6-9dd0-6895380abc47" Value="CookedMeatBlock;2;4" Type="string" />
-              </ParameterSet>
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="HerdBehavior" Guid="e25731b4-b609-46cd-887d-745852be1430" InheritanceParent="dfe7218e-ce14-4bde-8dac-f919c38e9efe">
               <Parameter Name="AutoNearbyCreaturesHelp" Guid="9529587b-7fe9-421b-bb16-ab900436521f" Value="True" Type="bool" />
@@ -2696,10 +2381,6 @@
             <MemberComponentTemplate Name="WalkAroundBehavior" Guid="10985f08-b799-433a-993e-e80d5a9e9ba3" InheritanceParent="aebb86ce-4ee6-4ca0-850d-cd60051e1d71" />
             <MemberComponentTemplate Name="AvoidFireBehavior" Guid="54147763-8725-4bd2-ae18-ff59964b3d98" InheritanceParent="885b2df5-b47b-4c53-bda0-5c1a0c988a3c" />
             <MemberComponentTemplate Name="EatPickableBehavior" Guid="57a05858-c108-44f0-ad65-9b114d864841">
-              <ParameterSet Name="FoodFactors" Guid="92dd7e1d-30eb-47fc-b372-ac50f0d3fda8">
-                <Parameter Name="Fish" Guid="79ca51a4-ede9-449e-b195-1c1986bdbc3e" Value="1" Type="float" />
-                <Parameter Name="Meat" Guid="95ca7577-7ed5-45bb-9483-e5f9f364dd8e" Value="1" Type="float" />
-              </ParameterSet>
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="Creature" Guid="6b9c0aca-e242-453b-8791-585602a3c596">
               <Parameter Name="KillVerbs" Guid="4835449a-92ca-402e-b238-478f720251c1" Value="hunted,dismembered,eaten" Type="string" />
@@ -2746,10 +2427,6 @@
               <Parameter Name="PainSound" Guid="ae80ea54-566e-431e-8f40-c416f0fa3c84" Value="Audio/Creatures/LeopardRoar" Type="string" />
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="Loot" Guid="a9e38235-ae8e-4829-8006-e302836e6703">
-              <ParameterSet Name="Loot" Guid="b36bd45f-44d0-4814-b73b-c623874c502e">
-                <Parameter Name="1" Guid="5e7377cd-c829-4dc6-a7b4-1911776f1983" Value="LeatherBlock;1;1" Type="string" />
-                <Parameter Name="2" Guid="69a67302-8bbd-4149-b152-a004e2d4c963" Value="RottenMeatBlock;1;1;0.5" Type="string" />
-              </ParameterSet>
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="ChaseBehavior" Guid="c346c26d-6021-49aa-a4a8-8df79e93869f" InheritanceParent="31894441-d90a-4549-9264-db9dbe20e234">
               <Parameter Name="ChaseNonPlayerProbability" Guid="1407ca9a-8509-4d23-93a8-3651fea57d9f" Value="0.1" Type="float" />
@@ -2780,10 +2457,6 @@
               <Parameter Name="AttackResilience" Guid="e5ca56cc-49e4-4d72-8967-47e4b1e87623" Value="35" Type="float" />
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="Loot" Guid="5f1e44e7-c47d-4fd1-9758-b6033bca0661">
-              <ParameterSet Name="Loot" Guid="e5153bca-faad-4aff-b4d6-53b92aafebf2">
-                <Parameter Name="2" Guid="75d54c03-0de9-438f-80fd-3c7bd18f332d" Value="RawMeatBlock;2;2" Type="string" />
-                <Parameter Name="1" Guid="ee0f9d53-3deb-4c89-85f0-403a02ca2781" Value="LeatherBlock;2;2" Type="string" />
-              </ParameterSet>
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="Body" Guid="6350d378-2cd0-4fbd-bdf8-26bb158c7b4d">
               <Parameter Name="BoxSize" Guid="f495e944-91e7-4399-87f5-93f696bb5992" Value="1.1,1.45,1.1" Type="Vector3" />
@@ -2819,9 +2492,6 @@
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="FeedBehavior" Guid="f0ad8490-4ed9-447a-8e0a-9c2dbdfb038e" InheritanceParent="3d5c9b46-1592-45de-ae90-9d050021a5ad" />
             <MemberComponentTemplate Name="EatPickableBehavior" Guid="fbc53ebd-d790-463f-82fd-62bdf239621b">
-              <ParameterSet Name="FoodFactors" Guid="1e9391cd-baa4-4301-8de9-d32833345e9f">
-                <Parameter Name="Grass" Guid="1582b82b-0d7a-4184-b584-f88b59c70168" Value="1" Type="float" />
-              </ParameterSet>
             </MemberComponentTemplate>
           </EntityTemplate>
           <EntityTemplate Name="Cassowary" Guid="fca58e0a-965e-481d-8482-bcb7c78e4595" InheritanceParent="548cf071-2593-45c2-b1c5-623b7c473612">
@@ -2842,13 +2512,6 @@
               <Parameter Name="WalkLegsAngle" Guid="ce0b1729-b1ad-4bde-982e-1199a352920a" Value="0.42" Type="float" />
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="Loot" Guid="2eae1256-d65d-4ede-908d-7687d65e09bc">
-              <ParameterSet Name="Loot" Guid="3ed3a385-3f4c-40ec-9525-25b12e6ee464">
-                <Parameter Name="2" Guid="1db77a62-081b-4074-9e6e-73b7311bec55" Value="FeatherBlock;4;6" Type="string" />
-                <Parameter Name="1" Guid="acddea18-1bbd-46e9-8656-90e7f097df7a" Value="RawBirdBlock;2;2" Type="string" />
-              </ParameterSet>
-              <ParameterSet Name="LootOnFire" Guid="51c1ee31-7a13-4c17-b0b0-c7512e14e503">
-                <Parameter Name="1" Guid="7bd07652-e8b7-404c-8b36-752e7dda1efa" Value="CookedBirdBlock;2;2" Type="string" />
-              </ParameterSet>
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="Health" Guid="5413cf99-b9b5-4f6d-92b7-02cc53b38041">
               <Parameter Name="FallResilience" Guid="66ea7d07-c0a6-4a98-823a-265617d5c0c3" Value="15" Type="float" />
@@ -2870,9 +2533,6 @@
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="OnFire" Guid="a50d2552-979e-41df-a989-58cb9fe2a59a" />
             <MemberComponentTemplate Name="EatPickableBehavior" Guid="a5781f0e-e111-4d1c-b094-cef3e52d4a5d">
-              <ParameterSet Name="FoodFactors" Guid="4bbe213c-bdfb-4215-91e5-6c4b0254140c">
-                <Parameter Name="Fruit" Guid="ce97c0a8-dd25-4cc9-997a-0617ff1942e6" Value="1" Type="float" />
-              </ParameterSet>
             </MemberComponentTemplate>
             <MemberComponentTemplate Name="CreatureSounds" Guid="ac9f7e07-55b0-439c-acea-c8c89cd9436c">
               <Parameter Name="PainSound" Guid="1b9f098e-52d2-44be-8bd3-097fb4b3a7ad" Value="Audio/Creatures/Raven" Type="string" />

@@ -47,6 +47,7 @@ namespace Game {
 
         //将ModBlock和BlockIndex联系起来的表格。
         public static Dictionary<string, int> BlockNameToIndex = new();
+        public static Dictionary<string, string> BlockIdToClassName = new(StringComparer.Ordinal);
         public static Dictionary<Type, int> BlockTypeToIndex = new();
 
         public static ReadOnlyList<string> Categories => new(m_categories);
@@ -173,6 +174,16 @@ namespace Game {
             }
             if (throwIfNotFound) {
                 throw new KeyNotFoundException($"Block with name <{BlockName}> is not found.");
+            }
+            return -1;
+        }
+
+        public static int GetBlockIndexById(string blockId, bool throwIfNotFound = false) {
+            if (BlockIdToClassName.TryGetValue(blockId, out string className)) {
+                return GetBlockIndex(className, throwIfNotFound);
+            }
+            if (throwIfNotFound) {
+                throw new KeyNotFoundException($"Block with resource ID <{blockId}> is not found.");
             }
             return -1;
         }
@@ -420,6 +431,7 @@ namespace Game {
         public static void PostProcessBlocksLoad() {
             InitializeCategories();
             ResetBlocks();
+            BlockIdToClassName.Clear();
             foreach (ModEntity modEntity in ModsManager.ModList) {
                 modEntity.LoadBlocksData();
             }
@@ -1085,6 +1097,13 @@ namespace Game {
                 string className = GetYamlBlockScalar(classNameNode);
                 Block block = m_blocks.FirstOrDefault(value => value.GetType().Name == className)
                     ?? throw new InvalidDataException($"YAML block '{id}' refers to unknown block class '{className}'.");
+
+                if (BlockIdToClassName.TryGetValue(id, out string existingClassName)) {
+                    throw new InvalidDataException(
+                        $"YAML block ID '{id}' is already assigned to block class '{existingClassName}'."
+                    );
+                }
+                BlockIdToClassName[id] = className;
 
                 block.DefaultCategory = category;
                 ApplyBlockData(block, GetYamlBlockFields(block, id, properties));
