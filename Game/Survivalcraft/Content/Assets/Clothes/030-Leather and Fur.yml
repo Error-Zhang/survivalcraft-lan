@@ -1,0 +1,94 @@
+# 牛仔帽
+leather_cowboy_hat:
+  Index: 31
+  Inherit: leather
+  Slot: Head
+  Insulation: 8
+  IsOuter: true
+  TextureName: Textures/Clothing/LeatherCowboyHat
+
+# 皮帽
+leather_hat:
+  Index: 11
+  Inherit: leather
+  Slot: Head
+  Insulation: 8
+  IsOuter: true
+  TextureName: Textures/Clothing/LeatherHat
+
+# 皮背心
+leather_jerkin:
+  Index: 5
+  Inherit: leather
+  Slot: Torso
+  Insulation: 4
+  Layer: 2
+  TextureName: Textures/Clothing/LeatherJerkin
+
+# 皮裤
+leather_pants:
+  Index: 12
+  Inherit: leather
+  Slot: Legs
+  Insulation: 4
+  TextureName: Textures/Clothing/LeatherPants
+
+# 皮凉鞋
+leather_sandals:
+  Index: 29
+  Inherit: leather
+  Slot: Feet
+  Sturdiness: 20
+  Insulation: 8
+  MovementSpeedFactor: 1.2
+  IsOuter: true
+  TextureName: Textures/Clothing/LeatherSandals
+
+# 皮靴
+leather_boots:
+  Index: 8
+  Inherit: leather
+  Slot: Feet
+  Insulation: 12
+  MovementSpeedFactor: 1.25
+  IsOuter: true
+  TextureName: Textures/Clothing/LeatherBoots
+
+# 策马靴
+cavalry_boots:
+  Index: 27
+  Inherit: leather
+  Slot: Feet
+  ArmorProtection: 0.75
+  Sturdiness: 60
+  Insulation: 16
+  MovementSpeedFactor: 1.25
+  SteedMovementSpeedFactor: 1.05
+  IsOuter: true
+  CanBeDyed: false
+  TextureName: Textures/Clothing/CavalryBoots
+
+# 毛皮帽
+fur_hat:
+  Index: 18
+  Inherit: fur
+  Slot: Head
+  TextureName: Textures/Clothing/FurHat
+
+# 毛皮大衣
+fur_coat:
+  Index: 6
+  Inherit: fur
+  Slot: Torso
+  MovementSpeedFactor: 0.95
+  Layer: 4
+  TextureName: Textures/Clothing/FurCoat
+
+# 毛皮裤
+fur_leggings:
+  Index: 7
+  Inherit: fur
+  Slot: Legs
+  MovementSpeedFactor: 0.95
+  Layer: 4
+  TextureName: Textures/Clothing/FurLeggings

@@ -1,0 +1,114 @@
+# 旧帽子
+old_hat:
+  Index: 32
+  Inherit: cloth
+  Slot: Head
+  Insulation: 4
+  IsOuter: true
+  ImpactSoundsFolder: Audio/Impacts/Soft
+  TextureName: Textures/Clothing/OldHat
+
+# 旧背心
+old_tank_top:
+  Index: 37
+  Inherit: cloth
+  Slot: Torso
+  Insulation: 1
+  Layer: 0
+  TextureName: Textures/Clothing/OldTankTop
+
+# 旧衬衫
+old_shirt:
+  Index: 1
+  Inherit: cloth
+  Slot: Torso
+  Insulation: 2
+  TextureName: Textures/Clothing/OldShirt
+
+# 旧裤子
+old_pants:
+  Index: 0
+  Inherit: cloth
+  Slot: Legs
+  Insulation: 2
+  TextureName: Textures/Clothing/OldPants
+
+# 软呢帽
+cotton_fedora:
+  Index: 30
+  Inherit: cloth
+  Slot: Head
+  Insulation: 4
+  IsOuter: true
+  ImpactSoundsFolder: Audio/Impacts/Soft
+  TextureName: Textures/Clothing/CottonFedora
+
+# 衬衫
+cotton_shirt:
+  Index: 13
+  Inherit: cloth
+  Slot: Torso
+  Insulation: 4
+  TextureName: Textures/Clothing/CottonShirt
+
+# T恤
+cotton_t_shirt:
+  Index: 14
+  Inherit: cloth
+  Slot: Torso
+  Insulation: 2
+  Layer: 0
+  TextureName: Textures/Clothing/CottonTShirt
+
+# 背心
+cotton_tank_top:
+  Index: 15
+  Inherit: cloth
+  Slot: Torso
+  Insulation: 1
+  Layer: 0
+  TextureName: Textures/Clothing/CottonTankTop
+
+# 裤子
+cotton_pants:
+  Index: 16
+  Inherit: cloth
+  Slot: Legs
+  Insulation: 4
+  TextureName: Textures/Clothing/CottonPants
+
+# 短裤
+cotton_shorts:
+  Index: 17
+  Inherit: cloth
+  Slot: Legs
+  Insulation: 1
+  TextureName: Textures/Clothing/CottonShorts
+
+# 毛衣
+cotton_sweater:
+  Index: 24
+  Inherit: cloth
+  Slot: Torso
+  Insulation: 12
+  IsOuter: true
+  Layer: 2
+  TextureName: Textures/Clothing/CottonSweater
+
+# 秋裤
+cotton_long_johns:
+  Index: 25
+  Inherit: cloth
+  Slot: Legs
+  Insulation: 12
+  Layer: 0
+  TextureName: Textures/Clothing/CottonLongJohns
+
+# 袜子
+cotton_socks:
+  Index: 26
+  Inherit: cloth
+  Slot: Feet
+  Insulation: 8
+  Layer: 0
+  TextureName: Textures/Clothing/CottonSocks

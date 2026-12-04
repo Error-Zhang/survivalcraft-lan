@@ -1,0 +1,128 @@
+# 木胸甲
+wooden_chest_plate:
+  Index: 23
+  Inherit: wood
+  Slot: Torso
+  TextureName: Textures/Clothing/WoodenChestPlate
+
+# 木护腿
+wooden_leggings:
+  Index: 28
+  Inherit: wood
+  Slot: Legs
+  TextureName: Textures/Clothing/WoodenLeggings
+
+# 铜头盔
+copper_helmet:
+  Index: 33
+  Inherit: copper
+  Slot: Head
+  TextureName: Textures/Clothing/CopperHelmet
+
+# 铜胸甲
+copper_chest_plate:
+  Index: 34
+  Inherit: copper
+  Slot: Torso
+  MovementSpeedFactor: 0.95
+  DensityModifier: 1.5
+  Layer: 4
+  TextureName: Textures/Clothing/CopperChestPlate
+
+# 铜护腿
+copper_leggings:
+  Index: 35
+  Inherit: copper
+  Slot: Legs
+  MovementSpeedFactor: 0.95
+  DensityModifier: 1.5
+  Layer: 4
+  TextureName: Textures/Clothing/CopperLeggings
+
+# 铜靴
+copper_boots:
+  Index: 36
+  Inherit: copper
+  Slot: Feet
+  MovementSpeedFactor: 1.2
+  TextureName: Textures/Clothing/CopperBoots
+
+# 锁子甲
+chain_mail:
+  Index: 2
+  Slot: Torso
+  ArmorProtection: 1
+  Sturdiness: 50
+  DensityModifier: 0.5
+  IsOuter: true
+  Layer: 3
+  ImpactSoundsFolder: Audio/Impacts/Soft
+  TextureName: Textures/Clothing/ChainMail
+
+# 铁盔
+iron_helmet:
+  Index: 10
+  Inherit: iron
+  Slot: Head
+  TextureName: Textures/Clothing/IronHelmet
+
+# 铁胸甲
+iron_chest_plate:
+  Index: 3
+  Inherit: iron
+  Slot: Torso
+  MovementSpeedFactor: 0.95
+  DensityModifier: 1.5
+  Layer: 4
+  TextureName: Textures/Clothing/IronChestPlate
+
+# 铁护腿
+iron_leggings:
+  Index: 4
+  Inherit: iron
+  Slot: Legs
+  MovementSpeedFactor: 0.95
+  DensityModifier: 1.5
+  Layer: 4
+  TextureName: Textures/Clothing/IronLeggings
+
+# 铁靴
+iron_boots:
+  Index: 9
+  Inherit: iron
+  Slot: Feet
+  MovementSpeedFactor: 1.2
+  TextureName: Textures/Clothing/IronBoots
+
+# 钻石头盔
+diamond_helmet:
+  Index: 21
+  Inherit: diamond
+  Slot: Head
+  TextureName: Textures/Clothing/DiamondHelmet
+
+# 钻石胸甲
+diamond_chest_plate:
+  Index: 19
+  Inherit: diamond
+  Slot: Torso
+  DensityModifier: 0.5
+  Layer: 4
+  TextureName: Textures/Clothing/DiamondChestPlate
+
+# 钻石护腿
+diamond_leggings:
+  Index: 20
+  Inherit: diamond
+  Slot: Legs
+  DensityModifier: 0.5
+  Layer: 4
+  TextureName: Textures/Clothing/DiamondLeggings
+
+# 钻石靴
+diamond_boots:
+  Index: 22
+  Inherit: diamond
+  Slot: Feet
+  MovementSpeedFactor: 1.2
+  TextureName: Textures/Clothing/DiamondBoots

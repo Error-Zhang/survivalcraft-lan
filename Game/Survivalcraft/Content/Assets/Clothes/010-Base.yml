@@ -1,0 +1,58 @@
+Profiles:
+  # 布料衣物
+  cloth:
+    ArmorProtection: 0.1
+    Sturdiness: 25
+    CanBeDyed: true
+
+  # 皮革衣物
+  leather:
+    ArmorProtection: 0.5
+    Sturdiness: 40
+    CanBeDyed: true
+    ImpactSoundsFolder: Audio/Impacts/Soft
+
+  # 毛皮衣物
+  fur:
+    ArmorProtection: 0.25
+    Sturdiness: 30
+    IsOuter: true
+    CanBeDyed: true
+    Insulation: 16
+    ImpactSoundsFolder: Audio/Impacts/Soft
+
+  # 木甲
+  wood:
+    ArmorProtection: 1
+    Sturdiness: 15
+    IsOuter: true
+    Layer: 4
+    ImpactSoundsFolder: Audio/Impacts/Wood
+
+  # 铜甲
+  copper:
+    ArmorProtection: 1
+    Sturdiness: 60
+    Insulation: 2
+    DensityModifier: 0.5
+    IsOuter: true
+    ImpactSoundsFolder: Audio/Impacts/Metal
+
+  # 铁甲
+  iron:
+    ArmorProtection: 1
+    Sturdiness: 100
+    Insulation: 2
+    DensityModifier: 0.5
+    IsOuter: true
+    ImpactSoundsFolder: Audio/Impacts/Metal
+
+  # 钻石甲
+  diamond:
+    ArmorProtection: 1
+    Sturdiness: 200
+    Insulation: 2
+    DensityModifier: 0.2
+    IsOuter: true
+    PlayerLevelRequired: 2
+    ImpactSoundsFolder: Audio/Impacts/Metal

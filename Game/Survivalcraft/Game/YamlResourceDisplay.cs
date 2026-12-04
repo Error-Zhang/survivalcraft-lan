@@ -9,6 +9,7 @@ namespace Game {
         private readonly List<string> m_categories = [];
 
         public IReadOnlyList<string> Categories => m_categories;
+        public int Count => m_entries.Count;
 
         public YamlResourceDisplay(string content, string source) {
             YamlStream document = new();
