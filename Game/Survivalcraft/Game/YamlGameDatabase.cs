@@ -6,7 +6,7 @@ using YamlDotNet.RepresentationModel;
 
 namespace Game {
     internal sealed class YamlGameDatabase {
-        sealed record Definition(string Source, string Kind, string Name, YamlMappingNode Fields);
+        sealed record Definition(string Source, string Kind, string Name, YamlMappingNode Fields, string DefaultInherit);
         sealed record Reference(DatabaseObject Node, string TargetKind, string Target, string Location);
 
         readonly Dictionary<(string Kind, string Name), Definition> m_definitions = [];
@@ -23,8 +23,15 @@ namespace Game {
                 throw new InvalidDataException($"{source}: invalid database YAML.", error);
             }
             if (yaml.Documents.Count != 1 || yaml.Documents[0].RootNode is not YamlMappingNode root
-                || root.Children.Count != 1 || Get(root, section) is not YamlMappingNode entries) {
+                || Get(root, section) is not YamlMappingNode entries) {
                 throw new InvalidDataException($"{source}: expected a {section} mapping.");
+            }
+            string defaultInherit = null;
+            if (section == "Subsystems" && Get(root, "DefaultInherit") is YamlNode inherit) {
+                defaultInherit = ReadName(inherit, $"{source}/DefaultInherit");
+            }
+            if (root.Children.Count != (defaultInherit == null ? 1 : 2)) {
+                throw new InvalidDataException($"{source}: unexpected field alongside {section}.");
             }
             string kind = section switch {
                 "Components" => "ComponentTemplate",
@@ -36,7 +43,8 @@ namespace Game {
             foreach ((YamlNode key, YamlNode node) in entries.Children) {
                 string name = ReadName(key, source);
                 string location = $"{source}/{name}";
-                if (node is not YamlMappingNode fields || !m_definitions.TryAdd((kind, name), new(location, kind, name, fields))) {
+                if (node is not YamlMappingNode fields
+                    || !m_definitions.TryAdd((kind, name), new(location, kind, name, fields, defaultInherit))) {
                     throw new InvalidDataException($"{location}: expected a unique template mapping.");
                 }
             }
@@ -66,7 +74,7 @@ namespace Game {
         }
 
         void AddTemplate(DatabaseObject root, Definition definition) {
-            (string location, string kind, string name, YamlMappingNode fields) = definition;
+            (string location, string kind, string name, YamlMappingNode fields, _) = definition;
             DatabaseObject template = new(m_types[kind], name) { NestingParent = root };
             m_templates.Add((kind, name), template);
             string parent = ReadParent(definition);
@@ -75,8 +83,10 @@ namespace Game {
             }
             switch (kind) {
                 case "ComponentTemplate":
-                case "SubsystemTemplate":
                     AddParameters(template, fields.Children.Where(entry => ReadName(entry.Key, location) != "Inherit"), location);
+                    break;
+                case "SubsystemTemplate":
+                    AddSubsystemParameters(template, definition);
                     break;
                 case "ProjectTemplate":
                 case "EntityTemplate":
@@ -98,14 +108,14 @@ namespace Game {
             }
             return definition.Kind switch {
                 "ComponentTemplate" when definition.Name != "Component" => "Component",
-                "SubsystemTemplate" when definition.Name != "Subsystem" => "Subsystem",
+                "SubsystemTemplate" when definition.Name != "Subsystem" => definition.DefaultInherit ?? "Subsystem",
                 _ => null
             };
         }
 
         HashSet<string> AddMembers(Definition definition, Dictionary<(string, string), HashSet<string>> populated,
             HashSet<(string, string)> pending) {
-            (string location, string kind, string name, YamlMappingNode fields) = definition;
+            (string location, string kind, string name, YamlMappingNode fields, _) = definition;
             if (populated.TryGetValue((kind, name), out HashSet<string> effective)) {
                 return effective;
             }
@@ -183,6 +193,30 @@ namespace Game {
                     yield return (name, name);
                 }
             }
+        }
+
+        void AddSubsystemParameters(DatabaseObject template, Definition definition) {
+            string location = definition.Source;
+            YamlMappingNode fields = definition.Fields;
+            bool abstractTemplate = false;
+            if (Get(fields, "Abstract") is YamlNode abstractNode
+                && !bool.TryParse(ReadScalar(abstractNode, $"{location}/Abstract"), out abstractTemplate)) {
+                throw new InvalidDataException($"{location}/Abstract: expected true or false.");
+            }
+            if (Get(fields, "Class") == null) {
+                template.SetNestedValue("Class", abstractTemplate ? string.Empty : $"Game.Subsystem{definition.Name}");
+            }
+            else if (abstractTemplate) {
+                throw new InvalidDataException($"{location}/Class: an abstract template cannot specify a class.");
+            }
+            if (Get(fields, "Dependencies") is YamlNode dependencyNode) {
+                if (dependencyNode is not YamlSequenceNode dependencies) {
+                    throw new InvalidDataException($"{location}/Dependencies: expected an array of subsystem names.");
+                }
+                string[] names = dependencies.Children.Select(node => ReadName(node, $"{location}/Dependencies")).ToArray();
+                template.SetNestedValue("Dependencies", names);
+            }
+            AddParameters(template, fields.Children.Where(entry => ReadName(entry.Key, location) is not ("Inherit" or "Abstract" or "Dependencies")), location);
         }
 
         void AddParameters(DatabaseObject parent, IEnumerable<KeyValuePair<YamlNode, YamlNode>> fields, string location) {

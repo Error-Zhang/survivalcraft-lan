@@ -1,32 +1,24 @@
 Subsystems:
   # 渲染动画材质
-  AnimatedTextures:
-    Class: Game.SubsystemAnimatedTextures
+  AnimatedTextures: {}
 
   # 渲染物体的阴影（原文如此）
-  Glow:
-    Class: Game.SubsystemGlow
+  Glow: {}
 
   # 管理 GameViewWidget 和摄像机
   GameWidgets:
-    Class: Game.SubsystemGameWidgets
-    Dependencies: Players
+    Dependencies: [Players]
 
-  ModelsRenderer:
-    Class: Game.SubsystemModelsRenderer
+  ModelsRenderer: {}
 
   # 管理方块材质
   BlocksTexture:
-    Dependencies: GameInfo
-    Class: Game.SubsystemBlocksTexture
+    Dependencies: [GameInfo]
 
-  Drawing:
-    Class: Game.SubsystemDrawing
+  Drawing: {}
 
   # 创建、绘制和更新粒子系统
-  Particles:
-    Class: Game.SubsystemParticles
+  Particles: {}
 
   # 渲染物体的阴影
-  Shadows:
-    Class: Game.SubsystemShadows
+  Shadows: {}

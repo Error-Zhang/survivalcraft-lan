@@ -2,32 +2,28 @@ Subsystems:
   # 玩家
   Players:
     Players: {}
-    Class: Game.SubsystemPlayers
     NextPlayerIndex: 1
     GlobalSpawnPosition: [0, 0, 0]
-    Dependencies: "GameInfo, Terrain"
+    Dependencies: [GameInfo, Terrain]
 
   # 天气
   Weather:
     LightningIntensity: 0.0
     WeatherStartTime: !double 0
     WeatherEndTime: !double 0
-    Class: Game.SubsystemWeather
     FogStartTime: !double 0
     FogEndTime: !double 0
 
   # 昼夜
   TimeOfDay:
-    Class: Game.SubsystemTimeOfDay
     TimeOfDayOffset: !double 0
-    Dependencies: Seasons
+    Dependencies: [Seasons]
 
   # 世界信息
   GameInfo:
     TerrainGenerationMode: !Game.TerrainGenerationMode Continent
     EnvironmentBehaviorMode: !Game.EnvironmentBehaviorMode Living
     TimeOfDayMode: !Game.TimeOfDayMode Changing
-    Class: Game.SubsystemGameInfo
     TerrainLevel: 64
     TotalElapsedGameTime: !double 0
     WorldSeed: 0

@@ -3,134 +3,106 @@ Subsystems:
   WoodBlockBehavior:
     Inherit: BlockBehavior
     LeavesToCheck: ''
-    Class: Game.SubsystemWoodBlockBehavior
 
   # 腐坏
   RotBlockBehavior:
     Inherit: BlockBehavior
     LastRotTime: !double 0
     RotStep: 0
-    Dependencies: GameInfo
-    Class: Game.SubsystemRotBlockBehavior
+    Dependencies: [GameInfo]
 
   # 磁石
   MagnetBlockBehavior:
     Inherit: BlockBehavior
     Magnets: ''
-    Class: Game.SubsystemMagnetBlockBehavior
 
   # 允许按名称搜索实体
-  Names:
-    Class: Game.SubsystemNames
+  Names: {}
 
   # 物品栏
   Inventories:
-    Class: Game.SubsystemInventories
     NextInventoryIndex: 0
 
   # 允许访问世界调色板的颜色和名称
   Palette:
-    Class: Game.SubsystemPalette
-    Dependencies: GameInfo
+    Dependencies: [GameInfo]
 
   # 定期应用的单元格更新队列，以避免连续的区块更新
-  CellChangeQueue:
-    Class: Game.SubsystemCellChangeQueue
+  CellChangeQueue: {}
 
   # 在地形中寻找路径
-  Pathfinding:
-    Class: Game.SubsystemPathfinding
+  Pathfinding: {}
 
   # 管理掉落物（方块被采集时创建的物品）
   Pickables:
     Pickables: {}
-    Class: Game.SubsystemPickables
 
   # 定期扫描整个世界中的所有物品并触发列表中的事件
-  ItemsScanner:
-    Class: Game.SubsystemItemsScanner
+  ItemsScanner: {}
 
   # 在视角位置周围自动生成和移除实体
   Spawn:
     Chunks: {}
-    Class: Game.SubsystemSpawn
 
   # 管理非持久的游戏时间
-  Time:
-    Class: Game.SubsystemTime
+  Time: {}
 
-  Update:
-    Class: Game.SubsystemUpdate
+  Update: {}
 
   # 管理 AI 使用的噪声
-  Noise:
-    Class: Game.SubsystemNoise
+  Noise: {}
 
   # 处理地形渲染、更新、序列化和碰撞
   Terrain:
-    Dependencies: GameInfo
-    Class: Game.SubsystemTerrain
+    Dependencies: [GameInfo]
 
   # 区块扫描
   BlocksScanner:
     PollPass: 0
-    Class: Game.SubsystemBlocksScanner
     PollPoint: !Point2 [0, 0]
-    Dependencies: BlockBehaviors
+    Dependencies: [BlockBehaviors]
     PollChunkCoordinates: !Point2 [0, 0]
 
   # 在视角位置周围生成生物
   CreatureSpawn:
     CreatureSpawnRules: {}
-    Class: Game.SubsystemCreatureSpawn
 
   # 处理移动方块
   MovingBlocks:
     MovingBlockSets: {}
-    Class: Game.SubsystemMovingBlocks
 
   # 管理物理身体并允许空间查询和射线检测
-  Bodies:
-    Class: Game.SubsystemBodies
+  Bodies: {}
 
   # 渲染天空和天体
   Sky:
-    Dependencies: "TimeOfDay, Seasons"
-    Class: Game.SubsystemSky
+    Dependencies: [TimeOfDay, Seasons]
 
   # 管理玩家统计数据
   PlayerStats:
     Stats: {}
-    Class: Game.SubsystemPlayerStats
 
   # 管理与地形方块关联的实体
-  BlockEntities:
-    Class: Game.SubsystemBlockEntities
+  BlockEntities: {}
 
   # 管理抛射物
   Projectiles:
     Projectiles: {}
-    Class: Game.SubsystemProjectiles
 
   # 电路
   Electricity:
     VoltagesByCell: ''
-    Class: Game.SubsystemElectricity
 
   # 管理季节
   Seasons:
-    Class: Game.SubsystemSeasons
-    Dependencies: GameInfo
+    Dependencies: [GameInfo]
 
   # 播放音频并管理音频堵塞
-  BlockBehaviors:
-    Class: Game.SubsystemBlockBehaviors
+  BlockBehaviors: {}
 
   # 播放音频并管理音频堵塞
-  Explosions:
-    Class: Game.SubsystemExplosions
+  Explosions: {}
 
   # 后处理
   Postprocessor:
     Postprocessor: ''
-    Class: Game.SubsystemPostprocessor

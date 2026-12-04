@@ -23,6 +23,16 @@ public class YamlGameDatabaseTest {
         Assert.Equal(115, root.GetExplicitNestingChildren(database.SubsystemTemplateType, true).Count());
         DatabaseObject project = Assert.Single(root.GetExplicitNestingChildren(database.ProjectTemplateType, true));
         Assert.Equal(WorldsManager.WorldProjectTemplateName, project.Name);
+        ValuesDictionary projectValues = new();
+        projectValues.PopulateFromDatabaseObject(project);
+        Assert.Equal(new[] { "GameInfo", "Terrain" },
+            projectValues.GetValue<ValuesDictionary>("Players").GetValue<string[]>("Dependencies"));
+        ValuesDictionary sign = projectValues.GetValue<ValuesDictionary>("SignBlockBehavior");
+        Assert.Equal(new[] { "MovingBlocks" }, sign.GetValue<string[]>("Dependencies"));
+        Assert.Equal(typeof(SubsystemSignBlockBehavior).FullName, sign.GetValue<string>("Class"));
+        Assert.Equal("BlockBehavior", sign.DatabaseObject.ExplicitInheritanceParent.ExplicitInheritanceParent.Name);
+        Assert.Equal("FluidBlockBehavior", projectValues.GetValue<ValuesDictionary>("EntityBlockBehavior")
+            .DatabaseObject.ExplicitInheritanceParent.ExplicitInheritanceParent.Name);
 
         string playersFile = Path.Combine(ResourcesPath, "Entities", "050-Players and Special.yml");
         try {

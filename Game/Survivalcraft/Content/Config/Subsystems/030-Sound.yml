@@ -1,11 +1,9 @@
 Subsystems:
   # 播放音频并管理音频堵塞
-  Audio:
-    Class: Game.SubsystemAudio
+  Audio: {}
 
   # 播放环境音频
-  AmbientSounds:
-    Class: Game.SubsystemAmbientSounds
+  AmbientSounds: {}
 
   # 声音材质
   SoundMaterials:
@@ -35,4 +33,3 @@ Subsystems:
       Stone: Audio/Impacts/Stone
       Glass: Audio/Impacts/Glass
       Metal: Audio/Impacts/Metal
-    Class: Game.SubsystemSoundMaterials

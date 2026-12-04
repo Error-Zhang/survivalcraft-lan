@@ -1,15 +1,17 @@
 Subsystems:
   EditableItemBlockBehavior:
+    Abstract: true
     Inherit: BlockBehavior
     Items: {}
     Blocks: {}
 
   FluidBlockBehavior:
+    Abstract: true
     Inherit: BlockBehavior
 
-  BlockBehavior: {}
+  BlockBehavior:
+    Abstract: true
 
   Subsystem:
+    Abstract: true
     IsOptional: false
-    Class: ""
-    Dependencies: ""

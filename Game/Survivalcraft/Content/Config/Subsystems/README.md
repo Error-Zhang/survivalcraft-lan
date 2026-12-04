@@ -13,6 +13,11 @@
 
 每个模板名只定义一次。名称和文件规则见 [模板规则](../README.md#模板规则)。
 
+- `Class` 默认取 `Game.Subsystem` 加模板 ID。类名不符合此规则时填写完整类名。
+- 文件顶层可写 `DefaultInherit`，为该文件的子系统指定默认父模板。条目的 `Inherit` 优先。省略两者时继承 `Subsystem`。
+- 只用于继承的模板写 `Abstract: true`。使用默认类和父模板且没有参数的条目写 `{}`。
+- `Dependencies` 填项目中挂载的子系统名称数组，按数组顺序处理。省略时沿用父模板，`[]` 清空继承值。
+
 `Projects` 通过名称挂载这些子系统。存档字段覆盖加载后的默认值。
 
 ## 模板示例
@@ -20,10 +25,11 @@
 ```yaml
 Subsystems:                              # 子系统模板映射
   GameInfo:                              # 子系统模板名称
-    Class: Game.SubsystemGameInfo        # C# 子系统类
     WorldSeed: 0                         # 世界种子整数
     WorldName: ''                        # 世界名称
     TotalElapsedGameTime: !double 0      # 已经过的游戏时间，单位秒
+  Players:
+    Dependencies: [GameInfo, Terrain]    # 先加载这些子系统
 ```
 
 ## 常用参数参考

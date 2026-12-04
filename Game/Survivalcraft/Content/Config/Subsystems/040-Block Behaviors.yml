@@ -1,280 +1,154 @@
+DefaultInherit: BlockBehavior
 Subsystems:
-  BlocksManager:
-    Inherit: BlockBehavior
-    Class: Game.SubsystemBlocksManager
+  BlocksManager: {}
 
-  UsedMods:
-    Inherit: BlockBehavior
-    Class: Game.SubsystemUsedMods
+  UsedMods: {}
 
-  ButtonBlockBehavior:
-    Inherit: BlockBehavior
-    Class: Game.SubsystemButtonBlockBehavior
+  ButtonBlockBehavior: {}
 
   SignBlockBehavior:
-    Inherit: BlockBehavior
     Texts: {}
-    Dependencies: MovingBlocks
-    Class: Game.SubsystemSignBlockBehavior
+    Dependencies: [MovingBlocks]
 
   EntityBlockBehavior:
     Inherit: FluidBlockBehavior
-    Class: Game.SubsystemEntityBlockBehavior
 
-  FertilizerBlockBehavior:
-    Inherit: BlockBehavior
-    Class: Game.SubsystemFertilizerBlockBehavior
+  FertilizerBlockBehavior: {}
 
   TruthTableCircuitBlockBehavior:
     Inherit: EditableItemBlockBehavior
-    Class: Game.SubsystemTruthTableCircuitBlockBehavior
 
-  FallenLeavesBlockBehavior:
-    Inherit: BlockBehavior
-    Class: Game.SubsystemFallenLeavesBlockBehavior
+  FallenLeavesBlockBehavior: {}
 
-  TorchBlockBehavior:
-    Inherit: BlockBehavior
-    Class: Game.SubsystemTorchBlockBehavior
+  TorchBlockBehavior: {}
 
-  FireBlockBehavior:
-    Inherit: BlockBehavior
-    Class: Game.SubsystemFireBlockBehavior
+  FireBlockBehavior: {}
 
-  LedBlockBehavior:
-    Inherit: BlockBehavior
-    Class: Game.SubsystemLedBlockBehavior
+  LedBlockBehavior: {}
 
-  LadderBlockBehavior:
-    Inherit: BlockBehavior
-    Class: Game.SubsystemLadderBlockBehavior
+  LadderBlockBehavior: {}
 
-  DeciduousLeavesBlockBehavior:
-    Inherit: BlockBehavior
-    Class: Game.SubsystemDeciduousLeavesBlockBehavior
+  DeciduousLeavesBlockBehavior: {}
 
-  MatchBlockBehavior:
-    Inherit: BlockBehavior
-    Class: Game.SubsystemMatchBlockBehavior
+  MatchBlockBehavior: {}
 
-  PlantBlockBehavior:
-    Inherit: BlockBehavior
-    Class: Game.SubsystemPlantBlockBehavior
+  PlantBlockBehavior: {}
 
-  RakeBlockBehavior:
-    Inherit: BlockBehavior
-    Class: Game.SubsystemRakeBlockBehavior
+  RakeBlockBehavior: {}
 
   SaplingBlockBehavior:
-    Inherit: BlockBehavior
     Saplings: {}
-    Class: Game.SubsystemSaplingBlockBehavior
 
-  CactusBlockBehavior:
-    Inherit: BlockBehavior
-    Class: Game.SubsystemCactusBlockBehavior
+  CactusBlockBehavior: {}
 
-  TrapdoorBlockBehavior:
-    Inherit: BlockBehavior
-    Class: Game.SubsystemTrapdoorBlockBehavior
+  TrapdoorBlockBehavior: {}
 
-  BatteryBlockBehavior:
-    Inherit: BlockBehavior
-    Class: Game.SubsystemBatteryBlockBehavior
+  BatteryBlockBehavior: {}
 
   MagmaBlockBehavior:
     Inherit: FluidBlockBehavior
-    Class: Game.SubsystemMagmaBlockBehavior
 
-  GravestoneBlockBehavior:
-    Inherit: BlockBehavior
-    Class: Game.SubsystemGravestoneBlockBehavior
+  GravestoneBlockBehavior: {}
 
-  ElectricBlockBehavior:
-    Inherit: BlockBehavior
-    Class: Game.SubsystemElectricBlockBehavior
+  ElectricBlockBehavior: {}
 
-  SoilBlockBehavior:
-    Inherit: BlockBehavior
-    Class: Game.SubsystemSoilBlockBehavior
+  SoilBlockBehavior: {}
 
-  SnowBlockBehavior:
-    Inherit: BlockBehavior
-    Class: Game.SubsystemSnowBlockBehavior
+  SnowBlockBehavior: {}
 
-  CampfireBlockBehavior:
-    Inherit: BlockBehavior
-    Class: Game.SubsystemCampfireBlockBehavior
+  CampfireBlockBehavior: {}
 
-  MusketBlockBehavior:
-    Inherit: BlockBehavior
-    Class: Game.SubsystemMusketBlockBehavior
+  MusketBlockBehavior: {}
 
-  GrassBlockBehavior:
-    Inherit: BlockBehavior
-    Class: Game.SubsystemGrassBlockBehavior
+  GrassBlockBehavior: {}
 
-  GrassTrapBlockBehavior:
-    Inherit: BlockBehavior
-    Class: Game.SubsystemGrassTrapBlockBehavior
+  GrassTrapBlockBehavior: {}
 
   FurnitureBlockBehavior:
-    Inherit: BlockBehavior
     FurnitureSets: {}
     FurnitureDesigns: {}
-    Class: Game.SubsystemFurnitureBlockBehavior
 
-  IvyBlockBehavior:
-    Inherit: BlockBehavior
-    Class: Game.SubsystemIvyBlockBehavior
+  IvyBlockBehavior: {}
 
   BottomSuckerBlockBehavior:
     Inherit: InWaterBlockBehavior
-    Class: Game.SubsystemBottomSuckerBlockBehavior
 
-  BucketBlockBehavior:
-    Inherit: BlockBehavior
-    Class: Game.SubsystemBucketBlockBehavior
+  BucketBlockBehavior: {}
 
-  TreasureGeneratorBlockBehavior:
-    Inherit: BlockBehavior
-    Class: Game.SubsystemTreasureGeneratorBlockBehavior
+  TreasureGeneratorBlockBehavior: {}
 
-  SpikesBlockBehavior:
-    Inherit: BlockBehavior
-    Class: Game.SubsystemSpikesBlockBehavior
+  SpikesBlockBehavior: {}
 
-  MetersBlockBehavior:
-    Inherit: BlockBehavior
-    Class: Game.SubsystemMetersBlockBehavior
+  MetersBlockBehavior: {}
 
-  SwitchBlockBehavior:
-    Inherit: BlockBehavior
-    Class: Game.SubsystemSwitchBlockBehavior
+  SwitchBlockBehavior: {}
 
-  ChestBlockBehavior:
-    Inherit: BlockBehavior
-    Class: Game.SubsystemChestBlockBehavior
+  ChestBlockBehavior: {}
 
-  CrossbowBlockBehavior:
-    Inherit: BlockBehavior
-    Class: Game.SubsystemCrossbowBlockBehavior
+  CrossbowBlockBehavior: {}
 
-  PistonBlockBehavior:
-    Inherit: BlockBehavior
-    Class: Game.SubsystemPistonBlockBehavior
+  PistonBlockBehavior: {}
 
   WaterPlantBlockBehavior:
     Inherit: InWaterBlockBehavior
-    Class: Game.SubsystemWaterPlantBlockBehavior
 
   MemoryBankBlockBehavior:
     Inherit: EditableItemBlockBehavior
-    Class: Game.SubsystemMemoryBankBlockBehavior
 
-  FenceGateBlockBehavior:
-    Inherit: BlockBehavior
-    Class: Game.SubsystemFenceGateBlockBehavior
+  FenceGateBlockBehavior: {}
 
-  FenceBlockBehavior:
-    Inherit: BlockBehavior
-    Class: Game.SubsystemFenceBlockBehavior
+  FenceBlockBehavior: {}
 
-  SaddleBlockBehavior:
-    Inherit: BlockBehavior
-    Class: Game.SubsystemSaddleBlockBehavior
+  SaddleBlockBehavior: {}
 
-  CraftingTableBlockBehavior:
-    Inherit: BlockBehavior
-    Class: Game.SubsystemCraftingTableBlockBehavior
+  CraftingTableBlockBehavior: {}
 
-  BowBlockBehavior:
-    Inherit: BlockBehavior
-    Class: Game.SubsystemBowBlockBehavior
+  BowBlockBehavior: {}
 
-  BulletBlockBehavior:
-    Inherit: BlockBehavior
-    Class: Game.SubsystemBulletBlockBehavior
+  BulletBlockBehavior: {}
 
-  WhistleBlockBehavior:
-    Inherit: BlockBehavior
-    Class: Game.SubsystemWhistleBlockBehavior
+  WhistleBlockBehavior: {}
 
-  FurnaceBlockBehavior:
-    Inherit: BlockBehavior
-    Class: Game.SubsystemFurnaceBlockBehavior
+  FurnaceBlockBehavior: {}
 
-  ThrowableBlockBehavior:
-    Inherit: BlockBehavior
-    Class: Game.SubsystemThrowableBlockBehavior
+  ThrowableBlockBehavior: {}
 
-  ArrowBlockBehavior:
-    Inherit: BlockBehavior
-    Class: Game.SubsystemArrowBlockBehavior
+  ArrowBlockBehavior: {}
 
-  FireworksBlockBehavior:
-    Inherit: BlockBehavior
-    Class: Game.SubsystemFireworksBlockBehavior
+  FireworksBlockBehavior: {}
 
   WaterBlockBehavior:
     Inherit: FluidBlockBehavior
-    Class: Game.SubsystemWaterBlockBehavior
 
   ExplosivesBlockBehavior:
-    Inherit: BlockBehavior
     Explosives: {}
-    Class: Game.SubsystemExplosivesBlockBehavior
 
   InWaterBlockBehavior:
     Inherit: WaterBlockBehavior
-    Class: Game.SubsystemInWaterBlockBehavior
 
-  StairsBlockBehavior:
-    Inherit: BlockBehavior
-    Class: Game.SubsystemStairsBlockBehavior
+  StairsBlockBehavior: {}
 
-  AdjustableDelayGateBlockBehavior:
-    Inherit: BlockBehavior
-    Class: Game.SubsystemAdjustableDelayGateBlockBehavior
+  AdjustableDelayGateBlockBehavior: {}
 
-  ImpactExplosivesBlockBehavior:
-    Inherit: BlockBehavior
-    Class: Game.SubsystemImpactExplosivesBlockBehavior
+  ImpactExplosivesBlockBehavior: {}
 
-  DispenserBlockBehavior:
-    Inherit: BlockBehavior
-    Class: Game.SubsystemDispenserBlockBehavior
+  DispenserBlockBehavior: {}
 
   BombBlockBehavior:
-    Inherit: BlockBehavior
-    Class: Game.SubsystemBombBlockBehavior
-    Dependencies: "Projectiles, BlockBehaviors"
+    Dependencies: [Projectiles, BlockBehaviors]
 
-  CarpetBlockBehavior:
-    Inherit: BlockBehavior
-    Class: Game.SubsystemCarpetBlockBehavior
+  CarpetBlockBehavior: {}
 
-  EggBlockBehavior:
-    Inherit: BlockBehavior
-    Class: Game.SubsystemEggBlockBehavior
+  EggBlockBehavior: {}
 
-  DoorBlockBehavior:
-    Inherit: BlockBehavior
-    Class: Game.SubsystemDoorBlockBehavior
+  DoorBlockBehavior: {}
 
   CollapsingBlockBehavior:
-    Inherit: BlockBehavior
     CollapsingBlocks: {}
-    Class: Game.SubsystemCollapsingBlockBehavior
 
-  HammerBlockBehavior:
-    Inherit: BlockBehavior
-    Class: Game.SubsystemHammerBlockBehavior
+  HammerBlockBehavior: {}
 
-  BoatBlockBehavior:
-    Inherit: BlockBehavior
-    Class: Game.SubsystemBoatBlockBehavior
+  BoatBlockBehavior: {}
 
   ExperienceBlockBehavior:
     Inherit: FluidBlockBehavior
-    Class: Game.SubsystemExperienceBlockBehavior

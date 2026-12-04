@@ -413,19 +413,13 @@ namespace GameEntitySystem {
             if (loadedSubsystems.ContainsKey(subsystem)) {
                 return;
             }
-            string value = subsystem.ValuesDictionary.GetValue("Dependencies", string.Empty);
-            if (!string.IsNullOrEmpty(value)) {
-                string[] array = value.Split(',', StringSplitOptions.RemoveEmptyEntries);
-                for (int i = 0; i < array.Length; i++) {
-                    string text = array[i].Trim();
-                    if (subsystemsByName.TryGetValue(text, out Subsystem value2)) {
-                        LoadSubsystem(value2, subsystemsByName, loadedSubsystems, depth + 1);
-                        continue;
-                    }
+            foreach (string dependencyName in subsystem.ValuesDictionary.GetValue("Dependencies", Array.Empty<string>())) {
+                if (!subsystemsByName.TryGetValue(dependencyName, out Subsystem dependency)) {
                     throw new InvalidOperationException(
-                        $"Dependency subsystem \"{text}\" not found when loading subsystem \"{subsystem.ValuesDictionary.DatabaseObject.Name}\"."
+                        $"Dependency subsystem \"{dependencyName}\" not found when loading subsystem \"{subsystem.ValuesDictionary.DatabaseObject.Name}\"."
                     );
                 }
+                LoadSubsystem(dependency, subsystemsByName, loadedSubsystems, depth + 1);
             }
             subsystem.Load(subsystem.ValuesDictionary);
             loadedSubsystems.Add(subsystem, true);
