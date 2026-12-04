@@ -81,15 +81,12 @@ graph TB
 │   │
 │   ├── Blocks/             # 按用途分类的内置方块 YAML 定义
 │   ├── Clothes/             # 衣物定义、共享属性和显示顺序
-│   ├── Clothes.xsd          # XML 模组衣物表和补丁的架构定义
-│   ├── CraftingRecipes.xsd  # 旧版 XML 配方的架构定义
 │   ├── Database/            # 数据库资源规范与历史标识
 │   ├── Entities/            # 实体模板、组件挂载和属性
 │   ├── Components/          # 组件模板与默认参数
 │   ├── Subsystems/          # 子系统模板与默认参数
 │   ├── Projects/            # 世界项目模板和子系统挂载
-│   ├── NewWorldNames.txt    # 新世界名称列表
-│   └── RecoveryProject.xml  # 存档损坏后，用于尝试恢复的文件
+│   └── NewWorldNames.txt    # 新世界名称列表
 │
 ├── Animation/               # 3D 模型动画帮助类和内置驱动
 ├── Block/                   # 全部方块定义

@@ -1,6 +1,5 @@
 using System.Xml.Linq;
 using Engine;
-using Engine.Serialization;
 using TemplatesDatabase;
 using XmlUtilities;
 
@@ -74,22 +73,21 @@ namespace Game {
                         Storage.CopyFile(text2, text);
                     }
                     else {
-                        string path = Storage.CombinePaths(directoryName, "Chunks.dat");
+                        string path = Storage.CombinePaths(directoryName, TerrainSerializer14.ChunksFileName);
                         if (!Storage.FileExists(path)) {
                             throw new InvalidOperationException("Recovery project file could not be generated because chunks file does not exist.");
                         }
-                        XElement xElement = ContentManager.Get<XElement>("RecoveryProject");
+                        Vector3 spawnPosition;
                         using (Stream stream = Storage.OpenFile(path, OpenFileMode.Read)) {
+                            if (stream.Length < 3 * sizeof(int)) {
+                                throw new InvalidDataException("The legacy chunks file has an incomplete table of contents.");
+                            }
                             TerrainSerializer14.ReadTOCEntry(stream, out int cx, out int cz, out int _);
-                            Vector3 vector = new(16 * cx, 255f, 16 * cz);
-                            xElement?.Element("Subsystems")
-                                ?.Element("Values")
-                                ?.Element("Value")
-                                ?.Attribute("Value")
-                                ?.SetValue(HumanReadableConverter.ConvertToString(vector));
+                            spawnPosition = new Vector3(16f * cx, 255f, 16f * cz);
                         }
+                        XElement recoveryProject = CreateLegacyRecoveryProject(spawnPosition);
                         using (Stream stream2 = Storage.OpenFile(text, OpenFileMode.Create)) {
-                            XmlUtils.SaveXmlToStream(xElement, stream2, null, true);
+                            XmlUtils.SaveXmlToStream(recoveryProject, stream2, null, true);
                         }
                     }
                 }
@@ -98,6 +96,30 @@ namespace Game {
                 Log.Error(ex);
                 throw new InvalidOperationException("The world files are corrupt and could not be repaired.");
             }
+        }
+
+        static XElement CreateLegacyRecoveryProject(Vector3 spawnPosition) {
+            // The legacy terrain converters use the project version to convert Chunks.dat.
+            XElement subsystems = new("Subsystems");
+            ValuesDictionary recoveryValues = new() {
+                { "Player", new ValuesDictionary { { "SpawnPosition", spawnPosition } } },
+                {
+                    "GameInfo", new ValuesDictionary {
+                        { "WorldName", "RecoveredWorld" },
+                        { "WorldSeed", 0 },
+                        { "WorldSeedString", "0" },
+                        { "GameMode", GameMode.Creative },
+                        { "EnvironmentBehaviorMode", EnvironmentBehaviorMode.Living },
+                        { "TerrainGenerationMode", TerrainGenerationMode.Continent }
+                    }
+                }
+            };
+            recoveryValues.Save(subsystems);
+            return new XElement("Project",
+                new XAttribute("Name", "GameProject"),
+                new XAttribute("Version", "1.19"),
+                subsystems,
+                new XElement("Entities"));
         }
 
         public static void MakeQuickWorldBackup(string directoryName) {

@@ -27,10 +27,7 @@ namespace Game {
         }
 
         public XElement CreateXml() {
-            XNamespace xsi = "http://www.w3.org/2001/XMLSchema-instance";
-            XElement root = new("Recipes",
-                new XAttribute(XNamespace.Xmlns + "xsi", xsi),
-                new XAttribute(xsi + "noNamespaceSchemaLocation", "CraftingRecipes.xsd"));
+            XElement root = new("Recipes");
 
             XElement group = null;
             foreach (var recipe in m_recipes.OrderBy(item => item.Order == null).ThenBy(item => item.Order, StringComparer.Ordinal)) {
