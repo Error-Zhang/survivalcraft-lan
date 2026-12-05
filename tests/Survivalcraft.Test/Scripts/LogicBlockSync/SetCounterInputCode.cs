@@ -6,8 +6,8 @@ bool powered = __POWERED__;
 
 if (powered) {
     int batteryData = Game.BatteryBlock.SetVoltageLevel(0, 15);
-    int batteryValue = Game.Terrain.MakeBlockValue(Game.BatteryBlock.Index, 0, batteryData);
-    terrain.ChangeCell(x + 1, y - 1, z, Game.Terrain.MakeBlockValue(Game.GraniteBlock.Index));
+    int batteryValue = Game.Terrain.MakeBlockValue(Game.BuiltInBlocks.Battery, 0, batteryData);
+    terrain.ChangeCell(x + 1, y - 1, z, Game.Terrain.MakeBlockValue(Game.BuiltInBlocks.Granite));
     terrain.ChangeCell(x + 1, y, z, batteryValue);
     return "powered";
 }

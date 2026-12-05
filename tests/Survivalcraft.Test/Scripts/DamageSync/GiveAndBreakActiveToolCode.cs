@@ -11,8 +11,8 @@ var gameInfo = Game.GameManager.Project.FindSubsystem<Game.SubsystemGameInfo>();
             for (int i = 0; i < inventory.SlotsCount; i++) {
                 inventory.SetSlotValue(i, emptySlot);
             }
-            int value = Game.Terrain.MakeBlockValue(Game.IronPickaxeBlock.Index);
-            int durability = Game.BlocksManager.Blocks[Game.IronPickaxeBlock.Index].GetDurability(value);
+            int value = Game.Terrain.MakeBlockValue(Game.BuiltInBlocks.IronPickaxe);
+            int durability = Game.BlocksManager.Blocks[Game.BuiltInBlocks.IronPickaxe].GetDurability(value);
             inventory.SetSlotValue(0, new Game.ComponentInventoryBase.Slot { Value = value, Count = 1 });
             player.ComponentMiner.DamageActiveTool(durability + 1);
             value = inventory.GetSlotValue(0);

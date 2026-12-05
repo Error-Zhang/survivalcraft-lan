@@ -18,7 +18,7 @@ for (int dx = -2; dx <= 2; dx++) {
 }
 for (int dx = -2; dx <= 2; dx++) {
     for (int dz = -2; dz <= 4; dz++) {
-        terrain.ChangeCell(x + dx, y - 1, z + dz, Game.Terrain.MakeBlockValue(Game.GraniteBlock.Index));
+        terrain.ChangeCell(x + dx, y - 1, z + dz, Game.Terrain.MakeBlockValue(Game.BuiltInBlocks.Granite));
     }
 }
 
@@ -41,8 +41,8 @@ if (spawn != null) {
 }
 project.AddEntity(entity);
 
-int activeValue = Game.Terrain.MakeBlockValue(Game.WoodenClubBlock.Index);
-Game.BlocksManager.Blocks[Game.WoodenClubBlock.Index].DefaultMeleeHitProbability = 1f;
+int activeValue = Game.Terrain.MakeBlockValue(Game.BuiltInBlocks.WoodenClub);
+Game.BlocksManager.Blocks[Game.BuiltInBlocks.WoodenClub].DefaultMeleeHitProbability = 1f;
 player.ComponentMiner.AttackPower = 10f;
 var inventory = player.ComponentMiner.Inventory;
 inventory.ActiveSlotIndex = 0;

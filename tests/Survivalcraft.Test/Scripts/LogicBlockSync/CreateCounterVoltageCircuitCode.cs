@@ -7,11 +7,11 @@ int y = (int)System.MathF.Floor(position.Y);
 int z = (int)System.MathF.Floor(position.Z);
 
 int counterData = 4 << 2;
-int counterValue = Game.Terrain.MakeBlockValue(Game.CounterBlock.Index, 0, counterData);
+int counterValue = Game.Terrain.MakeBlockValue(Game.BuiltInBlocks.Counter, 0, counterData);
 
-terrain.ChangeCell(x, y - 1, z, Game.Terrain.MakeBlockValue(Game.GraniteBlock.Index));
-terrain.ChangeCell(x + 1, y - 1, z, Game.Terrain.MakeBlockValue(Game.GraniteBlock.Index));
-terrain.ChangeCell(x + 2, y - 1, z, Game.Terrain.MakeBlockValue(Game.GraniteBlock.Index));
+terrain.ChangeCell(x, y - 1, z, Game.Terrain.MakeBlockValue(Game.BuiltInBlocks.Granite));
+terrain.ChangeCell(x + 1, y - 1, z, Game.Terrain.MakeBlockValue(Game.BuiltInBlocks.Granite));
+terrain.ChangeCell(x + 2, y - 1, z, Game.Terrain.MakeBlockValue(Game.BuiltInBlocks.Granite));
 terrain.ChangeCell(x + 1, y, z, 0);
 terrain.ChangeCell(x + 2, y, z, 0);
 terrain.ChangeCell(x, y, z, counterValue);

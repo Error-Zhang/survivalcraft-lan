@@ -7,5 +7,5 @@ for (int i = 0; i < inventory.SlotsCount; i++) {
     inventory.RemoveSlotItems(i, inventory.GetSlotCount(i));
 }
 
-inventory.AddSlotItems(10, Game.Terrain.MakeBlockValue(Game.PlanksBlock.Index), 1);
+inventory.AddSlotItems(10, Game.Terrain.MakeBlockValue(Game.BuiltInBlocks.Planks), 1);
 return "seeded";

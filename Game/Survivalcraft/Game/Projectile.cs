@@ -195,7 +195,7 @@ namespace Game {
             Block block = BlocksManager.Blocks[Terrain.ExtractContents(Value)];
             Vector3 position = Position;
             Vector3 positionAtdt = position + Velocity * dt;
-            Vector3 v = block.ProjectileTipOffset * Vector3.Normalize(Velocity);
+            Vector3 v = block.Properties.Combat.ProjectileTipOffset * Vector3.Normalize(Velocity);
             if (TerrainCollidable) {
                 terrainRaycastResult = SubsystemTerrain == null
                     ? SubsystemTerrain.Raycast(
@@ -507,7 +507,7 @@ namespace Game {
             CellFace? nullableCellFace = terrainRaycastResult.HasValue ? new CellFace?(terrainRaycastResult.Value.CellFace) : null;
             ComponentBody componentBody = bodyRaycastResult?.ComponentBody;
             //这里增加：忽略哪些Body、是否忽略地形
-            bool disintegrate = block.DisintegratesOnHit;
+            bool disintegrate = block.Properties.Combat.DisintegratesOnHit;
             //执行各方块的OnHitAsProjectile。
             if (terrainRaycastResult.HasValue
                 || bodyRaycastResult.HasValue) {

@@ -1,7 +1,10 @@
 # 橡木
 oak_wood:
 
+  Kind: Wood
+
   Catalog:
+    Order: 36
     DefaultDisplayName: ''
     DefaultCreativeData: 0
 
@@ -105,6 +108,11 @@ oak_wood:
 # 白桦木
 birch_wood:
 
+  Kind: Wood
+
+  Catalog:
+    Order: 37
+
   Appearance:
     FaceTextures:
       End: log_end_tile
@@ -156,6 +164,11 @@ birch_wood:
 
 # 云杉木
 spruce_wood:
+
+  Kind: Wood
+
+  Catalog:
+    Order: 38
 
   Appearance:
     FaceTextures:
@@ -209,6 +222,11 @@ spruce_wood:
 # 金合欢木
 mimosa_wood:
 
+  Kind: Wood
+
+  Catalog:
+    Order: 39
+
   Appearance:
     FaceTextures:
       End: log_end_tile
@@ -260,6 +278,11 @@ mimosa_wood:
 
 # 杨木
 poplar_wood:
+
+  Kind: Wood
+
+  Catalog:
+    Order: 40
 
   Appearance:
     FaceTextures:
@@ -313,6 +336,9 @@ poplar_wood:
 # 落叶
 fallen_leaves:
 
+  Catalog:
+    Order: 41
+
   Appearance:
     Texture: fallen_leaves_tile
     IsTransparent: true
@@ -361,6 +387,9 @@ fallen_leaves:
 
 # 橡树叶
 oak_leaves:
+
+  Catalog:
+    Order: 42
 
   Appearance:
     Variants:
@@ -425,6 +454,9 @@ oak_leaves:
 # 白桦树叶
 birch_leaves:
 
+  Catalog:
+    Order: 43
+
   Appearance:
     Variants:
       Winter:
@@ -479,6 +511,9 @@ birch_leaves:
 # 云杉树叶
 spruce_leaves:
 
+  Catalog:
+    Order: 44
+
   Appearance:
     Texture: spruce_leaves_tile
     IsTransparent: true
@@ -530,6 +565,9 @@ spruce_leaves:
 # 高云杉树叶
 tall_spruce_leaves:
 
+  Catalog:
+    Order: 45
+
   Appearance:
     Texture: spruce_leaves_tile
     IsTransparent: true
@@ -580,6 +618,9 @@ tall_spruce_leaves:
 
 # 金合欢树叶
 mimosa_leaves:
+
+  Catalog:
+    Order: 46
 
   Appearance:
     Variants:
@@ -634,6 +675,9 @@ mimosa_leaves:
 
 # 杨树叶
 poplar_leaves:
+
+  Catalog:
+    Order: 47
 
   Appearance:
     Variants:
@@ -691,6 +735,9 @@ poplar_leaves:
 # 高草
 tall_grass:
 
+  Catalog:
+    Order: 48
+
   Appearance:
     Variants:
       Small:
@@ -746,6 +793,9 @@ tall_grass:
 
 # 黑麦
 rye:
+
+  Catalog:
+    Order: 57
 
   Appearance:
     Variants:
@@ -819,6 +869,11 @@ rye:
 # 红花
 red_flower:
 
+  Kind: Flower
+
+  Catalog:
+    Order: 49
+
   Appearance:
     Variants:
       Small:
@@ -875,6 +930,11 @@ red_flower:
 
 # 紫花
 purple_flower:
+
+  Kind: Flower
+
+  Catalog:
+    Order: 50
 
   Appearance:
     Variants:
@@ -933,6 +993,11 @@ purple_flower:
 # 白花
 white_flower:
 
+  Kind: Flower
+
+  Catalog:
+    Order: 51
+
   Appearance:
     Variants:
       Small:
@@ -990,6 +1055,11 @@ white_flower:
 # 枯灌木丛
 dry_bush:
 
+  Kind: Cross
+
+  Catalog:
+    Order: 52
+
   Appearance:
     Texture: dry_bush_tile
     IsTransparent: true
@@ -1035,6 +1105,9 @@ dry_bush:
 # 大枯灌木丛
 large_dry_bush:
 
+  Catalog:
+    Order: 53
+
   Appearance:
     Texture: large_dry_bush_tile
     IsTransparent: true
@@ -1079,6 +1152,9 @@ large_dry_bush:
 
 # 橡树树苗
 sapling:
+
+  Catalog:
+    Order: 54
 
   Appearance:
     Variants:
@@ -1177,6 +1253,9 @@ sapling:
 # 仙人掌
 cactus:
 
+  Catalog:
+    Order: 55
+
   Appearance:
     Texture: cactus_tile
     IsTransparent: true
@@ -1227,6 +1306,9 @@ cactus:
 
 # 常春藤
 ivy:
+
+  Catalog:
+    Order: 56
 
   Appearance:
     Texture: ivy_tile
@@ -1281,6 +1363,9 @@ ivy:
 
 # 南瓜
 pumpkin:
+
+  Catalog:
+    Order: 58
 
   Appearance:
     PartTextures:
@@ -1339,6 +1424,9 @@ pumpkin:
 # 腐烂的南瓜
 rotten_pumpkin:
 
+  Catalog:
+    Order: 59
+
   Appearance:
     PartTextures:
       Body: rotten_pumpkin_tile
@@ -1392,6 +1480,9 @@ rotten_pumpkin:
 
 # 高草种子
 seeds:
+
+  Catalog:
+    Order: 60
 
   Appearance:
     Variants:
@@ -1477,6 +1568,9 @@ seeds:
 # 棉花
 cotton:
 
+  Catalog:
+    Order: 61
+
   Appearance:
     Variants:
       Seedling:
@@ -1531,6 +1625,9 @@ cotton:
 # 棉花团
 cotton_wad:
 
+  Catalog:
+    Order: 62
+
   Appearance:
     Texture: cotton_wad_tile
     IsTransparent: true
@@ -1572,6 +1669,9 @@ cotton_wad:
 # 海胆
 sea_urchin:
 
+  Catalog:
+    Order: 65
+
   Appearance:
     Texture: water_tile
     IsTransparent: true
@@ -1586,6 +1686,7 @@ sea_urchin:
     DefaultSoundMaterialName: Soft
 
   Interaction:
+    CanBeBuiltIntoFurniture: true
     Behaviors: BottomSuckerBlockBehavior
     IsGatherable: true
 
@@ -1627,6 +1728,9 @@ sea_urchin:
 # 海星
 starfish:
 
+  Catalog:
+    Order: 66
+
   Appearance:
     PartTextures:
       Body: iron_ladder_tile
@@ -1643,6 +1747,7 @@ starfish:
     DefaultSoundMaterialName: Soft
 
   Interaction:
+    CanBeBuiltIntoFurniture: true
     Behaviors: BottomSuckerBlockBehavior
     IsGatherable: true
 
@@ -1679,6 +1784,9 @@ starfish:
 # 海带
 kelp:
 
+  Catalog:
+    Order: 63
+
   Appearance:
     FaceTextures:
       Inventory: slot_104_tile
@@ -1694,6 +1802,7 @@ kelp:
     DefaultSoundMaterialName: Plant
 
   Interaction:
+    CanBeBuiltIntoFurniture: true
     Behaviors: WaterPlantBlockBehavior
     IsPlacementTransparent: true
     IsGatherable: true
@@ -1730,6 +1839,9 @@ kelp:
 # 海草
 seagrass:
 
+  Catalog:
+    Order: 64
+
   Appearance:
     FaceTextures:
       Inventory: slot_105_tile
@@ -1745,6 +1857,7 @@ seagrass:
     DefaultSoundMaterialName: Plant
 
   Interaction:
+    CanBeBuiltIntoFurniture: true
     Behaviors: WaterPlantBlockBehavior
     IsPlacementTransparent: true
     IsGatherable: true

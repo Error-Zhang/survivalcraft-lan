@@ -24,7 +24,7 @@ void EnsureStanding(ComponentBody body, int? standingValue = null) {
     if (body == null) {
         return;
     }
-    body.StandingOnValue = standingValue ?? Terrain.MakeBlockValue(2);
+    body.StandingOnValue = standingValue ?? Terrain.MakeBlockValue(BuiltInBlocks.Dirt);
     body.StandingOnVelocity = Engine.Vector3.Zero;
     body.Velocity = Engine.Vector3.Zero;
 }
@@ -100,7 +100,7 @@ if (eatPickableEntity != null) {
         ActivateOnly(behavior);
         EnsureStanding(creature.ComponentBody);
         var pickables = project.FindSubsystem<SubsystemPickables>();
-        behavior.m_pickable = pickables.CreatePickable(Terrain.MakeBlockValue(62), 1, creature.ComponentBody.Position, null, null, eatPickableEntity);
+        behavior.m_pickable = pickables.CreatePickable(Terrain.MakeBlockValue(BuiltInBlocks.Ice), 1, creature.ComponentBody.Position, null, null, eatPickableEntity);
         behavior.IsFeed = false;
         behavior.m_stateMachine.TransitionTo("Eat");
         UpdateBehavior(behavior, 0.1f);

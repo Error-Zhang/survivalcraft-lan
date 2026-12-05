@@ -3,5 +3,5 @@ var player = players.ComponentPlayers.FirstOrDefault(p => p.PlayerData.PlayerInd
 var inventory = player?.ComponentMiner?.Inventory;
 if (inventory == null) return "missing";
 int value = inventory.GetSlotValue(0);
-int draw = Game.Terrain.ExtractContents(value) == Game.CrossbowBlock.Index ? Game.CrossbowBlock.GetDraw(Game.Terrain.ExtractData(value)) : -1;
+int draw = Game.Terrain.ExtractContents(value) == Game.BuiltInBlocks.Crossbow ? Game.CrossbowBlock.GetDraw(Game.Terrain.ExtractData(value)) : -1;
 return string.Format(System.Globalization.CultureInfo.InvariantCulture, "value={0};draw={1}", value, draw);

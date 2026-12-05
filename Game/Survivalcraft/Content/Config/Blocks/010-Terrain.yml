@@ -2,6 +2,7 @@
 dirt:
 
   Catalog:
+    Order: 1
     DefaultDisplayName: ''
     DefaultCreativeData: 0
 
@@ -104,6 +105,11 @@ dirt:
 # 砂岩
 sandstone:
 
+  Kind: PaintedCube
+
+  Catalog:
+    Order: 11
+
   Appearance:
     Variants:
       Painted:
@@ -145,10 +151,14 @@ sandstone:
   Explosion:
     ExplosionResilience: 50
 
+  Interaction:
+    CanBeBuiltIntoFurniture: true
+
 # 空气
 air:
 
   Catalog:
+    Order: 17
     DefaultCreativeData: -1
 
   Appearance:
@@ -178,6 +188,7 @@ air:
 shadow:
 
   Catalog:
+    Order: 18
     DefaultCreativeData: -1
 
   Appearance:
@@ -210,6 +221,7 @@ shadow:
 bedrock:
 
   Catalog:
+    Order: 7
     DefaultCreativeData: -1
 
   Appearance:
@@ -247,6 +259,9 @@ bedrock:
 
 # 耕地
 soil:
+
+  Catalog:
+    Order: 2
 
   Appearance:
     FaceTextures:
@@ -301,6 +316,11 @@ soil:
 # 石灰岩
 limestone:
 
+  Kind: Cube
+
+  Catalog:
+    Order: 8
+
   Appearance:
     Texture: limestone_tile
     FirstPersonScale: 0.4
@@ -341,6 +361,11 @@ limestone:
 
 # 花岗岩
 granite:
+
+  Kind: PaintedCube
+
+  Catalog:
+    Order: 9
 
   Appearance:
     Variants:
@@ -392,8 +417,16 @@ granite:
         - [cobblestone]
       Order: 10020
 
+  Interaction:
+    CanBeBuiltIntoFurniture: true
+
 # 玄武岩
 basalt:
+
+  Kind: PaintedCube
+
+  Catalog:
+    Order: 10
 
   Appearance:
     Variants:
@@ -436,8 +469,16 @@ basalt:
   Explosion:
     ExplosionResilience: 80
 
+  Interaction:
+    CanBeBuiltIntoFurniture: true
+
 # 沙砾
 gravel:
+
+  Kind: Cube
+
+  Catalog:
+    Order: 5
 
   Appearance:
     Texture: gravel_tile
@@ -453,6 +494,7 @@ gravel:
     Behaviors: CollapsingBlockBehavior
 
   Physics:
+    IsCollapsable: true
     Density: 3
 
   Lighting:
@@ -487,6 +529,11 @@ gravel:
 
 # 粘土
 clay:
+
+  Kind: PaintedCube
+
+  Catalog:
+    Order: 6
 
   Appearance:
     Variants:
@@ -529,8 +576,14 @@ clay:
   Explosion:
     ExplosionResilience: 25
 
+  Interaction:
+    CanBeBuiltIntoFurniture: true
+
 # 沙子
 sand:
+
+  Catalog:
+    Order: 4
 
   Appearance:
     Texture: sand_tile
@@ -543,10 +596,12 @@ sand:
     DefaultSoundMaterialName: Sand
 
   Interaction:
+    CanBeBuiltIntoFurniture: true
     Behaviors: CollapsingBlockBehavior
     SleepSuitability: 0.5
 
   Physics:
+    IsCollapsable: true
     Density: 3
 
   Lighting:
@@ -576,6 +631,9 @@ sand:
 
 # 草地
 grass:
+
+  Catalog:
+    Order: 3
 
   Appearance:
     Variants:
@@ -626,6 +684,7 @@ grass:
 water:
 
   Catalog:
+    Order: 13
     DefaultCreativeData: -1
 
   Appearance:
@@ -640,6 +699,7 @@ water:
     InHandRotation: [0, 0, 45]
 
   Interaction:
+    CanBeBuiltIntoFurniture: true
     IsPlacementTransparent: true
     IsGatherable: true
 
@@ -668,6 +728,7 @@ water:
 magma:
 
   Catalog:
+    Order: 14
     DefaultCreativeData: -1
 
   Appearance:
@@ -683,6 +744,7 @@ magma:
     DefaultSoundMaterialName: Sand
 
   Interaction:
+    CanBeBuiltIntoFurniture: true
     IsPlacementTransparent: true
     IsGatherable: true
 
@@ -713,6 +775,9 @@ magma:
 
 # 雪
 snow:
+
+  Catalog:
+    Order: 15
 
   Appearance:
     Texture: snow_tile
@@ -761,6 +826,11 @@ snow:
 # 冰
 ice:
 
+  Kind: Cube
+
+  Catalog:
+    Order: 16
+
   Appearance:
     Texture: ice_tile
     FirstPersonScale: 0.4
@@ -804,6 +874,7 @@ ice:
 fire:
 
   Catalog:
+    Order: 19
     DefaultCreativeData: -1
 
   Appearance:
@@ -848,6 +919,17 @@ fire:
 
 # 石块
 stone_chunk:
+
+  Kind: Chunk
+  Parameters:
+    Scale: 0.75
+    RotationX: 0
+    RotationZ: 1
+    TextureScale: 0.75
+    Smooth: true
+
+  Catalog:
+    Order: 12
 
   Appearance:
     PartTextures:

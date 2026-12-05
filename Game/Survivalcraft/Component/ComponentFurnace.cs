@@ -149,15 +149,15 @@ namespace Game {
             int cellValue = m_componentBlockEntity.BlockValue;
             if (m_heatLevel > 0f) {
                 m_fireParticleSystem.m_position = m_componentBlockEntity.Position + new Vector3(0.5f, 0.2f, 0.5f);
-                if (Terrain.ExtractContents(cellValue) == FurnaceBlock.Index) {
+                if (Terrain.ExtractContents(cellValue) == BuiltInBlocks.Furnace) {
                     m_subsystemParticles.AddParticleSystem(m_fireParticleSystem);
-                    m_componentBlockEntity.BlockValue = Terrain.ReplaceContents(cellValue, LitFurnaceBlock.Index);
+                    m_componentBlockEntity.BlockValue = Terrain.ReplaceContents(cellValue, BuiltInBlocks.LitFurnace);
                 }
             }
             else {
-                if (Terrain.ExtractContents(cellValue) == LitFurnaceBlock.Index) {
+                if (Terrain.ExtractContents(cellValue) == BuiltInBlocks.LitFurnace) {
                     m_subsystemParticles.RemoveParticleSystem(m_fireParticleSystem);
-                    m_componentBlockEntity.BlockValue = Terrain.ReplaceContents(cellValue, FurnaceBlock.Index);
+                    m_componentBlockEntity.BlockValue = Terrain.ReplaceContents(cellValue, BuiltInBlocks.Furnace);
                 }
             }
         }

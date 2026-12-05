@@ -2,6 +2,7 @@
 clothing:
 
   Catalog:
+    Order: 198
     DefaultDisplayName: ''
     DefaultCreativeData: 0
 

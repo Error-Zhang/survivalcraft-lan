@@ -235,11 +235,11 @@ namespace Game {
             int num = Terrain.ExtractContents(value);
             MusketBlock.LoadState loadState = MusketBlock.GetLoadState(Terrain.ExtractData(inventory.GetSlotValue(slotIndex)));
             if (loadState == MusketBlock.LoadState.Empty
-                && num == 109) {
+                && num == BuiltInBlocks.Gunpowder) {
                 return 1;
             }
             if (loadState == MusketBlock.LoadState.Gunpowder
-                && num == 205) {
+                && num == BuiltInBlocks.CottonWad) {
                 return 1;
             }
             if (loadState == MusketBlock.LoadState.Wad

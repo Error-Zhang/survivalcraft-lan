@@ -130,7 +130,7 @@ namespace Game {
                 float? num23 = null;
                 int cellValue = Terrain.GetCellValue(num2, num3, num4);
                 int num24 = Terrain.ExtractContents(cellValue);
-                if (num24 != 0
+                if (num24 != BuiltInBlocks.Air
                     || !skipAirBlocks) {
                     Ray3 ray2 = new(ray.Position - new Vector3(num2, num3, num4), ray.Direction);
                     float? num25 = BlocksManager.Blocks[num24]
@@ -271,7 +271,7 @@ namespace Game {
                 float? num23 = null;
                 int cellValue = terrain.GetCellValue(num2, num3, num4);
                 int num24 = Terrain.ExtractContents(cellValue);
-                if (num24 != 0
+                if (num24 != BuiltInBlocks.Air
                     || !skipAirBlocks) {
                     Ray3 ray2 = new(ray.Position - new Vector3(num2, num3, num4), ray.Direction);
                     float? num25 = BlocksManager.Blocks[num24]
@@ -443,7 +443,7 @@ namespace Game {
             int cellValue = Terrain.GetCellValue(x, y, z);
             int num = Terrain.ExtractContents(cellValue);
             Block block = BlocksManager.Blocks[num];
-            if (num != 0) {
+            if (num != BuiltInBlocks.Air) {
                 bool showDebris = true;
                 if (!noDrop) {
                     m_dropValues.Clear();
@@ -457,7 +457,7 @@ namespace Game {
                                 blockBehaviors[j].OnItemHarvested(x, y, z, cellValue, ref dropValue, ref newValue);
                             }
                             if (dropValue.Count > 0
-                                && Terrain.ExtractContents(dropValue.Value) != 0) {
+                                && Terrain.ExtractContents(dropValue.Value) != BuiltInBlocks.Air) {
                                 Vector3 position = new Vector3(x, y, z) + new Vector3(0.5f);
                                 m_subsystemPickables.AddPickable(dropValue.Value, dropValue.Count, position, null, null);
                             }

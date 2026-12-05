@@ -7,7 +7,7 @@ int y = (int)System.MathF.Floor(position.Y);
 int z = (int)System.MathF.Floor(position.Z);
 int value = Game.Terrain.MakeBlockValue(__BLOCK_INDEX__, 0, __INITIAL_DATA__);
 
-terrain.ChangeCell(x, y - 1, z, Game.Terrain.MakeBlockValue(Game.GraniteBlock.Index));
+terrain.ChangeCell(x, y - 1, z, Game.Terrain.MakeBlockValue(Game.BuiltInBlocks.Granite));
 terrain.ChangeCell(x, y, z, value);
 
 return string.Format(

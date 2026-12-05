@@ -5,6 +5,7 @@ namespace Game {
         public int Index = 0;
         public bool Allocated = false;
         public bool StaticBlockIndex = false;
+        internal Action ResolveReferences;
         internal string ResourceId;
         internal string PackageName;
     }

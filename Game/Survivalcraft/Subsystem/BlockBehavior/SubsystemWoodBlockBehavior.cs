@@ -40,7 +40,7 @@ namespace Game {
                     int num7 = TerrainChunk.CalculateCellIndex(i & 0xF, 0, j & 0xF);
                     for (int k = num2; k <= num5; k++) {
                         int num8 = Terrain.ExtractContents(chunkAtCell.GetCellValueFast(num7 + k));
-                        if (num8 != 0
+                        if (num8 != BuiltInBlocks.Air
                             && BlocksManager.Blocks[num8] is LeavesBlock) {
                             m_leavesToCheck.Add(new Point3(i, k, j));
                         }
@@ -121,7 +121,7 @@ namespace Game {
                     int num8 = num2;
                     while (num8 <= num5) {
                         int num9 = Terrain.ExtractContents(chunkAtCell.GetCellValueFast(num7 + num8));
-                        if (num9 == 0
+                        if (num9 == BuiltInBlocks.Air
                             || !(BlocksManager.Blocks[num9] is WoodBlock)) {
                             num8++;
                             continue;
@@ -135,7 +135,7 @@ namespace Game {
                 break;
             }
             if (!flag) {
-                SubsystemTerrain.ChangeCell(p.X, p.Y, p.Z, 0);
+                SubsystemTerrain.ChangeCell(p.X, p.Y, p.Z, BuiltInBlocks.Air);
             }
         }
     }

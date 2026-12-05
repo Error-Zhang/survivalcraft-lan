@@ -17,7 +17,7 @@ string kind = "__KIND__";
 
 switch (kind) {
     case "MemoryBank": {
-        if (contents != Game.MemoryBankBlock.Index) return "wrong-block";
+        if (contents != Game.BuiltInBlocks.MemoryBank) return "wrong-block";
         Game.SettingsManager.UsePrimaryMemoryBank = true;
         var behavior = project.FindSubsystem<Game.SubsystemMemoryBankBlockBehavior>();
         if (!behavior.OnEditBlock(x, y, z, value, player)) return "edit-rejected";
@@ -28,7 +28,7 @@ switch (kind) {
         break;
     }
     case "TruthTable": {
-        if (contents != Game.TruthTableCircuitBlock.Index) return "wrong-block";
+        if (contents != Game.BuiltInBlocks.TruthTableCircuit) return "wrong-block";
         var behavior = project.FindSubsystem<Game.SubsystemTruthTableCircuitBlockBehavior>();
         if (!behavior.OnEditBlock(x, y, z, value, player)) return "edit-rejected";
         var dialog = Game.DialogsManager.Dialogs.OfType<Game.EditTruthTableDialog>().LastOrDefault();
@@ -38,7 +38,7 @@ switch (kind) {
         break;
     }
     case "Sign": {
-        if (contents != Game.WoodenPostedSignBlock.Index) return "wrong-block";
+        if (contents != Game.BuiltInBlocks.WoodenPostedSign) return "wrong-block";
         var behavior = project.FindSubsystem<Game.SubsystemSignBlockBehavior>();
         behavior.SetSignData(
             point,

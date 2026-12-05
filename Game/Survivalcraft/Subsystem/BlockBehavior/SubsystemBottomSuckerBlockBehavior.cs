@@ -48,7 +48,9 @@ namespace Game {
             }
         }
 
-        public virtual bool IsSupport(int value, int face, int bottomSuckerBlockValue = 226) {
+        public bool IsSupport(int value, int face) => IsSupport(value, face, BuiltInBlocks.SeaUrchin);
+
+        public virtual bool IsSupport(int value, int face, int bottomSuckerBlockValue) {
             Block block = BlocksManager.Blocks[Terrain.ExtractContents(value)];
             if (block.IsCollidable_(value)) {
                 return !block.IsFaceNonAttachable(SubsystemTerrain, CellFace.OppositeFace(face), value, bottomSuckerBlockValue);

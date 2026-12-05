@@ -351,7 +351,7 @@ namespace Game {
         public void SimulateExplosion(int x, int y, int z, float pressure, bool isIncendiary) {
             int explosionPointValue = m_subsystemTerrain.Terrain.GetCellValue(x, y, z);
             float num = MathUtils.Max(0.13f * MathF.Pow(pressure, 0.5f), 1f);
-            m_subsystemTerrain.ChangeCell(x, y, z, Terrain.MakeBlockValue(0));
+            m_subsystemTerrain.ChangeCell(x, y, z, Terrain.MakeBlockValue(BuiltInBlocks.Air));
             SparseSpatialArray<bool> processed = new(x, y, z, true);
             List<ProcessPoint> list = new();
             List<ProcessPoint> list2 = new();
@@ -368,7 +368,7 @@ namespace Game {
             );
             int explosionPower = 0;
             int num3 = 0;
-            if (Terrain.ExtractContents(explosionPointValue) != 0) {
+            if (Terrain.ExtractContents(explosionPointValue) != BuiltInBlocks.Air) {
                 ModsManager.HookAction(
                     "OnBlockExploded",
                     loader => {
@@ -659,7 +659,7 @@ namespace Game {
             }
             int cellValue = m_subsystemTerrain.Terrain.GetCellValue(x, y, z);
             int num = Terrain.ExtractContents(cellValue);
-            if (num != 0) {
+            if (num != BuiltInBlocks.Air) {
                 int explosionPower = (int)(MathUtils.Hash((uint)(x + 913 * y + 217546 * z)) % 100u);
                 float num3 = MathUtils.Lerp(1f, 2f, explosionPower / 100f);
                 if (explosionPower % 8 == 0) {
@@ -675,7 +675,7 @@ namespace Game {
                 float num5 = MathUtils.Max(block.GetExplosionResilience(cellValue) * num3, 1f);
                 float num6 = num4 / num5;
                 if (num6 > 1f) {
-                    int newValue = Terrain.MakeBlockValue(0);
+                    int newValue = Terrain.MakeBlockValue(BuiltInBlocks.Air);
                     m_subsystemTerrain.DestroyCell(
                         0,
                         x,
@@ -712,7 +712,7 @@ namespace Game {
                             if (block2 is FluidBlock) {
                                 continue;
                             }
-                            float num8 = m_projectilesCount < 40 || block2.ExplosionKeepsPickables ? 1f :
+                            float num8 = m_projectilesCount < 40 || block2.Properties.Explosion.ExplosionKeepsPickables ? 1f :
                                 m_projectilesCount < 60 ? 0.5f :
                                 m_projectilesCount >= 80 ? 0.125f : 0.25f;
                             if (!(m_random.Float(0f, 1f) < num8)) {
@@ -724,7 +724,7 @@ namespace Game {
                                 velocity += m_random.Vector3(0.2f * velocity.Length());
                             }
                             float num9 = flag2 ? 0f :
-                                block2.ExplosionKeepsPickables ? 1f : MathUtils.Lerp(1f, 0f, m_projectilesCount / 25f);
+                                block2.Properties.Explosion.ExplosionKeepsPickables ? 1f : MathUtils.Lerp(1f, 0f, m_projectilesCount / 25f);
                             Projectile projectile = m_subsystemProjectiles.AddProjectile(
                                 item.Value,
                                 new Vector3(x + 0.5f, y + 0.5f, z + 0.5f),
@@ -928,7 +928,7 @@ namespace Game {
                         int pressure = point.X + i;
                         int num3 = point.Y + j;
                         int num4 = point.Z + k;
-                        float num5 = m_subsystemTerrain.Terrain.GetCellContents(pressure, num3, num4) != 0
+                        float num5 = m_subsystemTerrain.Terrain.GetCellContents(pressure, num3, num4) != BuiltInBlocks.Air
                             ? obstaclePressure.Value
                             : m_pressureByPoint.Get(pressure, num3, num4);
                         if (i != 0

@@ -113,7 +113,7 @@ namespace Game {
             int num = Terrain.ExtractContents(value);
             Block block = BlocksManager.Blocks[num];
             if (block.GetExplosionPressure(value) > 0f
-                && MathUtils.Saturate(damage / block.ExplosionResilience) > 0.01f
+                && MathUtils.Saturate(damage / block.Properties.Explosion.ExplosionResilience) > 0.01f
                 && m_random.Float(0f, 1f) < 0.5f) {
                 IgniteFuse(x, y, z);
             }

@@ -1,4 +1,4 @@
-﻿using Engine;
+using Engine;
 using Engine.Graphics;
 using Engine.Serialization;
 using GameEntitySystem;
@@ -578,7 +578,7 @@ namespace Game {
             Block block = BlocksManager.Blocks[Terrain.ExtractContents(value)];
             if (block.GetNutritionalValue(value) > 0f) {
                 if (block is BucketBlock) {
-                    processedValue = EmptyBucketBlock.Index;
+                    processedValue = BuiltInBlocks.EmptyBucket;
                     processedCount = 1;
                 }
                 if (count > 1

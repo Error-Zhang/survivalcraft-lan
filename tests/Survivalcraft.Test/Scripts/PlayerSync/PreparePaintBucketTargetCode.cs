@@ -9,10 +9,10 @@ int x = (int)System.MathF.Floor(position.X);
 int y = (int)System.MathF.Floor(position.Y);
 int z = (int)System.MathF.Floor(position.Z);
 
-terrain.ChangeCell(x, y, z, Game.Terrain.MakeBlockValue(Game.PlanksBlock.Index, 0, Game.PaintedCubeBlock.SetColor(0, null)));
+terrain.ChangeCell(x, y, z, Game.Terrain.MakeBlockValue(Game.BuiltInBlocks.Planks, 0, Game.PaintedCubeBlock.SetColor(0, null)));
 terrain.ChangeCell(x, y + 1, z, 0);
 
-int paintValue = Game.Terrain.MakeBlockValue(Game.PaintBucketBlock.Index, 0, Game.PaintBucketBlock.SetColor(0, 4));
+int paintValue = Game.Terrain.MakeBlockValue(Game.BuiltInBlocks.PaintBucket, 0, Game.PaintBucketBlock.SetColor(0, 4));
 var inventory = player.ComponentMiner.Inventory;
 inventory.ActiveSlotIndex = 0;
 var emptySlot = new Game.ComponentInventoryBase.Slot { Value = 0, Count = 0 };
@@ -32,7 +32,7 @@ player.m_lastActionTime = -1000.0;
 player.Update(0f);
 player.ComponentCreatureModel.Update(0f);
 
-int expectedValue = Game.Terrain.MakeBlockValue(Game.PlanksBlock.Index, 0, Game.PaintedCubeBlock.SetColor(0, 4));
+int expectedValue = Game.Terrain.MakeBlockValue(Game.BuiltInBlocks.Planks, 0, Game.PaintedCubeBlock.SetColor(0, 4));
 int value = terrain.Terrain.GetCellValue(x, y, z);
 return string.Format(
     System.Globalization.CultureInfo.InvariantCulture,

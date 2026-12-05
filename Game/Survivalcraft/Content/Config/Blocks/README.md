@@ -1,59 +1,18 @@
 # 方块资源
 
-`000-Display.yml` 设置创造物品栏与方块图鉴的分类和顺序。`000-AnimationRegions.yml` 设置方块图集的动画区域。`010-Terrain.yml` 等分类文件保存方块属性、配方和掉落。
+`010-Terrain.yml` 等文件定义方块。YAML 条目键是存档、配方及代码使用的资源 ID。
 
-## 通用
-
-- 同类条目放在同一个 YAML 文件。`000-Display.yml` 配置分类和显示顺序，其他 YAML 声明属性，C# 提供默认值和运行逻辑。
-- 每个条目使用稳定键。移动条目或修改显示名时保留原键。
-- 按用途分组字段。字段说明集中在本 README，资源文件只保留条目名称注释。
-
-## 方块
-
-- 文件名使用 `三位数字-分类名.yml`。数字决定加载顺序，分类名用于组织文件，如 `010-Terrain.yml`、`110-Spawner Eggs.yml`。
-- `000-Display.yml` 在分类外层写条目。小类开头写 10、20、30 等排序锚点，后续条目用 `_` 按声明顺序排列在两个锚点之间。
-- 条目键使用全局唯一的小写下划线 ID，条目上方写中文名。C# 类用 `[BlockId("dirt")]` 绑定同一 ID。属性名使用 C# 字段名。
-- 省略字段或填空字符串时，使用方块类的默认值。三维向量写成 `[X, Y, Z]`。
-- 方块引用加引号。`'#'` 引用当前方块，`'#DirtBlock'` 引用指定 C# 类。
-- `Appearance` 下的贴图字段按 [方块贴图规则](../../Assets/Textures/Blocks/README.md) 填写。
-
-### 贴图动画
-
-```yaml
-Magma:                                  # 岩浆的三乘三动画区，逐行写贴图 ID
-  - [magma_northwest_tile, magma_north_tile, magma_northeast_tile]
-  - [magma_west_tile, magma_tile, magma_east_tile]  # 中心填给方块的 Appearance.Texture
-  - [magma_southwest_tile, magma_south_tile, magma_southeast_tile]
-Water:                                  # 水面动画区，使用相同的三乘三排列
-  - [water_northwest_tile, water_north_tile, water_northeast_tile]
-  - [water_west_tile, water_tile, water_east_tile]
-  - [water_southwest_tile, water_south_tile, water_southeast_tile]
-Fire:
-  Id: fire_tile                         # 火焰方块引用的动画区域 ID
-  Texture: transparent_tile             # 三个火焰动画格共用的源图 ID
-```
-
-### 显示配置
-
-```yaml
-Display:
-  # 地形
-  Terrain:
-    # 泥土与地表
-    dirt: 10
-    soil: _
-    grass: _
-    # 岩石与基岩
-    bedrock: 20
-    limestone: _
-  # 矿物
-  Minerals:
-    # 矿石
-    coal_ore: 10
-    copper_ore: _
-```
-
-大类使用英文键，上方写一行中文注释。每个小类上方写一行中文用途说明。小类开头写 10、20、30 等排序锚点，后续条目用 `_` 按声明顺序排列在两个锚点之间。修改分类或重排时编辑显示配置。
+- 常规方块在 YAML 内写 `Kind`，例如 `Cube`、`Flat`、`PaintedCube`、`Stairs` 和 `Slab`。加载器为每个资源 ID 创建独立实例。
+- 台阶、食物和门等实现通过 `Parameters` 读取各自的参数。例如台阶的 `FullBlock: basalt` 指向可叠成的完整方块。食物用 `SpoilsInto` 和可选的 `SpoilsIntoData` 声明腐坏产物。
+- 使用通用工具模型的物品填写 `Kind: Tool`，并用 `Parameters.Model` 指定模型资源，例如 `Models/Axe`。模型需提供 `Handle` 和 `Head` 两个网格，贴图由 `Appearance` 配置。
+- 专用逻辑由 C# 类实现。类用 `[BlockId("dirt")]` 绑定 YAML 条目，条目省略 `Kind`。
+- `[BlockConfig]` 标记的属性组自动读取同名 YAML 段和字段。省略字段或填写空字符串时使用默认值。向量写成 `[X, Y, Z]`，颜色可以写成 `[R, G, B]` 或 `[R, G, B, A]`。
+- 游戏运行时只读取已加载的属性。方块是否可使用由当前世界注册的 `OnUse` 行为决定，`Interaction.PriorityUse` 控制使用动作的优先级。
+- 背包、地形和联机会保存当前世界的运行时编号。新增方块的编号由注册表分配，跨方块引用填写资源 ID。
+- `000-Display.yml` 声明创造物品栏和图鉴的分类显示顺序。条目的默认分类来自文件名，`Catalog.Category` 可覆盖分类，`Catalog.Order` 可覆盖条目顺序。默认顺序取文件和条目的声明顺序。
+- `000-AnimationRegions.yml` 声明动画图集区域。水和岩浆各用三行三列贴图 ID，中心 ID 是对应方块的 `Appearance.Texture`。火焰的 `Id` 是对应方块的 `Appearance.Texture`，`Texture` 是三个动画格共用的源图。
+- `Appearance` 下的贴图字段按[方块贴图规则](../../Assets/Textures/Blocks/README.md)填写。
+- `Lang/*.json` 中的方块语言键可用 `资源ID:数据值`，例如 `copper_ore:0`。
 
 ### 方块定义字段
 
@@ -62,6 +21,9 @@ Display:
 dirt:
   # 物品栏显示与分类。
   Catalog:
+    # 分类默认取文件名。Order 默认取条目声明顺序。
+    Category: Terrain
+    Order: 1
     # 默认显示名，留空时由方块类和语言资源决定。
     DefaultDisplayName: ''
     # 创造模式默认物品的方块数据值。
@@ -182,7 +144,7 @@ dirt:
     ToolLevel: 1
     # 使用该物品所需的玩家等级。
     PlayerLevelRequired: ''
-    # 物品的最大耐久。-1 表示无耐久限制。
+    # 物品的最大耐久。-1 表示无耐久限制，上限由方块类型分配的耐久位数决定。
     Durability: -1
 
   # 近战和投射物属性。
@@ -251,6 +213,7 @@ dirt:
 - 掉落写在 `Mining.Drops`。`Items` 每项用 `Block` 指定方块资源 ID，`self` 引用当前方块。`Items: []` 表示无物品掉落。
 - `Count` 默认为 1，可写固定数量或两端都包含的整数范围 `[最少, 最多]`。小数表示整数部分加一次按小数部分判定的额外掉落。`Experience` 默认为 0，也可写小数。
 - 互斥分支写在 `Alternatives`，各分支可填写 `Items`、`Experience` 和 `Debris`。前面的分支各写绝对概率 `Chance`，概率之和小于 1，最后一项省略 `Chance` 作为兜底。
+- 图鉴显示各掉落分支按概率计算的平均经验值。
 - 状态由方块类计算。掉落项的 `Data` 可指定固定状态，省略时使用方块类计算的状态或 0。工具门槛沿用 `Mining.RequiredToolLevel` 和方块类现有的条件判断。
 - `Debris` 控制破坏碎屑，省略时沿用方块类的默认行为。
 

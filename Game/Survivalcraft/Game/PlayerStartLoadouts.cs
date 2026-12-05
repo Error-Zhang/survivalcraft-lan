@@ -16,7 +16,7 @@ namespace Game {
         readonly Dictionary<int, Item> m_inventory = [];
 
         public static PlayerStartLoadouts Load() {
-            var clothing = (ClothingBlock)BlocksManager.Blocks[ClothingBlock.Index];
+            var clothing = (ClothingBlock)BlocksManager.Blocks[BuiltInBlocks.Clothing];
             return new PlayerStartLoadouts(ContentManager.Get<string>(Asset, ".yml"), clothing.ResourceIndices,
                 id => BlocksManager.GetBlockIndexById(id));
         }

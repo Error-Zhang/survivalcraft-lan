@@ -1,7 +1,10 @@
 # 木板
 planks:
 
+  Kind: PaintedCube
+
   Catalog:
+    Order: 67
     DefaultDisplayName: ''
     DefaultCreativeData: 0
 
@@ -25,6 +28,7 @@ planks:
     DefaultSoundMaterialName: Wood
 
   Interaction:
+    CanBeBuiltIntoFurniture: true
     Behaviors: ''
     IsPlaceable: true
     IsPlacementTransparent: false
@@ -120,6 +124,11 @@ planks:
 # 圆石
 cobblestone:
 
+  Kind: PaintedCube
+
+  Catalog:
+    Order: 68
+
   Appearance:
     Variants:
       Painted:
@@ -160,8 +169,16 @@ cobblestone:
   Explosion:
     ExplosionResilience: 140
 
+  Interaction:
+    CanBeBuiltIntoFurniture: true
+
 # 石砖
 stone_brick:
+
+  Kind: PaintedCube
+
+  Catalog:
+    Order: 69
 
   Appearance:
     Variants:
@@ -211,8 +228,16 @@ stone_brick:
         - [cobblestone, cobblestone]
       Order: 40080
 
+  Interaction:
+    CanBeBuiltIntoFurniture: true
+
 # 红砖墙
 bricks:
+
+  Kind: PaintedCube
+
+  Catalog:
+    Order: 70
 
   Appearance:
     Variants:
@@ -262,8 +287,16 @@ bricks:
         - [brick, brick]
       Order: 40070
 
+  Interaction:
+    CanBeBuiltIntoFurniture: true
+
 # 大理石
 marble:
+
+  Kind: PaintedCube
+
+  Catalog:
+    Order: 71
 
   Appearance:
     Variants:
@@ -313,8 +346,16 @@ marble:
         - [limestone, sand]
       Order: 10040
 
+  Interaction:
+    CanBeBuiltIntoFurniture: true
+
 # 孔雀石块
 malachite:
+
+  Kind: Cube
+
+  Catalog:
+    Order: 72
 
   Appearance:
     Texture: malachite_tile
@@ -362,8 +403,14 @@ malachite:
         - [malachitechunk, malachitechunk, malachitechunk]
       Order: 40140
 
+  Interaction:
+    CanBeBuiltIntoFurniture: true
+
 # 钻石块
 diamond:
+
+  Catalog:
+    Order: 73
 
   Appearance:
     Texture: diamond_tile
@@ -374,6 +421,9 @@ diamond:
     InHandOffset: [0, 0.12, 0]
     InHandRotation: [0, 0, 45]
     DefaultSoundMaterialName: Stone
+
+  Interaction:
+    CanBeBuiltIntoFurniture: true
 
   Physics:
     Density: 1.5
@@ -417,6 +467,11 @@ diamond:
 
 # 铁块
 iron:
+
+  Kind: Cube
+
+  Catalog:
+    Order: 74
 
   Appearance:
     Texture: iron_tile
@@ -465,8 +520,16 @@ iron:
         - [ironingot, ironingot, ironingot]
       Order: 40110
 
+  Interaction:
+    CanBeBuiltIntoFurniture: true
+
 # 铜块
 copper:
+
+  Kind: Cube
+
+  Catalog:
+    Order: 75
 
   Appearance:
     Texture: copper_tile
@@ -515,8 +578,16 @@ copper:
         - [copperingot, copperingot, copperingot]
       Order: 40120
 
+  Interaction:
+    CanBeBuiltIntoFurniture: true
+
 # 锗块
 semiconductor:
+
+  Kind: Cube
+
+  Catalog:
+    Order: 76
 
   Appearance:
     Texture: semiconductor_tile
@@ -566,6 +637,9 @@ semiconductor:
 # 玻璃
 glass:
 
+  Catalog:
+    Order: 77
+
   Appearance:
     Texture: glass_tile
     IsTransparent: true
@@ -576,6 +650,9 @@ glass:
     InHandOffset: [0, 0.12, 0]
     InHandRotation: [0, 0, 45]
     DefaultSoundMaterialName: Glass
+
+  Interaction:
+    CanBeBuiltIntoFurniture: true
 
   Physics:
     Density: 1.5
@@ -610,6 +687,9 @@ glass:
 
 # 玻璃框
 framed_glass:
+
+  Catalog:
+    Order: 78
 
   Appearance:
     Texture: framed_glass_tile
@@ -660,6 +740,9 @@ framed_glass:
 
 # 窗户
 window:
+
+  Catalog:
+    Order: 79
 
   Appearance:
     Texture: window_tile
@@ -713,6 +796,9 @@ window:
 
 # 泥土楼梯
 dirt_stairs:
+
+  Catalog:
+    Order: 80
 
   Appearance:
     Variants:
@@ -768,6 +854,11 @@ dirt_stairs:
 
 # 木楼梯
 wooden_stairs:
+
+  Kind: Stairs
+
+  Catalog:
+    Order: 81
 
   Appearance:
     Variants:
@@ -829,6 +920,11 @@ wooden_stairs:
 # 石楼梯
 stone_stairs:
 
+  Kind: Stairs
+
+  Catalog:
+    Order: 82
+
   Appearance:
     Variants:
       Painted:
@@ -882,6 +978,11 @@ stone_stairs:
 
 # 圆石楼梯
 cobblestone_stairs:
+
+  Kind: Stairs
+
+  Catalog:
+    Order: 83
 
   Appearance:
     Variants:
@@ -937,6 +1038,11 @@ cobblestone_stairs:
 # 石砖楼梯
 stone_brick_stairs:
 
+  Kind: Stairs
+
+  Catalog:
+    Order: 84
+
   Appearance:
     Variants:
       Painted:
@@ -990,6 +1096,11 @@ stone_brick_stairs:
 
 # 红砖楼梯
 brick_stairs:
+
+  Kind: Stairs
+
+  Catalog:
+    Order: 85
 
   Appearance:
     Variants:
@@ -1045,6 +1156,11 @@ brick_stairs:
 # 砂岩楼梯
 sandstone_stairs:
 
+  Kind: Stairs
+
+  Catalog:
+    Order: 86
+
   Appearance:
     Variants:
       Painted:
@@ -1098,6 +1214,11 @@ sandstone_stairs:
 
 # 大理石楼梯
 marble_stairs:
+
+  Kind: Stairs
+
+  Catalog:
+    Order: 87
 
   Appearance:
     Variants:
@@ -1154,6 +1275,11 @@ marble_stairs:
 # 玄武岩楼梯
 basalt_stairs:
 
+  Kind: Stairs
+
+  Catalog:
+    Order: 88
+
   Appearance:
     Variants:
       Painted:
@@ -1208,6 +1334,9 @@ basalt_stairs:
 # 泥土台阶
 dirt_slab:
 
+  Catalog:
+    Order: 89
+
   Appearance:
     Variants:
       Painted:
@@ -1260,6 +1389,13 @@ dirt_slab:
 
 # 木台阶
 wooden_slab:
+
+  Kind: Slab
+  Parameters:
+    FullBlock: planks
+
+  Catalog:
+    Order: 90
 
   Appearance:
     Variants:
@@ -1322,6 +1458,13 @@ wooden_slab:
 # 石台阶
 stone_slab:
 
+  Kind: Slab
+  Parameters:
+    FullBlock: granite
+
+  Catalog:
+    Order: 91
+
   Appearance:
     Variants:
       Painted:
@@ -1373,6 +1516,13 @@ stone_slab:
 
 # 圆石台阶
 cobblestone_slab:
+
+  Kind: Slab
+  Parameters:
+    FullBlock: cobblestone
+
+  Catalog:
+    Order: 92
 
   Appearance:
     Variants:
@@ -1426,6 +1576,13 @@ cobblestone_slab:
 # 石砖台阶
 stone_brick_slab:
 
+  Kind: Slab
+  Parameters:
+    FullBlock: stone_brick
+
+  Catalog:
+    Order: 93
+
   Appearance:
     Variants:
       Painted:
@@ -1477,6 +1634,13 @@ stone_brick_slab:
 
 # 红砖台阶
 brick_slab:
+
+  Kind: Slab
+  Parameters:
+    FullBlock: bricks
+
+  Catalog:
+    Order: 94
 
   Appearance:
     Variants:
@@ -1530,6 +1694,13 @@ brick_slab:
 # 砂岩台阶
 sandstone_slab:
 
+  Kind: Slab
+  Parameters:
+    FullBlock: sandstone
+
+  Catalog:
+    Order: 95
+
   Appearance:
     Variants:
       Painted:
@@ -1581,6 +1752,13 @@ sandstone_slab:
 
 # 大理石台阶
 marble_slab:
+
+  Kind: Slab
+  Parameters:
+    FullBlock: marble
+
+  Catalog:
+    Order: 96
 
   Appearance:
     Variants:
@@ -1634,6 +1812,13 @@ marble_slab:
 
 # 玄武岩台阶
 basalt_slab:
+
+  Kind: Slab
+  Parameters:
+    FullBlock: basalt
+
+  Catalog:
+    Order: 97
 
   Appearance:
     Variants:

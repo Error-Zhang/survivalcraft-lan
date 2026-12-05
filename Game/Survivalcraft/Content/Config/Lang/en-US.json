@@ -1557,28 +1557,28 @@
       "DisplayName": "Soil",
       "Description": "Soil is dirt that has been made suitable for cultivation by using a rake. It can be easily damaged by walking or jumping on it. Soil can be fertilized by sprinkling saltpeter on it, plants will grow faster and slowly use up the fertilizer. Soil that is near water will become moist, making plants grow even faster."
     },
-    "LimestoneBlock:0": {
+    "limestone:0": {
       "DisplayName": "Limestone",
       "Description": "Limestone is a brittle whitish stone occasionally found near the surface close to water bodies. It can be easily quarried with a pickaxe, and because of its brittleness even with bare hands. It can be used for making pigments and marble."
     },
-    "GraniteBlock:0": {
+    "granite:0": {
       "DisplayName": "Granite",
       "Description": "Granite is a tough grey stone that fills the majority of underground world and makes mountains stand tall. Sometimes contains veins of coal, and, often deeper, copper. When harvested, turns into cobblestone, which can in turn be smelted back into pure granite. Can be painted.",
       "CRDescription:0": "Turn cobblestone into granite by smelting"
     },
-    "BasaltBlock:0": {
+    "basalt:0": {
       "DisplayName": "Basalt",
       "Description": "Basalt is a very tough dark stone of volcanic origin. To mine it effectively it's best to use a strong pickaxe. Basalt is tougher than granite, and forms the majority of deep underground world. Occasionally has pools of magma embedded in it, so be careful when tunnelling. Veins of sulphur and iron ore might sometimes be found when you are deep enough. Even more rarely, you will find the elusive diamond shining brightly from between the rocks. Can be painted."
     },
-    "SandstoneBlock:0": {
+    "sandstone:0": {
       "DisplayName": "Sandstone",
       "Description": "A brittle yellow stone often found under dry, sandy areas. It can be easily quarried with a pickaxe, and because of its brittleness even with bare hands. It may contain saltpeter, which is found in shallow, flat veins in places where in the ancient times birds nested and covered the ground with their nitrogen rich droppings. Can be painted."
     },
-    "GravelBlock:0": {
+    "gravel:0": {
       "DisplayName": "Gravel",
       "Description": "Gravel is an aggregate of fine stones. Caches of gravel are often found underground, and it sometimes covers beaches. It is then known under the name of shingle. Gravel is a loose material that will collapse when tunnelled under, and may easily bury the unwary, so be careful. It is the best source of rocks for throwing."
     },
-    "ClayBlock:0": {
+    "clay:0": {
       "DisplayName": "Clay",
       "Description": "Clay is a heavy, densely packed soil made of very small grains. From time immemorial it was known that by firing it in a furnace one can obtain bricks, which are the most versatile building material. Clay is often found on the bottoms of shallow lakes. Can be painted."
     },
@@ -1602,7 +1602,7 @@
       "DisplayName": "Snow",
       "Description": "A form of frozen water, covers ground in cold biomes. During cold weather, it may fall from the sky as snowfall and cover any area exposed directly to the sky."
     },
-    "IceBlock:0": {
+    "ice:0": {
       "DisplayName": "Ice",
       "Description": "A block of water which has frozen solid. Whenever water is exposed to low temperatures, it will turn into ice. Ice can in turn be melted back into water by using fire or magma as a heat source. It has a slippery surface that makes walking difficult."
     },
@@ -1610,71 +1610,71 @@
       "DisplayName": "Fire",
       "Description": ""
     },
-    "CoalOreBlock:0": {
+    "coal_ore:0": {
       "DisplayName": "Coal Ore",
       "Description": "Coal ore is a vein of coal embedded in granite rock. Gains coal chunks when mined. Be careful, because certain ores require special tools for successful mining of the mineral. If improper tools are used, the mineral is lost."
     },
-    "CopperOreBlock:0": {
+    "copper_ore:0": {
       "DisplayName": "Copper Ore",
       "Description": "Copper ore is a vein of green copper carbonate embedded in granite rock. Gains malachite chunks when mined. Be careful, because certain ores require special tools for successful mining of the mineral. If improper tools are used, the mineral is lost. Further processing in the furnace is required to extract pure copper from the carbonate."
     },
-    "IronOreBlock:0": {
+    "iron_ore:0": {
       "DisplayName": "Iron Ore",
       "Description": "Iron ore is a vein of iron oxide embedded in basalt rock. Gains iron ore chunks when mined. Be careful, because certain ores require special tools for successful mining of the mineral. If improper tools are used, the mineral is lost. Further processing in the furnace is required to extract pure iron from the oxide."
     },
-    "SulphurOreBlock:0": {
+    "sulphur_ore:0": {
       "DisplayName": "Sulphur Ore",
       "Description": "Sulphur ore is a vein of elemental sulphur embedded in basalt rock. Gains sulphur chunks when mined. Be careful, because certain ores require special tools for successful mining of the mineral. If improper tools are used, the mineral is lost. Sulphur can be used to make pyrotechnic substances, like gunpowder or matches."
     },
-    "DiamondOreBlock:0": {
+    "diamond_ore:0": {
       "DisplayName": "Diamond Ore",
       "Description": "Diamond ore are diamond crystals embedded in basalt rock. Gains diamonds when mined. Be careful, because certain ores require special tools for successful mining of the mineral. If improper tools are used, the mineral is lost."
     },
-    "GermaniumOreBlock:0": {
+    "germanium_ore:0": {
       "DisplayName": "Germanium Ore",
       "Description": "Germanium ore are veins of germanium oxide embedded in basalt rock. Gains germanium ore blocks when mined. Be careful, because certain ores require special tools for successful mining of the mineral. If improper tools are used, the mineral is lost."
     },
-    "SaltpeterOreBlock:0": {
+    "saltpeter_ore:0": {
       "DisplayName": "Saltpeter Ore",
       "Description": "Saltpeter ore is a vein of potassium nitrate embedded in sandstone rock. Gains saltpeter chunks when mined. Be careful, because certain ores require special tools for successful mining of the mineral. If improper tools are used, the mineral is lost. Saltpeter can be used to make explosives."
     },
-    "CoalBlock:0": {
+    "coal:0": {
       "DisplayName": "Solid Coal Block",
       "Description": "A block of coal. If set on fire in the open, it will burn for a very long time. Good as a long lasting fuel in the furnace. You can craft it from a number of coal chunks, or split it back into them. Blocks of coal can sometimes be found underground inside of rich coal seams.",
       "CRDescription:0": "Combine many coal chunks into a large block"
     },
-    "StoneChunkBlock:0": {
+    "stone_chunk:0": {
       "DisplayName": "Stone Chunk",
       "Description": "A stone can be a formidable weapon in the hands of a skilled thrower. They are plentiful and easy to obtain. The best stones are found by digging in gravel blocks."
     },
-    "CoalChunkBlock:0": {
+    "coal_chunk:0": {
       "DisplayName": "Coal Chunk",
       "Description": "A chunk of pure coal. Can be used for fuelling the furnace and as an ingredient of various substances, like gunpowder. Used as a reagent when reducing metal ores to pure metals. Also used as a pigment for making darker hues of paint. In absence of mineral coal, you can burn wood in an oxygen-poor atmosphere in the furnace and obtain a similar substance: charcoal.",
       "CRDescription:0": "Make charcoal by burning wood in oxygenless atmosphere",
       "CRDescription:1": "Dismantle coal block into chunks"
     },
-    "MalachiteChunkBlock:0": {
+    "malachite_chunk:0": {
       "DisplayName": "Malachite Chunk",
       "Description": "A chunk of copper carbonate with beautiful green color. When smelted in the furnace will turn into pure copper. Multiple chunks can be combined and form a large block of malachite, a beautiful decorative material.",
       "CRDescription:0": "Dismantle malachite block into chunks"
     },
-    "IronOreChunkBlock:0": {
+    "iron_ore_chunk:0": {
       "DisplayName": "Iron Ore Chunk",
       "Description": "A chunk of iron ore. When smelted in the furnace will turn into pure iron useful for making durable tools and armor."
     },
-    "SaltpeterChunkBlock:0": {
+    "saltpeter_chunk:0": {
       "DisplayName": "Saltpeter Chunk",
       "Description": "A chunk of potassium nitrate. This is a white substance with high oxygen content that can be used as an oxidizer for making explosives or, when sprinkled over soil, as a fertilizer to speed up growth of plants and increase yields."
     },
-    "SulphurChunkBlock:0": {
+    "sulphur_chunk:0": {
       "DisplayName": "Sulphur Chunk",
       "Description": "A chunk of elemental sulphur. Can be used as an ingredient in paints and pyrotechnic substances like gunpowder or matches."
     },
-    "GermaniumOreChunkBlock:0": {
+    "germanium_ore_chunk:0": {
       "DisplayName": "Germanium Ore Chunk",
       "Description": "A chunk of germanium ore. When smelted in the furnace will turn into a pure germanium crystal useful for making electronic logic gates."
     },
-    "GermaniumChunkBlock:0": {
+    "germanium_chunk:0": {
       "DisplayName": "Germanium Crystal",
       "Description": "Germanium crystal is a crystal of pure electronic-grade germanium. It is a semiconductor and can be used to make electronic logic gates.",
       "CRDescription:0": "Smelt germanium ore to obtain germanium crystals"
@@ -1684,19 +1684,19 @@
       "Description": "Diamond is a crystal of pure carbon. Very rare and beautiful, it is found deep underground. It can be used for making extremely hard and durable tools. Being carbon, can also be burned as fuel in the furnace, but only fools waste this precious substance for such a mundane purpose.",
       "CRDescription:0": "Dismantle diamond block into diamonds"
     },
-    "OakWoodBlock:0": {
+    "oak_wood:0": {
       "DisplayName": "Oak Wood",
       "Description": "Oak wood grows in trunks of oak trees, which grow in warm and humid areas. It can be crafted into planks, which are a versatile building and crafting material. It can also be used as a fuel in the furnace. To replant trees you need to obtain saplings from the leaves."
     },
-    "BirchWoodBlock:0": {
+    "birch_wood:0": {
       "DisplayName": "Birch Wood",
       "Description": "Birch wood grows in trunks of birch trees, which grow in temperate and humid areas. It can be crafted into planks, which are a versatile building and crafting material. It can also be used as a fuel in the furnace. To replant trees you need to obtain saplings from the leaves."
     },
-    "SpruceWoodBlock:0": {
+    "spruce_wood:0": {
       "DisplayName": "Spruce Wood",
       "Description": "Spruce wood grows in trunks of spruce trees, which grow in cool areas. It can be crafted into planks, which are a versatile building and crafting material. It can also be used as a fuel in the furnace. To replant trees you need to obtain saplings from the leaves."
     },
-    "MimosaWoodBlock:0": {
+    "mimosa_wood:0": {
       "DisplayName": "Mimosa Wood",
       "Description": "Mimosa wood grows in trunks of mimosa trees, which grow in dry areas. It can be crafted into planks, which are a versatile building and crafting material. It can also be used as a fuel in the furnace. To replant trees you need to obtain saplings from the leaves."
     },
@@ -1728,19 +1728,19 @@
       "DisplayName": "Rye",
       "Description": "Plant rye on tilled, moist and fertilized soil to obtain full grown plants. Harvesting the plants will yield large number of rye seeds. Rye also grows naturally in form or wild rye. You can obtain wild seeds by harvesting it."
     },
-    "RedFlowerBlock:0": {
+    "red_flower:0": {
       "DisplayName": "Red Flower",
       "Description": "Red flowers randomly grow on well lit and humid grass blocks. Can be used as a decorative plant."
     },
-    "PurpleFlowerBlock:0": {
+    "purple_flower:0": {
       "DisplayName": "Purple Flower",
       "Description": "Purple flowers randomly grow on well lit and humid grass blocks. Can be used as a decorative plant and contains purple pigment that makes magenta paint"
     },
-    "WhiteFlowerBlock:0": {
+    "white_flower:0": {
       "DisplayName": "White Flower",
       "Description": "White flowers randomly grow on well lit and humid grass blocks. Can be used as a decorative plant."
     },
-    "DryBushBlock:0": {
+    "dry_bush:0": {
       "DisplayName": "Dry Bush",
       "Description": "Dry bushes are commonly found on the edges of deserts or in cold places. Whenever a plant does not have enough humidity or sunlight to sustain itself, it will turn into a dry bush. "
     },
@@ -1798,32 +1798,32 @@
       "DisplayName": "Seagrass",
       "Description": "Seagrass is undersea plant anchored to the sea bottom that reaches up to get access to sunlight. Watch out when swimming because you can get entangled and drown."
     },
-    "PlanksBlock:0": {
+    "planks:0": {
       "DisplayName": "Planks",
       "Description": "Planks are a versatile construction material that can be obtained by cutting wood blocks into pieces. A multitude of useful objects, such as a workbench or a chest can be made from planks. Planks are flammable and can be used as a fuel in the furnace. Can be painted.",
       "CRDescription:0": "Cut a block of wood into planks",
       "CRDescription:1": "Dismantle wicker lamp"
     },
-    "CobblestoneBlock:0": {
+    "cobblestone:0": {
       "DisplayName": "Cobblestone",
       "Description": "Cobblestone is a tough stone obtained by mining granite. It is a strong, rugged material that works well when used in construction of walls and floors. By smelting it in a furnace you can obtain pure granite of which it is made. Can be painted."
     },
-    "StoneBrickBlock:0": {
+    "stone_brick:0": {
       "DisplayName": "Stone Bricks",
       "Description": "Stone bricks can be made by binding together several stones of regular shape. They are a strong building material, very resilient to explosions and digging.",
       "CRDescription:0": "Make stone bricks out of stones"
     },
-    "BricksBlock:0": {
+    "bricks:0": {
       "DisplayName": "Brick Wall",
       "Description": "Brick wall can be made by combining several bricks together and binding them with mortar. It is a versatile, strong and good looking building material. Brick walls which are no longer needed can be recycled back into constituent bricks. Can be painted.",
       "CRDescription:0": "Make brick wall out of bricks"
     },
-    "MarbleBlock:0": {
+    "marble:0": {
       "DisplayName": "Marble",
       "Description": "A beautiful decorative stone that can be obtained by melting together sand and limestone in a furnace. It is a brittle material that breaks easily.",
       "CRDescription:0": "Melt sand with limestone to obtain marble"
     },
-    "MalachiteBlock:0": {
+    "malachite:0": {
       "DisplayName": "Malachite Block",
       "Description": "A block of malachite can be made by combining together many smaller malachite chunks. This material is very decorative but also brittle.",
       "CRDescription:0": "Combine many malachite chunks into a large block"
@@ -1833,17 +1833,17 @@
       "Description": "A block of diamond. Extremely valuable, contains multiple diamond crystals combined into one large block. Good for decorative purposes. Be careful, because diamond is flammable and will burn when touched by magma or set on fire by a lightning.",
       "CRDescription:0": "Combine many diamonds into a large block"
     },
-    "IronBlock:0": {
+    "iron:0": {
       "DisplayName": "Solid Iron Block",
       "Description": "A block of pure iron. Very heavy and durable. Extremely resilient to digging and explosions. Can be crafted from multiple iron ingots. Can be painted.",
       "CRDescription:0": "Combine many iron ingots into a large block"
     },
-    "CopperBlock:0": {
+    "copper:0": {
       "DisplayName": "Solid Copper Block",
       "Description": "A block of pure copper. Very heavy and durable. Extremely resilient to digging and explosions. Can be crafted from multiple copper ingots. Can be painted.",
       "CRDescription:0": "Combine many copper ingots into a large block"
     },
-    "SemiconductorBlock:0": {
+    "semiconductor:0": {
       "DisplayName": "Semiconductor Block",
       "Description": "A block of semiconductor.",
       "CRDescription:0": "Combine many germanium crystals into a semiconductor block"
@@ -1863,82 +1863,82 @@
       "Description": "A glass block can be made stronger and more decorative by framing it in wooden sticks. Perfect for making windows.",
       "CRDescription:0": "Frame glass with wood"
     },
-    "WoodenStairsBlock:0": {
+    "wooden_stairs:0": {
       "DisplayName": "Wooden Stairs",
       "Description": "Stairs make it easy to climb slopes. You no longer need to constantly jump and climb vertical faces, instead you move faster, saving time and energy. Stairs can be crafted from various materials. Stairs can also be placed upside-down on the ceilings. Can be painted.",
       "CRDescription:0": "Make stairs to be able to climb heights quicker"
     },
-    "StoneStairsBlock:0": {
+    "stone_stairs:0": {
       "DisplayName": "Stone Stairs",
       "Description": "Stairs make it easy to climb slopes. You no longer need to constantly jump and climb vertical faces, instead you move faster, saving time and energy. Stairs can be crafted from various materials. Stairs can also be placed upside-down on the ceilings. Can be painted.",
       "CRDescription:0": "Make stairs to be able to climb heights quicker"
     },
-    "CobblestoneStairsBlock:0": {
+    "cobblestone_stairs:0": {
       "DisplayName": "Cobblestone Stairs",
       "Description": "Stairs make it easy to climb slopes. You no longer need to constantly jump and climb vertical faces, instead you move faster, saving time and energy. Stairs can be crafted from various materials. Stairs can also be placed upside-down on the ceilings. Can be painted.",
       "CRDescription:0": "Make stairs to be able to climb heights quicker"
     },
-    "StoneBrickStairsBlock:0": {
+    "stone_brick_stairs:0": {
       "DisplayName": "Stone Brick Stairs",
       "Description": "Stairs make it easy to climb slopes. You no longer need to constantly jump and climb vertical faces, instead you move faster, saving time and energy. Stairs can be crafted from various materials. Stairs can also be placed upside-down on the ceilings. Can be painted.",
       "CRDescription:0": "Make stairs to be able to climb heights quicker"
     },
-    "BrickStairsBlock:0": {
+    "brick_stairs:0": {
       "DisplayName": "Brick Stairs",
       "Description": "Stairs make it easy to climb slopes. You no longer need to constantly jump and climb vertical faces, instead you move faster, saving time and energy. Stairs can be crafted from various materials. Stairs can also be placed upside-down on the ceilings. Can be painted.",
       "CRDescription:0": "Make stairs to be able to climb heights quicker"
     },
-    "SandstoneStairsBlock:0": {
+    "sandstone_stairs:0": {
       "DisplayName": "Sandstone Stairs",
       "Description": "Stairs make it easy to climb slopes. You no longer need to constantly jump and climb vertical faces, instead you move faster, saving time and energy. Stairs can be crafted from various materials. Stairs can also be placed upside-down on the ceilings. Can be painted.",
       "CRDescription:0": "Make stairs to be able to climb heights quicker"
     },
-    "MarbleStairsBlock:0": {
+    "marble_stairs:0": {
       "DisplayName": "Marble Stairs",
       "Description": "Stairs make it easy to climb slopes. You no longer need to constantly jump and climb vertical faces, instead you move faster, saving time and energy. Stairs can be crafted from various materials. Stairs can also be placed upside-down on the ceilings. Can be painted.",
       "CRDescription:0": "Make stairs to be able to climb heights quicker"
     },
-    "BasaltStairsBlock:0": {
+    "basalt_stairs:0": {
       "DisplayName": "Basalt Stairs",
       "Description": "Stairs make it easy to climb slopes. You no longer need to constantly jump and climb vertical faces, instead you move faster, saving time and energy. Stairs can be crafted from various materials. Stairs can also be placed upside-down on the ceilings. Can be painted.",
       "CRDescription:0": "Make stairs to be able to climb heights quicker"
     },
-    "WoodenSlabBlock:0": {
+    "wooden_slab:0": {
       "DisplayName": "Wooden Slab",
       "Description": "Slabs are half-height blocks, which can be crafted from a variety of different materials. They can be used to cover floors at a cheaper cost than full size blocks. They can also be used to make long stairs, where each unit of length moves one up by a half unit of height. Slabs can also be affixed to the ceilings. Can be painted.",
       "CRDescription:0": "Make slabs for decoration purposes"
     },
-    "StoneSlabBlock:0": {
+    "stone_slab:0": {
       "DisplayName": "Stone Slab",
       "Description": "Slabs are half-height blocks, which can be crafted from a variety of different materials. They can be used to cover floors at a cheaper cost than full size blocks. They can also be used to make long stairs, where each unit of length moves one up by a half unit of height. Slabs can also be affixed to the ceilings. Can be painted.",
       "CRDescription:0": "Make slabs for decoration purposes"
     },
-    "CobblestoneSlabBlock:0": {
+    "cobblestone_slab:0": {
       "DisplayName": "Cobblestone Slab",
       "Description": "Slabs are half-height blocks, which can be crafted from a variety of different materials. They can be used to cover floors at a cheaper cost than full size blocks. They can also be used to make long stairs, where each unit of length moves one up by a half unit of height. Slabs can also be affixed to the ceilings. Can be painted.",
       "CRDescription:0": "Make slabs for decoration purposes"
     },
-    "StoneBrickSlabBlock:0": {
+    "stone_brick_slab:0": {
       "DisplayName": "Stone Brick Slab",
       "Description": "Slabs are half-height blocks, which can be crafted from a variety of different materials. They can be used to cover floors at a cheaper cost than full size blocks. They can also be used to make long stairs, where each unit of length moves one up by a half unit of height. Slabs can also be affixed to the ceilings. Can be painted.",
       "CRDescription:0": "Make slabs for decoration purposes"
     },
-    "BrickSlabBlock:0": {
+    "brick_slab:0": {
       "DisplayName": "Brick Slab",
       "Description": "Slabs are half-height blocks, which can be crafted from a variety of different materials. They can be used to cover floors at a cheaper cost than full size blocks. They can also be used to make long stairs, where each unit of length moves one up by a half unit of height. Slabs can also be affixed to the ceilings. Can be painted.",
       "CRDescription:0": "Make slabs for decoration purposes"
     },
-    "SandstoneSlabBlock:0": {
+    "sandstone_slab:0": {
       "DisplayName": "Sandstone Slab",
       "Description": "Slabs are half-height blocks, which can be crafted from a variety of different materials. They can be used to cover floors at a cheaper cost than full size blocks. They can also be used to make long stairs, where each unit of length moves one up by a half unit of height. Slabs can also be affixed to the ceilings. Can be painted.",
       "CRDescription:0": "Make slabs for decoration purposes"
     },
-    "MarbleSlabBlock:0": {
+    "marble_slab:0": {
       "DisplayName": "Marble Slab",
       "Description": "Slabs are half-height blocks, which can be crafted from a variety of different materials. They can be used to cover floors at a cheaper cost than full size blocks. They can also be used to make long stairs, where each unit of length moves one up by a half unit of height. Slabs can also be affixed to the ceilings. Can be painted.",
       "CRDescription:0": "Make slabs for decoration purposes"
     },
-    "BasaltSlabBlock:0": {
+    "basalt_slab:0": {
       "DisplayName": "Basalt Slab",
       "Description": "Slabs are half-height blocks, which can be crafted from a variety of different materials. They can be used to cover floors at a cheaper cost than full size blocks. They can also be used to make long stairs, where each unit of length moves one up by a half unit of height. Slabs can also be affixed to the ceilings. Can be painted.",
       "CRDescription:0": "Make slabs for decoration purposes"
@@ -1955,37 +1955,37 @@
       "DisplayName": "Snowball",
       "Description": "Snowballs are made by compacting snow in one's hands. Soft and light, they can be thrown without risk of inflicting damage on the surroundings or injuries in the bystanders. Perfect for fun fights. Be careful when throwing them at dangerous animals, they will usually take a dim view of that."
     },
-    "WoodenDoorBlock:0": {
+    "wooden_door:0": {
       "DisplayName": "Wooden Door",
       "Description": "Doors are used to make entrances to buildings. They can be opened and closed by clicking on them. When connected to a copper wire, doors will open or close on the rising edge of electric signal. Iron doors cannot be operated manually when electrically connected.",
       "CRDescription:0": "Make doors from wood"
     },
-    "IronDoorBlock:0": {
+    "iron_door:0": {
       "DisplayName": "Iron Door",
       "Description": "Doors are used to make entrances to buildings. They can be opened and closed by clicking on them. When connected to a copper wire, doors will open or close on the rising edge of electric signal. Iron doors cannot be operated manually when electrically connected.",
       "CRDescription:0": "Make strong doors from iron"
     },
-    "CellDoorBlock:0": {
+    "cell_door:0": {
       "DisplayName": "Cell Door",
       "Description": "Doors are used to make entrances to buildings. They can be opened and closed by clicking on them. When connected to a copper wire, doors will open or close on the rising edge of electric signal. Iron doors cannot be operated manually when electrically connected.",
       "CRDescription:0": "Make cell doors from rods"
     },
-    "WoodenTrapdoorBlock:0": {
+    "wooden_trapdoor:0": {
       "DisplayName": "Wooden Trapdoor",
       "Description": "Trapdoors are used to make vertical entrances to buildings. They can be opened and closed by clicking on them. When connected to a copper wire, trapdoors will open or close on the rising edge of electric signal. Iron trapdoors cannot be operated manually when electrically connected. They can be placed normally or upside-down, depending whether they are attached to top or bottom side of the block. Upside-down trapdoors will stop falling blocks.",
       "CRDescription:0": "Make trapdoors from wood"
     },
-    "CellTrapdoorBlock:0": {
+    "cell_trapdoor:0": {
       "DisplayName": "Cell Trapdoor",
       "Description": "Trapdoors are used to make vertical entrances to buildings. They can be opened and closed by clicking on them. When connected to a copper wire, trapdoors will open or close on the rising edge of electric signal. Iron trapdoors cannot be operated manually when electrically connected. They can be placed normally or upside-down, depending whether they are attached to top or bottom side of the block. Upside-down trapdoors will stop falling blocks.",
       "CRDescription:0": "Make strong trapdoors from iron"
     },
-    "WoodenLadderBlock:0": {
+    "wooden_ladder:0": {
       "DisplayName": "Wooden Ladder",
       "Description": "Ladders are made from sticks or rods. They make it easy to climb and descend tall walls safely. It's safest to climb both up and down facing the wall. That means you have to approach backwards when entering the ladder from the top.",
       "CRDescription:0": "Make wooden ladders to be able to climb vertical surfaces"
     },
-    "IronLadderBlock:0": {
+    "iron_ladder:0": {
       "DisplayName": "Iron Ladder",
       "Description": "Ladders are made from sticks or rods. They make it easy to climb and descend tall walls safely. It's safest to climb both up and down facing the wall. That means you have to approach backwards when entering the ladder from the top.",
       "CRDescription:0": "Make iron ladders to be able to climb vertical surfaces"
@@ -2005,13 +2005,13 @@
       "Description": "Sticks are made by cutting wooden planks into pieces. They are a versatile building material used in construction of many items, such as torches, ladders or fences. They can also be used as a last resort weapon or tool, although their attack power is low.",
       "CRDescription:0": "Cut a wooden plank into sticks"
     },
-    "IronIngotBlock:0": {
+    "iron_ingot:0": {
       "DisplayName": "Iron Ingot",
       "Description": "An ingot of pure iron. Can be crafted into very durable and strong iron tools. Only diamond-edged tools can best them. Combine multiple ingots to form an iron block.",
       "CRDescription:0": "Smelt iron ore to obtain iron",
       "CRDescription:1": "Dismantle iron block into ingots"
     },
-    "CopperIngotBlock:0": {
+    "copper_ingot:0": {
       "DisplayName": "Copper Ingot",
       "Description": "An ingot of pure copper. Can be crafted into copper tools, such as buckets, wires and other electric devices. Combine multiple ingots to form a copper block.",
       "CRDescription:0": "Smelt copper ore to obtain copper",
@@ -2032,7 +2032,7 @@
       "Description": "A furnace is an enclosure made from fire resistant stone, in which a high temperature is maintained by burning combustible fuel. It is an important item that allows smelting, cooking and other forms of heat processing. The best fuel for the furnace are coal chunks, but wood and even leaves can be used if coal is unavailable. Furnace can be left unattended while working. It also emits a small amount of light.",
       "CRDescription:0": "Make a furnace from stone"
     },
-    "LitFurnaceBlock:0": {
+    "lit_furnace:0": {
       "DisplayName": "Furnace",
       "Description": "A furnace is an enclosure made from fire resistant stone, in which a high temperature is maintained by burning combustible fuel. It is an important item that allows smelting, cooking and other forms of heat processing. The best fuel for the furnace are coal chunks, but wood and even leaves can be used if coal is unavailable. Furnace can be left unattended while working. It also emits a small amount of light."
     },
@@ -2056,22 +2056,22 @@
       "Description": "Grass trap is a deception device that resembles grass but collapses when something heavy stands on it. It's used for concealing traps so that an animal, unwary of the trap will walk on it and fall into the pit. It can only be crafted from oak leaves, no other leaves will work.",
       "CRDescription:0": "Make grass trap from oak leaves to conceal deep pits"
     },
-    "WoodenFenceBlock:0": {
+    "wooden_fence:0": {
       "DisplayName": "Wooden Fence",
       "Description": "Fences are used to enclose areas and prevent animals from going outside and predators from coming inside. Fence posts can be used as pillars or furniture elements. Can be painted.",
       "CRDescription:0": "Make a fence from wooden sticks to enclose areas"
     },
-    "WoodenFenceGateBlock:0": {
+    "wooden_fence_gate:0": {
       "DisplayName": "Wooden Fence Gate",
       "Description": "Gates are used to make entrances to fenced areas. They can be opened and closed by clicking on them. When connected to a copper wire, gates will open or close on the rising edge of electric signal. Animals can't jump a fence gate. Can be painted.",
       "CRDescription:0": "Make a fence gate from wooden sticks and planks"
     },
-    "IronFenceBlock:0": {
+    "iron_fence:0": {
       "DisplayName": "Iron Fence",
       "Description": "Fences are used to enclose areas and prevent animals from going outside and predators from coming inside. Fence posts can be used as pillars or furniture elements. Can be painted.",
       "CRDescription:0": "Make a fence from rods to enclose areas"
     },
-    "IronFenceGateBlock:0": {
+    "iron_fence_gate:0": {
       "DisplayName": "Iron Fence Gate",
       "Description": "Gates are used to make entrances to fenced areas. They can be opened and closed by clicking on them. When connected to a copper wire, gates will open or close on the rising edge of electric signal. Animals can't jump a fence gate. Can be painted.",
       "CRDescription:0": "Make a fence gate from rods and ingots"
@@ -2091,50 +2091,50 @@
       "Description": "Fences are used to enclose areas and prevent animals from going outside and predators from coming inside. Fence posts can be used as pillars or furniture elements. Can be painted.",
       "CRDescription:0": "Make a fence from basalt to enclose areas"
     },
-    "WoodenPostedSignBlock:0": {
+    "wooden_posted_sign:0": {
       "DisplayName": "Wooden Sign",
       "Description": "Signs can contain up to 4 lines of black or colored text. They can be affixed to a vertical surface, placed on a post anchored in the ground, or hung from the ceiling. A sign can be made to act as an internet link by specifying a URL (URLs only work in Adventure mode). When attached to a copper wire, the sign message will be displayed on the screen on the rising edge of an electric signal. Use \\ (backslash) to continue message in the same line. Can be painted.",
       "CRDescription:0": "Make printable wooden signs from wood"
     },
-    "WoodenAttachedSignBlock:0": {
+    "wooden_attached_sign:0": {
       "DisplayName": "Wooden Sign",
       "Description": ""
     },
-    "IronPostedSignBlock:0": {
+    "iron_posted_sign:0": {
       "DisplayName": "Iron Sign",
       "Description": "Signs can contain up to 4 lines of black or colored text. They can be affixed to a vertical surface, placed on a post anchored in the ground, or hung from the ceiling. A sign can be made to act as an internet link by specifying a URL (URLs only work in Adventure mode). When attached to a copper wire, the sign message will be displayed on the screen on the rising edge of an electric signal. Use \\ (backslash) to continue message in the same line. Can be painted.",
       "CRDescription:0": "Make printable metal signs from iron"
     },
-    "IronAttachedSignBlock:0": {
+    "iron_attached_sign:0": {
       "DisplayName": "Iron Sign",
       "Description": ""
     },
-    "SmallGunpowderKegBlock:0": {
+    "small_gunpowder_keg:0": {
       "DisplayName": "Small Gunpowder Keg",
       "Description": "Gunpowder keg is a sealed, wooden container filled with gunpowder, with a short fuse attached on the top. The fuse can be lit with a match or initiated electrically. The keg will explode after several seconds with devastating force, destroying blocks and killing any creatures within the blast range. Certain blocks, such as stone, iron and diamond are more resilient to explosions than others. Use detonators to cause an instantaneous explosion without fuse delay.",
       "CRDescription:0": "Put gunpowder in a sealed keg to make it explode"
     },
-    "MediumGunpowderKegBlock:0": {
+    "medium_gunpowder_keg:0": {
       "DisplayName": "Medium Gunpowder Keg",
       "Description": "Gunpowder keg is a sealed, wooden container filled with gunpowder, with a short fuse attached on the top. The fuse can be lit with a match or initiated electrically. The keg will explode after several seconds with devastating force, destroying blocks and killing any creatures within the blast range. Certain blocks, such as stone, iron and diamond are more resilient to explosions than others. Use detonators to cause an instantaneous explosion without fuse delay.",
       "CRDescription:0": "Put gunpowder in a sealed keg to make it explode"
     },
-    "LargeGunpowderKegBlock:0": {
+    "large_gunpowder_keg:0": {
       "DisplayName": "Large Gunpowder Keg",
       "Description": "Gunpowder keg is a sealed, wooden container filled with gunpowder, with a short fuse attached on the top. The fuse can be lit with a match or initiated electrically. The keg will explode after several seconds with devastating force, destroying blocks and killing any creatures within the blast range. Certain blocks, such as stone, iron and diamond are more resilient to explosions than others. Use detonators to cause an instantaneous explosion without fuse delay.",
       "CRDescription:0": "Put gunpowder in a sealed keg to make it explode"
     },
-    "SmallIncendiaryKegBlock:0": {
+    "small_incendiary_keg:0": {
       "DisplayName": "Small Incendiary Keg",
       "Description": "Incendiary keg is a gunpowder keg with added incendiary materials. It is weaker than regular gunpowder keg but its debris sets flammable objects on fire. Do not use near forests!",
       "CRDescription:0": "Add sulphur to a gunpowder keg to make it incendiary"
     },
-    "MediumIncendiaryKegBlock:0": {
+    "medium_incendiary_keg:0": {
       "DisplayName": "Medium Incendiary Keg",
       "Description": "Incendiary keg is a gunpowder keg with added incendiary materials. It is weaker than regular gunpowder keg but its debris sets flammable objects on fire. Do not use near forests!",
       "CRDescription:0": "Add sulphur to a gunpowder keg to make it incendiary"
     },
-    "LargeIncendiaryKegBlock:0": {
+    "large_incendiary_keg:0": {
       "DisplayName": "Large Incendiary Keg",
       "Description": "Incendiary keg is a gunpowder keg with added incendiary materials. It is weaker than regular gunpowder keg but its debris sets flammable objects on fire. Do not use near forests!",
       "CRDescription:0": "Add sulphur to a gunpowder keg to make it incendiary"
@@ -2149,17 +2149,17 @@
       "Description": "Boat allows you to cross large areas of water safely and quickly.",
       "CRDescription:0": "Craft boat from planks"
     },
-    "FeatherBlock:0": {
+    "feather:0": {
       "DisplayName": "Feather",
       "Description": "Feathers come from birds' tails and can be used as stabilizers in arrows."
     },
-    "StringBlock:0": {
+    "string:0": {
       "DisplayName": "String",
       "Description": "Strings can be made from ivy.",
       "CRDescription:0": "Make a string from ivy",
       "CRDescription:1": "Make strings from cotton"
     },
-    "CanvasBlock:0": {
+    "canvas:0": {
       "DisplayName": "Canvas",
       "Description": "Canvas is a heavy fabric woven of cotton threads. It is good for making light clothes.",
       "CRDescription:0": "Make sheets of canvas from cotton"
@@ -2174,7 +2174,7 @@
       "Description": "Campfire is easy to construct, provides heat, light and keeps predators away. You can make it bigger by throwing combustible items on top, such as sticks, leaves, wood blocks, planks etc.",
       "CRDescription:0": "Craft campfire from sticks"
     },
-    "GunpowderBlock:0": {
+    "gunpowder:0": {
       "DisplayName": "Gunpowder",
       "Description": "A substance capable of burning in an oxygenless environment because it contains its own source of oxygen, saltpeter. When burning, gunpowder emits large amounts of hot gases. Will explode with devastating force if confined in a small volume, such as a keg, and ignited.",
       "CRDescription:0": "Combine coal, sulphur and saltpeter to make gunpowder"
@@ -2236,74 +2236,74 @@
       "DisplayName": "Egg",
       "Description": "Spawner egg. Bird eggs are occasionally laid by adult birds. If you look carefully, you may find and eat them. Cooking an egg will increase its nutritional value. Non-bird eggs are available in creative mode only and can be used to spawn all other animals. To spawn an animal in creative mode, throw the egg against a hard surface to smash it. Spawner eggs of some exotic animals are unavailable even in creative mode."
     },
-    "StoneAxeBlock:0": {
+    "stone_axe:0": {
       "DisplayName": "Stone Axe",
       "Description": "Stone axe is a primitive tool that can equally be used for digging, cutting wood and quarrying rocks. It greatly speeds up the process, but it will quickly get damaged and fail. Stone axe is a poor melee weapon, make a club if you want to fight. You should progress to specialized tools made of metals.",
       "CRDescription:0": "Make a stone tool",
       "CRDescription:1": "Make a stone tool",
       "CRDescription:2": "Make a stone tool"
     },
-    "CopperAxeBlock:0": {
+    "copper_axe:0": {
       "DisplayName": "Copper Axe",
       "Description": "Axes are tools for cutting soft blocks, such as wood, furniture or leaves. They greatly speed up the cutting process, but eventually they will get damaged and fail. Axes made of better materials last longer and cut faster. Axe is also a powerful weapon, although it is very difficult to hit a moving target.",
       "CRDescription:0": "Make a copper tool"
     },
-    "IronAxeBlock:0": {
+    "iron_axe:0": {
       "DisplayName": "Iron Axe",
       "Description": "Axes are tools for cutting soft blocks, such as wood, furniture or leaves. They greatly speed up the cutting process, but eventually they will get damaged and fail. Axes made of better materials last longer and cut faster. Axe is also a powerful weapon, although it is very difficult to hit a moving target.",
       "CRDescription:0": "Make an iron tool"
     },
-    "DiamondAxeBlock:0": {
+    "diamond_axe:0": {
       "DisplayName": "Diamond Edge Axe",
       "Description": "Axes are tools for cutting soft blocks, such as wood, furniture or leaves. They greatly speed up the cutting process, but eventually they will get damaged and fail. Axes made of better materials last longer and cut faster. Axe is also a powerful weapon, although it is very difficult to hit a moving target.",
       "CRDescription:0": "Add diamonds to the working edge of the tool"
     },
-    "CopperShovelBlock:0": {
+    "copper_shovel:0": {
       "DisplayName": "Copper Shovel",
       "Description": "Shovels are tools for digging blocks made of loose material, such as sand or gravel. They greatly speed up the digging process, but eventually they will get damaged and fail. Shovels made of better materials last longer and dig faster.",
       "CRDescription:0": "Make a copper tool"
     },
-    "IronShovelBlock:0": {
+    "iron_shovel:0": {
       "DisplayName": "Iron Shovel",
       "Description": "Shovels are tools for digging blocks made of loose material, such as sand or gravel. They greatly speed up the digging process, but eventually they will get damaged and fail. Shovels made of better materials last longer and dig faster.",
       "CRDescription:0": "Make an iron tool"
     },
-    "DiamondShovelBlock:0": {
+    "diamond_shovel:0": {
       "DisplayName": "Diamond Edge Shovel",
       "Description": "Shovels are tools for digging blocks made of loose material, such as sand or gravel. They greatly speed up the digging process, but eventually they will get damaged and fail. Shovels made of better materials last longer and dig faster.",
       "CRDescription:0": "Add diamonds to the working edge of the tool"
     },
-    "CopperPickaxeBlock:0": {
+    "copper_pickaxe:0": {
       "DisplayName": "Copper Pickaxe",
       "Description": "Pickaxes are tools for quarrying hard blocks, such as stone or ice. They greatly speed up the quarrying process, but eventually they will get damaged and fail. Pickaxes made of better materials last longer and quarry faster.",
       "CRDescription:0": "Make a copper tool"
     },
-    "IronPickaxeBlock:0": {
+    "iron_pickaxe:0": {
       "DisplayName": "Iron Pickaxe",
       "Description": "Pickaxes are tools for quarrying hard blocks, such as stone or ice. They greatly speed up the quarrying process, but eventually they will get damaged and fail. Pickaxes made of better materials last longer and quarry faster.",
       "CRDescription:0": "Make an iron tool"
     },
-    "DiamondPickaxeBlock:0": {
+    "diamond_pickaxe:0": {
       "DisplayName": "Diamond Tip Pickaxe",
       "Description": "Pickaxes are tools for quarrying hard blocks, such as stone or ice. They greatly speed up the quarrying process, but eventually they will get damaged and fail. Pickaxes made of better materials last longer and quarry faster.",
       "CRDescription:0": "Add diamonds to the working edge of the tool"
     },
-    "WoodenRakeBlock:0": {
+    "wooden_rake:0": {
       "DisplayName": "Wooden Rake",
       "Description": "Rakes are tools for turning dirt into soil. After the soil has been created by a rake, it is ready to be planted. The rake will eventually get damaged and fail. Rakes made of better materials last longer.",
       "CRDescription:0": "Make a wooden tool"
     },
-    "CopperRakeBlock:0": {
+    "copper_rake:0": {
       "DisplayName": "Copper Rake",
       "Description": "Rakes are tools for turning dirt into soil. After the soil has been created by a rake, it is ready to be planted. The rake will eventually get damaged and fail. Rakes made of better materials last longer.",
       "CRDescription:0": "Make a copper tool"
     },
-    "IronRakeBlock:0": {
+    "iron_rake:0": {
       "DisplayName": "Iron Rake",
       "Description": "Rakes are tools for turning dirt into soil. After the soil has been created by a rake, it is ready to be planted. The rake will eventually get damaged and fail. Rakes made of better materials last longer.",
       "CRDescription:0": "Make an iron tool"
     },
-    "DiamondRakeBlock:0": {
+    "diamond_rake:0": {
       "DisplayName": "Diamond Spikes Rake",
       "Description": "Rakes are tools for turning dirt into soil. After the soil has been created by a rake, it is ready to be planted. The rake will eventually get damaged and fail. Rakes made of better materials last longer.",
       "CRDescription:0": "Add diamonds to the working edge of the tool"
@@ -2372,42 +2372,42 @@
       "Description": "A stone club is a primitive melee weapon, although significantly better than bare hands or a stick. When used frequently, it will quickly get damaged and fail. You should progress to specialized weapons made of metals.",
       "CRDescription:0": "Make a stone weapon"
     },
-    "WoodenSpearBlock:0": {
+    "wooden_spear:0": {
       "DisplayName": "Wooden Spear",
       "Description": "A spear is a versatile weapon that can be both thrown and used for melee attacks. When used, it will eventually lose its sharpness and fail. Spears made with better materials will last longer and cause more damage. Thrown spears will stick in soft materials. It may be hard to remove a spear which embedded itself too hard.",
       "CRDescription:0": "Make a wooden weapon"
     },
-    "StoneSpearBlock:0": {
+    "stone_spear:0": {
       "DisplayName": "Stone Spear",
       "Description": "A spear is a versatile weapon that can be both thrown and used for melee attacks. When used, it will eventually lose its sharpness and fail. Spears made with better materials will last longer and cause more damage. Thrown spears will stick in soft materials. It may be hard to remove a spear which embedded itself too hard.",
       "CRDescription:0": "Make a stone weapon"
     },
-    "CopperSpearBlock:0": {
+    "copper_spear:0": {
       "DisplayName": "Copper Spear",
       "Description": "A spear is a versatile weapon that can be both thrown and used for melee attacks. When used, it will eventually lose its sharpness and fail. Spears made with better materials will last longer and cause more damage. Thrown spears will stick in soft materials. It may be hard to remove a spear which embedded itself too hard.",
       "CRDescription:0": "Make a copper weapon"
     },
-    "IronSpearBlock:0": {
+    "iron_spear:0": {
       "DisplayName": "Iron Spear",
       "Description": "A spear is a versatile weapon that can be both thrown and used for melee attacks. When used, it will eventually lose its sharpness and fail. Spears made with better materials will last longer and cause more damage. Thrown spears will stick in soft materials. It may be hard to remove a spear which embedded itself too hard.",
       "CRDescription:0": "Make an iron weapon"
     },
-    "DiamondSpearBlock:0": {
+    "diamond_spear:0": {
       "DisplayName": "Diamond Tip Spear",
       "Description": "A spear is a versatile weapon that can be both thrown and used for melee attacks. When used, it will eventually lose its sharpness and fail. Spears made with better materials will last longer and cause more damage. Thrown spears will stick in soft materials. It may be hard to remove a spear which embedded itself too hard.",
       "CRDescription:0": "Add diamonds to the cutting edge of the weapon"
     },
-    "CopperMacheteBlock:0": {
+    "copper_machete:0": {
       "DisplayName": "Copper Machete",
       "Description": "A machete is a simple sword like slashing weapon that is very effective for melee attacks. When used, the machete will gradually lose its sharpness and eventually fail. Machetes made of better materials will last longer and cause more damage.",
       "CRDescription:0": "Make a copper weapon"
     },
-    "IronMacheteBlock:0": {
+    "iron_machete:0": {
       "DisplayName": "Iron Machete",
       "Description": "A machete is a simple sword like slashing weapon that is very effective for melee attacks. When used, the machete will gradually lose its sharpness and eventually fail. Machetes made of better materials will last longer and cause more damage.",
       "CRDescription:0": "Make an iron weapon"
     },
-    "DiamondMacheteBlock:0": {
+    "diamond_machete:0": {
       "DisplayName": "Diamond Edge Machete",
       "Description": "A machete is a simple sword like slashing weapon that is very effective for melee attacks. When used, the machete will gradually lose its sharpness and eventually fail. Machetes made of better materials will last longer and cause more damage.",
       "CRDescription:0": "Add diamonds to the cutting edge of the weapon"
@@ -2456,60 +2456,60 @@
       "Description": "Flour is white powder obtained by crushing grains of rye. Mix it with water to make dough.",
       "CRDescription:0": "Crush rye grains to make flour"
     },
-    "DoughBlock:0": {
+    "dough:0": {
       "DisplayName": "Dough",
       "Description": "Dough is obtained by mixing flour with various ingredients. It can be baked into bread.",
       "CRDescription:0": "Mix flour and water to make bread dough"
     },
-    "RottenDoughBlock:0": {
+    "rotten_dough:0": {
       "DisplayName": "Moldy Dough",
       "Description": "A moldy piece of dough."
     },
-    "BreadBlock:0": {
+    "bread:0": {
       "DisplayName": "Bread",
       "Description": "A loaf of bread. Very tasty and nutritious meal.",
       "CRDescription:0": "Bake dough to make bread"
     },
-    "RottenBreadBlock:0": {
+    "rotten_bread:0": {
       "DisplayName": "Moldy Bread",
       "Description": "A moldy loaf of bread. Do not eat."
     },
-    "RawBirdBlock:0": {
+    "raw_bird:0": {
       "DisplayName": "Raw Bird",
       "Description": "A bird carcass. Can be consumed raw, but is much more nutritious when cooked in a furnace."
     },
-    "CookedBirdBlock:0": {
+    "cooked_bird:0": {
       "DisplayName": "Cooked Bird",
       "Description": "Cooked bird meat. Very tasty and nutritious meal.",
       "CRDescription:0": "Cook raw bird to increase its nutritional value and make it preserve better"
     },
-    "RottenBirdBlock:0": {
+    "rotten_bird:0": {
       "DisplayName": "Rotten Bird",
       "Description": "Rotten bird meat. Do not eat."
     },
-    "RawMeatBlock:0": {
+    "raw_meat:0": {
       "DisplayName": "Raw Meat",
       "Description": "A piece of raw meat. Can be consumed raw, but is much more nutritious when cooked in a furnace."
     },
-    "CookedMeatBlock:0": {
+    "cooked_meat:0": {
       "DisplayName": "Cooked Meat",
       "Description": "Cooked meat. A very tasty and nutritious meal.",
       "CRDescription:0": "Cook raw meat to increase its nutritional value and make it preserve better"
     },
-    "RottenMeatBlock:0": {
+    "rotten_meat:0": {
       "DisplayName": "Rotten Meat",
       "Description": "Rotten meat. Do not eat."
     },
-    "RawFishBlock:0": {
+    "raw_fish:0": {
       "DisplayName": "Raw Fish",
       "Description": "A fish carcass. Can be consumed raw, but is much more nutritious when cooked in a furnace."
     },
-    "CookedFishBlock:0": {
+    "cooked_fish:0": {
       "DisplayName": "Cooked Fish",
       "Description": "Cooked fish. A very tasty and nutritious meal.",
       "CRDescription:0": "Cook raw fish to increase its nutritional value and make it preserve better"
     },
-    "RottenFishBlock:0": {
+    "rotten_fish:0": {
       "DisplayName": "Rotten Fish",
       "Description": "Rotten fish. Do not eat."
     },
@@ -2521,7 +2521,7 @@
       "DisplayName": "Spoiled Milk",
       "Description": "A bucket full of spoiled milk, do not drink."
     },
-    "RottenEggBlock:0": {
+    "rotten_egg:0": {
       "DisplayName": "Rotten Egg",
       "Description": "Rotten egg. Do not eat."
     },
@@ -2661,27 +2661,27 @@
       "DisplayName": "Piston Head",
       "Description": ""
     },
-    "WireThroughPlanksBlock:0": {
+    "wire_through_planks:0": {
       "DisplayName": "Wire Through Planks",
       "Description": "A planks block with a wire running across a hole drilled through the middle. This block behaves exactly the same as planks, but can conduct electricity when both ends of the embedded wire are a connected to something. This block can be placed with ends pointing north/south, east/west or up/down. It is very useful when there is a need to run electricity through solid walls, or to insulate the wire from unwanted connections with other wires.",
       "CRDescription:0": "Drill a hole in the planks block and put an electric wire through it"
     },
-    "WireThroughStoneBlock:0": {
+    "wire_through_stone:0": {
       "DisplayName": "Wire Through Stone",
       "Description": "A granite block with a wire running across a hole drilled through the middle. This block behaves exactly the same as granite, but can conduct electricity when both ends of the embedded wire are a connected to something. This block can be placed with ends pointing north/south, east/west or up/down. It is very useful when there is a need to run electricity through solid walls, or to insulate the wire from unwanted connections with other wires.",
       "CRDescription:0": "Drill a hole in the stone block and put an electric wire through it"
     },
-    "WireThroughBricksBlock:0": {
+    "wire_through_bricks:0": {
       "DisplayName": "Wire Through Bricks",
       "Description": "A bricks block with a wire running across a hole drilled through the middle. This block behaves exactly the same as bricks, but can conduct electricity when both ends of the embedded wire are a connected to something. This block can be placed with ends pointing north/south, east/west or up/down. It is very useful when there is a need to run electricity through solid walls, or to insulate the wire from unwanted connections with other wires.",
       "CRDescription:0": "Drill a hole in the bricks block and put an electric wire through it"
     },
-    "WireThroughSemiconductorBlock:0": {
+    "wire_through_semiconductor:0": {
       "DisplayName": "Wire Through Semiconductor",
       "Description": "A semiconductor block with a wire running across a hole drilled through the middle. This block can conduct electricity when both ends of the embedded wire are a connected to something. It can be placed with ends pointing north/south, east/west or up/down. It is very useful when there is a need to run electricity through solid walls, or to insulate the wire from unwanted connections with other wires.",
       "CRDescription:0": "Drill a hole in semiconductor block and put an electric wire through it"
     },
-    "WireThroughCobblestoneBlock:0": {
+    "wire_through_cobblestone:0": {
       "DisplayName": "Wire Through Cobblestone",
       "Description": "A cobblestone block with a wire running across a hole drilled through the middle. This block can conduct electricity when both ends of the embedded wire are a connected to something. It can be placed with ends pointing north/south, east/west or up/down. It is very useful when there is a need to run electricity through solid walls, or to insulate the wire from unwanted connections with other wires.",
       "CRDescription:0": "Drill a hole in cobblestone block and put an electric wire through it"
@@ -3023,7 +3023,7 @@
       "Description": "Slabs are half-height blocks, which can be crafted from a variety of different materials. They can be used to cover floors at a cheaper cost than full size blocks. They can also be used to make long stairs, where each unit of length moves one up by a half unit of height. Slabs can also be affixed to the ceilings.",
       "CRDescription:0": "Make slabs for decoration purposes"
     },
-    "PoplarWoodBlock:0": {
+    "poplar_wood:0": {
       "DisplayName": "Poplar Wood",
       "Description": "Poplar wood grows in trunks of poplar trees, which grow in temperate areas. It can be crafted into planks, which are a versatile building and crafting material. It can also be used as a fuel in the furnace. To replant trees you need to obtain saplings from the leaves."
     },

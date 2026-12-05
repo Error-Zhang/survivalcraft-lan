@@ -33,7 +33,13 @@ namespace Game {
         BlockDropTable ReadTable(YamlNode definition, Block block) {
             YamlMappingNode fields = ReadMapping(definition, "Drops");
             if (!fields.Children.TryGetValue(new YamlScalarNode("Alternatives"), out YamlNode alternatives)) {
-                return new BlockDropTable([ReadOutcome(fields, block, allowChance: false)]);
+                BlockDropOutcome outcome = ReadOutcome(fields, block, allowChance: false);
+                // Preserve the random draw for ordinary drops that previously used scalar defaults.
+                if (outcome is { Experience: null, Debris: null }
+                    && (outcome.Items is [] or [{ Data: null, Quantity.Min: < 0, BlockIndex: not BuiltInBlocks.Air }])) {
+                    outcome = outcome with { Experience = 0f };
+                }
+                return new BlockDropTable([outcome]);
             }
             if (fields.Children.Count != 1 || alternatives is not YamlSequenceNode sequence || sequence.Children.Count < 2) {
                 throw new InvalidDataException("Drops.Alternatives requires at least two outcomes and occupies the whole drop table.");
@@ -89,7 +95,7 @@ namespace Game {
                     case "Count": count = ReadItemCount(value); break;
                     case "Data":
                         if (!int.TryParse(ReadScalar(value), NumberStyles.Integer, CultureInfo.InvariantCulture, out int parsed)
-                            || Terrain.ExtractData(Terrain.MakeBlockValue(0, 0, parsed)) != parsed) {
+                            || Terrain.ExtractData(Terrain.MakeBlockValue(BuiltInBlocks.Air, 0, parsed)) != parsed) {
                             throw new InvalidDataException($"Invalid drop data '{value}'.");
                         }
                         data = parsed;

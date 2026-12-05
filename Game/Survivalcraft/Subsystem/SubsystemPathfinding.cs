@@ -84,7 +84,7 @@ namespace Game {
                     && (!Request.IgnoreDoors || (!(block is DoorBlock) && !(block is TrapdoorBlock)))) {
                     float blockWalkingHeight = GetBlockWalkingHeight(block, cellValue);
                     if (blockWalkingHeight > 0.5f
-                        && (block.NoAutoJump || block.NoSmoothRise)) {
+                        && (block.Properties.Physics.NoAutoJump || block.Properties.Physics.NoSmoothRise)) {
                         return;
                     }
                     y = num3 + blockWalkingHeight;
@@ -158,7 +158,7 @@ namespace Game {
                         while (num8 <= num5) {
                             int cellValueFast = chunkAtCell.GetCellValueFast(num7);
                             int num9 = Terrain.ExtractContents(cellValueFast);
-                            if (num9 != 0) {
+                            if (num9 != BuiltInBlocks.Air) {
                                 Block block = BlocksManager.Blocks[num9];
                                 if (block.ShouldAvoid(cellValueFast)) {
                                     return true;

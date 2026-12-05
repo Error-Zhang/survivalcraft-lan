@@ -10,7 +10,7 @@ namespace Game {
 
         public SubsystemAudio m_subsystemAudio;
 
-        public override int[] HandledBlocks => [169, 219, 171, 172];
+        public override int[] HandledBlocks => [BuiltInBlocks.WoodenRake, BuiltInBlocks.CopperRake, BuiltInBlocks.IronRake, BuiltInBlocks.DiamondRake];
 
         public override bool OnUse(Ray3 ray, ComponentMiner componentMiner) {
             TerrainRaycastResult? terrainRaycastResult = componentMiner.Raycast<TerrainRaycastResult>(ray, RaycastMode.Interaction);
@@ -25,8 +25,8 @@ namespace Game {
                     int num = Terrain.ExtractContents(cellValue);
                     Block block = BlocksManager.Blocks[num];
                     switch (num) {
-                        case 2: {
-                                int value2 = Terrain.ReplaceContents(cellValue, 168);
+                        case int blockIndex when blockIndex == BuiltInBlocks.Dirt: {
+                                int value2 = Terrain.ReplaceContents(cellValue, BuiltInBlocks.Soil);
                                 m_subsystemTerrain.ChangeCell(
                                     terrainRaycastResult.Value.CellFace.X,
                                     terrainRaycastResult.Value.CellFace.Y,
@@ -54,8 +54,8 @@ namespace Game {
                                 raked = true;
                                 break;
                             }
-                        case 8: {
-                                int value = Terrain.ReplaceContents(cellValue, 2);
+                        case int blockIndex when blockIndex == BuiltInBlocks.Grass: {
+                                int value = Terrain.ReplaceContents(cellValue, BuiltInBlocks.Dirt);
                                 m_subsystemTerrain.ChangeCell(
                                     terrainRaycastResult.Value.CellFace.X,
                                     terrainRaycastResult.Value.CellFace.Y,

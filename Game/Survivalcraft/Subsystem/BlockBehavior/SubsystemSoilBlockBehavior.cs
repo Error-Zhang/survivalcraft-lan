@@ -12,7 +12,7 @@ namespace Game {
 
         public Dictionary<Point3, bool> m_toHydrate = [];
 
-        public override int[] HandledBlocks => [168];
+        public override int[] HandledBlocks => [BuiltInBlocks.Soil];
 
         public UpdateOrder UpdateOrder => UpdateOrder.Default;
 
@@ -43,7 +43,7 @@ namespace Game {
             int cellValue = SubsystemTerrain.Terrain.GetCellValue(x, y + 1, z);
             if (DegradesSoilIfOnTopOfIt(cellValue)) {
                 int cellValue2 = SubsystemTerrain.Terrain.GetCellValue(x, y, z);
-                SubsystemTerrain.ChangeCell(x, y, z, Terrain.ReplaceContents(cellValue2, 2));
+                SubsystemTerrain.ChangeCell(x, y, z, Terrain.ReplaceContents(cellValue2, BuiltInBlocks.Dirt));
             }
         }
 
@@ -55,9 +55,9 @@ namespace Game {
         public virtual void Update(float dt) {
             if (m_subsystemTime.PeriodicGameTimeEvent(2.5, 0.0)) {
                 foreach (Point3 key2 in m_toDegrade.Keys) {
-                    if (SubsystemTerrain.Terrain.GetCellContents(key2.X, key2.Y, key2.Z) == 168) {
+                    if (SubsystemTerrain.Terrain.GetCellContents(key2.X, key2.Y, key2.Z) == BuiltInBlocks.Soil) {
                         int cellValue = SubsystemTerrain.Terrain.GetCellValue(key2.X, key2.Y, key2.Z);
-                        SubsystemTerrain.ChangeCell(key2.X, key2.Y, key2.Z, Terrain.ReplaceContents(cellValue, 2));
+                        SubsystemTerrain.ChangeCell(key2.X, key2.Y, key2.Z, Terrain.ReplaceContents(cellValue, BuiltInBlocks.Dirt));
                     }
                 }
                 m_toDegrade.Clear();
@@ -67,7 +67,7 @@ namespace Game {
                     Point3 key = item.Key;
                     bool value = item.Value;
                     int cellValue2 = SubsystemTerrain.Terrain.GetCellValue(key.X, key.Y, key.Z);
-                    if (Terrain.ExtractContents(cellValue2) == 168) {
+                    if (Terrain.ExtractContents(cellValue2) == BuiltInBlocks.Soil) {
                         int data = SoilBlock.SetHydration(Terrain.ExtractData(cellValue2), value);
                         int value2 = Terrain.ReplaceData(cellValue2, data);
                         SubsystemTerrain.ChangeCell(key.X, key.Y, key.Z, value2);
@@ -119,14 +119,14 @@ namespace Game {
             int num = Terrain.ExtractContents(cellValueFast);
             int data = Terrain.ExtractData(cellValueFast);
             switch (num) {
-                case 18: return true;
-                case 168:
+                case int blockIndex when blockIndex == BuiltInBlocks.Water: return true;
+                case int blockIndex when blockIndex == BuiltInBlocks.Soil:
                     if (SoilBlock.GetHydration(data)) {
                         return DetermineHydration(x, y, z, steps);
                     }
                     break;
             }
-            if (num == 2) {
+            if (num == BuiltInBlocks.Dirt) {
                 return DetermineHydration(x, y, z, steps);
             }
             return false;

@@ -62,7 +62,7 @@ namespace Game {
                             while (num2 <= topHeightFast) {
                                 int cellValueFast = terrainChunk.GetCellValueFast(num);
                                 int num3 = Terrain.ExtractContents(cellValueFast);
-                                if (num3 != 0) {
+                                if (num3 != BuiltInBlocks.Air) {
                                     SubsystemPollableBlockBehavior[] array = m_pollableBehaviorsByContents[num3];
                                     for (int i = 0; i < array.Length; i++) {
                                         int x = terrainChunk.Origin.X + m_pollX;

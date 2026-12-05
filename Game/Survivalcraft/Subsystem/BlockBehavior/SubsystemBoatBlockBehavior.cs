@@ -15,11 +15,11 @@ namespace Game {
 
         public static string fName = "SubsystemBoatBlockBehavior";
 
-        public override int[] HandledBlocks => [178];
+        public override int[] HandledBlocks => [BuiltInBlocks.Boat];
 
         public override bool OnUse(Ray3 ray, ComponentMiner componentMiner) {
             _ = componentMiner.Inventory;
-            if (Terrain.ExtractContents(componentMiner.ActiveBlockValue) == 178) {
+            if (Terrain.ExtractContents(componentMiner.ActiveBlockValue) == BuiltInBlocks.Boat) {
                 TerrainRaycastResult? terrainRaycastResult = componentMiner.Raycast<TerrainRaycastResult>(ray, RaycastMode.Digging);
                 if (terrainRaycastResult.HasValue) {
                     Vector3 position = terrainRaycastResult.Value.HitPoint();

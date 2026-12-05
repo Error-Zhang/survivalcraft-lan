@@ -21,14 +21,14 @@ namespace Survivalcraft.Multiplayer {
                 AirBlock => Color.Black,
                 WaterBlock => new Color(39, 89, 116),
                 MagmaBlock => new Color(200, 86, 32),
-                IceBlock => new Color(133, 185, 201),
+                { ResourceId: "ice" } => new Color(133, 185, 201),
                 SnowBlock => new Color(210, 222, 218),
                 SandBlock => new Color(174, 156, 101),
                 LeavesBlock => new Color(47, 88, 58),
                 GrassBlock => new Color(106, 124, 72),
                 WoodBlock => new Color(102, 76, 53),
                 DirtBlock or SoilBlock => new Color(137, 108, 69),
-                GravelBlock => new Color(133, 132, 121),
+                { ResourceId: "gravel" } => new Color(133, 132, 121),
                 _ => new Color(125, 129, 118)
             };
             int northHeight = localZ > 0 ? chunk.GetTopHeightFast(localX, localZ - 1) : terrain.GetTopHeight(x, z - 1);

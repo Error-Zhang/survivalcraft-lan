@@ -60,7 +60,7 @@ namespace Game {
                 }
                 m_subsystemMovingBlocks.RemoveMovingBlockSet(movingBlockSet);
                 if (movingBlockSet.Blocks.Count > 0) {
-                    m_subsystemSoundMaterials.PlayImpactSound(movingBlockSet.Blocks[0].Value, movingBlockSet.Position, 1f);
+                    m_subsystemSoundMaterials.PlayImpactSound(movingBlockSet.Blocks[BuiltInBlocks.Air].Value, movingBlockSet.Position, 1f);
                 }
             }
         }

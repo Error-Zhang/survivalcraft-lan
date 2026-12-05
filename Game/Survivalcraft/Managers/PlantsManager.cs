@@ -8,16 +8,17 @@ namespace Game {
 
         public static int[] m_treeLeavesByType;
 
-        static PlantsManager() {
+        internal static void Initialize() {
             m_treeBrushesByType = new List<TerrainBrush>[EnumUtils.GetEnumValues<TreeType>().Max() + 1];
-            m_treeTrunksByType = [9, 10, 11, 11, 255, 262];
+            m_treeTrunksByType = [BuiltInBlocks.OakWood, BuiltInBlocks.BirchWood, BuiltInBlocks.SpruceWood, BuiltInBlocks.SpruceWood,
+                BuiltInBlocks.MimosaWood, BuiltInBlocks.PoplarWood];
             m_treeLeavesByType = [
-                Terrain.MakeBlockValue(12, 0, DeciduousLeavesBlock.SetSeason(0, Season.Spring)),
-                Terrain.MakeBlockValue(13, 0, DeciduousLeavesBlock.SetSeason(0, Season.Spring)),
-                14,
-                225,
-                Terrain.MakeBlockValue(256, 0, DeciduousLeavesBlock.SetSeason(0, Season.Spring)),
-                Terrain.MakeBlockValue(263, 0, DeciduousLeavesBlock.SetSeason(0, Season.Spring))
+                Terrain.MakeBlockValue(BuiltInBlocks.OakLeaves, 0, DeciduousLeavesBlock.SetSeason(0, Season.Spring)),
+                Terrain.MakeBlockValue(BuiltInBlocks.BirchLeaves, 0, DeciduousLeavesBlock.SetSeason(0, Season.Spring)),
+                BuiltInBlocks.SpruceLeaves,
+                BuiltInBlocks.TallSpruceLeaves,
+                Terrain.MakeBlockValue(BuiltInBlocks.MimosaLeaves, 0, DeciduousLeavesBlock.SetSeason(0, Season.Spring)),
+                Terrain.MakeBlockValue(BuiltInBlocks.PoplarLeaves, 0, DeciduousLeavesBlock.SetSeason(0, Season.Spring))
             ];
             Random random = new(33);
             m_treeBrushesByType[0] = [];
@@ -281,47 +282,46 @@ namespace Game {
 
         public static int GenerateRandomPlantValue(Random random, int groundValue, int temperature, int humidity, int y) {
             switch (Terrain.ExtractContents(groundValue)) {
-                case 2:
-                case 8:
+                case int blockIndex when blockIndex == BuiltInBlocks.Dirt || blockIndex == BuiltInBlocks.Grass:
                     if (humidity >= 6) {
                         if (!(random.Float(0f, 1f) < humidity / 60f)) {
                             break;
                         }
-                        int result = Terrain.MakeBlockValue(19, 0, TallGrassBlock.SetIsSmall(0, false));
+                        int result = Terrain.MakeBlockValue(BuiltInBlocks.TallGrass, 0, TallGrassBlock.SetIsSmall(0, false));
                         if (!SubsystemWeather.IsPlaceFrozen(temperature, y)) {
                             float num = random.Float(0f, 1f);
                             if (num < 0.04f) {
-                                result = Terrain.MakeBlockValue(20);
+                                result = Terrain.MakeBlockValue(BuiltInBlocks.RedFlower);
                             }
                             else if (num < 0.07f) {
-                                result = Terrain.MakeBlockValue(24);
+                                result = Terrain.MakeBlockValue(BuiltInBlocks.PurpleFlower);
                             }
                             else if (num < 0.09f) {
-                                result = Terrain.MakeBlockValue(25);
+                                result = Terrain.MakeBlockValue(BuiltInBlocks.WhiteFlower);
                             }
                             else if (num < 0.17f) {
-                                result = Terrain.MakeBlockValue(174, 0, RyeBlock.SetIsWild(RyeBlock.SetSize(0, 7), true));
+                                result = Terrain.MakeBlockValue(BuiltInBlocks.Rye, 0, RyeBlock.SetIsWild(RyeBlock.SetSize(0, 7), true));
                             }
                             else if (num < 0.19f) {
-                                result = Terrain.MakeBlockValue(204, 0, CottonBlock.SetIsWild(CottonBlock.SetSize(0, 2), true));
+                                result = Terrain.MakeBlockValue(BuiltInBlocks.Cotton, 0, CottonBlock.SetIsWild(CottonBlock.SetSize(0, 2), true));
                             }
                         }
                         return result;
                     }
                     if (random.Float(0f, 1f) < 0.025f) {
                         if (random.Float(0f, 1f) < 0.2f) {
-                            return Terrain.MakeBlockValue(99, 0, 0);
+                            return Terrain.MakeBlockValue(BuiltInBlocks.LargeDryBush, 0, 0);
                         }
-                        return Terrain.MakeBlockValue(28, 0, 0);
+                        return Terrain.MakeBlockValue(BuiltInBlocks.DryBush, 0, 0);
                     }
                     break;
-                case 7:
+                case int blockIndex when blockIndex == BuiltInBlocks.Sand:
                     if (humidity < 8
                         && random.Float(0f, 1f) < 0.01f) {
                         if (random.Float(0f, 1f) < 0.05f) {
-                            return Terrain.MakeBlockValue(99, 0, 0);
+                            return Terrain.MakeBlockValue(BuiltInBlocks.LargeDryBush, 0, 0);
                         }
-                        return Terrain.MakeBlockValue(28, 0, 0);
+                        return Terrain.MakeBlockValue(BuiltInBlocks.DryBush, 0, 0);
                     }
                     break;
             }

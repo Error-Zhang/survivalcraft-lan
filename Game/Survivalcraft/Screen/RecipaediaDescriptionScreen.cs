@@ -134,8 +134,9 @@ namespace Game {
             if (flag && block.GetDurability(value) > 0) {
                 dictionary.Add("Durability", block.GetDurability(value).ToString());
             }
-            if (block.DefaultExperienceCount > 0f) {
-                dictionary.Add("Experience Orbs", block.DefaultExperienceCount.ToString(CultureInfo.InvariantCulture));
+            double expectedExperience = block.GetExpectedDropExperience(value);
+            if (expectedExperience > 0d) {
+                dictionary.Add("Experience Orbs", expectedExperience.ToString("G7", CultureInfo.InvariantCulture));
             }
             if (block.CanWear(value)) {
                 ClothingData clothingData = block.GetClothingData(value);

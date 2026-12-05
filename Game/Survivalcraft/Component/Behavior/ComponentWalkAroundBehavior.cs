@@ -108,7 +108,7 @@ namespace Game {
                     Terrain.ToCell(destination.Y) - 1,
                     Terrain.ToCell(destination.Z)
                 )
-                == 18) {
+                == BuiltInBlocks.Water) {
                 num -= 5f;
             }
             return num;

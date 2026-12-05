@@ -103,10 +103,10 @@ namespace Game {
                         delegate (int value, float _) {
                             Block block = BlocksManager.Blocks[Terrain.ExtractContents(value)];
                             return block.IsCollidable_(value)
-                                && block.BlockIndex != 15
-                                && block.BlockIndex != 60
-                                && block.BlockIndex != 44
-                                && block.BlockIndex != 18;
+                                && block.BlockIndex != BuiltInBlocks.Glass
+                                && block.BlockIndex != BuiltInBlocks.Window
+                                && block.BlockIndex != BuiltInBlocks.FramedGlass
+                                && block.BlockIndex != BuiltInBlocks.Water;
                         }
                     )
                     .HasValue) {

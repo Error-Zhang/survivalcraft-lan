@@ -1,7 +1,10 @@
 # 煤矿
 coal_ore:
 
+  Kind: Cube
+
   Catalog:
+    Order: 20
     DefaultDisplayName: ''
     DefaultCreativeData: 0
 
@@ -105,6 +108,11 @@ coal_ore:
 # 铜矿
 copper_ore:
 
+  Kind: Cube
+
+  Catalog:
+    Order: 21
+
   Appearance:
     Texture: copper_ore_tile
     FirstPersonScale: 0.4
@@ -147,6 +155,11 @@ copper_ore:
 
 # 铁矿
 iron_ore:
+
+  Kind: Cube
+
+  Catalog:
+    Order: 22
 
   Appearance:
     Texture: iron_ore_tile
@@ -191,6 +204,11 @@ iron_ore:
 # 硫磺矿
 sulphur_ore:
 
+  Kind: Cube
+
+  Catalog:
+    Order: 23
+
   Appearance:
     Texture: sulphur_ore_tile
     FirstPersonScale: 0.4
@@ -233,6 +251,11 @@ sulphur_ore:
 
 # 钻石矿
 diamond_ore:
+
+  Kind: Cube
+
+  Catalog:
+    Order: 24
 
   Appearance:
     Texture: diamond_ore_tile
@@ -277,6 +300,11 @@ diamond_ore:
 # 锗矿
 germanium_ore:
 
+  Kind: Cube
+
+  Catalog:
+    Order: 25
+
   Appearance:
     Texture: germanium_ore_tile
     FirstPersonScale: 0.4
@@ -320,6 +348,11 @@ germanium_ore:
 # 硝石矿
 saltpeter_ore:
 
+  Kind: Cube
+
+  Catalog:
+    Order: 26
+
   Appearance:
     Texture: saltpeter_ore_tile
     FirstPersonScale: 0.4
@@ -362,6 +395,11 @@ saltpeter_ore:
 
 # 煤块
 coal:
+
+  Kind: Cube
+
+  Catalog:
+    Order: 27
 
   Appearance:
     Texture: coal_tile
@@ -422,6 +460,14 @@ coal:
 # 煤炭
 coal_chunk:
 
+  Kind: Chunk
+  Parameters:
+    RotationX: 1
+    RotationZ: 2
+
+  Catalog:
+    Order: 28
+
   Appearance:
     PartTextures:
       Body: coal_tile
@@ -480,6 +526,14 @@ coal_chunk:
 # 孔雀石
 malachite_chunk:
 
+  Kind: Chunk
+  Parameters:
+    RotationX: 2
+    RotationZ: 3
+
+  Catalog:
+    Order: 29
+
   Appearance:
     PartTextures:
       Body: malachite_tile
@@ -528,6 +582,15 @@ malachite_chunk:
 # 铁矿石
 iron_ore_chunk:
 
+  Kind: Chunk
+  Parameters:
+    RotationX: 0
+    RotationZ: 2
+    Tint: [136, 74, 36]
+
+  Catalog:
+    Order: 30
+
   Appearance:
     PartTextures:
       Body: iron_ladder_tile
@@ -568,6 +631,14 @@ iron_ore_chunk:
 
 # 硝石
 saltpeter_chunk:
+
+  Kind: Chunk
+  Parameters:
+    RotationX: 1
+    RotationZ: 0
+
+  Catalog:
+    Order: 31
 
   Appearance:
     PartTextures:
@@ -614,6 +685,16 @@ saltpeter_chunk:
 # 硫磺
 sulphur_chunk:
 
+  Kind: Chunk
+  Parameters:
+    RotationX: 2
+    RotationZ: 1
+    Tint: [255, 255, 140]
+    Smooth: true
+
+  Catalog:
+    Order: 32
+
   Appearance:
     PartTextures:
       Body: slot_113_tile
@@ -659,6 +740,15 @@ sulphur_chunk:
 # 锗矿石
 germanium_ore_chunk:
 
+  Kind: Chunk
+  Parameters:
+    RotationX: -1
+    RotationZ: 1
+    Tint: [204, 181, 162]
+
+  Catalog:
+    Order: 33
+
   Appearance:
     PartTextures:
       Body: slot_113_tile
@@ -699,6 +789,14 @@ germanium_ore_chunk:
 
 # 锗晶
 germanium_chunk:
+
+  Kind: Chunk
+  Parameters:
+    RotationX: 3
+    RotationZ: 2
+
+  Catalog:
+    Order: 34
 
   Appearance:
     PartTextures:
@@ -747,6 +845,9 @@ germanium_chunk:
 
 # 钻石
 diamond_chunk:
+
+  Catalog:
+    Order: 35
 
   Appearance:
     Texture: diamond_chunk_tile

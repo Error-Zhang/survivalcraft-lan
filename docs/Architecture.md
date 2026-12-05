@@ -80,7 +80,7 @@ graph TB
 │       └── NewWorldNames.txt # 新世界名称列表
 │
 ├── Animation/               # 3D 模型动画帮助类和内置驱动
-├── Block/                   # 全部方块定义
+├── Block/                   # 方块基类、共享形状和按用途归类的实现
 ├── Component/               # 实体组件实现
 ├── ContentProvider/         # 内容提供器
 ├── Dialog/                  # 对话框
@@ -160,7 +160,7 @@ sequenceDiagram
 
 ### 数据驱动设计
 
-内置实体、组件、子系统和项目模板由 YAML 加载。模板之间使用稳定 ID 引用。方块、组件和子系统的 C# 类通过特性绑定相应 ID。启动时校验引用与绑定，再构造运行时数据库。世界存档和联机项目数据通过名称引用模板。[模板规则](../Game/Survivalcraft/Content/Config/README.md#模板规则)
+内置实体、组件、子系统和项目模板由 YAML 加载。模板之间使用稳定 ID 引用。常规方块由 YAML 选择共享实现，专用方块、组件和子系统的 C# 类通过特性绑定相应 ID。启动时校验引用与绑定，再构造运行时数据库。世界存档和联机项目数据通过名称引用模板。[模板规则](../Game/Survivalcraft/Content/Config/README.md#模板规则)
 
 **加载流程**：
 1. `Project` 根据存档中的 `Project.xml` 和 `DatabaseManager.GameDatabase` 进行实例化
@@ -271,7 +271,7 @@ sequenceDiagram
 
 | 数据 | 来源 |
 | --- | --- |
-| 方块及其配方 | `Blocks/*.yml`，分类和顺序见同目录的 `000-Display.yml` |
+| 方块及其配方 | `Blocks/*.yml`，条目归类和排序可在 Catalog 配置，分类顺序见 `000-Display.yml` |
 | 衣物 | `Clothes/*.yml` |
 | 实体和项目模板 | `Entities/`、`Components/`、`Subsystems/`、`Worlds/030-Projects.yml` 中的 YAML |
 | 语言字符串 | `Lang/*.json`，模组可追加字符串或覆盖同路径字符串 |

@@ -9,7 +9,7 @@ namespace Game {
 
         public SubsystemCreatureSpawn m_subsystemCreatureSpawn;
 
-        public EggBlock m_eggBlock = (EggBlock)BlocksManager.Blocks[118];
+        public EggBlock m_eggBlock = (EggBlock)BlocksManager.Blocks[BuiltInBlocks.Egg];
 
         public Random m_random = new();
 

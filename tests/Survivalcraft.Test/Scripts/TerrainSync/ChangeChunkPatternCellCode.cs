@@ -4,7 +4,7 @@ int chunkZ = __CHUNK_Z__;
 int sampleY = __SAMPLE_Y__;
 int x = (chunkX << Game.TerrainChunk.SizeBits) + 6;
 int z = (chunkZ << Game.TerrainChunk.SizeBits) + 2;
-int value = Game.Terrain.MakeBlockValue(Game.GlassBlock.Index, 0, 9);
+int value = Game.Terrain.MakeBlockValue(Game.BuiltInBlocks.Glass, 0, 9);
 
 terrain.ChangeCell(x, sampleY, z, value);
 

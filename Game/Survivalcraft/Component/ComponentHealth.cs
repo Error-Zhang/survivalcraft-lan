@@ -19,7 +19,7 @@ namespace Game {
 
         //public Block ExperienceOrbBlock;
 
-        public int ExperienceOrbBlockIndex = 8;
+        public int ExperienceOrbBlockIndex = -1;
         public float m_lastHealth;
         public bool m_wasStanding;
         public float m_redScreenFactor;

@@ -80,7 +80,7 @@ namespace Game {
             string digInBlockName = valuesDictionary.GetValue<string>("DigInBlockName");
             m_digInBlockIndex = !string.IsNullOrEmpty(digInBlockName)
                 ? BlocksManager.Blocks.First(b => b.GetType().Name == digInBlockName).BlockIndex
-                : 0;
+                : BuiltInBlocks.Air;
             m_maxDigInDepth = valuesDictionary.GetValue<float>("MaxDigInDepth");
             m_componentCreature.ComponentBody.CollidedWithBody += delegate (ComponentBody b) { m_collidedWithBody = b; };
             m_stateMachine.AddState(
@@ -89,7 +89,7 @@ namespace Game {
                 delegate {
                     if (m_random.Float(0f, 1f) < 0.5f * m_subsystemTime.GameTimeDelta
                         && m_subsystemTime.GameTime > m_digOutTime + 15.0
-                        && m_digInBlockIndex != 0) {
+                        && m_digInBlockIndex != BuiltInBlocks.Air) {
                         int x = Terrain.ToCell(m_componentCreature.ComponentBody.Position.X);
                         int y = Terrain.ToCell(m_componentCreature.ComponentBody.Position.Y - 0.9f);
                         int z = Terrain.ToCell(m_componentCreature.ComponentBody.Position.Z);

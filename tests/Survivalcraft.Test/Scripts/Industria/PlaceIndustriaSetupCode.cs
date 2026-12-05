@@ -1,6 +1,6 @@
 var terrain = Game.GameManager.Project.FindSubsystem<Game.SubsystemTerrain>();
 var origin = new Engine.Point3(@@0@@, @@1@@, @@2@@);
-int support = Game.Terrain.MakeBlockValue(Game.GraniteBlock.Index, 0, 0);
+int support = Game.Terrain.MakeBlockValue(Game.BuiltInBlocks.Granite, 0, 0);
 int generator = SCIENEW.DevicesBlockManager.GetDeviceValueByType<SCIENEW.CreativeGeneratorDevice>();
 int wire = SCIENEW.DevicesBlockManager.GetDeviceValueByType<SCIENEW.CopperWireDevice>();
 int furnace = SCIENEW.DevicesBlockManager.GetDeviceValueByType<SCIENEW.ElectricFurnaceDevice>();

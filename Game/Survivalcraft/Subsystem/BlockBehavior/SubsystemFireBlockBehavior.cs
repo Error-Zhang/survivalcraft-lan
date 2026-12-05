@@ -58,13 +58,13 @@ namespace Game {
 
         public UpdateOrder UpdateOrder => UpdateOrder.Default;
 
-        public override int[] HandledBlocks => [104];
+        public override int[] HandledBlocks => [BuiltInBlocks.Fire];
 
         public bool IsCellOnFire(int x, int y, int z) {
             for (int i = 0; i < 4; i++) {
                 Point3 point = CellFace.FaceToPoint3(i);
                 int cellValue = SubsystemTerrain.Terrain.GetCellValue(x + point.X, y + point.Y, z + point.Z);
-                if (Terrain.ExtractContents(cellValue) == 104) {
+                if (Terrain.ExtractContents(cellValue) == BuiltInBlocks.Fire) {
                     int num = Terrain.ExtractData(cellValue);
                     int num2 = CellFace.OppositeFace(i);
                     if ((num & (1 << num2)) != 0) {
@@ -73,7 +73,7 @@ namespace Game {
                 }
             }
             int cellValue2 = SubsystemTerrain.Terrain.GetCellValue(x, y + 1, z);
-            if (Terrain.ExtractContents(cellValue2) == 104
+            if (Terrain.ExtractContents(cellValue2) == BuiltInBlocks.Fire
                 && Terrain.ExtractData(cellValue2) == 0) {
                 return true;
             }
@@ -91,13 +91,13 @@ namespace Game {
                 Point3 point = CellFace.FaceToPoint3(i);
                 int cellValue2 = SubsystemTerrain.Terrain.GetCellValue(x + point.X, y + point.Y, z + point.Z);
                 int num2 = Terrain.ExtractContents(cellValue2);
-                if (num2 == 0
-                    || num2 == 104
-                    || num2 == 61) {
-                    int num3 = num2 == 104 ? Terrain.ExtractData(cellValue2) : 0;
+                if (num2 == BuiltInBlocks.Air
+                    || num2 == BuiltInBlocks.Fire
+                    || num2 == BuiltInBlocks.Snow) {
+                    int num3 = num2 == BuiltInBlocks.Fire ? Terrain.ExtractData(cellValue2) : 0;
                     int num4 = CellFace.OppositeFace(i);
                     num3 |= (1 << num4) & 0xF;
-                    cellValue = Terrain.ReplaceData(Terrain.ReplaceContents(104), num3);
+                    cellValue = Terrain.ReplaceData(Terrain.ReplaceContents(BuiltInBlocks.Fire), num3);
                     AddFire(x + point.X, y + point.Y, z + point.Z, fireExpandability);
                     SubsystemTerrain.ChangeCell(x + point.X, y + point.Y, z + point.Z, cellValue);
                     result = true;
@@ -211,7 +211,7 @@ namespace Game {
                 foreach (KeyValuePair<Point3, float> item in m_toBurnAway.OrderBy(item => item.Key.X).ThenBy(item => item.Key.Y).ThenBy(item => item.Key.Z)) {
                     Point3 key = item.Key;
                     float value2 = item.Value;
-                    SubsystemTerrain.ChangeCell(key.X, key.Y, key.Z, Terrain.ReplaceContents(0));
+                    SubsystemTerrain.ChangeCell(key.X, key.Y, key.Z, Terrain.ReplaceContents(BuiltInBlocks.Air));
                     if (value2 > 0.25f) {
                         for (int i = 0; i < 5; i++) {
                             Point3 point = CellFace.FaceToPoint3(i);
@@ -302,10 +302,10 @@ namespace Game {
                     InitializeFireDataTime(value, 5);
                 }
             }
-            int contents = 104;
+            int contents = BuiltInBlocks.Fire;
             if (num == 0
                 && BlocksManager.Blocks[Terrain.ExtractContents(cellValue_ny)].GetFireDuration(cellValue_ny) == 0f) {
-                contents = 0;
+                contents = BuiltInBlocks.Air;
             }
             int value2 = Terrain.ReplaceData(Terrain.ReplaceContents(contents), num);
             SubsystemTerrain.ChangeCell(x, y, z, value2);

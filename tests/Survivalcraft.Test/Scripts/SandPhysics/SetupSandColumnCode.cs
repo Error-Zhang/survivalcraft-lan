@@ -14,8 +14,8 @@ var center = new Engine.Vector2(originX + 0.5f, originZ + 0.5f);
 terrain.TerrainUpdater.SetUpdateLocation(9001, center, 0f, 24f);
 terrain.TerrainUpdater.UpdateFullySynchronously();
 
-int graniteValue = Game.Terrain.MakeBlockValue(Game.GraniteBlock.Index, 0, 0);
-int sandValue = Game.Terrain.MakeBlockValue(Game.SandBlock.Index, 0, 0);
+int graniteValue = Game.Terrain.MakeBlockValue(Game.BuiltInBlocks.Granite, 0, 0);
+int sandValue = Game.Terrain.MakeBlockValue(Game.BuiltInBlocks.Sand, 0, 0);
 
 // Base floor below support
 terrain.ChangeCell(originX, sampleY - 2, originZ, graniteValue);

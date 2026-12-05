@@ -44,7 +44,7 @@ namespace Game {
             m_instructionsLabel.Text = !BowBlock.GetArrowType(Terrain.ExtractData(slotValue)).HasValue
                 ? LanguageControl.Get(fName, 0)
                 : LanguageControl.Get(fName, 1);
-            if (num != 191
+            if (num != BuiltInBlocks.Bow
                 || slotCount == 0) {
                 ParentWidget.Children.Remove(this);
             }

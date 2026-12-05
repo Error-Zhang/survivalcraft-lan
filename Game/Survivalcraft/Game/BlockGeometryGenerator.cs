@@ -390,7 +390,7 @@ namespace Game {
             TerrainChunk chunkAtCell5 = Terrain.GetChunkAtCell(x - 1, z);
             int cellValueFast = chunkAtCell2.GetCellValueFast(x & 0xF, y, (z + 1) & 0xF);
             int textureSlotCount = subsetsByFace[0].UsesBlockAtlas ? 0 : block.GetTextureSlotCount(value);
-            if ((block.GenerateFacesForSameNeighbors || Terrain.ExtractContents(cellValueFast) != blockIndex)
+            if ((block.Properties.Appearance.GenerateFacesForSameNeighbors || Terrain.ExtractContents(cellValueFast) != blockIndex)
                 && block.ShouldGenerateFace(
                     SubsystemTerrain,
                     0,
@@ -459,7 +459,7 @@ namespace Game {
                 indices.Array[count2 + 5] = count + 3; //D
             }
             cellValueFast = chunkAtCell3.GetCellValueFast((x + 1) & 0xF, y, z & 0xF);
-            if ((block.GenerateFacesForSameNeighbors || Terrain.ExtractContents(cellValueFast) != blockIndex)
+            if ((block.Properties.Appearance.GenerateFacesForSameNeighbors || Terrain.ExtractContents(cellValueFast) != blockIndex)
                 && block.ShouldGenerateFace(
                     SubsystemTerrain,
                     1,
@@ -528,7 +528,7 @@ namespace Game {
                 indices2.Array[count4 + 5] = count3 + 3;
             }
             cellValueFast = chunkAtCell4.GetCellValueFast(x & 0xF, y, (z - 1) & 0xF);
-            if ((block.GenerateFacesForSameNeighbors || Terrain.ExtractContents(cellValueFast) != blockIndex)
+            if ((block.Properties.Appearance.GenerateFacesForSameNeighbors || Terrain.ExtractContents(cellValueFast) != blockIndex)
                 && block.ShouldGenerateFace(
                     SubsystemTerrain,
                     2,
@@ -597,7 +597,7 @@ namespace Game {
                 indices3.Array[count6 + 5] = count5;
             }
             cellValueFast = chunkAtCell5.GetCellValueFast((x - 1) & 0xF, y, z & 0xF);
-            if ((block.GenerateFacesForSameNeighbors || Terrain.ExtractContents(cellValueFast) != blockIndex)
+            if ((block.Properties.Appearance.GenerateFacesForSameNeighbors || Terrain.ExtractContents(cellValueFast) != blockIndex)
                 && block.ShouldGenerateFace(
                     SubsystemTerrain,
                     3,
@@ -666,7 +666,7 @@ namespace Game {
                 indices4.Array[count8 + 5] = count7;
             }
             cellValueFast = chunkAtCell.GetCellValueFast(x & 0xF, y + 1, z & 0xF);
-            if ((block.GenerateFacesForSameNeighbors || Terrain.ExtractContents(cellValueFast) != blockIndex)
+            if ((block.Properties.Appearance.GenerateFacesForSameNeighbors || Terrain.ExtractContents(cellValueFast) != blockIndex)
                 && block.ShouldGenerateFace(
                     SubsystemTerrain,
                     4,
@@ -735,7 +735,7 @@ namespace Game {
                 indices5.Array[count10 + 5] = count9;
             }
             cellValueFast = chunkAtCell.GetCellValueFast(x & 0xF, y - 1, z & 0xF);
-            if ((block.GenerateFacesForSameNeighbors || Terrain.ExtractContents(cellValueFast) != blockIndex)
+            if ((block.Properties.Appearance.GenerateFacesForSameNeighbors || Terrain.ExtractContents(cellValueFast) != blockIndex)
                 && block.ShouldGenerateFace(
                     SubsystemTerrain,
                     5,
@@ -829,7 +829,7 @@ namespace Game {
             TerrainChunk chunkAtCell5 = Terrain.GetChunkAtCell(x - 1, z);
             int cellValueFast = chunkAtCell2.GetCellValueFast(x & 0xF, y, (z + 1) & 0xF);
             int textureSlotCount = subsetsByFace[0].UsesBlockAtlas ? 0 : block.GetTextureSlotCount(value);
-            if ((block.GenerateFacesForSameNeighbors || Terrain.ExtractContents(cellValueFast) != blockIndex)
+            if ((block.Properties.Appearance.GenerateFacesForSameNeighbors || Terrain.ExtractContents(cellValueFast) != blockIndex)
                 && block.ShouldGenerateFace(
                     SubsystemTerrain,
                     0,
@@ -898,7 +898,7 @@ namespace Game {
                 indices.Array[count2 + 5] = count + 3;
             }
             cellValueFast = chunkAtCell3.GetCellValueFast((x + 1) & 0xF, y, z & 0xF);
-            if ((block.GenerateFacesForSameNeighbors || Terrain.ExtractContents(cellValueFast) != blockIndex)
+            if ((block.Properties.Appearance.GenerateFacesForSameNeighbors || Terrain.ExtractContents(cellValueFast) != blockIndex)
                 && block.ShouldGenerateFace(
                     SubsystemTerrain,
                     1,
@@ -967,7 +967,7 @@ namespace Game {
                 indices2.Array[count4 + 5] = count3 + 3;
             }
             cellValueFast = chunkAtCell4.GetCellValueFast(x & 0xF, y, (z - 1) & 0xF);
-            if ((block.GenerateFacesForSameNeighbors || Terrain.ExtractContents(cellValueFast) != blockIndex)
+            if ((block.Properties.Appearance.GenerateFacesForSameNeighbors || Terrain.ExtractContents(cellValueFast) != blockIndex)
                 && block.ShouldGenerateFace(
                     SubsystemTerrain,
                     2,
@@ -1036,7 +1036,7 @@ namespace Game {
                 indices3.Array[count6 + 5] = count5;
             }
             cellValueFast = chunkAtCell5.GetCellValueFast((x - 1) & 0xF, y, z & 0xF);
-            if ((block.GenerateFacesForSameNeighbors || Terrain.ExtractContents(cellValueFast) != blockIndex)
+            if ((block.Properties.Appearance.GenerateFacesForSameNeighbors || Terrain.ExtractContents(cellValueFast) != blockIndex)
                 && block.ShouldGenerateFace(
                     SubsystemTerrain,
                     3,
@@ -1105,7 +1105,7 @@ namespace Game {
                 indices4.Array[count8 + 5] = count7;
             }
             cellValueFast = chunkAtCell.GetCellValueFast(x & 0xF, y + 1, z & 0xF);
-            if (((block.GenerateFacesForSameNeighbors || Terrain.ExtractContents(cellValueFast) != blockIndex)
+            if (((block.Properties.Appearance.GenerateFacesForSameNeighbors || Terrain.ExtractContents(cellValueFast) != blockIndex)
                     && block.ShouldGenerateFace(
                         SubsystemTerrain,
                         4,
@@ -1178,7 +1178,7 @@ namespace Game {
                 indices5.Array[count10 + 5] = count9;
             }
             cellValueFast = chunkAtCell.GetCellValueFast(x & 0xF, y - 1, z & 0xF);
-            if ((block.GenerateFacesForSameNeighbors || Terrain.ExtractContents(cellValueFast) != blockIndex)
+            if ((block.Properties.Appearance.GenerateFacesForSameNeighbors || Terrain.ExtractContents(cellValueFast) != blockIndex)
                 && block.ShouldGenerateFace(
                     SubsystemTerrain,
                     5,
@@ -1266,7 +1266,7 @@ namespace Game {
             TerrainChunk chunkAtCell5 = Terrain.GetChunkAtCell(x - 1, z);
             int cellValueFast = chunkAtCell2.GetCellValueFast(x & 0xF, y, (z + 1) & 0xF);
             int textureSlotCount = subsetsByFace[0].UsesBlockAtlas ? 0 : block.GetTextureSlotCount(value);
-            if ((block.GenerateFacesForSameNeighbors || Terrain.ExtractContents(cellValueFast) != blockIndex)
+            if ((block.Properties.Appearance.GenerateFacesForSameNeighbors || Terrain.ExtractContents(cellValueFast) != blockIndex)
                 && block.ShouldGenerateFace(
                     SubsystemTerrain,
                     0,
@@ -1335,7 +1335,7 @@ namespace Game {
                 indices.Array[count2 + 5] = count + 3;
             }
             cellValueFast = chunkAtCell3.GetCellValueFast((x + 1) & 0xF, y, z & 0xF);
-            if ((block.GenerateFacesForSameNeighbors || Terrain.ExtractContents(cellValueFast) != blockIndex)
+            if ((block.Properties.Appearance.GenerateFacesForSameNeighbors || Terrain.ExtractContents(cellValueFast) != blockIndex)
                 && block.ShouldGenerateFace(
                     SubsystemTerrain,
                     1,
@@ -1404,7 +1404,7 @@ namespace Game {
                 indices2.Array[count4 + 5] = count3 + 3;
             }
             cellValueFast = chunkAtCell4.GetCellValueFast(x & 0xF, y, (z - 1) & 0xF);
-            if ((block.GenerateFacesForSameNeighbors || Terrain.ExtractContents(cellValueFast) != blockIndex)
+            if ((block.Properties.Appearance.GenerateFacesForSameNeighbors || Terrain.ExtractContents(cellValueFast) != blockIndex)
                 && block.ShouldGenerateFace(
                     SubsystemTerrain,
                     2,
@@ -1473,7 +1473,7 @@ namespace Game {
                 indices3.Array[count6 + 5] = count5;
             }
             cellValueFast = chunkAtCell5.GetCellValueFast((x - 1) & 0xF, y, z & 0xF);
-            if ((block.GenerateFacesForSameNeighbors || Terrain.ExtractContents(cellValueFast) != blockIndex)
+            if ((block.Properties.Appearance.GenerateFacesForSameNeighbors || Terrain.ExtractContents(cellValueFast) != blockIndex)
                 && block.ShouldGenerateFace(
                     SubsystemTerrain,
                     3,
@@ -1542,7 +1542,7 @@ namespace Game {
                 indices4.Array[count8 + 5] = count7;
             }
             cellValueFast = chunkAtCell.GetCellValueFast(x & 0xF, y + 1, z & 0xF);
-            if ((block.GenerateFacesForSameNeighbors || Terrain.ExtractContents(cellValueFast) != blockIndex)
+            if ((block.Properties.Appearance.GenerateFacesForSameNeighbors || Terrain.ExtractContents(cellValueFast) != blockIndex)
                 && block.ShouldGenerateFace(
                     SubsystemTerrain,
                     4,
@@ -1611,7 +1611,7 @@ namespace Game {
                 indices5.Array[count10 + 5] = count9;
             }
             cellValueFast = chunkAtCell.GetCellValueFast(x & 0xF, y - 1, z & 0xF);
-            if ((block.GenerateFacesForSameNeighbors || Terrain.ExtractContents(cellValueFast) != blockIndex)
+            if ((block.Properties.Appearance.GenerateFacesForSameNeighbors || Terrain.ExtractContents(cellValueFast) != blockIndex)
                 && block.ShouldGenerateFace(
                     SubsystemTerrain,
                     5,
@@ -1909,7 +1909,7 @@ namespace Game {
             }
             Color color = WireBlock.WireColor;
             int num = Terrain.ExtractContents(value);
-            if (num == 133) {
+            if (num == BuiltInBlocks.Wire) {
                 int? color2 = WireBlock.GetColor(Terrain.ExtractData(value));
                 if (color2.HasValue) {
                     color = SubsystemPalette.GetColor(this, color2);
@@ -1927,7 +1927,7 @@ namespace Game {
             }
             Point3 point = CellFace.FaceToPoint3(mountingFace);
             int cellContents = Terrain.GetCellContents(x - point.X, y - point.Y, z - point.Z);
-            bool flag = cellContents == 2 || cellContents == 7 || cellContents == 8 || cellContents == 6 || cellContents == 62 || cellContents == 72;
+            bool flag = cellContents == BuiltInBlocks.Dirt || cellContents == BuiltInBlocks.Sand || cellContents == BuiltInBlocks.Grass || cellContents == BuiltInBlocks.Gravel || cellContents == BuiltInBlocks.Ice || cellContents == BuiltInBlocks.Clay;
             Vector3 v4 = CellFace.FaceToVector3(SubsystemElectricity.GetConnectorFace(mountingFace, ElectricConnectorDirection.Top));
             Vector3 vector2 = CellFace.FaceToVector3(SubsystemElectricity.GetConnectorFace(mountingFace, ElectricConnectorDirection.Left))
                 * centerOffset.X
@@ -1946,13 +1946,13 @@ namespace Game {
                         || connectorDirection != ElectricConnectorDirection.In) {
                         num4 |= 1 << tmpConnectionPath.ConnectorFace;
                         Color color3 = color;
-                        if (num != 133) {
+                        if (num != BuiltInBlocks.Wire) {
                             int cellValue = Terrain.GetCellValue(
                                 x + tmpConnectionPath.NeighborOffsetX,
                                 y + tmpConnectionPath.NeighborOffsetY,
                                 z + tmpConnectionPath.NeighborOffsetZ
                             );
-                            if (Terrain.ExtractContents(cellValue) == 133) {
+                            if (Terrain.ExtractContents(cellValue) == BuiltInBlocks.Wire) {
                                 int? color4 = WireBlock.GetColor(Terrain.ExtractData(cellValue));
                                 if (color4.HasValue) {
                                     color3 = SubsystemPalette.GetColor(this, color4);
@@ -2091,7 +2091,7 @@ namespace Game {
                 }
             }
             if (centerBoxSize != 0f
-                || (num4 == 0 && num != 133)) {
+                || (num4 == 0 && num != BuiltInBlocks.Wire)) {
                 return;
             }
             for (int i = 0; i < 6; i++) {
@@ -2158,7 +2158,7 @@ namespace Game {
 
         public static void CalculateCubeVertexLight(int value, ref int light, ref int shadow) {
             int num = Terrain.ExtractContents(value);
-            if (num == 0) {
+            if (num == BuiltInBlocks.Air) {
                 light = Math.Max(light, Terrain.ExtractLight(value));
                 return;
             }

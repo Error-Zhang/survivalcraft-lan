@@ -70,7 +70,7 @@ namespace Game {
                             }
                             break;
                         }
-                        if (num12 == 18) {
+                        if (num12 == BuiltInBlocks.Water) {
                             break;
                         }
                     }

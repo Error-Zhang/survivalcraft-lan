@@ -1557,28 +1557,28 @@
       "DisplayName": "耕地",
       "Description": "耕地是泥土经过耙子处理后适宜种植的土壤。在上面行走或跳跃很容易使耕地压坏变成泥土。撒上硝石可以给耕地施肥，植物会生长得更快，肥料会慢慢失去效力，需要重复施肥。靠近水源的耕地会变得湿润，可以加快植物的生长。腐烂的食物最终会变成施肥耕地，同样种植植物并使它们快速生长。"
     },
-    "LimestoneBlock:0": {
+    "limestone:0": {
       "DisplayName": "石灰岩",
       "Description": "石灰岩是一种易碎的白色石头，偶尔会在靠近水体的地表附近被发现。用镐子可以很容易地开采，因为质地较脆，甚至徒手也能开采。它可用于制作颜料和大理石。"
     },
-    "GraniteBlock:0": {
+    "granite:0": {
       "DisplayName": "花岗岩",
       "Description": "花岗岩是一种坚硬的灰色石头，充满了大部分的地下世界，也是构成高山的主要成分。有时包含煤矿脉，深处常有铜矿脉。开采后会变成圆石，圆石可以回炉熔炼成纯净的花岗岩。可以被涂漆染色。",
       "CRDescription:0": "通过熔炼将圆石还原为花岗岩"
     },
-    "BasaltBlock:0": {
+    "basalt:0": {
       "DisplayName": "玄武岩",
       "Description": "玄武岩是一种源自火山的非常坚硬的暗色石头。玄武岩比花岗岩更坚硬，最好使用坚固的镐子来高效开采。它构成了大部分的深层地下世界。偶尔会有岩浆池嵌在其中，所以在挖掘隧道时要小心。当你挖得足够深时，可能会发现硫磺矿和铁矿脉。更有极少数情况，你会发现耀眼的钻石在岩石间闪耀。可以被涂漆染色。"
     },
-    "SandstoneBlock:0": {
+    "sandstone:0": {
       "DisplayName": "砂岩",
       "Description": "砂岩是一种易碎的黄色石头，常发现于干燥沙地的下方。用镐子可以很容易地开采，因为质地教脆，甚至徒手也能开采。它可能含有硝石矿脉，这些矿脉通常呈浅平状，由远古时期在此筑巢的鸟类留下的富氮粪便转换而来。可以被涂漆染色。"
     },
-    "GravelBlock:0": {
+    "gravel:0": {
       "DisplayName": "沙砾",
       "Description": "沙砾是细小石头的聚集体。地下常有隐藏的沙砾堆，有时也会覆盖海滩，此时被称为碎石滩。沙砾是一种松散的材料，如果在其下方挖掘会发生坍塌，轻易掩埋那些不谨慎的人，所以要小心。它是获取投掷用石块的最佳来源。"
     },
-    "ClayBlock:0": {
+    "clay:0": {
       "DisplayName": "粘土",
       "Description": "粘土是一种由非常细小的颗粒组成的沉重且致密的土壤。自古以来，人们就知道粘土可以通过熔炉烧制来获得红砖块，这是最通用的建筑材料。粘土常在浅湖的底部被发现。可以被涂漆染色。"
     },
@@ -1602,7 +1602,7 @@
       "DisplayName": "雪",
       "Description": "水的冻结状态，覆盖了寒冷地区的地表。在寒冷天气里，它可能会以雪花的形式从天而降，覆盖任何直接暴露在天空下的方块。"
     },
-    "IceBlock:0": {
+    "ice:0": {
       "DisplayName": "冰",
       "Description": "完全冻结成固体的水方块。水只要暴露在低温下，就会变成冰。利用火或岩浆作为热源，可以将冰融化成水。它的表面很滑，难以在上面行走。"
     },
@@ -1610,71 +1610,71 @@
       "DisplayName": "火",
       "Description": ""
     },
-    "CoalOreBlock:0": {
+    "coal_ore:0": {
       "DisplayName": "煤矿",
       "Description": "煤矿的矿脉一般嵌在花岗岩中。开采后可获得煤炭。小心，某些矿石需要特殊工具才能成功开采。如果使用不当的工具，矿物将会消失。"
     },
-    "CopperOreBlock:0": {
+    "copper_ore:0": {
       "DisplayName": "铜矿",
       "Description": "铜矿的矿脉一般嵌在花岗岩中，富含绿色的碳酸铜（孔雀石）。开采后可获得孔雀石。小心，某些矿石需要特殊工具才能成功开采。如果使用不当的工具，矿物将会消失。需要在熔炉中进一步加工以从孔雀石中提取纯铜。"
     },
-    "IronOreBlock:0": {
+    "iron_ore:0": {
       "DisplayName": "铁矿",
       "Description": "铁矿的矿脉一般嵌在深层的玄武岩中，富含氧化铁。开采后可获得铁矿石。小心，某些矿石需要特殊工具才能成功开采。如果使用不当的工具，矿物将会消失。需要在熔炉中进一步加工以从氧化铁中提取纯铁。"
     },
-    "SulphurOreBlock:0": {
+    "sulphur_ore:0": {
       "DisplayName": "硫磺矿",
       "Description": "硫磺矿的矿脉一般嵌在深层的玄武岩中。开采后可获得硫磺。小心，某些矿石需要特殊工具才能成功开采。如果使用不当的工具，矿物将会消失。硫磺易燃，因此可用于制造火药或火柴。"
     },
-    "DiamondOreBlock:0": {
+    "diamond_ore:0": {
       "DisplayName": "钻石矿",
       "Description": "钻石矿的矿脉一般嵌在深层的玄武岩中。开采后可获得钻石。小心，某些矿石需要特殊工具才能成功开采。如果使用不当的工具，矿物将会消失。"
     },
-    "GermaniumOreBlock:0": {
+    "germanium_ore:0": {
       "DisplayName": "锗矿",
       "Description": "锗矿的矿脉一般嵌在深层的玄武岩中，富含氧化锗。开采后可获得锗矿石。小心，某些矿石需要特殊工具才能成功开采。如果使用不当的工具，矿物将会消失。"
     },
-    "SaltpeterOreBlock:0": {
+    "saltpeter_ore:0": {
       "DisplayName": "硝石矿",
       "Description": "硝石矿的矿脉一般嵌在砂岩中，富含硝酸钾。开采后可获得硝石。小心，某些矿石需要特殊工具才能成功开采。如果使用不当的工具，矿物将会消失。硝石可用于制造炸药。"
     },
-    "CoalBlock:0": {
+    "coal:0": {
       "DisplayName": "煤块",
       "Description": "一整块煤。如果在露天点燃，它会燃烧很长时间。是熔炉的优质持久燃料。你可以用9个煤炭合成它，或者将其分解回煤炭。有时可以在地下煤矿非常丰富的地方发现它。",
       "CRDescription:0": "将许多煤炭组合成大块煤块"
     },
-    "StoneChunkBlock:0": {
+    "stone_chunk:0": {
       "DisplayName": "石块",
       "Description": "在熟练的投掷者手中，石块可以成为强大的武器。它们数量丰富且易于获取。挖掘沙砾方块可以找到最好的石块。"
     },
-    "CoalChunkBlock:0": {
+    "coal_chunk:0": {
       "DisplayName": "煤炭",
       "Description": "一块纯度很高的煤。可用作熔炉的燃料，也可用作各种物质（如火药）的原料。冶炼金属中需要用煤作为还原剂。也可用作颜料制作深色油漆。在没找到煤矿的情况下，你可以用木头在隔绝空气的熔炉中烧制木炭，它和煤炭作用完全一样。",
       "CRDescription:0": "在隔绝空气的缺氧环境中将木头烧成木炭",
       "CRDescription:1": "将一大块的煤分解为小块的煤炭"
     },
-    "MalachiteChunkBlock:0": {
+    "malachite_chunk:0": {
       "DisplayName": "孔雀石",
       "Description": "一块颜色美丽的绿色碳酸铜。在熔炉中熔炼时会变成纯铜。多个孔雀石块可以组合成一个大的孔雀石方块，是一种美丽的装饰材料。",
       "CRDescription:0": "将一大块的孔雀石分解为小块的孔雀石"
     },
-    "IronOreChunkBlock:0": {
+    "iron_ore_chunk:0": {
       "DisplayName": "铁矿石",
       "Description": "一块褐红色的氧化铁。在熔炉中熔炼时会变成纯铁，用于制作耐用的工具和盔甲。"
     },
-    "SaltpeterChunkBlock:0": {
+    "saltpeter_chunk:0": {
       "DisplayName": "硝石",
       "Description": "一块硝酸钾。这是一种氧化性很强的白色物质，可用作制造炸药的氧化剂，或者撒在土壤上作为肥料，加速植物生长并增加产量。"
     },
-    "SulphurChunkBlock:0": {
+    "sulphur_chunk:0": {
       "DisplayName": "硫磺",
       "Description": "一块黄色的硫磺。可用作油漆和易燃物（如火药或火柴）的原料。"
     },
-    "GermaniumOreChunkBlock:0": {
+    "germanium_ore_chunk:0": {
       "DisplayName": "锗矿石",
       "Description": "一块氧化锗。在熔炉中熔炼时会变成纯锗晶，用于制作电子逻辑门。"
     },
-    "GermaniumChunkBlock:0": {
+    "germanium_chunk:0": {
       "DisplayName": "锗晶",
       "Description": "锗晶是一块纯净的电子级锗晶。它是一种半导体，可用于制作电子逻辑门。",
       "CRDescription:0": "熔炼锗矿石以获得锗晶"
@@ -1684,19 +1684,19 @@
       "Description": "钻石是一种由碳元素组成的单质晶体。非常稀有且美丽，通常埋藏在地下深处。它可用于制作极其坚硬耐用的工具。既然是碳，也可以作为燃料在熔炉中燃烧，但只有傻瓜才会把这种珍贵的物质浪费在如此大材小用的用途上。",
       "CRDescription:0": "将大块的钻石分解为小块的钻石"
     },
-    "OakWoodBlock:0": {
+    "oak_wood:0": {
       "DisplayName": "橡木",
       "Description": "橡木来自生长在温暖潮湿地区的橡树树干。它可以加工成木板，木板是一种通用的建筑和合成原料。它也可以用作熔炉的燃料。要重新种植树木，你需要从树叶中获取树苗。"
     },
-    "BirchWoodBlock:0": {
+    "birch_wood:0": {
       "DisplayName": "白桦木",
       "Description": "白桦木来自生长在温带潮湿地区的白桦树树干。它可以加工成木板，木板是一种通用的建筑和合成原料。它也可以用作熔炉的燃料。要重新种植树木，你需要从树叶中获取树苗。"
     },
-    "SpruceWoodBlock:0": {
+    "spruce_wood:0": {
       "DisplayName": "云杉木",
       "Description": "云杉木来自生长在寒冷地区的云杉树树干。它可以加工成木板，木板是一种通用的建筑和合成原料。它也可以用作熔炉的燃料。要重新种植树木，你需要从树叶中获取树苗。"
     },
-    "MimosaWoodBlock:0": {
+    "mimosa_wood:0": {
       "DisplayName": "金合欢木",
       "Description": "金合欢木来自生长在干燥地区的金合欢树树干。它可以加工成木板，木板是一种通用的建筑和合成原料。它也可以用作熔炉的燃料。要重新种植树木，你需要从树叶中获取树苗。"
     },
@@ -1728,19 +1728,19 @@
       "DisplayName": "黑麦",
       "Description": "在湿润且施肥的耕地上种植黑麦，让它完全成长，之后收割将产出大量黑麦种子。黑麦也会以野生黑麦的形式自然生长，你可以通过收割野生黑麦来获得种子。"
     },
-    "RedFlowerBlock:0": {
+    "red_flower:0": {
       "DisplayName": "红花",
       "Description": "红花随机生长在光照充足且潮湿的草地上。可用作装饰植物。"
     },
-    "PurpleFlowerBlock:0": {
+    "purple_flower:0": {
       "DisplayName": "紫花",
       "Description": "紫花随机生长在光照充足且潮湿的草地上。可用作装饰植物，还可用于制作品红色染料。"
     },
-    "WhiteFlowerBlock:0": {
+    "white_flower:0": {
       "DisplayName": "白花",
       "Description": "白花随机生长在光照充足且潮湿的草地上。可用作装饰植物。"
     },
-    "DryBushBlock:0": {
+    "dry_bush:0": {
       "DisplayName": "枯灌木丛",
       "Description": "枯灌木常见于沙漠边缘或寒冷地区。只要植物没有足够的湿度或阳光来维持生命，它就会变成枯灌木丛。"
     },
@@ -1798,32 +1798,32 @@
       "DisplayName": "海草",
       "Description": "海草是锚定在海底并向上生长以获取阳光的水下植物。游泳时要小心，因为你可能会被它缠住而淹死。"
     },
-    "PlanksBlock:0": {
+    "planks:0": {
       "DisplayName": "木板",
       "Description": "木板是一种用途广泛的建筑材料，可以通过将木头方块切割成片获得。许多有用的物品，如工作台或箱子，都可以用木板合成。木板是易燃的，可以用作熔炉的燃料。可以被涂漆染色。",
       "CRDescription:0": "将木头方块切割成木板",
       "CRDescription:1": "拆解柳条灯"
     },
-    "CobblestoneBlock:0": {
+    "cobblestone:0": {
       "DisplayName": "圆石",
       "Description": "圆石（或鹅卵石）是通过开采花岗岩获得的坚硬石块。它是一种坚固、粗糙的材料，非常适合用于建造墙壁和地板。通过在熔炉中熔炼，你可以获得构成它的纯净花岗岩。可以被涂漆染色。"
     },
-    "StoneBrickBlock:0": {
+    "stone_brick:0": {
       "DisplayName": "石砖",
       "Description": "石砖可以通过将几块形状规则的石头结合在一起制成。它们是一种坚固的建筑材料，对爆炸和挖掘非常有抵抗力。",
       "CRDescription:0": "用石头制作石砖"
     },
-    "BricksBlock:0": {
+    "bricks:0": {
       "DisplayName": "红砖墙",
       "Description": "红砖墙可以通过将几块红砖组合并用砂浆粘合而成。这是一种多功能、坚固且美观的建筑材料。不再需要的红砖墙可以回收成红砖。可以被涂漆染色。",
       "CRDescription:0": "用红砖制作红砖墙"
     },
-    "MarbleBlock:0": {
+    "marble:0": {
       "DisplayName": "大理石",
       "Description": "一种美丽的装饰性石材，可以通过在熔炉中将沙子和石灰岩熔合在一起来获得。它是一种易碎的材料，很容易破裂。",
       "CRDescription:0": "烧制沙子和石灰岩以获得大理石"
     },
-    "MalachiteBlock:0": {
+    "malachite:0": {
       "DisplayName": "孔雀石块",
       "Description": "孔雀石方块可以通过组合许多较小的孔雀石块制成。这种材料非常有装饰性，但也易碎。",
       "CRDescription:0": "将许多孔雀石块组合成一个大方块"
@@ -1833,17 +1833,17 @@
       "Description": "一整块钻石。极其昂贵，由多个钻石晶体组合成一个大方块。这种材料非常有装饰性。小心，因为钻石是易燃的，接触岩浆或被闪电击中时会燃烧。",
       "CRDescription:0": "将许多钻石组合成一个大方块"
     },
-    "IronBlock:0": {
+    "iron:0": {
       "DisplayName": "铁块",
       "Description": "一整块纯铁。非常重且耐用。极其耐挖掘和抗爆炸。可以用多个铁锭制作。可以被涂漆染色。",
       "CRDescription:0": "将许多铁锭组合成一个大方块"
     },
-    "CopperBlock:0": {
+    "copper:0": {
       "DisplayName": "铜块",
       "Description": "一整块纯铜。非常重且耐用。极其耐挖掘和抗爆炸。可以用多个铜锭制作。可以被涂漆染色。",
       "CRDescription:0": "将许多铜锭组合成一个大方块"
     },
-    "SemiconductorBlock:0": {
+    "semiconductor:0": {
       "DisplayName": "锗块",
       "Description": "一大块锗晶。",
       "CRDescription:0": "将许多锗晶组合成一个大方块"
@@ -1863,82 +1863,82 @@
       "Description": "用木棍给玻璃镶边可以使其更坚固并更具装饰性。非常适合作为房间的窗户。",
       "CRDescription:0": "用木棍给玻璃镶边"
     },
-    "WoodenStairsBlock:0": {
+    "wooden_stairs:0": {
       "DisplayName": "木楼梯",
       "Description": "楼梯使攀登斜坡变得容易。你不再需要不断地跳跃和攀爬垂直面，你将移动得更快，节省时间和耐力。楼梯可以用各种材料制作。楼梯也可以倒放在天花板上。可以被涂漆染色。",
       "CRDescription:0": "制作楼梯以便更快地攀登高处"
     },
-    "StoneStairsBlock:0": {
+    "stone_stairs:0": {
       "DisplayName": "石楼梯",
       "Description": "楼梯使攀登斜坡变得容易。你不再需要不断地跳跃和攀爬垂直面，你将移动得更快，节省时间和耐力。楼梯可以用各种材料制作。楼梯也可以倒放在天花板上。可以被涂漆染色。",
       "CRDescription:0": "制作楼梯以便更快地攀登高处"
     },
-    "CobblestoneStairsBlock:0": {
+    "cobblestone_stairs:0": {
       "DisplayName": "圆石楼梯",
       "Description": "楼梯使攀登斜坡变得容易。你不再需要不断地跳跃和攀爬垂直面，你将移动得更快，节省时间和耐力。楼梯可以用各种材料制作。楼梯也可以倒放在天花板上。可以被涂漆染色。",
       "CRDescription:0": "制作楼梯以便更快地攀登高处"
     },
-    "StoneBrickStairsBlock:0": {
+    "stone_brick_stairs:0": {
       "DisplayName": "石砖楼梯",
       "Description": "楼梯使攀登斜坡变得容易。你不再需要不断地跳跃和攀爬垂直面，你将移动得更快，节省时间和耐力。楼梯可以用各种材料制作。楼梯也可以倒放在天花板上。可以被涂漆染色。",
       "CRDescription:0": "制作楼梯以便更快地攀登高处"
     },
-    "BrickStairsBlock:0": {
+    "brick_stairs:0": {
       "DisplayName": "红砖楼梯",
       "Description": "楼梯使攀登斜坡变得容易。你不再需要不断地跳跃和攀爬垂直面，你将移动得更快，节省时间和耐力。楼梯可以用各种材料制作。楼梯也可以倒放在天花板上。可以被涂漆染色。",
       "CRDescription:0": "制作楼梯以便更快地攀登高处"
     },
-    "SandstoneStairsBlock:0": {
+    "sandstone_stairs:0": {
       "DisplayName": "砂岩楼梯",
       "Description": "楼梯使攀登斜坡变得容易。你不再需要不断地跳跃和攀爬垂直面，你将移动得更快，节省时间和耐力。楼梯可以用各种材料制作。楼梯也可以倒放在天花板上。可以被涂漆染色。",
       "CRDescription:0": "制作楼梯以便更快地攀登高处"
     },
-    "MarbleStairsBlock:0": {
+    "marble_stairs:0": {
       "DisplayName": "大理石楼梯",
       "Description": "楼梯使攀登斜坡变得容易。你不再需要不断地跳跃和攀爬垂直面，你将移动得更快，节省时间和耐力。楼梯可以用各种材料制作。楼梯也可以倒放在天花板上。可以被涂漆染色。",
       "CRDescription:0": "制作楼梯以便更快地攀登高处"
     },
-    "BasaltStairsBlock:0": {
+    "basalt_stairs:0": {
       "DisplayName": "玄武岩楼梯",
       "Description": "楼梯使攀登斜坡变得容易。你不再需要不断地跳跃和攀爬垂直面，你将移动得更快，节省时间和耐力。楼梯可以用各种材料制作。楼梯也可以倒放在天花板上。可以被涂漆染色。",
       "CRDescription:0": "制作楼梯以便更快地攀登高处"
     },
-    "WoodenSlabBlock:0": {
+    "wooden_slab:0": {
       "DisplayName": "木台阶",
       "Description": "台阶是半格高的方块，可以用各种不同的材料制成。它们可以用来铺设地板，成本比全尺寸方块更低。它们也可以用来制作长楼梯，即每格长度提升半格高度。台阶也可以倒放在天花板上。可以被涂漆染色。",
       "CRDescription:0": "制作台阶用于装饰"
     },
-    "StoneSlabBlock:0": {
+    "stone_slab:0": {
       "DisplayName": "石台阶",
       "Description": "台阶是半格高的方块，可以用各种不同的材料制成。它们可以用来铺设地板，成本比全尺寸方块更低。它们也可以用来制作长楼梯，即每格长度提升半格高度。台阶也可以倒放在天花板上。可以被涂漆染色。",
       "CRDescription:0": "制作台阶用于装饰"
     },
-    "CobblestoneSlabBlock:0": {
+    "cobblestone_slab:0": {
       "DisplayName": "圆石台阶",
       "Description": "台阶是半格高的方块，可以用各种不同的材料制成。它们可以用来铺设地板，成本比全尺寸方块更低。它们也可以用来制作长楼梯，即每格长度提升半格高度。台阶也可以倒放在天花板上。可以被涂漆染色。",
       "CRDescription:0": "制作台阶用于装饰"
     },
-    "StoneBrickSlabBlock:0": {
+    "stone_brick_slab:0": {
       "DisplayName": "石砖台阶",
       "Description": "台阶是半格高的方块，可以用各种不同的材料制成。它们可以用来铺设地板，成本比全尺寸方块更低。它们也可以用来制作长楼梯，即每格长度提升半格高度。台阶也可以倒放在天花板上。可以被涂漆染色。",
       "CRDescription:0": "制作台阶用于装饰"
     },
-    "BrickSlabBlock:0": {
+    "brick_slab:0": {
       "DisplayName": "红砖台阶",
       "Description": "台阶是半格高的方块，可以用各种不同的材料制成。它们可以用来铺设地板，成本比全尺寸方块更低。它们也可以用来制作长楼梯，即每格长度提升半格高度。台阶也可以倒放在天花板上。可以被涂漆染色。",
       "CRDescription:0": "制作台阶用于装饰"
     },
-    "SandstoneSlabBlock:0": {
+    "sandstone_slab:0": {
       "DisplayName": "砂岩台阶",
       "Description": "台阶是半格高的方块，可以用各种不同的材料制成。它们可以用来铺设地板，成本比全尺寸方块更低。它们也可以用来制作长楼梯，即每格长度提升半格高度。台阶也可以倒放在天花板上。可以被涂漆染色。",
       "CRDescription:0": "制作台阶用于装饰"
     },
-    "MarbleSlabBlock:0": {
+    "marble_slab:0": {
       "DisplayName": "大理石台阶",
       "Description": "台阶是半格高的方块，可以用各种不同的材料制成。它们可以用来铺设地板，成本比全尺寸方块更低。它们也可以用来制作长楼梯，即每格长度提升半格高度。台阶也可以倒放在天花板上。可以被涂漆染色。",
       "CRDescription:0": "制作台阶用于装饰"
     },
-    "BasaltSlabBlock:0": {
+    "basalt_slab:0": {
       "DisplayName": "玄武岩台阶",
       "Description": "台阶是半格高的方块，可以用各种不同的材料制成。它们可以用来铺设地板，成本比全尺寸方块更低。它们也可以用来制作长楼梯，即每格长度提升半格高度。台阶也可以倒放在天花板上。可以被涂漆染色。",
       "CRDescription:0": "制作台阶用于装饰"
@@ -1955,37 +1955,37 @@
       "DisplayName": "雪球",
       "Description": "雪球是用手压实雪制成的。柔软轻盈，投掷时没有损坏周围环境或伤害旁观者的风险。非常适合打雪仗。当向危险动物投掷时要小心，它们通常不喜欢这样。"
     },
-    "WoodenDoorBlock:0": {
+    "wooden_door:0": {
       "DisplayName": "木门",
       "Description": "门用于制作建筑物的入口。可以通过点击来打开和关闭它们。当连接到电路时，门会在电信号上升时打开或关闭。连接电路时，铁门无法手动操作。",
       "CRDescription:0": "用木头制作门"
     },
-    "IronDoorBlock:0": {
+    "iron_door:0": {
       "DisplayName": "铁门",
       "Description": "门用于制作建筑物的入口。可以通过点击来打开和关闭它们。当连接到电路时，门会在电信号上升时打开或关闭。连接电路时，铁门无法手动操作。",
       "CRDescription:0": "用铁制作坚固的门"
     },
-    "CellDoorBlock:0": {
+    "cell_door:0": {
       "DisplayName": "铁栅门",
       "Description": "门用于制作建筑物的入口。可以通过点击来打开和关闭它们。当连接到电路时，门会在电信号上升时打开或关闭。连接电路时，铁门无法手动操作。",
       "CRDescription:0": "用铁棍制作铁栅门"
     },
-    "WoodenTrapdoorBlock:0": {
+    "wooden_trapdoor:0": {
       "DisplayName": "木活板门",
       "Description": "活板门用于制作建筑物的垂直入口。可以通过点击来打开和关闭它们。当连接到电路时，活板门会在电信号上升时打开或关闭。连接电路时，铁活板门无法手动操作。它们可以正常放置或倒放，取决于它们是附着在方块的顶部还是底部。横着的活板门会阻挡掉落的方块。",
       "CRDescription:0": "用木头制作活板门"
     },
-    "CellTrapdoorBlock:0": {
+    "cell_trapdoor:0": {
       "DisplayName": "铁活板门",
       "Description": "活板门用于制作建筑物的垂直入口。可以通过点击来打开和关闭它们。当连接到电路时，活板门会在电信号上升时打开或关闭。连接电路时，铁活板门无法手动操作。它们可以正常放置或倒放，取决于它们是附着在方块的顶部还是底部。横着的活板门会阻挡掉落的方块。",
       "CRDescription:0": "用铁制作坚固的活板门"
     },
-    "WoodenLadderBlock:0": {
+    "wooden_ladder:0": {
       "DisplayName": "木梯子",
       "Description": "梯子由木棍或铁棍制成。它们使安全地爬上和爬下高墙变得容易。攀爬时面对梯子最安全，无论是向上爬还是向下爬都是如此。因此，下梯子前最好是像在现实生活中一样背对着它接近。",
       "CRDescription:0": "制作木梯子以便攀爬垂直表面"
     },
-    "IronLadderBlock:0": {
+    "iron_ladder:0": {
       "DisplayName": "铁梯子",
       "Description": "梯子由木棍或铁棍制成。它们使安全地爬上和爬下高墙变得容易。攀爬时面对梯子最安全，无论是向上爬还是向下爬都是如此。因此，下梯子前最好是像在现实生活中一样背对着它接近。",
       "CRDescription:0": "制作铁梯子以便攀爬垂直表面"
@@ -2005,13 +2005,13 @@
       "Description": "木棍是通过将木板切割成条制成的。它们是一种通用的建筑材料，可用于合成许多物品，如火把、梯子或栅栏。它们也可以作为最后的防身武器或工具，尽管攻击力很低。",
       "CRDescription:0": "将木板切割成木棍"
     },
-    "IronIngotBlock:0": {
+    "iron_ingot:0": {
       "DisplayName": "铁锭",
       "Description": "一块纯铁锭。可用于制作非常耐用和坚固的铁制工具。只有钻石工具才能胜过它们。组合多个铁锭可形成铁块。",
       "CRDescription:0": "冶炼铁矿石以获得铁锭",
       "CRDescription:1": "将一大块铁分解为铁锭"
     },
-    "CopperIngotBlock:0": {
+    "copper_ingot:0": {
       "DisplayName": "铜锭",
       "Description": "一块纯铜锭。可用于制作铜制工具，如水桶、电线和其他电路元件。组合多个铜锭可形成铜块。",
       "CRDescription:0": "熔炼铜矿石以获得铜",
@@ -2032,7 +2032,7 @@
       "Description": "熔炉由可以耐受高温的岩石搭建而成，通过燃烧燃料来维持高温。它是一件重要物品，允许你进行熔炼、烹饪和其他形式的热加工。熔炉最好的燃料是煤炭，即使你没有煤，也可以使用木头甚至树叶作为燃料。熔炉在工作期间无需看管。它还会发出少量的光。",
       "CRDescription:0": "用石头制作熔炉"
     },
-    "LitFurnaceBlock:0": {
+    "lit_furnace:0": {
       "DisplayName": "熔炉",
       "Description": ""
     },
@@ -2056,22 +2056,22 @@
       "Description": "草皮陷阱是一种类似于草地的欺骗装置，当重物站在上面时会塌陷。可用于隐藏陷阱坑，以便对陷阱坑毫无防备的动物走上去，并使其掉进坑里。它只能用橡树叶合成，其他树的树叶均不可以。",
       "CRDescription:0": "用橡树叶制作草皮陷阱以掩盖陷阱坑"
     },
-    "WoodenFenceBlock:0": {
+    "wooden_fence:0": {
       "DisplayName": "木栅栏",
       "Description": "栅栏用于围合一片区域，防止动物跑出去和捕食者进来。栅栏柱可用作支柱或家具元件。可以被涂漆染色。",
       "CRDescription:0": "用木棍制作栅栏以围合区域"
     },
-    "WoodenFenceGateBlock:0": {
+    "wooden_fence_gate:0": {
       "DisplayName": "木栅栏门",
       "Description": "栅栏门用于制作围栏区域的入口。可以通过点击来打开和关闭它们。当连接到电路时，门会在电信号上升时打开或关闭。动物无法跳过栅栏门。可以被涂漆染色。",
       "CRDescription:0": "用木棍和木板制作栅栏门"
     },
-    "IronFenceBlock:0": {
+    "iron_fence:0": {
       "DisplayName": "铁栅栏",
       "Description": "栅栏用于围合一片区域，防止动物跑出去和捕食者进来。栅栏柱可用作支柱或家具元件。可以被涂漆染色。",
       "CRDescription:0": "用铁棍制作栅栏以围合区域"
     },
-    "IronFenceGateBlock:0": {
+    "iron_fence_gate:0": {
       "DisplayName": "铁栅栏门",
       "Description": "栅栏门用于制作围栏区域的入口。可以通过点击来打开和关闭它们。当连接到电路时，门会在电信号上升时打开或关闭。动物无法跳过栅栏门。可以被涂漆染色。",
       "CRDescription:0": "用铁棍和铁锭制作栅栏门"
@@ -2091,50 +2091,50 @@
       "Description": "栅栏用于围合一片区域，防止动物跑出去和捕食者进来。栅栏柱可用作支柱或家具元件。可以被涂漆染色。",
       "CRDescription:0": "用玄武岩制作栅栏以围合区域"
     },
-    "WoodenPostedSignBlock:0": {
+    "wooden_posted_sign:0": {
       "DisplayName": "木告示牌",
       "Description": "木告示牌最多可包含 4 行黑色或彩色的文字。它们可以贴在垂直表面上，放置在固定在地面的柱子上，或悬挂在天花板上。通过指定URL，可以使木告示牌充当互联网链接（URL仅在冒险模式下有效）。当连接到导线时，木告示牌中的文字将在电信号上升时显示在屏幕上。使用 \\ (反斜杠) 在同一行中继续消息。可以被涂漆染色。",
       "CRDescription:0": "用木头制作可印刷文字的木告示牌"
     },
-    "WoodenAttachedSignBlock:0": {
+    "wooden_attached_sign:0": {
       "DisplayName": "木告示牌",
       "Description": ""
     },
-    "IronPostedSignBlock:0": {
+    "iron_posted_sign:0": {
       "DisplayName": "铁告示牌",
       "Description": "铁告示牌最多可包含 4 行黑色或彩色的文字。它们可以贴在垂直表面上，放置在固定在地面的柱子上，或悬挂在天花板上。通过指定URL，可以使铁告示牌充当互联网链接（URL仅在冒险模式下有效）。当连接到导线时，铁告示牌中的文字将在电信号上升时显示在屏幕上。使用 \\ (反斜杠) 在同一行中继续消息。可以被涂漆染色。",
       "CRDescription:0": "用铁制作可印刷文字的金属牌"
     },
-    "IronAttachedSignBlock:0": {
+    "iron_attached_sign:0": {
       "DisplayName": "铁告示牌",
       "Description": ""
     },
-    "SmallGunpowderKegBlock:0": {
+    "small_gunpowder_keg:0": {
       "DisplayName": "小型火药桶",
       "Description": "火药桶是一个装满了火药的木制密封容器，顶部连着一根短引信。引信可以用火柴点燃或通过电信号启动。火药桶会在几秒钟后以毁灭性的力量爆炸，摧毁方块并杀死爆炸范围内的任何生物。某些方块，如石头、铁和钻石，比其他方块更能抵抗爆炸。使用电子雷管可引起瞬时爆炸而不用等待引信燃烧的延迟。",
       "CRDescription:0": "将火药放入密封的桶中使其爆炸"
     },
-    "MediumGunpowderKegBlock:0": {
+    "medium_gunpowder_keg:0": {
       "DisplayName": "中型火药桶",
       "Description": "火药桶是一个装满了火药的木制密封容器，顶部连着一根短引信。引信可以用火柴点燃或通过电信号启动。火药桶会在几秒钟后以毁灭性的力量爆炸，摧毁方块并杀死爆炸范围内的任何生物。某些方块，如石头、铁和钻石，比其他方块更能抵抗爆炸。使用电子雷管可引起瞬时爆炸而不用等待引信燃烧的延迟。",
       "CRDescription:0": "将火药放入密封的桶中使其爆炸"
     },
-    "LargeGunpowderKegBlock:0": {
+    "large_gunpowder_keg:0": {
       "DisplayName": "大型火药桶",
       "Description": "火药桶是一个装满了火药的木制密封容器，顶部连着一根短引信。引信可以用火柴点燃或通过电信号启动。火药桶会在几秒钟后以毁灭性的力量爆炸，摧毁方块并杀死爆炸范围内的任何生物。某些方块，如石头、铁和钻石，比其他方块更能抵抗爆炸。使用电子雷管可引起瞬时爆炸而不用等待引信燃烧的延迟。",
       "CRDescription:0": "将火药放入密封的桶中使其爆炸"
     },
-    "SmallIncendiaryKegBlock:0": {
+    "small_incendiary_keg:0": {
       "DisplayName": "小型燃烧火药桶",
       "Description": "燃烧火药桶是添加了燃烧材料的火药桶。它比普通火药桶弱，但其爆炸碎屑会点燃易燃物体。请勿在树林附近使用！",
       "CRDescription:0": "向火药桶中添加硫磺使其成为燃烧火药桶"
     },
-    "MediumIncendiaryKegBlock:0": {
+    "medium_incendiary_keg:0": {
       "DisplayName": "中型燃烧火药桶",
       "Description": "燃烧火药桶是添加了燃烧材料的火药桶。它比普通火药桶弱，但其爆炸碎屑会点燃易燃物体。请勿在树林附近使用！",
       "CRDescription:0": "向火药桶中添加硫磺使其成为燃烧火药桶"
     },
-    "LargeIncendiaryKegBlock:0": {
+    "large_incendiary_keg:0": {
       "DisplayName": "大型燃烧火药桶",
       "Description": "燃烧火药桶是添加了燃烧材料的火药桶。它比普通火药桶弱，但其爆炸碎屑会点燃易燃物体。请勿在树林附近使用！",
       "CRDescription:0": "向火药桶中添加硫磺使其成为燃烧火药桶"
@@ -2149,17 +2149,17 @@
       "Description": "乘船可以安全快速地穿越大片水域。",
       "CRDescription:0": "用木板制作船"
     },
-    "FeatherBlock:0": {
+    "feather:0": {
       "DisplayName": "羽毛",
       "Description": "羽毛来自鸟的尾巴，可用作箭的稳定器。"
     },
-    "StringBlock:0": {
+    "string:0": {
       "DisplayName": "线",
       "Description": "线可以用常春藤制成。",
       "CRDescription:0": "用常春藤制作线",
       "CRDescription:1": "用棉花制作线"
     },
-    "CanvasBlock:0": {
+    "canvas:0": {
       "DisplayName": "帆布",
       "Description": "帆布是由棉线织成的厚织物。它适合制作轻便的衣服。",
       "CRDescription:0": "用棉花制作帆布"
@@ -2174,7 +2174,7 @@
       "Description": "营火易于建造，可以提供热量和光亮，并驱赶掠食动物。你可以通过在向其投掷可燃物品（如木棍、树叶、木头、木板等）来使其变大。",
       "CRDescription:0": "用木棍制作营火"
     },
-    "GunpowderBlock:0": {
+    "gunpowder:0": {
       "DisplayName": "火药",
       "Description": "一种能够在无氧环境中燃烧的物质，因为它含有自己的氧源——硝石。燃烧时，火药会释放大量灼热气体。如果被限制在狭小的空间中（例如火药桶）并点燃，会以毁灭性的力量爆炸。",
       "CRDescription:0": "组合煤炭、硫磺和硝石制作火药"
@@ -2236,74 +2236,74 @@
       "DisplayName": "蛋",
       "Description": "刷怪蛋。成年鸟类偶尔会产下鸟蛋。如果你仔细寻找，可能会发现并食用它们。烹饪鸡蛋会增加其营养价值。非鸟类的刷怪蛋仅在创造模式下可用，可用于生成所有其他动物。要在创造模式下生成动物，请将蛋扔向坚硬的表面以将其砸碎。一些稀有动物的刷怪蛋即使在创造模式下也无法获得。"
     },
-    "StoneAxeBlock:0": {
+    "stone_axe:0": {
       "DisplayName": "石斧",
       "Description": "石斧是一种原始工具，可以同等地用于挖掘、砍伐木材和开采岩石。它能显著加快采集过程，但很快就会损坏并报废。石斧是一种糟糕的近战武器，如果你想战斗，请制作木棍。你应该尽快过渡到金属制成的专用工具。",
       "CRDescription:0": "制作一把石制工具",
       "CRDescription:1": "制作一把石制工具",
       "CRDescription:2": "制作一把石制工具"
     },
-    "CopperAxeBlock:0": {
+    "copper_axe:0": {
       "DisplayName": "铜斧",
       "Description": "斧头是用于切割像木头、家具或树叶等较软方块的工具。它们能极大地加快切割速度，但最终会损坏并报废。用更好的材料制成的斧头耐久度更高，砍伐速度更快。斧头也是一种强力的武器，尽管很难击中移动的目标。",
       "CRDescription:0": "制作一把铜器"
     },
-    "IronAxeBlock:0": {
+    "iron_axe:0": {
       "DisplayName": "铁斧",
       "Description": "斧头是用于切割像木头、家具或树叶等较软方块的工具。它们能极大地加快切割速度，但最终会损坏并报废。用更好的材料制成的斧头耐久度更高，砍伐速度更快。斧头也是一种强力的武器，尽管很难击中移动的目标。",
       "CRDescription:0": "制作一把铁器"
     },
-    "DiamondAxeBlock:0": {
+    "diamond_axe:0": {
       "DisplayName": "钻石斧",
       "Description": "斧头是用于切割像木头、家具或树叶等较软方块的工具。它们能极大地加快切割速度，但最终会损坏并报废。用更好的材料制成的斧头耐久度更高，砍伐速度更快。斧头也是一种强力的武器，尽管很难击中移动的目标。",
       "CRDescription:0": "用钻石给铁器镶边"
     },
-    "CopperShovelBlock:0": {
+    "copper_shovel:0": {
       "DisplayName": "铜铲",
       "Description": "铲子是用于挖掘像沙子或沙砾等松散方块的工具。它们能极大地加快挖掘速度，但最终会损坏并报废。用更好的材料制成的铲子耐久度更高，挖掘速度更快。",
       "CRDescription:0": "制作一把铜器"
     },
-    "IronShovelBlock:0": {
+    "iron_shovel:0": {
       "DisplayName": "铁铲",
       "Description": "铲子是用于挖掘像沙子或沙砾等松散方块的工具。它们能极大地加快挖掘速度，但最终会损坏并报废。用更好的材料制成的铲子耐久度更高，挖掘速度更快。",
       "CRDescription:0": "制作一把铁器"
     },
-    "DiamondShovelBlock:0": {
+    "diamond_shovel:0": {
       "DisplayName": "钻石铲",
       "Description": "铲子是用于挖掘像沙子或沙砾等松散方块的工具。它们能极大地加快挖掘速度，但最终会损坏并报废。用更好的材料制成的铲子耐久度更高，挖掘速度更快。",
       "CRDescription:0": "用钻石给铁器镶边"
     },
-    "CopperPickaxeBlock:0": {
+    "copper_pickaxe:0": {
       "DisplayName": "铜镐",
       "Description": "镐子是用于开采像石头、冰等坚硬方块的工具。它们能极大地加快采石速度，但最终会损坏并报废。用更好的材料制成的镐子耐久度更高，采石速度更快。",
       "CRDescription:0": "制作一把铜器"
     },
-    "IronPickaxeBlock:0": {
+    "iron_pickaxe:0": {
       "DisplayName": "铁镐",
       "Description": "镐子是用于开采像石头、冰等坚硬方块的工具。它们能极大地加快采石速度，但最终会损坏并报废。用更好的材料制成的镐子耐久度更高，采石速度更快。",
       "CRDescription:0": "制作一把铁器"
     },
-    "DiamondPickaxeBlock:0": {
+    "diamond_pickaxe:0": {
       "DisplayName": "钻石镐",
       "Description": "镐子是用于开采像石头、冰等坚硬方块的工具。它们能极大地加快采石速度，但最终会损坏并报废。用更好的材料制成的镐子耐久度更高，采石速度更快。",
       "CRDescription:0": "用钻石给铁器镶边"
     },
-    "WoodenRakeBlock:0": {
+    "wooden_rake:0": {
       "DisplayName": "木耙",
       "Description": "耙子是将泥土变成耕地的工具。被耙子开垦后的耕地可以用来种植作物。耙子最终会损坏并报废。用更好的材料制成的耙子耐久度更高。",
       "CRDescription:0": "制作一把木制工具"
     },
-    "CopperRakeBlock:0": {
+    "copper_rake:0": {
       "DisplayName": "铜耙",
       "Description": "耙子是将泥土变成耕地的工具。被耙子开垦后的耕地可以用来种植作物。耙子最终会损坏并报废。用更好的材料制成的耙子耐久度更高。",
       "CRDescription:0": "制作一把铜器"
     },
-    "IronRakeBlock:0": {
+    "iron_rake:0": {
       "DisplayName": "铁耙",
       "Description": "耙子是将泥土变成耕地的工具。被耙子开垦后的耕地可以用来种植作物。耙子最终会损坏并报废。用更好的材料制成的耙子耐久度更高。",
       "CRDescription:0": "制作一把铁器"
     },
-    "DiamondRakeBlock:0": {
+    "diamond_rake:0": {
       "DisplayName": "钻石钉耙",
       "Description": "耙子是将泥土变成耕地的工具。被耙子开垦后的耕地可以用来种植作物。耙子最终会损坏并报废。用更好的材料制成的耙子耐久度更高。",
       "CRDescription:0": "用钻石给铁器镶边"
@@ -2372,42 +2372,42 @@
       "Description": "狼牙棒是一种原始的近战武器，比徒手或木棍好得多。频繁使用时，它会很快损坏并报废。你应该过渡到用金属制成的专用武器。",
       "CRDescription:0": "制作一把石制武器"
     },
-    "WoodenSpearBlock:0": {
+    "wooden_spear:0": {
       "DisplayName": "木矛",
       "Description": "矛是一种多功能武器，既可以投掷也可以用于近战攻击。频繁使用时，它最终会失去耐久度并报废。用更好的材料制成的矛耐久度更高，造成的伤害更高。投掷的矛会扎入较软的方块中。如果矛被深深刺入方块中，可能很难拔出来。",
       "CRDescription:0": "制作一把木制武器"
     },
-    "StoneSpearBlock:0": {
+    "stone_spear:0": {
       "DisplayName": "石矛",
       "Description": "矛是一种多功能武器，既可以投掷也可以用于近战攻击。频繁使用时，它最终会失去耐久度并报废。用更好的材料制成的矛耐久度更高，造成的伤害更高。投掷的矛会扎入较软的方块中。如果矛被深深刺入方块中，可能很难拔出来。",
       "CRDescription:0": "制作一把石制武器"
     },
-    "CopperSpearBlock:0": {
+    "copper_spear:0": {
       "DisplayName": "铜矛",
       "Description": "矛是一种多功能武器，既可以投掷也可以用于近战攻击。频繁使用时，它最终会失去耐久度并报废。用更好的材料制成的矛耐久度更高，造成的伤害更高。投掷的矛会扎入较软的方块中。如果矛被深深刺入方块中，可能很难拔出来。",
       "CRDescription:0": "制作一把铜武器"
     },
-    "IronSpearBlock:0": {
+    "iron_spear:0": {
       "DisplayName": "铁矛",
       "Description": "矛是一种多功能武器，既可以投掷也可以用于近战攻击。频繁使用时，它最终会失去耐久度并报废。用更好的材料制成的矛耐久度更高，造成的伤害更高。投掷的矛会扎入较软的方块中。如果矛被深深刺入方块中，可能很难拔出来。",
       "CRDescription:0": "制作一把铁武器"
     },
-    "DiamondSpearBlock:0": {
+    "diamond_spear:0": {
       "DisplayName": "钻石矛",
       "Description": "矛是一种多功能武器，既可以投掷也可以用于近战攻击。频繁使用时，它最终会失去耐久度并报废。用更好的材料制成的矛耐久度更高，造成的伤害更高。投掷的矛会扎入较软的方块中。如果矛被深深刺入方块中，可能很难拔出来。",
       "CRDescription:0": "用钻石给铁制武器镶边"
     },
-    "CopperMacheteBlock:0": {
+    "copper_machete:0": {
       "DisplayName": "铜刀",
       "Description": "刀是一种类似剑的简单劈砍武器，非常适合用于近战攻击。频繁使用时，刀会逐渐失去耐久度并最终报废。用更好的材料制成的刀耐久度更高，造成的伤害更高。",
       "CRDescription:0": "制作一把铜武器"
     },
-    "IronMacheteBlock:0": {
+    "iron_machete:0": {
       "DisplayName": "铁刀",
       "Description": "刀是一种类似剑的简单劈砍武器，非常适合用于近战攻击。频繁使用时，刀会逐渐失去耐久度并最终报废。用更好的材料制成的刀耐久度更高，造成的伤害更高。",
       "CRDescription:0": "制作一把铁武器"
     },
-    "DiamondMacheteBlock:0": {
+    "diamond_machete:0": {
       "DisplayName": "钻石刀",
       "Description": "刀是一种类似剑的简单劈砍武器，非常适合用于近战攻击。频繁使用时，刀会逐渐失去耐久度并最终报废。用更好的材料制成的刀耐久度更高，造成的伤害更高。",
       "CRDescription:0": "用钻石给铁制武器镶边"
@@ -2456,60 +2456,60 @@
       "Description": "面粉是通过碾碎黑麦种子获得的白色粉末。将其与水混合以制作面团。",
       "CRDescription:0": "碾碎黑麦种子以制作面粉"
     },
-    "DoughBlock:0": {
+    "dough:0": {
       "DisplayName": "面团",
       "Description": "面团是通过混合面粉和水获得的。它可以烘烤成面包。",
       "CRDescription:0": "混合面粉和水以制作面包面团"
     },
-    "RottenDoughBlock:0": {
+    "rotten_dough:0": {
       "DisplayName": "发霉的面团",
       "Description": "一块发霉的面团。"
     },
-    "BreadBlock:0": {
+    "bread:0": {
       "DisplayName": "面包",
       "Description": "一块面包。是非常美味且营养丰富的食物。",
       "CRDescription:0": "烘烤面团以制作面包"
     },
-    "RottenBreadBlock:0": {
+    "rotten_bread:0": {
       "DisplayName": "发霉的面包",
       "Description": "一块发霉的面包。不要吃。"
     },
-    "RawBirdBlock:0": {
+    "raw_bird:0": {
       "DisplayName": "生鸟肉",
       "Description": "一只鸟的尸体。可以生吃，但在熔炉里烤熟后营养价值更高。"
     },
-    "CookedBirdBlock:0": {
+    "cooked_bird:0": {
       "DisplayName": "熟鸟肉",
       "Description": "烤熟的鸟肉。是非常美味且营养丰富的食物。",
       "CRDescription:0": "烹饪生鸟肉以增加其营养价值，并使其更易保存"
     },
-    "RottenBirdBlock:0": {
+    "rotten_bird:0": {
       "DisplayName": "腐烂的鸟肉",
       "Description": "腐烂的鸟肉。不要吃。"
     },
-    "RawMeatBlock:0": {
+    "raw_meat:0": {
       "DisplayName": "生肉",
       "Description": "一块生肉。可以生吃，但在熔炉里烤煮熟后营养价值更高。"
     },
-    "CookedMeatBlock:0": {
+    "cooked_meat:0": {
       "DisplayName": "熟肉",
       "Description": "烤熟的肉。是非常美味且营养丰富的食物。",
       "CRDescription:0": "烹饪生肉以增加其营养价值，并使其更易保存"
     },
-    "RottenMeatBlock:0": {
+    "rotten_meat:0": {
       "DisplayName": "腐烂的肉",
       "Description": "腐烂的肉。不要吃。"
     },
-    "RawFishBlock:0": {
+    "raw_fish:0": {
       "DisplayName": "生鱼",
       "Description": "一条鱼的尸体。可以生吃，但在熔炉里烤熟后营养价值更高。"
     },
-    "CookedFishBlock:0": {
+    "cooked_fish:0": {
       "DisplayName": "熟鱼",
       "Description": "烤熟的鱼。是非常美味且营养丰富的食物。",
       "CRDescription:0": "烹饪生鱼以增加其营养价值，并使其更易保存"
     },
-    "RottenFishBlock:0": {
+    "rotten_fish:0": {
       "DisplayName": "腐烂的鱼",
       "Description": "腐烂的鱼。不要吃。"
     },
@@ -2521,7 +2521,7 @@
       "DisplayName": "变质的牛奶",
       "Description": "一桶变质的牛奶，不要喝。"
     },
-    "RottenEggBlock:0": {
+    "rotten_egg:0": {
       "DisplayName": "腐烂的蛋",
       "Description": "腐烂的蛋。不要吃。"
     },
@@ -2661,27 +2661,27 @@
       "DisplayName": "活塞头",
       "Description": ""
     },
-    "WireThroughPlanksBlock:0": {
+    "wire_through_planks:0": {
       "DisplayName": "穿线木板",
       "Description": "一个中间钻孔并穿有导线的木板方块。该方块的行为与木板完全相同，但当嵌入导线的两端都连接到电路时可以导电。该方块的放置方向可以是南/北、东/西或上/下。当需要在实心墙壁中布线或使导线与不需要连接的其他导线隔开时，它非常有用。",
       "CRDescription:0": "在木板方块上钻孔并穿过一根导线"
     },
-    "WireThroughStoneBlock:0": {
+    "wire_through_stone:0": {
       "DisplayName": "穿线花岗岩",
       "Description": "一个中间钻孔并穿有导线的花岗岩方块。该方块的行为与花岗岩完全相同，但当嵌入导线的两端都连接到电路时可以导电。该方块的放置方向可以是南/北、东/西或上/下。当需要在实心墙壁中布线或使导线与不需要连接的其他导线隔开时，它非常有用。",
       "CRDescription:0": "在石块上钻孔并穿过一根导线"
     },
-    "WireThroughBricksBlock:0": {
+    "wire_through_bricks:0": {
       "DisplayName": "穿线红砖块",
       "Description": "一个中间钻孔并穿有导线的砖块方块。该方块的行为与砖块完全相同，但当嵌入导线的两端都连接到电路时可以导电。该方块的放置方向可以是南/北、东/西或上/下。当需要在实心墙壁中布线或使导线与不需要连接的其他导线隔开时，它非常有用。",
       "CRDescription:0": "在砖块方块上钻孔并穿过一根导线"
     },
-    "WireThroughSemiconductorBlock:0": {
+    "wire_through_semiconductor:0": {
       "DisplayName": "穿线锗块",
       "Description": "一个中间钻孔并穿有导线的半导体方块。当嵌入导线的两端都连接到某物时，该方块可以导电。它的放置方向可以是南/北、东/西或上/下。当需要在实心墙壁中布线或使导线与不需要连接的其他导线隔开时，它非常有用。",
       "CRDescription:0": "在半导体方块上钻孔并穿过一根导线"
     },
-    "WireThroughCobblestoneBlock:0": {
+    "wire_through_cobblestone:0": {
       "DisplayName": "穿线圆石",
       "Description": "一个中间钻孔并穿有导线的乱石方块。当嵌入导线的两端都连接到某物时，该方块可以导电。它的放置方向可以是南/北、东/西或上/下。当需要在实心墙壁中布线或使导线与不需要连接的其他导线隔开时，它非常有用。",
       "CRDescription:0": "在乱石方块上钻孔并穿过一根导线"
@@ -3023,7 +3023,7 @@
       "Description": "台阶是半格高的方块，可以用各种不同的材料制成。它们可以用来铺设地板，成本比全尺寸方块更低。它们也可以用来制作长楼梯，即每格长度提升半格高度。台阶也可以倒放在天花板上。可以被涂漆染色。",
       "CRDescription:0": "制作台阶用于装饰"
     },
-    "PoplarWoodBlock:0": {
+    "poplar_wood:0": {
       "DisplayName": "杨木",
       "Description": "杨木来自生长在温带地区的杨树树干。它可以加工成木板，木板是一种多功能的建筑和合成原料。它也可以用作熔炉的燃料。要重新种植树木，你需要从树叶中获取树苗。"
     },

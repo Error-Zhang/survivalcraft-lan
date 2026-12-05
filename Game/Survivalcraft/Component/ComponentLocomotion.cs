@@ -507,7 +507,7 @@ namespace Game {
                     float num4;
                     if (m_componentCreature.ComponentBody.StandingOnValue.HasValue) {
                         float num3 = MathUtils.Max(
-                            BlocksManager.Blocks[Terrain.ExtractContents(m_componentCreature.ComponentBody.StandingOnValue.Value)].FrictionFactor,
+                            BlocksManager.Blocks[Terrain.ExtractContents(m_componentCreature.ComponentBody.StandingOnValue.Value)].Properties.Physics.FrictionFactor,
                             m_minFrictionFactor
                         );
                         num4 = MathUtils.Saturate(dt * 6f * AccelerationFactor * num3);

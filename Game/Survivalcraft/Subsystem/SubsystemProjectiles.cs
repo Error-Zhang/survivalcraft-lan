@@ -177,7 +177,7 @@ namespace Game {
                     firePosition = position + v * (5f - num2.Value + 0.1f);
                 }
             }
-            Vector3 end = firePosition + v * block.ProjectileTipOffset;
+            Vector3 end = firePosition + v * block.Properties.Combat.ProjectileTipOffset;
             return !m_subsystemTerrain.Raycast(
                     position,
                     end,

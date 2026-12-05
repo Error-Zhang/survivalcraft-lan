@@ -212,7 +212,7 @@ namespace Game {
                         ? BlocksManager.Blocks[Terrain.ExtractContents(m_componentPlayer.ComponentBody.StandingOnValue.Value)]
                         : null;
                     if (block != null
-                        && block.SleepSuitability == 0f) {
+                        && block.Properties.Interaction.SleepSuitability == 0f) {
                         return LanguageControl.Get(fName, 2);
                     }
                     return string.Empty;
@@ -243,7 +243,7 @@ namespace Game {
                         for (int j = -1; j <= 1; j++) {
                             Vector3 start = m_componentPlayer.ComponentBody.Position + new Vector3(i, 1f, j);
                             Vector3 end = new(start.X, 255f, start.Z);
-                            if (!m_subsystemTerrain.Raycast(start, end, false, true, (value, _) => Terrain.ExtractContents(value) != 0).HasValue) {
+                            if (!m_subsystemTerrain.Raycast(start, end, false, true, (value, _) => Terrain.ExtractContents(value) != BuiltInBlocks.Air).HasValue) {
                                 return LanguageControl.Get(fName, 5);
                             }
                         }

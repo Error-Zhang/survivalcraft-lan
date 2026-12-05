@@ -28,7 +28,7 @@ namespace Game {
 
         public int[] m_visited = new int[8192];
 
-        public override int[] HandledBlocks => [120, 121];
+        public override int[] HandledBlocks => [BuiltInBlocks.Thermometer, BuiltInBlocks.Hygrometer];
 
         public UpdateOrder UpdateOrder => UpdateOrder.Default;
 
@@ -175,7 +175,7 @@ namespace Game {
                     float num21 = terrain.SeasonTemperature;
                     float num22 = SubsystemWeather.GetTemperatureAdjustmentAtHeight(y2);
                     float num23 = block is WaterBlock ? MathUtils.Max(chunkAtCell.GetTemperatureFast(x2, z2) + num21 - 7f, 0f) + num22 :
-                        !(block is IceBlock) ? MathUtils.Max(chunkAtCell.GetTemperatureFast(x2, z2) + num21, 0f) + num22 :
+                        block.BlockIndex != BuiltInBlocks.Ice ? MathUtils.Max(chunkAtCell.GetTemperatureFast(x2, z2) + num21, 0f) + num22 :
                         MathUtils.Max(0f + num21 + num22, 0f);
                     num += num20 * num23;
                     num2 += num20;
@@ -316,7 +316,7 @@ namespace Game {
         }
 
         public void AddRemoveMeter(int value, int x, int y, int z) {
-            if (Terrain.ExtractContents(value) == 120) {
+            if (Terrain.ExtractContents(value) == BuiltInBlocks.Thermometer) {
                 m_thermometersByPoint[new Point3(x, y, z)] = 0;
                 SimulateThermometer(x, y, z, false);
             }

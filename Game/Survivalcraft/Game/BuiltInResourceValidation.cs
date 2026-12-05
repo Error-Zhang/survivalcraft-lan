@@ -23,7 +23,6 @@ namespace Game {
             if (LanguageControl.jsonNode == null) {
                 throw new InvalidDataException($"{packagePath}: invalid Lang/en-US.json.");
             }
-            builtIn.BlockTypes.AddRange(ResourceBindings.Blocks.Values.Select(binding => binding.Type));
 
             DatabaseManager.Load(builtIn.LoadDatabase());
             AnimationDriverRegistration.Register();

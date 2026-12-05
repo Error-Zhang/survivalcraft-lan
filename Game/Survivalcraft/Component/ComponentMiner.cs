@@ -1,4 +1,4 @@
-﻿using System.Globalization;
+using System.Globalization;
 using Engine;
 using GameEntitySystem;
 using TemplatesDatabase;
@@ -255,7 +255,7 @@ namespace Game {
                 raycastResult.CellFace.Z
             );
             int contents = Terrain.ExtractContents(hitValue);
-            if (contents == 0) {
+            if (contents == BuiltInBlocks.Air) {
                 digValue = default;
                 oldValue = 0;
                 return false;
@@ -274,7 +274,7 @@ namespace Game {
                 digValue.CellFace.Y,
                 digValue.CellFace.Z
             );
-            return Terrain.ExtractContents(oldValue) != 0;
+            return Terrain.ExtractContents(oldValue) != BuiltInBlocks.Air;
         }
 
         public bool Dig(TerrainRaycastResult raycastResult, bool forceComplete = false) {
@@ -338,7 +338,7 @@ namespace Game {
                 bool flag = digTimeWithActiveTool == CalculateDigTime(cellValue, 0); //flag:该物品挖掘时间和空手相同
                 int bestInventoryToolValue = FindBestInventoryToolForDigging(cellValue);
                 if (bestInventoryToolValue == 0) {
-                    if (activeBlockContents != 23 && flag) {
+                    if (activeBlockContents != BuiltInBlocks.Stick && flag) {
                         ComponentPlayer.ComponentGui.DisplaySmallMessage(LanguageControl.Get(fName, "11"), Color.White, true, true);
                         m_lastToolHintTime = Time.FrameStartTime;
                     }
@@ -415,7 +415,7 @@ namespace Game {
             m_lastDigFrameIndex = Time.FrameIndex;
             int cellValue = m_subsystemTerrain.Terrain.GetCellValue(cellFace.X, cellFace.Y, cellFace.Z);
             int cellContents = Terrain.ExtractContents(cellValue);
-            if (cellContents == 0) {
+            if (cellContents == BuiltInBlocks.Air) {
                 return false;
             }
 
@@ -564,7 +564,7 @@ namespace Game {
                         return true;
                     }
                     if (!m_canSqueezeBlock) {
-                        if (m_subsystemTerrain.Terrain.GetCellContents(num2, num3, num4) != 0) {
+                        if (m_subsystemTerrain.Terrain.GetCellContents(num2, num3, num4) != BuiltInBlocks.Air) {
                             return false;
                         }
                     }
@@ -811,8 +811,8 @@ namespace Game {
             float num2; //玩家命中率
             float num3 = 1f; //生物命中率
             if (hammerCharge.HasValue) {
-                int macheteValue = Terrain.MakeBlockValue(IronMacheteBlock.Index);
-                float machetePower = BlocksManager.Blocks[IronMacheteBlock.Index].GetMeleePower(macheteValue);
+                int macheteValue = Terrain.MakeBlockValue(BuiltInBlocks.IronMachete);
+                float machetePower = BlocksManager.Blocks[BuiltInBlocks.IronMachete].GetMeleePower(macheteValue);
                 num = HammerChargeState.GetDamage(machetePower, hammerCharge.Value) * AttackPower;
                 num2 = HammerChargeState.GetHitChance(hammerCharge.Value);
             }
@@ -1381,7 +1381,7 @@ namespace Game {
                 );
                 if (terrainRaycastResult.HasValue
                     && terrainRaycastResult.Value.Distance < 1.5f
-                    && Terrain.ExtractContents(terrainRaycastResult.Value.Value) != 57
+                    && Terrain.ExtractContents(terrainRaycastResult.Value.Value) != BuiltInBlocks.IronDoor
                     && Interact(terrainRaycastResult.Value)) {
                     break;
                 }

@@ -146,7 +146,7 @@ namespace Game {
             if (velocity.HasValue) {
                 Velocity = velocity.Value;
             }
-            else if (Terrain.ExtractContents(value) == 248) {
+            else if (Terrain.ExtractContents(value) == BuiltInBlocks.Experience) {
                 Vector2 vector = m_random.Vector2(1.5f, 2f);
                 Velocity = new Vector3(vector.X, 3f, vector.Y);
             }
@@ -324,7 +324,7 @@ namespace Game {
                 }
             }
             else {
-                Vector3 vector3 = StuckMatrix.Value.Translation + StuckMatrix.Value.Up * block.ProjectileTipOffset;
+                Vector3 vector3 = StuckMatrix.Value.Translation + StuckMatrix.Value.Up * block.Properties.Combat.ProjectileTipOffset;
                 if (!WrappedRaycast(
                         vector3,
                         vector3,
@@ -391,7 +391,7 @@ namespace Game {
                             Terrain.ToCell(Position.Y + 0.1f),
                             Terrain.ToCell(Position.Z)
                         )
-                        == 104
+                        == BuiltInBlocks.Fire
                         || SubsystemPickables.m_subsystemFireBlockBehavior.IsCellOnFire(
                             Terrain.ToCell(Position.X),
                             Terrain.ToCell(Position.Y + 0.1f),

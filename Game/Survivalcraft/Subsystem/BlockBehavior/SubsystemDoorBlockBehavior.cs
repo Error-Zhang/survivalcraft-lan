@@ -8,7 +8,7 @@ namespace Game {
 
         public static Random m_random = new();
 
-        public override int[] HandledBlocks => [56, 57, 58];
+        public override int[] HandledBlocks => [BuiltInBlocks.WoodenDoor, BuiltInBlocks.IronDoor, BuiltInBlocks.CellDoor];
 
         public bool OpenCloseDoor(int x, int y, int z, bool open) {
             int cellValue = SubsystemTerrain.Terrain.GetCellValue(x, y, z);
@@ -47,7 +47,7 @@ namespace Game {
             int cellValue = SubsystemTerrain.Terrain.GetCellValue(cellFace.X, cellFace.Y, cellFace.Z);
             int num = Terrain.ExtractContents(cellValue);
             int data = Terrain.ExtractData(cellValue);
-            if (num == 56
+            if (num == BuiltInBlocks.WoodenDoor
                 || !IsDoorElectricallyConnected(cellFace.X, cellFace.Y, cellFace.Z)) {
                 bool open = DoorBlock.GetOpen(data);
                 return OpenCloseDoor(cellFace.X, cellFace.Y, cellFace.Z, !open);
@@ -59,17 +59,17 @@ namespace Game {
             int cellValue = SubsystemTerrain.Terrain.GetCellValue(x, y - 1, z);
             int cellValue2 = SubsystemTerrain.Terrain.GetCellValue(x, y + 1, z);
             if (!BlocksManager.Blocks[Terrain.ExtractContents(cellValue)].IsNonAttachable(cellValue)
-                && Terrain.ExtractContents(cellValue2) == 0) {
+                && Terrain.ExtractContents(cellValue2) == BuiltInBlocks.Air) {
                 SubsystemTerrain.ChangeCell(x, y + 1, z, value);
             }
         }
 
         public override void OnBlockRemoved(int value, int newValue, int x, int y, int z) {
             if (DoorBlock.IsTopPart(SubsystemTerrain.Terrain, x, y, z)) {
-                SubsystemTerrain.ChangeCell(x, y - 1, z, 0);
+                SubsystemTerrain.ChangeCell(x, y - 1, z, BuiltInBlocks.Air);
             }
             if (DoorBlock.IsBottomPart(SubsystemTerrain.Terrain, x, y, z)) {
-                SubsystemTerrain.ChangeCell(x, y + 1, z, 0);
+                SubsystemTerrain.ChangeCell(x, y + 1, z, BuiltInBlocks.Air);
             }
         }
 

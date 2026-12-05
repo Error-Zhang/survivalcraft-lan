@@ -4,7 +4,7 @@ try {
     var blockEntities = project.FindSubsystem<Game.SubsystemBlockEntities>();
     int x = 143, y = 66, z = 96;
 
-    terrain.ChangeCell(x, y, z, Game.Terrain.MakeBlockValue(Game.FurnaceBlock.Index));
+    terrain.ChangeCell(x, y, z, Game.Terrain.MakeBlockValue(Game.BuiltInBlocks.Furnace));
     var localEntity = blockEntities.GetBlockEntity(x, y, z)?.Entity;
     if (localEntity == null) return "error: local block entity not created";
 

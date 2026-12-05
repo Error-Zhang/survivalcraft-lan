@@ -14,10 +14,10 @@ var center = new Engine.Vector2(originX + 8f, originZ + 8f);
 terrain.TerrainUpdater.SetUpdateLocation(9000, center, 0f, 24f);
 terrain.TerrainUpdater.UpdateFullySynchronously();
 
-terrain.ChangeCell(originX + 1, sampleY, originZ + 1, Game.Terrain.MakeBlockValue(Game.GraniteBlock.Index, 0, 2));
-terrain.ChangeCell(originX + 6, sampleY, originZ + 2, Game.Terrain.MakeBlockValue(Game.BasaltBlock.Index, 0, 5));
-terrain.ChangeCell(originX + 10, sampleY + 1, originZ + 9, Game.Terrain.MakeBlockValue(Game.DirtBlock.Index, 0, 0));
-terrain.ChangeCell(originX + 14, sampleY + 2, originZ + 14, Game.Terrain.MakeBlockValue(Game.SandBlock.Index, 0, 0));
+terrain.ChangeCell(originX + 1, sampleY, originZ + 1, Game.Terrain.MakeBlockValue(Game.BuiltInBlocks.Granite, 0, 2));
+terrain.ChangeCell(originX + 6, sampleY, originZ + 2, Game.Terrain.MakeBlockValue(Game.BuiltInBlocks.Basalt, 0, 5));
+terrain.ChangeCell(originX + 10, sampleY + 1, originZ + 9, Game.Terrain.MakeBlockValue(Game.BuiltInBlocks.Dirt, 0, 0));
+terrain.ChangeCell(originX + 14, sampleY + 2, originZ + 14, Game.Terrain.MakeBlockValue(Game.BuiltInBlocks.Sand, 0, 0));
 terrain.TerrainUpdater.UpdateFullySynchronously();
 
 return string.Format(

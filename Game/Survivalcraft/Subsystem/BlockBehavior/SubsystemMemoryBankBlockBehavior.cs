@@ -4,7 +4,7 @@ using Engine;
 namespace Game {
     [SubsystemTemplate("MemoryBankBlockBehavior")]
     public class SubsystemMemoryBankBlockBehavior : SubsystemEditableItemBehavior<MemoryBankData> {
-        public override int[] HandledBlocks => [186];
+        public override int[] HandledBlocks => [BuiltInBlocks.MemoryBank];
         public static string fName = "MemoryBankBlockBehavior";
 
         public SubsystemMemoryBankBlockBehavior() : base(186) { }
@@ -60,7 +60,7 @@ namespace Game {
                     new EditMemoryBankDialog(
                         memoryBankData,
                         () => {
-                            int face = ((MemoryBankBlock)BlocksManager.Blocks[186]).GetFace(value);
+                            int face = ((MemoryBankBlock)BlocksManager.Blocks[BuiltInBlocks.MemoryBank]).GetFace(value);
                             var cell = new CellFace(x, y, z, face);
                             if (!NetworkManager.IsClientRunning) {
                                 SetBlockData(new Point3(x, y, z), memoryBankData);
@@ -82,7 +82,7 @@ namespace Game {
                         memoryBankData,
                         delegate {
                             SetBlockData(new Point3(x, y, z), memoryBankData);
-                            int face = ((MemoryBankBlock)BlocksManager.Blocks[186]).GetFace(value);
+                            int face = ((MemoryBankBlock)BlocksManager.Blocks[BuiltInBlocks.MemoryBank]).GetFace(value);
                             SubsystemElectricity subsystemElectricity = SubsystemTerrain.Project.FindSubsystem<SubsystemElectricity>(true);
                             ElectricElement electricElement = subsystemElectricity.GetElectricElement(x, y, z, face);
                             if (electricElement != null) {

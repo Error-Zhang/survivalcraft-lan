@@ -42,7 +42,7 @@ namespace Game {
                 if (num.HasValue) {
                     if (SubsystemFallenLeavesBlockBehavior.CanSupportFallenLeaves(cellValue)
                         && SubsystemFallenLeavesBlockBehavior.CanBeReplacedByFallenLeaves(num.Value)) {
-                        m_subsystemCellChangeQueue.QueueCellChange(p.X, p.Y + 1, p.Z, Terrain.MakeBlockValue(261), applyImmediately);
+                        m_subsystemCellChangeQueue.QueueCellChange(p.X, p.Y + 1, p.Z, Terrain.MakeBlockValue(BuiltInBlocks.FallenLeaves), applyImmediately);
                         break;
                     }
                     if (SubsystemFallenLeavesBlockBehavior.StopsFallenLeaves(cellValue)) {

@@ -350,7 +350,7 @@ internal static class EnchantmentSyncTools
 		object? result = await context.PushCommandAsync($$"""
 		FUNC var project = Game.GameManager.Project;
 		var position = new Engine.Vector3((float){{near.X}} + 0.5f, (float){{near.Y}} + 1f, (float){{near.Z}} + 0.5f);
-		var pickable = project.FindSubsystem<Game.SubsystemPickables>().AddPickable(Game.Terrain.MakeBlockValue(248, 0, 0), {{count}}, position, Engine.Vector3.Zero, (Engine.Matrix?)null);
+		var pickable = project.FindSubsystem<Game.SubsystemPickables>().AddPickable(Game.Terrain.MakeBlockValue(BuiltInBlocks.Experience, 0, 0), {{count}}, position, Engine.Vector3.Zero, (Engine.Matrix?)null);
 		pickable.MaxTimeExist = 9999f;
 		return pickable.Id;
 		""");
@@ -451,7 +451,7 @@ internal static class EnchantmentSyncTools
 	public static async Task<string> BuildEnchantedClothingAsync(GameContext context, int clothingSlot, int enchantBit)
 	{
 		object? result = await context.PushCommandAsync($$"""
-		FUNC var baseClothing = Game.BlocksManager.Blocks[203] as Game.ClothingBlock;
+		FUNC var baseClothing = Game.BlocksManager.Blocks[BuiltInBlocks.Clothing] as Game.ClothingBlock;
 		if (baseClothing == null) return "-1";
 		var target = baseClothing.m_clothingData.Where(kv => kv.Value.Slot == (Game.ClothingSlot){{clothingSlot}});
 		var pair = target.FirstOrDefault();

@@ -4,7 +4,7 @@ var blockEntity = project.FindSubsystem<Game.SubsystemBlockEntities>().GetBlockE
 if (blockEntity == null) return "no-block-entity";
 var tank = blockEntity.Entity.FindComponent<SCIENEW.ComponentFluidTank>();
 if (tank == null) return "no-fluid-tank";
-tank.AddTankFluid(0, Game.Terrain.MakeBlockValue(Game.WaterBlock.Index), @@3@@f, out var overflow);
+tank.AddTankFluid(0, Game.Terrain.MakeBlockValue(Game.BuiltInBlocks.Water), @@3@@f, out var overflow);
 return string.Format("value={0};volume={1:R};overflow={2:R}",
     tank.GetTankValue(0),
     tank.GetTankVolume(0),

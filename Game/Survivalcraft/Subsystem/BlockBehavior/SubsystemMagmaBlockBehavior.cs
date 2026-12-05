@@ -12,11 +12,11 @@ namespace Game {
 
         public float m_soundVolume;
 
-        public override int[] HandledBlocks => [92];
+        public override int[] HandledBlocks => [BuiltInBlocks.Magma];
 
         public UpdateOrder UpdateOrder => UpdateOrder.Default;
 
-        public SubsystemMagmaBlockBehavior() : base(BlocksManager.FluidBlocks[92], false) { }
+        public SubsystemMagmaBlockBehavior() : base(BlocksManager.FluidBlocks[BuiltInBlocks.Magma], false) { }
 
         public virtual void Update(float dt) {
             if (SubsystemTime.PeriodicGameTimeEvent(2.0, 0.0)) {
@@ -79,8 +79,7 @@ namespace Game {
         public void ApplyMagmaNeighborhoodEffect(int x, int y, int z) {
             m_subsystemFireBlockBehavior.SetCellOnFire(x, y, z, 1f);
             switch (SubsystemTerrain.Terrain.GetCellContents(x, y, z)) {
-                case 61:
-                case 62:
+                case int blockIndex when blockIndex == BuiltInBlocks.Snow || blockIndex == BuiltInBlocks.Ice:
                     SubsystemTerrain.DestroyCell(
                         0,
                         x,
@@ -92,8 +91,8 @@ namespace Game {
                     );
                     m_subsystemParticles.AddParticleSystem(new BurntDebrisParticleSystem(SubsystemTerrain, new Vector3(x + 0.5f, y + 1, z + 0.5f)));
                     break;
-                case 8:
-                    SubsystemTerrain.ChangeCell(x, y, z, 2);
+                case int blockIndex when blockIndex == BuiltInBlocks.Grass:
+                    SubsystemTerrain.ChangeCell(x, y, z, BuiltInBlocks.Dirt);
                     m_subsystemParticles.AddParticleSystem(new BurntDebrisParticleSystem(SubsystemTerrain, new Vector3(x + 0.5f, y + 1, z + 0.5f)));
                     break;
             }

@@ -134,7 +134,7 @@ namespace Game {
                 BlendState.AlphaBlend,
                 SamplerState.PointClamp
             );
-            Point2 cell = BlockTextureAtlas.GetCell(BlocksManager.Blocks[WaterBlock.Index].DefaultTextureSlot);
+            Point2 cell = BlockTextureAtlas.GetCell(BlocksManager.Blocks[BuiltInBlocks.Water].DefaultTextureSlot);
             int num = cell.X;
             int num2 = cell.Y;
             double num3 = 1.0 * m_subsystemTime.GameTime;
@@ -353,7 +353,7 @@ namespace Game {
                 BlendState.AlphaBlend,
                 SamplerState.PointClamp
             );
-            Point2 cell = BlockTextureAtlas.GetCell(BlocksManager.Blocks[MagmaBlock.Index].DefaultTextureSlot);
+            Point2 cell = BlockTextureAtlas.GetCell(BlocksManager.Blocks[BuiltInBlocks.Magma].DefaultTextureSlot);
             int num = cell.X;
             int num2 = cell.Y;
             double num3 = 0.5 * m_subsystemTime.GameTime;
@@ -563,7 +563,7 @@ namespace Game {
         }
 
         public Rectangle AnimateFireBlocksTexture(float dt) {
-            Point2 cell = BlockTextureAtlas.GetCell(BlocksManager.Blocks[FireBlock.Index].DefaultTextureSlot);
+            Point2 cell = BlockTextureAtlas.GetCell(BlocksManager.Blocks[BuiltInBlocks.Fire].DefaultTextureSlot);
             int num = BlockTextureAtlas.TileSize;
             int num2 = cell.X;
             int num3 = cell.Y;

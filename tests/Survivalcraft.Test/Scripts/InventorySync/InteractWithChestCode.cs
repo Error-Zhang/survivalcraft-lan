@@ -7,7 +7,7 @@ var project = Game.GameManager.Project;
 
             var terrain = project.FindSubsystem<Game.SubsystemTerrain>();
             int value = terrain.Terrain.GetCellValue({0}, {1}, {2});
-            if (Game.Terrain.ExtractContents(value) != Game.ChestBlock.Index) return false;
+            if (Game.Terrain.ExtractContents(value) != Game.BuiltInBlocks.Chest) return false;
 
             var raycast = new Game.TerrainRaycastResult {
                 CellFace = new Game.CellFace({0}, {1}, {2}, 0),

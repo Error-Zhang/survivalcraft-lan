@@ -3,7 +3,7 @@
 namespace Game {
     [SubsystemTemplate("ButtonBlockBehavior")]
     public class SubsystemButtonBlockBehavior : SubsystemBlockBehavior {
-        public override int[] HandledBlocks => [142];
+        public override int[] HandledBlocks => [BuiltInBlocks.Button];
 
         public override bool OnEditInventoryItem(IInventory inventory, int slotIndex, ComponentPlayer componentPlayer) {
             if (componentPlayer.DragHostWidget.IsDragInProgress) {

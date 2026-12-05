@@ -15,17 +15,17 @@ namespace Game {
         public Random m_random = new();
 
         public override int[] HandledBlocks => [
-            19,
-            20,
-            24,
-            25,
-            28,
-            99,
-            131,
-            244,
-            132,
-            174,
-            204
+            BuiltInBlocks.TallGrass,
+            BuiltInBlocks.RedFlower,
+            BuiltInBlocks.PurpleFlower,
+            BuiltInBlocks.WhiteFlower,
+            BuiltInBlocks.DryBush,
+            BuiltInBlocks.LargeDryBush,
+            BuiltInBlocks.Pumpkin,
+            BuiltInBlocks.RottenPumpkin,
+            BuiltInBlocks.JackOLantern,
+            BuiltInBlocks.Rye,
+            BuiltInBlocks.Cotton
         ];
 
         /// <summary>
@@ -46,7 +46,7 @@ namespace Game {
             int plantContents = Terrain.ExtractContents(plantValue);
             int cellValue = SubsystemTerrain.Terrain.GetCellValue(x, y - 1, z);
             Block blockUnder = BlocksManager.Blocks[Terrain.ExtractContents(cellValue)];
-            if (plantContents == 132) { //JackOLanternBlock
+            if (plantContents == BuiltInBlocks.JackOLantern) { //JackOLanternBlock
                 if (blockUnder.IsFaceTransparent(SubsystemTerrain, 4, cellValue)
                     && blockUnder is not FenceBlock) {
                     destroyCell = true;
@@ -96,7 +96,7 @@ namespace Game {
             if (!skipVanilla) {
                 int num = Terrain.ExtractContents(value);
                 Block block = BlocksManager.Blocks[num];
-                if (num == 19) {
+                if (num == BuiltInBlocks.TallGrass) {
                     GrowTallGrass(value, x, y, z, pollPass);
                     return;
                 }
@@ -105,9 +105,9 @@ namespace Game {
                     return;
                 }
                 switch (num) {
-                    case 174: GrowRye(value, x, y, z, pollPass); break;
-                    case 204: GrowCotton(value, x, y, z, pollPass); break;
-                    case 131: GrowPumpkin(value, x, y, z, pollPass); break;
+                    case int blockIndex when blockIndex == BuiltInBlocks.Rye: GrowRye(value, x, y, z, pollPass); break;
+                    case int blockIndex when blockIndex == BuiltInBlocks.Cotton: GrowCotton(value, x, y, z, pollPass); break;
+                    case int blockIndex when blockIndex == BuiltInBlocks.Pumpkin: GrowPumpkin(value, x, y, z, pollPass); break;
                 }
             }
         }
@@ -158,7 +158,7 @@ namespace Game {
                 return;
             }
             int cellValueFast = SubsystemTerrain.Terrain.GetCellValueFast(x, y - 1, z);
-            if (Terrain.ExtractContents(cellValueFast) == 168) {
+            if (Terrain.ExtractContents(cellValueFast) == BuiltInBlocks.Soil) {
                 int data3 = Terrain.ExtractData(cellValueFast);
                 bool hydration = SoilBlock.GetHydration(data3);
                 int nitrogen = SoilBlock.GetNitrogen(data3);
@@ -214,7 +214,7 @@ namespace Game {
                 return;
             }
             int cellValueFast = SubsystemTerrain.Terrain.GetCellValueFast(x, y - 1, z);
-            if (Terrain.ExtractContents(cellValueFast) == 168) {
+            if (Terrain.ExtractContents(cellValueFast) == BuiltInBlocks.Soil) {
                 int data3 = Terrain.ExtractData(cellValueFast);
                 bool hydration = SoilBlock.GetHydration(data3);
                 int nitrogen = SoilBlock.GetNitrogen(data3);
@@ -267,12 +267,12 @@ namespace Game {
             int cellValueFast = SubsystemTerrain.Terrain.GetCellValueFast(x, y - 1, z);
             int num = Terrain.ExtractContents(cellValueFast);
             int data2 = Terrain.ExtractData(cellValueFast);
-            bool flag = num == 168 && SoilBlock.GetHydration(data2);
-            int num2 = num == 168 ? SoilBlock.GetNitrogen(data2) : 0;
+            bool flag = num == BuiltInBlocks.Soil && SoilBlock.GetHydration(data2);
+            int num2 = num == BuiltInBlocks.Soil ? SoilBlock.GetNitrogen(data2) : 0;
             int num3 = SubsystemTerrain.Terrain.GetSeasonalTemperature(x, z) + SubsystemWeather.GetTemperatureAdjustmentAtHeight(y);
             int num4 = 4;
             float num5 = 0.15f;
-            if (num == 168) {
+            if (num == BuiltInBlocks.Soil) {
                 num4--;
                 num5 -= 0.05f;
             }
@@ -295,7 +295,7 @@ namespace Game {
                 }
                 int value2 = Terrain.ReplaceData(value, data3);
                 m_subsystemCellChangeQueue.QueueCellChange(x, y, z, value2);
-                if (num == 168
+                if (num == BuiltInBlocks.Soil
                     && size + 1 == 7) {
                     int data4 = SoilBlock.SetNitrogen(data2, MathUtils.Max(num2 - 3, 0));
                     int value3 = Terrain.ReplaceData(cellValueFast, data4);

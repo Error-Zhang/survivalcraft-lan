@@ -356,7 +356,7 @@ public sealed class EnchantmentSyncTest : IClassFixture<EnchantmentGameFixture>,
 		output.WriteLine($"烬霜行者 baseline: server={baselineServer}; client={baselineClient}; 一致={string.Equals(baselineServer, baselineClient, StringComparison.Ordinal)}");
 
 		Point3 poolCorner = new Point3(playerCell.X - 3, playerCell.Y - 1, playerCell.Z - 3);
-		Assert.True(await EnchantmentSyncTools.TriggerMagmaWalkerAsync(server, poolCorner, Game.WaterBlock.Index), "Failed to create a water pool around the player.");
+		Assert.True(await EnchantmentSyncTools.TriggerMagmaWalkerAsync(server, poolCorner, Game.BuiltInBlocks.Water), "Failed to create a water pool around the player.");
 
 		await Task.Delay(1800);
 		string serverAt1 = await EnchantmentSyncTools.GetTerrainFingerprintAsync(server, center, 5);

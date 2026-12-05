@@ -2,6 +2,7 @@
 wire:
 
   Catalog:
+    Order: 199
     DefaultDisplayName: ''
     DefaultCreativeData: 0
 
@@ -114,6 +115,9 @@ wire:
 # 逻辑非门
 not_gate:
 
+  Catalog:
+    Order: 205
+
   Appearance:
     Texture: semiconductor_tile
     IsTransparent: true
@@ -169,6 +173,9 @@ not_gate:
 
 # 逻辑与门
 and_gate:
+
+  Catalog:
+    Order: 206
 
   Appearance:
     Texture: semiconductor_tile
@@ -226,6 +233,9 @@ and_gate:
 # 逻辑或门
 or_gate:
 
+  Catalog:
+    Order: 207
+
   Appearance:
     Texture: semiconductor_tile
     IsTransparent: true
@@ -281,6 +291,9 @@ or_gate:
 
 # 逻辑异或门
 xor_gate:
+
+  Catalog:
+    Order: 208
 
   Appearance:
     Texture: semiconductor_tile
@@ -338,6 +351,9 @@ xor_gate:
 # 逻辑与非门
 nand_gate:
 
+  Catalog:
+    Order: 209
+
   Appearance:
     Texture: semiconductor_tile
     IsTransparent: true
@@ -393,6 +409,9 @@ nand_gate:
 
 # 逻辑或非门
 nor_gate:
+
+  Catalog:
+    Order: 210
 
   Appearance:
     Texture: semiconductor_tile
@@ -450,6 +469,9 @@ nor_gate:
 # 延迟门
 delay_gate:
 
+  Catalog:
+    Order: 211
+
   Appearance:
     Texture: semiconductor_tile
     IsTransparent: true
@@ -505,6 +527,9 @@ delay_gate:
 
 # 可调延时门
 adjustable_delay_gate:
+
+  Catalog:
+    Order: 212
 
   Appearance:
     Texture: semiconductor_tile
@@ -563,6 +588,9 @@ adjustable_delay_gate:
 # SR 锁存器
 sr_latch:
 
+  Catalog:
+    Order: 213
+
   Appearance:
     Texture: semiconductor_tile
     IsTransparent: true
@@ -619,6 +647,9 @@ sr_latch:
 # 4 位计数器
 counter:
 
+  Catalog:
+    Order: 214
+
   Appearance:
     Texture: semiconductor_tile
     IsTransparent: true
@@ -673,6 +704,9 @@ counter:
 
 # 存储器
 memory_bank:
+
+  Catalog:
+    Order: 215
 
   Appearance:
     Texture: semiconductor_tile
@@ -732,6 +766,9 @@ memory_bank:
 # 真值表
 truth_table_circuit:
 
+  Catalog:
+    Order: 216
+
   Appearance:
     Texture: semiconductor_tile
     IsTransparent: true
@@ -789,6 +826,9 @@ truth_table_circuit:
 # 实时钟
 real_time_clock:
 
+  Catalog:
+    Order: 217
+
   Appearance:
     Texture: semiconductor_tile
     IsTransparent: true
@@ -844,6 +884,9 @@ real_time_clock:
 
 # 随机信号发生器
 random_generator:
+
+  Catalog:
+    Order: 218
 
   Appearance:
     Texture: semiconductor_tile
@@ -901,6 +944,9 @@ random_generator:
 # 数模转换器
 digital_to_analog_converter:
 
+  Catalog:
+    Order: 219
+
   Appearance:
     Texture: semiconductor_tile
     IsTransparent: true
@@ -955,6 +1001,9 @@ digital_to_analog_converter:
 
 # 模数转换器
 analog_to_digital_converter:
+
+  Catalog:
+    Order: 220
 
   Appearance:
     Texture: semiconductor_tile
@@ -1011,6 +1060,9 @@ analog_to_digital_converter:
 # 声音发生器
 sound_generator:
 
+  Catalog:
+    Order: 221
+
   Appearance:
     Texture: semiconductor_tile
     IsTransparent: true
@@ -1066,6 +1118,9 @@ sound_generator:
 # 电池
 battery:
 
+  Catalog:
+    Order: 222
+
   Appearance:
     Texture: semiconductor_tile
     IsTransparent: true
@@ -1120,6 +1175,9 @@ battery:
 
 # 电灯
 lightbulb:
+
+  Catalog:
+    Order: 229
 
   Appearance:
     PartTextures:
@@ -1184,6 +1242,9 @@ lightbulb:
 # 开关
 switch:
 
+  Catalog:
+    Order: 223
+
   Appearance:
     Texture: semiconductor_tile
     IsTransparent: true
@@ -1240,6 +1301,9 @@ switch:
 # 按钮
 button:
 
+  Catalog:
+    Order: 224
+
   Appearance:
     Texture: semiconductor_tile
     IsTransparent: true
@@ -1294,6 +1358,9 @@ button:
 
 # 木质压力板
 pressure_plate:
+
+  Catalog:
+    Order: 225
 
   Appearance:
     Variants:
@@ -1361,6 +1428,9 @@ pressure_plate:
 # 运动传感器
 motion_detector:
 
+  Catalog:
+    Order: 226
+
   Appearance:
     Texture: semiconductor_tile
     IsTransparent: true
@@ -1413,6 +1483,9 @@ motion_detector:
 
 # 活塞
 piston:
+
+  Catalog:
+    Order: 235
 
   Appearance:
     PartTextures:
@@ -1490,6 +1563,7 @@ piston:
 piston_head:
 
   Catalog:
+    Order: 236
     DefaultCreativeData: -1
 
   Appearance:
@@ -1540,6 +1614,11 @@ piston_head:
 
 # 穿线木板
 wire_through_planks:
+
+  Kind: WireThrough
+
+  Catalog:
+    Order: 200
 
   Appearance:
     FaceTextures:
@@ -1601,6 +1680,11 @@ wire_through_planks:
 # 穿线花岗岩
 wire_through_stone:
 
+  Kind: WireThrough
+
+  Catalog:
+    Order: 201
+
   Appearance:
     FaceTextures:
       Wired: slot_184_tile
@@ -1651,6 +1735,11 @@ wire_through_stone:
 
 # 穿线红砖块
 wire_through_bricks:
+
+  Kind: WireThrough
+
+  Catalog:
+    Order: 202
 
   Appearance:
     FaceTextures:
@@ -1703,6 +1792,11 @@ wire_through_bricks:
 # 穿线锗块
 wire_through_semiconductor:
 
+  Kind: WireThrough
+
+  Catalog:
+    Order: 203
+
   Appearance:
     FaceTextures:
       Wired: copper_shovel_tile
@@ -1753,6 +1847,11 @@ wire_through_semiconductor:
 
 # 穿线圆石
 wire_through_cobblestone:
+
+  Kind: WireThrough
+
+  Catalog:
+    Order: 204
 
   Appearance:
     FaceTextures:
@@ -1805,6 +1904,9 @@ wire_through_cobblestone:
 # LED 灯
 led:
 
+  Catalog:
+    Order: 230
+
   Appearance:
     Texture: semiconductor_tile
     IsTransparent: true
@@ -1849,6 +1951,9 @@ led:
 
 # 4-LED 灯
 four_led:
+
+  Catalog:
+    Order: 231
 
   Appearance:
     Texture: semiconductor_tile
@@ -1895,6 +2000,9 @@ four_led:
 # 7 段显示器
 seven_segment_display:
 
+  Catalog:
+    Order: 232
+
   Appearance:
     Texture: semiconductor_tile
     IsTransparent: true
@@ -1939,6 +2047,9 @@ seven_segment_display:
 
 # 彩色 LED 灯
 multicolored_led:
+
+  Catalog:
+    Order: 233
 
   Appearance:
     Texture: semiconductor_tile
@@ -1985,6 +2096,9 @@ multicolored_led:
 # 1 面 LED 灯
 one_led:
 
+  Catalog:
+    Order: 234
+
   Appearance:
     Texture: semiconductor_tile
     IsTransparent: true
@@ -2029,6 +2143,9 @@ one_led:
 
 # 光敏二极管
 photodiode:
+
+  Catalog:
+    Order: 227
 
   Appearance:
     Texture: semiconductor_tile
@@ -2081,6 +2198,9 @@ photodiode:
 
 # 靶子
 target:
+
+  Catalog:
+    Order: 228
 
   Appearance:
     Texture: target_tile
@@ -2136,6 +2256,9 @@ target:
 
 # 电子雷管
 detonator:
+
+  Catalog:
+    Order: 237
 
   Appearance:
     Texture: detonator_tile

@@ -155,7 +155,7 @@ namespace Game {
                         int num7 = Terrain.ExtractContents(cellValue);
                         int num8 = Terrain.ExtractData(cellValue);
                         switch (num7) {
-                            case 104:
+                            case int blockIndex when blockIndex == BuiltInBlocks.Fire:
                                 if (num8 == 0) {
                                     BoundingBox box2 = new(new Vector3(i, j, k), new Vector3(i + 1, j + 1, k + 1));
                                     if (boundingBox.Intersection(box2)) {
@@ -188,7 +188,7 @@ namespace Game {
                                     }
                                 }
                                 break;
-                            case 209:
+                            case int blockIndex when blockIndex == BuiltInBlocks.Campfire:
                                 if (num8 > 0) {
                                     BoundingBox box = new(
                                         new Vector3(i, j, k) + new Vector3(0.2f),

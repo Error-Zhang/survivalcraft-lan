@@ -14,7 +14,7 @@ for (int dz = -24; dz <= 2; dz++) {
     terrain.ChangeCell(x, y + 2, z + dz, 0);
 }
 
-int activeValue = Game.Terrain.MakeBlockValue(Game.SnowballBlock.Index);
+int activeValue = Game.Terrain.MakeBlockValue(Game.BuiltInBlocks.Snowball);
 var inventory = player.ComponentMiner.Inventory;
 inventory.ActiveSlotIndex = 0;
 var emptySlot = new Game.ComponentInventoryBase.Slot { Value = 0, Count = 0 };
@@ -41,5 +41,5 @@ return string.Format(
     x,
     y,
     z,
-    Game.SnowballBlock.Index,
+    Game.BuiltInBlocks.Snowball,
     activeValue);

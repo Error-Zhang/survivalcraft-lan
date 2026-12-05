@@ -139,8 +139,8 @@ namespace Game {
                 while (num5 >= oceanLevel - 5
                     && num5 >= 0) {
                     int cellContentsFast = chunkAtCell.GetCellContentsFast(x & 0xF, num5, z & 0xF);
-                    if (cellContentsFast != 18
-                        && cellContentsFast != 92) {
+                    if (cellContentsFast != BuiltInBlocks.Water
+                        && cellContentsFast != BuiltInBlocks.Magma) {
                         break;
                     }
                     num5--;

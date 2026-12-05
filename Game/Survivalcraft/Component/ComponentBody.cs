@@ -526,9 +526,9 @@ namespace Game {
                 );
                 Vector3 vector2 = vector.HasValue ? new Vector3(vector.Value.X, 0f, vector.Value.Y) : Vector3.Zero;
                 float num4 = 1f;
-                if (ImmersionFluidBlock.FrictionFactor != 1f) {
+                if (ImmersionFluidBlock.Properties.Physics.FrictionFactor != 1f) {
                     num4 = SimplexNoise.Noise((float)MathUtils.Remainder(6.0 * Time.FrameStartTime + StableHash() % 1000, 1000.0)) > 0.5f
-                        ? ImmersionFluidBlock.FrictionFactor
+                        ? ImmersionFluidBlock.Properties.Physics.FrictionFactor
                         : 1f;
                 }
                 float f = MathUtils.Saturate(WaterDrag.X * num4 * ImmersionFactor * dt);
@@ -815,7 +815,7 @@ namespace Game {
             FindTerrainCollisionBoxes(box, m_collisionBoxes);
             m_collisionBoxes.AddRange(m_movingBlocksCollisionBoxes);
             float num = MathUtils.Max(CalculatePushBack(box, 1, m_collisionBoxes, out CollisionBox pushingCollisionBox), 0f);
-            if (!BlocksManager.Blocks[Terrain.ExtractContents(pushingCollisionBox.BlockValue)].NoSmoothRise
+            if (!BlocksManager.Blocks[Terrain.ExtractContents(pushingCollisionBox.BlockValue)].Properties.Physics.NoSmoothRise
                 && num > 0.04f) {
                 float x = MathUtils.Min(4.5f * dt, num);
                 move.Y = MathUtils.Max(move.Y, x);
@@ -877,7 +877,7 @@ namespace Game {
                     return;
                 }
                 int num3 = Terrain.ExtractContents(pushingCollisionBox.BlockValue);
-                if (BlocksManager.Blocks[num3].HasCollisionBehavior) {
+                if (BlocksManager.Blocks[num3].Properties.Physics.HasCollisionBehavior) {
                     SubsystemBlockBehavior[] blockBehaviors = m_subsystemBlockBehaviors.GetBlockBehaviors(num3);
                     for (int i = 0; i < blockBehaviors.Length; i++) {
                         Vector3 vector2 = (pushingCollisionBox.Box.Min + pushingCollisionBox.Box.Max) / 2f;
@@ -1049,7 +1049,7 @@ namespace Game {
                     while (num2 <= point2.Y) {
                         int cellValueFast = chunkAtCell.GetCellValueFast(num);
                         int num3 = Terrain.ExtractContents(cellValueFast);
-                        if (num3 != 0) {
+                        if (num3 != BuiltInBlocks.Air) {
                             Block block = BlocksManager.Blocks[num3];
                             if (block.GetIsCollidable(this, cellValueFast) && TerrainCollidable) {
                                 BoundingBox[] customCollisionBoxes = block.GetCustomCollisionBoxes(m_subsystemTerrain, cellValueFast);
@@ -1223,7 +1223,7 @@ namespace Game {
             for (int i = 0; i < collisionBoxes.Count; i++) {
                 CollisionBox collisionBox = collisionBoxes.Array[i];
                 if (box.Intersection(collisionBox.Box)
-                    && Terrain.ExtractContents(collisionBox.BlockValue) == 62) {
+                    && Terrain.ExtractContents(collisionBox.BlockValue) == BuiltInBlocks.Ice) {
                     return true;
                 }
             }
@@ -1254,7 +1254,7 @@ namespace Game {
             pushingCollisionBox = default;
             float num = 0f;
             for (int i = 0; i < collisionBoxes.Count; i++) {
-                float num2 = !BlocksManager.Blocks[Terrain.ExtractContents(collisionBoxes.Array[i].BlockValue)].NoSmoothRise
+                float num2 = !BlocksManager.Blocks[Terrain.ExtractContents(collisionBoxes.Array[i].BlockValue)].Properties.Physics.NoSmoothRise
                     ? CalculateBoxBoxOverlap(ref smoothRiseBox, ref collisionBoxes.Array[i].Box, axis)
                     : CalculateBoxBoxOverlap(ref normalBox, ref collisionBoxes.Array[i].Box, axis);
                 if (MathF.Abs(num2) > MathF.Abs(num)) {

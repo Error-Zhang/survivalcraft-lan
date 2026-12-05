@@ -59,7 +59,7 @@ namespace Game {
             m_subsystemAudio = Project.FindSubsystem<SubsystemAudio>(true);
             m_componentCreature = Entity.FindComponent<ComponentCreature>(true);
             m_componentPathfinding = Entity.FindComponent<ComponentPathfinding>(true);
-            EggBlock eggBlock = (EggBlock)BlocksManager.Blocks[118];
+            EggBlock eggBlock = (EggBlock)BlocksManager.Blocks[BuiltInBlocks.Egg];
             m_layFrequency = valuesDictionary.GetValue<float>("LayFrequency");
             m_eggType = eggBlock.GetEggTypeByCreatureTemplateName(Entity.ValuesDictionary.DatabaseObject.Name);
             m_stateMachine.AddState(
@@ -120,7 +120,7 @@ namespace Game {
                                 - m_componentCreature.ComponentLocomotion.LookAngles;
                             if (m_layTime >= 3f) {
                                 m_importanceLevel = 0f;
-                                int value = Terrain.MakeBlockValue(118, 0, EggBlock.SetIsLaid(EggBlock.SetEggType(0, m_eggType.EggTypeIndex), true));
+                                int value = Terrain.MakeBlockValue(BuiltInBlocks.Egg, 0, EggBlock.SetIsLaid(EggBlock.SetEggType(0, m_eggType.EggTypeIndex), true));
                                 Matrix matrix = m_componentCreature.ComponentBody.Matrix;
                                 Vector3 position = 0.5f
                                     * (m_componentCreature.ComponentBody.BoundingBox.Min + m_componentCreature.ComponentBody.BoundingBox.Max);

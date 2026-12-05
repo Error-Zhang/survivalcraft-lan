@@ -1,4 +1,4 @@
-﻿using Engine;
+using Engine;
 
 using GameEntitySystem;
 using System;
@@ -439,7 +439,7 @@ namespace Game {
             }
 
             int value = m_subsystemTerrain.Terrain.GetCellValue(target.X, target.Y, target.Z);
-            if (Terrain.ExtractContents(value) == 0
+            if (Terrain.ExtractContents(value) == BuiltInBlocks.Air
                 || expectedOldValue != 0
                 && Terrain.ExtractContents(value) != Terrain.ExtractContents(expectedOldValue)) {
                 return null;
@@ -677,7 +677,7 @@ namespace Game {
                             digEvent.DigTarget.Y,
                             digEvent.DigTarget.Z
                         );
-                        if (Terrain.ExtractContents(cellValue) == 0) cellValue = digEvent.DigOldValue;
+                        if (Terrain.ExtractContents(cellValue) == BuiltInBlocks.Air) cellValue = digEvent.DigOldValue;
                         ComponentMiner.BeginNetworkDigVisual(digEvent.DigTarget, cellValue);
                     }
                 }

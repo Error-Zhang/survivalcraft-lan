@@ -84,7 +84,7 @@ namespace Game {
                         true,
                         delegate (int value, float _) {
                             Block block = BlocksManager.Blocks[Terrain.ExtractContents(value)];
-                            return block.IsCollidable && !(block is LeavesBlock);
+                            return block.Properties.Physics.IsCollidable && !(block is LeavesBlock);
                         }
                     );
                     if (terrainRaycastResult.HasValue) {

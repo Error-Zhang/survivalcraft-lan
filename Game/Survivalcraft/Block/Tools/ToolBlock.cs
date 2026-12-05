@@ -1,0 +1,54 @@
+using Engine;
+using Engine.Graphics;
+
+namespace Game {
+    public class ToolBlock(string modelName, int handleTextureSlot = -1, int headTextureSlot = -1) : Block {
+        BlockMesh m_standaloneBlockMesh = new();
+
+        public override void Initialize() {
+            base.Initialize();
+            Model model = ContentManager.Get<Model>(modelName);
+            BlockMesh mesh = new();
+            AppendPart("Handle", handleTextureSlot);
+            AppendPart("Head", headTextureSlot);
+            m_standaloneBlockMesh = mesh;
+
+            void AppendPart(string name, int fallbackSlot) {
+                ModelMesh part = model.FindMesh(name);
+                Matrix transform = BlockMesh.GetBoneAbsoluteTransform(part.ParentBone) * Matrix.CreateTranslation(0f, -0.5f, 0f);
+                BlockMesh partMesh = new();
+                partMesh.AppendModelMeshPart(
+                    part.MeshParts[0],
+                    transform,
+                    false,
+                    false,
+                    false,
+                    false,
+                    Color.White
+                );
+                partMesh.BindTextureTile(GetPartTextureSlot(name, fallbackSlot));
+                mesh.AppendBlockMesh(partMesh);
+            }
+        }
+
+        public override void GenerateTerrainVertices(BlockGeometryGenerator generator, TerrainGeometry geometry, int value, int x, int y, int z) { }
+
+        public override BlockDrawDemand GetDrawDemand(int value, SubsystemTerrain subsystemTerrain) =>
+            BlockDrawDemand.FromBlockMesh(TexturedBatchKey.MeshAlphaTest, m_standaloneBlockMesh);
+
+        public override void DrawBlock(PrimitivesRenderer3D primitivesRenderer,
+            int value,
+            Color color,
+            float size,
+            ref Matrix matrix,
+            DrawBlockEnvironmentData environmentData) {
+            Texture2D texture = GetDefaultTexture(value);
+            if (texture == null) {
+                BlocksManager.DrawMeshBlock(primitivesRenderer, m_standaloneBlockMesh, color, 2f * size, ref matrix, environmentData);
+            }
+            else {
+                BlocksManager.DrawMeshBlock(primitivesRenderer, m_standaloneBlockMesh, texture, color, 2f * size, ref matrix, environmentData);
+            }
+        }
+    }
+}

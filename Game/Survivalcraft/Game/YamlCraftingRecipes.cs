@@ -32,12 +32,10 @@ namespace Game {
             Dictionary<string, YamlNode> fields = GetFields(node, location);
             string resultData = TakeScalar(fields, "ResultData", location);
             int data = resultData == null ? 0 : ReadInteger(resultData, 0, 0x3FFFF, location, "ResultData");
-            string resultName = resultBlock.GetType().Name;
-            string descriptionKey = resultData == null ? resultName : $"{resultName}:{resultData}";
 
             string description = TakeScalar(fields, "Description", location) ?? "[0]";
             if (description.StartsWith('[') && description.EndsWith(']')
-                && LanguageControl.TryGetBlock(descriptionKey, $"CRDescription:{description[1..^1]}", out string localizedDescription)) {
+                && resultBlock.TryGetLocalizedText(data, $"CRDescription:{description[1..^1]}", out string localizedDescription)) {
                 description = localizedDescription;
             }
             CraftingRecipe recipe = new() {

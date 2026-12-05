@@ -12,7 +12,7 @@ for (int dx = -3; dx <= 3; dx++) {
 }
 for (int dx = -3; dx <= 3; dx++) {
     for (int dz = -3; dz <= 10; dz++) {
-        terrain.ChangeCell(x + dx, y - 1, z + dz, Game.Terrain.MakeBlockValue(Game.GraniteBlock.Index));
+        terrain.ChangeCell(x + dx, y - 1, z + dz, Game.Terrain.MakeBlockValue(Game.BuiltInBlocks.Granite));
     }
 }
 var entity = Game.DatabaseManager.CreateEntity(project, "Boat", true);

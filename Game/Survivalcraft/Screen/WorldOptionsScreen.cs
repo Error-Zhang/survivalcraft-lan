@@ -358,7 +358,7 @@ namespace Game {
                                             bool flag = true;
                                             if (int.TryParse(str, out int num)) {
                                                 int contents = Terrain.ExtractContents(num);
-                                                if (contents == 0
+                                                if (contents == BuiltInBlocks.Air
                                                     || BlocksManager.Blocks[contents] is not AirBlock) {
                                                     flag = false;
                                                     m_worldSettings.TerrainBlockIndex = num;
@@ -388,7 +388,7 @@ namespace Game {
                 );
             }
             if (m_flatTerrainMagmaOceanCheckbox.IsClicked) {
-                m_worldSettings.TerrainOceanBlockIndex = m_worldSettings.TerrainOceanBlockIndex == 18 ? 92 : 18;
+                m_worldSettings.TerrainOceanBlockIndex = m_worldSettings.TerrainOceanBlockIndex == BuiltInBlocks.Water ? BuiltInBlocks.Magma : BuiltInBlocks.Water;
                 m_descriptionLabel.Text = StringsManager.GetString("FlatTerrainMagmaOcean.Description");
             }
             if (m_seaLevelOffsetSlider.IsSliding
@@ -509,7 +509,7 @@ namespace Game {
             m_flatTerrainShoreRoughnessSlider.Value = m_worldSettings.ShoreRoughness;
             m_flatTerrainShoreRoughnessSlider.Text = $"{m_worldSettings.ShoreRoughness * 100f:0}%";
             m_flatTerrainBlock.Contents = m_worldSettings.TerrainBlockIndex;
-            m_flatTerrainMagmaOceanCheckbox.IsChecked = m_worldSettings.TerrainOceanBlockIndex == 92;
+            m_flatTerrainMagmaOceanCheckbox.IsChecked = m_worldSettings.TerrainOceanBlockIndex == BuiltInBlocks.Magma;
             string text = BlocksManager.Blocks[Terrain.ExtractContents(m_worldSettings.TerrainBlockIndex)]
                     ?.GetDisplayName(null, m_worldSettings.TerrainBlockIndex)
                 ?? string.Empty;

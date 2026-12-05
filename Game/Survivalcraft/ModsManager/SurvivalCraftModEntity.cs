@@ -1,7 +1,6 @@
 using System.Reflection;
 using System.Xml.Linq;
 using Game.IContentReader;
-using YamlDotNet.RepresentationModel;
 using StringReader = Game.IContentReader.StringReader;
 #if !BROWSER
 using Engine;
@@ -71,22 +70,25 @@ namespace Game {
             }
         }
 
-        private List<BlocksManager.YamlBlockDefinition> m_blockDefinitions;
+        private List<YamlBlockDefinition> m_blockDefinitions;
 
-        internal IReadOnlyList<BlocksManager.YamlBlockDefinition> PrepareBlockDefinitions() {
+        internal IReadOnlyList<YamlBlockDefinition> PrepareBlockDefinitions() {
+            if (m_blockDefinitions != null) {
+                return m_blockDefinitions;
+            }
             const string assetsPrefix = "Assets/";
             const string blockDirectory = assetsPrefix + "Blocks/";
             const string extension = ".yml";
             string[] blockFiles = ModFiles.Keys
                 .Where(path => path.StartsWith(blockDirectory, StringComparison.Ordinal) && path.EndsWith(extension, StringComparison.Ordinal))
-                .Where(path => !path.EndsWith("000-Display.yml", StringComparison.Ordinal))
+                .Where(path => !Path.GetFileName(path).StartsWith("000-", StringComparison.Ordinal))
                 .OrderBy(path => Path.GetFileName(path), StringComparer.Ordinal)
                 .ToArray();
             if (blockFiles.Length == 0) {
                 throw new InvalidDataException($"No built-in block definitions were found in '{blockDirectory}'.");
             }
 
-            List<BlocksManager.YamlBlockDefinition> definitions = [];
+            List<YamlBlockDefinition> definitions = [];
             foreach (string path in blockFiles) {
                 string assetName = path[assetsPrefix.Length..^extension.Length];
                 string fileName = Path.GetFileName(assetName);
@@ -96,23 +98,16 @@ namespace Game {
                 }
 
                 try {
-                    definitions.AddRange(BlocksManager.ReadYamlBlockDefinitions(ContentManager.Get<string>(assetName, extension), path));
+                    definitions.AddRange(YamlBlockDefinition.Read(ContentManager.Get<string>(assetName, extension), path, fileName[4..], definitions.Count + 1));
                 }
                 catch (Exception exception) {
                     throw new InvalidDataException($"Failed to load built-in block definitions from '{path}'.", exception);
                 }
             }
             HashSet<string> ids = new(StringComparer.Ordinal);
-            YamlScalarNode className = new("ClassName");
-            foreach (BlocksManager.YamlBlockDefinition definition in definitions) {
+            foreach (YamlBlockDefinition definition in definitions) {
                 if (!ids.Add(definition.Id)) {
                     throw new InvalidDataException($"{definition.Source}: duplicate block ID '{definition.Id}'.");
-                }
-                if (!ResourceBindings.Blocks.ContainsKey(definition.Id)) {
-                    throw new InvalidDataException($"{definition.Source}: no BlockId attribute declares '{definition.Id}'.");
-                }
-                if (definition.Properties.Children.ContainsKey(className)) {
-                    throw new InvalidDataException($"{definition.Source}/{definition.Id}: bind the block ID with BlockIdAttribute.");
                 }
             }
             foreach (string id in ResourceBindings.Blocks.Keys) {
@@ -130,16 +125,16 @@ namespace Game {
             YamlCraftingRecipes craftingRecipes = new();
             YamlBlockDrops drops = new();
             YamlEggTypes eggTypes = new();
-            YamlResourceDisplay display = new(
-                ContentManager.Get<string>("Blocks/000-Display", extension),
-                "Assets/Blocks/000-Display.yml"
-            );
-            display.ValidateReferences(ResourceBindings.Blocks.ContainsKey);
+            string[] categories = YamlBlockDefinition.ReadCategories(
+                ContentManager.Get<string>("Blocks/000-Display", extension), "Assets/Blocks/000-Display.yml");
             ContentManager.Dispose("Blocks/000-Display.yml");
-            foreach (string category in display.Categories) {
+            foreach (string category in categories) {
                 BlocksManager.AddCategory(category);
             }
-            BlocksManager.LoadYamlBlocksData(m_blockDefinitions ?? PrepareBlockDefinitions(), craftingRecipes, drops, eggTypes, display);
+            foreach (YamlBlockDefinition definition in PrepareBlockDefinitions()) {
+                int index = BlocksManager.GetBlockIndexById(definition.Id, throwIfNotFound: true);
+                definition.Apply(BlocksManager.Blocks[index], categories, craftingRecipes, drops, eggTypes);
+            }
             drops.Apply();
             eggTypes.Apply();
             m_builtinCraftingRecipes = craftingRecipes;
@@ -166,21 +161,6 @@ namespace Game {
                         Loader = modLoader;
                     }
                     ModsManager.ModLoaders.Add(modLoader);
-                }
-                else if (type.IsSubclassOf(typeof(Block))
-                    && !type.IsAbstract) {
-#pragma warning disable IL2072
-                    FieldInfo fieldInfo = type.GetRuntimeFields().FirstOrDefault(p => p.Name == "Index" && p.IsPublic && p.IsStatic);
-#pragma warning restore IL2072
-                    if (fieldInfo == null
-                        || fieldInfo.FieldType != typeof(int)) {
-                        ModsManager.AddException(
-                            new InvalidOperationException($"Block type \"{type.FullName}\" does not have static field Index of type int.")
-                        );
-                    }
-                    else {
-                        BlockTypes.Add(type);
-                    }
                 }
                 else if (type.IsSubclassOf(typeof(SubsystemCreatureSpawn.CreatureType))
                     && !type.IsAbstract) {

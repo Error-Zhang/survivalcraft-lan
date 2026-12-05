@@ -3,7 +3,7 @@
 namespace Game {
     [SubsystemTemplate("AdjustableDelayGateBlockBehavior")]
     public class SubsystemAdjustableDelayGateBlockBehavior : SubsystemBlockBehavior {
-        public override int[] HandledBlocks => [224];
+        public override int[] HandledBlocks => [BuiltInBlocks.AdjustableDelayGate];
 
         public override bool OnEditInventoryItem(IInventory inventory, int slotIndex, ComponentPlayer componentPlayer) {
             int value = inventory.GetSlotValue(slotIndex);
@@ -38,7 +38,7 @@ namespace Game {
                     delegate (int newDelay) {
                         int num = AdjustableDelayGateBlock.SetDelay(data, newDelay);
                         if (num != data) {
-                            int face = ((AdjustableDelayGateBlock)BlocksManager.Blocks[AdjustableDelayGateBlock.Index]).GetFace(value);
+                            int face = ((AdjustableDelayGateBlock)BlocksManager.Blocks[BuiltInBlocks.AdjustableDelayGate]).GetFace(value);
                             var cell = new CellFace(x, y, z, face);
                             if (!NetworkManager.IsClientRunning) {
                                 int newValue = Terrain.ReplaceData(value, num);

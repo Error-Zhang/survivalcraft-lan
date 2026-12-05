@@ -35,7 +35,7 @@ void PrepareTestEntity(GameEntitySystem.Entity entity) {
     if (body != null) {
         body.Velocity = Engine.Vector3.Zero;
         if (!body.StandingOnValue.HasValue) {
-            body.StandingOnValue = Terrain.MakeBlockValue(2);
+            body.StandingOnValue = Terrain.MakeBlockValue(BuiltInBlocks.Dirt);
         }
     }
 }

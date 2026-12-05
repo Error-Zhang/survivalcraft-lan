@@ -248,6 +248,11 @@ namespace Game {
             XmlUtils.SetAttributeValue(xElement4, "Name", "Players");
             valuesDictionary2.Save(xElement4);
             xElement2.Add(xElement4);
+            ValuesDictionary blockRegistry = new();
+            blockRegistry.SetValue(SubsystemBlocksManager.BlockIdsKey, BlocksManager.SaveCurrentBlockIds());
+            XElement blockRegistryNode = new("Values", new XAttribute("Name", "BlocksManager"));
+            blockRegistry.Save(blockRegistryNode);
+            xElement2.Add(blockRegistryNode);
             using (Stream stream = Storage.OpenFile(Storage.CombinePaths(unusedWorldDirectoryName, "Project.xml"), OpenFileMode.Create)) {
                 XmlUtils.SaveXmlToStream(xElement, stream, null, true);
             }

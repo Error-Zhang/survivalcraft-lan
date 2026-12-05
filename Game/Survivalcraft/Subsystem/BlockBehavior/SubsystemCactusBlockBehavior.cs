@@ -37,7 +37,7 @@ namespace Game {
                 return;
             }
             int cellValue = SubsystemTerrain.Terrain.GetCellValue(x, y + 1, z);
-            if (Terrain.ExtractContents(cellValue) == 0
+            if (Terrain.ExtractContents(cellValue) == BuiltInBlocks.Air
                 && Terrain.ExtractLight(cellValue) >= 12) {
                 int cellContents = SubsystemTerrain.Terrain.GetCellContents(x, y - 1, z);
                 int cellContents2 = SubsystemTerrain.Terrain.GetCellContents(x, y - 2, z);

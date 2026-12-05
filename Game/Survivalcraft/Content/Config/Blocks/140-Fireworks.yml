@@ -2,6 +2,7 @@
 fireworks:
 
   Catalog:
+    Order: 258
     DefaultDisplayName: ''
     DefaultCreativeData: 0
 

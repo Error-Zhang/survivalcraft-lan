@@ -493,7 +493,7 @@ namespace Game {
             }
             for (int i = x - 1; i <= x + 1; i++) {
                 for (int j = z - 1; j <= z + 1; j++) {
-                    if (m_subsystemTerrain.Terrain.GetCellContents(i, num2 + 2, j) != 0) {
+                    if (m_subsystemTerrain.Terrain.GetCellContents(i, num2 + 2, j) != BuiltInBlocks.Air) {
                         num -= 1f;
                     }
                 }
@@ -507,13 +507,13 @@ namespace Game {
                     end,
                     false,
                     true,
-                    (value, _) => Terrain.ExtractContents(value) != 0
+                    (value, _) => Terrain.ExtractContents(value) != BuiltInBlocks.Air
                 );
                 if (terrainRaycastResult.HasValue) {
                     CellFace cellFace = terrainRaycastResult.Value.CellFace;
                     int cellContents2 = m_subsystemTerrain.Terrain.GetCellContents(cellFace.X, cellFace.Y, cellFace.Z);
-                    if (cellContents2 != 18
-                        && cellContents2 != 0) {
+                    if (cellContents2 != BuiltInBlocks.Water
+                        && cellContents2 != BuiltInBlocks.Air) {
                         num -= 2f;
                     }
                 }
@@ -652,7 +652,7 @@ namespace Game {
         }
 
         public static string MakeClothingValue(int index, int color) => Terrain
-            .MakeBlockValue(203, 0, ClothingBlock.SetClothingIndex(ClothingBlock.SetClothingColor(0, color), index))
+            .MakeBlockValue(BuiltInBlocks.Clothing, 0, ClothingBlock.SetClothingIndex(ClothingBlock.SetClothingColor(0, color), index))
             .ToString(CultureInfo.InvariantCulture);
     }
 }

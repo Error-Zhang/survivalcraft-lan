@@ -16,7 +16,7 @@ string kind = "__KIND__";
 
 switch (kind) {
     case "AdjustableDelayGate": {
-        if (contents != Game.AdjustableDelayGateBlock.Index) return "wrong-block";
+        if (contents != Game.BuiltInBlocks.AdjustableDelayGate) return "wrong-block";
         var behavior = project.FindSubsystem<Game.SubsystemAdjustableDelayGateBlockBehavior>();
         if (!behavior.OnEditBlock(x, y, z, value, player)) return "edit-rejected";
         var dialog = Game.DialogsManager.Dialogs.OfType<Game.EditAdjustableDelayGateDialog>().LastOrDefault();
@@ -25,7 +25,7 @@ switch (kind) {
         break;
     }
     case "Battery": {
-        if (contents != Game.BatteryBlock.Index) return "wrong-block";
+        if (contents != Game.BuiltInBlocks.Battery) return "wrong-block";
         var behavior = project.FindSubsystem<Game.SubsystemBatteryBlockBehavior>();
         if (!behavior.OnEditBlock(x, y, z, value, player)) return "edit-rejected";
         var dialog = Game.DialogsManager.Dialogs.OfType<Game.EditVoltageLevelDialog>().LastOrDefault();
@@ -34,7 +34,7 @@ switch (kind) {
         break;
     }
     case "Button": {
-        if (contents != Game.ButtonBlock.Index) return "wrong-block";
+        if (contents != Game.BuiltInBlocks.Button) return "wrong-block";
         var behavior = project.FindSubsystem<Game.SubsystemButtonBlockBehavior>();
         if (!behavior.OnEditBlock(x, y, z, value, player)) return "edit-rejected";
         var dialog = Game.DialogsManager.Dialogs.OfType<Game.EditVoltageLevelDialog>().LastOrDefault();
@@ -43,7 +43,7 @@ switch (kind) {
         break;
     }
     case "Switch": {
-        if (contents != Game.SwitchBlock.Index) return "wrong-block";
+        if (contents != Game.BuiltInBlocks.Switch) return "wrong-block";
         var behavior = project.FindSubsystem<Game.SubsystemSwitchBlockBehavior>();
         if (!behavior.OnEditBlock(x, y, z, value, player)) return "edit-rejected";
         var dialog = Game.DialogsManager.Dialogs.OfType<Game.EditVoltageLevelDialog>().LastOrDefault();
@@ -52,7 +52,7 @@ switch (kind) {
         break;
     }
     case "Piston": {
-        if (contents != Game.PistonBlock.Index) return "wrong-block";
+        if (contents != Game.BuiltInBlocks.Piston) return "wrong-block";
         var behavior = project.FindSubsystem<Game.SubsystemPistonBlockBehavior>();
         if (!behavior.OnEditBlock(x, y, z, value, player)) return "edit-rejected";
         var dialog = Game.DialogsManager.Dialogs.OfType<Game.EditPistonDialog>().LastOrDefault();

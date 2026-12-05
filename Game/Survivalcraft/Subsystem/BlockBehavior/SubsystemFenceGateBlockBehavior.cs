@@ -44,7 +44,7 @@ namespace Game {
             int cellValue = SubsystemTerrain.Terrain.GetCellValue(cellFace.X, cellFace.Y, cellFace.Z);
             int num = Terrain.ExtractContents(cellValue);
             int data = Terrain.ExtractData(cellValue);
-            if (num == 166
+            if (num == BuiltInBlocks.WoodenFenceGate
                 || !IsGateElectricallyConnected(cellFace.X, cellFace.Y, cellFace.Z)) {
                 bool open = FenceGateBlock.GetOpen(data);
                 return OpenCloseGate(cellFace.X, cellFace.Y, cellFace.Z, !open);

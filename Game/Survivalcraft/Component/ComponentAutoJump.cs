@@ -106,7 +106,7 @@ namespace Game {
                             Block block4 = BlocksManager.Blocks[cellContents4];
                             Block block5 = BlocksManager.Blocks[cellContents5];
                             Block block6 = BlocksManager.Blocks[cellContents6];
-                            if (!block.NoAutoJump
+                            if (!block.Properties.Physics.NoAutoJump
                                 && ((block.GetIsCollidable(m_componentCreature.ComponentBody, cellValue) && !block4.GetIsCollidable(m_componentCreature.ComponentBody, cellValue4))
                                     || (block2.GetIsCollidable(m_componentCreature.ComponentBody, cellValue2) && !block5.GetIsCollidable(m_componentCreature.ComponentBody, cellValue5))
                                     || (block3.GetIsCollidable(m_componentCreature.ComponentBody, cellValue3) && !block6.GetIsCollidable(m_componentCreature.ComponentBody, cellValue6)))) {

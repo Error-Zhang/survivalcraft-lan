@@ -66,6 +66,11 @@ namespace Game {
                 valuesDictionary3.SetValue("GamesWidget", gamesWidget);
                 XElement projectNode = XmlUtils.LoadXmlFromStream(stream, null, true);
                 WorldsManager.ValidateProjectFormat(projectNode);
+                XElement blockRegistry = projectNode.Element("Subsystems")?.Elements("Values")
+                    .SingleOrDefault(node => (string)node.Attribute("Name") == "BlocksManager");
+                if (blockRegistry?.Elements("Values").Any(node => (string)node.Attribute("Name") == SubsystemBlocksManager.BlockIdsKey) != true) {
+                    throw new InvalidDataException("The world has no saved block ID table.");
+                }
                 ModsManager.HookAction(
                     "ProjectXmlLoad",
                     loader => {

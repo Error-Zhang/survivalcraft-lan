@@ -4,7 +4,7 @@ using Engine;
 namespace Game {
     [SubsystemTemplate("TruthTableCircuitBlockBehavior")]
     public class SubsystemTruthTableCircuitBlockBehavior : SubsystemEditableItemBehavior<TruthTableData> {
-        public override int[] HandledBlocks => [188];
+        public override int[] HandledBlocks => [BuiltInBlocks.TruthTableCircuit];
 
         public SubsystemTruthTableCircuitBlockBehavior() : base(188) { }
 
@@ -42,7 +42,7 @@ namespace Game {
                 new EditTruthTableDialog(
                     truthTableData,
                     delegate {
-                        int face = ((TruthTableCircuitBlock)BlocksManager.Blocks[188]).GetFace(value);
+                        int face = ((TruthTableCircuitBlock)BlocksManager.Blocks[BuiltInBlocks.TruthTableCircuit]).GetFace(value);
                         var cell = new CellFace(x, y, z, face);
                         if (!NetworkManager.IsClientRunning) {
                             SetBlockData(new Point3(x, y, z), truthTableData);

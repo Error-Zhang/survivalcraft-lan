@@ -54,7 +54,7 @@
                   <UniformSpacingPanelWidget Direction="Horizontal" Margin="0, 3">
                     <LabelWidget Text="[WorldOptionsScreen:8]" Color="128, 128, 128" HorizontalAlignment="Far" VerticalAlignment="Center" Margin="20, 0" />
                     <StackPanelWidget Direction="Horizontal" Margin="20, 0">
-                      <BlockIconWidget Name="FlatTerrainBlock" Size="64, 64" VerticalAlignment="Center" HorizontalAlignment="Center" Contents="1" />
+                      <BlockIconWidget Name="FlatTerrainBlock" Size="64, 64" VerticalAlignment="Center" HorizontalAlignment="Center" />
                       <CanvasWidget Size="10, 0" />
                       <LabelWidget Name="FlatTerrainBlockLabel" VerticalAlignment="Center" />
                       <CanvasWidget Size="20, 0" />

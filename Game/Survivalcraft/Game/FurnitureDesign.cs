@@ -939,8 +939,8 @@ namespace Game {
                 for (int j = 0; j < Resolution; j++) {
                     for (int k = 0; k < Resolution; k++) {
                         int num = Terrain.ExtractContents(m_values[k + j * Resolution + i * Resolution * Resolution]);
-                        if (num != 31
-                            && num != 17) {
+                        if (num != BuiltInBlocks.Torch
+                            && num != BuiltInBlocks.WickerLamp) {
                             continue;
                         }
                         BoundingBox boundingBox = new(new Vector3(k, j, i) / Resolution, new Vector3(k + 1, j + 1, i + 1) / Resolution);
@@ -1195,7 +1195,7 @@ namespace Game {
 
         public static bool IsValueTransparent(int value) {
             if (value != 0) {
-                return Terrain.ExtractContents(value) == 15;
+                return Terrain.ExtractContents(value) == BuiltInBlocks.Glass;
             }
             return true;
         }

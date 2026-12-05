@@ -7,7 +7,7 @@ var project = Game.GameManager.Project;
             int y = (int)System.MathF.Floor(position.Y);
             int z = (int)System.MathF.Floor(position.Z);
 
-            terrain.ChangeCell(x, y, z, Game.Terrain.MakeBlockValue(Game.ChestBlock.Index));
+            terrain.ChangeCell(x, y, z, Game.Terrain.MakeBlockValue(Game.BuiltInBlocks.Chest));
 
             var blockEntity = blockEntities.GetBlockEntity(x, y, z);
             var chest = blockEntity?.Entity.FindComponent<Game.ComponentChest>();
@@ -17,7 +17,7 @@ var project = Game.GameManager.Project;
                 chest.RemoveSlotItems(i, chest.GetSlotCount(i));
             }
 
-            int value = Game.Terrain.MakeBlockValue(Game.CoalChunkBlock.Index);
+            int value = Game.Terrain.MakeBlockValue(Game.BuiltInBlocks.CoalChunk);
             chest.AddSlotItems(0, value, 7);
 
             return string.Format(

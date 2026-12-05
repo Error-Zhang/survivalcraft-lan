@@ -8,7 +8,7 @@ namespace Game {
 
         public static Random m_random = new();
 
-        public override int[] HandledBlocks => [83, 84];
+        public override int[] HandledBlocks => [BuiltInBlocks.WoodenTrapdoor, BuiltInBlocks.CellTrapdoor];
 
         public bool IsTrapdoorElectricallyConnected(int x, int y, int z) {
             int cellValue = SubsystemTerrain.Terrain.GetCellValue(x, y, z);
@@ -44,7 +44,7 @@ namespace Game {
             int cellValue = SubsystemTerrain.Terrain.GetCellValue(cellFace.X, cellFace.Y, cellFace.Z);
             int num = Terrain.ExtractContents(cellValue);
             int data = Terrain.ExtractData(cellValue);
-            if (num == 83
+            if (num == BuiltInBlocks.WoodenTrapdoor
                 || !IsTrapdoorElectricallyConnected(cellFace.X, cellFace.Y, cellFace.Z)) {
                 bool open = TrapdoorBlock.GetOpen(data);
                 return OpenCloseTrapdoor(cellFace.X, cellFace.Y, cellFace.Z, !open);

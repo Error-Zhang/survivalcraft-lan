@@ -109,7 +109,7 @@ public sealed class FurnitureHammerPacket : Packet {
             valuesDictionary,
             m_start,
             startValue,
-            Terrain.ExtractContents(startValue) == 227
+            Terrain.ExtractContents(startValue) == BuiltInBlocks.Furniture
         );
     }
 

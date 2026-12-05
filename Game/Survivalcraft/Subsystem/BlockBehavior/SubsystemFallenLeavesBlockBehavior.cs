@@ -55,7 +55,7 @@ namespace Game {
             return false;
         }
 
-        public static bool CanBeReplacedByFallenLeaves(int value) => Terrain.ExtractContents(value) == 0;
+        public static bool CanBeReplacedByFallenLeaves(int value) => Terrain.ExtractContents(value) == BuiltInBlocks.Air;
 
         void UpdateFallenLeaves(int x, int y, int z) {
             if (m_subsystemSeasons.Season == Season.Spring
@@ -65,7 +65,7 @@ namespace Game {
                     x,
                     y,
                     z,
-                    Terrain.MakeBlockValue(0),
+                    Terrain.MakeBlockValue(BuiltInBlocks.Air),
                     true,
                     true
                 );

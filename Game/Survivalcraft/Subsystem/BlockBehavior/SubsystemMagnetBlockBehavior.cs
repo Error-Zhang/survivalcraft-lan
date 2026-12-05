@@ -11,7 +11,7 @@ namespace Game {
 
         public const int MaxMagnets = 8;
 
-        public override int[] HandledBlocks => [167];
+        public override int[] HandledBlocks => [BuiltInBlocks.Magnet];
 
         public int MagnetsCount => m_magnets.Count;
 

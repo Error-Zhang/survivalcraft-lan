@@ -25,7 +25,7 @@ public class DispenserPacket : Packet {
     public override void Handle(bool isServer) {
         var sut = GameManager.Project.FindSubsystem<SubsystemTerrain>();
         var value = sut.Terrain.GetCellValue(m_point.X, m_point.Y, m_point.Z);
-        if (Terrain.ExtractContents(value) == DispenserBlock.Index) {
+        if (Terrain.ExtractContents(value) == BuiltInBlocks.Dispenser) {
             var data = Terrain.ExtractData(value);
             data = DispenserBlock.SetMode(data, (m_flag & 1) != 0 ? DispenserBlock.Mode.Shoot : DispenserBlock.Mode.Dispense);
             data = DispenserBlock.SetAcceptsDrops(data, (m_flag & (1 << 1)) != 0);

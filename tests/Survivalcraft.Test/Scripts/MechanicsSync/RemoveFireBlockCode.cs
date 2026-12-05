@@ -6,7 +6,7 @@ for (int i = 0; i < 5; i++) {
     int fy = __Y__ + offset.Y;
     int fz = __Z__ + offset.Z;
     fire.RemoveFire(fx, fy, fz);
-    if (Game.Terrain.ExtractContents(terrain.Terrain.GetCellValue(fx, fy, fz)) == Game.FireBlock.Index) {
+    if (Game.Terrain.ExtractContents(terrain.Terrain.GetCellValue(fx, fy, fz)) == Game.BuiltInBlocks.Fire) {
         terrain.ChangeCell(fx, fy, fz, 0);
     }
 }

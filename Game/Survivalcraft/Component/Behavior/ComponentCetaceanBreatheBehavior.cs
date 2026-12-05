@@ -134,10 +134,10 @@ namespace Game {
                     end,
                     false,
                     false,
-                    (value, _) => Terrain.ExtractContents(value) != 18
+                    (value, _) => Terrain.ExtractContents(value) != BuiltInBlocks.Water
                 );
                 if (terrainRaycastResult.HasValue
-                    && Terrain.ExtractContents(terrainRaycastResult.Value.Value) == 0) {
+                    && Terrain.ExtractContents(terrainRaycastResult.Value.Value) == BuiltInBlocks.Air) {
                     return new Vector3(
                         terrainRaycastResult.Value.CellFace.X + 0.5f,
                         terrainRaycastResult.Value.CellFace.Y,

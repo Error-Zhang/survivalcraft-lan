@@ -47,7 +47,7 @@ namespace Game {
                     int num = (from f in design.ListChain() select f.Index).Min();
                     if (design.Index == num) {
                         int data = FurnitureBlock.SetDesignIndex(0, i, design.ShadowStrengthFactor, design.IsLightEmitter);
-                        int item = Terrain.MakeBlockValue(227, 0, data);
+                        int item = Terrain.MakeBlockValue(BuiltInBlocks.Furniture, 0, data);
                         m_slots.Add(item);
                     }
                 }

@@ -1,7 +1,12 @@
 # 石斧
 stone_axe:
 
+  Kind: Tool
+  Parameters:
+    Model: Models/StoneAxe
+
   Catalog:
+    Order: 156
     DefaultDisplayName: ''
     DefaultCreativeData: 0
 
@@ -144,6 +149,13 @@ stone_axe:
 # 铜斧
 copper_axe:
 
+  Kind: Tool
+  Parameters:
+    Model: Models/Axe
+
+  Catalog:
+    Order: 157
+
   Appearance:
     PartTextures:
       Handle: wooden_ladder_tile
@@ -196,6 +208,13 @@ copper_axe:
 
 # 铁斧
 iron_axe:
+
+  Kind: Tool
+  Parameters:
+    Model: Models/Axe
+
+  Catalog:
+    Order: 158
 
   Appearance:
     PartTextures:
@@ -250,6 +269,13 @@ iron_axe:
 # 钻石斧
 diamond_axe:
 
+  Kind: Tool
+  Parameters:
+    Model: Models/Axe
+
+  Catalog:
+    Order: 159
+
   Appearance:
     PartTextures:
       Handle: wooden_ladder_tile
@@ -301,6 +327,13 @@ diamond_axe:
 
 # 铜铲
 copper_shovel:
+
+  Kind: Tool
+  Parameters:
+    Model: Models/Shovel
+
+  Catalog:
+    Order: 160
 
   Appearance:
     PartTextures:
@@ -355,6 +388,13 @@ copper_shovel:
 # 铁铲
 iron_shovel:
 
+  Kind: Tool
+  Parameters:
+    Model: Models/Shovel
+
+  Catalog:
+    Order: 161
+
   Appearance:
     PartTextures:
       Handle: wooden_ladder_tile
@@ -408,6 +448,13 @@ iron_shovel:
 # 钻石铲
 diamond_shovel:
 
+  Kind: Tool
+  Parameters:
+    Model: Models/Shovel
+
+  Catalog:
+    Order: 162
+
   Appearance:
     PartTextures:
       Handle: wooden_ladder_tile
@@ -459,6 +506,13 @@ diamond_shovel:
 
 # 铜镐
 copper_pickaxe:
+
+  Kind: Tool
+  Parameters:
+    Model: Models/Pickaxe
+
+  Catalog:
+    Order: 163
 
   Appearance:
     PartTextures:
@@ -512,6 +566,13 @@ copper_pickaxe:
 # 铁镐
 iron_pickaxe:
 
+  Kind: Tool
+  Parameters:
+    Model: Models/Pickaxe
+
+  Catalog:
+    Order: 164
+
   Appearance:
     PartTextures:
       Handle: wooden_ladder_tile
@@ -564,6 +625,13 @@ iron_pickaxe:
 # 钻石镐
 diamond_pickaxe:
 
+  Kind: Tool
+  Parameters:
+    Model: Models/Pickaxe
+
+  Catalog:
+    Order: 165
+
   Appearance:
     PartTextures:
       Handle: wooden_ladder_tile
@@ -614,6 +682,13 @@ diamond_pickaxe:
 
 # 木耙
 wooden_rake:
+
+  Kind: Tool
+  Parameters:
+    Model: Models/Rake
+
+  Catalog:
+    Order: 166
 
   Appearance:
     PartTextures:
@@ -666,6 +741,13 @@ wooden_rake:
 
 # 铜耙
 copper_rake:
+
+  Kind: Tool
+  Parameters:
+    Model: Models/Rake
+
+  Catalog:
+    Order: 167
 
   Appearance:
     PartTextures:
@@ -720,6 +802,13 @@ copper_rake:
 # 铁耙
 iron_rake:
 
+  Kind: Tool
+  Parameters:
+    Model: Models/Rake
+
+  Catalog:
+    Order: 168
+
   Appearance:
     PartTextures:
       Handle: wooden_ladder_tile
@@ -773,6 +862,13 @@ iron_rake:
 # 钻石钉耙
 diamond_rake:
 
+  Kind: Tool
+  Parameters:
+    Model: Models/Rake
+
+  Catalog:
+    Order: 169
+
   Appearance:
     PartTextures:
       Handle: wooden_ladder_tile
@@ -825,6 +921,9 @@ diamond_rake:
 # 桶
 empty_bucket:
 
+  Catalog:
+    Order: 170
+
   Appearance:
     Texture: iron_ladder_tile
     FirstPersonScale: 0.4
@@ -835,6 +934,8 @@ empty_bucket:
     InHandRotation: [60, 0, 0]
 
   Interaction:
+    Behaviors: BucketBlockBehavior
+    PriorityUse: 1500
     IsPlaceable: false
     IsPlacementTransparent: true
 
@@ -902,6 +1003,9 @@ empty_bucket:
 # 水桶
 water_bucket:
 
+  Catalog:
+    Order: 171
+
   Appearance:
     PartTextures:
       Contents: water_tile
@@ -914,6 +1018,8 @@ water_bucket:
     InHandRotation: [60, 0, 0]
 
   Interaction:
+    Behaviors: BucketBlockBehavior
+    PriorityUse: 1500
     IsPlaceable: false
     IsPlacementTransparent: true
 
@@ -938,6 +1044,9 @@ water_bucket:
 # 岩浆桶
 magma_bucket:
 
+  Catalog:
+    Order: 172
+
   Appearance:
     PartTextures:
       Contents: magma_tile
@@ -950,6 +1059,8 @@ magma_bucket:
     InHandRotation: [60, 0, 0]
 
   Interaction:
+    Behaviors: BucketBlockBehavior
+    PriorityUse: 1500
     IsPlaceable: false
     IsPlacementTransparent: true
 
@@ -974,6 +1085,9 @@ magma_bucket:
 # 脱漆剂桶
 paint_stripper_bucket:
 
+  Catalog:
+    Order: 173
+
   Appearance:
     PartTextures:
       Contents: water_tile
@@ -986,6 +1100,7 @@ paint_stripper_bucket:
     InHandRotation: [60, 0, 0]
 
   Interaction:
+    Behaviors: BucketBlockBehavior
     IsPlaceable: false
     IsPlacementTransparent: true
 
@@ -1018,6 +1133,9 @@ paint_stripper_bucket:
 # 油漆桶
 paint_bucket:
 
+  Catalog:
+    Order: 174
+
   Appearance:
     PartTextures:
       Contents: saltpeter_chunk_tile
@@ -1030,6 +1148,7 @@ paint_bucket:
     InHandRotation: [60, 0, 0]
 
   Interaction:
+    Behaviors: BucketBlockBehavior
     IsPlaceable: false
     IsPlacementTransparent: true
 
@@ -1061,6 +1180,9 @@ paint_bucket:
 
 # 火柴
 match:
+
+  Catalog:
+    Order: 178
 
   Appearance:
     Texture: match_tile
@@ -1102,6 +1224,9 @@ match:
 
 # 指南针
 compass:
+
+  Catalog:
+    Order: 175
 
   Appearance:
     Texture: wooden_ladder_tile
@@ -1147,6 +1272,9 @@ compass:
 
 # 温度计
 thermometer:
+
+  Catalog:
+    Order: 176
 
   Appearance:
     Texture: iron_ladder_tile
@@ -1202,6 +1330,9 @@ thermometer:
 # 湿度计
 hygrometer:
 
+  Catalog:
+    Order: 177
+
   Appearance:
     Texture: iron_ladder_tile
     IsTransparent: true
@@ -1256,6 +1387,9 @@ hygrometer:
 # 铁锤
 iron_hammer:
 
+  Catalog:
+    Order: 179
+
   Appearance:
     PartTextures:
       Handle: wooden_ladder_tile
@@ -1308,6 +1442,9 @@ iron_hammer:
 
 # 口哨
 whistle:
+
+  Catalog:
+    Order: 180
 
   Appearance:
     Texture: iron_ladder_tile

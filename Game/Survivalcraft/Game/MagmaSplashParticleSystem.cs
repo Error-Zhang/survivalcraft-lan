@@ -81,7 +81,7 @@ namespace Game {
                     Terrain.ToCell(particle.Position.Z)
                 );
                 int num2 = Terrain.ExtractContents(cellValue);
-                if (num2 == 0) {
+                if (num2 == BuiltInBlocks.Air) {
                     continue;
                 }
                 Block block = BlocksManager.Blocks[num2];

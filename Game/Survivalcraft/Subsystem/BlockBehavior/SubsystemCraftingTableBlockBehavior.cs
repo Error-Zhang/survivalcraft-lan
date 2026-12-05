@@ -5,7 +5,7 @@ using TemplatesDatabase;
 namespace Game {
     [SubsystemTemplate("CraftingTableBlockBehavior")]
     public class SubsystemCraftingTableBlockBehavior : SubsystemEntityBlockBehavior {
-        public override int[] HandledBlocks => [27];
+        public override int[] HandledBlocks => [BuiltInBlocks.CraftingTable];
 
         public override void Load(ValuesDictionary valuesDictionary) {
             base.Load(valuesDictionary);

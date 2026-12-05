@@ -15,8 +15,8 @@ var center = new Engine.Vector2(originX + 0.5f, originZ + 0.5f);
 terrain.TerrainUpdater.SetUpdateLocation(9001, center, 0f, 24f);
 terrain.TerrainUpdater.UpdateFullySynchronously();
 
-int graniteValue = Game.Terrain.MakeBlockValue(Game.GraniteBlock.Index);
-int sandValue = Game.Terrain.MakeBlockValue(Game.SandBlock.Index);
+int graniteValue = Game.Terrain.MakeBlockValue(Game.BuiltInBlocks.Granite);
+int sandValue = Game.Terrain.MakeBlockValue(Game.BuiltInBlocks.Sand);
 
 // Clear a pocket around the column so the injected dig ray and the fall are unobstructed.
 for (int dx = -2; dx <= 2; dx++) {

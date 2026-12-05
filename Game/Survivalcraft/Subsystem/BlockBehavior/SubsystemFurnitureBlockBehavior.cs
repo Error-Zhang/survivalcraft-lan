@@ -220,7 +220,7 @@ namespace Game {
                     continue;
                 }
                 int cellValue = SubsystemTerrain.Terrain.GetCellValue(item.X, item.Y, item.Z);
-                if (Terrain.ExtractContents(cellValue) != 227) {
+                if (Terrain.ExtractContents(cellValue) != BuiltInBlocks.Furniture) {
                     continue;
                 }
                 int data = Terrain.ExtractData(cellValue);
@@ -435,7 +435,7 @@ namespace Game {
 
             startValue = SubsystemTerrain.Terrain.GetCellValue(start.X, start.Y, start.Z);
             int contents = Terrain.ExtractContents(startValue);
-            if (contents == 227) {
+            if (contents == BuiltInBlocks.Furniture) {
                 int designIndex = FurnitureBlock.GetDesignIndex(Terrain.ExtractData(startValue));
                 FurnitureDesign existingDesign = GetDesign(designIndex);
                 if (existingDesign == null) {
@@ -611,7 +611,7 @@ namespace Game {
             }
             bool destroyDesignBlocks = false;
             int value = Terrain.MakeBlockValue(
-                227,
+                BuiltInBlocks.Furniture,
                 0,
                 FurnitureBlock.SetDesignIndex(0, design.Index, design.ShadowStrengthFactor, design.IsLightEmitter)
             );
@@ -697,7 +697,7 @@ namespace Game {
             foreach (KeyValuePair<Point3, int> pair in valuesDictionary) {
                 int value = pair.Value;
                 int contents = Terrain.ExtractContents(value);
-                if (contents == 227) // FurnitureBlock
+                if (contents == BuiltInBlocks.Furniture) // FurnitureBlock
                 {
                     int newData = Terrain.ReplaceData(value, FurnitureBlock.SetDesignIndex(Terrain.ExtractData(value), design.Index, 0, true));
                     SubsystemTerrain.ChangeCell(pair.Key.X, pair.Key.Y, pair.Key.Z, newData);
@@ -774,7 +774,7 @@ namespace Game {
 
         public override bool OnInteract(TerrainRaycastResult raycastResult, ComponentMiner componentMiner) {
             int cellValue = SubsystemTerrain.Terrain.GetCellValue(raycastResult.CellFace.X, raycastResult.CellFace.Y, raycastResult.CellFace.Z);
-            if (Terrain.ExtractContents(cellValue) == 227) {
+            if (Terrain.ExtractContents(cellValue) == BuiltInBlocks.Furniture) {
                 int designIndex = FurnitureBlock.GetDesignIndex(Terrain.ExtractData(cellValue));
                 FurnitureDesign design = GetDesign(designIndex);
                 if (design != null
@@ -851,7 +851,7 @@ namespace Game {
         }
 
         public void AddTerrainFurniture(int value) {
-            if (Terrain.ExtractContents(value) == 227) {
+            if (Terrain.ExtractContents(value) == BuiltInBlocks.Furniture) {
                 int designIndex = FurnitureBlock.GetDesignIndex(Terrain.ExtractData(value));
                 if (designIndex < m_furnitureDesigns.Length) {
                     m_furnitureDesigns[designIndex].m_terrainUseCount++;
@@ -860,7 +860,7 @@ namespace Game {
         }
 
         public void RemoveTerrainFurniture(int value) {
-            if (Terrain.ExtractContents(value) == 227) {
+            if (Terrain.ExtractContents(value) == BuiltInBlocks.Furniture) {
                 int designIndex = FurnitureBlock.GetDesignIndex(Terrain.ExtractData(value));
                 if (designIndex < m_furnitureDesigns.Length) {
                     m_furnitureDesigns[designIndex].m_terrainUseCount = MathUtils.Max(m_furnitureDesigns[designIndex].m_terrainUseCount - 1, 0);
@@ -876,7 +876,7 @@ namespace Game {
                 }
             }
             foreach (ScannedItemData item in allExistingItems) {
-                if (Terrain.ExtractContents(item.Value) == 227) {
+                if (Terrain.ExtractContents(item.Value) == BuiltInBlocks.Furniture) {
                     int designIndex = FurnitureBlock.GetDesignIndex(Terrain.ExtractData(item.Value));
                     FurnitureDesign design = GetDesign(designIndex);
                     if (design != null) {
@@ -916,7 +916,7 @@ namespace Game {
         public static bool IsValueDisallowed(int value) {
             int num = Terrain.ExtractContents(value);
             int data = Terrain.ExtractData(value);
-            if ((num == 18 || num == 92)
+            if ((num == BuiltInBlocks.Water || num == BuiltInBlocks.Magma)
                 && FluidBlock.GetLevel(data) != 0
                 && FluidBlock.GetIsTop(data)) {
                 return true;
@@ -925,7 +925,7 @@ namespace Game {
         }
 
         public void AddParticleSystems(int value, int x, int y, int z) {
-            if (Terrain.ExtractContents(value) != 227) {
+            if (Terrain.ExtractContents(value) != BuiltInBlocks.Furniture) {
                 return;
             }
             int data = Terrain.ExtractData(value);

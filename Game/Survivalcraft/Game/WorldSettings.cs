@@ -44,9 +44,9 @@ namespace Game {
 
         public float ShoreRoughness = 0.5f;
 
-        public int TerrainBlockIndex = 8;
+        public int TerrainBlockIndex = BuiltInBlocks.Grass;
 
-        public int TerrainOceanBlockIndex = 18;
+        public int TerrainOceanBlockIndex = BuiltInBlocks.Water;
 
         public float TemperatureOffset;
 
@@ -95,7 +95,7 @@ namespace Game {
             IsAdventureRespawnAllowed = true;
             TerrainLevel = 64;
             ShoreRoughness = 0.5f;
-            TerrainBlockIndex = 8;
+            TerrainBlockIndex = BuiltInBlocks.Grass;
             if (originalWorldSettings != null) {
                 AreSeasonsChanging = originalWorldSettings.AreSeasonsChanging;
                 YearDays = originalWorldSettings.YearDays;
@@ -136,8 +136,8 @@ namespace Game {
             IslandSize = valuesDictionary.GetValue("IslandSize", new Vector2(200f, 200f));
             TerrainLevel = valuesDictionary.GetValue("TerrainLevel", 64);
             ShoreRoughness = valuesDictionary.GetValue("ShoreRoughness", 0f);
-            TerrainBlockIndex = valuesDictionary.GetValue("TerrainBlockIndex", 8);
-            TerrainOceanBlockIndex = valuesDictionary.GetValue("TerrainOceanBlockIndex", 18);
+            TerrainBlockIndex = valuesDictionary.GetValue("TerrainBlockIndex", BuiltInBlocks.Grass);
+            TerrainOceanBlockIndex = valuesDictionary.GetValue("TerrainOceanBlockIndex", BuiltInBlocks.Water);
             TemperatureOffset = valuesDictionary.GetValue("TemperatureOffset", 0f);
             HumidityOffset = valuesDictionary.GetValue("HumidityOffset", 0f);
             SeaLevelOffset = valuesDictionary.GetValue("SeaLevelOffset", 0);

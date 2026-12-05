@@ -11,7 +11,7 @@ var gameInfo = Game.GameManager.Project.FindSubsystem<Game.SubsystemGameInfo>();
             for (int i = 0; i < inventory.SlotsCount; i++) {
                 inventory.SetSlotValue(i, emptySlot);
             }
-            inventory.SetSlotValue(0, new Game.ComponentInventoryBase.Slot { Value = Game.Terrain.MakeBlockValue(Game.IronPickaxeBlock.Index), Count = 1 });
+            inventory.SetSlotValue(0, new Game.ComponentInventoryBase.Slot { Value = Game.Terrain.MakeBlockValue(Game.BuiltInBlocks.IronPickaxe), Count = 1 });
             player.ComponentMiner.DamageActiveTool(__DAMAGE_COUNT__);
             int value = inventory.GetSlotValue(0);
             int count = inventory.GetSlotCount(0);

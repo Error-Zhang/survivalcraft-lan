@@ -553,21 +553,21 @@ namespace Game {
                     if (!m_random.Bool(freezeProbability)) {
                         continue;
                     }
-                    if (num4 == 18
+                    if (num4 == BuiltInBlocks.Water
                         && SubsystemTerrain.TerrainContentsGenerator.CalculateOceanShoreDistance(num5, num7) > -35f) {
                         int cellContents = terrain.GetCellContents(num5 + 1, num6, num7);
                         int cellContents2 = terrain.GetCellContents(num5 - 1, num6, num7);
                         int cellContents3 = terrain.GetCellContents(num5, num6, num7 - 1);
                         int cellContents4 = terrain.GetCellContents(num5, num6, num7 + 1);
-                        bool num8 = BlocksManager.FluidBlocks[cellContents] == null && cellContents != 0;
-                        bool flag = BlocksManager.FluidBlocks[cellContents2] == null && cellContents2 != 0;
-                        bool flag2 = BlocksManager.FluidBlocks[cellContents3] == null && cellContents3 != 0;
-                        bool flag3 = BlocksManager.FluidBlocks[cellContents4] == null && cellContents4 != 0;
+                        bool num8 = BlocksManager.FluidBlocks[cellContents] == null && cellContents != BuiltInBlocks.Air;
+                        bool flag = BlocksManager.FluidBlocks[cellContents2] == null && cellContents2 != BuiltInBlocks.Air;
+                        bool flag2 = BlocksManager.FluidBlocks[cellContents3] == null && cellContents3 != BuiltInBlocks.Air;
+                        bool flag3 = BlocksManager.FluidBlocks[cellContents4] == null && cellContents4 != BuiltInBlocks.Air;
                         if (num8
                             || flag
                             || flag2
                             || flag3) {
-                            SubsystemTerrain.ChangeCell(num5, num6, num7, Terrain.MakeBlockValue(62));
+                            SubsystemTerrain.ChangeCell(num5, num6, num7, Terrain.MakeBlockValue(BuiltInBlocks.Ice));
                         }
                     }
                     else {
@@ -576,13 +576,13 @@ namespace Game {
                             continue;
                         }
                         if (SubsystemSnowBlockBehavior.CanSupportSnow(cellValueFast)) {
-                            if (num4 != 62
+                            if (num4 != BuiltInBlocks.Ice
                                 || ShaftHasSnowOnIce(num5, num7)) {
-                                SubsystemTerrain.ChangeCell(num5, num6 + 1, num7, Terrain.MakeBlockValue(61));
+                                SubsystemTerrain.ChangeCell(num5, num6 + 1, num7, Terrain.MakeBlockValue(BuiltInBlocks.Snow));
                             }
                         }
                         else if (SubsystemSnowBlockBehavior.CanBeReplacedBySnow(cellValueFast)) {
-                            SubsystemTerrain.ChangeCell(num5, num6, num7, Terrain.MakeBlockValue(61));
+                            SubsystemTerrain.ChangeCell(num5, num6, num7, Terrain.MakeBlockValue(BuiltInBlocks.Snow));
                         }
                     }
                 }
@@ -594,7 +594,7 @@ namespace Game {
                         num6 > 0;
                         num3--, num6--, cellValueFast = chunk.GetCellValueFast(num, num3, num2), num4 = Terrain.ExtractContents(cellValueFast)) {
                         switch (num4) {
-                            case 61:
+                            case int blockIndex when blockIndex == BuiltInBlocks.Snow:
                                 SubsystemTerrain.DestroyCell(
                                     0,
                                     num5,
@@ -605,7 +605,7 @@ namespace Game {
                                     true
                                 );
                                 continue;
-                            case 62:
+                            case int blockIndex when blockIndex == BuiltInBlocks.Ice:
                                 SubsystemTerrain.DestroyCell(
                                     0,
                                     num5,

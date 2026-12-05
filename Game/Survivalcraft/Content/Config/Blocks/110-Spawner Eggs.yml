@@ -503,6 +503,7 @@ egg:
       Scale: 1.75
 
   Catalog:
+    Order: 257
     DefaultDisplayName: ''
     DefaultCreativeData: 0
 

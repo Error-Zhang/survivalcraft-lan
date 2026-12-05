@@ -83,7 +83,7 @@ namespace Game {
 
         public static int[] m_drawOrders = [50];
 
-        public override int[] HandledBlocks => [23, 97, 98, 210, 211];
+        public override int[] HandledBlocks => [BuiltInBlocks.Stick, BuiltInBlocks.WoodenPostedSign, BuiltInBlocks.WoodenAttachedSign, BuiltInBlocks.IronPostedSign, BuiltInBlocks.IronAttachedSign];
 
         public UpdateOrder UpdateOrder => UpdateOrder.Default;
 

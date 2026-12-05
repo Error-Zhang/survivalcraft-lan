@@ -8,7 +8,7 @@ int z = Game.Terrain.ToCell(basePosition.Z) + 12;
 var terrain = project.FindSubsystem<Game.SubsystemTerrain>();
 for (int dx = -1; dx <= 1; dx++) {
     for (int dz = -1; dz <= 1; dz++) {
-        terrain.ChangeCell(x + dx, y, z + dz, Game.Terrain.MakeBlockValue(Game.DirtBlock.Index));
+        terrain.ChangeCell(x + dx, y, z + dz, Game.Terrain.MakeBlockValue(Game.BuiltInBlocks.Dirt));
     }
 }
 var explosions = project.FindSubsystem<Game.SubsystemExplosions>();

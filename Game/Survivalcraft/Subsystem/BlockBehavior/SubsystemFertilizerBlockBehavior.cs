@@ -10,7 +10,7 @@ namespace Game {
 
         public SubsystemAudio m_subsystemAudio;
 
-        public override int[] HandledBlocks => [102];
+        public override int[] HandledBlocks => [BuiltInBlocks.SaltpeterChunk];
 
         public override bool OnUse(Ray3 ray, ComponentMiner componentMiner) {
             TerrainRaycastResult? terrainRaycastResult = componentMiner.Raycast<TerrainRaycastResult>(ray, RaycastMode.Interaction);
@@ -20,7 +20,7 @@ namespace Game {
                 for (int i = terrainRaycastResult.Value.CellFace.X - 1; i <= terrainRaycastResult.Value.CellFace.X + 1; i++) {
                     for (int j = terrainRaycastResult.Value.CellFace.Z - 1; j <= terrainRaycastResult.Value.CellFace.Z + 1; j++) {
                         int cellValue = m_subsystemTerrain.Terrain.GetCellValue(i, y, j);
-                        if (Terrain.ExtractContents(cellValue) == 168) {
+                        if (Terrain.ExtractContents(cellValue) == BuiltInBlocks.Soil) {
                             int data = SoilBlock.SetNitrogen(Terrain.ExtractData(cellValue), 3);
                             int value = Terrain.ReplaceData(cellValue, data);
                             m_subsystemTerrain.ChangeCell(i, y, j, value);

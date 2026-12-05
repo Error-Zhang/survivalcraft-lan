@@ -49,7 +49,7 @@ namespace Game {
             int data = Terrain.ExtractData(slotValue);
             int draw = CrossbowBlock.GetDraw(data);
             ArrowBlock.ArrowType? arrowType = CrossbowBlock.GetArrowType(data);
-            if (num == 200
+            if (num == BuiltInBlocks.Crossbow
                 && slotCount > 0) {
                 if (draw < 15) {
                     m_instructionsLabel.Text = LanguageControl.Get(fName, 0);
@@ -96,7 +96,7 @@ namespace Game {
 
         public void SetDraw(int draw) {
             int data = Terrain.ExtractData(m_inventory.GetSlotValue(m_slotIndex));
-            int value = Terrain.MakeBlockValue(200, 0, CrossbowBlock.SetDraw(data, draw));
+            int value = Terrain.MakeBlockValue(BuiltInBlocks.Crossbow, 0, CrossbowBlock.SetDraw(data, draw));
             m_inventory.RemoveSlotItems(m_slotIndex, 1);
             m_inventory.AddSlotItems(m_slotIndex, value, 1);
         }

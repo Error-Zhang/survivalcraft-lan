@@ -159,7 +159,7 @@ namespace Game {
             int num = CalculateCellIndex(x, HeightMinusOne, z);
             int num2 = HeightMinusOne;
             while (num2 >= 0) {
-                if (Terrain.ExtractContents(GetCellValueFast(num)) != 0) {
+                if (Terrain.ExtractContents(GetCellValueFast(num)) != BuiltInBlocks.Air) {
                     return num2;
                 }
                 num2--;

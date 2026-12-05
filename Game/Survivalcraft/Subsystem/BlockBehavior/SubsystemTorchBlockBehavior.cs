@@ -8,12 +8,12 @@ namespace Game {
 
         public Dictionary<Point3, FireParticleSystem> m_particleSystemsByCell = [];
 
-        public override int[] HandledBlocks => [31, 17, 132];
+        public override int[] HandledBlocks => [BuiltInBlocks.Torch, BuiltInBlocks.WickerLamp, BuiltInBlocks.JackOLantern];
 
         public override void OnNeighborBlockChanged(int x, int y, int z, int neighborX, int neighborY, int neighborZ) {
             int cellValueFast = SubsystemTerrain.Terrain.GetCellValueFast(x, y, z);
             switch (Terrain.ExtractContents(cellValueFast)) {
-                case 31: {
+                case int blockIndex when blockIndex == BuiltInBlocks.Torch: {
                         Point3 point = CellFace.FaceToPoint3(Terrain.ExtractData(cellValueFast));
                         int x2 = x - point.X;
                         int y2 = y - point.Y;
@@ -32,7 +32,7 @@ namespace Game {
                         }
                         break;
                     }
-                case 132: {
+                case int blockIndex when blockIndex == BuiltInBlocks.JackOLantern: {
                         int cellContents = SubsystemTerrain.Terrain.GetCellContents(x, y - 1, z);
                         if (!BlocksManager.Blocks[cellContents].IsCollidable_(cellValueFast)) {
                             SubsystemTerrain.DestroyCell(
@@ -91,7 +91,7 @@ namespace Game {
             Vector3 v;
             float size;
             switch (Terrain.ExtractContents(value)) {
-                case 31:
+                case int blockIndex when blockIndex == BuiltInBlocks.Torch:
                     switch (Terrain.ExtractData(value)) {
                         case 0: v = new Vector3(0.5f, 0.58f, 0.27f); break;
                         case 1: v = new Vector3(0.27f, 0.58f, 0.5f); break;
@@ -101,7 +101,7 @@ namespace Game {
                     }
                     size = 0.15f;
                     break;
-                case 132:
+                case int blockIndex when blockIndex == BuiltInBlocks.JackOLantern:
                     v = new Vector3(0.5f, 0.1f, 0.5f);
                     size = 0.1f;
                     break;

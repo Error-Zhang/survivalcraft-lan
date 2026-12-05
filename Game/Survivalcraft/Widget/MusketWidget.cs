@@ -40,7 +40,7 @@ namespace Game {
         public override void Update() {
             int slotValue = m_inventory.GetSlotValue(m_slotIndex);
             int slotCount = m_inventory.GetSlotCount(m_slotIndex);
-            if (Terrain.ExtractContents(slotValue) == 212
+            if (Terrain.ExtractContents(slotValue) == BuiltInBlocks.Musket
                 && slotCount > 0) {
                 switch (MusketBlock.GetLoadState(Terrain.ExtractData(slotValue))) {
                     case MusketBlock.LoadState.Empty: m_instructionsLabel.Text = LanguageControl.Get(fName, 0); break;

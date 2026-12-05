@@ -2,6 +2,7 @@
 brick:
 
   Catalog:
+    Order: 98
     DefaultDisplayName: ''
     DefaultCreativeData: 0
 
@@ -126,6 +127,9 @@ brick:
 # 雪球
 snowball:
 
+  Catalog:
+    Order: 152
+
   Appearance:
     Texture: snow_tile
     DefaultIconViewOffset: [0, 0, 1]
@@ -160,6 +164,14 @@ snowball:
 
 # 木门
 wooden_door:
+
+  Kind: Door
+  Parameters:
+    Model: Models/WoodenDoor
+    PivotDistance: 0.0625
+
+  Catalog:
+    Order: 106
 
   Appearance:
     Texture: planks_tile
@@ -217,6 +229,14 @@ wooden_door:
 # 铁门
 iron_door:
 
+  Kind: Door
+  Parameters:
+    Model: Models/IronDoor
+    PivotDistance: 0.0625
+
+  Catalog:
+    Order: 107
+
   Appearance:
     Texture: iron_door_tile
     IsTransparent: true
@@ -267,6 +287,14 @@ iron_door:
 # 铁栅门
 cell_door:
 
+  Kind: Door
+  Parameters:
+    Model: Models/CellDoor
+    PivotDistance: 0.0625
+
+  Catalog:
+    Order: 108
+
   Appearance:
     Texture: cell_door_tile
     IsTransparent: true
@@ -316,6 +344,13 @@ cell_door:
 
 # 木活板门
 wooden_trapdoor:
+
+  Kind: Trapdoor
+  Parameters:
+    Model: Models/WoodenTrapdoor
+
+  Catalog:
+    Order: 109
 
   Appearance:
     Texture: wooden_trapdoor_tile
@@ -374,6 +409,13 @@ wooden_trapdoor:
 # 铁活板门
 cell_trapdoor:
 
+  Kind: Trapdoor
+  Parameters:
+    Model: Models/CellTrapdoor
+
+  Catalog:
+    Order: 110
+
   Appearance:
     Texture: cell_trapdoor_tile
     IsTransparent: true
@@ -429,6 +471,14 @@ cell_trapdoor:
 # 木梯子
 wooden_ladder:
 
+  Kind: Ladder
+  Parameters:
+    Model: Models/WoodenLadder
+    Offset: 0.0625
+
+  Catalog:
+    Order: 111
+
   Appearance:
     Texture: wooden_ladder_tile
     IsTransparent: true
@@ -482,6 +532,14 @@ wooden_ladder:
 # 铁梯子
 iron_ladder:
 
+  Kind: Ladder
+  Parameters:
+    Model: Models/IronLadder
+    Offset: 0.09375
+
+  Catalog:
+    Order: 112
+
   Appearance:
     Texture: iron_ladder_tile
     IsTransparent: true
@@ -530,6 +588,9 @@ iron_ladder:
 # 柳条灯
 wicker_lamp:
 
+  Catalog:
+    Order: 113
+
   Appearance:
     FaceTextures:
       Bottom: planks_tile
@@ -542,6 +603,9 @@ wicker_lamp:
     InHandOffset: [0, 0.12, 0]
     InHandRotation: [0, 0, 45]
     DefaultSoundMaterialName: Wood
+
+  Interaction:
+    CanBeBuiltIntoFurniture: true
 
   Physics:
     IsFluidBlocker: false
@@ -587,6 +651,9 @@ wicker_lamp:
 # 火把
 torch:
 
+  Catalog:
+    Order: 114
+
   Appearance:
     Texture: torch_tile
     IsTransparent: true
@@ -598,6 +665,7 @@ torch:
     DefaultSoundMaterialName: Wood
 
   Interaction:
+    CanBeBuiltIntoFurniture: true
     IsPlacementTransparent: true
 
   Physics:
@@ -638,6 +706,9 @@ torch:
 
 # 木棍
 stick:
+
+  Catalog:
+    Order: 99
 
   Appearance:
     Texture: transparent_tile
@@ -688,6 +759,13 @@ stick:
 # 铁锭
 iron_ingot:
 
+  Kind: Ingot
+  Parameters:
+    Mesh: IronIngot
+
+  Catalog:
+    Order: 100
+
   Appearance:
     Texture: iron_ingot_tile
     DefaultIconViewScale: 0.85
@@ -732,6 +810,13 @@ iron_ingot:
 
 # 铜锭
 copper_ingot:
+
+  Kind: Ingot
+  Parameters:
+    Mesh: CopperIngot
+
+  Catalog:
+    Order: 101
 
   Appearance:
     Texture: copper_ingot_tile
@@ -778,6 +863,9 @@ copper_ingot:
 # 铁棍
 rod:
 
+  Catalog:
+    Order: 102
+
   Appearance:
     Texture: placeholder_tile
     DefaultIconViewOffset: [-1, 0.5, 0]
@@ -819,6 +907,9 @@ rod:
 
 # 工作台
 crafting_table:
+
+  Catalog:
+    Order: 117
 
   Appearance:
     Texture: planks_tile
@@ -878,6 +969,9 @@ crafting_table:
 # 熔炉
 furnace:
 
+  Catalog:
+    Order: 118
+
   Appearance:
     Texture: cobblestone_tile
     FirstPersonScale: 0.4
@@ -930,7 +1024,10 @@ furnace:
 # 熔炉
 lit_furnace:
 
+  Kind: Furnace
+
   Catalog:
+    Order: 119
     DefaultCreativeData: -1
 
   Appearance:
@@ -981,6 +1078,9 @@ lit_furnace:
 
 # 箱子
 chest:
+
+  Catalog:
+    Order: 120
 
   Appearance:
     FaceTextures:
@@ -1046,6 +1146,9 @@ chest:
 # 发射器
 dispenser:
 
+  Catalog:
+    Order: 121
+
   Appearance:
     FaceTextures:
       Front: dispenser_front_tile
@@ -1107,6 +1210,9 @@ dispenser:
 # 钉板
 spiked_plank:
 
+  Catalog:
+    Order: 122
+
   Appearance:
     Texture: planks_tile
     IsTransparent: true
@@ -1163,6 +1269,9 @@ spiked_plank:
 # 草皮陷阱
 grass_trap:
 
+  Catalog:
+    Order: 123
+
   Appearance:
     Texture: grass_trap_tile
     IsTransparent: true
@@ -1216,6 +1325,13 @@ grass_trap:
 
 # 木栅栏
 wooden_fence:
+
+  Kind: Fence
+  Parameters:
+    Model: Models/WoodenFence
+
+  Catalog:
+    Order: 124
 
   Appearance:
     Variants:
@@ -1276,6 +1392,14 @@ wooden_fence:
 
 # 木栅栏门
 wooden_fence_gate:
+
+  Kind: FenceGate
+  Parameters:
+    Model: Models/WoodenFenceGate
+    PivotDistance: 0.0625
+
+  Catalog:
+    Order: 125
 
   Appearance:
     Variants:
@@ -1338,6 +1462,17 @@ wooden_fence_gate:
 # 铁栅栏
 iron_fence:
 
+  Kind: Fence
+  Parameters:
+    Model: Models/IronFence
+    DoubleSided: true
+    AlphaTest: true
+    PostTint: [192, 192, 192]
+    UnpaintedTint: [80, 80, 80]
+
+  Catalog:
+    Order: 126
+
   Appearance:
     Variants:
       Painted:
@@ -1395,6 +1530,18 @@ iron_fence:
 
 # 铁栅栏门
 iron_fence_gate:
+
+  Kind: FenceGate
+  Parameters:
+    Model: Models/IronFenceGate
+    PivotDistance: 0.0443
+    DoubleSided: true
+    AlphaTest: true
+    PostTint: [192, 192, 192]
+    UnpaintedTint: [80, 80, 80]
+
+  Catalog:
+    Order: 127
 
   Appearance:
     Variants:
@@ -1455,6 +1602,9 @@ iron_fence_gate:
 # 石栅栏
 stone_fence:
 
+  Catalog:
+    Order: 128
+
   Appearance:
     Variants:
       Painted:
@@ -1512,6 +1662,9 @@ stone_fence:
 
 # 红砖栅栏
 brick_fence:
+
+  Catalog:
+    Order: 129
 
   Appearance:
     Variants:
@@ -1571,6 +1724,9 @@ brick_fence:
 # 玄武岩栅栏
 basalt_fence:
 
+  Catalog:
+    Order: 130
+
   Appearance:
     Variants:
       Painted:
@@ -1628,6 +1784,14 @@ basalt_fence:
 
 # 木告示牌
 wooden_posted_sign:
+
+  Kind: PostedSign
+  Parameters:
+    Model: Models/WoodenSign
+    AttachedSign: wooden_attached_sign
+
+  Catalog:
+    Order: 131
 
   Appearance:
     Variants:
@@ -1687,7 +1851,13 @@ wooden_posted_sign:
 # 木告示牌
 wooden_attached_sign:
 
+  Kind: AttachedSign
+  Parameters:
+    Model: Models/WoodenSign
+    PostedSign: wooden_posted_sign
+
   Catalog:
+    Order: 132
     DefaultCreativeData: -1
 
   Appearance:
@@ -1740,6 +1910,14 @@ wooden_attached_sign:
 
 # 铁告示牌
 iron_posted_sign:
+
+  Kind: PostedSign
+  Parameters:
+    Model: Models/IronSign
+    AttachedSign: iron_attached_sign
+
+  Catalog:
+    Order: 133
 
   Appearance:
     Variants:
@@ -1797,7 +1975,13 @@ iron_posted_sign:
 # 铁告示牌
 iron_attached_sign:
 
+  Kind: AttachedSign
+  Parameters:
+    Model: Models/IronSign
+    PostedSign: iron_posted_sign
+
   Catalog:
+    Order: 134
     DefaultCreativeData: -1
 
   Appearance:
@@ -1848,6 +2032,13 @@ iron_attached_sign:
 
 # 小型火药桶
 small_gunpowder_keg:
+
+  Kind: Keg
+  Parameters:
+    Model: Models/SmallGunpowderKeg
+
+  Catalog:
+    Order: 135
 
   Appearance:
     PartTextures:
@@ -1905,6 +2096,13 @@ small_gunpowder_keg:
 # 中型火药桶
 medium_gunpowder_keg:
 
+  Kind: Keg
+  Parameters:
+    Model: Models/MediumGunpowderKeg
+
+  Catalog:
+    Order: 136
+
   Appearance:
     PartTextures:
       Body: slot_061_tile
@@ -1961,6 +2159,13 @@ medium_gunpowder_keg:
 
 # 大型火药桶
 large_gunpowder_keg:
+
+  Kind: Keg
+  Parameters:
+    Model: Models/LargeGunpowderKeg
+
+  Catalog:
+    Order: 137
 
   Appearance:
     PartTextures:
@@ -2020,6 +2225,14 @@ large_gunpowder_keg:
 # 小型燃烧火药桶
 small_incendiary_keg:
 
+  Kind: Keg
+  Parameters:
+    Model: Models/SmallGunpowderKeg
+    Incendiary: true
+
+  Catalog:
+    Order: 138
+
   Appearance:
     PartTextures:
       Body: slot_057_tile
@@ -2076,6 +2289,14 @@ small_incendiary_keg:
 
 # 中型燃烧火药桶
 medium_incendiary_keg:
+
+  Kind: Keg
+  Parameters:
+    Model: Models/MediumGunpowderKeg
+    Incendiary: true
+
+  Catalog:
+    Order: 139
 
   Appearance:
     PartTextures:
@@ -2134,6 +2355,14 @@ medium_incendiary_keg:
 # 大型燃烧火药桶
 large_incendiary_keg:
 
+  Kind: Keg
+  Parameters:
+    Model: Models/LargeGunpowderKeg
+    Incendiary: true
+
+  Catalog:
+    Order: 140
+
   Appearance:
     PartTextures:
       Body: slot_057_tile
@@ -2190,6 +2419,9 @@ large_incendiary_keg:
 
 # 墓碑
 gravestone:
+
+  Catalog:
+    Order: 148
 
   Appearance:
     Texture: granite_tile
@@ -2302,6 +2534,9 @@ gravestone:
 # 船
 boat:
 
+  Catalog:
+    Order: 146
+
   Appearance:
     Texture: planks_tile
     DefaultIconViewOffset: [-1, 1, -1]
@@ -2343,6 +2578,11 @@ boat:
 # 羽毛
 feather:
 
+  Kind: Flat
+
+  Catalog:
+    Order: 141
+
   Appearance:
     Texture: iron_ingot_tile
     DefaultIconViewOffset: [0, 0, 1]
@@ -2378,6 +2618,11 @@ feather:
 
 # 线
 string:
+
+  Kind: Flat
+
+  Catalog:
+    Order: 103
 
   Appearance:
     Texture: copper_ingot_tile
@@ -2431,6 +2676,11 @@ string:
 # 帆布
 canvas:
 
+  Kind: Flat
+
+  Catalog:
+    Order: 142
+
   Appearance:
     Texture: canvas_tile
     DefaultIconViewOffset: [0, 0, 1]
@@ -2477,6 +2727,9 @@ canvas:
 # 地毯
 carpet:
 
+  Catalog:
+    Order: 143
+
   Appearance:
     Texture: carpet_tile
     IsTransparent: true
@@ -2489,6 +2742,7 @@ carpet:
     DefaultSoundMaterialName: Soft
 
   Interaction:
+    CanBeBuiltIntoFurniture: true
     Behaviors: CarpetBlockBehavior
     IsPlacementTransparent: true
     SleepSuitability: 1
@@ -2537,6 +2791,9 @@ carpet:
 
 # 营火
 campfire:
+
+  Catalog:
+    Order: 115
 
   Appearance:
     Texture: coal_tile
@@ -2596,6 +2853,15 @@ campfire:
 # 火药
 gunpowder:
 
+  Kind: Chunk
+  Parameters:
+    Scale: 0.75
+    RotationX: 4
+    RotationZ: 3
+
+  Catalog:
+    Order: 104
+
   Appearance:
     PartTextures:
       Body: gunpowder_tile
@@ -2647,6 +2913,9 @@ gunpowder:
 # 白色颜料
 pigment:
 
+  Catalog:
+    Order: 105
+
   Appearance:
     Texture: pigment_tile
     DefaultIconViewOffset: [0, 0, 1]
@@ -2685,6 +2954,9 @@ pigment:
 
 # 南瓜灯
 jack_o_lantern:
+
+  Catalog:
+    Order: 116
 
   Appearance:
     Texture: pumpkin_tile
@@ -2741,6 +3013,9 @@ jack_o_lantern:
 # 磁铁
 magnet:
 
+  Catalog:
+    Order: 153
+
   Appearance:
     Texture: iron_ladder_tile
     IsTransparent: true
@@ -2795,6 +3070,9 @@ magnet:
 # 毛皮
 fur:
 
+  Catalog:
+    Order: 144
+
   Appearance:
     Texture: fur_tile
     DefaultIconViewOffset: [-1, 1, -1]
@@ -2826,6 +3104,9 @@ fur:
 
 # 皮革
 leather:
+
+  Catalog:
+    Order: 145
 
   Appearance:
     Texture: canvas_tile
@@ -2859,6 +3140,9 @@ leather:
 
 # 鞍
 saddle:
+
+  Catalog:
+    Order: 147
 
   Appearance:
     Texture: canvas_tile
@@ -2901,6 +3185,9 @@ saddle:
 
 # 圣诞树
 christmas_tree:
+
+  Catalog:
+    Order: 149
 
   Appearance:
     Texture: spruce_leaves_tile
@@ -2962,6 +3249,7 @@ christmas_tree:
 furniture:
 
   Catalog:
+    Order: 150
     DefaultCreativeData: -1
 
   Appearance:
@@ -3014,6 +3302,7 @@ furniture:
 treasure_generator:
 
   Catalog:
+    Order: 154
     DefaultCreativeData: -1
 
   Appearance:
@@ -3053,6 +3342,9 @@ treasure_generator:
 
 # 经验球
 experience:
+
+  Catalog:
+    Order: 155
 
   Appearance:
     Texture: placeholder_tile
@@ -3094,6 +3386,9 @@ experience:
 
 # 堆石标
 cairn:
+
+  Catalog:
+    Order: 151
 
   Appearance:
     Texture: iron_ladder_tile

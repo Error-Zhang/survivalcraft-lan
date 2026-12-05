@@ -27,7 +27,7 @@ namespace Game {
 
         public StringBuilder m_stringBuilder = new();
 
-        public override int[] HandledBlocks => [119];
+        public override int[] HandledBlocks => [BuiltInBlocks.Sapling];
 
         public UpdateOrder UpdateOrder => UpdateOrder.Default;
 
@@ -170,21 +170,21 @@ namespace Game {
                             num = 2f * PlantsManager.CalculateTreeProbability(saplingData.Type, num2, num3, y);
                         }
                         if (m_random.Bool(num)) {
-                            SubsystemTerrain.ChangeCell(x, y, z, Terrain.MakeBlockValue(0, 0, 0));
+                            SubsystemTerrain.ChangeCell(x, y, z, Terrain.MakeBlockValue(BuiltInBlocks.Air, 0, 0));
                             if (!GrowTree(x, y, z, saplingData.Type)) {
-                                SubsystemTerrain.ChangeCell(x, y, z, Terrain.MakeBlockValue(28, 0, 0));
+                                SubsystemTerrain.ChangeCell(x, y, z, Terrain.MakeBlockValue(BuiltInBlocks.DryBush, 0, 0));
                             }
                         }
                         else {
-                            SubsystemTerrain.ChangeCell(x, y, z, Terrain.MakeBlockValue(28, 0, 0));
+                            SubsystemTerrain.ChangeCell(x, y, z, Terrain.MakeBlockValue(BuiltInBlocks.DryBush, 0, 0));
                         }
                     }
                     else if (m_subsystemGameInfo.TotalElapsedGameTime > saplingData.MatureTime + m_subsystemTimeOfDay.DayDuration) {
-                        SubsystemTerrain.ChangeCell(x, y, z, Terrain.MakeBlockValue(28, 0, 0));
+                        SubsystemTerrain.ChangeCell(x, y, z, Terrain.MakeBlockValue(BuiltInBlocks.DryBush, 0, 0));
                     }
                 }
                 else {
-                    SubsystemTerrain.ChangeCell(x, y, z, Terrain.MakeBlockValue(28, 0, 0));
+                    SubsystemTerrain.ChangeCell(x, y, z, Terrain.MakeBlockValue(BuiltInBlocks.DryBush, 0, 0));
                 }
             }
             else {
@@ -203,7 +203,7 @@ namespace Game {
                     if (cell.Y >= 0
                         && (cell.X != 0 || cell.Y != 0 || cell.Z != 0)) {
                         int cellContents = SubsystemTerrain.Terrain.GetCellContents(cell.X + x, cell.Y + y, cell.Z + z);
-                        if (cellContents != 0
+                        if (cellContents != BuiltInBlocks.Air
                             && !(BlocksManager.Blocks[cellContents] is LeavesBlock)) {
                             flag = false;
                             break;

@@ -10,5 +10,5 @@ for (int i = 0; i < inventory.SlotsCount; i++)
     inventory.RemoveSlotItems(i, inventory.GetSlotCount(i));
 }
 furnace.m_updateSmeltingRecipe = true;
-inventory.AddSlotItems(0, Game.Terrain.MakeBlockValue(Game.IronOreBlock.Index), 40);
+inventory.AddSlotItems(0, Game.Terrain.MakeBlockValue(Game.BuiltInBlocks.IronOre), 40);
 return "added";

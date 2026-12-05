@@ -152,7 +152,7 @@ namespace Game {
                 }
                 if (block is SnowBlock
                     || block is SnowballBlock
-                    || block is IceBlock) {
+                    || num == BuiltInBlocks.Ice) {
                     return ResizeCampfire(x, y, z, -1, true);
                 }
                 if (block.GetFuelHeatLevel(value) > 0f) {

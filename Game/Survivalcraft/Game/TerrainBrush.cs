@@ -285,12 +285,12 @@ namespace Game {
                     int num4 = num + chunk.Origin.X;
                     int y2 = num2;
                     int num5 = num3 + chunk.Origin.Y;
-                    if (chunk.GetCellContentsFast(num, num2, num3) != 18
-                        && terrain.GetCellContents(num4 - 1, y2, num5) != 18
-                        && terrain.GetCellContents(num4 + 1, y2, num5) != 18
-                        && terrain.GetCellContents(num4, y2, num5 - 1) != 18
-                        && terrain.GetCellContents(num4, y2, num5 + 1) != 18
-                        && chunk.GetCellContentsFast(num, num2 + 1, num3) != 18) {
+                    if (chunk.GetCellContentsFast(num, num2, num3) != BuiltInBlocks.Water
+                        && terrain.GetCellContents(num4 - 1, y2, num5) != BuiltInBlocks.Water
+                        && terrain.GetCellContents(num4 + 1, y2, num5) != BuiltInBlocks.Water
+                        && terrain.GetCellContents(num4, y2, num5 - 1) != BuiltInBlocks.Water
+                        && terrain.GetCellContents(num4, y2, num5 + 1) != BuiltInBlocks.Water
+                        && chunk.GetCellContentsFast(num, num2 + 1, num3) != BuiltInBlocks.Water) {
                         chunk.SetCellValueFast(num, num2, num3, cell.Value);
                     }
                 }
@@ -319,12 +319,12 @@ namespace Game {
                     && num2 < maxY
                     && num3 >= minZ
                     && num3 < maxZ
-                    && terrain.GetCellContentsFast(num, num2, num3) != 18
-                    && terrain.GetCellContents(num - 1, num2, num3) != 18
-                    && terrain.GetCellContents(num + 1, num2, num3) != 18
-                    && terrain.GetCellContents(num, num2, num3 - 1) != 18
-                    && terrain.GetCellContents(num, num2, num3 + 1) != 18
-                    && terrain.GetCellContentsFast(num, num2 + 1, num3) != 18) {
+                    && terrain.GetCellContentsFast(num, num2, num3) != BuiltInBlocks.Water
+                    && terrain.GetCellContents(num - 1, num2, num3) != BuiltInBlocks.Water
+                    && terrain.GetCellContents(num + 1, num2, num3) != BuiltInBlocks.Water
+                    && terrain.GetCellContents(num, num2, num3 - 1) != BuiltInBlocks.Water
+                    && terrain.GetCellContents(num, num2, num3 + 1) != BuiltInBlocks.Water
+                    && terrain.GetCellContentsFast(num, num2 + 1, num3) != BuiltInBlocks.Water) {
                     terrain.SetCellValueFast(num, num2, num3, cell.Value);
                 }
             }

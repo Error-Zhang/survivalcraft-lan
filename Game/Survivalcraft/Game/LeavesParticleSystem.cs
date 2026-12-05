@@ -111,7 +111,7 @@ namespace Game {
                     if (block is WaterBlock) {
                         particle.EndTime = particle.Time;
                     }
-                    else if (block.IsCollidable
+                    else if (block.Properties.Physics.IsCollidable
                         && !(block is LeavesBlock)) {
                         float num7 = 0.5f;
                         Ray3 ray = new(particle.Position - new Vector3(num2, num3, num4) + new Vector3(0f, num7, 0f), -Vector3.UnitY);

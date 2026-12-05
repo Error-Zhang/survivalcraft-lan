@@ -635,7 +635,7 @@ namespace Game {
                         int cellValueFast = subsystemShadows.m_subsystemTerrain.Terrain.GetCellValueFast(i, num11, j);
                         int num12 = Terrain.ExtractContents(cellValueFast);
                         Block block = BlocksManager.Blocks[num12];
-                        if (block.ObjectShadowStrength > 0f) {
+                        if (block.Properties.Lighting.ObjectShadowStrength > 0f) {
                             BoundingBox[] customCollisionBoxes = block.GetCustomCollisionBoxes(subsystemShadows.m_subsystemTerrain, cellValueFast);
                             for (int k = 0; k < customCollisionBoxes.Length; k++) {
                                 BoundingBox boundingBox = customCollisionBoxes[k];
@@ -656,14 +656,14 @@ namespace Game {
                                             p4,
                                             shadowPosition,
                                             shadowDiameter,
-                                            0.45f * block.ObjectShadowStrength * alpha * num3 * num16
+                                            0.45f * block.Properties.Lighting.ObjectShadowStrength * alpha * num3 * num16
                                         );
                                     }
                                 }
                             }
                             break;
                         }
-                        if (num12 == 18) {
+                        if (num12 == BuiltInBlocks.Water) {
                             break;
                         }
                     }

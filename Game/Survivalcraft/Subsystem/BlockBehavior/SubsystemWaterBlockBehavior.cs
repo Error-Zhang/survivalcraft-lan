@@ -7,11 +7,11 @@ namespace Game {
 
         public float m_soundVolume;
 
-        public override int[] HandledBlocks => [18];
+        public override int[] HandledBlocks => [BuiltInBlocks.Water];
 
         public UpdateOrder UpdateOrder => UpdateOrder.Default;
 
-        public SubsystemWaterBlockBehavior() : base(BlocksManager.FluidBlocks[18], true) { }
+        public SubsystemWaterBlockBehavior() : base(BlocksManager.FluidBlocks[BuiltInBlocks.Water], true) { }
 
         public virtual void Update(float dt) {
             if (SubsystemTime.PeriodicGameTimeEvent(0.25, 0.0)) {
@@ -52,7 +52,7 @@ namespace Game {
         public override void OnItemHarvested(int x, int y, int z, int blockValue, ref BlockDropValue dropValue, ref int newBlockValue) {
             if (y > 80
                 && SubsystemWeather.IsPlaceFrozen(SubsystemTerrain.Terrain.GetSeasonalTemperature(x, z), y)) {
-                dropValue.Value = Terrain.MakeBlockValue(62);
+                dropValue.Value = Terrain.MakeBlockValue(BuiltInBlocks.Ice);
             }
             else {
                 base.OnItemHarvested(x, y, z, blockValue, ref dropValue, ref newBlockValue);

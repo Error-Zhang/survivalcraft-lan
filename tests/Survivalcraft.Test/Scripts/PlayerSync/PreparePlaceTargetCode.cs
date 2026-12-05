@@ -9,7 +9,7 @@ int x = (int)System.MathF.Floor(position.X);
 int y = (int)System.MathF.Floor(position.Y);
 int z = (int)System.MathF.Floor(position.Z);
 
-terrain.ChangeCell(x, y, z, Game.Terrain.MakeBlockValue(Game.GraniteBlock.Index));
+terrain.ChangeCell(x, y, z, Game.Terrain.MakeBlockValue(Game.BuiltInBlocks.Granite));
 terrain.ChangeCell(x, y, z + 1, 0);
 
 var inventory = player.ComponentMiner.Inventory;
@@ -19,7 +19,7 @@ for (int i = 0; i < inventory.SlotsCount; i++) {
     inventory.SetSlotValue(i, emptySlot);
 }
 inventory.SetSlotValue(0, new Game.ComponentInventoryBase.Slot {
-    Value = Game.Terrain.MakeBlockValue(Game.PlanksBlock.Index),
+    Value = Game.Terrain.MakeBlockValue(Game.BuiltInBlocks.Planks),
     Count = 1
 });
 
@@ -34,7 +34,7 @@ player.m_lastActionTime = -1000.0;
 player.Update(0f);
 player.ComponentCreatureModel.Update(0f);
 
-int expectedValue = Game.Terrain.MakeBlockValue(Game.PlanksBlock.Index);
+int expectedValue = Game.Terrain.MakeBlockValue(Game.BuiltInBlocks.Planks);
 return string.Format(
     System.Globalization.CultureInfo.InvariantCulture,
     "x={0};y={1};z={2};expectedX={0};expectedY={1};expectedZ={3};contents={4};data={5};expectedContents={6};expectedData={7}",

@@ -1,7 +1,7 @@
 namespace Game {
     [SubsystemTemplate("SnowBlockBehavior")]
     public class SubsystemSnowBlockBehavior : SubsystemBlockBehavior {
-        public override int[] HandledBlocks => [61];
+        public override int[] HandledBlocks => [BuiltInBlocks.Snow];
 
         public override void OnNeighborBlockChanged(int x, int y, int z, int neighborX, int neighborY, int neighborZ) {
             if (!CanSupportSnow(SubsystemTerrain.Terrain.GetCellValue(x, y - 1, z))) {

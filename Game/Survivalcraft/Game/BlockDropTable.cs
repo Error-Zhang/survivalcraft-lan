@@ -36,11 +36,13 @@ namespace Game {
 
         internal static void AddExperience(Random random, List<BlockDropValue> drops, float experience, bool rollWholeNumbers) {
             int count = new BlockDropQuantity(experience).Roll(random, rollWholeNumbers);
-            AddItems(drops, Terrain.MakeBlockValue(ExperienceBlock.Index), count, stackItems: false);
+            AddItems(drops, Terrain.MakeBlockValue(BuiltInBlocks.Experience), count, stackItems: false);
         }
     }
 
     internal sealed class BlockDropTable(BlockDropOutcome[] outcomes) {
+        public static BlockDropTable Empty { get; } = new([new BlockDropOutcome(null, [], 0f, null)]);
+
         public bool? DefaultDebris => outcomes.Length == 1 ? outcomes[0].Debris : null;
 
         public BlockDropOutcome Choose(Random random) {
@@ -61,22 +63,17 @@ namespace Game {
             throw new InvalidOperationException("The block drop table has no fallback outcome.");
         }
 
-        public bool TryGetDefaultFields(out int contents, out float count, out float experience) {
-            contents = 0;
-            count = 1f;
-            experience = 0f;
-            if (outcomes is not [{ Chance: null, Debris: null } outcome] || outcome.Items.Length > 1) {
-                return false;
-            }
-            if (outcome.Items is [BlockDropItem item]) {
-                if (item.Data.HasValue || item.Quantity.Min >= 0 || item.BlockIndex == 0) {
-                    return false;
+        public double ExpectedExperience {
+            get {
+                double expected = 0d;
+                double remainingChance = 1d;
+                foreach (BlockDropOutcome outcome in outcomes) {
+                    double chance = outcome.Chance is float probability ? probability : remainingChance;
+                    expected += chance * (outcome.Experience ?? 0f);
+                    remainingChance -= chance;
                 }
-                contents = item.BlockIndex;
-                count = item.Quantity.Expected;
+                return expected;
             }
-            experience = outcome.Experience ?? 0f;
-            return true;
         }
     }
 }

@@ -22,7 +22,7 @@ namespace Game {
         static readonly Type[] s_gameTypes = typeof(ResourceBindings).Assembly.GetTypes();
 #pragma warning restore IL2026
 
-        internal static readonly IReadOnlyDictionary<string, Binding<BlockIdAttribute>> Blocks = Read<Block, BlockIdAttribute>(true);
+        internal static readonly IReadOnlyDictionary<string, Binding<BlockIdAttribute>> Blocks = Read<Block, BlockIdAttribute>(false);
         internal static readonly IReadOnlyDictionary<string, Binding<ComponentTemplateAttribute>> Components =
             Read<Component, ComponentTemplateAttribute>(false);
         internal static readonly IReadOnlyDictionary<string, Binding<SubsystemTemplateAttribute>> Subsystems =

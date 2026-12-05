@@ -1,11 +1,9 @@
-using System.Globalization;
 using System.Reflection;
 using Engine;
 using Engine.Graphics;
 using Engine.Media;
-using Engine.Serialization;
 using GameEntitySystem;
-using YamlDotNet.RepresentationModel;
+using TemplatesDatabase;
 
 namespace Game {
     public static class BlocksManager {
@@ -57,8 +55,6 @@ namespace Game {
 
         public static Dictionary<Type, int> BlockTypeToOriginalIndex = new();
 
-        public const int SurvivalCraftBlockCount = 299;
-
         public static bool DrawImageExtrusionEnabled = true;
 
         public class BlockAllocateDataComparer : IComparer<BlockAllocateData> {
@@ -85,17 +81,26 @@ namespace Game {
         public static void AllocateBlock(BlockAllocateData allocateData, int Index) {
             Block block = allocateData.Block;
             m_blocks[Index] = block;
+            block.RegisteredResourceId = allocateData.ResourceId;
+            m_fluidBlocks[Index] = block as FluidBlock;
+            allocateData.Allocated = true;
+            allocateData.Index = Index;
+            if (allocateData.ModEntity is SurvivalCraftModEntity) {
+                block.BlockIndex = Index;
+                if (ResourceBindings.Blocks.ContainsKey(allocateData.ResourceId)) {
+                    BlockNameToIndex.TryAdd(block.GetType().Name, Index);
+                    BlockTypeToIndex.TryAdd(block.GetType(), Index);
+                }
+                return;
+            }
             BlockNameToIndex[block.GetType().Name] = Index;
             BlockTypeToIndex[block.GetType()] = Index;
             if (!BlockTypeToOriginalIndex.ContainsKey(block.GetType())) {
                 BlockTypeToOriginalIndex.Add(block.GetType(), allocateData.Block.BlockIndex);
             }
 
-            //修复了加载旧API存档时，会导致方块索引错乱的问题
-            allocateData.Block.BlockIndex = Index;
-            allocateData.Allocated = true;
-            allocateData.Index = Index;
-            //修改方块的Index静态字段值
+            block.BlockIndex = Index;
+            // 修改模组方块的静态 Index 字段值
 #pragma warning disable IL2072
             FieldInfo fieldInfo = block.GetType().GetRuntimeFields().FirstOrDefault(p => p.Name == "Index" && p.IsPublic && p.IsStatic);
 #pragma warning restore IL2072
@@ -119,20 +124,6 @@ namespace Game {
             CalculateSlotTexCoordTables();
             InitializeBlocks(null);
             PostProcessBlocksLoad();
-        }
-
-        public static void ResetBlocks() {
-            for (int i = 0; i < m_blocks.Length; i++) {
-#pragma warning disable IL2072
-                m_blocks[i] = Activator.CreateInstance(m_blocks[i].GetType()) as Block;
-#pragma warning restore IL2072
-                if (!(m_blocks[i] is AirBlock)) {
-                    m_blocks[i].BlockIndex = i;
-                }
-                if (m_blocks[i] is FluidBlock fluidBlock) {
-                    m_fluidBlocks[i] = fluidBlock;
-                }
-            }
         }
 
         public static void InitializeCategories() => m_categories.Clear();
@@ -163,6 +154,16 @@ namespace Game {
                 throw new KeyNotFoundException($"Block with resource ID <{blockId}> is not found.");
             }
             return -1;
+        }
+
+        internal static ValuesDictionary SaveCurrentBlockIds() {
+            ValuesDictionary ids = new();
+            for (int index = 0; index < m_blockIdsByIndex.Length; index++) {
+                if (m_blockIdsByIndex[index] is string id) {
+                    ids.SetValue(index.ToString(System.Globalization.CultureInfo.InvariantCulture), id);
+                }
+            }
+            return ids;
         }
 
         public static string GetBlockId(int index) =>
@@ -260,7 +261,7 @@ namespace Game {
                 return null;
             }
             Block block = Blocks[blockIndex];
-            if (throwIfNotFound && block.GetType() == blockType) {
+            if (throwIfNotFound && !blockType.IsInstanceOfType(block)) {
                 throw new InvalidCastException(
                     $"Block <{blockType.AssemblyQualifiedName}> is modified into <{block.GetType().AssemblyQualifiedName}> thus not capable for type."
                 );
@@ -270,11 +271,25 @@ namespace Game {
 
         public static void InitializeBlocks(SubsystemBlocksManager subsystemBlocksManager) {
             SurvivalCraftModEntity builtIn = ModsManager.SurvivalCraftModEntity;
-            if (builtIn != null && ModsManager.ModList.Contains(builtIn)) {
-                builtIn.PrepareBlockDefinitions();
-            }
             List<BlockAllocateData> definitions = [];
             foreach (ModEntity entity in ModsManager.ModList) {
+                if (ReferenceEquals(entity, builtIn)) {
+                    foreach (YamlBlockDefinition definition in builtIn.PrepareBlockDefinitions()) {
+                        Block block = definition.CreateBlock(out Action resolveReferences);
+                        block.BlockIndex = definition.Id == BuiltInBlocks.AirId ? BuiltInBlocks.Air : -1;
+                        if (block.ShouldBeAddedToProject(subsystemBlocksManager)) {
+                            definitions.Add(new BlockAllocateData {
+                                Block = block,
+                                ResourceId = definition.Id,
+                                PackageName = entity.modInfo?.PackageName,
+                                StaticBlockIndex = block.BlockIndex == BuiltInBlocks.Air,
+                                ModEntity = entity,
+                                ResolveReferences = resolveReferences
+                            });
+                        }
+                    }
+                    continue;
+                }
                 for (int i = 0; i < entity.BlockTypes.Count; i++) {
                     Type type = entity.BlockTypes[i];
 #pragma warning disable IL2072
@@ -298,10 +313,6 @@ namespace Game {
                             packageName = type.Assembly.GetName().Name;
                         }
                         string resourceId = block.ResourceId;
-                        if (ReferenceEquals(entity, builtIn)) {
-                            resourceId = type.GetCustomAttribute<BlockIdAttribute>(inherit: false)?.Id
-                                ?? throw new InvalidDataException($"Built-in block '{type.Name}' has no BlockId attribute.");
-                        }
                         if (string.IsNullOrEmpty(resourceId) || resourceId.Any(char.IsWhiteSpace)) {
                             throw new InvalidDataException($"Block '{type.FullName}' must declare a resource ID.");
                         }
@@ -312,7 +323,7 @@ namespace Game {
                                 PackageName = packageName,
                                 Index = 0,
                                 Allocated = false,
-                                StaticBlockIndex = ReferenceEquals(entity, builtIn) || !block.IsIndexDynamic,
+                                StaticBlockIndex = !block.IsIndexDynamic,
                                 ModEntity = entity
                             }
                         );
@@ -339,6 +350,12 @@ namespace Game {
                 }
             }
             PublishBlockIds();
+            if (builtIn != null && ModsManager.ModList.Contains(builtIn)) {
+                BuiltInBlocks.Bind(m_blockIndicesById);
+            }
+            foreach (BlockAllocateData entry in definitions) {
+                entry.ResolveReferences?.Invoke();
+            }
             subsystemBlocksManager?.CaptureBlockIds(assignments);
             for (int index = 0; index < m_blocks.Length; index++) {
                 m_blocks[index] ??= m_blocks[0];
@@ -365,6 +382,10 @@ namespace Game {
                 }
             }
 
+            if (identities.TryGetValue(BuiltInBlocks.AirId, out BlockAllocateData air) && !air.Allocated) {
+                Reserve(air, BuiltInBlocks.Air);
+            }
+
             foreach (BlockAllocateData entry in definitions) {
                 int index = entry.Block.BlockIndex;
                 if (entry.Allocated || index < 0 || !entry.StaticBlockIndex) {
@@ -381,7 +402,7 @@ namespace Game {
             }
 
             definitions.Sort(BlockAllocateDataComparer.Instance);
-            int freeIndex = SurvivalCraftBlockCount + 1;
+            int freeIndex = BuiltInBlocks.Air + 1;
             foreach (BlockAllocateData entry in definitions) {
                 if (entry.Allocated) {
                     continue;
@@ -397,7 +418,8 @@ namespace Game {
             return assignments;
 
             void Reserve(BlockAllocateData entry, int index) {
-                if ((uint)index >= assignments.Length || (index == 0 && entry.Block is not AirBlock)) {
+                if ((uint)index >= assignments.Length || (index == BuiltInBlocks.Air) != (entry.ResourceId == BuiltInBlocks.AirId)
+                    || (index == BuiltInBlocks.Air && entry.Block is not AirBlock)) {
                     throw new InvalidDataException($"Invalid index {index} for block '{entry.ResourceId}'.");
                 }
                 if (entry.Allocated) {
@@ -428,9 +450,13 @@ namespace Game {
 
         public static void PostProcessBlocksLoad() {
             InitializeCategories();
-            ResetBlocks();
             ModsManager.SurvivalCraftModEntity.LoadBlocksData();
-            foreach (Block block in m_blocks) {
+            PlantsManager.Initialize();
+            for (int index = 0; index < m_blocks.Length; index++) {
+                if (m_blockIdsByIndex[index] == null) {
+                    continue;
+                }
+                Block block = m_blocks[index];
                 try {
                     block.Initialize();
                 }
@@ -459,7 +485,7 @@ namespace Game {
 
         [Obsolete("Use BlocksManager.GetBlock() instead.")]
         public static Block FindBlockByTypeName(string typeName, bool throwIfNotFound) {
-            Block block = Blocks.FirstOrDefault(b => b.GetType().Name == typeName);
+            Block block = GetBlock(typeName);
             if (block == null && throwIfNotFound) {
                 throw new InvalidOperationException(string.Format(LanguageControl.Get("BlocksManager", 1), typeName));
             }
@@ -1033,156 +1059,6 @@ namespace Game {
                 return block.GetDamageDestructionValue(value);
             }
             return value;
-        }
-
-        internal sealed record YamlBlockDefinition(string Id, YamlMappingNode Properties, string Source);
-
-        internal static IEnumerable<YamlBlockDefinition> ReadYamlBlockDefinitions(string content, string source) {
-            YamlStream document = new();
-            document.Load(new StringReader(content));
-            if (document.Documents.Count != 1
-                || document.Documents[0].RootNode is not YamlMappingNode blocks) {
-                throw new InvalidDataException("A YAML block file must contain one mapping of block IDs to properties.");
-            }
-
-            foreach ((YamlNode idNode, YamlNode definition) in blocks.Children) {
-                string id = GetYamlBlockScalar(idNode);
-                if (definition is not YamlMappingNode properties) {
-                    throw new InvalidDataException($"{source}/{id}: expected a block property mapping.");
-                }
-
-                yield return new YamlBlockDefinition(id, properties, source);
-            }
-        }
-
-        internal static void LoadYamlBlocksData(
-            IEnumerable<YamlBlockDefinition> blocks,
-            YamlCraftingRecipes craftingRecipes,
-            YamlBlockDrops drops,
-            YamlEggTypes eggTypes,
-            YamlResourceDisplay display) {
-            YamlScalarNode recipesKey = new("Recipes");
-            YamlScalarNode miningKey = new("Mining");
-            YamlScalarNode dropsKey = new("Drops");
-            YamlScalarNode eggTypesKey = new("EggTypes");
-            foreach (YamlBlockDefinition definition in blocks) {
-                var (id, properties, source) = definition;
-                int index = GetBlockIndexById(id);
-                Block block = index >= 0 ? m_blocks[index]
-                    : throw new InvalidDataException($"{source}/{id}: block is missing from the registry.");
-
-                if (!display.TryGet(id, out YamlResourceDisplay.Entry entry)) {
-                    throw new InvalidDataException($"Block '{id}' in '{source}' has no display configuration.");
-                }
-                block.DefaultCategory = entry.Category;
-                block.DisplayOrder = entry.Position;
-                ApplyBlockData(block, GetYamlBlockFields(block, id, properties));
-                YamlNode dropDefinition = null;
-                if (properties.Children.TryGetValue(miningKey, out YamlNode mining) && mining is YamlMappingNode miningFields) {
-                    miningFields.Children.TryGetValue(dropsKey, out dropDefinition);
-                }
-                drops.Add(id, block, dropDefinition, source);
-                properties.Children.TryGetValue(eggTypesKey, out YamlNode eggTypeDefinition);
-                eggTypes.Add(block, eggTypeDefinition, $"{source} ({id})");
-                if (properties.Children.TryGetValue(recipesKey, out YamlNode recipes)) {
-                    craftingRecipes.Add(id, block, recipes, source);
-                }
-            }
-        }
-
-        private static IEnumerable<(string FieldName, string Data)> GetYamlBlockFields(
-            Block block, string id, YamlMappingNode definition) {
-            HashSet<string> fieldNames = new(StringComparer.Ordinal);
-            foreach ((YamlNode categoryKey, YamlNode categoryNode) in definition.Children) {
-                string category = GetYamlBlockScalar(categoryKey);
-                    if (category is "Recipes" or "EggTypes") {
-                    continue;
-                }
-                if (categoryNode is not YamlMappingNode fields) {
-                    throw new InvalidDataException($"YAML block '{id}' category '{category}' must contain a mapping of properties.");
-                }
-
-                foreach ((YamlNode fieldKey, YamlNode value) in fields.Children) {
-                    string fieldName = GetYamlBlockScalar(fieldKey);
-                    if (fieldName is nameof(Block.DefaultCategory) or nameof(Block.DisplayOrder)) {
-                        throw new InvalidDataException($"YAML block '{id}' gets '{fieldName}' from 000-Display.yml.");
-                    }
-                    if (BlockTextureFields.IsSlotField(fieldName)) {
-                        throw new InvalidDataException($"YAML block '{id}' must use a texture ID in Appearance instead of '{fieldName}'.");
-                    }
-                    if (fieldName is nameof(Block.DefaultDropContent) or nameof(Block.DefaultDropCount) or nameof(Block.DefaultExperienceCount)) {
-                        throw new InvalidDataException($"YAML block '{id}' declares drops under Mining.Drops.");
-                    }
-                    if (category == "Mining" && fieldName == "Drops") {
-                        continue;
-                    }
-                    if (category == "Appearance" && BlockTextureFields.IsTextureField(fieldName)) {
-                        foreach (BlockTextureBinding binding in BlockTextureFields.Read(fieldName, value)) {
-                            block.SetTextureBinding(binding);
-                        }
-                        continue;
-                    }
-                    if (!fieldNames.Add(fieldName)) {
-                        throw new InvalidDataException($"YAML block '{id}' defines property '{fieldName}' in more than one category.");
-                    }
-
-                    yield return (fieldName, GetYamlBlockValue(value));
-                }
-            }
-        }
-
-        private static string GetYamlBlockValue(YamlNode node) {
-            if (node is not YamlSequenceNode sequence) {
-                return GetYamlBlockScalar(node);
-            }
-            if (sequence.Children.Count != 3) {
-                throw new InvalidDataException($"Expected three vector components at {node.Start}.");
-            }
-
-            return string.Join(",", sequence.Children.Select(GetYamlBlockScalar));
-        }
-
-        private static string GetYamlBlockScalar(YamlNode node) =>
-            node is YamlScalarNode { Value: string value }
-                ? value
-                : throw new InvalidDataException($"Expected a scalar block property at {node.Start}.");
-
-        private static void ApplyBlockData(Block block, IEnumerable<(string FieldName, string Data)> fields) {
-            string typeName = block.GetType().Name;
-            Dictionary<string, FieldInfo> fieldInfos = new();
-#pragma warning disable IL2072
-            foreach (FieldInfo runtimeField in block.GetType().GetRuntimeFields()) {
-#pragma warning disable IL2072
-                if (runtimeField.IsPublic
-                    && !runtimeField.IsStatic) {
-                    fieldInfos.Add(runtimeField.Name, runtimeField);
-                }
-            }
-            foreach ((string fieldName, string data) in fields) {
-                if (!string.IsNullOrEmpty(data)) {
-                    if (!fieldInfos.TryGetValue(fieldName, out FieldInfo value)) {
-                        throw new InvalidOperationException(string.Format(LanguageControl.Get("BlocksManager", "8"), fieldName, typeName));
-                    }
-                    object obj;
-                    if (data.StartsWith('#')) {
-                        string refTypeName = data.Substring(1);
-                        obj = !string.IsNullOrEmpty(refTypeName)
-                            ? (m_blocks.FirstOrDefault(v => v.GetType().Name == refTypeName)
-                                ?? throw new InvalidOperationException(
-                                    string.Format(LanguageControl.Get("BlocksManager", "9"), refTypeName, typeName, fieldName)
-                                )).BlockIndex
-                            : (object)block.BlockIndex;
-                    }
-                    else if (BlockTextureFields.IsSlotField(fieldName)
-                        && !int.TryParse(data, NumberStyles.Integer, CultureInfo.InvariantCulture, out _)) {
-                        obj = BlockTextureAtlas.GetSlot(data);
-                    }
-                    else {
-                        obj = HumanReadableConverter.ConvertFromString(value.FieldType, data);
-                    }
-                    value.SetValue(block, obj);
-                }
-            }
         }
 
         public static void CalculateSlotTexCoordTables() {

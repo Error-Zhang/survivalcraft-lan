@@ -66,14 +66,14 @@ namespace Game {
                     bool flag = CalculateOceanShoreDistance(num, num2) >= 0f;
                     int num3 = TerrainChunk.CalculateCellIndex(i, 0, j);
                     for (int k = 0; k < TerrainChunk.Height; k++) {
-                        int value = Terrain.MakeBlockValue(0);
+                        int value = Terrain.MakeBlockValue(BuiltInBlocks.Air);
                         if (flag) {
                             if (k < 2
                                 && m_worldSettings.TerrainLevel > 0) {
-                                value = Terrain.MakeBlockValue(1);
+                                value = Terrain.MakeBlockValue(BuiltInBlocks.Bedrock);
                             }
                             else if (k < m_worldSettings.TerrainLevel) {
-                                value = Terrain.MakeBlockValue(m_worldSettings.TerrainBlockIndex == 8 ? 2 : m_worldSettings.TerrainBlockIndex);
+                                value = Terrain.MakeBlockValue(m_worldSettings.TerrainBlockIndex == BuiltInBlocks.Grass ? BuiltInBlocks.Dirt : m_worldSettings.TerrainBlockIndex);
                             }
                             else if (k == m_worldSettings.TerrainLevel) {
                                 value = Terrain.MakeBlockValue(m_worldSettings.TerrainBlockIndex);
@@ -84,7 +84,7 @@ namespace Game {
                         }
                         else if (k < 2
                             && m_worldSettings.TerrainLevel > 0) {
-                            value = Terrain.MakeBlockValue(1);
+                            value = Terrain.MakeBlockValue(BuiltInBlocks.Bedrock);
                         }
                         else if (k <= OceanLevel) {
                             value = Terrain.MakeBlockValue(m_worldSettings.TerrainOceanBlockIndex);
@@ -138,12 +138,12 @@ namespace Game {
             for (int i = 0; i < TerrainChunk.Size; i++) {
                 for (int j = 0; j < TerrainChunk.Size; j++) {
                     int num = TerrainChunk.CalculateCellIndex(i, TerrainChunk.HeightMinusOne, j);
-                    int num2 = 0;
+                    int num2 = BuiltInBlocks.Air;
                     int num3 = TerrainChunk.HeightMinusOne;
                     while (num3 >= 0) {
                         int cellValueFast = chunk.GetCellValueFast(num);
                         int num4 = Terrain.ExtractContents(cellValueFast);
-                        if (num4 != 0
+                        if (num4 != BuiltInBlocks.Air
                             && num4 != num2
                             && BlocksManager.Blocks[num4] is FluidBlock) {
                             int data = Terrain.ExtractData(cellValueFast);

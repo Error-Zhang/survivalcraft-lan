@@ -996,7 +996,7 @@ namespace Game {
                     int num5 = TerrainChunk.CalculateCellIndex(i, TerrainChunk.HeightMinusOne, j);
                     while (num4 >= 0) {
                         int cellValueFast = chunk.GetCellValueFast(num5);
-                        if (Terrain.ExtractContents(cellValueFast) != 0) {
+                        if (Terrain.ExtractContents(cellValueFast) != BuiltInBlocks.Air) {
                             num = num4;
                             break;
                         }
@@ -1026,13 +1026,13 @@ namespace Game {
                         while (num4 >= num2) {
                             int cellValueFast3 = chunk.GetCellValueFast(num5);
                             int num8 = Terrain.ExtractContents(cellValueFast3);
-                            if (num8 != 0) {
+                            if (num8 != BuiltInBlocks.Air) {
                                 Block block = BlocksManager.Blocks[num8];
                                 if (!block.IsTransparent_(cellValueFast3)
-                                    || block.LightAttenuation >= num7) {
+                                    || block.Properties.Lighting.LightAttenuation >= num7) {
                                     break;
                                 }
-                                num7 -= block.LightAttenuation;
+                                num7 -= block.Properties.Lighting.LightAttenuation;
                             }
                             cellValueFast3 = Terrain.ReplaceLight(cellValueFast3, num7);
                             chunk.SetCellValueFast(num5, cellValueFast3);
@@ -1075,7 +1075,7 @@ namespace Game {
                     while (k <= topHeightFast) {
                         int cellValueFast = chunk.GetCellValueFast(num3);
                         Block block = blocks[Terrain.ExtractContents(cellValueFast)];
-                        if (block.DefaultEmittedLightAmount > 0) {
+                        if (block.Properties.Lighting.DefaultEmittedLightAmount > 0) {
                             int emittedLightAmount = block.GetEmittedLightAmount(cellValueFast);
                             if (emittedLightAmount > Terrain.ExtractLight(cellValueFast)) {
                                 chunk.SetCellValueFast(num3, Terrain.ReplaceLight(cellValueFast, emittedLightAmount));
@@ -1120,7 +1120,7 @@ namespace Game {
                                 int cellLightFast4 = chunkAtCell4.GetCellLightFast(num10, l, num11);
                                 int num18 = MathUtils.Max(cellLightFast, cellLightFast2, cellLightFast3, cellLightFast4)
                                     - m_lightAttenuationWithDistance
-                                    - block2.LightAttenuation;
+                                    - block2.Properties.Lighting.LightAttenuation;
                                 if (num18 > Terrain.ExtractLight(cellValueFast2)) {
                                     chunk.SetCellValueFast(num17, Terrain.ReplaceLight(cellValueFast2, num18));
                                     if (num18 > 1) {
@@ -1220,7 +1220,7 @@ namespace Game {
             int num = Terrain.ExtractContents(cellValueFast);
             Block block = BlocksManager.Blocks[num];
             if (block.IsTransparent_(cellValueFast)) {
-                int num2 = light - block.LightAttenuation - m_lightAttenuationWithDistance;
+                int num2 = light - block.Properties.Lighting.LightAttenuation - m_lightAttenuationWithDistance;
                 if (num2 > Terrain.ExtractLight(cellValueFast)) {
                     m_lightSources.Add(new LightSource { X = x, Y = y, Z = z, Light = num2 });
                     chunkAtCell.SetCellValueFast(index, Terrain.ReplaceLight(cellValueFast, num2));
@@ -1295,7 +1295,7 @@ namespace Game {
                 int num2 = Terrain.ExtractContents(cellValueFast);
                 Block block = BlocksManager.Blocks[num2];
                 if (block.IsTransparent_(cellValueFast)) {
-                    int num3 = light - block.LightAttenuation - m_lightAttenuationWithDistance;
+                    int num3 = light - block.Properties.Lighting.LightAttenuation - m_lightAttenuationWithDistance;
                     if (num3 > Terrain.ExtractLight(cellValueFast)) {
                         if (num3 > 1) {
                             m_lightSources.Add(new LightSource { X = x, Y = y, Z = z, Light = num3 });
@@ -1382,7 +1382,7 @@ namespace Game {
                                     for (int y = num5; y < num6; ++y) {
                                         int cellValueFast = chunk.GetCellValueFast(cellIndex + y);
                                         int contents = Terrain.ExtractContents(cellValueFast);
-                                        if (contents != 0) {
+                                        if (contents != BuiltInBlocks.Air) {
                                             BlocksManager.Blocks[contents]
                                                 .GenerateTerrainVertices(
                                                     m_subsystemTerrain.BlockGeometryGenerator,
@@ -1489,7 +1489,7 @@ namespace Game {
                     while (num2 < TerrainChunk.HeightMinusOne) {
                         int cellValueFast = chunk.GetCellValueFast(num);
                         int contents = Terrain.ExtractContents(cellValueFast);
-                        if (contents != 0) {
+                        if (contents != BuiltInBlocks.Air) {
                             SubsystemBlockBehavior[] blockBehaviors = m_subsystemBlockBehaviors.GetBlockBehaviors(contents);
                             for (int k = 0; k < blockBehaviors.Length; k++) {
                                 blockBehaviors[k].OnBlockGenerated(cellValueFast, x, num2, z, isLoaded);

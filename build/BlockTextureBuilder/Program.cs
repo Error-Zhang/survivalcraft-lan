@@ -73,7 +73,7 @@ static void Pack(string contentPath, string texturePath, string archivePath, str
     string animationPath = Path.GetFullPath(Path.Combine(configPath, AnimationConfig));
     Dictionary<string, int[][]> animationRegions = ReadAnimationRegions(animationPath, names, sources, ref nextSlot);
     foreach (string path in Directory.EnumerateFiles(Path.Combine(configPath, "Blocks"), "*.yml", SearchOption.AllDirectories)) {
-        if (Path.GetFullPath(path) != animationPath) {
+        if (!Path.GetFileName(path).StartsWith("000-", StringComparison.Ordinal)) {
             ValidateBlockTextures(path, names, animationRegions);
         }
     }
@@ -104,7 +104,7 @@ static void Pack(string contentPath, string texturePath, string archivePath, str
         .ThenByDescending(count => count)
         .FirstOrDefault();
     if (columns == 0) {
-        throw new InvalidDataException($"Too many block textures ({tileCount}) for one 8192×8192 atlas.");
+        throw new InvalidDataException($"Too many block textures ({tileCount}) for one 8192脳8192 atlas.");
     }
     int rows = (tileCount + columns - 1) / columns;
     string[] cells = new string[columns * rows];

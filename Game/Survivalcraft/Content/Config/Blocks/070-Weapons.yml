@@ -2,6 +2,7 @@
 wooden_club:
 
   Catalog:
+    Order: 181
     DefaultDisplayName: ''
     DefaultCreativeData: 0
 
@@ -113,6 +114,9 @@ wooden_club:
 # 狼牙棒
 stone_club:
 
+  Catalog:
+    Order: 182
+
   Appearance:
     PartTextures:
       Handle: wooden_ladder_tile
@@ -167,6 +171,11 @@ stone_club:
 
 # 木矛
 wooden_spear:
+
+  Kind: Spear
+
+  Catalog:
+    Order: 183
 
   Appearance:
     PartTextures:
@@ -223,6 +232,11 @@ wooden_spear:
 
 # 石矛
 stone_spear:
+
+  Kind: Spear
+
+  Catalog:
+    Order: 184
 
   Appearance:
     PartTextures:
@@ -286,6 +300,11 @@ stone_spear:
 # 铜矛
 copper_spear:
 
+  Kind: Spear
+
+  Catalog:
+    Order: 185
+
   Appearance:
     PartTextures:
       Handle: wooden_ladder_tile
@@ -342,6 +361,11 @@ copper_spear:
 
 # 铁矛
 iron_spear:
+
+  Kind: Spear
+
+  Catalog:
+    Order: 186
 
   Appearance:
     PartTextures:
@@ -400,6 +424,11 @@ iron_spear:
 # 钻石矛
 diamond_spear:
 
+  Kind: Spear
+
+  Catalog:
+    Order: 187
+
   Appearance:
     PartTextures:
       Handle: wooden_ladder_tile
@@ -456,6 +485,13 @@ diamond_spear:
 # 铜刀
 copper_machete:
 
+  Kind: Tool
+  Parameters:
+    Model: Models/Machete
+
+  Catalog:
+    Order: 188
+
   Appearance:
     PartTextures:
       Handle: wooden_ladder_tile
@@ -505,6 +541,13 @@ copper_machete:
 
 # 铁刀
 iron_machete:
+
+  Kind: Tool
+  Parameters:
+    Model: Models/Machete
+
+  Catalog:
+    Order: 189
 
   Appearance:
     PartTextures:
@@ -556,6 +599,13 @@ iron_machete:
 # 钻石刀
 diamond_machete:
 
+  Kind: Tool
+  Parameters:
+    Model: Models/Machete
+
+  Catalog:
+    Order: 190
+
   Appearance:
     PartTextures:
       Handle: wooden_ladder_tile
@@ -605,6 +655,9 @@ diamond_machete:
 # 弓
 bow:
 
+  Catalog:
+    Order: 191
+
   Appearance:
     Texture: transparent_tile
     DefaultIconBlockOffset: [0, -0.25, -0.1]
@@ -653,6 +706,9 @@ bow:
 
 # 弩
 crossbow:
+
+  Catalog:
+    Order: 192
 
   Appearance:
     Texture: transparent_tile
@@ -704,6 +760,9 @@ crossbow:
 # 火枪
 musket:
 
+  Catalog:
+    Order: 193
+
   Appearance:
     Texture: transparent_tile
     DefaultIconViewOffset: [-1, 0.5, 0]
@@ -751,6 +810,9 @@ musket:
 
 # 箭
 arrow:
+
+  Catalog:
+    Order: 194
 
   Appearance:
     Variants:
@@ -907,6 +969,9 @@ arrow:
 # 子弹
 bullet:
 
+  Catalog:
+    Order: 195
+
   Appearance:
     Variants:
       MusketBall:
@@ -981,6 +1046,9 @@ bullet:
 # 炸弹
 bomb:
 
+  Catalog:
+    Order: 196
+
   Appearance:
     Texture: placeholder_tile
     DefaultIconViewOffset: [1, 0.75, 0]
@@ -1030,6 +1098,9 @@ bomb:
 
 # 燃烧弹
 incendiary_bomb:
+
+  Catalog:
+    Order: 197
 
   Appearance:
     Texture: placeholder_tile

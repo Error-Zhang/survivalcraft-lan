@@ -516,9 +516,9 @@ namespace Game {
                 }
 
                 int contents = Terrain.ExtractContents(SubsystemTerrain.Terrain.GetCellValue(point.X, point.Y, point.Z));
-                if (contents != CounterBlock.Index
-                    && contents != SRLatchBlock.Index
-                    && contents != RandomGeneratorBlock.Index) {
+                if (contents != BuiltInBlocks.Counter
+                    && contents != BuiltInBlocks.SrLatch
+                    && contents != BuiltInBlocks.RandomGenerator) {
                     m_persistentElementsVoltages.Remove(point);
                 }
             }

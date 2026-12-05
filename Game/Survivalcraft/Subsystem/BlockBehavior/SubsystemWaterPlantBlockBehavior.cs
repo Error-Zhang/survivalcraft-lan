@@ -7,9 +7,9 @@ namespace Game {
             base.OnNeighborBlockChanged(x, y, z, neighborX, neighborY, neighborZ);
             int num = Terrain.ExtractContents(SubsystemTerrain.Terrain.GetCellValue(x, y, z));
             int num2 = Terrain.ExtractContents(SubsystemTerrain.Terrain.GetCellValue(x, y - 1, z));
-            if (num2 != 2
-                && num2 != 7
-                && num2 != 72
+            if (num2 != BuiltInBlocks.Dirt
+                && num2 != BuiltInBlocks.Sand
+                && num2 != BuiltInBlocks.Clay
                 && num2 != num) {
                 SubsystemTerrain.DestroyCell(
                     0,

@@ -73,7 +73,7 @@ namespace Game {
                 return "Water";
             }
             if (componentCreature.ComponentLocomotion.LadderValue.HasValue) {
-                if (Terrain.ExtractContents(componentCreature.ComponentLocomotion.LadderValue.Value) == 59) {
+                if (Terrain.ExtractContents(componentCreature.ComponentLocomotion.LadderValue.Value) == BuiltInBlocks.WoodenLadder) {
                     return "WoodenLadder";
                 }
                 return "MetalLadder";

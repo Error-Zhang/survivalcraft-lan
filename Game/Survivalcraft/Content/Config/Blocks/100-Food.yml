@@ -2,6 +2,7 @@
 flour:
 
   Catalog:
+    Order: 238
     DefaultDisplayName: ''
     DefaultCreativeData: 0
 
@@ -111,6 +112,15 @@ flour:
 # 面团
 dough:
 
+  Kind: Food
+  Parameters:
+    Model: Models/Bread
+    Tint: [241, 231, 214]
+    SpoilsInto: rotten_dough
+
+  Catalog:
+    Order: 239
+
   Appearance:
     PartTextures:
       Body: saltpeter_chunk_tile
@@ -160,6 +170,16 @@ dough:
 # 发霉的面团
 rotten_dough:
 
+  Kind: Food
+  Parameters:
+    Model: Models/Bread
+    Tint: [192, 255, 212]
+    SpoilsInto: soil
+    SpoilsIntoData: 2
+
+  Catalog:
+    Order: 240
+
   Appearance:
     PartTextures:
       Body: rotten_pumpkin_tile
@@ -199,6 +219,14 @@ rotten_dough:
 
 # 面包
 bread:
+
+  Kind: Food
+  Parameters:
+    Model: Models/Bread
+    SpoilsInto: rotten_bread
+
+  Catalog:
+    Order: 241
 
   Appearance:
     PartTextures:
@@ -250,6 +278,15 @@ bread:
 # 发霉的面包
 rotten_bread:
 
+  Kind: Food
+  Parameters:
+    Model: Models/Bread
+    SpoilsInto: soil
+    SpoilsIntoData: 2
+
+  Catalog:
+    Order: 242
+
   Appearance:
     PartTextures:
       Body: rotten_pumpkin_tile
@@ -293,6 +330,15 @@ rotten_bread:
 # 生鸟肉
 raw_bird:
 
+  Kind: Food
+  Parameters:
+    Model: Models/Bird
+    Tint: [224, 170, 164]
+    SpoilsInto: rotten_bird
+
+  Catalog:
+    Order: 243
+
   Appearance:
     PartTextures:
       Body: iron_ladder_tile
@@ -335,6 +381,15 @@ raw_bird:
 
 # 熟鸟肉
 cooked_bird:
+
+  Kind: Food
+  Parameters:
+    Model: Models/Bird
+    Tint: [150, 69, 15]
+    SpoilsInto: rotten_bird
+
+  Catalog:
+    Order: 244
 
   Appearance:
     PartTextures:
@@ -385,6 +440,15 @@ cooked_bird:
 # 腐烂的鸟肉
 rotten_bird:
 
+  Kind: Food
+  Parameters:
+    Model: Models/Bird
+    SpoilsInto: soil
+    SpoilsIntoData: 2
+
+  Catalog:
+    Order: 245
+
   Appearance:
     PartTextures:
       Body: rotten_pumpkin_tile
@@ -426,6 +490,14 @@ rotten_bird:
 
 # 生肉
 raw_meat:
+
+  Kind: Food
+  Parameters:
+    Model: Models/Meat
+    SpoilsInto: rotten_meat
+
+  Catalog:
+    Order: 246
 
   Appearance:
     PartTextures:
@@ -469,6 +541,15 @@ raw_meat:
 
 # 熟肉
 cooked_meat:
+
+  Kind: Food
+  Parameters:
+    Model: Models/Meat
+    Tint: [155, 122, 51]
+    SpoilsInto: rotten_meat
+
+  Catalog:
+    Order: 247
 
   Appearance:
     PartTextures:
@@ -519,6 +600,15 @@ cooked_meat:
 # 腐烂的肉
 rotten_meat:
 
+  Kind: Food
+  Parameters:
+    Model: Models/Meat
+    SpoilsInto: soil
+    SpoilsIntoData: 2
+
+  Catalog:
+    Order: 248
+
   Appearance:
     PartTextures:
       Body: rotten_pumpkin_tile
@@ -560,6 +650,14 @@ rotten_meat:
 
 # 生鱼
 raw_fish:
+
+  Kind: Food
+  Parameters:
+    Model: Models/Fish
+    SpoilsInto: rotten_fish
+
+  Catalog:
+    Order: 249
 
   Appearance:
     PartTextures:
@@ -603,6 +701,15 @@ raw_fish:
 
 # 熟鱼
 cooked_fish:
+
+  Kind: Food
+  Parameters:
+    Model: Models/Fish
+    Tint: [160, 80, 40]
+    SpoilsInto: rotten_fish
+
+  Catalog:
+    Order: 250
 
   Appearance:
     PartTextures:
@@ -653,6 +760,15 @@ cooked_fish:
 # 腐烂的鱼
 rotten_fish:
 
+  Kind: Food
+  Parameters:
+    Model: Models/Fish
+    SpoilsInto: soil
+    SpoilsIntoData: 2
+
+  Catalog:
+    Order: 251
+
   Appearance:
     PartTextures:
       Body: rotten_pumpkin_tile
@@ -695,6 +811,9 @@ rotten_fish:
 # 牛奶
 milk_bucket:
 
+  Catalog:
+    Order: 252
+
   Appearance:
     PartTextures:
       Contents: saltpeter_chunk_tile
@@ -707,7 +826,7 @@ milk_bucket:
     InHandRotation: [60, 0, 0]
 
   Interaction:
-    Behaviors: RotBlockBehavior
+    Behaviors: RotBlockBehavior, BucketBlockBehavior
     IsPlaceable: false
     IsPlacementTransparent: true
 
@@ -736,6 +855,9 @@ milk_bucket:
 # 变质的牛奶
 rotten_milk_bucket:
 
+  Catalog:
+    Order: 253
+
   Appearance:
     PartTextures:
       Contents: rotten_pumpkin_tile
@@ -748,6 +870,7 @@ rotten_milk_bucket:
     InHandRotation: [60, 0, 0]
 
   Interaction:
+    Behaviors: BucketBlockBehavior
     IsPlaceable: false
     IsPlacementTransparent: true
 
@@ -775,6 +898,14 @@ rotten_milk_bucket:
 
 # 腐烂的蛋
 rotten_egg:
+
+  Kind: Food
+  Parameters:
+    Model: Models/RottenEgg
+    SpoilsInto: rotten_egg
+
+  Catalog:
+    Order: 254
 
   Appearance:
     Texture: saltpeter_chunk_tile
@@ -815,6 +946,9 @@ rotten_egg:
 # 南瓜汤
 pumpkin_soup_bucket:
 
+  Catalog:
+    Order: 255
+
   Appearance:
     PartTextures:
       Contents: slot_113_tile
@@ -827,7 +961,7 @@ pumpkin_soup_bucket:
     InHandRotation: [60, 0, 0]
 
   Interaction:
-    Behaviors: RotBlockBehavior
+    Behaviors: RotBlockBehavior, BucketBlockBehavior
     IsPlaceable: false
     IsPlacementTransparent: true
 
@@ -856,6 +990,9 @@ pumpkin_soup_bucket:
 # 腐烂的南瓜汤
 rotten_pumpkin_soup_bucket:
 
+  Catalog:
+    Order: 256
+
   Appearance:
     PartTextures:
       Contents: rotten_pumpkin_tile
@@ -868,6 +1005,7 @@ rotten_pumpkin_soup_bucket:
     InHandRotation: [60, 0, 0]
 
   Interaction:
+    Behaviors: BucketBlockBehavior
     IsPlaceable: false
     IsPlacementTransparent: true
 

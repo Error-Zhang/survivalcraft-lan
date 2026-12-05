@@ -120,7 +120,7 @@ namespace Game {
                     data = FireworksBlock.SetColor(data, m_random.Int(0, 7));
                     data = FireworksBlock.SetAltitude(data, m_random.Int(0, 1));
                     data = FireworksBlock.SetFlickering(data, m_random.Float(0f, 1f) < 0.25f);
-                    int value = Terrain.MakeBlockValue(215, 0, data);
+                    int value = Terrain.MakeBlockValue(BuiltInBlocks.Fireworks, 0, data);
                     Vector3 position = new(
                         terrainRaycastResult.Value.CellFace.Point.X,
                         terrainRaycastResult.Value.CellFace.Point.Y + 1,

@@ -604,7 +604,7 @@ namespace Game {
             for (int i = point.X; i < point2.X; i++) {
                 for (int j = point.Z; j < point2.Z; j++) {
                     for (int k = point.Y; k < point2.Y; k++) {
-                        if (Terrain.ExtractContents(m_subsystemTerrain.Terrain.GetCellValue(i, k, j)) != 0) {
+                        if (Terrain.ExtractContents(m_subsystemTerrain.Terrain.GetCellValue(i, k, j)) != BuiltInBlocks.Air) {
                             CollidedWithTerrain?.Invoke(movingBlockSet, new Point3(i, k, j));
                         }
                     }
@@ -675,7 +675,7 @@ namespace Game {
                             int num2 = Terrain.ExtractContents(cellValue);
                             int light = Terrain.ExtractLight(cellValue);
                             int shadowStrength = BlocksManager.Blocks[num2].GetShadowStrength(cellValue);
-                            int value = Terrain.MakeBlockValue(257, light, ShadowBlock.SetShadowStrength(0, shadowStrength));
+                            int value = Terrain.MakeBlockValue(BuiltInBlocks.Shadow, light, ShadowBlock.SetShadowStrength(0, shadowStrength));
                             m_blockGeometryGenerator.Terrain.SetCellValueFast(k, m + num, l, value);
                         }
                     }
@@ -702,7 +702,7 @@ namespace Game {
                             && num4 + num < TerrainChunk.HeightMinusOne) {
                             int cellValueFast = m_blockGeometryGenerator.Terrain.GetCellValueFast(n, num4 + num, num5);
                             int num6 = Terrain.ExtractContents(cellValueFast);
-                            if (num6 != 0) {
+                            if (num6 != BuiltInBlocks.Air) {
                                 if (m_blockGeometryGenerator.Terrain.GetChunkAtCell(n + 1, num5) == null) {
                                     m_blockGeometryGenerator.Terrain.AllocateChunk((n + 1) >> 4, num5 >> 4);
                                 }

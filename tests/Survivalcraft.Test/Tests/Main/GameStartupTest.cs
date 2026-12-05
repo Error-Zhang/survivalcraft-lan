@@ -44,6 +44,23 @@ public sealed class GameStartupTest : IClassFixture<GameFixture> {
         await server.PushCommandAsync("CLICK_WIDGET PlayButton");
         bool serverIntoPlaying = await server.WaitLogAsync("Player into playing.");
         Assert.True(serverIntoPlaying, $"Failed to put server player into playing state\nServer log:\n{server.GetRecentLogText(160)}");
+
+        object? configuredBehavior = await server.PushCommandAsync("FUNC " + """
+            var miner = GameManager.Project.FindSubsystem<SubsystemPlayers>().ComponentPlayers.First().ComponentMiner;
+            var ids = new[] { "empty_bucket", "water_bucket", "magma_bucket", "sand" };
+            var priorities = ids.Select(id => BlocksManager.GetBlockIndexById(id, true))
+                .Select(index => BlocksManager.Blocks[index].GetPriorityUse(Terrain.MakeBlockValue(index), miner));
+            bool sandCollapses = BlocksManager.Blocks[BuiltInBlocks.Sand].GetIsCollapsable(BuiltInBlocks.Sand);
+            bool kelpCanBeUsedInFurniture = BlocksManager.Blocks[BuiltInBlocks.Kelp].CanBlockBeBuiltIntoFurniture(BuiltInBlocks.Kelp);
+            var behaviors = GameManager.Project.FindSubsystem<SubsystemBlockBehaviors>();
+            var buckets = Enumerable.Range(0, BlocksManager.Blocks.Length)
+                .Where(index => behaviors.GetBlockBehaviors(index).Any(behavior => behavior is SubsystemBucketBlockBehavior))
+                .Select(index => BlocksManager.GetBlockId(index))
+                .OrderBy(id => id, StringComparer.Ordinal);
+            return string.Join(",", priorities) + "|" + sandCollapses + "|" + kelpCanBeUsedInFurniture + "|" + string.Join(",", buckets);
+            """);
+        Assert.Equal("1500,1500,1500,0|True|True|empty_bucket,magma_bucket,milk_bucket,paint_bucket,paint_stripper_bucket,"
+            + "pumpkin_soup_bucket,rotten_milk_bucket,rotten_pumpkin_soup_bucket,water_bucket", Assert.IsType<string>(configuredBehavior));
     }
 
     [Fact, TestOrder(Priority = 2)]

@@ -200,7 +200,7 @@ namespace Game {
                 int slotCount = ComponentFurnitureInventory.GetSlotCount(i);
                 if (slotValue != 0
                     && slotCount > 0
-                    && Terrain.ExtractContents(slotValue) == 227) {
+                    && Terrain.ExtractContents(slotValue) == BuiltInBlocks.Furniture) {
                     int designIndex = FurnitureBlock.GetDesignIndex(Terrain.ExtractData(slotValue));
                     FurnitureDesign design = SubsystemFurnitureBlockBehavior.GetDesign(designIndex);
                     if (design != null

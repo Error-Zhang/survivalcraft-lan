@@ -277,7 +277,7 @@ namespace Game {
             }
             int cellValue = m_subsystemTerrain.Terrain.GetCellValue(num3, num4, num5);
             int num6 = Terrain.ExtractContents(cellValue);
-            if (num6 != 0) {
+            if (num6 != BuiltInBlocks.Air) {
                 Block block = BlocksManager.Blocks[num6];
                 m_subsystemParticles.AddParticleSystem(
                     block.CreateDebrisParticleSystem(m_subsystemTerrain, new Vector3(num3 + 0.5f, num4 + 1.5f, num5 + 0.5f), cellValue, 2.5f)

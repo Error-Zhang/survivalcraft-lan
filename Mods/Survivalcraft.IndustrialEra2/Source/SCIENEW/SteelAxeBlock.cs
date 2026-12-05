@@ -2,12 +2,12 @@ using Game;
 
 namespace SCIENEW;
 
-public class SteelAxeBlock : AxeBlock
+public class SteelAxeBlock : ToolBlock
 {
 	public static int Index = 511;
 
 	public SteelAxeBlock()
-		: base(47, 180)
+		: base("Models/Axe", 47, 180)
 	{
 	}
 }

@@ -11,8 +11,8 @@ for (int i = 0; i < furnace.SlotsCount; i++) {
     furnace.m_slots[i].Count = 0;
 }
 
-furnace.AddSlotItems(0, Game.Terrain.MakeBlockValue(Game.RawMeatBlock.Index), 4);
-furnace.AddSlotItems(furnace.FuelSlotIndex, Game.Terrain.MakeBlockValue(Game.CoalChunkBlock.Index), 1);
+furnace.AddSlotItems(0, Game.Terrain.MakeBlockValue(Game.BuiltInBlocks.RawMeat), 4);
+furnace.AddSlotItems(furnace.FuelSlotIndex, Game.Terrain.MakeBlockValue(Game.BuiltInBlocks.CoalChunk), 1);
 furnace.m_fireTimeRemaining = 0f;
 furnace.m_heatLevel = 0f;
 furnace.UpdateSmeltingRecipe();

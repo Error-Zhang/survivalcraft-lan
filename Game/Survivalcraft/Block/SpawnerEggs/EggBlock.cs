@@ -1,0 +1,230 @@
+using System.Globalization;
+using Engine;
+using Engine.Graphics;
+
+namespace Game {
+    [BlockId("egg")]
+    public class EggBlock : Block {
+        public class EggType {
+            public int EggTypeIndex;
+
+            public bool ShowEgg;
+
+            public string DisplayName;
+
+            public string TemplateName;
+
+            public float NutritionalValue;
+
+            public int TextureSlot;
+
+            public Color Color;
+
+            public Vector2 ScaleUV;
+
+            public bool SwapUV;
+
+            public float Scale;
+
+            public BlockMesh BlockMesh;
+        }
+
+        public static string fName = "EggBlock";
+        public Dictionary<int, EggType> m_eggTypes = [];
+        public ReadOnlyList<EggType> EggTypes => new(m_eggTypes.Values.ToList());
+
+        internal void SetYamlEggTypes(IEnumerable<EggType> eggTypes) {
+            m_eggTypes.Clear();
+            foreach (EggType eggType in eggTypes) {
+                m_eggTypes.Add(eggType.EggTypeIndex, eggType);
+            }
+        }
+
+        public override void Initialize() {
+            foreach (EggType eggType in m_eggTypes.Values) {
+                if (eggType.DisplayName.StartsWith('[')
+                    && eggType.DisplayName.EndsWith(']')) {
+                    string[] parts = eggType.DisplayName[1..^1].Split(':', StringSplitOptions.RemoveEmptyEntries);
+                    if (parts.Length == 2) {
+                        eggType.DisplayName = LanguageControl.GetDatabase(parts[0], parts[1]);
+                    }
+                }
+            }
+            Model model = ContentManager.Get<Model>("Models/Egg");
+            Matrix boneAbsoluteTransform = BlockMesh.GetBoneAbsoluteTransform(model.FindMesh("Egg").ParentBone);
+            foreach (EggType eggType in m_eggTypes.Values) {
+                if (eggType == null) {
+                    continue;
+                }
+                eggType.BlockMesh = new BlockMesh();
+                eggType.BlockMesh.AppendModelMeshPart(
+                    model.FindMesh("Egg").MeshParts[0],
+                    boneAbsoluteTransform,
+                    false,
+                    false,
+                    false,
+                    false,
+                    eggType.Color
+                );
+                Matrix identity = Matrix.Identity;
+                if (eggType.SwapUV) {
+                    identity.M11 = 0f;
+                    identity.M12 = 1f;
+                    identity.M21 = 1f;
+                    identity.M22 = 0f;
+                }
+                identity *= Matrix.CreateScale(0.0625f * eggType.ScaleUV.X, 0.0625f * eggType.ScaleUV.Y, 1f);
+                eggType.BlockMesh.TransformTextureCoordinates(identity);
+                eggType.BlockMesh.BindTextureTile(eggType.TextureSlot);
+            }
+            base.Initialize();
+        }
+
+        public override string GetDisplayName(SubsystemTerrain subsystemTerrain, int value) {
+            EggType eggType = GetEggType(Terrain.ExtractData(value));
+            int data = Terrain.ExtractData(value);
+            bool isCooked = GetIsCooked(data);
+            bool isLaid = GetIsLaid(data);
+            if (isCooked) {
+                return string.Format(LanguageControl.Get(fName, 5), eggType.DisplayName);
+            }
+            if (!isLaid) {
+                return eggType.DisplayName;
+            }
+            return string.Format(LanguageControl.Get(fName, 6), eggType.DisplayName);
+        }
+
+        public override float GetNutritionalValue(int value) {
+            EggType eggType = GetEggType(Terrain.ExtractData(value));
+            if (!GetIsCooked(Terrain.ExtractData(value))) {
+                return eggType.NutritionalValue;
+            }
+            return 1.5f * eggType.NutritionalValue;
+        }
+
+        public override float GetSicknessProbability(int value) {
+            if (!GetIsCooked(Terrain.ExtractData(value))) {
+                return Properties.Food.DefaultSicknessProbability;
+            }
+            return 0f;
+        }
+
+        public override int GetRotPeriod(int value) {
+            if (GetNutritionalValue(value) > 0f) {
+                return base.GetRotPeriod(value);
+            }
+            return 0;
+        }
+
+        protected override (int Shift, int Mask) DamageField => (16, 1);
+
+        public override int GetDamageDestructionValue(int value) => BuiltInBlocks.RottenEgg;
+
+        public override IEnumerable<int> GetCreativeValues() {
+            EggType[] eggs = m_eggTypes.OrderBy(pair => pair.Key).Select(pair => pair.Value).ToArray();
+            foreach (EggType eggType in eggs) {
+                if (eggType == null) {
+                    continue;
+                }
+                if (eggType.ShowEgg) {
+                    yield return Terrain.MakeBlockValue(BuiltInBlocks.Egg, 0, SetEggType(0, eggType.EggTypeIndex));
+                    if (eggType.NutritionalValue > 0f) {
+                        yield return Terrain.MakeBlockValue(BuiltInBlocks.Egg, 0, SetIsCooked(SetEggType(0, eggType.EggTypeIndex), true));
+                    }
+                }
+            }
+        }
+
+        public override IEnumerable<CraftingRecipe> GetProceduralCraftingRecipes() {
+            string description = LanguageControl.Get(fName, 4);
+            foreach (EggType eggType in EggTypes) {
+                if (eggType == null) {
+                    continue;
+                }
+                if (eggType.NutritionalValue > 0f) {
+                    int rot = 0;
+                    while (rot <= 1) {
+                        CraftingRecipe craftingRecipe = new() {
+                            ResultCount = 1,
+                            ResultValue = Terrain.MakeBlockValue(BuiltInBlocks.Egg, 0, SetEggType(SetIsCooked(0, true), eggType.EggTypeIndex)),
+                            RemainsCount = 1,
+                            RemainsValue = Terrain.MakeBlockValue(BuiltInBlocks.WaterBucket),
+                            RequiredHeatLevel = 1f,
+                            Description = description
+                        };
+                        int data = SetEggType(SetIsLaid(0, true), eggType.EggTypeIndex);
+                        int value = SetDamage(Terrain.MakeBlockValue(BuiltInBlocks.Egg, 0, data), rot);
+                        craftingRecipe.Ingredients[0] = $"egg:{Terrain.ExtractData(value).ToString(CultureInfo.InvariantCulture)}";
+                        craftingRecipe.Ingredients[1] = "waterbucket";
+                        yield return craftingRecipe;
+                        rot++;
+                    }
+                }
+            }
+        }
+
+        public override void GenerateTerrainVertices(BlockGeometryGenerator generator, TerrainGeometry geometry, int value, int x, int y, int z) { }
+
+        public override BlockDrawDemand GetDrawDemand(int value, SubsystemTerrain subsystemTerrain) {
+            // 蛋类型表为空（mod 子类覆写 Initialize 不调 base）时 GetEggType 的兜底索引会抛，
+            // 记账先于 Draw 且 AddPickable 直调路径无 try，这里提前静默退出。
+            if (m_eggTypes.Count == 0) {
+                return null;
+            }
+            return BlockDrawDemand.FromBlockMesh(TexturedBatchKey.MeshAlphaTest, GetEggType(Terrain.ExtractData(value)).BlockMesh);
+        }
+
+        public override void DrawBlock(PrimitivesRenderer3D primitivesRenderer,
+            int value,
+            Color color,
+            float size,
+            ref Matrix matrix,
+            DrawBlockEnvironmentData environmentData) {
+            int data = Terrain.ExtractData(value);
+            EggType eggType = GetEggType(data);
+            Texture2D texture = GetDefaultTexture(value);
+            if (texture == null) {
+                BlocksManager.DrawMeshBlock(primitivesRenderer, eggType.BlockMesh, color, eggType.Scale * size, ref matrix, environmentData);
+            } else {
+                BlocksManager.DrawMeshBlock(primitivesRenderer, eggType.BlockMesh, texture, color, eggType.Scale * size, ref matrix, environmentData);
+            }
+        }
+
+        public EggType GetEggType(int data) {
+            int index = (data >> 4) & 0xFFF;
+            bool found = m_eggTypes.TryGetValue(index, out EggType eggType);
+            if (found) {
+                return eggType;
+            }
+            return m_eggTypes[0];
+        }
+
+        public EggType GetEggTypeByCreatureTemplateName(string templateName) {
+            return m_eggTypes.FirstOrDefault(pair => pair.Value.TemplateName == templateName).Value;
+        }
+
+        public static bool GetIsCooked(int data) => (data & 1) != 0;
+
+        public static int SetIsCooked(int data, bool isCooked) {
+            if (!isCooked) {
+                return data & -2;
+            }
+            return data | 1;
+        }
+
+        public static bool GetIsLaid(int data) => (data & 2) != 0;
+
+        public static int SetIsLaid(int data, bool isLaid) {
+            if (!isLaid) {
+                return data & -3;
+            }
+            return data | 2;
+        }
+
+        public static int SetEggType(int data, int eggTypeIndex) {
+            data &= -65521;
+            data |= (eggTypeIndex & 0xFFF) << 4;
+            return data;
+        }
+    }
+}

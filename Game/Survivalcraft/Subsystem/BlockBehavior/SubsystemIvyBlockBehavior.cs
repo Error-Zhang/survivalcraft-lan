@@ -17,7 +17,7 @@ namespace Game {
         public virtual void Update(float dt) {
             if (m_subsystemTime.PeriodicGameTimeEvent(60.0, 0.0)) {
                 foreach (KeyValuePair<Point3, int> item in m_toUpdate) {
-                    if (SubsystemTerrain.Terrain.GetCellContents(item.Key.X, item.Key.Y, item.Key.Z) == 0) {
+                    if (SubsystemTerrain.Terrain.GetCellContents(item.Key.X, item.Key.Y, item.Key.Z) == BuiltInBlocks.Air) {
                         SubsystemTerrain.ChangeCell(item.Key.X, item.Key.Y, item.Key.Z, item.Value);
                     }
                 }
@@ -29,7 +29,7 @@ namespace Game {
             int face = IvyBlock.GetFace(Terrain.ExtractData(SubsystemTerrain.Terrain.GetCellValue(x, y, z)));
             bool flag = false;
             int cellValue = SubsystemTerrain.Terrain.GetCellValue(x, y + 1, z);
-            if (Terrain.ExtractContents(cellValue) == 197
+            if (Terrain.ExtractContents(cellValue) == BuiltInBlocks.Ivy
                 && IvyBlock.GetFace(Terrain.ExtractData(cellValue)) == face) {
                 flag = true;
             }
@@ -53,7 +53,7 @@ namespace Game {
         public override void OnPoll(int value, int x, int y, int z, int pollPass) {
             if (m_random.Float(0f, 1f) < 0.5f
                 && !IvyBlock.IsGrowthStopCell(x, y, z)
-                && Terrain.ExtractContents(SubsystemTerrain.Terrain.GetCellValue(x, y - 1, z)) == 0) {
+                && Terrain.ExtractContents(SubsystemTerrain.Terrain.GetCellValue(x, y - 1, z)) == BuiltInBlocks.Air) {
                 m_toUpdate[new Point3(x, y - 1, z)] = value;
             }
         }

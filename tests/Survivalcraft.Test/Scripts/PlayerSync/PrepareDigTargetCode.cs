@@ -9,10 +9,10 @@ int x = (int)System.MathF.Floor(position.X);
 int y = (int)System.MathF.Floor(position.Y);
 int z = (int)System.MathF.Floor(position.Z);
 
-terrain.ChangeCell(x, y, z, Game.Terrain.MakeBlockValue(Game.DirtBlock.Index));
+terrain.ChangeCell(x, y, z, Game.Terrain.MakeBlockValue(Game.BuiltInBlocks.Dirt));
 terrain.ChangeCell(x, y + 1, z, 0);
 
-int toolValue = Game.Terrain.MakeBlockValue(Game.DiamondShovelBlock.Index);
+int toolValue = Game.Terrain.MakeBlockValue(Game.BuiltInBlocks.DiamondShovel);
 var inventory = player.ComponentMiner.Inventory;
 inventory.ActiveSlotIndex = 0;
 var emptySlot = new Game.ComponentInventoryBase.Slot { Value = 0, Count = 0 };

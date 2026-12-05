@@ -9,9 +9,9 @@ int x = (int)System.MathF.Floor(position.X);
 int y = (int)System.MathF.Floor(position.Y);
 int z = (int)System.MathF.Floor(position.Z);
 
-terrain.ChangeCell(x, y - 1, z, Game.Terrain.MakeBlockValue(Game.GraniteBlock.Index));
-terrain.ChangeCell(x, y, z, Game.Terrain.MakeBlockValue(Game.WoodenDoorBlock.Index, 0, 0));
-terrain.ChangeCell(x, y + 1, z, Game.Terrain.MakeBlockValue(Game.WoodenDoorBlock.Index, 0, 0));
+terrain.ChangeCell(x, y - 1, z, Game.Terrain.MakeBlockValue(Game.BuiltInBlocks.Granite));
+terrain.ChangeCell(x, y, z, Game.Terrain.MakeBlockValue(Game.BuiltInBlocks.WoodenDoor, 0, 0));
+terrain.ChangeCell(x, y + 1, z, Game.Terrain.MakeBlockValue(Game.BuiltInBlocks.WoodenDoor, 0, 0));
 
 var inventory = player.ComponentMiner.Inventory;
 inventory.ActiveSlotIndex = 0;

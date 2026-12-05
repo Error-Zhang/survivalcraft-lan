@@ -111,14 +111,14 @@ namespace Game {
             int num = Terrain.ExtractContents(value);
             int data = Terrain.ExtractData(value);
             switch (num) {
-                case 237: {
+                case int blockIndex when blockIndex == BuiltInBlocks.Piston: {
                         StopPiston(new Point3(x, y, z));
                         int face2 = PistonBlock.GetFace(data);
                         Point3 point2 = CellFace.FaceToPoint3(face2);
                         int cellValue3 = m_subsystemTerrain.Terrain.GetCellValue(x + point2.X, y + point2.Y, z + point2.Z);
                         int num4 = Terrain.ExtractContents(cellValue3);
                         int data4 = Terrain.ExtractData(cellValue3);
-                        if (num4 == 238
+                        if (num4 == BuiltInBlocks.PistonHead
                             && PistonHeadBlock.GetFace(data4) == face2) {
                             m_subsystemTerrain.DestroyCell(
                                 0,
@@ -132,7 +132,7 @@ namespace Game {
                         }
                         break;
                     }
-                case 238:
+                case int blockIndex when blockIndex == BuiltInBlocks.PistonHead:
                     if (!m_allowPistonHeadRemove) {
                         int face = PistonHeadBlock.GetFace(data);
                         Point3 point = CellFace.FaceToPoint3(face);
@@ -142,7 +142,7 @@ namespace Game {
                         int num3 = Terrain.ExtractContents(cellValue2);
                         int data2 = Terrain.ExtractData(cellValue);
                         int data3 = Terrain.ExtractData(cellValue2);
-                        if (num2 == 238
+                        if (num2 == BuiltInBlocks.PistonHead
                             && PistonHeadBlock.GetFace(data2) == face) {
                             m_subsystemTerrain.DestroyCell(
                                 0,
@@ -154,7 +154,7 @@ namespace Game {
                                 false
                             );
                         }
-                        if (num3 == 237
+                        if (num3 == BuiltInBlocks.Piston
                             && PistonBlock.GetFace(data3) == face) {
                             m_subsystemTerrain.DestroyCell(
                                 0,
@@ -166,7 +166,7 @@ namespace Game {
                                 false
                             );
                         }
-                        else if (num3 == 238
+                        else if (num3 == BuiltInBlocks.PistonHead
                             && PistonHeadBlock.GetFace(data3) == face) {
                             m_subsystemTerrain.DestroyCell(
                                 0,
@@ -211,7 +211,7 @@ namespace Game {
             foreach (KeyValuePair<Point3, QueuedAction> tmpAction in m_tmpActions) {
                 Point3 key = tmpAction.Key;
                 QueuedAction value = tmpAction.Value;
-                if (Terrain.ExtractContents(m_subsystemTerrain.Terrain.GetCellValue(key.X, key.Y, key.Z)) != 237) {
+                if (Terrain.ExtractContents(m_subsystemTerrain.Terrain.GetCellValue(key.X, key.Y, key.Z)) != BuiltInBlocks.Piston) {
                     StopPiston(key);
                     value.Move = null;
                     value.Stop = false;
@@ -259,7 +259,7 @@ namespace Game {
                 if (movingBlockSet.Id == "Piston") {
                     Point3 point = (Point3)movingBlockSet.Tag;
                     int cellValue = m_subsystemTerrain.Terrain.GetCellValue(point.X, point.Y, point.Z);
-                    if (Terrain.ExtractContents(cellValue) == 237) {
+                    if (Terrain.ExtractContents(cellValue) == BuiltInBlocks.Piston) {
                         int data = Terrain.ExtractData(cellValue);
                         PistonMode mode = PistonBlock.GetMode(data);
                         int face = PistonBlock.GetFace(data);
@@ -275,7 +275,7 @@ namespace Game {
                                 movingBlockSet.SetBlock(
                                     p * (num - 1),
                                     Terrain.MakeBlockValue(
-                                        238,
+                                        BuiltInBlocks.PistonHead,
                                         0,
                                         PistonHeadBlock.SetFace(PistonHeadBlock.SetIsShaft(PistonHeadBlock.SetMode(0, mode), true), face)
                                     )
@@ -330,7 +330,7 @@ namespace Game {
                 int cellValue = terrain.GetCellValue(position.X + offset.X, position.Y + offset.Y, position.Z + offset.Z);
                 int num2 = Terrain.ExtractContents(cellValue);
                 int face2 = PistonHeadBlock.GetFace(Terrain.ExtractData(cellValue));
-                if (num2 != 238
+                if (num2 != BuiltInBlocks.PistonHead
                     || face2 != face) {
                     break;
                 }
@@ -345,7 +345,7 @@ namespace Game {
                 item = new MovingBlock {
                     Offset = Point3.Zero,
                     Value = Terrain.MakeBlockValue(
-                        238,
+                        BuiltInBlocks.PistonHead,
                         0,
                         PistonHeadBlock.SetFace(PistonHeadBlock.SetMode(PistonHeadBlock.SetIsShaft(0, num > 0), mode), face)
                     )
@@ -404,7 +404,7 @@ namespace Game {
                             position.X,
                             position.Y,
                             position.Z,
-                            Terrain.MakeBlockValue(237, 0, PistonBlock.SetIsExtended(data, true))
+                            Terrain.MakeBlockValue(BuiltInBlocks.Piston, 0, PistonBlock.SetIsExtended(data, true))
                         );
                         m_subsystemAudio.PlaySound("Audio/Piston", 1f, 0f, new Vector3(position), 2f, true);
                     }
@@ -478,7 +478,7 @@ namespace Game {
                 int cellValue = m_subsystemTerrain.Terrain.GetCellValue(position.X, position.Y, position.Z);
                 int num = Terrain.ExtractContents(cellValue);
                 int data = Terrain.ExtractData(cellValue);
-                bool flag = num == 237;
+                bool flag = num == BuiltInBlocks.Piston;
                 bool isExtended = false;
                 m_subsystemMovingBlocks.RemoveMovingBlockSet(movingBlockSet);
                 foreach (MovingBlock block in movingBlockSet.Blocks) {
@@ -487,9 +487,9 @@ namespace Game {
                     int z = Terrain.ToCell(MathF.Round(movingBlockSet.Position.Z)) + block.Offset.Z;
                     if (!(new Point3(x, y, z) == position)) {
                         int num2 = Terrain.ExtractContents(block.Value);
-                        if (flag || num2 != 238) {
+                        if (flag || num2 != BuiltInBlocks.PistonHead) {
                             m_subsystemMovingBlocks.AddTerrainBlock(x, y, z, block.Value, block);
-                            if (num2 == 238) {
+                            if (num2 == BuiltInBlocks.PistonHead) {
                                 isExtended = true;
                             }
                         }
@@ -500,7 +500,7 @@ namespace Game {
                         position.X,
                         position.Y,
                         position.Z,
-                        Terrain.MakeBlockValue(237, 0, PistonBlock.SetIsExtended(data, isExtended))
+                        Terrain.MakeBlockValue(BuiltInBlocks.Piston, 0, PistonBlock.SetIsExtended(data, isExtended))
                     );
                 }
             }
@@ -512,7 +512,7 @@ namespace Game {
             }
             Point3 point = (Point3)movingBlockSet.Tag;
             int cellValue = m_subsystemTerrain.Terrain.GetCellValue(point.X, point.Y, point.Z);
-            if (Terrain.ExtractContents(cellValue) != 237) {
+            if (Terrain.ExtractContents(cellValue) != BuiltInBlocks.Piston) {
                 return;
             }
             Point3 point2 = CellFace.FaceToPoint3(PistonBlock.GetFace(Terrain.ExtractData(cellValue)));
@@ -542,7 +542,7 @@ namespace Game {
                 || movingBlockSet.Tag is not Point3 tag) {
                 return;
             }
-            if (Terrain.ExtractContents(m_subsystemTerrain.Terrain.GetCellValue(tag.X, tag.Y, tag.Z)) == 237) {
+            if (Terrain.ExtractContents(m_subsystemTerrain.Terrain.GetCellValue(tag.X, tag.Y, tag.Z)) == BuiltInBlocks.Piston) {
                 if (!m_actions.TryGetValue(tag, out QueuedAction value)) {
                     value = new QueuedAction();
                     m_actions.Add(tag, value);

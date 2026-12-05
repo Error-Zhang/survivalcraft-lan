@@ -9,7 +9,7 @@ int x = (int)System.MathF.Floor(position.X);
 int y = (int)System.MathF.Floor(position.Y);
 int z = (int)System.MathF.Floor(position.Z);
 
-terrain.ChangeCell(x, y, z, Game.Terrain.MakeBlockValue(Game.GraniteBlock.Index));
+terrain.ChangeCell(x, y, z, Game.Terrain.MakeBlockValue(Game.BuiltInBlocks.Granite));
 terrain.ChangeCell(x, y + 1, z, 0);
 terrain.ChangeCell(x, y + 1, z + 1, 0);
 
@@ -20,7 +20,7 @@ for (int i = 0; i < inventory.SlotsCount; i++) {
     inventory.SetSlotValue(i, emptySlot);
 }
 inventory.SetSlotValue(0, new Game.ComponentInventoryBase.Slot {
-    Value = Game.Terrain.MakeBlockValue(Game.BoatBlock.Index),
+    Value = Game.Terrain.MakeBlockValue(Game.BuiltInBlocks.Boat),
     Count = 1
 });
 
@@ -43,4 +43,4 @@ return string.Format(
     z,
     Game.Terrain.ExtractContents(terrain.Terrain.GetCellValue(x, y, z)),
     Game.Terrain.ExtractData(terrain.Terrain.GetCellValue(x, y, z)),
-    Game.BoatBlock.Index);
+    Game.BuiltInBlocks.Boat);
