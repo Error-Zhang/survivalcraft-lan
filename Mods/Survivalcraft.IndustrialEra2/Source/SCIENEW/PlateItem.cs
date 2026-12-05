@@ -69,7 +69,7 @@ public class PlateItem : MeshItem, IMaterialBlock, IProceduralRecipeProvider
 
 	public override void DrawBlock(PrimitivesRenderer3D primitivesRenderer, int value, Color color, float size, ref Matrix matrix, DrawBlockEnvironmentData environmentData)
 	{
-		BlocksManager.DrawMeshBlock(primitivesRenderer, m_standaloneBlockMesh, IndustrialModLoader.IETexture, color, size * 1.5f, ref matrix, environmentData);
+		BlockRenderer.DrawMeshBlock(primitivesRenderer, m_standaloneBlockMesh, IndustrialModLoader.IETexture, color, size * 1.5f, ref matrix, environmentData);
 	}
 
 	public override string GetCraftingId()

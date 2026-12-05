@@ -176,12 +176,12 @@ namespace Game {
             Matrix matrix2 = Matrix.CreateScale(7f * size) * Matrix.CreateTranslation(0f, -0.1f, 0f) * matrix;
             Matrix matrix3 = m_invPointerMatrix * Matrix.CreateRotationX(radians) * m_pointerMatrix * matrix2;
             if (texture == null) {
-                BlocksManager.DrawMeshBlock(primitivesRenderer, m_caseMesh, color, 1f, ref matrix2, environmentData);
-                BlocksManager.DrawMeshBlock(primitivesRenderer, m_pointerMesh, color, 1f, ref matrix3, environmentData);
+                BlockRenderer.DrawMeshBlock(primitivesRenderer, m_caseMesh, color, 1f, ref matrix2, environmentData);
+                BlockRenderer.DrawMeshBlock(primitivesRenderer, m_pointerMesh, color, 1f, ref matrix3, environmentData);
             }
             else {
-                BlocksManager.DrawMeshBlock(primitivesRenderer, m_caseMesh, texture, color, 1f, ref matrix2, environmentData);
-                BlocksManager.DrawMeshBlock(primitivesRenderer, m_pointerMesh, texture, color, 1f, ref matrix3, environmentData);
+                BlockRenderer.DrawMeshBlock(primitivesRenderer, m_caseMesh, texture, color, 1f, ref matrix2, environmentData);
+                BlockRenderer.DrawMeshBlock(primitivesRenderer, m_pointerMesh, texture, color, 1f, ref matrix3, environmentData);
             }
         }
     }

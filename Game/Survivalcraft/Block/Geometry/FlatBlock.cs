@@ -14,7 +14,7 @@ namespace Game {
             float size,
             ref Matrix matrix,
             DrawBlockEnvironmentData environmentData) {
-            BlocksManager.DrawFlatOrImageExtrusionBlock(
+            BlockRenderer.DrawFlatOrImageExtrusionBlock(
                 primitivesRenderer,
                 value,
                 size,

@@ -218,7 +218,7 @@ public sealed class PlayerSyncTest : IClassFixture<GameFixture> {
     public async Task TestClientUsePathCreatesBoatForObserver() {
         int playerIndex = await PlayerSyncTools.WaitForClientPlayerIndexAsync(client);
         InteractionTarget target = await PlayerSyncTools.PrepareUseBoatTargetAsync(server, playerIndex);
-        Assert.Equal(PlayerSyncTools.BoatBlockIndex, target.ExpectedContents);
+        Assert.Equal(await GameTools.FindBlockIndexAsync(server, "boat"), target.ExpectedContents);
 
         int initialServerCount = await PlayerSyncTools.GetBoatCountNearAsync(server, target);
         int initialSpectatorCount = await PlayerSyncTools.GetBoatCountNearAsync(spectator, target);
@@ -236,19 +236,20 @@ public sealed class PlayerSyncTest : IClassFixture<GameFixture> {
     public async Task TestClientInteractPathTogglesDoorForObserver() {
         int playerIndex = await PlayerSyncTools.WaitForClientPlayerIndexAsync(client);
         InteractionTarget target = await PlayerSyncTools.PrepareDoorTargetAsync(server, playerIndex);
-        Assert.Equal(PlayerSyncTools.WoodenDoorBlockIndex, target.Contents);
+        int doorIndex = await GameTools.FindBlockIndexAsync(server, "wooden_door");
+        Assert.Equal(doorIndex, target.Contents);
 
         await PlayerSyncTools.InjectInteractInputAsync(client, target);
 
         CellState serverState = await PlayerSyncTools.WaitForCellStateAsync(
             server,
             target,
-            PlayerSyncTools.WoodenDoorBlockIndex,
+            doorIndex,
             target.ExpectedData);
         CellState spectatorState = await PlayerSyncTools.WaitForCellStateAsync(
             spectator,
             target,
-            PlayerSyncTools.WoodenDoorBlockIndex,
+            doorIndex,
             target.ExpectedData);
 
         Assert.Equal(target.ExpectedData, serverState.Data);
@@ -261,18 +262,19 @@ public sealed class PlayerSyncTest : IClassFixture<GameFixture> {
         int playerIndex = await PlayerSyncTools.WaitForClientPlayerIndexAsync(client);
         InteractionTarget target = await PlayerSyncTools.PreparePlaceTargetAsync(server, playerIndex);
         Assert.Equal(0, target.Contents);
+        int planksIndex = await GameTools.FindBlockIndexAsync(server, "planks");
 
         await PlayerSyncTools.InjectInteractInputAsync(client, target);
 
         CellState serverState = await PlayerSyncTools.WaitForCellStateAsync(
             server,
             target,
-            PlayerSyncTools.PlanksBlockIndex,
+            planksIndex,
             target.ExpectedData);
         CellState spectatorState = await PlayerSyncTools.WaitForCellStateAsync(
             spectator,
             target,
-            PlayerSyncTools.PlanksBlockIndex,
+            planksIndex,
             target.ExpectedData);
 
         Assert.Equal(target.ExpectedContents, serverState.Contents);

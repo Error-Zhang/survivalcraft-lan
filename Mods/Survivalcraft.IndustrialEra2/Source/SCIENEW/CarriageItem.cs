@@ -15,7 +15,7 @@ public class CarriageItem : MeshItem
 
 	public override void DrawBlock(PrimitivesRenderer3D primitivesRenderer, int value, Color color, float size, ref Matrix matrix, DrawBlockEnvironmentData environmentData)
 	{
-		BlocksManager.DrawMeshBlock(primitivesRenderer, m_standaloneBlockMesh, Texture, color, size, ref matrix, environmentData);
+		BlockRenderer.DrawMeshBlock(primitivesRenderer, m_standaloneBlockMesh, Texture, color, size, ref matrix, environmentData);
 	}
 
 	public override Vector3 GetIconViewOffset(int value, DrawBlockEnvironmentData environmentData)

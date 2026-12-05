@@ -12,13 +12,16 @@
 | `BlockDropTable` | 执行 YAML 的掉落、数量、经验和碎屑规则。方块把需要保留的状态传入 `Drops.AddStateDrops`。 |
 | `BlockDamageLayout` 与 `BlockDurability` | 校验耐久配置、读写方块值中的损伤位，并处理物品磨损与损坏结果。 |
 | `BlockCollision` | 根据方块提供的碰撞盒或交互盒计算最近命中，供地形、移动方块和粒子调用。 |
+| `BlockRenderer` | 提供方块绘制、贴图坐标和渲染批次容量。方块表发布时清理当前世界的绘制缓存。 |
 | `BlockFood` 与 `IBlockFood` | 默认从 YAML 的 `Food` 读取数值。鸡蛋、南瓜等有状态的食物用接口计算营养和腐坏周期。 |
 | `IPlantSupport` 与 `IPistonMovable` | 方块按需提供种植支持或特殊的活塞移动规则。活塞子系统负责普通方块的移动判定。 |
 | 能力接口 | 给确实具备某项能力的实现接入对应模块。已有接口包括 `IPaintableBlock`、`IClothingBlock`、`IFurnitureAppearance`、`IBlockModelProvider` 和两类动态配方接口。 |
 | `SubsystemBlockBehavior` | 实现依赖当前世界的玩法，例如响应邻接变化、与玩家交互、修改地形或生成掉落物。通过 YAML 的 `Interaction.Behaviors` 按顺序挂载，行为用 `CanUse` 判断当前是否允许使用。 |
 | `BlockIndexAllocator` | 恢复世界保存的编号，为新增资源分配空余编号。 |
+| `BlockKindFactory` | 根据 `Kind` 创建共享形状，由每个工厂声明所需参数和方块引用。 |
 | `BlockDefinitionLoader` | 用本次分配出的编号校验并组装 YAML 属性、掉落和配方。各处资源引用共用同一份 ID 与旧名映射。 |
-| `BlocksManager` 与 `SubsystemBlocksManager` | 校验通过后发布运行时方块表和配方。世界子系统保存编号对应表。 |
+| `BlockRegistryLoader` | 搜集本体和模组定义，分配编号，解析引用并验证待发布的方块表。 |
+| `BlocksManager` 与 `SubsystemBlocksManager` | 发布和查询通过校验的运行时方块表。世界子系统保存编号对应表。 |
 
 方块实例由同类所有地形格与物品栈共享。单个方块的朝向、染色等放在方块值的 Data 中，世界内的额外状态交给对应子系统。资源身份通过 `BlocksManager.GetBlockIndexById` 查询，运行时值用 `Terrain.MakeBlockValue` 构造。跨存档和模组的引用使用资源 ID。
 

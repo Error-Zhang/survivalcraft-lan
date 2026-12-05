@@ -122,7 +122,7 @@ namespace Game {
                 }
             );
             lock (m_lock) {
-                m_blockDemandLedger.Book(BlocksManager.GetBlockDrawDemand(pickable.Value, m_subsystemTerrain), 1);
+                m_blockDemandLedger.Book(BlockRenderer.GetBlockDrawDemand(pickable.Value, m_subsystemTerrain), 1);
                 m_pickables.Add(pickable);
             }
             PickableAdded?.Invoke(pickable);
@@ -202,7 +202,7 @@ namespace Game {
                 if (m_blockDemandLedger.Demand.Count > 0) {
                     Texture2D blocksTexture = m_subsystemTerrain.SubsystemAnimatedTextures.AnimatedBlocksTexture;
                     foreach (KeyValuePair<TexturedBatchKey, (int Verts, int Idxs)> entry in m_blockDemandLedger.Demand) {
-                        BlocksManager.GetTexturedBatch(m_primitivesRenderer, blocksTexture, entry.Key)
+                        BlockRenderer.GetTexturedBatch(m_primitivesRenderer, blocksTexture, entry.Key)
                             .EnsureCapacity(entry.Value.Verts, entry.Value.Idxs);
                     }
                 }
@@ -241,7 +241,7 @@ namespace Game {
                     }
                 }
                 foreach (Pickable item in m_pickablesToRemove) {
-                    m_blockDemandLedger.Book(BlocksManager.GetBlockDrawDemand(item.Value, m_subsystemTerrain), -1);
+                    m_blockDemandLedger.Book(BlockRenderer.GetBlockDrawDemand(item.Value, m_subsystemTerrain), -1);
                     m_pickables.Remove(item);
                     useMaps.Remove(item.Id);
                     PickableRemoved?.Invoke(item);
@@ -312,7 +312,7 @@ namespace Game {
                         lock (m_lock) {
                             // 存档恢复的实体也要入账：否则其移除时 Book(-1) 会抵掉同键已记账实体的容量。
                             // 家具设计若此时未加载会自报 null（Book 跳过），与其后续移除侧的 null 跳过对称，无漂移。
-                            m_blockDemandLedger.Book(BlocksManager.GetBlockDrawDemand(pickable.Value, m_subsystemTerrain), 1);
+                            m_blockDemandLedger.Book(BlockRenderer.GetBlockDrawDemand(pickable.Value, m_subsystemTerrain), 1);
                             m_pickables.Add(pickable);
                         }
                     }

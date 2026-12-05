@@ -27,7 +27,7 @@ public class FlatDamageableItem : DefaultDamageableItem
 
 	public override void DrawBlock(PrimitivesRenderer3D primitivesRenderer, int value, Color color, float size, ref Matrix matrix, DrawBlockEnvironmentData environmentData)
 	{
-		BlocksManager.DrawFlatBlock(primitivesRenderer, value, size, ref matrix, IndustrialModLoader.IETexture, Color * color, isEmissive: false, environmentData);
+		BlockRenderer.DrawFlatBlock(primitivesRenderer, value, size, ref matrix, IndustrialModLoader.IETexture, Color * color, isEmissive: false, environmentData);
 	}
 
 	public override Vector3 GetIconViewOffset(int value, DrawBlockEnvironmentData environmentData)

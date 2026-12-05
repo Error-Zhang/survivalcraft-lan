@@ -122,7 +122,7 @@ namespace Game {
             bool flickering = GetFlickering(data);
             Texture2D texture = GetDefaultTexture(value);
             if (texture == null) {
-                BlocksManager.DrawMeshBlock(
+                BlockRenderer.DrawMeshBlock(
                     primitivesRenderer,
                     m_headBlockMeshes[(int)shape * 8 + color2],
                     color,
@@ -131,7 +131,7 @@ namespace Game {
                     environmentData
                 );
             } else {
-                BlocksManager.DrawMeshBlock(
+                BlockRenderer.DrawMeshBlock(
                     primitivesRenderer,
                     m_headBlockMeshes[(int)shape * 8 + color2],
                     texture,
@@ -142,14 +142,14 @@ namespace Game {
                 );
             }
             if (texture == null) {
-                BlocksManager.DrawMeshBlock(primitivesRenderer, m_bodyBlockMeshes[altitude], color, 2f * size, ref matrix, environmentData);
+                BlockRenderer.DrawMeshBlock(primitivesRenderer, m_bodyBlockMeshes[altitude], color, 2f * size, ref matrix, environmentData);
             } else {
-                BlocksManager.DrawMeshBlock(primitivesRenderer, m_bodyBlockMeshes[altitude], texture, color, 2f * size, ref matrix, environmentData);
+                BlockRenderer.DrawMeshBlock(primitivesRenderer, m_bodyBlockMeshes[altitude], texture, color, 2f * size, ref matrix, environmentData);
             }
             if (texture == null) {
-                BlocksManager.DrawMeshBlock(primitivesRenderer, m_finsBlockMeshes[flickering ? 1 : 0], color, 2f * size, ref matrix, environmentData);
+                BlockRenderer.DrawMeshBlock(primitivesRenderer, m_finsBlockMeshes[flickering ? 1 : 0], color, 2f * size, ref matrix, environmentData);
             } else {
-                BlocksManager.DrawMeshBlock(primitivesRenderer, m_finsBlockMeshes[flickering ? 1 : 0], texture, color, 2f * size, ref matrix, environmentData);
+                BlockRenderer.DrawMeshBlock(primitivesRenderer, m_finsBlockMeshes[flickering ? 1 : 0], texture, color, 2f * size, ref matrix, environmentData);
             }
         }
 

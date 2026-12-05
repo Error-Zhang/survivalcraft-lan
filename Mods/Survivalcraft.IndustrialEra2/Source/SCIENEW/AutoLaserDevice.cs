@@ -43,7 +43,7 @@ public class AutoLaserDevice : SixDirectionModelDevice, IEntityDevice<ComponentA
 	{
 		base.DrawBlock(primitivesRenderer, value, color, size, ref matrix, environmentData);
 		Matrix matrix2 = ((environmentData.DrawBlockMode == DrawBlockMode.UI) ? (Matrix.CreateTranslation(0f, -0.5f, 0f) * Matrix.CreateRotationY((float)Math.PI) * matrix) : (Matrix.CreateTranslation(0f, -0.15f, 0f) * Matrix.CreateRotationY((float)Math.PI) * matrix));
-		BlocksManager.DrawMeshBlock(primitivesRenderer, m_cameraMesh, IndustrialModLoader.IETexture, color, size, ref matrix2, environmentData);
+		BlockRenderer.DrawMeshBlock(primitivesRenderer, m_cameraMesh, IndustrialModLoader.IETexture, color, size, ref matrix2, environmentData);
 	}
 
 	public override BoundingBox[] GetCustomCollisionBoxes(SubsystemTerrain terrain, int value)

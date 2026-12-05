@@ -41,7 +41,7 @@ public class AlloyItem : MeshItem, IMaterialBlock
 
 	public override void DrawBlock(PrimitivesRenderer3D primitivesRenderer, int value, Color color, float size, ref Matrix matrix, DrawBlockEnvironmentData environmentData)
 	{
-		BlocksManager.DrawMeshBlock(primitivesRenderer, m_standaloneBlockMesh, IndustrialModLoader.IETexture, color, 1.6f * size, ref matrix, environmentData);
+		BlockRenderer.DrawMeshBlock(primitivesRenderer, m_standaloneBlockMesh, IndustrialModLoader.IETexture, color, 1.6f * size, ref matrix, environmentData);
 	}
 
 	public override float GetMeleePower(int value)

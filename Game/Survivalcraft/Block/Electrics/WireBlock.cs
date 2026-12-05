@@ -131,10 +131,10 @@ namespace Game {
             Color color2 = paintColor.HasValue ? color * SubsystemPalette.GetColor(environmentData, paintColor) : 1.25f * WireColor * color;
             Texture2D texture = GetDefaultTexture(value);
             if (texture == null) {
-                BlocksManager.DrawMeshBlock(primitivesRenderer, m_standaloneBlockMesh, color2, 2f * size, ref matrix, environmentData);
+                BlockRenderer.DrawMeshBlock(primitivesRenderer, m_standaloneBlockMesh, color2, 2f * size, ref matrix, environmentData);
             }
             else {
-                BlocksManager.DrawMeshBlock(primitivesRenderer, m_standaloneBlockMesh, texture, color2, 2f * size, ref matrix, environmentData);
+                BlockRenderer.DrawMeshBlock(primitivesRenderer, m_standaloneBlockMesh, texture, color2, 2f * size, ref matrix, environmentData);
             }
         }
 

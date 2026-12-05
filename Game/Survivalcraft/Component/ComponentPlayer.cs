@@ -334,12 +334,6 @@ namespace Game {
             }
         }
 
-        int GetInteractionPriority(int value) {
-            Block block = BlocksManager.Blocks[Terrain.ExtractContents(value)];
-            SubsystemTerrain terrain = ComponentMiner.m_subsystemTerrain;
-            return terrain != null && block.IsInteractive(terrain, value) ? block.Properties.Interaction.PriorityInteract : 0;
-        }
-
         public virtual void DealWithPlayerInteract(int priorityUse,
             int priorityPlace,
             int priorityInteract,
@@ -348,65 +342,13 @@ namespace Game {
             MovingBlocksRaycastResult? movingBlocksRaycastResult,
             out bool flag,
             out InteractAction action) {
-            // pending 机制说明：ComponentMiner.Place/Use/Interact 存 pending 后 return false（语义=已暂存待执行，非"未处理"），
-            // 分发循环据此继续迭代。但 ComponentMiner 各入口的 AnyIsPending 锁保证一次按键最多存一个 pending——
-            // 首个存 pending 的动作返回后，后续 Place/Use/Interact 入口见 AnyIsPending=true 直接 return false，不重复存也不执行 vanilla 动作。
-            bool dealed = false;
-            action = InteractAction.None;
-            for (int t = 0; t < 3 && !dealed; t++) {
-                int maxPriority = -1;
-                if (maxPriority < priorityUse) {
-                    maxPriority = priorityUse;
-                }
-                if (maxPriority < priorityPlace) {
-                    maxPriority = priorityPlace;
-                }
-                if (maxPriority < priorityInteract) {
-                    maxPriority = priorityInteract;
-                }
-                if (maxPriority <= 0) {
-                    break;
-                }
-                if (maxPriority == priorityUse /* && !dealed*/) {
-                    if (playerInput.Interact.HasValue) {
-                        dealed = ComponentMiner.Use(playerInput.Interact.Value);
-                        if (dealed) {
-                            action = InteractAction.Use;
-                        }
-                    }
-                    priorityUse = -2;
-                }
-                if (maxPriority == priorityInteract
-                    && !dealed) {
-                    if (movingBlocksRaycastResult.HasValue) {
-                        dealed = ComponentMiner.Interact(movingBlocksRaycastResult.Value);
-                    }
-                    else if (terrainRaycastResult.HasValue) {
-                        dealed = ComponentMiner.Interact(terrainRaycastResult.Value);
-                    }
-                    if (dealed) {
-                        action = InteractAction.Interact;
-                    }
-                    priorityInteract = -2;
-                }
-                if (maxPriority == priorityPlace
-                    && !dealed) {
-                    if (terrainRaycastResult.HasValue) {
-                        dealed = ComponentMiner.Place(terrainRaycastResult.Value);
-                    }
-                    if (dealed) {
-                        action = InteractAction.Place;
-                    }
-                    priorityPlace = -2;
-                }
-            }
-            if (dealed) {
+            action = PlayerBlockInteraction.Execute(ComponentMiner, priorityUse, priorityPlace, priorityInteract, playerInput.Interact,
+                terrainRaycastResult, movingBlocksRaycastResult);
+            flag = action != InteractAction.None;
+            if (flag) {
                 m_subsystemTerrain.TerrainUpdater.RequestSynchronousUpdate();
-                flag = true;
                 m_isAimBlocked = true;
-                return;
             }
-            flag = false;
         }
 
         TerrainRaycastResult? RaycastAuthoritativeTerrain(Ray3 requestedRay, RaycastMode mode) {
@@ -825,28 +767,8 @@ namespace Game {
             bool flag = false;
             if (playerInput.Interact.HasValue) {
                 double timeIntervalLastActionTime = 0.33;
-                TerrainRaycastResult? terrainRaycastResult = ComponentMiner.Raycast<TerrainRaycastResult>(
-                    playerInput.Interact.Value,
-                    RaycastMode.Interaction
-                );
-                MovingBlocksRaycastResult? movingBlocksRaycastResult = ComponentMiner.Raycast<MovingBlocksRaycastResult>(
-                    playerInput.Interact.Value,
-                    RaycastMode.Interaction
-                );
-                int priorityUse = ComponentMiner.m_subsystemBlockBehaviors.GetUsePriority(ComponentMiner.ActiveBlockValue, ComponentMiner);
-                int priorityPlace = 0;
-                int priorityInteract = 0;
-                if (movingBlocksRaycastResult.HasValue) {
-                    int raycastValue = movingBlocksRaycastResult.Value.MovingBlock?.Value ?? 0;
-                    if (raycastValue != 0) {
-                        priorityInteract = GetInteractionPriority(raycastValue);
-                    }
-                }
-                else if (terrainRaycastResult.HasValue) {
-                    int raycastValue = terrainRaycastResult.Value.Value;
-                    priorityPlace = block.IsPlaceable_(ComponentMiner.ActiveBlockValue) ? block.Properties.Interaction.PriorityPlace : 0;
-                    priorityInteract = GetInteractionPriority(raycastValue);
-                }
+                var (priorityUse, priorityPlace, priorityInteract, terrainRaycastResult, movingBlocksRaycastResult) =
+                    PlayerBlockInteraction.Detect(ComponentMiner, block, playerInput.Interact.Value);
                 ModsManager.HookAction(
                     "OnPlayerInputInteract",
                     loader => {
@@ -870,7 +792,6 @@ namespace Game {
                         interactEvent.NetInteractRay = playerInput.Interact.Value;
                         interactEvent.NetPlaceRaycast = terrainRaycastResult;
                     }
-                    //处理三者的关系，优先级最高的优先执行
                     DealWithPlayerInteract(
                         priorityUse,
                         priorityPlace,

@@ -23,6 +23,7 @@ namespace Game {
         public SubsystemBlockBehaviors m_subsystemBlockBehaviors;
 
         ComponentHealth m_componentHealth;
+        InteractionRaycaster m_interactionRaycaster;
 
         public Random m_random = new();
 
@@ -34,20 +35,7 @@ namespace Game {
 
         public double m_lastHitTime;
 
-        // Attack pending 存原目标：Hit 入口存（pending 模式），ExecuteHit(Pending) 消费；ExecuteHit(Reraycast) 不用（重射线）。
-        ComponentBody m_attackPendingBody;
-        Vector3 m_attackPendingHitPoint;
-        Vector3 m_attackPendingHitDir;
-        // Place pending：存按下时的目标（世界命中）。块值/槽位不在按下时存——ExecutePlace 用当时实际选中槽的方块（背包可能在 pending 期被改）。
-        TerrainRaycastResult m_placePendingRaycast;
-        // Use pending：存按下时的 Ray3。Use 入口存，ExecuteUse 消费。
-        Ray3 m_usePendingRay;
-        // Interact pending：两重载结果类型不同，用 isMoving 区分。Interact 入口存，ExecuteInteract 消费。
-        TerrainRaycastResult m_interactPendingTerrain;
-        MovingBlocksRaycastResult m_interactPendingMoving;
-        bool m_interactPendingIsMoving;
-        // Aim pending：投掷物松手时存的 ray（Pending 模式 ExecuteAim 消费）。仅投掷物（弓/弩/火枪立即抛不存）。
-        Ray3? m_aimPendingRay;
+        readonly PendingMinerActions m_pendingActions = new();
 
         public static string fName = "ComponentMiner";
 
@@ -130,32 +118,14 @@ namespace Game {
             Aim = 32
         }
 
-        // 配置：哪些动作走 pending（延迟到事件/回调触发，不立即执行）。吞并原 UseAnimationDrivenAttack
-        // （其语义 = Attack requires pending）。由需延迟执行的使用方 OnControllerCreated 用 SetRequiresPending 设。
-        PendingAction m_requiresPending = PendingAction.None;
+        public bool RequiresPending(PendingAction action) => m_pendingActions.Requires(action);
+        public void SetRequiresPending(PendingAction action) => m_pendingActions.Require(action);
+        public void ClearRequiresPending(PendingAction action) => m_pendingActions.Unrequire(action);
 
-        // 运行时状态：当前 pending 中的动作。入口排他锁读此（AnyIsPending）；ExecuteHit/controller 兜底清。
-        PendingAction m_isPending = PendingAction.None;
-
-        // --- requires（配置）：哪些动作走 pending（延迟到事件/回调触发，不立即执行）。由使用方设，miner 不自改。---
-        /// <summary>查询某动作是否配置为走 pending（延迟执行，不立即生效）。</summary>
-        public bool RequiresPending(PendingAction action) => (m_requiresPending & action) != PendingAction.None;
-        /// <summary>标记某动作走 pending（延迟执行）。幂等：重复设同一 flag 无副作用。</summary>
-        public void SetRequiresPending(PendingAction action) => m_requiresPending |= action;
-        /// <summary>取消某动作的 pending 配置（恢复原版立即执行）。</summary>
-        public void ClearRequiresPending(PendingAction action) => m_requiresPending &= ~action;
-
-        // --- is（运行时状态）：当前 pending 中的动作。入口排他锁读；触发方消费后清，使用方兜底清。---
-        /// <summary>查询某动作当前是否处于 pending（已请求待执行）。</summary>
-        public bool IsPending(PendingAction action) => (m_isPending & action) != PendingAction.None;
-        /// <summary>是否有任意动作处于 pending（入口排他锁判据：pending 期丢弃其他动作请求）。</summary>
-        public bool AnyIsPending => m_isPending != PendingAction.None;
-        /// <summary>标记某动作 pending（仅 miner 动作入口自设，外部勿调）。</summary>
-        void SetIsPending(PendingAction action) => m_isPending |= action;
-        /// <summary>清除某动作的 pending 标志（触发方消费后清，或使用方兜底防 pending 卡死）。</summary>
-        public void ClearIsPending(PendingAction action) => m_isPending &= ~action;
-        /// <summary>清除全部 pending 标志（兜底：触发链异常中断时复位，防入口排他锁永久卡死后续动作）。</summary>
-        public void ClearAllIsPending() => m_isPending = PendingAction.None;
+        public bool IsPending(PendingAction action) => m_pendingActions.Contains(action);
+        public bool AnyIsPending => m_pendingActions.HasPending;
+        public void ClearIsPending(PendingAction action) => m_pendingActions.Clear(action);
+        public void ClearAllIsPending() => m_pendingActions.ClearAll();
 
         public CellFace? DigCellFace { get; set; }
 
@@ -468,10 +438,8 @@ namespace Game {
                 return false;
             }
             if (RequiresPending(PendingAction.Place)) {
-                // pending 模式：存按下时的目标，延迟到使用方在触发时机调 ExecutePlace。
-                // 块值/槽位不存——ExecutePlace 用当时实际选中槽的方块（背包可能在 pending 期被改）。
-                m_placePendingRaycast = raycastResult;
-                SetIsPending(PendingAction.Place);
+                // 执行时从当前物品栏读取方块。
+                m_pendingActions.DeferPlacement(raycastResult);
                 return false;
             }
             if (DoPlace(raycastResult, ActiveBlockValue)) {
@@ -654,9 +622,7 @@ namespace Game {
                 return false;
             }
             if (RequiresPending(PendingAction.Use)) {
-                // pending 模式：存按下时的射线，延迟到使用方在触发时机调 ExecuteUse。
-                m_usePendingRay = ray;
-                SetIsPending(PendingAction.Use);
+                m_pendingActions.DeferUse(ray);
                 return false;
             }
             return DoUse(ray);
@@ -679,10 +645,7 @@ namespace Game {
                 return false;
             }
             if (RequiresPending(PendingAction.Interact)) {
-                // pending 模式：存按下时的地形目标，延迟到使用方在触发时机调 ExecuteInteract。
-                m_interactPendingTerrain = raycastResult;
-                m_interactPendingIsMoving = false;
-                SetIsPending(PendingAction.Interact);
+                m_pendingActions.DeferInteraction(raycastResult);
                 return false;
             }
             return DoInteractTerrain(raycastResult);
@@ -711,10 +674,7 @@ namespace Game {
                 return false;
             }
             if (RequiresPending(PendingAction.Interact)) {
-                // pending 模式：存按下时的移动方块目标，延迟到使用方在触发时机调 ExecuteInteract。
-                m_interactPendingMoving = raycastResult;
-                m_interactPendingIsMoving = true;
-                SetIsPending(PendingAction.Interact);
+                m_pendingActions.DeferInteraction(raycastResult);
                 return false;
             }
             return DoInteractMoving(raycastResult);
@@ -786,12 +746,7 @@ namespace Game {
                 return;
             }
             if (RequiresPending(PendingAction.Attack)) {
-                // pending 模式：存原目标，延迟到使用方在 impact 时机调 ExecuteHit。
-                // 不立即伤害、不 Poke（pending 路径由触发方驱动伤害，chop 留给 dig）。
-                m_attackPendingBody = componentBody;
-                m_attackPendingHitPoint = hitPoint;
-                m_attackPendingHitDir = hitDirection;
-                SetIsPending(PendingAction.Attack);
+                m_pendingActions.DeferAttack(componentBody, hitPoint, hitDirection);
                 return;
             }
             // 原版立即伤害（dae/AI）
@@ -981,9 +936,7 @@ namespace Game {
                 hitDirection = direction;
             }
             else {
-                componentBody = m_attackPendingBody;
-                hitPoint = m_attackPendingHitPoint;
-                hitDirection = m_attackPendingHitDir;
+                (componentBody, hitPoint, hitDirection) = m_pendingActions.Attack;
             }
             ClearIsPending(PendingAction.Attack);
             // 目标失效（pending 模式存体已无效）→ no-op
@@ -1012,7 +965,7 @@ namespace Game {
                 raycast = r.Value;
             }
             else {
-                raycast = m_placePendingRaycast;
+                raycast = m_pendingActions.Placement;
             }
             // 块值/槽位取当时实际选中槽（背包可能在 pending 期被改，不按下时存）。
             ClearIsPending(PendingAction.Place);
@@ -1037,13 +990,13 @@ namespace Game {
                 aim = GetTargetingRay();
             }
             else {
-                if (!m_aimPendingRay.HasValue) {
+                if (!m_pendingActions.AimRay.HasValue) {
                     return false;  // 已消费（25% event + onInterrupt/兜底防双抛）
                 }
-                aim = m_aimPendingRay.Value;
+                aim = m_pendingActions.AimRay.Value;
             }
             ClearIsPending(PendingAction.Aim);
-            m_aimPendingRay = null;
+            m_pendingActions.ClearAimRay();
             return DoAim(aim, AimState.Completed);  // 调主体（绕过 Aim 拦截）
         }
 
@@ -1052,7 +1005,7 @@ namespace Game {
         /// </summary>
         /// <param name="mode">Pending=入口存的射线；Reraycast=触发时刻眼位重射线（Use 不做地形射线，仅转发行为 OnUse）。</param>
         public virtual bool ExecuteUse(TargetMode mode) {
-            Ray3 ray = mode == TargetMode.Reraycast ? GetTargetingRay() : m_usePendingRay;
+            Ray3 ray = mode == TargetMode.Reraycast ? GetTargetingRay() : m_pendingActions.UseRay;
             ClearIsPending(PendingAction.Use);
             // 重查手持物品等级（pending 期背包可能被换）
             if (!IsToolLevelSufficientOrFeedback()) {
@@ -1068,7 +1021,7 @@ namespace Game {
         public virtual bool ExecuteInteract(TargetMode mode) {
             if (mode == TargetMode.Reraycast) {
                 Ray3 eye = GetTargetingRay();
-                if (m_interactPendingIsMoving) {
+                if (m_pendingActions.MovingTarget.HasValue) {
                     MovingBlocksRaycastResult? r = Raycast<MovingBlocksRaycastResult>(eye, RaycastMode.Interaction, false, false, true);
                     if (!r.HasValue) {
                         ClearIsPending(PendingAction.Interact);
@@ -1087,18 +1040,18 @@ namespace Game {
             }
             ClearIsPending(PendingAction.Interact);
             // 存的目标可能 pending 期失效（移动方块停止/销毁、地形格子被挖/替换）→ no-op，仿 ExecuteHit 的 IsAddedToProject 校验。
-            if (m_interactPendingIsMoving) {
-                if (MovingBlock.IsNullOrStopped(m_interactPendingMoving.MovingBlock)) {
+            if (m_pendingActions.MovingTarget.HasValue) {
+                if (MovingBlock.IsNullOrStopped(m_pendingActions.MovingTarget.Value.MovingBlock)) {
                     return false;
                 }
-                return DoInteractMoving(m_interactPendingMoving);
+                return DoInteractMoving(m_pendingActions.MovingTarget.Value);
             }
             // 地形分支：当前格子内容与按下时存的 Value 不一致（pending 期格子被改）→ no-op（对称移动分支校验）
-            CellFace pendingCell = m_interactPendingTerrain.CellFace;
-            if (m_subsystemTerrain.Terrain.GetCellValue(pendingCell.X, pendingCell.Y, pendingCell.Z) != m_interactPendingTerrain.Value) {
+            CellFace pendingCell = m_pendingActions.TerrainTarget.CellFace;
+            if (m_subsystemTerrain.Terrain.GetCellValue(pendingCell.X, pendingCell.Y, pendingCell.Z) != m_pendingActions.TerrainTarget.Value) {
                 return false;
             }
-            return DoInteractTerrain(m_interactPendingTerrain);
+            return DoInteractTerrain(m_pendingActions.TerrainTarget);
         }
 
         /// <summary>
@@ -1111,10 +1064,10 @@ namespace Game {
                 if (!IsPending(PendingAction.Interact)) {
                     return 0;
                 }
-                if (m_interactPendingIsMoving) {
-                    return m_interactPendingMoving.MovingBlock?.Value ?? 0;
+                if (m_pendingActions.MovingTarget.HasValue) {
+                    return m_pendingActions.MovingTarget.Value.MovingBlock?.Value ?? 0;
                 }
-                return m_interactPendingTerrain.Value;
+                return m_pendingActions.TerrainTarget.Value;
             }
         }
 
@@ -1126,8 +1079,7 @@ namespace Game {
                 SubsystemBlockBehavior[] pendingBehaviors = m_subsystemBlockBehaviors.GetBlockBehaviors(Terrain.ExtractContents(ActiveBlockValue));
                 foreach (SubsystemBlockBehavior b in pendingBehaviors) {
                     if (b is SubsystemThrowableBlockBehavior) {
-                        m_aimPendingRay = aim;
-                        SetIsPending(PendingAction.Aim);
+                        m_pendingActions.DeferAim(aim);
                         return true;  // 存 pending 不抛
                     }
                 }
@@ -1180,84 +1132,17 @@ namespace Game {
             bool raycastBodies = true,
             bool raycastMovingBlocks = true,
             float? Reach = null) {
-            float reach = m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Creative ? SettingsManager.CreativeReach : 5f;
-            if (Reach.HasValue) {
-                reach = Reach.Value;
-            }
-            reach = Math.Min(reach, SettingsManager.VisibilityRange);
-            Vector3 creaturePosition = ComponentCreature.ComponentCreatureModel.EyePosition;
-            Vector3 start = ray.Position;
-            Vector3 direction = Vector3.Normalize(ray.Direction);
-            Vector3 end = ray.Position + direction * Math.Max(reach + 1f, 15f);
-            Point3 startCell = Terrain.ToCell(start);
-            BodyRaycastResult? bodyRaycastResult = null;
-            if (raycastBodies) {
-                bodyRaycastResult = m_subsystemBodies.Raycast(
-                    start,
-                    end,
-                    0.35f,
-                    (body, distance) => Vector3.DistanceSquared(start + distance * direction, creaturePosition) <= reach * reach
-                        && body.Entity != Entity
-                        && !body.IsChildOfBody(ComponentCreature.ComponentBody)
-                        && !ComponentCreature.ComponentBody.IsChildOfBody(body)
-                        && Vector3.Dot(Vector3.Normalize(body.BoundingBox.Center() - start), direction) > 0.7f
-                );
-            }
-            MovingBlocksRaycastResult? movingBlocksRaycastResult = null;
-            if (raycastMovingBlocks) {
-                movingBlocksRaycastResult = m_subsystemMovingBlocks.Raycast(start, end, true);
-            }
-            TerrainRaycastResult? terrainRaycastResult = null;
-            if (raycastTerrain) {
-                terrainRaycastResult = m_subsystemTerrain.Raycast(
-                    start,
-                    end,
-                    true,
-                    true,
-                    (value, distance) => {
-                        if (Vector3.DistanceSquared(start + distance * direction, creaturePosition) <= reach * reach) {
-                            Block block = BlocksManager.Blocks[Terrain.ExtractContents(value)];
-                            if (distance == 0f
-                                && block is CrossBlock
-                                && Vector3.Dot(direction, new Vector3(startCell) + new Vector3(0.5f) - start) < 0f) {
-                                return false;
-                            }
-                            if (mode == RaycastMode.Digging) {
-                                return !block.GetIsDiggingTransparent(value);
-                            }
-                            if (mode == RaycastMode.Interaction) {
-                                if (block.IsPlacementTransparent_(value)) {
-                                    return block.IsInteractive(m_subsystemTerrain, value);
-                                }
-                                return true;
-                            }
-                            if (mode == RaycastMode.Gathering) {
-                                return block.IsGatherable_(value);
-                            }
-                        }
-                        return false;
-                    }
-                );
-            }
-            float num = bodyRaycastResult?.Distance ?? float.PositiveInfinity;
-            float num2 = movingBlocksRaycastResult?.Distance ?? float.PositiveInfinity;
-            float num3 = terrainRaycastResult?.Distance ?? float.PositiveInfinity;
-            if (bodyRaycastResult.HasValue
-                && num < num2
-                && num < num3) {
-                return bodyRaycastResult.Value;
-            }
-            if (movingBlocksRaycastResult.HasValue
-                && num2 < num
-                && num2 < num3) {
-                return movingBlocksRaycastResult.Value;
-            }
-            if (terrainRaycastResult.HasValue
-                && num3 < num
-                && num3 < num2) {
-                return terrainRaycastResult.Value;
-            }
-            return new Ray3(start, direction);
+            float reach = Reach ?? (m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Creative ? SettingsManager.CreativeReach : 5f);
+            return m_interactionRaycaster.Cast(
+                ray,
+                mode,
+                ComponentCreature.ComponentBody,
+                ComponentCreature.ComponentCreatureModel.EyePosition,
+                Math.Min(reach, SettingsManager.VisibilityRange),
+                raycastTerrain,
+                raycastBodies,
+                raycastMovingBlocks
+            );
         }
 
         public T? Raycast<T>(Ray3 ray,
@@ -1281,7 +1166,7 @@ namespace Game {
                 || Inventory == null) {
                 return;
             }
-            int num = BlocksManager.DamageItem(ActiveBlockValue, damageCount, Entity);
+            int num = BlockDurability.DamageItem(ActiveBlockValue, damageCount, Entity);
             if (num != 0) {
                 int slotCount = Inventory.GetSlotCount(Inventory.ActiveSlotIndex);
                 Inventory.RemoveSlotItems(Inventory.ActiveSlotIndex, slotCount);
@@ -1392,6 +1277,7 @@ namespace Game {
             m_subsystemTerrain = Project.FindSubsystem<SubsystemTerrain>(true);
             m_subsystemBodies = Project.FindSubsystem<SubsystemBodies>(true);
             m_subsystemMovingBlocks = Project.FindSubsystem<SubsystemMovingBlocks>(true);
+            m_interactionRaycaster = new InteractionRaycaster(m_subsystemTerrain, m_subsystemBodies, m_subsystemMovingBlocks);
             m_subsystemGameInfo = Project.FindSubsystem<SubsystemGameInfo>(true);
             m_subsystemTime = Project.FindSubsystem<SubsystemTime>(true);
             m_subsystemAudio = Project.FindSubsystem<SubsystemAudio>(true);

@@ -104,9 +104,9 @@ namespace Game {
             ArrowBlock.ArrowType? arrowType = GetArrowType(data);
             Texture2D texture = GetDefaultTexture(value);
             if (texture == null) {
-                BlocksManager.DrawMeshBlock(primitivesRenderer, m_standaloneBlockMeshes[draw], color, 2f * size, ref matrix, environmentData);
+                BlockRenderer.DrawMeshBlock(primitivesRenderer, m_standaloneBlockMeshes[draw], color, 2f * size, ref matrix, environmentData);
             } else {
-                BlocksManager.DrawMeshBlock(primitivesRenderer, m_standaloneBlockMeshes[draw], texture, color, 2f * size, ref matrix, environmentData);
+                BlockRenderer.DrawMeshBlock(primitivesRenderer, m_standaloneBlockMeshes[draw], texture, color, 2f * size, ref matrix, environmentData);
             }
             if (arrowType.HasValue) {
                 Matrix matrix2 = Matrix.CreateRotationX(-(float)Math.PI / 2f) * Matrix.CreateTranslation(0f, 0.2f * size, -0.09f * size) * matrix;

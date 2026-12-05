@@ -6,7 +6,7 @@ namespace Game {
     /// 即时批次键：TexturedBatch 全部可变参数（纹理+alphaTest+layer+深度/光栅/混合/采样状态），
     /// 完整对应物理批次身份，方块与粒子两套容量账本共用。
     /// 纹理为 null 表示「账本域内纹理恒定」的批次（如方块三变体恒贴 AnimatedBlocksTexture，
-    /// 纹理由 <see cref="BlocksManager.GetTexturedBatch"/> 调用点提供，不进键）。
+    /// 纹理由 <see cref="BlockRenderer.GetTexturedBatch"/> 调用点提供，不进键）。
     /// 状态字段为 null 时构造器按 PrimitivesRenderer3D.TexturedBatch 进 FindTexturedBatch
     /// 前的补缺规则归一化（深度=Default、混合=AlphaBlend、光栅=CullNoneScissor、采样=LinearClamp）——
     /// 键空间与物理批次空间 1:1，解析后相同的键在账本中合并为同一键累加；

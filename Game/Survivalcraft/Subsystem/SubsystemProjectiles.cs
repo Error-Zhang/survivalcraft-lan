@@ -81,7 +81,7 @@ namespace Game {
                 }
             );
             lock (m_lock) {
-                m_blockDemandLedger.Book(BlocksManager.GetBlockDrawDemand(projectile.Value, m_subsystemTerrain), 1);
+                m_blockDemandLedger.Book(BlockRenderer.GetBlockDrawDemand(projectile.Value, m_subsystemTerrain), 1);
                 m_projectiles.Add(projectile);
             }
             if (projectile.Owner != null
@@ -233,7 +233,7 @@ namespace Game {
                 if (m_blockDemandLedger.Demand.Count > 0) {
                     Texture2D blocksTexture = m_subsystemTerrain.SubsystemAnimatedTextures.AnimatedBlocksTexture;
                     foreach (KeyValuePair<TexturedBatchKey, (int Verts, int Idxs)> entry in m_blockDemandLedger.Demand) {
-                        BlocksManager.GetTexturedBatch(m_primitivesRenderer, blocksTexture, entry.Key)
+                        BlockRenderer.GetTexturedBatch(m_primitivesRenderer, blocksTexture, entry.Key)
                             .EnsureCapacity(entry.Value.Verts, entry.Value.Idxs);
                     }
                 }
@@ -281,7 +281,7 @@ namespace Game {
                         item.TrailParticleSystem.IsStopped = true;
                     }
                     item.OnRemove?.Invoke();
-                    m_blockDemandLedger.Book(BlocksManager.GetBlockDrawDemand(item.Value, m_subsystemTerrain), -1);
+                    m_blockDemandLedger.Book(BlockRenderer.GetBlockDrawDemand(item.Value, m_subsystemTerrain), -1);
                     m_projectiles.Remove(item);
                     ProjectileRemoved?.Invoke(item);
                 }
@@ -331,7 +331,7 @@ namespace Game {
                         }
                     );
                     // 存档恢复的实体也要入账：否则其移除时 Book(-1) 会抵掉同键已记账实体的容量。
-                    m_blockDemandLedger.Book(BlocksManager.GetBlockDrawDemand(projectile.Value, m_subsystemTerrain), 1);
+                    m_blockDemandLedger.Book(BlockRenderer.GetBlockDrawDemand(projectile.Value, m_subsystemTerrain), 1);
                     m_projectiles.Add(projectile);
                 }
                 catch (Exception ex) {

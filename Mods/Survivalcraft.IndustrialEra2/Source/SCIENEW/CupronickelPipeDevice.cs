@@ -104,7 +104,7 @@ public class CupronickelPipeDevice : DefaultDevice, IFluidTransferrerPipeDevice,
 	public override void DrawBlock(PrimitivesRenderer3D primitivesRenderer, int value, Color color, float size, ref Matrix matrix, DrawBlockEnvironmentData environmentData)
 	{
 		color = (m_colorIndex.HasValue ? (Color.White * SubsystemPalette.GetColor(environmentData.SubsystemTerrain, m_colorIndex)) : Color.White);
-		BlocksManager.DrawMeshBlock(primitivesRenderer, m_standaloneBlockMesh, IndustrialModLoader.IETexture, color, size, ref matrix, environmentData);
+		BlockRenderer.DrawMeshBlock(primitivesRenderer, m_standaloneBlockMesh, IndustrialModLoader.IETexture, color, size, ref matrix, environmentData);
 	}
 
 	public override int GetDisplayOrder(int value)

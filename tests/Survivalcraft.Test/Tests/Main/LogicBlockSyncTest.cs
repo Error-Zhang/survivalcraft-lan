@@ -22,7 +22,7 @@ public sealed class LogicBlockSyncTest : IClassFixture<GameFixture> {
         Assert.True(await LogicBlockSyncTools.WaitForMainPlayerAsync(client), "Client main player was not ready.");
 
         foreach (LogicBlockSyncTools.LogicBlockCase testCase in LogicBlockSyncTools.EditableSettingCases) {
-            int blockIndex = await LogicBlockSyncTools.FindBlockIndexAsync(server, testCase.ResourceId);
+            int blockIndex = await GameTools.FindBlockIndexAsync(server, testCase.ResourceId);
             LogicBlockSyncTools.LogicBlockState target = await LogicBlockSyncTools.CreateBlockAsync(server, blockIndex,
                 testCase.InitialData, testCase.OffsetX, testCase.OffsetZ);
             Assert.Equal(blockIndex, target.Contents);
@@ -58,7 +58,7 @@ public sealed class LogicBlockSyncTest : IClassFixture<GameFixture> {
     [Fact, TestOrder(Priority = 2)]
     public async Task TestStructuredLogicBlockDataSync() {
         foreach (LogicBlockSyncTools.StructuredBlockCase testCase in LogicBlockSyncTools.StructuredDataCases) {
-            int blockIndex = await LogicBlockSyncTools.FindBlockIndexAsync(server, testCase.ResourceId);
+            int blockIndex = await GameTools.FindBlockIndexAsync(server, testCase.ResourceId);
             LogicBlockSyncTools.LogicBlockState target = await LogicBlockSyncTools.CreateBlockAsync(server, blockIndex,
                 testCase.InitialData, testCase.OffsetX, testCase.OffsetZ);
             Assert.Equal(blockIndex, target.Contents);
@@ -98,7 +98,7 @@ public sealed class LogicBlockSyncTest : IClassFixture<GameFixture> {
 
     private async Task VerifyPistonMovingBlockSyncAsync() {
         LogicBlockSyncTools.MechanicalBlockCase testCase = LogicBlockSyncTools.PistonMotionCase;
-        int blockIndex = await LogicBlockSyncTools.FindBlockIndexAsync(server, testCase.ResourceId);
+        int blockIndex = await GameTools.FindBlockIndexAsync(server, testCase.ResourceId);
         LogicBlockSyncTools.LogicBlockState target = await LogicBlockSyncTools.CreateBlockAsync(server, blockIndex,
             testCase.InitialData, testCase.OffsetX, testCase.OffsetZ);
         Assert.Equal(blockIndex, target.Contents);
@@ -135,7 +135,7 @@ public sealed class LogicBlockSyncTest : IClassFixture<GameFixture> {
 
     private async Task VerifyDispenserSettingsSyncAsync() {
         LogicBlockSyncTools.MechanicalBlockCase testCase = LogicBlockSyncTools.DispenserSettingsCase;
-        int blockIndex = await LogicBlockSyncTools.FindBlockIndexAsync(server, testCase.ResourceId);
+        int blockIndex = await GameTools.FindBlockIndexAsync(server, testCase.ResourceId);
         LogicBlockSyncTools.LogicBlockState target = await LogicBlockSyncTools.CreateBlockAsync(server, blockIndex,
             testCase.InitialData, testCase.OffsetX, testCase.OffsetZ);
         Assert.Equal(blockIndex, target.Contents);
@@ -168,7 +168,7 @@ public sealed class LogicBlockSyncTest : IClassFixture<GameFixture> {
     // 验证计数电压更新、晚加入同步和移除后的清理。
     [Fact, TestOrder(Priority = 4)]
     public async Task TestCounterPersistentVoltageSyncsAfterInputChanges() {
-        int counterIndex = await LogicBlockSyncTools.FindBlockIndexAsync(server, "counter");
+        int counterIndex = await GameTools.FindBlockIndexAsync(server, "counter");
         LogicBlockSyncTools.VoltageState target = await LogicBlockSyncTools.CreateCounterVoltageCircuitAsync(server);
         Assert.Equal(counterIndex, target.Contents);
 

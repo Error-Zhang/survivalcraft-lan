@@ -32,7 +32,7 @@ namespace Game {
             color *= GetLeavesItemColor(value, environmentData);
             Texture2D texture = GetDefaultTexture(value);
             if (texture == null) {
-                BlocksManager.DrawCubeBlock(
+                BlockRenderer.DrawCubeBlock(
                     primitivesRenderer,
                     value,
                     new Vector3(size),
@@ -43,7 +43,7 @@ namespace Game {
                 );
             }
             else {
-                BlocksManager.DrawCubeBlock(
+                BlockRenderer.DrawCubeBlock(
                     primitivesRenderer,
                     value,
                     new Vector3(size),

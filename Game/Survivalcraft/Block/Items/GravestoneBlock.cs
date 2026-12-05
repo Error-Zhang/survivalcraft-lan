@@ -126,10 +126,10 @@ namespace Game {
             if (num < m_blockMeshes.Length) {
                 Texture2D texture = GetDefaultTexture(value);
                 if (texture == null) {
-                    BlocksManager.DrawMeshBlock(primitivesRenderer, m_standaloneBlockMeshes[num], color, size, ref matrix, environmentData);
+                    BlockRenderer.DrawMeshBlock(primitivesRenderer, m_standaloneBlockMeshes[num], color, size, ref matrix, environmentData);
                 }
                 else {
-                    BlocksManager.DrawMeshBlock(primitivesRenderer, m_standaloneBlockMeshes[num], texture, color, size, ref matrix, environmentData);
+                    BlockRenderer.DrawMeshBlock(primitivesRenderer, m_standaloneBlockMeshes[num], texture, color, size, ref matrix, environmentData);
                 }
             }
         }

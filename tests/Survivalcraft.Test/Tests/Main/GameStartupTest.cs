@@ -56,6 +56,38 @@ public sealed class GameStartupTest : IClassFixture<GameFixture> {
             """);
         Assert.True(Assert.IsType<bool>(playerComponents));
 
+        object? doorInteraction = await server.PushCommandAsync("FUNC " + """
+            var player = GameManager.Project.FindSubsystem<SubsystemPlayers>().ComponentPlayers.First();
+            var terrain = GameManager.Project.FindSubsystem<SubsystemTerrain>();
+            Engine.Vector3 position = player.ComponentBody.Position;
+            int x = Terrain.ToCell(position.X);
+            int y = Terrain.ToCell(position.Y) + 8;
+            int z = Terrain.ToCell(position.Z) + 4;
+            int door = Terrain.MakeBlockValue(BuiltInBlocks.WoodenDoor);
+            terrain.ChangeCell(x, y - 1, z, Terrain.MakeBlockValue(BuiltInBlocks.Granite));
+            terrain.ChangeCell(x, y, z, door);
+            terrain.ChangeCell(x, y + 1, z, door);
+            terrain.ChangeCell(x, y, z + 1, BuiltInBlocks.Air);
+            terrain.ChangeCell(x, y, z + 2, BuiltInBlocks.Air);
+            try {
+                player.ComponentBody.Position = new Engine.Vector3(x + 0.5f, y, z + 2.5f);
+                player.ComponentCreatureModel.Update(0f);
+                var ray = new Engine.Ray3(new Engine.Vector3(x + 0.5f, y + 0.5f, z + 2f), -Engine.Vector3.UnitZ);
+                var hit = player.ComponentMiner.Raycast<TerrainRaycastResult>(ray, RaycastMode.Interaction);
+                if (!hit.HasValue || hit.Value.CellFace.X != x || hit.Value.CellFace.Y != y || hit.Value.CellFace.Z != z) {
+                    return false;
+                }
+                player.DealWithPlayerInteract(0, 0, 1, new PlayerInput { Interact = ray }, hit, null, out bool handled, out var action);
+                return handled && action == ComponentPlayer.InteractAction.Interact
+                    && DoorBlock.GetOpen(Terrain.ExtractData(terrain.Terrain.GetCellValue(x, y, z)));
+            }
+            finally {
+                player.ComponentBody.Position = position;
+                player.ComponentCreatureModel.Update(0f);
+            }
+            """);
+        Assert.True(Assert.IsType<bool>(doorInteraction));
+
         object? configuredBehavior = await server.PushCommandAsync("FUNC " + """
             var miner = GameManager.Project.FindSubsystem<SubsystemPlayers>().ComponentPlayers.First().ComponentMiner;
             var behaviors = GameManager.Project.FindSubsystem<SubsystemBlockBehaviors>();

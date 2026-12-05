@@ -33,7 +33,7 @@ public class PetroleumPumpDevice : SixDirectionalDevice, IEntityDevice<Component
 
 	public override void DrawBlock(PrimitivesRenderer3D primitivesRenderer, int value, Color color, float size, ref Matrix matrix, DrawBlockEnvironmentData environmentData)
 	{
-		BlocksManager.DrawCubeBlock(primitivesRenderer, DevicesUtils.SetInnerData(value, 4), new Vector3(size), ref matrix, color, color, environmentData, IndustrialModLoader.IETexture);
+		BlockRenderer.DrawCubeBlock(primitivesRenderer, DevicesUtils.SetInnerData(value, 4), new Vector3(size), ref matrix, color, color, environmentData, IndustrialModLoader.IETexture);
 	}
 
 	public override BlockPlacementData GetPlacementValue(SubsystemTerrain subsystemTerrain, ComponentMiner componentMiner, int value, TerrainRaycastResult raycastResult)

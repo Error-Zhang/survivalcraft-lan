@@ -58,7 +58,7 @@ public class ComponentAmmeter : Component, IUpdateable
 				Point3 coordinates = m_componentBlockEntity.Coordinates;
 				int direction_Static = AmmeterDevice.GetDirection_Static(m_subsystemTerrain.Terrain.GetCellValueFast(coordinates.X, coordinates.Y, coordinates.Z));
 				Matrix matrix = device.CalcPointerMatrix(coordinates, direction_Static, m_displayPointerAngle);
-				BlocksManager.DrawMeshBlock(primitives, device.m_pointerMesh, IndustrialModLoader.IETexture, Color.White, 1f, ref matrix, environment);
+				BlockRenderer.DrawMeshBlock(primitives, device.m_pointerMesh, IndustrialModLoader.IETexture, Color.White, 1f, ref matrix, environment);
 			}
 		})
 		{

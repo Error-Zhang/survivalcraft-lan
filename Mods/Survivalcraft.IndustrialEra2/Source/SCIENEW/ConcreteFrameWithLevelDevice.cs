@@ -45,8 +45,8 @@ public class ConcreteFrameWithLevelDevice : DefaultDevice
 
 	public override void DrawBlock(PrimitivesRenderer3D primitivesRenderer, int value, Color color, float size, ref Matrix matrix, DrawBlockEnvironmentData environmentData)
 	{
-		BlocksManager.DrawMeshBlock(primitivesRenderer, m_frameBlockMesh, m_texture, GetIsWet(value) ? (Color.LightGray * color) : (Color.White * color), size, ref matrix, environmentData);
-		BlocksManager.DrawMeshBlock(primitivesRenderer, m_blockMeshesByLevel[GetLevel(value)], m_texture, m_contentColor * color, size, ref matrix, environmentData);
+		BlockRenderer.DrawMeshBlock(primitivesRenderer, m_frameBlockMesh, m_texture, GetIsWet(value) ? (Color.LightGray * color) : (Color.White * color), size, ref matrix, environmentData);
+		BlockRenderer.DrawMeshBlock(primitivesRenderer, m_blockMeshesByLevel[GetLevel(value)], m_texture, m_contentColor * color, size, ref matrix, environmentData);
 	}
 
 	public override bool IsFaceTransparent(SubsystemTerrain subsystemTerrain, int face, int value)

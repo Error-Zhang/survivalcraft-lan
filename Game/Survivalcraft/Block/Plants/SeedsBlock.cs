@@ -68,7 +68,7 @@ namespace Game {
                 case SeedType.Rye: color *= new Color(255, 255, 255); break;
                 case SeedType.Pumpkin: color *= new Color(240, 225, 190); break;
             }
-            BlocksManager.DrawFlatOrImageExtrusionBlock(
+            BlockRenderer.DrawFlatOrImageExtrusionBlock(
                 primitivesRenderer,
                 value,
                 size,

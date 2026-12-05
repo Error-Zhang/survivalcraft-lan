@@ -216,7 +216,7 @@ namespace Game {
                                 block2.SetDamage(Terrain.MakeBlockValue(BuiltInBlocks.Clothing, 0, SetClothingIndex(SetClothingColor(0, num4), clothingIndex)), damage),
                             RemainsCount = 1,
                             RemainsValue =
-                                BlocksManager.DamageItem(Terrain.MakeBlockValue(BuiltInBlocks.PaintBucket, 0, color), damage2 + MathUtils.Max(block.Properties.Tool.Durability / 4, 1)),
+                                BlockDurability.DamageItem(Terrain.MakeBlockValue(BuiltInBlocks.PaintBucket, 0, color), damage2 + MathUtils.Max(block.Properties.Tool.Durability / 4, 1)),
                             RequiredHeatLevel = 1f,
                             Description = $"{LanguageControl.Get("BlocksManager", "Dyed")} {SubsystemPalette.GetName(terrain, color, null)}",
                             Ingredients = (string[])ingredients.Clone()
@@ -243,7 +243,7 @@ namespace Game {
                                 block4.SetDamage(Terrain.MakeBlockValue(BuiltInBlocks.Clothing, 0, SetClothingIndex(SetClothingColor(0, 0), clothingIndex2)), damage3),
                             RemainsCount = 1,
                             RemainsValue =
-                                BlocksManager.DamageItem(Terrain.MakeBlockValue(BuiltInBlocks.PaintStripperBucket, 0, 0), damage4 + MathUtils.Max(block3.Properties.Tool.Durability / 4, 1)),
+                                BlockDurability.DamageItem(Terrain.MakeBlockValue(BuiltInBlocks.PaintStripperBucket, 0, 0), damage4 + MathUtils.Max(block3.Properties.Tool.Durability / 4, 1)),
                             RequiredHeatLevel = 1f,
                             Description = $"{LanguageControl.Get("BlocksManager", "Not Dyed")} {LanguageControl.Get("BlocksManager", "Clothes")}",
                             Ingredients = (string[])ingredients.Clone()
@@ -295,7 +295,7 @@ namespace Game {
             }
             Matrix matrix2 = m_slotTransforms[(int)clothingData.Slot] * Matrix.CreateScale(size) * matrix;
             if (clothingData.IsOuter) {
-                BlocksManager.DrawMeshBlock(
+                BlockRenderer.DrawMeshBlock(
                     primitivesRenderer,
                     m_outerMesh,
                     texture,
@@ -306,7 +306,7 @@ namespace Game {
                 );
             }
             else {
-                BlocksManager.DrawMeshBlock(
+                BlockRenderer.DrawMeshBlock(
                     primitivesRenderer,
                     m_innerMesh,
                     texture,

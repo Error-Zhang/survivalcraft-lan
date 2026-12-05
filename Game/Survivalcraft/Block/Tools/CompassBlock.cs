@@ -61,12 +61,12 @@ namespace Game {
             Matrix matrix3 = Matrix.CreateRotationY(radians) * matrix;
             Texture2D texture = GetDefaultTexture(value);
             if (texture == null) {
-                BlocksManager.DrawMeshBlock(primitivesRenderer, m_caseMesh, color, size * 6f, ref matrix2, environmentData);
-                BlocksManager.DrawMeshBlock(primitivesRenderer, m_pointerMesh, color, size * 6f, ref matrix3, environmentData);
+                BlockRenderer.DrawMeshBlock(primitivesRenderer, m_caseMesh, color, size * 6f, ref matrix2, environmentData);
+                BlockRenderer.DrawMeshBlock(primitivesRenderer, m_pointerMesh, color, size * 6f, ref matrix3, environmentData);
             }
             else {
-                BlocksManager.DrawMeshBlock(primitivesRenderer, m_caseMesh, texture, color, size * 6f, ref matrix2, environmentData);
-                BlocksManager.DrawMeshBlock(primitivesRenderer, m_pointerMesh, texture, color, size * 6f, ref matrix3, environmentData);
+                BlockRenderer.DrawMeshBlock(primitivesRenderer, m_caseMesh, texture, color, size * 6f, ref matrix2, environmentData);
+                BlockRenderer.DrawMeshBlock(primitivesRenderer, m_pointerMesh, texture, color, size * 6f, ref matrix3, environmentData);
             }
         }
     }

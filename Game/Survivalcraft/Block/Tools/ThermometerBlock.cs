@@ -158,10 +158,10 @@ namespace Game {
             Matrix matrix2 = Matrix.CreateScale(3f * size) * Matrix.CreateTranslation(0f, -0.15f, 0f) * matrix;
             Texture2D texture = GetDefaultTexture(value);
             if (texture == null) {
-                BlocksManager.DrawMeshBlock(primitivesRenderer, m_caseMesh, color, 1f, ref matrix2, environmentData);
+                BlockRenderer.DrawMeshBlock(primitivesRenderer, m_caseMesh, color, 1f, ref matrix2, environmentData);
             }
             else {
-                BlocksManager.DrawMeshBlock(primitivesRenderer, m_caseMesh, texture, color, 1f, ref matrix2, environmentData);
+                BlockRenderer.DrawMeshBlock(primitivesRenderer, m_caseMesh, texture, color, 1f, ref matrix2, environmentData);
             }
             if (environmentData.EnvironmentTemperature.HasValue) {
                 float y = MathUtils.Lerp(1.02f, 3.91f, MathUtils.Saturate(environmentData.EnvironmentTemperature.Value / 20f));
@@ -170,10 +170,10 @@ namespace Game {
                     * Matrix.CreateTranslation(0f, m_fluidBottomPosition, 0f)
                     * matrix2;
                 if (texture == null) {
-                    BlocksManager.DrawMeshBlock(primitivesRenderer, m_fluidMesh, color, 1f, ref matrix3, environmentData);
+                    BlockRenderer.DrawMeshBlock(primitivesRenderer, m_fluidMesh, color, 1f, ref matrix3, environmentData);
                 }
                 else {
-                    BlocksManager.DrawMeshBlock(primitivesRenderer, m_fluidMesh, texture, color, 1f, ref matrix3, environmentData);
+                    BlockRenderer.DrawMeshBlock(primitivesRenderer, m_fluidMesh, texture, color, 1f, ref matrix3, environmentData);
                 }
             }
         }

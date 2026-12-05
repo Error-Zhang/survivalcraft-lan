@@ -178,10 +178,10 @@ namespace Game {
                     globalColorTransform *= new Color(num4, num4, num4);
                 }
                 if (geometry.SubsetOpaqueByFace[k] != null) {
-                    BlocksManager.DrawMeshBlock(m_primitivesRenderer3d, geometry.SubsetOpaqueByFace[k], globalColorTransform, 1f, ref matrix2, null);
+                    BlockRenderer.DrawMeshBlock(m_primitivesRenderer3d, geometry.SubsetOpaqueByFace[k], globalColorTransform, 1f, ref matrix2, null);
                 }
                 if (geometry.SubsetAlphaTestByFace[k] != null) {
-                    BlocksManager.DrawMeshBlock(
+                    BlockRenderer.DrawMeshBlock(
                         m_primitivesRenderer3d,
                         geometry.SubsetAlphaTestByFace[k],
                         globalColorTransform,
@@ -191,7 +191,7 @@ namespace Game {
                     );
                 }
                 if (geometry.SubsetTransparentByFace[k] != null) {
-                    BlocksManager.DrawMeshBlock(m_primitivesRenderer3d, geometry.SubsetTransparentByFace[k], globalColorTransform, 1f, ref matrix2, null, GeometrySubsetType.Transparent);
+                    BlockRenderer.DrawMeshBlock(m_primitivesRenderer3d, geometry.SubsetTransparentByFace[k], globalColorTransform, 1f, ref matrix2, null, GeometrySubsetType.Transparent);
                 }
             }
             // 渲染使用自定义纹理的家具几何体
@@ -206,13 +206,13 @@ namespace Game {
                             globalColorTransform *= new Color(num4, num4, num4);
                         }
                         if (subGeo.SubsetOpaqueByFace[k] != null) {
-                            BlocksManager.DrawMeshBlock(m_primitivesRenderer3d, subGeo.SubsetOpaqueByFace[k], tex, globalColorTransform, 1f, ref matrix2, null);
+                            BlockRenderer.DrawMeshBlock(m_primitivesRenderer3d, subGeo.SubsetOpaqueByFace[k], tex, globalColorTransform, 1f, ref matrix2, null);
                         }
                         if (subGeo.SubsetAlphaTestByFace[k] != null) {
-                            BlocksManager.DrawMeshBlock(m_primitivesRenderer3d, subGeo.SubsetAlphaTestByFace[k], tex, globalColorTransform, 1f, ref matrix2, null);
+                            BlockRenderer.DrawMeshBlock(m_primitivesRenderer3d, subGeo.SubsetAlphaTestByFace[k], tex, globalColorTransform, 1f, ref matrix2, null);
                         }
                         if (subGeo.SubsetTransparentByFace[k] != null) {
-                            BlocksManager.DrawMeshBlock(m_primitivesRenderer3d, subGeo.SubsetTransparentByFace[k], tex, globalColorTransform, 1f, ref matrix2, null, GeometrySubsetType.Transparent);
+                            BlockRenderer.DrawMeshBlock(m_primitivesRenderer3d, subGeo.SubsetTransparentByFace[k], tex, globalColorTransform, 1f, ref matrix2, null, GeometrySubsetType.Transparent);
                         }
                     }
                 }

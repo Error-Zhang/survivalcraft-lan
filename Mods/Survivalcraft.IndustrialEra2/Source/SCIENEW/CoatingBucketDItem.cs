@@ -27,8 +27,8 @@ public class CoatingBucketDItem : MeshDamageableItem
 
 	public override void DrawBlock(PrimitivesRenderer3D primitivesRenderer, int value, Color color, float size, ref Matrix matrix, DrawBlockEnvironmentData environmentData)
 	{
-		BlocksManager.DrawMeshBlock(primitivesRenderer, m_standaloneBlockMesh, color, 2f * size, ref matrix, environmentData);
-		BlocksManager.DrawMeshBlock(primitivesRenderer, m_contentBlockMesh, m_colorIndex.HasValue ? (color * SubsystemPalette.GetColor(environmentData, m_colorIndex.Value)) : color, 2f * size, ref matrix, environmentData);
+		BlockRenderer.DrawMeshBlock(primitivesRenderer, m_standaloneBlockMesh, color, 2f * size, ref matrix, environmentData);
+		BlockRenderer.DrawMeshBlock(primitivesRenderer, m_contentBlockMesh, m_colorIndex.HasValue ? (color * SubsystemPalette.GetColor(environmentData, m_colorIndex.Value)) : color, 2f * size, ref matrix, environmentData);
 	}
 
 	public override float GetIconViewScale(int value, DrawBlockEnvironmentData environmentData)

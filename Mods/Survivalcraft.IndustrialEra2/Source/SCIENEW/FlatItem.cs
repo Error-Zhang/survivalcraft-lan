@@ -31,7 +31,7 @@ public class FlatItem : DefaultItem
 
 	public override void DrawBlock(PrimitivesRenderer3D primitivesRenderer, int value, Color color, float size, ref Matrix matrix, DrawBlockEnvironmentData environmentData)
 	{
-		BlocksManager.DrawFlatBlock(primitivesRenderer, value, size * Size, ref matrix, GetTexture(), Color * color, isEmissive: false, environmentData);
+		BlockRenderer.DrawFlatBlock(primitivesRenderer, value, size * Size, ref matrix, GetTexture(), Color * color, isEmissive: false, environmentData);
 	}
 
 	public override Vector3 GetIconViewOffset(int value, DrawBlockEnvironmentData environmentData)

@@ -250,7 +250,7 @@ public class ComponentDriller : ComponentInventoryBase, IUpdateable, IDrawable
 		Matrix matrix2 = matrix * Matrix.CreateTranslation(new Vector3(coordinates));
 		if (GetSlotCount(RodSlotIndex) > 0 && m_subsystemTerrain.IsVisible(camera, new Vector3(coordinates)))
 		{
-			BlocksManager.DrawMeshBlock(m_primitivesRenderer, m_drillRodMeshesByFace[m_direction, 1], IndustrialModLoader.IETexture, Color.White, 1f, ref matrix2, m_drawBlockEnvironmentData);
+			BlockRenderer.DrawMeshBlock(m_primitivesRenderer, m_drillRodMeshesByFace[m_direction, 1], IndustrialModLoader.IETexture, Color.White, 1f, ref matrix2, m_drawBlockEnvironmentData);
 		}
 		for (int i = 0; (float)i < ((MathF.Ceiling(m_depth) == m_depth) ? (m_depth + 1f) : MathF.Ceiling(m_depth)); i++)
 		{
@@ -264,7 +264,7 @@ public class ComponentDriller : ComponentInventoryBase, IUpdateable, IDrawable
 				{
 					m_drawBlockEnvironmentData.ModifyEnvironmentData(m_subsystemTerrain, vector);
 					Matrix matrix3 = Matrix.CreateScale(Vector3.One - DevicesUtils.FaceToVector3Abs(m_direction) * (1f - num)) * matrix * Matrix.CreateTranslation(vector);
-					BlocksManager.DrawMeshBlock(m_primitivesRenderer, m_drillRodMeshesByFace[m_direction, 0], IndustrialModLoader.IETexture, Color.White, 1f, ref matrix3, m_drawBlockEnvironmentData);
+					BlockRenderer.DrawMeshBlock(m_primitivesRenderer, m_drillRodMeshesByFace[m_direction, 0], IndustrialModLoader.IETexture, Color.White, 1f, ref matrix3, m_drawBlockEnvironmentData);
 				}
 			}
 			else
@@ -274,7 +274,7 @@ public class ComponentDriller : ComponentInventoryBase, IUpdateable, IDrawable
 				{
 					Matrix matrix4 = matrix * Matrix.CreateTranslation(vector2);
 					m_drawBlockEnvironmentData.ModifyEnvironmentData(m_subsystemTerrain, vector2);
-					BlocksManager.DrawMeshBlock(m_primitivesRenderer, m_drillRodMeshesByFace[m_direction, 0], IndustrialModLoader.IETexture, Color.White, 1f, ref matrix4, m_drawBlockEnvironmentData);
+					BlockRenderer.DrawMeshBlock(m_primitivesRenderer, m_drillRodMeshesByFace[m_direction, 0], IndustrialModLoader.IETexture, Color.White, 1f, ref matrix4, m_drawBlockEnvironmentData);
 				}
 			}
 		}
@@ -285,7 +285,7 @@ public class ComponentDriller : ComponentInventoryBase, IUpdateable, IDrawable
 			m_drawBlockEnvironmentData.ModifyEnvironmentData(m_subsystemTerrain, vector3);
 			if (m_subsystemTerrain.IsVisible(camera, vector3))
 			{
-				BlocksManager.DrawMeshBlock(m_primitivesRenderer, m_drillHeadMeshesByFace[m_direction], IndustrialModLoader.IETexture, Color.White, 1f, ref matrix5, m_drawBlockEnvironmentData);
+				BlockRenderer.DrawMeshBlock(m_primitivesRenderer, m_drillHeadMeshesByFace[m_direction], IndustrialModLoader.IETexture, Color.White, 1f, ref matrix5, m_drawBlockEnvironmentData);
 			}
 		}
 		m_primitivesRenderer.Flush(camera.ViewProjectionMatrix);

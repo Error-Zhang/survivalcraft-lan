@@ -52,24 +52,24 @@ public class BottleItem : MeshItem
 				return;
 			}
 			DrawMeshBlock(primitivesRenderer, m_liquidBottleMeshWithNormal, Texture, color, size, ref matrix, environmentData);
-			BlocksManager.DrawMeshBlock(primitivesRenderer, m_liquidMesh, WhiteTexture, color * LiquidColor, size, ref matrix, environmentData);
-			BlocksManager.DrawMeshBlock(primitivesRenderer, m_liquidMesh2, WhiteTexture, color * LiquidColor, size, ref matrix, environmentData);
+			BlockRenderer.DrawMeshBlock(primitivesRenderer, m_liquidMesh, WhiteTexture, color * LiquidColor, size, ref matrix, environmentData);
+			BlockRenderer.DrawMeshBlock(primitivesRenderer, m_liquidMesh2, WhiteTexture, color * LiquidColor, size, ref matrix, environmentData);
 		}
 		else if (LiquidColor == Color.Transparent)
 		{
-			BlocksManager.DrawMeshBlock(primitivesRenderer, m_standaloneBlockMesh, Texture, color * new Color(100, 100, 100, 64), size, ref matrix, environmentData);
+			BlockRenderer.DrawMeshBlock(primitivesRenderer, m_standaloneBlockMesh, Texture, color * new Color(100, 100, 100, 64), size, ref matrix, environmentData);
 		}
 		else
 		{
-			BlocksManager.DrawMeshBlock(primitivesRenderer, m_liquidBottleMesh, Texture, color * new Color(100, 100, 100, 64), size, ref matrix, environmentData);
-			BlocksManager.DrawMeshBlock(primitivesRenderer, m_liquidMesh, WhiteTexture, color * LiquidColor, size, ref matrix, environmentData);
-			BlocksManager.DrawMeshBlock(primitivesRenderer, m_liquidMesh2, WhiteTexture, color * LiquidColor, size, ref matrix, environmentData);
+			BlockRenderer.DrawMeshBlock(primitivesRenderer, m_liquidBottleMesh, Texture, color * new Color(100, 100, 100, 64), size, ref matrix, environmentData);
+			BlockRenderer.DrawMeshBlock(primitivesRenderer, m_liquidMesh, WhiteTexture, color * LiquidColor, size, ref matrix, environmentData);
+			BlockRenderer.DrawMeshBlock(primitivesRenderer, m_liquidMesh2, WhiteTexture, color * LiquidColor, size, ref matrix, environmentData);
 		}
 	}
 
 	public static void DrawLiquidBlock(PrimitivesRenderer3D primitivesRenderer, BlockMesh blockMesh, Texture2D texture, Color color, float size, ref Matrix matrix, DrawBlockEnvironmentData environmentData)
 	{
-		environmentData = environmentData ?? BlocksManager.m_defaultEnvironmentData;
+		environmentData = environmentData ?? BlockRenderer.m_defaultEnvironmentData;
 		float num = LightingManager.LightIntensityByLightValue[environmentData.Light];
 		Vector4 v = new Vector4(color);
 		v.X *= num;
@@ -131,7 +131,7 @@ public class BottleItem : MeshItem
 
 	public static void DrawMeshBlock(PrimitivesRenderer3D primitivesRenderer, BlockMesh blockMesh, Texture2D texture, Color color, float size, ref Matrix matrix, DrawBlockEnvironmentData environmentData)
 	{
-		environmentData = environmentData ?? BlocksManager.m_defaultEnvironmentData;
+		environmentData = environmentData ?? BlockRenderer.m_defaultEnvironmentData;
 		float num = LightingManager.LightIntensityByLightValue[environmentData.Light];
 		Vector4 vector = new Vector4(color);
 		vector.X *= num;

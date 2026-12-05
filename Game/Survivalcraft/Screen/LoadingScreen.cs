@@ -527,6 +527,7 @@ namespace Game {
             AddResourceLoadAction(
                 delegate { // 初始化方块管理器
                     Stopwatch stopwatch = Stopwatch.StartNew();
+                    BlockRenderer.Initialize();
                     BlocksManager.Initialize();
                     stopwatch.Stop();
                     Info($"{LanguageControl.Get(fName, "4")}({stopwatch.ElapsedMilliseconds}ms)");

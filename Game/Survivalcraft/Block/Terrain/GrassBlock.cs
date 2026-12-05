@@ -25,7 +25,7 @@ namespace Game {
             Color topColor = color * BlockColorsMap.Grass.Lookup(environmentData.Temperature, environmentData.Humidity);
             Texture2D texture = GetDefaultTexture(value);
             if (texture == null) {
-                BlocksManager.DrawCubeBlock(
+                BlockRenderer.DrawCubeBlock(
                     primitivesRenderer,
                     value,
                     new Vector3(size),
@@ -36,7 +36,7 @@ namespace Game {
                 );
             }
             else {
-                BlocksManager.DrawCubeBlock(
+                BlockRenderer.DrawCubeBlock(
                     primitivesRenderer,
                     value,
                     new Vector3(size),

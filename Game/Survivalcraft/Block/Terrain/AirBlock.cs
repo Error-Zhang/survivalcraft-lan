@@ -13,7 +13,7 @@ namespace Game {
             ref Matrix matrix,
             DrawBlockEnvironmentData environmentData) {
             if (Terrain.ExtractContents(value) != BuiltInBlocks.Air) {
-                BlocksManager.DrawFlatOrImageExtrusionBlock(
+                BlockRenderer.DrawFlatOrImageExtrusionBlock(
                     primitivesRenderer,
                     111,
                     size,

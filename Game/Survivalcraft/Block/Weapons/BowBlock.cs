@@ -85,9 +85,9 @@ namespace Game {
             ArrowBlock.ArrowType? arrowType = GetArrowType(data);
             Texture2D texture = GetDefaultTexture(value);
             if (texture == null) {
-                BlocksManager.DrawMeshBlock(primitivesRenderer, m_standaloneBlockMeshes[draw], color, 2f * size, ref matrix, environmentData);
+                BlockRenderer.DrawMeshBlock(primitivesRenderer, m_standaloneBlockMeshes[draw], color, 2f * size, ref matrix, environmentData);
             } else {
-                BlocksManager.DrawMeshBlock(primitivesRenderer, m_standaloneBlockMeshes[draw], texture, color, 2f * size, ref matrix, environmentData);
+                BlockRenderer.DrawMeshBlock(primitivesRenderer, m_standaloneBlockMeshes[draw], texture, color, 2f * size, ref matrix, environmentData);
             }
             if (arrowType.HasValue) {
                 float num = MathUtils.Lerp(0.14f, 0.68f, draw / 15f);

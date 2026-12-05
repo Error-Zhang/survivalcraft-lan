@@ -21,7 +21,7 @@ public class OilSludgeNBlock : DefaultNBlock
 
 	public override void DrawBlock(PrimitivesRenderer3D primitivesRenderer, int value, Color color, float size, ref Matrix matrix, DrawBlockEnvironmentData environmentData)
 	{
-		BlocksManager.DrawCubeBlock(primitivesRenderer, value, new Vector3(size), ref matrix, GetColor(value), GetColor(value) * color, environmentData, GetTexture(value));
+		BlockRenderer.DrawCubeBlock(primitivesRenderer, value, new Vector3(size), ref matrix, GetColor(value), GetColor(value) * color, environmentData, GetTexture(value));
 	}
 
 	public override bool IsCollidable_(int value)

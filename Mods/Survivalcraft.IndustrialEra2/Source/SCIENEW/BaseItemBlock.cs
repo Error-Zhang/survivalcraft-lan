@@ -7,7 +7,7 @@ using RecipaediaEX;
 
 namespace SCIENEW;
 
-public class BaseItemBlock : Block, IBlockFood, ICustomBlockConsumption
+public class BaseItemBlock : Block, IBlockFood, ICustomBlockConsumption, IClothingBlock
 {
 	public static int Index = 500;
 
@@ -46,7 +46,7 @@ public class BaseItemBlock : Block, IBlockFood, ICustomBlockConsumption
 		return ItemsBlockManager.GetItem(value).GetDamage(value);
 	}
 
-	public override bool CanWear(int value)
+	public bool CanWear(int value)
 	{
 		return ItemsBlockManager.GetItem(value).CanWear(value);
 	}
@@ -126,9 +126,9 @@ public class BaseItemBlock : Block, IBlockFood, ICustomBlockConsumption
 		return ItemsBlockManager.GetItem(value).ShouldAvoid(value);
 	}
 
-	public override ClothingData GetClothingData(int value)
+	public ClothingData GetClothingData(int value)
 	{
-		return ItemsBlockManager.GetItem(value).GetClothingData(value);
+		return CanWear(value) ? ItemsBlockManager.GetItem(value).GetClothingData(value) : null;
 	}
 
 	public override IEnumerable<int> GetCreativeValues()

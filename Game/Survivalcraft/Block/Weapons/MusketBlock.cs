@@ -74,16 +74,16 @@ namespace Game {
             Texture2D texture = GetDefaultTexture(value);
             if (GetHammerState(Terrain.ExtractData(value))) {
                 if (texture == null) {
-                    BlocksManager.DrawMeshBlock(primitivesRenderer, m_standaloneBlockMeshLoaded, color, 2f * size, ref matrix, environmentData);
+                    BlockRenderer.DrawMeshBlock(primitivesRenderer, m_standaloneBlockMeshLoaded, color, 2f * size, ref matrix, environmentData);
                 } else {
-                    BlocksManager.DrawMeshBlock(primitivesRenderer, m_standaloneBlockMeshLoaded, texture, color, 2f * size, ref matrix, environmentData);
+                    BlockRenderer.DrawMeshBlock(primitivesRenderer, m_standaloneBlockMeshLoaded, texture, color, 2f * size, ref matrix, environmentData);
                 }
             }
             else {
                 if (texture == null) {
-                    BlocksManager.DrawMeshBlock(primitivesRenderer, m_standaloneBlockMeshUnloaded, color, 2f * size, ref matrix, environmentData);
+                    BlockRenderer.DrawMeshBlock(primitivesRenderer, m_standaloneBlockMeshUnloaded, color, 2f * size, ref matrix, environmentData);
                 } else {
-                    BlocksManager.DrawMeshBlock(primitivesRenderer, m_standaloneBlockMeshUnloaded, texture, color, 2f * size, ref matrix, environmentData);
+                    BlockRenderer.DrawMeshBlock(primitivesRenderer, m_standaloneBlockMeshUnloaded, texture, color, 2f * size, ref matrix, environmentData);
                 }
             }
         }

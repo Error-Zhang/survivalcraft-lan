@@ -278,7 +278,7 @@ namespace Game {
             ref Matrix matrix,
             DrawBlockEnvironmentData environmentData) {
             color *= BlockColorsMap.Ivy.Lookup(environmentData.Temperature, environmentData.Humidity);
-            BlocksManager.DrawFlatOrImageExtrusionBlock(
+            BlockRenderer.DrawFlatOrImageExtrusionBlock(
                 primitivesRenderer,
                 value,
                 size,

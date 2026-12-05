@@ -31,6 +31,6 @@ public class FanItem : FlatItem, IMaterialBlock
 
 	public override void DrawBlock(PrimitivesRenderer3D primitivesRenderer, int value, Color color, float size, ref Matrix matrix, DrawBlockEnvironmentData environmentData)
 	{
-		BlocksManager.DrawFlatBlock(primitivesRenderer, value, size, ref matrix, IndustrialModLoader.IETexture, new Color(155, 155, 155), isEmissive: false, environmentData);
+		BlockRenderer.DrawFlatBlock(primitivesRenderer, value, size, ref matrix, IndustrialModLoader.IETexture, new Color(155, 155, 155), isEmissive: false, environmentData);
 	}
 }

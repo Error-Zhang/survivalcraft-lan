@@ -8,7 +8,7 @@ using RecipaediaEX;
 
 namespace SCIENEW;
 
-public class BaseNormalBlock : CubeBlock, IBlockFood, ICustomBlockConsumption
+public class BaseNormalBlock : CubeBlock, IBlockFood, ICustomBlockConsumption, IClothingBlock
 {
 	public static int Index = 501;
 
@@ -372,7 +372,7 @@ public class BaseNormalBlock : CubeBlock, IBlockFood, ICustomBlockConsumption
 		return NormalBlockManager.GetNormalBlock(value).Eat(vitalStats, value);
 	}
 
-	public override bool CanWear(int value)
+	public bool CanWear(int value)
 	{
 		return NormalBlockManager.GetNormalBlock(value).CanWear(value);
 	}
@@ -392,9 +392,9 @@ public class BaseNormalBlock : CubeBlock, IBlockFood, ICustomBlockConsumption
 		return NormalBlockManager.GetNormalBlock(value).ShouldAvoid(value);
 	}
 
-	public override ClothingData GetClothingData(int value)
+	public ClothingData GetClothingData(int value)
 	{
-		return NormalBlockManager.GetNormalBlock(value).GetClothingData(value);
+		return CanWear(value) ? NormalBlockManager.GetNormalBlock(value).GetClothingData(value) : null;
 	}
 
 	public override bool IsHeatBlocker(int value)

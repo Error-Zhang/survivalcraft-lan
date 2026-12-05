@@ -11,7 +11,7 @@ namespace Game {
             ref Matrix matrix,
             DrawBlockEnvironmentData environmentData) {
             int value2 = Terrain.ExtractData(value);
-            BlocksManager.DrawFlatOrImageExtrusionBlock(
+            BlockRenderer.DrawFlatOrImageExtrusionBlock(
                 primitivesRenderer,
                 value,
                 size,

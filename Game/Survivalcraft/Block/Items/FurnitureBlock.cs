@@ -212,13 +212,13 @@ namespace Game {
                 float s = LightingManager.LightIntensityByLightValueAndFace[environmentData.Light + 16 * CellFace.OppositeFace(i)];
                 Color color2 = Color.MultiplyColorOnly(color, s);
                 if (geometry.SubsetOpaqueByFace[i] != null) {
-                    BlocksManager.DrawMeshBlock(primitivesRenderer, geometry.SubsetOpaqueByFace[i], color2, size, ref matrix2, environmentData);
+                    BlockRenderer.DrawMeshBlock(primitivesRenderer, geometry.SubsetOpaqueByFace[i], color2, size, ref matrix2, environmentData);
                 }
                 if (geometry.SubsetAlphaTestByFace[i] != null) {
-                    BlocksManager.DrawMeshBlock(primitivesRenderer, geometry.SubsetAlphaTestByFace[i], color2, size, ref matrix2, environmentData);
+                    BlockRenderer.DrawMeshBlock(primitivesRenderer, geometry.SubsetAlphaTestByFace[i], color2, size, ref matrix2, environmentData);
                 }
                 if (geometry.SubsetTransparentByFace[i] != null) {
-                    BlocksManager.DrawMeshBlock(primitivesRenderer, geometry.SubsetTransparentByFace[i], color2, size, ref matrix2, environmentData, GeometrySubsetType.Transparent);
+                    BlockRenderer.DrawMeshBlock(primitivesRenderer, geometry.SubsetTransparentByFace[i], color2, size, ref matrix2, environmentData, GeometrySubsetType.Transparent);
                 }
             }
             if (geometry.Draws != null) {
@@ -229,13 +229,13 @@ namespace Game {
                         float s = LightingManager.LightIntensityByLightValueAndFace[environmentData.Light + 16 * CellFace.OppositeFace(i)];
                         Color color2 = Color.MultiplyColorOnly(color, s);
                         if (subGeo.SubsetOpaqueByFace[i] != null) {
-                            BlocksManager.DrawMeshBlock(primitivesRenderer, subGeo.SubsetOpaqueByFace[i], tex, color2, size, ref matrix2, environmentData);
+                            BlockRenderer.DrawMeshBlock(primitivesRenderer, subGeo.SubsetOpaqueByFace[i], tex, color2, size, ref matrix2, environmentData);
                         }
                         if (subGeo.SubsetAlphaTestByFace[i] != null) {
-                            BlocksManager.DrawMeshBlock(primitivesRenderer, subGeo.SubsetAlphaTestByFace[i], tex, color2, size, ref matrix2, environmentData);
+                            BlockRenderer.DrawMeshBlock(primitivesRenderer, subGeo.SubsetAlphaTestByFace[i], tex, color2, size, ref matrix2, environmentData);
                         }
                         if (subGeo.SubsetTransparentByFace[i] != null) {
-                            BlocksManager.DrawMeshBlock(primitivesRenderer, subGeo.SubsetTransparentByFace[i], tex, color2, size, ref matrix2, environmentData, GeometrySubsetType.Transparent);
+                            BlockRenderer.DrawMeshBlock(primitivesRenderer, subGeo.SubsetTransparentByFace[i], tex, color2, size, ref matrix2, environmentData, GeometrySubsetType.Transparent);
                         }
                     }
                 }

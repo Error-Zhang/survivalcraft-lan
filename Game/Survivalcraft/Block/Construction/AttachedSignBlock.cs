@@ -178,7 +178,7 @@ namespace Game {
             int? color2 = GetColor(Terrain.ExtractData(value));
             if (color2.HasValue) {
                 if (texture == null) {
-                    BlocksManager.DrawMeshBlock(
+                    BlockRenderer.DrawMeshBlock(
                         primitivesRenderer,
                         m_standaloneColoredBlockMesh,
                         color * SubsystemPalette.GetColor(environmentData, color2),
@@ -188,7 +188,7 @@ namespace Game {
                     );
                 }
                 else {
-                    BlocksManager.DrawMeshBlock(
+                    BlockRenderer.DrawMeshBlock(
                         primitivesRenderer,
                         m_standaloneColoredBlockMesh,
                         texture,
@@ -201,10 +201,10 @@ namespace Game {
             }
             else {
                 if (texture == null) {
-                    BlocksManager.DrawMeshBlock(primitivesRenderer, m_standaloneBlockMesh, color, 1.25f * size, ref matrix, environmentData);
+                    BlockRenderer.DrawMeshBlock(primitivesRenderer, m_standaloneBlockMesh, color, 1.25f * size, ref matrix, environmentData);
                 }
                 else {
-                    BlocksManager.DrawMeshBlock(primitivesRenderer, m_standaloneBlockMesh, texture, color, 1.25f * size, ref matrix, environmentData);
+                    BlockRenderer.DrawMeshBlock(primitivesRenderer, m_standaloneBlockMesh, texture, color, 1.25f * size, ref matrix, environmentData);
                 }
             }
         }

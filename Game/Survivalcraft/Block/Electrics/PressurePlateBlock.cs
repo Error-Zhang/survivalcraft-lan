@@ -171,7 +171,7 @@ namespace Game {
             int material = GetMaterial(Terrain.ExtractData(value));
             Texture2D texture = GetDefaultTexture(value);
             if (texture == null) {
-                BlocksManager.DrawMeshBlock(
+                BlockRenderer.DrawMeshBlock(
                     primitivesRenderer,
                     m_standaloneBlockMeshesByMaterial[material],
                     color,
@@ -181,7 +181,7 @@ namespace Game {
                 );
             }
             else {
-                BlocksManager.DrawMeshBlock(
+                BlockRenderer.DrawMeshBlock(
                     primitivesRenderer,
                     m_standaloneBlockMeshesByMaterial[material],
                     texture,

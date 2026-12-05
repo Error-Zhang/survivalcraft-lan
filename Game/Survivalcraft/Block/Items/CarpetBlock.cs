@@ -42,7 +42,7 @@ namespace Game {
             color *= SubsystemPalette.GetFabricColor(environmentData, GetColor(data));
             Texture2D texture = GetDefaultTexture(value);
             if (texture == null) {
-                BlocksManager.DrawCubeBlock(
+                BlockRenderer.DrawCubeBlock(
                     primitivesRenderer,
                     value,
                     new Vector3(size, 0.0625f * size, size),
@@ -53,7 +53,7 @@ namespace Game {
                 );
             }
             else {
-                BlocksManager.DrawCubeBlock(
+                BlockRenderer.DrawCubeBlock(
                     primitivesRenderer,
                     value,
                     new Vector3(size, 0.0625f * size, size),
@@ -134,7 +134,7 @@ namespace Game {
                             ResultValue = Terrain.MakeBlockValue(BuiltInBlocks.Carpet, 0, num5),
                             RemainsCount = 1,
                             RemainsValue =
-                                BlocksManager.DamageItem(Terrain.MakeBlockValue(BuiltInBlocks.PaintBucket, 0, color), damage + MathUtils.Max(block.Properties.Tool.Durability / 4, 1)),
+                                BlockDurability.DamageItem(Terrain.MakeBlockValue(BuiltInBlocks.PaintBucket, 0, color), damage + MathUtils.Max(block.Properties.Tool.Durability / 4, 1)),
                             RequiredHeatLevel = 1f,
                             Description = $"Dye carpet {SubsystemPalette.GetName(subsystemTerrain, color, null)}",
                             Ingredients = (string[])ingredients.Clone()
@@ -151,7 +151,7 @@ namespace Game {
                             ResultCount = 1,
                             ResultValue = Terrain.MakeBlockValue(BuiltInBlocks.Carpet, 0, 0),
                             RemainsCount = 1,
-                            RemainsValue = BlocksManager.DamageItem(
+                            RemainsValue = BlockDurability.DamageItem(
                                 Terrain.MakeBlockValue(BuiltInBlocks.PaintStripperBucket, 0, 0),
                                 damage2 + MathUtils.Max(block2.Properties.Tool.Durability / 4, 1)
                             ),

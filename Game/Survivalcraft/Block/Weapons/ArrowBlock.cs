@@ -188,9 +188,9 @@ namespace Game {
                 && arrowType < m_standaloneBlockMeshes.Count) {
                 Texture2D texture = GetDefaultTexture(value);
                 if (texture == null) {
-                    BlocksManager.DrawMeshBlock(primitivesRenderer, m_standaloneBlockMeshes[arrowType], color, 2f * size, ref matrix, environmentData);
+                    BlockRenderer.DrawMeshBlock(primitivesRenderer, m_standaloneBlockMeshes[arrowType], color, 2f * size, ref matrix, environmentData);
                 } else {
-                    BlocksManager.DrawMeshBlock(primitivesRenderer, m_standaloneBlockMeshes[arrowType], texture, color, 2f * size, ref matrix, environmentData);
+                    BlockRenderer.DrawMeshBlock(primitivesRenderer, m_standaloneBlockMeshes[arrowType], texture, color, 2f * size, ref matrix, environmentData);
                 }
             }
         }

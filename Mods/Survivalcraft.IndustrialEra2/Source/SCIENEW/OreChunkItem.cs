@@ -46,7 +46,7 @@ public class OreChunkItem : MeshItem, IMaterialBlock
 
 	public override void DrawBlock(PrimitivesRenderer3D primitivesRenderer, int value, Color color, float size, ref Matrix matrix, DrawBlockEnvironmentData environmentData)
 	{
-		BlocksManager.DrawMeshBlock(primitivesRenderer, m_standaloneBlockMesh, IndustrialModLoader.IETexture, Color * color, 2f * size, ref matrix, environmentData);
+		BlockRenderer.DrawMeshBlock(primitivesRenderer, m_standaloneBlockMesh, IndustrialModLoader.IETexture, Color * color, 2f * size, ref matrix, environmentData);
 	}
 
 	public override string GetCraftingId()

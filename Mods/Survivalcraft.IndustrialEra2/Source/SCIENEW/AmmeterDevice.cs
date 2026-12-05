@@ -81,8 +81,8 @@ public class AmmeterDevice : DefaultDevice, IRotatableDevice, IVoltWireDevice, I
 
 	public override void DrawBlock(PrimitivesRenderer3D primitivesRenderer, int value, Color color, float size, ref Matrix matrix, DrawBlockEnvironmentData environmentData)
 	{
-		BlocksManager.DrawMeshBlock(primitivesRenderer, m_shellStandaloneBlockMesh, IndustrialModLoader.IETexture, color, size, ref matrix, environmentData);
-		BlocksManager.DrawMeshBlock(primitivesRenderer, m_pointerStandaloneBlockMesh, IndustrialModLoader.IETexture, color, size, ref matrix, environmentData);
+		BlockRenderer.DrawMeshBlock(primitivesRenderer, m_shellStandaloneBlockMesh, IndustrialModLoader.IETexture, color, size, ref matrix, environmentData);
+		BlockRenderer.DrawMeshBlock(primitivesRenderer, m_pointerStandaloneBlockMesh, IndustrialModLoader.IETexture, color, size, ref matrix, environmentData);
 	}
 
 	public override BlockPlacementData GetPlacementValue(SubsystemTerrain subsystemTerrain, ComponentMiner componentMiner, int value, TerrainRaycastResult raycastResult)

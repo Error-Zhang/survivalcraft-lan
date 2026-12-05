@@ -171,9 +171,9 @@ namespace Game {
             EggType eggType = GetEggType(data);
             Texture2D texture = GetDefaultTexture(value);
             if (texture == null) {
-                BlocksManager.DrawMeshBlock(primitivesRenderer, eggType.BlockMesh, color, eggType.Scale * size, ref matrix, environmentData);
+                BlockRenderer.DrawMeshBlock(primitivesRenderer, eggType.BlockMesh, color, eggType.Scale * size, ref matrix, environmentData);
             } else {
-                BlocksManager.DrawMeshBlock(primitivesRenderer, eggType.BlockMesh, texture, color, eggType.Scale * size, ref matrix, environmentData);
+                BlockRenderer.DrawMeshBlock(primitivesRenderer, eggType.BlockMesh, texture, color, eggType.Scale * size, ref matrix, environmentData);
             }
         }
 

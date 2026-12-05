@@ -60,7 +60,7 @@ namespace Game {
             DrawBlockEnvironmentData environmentData) {
             if (GetIsWild(Terrain.ExtractData(value))) {
                 color *= BlockColorsMap.Grass.Lookup(environmentData.Temperature, environmentData.Humidity);
-                BlocksManager.DrawFlatOrImageExtrusionBlock(
+                BlockRenderer.DrawFlatOrImageExtrusionBlock(
                     primitivesRenderer,
                     value,
                     size,
@@ -72,7 +72,7 @@ namespace Game {
                 );
             }
             else {
-                BlocksManager.DrawFlatOrImageExtrusionBlock(
+                BlockRenderer.DrawFlatOrImageExtrusionBlock(
                     primitivesRenderer,
                     value,
                     size,

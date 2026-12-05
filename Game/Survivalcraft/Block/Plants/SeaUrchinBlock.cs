@@ -109,7 +109,7 @@ namespace Game {
             DrawBlockEnvironmentData environmentData) {
             Texture2D texture = GetDefaultTexture(value);
             if (texture == null) {
-                BlocksManager.DrawMeshBlock(
+                BlockRenderer.DrawMeshBlock(
                     primitivesRenderer,
                     m_standaloneBlockMesh,
                     color * new Color(40, 40, 40),
@@ -119,7 +119,7 @@ namespace Game {
                 );
             }
             else {
-                BlocksManager.DrawMeshBlock(
+                BlockRenderer.DrawMeshBlock(
                     primitivesRenderer,
                     m_standaloneBlockMesh,
                     texture,

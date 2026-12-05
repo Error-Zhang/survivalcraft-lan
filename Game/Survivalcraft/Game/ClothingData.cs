@@ -141,7 +141,7 @@ namespace Game {
                 if (componentClothing.m_subsystemGameInfo.WorldSettings.GameMode != 0) {
                     float x2 = damageToAbsorb / Sturdiness * maxDurability + 0.001f;
                     int damageCount = (int)(MathF.Floor(x2) + (componentClothing.m_random.Bool(MathUtils.Remainder(x2, 1f)) ? 1 : 0));
-                    clothesAfterProtection[sequence] = BlocksManager.DamageItem(value, damageCount, componentClothing.Entity);
+                    clothesAfterProtection[sequence] = BlockDurability.DamageItem(value, damageCount, componentClothing.Entity);
                     if (FromBlockValue(clothesAfterProtection[sequence]) == null) {
                         componentClothing.m_subsystemParticles.AddParticleSystem(
                             new BlockDebrisParticleSystem(
@@ -185,7 +185,7 @@ namespace Game {
                     double num3 = Math.Floor(componentClothing.m_lastTotalElapsedGameTime.Value / num2);
                     if (Math.Floor(componentClothing.m_subsystemGameInfo.TotalElapsedGameTime / num2) > num3
                         && componentClothing.m_random.Float(0f, 1f) < 0.75f) {
-                        componentClothing.m_clothesList[indexInClothesList] = BlocksManager.DamageItem(
+                        componentClothing.m_clothesList[indexInClothesList] = BlockDurability.DamageItem(
                             componentClothing.m_clothesList[indexInClothesList],
                             1,
                             componentClothing.Entity

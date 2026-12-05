@@ -40,9 +40,9 @@ public class MiningDrillDItem : ElectricToolDItem
 
 	public override void DrawBlock(PrimitivesRenderer3D primitivesRenderer, int value, Color color, float size, ref Matrix matrix, DrawBlockEnvironmentData environmentData)
 	{
-		BlocksManager.DrawMeshBlock(primitivesRenderer, m_standaloneBlockMesh, Texture, Color * color, size, ref matrix, environmentData);
+		BlockRenderer.DrawMeshBlock(primitivesRenderer, m_standaloneBlockMesh, Texture, Color * color, size, ref matrix, environmentData);
 		Matrix matrix2 = Matrix.CreateRotationZ((DamageableItemManager.GetDamage(value) < DamageableItemManager.GetItem(value).GetDurability(value)) ? ((float)(Time.RealTime * 16.0 % (Math.PI * 2.0))) : 0f) * matrix;
-		BlocksManager.DrawMeshBlock(primitivesRenderer, m_headBlockMesh, Texture, Color * color, size, ref matrix2, environmentData);
+		BlockRenderer.DrawMeshBlock(primitivesRenderer, m_headBlockMesh, Texture, Color * color, size, ref matrix2, environmentData);
 	}
 
 	public override void GenerateTerrainVertices(BlockGeometryGenerator generator, TerrainGeometry geometry, int value, int x, int y, int z)

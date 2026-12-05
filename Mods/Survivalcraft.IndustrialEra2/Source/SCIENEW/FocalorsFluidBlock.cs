@@ -103,7 +103,7 @@ public abstract class FocalorsFluidBlock : CubeBlock
 
 	public void DrawFocalorsFluidBlock(PrimitivesRenderer3D primitivesRenderer, int value, Color color, float size, ref Matrix matrix, DrawBlockEnvironmentData environmentData)
 	{
-		BlocksManager.DrawCubeBlock(primitivesRenderer, value, new Vector3(size, size * (1f - GetLevel(Terrain.ExtractData(value))), size), ref matrix, color, color, environmentData);
+		BlockRenderer.DrawCubeBlock(primitivesRenderer, value, new Vector3(size, size * (1f - GetLevel(Terrain.ExtractData(value))), size), ref matrix, color, color, environmentData);
 	}
 
 	public float CalculateNeighborHeight(int value)

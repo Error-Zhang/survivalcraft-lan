@@ -164,6 +164,8 @@ sequenceDiagram
 
 本体和模组的方块定义共用注册表。方块配置、行为、能力接口与版本迁移的约定见 [方块开发规范](BlockDevelopment.md)。
 
+玩家交互由 `InteractionRaycaster` 查询目标，`PlayerBlockInteraction` 按优先级分派动作。矿工组件执行动作，`PendingMinerActions` 保存需要等待动画或外部回调的目标。进食和铁锤蓄力通过玩家模板挂载独立组件。
+
 **加载流程**：
 1. `Project` 根据存档中的 `Project.xml` 和 `DatabaseManager.GameDatabase` 进行实例化
 2. 反射创建相应 `Subsystem` 列表和 `Entity` 列表

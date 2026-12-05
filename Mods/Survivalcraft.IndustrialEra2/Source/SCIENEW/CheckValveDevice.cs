@@ -42,7 +42,7 @@ public class CheckValveDevice : SixDirectionModelDevice, IEntityDevice<Component
 
 	public override void DrawBlock(PrimitivesRenderer3D primitivesRenderer, int value, Color color, float size, ref Matrix matrix, DrawBlockEnvironmentData environmentData)
 	{
-		BlocksManager.DrawMeshBlock(primitivesRenderer, m_displayBlockMesh, IndustrialModLoader.IETexture, color, size, ref matrix, environmentData);
+		BlockRenderer.DrawMeshBlock(primitivesRenderer, m_displayBlockMesh, IndustrialModLoader.IETexture, color, size, ref matrix, environmentData);
 	}
 
 	public FluidTransferrer? CreateFluidTransferrer(SubsystemFluidTransfer subsystemFluidTransfer, SubsystemTerrain subsystemTerrain, int value, Point3 point)

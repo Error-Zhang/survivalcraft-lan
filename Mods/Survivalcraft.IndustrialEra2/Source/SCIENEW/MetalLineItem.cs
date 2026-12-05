@@ -36,7 +36,7 @@ public class MetalLineItem : FlatItem, IMaterialBlock, IProceduralRecipeProvider
 
 	public override void DrawBlock(PrimitivesRenderer3D primitivesRenderer, int value, Color color, float size, ref Matrix matrix, DrawBlockEnvironmentData environmentData)
 	{
-		BlocksManager.DrawFlatBlock(primitivesRenderer, value, size, ref matrix, IndustrialModLoader.IETexture, Color, isEmissive: false, environmentData);
+		BlockRenderer.DrawFlatBlock(primitivesRenderer, value, size, ref matrix, IndustrialModLoader.IETexture, Color, isEmissive: false, environmentData);
 	}
 
 	public IEnumerable<IRecipe> GetProceduralRecipes()

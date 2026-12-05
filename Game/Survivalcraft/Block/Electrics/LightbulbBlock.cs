@@ -227,12 +227,12 @@ namespace Game {
             Color c = color2.HasValue ? SubsystemPalette.GetColor(environmentData, color2) : m_copperColor;
             Texture2D texture = GetDefaultTexture(value);
             if (texture == null) {
-                BlocksManager.DrawMeshBlock(primitivesRenderer, m_standaloneSidesBlockMesh, color * c, 2f * size, ref matrix, environmentData);
-                BlocksManager.DrawMeshBlock(primitivesRenderer, m_standaloneBulbBlockMesh, color, 2f * size, ref matrix, environmentData);
+                BlockRenderer.DrawMeshBlock(primitivesRenderer, m_standaloneSidesBlockMesh, color * c, 2f * size, ref matrix, environmentData);
+                BlockRenderer.DrawMeshBlock(primitivesRenderer, m_standaloneBulbBlockMesh, color, 2f * size, ref matrix, environmentData);
             }
             else {
-                BlocksManager.DrawMeshBlock(primitivesRenderer, m_standaloneSidesBlockMesh, texture, color * c, 2f * size, ref matrix, environmentData);
-                BlocksManager.DrawMeshBlock(primitivesRenderer, m_standaloneBulbBlockMesh, texture, color, 2f * size, ref matrix, environmentData);
+                BlockRenderer.DrawMeshBlock(primitivesRenderer, m_standaloneSidesBlockMesh, texture, color * c, 2f * size, ref matrix, environmentData);
+                BlockRenderer.DrawMeshBlock(primitivesRenderer, m_standaloneBulbBlockMesh, texture, color, 2f * size, ref matrix, environmentData);
             }
         }
 

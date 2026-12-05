@@ -26,7 +26,7 @@ namespace Game {
             DrawBlockEnvironmentData environmentData) {
             int bulletType = (int)GetBulletType(Terrain.ExtractData(value));
             float size2 = bulletType >= 0 && bulletType < m_sizes.Length ? size * m_sizes[bulletType] : size;
-            BlocksManager.DrawFlatOrImageExtrusionBlock(
+            BlockRenderer.DrawFlatOrImageExtrusionBlock(
                 primitivesRenderer,
                 value,
                 size2,

@@ -48,7 +48,7 @@ public class ConcreteWallNBlock : StoneTypeNBlock, IPaintableBlock
 
 	public override void DrawBlock(PrimitivesRenderer3D primitivesRenderer, int value, Color color, float size, ref Matrix matrix, DrawBlockEnvironmentData environmentData)
 	{
-		BlocksManager.DrawCubeBlock(primitivesRenderer, value, new Vector3(size), ref matrix, m_colorIndex.HasValue ? (Color * color * SubsystemPalette.GetColor(environmentData, m_colorIndex)) : (Color * color), m_colorIndex.HasValue ? (Color * color * SubsystemPalette.GetColor(environmentData, m_colorIndex)) : (Color * color), environmentData, GetTexture(value));
+		BlockRenderer.DrawCubeBlock(primitivesRenderer, value, new Vector3(size), ref matrix, m_colorIndex.HasValue ? (Color * color * SubsystemPalette.GetColor(environmentData, m_colorIndex)) : (Color * color), m_colorIndex.HasValue ? (Color * color * SubsystemPalette.GetColor(environmentData, m_colorIndex)) : (Color * color), environmentData, GetTexture(value));
 	}
 
 	public override string GetDisplayName(SubsystemTerrain subsystemTerrain, int value)

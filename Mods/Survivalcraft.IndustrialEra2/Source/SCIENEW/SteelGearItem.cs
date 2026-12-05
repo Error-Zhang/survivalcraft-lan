@@ -67,7 +67,7 @@ public class SteelGearItem : MeshItem, IMaterialBlock
 		{
 			return null;
 		}
-		int remainsValue = BlocksManager.DamageItem(value, 10);
+		int remainsValue = BlockDurability.DamageItem(value, 10);
 		return DynamicRecipeUtils.FromCraftingRecipe(new CraftingRecipe
 		{
 			ResultValue = ItemsBlockManager.GetItemID(this),

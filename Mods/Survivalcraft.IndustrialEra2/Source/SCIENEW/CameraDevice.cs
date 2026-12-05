@@ -44,7 +44,7 @@ public class CameraDevice : SixDirectionModelDevice, IEntityDevice<ComponentCame
 	{
 		base.DrawBlock(primitivesRenderer, value, color, size, ref matrix, environmentData);
 		Matrix matrix2 = Matrix.CreateTranslation(0f, -0.15f, 0f) * matrix;
-		BlocksManager.DrawMeshBlock(primitivesRenderer, m_cameraMesh, IndustrialModLoader.IETexture, color, size, ref matrix2, environmentData);
+		BlockRenderer.DrawMeshBlock(primitivesRenderer, m_cameraMesh, IndustrialModLoader.IETexture, color, size, ref matrix2, environmentData);
 	}
 
 	public override int GetFaceTextureSlot(int face, int value)

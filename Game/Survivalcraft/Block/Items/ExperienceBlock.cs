@@ -22,7 +22,7 @@ namespace Game {
             float size,
             ref Matrix matrix,
             DrawBlockEnvironmentData environmentData) {
-            BlocksManager.DrawFlatBlock(
+            BlockRenderer.DrawFlatBlock(
                 primitivesRenderer,
                 value,
                 size * 0.18f,

@@ -85,7 +85,7 @@ public class RadarDevice : DefaultDevice, IEntityDevice<ComponentRadar>, IVoltDe
 
 	public override void DrawBlock(PrimitivesRenderer3D primitivesRenderer, int value, Color color, float size, ref Matrix matrix, DrawBlockEnvironmentData environmentData)
 	{
-		BlocksManager.DrawMeshBlock(primitivesRenderer, m_displayMesh, m_texture, color, size, ref matrix, environmentData);
+		BlockRenderer.DrawMeshBlock(primitivesRenderer, m_displayMesh, m_texture, color, size, ref matrix, environmentData);
 	}
 
 	public HashSet<int> GetFaceMask(int value)

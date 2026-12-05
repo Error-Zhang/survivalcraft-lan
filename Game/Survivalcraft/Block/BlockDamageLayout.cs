@@ -16,18 +16,4 @@ namespace Game {
             }
         }
     }
-
-    internal static class BlockDurability {
-        public static int ApplyDamage(Block block, int value, int damageCount) {
-            int durability = block.GetDurability(value);
-            if (durability < 0) {
-                return value;
-            }
-            int damage = block.GetDamage(value) + damageCount;
-            return damage <= durability ? block.SetDamage(value, damage) : block.GetDamageDestructionValue(value);
-        }
-
-        public static float GetHealth(int durability, int damage) =>
-            durability > 0 ? (durability - damage) / (float)durability : -1f;
-    }
 }

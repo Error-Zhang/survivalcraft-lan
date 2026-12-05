@@ -40,7 +40,7 @@ public class LensDevice : SixDirectionModelDevice, IEntityDevice<ComponentLens>
 	{
 		base.DrawBlock(primitivesRenderer, value, color, size, ref matrix, environmentData);
 		Matrix matrix2 = ((environmentData.DrawBlockMode == DrawBlockMode.UI) ? (Matrix.CreateTranslation(0f, -0.5f, 0f) * matrix) : (Matrix.CreateTranslation(0f, -0.15f, 0f) * matrix));
-		BlocksManager.DrawMeshBlock(primitivesRenderer, m_lensMesh, IndustrialModLoader.IETexture, color, size, ref matrix2, environmentData);
+		BlockRenderer.DrawMeshBlock(primitivesRenderer, m_lensMesh, IndustrialModLoader.IETexture, color, size, ref matrix2, environmentData);
 	}
 
 	public override int GetDisplayOrder(int value)

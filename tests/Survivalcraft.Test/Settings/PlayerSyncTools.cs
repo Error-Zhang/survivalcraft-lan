@@ -11,11 +11,6 @@ public static class PlayerSyncTools {
     public const float LookAnglesEpsilonSquared = 0.0004f;
     public const float LevelEpsilon = 0.0001f;
     public const float HealthEpsilon = 0.001f;
-    public const int BoatBlockIndex = 178;
-    public const int WoodenDoorBlockIndex = 56;
-    public const int PlanksBlockIndex = 21;
-    public const int CoalChunkBlockIndex = 31;
-    public const int SnowballBlockIndex = 105;
 
     public static async Task ConnectObserverAsync(GameContext observer, int serverPort) {
         if (!observer.IsStarted) {

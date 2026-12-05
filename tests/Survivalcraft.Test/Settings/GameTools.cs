@@ -6,6 +6,9 @@ using Xunit;
 namespace Survivalcraft.Test; 
 
 public static class GameTools {
+    public static async Task<int> FindBlockIndexAsync(GameContext context, string resourceId) =>
+        Assert.IsType<int>(await context.PushCommandAsync($"FUNC return Game.BlocksManager.GetBlockIndexById(\"{resourceId}\", true);"));
+
     public static Task DisablePlayWithFriendsPrompt(GameContext context) =>
         context.PushCommandAsync("EXEC SettingsManager.ShowPlayWithFriendsDialog = false; SettingsManager.PlayWithFriendsEnabled = false; SettingsManager.SaveSettings();");
 

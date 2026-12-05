@@ -467,7 +467,7 @@ namespace Game {
 
         public virtual void TurnIntoPickable(Vector3? pickableStuckMatrix) {
             Block block = BlocksManager.Blocks[Terrain.ExtractContents(Value)];
-            int damagedBlockValue = BlocksManager.DamageItem(Value, DamageToPickable, OwnerEntity);
+            int damagedBlockValue = BlockDurability.DamageItem(Value, DamageToPickable, OwnerEntity);
             if (TurnIntoPickableBlockValue.HasValue) {
                 damagedBlockValue = TurnIntoPickableBlockValue.Value;
             }

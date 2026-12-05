@@ -15,6 +15,26 @@ public class BlockRulesTest {
             .Invoke(null, [new GameDatabase(YamlGameDatabaseTest.BuildBuiltInDatabase())])!);
 
     [Fact]
+    public void DeferredInteractionKeepsOnlyTheCurrentTarget() {
+        ComponentMiner miner = new();
+        miner.SetRequiresPending(ComponentMiner.PendingAction.Interact);
+        TerrainRaycastResult terrain = new() { Value = Terrain.MakeBlockValue(42) };
+        MovingBlocksRaycastResult moving = new() { MovingBlock = new MovingBlock { Value = Terrain.MakeBlockValue(43) } };
+
+        Assert.False(miner.Interact(terrain));
+        Assert.False(miner.Interact(moving));
+        Assert.Equal(terrain.Value, miner.InteractPendingValue);
+
+        miner.ClearIsPending(ComponentMiner.PendingAction.Interact);
+        Assert.False(miner.Interact(moving));
+        Assert.Equal(moving.MovingBlock.Value, miner.InteractPendingValue);
+
+        miner.ClearAllIsPending();
+        Assert.False(miner.Interact(terrain));
+        Assert.Equal(terrain.Value, miner.InteractPendingValue);
+    }
+
+    [Fact]
     public void FoodUsesYamlDefaultsAndAppliesPumpkinState() {
         const string food = "Food: {FoodType: Fruit, DefaultNutritionalValue: 0.25, DefaultRotPeriod: 12}";
         Block cube = new CubeBlock();

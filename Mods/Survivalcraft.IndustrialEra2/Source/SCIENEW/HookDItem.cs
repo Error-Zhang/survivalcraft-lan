@@ -27,7 +27,7 @@ public class HookDItem : ElectricToolDItem
 
 	public override void DrawBlock(PrimitivesRenderer3D primitivesRenderer, int value, Color color, float size, ref Matrix matrix, DrawBlockEnvironmentData environmentData)
 	{
-		BlocksManager.DrawMeshBlock(primitivesRenderer, m_standaloneBlockMesh, Texture, Color * color, size, ref matrix, environmentData);
+		BlockRenderer.DrawMeshBlock(primitivesRenderer, m_standaloneBlockMesh, Texture, Color * color, size, ref matrix, environmentData);
 		DrawBlockMode drawBlockMode = environmentData.DrawBlockMode;
 		if ((drawBlockMode == DrawBlockMode.World || drawBlockMode == DrawBlockMode.UI) ? true : false)
 		{
@@ -37,7 +37,7 @@ public class HookDItem : ElectricToolDItem
 
 	public void DrawHook(PrimitivesRenderer3D primitivesRenderer, Color color, float size, ref Matrix matrix, DrawBlockEnvironmentData environmentData)
 	{
-		BlocksManager.DrawMeshBlock(primitivesRenderer, m_headBlockMesh, Texture, Color * color, size, ref matrix, environmentData);
+		BlockRenderer.DrawMeshBlock(primitivesRenderer, m_headBlockMesh, Texture, Color * color, size, ref matrix, environmentData);
 	}
 
 	public override void GenerateTerrainVertices(BlockGeometryGenerator generator, TerrainGeometry geometry, int value, int x, int y, int z)

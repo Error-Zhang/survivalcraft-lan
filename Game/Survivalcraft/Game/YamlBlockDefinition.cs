@@ -83,74 +83,7 @@ namespace Game {
             Dictionary<string, YamlNode> parameters = Get(properties, "Parameters") is YamlNode options
                 ? Mapping(options).Children.ToDictionary(pair => Scalar(pair.Key), pair => pair.Value, StringComparer.Ordinal)
                 : new(StringComparer.Ordinal);
-            Block block = kind switch {
-                "Cube" => new CubeBlock { Painting = ReadCubePaint() },
-                "PaintedCube" => new PaintedCubeBlock(-1, Optional("PaintStateVersion", 1)),
-                "Flat" => new FlatBlock(),
-                "Cross" => new CrossBlock(),
-                "Flower" => new FlowerBlock(),
-                "Wood" => new WoodBlock(),
-                "Stairs" => new StairsBlock(),
-                "Slab" => new SlabBlock(-1, -1),
-                "WireThrough" => new WireThroughBlock(),
-                "Tool" => new ToolBlock(Required<string>("Model")),
-                "Spear" => new SpearBlock(),
-                "Furnace" => new FurnaceBlock(),
-                "Chunk" => new ChunkBlock(
-                    Matrix.CreateScale(Optional("Scale", 1f)) * Matrix.CreateRotationX(Optional("RotationX", 0f))
-                        * Matrix.CreateRotationZ(Optional("RotationZ", 0f)),
-                    Matrix.CreateScale(Optional("TextureScale", 1f)), Optional("Tint", Color.White), Optional("Smooth", false)),
-                "Ingot" => new IngotBlock(Required<string>("Mesh")),
-                "Food" => new FoodBlock(Required<string>("Model"), Matrix.Identity, Optional("Tint", Color.White), 0),
-                "Door" => new DoorBlock(Required<string>("Model"), Required<float>("PivotDistance")),
-                "Trapdoor" => new TrapdoorBlock(Required<string>("Model")),
-                "Ladder" => new LadderBlock(Required<string>("Model"), Required<float>("Offset")),
-                "PostedSign" => new PostedSignBlock(Required<string>("Model"), -1, -1),
-                "AttachedSign" => new AttachedSignBlock(Required<string>("Model"), -1, -1),
-                "Fence" => new FenceBlock(Required<string>("Model"), Optional("DoubleSided", false), Optional("AlphaTest", false),
-                    -1, Optional("PostTint", Color.White), Optional("UnpaintedTint", Color.White)),
-                "FenceGate" => new FenceGateBlock(Required<string>("Model"), Required<float>("PivotDistance"),
-                    Optional("DoubleSided", false), Optional("AlphaTest", false), -1,
-                    Optional("PostTint", Color.White), Optional("UnpaintedTint", Color.White)),
-                "Keg" => new GunpowderKegBlock(Required<string>("Model"), Optional("Incendiary", false)),
-                _ => throw new InvalidDataException($"{Location}: unknown block kind '{kind}'.")
-            };
-            if (block is SlabBlock slab) {
-                string target = Required<string>("FullBlock");
-                resolveReferences = indexOf => slab.m_fullBlockIndex = ResolveBlock(target, indexOf);
-            }
-            else if (block is FoodBlock food) {
-                string target = Required<string>("SpoilsInto");
-                int data = Optional("SpoilsIntoData", 0);
-                if (data < 0 || Terrain.ExtractData(Terrain.MakeBlockValue(BuiltInBlocks.Air, 0, data)) != data) {
-                    throw new InvalidDataException($"{Location}: SpoilsIntoData is outside the terrain format.");
-                }
-                resolveReferences = indexOf => food.m_rottenValue = Terrain.MakeBlockValue(ResolveBlock(target, indexOf), 0, data);
-            }
-            else if (block is PostedSignBlock posted) {
-                string target = Required<string>("AttachedSign");
-                resolveReferences = indexOf => posted.m_attachedSignBlockIndex = ResolveBlock(target, indexOf);
-            }
-            else if (block is AttachedSignBlock attached) {
-                string target = Required<string>("PostedSign");
-                resolveReferences = indexOf => attached.m_postedSignBlockIndex = ResolveBlock(target, indexOf);
-            }
-            if (parameters.Count > 0) {
-                throw new InvalidDataException($"{Location}: unknown parameters for {kind}: {string.Join(", ", parameters.Keys)}.");
-            }
-            return block;
-
-            CubePaint ReadCubePaint() => parameters.ContainsKey("PaintStateVersion")
-                ? new CubePaint(Required<int>("PaintStateVersion"))
-                : null;
-
-            T Required<T>(string name) => parameters.Remove(name, out YamlNode value)
-                ? (T)ConvertValue(value, typeof(T), $"Parameters.{name}")
-                : throw new InvalidDataException($"{Location}: {kind} requires Parameters.{name}.");
-
-            T Optional<T>(string name, T fallback) => parameters.Remove(name, out YamlNode value)
-                ? (T)ConvertValue(value, typeof(T), $"Parameters.{name}")
-                : fallback;
+            return BlockKindFactory.Create(kind, id, Location, parameters, ConvertValue, out resolveReferences);
         }
 
         public void Apply(Block block, IReadOnlyList<string> categories, YamlCraftingRecipes recipes, YamlBlockDrops drops,
@@ -252,11 +185,6 @@ namespace Game {
             return sequence.Children.Select(node => node is YamlScalarNode { Value: string value } && value.Length > 0 && seen.Add(value)
                 ? value
                 : throw new InvalidDataException($"{source}:{node.Start.Line}: expected a unique category name.")).ToArray();
-        }
-
-        int ResolveBlock(string target, Func<string, int> indexOf) {
-            int index = indexOf(target == "self" ? id : target);
-            return index >= 0 ? index : throw new InvalidDataException($"{Location}: unknown block ID '{target}'.");
         }
 
         static YamlNode Get(YamlMappingNode mapping, string key) => mapping.Children.TryGetValue(new YamlScalarNode(key), out YamlNode value) ? value : null;

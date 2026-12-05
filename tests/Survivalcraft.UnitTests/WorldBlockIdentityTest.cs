@@ -137,6 +137,34 @@ public class WorldBlockIdentityTest : IDisposable {
     }
 
     [Fact]
+    public void SuccessfulReloadPublishesIndependentRegistryTables() {
+        Install(typeof(OriginalBlock), typeof(OtherBlock));
+        LoadWorld(new ValuesDictionary { { "BlockIds", new ValuesDictionary { { "341", "example_block" } } } });
+
+        Block[] previousBlocks = BlocksManager.Blocks;
+        FluidBlock[] previousFluidBlocks = BlocksManager.FluidBlocks;
+        Dictionary<string, int> previousNames = BlocksManager.BlockNameToIndex;
+        Dictionary<Type, int> previousTypes = BlocksManager.BlockTypeToIndex;
+        Dictionary<Type, int> previousOriginalIndices = BlocksManager.BlockTypeToOriginalIndex;
+        List<string> previousCategories = BlocksManager.m_categories;
+        Block previousExample = previousBlocks[341];
+
+        Install(typeof(RenamedBlock), null);
+        LoadWorld(new ValuesDictionary { { "BlockIds", new ValuesDictionary { { "341", "example_block" } } } });
+
+        Assert.NotSame(previousBlocks, BlocksManager.Blocks);
+        Assert.NotSame(previousFluidBlocks, BlocksManager.FluidBlocks);
+        Assert.NotSame(previousNames, BlocksManager.BlockNameToIndex);
+        Assert.NotSame(previousTypes, BlocksManager.BlockTypeToIndex);
+        Assert.NotSame(previousOriginalIndices, BlocksManager.BlockTypeToOriginalIndex);
+        Assert.NotSame(previousCategories, BlocksManager.m_categories);
+        Assert.Same(previousExample, previousBlocks[341]);
+        Assert.IsType<RenamedBlock>(BlocksManager.Blocks[341]);
+        Assert.Contains(typeof(OriginalBlock), previousOriginalIndices.Keys);
+        Assert.DoesNotContain(typeof(RenamedBlock), previousTypes.Keys);
+    }
+
+    [Fact]
     public void ClientChecksHostBlockIdsBeforeInterpretingTerrainPackets() {
         Install(typeof(OriginalBlock), typeof(OtherBlock));
         var world = LoadWorld(new ValuesDictionary { { "BlockIds", new ValuesDictionary { { "341", "example_block" } } } });

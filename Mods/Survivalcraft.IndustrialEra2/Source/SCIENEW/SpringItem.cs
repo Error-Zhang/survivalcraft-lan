@@ -14,7 +14,7 @@ public class SpringItem : MeshItem
 
 	public override void DrawBlock(PrimitivesRenderer3D primitivesRenderer, int value, Color color, float size, ref Matrix matrix, DrawBlockEnvironmentData environmentData)
 	{
-		BlocksManager.DrawMeshBlock(primitivesRenderer, m_standaloneBlockMesh, IndustrialModLoader.BaseTexture, color, size, ref matrix, environmentData);
+		BlockRenderer.DrawMeshBlock(primitivesRenderer, m_standaloneBlockMesh, IndustrialModLoader.BaseTexture, color, size, ref matrix, environmentData);
 	}
 
 	public override Vector3 GetIconBlockOffset(int value, DrawBlockEnvironmentData environmentData)

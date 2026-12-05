@@ -7,7 +7,7 @@ using RecipaediaEX;
 
 namespace SCIENEW;
 
-public class BaseDeviceBlock : Block, IElectricElementBlock, ICrafter, IBlockFood, ICustomBlockConsumption
+public class BaseDeviceBlock : Block, IElectricElementBlock, ICrafter, IBlockFood, ICustomBlockConsumption, IClothingBlock
 {
 	public static int Index = 503;
 
@@ -375,7 +375,7 @@ public class BaseDeviceBlock : Block, IElectricElementBlock, ICrafter, IBlockFoo
 		return DevicesBlockManager.GetDevice(value).Eat(vitalStats, value);
 	}
 
-	public override bool CanWear(int value)
+	public bool CanWear(int value)
 	{
 		return DevicesBlockManager.GetDevice(value).CanWear(value);
 	}
@@ -395,9 +395,9 @@ public class BaseDeviceBlock : Block, IElectricElementBlock, ICrafter, IBlockFoo
 		return DevicesBlockManager.GetDevice(value).ShouldAvoid(value);
 	}
 
-	public override ClothingData GetClothingData(int value)
+	public ClothingData GetClothingData(int value)
 	{
-		return DevicesBlockManager.GetDevice(value).GetClothingData(value);
+		return CanWear(value) ? DevicesBlockManager.GetDevice(value).GetClothingData(value) : null;
 	}
 
 	public override bool IsHeatBlocker(int value)

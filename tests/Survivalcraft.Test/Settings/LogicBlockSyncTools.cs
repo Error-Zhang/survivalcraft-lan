@@ -60,9 +60,6 @@ public static class LogicBlockSyncTools {
         return result.Matched;
     }
 
-    public static async Task<int> FindBlockIndexAsync(GameContext context, string resourceId) =>
-        Assert.IsType<int>(await context.PushCommandAsync($"FUNC return Game.BlocksManager.GetBlockIndexById(\"{resourceId}\", true);"));
-
     public static async Task<LogicBlockState> CreateBlockAsync(GameContext context, int index, int data, float offsetX, float offsetZ) {
         string script = GameTools.ReadScript("LogicBlockSync/CreateLogicBlockCode.cs")
             .Replace("__OFFSET_X__", offsetX.ToString(CultureInfo.InvariantCulture))

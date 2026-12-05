@@ -24,7 +24,7 @@ public class DynamicPonderBlockSet : IPonderBlockSet<DynamicPonderBlock>, IPonde
 
 	public DynamicPonderBlockSet(Project project, Ponder ponder)
 	{
-		m_drawBlockEnvironmentData = BlocksManager.m_defaultEnvironmentData;
+		m_drawBlockEnvironmentData = BlockRenderer.m_defaultEnvironmentData;
 		m_drawBlockEnvironmentData.DrawBlockMode = DrawBlockMode.ThirdPerson;
 	}
 
@@ -47,7 +47,7 @@ public class DynamicPonderBlockSet : IPonderBlockSet<DynamicPonderBlock>, IPonde
 		foreach (KeyValuePair<DynamicPonderBlock, Block> item in m_map)
 		{
 			Matrix matrix = item.Key.Matrix;
-			item.Value.DrawBlock(m_primitivesRenderer3D, item.Key.Value, item.Key.Color, 1f, ref matrix, BlocksManager.m_defaultEnvironmentData);
+			item.Value.DrawBlock(m_primitivesRenderer3D, item.Key.Value, item.Key.Color, 1f, ref matrix, BlockRenderer.m_defaultEnvironmentData);
 		}
 		m_primitivesRenderer3D.Flush(camera.ViewProjectionMatrix);
 	}

@@ -32,6 +32,6 @@ public class PetroleumBlock : FluidBlock
 
 	public override void DrawBlock(PrimitivesRenderer3D primitivesRenderer, int value, Color color, float size, ref Matrix matrix, DrawBlockEnvironmentData environmentData)
 	{
-		BlocksManager.DrawCubeBlock(primitivesRenderer, value, new Vector3(size), ref matrix, color * Color.DarkGray, color * Color.DarkGray, environmentData);
+		BlockRenderer.DrawCubeBlock(primitivesRenderer, value, new Vector3(size), ref matrix, color * Color.DarkGray, color * Color.DarkGray, environmentData);
 	}
 }

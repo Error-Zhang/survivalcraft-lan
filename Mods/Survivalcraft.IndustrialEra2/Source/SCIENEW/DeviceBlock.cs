@@ -18,7 +18,7 @@ public abstract class DeviceBlock : IIEBlock, IDynamicRecipeProvider, IElectricD
 
 	public virtual void DrawBlock(PrimitivesRenderer3D primitivesRenderer, int value, Color color, float size, ref Matrix matrix, DrawBlockEnvironmentData environmentData)
 	{
-		BlocksManager.DrawCubeBlock(primitivesRenderer, value, new Vector3(size), ref matrix, GetColor(value) * color, GetColor(value) * color, environmentData, GetTexture(value));
+		BlockRenderer.DrawCubeBlock(primitivesRenderer, value, new Vector3(size), ref matrix, GetColor(value) * color, GetColor(value) * color, environmentData, GetTexture(value));
 	}
 
 	public virtual string GetDisplayName(SubsystemTerrain subsystemTerrain, int value)
