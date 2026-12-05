@@ -3,106 +3,43 @@ brick:
 
   Catalog:
     Order: 98
-    DefaultDisplayName: ''
-    DefaultCreativeData: 0
 
   Appearance:
     Texture: brick_tile
-    IsTransparent: false
-    GenerateFacesForSameNeighbors: false
-    DestructionDebrisScale: 1
-    DefaultIconBlockOffset: [0, 0, 0]
-    DefaultIconViewOffset: [1, 1, 1]
-    DefaultIconViewScale: 1
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
     FirstPersonRotation: [0, 40, 0]
     InHandScale: 0.3
     InHandOffset: [-0.02, 0, 0]
     InHandRotation: [0, 90, 90]
-    DefaultSoundMaterialName: ''
 
   Interaction:
     Behaviors: [ThrowableBlockBehavior]
     IsPlaceable: false
-    IsPlacementTransparent: false
-    DefaultIsInteractive: false
-    IsEditable: false
-    IsGatherable: false
-    SleepSuitability: 0
 
   Physics:
-    IsCollidable: true
-    HasCollisionBehavior: false
-    KillsWhenStuck: false
-    IsFluidBlocker: true
-    FrictionFactor: 1
     Density: 3
-    NoAutoJump: false
-    NoSmoothRise: false
 
   Lighting:
     DefaultShadowStrength: 15
-    LightAttenuation: 0
-    DefaultEmittedLightAmount: 0
-    ObjectShadowStrength: 0
-
-  Mining:
-    IsDiggingTransparent: false
-    DigMethod: ''
-    DigResilience: ''
-    RequiredToolLevel: 0
 
   Item:
     CraftingId: brick
-    MaxStacking: 40
-    IsNonDuplicable: false
 
   Tool:
-    ShovelPower: 1
-    QuarryPower: 1
-    HackPower: 1
     ToolLevel: 1
-    PlayerLevelRequired: ''
-    Durability: -1
 
   Combat:
     DefaultMeleePower: 2
-    DefaultMeleeHitProbability: ''
     DefaultProjectilePower: 2
-    ProjectileResilience: 1
     IsAimable: true
-    IsStickable: false
-    AlignToVelocity: false
     ProjectileSpeed: 10
-    ProjectileDamping: 0.8
     ProjectileTipOffset: 0.1
-    DisintegratesOnHit: false
-    ProjectileStickProbability: 0
-
-  Fire:
-    FuelHeatLevel: 0
-    FuelFireDuration: 0
-    DefaultHeat: ''
-    FireDuration: 0
-
-  Explosion:
-    ExplosionResilience: ''
-    DefaultExplosionPressure: ''
-    DefaultExplosionIncendiary: ''
-    ExplosionKeepsPickables: ''
-
-  Food:
-    DefaultNutritionalValue: ''
-    DefaultSicknessProbability: ''
-    FoodType: ''
-    DefaultRotPeriod: ''
 
   Recipes:
     smelt_brick:
       ResultCount: 2
       RequiredHeatLevel: 1
-      Description: '[0]'
       Ingredients:
         - [clay]
       Order: 10080
@@ -2491,7 +2428,6 @@ gravestone:
 
   Recipes:
     craft_gravestone_0:
-      ResultData: 0
       ResultCount: 3
       Ingredients:
         - [null, stoneslab]

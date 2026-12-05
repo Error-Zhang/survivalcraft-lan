@@ -3,14 +3,9 @@ fireworks:
 
   Catalog:
     Order: 258
-    DefaultDisplayName: ''
-    DefaultCreativeData: 0
 
   Appearance:
     Texture: placeholder_tile
-    IsTransparent: false
-    GenerateFacesForSameNeighbors: false
-    DestructionDebrisScale: 1
     DefaultIconBlockOffset: [0, -0.15, 0]
     DefaultIconViewOffset: [1, 0.75, 1]
     DefaultIconViewScale: 0.75
@@ -19,81 +14,28 @@ fireworks:
     FirstPersonRotation: [0, 40, 0]
     InHandScale: 0.25
     InHandOffset: [0, -0.05, 0]
-    InHandRotation: [0, 0, 0]
-    DefaultSoundMaterialName: ''
 
   Interaction:
     Behaviors: [ThrowableBlockBehavior, FireworksBlockBehavior]
     IsPlaceable: false
     IsPlacementTransparent: true
-    DefaultIsInteractive: false
-    IsEditable: false
-    IsGatherable: false
-    SleepSuitability: 0
 
   Physics:
     IsCollidable: false
-    HasCollisionBehavior: false
-    KillsWhenStuck: false
     IsFluidBlocker: false
-    FrictionFactor: 1
     Density: 1.5
-    NoAutoJump: false
-    NoSmoothRise: false
 
   Lighting:
     DefaultShadowStrength: 15
-    LightAttenuation: 0
-    DefaultEmittedLightAmount: 0
-    ObjectShadowStrength: 0
-
-  Mining:
-    IsDiggingTransparent: false
-    DigMethod: ''
-    DigResilience: ''
-    RequiredToolLevel: ''
 
   Item:
     CraftingId: fireworks
-    MaxStacking: 40
-    IsNonDuplicable: false
 
   Tool:
-    ShovelPower: 1
-    QuarryPower: 1
-    HackPower: 1
     ToolLevel: 1
-    PlayerLevelRequired: ''
-    Durability: -1
 
   Combat:
-    DefaultMeleePower: 1
-    DefaultMeleeHitProbability: ''
-    DefaultProjectilePower: 1
-    ProjectileResilience: ''
     IsAimable: true
-    IsStickable: false
     AlignToVelocity: true
     ProjectileSpeed: 45
     ProjectileDamping: 1
-    ProjectileTipOffset: 0
-    DisintegratesOnHit: false
-    ProjectileStickProbability: 0
-
-  Fire:
-    FuelHeatLevel: 0
-    FuelFireDuration: 0
-    DefaultHeat: ''
-    FireDuration: 0
-
-  Explosion:
-    ExplosionResilience: ''
-    DefaultExplosionPressure: ''
-    DefaultExplosionIncendiary: ''
-    ExplosionKeepsPickables: ''
-
-  Food:
-    DefaultNutritionalValue: ''
-    DefaultSicknessProbability: ''
-    FoodType: ''
-    DefaultRotPeriod: ''

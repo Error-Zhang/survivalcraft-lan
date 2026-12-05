@@ -3,106 +3,41 @@ flour:
 
   Catalog:
     Order: 238
-    DefaultDisplayName: ''
-    DefaultCreativeData: 0
 
   Appearance:
     Texture: pigment_tile
-    IsTransparent: false
-    GenerateFacesForSameNeighbors: false
-    DestructionDebrisScale: 1
-    DefaultIconBlockOffset: [0, 0, 0]
     DefaultIconViewOffset: [0, 0, 1]
-    DefaultIconViewScale: 1
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
     FirstPersonRotation: [0, -70, 0]
     InHandScale: 0.3
     InHandOffset: [0, 0.12, 0]
     InHandRotation: [0, 0, 45]
-    DefaultSoundMaterialName: ''
 
   Interaction:
-    Behaviors: []
     IsPlaceable: false
-    IsPlacementTransparent: false
-    DefaultIsInteractive: false
-    IsEditable: false
-    IsGatherable: false
-    SleepSuitability: 0
 
   Physics:
     IsCollidable: false
-    HasCollisionBehavior: false
-    KillsWhenStuck: false
     IsFluidBlocker: false
-    FrictionFactor: 1
     Density: 0.5
-    NoAutoJump: false
-    NoSmoothRise: false
 
   Lighting:
     DefaultShadowStrength: 15
-    LightAttenuation: 0
-    DefaultEmittedLightAmount: 0
-    ObjectShadowStrength: 0
-
-  Mining:
-    IsDiggingTransparent: false
-    DigMethod: ''
-    DigResilience: ''
-    RequiredToolLevel: ''
 
   Item:
     CraftingId: flour
     MaxStacking: 12
-    IsNonDuplicable: false
 
   Tool:
-    ShovelPower: 1
-    QuarryPower: 1
-    HackPower: 1
     ToolLevel: 1
-    PlayerLevelRequired: ''
-    Durability: -1
 
   Combat:
-    DefaultMeleePower: 1
-    DefaultMeleeHitProbability: ''
     DefaultProjectilePower: 0
-    ProjectileResilience: ''
-    IsAimable: false
-    IsStickable: false
-    AlignToVelocity: false
     ProjectileSpeed: 0
-    ProjectileDamping: ''
-    ProjectileTipOffset: 0
-    DisintegratesOnHit: false
-    ProjectileStickProbability: 0
-
-  Fire:
-    FuelHeatLevel: 0
-    FuelFireDuration: 0
-    DefaultHeat: ''
-    FireDuration: 0
-
-  Explosion:
-    ExplosionResilience: ''
-    DefaultExplosionPressure: ''
-    DefaultExplosionIncendiary: ''
-    ExplosionKeepsPickables: ''
-
-  Food:
-    DefaultNutritionalValue: ''
-    DefaultSicknessProbability: ''
-    FoodType: ''
-    DefaultRotPeriod: ''
 
   Recipes:
     craft_flour:
-      ResultCount: 1
-      RequiredHeatLevel: 0
-      Description: '[0]'
       Ingredients:
         - ['seeds:5', 'seeds:5', 'seeds:5']
         - ['seeds:5', 'seeds:5', 'seeds:5']
@@ -161,7 +96,6 @@ dough:
 
   Recipes:
     craft_dough_0:
-      ResultData: 0
       Remains: empty_bucket
       Ingredients:
         - [flour, waterbucket]

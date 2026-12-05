@@ -504,97 +504,43 @@ egg:
 
   Catalog:
     Order: 257
-    DefaultDisplayName: ''
-    DefaultCreativeData: 0
 
   Appearance:
     Texture: saltpeter_chunk_tile
-    IsTransparent: false
-    GenerateFacesForSameNeighbors: false
     DestructionDebrisScale: 0.75
-    DefaultIconBlockOffset: [0, 0, 0]
-    DefaultIconViewOffset: [1, 1, 1]
-    DefaultIconViewScale: 1
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
     FirstPersonRotation: [0, 40, 0]
     InHandScale: 0.3
     InHandOffset: [0, 0.12, 0]
-    InHandRotation: [0, 0, 0]
-    DefaultSoundMaterialName: ''
 
   Interaction:
     Behaviors: [ThrowableBlockBehavior, EggBlockBehavior, RotBlockBehavior]
     IsPlaceable: false
-    IsPlacementTransparent: false
-    DefaultIsInteractive: false
-    IsEditable: false
-    IsGatherable: false
-    SleepSuitability: 0
 
   Physics:
     IsCollidable: false
-    HasCollisionBehavior: false
-    KillsWhenStuck: false
-    IsFluidBlocker: true
-    FrictionFactor: 1
     Density: 1.5
-    NoAutoJump: false
-    NoSmoothRise: false
 
   Lighting:
     DefaultShadowStrength: 15
-    LightAttenuation: 0
-    DefaultEmittedLightAmount: 0
-    ObjectShadowStrength: 0
-
-  Mining:
-    IsDiggingTransparent: false
-    DigMethod: ''
-    DigResilience: ''
-    RequiredToolLevel: ''
 
   Item:
     CraftingId: egg
     MaxStacking: 12
-    IsNonDuplicable: false
 
   Tool:
-    ShovelPower: 1
-    QuarryPower: 1
-    HackPower: 1
     ToolLevel: 1
-    PlayerLevelRequired: ''
-    Durability: -1
 
   Combat:
     DefaultMeleePower: 0
-    DefaultMeleeHitProbability: ''
     DefaultProjectilePower: 0
-    ProjectileResilience: 1
     IsAimable: true
-    IsStickable: false
-    AlignToVelocity: false
     ProjectileSpeed: 14
-    ProjectileDamping: 0.8
     ProjectileTipOffset: 0.1
     DisintegratesOnHit: true
-    ProjectileStickProbability: 0
-
-  Fire:
-    FuelHeatLevel: 0
-    FuelFireDuration: 0
-    DefaultHeat: ''
-    FireDuration: 0
-
-  Explosion:
-    ExplosionResilience: ''
-    DefaultExplosionPressure: ''
-    DefaultExplosionIncendiary: ''
-    ExplosionKeepsPickables: ''
 
   Food:
     DefaultNutritionalValue: 0.2
     DefaultSicknessProbability: 0.1
-    FoodType: ''
     DefaultRotPeriod: 120

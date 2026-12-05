@@ -3,17 +3,9 @@ dirt:
 
   Catalog:
     Order: 1
-    DefaultDisplayName: ''
-    DefaultCreativeData: 0
 
   Appearance:
     Texture: dirt_tile
-    IsTransparent: false
-    GenerateFacesForSameNeighbors: false
-    DestructionDebrisScale: 1
-    DefaultIconBlockOffset: [0, 0, 0]
-    DefaultIconViewOffset: [1, 1, 1]
-    DefaultIconViewScale: 1
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
     FirstPersonRotation: [0, 40, 0]
@@ -23,35 +15,18 @@ dirt:
     DefaultSoundMaterialName: Dirt
 
   Interaction:
-    Behaviors: []
-    IsPlaceable: true
-    IsPlacementTransparent: false
-    DefaultIsInteractive: false
-    IsEditable: false
-    IsGatherable: false
     SleepSuitability: 0.5
 
   Physics:
-    IsCollidable: true
-    HasCollisionBehavior: false
-    KillsWhenStuck: false
-    IsFluidBlocker: true
-    FrictionFactor: 1
     Density: 3
-    NoAutoJump: false
-    NoSmoothRise: false
 
   Lighting:
     DefaultShadowStrength: 15
-    LightAttenuation: 0
-    DefaultEmittedLightAmount: 0
     ObjectShadowStrength: 1
 
   Mining:
-    IsDiggingTransparent: false
     DigMethod: Shovel
     DigResilience: 1.5
-    RequiredToolLevel: 0
     Drops:
       Items:
         - Block: self
@@ -59,48 +34,16 @@ dirt:
 
   Item:
     CraftingId: dirt
-    MaxStacking: 40
-    IsNonDuplicable: false
 
   Tool:
-    ShovelPower: 1
-    QuarryPower: 1
-    HackPower: 1
     ToolLevel: 1
-    PlayerLevelRequired: ''
-    Durability: -1
 
   Combat:
-    DefaultMeleePower: 1
-    DefaultMeleeHitProbability: ''
-    DefaultProjectilePower: 1
-    ProjectileResilience: 1
-    IsAimable: false
-    IsStickable: false
-    AlignToVelocity: false
     ProjectileSpeed: 0
-    ProjectileDamping: ''
-    ProjectileTipOffset: 0
-    DisintegratesOnHit: false
     ProjectileStickProbability: 0.9
-
-  Fire:
-    FuelHeatLevel: 0
-    FuelFireDuration: 0
-    DefaultHeat: ''
-    FireDuration: 0
 
   Explosion:
     ExplosionResilience: 25
-    DefaultExplosionPressure: ''
-    DefaultExplosionIncendiary: ''
-    ExplosionKeepsPickables: ''
-
-  Food:
-    DefaultNutritionalValue: ''
-    DefaultSicknessProbability: ''
-    FoodType: ''
-    DefaultRotPeriod: ''
 
 # 砂岩
 sandstone:
@@ -415,9 +358,7 @@ granite:
 
   Recipes:
     smelt_granite:
-      ResultCount: 1
       RequiredHeatLevel: 1
-      Description: '[0]'
       Ingredients:
         - [cobblestone]
       Order: 10020
@@ -937,7 +878,6 @@ stone_chunk:
   Kind: Chunk
   Parameters:
     Scale: 0.75
-    RotationX: 0
     RotationZ: 1
     TextureScale: 0.75
     Smooth: true

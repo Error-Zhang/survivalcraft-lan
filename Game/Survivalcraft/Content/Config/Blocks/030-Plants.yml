@@ -5,19 +5,11 @@ oak_wood:
 
   Catalog:
     Order: 36
-    DefaultDisplayName: ''
-    DefaultCreativeData: 0
 
   Appearance:
     FaceTextures:
       End: log_end_tile
       Side: oak_bark_tile
-    IsTransparent: false
-    GenerateFacesForSameNeighbors: false
-    DestructionDebrisScale: 1
-    DefaultIconBlockOffset: [0, 0, 0]
-    DefaultIconViewOffset: [1, 1, 1]
-    DefaultIconViewScale: 1
     FirstPersonScale: 0.4
     FirstPersonOffset: [0.5, -0.5, -0.6]
     FirstPersonRotation: [0, 40, 0]
@@ -28,82 +20,40 @@ oak_wood:
 
   Interaction:
     Behaviors: [WoodBlockBehavior]
-    IsPlaceable: true
-    IsPlacementTransparent: false
-    DefaultIsInteractive: false
-    IsEditable: false
-    IsGatherable: false
     SleepSuitability: 0.5
 
   Physics:
-    IsCollidable: true
-    HasCollisionBehavior: false
-    KillsWhenStuck: false
-    IsFluidBlocker: true
-    FrictionFactor: 1
     Density: 0.5
-    NoAutoJump: false
-    NoSmoothRise: false
 
   Lighting:
     DefaultShadowStrength: 15
-    LightAttenuation: 0
-    DefaultEmittedLightAmount: 0
     ObjectShadowStrength: 1
 
   Mining:
-    IsDiggingTransparent: false
     DigMethod: Hack
     DigResilience: 5
-    RequiredToolLevel: 0
     Drops:
       Items:
         - Block: self
 
   Item:
     CraftingId: wood
-    MaxStacking: 40
-    IsNonDuplicable: false
 
   Tool:
-    ShovelPower: 1
-    QuarryPower: 1
-    HackPower: 1
     ToolLevel: 1
-    PlayerLevelRequired: ''
-    Durability: -1
 
   Combat:
-    DefaultMeleePower: 1
-    DefaultMeleeHitProbability: ''
     DefaultProjectilePower: 2
-    ProjectileResilience: 1
-    IsAimable: false
-    IsStickable: false
-    AlignToVelocity: false
     ProjectileSpeed: 0
-    ProjectileDamping: ''
-    ProjectileTipOffset: 0
-    DisintegratesOnHit: false
     ProjectileStickProbability: 0.95
 
   Fire:
     FuelHeatLevel: 1
     FuelFireDuration: 20
-    DefaultHeat: ''
     FireDuration: 20
 
   Explosion:
     ExplosionResilience: 20
-    DefaultExplosionPressure: ''
-    DefaultExplosionIncendiary: ''
-    ExplosionKeepsPickables: ''
-
-  Food:
-    DefaultNutritionalValue: ''
-    DefaultSicknessProbability: ''
-    FoodType: ''
-    DefaultRotPeriod: ''
 
 # 白桦木
 birch_wood:
@@ -1226,9 +1176,6 @@ sapling:
 
   Recipes:
     craft_sapling:
-      ResultCount: 1
-      RequiredHeatLevel: 0
-      Description: '[0]'
       Ingredients:
         - [oakleaves]
       Order: 60010
@@ -1542,7 +1489,6 @@ seeds:
 
   Recipes:
     craft_seeds_0:
-      ResultData: 0
       ResultCount: 2
       Ingredients:
         - [tallgrass]

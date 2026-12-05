@@ -3,17 +3,11 @@ wooden_club:
 
   Catalog:
     Order: 181
-    DefaultDisplayName: ''
-    DefaultCreativeData: 0
 
   Appearance:
     PartTextures:
       Head: wooden_ladder_tile
     Texture: stone_axe_tile
-    IsTransparent: false
-    GenerateFacesForSameNeighbors: false
-    DestructionDebrisScale: 1
-    DefaultIconBlockOffset: [0, 0, 0]
     DefaultIconViewOffset: [-1, 0.5, 0]
     DefaultIconViewScale: 0.85
     FirstPersonScale: 0.4
@@ -21,90 +15,34 @@ wooden_club:
     FirstPersonRotation: [0, 40, 0]
     InHandScale: 0.4
     InHandOffset: [0, 0.25, 0]
-    InHandRotation: [0, 0, 0]
-    DefaultSoundMaterialName: ''
 
   Interaction:
-    Behaviors: []
     IsPlaceable: false
     IsPlacementTransparent: true
-    DefaultIsInteractive: false
-    IsEditable: false
-    IsGatherable: false
-    SleepSuitability: 0
 
   Physics:
     IsCollidable: false
-    HasCollisionBehavior: false
-    KillsWhenStuck: false
     IsFluidBlocker: false
-    FrictionFactor: 1
     Density: 3
-    NoAutoJump: false
-    NoSmoothRise: false
 
   Lighting:
     DefaultShadowStrength: 15
-    LightAttenuation: 0
-    DefaultEmittedLightAmount: 0
-    ObjectShadowStrength: 0
-
-  Mining:
-    IsDiggingTransparent: false
-    DigMethod: ''
-    DigResilience: ''
-    RequiredToolLevel: ''
 
   Item:
     CraftingId: woodenclub
     MaxStacking: 1
-    IsNonDuplicable: false
 
   Tool:
-    ShovelPower: 1
-    QuarryPower: 1
-    HackPower: 1
     ToolLevel: 1
-    PlayerLevelRequired: ''
     Durability: 30
 
   Combat:
     DefaultMeleePower: 3
     DefaultMeleeHitProbability: 0.7
-    DefaultProjectilePower: 1
-    ProjectileResilience: ''
-    IsAimable: false
-    IsStickable: false
-    AlignToVelocity: false
     ProjectileSpeed: 0
-    ProjectileDamping: ''
-    ProjectileTipOffset: 0
-    DisintegratesOnHit: false
-    ProjectileStickProbability: 0
-
-  Fire:
-    FuelHeatLevel: 0
-    FuelFireDuration: 0
-    DefaultHeat: ''
-    FireDuration: 0
-
-  Explosion:
-    ExplosionResilience: ''
-    DefaultExplosionPressure: ''
-    DefaultExplosionIncendiary: ''
-    ExplosionKeepsPickables: ''
-
-  Food:
-    DefaultNutritionalValue: ''
-    DefaultSicknessProbability: ''
-    FoodType: ''
-    DefaultRotPeriod: ''
 
   Recipes:
     craft_wooden_club:
-      ResultCount: 1
-      RequiredHeatLevel: 0
-      Description: '[0]'
       Ingredients:
         - [planks]
         - [planks]
@@ -898,7 +836,6 @@ arrow:
 
   Recipes:
     craft_arrow_0:
-      ResultData: 0
       ResultCount: 4
       Ingredients:
         - [stick]
@@ -1014,7 +951,6 @@ bullet:
 
   Recipes:
     craft_bullet_0:
-      ResultData: 0
       ResultCount: 8
       RequiredPlayerLevel: 3
       Ingredients:

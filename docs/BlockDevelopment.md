@@ -22,6 +22,8 @@
 
 方块实例由同类所有地形格与物品栈共享。单个方块的朝向、染色等放在方块值的 Data 中，世界内的额外状态交给对应子系统。资源身份通过 `BlocksManager.GetBlockIndexById` 查询，运行时值用 `Terrain.MakeBlockValue` 构造。跨存档和模组的引用使用资源 ID。
 
+YAML 中的方块属性只写需要覆盖的值。省略字段使用 `BlockProperties` 中的默认值，目录分类和排序也可由配置文件推导。属性组中的空占位和空行为列表可直接省略。配方同样可省略默认字段，比如产量为 `1` 时省略 `ResultCount`，无需加热时省略 `RequiredHeatLevel`。
+
 ## 声明一个方块
 
 本体条目放在 `Game/Survivalcraft/Content/Config/Blocks/编号-分类.yml` 中。使用三位编号，`000-` 留给公共配置。可用分类由 `000-Display.yml` 列出。模组将条目放在 `.scmod` 的 `Assets/Blocks/<PackageName>/编号-分类.yml` 中，用 `<PackageName>:<方块名>` 作为资源 ID。分类沿用游戏已有分类，`Catalog.Category` 可以覆盖文件名指定的分类。

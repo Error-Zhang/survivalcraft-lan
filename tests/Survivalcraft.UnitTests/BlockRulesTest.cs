@@ -30,6 +30,29 @@ public class BlockRulesTest {
     }
 
     [Fact]
+    public void OmittedYamlFieldsUseBlockDefaults() {
+        Block block = new CubeBlock();
+        ApplyDefinition(block, "Catalog: {Order: 4}");
+
+        Assert.Equal(1f, block.Properties.Appearance.FirstPersonScale);
+        Assert.True(block.Properties.Interaction.IsPlaceable);
+        Assert.True(block.Properties.Physics.IsCollidable);
+        Assert.True(block.Properties.Physics.IsFluidBlocker);
+        Assert.Null(block.Properties.Interaction.DefaultIsNonAttachable);
+        Assert.Equal(BlockDigMethod.None, block.Properties.Mining.DigMethod);
+        Assert.Equal(40, block.Properties.Item.MaxStacking);
+        Assert.Equal(-1, block.Properties.Tool.Durability);
+        Assert.Equal(1f, block.Properties.Combat.DefaultProjectilePower);
+
+        Block configured = new CubeBlock();
+        ApplyDefinition(configured, "Interaction: {DefaultIsNonAttachable: false}, Mining: {DigMethod: Shovel}, Combat: {ProjectileSpeed: 0}");
+
+        Assert.False(configured.Properties.Interaction.DefaultIsNonAttachable);
+        Assert.Equal(BlockDigMethod.Shovel, configured.Properties.Mining.DigMethod);
+        Assert.Equal(0f, configured.Properties.Combat.ProjectileSpeed);
+    }
+
+    [Fact]
     public void RaycastUsesTheRequestedBoxesAndHandlesEmptyShapes() {
         Block block = new InteractionOnlyBlock();
         Ray3 ray = new(new Vector3(-1, 0.5f, 0.5f), Vector3.UnitX);

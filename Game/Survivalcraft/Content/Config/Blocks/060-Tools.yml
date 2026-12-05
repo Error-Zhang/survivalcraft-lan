@@ -7,18 +7,12 @@ stone_axe:
 
   Catalog:
     Order: 156
-    DefaultDisplayName: ''
-    DefaultCreativeData: 0
 
   Appearance:
     PartTextures:
       Handle: wooden_ladder_tile
       Head: granite_tile
     Texture: stone_axe_tile
-    IsTransparent: false
-    GenerateFacesForSameNeighbors: false
-    DestructionDebrisScale: 1
-    DefaultIconBlockOffset: [0, 0, 0]
     DefaultIconViewOffset: [-1, 0.5, 0]
     DefaultIconViewScale: 0.85
     FirstPersonScale: 0.4
@@ -26,90 +20,37 @@ stone_axe:
     FirstPersonRotation: [0, 40, 0]
     InHandScale: 0.35
     InHandOffset: [0, 0.2, 0]
-    InHandRotation: [0, 0, 0]
-    DefaultSoundMaterialName: ''
 
   Interaction:
-    Behaviors: []
     IsPlaceable: false
     IsPlacementTransparent: true
-    DefaultIsInteractive: false
-    IsEditable: false
-    IsGatherable: false
-    SleepSuitability: 0
 
   Physics:
     IsCollidable: false
-    HasCollisionBehavior: false
-    KillsWhenStuck: false
     IsFluidBlocker: false
-    FrictionFactor: 1
     Density: 3
-    NoAutoJump: false
-    NoSmoothRise: false
 
   Lighting:
     DefaultShadowStrength: 15
-    LightAttenuation: 0
-    DefaultEmittedLightAmount: 0
-    ObjectShadowStrength: 0
-
-  Mining:
-    IsDiggingTransparent: false
-    DigMethod: ''
-    DigResilience: ''
-    RequiredToolLevel: ''
 
   Item:
     CraftingId: stoneaxe
     MaxStacking: 1
-    IsNonDuplicable: false
 
   Tool:
     ShovelPower: 2
     QuarryPower: 5
     HackPower: 3
     ToolLevel: 2
-    PlayerLevelRequired: ''
     Durability: 40
 
   Combat:
     DefaultMeleePower: 3
     DefaultMeleeHitProbability: 0.5
-    DefaultProjectilePower: 1
-    ProjectileResilience: ''
-    IsAimable: false
-    IsStickable: false
-    AlignToVelocity: false
     ProjectileSpeed: 0
-    ProjectileDamping: ''
-    ProjectileTipOffset: 0
-    DisintegratesOnHit: false
-    ProjectileStickProbability: 0
-
-  Fire:
-    FuelHeatLevel: 0
-    FuelFireDuration: 0
-    DefaultHeat: ''
-    FireDuration: 0
-
-  Explosion:
-    ExplosionResilience: ''
-    DefaultExplosionPressure: ''
-    DefaultExplosionIncendiary: ''
-    ExplosionKeepsPickables: ''
-
-  Food:
-    DefaultNutritionalValue: ''
-    DefaultSicknessProbability: ''
-    FoodType: ''
-    DefaultRotPeriod: ''
 
   Recipes:
     craft_stone_axe_from_cobblestone:
-      ResultCount: 1
-      RequiredHeatLevel: 0
-      Description: '[0]'
       Ingredients:
         - [cobblestone]
         - [stick]

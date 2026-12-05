@@ -3,17 +3,13 @@ wire:
 
   Catalog:
     Order: 199
-    DefaultDisplayName: ''
-    DefaultCreativeData: 0
 
   Appearance:
     PartTextures:
       Wire: saltpeter_chunk_tile
     Texture: wire_tile
     IsTransparent: true
-    GenerateFacesForSameNeighbors: false
     DestructionDebrisScale: 0.33
-    DefaultIconBlockOffset: [0, 0, 0]
     DefaultIconViewOffset: [0, 0, 1]
     DefaultIconViewScale: 0.85
     FirstPersonScale: 0.4
@@ -21,93 +17,39 @@ wire:
     FirstPersonRotation: [0, 40, 0]
     InHandScale: 0.4
     InHandOffset: [0, 0.2, 0]
-    InHandRotation: [0, 0, 0]
     DefaultSoundMaterialName: Stone
 
   Interaction:
     Behaviors: [ElectricBlockBehavior]
-    IsPlaceable: true
     IsPlacementTransparent: true
-    DefaultIsInteractive: false
-    IsEditable: false
-    IsGatherable: false
-    SleepSuitability: 0
 
   Physics:
     IsCollidable: false
-    HasCollisionBehavior: false
-    KillsWhenStuck: false
     IsFluidBlocker: false
-    FrictionFactor: 1
     Density: 3
-    NoAutoJump: false
-    NoSmoothRise: false
-
-  Lighting:
-    DefaultShadowStrength: 0
-    LightAttenuation: 0
-    DefaultEmittedLightAmount: 0
-    ObjectShadowStrength: 0
 
   Mining:
-    IsDiggingTransparent: false
     DigMethod: Hack
-    DigResilience: 1
-    RequiredToolLevel: 0
     Drops:
       Items:
         - Block: self
 
   Item:
     CraftingId: wire
-    MaxStacking: 40
-    IsNonDuplicable: false
 
   Tool:
-    ShovelPower: 1
-    QuarryPower: 1
-    HackPower: 1
     ToolLevel: 1
-    PlayerLevelRequired: ''
-    Durability: -1
 
   Combat:
-    DefaultMeleePower: 1
-    DefaultMeleeHitProbability: ''
-    DefaultProjectilePower: 1
-    ProjectileResilience: 1
-    IsAimable: false
-    IsStickable: false
-    AlignToVelocity: false
     ProjectileSpeed: 0
-    ProjectileDamping: ''
-    ProjectileTipOffset: 0
-    DisintegratesOnHit: false
-    ProjectileStickProbability: 0
-
-  Fire:
-    FuelHeatLevel: 0
-    FuelFireDuration: 0
-    DefaultHeat: ''
-    FireDuration: 0
 
   Explosion:
     ExplosionResilience: 30
-    DefaultExplosionPressure: ''
-    DefaultExplosionIncendiary: ''
     ExplosionKeepsPickables: true
-
-  Food:
-    DefaultNutritionalValue: ''
-    DefaultSicknessProbability: ''
-    FoodType: ''
-    DefaultRotPeriod: ''
 
   Recipes:
     craft_wire:
       ResultCount: 16
-      RequiredHeatLevel: 0
-      Description: '[0]'
       Ingredients:
         - [copperingot]
       Order: 160010
@@ -1433,7 +1375,6 @@ pressure_plate:
 
   Recipes:
     craft_pressure_plate_0:
-      ResultData: 0
       ResultCount: 4
       Ingredients:
         - [woodenslab, woodenslab, woodenslab]
