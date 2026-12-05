@@ -32,6 +32,8 @@ Creatures:
       - FurnitureInventory
       - Player:
           Category: LandOther
+      - PlayerEating
+      - PlayerHammerAttack
       - Gui
       - Body:
           Mass: 70

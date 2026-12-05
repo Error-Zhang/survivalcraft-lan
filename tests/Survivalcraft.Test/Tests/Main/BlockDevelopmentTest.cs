@@ -39,7 +39,7 @@ public sealed class BlockDevelopmentTest(BlockDevelopmentFixture fixture) : ICla
             var position = player.ComponentBody.Position;
             var point = new Point3(Terrain.ToCell(position.X) + 2, Terrain.ToCell(position.Y), Terrain.ToCell(position.Z));
             var block = BlocksManager.Blocks[index];
-            var paintable = (IPaintableBlock)block;
+            var paintable = IPaintableBlock.Find(block) ?? throw new InvalidOperationException("Missing paint capability.");
             int value = paintable.Paint(terrain, Terrain.MakeBlockValue(index), 6);
             terrain.ChangeCell(point.X, point.Y, point.Z, value);
             var inventory = player.Entity.FindComponent<ComponentInventory>(true);
@@ -73,7 +73,7 @@ public sealed class BlockDevelopmentTest(BlockDevelopmentFixture fixture) : ICla
             var terrain = project.FindSubsystem<SubsystemTerrain>();
             int index = BlocksManager.GetBlockIndexById("example.blocks:glazed_tile", true);
             var block = BlocksManager.Blocks[index];
-            var paintable = (IPaintableBlock)block;
+            var paintable = IPaintableBlock.Find(block) ?? throw new InvalidOperationException("Missing paint capability.");
             int value = terrain.Terrain.GetCellValue({{state[0]}}, {{state[1]}}, {{state[2]}});
             bool identityMatches = index == {{state[4]}} && BlocksManager.GetBlockId(index) == "example.blocks:glazed_tile";
             bool cellMatches = Terrain.ExtractContents(value) == index && paintable.GetPaintColor(value) == 6;

@@ -48,10 +48,10 @@ namespace Game {
             int data = resultData == null ? 0 : ReadInteger(resultData, 0, 0x3FFFF, location, "ResultData");
             int resultValue = Terrain.MakeBlockValue(resultBlock.BlockIndex, 0, data);
             if (TakeScalar(fields, "ResultPaint", location) is string paint) {
-                if (resultData != null || resultBlock is not PaintedCubeBlock painted) {
-                    throw new InvalidDataException($"{location}: ResultPaint requires a painted cube and cannot be combined with ResultData.");
+                if (resultData != null || resultBlock is not CubeBlock { Painting: { } painting }) {
+                    throw new InvalidDataException($"{location}: ResultPaint requires a cube with a paint state layout and cannot be combined with ResultData.");
                 }
-                resultValue = painted.Paint(null, resultValue, ReadInteger(paint, 0, 15, location, "ResultPaint"));
+                resultValue = painting.Paint(null, resultValue, ReadInteger(paint, 0, 15, location, "ResultPaint"));
             }
 
             CraftingRecipe recipe = new() {

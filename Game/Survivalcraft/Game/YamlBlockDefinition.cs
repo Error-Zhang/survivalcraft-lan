@@ -84,7 +84,7 @@ namespace Game {
                 ? Mapping(options).Children.ToDictionary(pair => Scalar(pair.Key), pair => pair.Value, StringComparer.Ordinal)
                 : new(StringComparer.Ordinal);
             Block block = kind switch {
-                "Cube" => new CubeBlock(),
+                "Cube" => new CubeBlock { Painting = ReadCubePaint() },
                 "PaintedCube" => new PaintedCubeBlock(-1, Optional("PaintStateVersion", 1)),
                 "Flat" => new FlatBlock(),
                 "Cross" => new CrossBlock(),
@@ -139,6 +139,10 @@ namespace Game {
                 throw new InvalidDataException($"{Location}: unknown parameters for {kind}: {string.Join(", ", parameters.Keys)}.");
             }
             return block;
+
+            CubePaint ReadCubePaint() => parameters.ContainsKey("PaintStateVersion")
+                ? new CubePaint(Required<int>("PaintStateVersion"))
+                : null;
 
             T Required<T>(string name) => parameters.Remove(name, out YamlNode value)
                 ? (T)ConvertValue(value, typeof(T), $"Parameters.{name}")

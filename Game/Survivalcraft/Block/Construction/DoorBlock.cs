@@ -25,9 +25,7 @@ namespace Game {
             Model model = BlockModel.Load();
             Matrix boneAbsoluteTransform = BlockMesh.GetBoneAbsoluteTransform(model.FindMesh(DoorMesh).ParentBone);
             for (int i = 0; i < 16; i++) {
-                int rotation = GetRotation(i);
-                bool open = GetOpen(i);
-                bool rightHanded = GetRightHanded(i);
+                var (rotation, open, rightHanded) = DoorState.Read(i);
                 float num = !rightHanded ? 1 : -1;
                 m_blockMeshesByData[i] = new BlockMesh();
                 Matrix identity = Matrix.Identity;
@@ -165,7 +163,7 @@ namespace Game {
                     rightHanded = BlocksManager.Blocks[Terrain.ExtractContents(cellValue)].IsNonAttachable(cellValue);
                     break;
             }
-            int data = SetRightHanded(SetOpen(SetRotation(0, num5), false), rightHanded);
+            int data = new DoorState(num5, IsOpen: false, rightHanded).Write(0);
             BlockPlacementData result = default;
             result.Value = Terrain.ReplaceData(Terrain.ReplaceContents(BlockIndex), data);
             result.CellFace = raycastResult.CellFace;
@@ -208,41 +206,24 @@ namespace Game {
 
         public int GetConnectionMask(int value) => int.MaxValue;
 
-        public static int GetRotation(int data) => data & 3;
+        public static int GetRotation(int data) => DoorState.Read(data).Rotation;
 
-        public static bool GetOpen(int data) => (data & 4) != 0;
+        public static bool GetOpen(int data) => DoorState.Read(data).IsOpen;
 
-        public static bool GetRightHanded(int data) => (data & 8) == 0;
+        public static bool GetRightHanded(int data) => DoorState.Read(data).RightHanded;
 
-        public static int SetRotation(int data, int rotation) => (data & -4) | (rotation & 3);
+        public static int SetRotation(int data, int rotation) => (DoorState.Read(data) with { Rotation = rotation }).Write(data);
 
-        public static int SetOpen(int data, bool open) {
-            if (!open) {
-                return data & -5;
-            }
-            return data | 4;
-        }
+        public static int SetOpen(int data, bool open) => (DoorState.Read(data) with { IsOpen = open }).Write(data);
 
-        public static int SetRightHanded(int data, bool rightHanded) {
-            if (rightHanded) {
-                return data & -9;
-            }
-            return data | 8;
-        }
+        public static int SetRightHanded(int data, bool rightHanded) => (DoorState.Read(data) with { RightHanded = rightHanded }).Write(data);
 
         public static bool IsTopPart(Terrain terrain, int x, int y, int z) => BlocksManager.Blocks[terrain.GetCellContents(x, y - 1, z)] is DoorBlock;
 
         public static bool IsBottomPart(Terrain terrain, int x, int y, int z) =>
             BlocksManager.Blocks[terrain.GetCellContents(x, y + 1, z)] is DoorBlock;
 
-        public static int GetHingeFace(int data) {
-            int rotation = GetRotation(data);
-            int num = rotation - 1 < 0 ? 3 : rotation - 1;
-            if (!GetRightHanded(data)) {
-                num = CellFace.OppositeFace(num);
-            }
-            return num;
-        }
+        public static int GetHingeFace(int data) => DoorState.Read(data).HingeFace;
 
         public virtual bool IsMovableByPiston(int value, int pistonFace, int y, out bool isEnd) {
             isEnd = false;

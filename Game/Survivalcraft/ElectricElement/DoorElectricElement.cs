@@ -29,7 +29,7 @@ namespace Game {
                             SubsystemElectricity.SubsystemTerrain.Terrain.GetCellValue(cellFace.X, cellFace.Y, cellFace.Z)
                         );
                         SubsystemElectricity.Project.FindSubsystem<SubsystemDoorBlockBehavior>(true)
-                            .OpenCloseDoor(cellFace.X, cellFace.Y, cellFace.Z, !DoorBlock.GetOpen(data));
+                            .OpenCloseDoor(cellFace.X, cellFace.Y, cellFace.Z, !DoorState.Read(data).IsOpen);
                     }
                 }
                 else {

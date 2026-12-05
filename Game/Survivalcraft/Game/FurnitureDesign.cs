@@ -312,7 +312,7 @@ namespace Game {
             for (int i = 0; i < m_values.Length; i++) {
                 int num = m_values[i];
                 int num2 = Terrain.ExtractContents(num);
-                IPaintableBlock paintableBlock = BlocksManager.Blocks[num2] as IPaintableBlock;
+                IPaintableBlock paintableBlock = IPaintableBlock.Find(BlocksManager.Blocks[num2]);
                 array[i] = paintableBlock?.Paint(null, num, color) ?? num;
             }
             SetValues(Resolution, array);
@@ -737,7 +737,7 @@ namespace Game {
                                 int faceTextureSlot = isEmissive ? 31 : block is WaterBlock ? 189 : block.GetFaceTextureSlot(num, value2);
                                 SubsystemPalette palette = m_subsystemTerrain.SubsystemPalette;
                                 Color color = appearance?.GetFurnitureColor(value2, palette)
-                                    ?? (palette != null && (block as IPaintableBlock)?.GetPaintColor(value2) is int paint
+                                    ?? (palette != null && IPaintableBlock.Find(block)?.GetPaintColor(value2) is int paint
                                         ? palette.GetColor(paint)
                                         : Color.White);
                                 GeometrySubsetType subsetType = appearance?.GetFurnitureSubsetType(value2) ?? GeometrySubsetType.Opaque;

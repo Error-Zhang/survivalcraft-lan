@@ -1,7 +1,9 @@
 # 木板
 planks:
 
-  Kind: PaintedCube
+  Kind: Cube
+  Parameters:
+    PaintStateVersion: 1
 
   Catalog:
     Order: 67
@@ -124,7 +126,9 @@ planks:
 # 圆石
 cobblestone:
 
-  Kind: PaintedCube
+  Kind: Cube
+  Parameters:
+    PaintStateVersion: 1
 
   Catalog:
     Order: 68
@@ -175,7 +179,9 @@ cobblestone:
 # 石砖
 stone_brick:
 
-  Kind: PaintedCube
+  Kind: Cube
+  Parameters:
+    PaintStateVersion: 1
 
   Catalog:
     Order: 69
@@ -234,7 +240,9 @@ stone_brick:
 # 红砖墙
 bricks:
 
-  Kind: PaintedCube
+  Kind: Cube
+  Parameters:
+    PaintStateVersion: 1
 
   Catalog:
     Order: 70
@@ -293,7 +301,9 @@ bricks:
 # 大理石
 marble:
 
-  Kind: PaintedCube
+  Kind: Cube
+  Parameters:
+    PaintStateVersion: 1
 
   Catalog:
     Order: 71

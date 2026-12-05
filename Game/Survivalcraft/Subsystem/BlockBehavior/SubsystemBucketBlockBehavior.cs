@@ -155,12 +155,12 @@ namespace Game {
                             int cellValue2 = SubsystemTerrain.Terrain.GetCellValue(cellFace2.X, cellFace2.Y, cellFace2.Z);
                             int num3 = Terrain.ExtractContents(cellValue2);
                             Block block2 = BlocksManager.Blocks[num3];
-                            if (block2 is IPaintableBlock) {
+                            if (IPaintableBlock.Find(block2) is { } paintableBlock) {
                                 Vector3 normal = CellFace.FaceToVector3(terrainRaycastResult3.Value.CellFace.Face);
                                 Vector3 position = terrainRaycastResult3.Value.HitPoint();
                                 int? num4 = contents == BuiltInBlocks.PaintStripperBucket ? null : new int?(PaintBucketBlock.GetColor(Terrain.ExtractData(activeBlockValue)));
                                 Color color = num4.HasValue ? SubsystemPalette.GetColor(SubsystemTerrain, num4) : new Color(128, 128, 128, 128);
-                                int value6 = ((IPaintableBlock)block2).Paint(SubsystemTerrain, cellValue2, num4);
+                                int value6 = paintableBlock.Paint(SubsystemTerrain, cellValue2, num4);
                                 if (value6 != cellValue2) {
                                     SubsystemTerrain.ChangeCell(cellFace2.X, cellFace2.Y, cellFace2.Z, value6);
                                     componentMiner.DamageActiveTool(1);

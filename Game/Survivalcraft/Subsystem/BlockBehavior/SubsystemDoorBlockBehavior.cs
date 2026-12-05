@@ -12,8 +12,9 @@ namespace Game {
             int cellValue = SubsystemTerrain.Terrain.GetCellValue(x, y, z);
             int num = Terrain.ExtractContents(cellValue);
             if (BlocksManager.Blocks[num] is DoorBlock) {
-                int data = DoorBlock.SetOpen(Terrain.ExtractData(cellValue), open);
-                int value = Terrain.ReplaceData(cellValue, data);
+                int data = Terrain.ExtractData(cellValue);
+                DoorState state = DoorState.Read(data) with { IsOpen = open };
+                int value = Terrain.ReplaceData(cellValue, state.Write(data));
                 SubsystemTerrain.ChangeCell(x, y, z, value);
                 string name = open ? "Audio/Doors/DoorOpen" : "Audio/Doors/DoorClose";
                 SubsystemTerrain.Project.FindSubsystem<SubsystemAudio>(true)
@@ -29,8 +30,9 @@ namespace Game {
             int data = Terrain.ExtractData(cellValue);
             if (BlocksManager.Blocks[num] is DoorBlock) {
                 int num2 = DoorBlock.IsBottomPart(SubsystemTerrain.Terrain, x, y, z) ? y : y - 1;
+                int hingeFace = DoorState.Read(data).HingeFace;
                 for (int i = num2; i <= num2 + 1; i++) {
-                    ElectricElement electricElement = m_subsystemElectricity.GetElectricElement(x, i, z, DoorBlock.GetHingeFace(data));
+                    ElectricElement electricElement = m_subsystemElectricity.GetElectricElement(x, i, z, hingeFace);
                     if (electricElement != null
                         && electricElement.Connections.Count > 0) {
                         return true;
@@ -47,8 +49,7 @@ namespace Game {
             int data = Terrain.ExtractData(cellValue);
             if (num == BuiltInBlocks.WoodenDoor
                 || !IsDoorElectricallyConnected(cellFace.X, cellFace.Y, cellFace.Z)) {
-                bool open = DoorBlock.GetOpen(data);
-                return OpenCloseDoor(cellFace.X, cellFace.Y, cellFace.Z, !open);
+                return OpenCloseDoor(cellFace.X, cellFace.Y, cellFace.Z, !DoorState.Read(data).IsOpen);
             }
             return true;
         }

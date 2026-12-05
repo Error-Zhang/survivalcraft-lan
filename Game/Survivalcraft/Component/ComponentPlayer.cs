@@ -6,7 +6,7 @@ using TemplatesDatabase;
 
 namespace Game {
     [ComponentTemplate("Player")]
-    public partial class ComponentPlayer : ComponentCreature, IUpdateable {
+    public class ComponentPlayer : ComponentCreature, IUpdateable {
 
         public SubsystemGameInfo m_subsystemGameInfo;
 
@@ -244,6 +244,22 @@ namespace Game {
         public ComponentAimingSights ComponentAimingSights { get; set; }
 
         public ComponentMiner ComponentMiner { get; set; }
+
+        private ComponentPlayerEating m_eating;
+        private ComponentPlayerHammerAttack m_hammerAttack;
+
+        internal float HammerPose => m_hammerAttack?.Pose ?? 0f;
+
+        internal float HammerSwingViewPitch => m_hammerAttack?.SwingViewPitch ?? 0f;
+
+        internal void InterruptHammerChargeOnDamage(float damage) => m_hammerAttack?.InterruptOnDamage(damage);
+
+        public bool ApplyNetworkHammerCharge(HammerChargeAction action, Vector3 direction, ref float charge, bool authoritative) =>
+            m_hammerAttack != null && m_hammerAttack.ApplyNetworkCharge(action, direction, ref charge, authoritative);
+
+        public bool TryEatNetworkFood(int slot, int value, Vector3 direction) => m_eating?.TryEatNetworkFood(slot, value, direction) == true;
+
+        public void ShowNetworkEating(int value) => m_eating?.ShowNetworkEating(value);
 
         public ComponentRider ComponentRider { get; set; }
 
@@ -509,7 +525,7 @@ namespace Game {
                     ComponentMiner.Inventory.ActiveSlotIndex = Math.Clamp(playerInput.SelectInventorySlot.Value, 0, max - 1);
                 }
             }
-            UpdateHammerAttack(ref playerInput);
+            m_hammerAttack?.UpdateInput(ref playerInput);
             ComponentMount mount = ComponentRider.Mount;
             if (mount != null) {
                 ComponentSteedBehavior componentSteedBehavior = mount.Entity.FindComponent<ComponentSteedBehavior>();
@@ -871,7 +887,7 @@ namespace Game {
                     m_lastActionTime = timeIntervalLastActionTime;
                 }
             }
-            if (shouldSyncPlayerEvents && UpdateHeldFood(playerInput, dt, flag)) {
+            if (shouldSyncPlayerEvents && m_eating?.UpdateInput(playerInput, dt, flag) == true) {
                 flag = true;
                 playerInput.Aim = null;
             }
@@ -1220,6 +1236,8 @@ namespace Game {
             ComponentBlockHighlight = Entity.FindComponent<ComponentBlockHighlight>(true);
             ComponentAimingSights = Entity.FindComponent<ComponentAimingSights>(true);
             ComponentMiner = Entity.FindComponent<ComponentMiner>(true);
+            m_eating = Entity.FindComponent<ComponentPlayerEating>();
+            m_hammerAttack = Entity.FindComponent<ComponentPlayerHammerAttack>();
             ComponentRider = Entity.FindComponent<ComponentRider>(true);
             ComponentSleep = Entity.FindComponent<ComponentSleep>(true);
             ComponentVitalStats = Entity.FindComponent<ComponentVitalStats>(true);

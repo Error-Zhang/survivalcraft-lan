@@ -30,7 +30,9 @@
 
 ```yaml
 'example.blocks:painted_tile':
-  Kind: PaintedCube
+  Kind: Cube
+  Parameters:
+    PaintStateVersion: 1
   Catalog:
     DefaultDisplayName: Painted Tile
   Appearance:
@@ -63,7 +65,7 @@
 
 - 新增资源时选择新 ID。已有世界按保存的 `BlockIds` 恢复编号，新方块分配空余编号。
 - 重命名资源时在新条目上加入 `FormerIds`，保留同命名空间下已发布过的旧 ID。注册表在读存档和家具包时解析这些旧 ID，新保存的数据使用当前 ID。
-- 修改状态布局时保留旧编码的读取能力，把新编码留给新创建或更新的值。两种状态编码必须可区分。`PaintedCube` 的 `Parameters.PaintStateVersion: 2` 是一个例子。旧实例可以按旧布局读取，新配方、染色和同类方块的采集掉落会用新版编码写入颜色。
+- 修改状态布局时保留旧编码的读取能力，把新编码留给新创建或更新的值。两种状态编码必须可区分。立方体的 `Parameters.PaintStateVersion` 挂载染色能力并选择写入布局。采用版本 2 时，新配方、染色和同类方块的采集掉落会用新版编码写入颜色。
 - 联机客户端和主机使用同一版模组。客户端按主机的世界编号表解释方块数据。
 
 ## 验证

@@ -105,7 +105,9 @@ dirt:
 # 砂岩
 sandstone:
 
-  Kind: PaintedCube
+  Kind: Cube
+  Parameters:
+    PaintStateVersion: 1
 
   Catalog:
     Order: 11
@@ -363,7 +365,9 @@ limestone:
 # 花岗岩
 granite:
 
-  Kind: PaintedCube
+  Kind: Cube
+  Parameters:
+    PaintStateVersion: 1
 
   Catalog:
     Order: 9
@@ -424,7 +428,9 @@ granite:
 # 玄武岩
 basalt:
 
-  Kind: PaintedCube
+  Kind: Cube
+  Parameters:
+    PaintStateVersion: 1
 
   Catalog:
     Order: 10
@@ -531,7 +537,9 @@ gravel:
 # 粘土
 clay:
 
-  Kind: PaintedCube
+  Kind: Cube
+  Parameters:
+    PaintStateVersion: 1
 
   Catalog:
     Order: 6

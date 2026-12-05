@@ -1,8 +1,45 @@
 using Engine;
 using Engine.Audio;
+using GameEntitySystem;
+using TemplatesDatabase;
 
 namespace Game {
-    public partial class ComponentPlayer {
+    [ComponentTemplate("PlayerEating")]
+    public sealed class ComponentPlayerEating : Component {
+        private ComponentPlayer m_player;
+        private ComponentMiner m_miner;
+        private ComponentInput m_input;
+        private ComponentHealth m_health;
+        private ComponentSleep m_sleep;
+        private ComponentGui m_gui;
+        private ComponentVitalStats m_vitalStats;
+        private ComponentSickness m_sickness;
+        private ComponentBody m_body;
+        private ComponentCreatureModel m_model;
+        private SubsystemTime m_subsystemTime;
+        private SubsystemAudio m_subsystemAudio;
+        private SubsystemPickables m_subsystemPickables;
+        private SubsystemTerrain m_subsystemTerrain;
+        private SubsystemParticles m_subsystemParticles;
+
+        public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap) {
+            m_player = Entity.FindComponent<ComponentPlayer>(true);
+            m_miner = Entity.FindComponent<ComponentMiner>(true);
+            m_input = Entity.FindComponent<ComponentInput>(true);
+            m_health = Entity.FindComponent<ComponentHealth>(true);
+            m_sleep = Entity.FindComponent<ComponentSleep>(true);
+            m_gui = Entity.FindComponent<ComponentGui>(true);
+            m_vitalStats = Entity.FindComponent<ComponentVitalStats>(true);
+            m_sickness = Entity.FindComponent<ComponentSickness>(true);
+            m_body = Entity.FindComponent<ComponentBody>(true);
+            m_model = Entity.FindComponent<ComponentCreatureModel>(true);
+            m_subsystemTime = Project.FindSubsystem<SubsystemTime>(true);
+            m_subsystemAudio = Project.FindSubsystem<SubsystemAudio>(true);
+            m_subsystemPickables = Project.FindSubsystem<SubsystemPickables>(true);
+            m_subsystemTerrain = Project.FindSubsystem<SubsystemTerrain>(true);
+            m_subsystemParticles = Project.FindSubsystem<SubsystemParticles>(true);
+        }
+
         private const float EatDuration = 1.35f;
         private const float BiteInterval = 0.29f;
         private const string ChewingSound = "Audio/Creatures/HumanEat/HumanEat1";
@@ -13,21 +50,21 @@ namespace Game {
         private double m_nextNetworkEatTime;
         private Sound m_eatingSound;
 
-        private bool UpdateHeldFood(PlayerInput input, float dt, bool interacted) {
-            IInventory inventory = ComponentMiner.Inventory;
-            Ray3? useRay = input.Aim.HasValue && ComponentInput.IsControlledByTouch && input.Dig.HasValue ? input.Dig : input.Aim;
+        internal bool UpdateInput(PlayerInput input, float dt, bool interacted) {
+            IInventory inventory = m_miner.Inventory;
+            Ray3? useRay = input.Aim.HasValue && m_input.IsControlledByTouch && input.Dig.HasValue ? input.Dig : input.Aim;
             if (!useRay.HasValue || interacted || input.Hit.HasValue || input.Drop || inventory == null
-                || ComponentHealth.Health <= 0f || ComponentSleep.SleepFactor > 0f
-                || ComponentGui.ModalPanelWidget != null || DialogsManager.HasDialogs(GuiWidget)) {
+                || m_health.Health <= 0f || m_sleep.SleepFactor > 0f
+                || m_gui.ModalPanelWidget != null || DialogsManager.HasDialogs(m_player.GuiWidget)) {
                 ResetEating();
                 return false;
             }
 
             int slot = inventory.ActiveSlotIndex;
-            int value = ComponentMiner.ActiveBlockValue;
+            int value = m_miner.ActiveBlockValue;
             Block block = BlocksManager.Blocks[Terrain.ExtractContents(value)];
             if (slot < 0 || !CanEatHeldFood(block, value)
-                || ComponentMiner.Raycast(useRay.Value, RaycastMode.Interaction) is not Ray3) {
+                || m_miner.Raycast(useRay.Value, RaycastMode.Interaction) is not Ray3) {
                 ResetEating();
                 return false;
             }
@@ -49,7 +86,7 @@ namespace Game {
             }
             float lift = MathUtils.Saturate(m_eatingTime / 0.2f);
             float bob = MathF.Sin(m_eatingTime * MathF.Tau / BiteInterval) * 0.025f;
-            if (ComponentInput.IsControlledByVr && Entity.FindComponent<ComponentVrHandsModel>() is { } vrHands) {
+            if (m_input.IsControlledByVr && Entity.FindComponent<ComponentVrHandsModel>() is { } vrHands) {
                 vrHands.ItemOffsetOrder = new Vector3(-0.04f, 0.10f + bob, 0.03f) * lift;
                 vrHands.ItemRotationOrder = new Vector3(-0.25f, 0f, 0f) * lift;
             }
@@ -57,8 +94,8 @@ namespace Game {
                 firstPerson.ItemOffsetOrder = new Vector3(-0.30f, 0.34f + bob, 0.10f) * lift;
                 firstPerson.ItemRotationOrder = new Vector3(-0.28f, 0.10f, -0.30f) * lift;
             }
-            ComponentCreatureModel.AimHandAngleOrder = (1.45f + 3f * bob) * lift;
-            ComponentCreatureModel.InHandItemRotationOrder = new Vector3(-0.45f, 0f, 0.15f) * lift;
+            m_model.AimHandAngleOrder = (1.45f + 3f * bob) * lift;
+            m_model.InHandItemRotationOrder = new Vector3(-0.45f, 0f, 0.15f) * lift;
 
             if (m_eatingTime >= m_nextBiteTime && m_eatingTime < EatDuration) {
                 m_nextBiteTime += BiteInterval;
@@ -70,7 +107,7 @@ namespace Game {
                 bool eatenOrRequested = isClient || TryEatHeldFood(slot, value);
                 if (eatenOrRequested && (isClient || NetworkManager.IsServerRunning)) {
                     Vector3 direction = useRay.Value.Direction;
-                    ModsManager.HookAction("OnNetworkPlayerEat", loader => loader.OnNetworkPlayerEat(this, slot, value, direction));
+                    ModsManager.HookAction("OnNetworkPlayerEat", loader => loader.OnNetworkPlayerEat(m_player, slot, value, direction));
                 }
                 ResetEating();
             }
@@ -82,8 +119,8 @@ namespace Game {
                 return false;
             }
             BlockFood food = BlockFood.Get(block, value);
-            return food.Nutrition > 0f && ComponentVitalStats.Food < 0.98f
-                && (!ComponentSickness.IsSick || food.SicknessProbability <= 0f);
+            return food.Nutrition > 0f && m_vitalStats.Food < 0.98f
+                && (!m_sickness.IsSick || food.SicknessProbability <= 0f);
         }
 
         private void ResetEating() {
@@ -97,9 +134,9 @@ namespace Game {
 
         public bool TryEatNetworkFood(int slot, int value, Vector3 direction) {
             float directionLength = direction.LengthSquared();
-            if (!PlayerData.IsReadyForPlaying || ComponentHealth.Health <= 0f || ComponentSleep.SleepFactor > 0f
+            if (!m_player.PlayerData.IsReadyForPlaying || m_health.Health <= 0f || m_sleep.SleepFactor > 0f
                 || m_subsystemTime.GameTime < m_nextNetworkEatTime || !float.IsFinite(directionLength) || directionLength < 1E-06f
-                || ComponentMiner.Raycast(new Ray3(ComponentCreatureModel.EyePosition, direction), RaycastMode.Interaction) is not Ray3) {
+                || m_miner.Raycast(new Ray3(m_model.EyePosition, direction), RaycastMode.Interaction) is not Ray3) {
                 return false;
             }
             if (!TryEatHeldFood(slot, value)) {
@@ -110,19 +147,19 @@ namespace Game {
         }
 
         private bool TryEatHeldFood(int slot, int value) {
-            IInventory inventory = ComponentMiner.Inventory;
+            IInventory inventory = m_miner.Inventory;
             if (inventory == null || slot != inventory.ActiveSlotIndex || slot < 0 || slot >= inventory.SlotsCount
                 || inventory.GetSlotValue(slot) != value || inventory.GetSlotCount(slot) < 1) {
                 return false;
             }
             Block block = BlocksManager.Blocks[Terrain.ExtractContents(value)];
             if (!CanEatHeldFood(block, value)
-                || (block is ICustomBlockConsumption custom && custom.Eat(ComponentVitalStats, value))) {
+                || (block is ICustomBlockConsumption custom && custom.Eat(m_vitalStats, value))) {
                 return false;
             }
-            bool eaten = PlayerData.IsMainPlayer
-                ? ComponentVitalStats.EatWithoutSound(value)
-                : ComponentVitalStats.Eat(value);
+            bool eaten = m_player.PlayerData.IsMainPlayer
+                ? m_vitalStats.EatWithoutSound(value)
+                : m_vitalStats.Eat(value);
             if (!eaten) {
                 return false;
             }
@@ -133,14 +170,14 @@ namespace Game {
                     inventory.AddSlotItems(slot, emptyBucket, 1);
                 }
                 else if (ComponentInventoryBase.AcquireItems(inventory, emptyBucket, 1) > 0) {
-                    m_subsystemPickables.AddPickable(emptyBucket, 1, ComponentBody.Position + Vector3.UnitY, null, null, Entity);
+                    m_subsystemPickables.AddPickable(emptyBucket, 1, m_body.Position + Vector3.UnitY, null, null, Entity);
                 }
             }
             return true;
         }
 
         public void ShowNetworkEating(int value) {
-            m_subsystemAudio.PlaySound(ChewingSound, 0.7f, 0.89f, ComponentBody.Position, 2f, 0f);
+            m_subsystemAudio.PlaySound(ChewingSound, 0.7f, 0.89f, m_body.Position, 2f, 0f);
             ShowFoodCrumbs(value);
         }
 
@@ -149,18 +186,21 @@ namespace Game {
             if (block is BucketBlock) {
                 return;
             }
-            Matrix eye = Matrix.CreateFromQuaternion(ComponentCreatureModel.EyeRotation);
-            Vector3 position = ComponentCreatureModel.EyePosition + 0.52f * eye.Forward + 0.13f * eye.Right - 0.18f * eye.Up;
+            Matrix eye = Matrix.CreateFromQuaternion(m_model.EyeRotation);
+            Vector3 position = m_model.EyePosition + 0.52f * eye.Forward + 0.13f * eye.Right - 0.18f * eye.Up;
             ParticleSystemBase crumbs = block.CreateDebrisParticleSystem(m_subsystemTerrain, position, value, 0.12f);
             if (crumbs != null) {
-                Project.FindSubsystem<SubsystemParticles>(true).AddParticleSystem(crumbs);
+                m_subsystemParticles.AddParticleSystem(crumbs);
             }
         }
 
         public override void OnEntityRemoved() {
             ResetEating();
             Utilities.Dispose(ref m_eatingSound);
-            base.OnEntityRemoved();
+        }
+
+        public override void Dispose() {
+            Utilities.Dispose(ref m_eatingSound);
         }
     }
 }

@@ -1,6 +1,6 @@
 'example.blocks:glazed_tile':
   FormerIds: ['example.blocks:painted_tile']
-  Kind: PaintedCube
+  Kind: Cube
   Parameters:
     PaintStateVersion: 2
   Catalog:

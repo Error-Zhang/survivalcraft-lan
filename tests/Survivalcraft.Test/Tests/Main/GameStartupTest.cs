@@ -45,6 +45,17 @@ public sealed class GameStartupTest : IClassFixture<GameFixture> {
         bool serverIntoPlaying = await server.WaitLogAsync("Player into playing.");
         Assert.True(serverIntoPlaying, $"Failed to put server player into playing state\nServer log:\n{server.GetRecentLogText(160)}");
 
+        object? playerComponents = await server.PushCommandAsync("FUNC " + """
+            var player = GameManager.Project.FindSubsystem<SubsystemPlayers>().ComponentPlayers.First();
+            var eating = player.Entity.FindComponent<ComponentPlayerEating>();
+            var hammer = player.Entity.FindComponent<ComponentPlayerHammerAttack>();
+            float charge = 0f;
+            return eating != null && hammer != null
+                && !player.TryEatNetworkFood(-1, BuiltInBlocks.Air, Engine.Vector3.Zero)
+                && player.ApplyNetworkHammerCharge(HammerChargeAction.Cancel, Engine.Vector3.Zero, ref charge, false);
+            """);
+        Assert.True(Assert.IsType<bool>(playerComponents));
+
         object? configuredBehavior = await server.PushCommandAsync("FUNC " + """
             var miner = GameManager.Project.FindSubsystem<SubsystemPlayers>().ComponentPlayers.First().ComponentMiner;
             var behaviors = GameManager.Project.FindSubsystem<SubsystemBlockBehaviors>();
