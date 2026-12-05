@@ -45,7 +45,7 @@ public class ComponentGReactorTop : ComponentInventoryBase, IDrawable, IUpdateab
 
 	public override int GetSlotCapacity(int slotIndex, int value)
 	{
-		if (Terrain.ExtractContents(value) != BlocksManager.GetBlockIndex<BaseDamageableItemBlock>() || !(DamageableItemManager.GetItem(value) is FuelRodDItem))
+		if (Terrain.ExtractContents(value) != BlockRegistry.GetBlockIndex<BaseDamageableItemBlock>() || !(DamageableItemManager.GetItem(value) is FuelRodDItem))
 		{
 			return 0;
 		}
@@ -80,7 +80,7 @@ public class ComponentGReactorTop : ComponentInventoryBase, IDrawable, IUpdateab
 				if (GetSlotCount(slotIndex) != 0)
 				{
 					int slotValue = GetSlotValue(slotIndex);
-					if (Terrain.ExtractContents(slotValue) == BlocksManager.GetBlockIndex<BaseDamageableItemBlock>() && DamageableItemManager.GetItem(slotValue) is FuelRodDItem fuelRodDItem)
+					if (Terrain.ExtractContents(slotValue) == BlockRegistry.GetBlockIndex<BaseDamageableItemBlock>() && DamageableItemManager.GetItem(slotValue) is FuelRodDItem fuelRodDItem)
 					{
 						int num = 2 + i * 5;
 						int num2 = 2 + j * 5;

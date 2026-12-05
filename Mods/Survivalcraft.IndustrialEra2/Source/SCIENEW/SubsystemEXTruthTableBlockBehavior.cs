@@ -6,7 +6,7 @@ namespace SCIENEW;
 
 public class SubsystemEXTruthTableBlockBehavior : SubsystemEditableItemBehavior<EXTruthTableData>
 {
-	public override int[] HandledBlocks => new int[1] { BlocksManager.GetBlockIndex<EXTruthTableBlock>() };
+	public override int[] HandledBlocks => new int[1] { BlockRegistry.GetBlockIndex<EXTruthTableBlock>() };
 
 	public SubsystemEXTruthTableBlockBehavior()
 		: base(EXTruthTableBlock.Index)
@@ -42,7 +42,7 @@ public class SubsystemEXTruthTableBlockBehavior : SubsystemEditableItemBehavior<
 		{
 			truthTableData.Data = s;
 			SetBlockData(new Point3(x, y, z), truthTableData);
-			int face = ((EXTruthTableBlock)BlocksManager.Blocks[EXTruthTableBlock.Index]).GetFace(value);
+			int face = ((EXTruthTableBlock)BlockRegistry.Blocks[EXTruthTableBlock.Index]).GetFace(value);
 			SubsystemElectricity subsystemElectricity = SubsystemTerrain.Project.FindSubsystem<SubsystemElectricity>(throwOnError: true);
 			ElectricElement electricElement = subsystemElectricity.GetElectricElement(x, y, z, face);
 			if (electricElement != null)

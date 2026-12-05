@@ -75,7 +75,7 @@ namespace Game {
                         vector,
                         false,
                         true,
-                        (value, _) => BlocksManager.Blocks[Terrain.ExtractContents(value)].IsCollidable_(value)
+                        (value, _) => BlockRegistry.Blocks[Terrain.ExtractContents(value)].IsCollidable_(value)
                     );
                     if (terrainRaycastResult.HasValue) {
                         particle.Velocity = Vector3.Zero;

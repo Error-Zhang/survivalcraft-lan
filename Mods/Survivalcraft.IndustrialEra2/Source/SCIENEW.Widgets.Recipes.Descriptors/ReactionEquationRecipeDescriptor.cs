@@ -87,7 +87,7 @@ public class ReactionEquationRecipeDescriptor : RecipeDescriptor
 			return;
 		}
 		string seed = reactionEquationRecipe.ResultsFluids.AsValueEnumerable().Aggregate("", (string text, EquationFluid equationFluid3) => text + FluidsManager.GetFluid(equationFluid3.Value).GetDisplayName(equationFluid3.Value) + " ");
-		seed = reactionEquationRecipe.ResultsItems.AsValueEnumerable().Aggregate(seed, (string text, EquationItem equationItem) => text + BlocksManager.Blocks[Terrain.ExtractContents(equationItem.Values[0])].GetDisplayName(null, equationItem.Values[0]) + " ");
+		seed = reactionEquationRecipe.ResultsItems.AsValueEnumerable().Aggregate(seed, (string text, EquationItem equationItem) => text + BlockRegistry.Blocks[Terrain.ExtractContents(equationItem.Values[0])].GetDisplayName(null, equationItem.Values[0]) + " ");
 		m_nameWidget.Text = seed + " " + ((!string.IsNullOrEmpty(nameSuffix)) ? nameSuffix : string.Empty);
 		m_descriptionWidget.Text = reactionEquationRecipe.Description;
 		m_nameWidget.IsVisible = true;
@@ -110,7 +110,7 @@ public class ReactionEquationRecipeDescriptor : RecipeDescriptor
 				{
 					int ingredientCount = reactionEquationRecipe.MaterialsItems[num].Count;
 					current.SetIngredients((from v in reactionEquationRecipe.MaterialsItems[num].Values.AsValueEnumerable()
-						select new BlockItem(BlocksManager.Blocks[Terrain.ExtractContents(v)], 0, v)).OfType<IRecipaediaItem>().ToArray<ArraySelect<int, BlockItem>, BlockItem, IRecipaediaItem>(), m_navigator);
+						select new BlockItem(BlockRegistry.Blocks[Terrain.ExtractContents(v)], 0, v)).OfType<IRecipaediaItem>().ToArray<ArraySelect<int, BlockItem>, BlockItem, IRecipaediaItem>(), m_navigator);
 					current.IsCountVisible = (BlockRecipeSlotWidget _) => true;
 					current.CountTextProcesser = (int _) => ingredientCount.ToString();
 				}
@@ -163,7 +163,7 @@ public class ReactionEquationRecipeDescriptor : RecipeDescriptor
 				else
 				{
 					int num2 = reactionEquationRecipe.ResultsItems[num].Values[0];
-					current3.SetResult(new BlockItem(BlocksManager.Blocks[Terrain.ExtractContents(num2)], 0, num2), m_navigator, reactionEquationRecipe.ResultsItems[num].Count);
+					current3.SetResult(new BlockItem(BlockRegistry.Blocks[Terrain.ExtractContents(num2)], 0, num2), m_navigator, reactionEquationRecipe.ResultsItems[num].Count);
 					current3.IsCountVisible = BlockRecipeSlotWidget.DefaultIsCountVisible;
 					current3.CountTextProcesser = BlockRecipeSlotWidget.DefaultCountTextProcesser;
 				}

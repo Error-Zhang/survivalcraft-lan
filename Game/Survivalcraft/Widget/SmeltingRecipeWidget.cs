@@ -66,7 +66,7 @@ namespace Game {
         public virtual void UpdateWidgets() {
             m_dirty = false;
             if (m_recipe != null) {
-                Block block = BlocksManager.Blocks[Terrain.ExtractContents(m_recipe.ResultValue)];
+                Block block = BlockRegistry.Blocks[Terrain.ExtractContents(m_recipe.ResultValue)];
                 m_nameWidget.Text = block.GetDisplayName(null, m_recipe.ResultValue)
                     + (!string.IsNullOrEmpty(NameSuffix) ? NameSuffix : string.Empty);
                 m_descriptionWidget.Text = m_recipe.Description;

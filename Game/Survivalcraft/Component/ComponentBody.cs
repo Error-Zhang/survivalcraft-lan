@@ -622,7 +622,7 @@ namespace Game {
                 int cellValue = m_subsystemTerrain.Terrain.GetCellValue(x, y, z);
                 ImmersionDepth = MathUtils.Max(surfaceHeight.Value - position.Y, 0f);
                 ImmersionFactor = MathUtils.Saturate(MathF.Pow(ImmersionDepth / StanceBoxSize.Y, 0.7f));
-                ImmersionFluidBlock = BlocksManager.FluidBlocks[Terrain.ExtractContents(cellValue)];
+                ImmersionFluidBlock = BlockRegistry.FluidBlocks[Terrain.ExtractContents(cellValue)];
             }
             else {
                 ImmersionDepth = 0f;
@@ -815,7 +815,7 @@ namespace Game {
             FindTerrainCollisionBoxes(box, m_collisionBoxes);
             m_collisionBoxes.AddRange(m_movingBlocksCollisionBoxes);
             float num = MathUtils.Max(CalculatePushBack(box, 1, m_collisionBoxes, out CollisionBox pushingCollisionBox), 0f);
-            if (!BlocksManager.Blocks[Terrain.ExtractContents(pushingCollisionBox.BlockValue)].Properties.Physics.NoSmoothRise
+            if (!BlockRegistry.Blocks[Terrain.ExtractContents(pushingCollisionBox.BlockValue)].Properties.Physics.NoSmoothRise
                 && num > 0.04f) {
                 float x = MathUtils.Min(4.5f * dt, num);
                 move.Y = MathUtils.Max(move.Y, x);
@@ -877,7 +877,7 @@ namespace Game {
                     return;
                 }
                 int num3 = Terrain.ExtractContents(pushingCollisionBox.BlockValue);
-                if (BlocksManager.Blocks[num3].Properties.Physics.HasCollisionBehavior) {
+                if (BlockRegistry.Blocks[num3].Properties.Physics.HasCollisionBehavior) {
                     SubsystemBlockBehavior[] blockBehaviors = m_subsystemBlockBehaviors.GetBlockBehaviors(num3);
                     for (int i = 0; i < blockBehaviors.Length; i++) {
                         Vector3 vector2 = (pushingCollisionBox.Box.Min + pushingCollisionBox.Box.Max) / 2f;
@@ -997,7 +997,7 @@ namespace Game {
                 for (int j = 0; j < movingBlockSet.Blocks.Count; j++) {
                     MovingBlock movingBlock = movingBlockSet.Blocks[j];
                     int num = Terrain.ExtractContents(movingBlock.Value);
-                    Block block = BlocksManager.Blocks[num];
+                    Block block = BlockRegistry.Blocks[num];
                     if (block.GetIsCollidable(this, movingBlock.Value)) {
                         BoundingBox[] customCollisionBoxes = block.GetCustomCollisionBoxes(m_subsystemTerrain, movingBlock.Value);
                         Vector3 vector = new Vector3(movingBlock.Offset) + movingBlockSet.Position;
@@ -1050,7 +1050,7 @@ namespace Game {
                         int cellValueFast = chunkAtCell.GetCellValueFast(num);
                         int num3 = Terrain.ExtractContents(cellValueFast);
                         if (num3 != BuiltInBlocks.Air) {
-                            Block block = BlocksManager.Blocks[num3];
+                            Block block = BlockRegistry.Blocks[num3];
                             if (block.GetIsCollidable(this, cellValueFast) && TerrainCollidable) {
                                 BoundingBox[] customCollisionBoxes = block.GetCustomCollisionBoxes(m_subsystemTerrain, cellValueFast);
                                 Vector3 vector = new(i, num2, j);
@@ -1075,7 +1075,7 @@ namespace Game {
             int num = Terrain.ToCell(position.X);
             int num2 = Terrain.ToCell(position.Y);
             int num3 = Terrain.ToCell(position.Z);
-            if (BlocksManager.Blocks[m_subsystemTerrain.Terrain.GetCellContents(num, num2 - 1, num3)]
+            if (BlockRegistry.Blocks[m_subsystemTerrain.Terrain.GetCellContents(num, num2 - 1, num3)]
                 .GetIsCollidable(this, m_subsystemTerrain.Terrain.GetCellValue(num, num2 - 1, num3))) {
                 return;
             }
@@ -1084,11 +1084,11 @@ namespace Game {
             CollisionBox item;
             if (num4) {
                 if (flag) {
-                    bool isCollidable = BlocksManager.Blocks[m_subsystemTerrain.Terrain.GetCellContents(num, num2 - 1, num3 - 1)]
+                    bool isCollidable = BlockRegistry.Blocks[m_subsystemTerrain.Terrain.GetCellContents(num, num2 - 1, num3 - 1)]
                         .GetIsCollidable(this, m_subsystemTerrain.Terrain.GetCellValue(num, num2 - 1, num3 - 1));
-                    bool isCollidable2 = BlocksManager.Blocks[m_subsystemTerrain.Terrain.GetCellContents(num - 1, num2 - 1, num3)]
+                    bool isCollidable2 = BlockRegistry.Blocks[m_subsystemTerrain.Terrain.GetCellContents(num - 1, num2 - 1, num3)]
                         .GetIsCollidable(this, m_subsystemTerrain.Terrain.GetCellValue(num - 1, num2 - 1, num3));
-                    bool isCollidable3 = BlocksManager.Blocks[m_subsystemTerrain.Terrain.GetCellContents(num - 1, num2 - 1, num3 - 1)]
+                    bool isCollidable3 = BlockRegistry.Blocks[m_subsystemTerrain.Terrain.GetCellContents(num - 1, num2 - 1, num3 - 1)]
                         .GetIsCollidable(this, m_subsystemTerrain.Terrain.GetCellValue(num - 1, num2 - 1, num3 - 1));
                     if ((isCollidable && !isCollidable2)
                         || (!isCollidable && !isCollidable2 && isCollidable3)) {
@@ -1115,11 +1115,11 @@ namespace Game {
                     }
                 }
                 else {
-                    bool isCollidable4 = BlocksManager.Blocks[m_subsystemTerrain.Terrain.GetCellContents(num, num2 - 1, num3 + 1)]
+                    bool isCollidable4 = BlockRegistry.Blocks[m_subsystemTerrain.Terrain.GetCellContents(num, num2 - 1, num3 + 1)]
                         .GetIsCollidable(this, m_subsystemTerrain.Terrain.GetCellValue(num, num2 - 1, num3 + 1));
-                    bool isCollidable5 = BlocksManager.Blocks[m_subsystemTerrain.Terrain.GetCellContents(num - 1, num2 - 1, num3)]
+                    bool isCollidable5 = BlockRegistry.Blocks[m_subsystemTerrain.Terrain.GetCellContents(num - 1, num2 - 1, num3)]
                         .GetIsCollidable(this, m_subsystemTerrain.Terrain.GetCellValue(num - 1, num2 - 1, num3));
-                    bool isCollidable6 = BlocksManager.Blocks[m_subsystemTerrain.Terrain.GetCellContents(num - 1, num2 - 1, num3 + 1)]
+                    bool isCollidable6 = BlockRegistry.Blocks[m_subsystemTerrain.Terrain.GetCellContents(num - 1, num2 - 1, num3 + 1)]
                         .GetIsCollidable(this, m_subsystemTerrain.Terrain.GetCellValue(num - 1, num2 - 1, num3 + 1));
                     if ((isCollidable4 && !isCollidable5)
                         || (!isCollidable4 && !isCollidable5 && isCollidable6)) {
@@ -1147,11 +1147,11 @@ namespace Game {
                 }
             }
             else if (flag) {
-                bool isCollidable7 = BlocksManager.Blocks[m_subsystemTerrain.Terrain.GetCellContents(num, num2 - 1, num3 - 1)]
+                bool isCollidable7 = BlockRegistry.Blocks[m_subsystemTerrain.Terrain.GetCellContents(num, num2 - 1, num3 - 1)]
                     .GetIsCollidable(this, m_subsystemTerrain.Terrain.GetCellValue(num, num2 - 1, num3 - 1));
-                bool isCollidable8 = BlocksManager.Blocks[m_subsystemTerrain.Terrain.GetCellContents(num + 1, num2 - 1, num3)]
+                bool isCollidable8 = BlockRegistry.Blocks[m_subsystemTerrain.Terrain.GetCellContents(num + 1, num2 - 1, num3)]
                     .GetIsCollidable(this, m_subsystemTerrain.Terrain.GetCellValue(num + 1, num2 - 1, num3));
-                bool isCollidable9 = BlocksManager.Blocks[m_subsystemTerrain.Terrain.GetCellContents(num + 1, num2 - 1, num3 - 1)]
+                bool isCollidable9 = BlockRegistry.Blocks[m_subsystemTerrain.Terrain.GetCellContents(num + 1, num2 - 1, num3 - 1)]
                     .GetIsCollidable(this, m_subsystemTerrain.Terrain.GetCellValue(num + 1, num2 - 1, num3 - 1));
                 if ((isCollidable7 && !isCollidable8)
                     || (!isCollidable7 && !isCollidable8 && isCollidable9)) {
@@ -1178,11 +1178,11 @@ namespace Game {
                 }
             }
             else {
-                bool isCollidable10 = BlocksManager.Blocks[m_subsystemTerrain.Terrain.GetCellContents(num, num2 - 1, num3 + 1)]
+                bool isCollidable10 = BlockRegistry.Blocks[m_subsystemTerrain.Terrain.GetCellContents(num, num2 - 1, num3 + 1)]
                     .GetIsCollidable(this, m_subsystemTerrain.Terrain.GetCellValue(num, num2 - 1, num3 + 1));
-                bool isCollidable11 = BlocksManager.Blocks[m_subsystemTerrain.Terrain.GetCellContents(num + 1, num2 - 1, num3)]
+                bool isCollidable11 = BlockRegistry.Blocks[m_subsystemTerrain.Terrain.GetCellContents(num + 1, num2 - 1, num3)]
                     .GetIsCollidable(this, m_subsystemTerrain.Terrain.GetCellValue(num + 1, num2 - 1, num3));
-                bool isCollidable12 = BlocksManager.Blocks[m_subsystemTerrain.Terrain.GetCellContents(num + 1, num2 - 1, num3 + 1)]
+                bool isCollidable12 = BlockRegistry.Blocks[m_subsystemTerrain.Terrain.GetCellContents(num + 1, num2 - 1, num3 + 1)]
                     .GetIsCollidable(this, m_subsystemTerrain.Terrain.GetCellValue(num + 1, num2 - 1, num3 + 1));
                 if ((isCollidable10 && !isCollidable11)
                     || (!isCollidable10 && !isCollidable11 && isCollidable12)) {
@@ -1254,7 +1254,7 @@ namespace Game {
             pushingCollisionBox = default;
             float num = 0f;
             for (int i = 0; i < collisionBoxes.Count; i++) {
-                float num2 = !BlocksManager.Blocks[Terrain.ExtractContents(collisionBoxes.Array[i].BlockValue)].Properties.Physics.NoSmoothRise
+                float num2 = !BlockRegistry.Blocks[Terrain.ExtractContents(collisionBoxes.Array[i].BlockValue)].Properties.Physics.NoSmoothRise
                     ? CalculateBoxBoxOverlap(ref smoothRiseBox, ref collisionBoxes.Array[i].Box, axis)
                     : CalculateBoxBoxOverlap(ref normalBox, ref collisionBoxes.Array[i].Box, axis);
                 if (MathF.Abs(num2) > MathF.Abs(num)) {
@@ -1421,7 +1421,7 @@ namespace Game {
             int num2 = Terrain.ToCell(position.Y);
             int num3 = Terrain.ToCell(position.Z);
             int value = m_subsystemTerrain.Terrain.GetCellValue(num, num2 - 1, num3);
-            if (BlocksManager.Blocks[Terrain.ExtractContents(value)].GetIsCollidable(this, value)) {
+            if (BlockRegistry.Blocks[Terrain.ExtractContents(value)].GetIsCollidable(this, value)) {
                 return;
             }
             bool num4 = position.X < num + 0.5f;
@@ -1432,9 +1432,9 @@ namespace Game {
                     int value1 = m_subsystemTerrain.Terrain.GetCellValue(num, num2 - 1, num3 - 1);
                     int value2 = m_subsystemTerrain.Terrain.GetCellValue(num - 1, num2 - 1, num3);
                     int value3 = m_subsystemTerrain.Terrain.GetCellValue(num - 1, num2 - 1, num3 - 1);
-                    bool isCollidable = BlocksManager.Blocks[Terrain.ExtractContents(value1)].GetIsCollidable(this, value1);
-                    bool isCollidable2 = BlocksManager.Blocks[Terrain.ExtractContents(value2)].GetIsCollidable(this, value2);
-                    bool isCollidable3 = BlocksManager.Blocks[Terrain.ExtractContents(value3)].GetIsCollidable(this, value3);
+                    bool isCollidable = BlockRegistry.Blocks[Terrain.ExtractContents(value1)].GetIsCollidable(this, value1);
+                    bool isCollidable2 = BlockRegistry.Blocks[Terrain.ExtractContents(value2)].GetIsCollidable(this, value2);
+                    bool isCollidable3 = BlockRegistry.Blocks[Terrain.ExtractContents(value3)].GetIsCollidable(this, value3);
                     if ((isCollidable && !isCollidable2)
                         || (!isCollidable && !isCollidable2) & isCollidable3) {
                         item = new CollisionBox {
@@ -1463,9 +1463,9 @@ namespace Game {
                     int value4 = m_subsystemTerrain.Terrain.GetCellValue(num, num2 - 1, num3 + 1);
                     int value5 = m_subsystemTerrain.Terrain.GetCellValue(num - 1, num2 - 1, num3);
                     int value6 = m_subsystemTerrain.Terrain.GetCellValue(num - 1, num2 - 1, num3 + 1);
-                    bool isCollidable4 = BlocksManager.Blocks[Terrain.ExtractContents(value4)].GetIsCollidable(this, value4);
-                    bool isCollidable5 = BlocksManager.Blocks[Terrain.ExtractContents(value5)].GetIsCollidable(this, value5);
-                    bool isCollidable6 = BlocksManager.Blocks[Terrain.ExtractContents(value6)].GetIsCollidable(this, value6);
+                    bool isCollidable4 = BlockRegistry.Blocks[Terrain.ExtractContents(value4)].GetIsCollidable(this, value4);
+                    bool isCollidable5 = BlockRegistry.Blocks[Terrain.ExtractContents(value5)].GetIsCollidable(this, value5);
+                    bool isCollidable6 = BlockRegistry.Blocks[Terrain.ExtractContents(value6)].GetIsCollidable(this, value6);
                     if ((isCollidable4 && !isCollidable5)
                         || (!isCollidable4 && !isCollidable5) & isCollidable6) {
                         item = new CollisionBox {
@@ -1495,9 +1495,9 @@ namespace Game {
                 int value7 = m_subsystemTerrain.Terrain.GetCellValue(num, num2 - 1, num3 - 1);
                 int value8 = m_subsystemTerrain.Terrain.GetCellValue(num + 1, num2 - 1, num3);
                 int value9 = m_subsystemTerrain.Terrain.GetCellValue(num + 1, num2 - 1, num3 - 1);
-                bool isCollidable7 = BlocksManager.Blocks[Terrain.ExtractContents(value7)].GetIsCollidable(this, value7);
-                bool isCollidable8 = BlocksManager.Blocks[Terrain.ExtractContents(value8)].GetIsCollidable(this, value8);
-                bool isCollidable9 = BlocksManager.Blocks[Terrain.ExtractContents(value9)].GetIsCollidable(this, value9);
+                bool isCollidable7 = BlockRegistry.Blocks[Terrain.ExtractContents(value7)].GetIsCollidable(this, value7);
+                bool isCollidable8 = BlockRegistry.Blocks[Terrain.ExtractContents(value8)].GetIsCollidable(this, value8);
+                bool isCollidable9 = BlockRegistry.Blocks[Terrain.ExtractContents(value9)].GetIsCollidable(this, value9);
                 if ((isCollidable7 && !isCollidable8)
                     || (!isCollidable7 && !isCollidable8) & isCollidable9) {
                     item = new CollisionBox {
@@ -1526,9 +1526,9 @@ namespace Game {
                 int value10 = m_subsystemTerrain.Terrain.GetCellValue(num, num2 - 1, num3 + 1);
                 int value11 = m_subsystemTerrain.Terrain.GetCellValue(num + 1, num2 - 1, num3);
                 int value12 = m_subsystemTerrain.Terrain.GetCellValue(num + 1, num2 - 1, num3 + 1);
-                bool isCollidable10 = BlocksManager.Blocks[Terrain.ExtractContents(value10)].GetIsCollidable(this, value10);
-                bool isCollidable11 = BlocksManager.Blocks[Terrain.ExtractContents(value11)].GetIsCollidable(this, value11);
-                bool isCollidable12 = BlocksManager.Blocks[Terrain.ExtractContents(value12)].GetIsCollidable(this, value12);
+                bool isCollidable10 = BlockRegistry.Blocks[Terrain.ExtractContents(value10)].GetIsCollidable(this, value10);
+                bool isCollidable11 = BlockRegistry.Blocks[Terrain.ExtractContents(value11)].GetIsCollidable(this, value11);
+                bool isCollidable12 = BlockRegistry.Blocks[Terrain.ExtractContents(value12)].GetIsCollidable(this, value12);
                 if ((isCollidable10 && !isCollidable11)
                     || (!isCollidable10 && !isCollidable11) & isCollidable12) {
                     item = new CollisionBox {

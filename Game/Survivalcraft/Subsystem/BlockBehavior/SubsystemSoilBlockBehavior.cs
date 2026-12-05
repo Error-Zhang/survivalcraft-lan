@@ -77,7 +77,7 @@ namespace Game {
 
         public bool DegradesSoilIfOnTopOfIt(int value) {
             int num = Terrain.ExtractContents(value);
-            Block block = BlocksManager.Blocks[num];
+            Block block = BlockRegistry.Blocks[num];
             if (!block.IsFaceTransparent(SubsystemTerrain, 5, value)) {
                 return block.IsCollidable_(value);
             }

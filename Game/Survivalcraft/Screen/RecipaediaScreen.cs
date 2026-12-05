@@ -51,11 +51,11 @@ namespace Game {
             m_detailsButton = Children.Find<ButtonWidget>("DetailsButton");
             m_recipesButton = Children.Find<ButtonWidget>("RecipesButton");
             m_categories.Add(null);
-            m_categories.AddRange(BlocksManager.Categories);
+            m_categories.AddRange(BlockRegistry.Categories);
             m_blocksList.ItemWidgetFactory = delegate (object item) {
                 int value = (int)item;
                 int num = Terrain.ExtractContents(value);
-                Block block = BlocksManager.Blocks[num];
+                Block block = BlockRegistry.Blocks[num];
                 XElement node2 = ContentManager.Get<XElement>("Widgets/RecipaediaItem");
                 ContainerWidget obj = (ContainerWidget)LoadWidget(this, node2, null);
                 obj.Children.Find<BlockIconWidget>("RecipaediaItem.Icon").Value = value;
@@ -131,7 +131,7 @@ namespace Game {
             m_blocksList.ScrollPosition = 0f;
             m_blocksList.ClearItems();
             List<Order> orders = [];
-            foreach (Block item in BlocksManager.Blocks) {
+            foreach (Block item in BlockRegistry.Blocks) {
                 foreach (int creativeValue in item.GetCreativeValues()) {
                     if (string.IsNullOrEmpty(text)
                         || item.GetCategory(creativeValue) == text) {

@@ -317,7 +317,7 @@ namespace Game {
                 BoundingBox? rightNearestBox = null;
                 foreach (MovingBlock movingBlock in movingBlockSet.Blocks) {
                     int blockValue = movingBlock.Value;
-                    Block block = BlocksManager.Blocks[Terrain.ExtractContents(blockValue)];
+                    Block block = BlockRegistry.Blocks[Terrain.ExtractContents(blockValue)];
                     Ray3 equalRay = new(
                         ray.Position - movingBlockSet.Position - new Vector3(movingBlock.Offset.X, movingBlock.Offset.Y, movingBlock.Offset.Z),
                         ray.Direction
@@ -675,7 +675,7 @@ namespace Game {
                             int cellValue = terrain.GetCellValue(x2, y, z);
                             int num2 = Terrain.ExtractContents(cellValue);
                             int light = Terrain.ExtractLight(cellValue);
-                            int shadowStrength = BlocksManager.Blocks[num2].GetShadowStrength(cellValue);
+                            int shadowStrength = BlockRegistry.Blocks[num2].GetShadowStrength(cellValue);
                             int value = Terrain.MakeBlockValue(BuiltInBlocks.Shadow, light, ShadowBlock.SetShadowStrength(0, shadowStrength));
                             m_blockGeometryGenerator.Terrain.SetCellValueFast(k, m + num, l, value);
                         }
@@ -710,7 +710,7 @@ namespace Game {
                                 if (m_blockGeometryGenerator.Terrain.GetChunkAtCell(n, num5 + 1) == null) {
                                     m_blockGeometryGenerator.Terrain.AllocateChunk(n >> 4, (num5 + 1) >> 4);
                                 }
-                                BlocksManager.Blocks[num6]
+                                BlockRegistry.Blocks[num6]
                                     .GenerateTerrainVertices(m_blockGeometryGenerator, movingBlockSet.Geometry, cellValueFast, n, num4 + num, num5);
                             }
                         }
@@ -763,7 +763,7 @@ namespace Game {
                     z,
                     value,
                     m_noDropOnMovingBlockStopped,
-                    BlocksManager.FluidBlocks[Terrain.ExtractContents(oldValue)] != null,
+                    BlockRegistry.FluidBlocks[Terrain.ExtractContents(oldValue)] != null,
                     movingBlock
                 );
                 //m_subsystemTerrain.ChangeCell(x,y,z,value,true,movingBlock);

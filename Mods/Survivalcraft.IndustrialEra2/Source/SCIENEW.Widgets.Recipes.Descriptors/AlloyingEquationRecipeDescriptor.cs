@@ -71,7 +71,7 @@ public class AlloyingEquationRecipeDescriptor : RecipeDescriptor
 		{
 			return;
 		}
-		string text = alloyingEquationRecipe.ResultsItems.AsValueEnumerable().Aggregate("", (string text2, EquationItem equationItem) => text2 + BlocksManager.Blocks[Terrain.ExtractContents(equationItem.Values[0])].GetDisplayName(null, equationItem.Values[0]) + " ");
+		string text = alloyingEquationRecipe.ResultsItems.AsValueEnumerable().Aggregate("", (string text2, EquationItem equationItem) => text2 + BlockRegistry.Blocks[Terrain.ExtractContents(equationItem.Values[0])].GetDisplayName(null, equationItem.Values[0]) + " ");
 		m_nameWidget.Text = text + ((!string.IsNullOrEmpty(nameSuffix)) ? nameSuffix : string.Empty);
 		m_descriptionWidget.Text = alloyingEquationRecipe.Description;
 		m_nameWidget.IsVisible = true;
@@ -93,7 +93,7 @@ public class AlloyingEquationRecipeDescriptor : RecipeDescriptor
 				{
 					int ingredientCount = alloyingEquationRecipe.MaterialsItems[num].Count;
 					current.SetIngredients((from v in alloyingEquationRecipe.MaterialsItems[num].Values.AsValueEnumerable()
-						select new BlockItem(BlocksManager.Blocks[Terrain.ExtractContents(v)], 0, v)).OfType<IRecipaediaItem>().ToArray<ArraySelect<int, BlockItem>, BlockItem, IRecipaediaItem>(), m_navigator);
+						select new BlockItem(BlockRegistry.Blocks[Terrain.ExtractContents(v)], 0, v)).OfType<IRecipaediaItem>().ToArray<ArraySelect<int, BlockItem>, BlockItem, IRecipaediaItem>(), m_navigator);
 					current.IsCountVisible = (BlockRecipeSlotWidget _) => true;
 					current.CountTextProcesser = (int _) => ingredientCount.ToString();
 				}
@@ -148,7 +148,7 @@ public class AlloyingEquationRecipeDescriptor : RecipeDescriptor
 				else
 				{
 					int num2 = alloyingEquationRecipe.ResultsItems[num].Values[0];
-					current3.SetResult(new BlockItem(BlocksManager.Blocks[Terrain.ExtractContents(num2)], 0, num2), m_navigator, alloyingEquationRecipe.ResultsItems[num].Count);
+					current3.SetResult(new BlockItem(BlockRegistry.Blocks[Terrain.ExtractContents(num2)], 0, num2), m_navigator, alloyingEquationRecipe.ResultsItems[num].Count);
 					current3.IsCountVisible = BlockRecipeSlotWidget.DefaultIsCountVisible;
 					current3.CountTextProcesser = BlockRecipeSlotWidget.DefaultCountTextProcesser;
 				}

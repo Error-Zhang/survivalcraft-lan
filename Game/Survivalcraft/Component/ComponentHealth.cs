@@ -313,7 +313,7 @@ namespace Game {
                         Terrain.ToCell(m_componentCreature.ComponentCreatureModel.EyePosition.Y),
                         Terrain.ToCell(position.Z)
                     );
-                    Air = BlocksManager.Blocks[cellContents] is FluidBlock || position.Y > 259f ? MathUtils.Saturate(Air - dt / AirCapacity) : 1f;
+                    Air = BlockRegistry.Blocks[cellContents] is FluidBlock || position.Y > 259f ? MathUtils.Saturate(Air - dt / AirCapacity) : 1f;
                 }
                 else if (BreathingMode == BreathingMode.Water) {
                     Air = m_componentCreature.ComponentBody.ImmersionFactor > 0.25f || m_componentCreature.ComponentBody.IsEmbeddedInIce
@@ -504,7 +504,7 @@ namespace Game {
             StackExperienceOnKill = true;
             DeathTime = value >= 0.0 ? new double?(value) : null;
             CauseOfDeath = valuesDictionary.GetValue<string>("CauseOfDeath");
-            ExperienceOrbBlockIndex = BlocksManager.GetBlockIndex<ExperienceBlock>();
+            ExperienceOrbBlockIndex = BlockRegistry.GetBlockIndex<ExperienceBlock>();
             if (m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Creative
                 && Entity.FindComponent<ComponentPlayer>() != null) {
                 IsInvulnerable = true;

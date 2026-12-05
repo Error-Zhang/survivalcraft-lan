@@ -11,8 +11,8 @@ if (assembly != null) {
     if (t != null) glidingType = t.FullName;
 }
 
-int blockIndex = Game.BlocksManager.GetBlockIndex("ElytraClothingBlock", false);
-string blockType = blockIndex >= 0 ? Game.BlocksManager.Blocks[blockIndex].GetType().FullName : "not-found";
+int blockIndex = Game.BlockRegistry.GetBlockIndex("ElytraClothingBlock", false);
+string blockType = blockIndex >= 0 ? Game.BlockRegistry.Blocks[blockIndex].GetType().FullName : "not-found";
 
 var playerData = project.FindSubsystem<Game.SubsystemPlayers>().PlayersData.FirstOrDefault(p => p.PlayerIndex == __PLAYER_INDEX__);
 var player = playerData?.ComponentPlayer;

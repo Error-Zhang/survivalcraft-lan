@@ -348,7 +348,7 @@ namespace Game {
         }
 
         public override bool IsFaceNonAttachable(SubsystemTerrain subsystemTerrain, int face, int value, int attachBlockValue) {
-            Block block = BlocksManager.Blocks[Terrain.ExtractContents(attachBlockValue)];
+            Block block = BlockRegistry.Blocks[Terrain.ExtractContents(attachBlockValue)];
             if (block is BasePumpkinBlock) {
                 return false;
             }
@@ -413,7 +413,7 @@ namespace Game {
 
         public virtual bool ShouldConnectTo(int value) {
             int num = Terrain.ExtractContents(value);
-            Block block = BlocksManager.Blocks[num];
+            Block block = BlockRegistry.Blocks[num];
             if (!(block is FenceBlock)) {
                 return block is FenceGateBlock;
             }

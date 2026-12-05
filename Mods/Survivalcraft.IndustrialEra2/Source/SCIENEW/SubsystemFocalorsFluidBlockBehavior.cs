@@ -155,7 +155,7 @@ public abstract class SubsystemFocalorsFluidBlockBehavior : SubsystemBlockBehavi
 							num -= level;
 						}
 					}
-					else if (!BlocksManager.Blocks[num3].IsFluidBlocker_(cellValueFast))
+					else if (!BlockRegistry.Blocks[num3].IsFluidBlocker_(cellValueFast))
 					{
 						if (flag)
 						{
@@ -208,7 +208,7 @@ public abstract class SubsystemFocalorsFluidBlockBehavior : SubsystemBlockBehavi
 							dictionary.Add(point2, num6);
 						}
 					}
-					else if (!BlocksManager.Blocks[num5].IsFluidBlocker_(cellValue2))
+					else if (!BlockRegistry.Blocks[num5].IsFluidBlocker_(cellValue2))
 					{
 						dictionary.Add(point2, 0f);
 						hashSet.Add(point2);
@@ -310,7 +310,7 @@ public abstract class SubsystemFocalorsFluidBlockBehavior : SubsystemBlockBehavi
 							dictionary2.Add(point6, num14);
 						}
 					}
-					else if (!BlocksManager.Blocks[num13].IsFluidBlocker_(cellValue3))
+					else if (!BlockRegistry.Blocks[num13].IsFluidBlocker_(cellValue3))
 					{
 						dictionary2.Add(point6, 0f);
 						hashSet3.Add(point6);

@@ -155,7 +155,7 @@ public static class DevicesUtils
 	public static DeviceBlock? FindDevice(SubsystemTerrain subsystemTerrain, Point3 position, out int blockValue)
 	{
 		blockValue = subsystemTerrain.Terrain.GetCellValueFast(position.X, position.Y, position.Z);
-		if (BlocksManager.Blocks[Terrain.ExtractContents(blockValue)] is BaseDeviceBlock)
+		if (BlockRegistry.Blocks[Terrain.ExtractContents(blockValue)] is BaseDeviceBlock)
 		{
 			return DevicesBlockManager.GetDevice(blockValue);
 		}

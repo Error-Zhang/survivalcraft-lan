@@ -51,7 +51,7 @@ public class CrusherBehavior : DeviceBehavior
 			return;
 		}
 		List<BlockDropValue> list = new List<BlockDropValue>(8);
-		BlocksManager.Blocks[Terrain.ExtractContents(worldItem.Value)].GetDropValues(m_SubsystemTerrain, worldItem.Value, 0, 3, list, out var _);
+		BlockRegistry.Blocks[Terrain.ExtractContents(worldItem.Value)].GetDropValues(m_SubsystemTerrain, worldItem.Value, 0, 3, list, out var _);
 		if (list.Count == 0)
 		{
 			return;

@@ -11,7 +11,7 @@ namespace Game {
             int num = Terrain.ExtractContents(cellValue);
             int data = Terrain.ExtractData(cellValue);
             BlockPlacementData result;
-            if (BlocksManager.Blocks[num] is WaterBlock) {
+            if (BlockRegistry.Blocks[num] is WaterBlock) {
                 result = default;
                 result.CellFace = raycastResult.CellFace;
                 result.Value = Terrain.MakeBlockValue(BlockIndex, 0, data);

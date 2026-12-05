@@ -6,7 +6,7 @@ if (player?.ComponentMiner?.Inventory == null) return "missing";
 var inventory = player.ComponentMiner.Inventory;
 int value = inventory.GetSlotValue(inventory.ActiveSlotIndex);
 if (value == 0) return "no-item";
-var block = Game.BlocksManager.Blocks[Game.Terrain.ExtractContents(value)];
+var block = Game.BlockRegistry.Blocks[Game.Terrain.ExtractContents(value)];
 string assemblyName = block.GetType().Assembly.GetName().Name;
 string typeName = block.GetType().Name;
 string isSpear = MCHszr.WeaponConfigModLoader.IsSpearCategory(block).ToString();

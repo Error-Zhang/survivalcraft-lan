@@ -12,9 +12,9 @@ namespace Survivalcraft.Multiplayer {
             int localX = x & 15;
             int localZ = z & 15;
             int height = chunk.GetTopHeightFast(localX, localZ);
-            Block block = BlocksManager.Blocks[chunk.GetCellContentsFast(localX, height, localZ)];
+            Block block = BlockRegistry.Blocks[chunk.GetCellContentsFast(localX, height, localZ)];
             if (block is CrossBlock && height > 0) {
-                block = BlocksManager.Blocks[chunk.GetCellContentsFast(localX, height - 1, localZ)];
+                block = BlockRegistry.Blocks[chunk.GetCellContentsFast(localX, height - 1, localZ)];
             }
 
             Color color = block switch {

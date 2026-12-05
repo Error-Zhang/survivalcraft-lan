@@ -14,7 +14,7 @@ namespace Game {
 
         public override void OnNeighborBlockChanged(CellFace cellFace, int neighborX, int neighborY, int neighborZ) {
             int cellValue = SubsystemElectricity.SubsystemTerrain.Terrain.GetCellValue(cellFace.X, cellFace.Y - 1, cellFace.Z);
-            Block block = BlocksManager.Blocks[Terrain.ExtractContents(cellValue)];
+            Block block = BlockRegistry.Blocks[Terrain.ExtractContents(cellValue)];
             if (!block.IsCollidable_(cellValue)
                 || block.IsNonAttachable(cellValue)) {
                 SubsystemElectricity.SubsystemTerrain.DestroyCell(

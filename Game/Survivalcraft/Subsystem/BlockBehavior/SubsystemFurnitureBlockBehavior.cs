@@ -132,7 +132,7 @@ namespace Game {
             double now = Time.RealTime;
             bool confirmed = ConsumeHammerConfirmation(componentMiner, start, startValue, now);
             bool designedFromExistingFurniture = false;
-            if (BlocksManager.Blocks[num] is FurnitureBlock) {
+            if (BlockRegistry.Blocks[num] is FurnitureBlock) {
                 int designIndex = FurnitureBlock.GetDesignIndex(Terrain.ExtractData(startValue));
                 furnitureDesign = GetDesign(designIndex);
                 if (furnitureDesign == null) {
@@ -350,8 +350,8 @@ namespace Game {
                     if (value != 0) {
                         int contents = Terrain.ExtractContents(value);
                         if (contents < 0
-                            || contents >= BlocksManager.Blocks.Length
-                            || BlocksManager.Blocks[contents] == null
+                            || contents >= BlockRegistry.Blocks.Length
+                            || BlockRegistry.Blocks[contents] == null
                             || !IsValueAllowed(value)) {
                             error = "家具设计包含不可用方块";
                             return false;
@@ -408,8 +408,8 @@ namespace Game {
             int activeBlockValue = player.ComponentMiner.ActiveBlockValue;
             int activeContents = Terrain.ExtractContents(activeBlockValue);
             if (activeContents < 0
-                || activeContents >= BlocksManager.Blocks.Length
-                || BlocksManager.Blocks[activeContents] is not HammerBlock activeHammer) {
+                || activeContents >= BlockRegistry.Blocks.Length
+                || BlockRegistry.Blocks[activeContents] is not HammerBlock activeHammer) {
                 error = "玩家当前未装备家具锤";
                 return false;
             }
@@ -495,14 +495,14 @@ namespace Game {
             // Inspect only the connected top layer within the 9×9 probe. Disconnected floor tiles do not count.
             while (pending.TryDequeue(out Point3 point)) {
                 int value = terrain.GetCellValueFast(point.X, point.Y, point.Z);
-                Block block = BlocksManager.Blocks[Terrain.ExtractContents(value)];
+                Block block = BlockRegistry.Blocks[Terrain.ExtractContents(value)];
                 if (block == null || !block.IsCollidable_(value) || IsValueDisallowed(value) || !block.CanBlockBeBuiltIntoFurniture(value)) {
                     continue;
                 }
                 occupied++;
                 if (terrain.IsCellValid(point.X, point.Y - 1, point.Z)) {
                     int below = terrain.GetCellValueFast(point.X, point.Y - 1, point.Z);
-                    if (BlocksManager.Blocks[Terrain.ExtractContents(below)]?.IsCollidable_(below) == true) {
+                    if (BlockRegistry.Blocks[Terrain.ExtractContents(below)]?.IsCollidable_(below) == true) {
                         supported++;
                     }
                 }
@@ -631,8 +631,8 @@ namespace Game {
             toolDamageCount = Math.Max(toolDamageCount, 0);
             int activeBlockValue = componentMiner.ActiveBlockValue;
             int activeContents = Terrain.ExtractContents(activeBlockValue);
-            Block block = activeContents >= 0 && activeContents < BlocksManager.Blocks.Length
-                ? BlocksManager.Blocks[activeContents]
+            Block block = activeContents >= 0 && activeContents < BlockRegistry.Blocks.Length
+                ? BlockRegistry.Blocks[activeContents]
                 : null;
             int durabilityRemains = block == null
                 ? 0
@@ -914,7 +914,7 @@ namespace Game {
 
         public static bool IsValueAllowed(int value) {
             int contents = Terrain.ExtractContents(value);
-            Block block = BlocksManager.Blocks[contents];
+            Block block = BlockRegistry.Blocks[contents];
             return block.CanBlockBeBuiltIntoFurniture(value);
         }
 

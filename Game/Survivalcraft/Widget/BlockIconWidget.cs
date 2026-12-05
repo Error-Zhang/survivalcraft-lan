@@ -23,7 +23,7 @@ namespace Game {
                 if (m_value == 0
                     || value != m_value) {
                     m_value = value;
-                    Block block = BlocksManager.Blocks[Contents];
+                    Block block = BlockRegistry.Blocks[Contents];
                     m_viewMatrix = Matrix.CreateLookAt(
                         block.GetIconViewOffset(Value, DrawBlockEnvironmentData),
                         new Vector3(0f, 0f, 0f),
@@ -61,7 +61,7 @@ namespace Game {
         }
 
         public override void Draw(DrawContext dc) {
-            Block obj = BlocksManager.Blocks[Contents];
+            Block obj = BlockRegistry.Blocks[Contents];
             Viewport viewport = Display.Viewport;
             float num = MathUtils.Min(ActualSize.X, ActualSize.Y) * Scale;
             Matrix m = Matrix.CreateOrthographic(3.6f, 3.6f, -10f - 1f * Depth, 10f - 1f * Depth);
@@ -70,10 +70,10 @@ namespace Game {
                 * MatrixUtils.CreateScaleTranslation(2f / viewport.Width, -2f / viewport.Height, -1f, 1f);
             DrawBlockEnvironmentData.DrawBlockMode = DrawBlockMode.UI;
             DrawBlockEnvironmentData.ViewProjectionMatrix = (CustomViewMatrix ?? m_viewMatrix) * m * m2;
-            float iconViewScale = BlocksManager.Blocks[Contents].GetIconViewScale(Value, DrawBlockEnvironmentData);
+            float iconViewScale = BlockRegistry.Blocks[Contents].GetIconViewScale(Value, DrawBlockEnvironmentData);
             Matrix matrix = CustomViewMatrix.HasValue
                 ? Matrix.Identity
-                : Matrix.CreateTranslation(BlocksManager.Blocks[Contents].GetIconBlockOffset(Value, DrawBlockEnvironmentData));
+                : Matrix.CreateTranslation(BlockRegistry.Blocks[Contents].GetIconBlockOffset(Value, DrawBlockEnvironmentData));
             obj.DrawBlock(dc.PrimitivesRenderer3D, Value, GlobalColorTransform, iconViewScale, ref matrix, DrawBlockEnvironmentData);
         }
 

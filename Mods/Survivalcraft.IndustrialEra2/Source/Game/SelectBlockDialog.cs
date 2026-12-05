@@ -52,12 +52,12 @@ public class SelectBlockDialog : Dialog
 		m_titleWidget.Text = title;
 		m_titleWidget.IsVisible = !string.IsNullOrEmpty(title);
 		m_categories.Add(null);
-		m_categories.AddRange(BlocksManager.Categories);
+		m_categories.AddRange(BlockRegistry.Categories);
 		m_blocksList.ItemWidgetFactory = (object item) =>
 		{
 			int value = (int)item;
 			int num = Terrain.ExtractContents(value);
-			Block block = BlocksManager.Blocks[num];
+			Block block = BlockRegistry.Blocks[num];
 			CanvasWidget canvasWidget = new CanvasWidget
 			{
 				Size = new Vector2(0f, 56f),
@@ -126,7 +126,7 @@ public class SelectBlockDialog : Dialog
 		m_blocksList.ClearItems();
 		string value = (m_searchWidget.Text ?? string.Empty).Trim();
 		List<(Block, int, int)> list = new List<(Block, int, int)>();
-		Block[] blocks = BlocksManager.Blocks;
+		Block[] blocks = BlockRegistry.Blocks;
 		foreach (Block block in blocks)
 		{
 			foreach (int creativeValue in block.GetCreativeValues())

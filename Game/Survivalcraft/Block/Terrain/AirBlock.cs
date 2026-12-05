@@ -30,7 +30,7 @@ namespace Game {
             if (Terrain.ExtractContents(value) != BuiltInBlocks.Air) {
                 Texture2D texture = GetDefaultTexture(value);
                 generator.GenerateCubeVertices(
-                    BlocksManager.Blocks[BuiltInBlocks.DiamondChunk],
+                    BlockRegistry.Blocks[BuiltInBlocks.DiamondChunk],
                     111,
                     x,
                     y,

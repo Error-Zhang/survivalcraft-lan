@@ -41,12 +41,12 @@ namespace Game {
 
         public static bool CanSupportFallenLeaves(int value) {
             int num = Terrain.ExtractContents(value);
-            return !BlocksManager.Blocks[num].IsTransparent_(value);
+            return !BlockRegistry.Blocks[num].IsTransparent_(value);
         }
 
         public static bool StopsFallenLeaves(int value) {
             int num = Terrain.ExtractContents(value);
-            Block block = BlocksManager.Blocks[num];
+            Block block = BlockRegistry.Blocks[num];
             if (!(block is AirBlock)) {
                 return !(block is LeavesBlock);
             }

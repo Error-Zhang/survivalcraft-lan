@@ -38,7 +38,7 @@ namespace Game {
                     terrainRaycastResult.Value.CellFace.Y + 1.5f,
                     terrainRaycastResult.Value.CellFace.Z + 0.5f
                 );
-                Block block = BlocksManager.Blocks[Terrain.ExtractContents(componentMiner.ActiveBlockValue)];
+                Block block = BlockRegistry.Blocks[Terrain.ExtractContents(componentMiner.ActiveBlockValue)];
                 m_subsystemParticles.AddParticleSystem(
                     block.CreateDebrisParticleSystem(m_subsystemTerrain, position, componentMiner.ActiveBlockValue, 1.25f)
                 );

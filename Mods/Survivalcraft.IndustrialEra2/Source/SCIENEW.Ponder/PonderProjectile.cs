@@ -11,7 +11,7 @@ public class PonderProjectile : Projectile
 
 	public override void TurnIntoPickable(Vector3? pickableStuckMatrix)
 	{
-		Block projectileBlock = BlocksManager.Blocks[Terrain.ExtractContents(Value)];
+		Block projectileBlock = BlockRegistry.Blocks[Terrain.ExtractContents(Value)];
 		int num = BlockDurability.DamageItem(Value, DamageToPickable, OwnerEntity);
 		if (TurnIntoPickableBlockValue.HasValue)
 		{

@@ -121,7 +121,7 @@ public class ComponentWireComposer : ComponentInventoryBase, IUpdateable, IInven
 		{
 			Slot slot = m_slots[ResultSlotIndex];
 			int num = Terrain.ExtractContents(wireComposingRecipe.ResultID);
-			if (slot.Count == 0 || (wireComposingRecipe.ResultID == slot.Value && wireComposingRecipe.ResultCount + slot.Count <= BlocksManager.Blocks[num].GetMaxStacking(wireComposingRecipe.ResultID)))
+			if (slot.Count == 0 || (wireComposingRecipe.ResultID == slot.Value && wireComposingRecipe.ResultCount + slot.Count <= BlockRegistry.Blocks[num].GetMaxStacking(wireComposingRecipe.ResultID)))
 			{
 				m_craftingRecipe = wireComposingRecipe;
 			}

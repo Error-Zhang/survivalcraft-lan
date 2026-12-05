@@ -573,7 +573,7 @@ namespace Game {
                 ComponentLocomotion.VrMoveOrder = playerInput.VrMove;
             }
             int num = Terrain.ExtractContents(ComponentMiner.ActiveBlockValue);
-            Block block = BlocksManager.Blocks[num];
+            Block block = BlockRegistry.Blocks[num];
             ModsManager.HookAction("OnNetworkPlayerBodyUpdate", loader => loader.OnNetworkPlayerBodyUpdate(this, PlayerData.IsMainPlayer));
 
             if (hammerStunned) {
@@ -1082,7 +1082,7 @@ namespace Game {
             }
             int value = Terrain.ReplaceLight(terrainRaycastResult.Value.Value, 0);
             int contents = Terrain.ExtractContents(value);
-            Block block = BlocksManager.Blocks[contents];
+            Block block = BlockRegistry.Blocks[contents];
             int pickedValue = 0;
             IEnumerable<int> creativeValues = block.GetCreativeValues();
             if (creativeValues.Contains(value)) {

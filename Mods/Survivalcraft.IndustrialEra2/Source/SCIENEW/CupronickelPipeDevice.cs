@@ -66,7 +66,7 @@ public class CupronickelPipeDevice : DefaultDevice, IFluidTransferrerPipeDevice,
 	public override void GenerateTerrainVertices(BlockGeometryGenerator generator, TerrainGeometry geometry, int value, int x, int y, int z)
 	{
 		Color color = (m_colorIndex.HasValue ? (Color.White * SubsystemPalette.GetColor(generator.SubsystemTerrain, m_colorIndex)) : Color.White);
-		generator.GenerateShadedMeshVertices(BlocksManager.Blocks[BaseDeviceBlock.Index], x, y, z, m_centerMesh, color, null, null, geometry.GetGeometry(IndustrialModLoader.IETexture).SubsetAlphaTest);
+		generator.GenerateShadedMeshVertices(BlockRegistry.Blocks[BaseDeviceBlock.Index], x, y, z, m_centerMesh, color, null, null, geometry.GetGeometry(IndustrialModLoader.IETexture).SubsetAlphaTest);
 		List<int> list = new List<int>();
 		for (int i = 0; i < 6; i++)
 		{
@@ -81,23 +81,23 @@ public class CupronickelPipeDevice : DefaultDevice, IFluidTransferrerPipeDevice,
 				if (BlockInterfaceResolver.ResolveFromValue<CupronickelPipeDevice>(cellValueFast) != null)
 				{
 					list.Add(i);
-					generator.GenerateShadedMeshVertices(BlocksManager.Blocks[BaseDeviceBlock.Index], x, y, z, m_aroundMeshes[i], color, null, null, geometry.GetGeometry(IndustrialModLoader.IETexture).SubsetAlphaTest);
+					generator.GenerateShadedMeshVertices(BlockRegistry.Blocks[BaseDeviceBlock.Index], x, y, z, m_aroundMeshes[i], color, null, null, geometry.GetGeometry(IndustrialModLoader.IETexture).SubsetAlphaTest);
 				}
 				else if (BlockInterfaceResolver.HasFluidConnectorOnFace(generator.Terrain, cellValueFast, connectorFace, num, num2, num3))
 				{
 					list.Add(i);
-					generator.GenerateShadedMeshVertices(BlocksManager.Blocks[BaseDeviceBlock.Index], x, y, z, m_edgeMeshes[i], color, null, null, geometry.GetGeometry(IndustrialModLoader.IETexture).SubsetAlphaTest);
+					generator.GenerateShadedMeshVertices(BlockRegistry.Blocks[BaseDeviceBlock.Index], x, y, z, m_edgeMeshes[i], color, null, null, geometry.GetGeometry(IndustrialModLoader.IETexture).SubsetAlphaTest);
 				}
 			}
 		}
 		if (list.Count == 0)
 		{
-			generator.GenerateShadedMeshVertices(BlocksManager.Blocks[BaseDeviceBlock.Index], x, y, z, m_edgeMeshes[1], color, null, null, geometry.GetGeometry(IndustrialModLoader.IETexture).SubsetAlphaTest);
-			generator.GenerateShadedMeshVertices(BlocksManager.Blocks[BaseDeviceBlock.Index], x, y, z, m_edgeMeshes[3], color, null, null, geometry.GetGeometry(IndustrialModLoader.IETexture).SubsetAlphaTest);
+			generator.GenerateShadedMeshVertices(BlockRegistry.Blocks[BaseDeviceBlock.Index], x, y, z, m_edgeMeshes[1], color, null, null, geometry.GetGeometry(IndustrialModLoader.IETexture).SubsetAlphaTest);
+			generator.GenerateShadedMeshVertices(BlockRegistry.Blocks[BaseDeviceBlock.Index], x, y, z, m_edgeMeshes[3], color, null, null, geometry.GetGeometry(IndustrialModLoader.IETexture).SubsetAlphaTest);
 		}
 		else if (list.Count == 1)
 		{
-			generator.GenerateShadedMeshVertices(BlocksManager.Blocks[BaseDeviceBlock.Index], x, y, z, m_edgeMeshes[CellFace.OppositeFace(list[0])], color, null, null, geometry.GetGeometry(IndustrialModLoader.IETexture).SubsetAlphaTest);
+			generator.GenerateShadedMeshVertices(BlockRegistry.Blocks[BaseDeviceBlock.Index], x, y, z, m_edgeMeshes[CellFace.OppositeFace(list[0])], color, null, null, geometry.GetGeometry(IndustrialModLoader.IETexture).SubsetAlphaTest);
 		}
 	}
 

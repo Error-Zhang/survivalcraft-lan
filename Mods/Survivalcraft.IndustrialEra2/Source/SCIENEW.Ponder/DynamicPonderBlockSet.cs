@@ -62,7 +62,7 @@ public class DynamicPonderBlockSet : IPonderBlockSet<DynamicPonderBlock>, IPonde
 		m_map.Clear();
 		foreach (DynamicPonderBlock block in m_blocks)
 		{
-			Block value = BlocksManager.Blocks[Terrain.ExtractContents(block.Value)];
+			Block value = BlockRegistry.Blocks[Terrain.ExtractContents(block.Value)];
 			m_map.Add(block, value);
 		}
 	}

@@ -153,7 +153,7 @@ namespace Game {
         public virtual int GetSlotCapacity(int slotIndex, int value) {
             if (slotIndex >= 0
                 && slotIndex < m_slots.Count) {
-                return BlocksManager.Blocks[Terrain.ExtractContents(value)].GetMaxStacking(value);
+                return BlockRegistry.Blocks[Terrain.ExtractContents(value)].GetMaxStacking(value);
             }
             return 0;
         }

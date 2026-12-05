@@ -75,7 +75,7 @@ namespace Game {
 
         public override int GetSlotCapacity(int slotIndex, int value) {
             if (slotIndex == FuelSlotIndex) {
-                if (BlocksManager.Blocks[Terrain.ExtractContents(value)].GetFuelHeatLevel(value) > 0f) {
+                if (BlockRegistry.Blocks[Terrain.ExtractContents(value)].GetFuelHeatLevel(value) > 0f) {
                     return base.GetSlotCapacity(slotIndex, value);
                 }
                 return 0;
@@ -175,7 +175,7 @@ namespace Game {
                 Slot slot = m_slots[FuelSlotIndex];
                 if (slot.Count > 0) {
                     int num = Terrain.ExtractContents(slot.Value);
-                    heatLevel = BlocksManager.Blocks[num].GetFuelHeatLevel(slot.Value);
+                    heatLevel = BlockRegistry.Blocks[num].GetFuelHeatLevel(slot.Value);
                 }
             }
             CraftingRecipe craftingRecipe = FindSmeltingRecipe(heatLevel);
@@ -195,7 +195,7 @@ namespace Game {
             if (slot2.Count > 0) {
                 int fuelValue = slot2.Value;
                 int num2 = Terrain.ExtractContents(fuelValue);
-                Block block = BlocksManager.Blocks[num2];
+                Block block = BlockRegistry.Blocks[num2];
                 if (block.GetExplosionPressure(fuelValue) > 0f) {
                     RemoveSlotItems(FuelSlotIndex, slot2.Count);
                     m_subsystemExplosions.TryExplodeBlock(coordinates.X, coordinates.Y, coordinates.Z, fuelValue);
@@ -246,7 +246,7 @@ namespace Game {
                     int num = Terrain.ExtractContents(slotValue);
                     int num2 = Terrain.ExtractData(slotValue);
                     if (GetSlotCount(i) > 0) {
-                        Block block = BlocksManager.Blocks[num];
+                        Block block = BlockRegistry.Blocks[num];
                         m_matchedIngredients[i] = $"{block.GetCraftingId(slotValue)}:{num2.ToString(CultureInfo.InvariantCulture)}";
                     }
                     else {
@@ -267,7 +267,7 @@ namespace Game {
                         int num3 = Terrain.ExtractContents(craftingRecipe.ResultValue);
                         if (slot.Count != 0
                             && (craftingRecipe.ResultValue != slot.Value
-                                || craftingRecipe.ResultCount + slot.Count > BlocksManager.Blocks[num3].GetMaxStacking(craftingRecipe.ResultValue))) {
+                                || craftingRecipe.ResultCount + slot.Count > BlockRegistry.Blocks[num3].GetMaxStacking(craftingRecipe.ResultValue))) {
                             craftingRecipe = null;
                         }
                     }
@@ -276,7 +276,7 @@ namespace Game {
                         && craftingRecipe.RemainsCount > 0) {
                         if (m_slots[RemainsSlotIndex].Count == 0
                             || m_slots[RemainsSlotIndex].Value == craftingRecipe.RemainsValue) {
-                            if (BlocksManager.Blocks[Terrain.ExtractContents(craftingRecipe.RemainsValue)].GetMaxStacking(craftingRecipe.RemainsValue)
+                            if (BlockRegistry.Blocks[Terrain.ExtractContents(craftingRecipe.RemainsValue)].GetMaxStacking(craftingRecipe.RemainsValue)
                                 - m_slots[RemainsSlotIndex].Count
                                 < craftingRecipe.RemainsCount) {
                                 craftingRecipe = null;

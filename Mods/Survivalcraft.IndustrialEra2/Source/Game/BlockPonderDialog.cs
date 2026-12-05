@@ -36,7 +36,7 @@ public class BlockPonderDialog : Dialog
 		{
 			for (int j = 6; j < 11; j++)
 			{
-				dictionary.Add(new Point3(i, 1, j), ((i + j) % 2 == 1) ? BlocksManager.GetBlockIndex<IronBlock>() : NormalBlockManager.GetNormalBlockID("BasicMechanicalShell"));
+				dictionary.Add(new Point3(i, 1, j), ((i + j) % 2 == 1) ? BlockRegistry.GetBlockIndex<IronBlock>() : NormalBlockManager.GetNormalBlockID("BasicMechanicalShell"));
 			}
 		}
 		yield return ponderWidget.AddStaticBlockRangeEaseIn(dictionary);
@@ -49,14 +49,14 @@ public class BlockPonderDialog : Dialog
 		yield return ponderWidget.AddStaticBlockEaseIn(new Point3(6, 2, 8), DevicesBlockManager.GetDeviceValue("ReactorTurbineDevice", CellFace.Point3ToFace(new Point3(7, 2, 8) - new Point3(8, 2, 8))));
 		yield return ponderWidget.AddStaticBlockEaseIn(new Point3(10, 2, 8), DevicesBlockManager.GetDeviceValue("ReactorTurbineDevice", CellFace.Point3ToFace(new Point3(9, 2, 8) - new Point3(8, 2, 8))));
 		PickablePonderBlockHandle pickablePonderBlock = new PickablePonderBlockHandle();
-		yield return ponderWidget.AddPickableBlock(BlocksManager.GetBlockIndex<TallGrassBlock>(), new Vector3(6.5f, 3.5f, 8.5f), Vector3.Zero, (PickablePonderBlock block) =>
+		yield return ponderWidget.AddPickableBlock(BlockRegistry.GetBlockIndex<TallGrassBlock>(), new Vector3(6.5f, 3.5f, 8.5f), Vector3.Zero, (PickablePonderBlock block) =>
 		{
 			pickablePonderBlock.Instance = block;
 		});
 		yield return ponderWidget.Idle(2.5f);
 		yield return ponderWidget.RemovePickableBlock(pickablePonderBlock);
 		yield return ponderWidget.Idle(0.5f);
-		yield return ponderWidget.AddProjectileBlock(BlocksManager.GetBlockIndex<DiamondChunkBlock>(), new Vector3(6.5f, 3.5f, 8.5f), Vector3.UnitX + Vector3.UnitY * 6f, Vector3.One * 2f, (ProjectilePonderBlock block) =>
+		yield return ponderWidget.AddProjectileBlock(BlockRegistry.GetBlockIndex<DiamondChunkBlock>(), new Vector3(6.5f, 3.5f, 8.5f), Vector3.UnitX + Vector3.UnitY * 6f, Vector3.One * 2f, (ProjectilePonderBlock block) =>
 		{
 		});
 		yield return ponderWidget.Idle(2.5f);

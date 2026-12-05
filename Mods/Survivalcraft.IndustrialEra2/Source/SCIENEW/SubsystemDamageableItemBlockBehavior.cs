@@ -9,7 +9,7 @@ public class SubsystemDamageableItemBlockBehavior : SubsystemBlockBehavior
 {
 	public Dictionary<string, DamageableItemBehavior[]> behaviorsMap = new Dictionary<string, DamageableItemBehavior[]>();
 
-	public override int[] HandledBlocks => new int[1] { BlocksManager.GetBlockIndex<BaseDamageableItemBlock>() };
+	public override int[] HandledBlocks => new int[1] { BlockRegistry.GetBlockIndex<BaseDamageableItemBlock>() };
 
 	public override void Load(ValuesDictionary valuesDictionary)
 	{

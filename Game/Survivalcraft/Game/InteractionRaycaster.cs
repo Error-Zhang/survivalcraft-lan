@@ -42,7 +42,7 @@ namespace Game {
                 if (!WithinReach(distance)) {
                     return false;
                 }
-                Block block = BlocksManager.Blocks[Terrain.ExtractContents(value)];
+                Block block = BlockRegistry.Blocks[Terrain.ExtractContents(value)];
                 // A cross-shaped block behind the ray origin should not capture the interaction.
                 if (distance == 0f && block is CrossBlock
                     && Vector3.Dot(direction, new Vector3(startCell) + new Vector3(0.5f) - start) < 0f) {

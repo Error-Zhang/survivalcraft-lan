@@ -163,7 +163,7 @@ public class PickablePonderBlockSet : IPonderBlockSet<PickablePonderBlock>, IPon
 			if (num24 != 0 || !skipAirBlocks)
 			{
 				Ray3 ray2 = new Ray3(ray.Position - new Vector3(num2, num3, num4), ray.Direction);
-				float? num25 = BlockCollision.Raycast(BlocksManager.Blocks[num24], ray2, null, cellValue, useInteractionBoxes, out var nearestBoxIndex, out var nearestBox);
+				float? num25 = BlockCollision.Raycast(BlockRegistry.Blocks[num24], ray2, null, cellValue, useInteractionBoxes, out var nearestBoxIndex, out var nearestBox);
 				if (num25.HasValue && (!num23.HasValue || num25.Value < num23.Value))
 				{
 					num23 = num25;

@@ -7,7 +7,7 @@ if (player == null) return "no-player";
 var clothing = player.ComponentClothing;
 if (clothing == null) return "no-clothing";
 
-int blockIndex = Game.BlocksManager.GetBlockIndex("ElytraClothingBlock", false);
+int blockIndex = Game.BlockRegistry.GetBlockIndex("ElytraClothingBlock", false);
 if (blockIndex < 0) return "no-elytra-block";
 int blockValue = Game.Terrain.MakeBlockValue(blockIndex, 0, 0);
 

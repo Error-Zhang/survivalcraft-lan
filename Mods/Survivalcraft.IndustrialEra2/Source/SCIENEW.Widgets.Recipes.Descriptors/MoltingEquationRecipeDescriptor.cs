@@ -47,7 +47,7 @@ public class MoltingEquationRecipeDescriptor : RecipeDescriptor
 			m_descriptionWidget.IsVisible = true;
 			m_ingredientWidget.SetIngredients(new IRecipaediaItem[1]
 			{
-				new BlockItem(BlocksManager.Blocks[Terrain.ExtractContents(moltingRecipe.IngredientValue)], 0, moltingRecipe.IngredientValue)
+				new BlockItem(BlockRegistry.Blocks[Terrain.ExtractContents(moltingRecipe.IngredientValue)], 0, moltingRecipe.IngredientValue)
 			}, m_navigator);
 			m_ingredientWidget.IsCountVisible = (BlockRecipeSlotWidget _) => true;
 			m_ingredientWidget.CountTextProcesser = (int _) => moltingRecipe.IngredientCount.ToString();

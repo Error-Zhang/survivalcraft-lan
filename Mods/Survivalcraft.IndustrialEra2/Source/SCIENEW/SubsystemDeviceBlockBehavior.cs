@@ -9,7 +9,7 @@ public class SubsystemDeviceBlockBehavior : SubsystemPollableBlockBehavior
 {
 	public Dictionary<string, DeviceBehavior[]> behaviorsMap = new Dictionary<string, DeviceBehavior[]>();
 
-	public override int[] HandledBlocks => new int[1] { BlocksManager.GetBlockIndex<BaseDeviceBlock>() };
+	public override int[] HandledBlocks => new int[1] { BlockRegistry.GetBlockIndex<BaseDeviceBlock>() };
 
 	public override void Load(ValuesDictionary valuesDictionary)
 	{

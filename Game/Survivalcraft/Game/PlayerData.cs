@@ -488,7 +488,7 @@ namespace Game {
                 num -= 5f;
             }
             int cellValue = m_subsystemTerrain.Terrain.GetCellValue(x, num2, z);
-            if (BlocksManager.Blocks[Terrain.ExtractContents(cellValue)].IsTransparent_(cellValue)) {
+            if (BlockRegistry.Blocks[Terrain.ExtractContents(cellValue)].IsTransparent_(cellValue)) {
                 num -= 5f;
             }
             for (int i = x - 1; i <= x + 1; i++) {
@@ -530,9 +530,9 @@ namespace Game {
             int objvalue = m_subsystemTerrain.Terrain.GetCellValue(x, y - 1, z);
             int blockvalue = m_subsystemTerrain.Terrain.GetCellValue(x, y, z);
             int block2value = m_subsystemTerrain.Terrain.GetCellValue(x, y + 1, z);
-            Block obj = BlocksManager.Blocks[Terrain.ExtractContents(objvalue)];
-            Block block = BlocksManager.Blocks[Terrain.ExtractContents(blockvalue)];
-            Block block2 = BlocksManager.Blocks[Terrain.ExtractContents(block2value)];
+            Block obj = BlockRegistry.Blocks[Terrain.ExtractContents(objvalue)];
+            Block block = BlockRegistry.Blocks[Terrain.ExtractContents(blockvalue)];
+            Block block2 = BlockRegistry.Blocks[Terrain.ExtractContents(block2value)];
             if (obj.IsTransparent_(objvalue)) {
                 num -= 10f;
             }
@@ -559,7 +559,7 @@ namespace Game {
                 for (int j = p.Z - 1; j < p.Z + 1; j++) {
                     for (int num = p.Y; num > 0; num--) {
                         int cellValue = m_subsystemTerrain.Terrain.GetCellValue(p.X, num, p.Z);
-                        Block block = BlocksManager.Blocks[Terrain.ExtractContents(cellValue)];
+                        Block block = BlockRegistry.Blocks[Terrain.ExtractContents(cellValue)];
                         if (block.IsCollidable_(cellValue)) {
                             return false;
                         }

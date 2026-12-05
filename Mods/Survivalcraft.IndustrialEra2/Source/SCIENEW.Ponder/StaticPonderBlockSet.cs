@@ -136,7 +136,7 @@ public class StaticPonderBlockSet : IPonderBlockSet<StaticPonderBlock>, IPonderS
 							int num4 = Terrain.ExtractContents(cellValueFast);
 							if (num4 != 0)
 							{
-								BlocksManager.Blocks[num4].GenerateTerrainVertices(m_blockGeometryGenerator, Geometry, cellValueFast, num, num2 + zero.Y, num3);
+								BlockRegistry.Blocks[num4].GenerateTerrainVertices(m_blockGeometryGenerator, Geometry, cellValueFast, num, num2 + zero.Y, num3);
 							}
 						}
 					}

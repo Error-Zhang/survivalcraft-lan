@@ -43,7 +43,7 @@ public class SteelGearItem : MeshItem, IMaterialBlock
 		array[6] = "I-" + ItemsBlockManager.GetItemByMaterial<MetalIngotItem>(Materials.Steel).GetCraftingId();
 		array[8] = "I-" + ItemsBlockManager.GetItemByMaterial<MetalIngotItem>(Materials.Steel).GetCraftingId();
 		array[13] = "I-" + ItemsBlockManager.GetItemByMaterial<MetalIngotItem>(Materials.Steel).GetCraftingId();
-		Block hammerBlock = BlocksManager.Blocks[IronHammerBlock.Index];
+		Block hammerBlock = BlockRegistry.Blocks[IronHammerBlock.Index];
 		int num = craftingIngredientStrings.FirstIndex((string x) => x?.Contains(hammerBlock.GetCraftingId(IronHammerBlock.Index)) ?? false);
 		if (num == -1)
 		{

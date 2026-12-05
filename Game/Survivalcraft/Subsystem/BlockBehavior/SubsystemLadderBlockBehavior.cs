@@ -9,7 +9,7 @@ namespace Game {
             Point3 point = CellFace.FaceToPoint3(face);
             int cellValue = SubsystemTerrain.Terrain.GetCellValue(x - point.X, y - point.Y, z - point.Z);
             int num = Terrain.ExtractContents(cellValue);
-            if (BlocksManager.Blocks[num].IsFaceNonAttachable(SubsystemTerrain, face, cellValue, ladderBlockValue)) {
+            if (BlockRegistry.Blocks[num].IsFaceNonAttachable(SubsystemTerrain, face, cellValue, ladderBlockValue)) {
                 SubsystemTerrain.DestroyCell(
                     0,
                     x,

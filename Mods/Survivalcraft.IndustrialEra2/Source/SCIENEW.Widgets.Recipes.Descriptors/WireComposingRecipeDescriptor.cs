@@ -40,7 +40,7 @@ public class WireComposingRecipeDescriptor : RecipeDescriptor
 	{
 		if (recipe is WireComposingRecipe wireComposingRecipe)
 		{
-			Block block = BlocksManager.Blocks[Terrain.ExtractContents(wireComposingRecipe.ResultID)];
+			Block block = BlockRegistry.Blocks[Terrain.ExtractContents(wireComposingRecipe.ResultID)];
 			m_nameWidget.Text = block.GetDisplayName(null, wireComposingRecipe.ResultID) + ((!string.IsNullOrEmpty(nameSuffix)) ? nameSuffix : string.Empty);
 			m_descriptionWidget.Text = wireComposingRecipe.Description;
 			m_nameWidget.IsVisible = true;
@@ -69,6 +69,6 @@ public class WireComposingRecipeDescriptor : RecipeDescriptor
 	{
 		CraftingRecipesManager.DecodeIngredient(ingredient, out var craftingId, out var data);
 		ValueEnumerable<FromArray<int>, int> source = RecipesUtils.FindBlocksByCraftingId(craftingId, data).AsValueEnumerable();
-		slot.SetIngredients(source.Select((int blockValue) => new BlockItem(BlocksManager.Blocks[Terrain.ExtractContents(blockValue)], 0, blockValue)).OfType<IRecipaediaItem>().ToArray<ArraySelect<int, BlockItem>, BlockItem, IRecipaediaItem>(), m_navigator);
+		slot.SetIngredients(source.Select((int blockValue) => new BlockItem(BlockRegistry.Blocks[Terrain.ExtractContents(blockValue)], 0, blockValue)).OfType<IRecipaediaItem>().ToArray<ArraySelect<int, BlockItem>, BlockItem, IRecipaediaItem>(), m_navigator);
 	}
 }

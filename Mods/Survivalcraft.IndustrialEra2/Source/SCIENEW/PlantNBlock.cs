@@ -116,6 +116,6 @@ public abstract class PlantNBlock : DefaultNBlock
 
 	public override void GenerateTerrainVertices(BlockGeometryGenerator generator, TerrainGeometry geometry, int value, int x, int y, int z)
 	{
-		generator.GenerateCrossfaceVertices(BlocksManager.Blocks[BaseNormalBlock.Index], value, x, y, z, Color.White, GetFaceTextureSlot(0, value), geometry.GetGeometry(GetTexture(value)).SubsetAlphaTest);
+		generator.GenerateCrossfaceVertices(BlockRegistry.Blocks[BaseNormalBlock.Index], value, x, y, z, Color.White, GetFaceTextureSlot(0, value), geometry.GetGeometry(GetTexture(value)).SubsetAlphaTest);
 	}
 }

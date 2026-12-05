@@ -157,7 +157,7 @@ internal static class SushitoolSyncTools
 		handler.AppendFormatted(point.Y);
 		handler.AppendLiteral(", ");
 		handler.AppendFormatted(point.Z);
-		handler.AppendLiteral("); return string.Join(\",\", Game.Terrain.ExtractContents(raw), Game.Terrain.ExtractData(raw), Game.BlocksManager.Blocks[Game.Terrain.ExtractContents(raw)].GetType().FullName);");
+		handler.AppendLiteral("); return string.Join(\",\", Game.Terrain.ExtractContents(raw), Game.Terrain.ExtractData(raw), Game.BlockRegistry.Blocks[Game.Terrain.ExtractContents(raw)].GetType().FullName);");
 		return ((string)(await context.PushCommandAsync(string.Create(invariantCulture, ref handler)))) ?? string.Empty;
 	}
 

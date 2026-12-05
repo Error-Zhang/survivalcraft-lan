@@ -43,7 +43,7 @@ public class ConcreteWallNBlock : StoneTypeNBlock, IPaintableBlock
 
 	public override void GenerateTerrainVertices(BlockGeometryGenerator generator, TerrainGeometry geometry, int value, int x, int y, int z)
 	{
-		generator.GenerateCubeVertices(BlocksManager.Blocks[BaseNormalBlock.Index], value, x, y, z, m_colorIndex.HasValue ? (Color * SubsystemPalette.GetColor(generator.SubsystemTerrain, m_colorIndex)) : Color, geometry.GetGeometry(GetTexture(value)).OpaqueSubsetsByFace);
+		generator.GenerateCubeVertices(BlockRegistry.Blocks[BaseNormalBlock.Index], value, x, y, z, m_colorIndex.HasValue ? (Color * SubsystemPalette.GetColor(generator.SubsystemTerrain, m_colorIndex)) : Color, geometry.GetGeometry(GetTexture(value)).OpaqueSubsetsByFace);
 	}
 
 	public override void DrawBlock(PrimitivesRenderer3D primitivesRenderer, int value, Color color, float size, ref Matrix matrix, DrawBlockEnvironmentData environmentData)

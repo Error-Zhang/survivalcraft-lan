@@ -30,10 +30,10 @@ public class AirPumpDevice : ModelDevice, IEntityDevice<ComponentAirPump>, IVolt
 
 	public override void GenerateTerrainVertices(BlockGeometryGenerator generator, TerrainGeometry geometry, int value, int x, int y, int z)
 	{
-		generator.GenerateShadedMeshVertices(BlocksManager.Blocks[BaseDeviceBlock.Index], x, y, z, m_blockMesh, Color.White, null, null, geometry.GetGeometry(m_texture).SubsetOpaque);
+		generator.GenerateShadedMeshVertices(BlockRegistry.Blocks[BaseDeviceBlock.Index], x, y, z, m_blockMesh, Color.White, null, null, geometry.GetGeometry(m_texture).SubsetOpaque);
 		if (DevicesUtils.GetInnerData(value) == 0)
 		{
-			generator.GenerateShadedMeshVertices(BlocksManager.Blocks[BaseDeviceBlock.Index], x, y, z, m_placeFanMesh, Color.White, null, null, geometry.GetGeometry(m_texture).SubsetAlphaTest);
+			generator.GenerateShadedMeshVertices(BlockRegistry.Blocks[BaseDeviceBlock.Index], x, y, z, m_placeFanMesh, Color.White, null, null, geometry.GetGeometry(m_texture).SubsetAlphaTest);
 		}
 	}
 

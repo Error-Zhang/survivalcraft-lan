@@ -140,7 +140,7 @@ sequenceDiagram
    - 加载模组列表并排序
    - 合并资源，完成后正式开始渲染游戏画面
    - 合并方块表、数据库、合成表等数据
-   - 初始化 `BlocksManager`、`DatabaseManager` 等管理器
+   - 初始化 `BlockRegistry`、`DatabaseManager` 等管理器
 
 5. **主循环** `Program.Run()`
    - 每帧调用 `ScreensManager.Update()` 和 `ScreensManager.Draw()`
@@ -332,7 +332,7 @@ public class TemplateModLoader : ModLoader {
 | `ModsManager` | 模组加载、数据合并、Hook 分发 |
 | `ScreensManager` | 界面切换、全屏界面管理 |
 | `DialogsManager` | 对话框显示/隐藏 |
-| `BlocksManager` | 方块注册与查询 |
+| `BlockRegistry` | 方块注册与查询 |
 | `DatabaseManager` | 实体/子系统模板数据库 |
 | `CraftingRecipesManager` | 合成表管理 |
 | `SettingsManager` | 游戏设置持久化 |

@@ -36,7 +36,7 @@ namespace Game {
                     delegate (int newDelay) {
                         int num = AdjustableDelayGateBlock.SetDelay(data, newDelay);
                         if (num != data) {
-                            int face = ((AdjustableDelayGateBlock)BlocksManager.Blocks[BuiltInBlocks.AdjustableDelayGate]).GetFace(value);
+                            int face = ((AdjustableDelayGateBlock)BlockRegistry.Blocks[BuiltInBlocks.AdjustableDelayGate]).GetFace(value);
                             var cell = new CellFace(x, y, z, face);
                             if (!NetworkManager.IsClientRunning) {
                                 int newValue = Terrain.ReplaceData(value, num);

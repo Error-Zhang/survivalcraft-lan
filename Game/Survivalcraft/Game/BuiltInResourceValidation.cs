@@ -47,11 +47,11 @@ namespace Game {
             using Stream atlasLayout = ContentManager.GetStream(BlocksTexturesManager.DefaultAtlasAsset + ".json")
                 ?? throw new InvalidDataException($"{packagePath}: missing generated block atlas layout.");
             BlockTextureAtlas.Load(atlasLayout);
-            BlocksManager.InitializeBlocks(null, ValidateBlockModels);
+            BlockRegistry.InitializeBlocks(null, ValidateBlockModels);
             EntityResourceManager.ValidateBlockReferences();
 
             ClothingSlot.Initialize();
-            builtIn.LoadClothing(BlocksManager.GetBlock<ClothingBlock>(throwIfNotFound: true));
+            builtIn.LoadClothing(BlockRegistry.GetBlock<ClothingBlock>(throwIfNotFound: true));
             PlayerStartLoadouts.Load();
             NewWorldDefaults.Create();
             YamlCreatureSpawnRules.Load(null);

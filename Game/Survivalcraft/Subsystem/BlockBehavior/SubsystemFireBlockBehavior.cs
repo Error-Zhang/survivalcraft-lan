@@ -81,7 +81,7 @@ namespace Game {
         public bool SetCellOnFire(int x, int y, int z, float fireExpandability) {
             int cellValue = SubsystemTerrain.Terrain.GetCellValue(x, y, z);
             int num = Terrain.ExtractContents(cellValue);
-            if (BlocksManager.Blocks[num].GetFireDuration(cellValue) == 0f) {
+            if (BlockRegistry.Blocks[num].GetFireDuration(cellValue) == 0f) {
                 return false;
             }
             bool result = false;
@@ -253,19 +253,19 @@ namespace Game {
             int cellValue_pz = SubsystemTerrain.Terrain.GetCellValue(x, y, z + 1);
             int cellValue_nz = SubsystemTerrain.Terrain.GetCellValue(x, y, z - 1);
             if ((num & 1) != 0
-                && BlocksManager.Blocks[Terrain.ExtractContents(cellValue_pz)].GetFireDuration(cellValue_pz) == 0f) {
+                && BlockRegistry.Blocks[Terrain.ExtractContents(cellValue_pz)].GetFireDuration(cellValue_pz) == 0f) {
                 num &= -2;
             }
             if ((num & 2) != 0
-                && BlocksManager.Blocks[Terrain.ExtractContents(cellValue_px)].GetFireDuration(cellValue_px) == 0f) {
+                && BlockRegistry.Blocks[Terrain.ExtractContents(cellValue_px)].GetFireDuration(cellValue_px) == 0f) {
                 num &= -3;
             }
             if ((num & 4) != 0
-                && BlocksManager.Blocks[Terrain.ExtractContents(cellValue_nz)].GetFireDuration(cellValue_nz) == 0f) {
+                && BlockRegistry.Blocks[Terrain.ExtractContents(cellValue_nz)].GetFireDuration(cellValue_nz) == 0f) {
                 num &= -5;
             }
             if ((num & 8) != 0
-                && BlocksManager.Blocks[Terrain.ExtractContents(cellValue_nx)].GetFireDuration(cellValue_nx) == 0f) {
+                && BlockRegistry.Blocks[Terrain.ExtractContents(cellValue_nx)].GetFireDuration(cellValue_nx) == 0f) {
                 num &= -9;
             }
             if (m_fireData.TryGetValue(new Point3(x, y, z), out FireData value)) {
@@ -302,7 +302,7 @@ namespace Game {
             }
             int contents = BuiltInBlocks.Fire;
             if (num == 0
-                && BlocksManager.Blocks[Terrain.ExtractContents(cellValue_ny)].GetFireDuration(cellValue_ny) == 0f) {
+                && BlockRegistry.Blocks[Terrain.ExtractContents(cellValue_ny)].GetFireDuration(cellValue_ny) == 0f) {
                 contents = BuiltInBlocks.Air;
             }
             int value2 = Terrain.ReplaceData(Terrain.ReplaceContents(contents), num);
@@ -413,7 +413,7 @@ namespace Game {
             int y = fireData.Point.Y + point.Y;
             int z = fireData.Point.Z + point.Z;
             int cellValue = SubsystemTerrain.Terrain.GetCellValue(x, y, z);
-            Block block = BlocksManager.Blocks[Terrain.ExtractContents(cellValue)];
+            Block block = BlockRegistry.Blocks[Terrain.ExtractContents(cellValue)];
             switch (face) {
                 case 4: break;
                 case 0: fireData.Time0 = block.GetFireDuration(cellValue) * StableFloat(fireData.Point, face, Point3.Zero, 0.75f, 1.25f); break;

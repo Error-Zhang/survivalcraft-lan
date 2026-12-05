@@ -9,12 +9,12 @@ public class SubsystemFlaxOilBlockBehavior : SubsystemFluidBlockBehavior, IUpdat
 
 	public float m_soundVolume;
 
-	public override int[] HandledBlocks => new int[1] { BlocksManager.GetBlockIndex<FlaxOilBlock>() };
+	public override int[] HandledBlocks => new int[1] { BlockRegistry.GetBlockIndex<FlaxOilBlock>() };
 
 	public UpdateOrder UpdateOrder => UpdateOrder.Default;
 
 	public SubsystemFlaxOilBlockBehavior()
-		: base(BlocksManager.FluidBlocks[FlaxOilBlock.Index], generateSources: false)
+		: base(BlockRegistry.FluidBlocks[FlaxOilBlock.Index], generateSources: false)
 	{
 	}
 
@@ -28,7 +28,7 @@ public class SubsystemFlaxOilBlockBehavior : SubsystemFluidBlockBehavior, IUpdat
 
 	public override bool OnFluidInteract(int interactValue, int x, int y, int z, int fluidValue)
 	{
-		if (BlocksManager.Blocks[Terrain.ExtractContents(interactValue)] is MagmaBlock)
+		if (BlockRegistry.Blocks[Terrain.ExtractContents(interactValue)] is MagmaBlock)
 		{
 			SubsystemTerrain.DestroyCell(0, x, y, z, 0, noDrop: false, noParticleSystem: false);
 			Set(x, y, z, BasaltBlock.Index);

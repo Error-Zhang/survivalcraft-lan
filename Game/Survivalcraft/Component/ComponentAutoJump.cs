@@ -100,12 +100,12 @@ namespace Game {
                             int cellContents4 = Terrain.ExtractContents(cellValue4);
                             int cellContents5 = Terrain.ExtractContents(cellValue5);
                             int cellContents6 = Terrain.ExtractContents(cellValue6);
-                            Block block = BlocksManager.Blocks[cellContents];
-                            Block block2 = BlocksManager.Blocks[cellContents2];
-                            Block block3 = BlocksManager.Blocks[cellContents3];
-                            Block block4 = BlocksManager.Blocks[cellContents4];
-                            Block block5 = BlocksManager.Blocks[cellContents5];
-                            Block block6 = BlocksManager.Blocks[cellContents6];
+                            Block block = BlockRegistry.Blocks[cellContents];
+                            Block block2 = BlockRegistry.Blocks[cellContents2];
+                            Block block3 = BlockRegistry.Blocks[cellContents3];
+                            Block block4 = BlockRegistry.Blocks[cellContents4];
+                            Block block5 = BlockRegistry.Blocks[cellContents5];
+                            Block block6 = BlockRegistry.Blocks[cellContents6];
                             if (!block.Properties.Physics.NoAutoJump
                                 && ((block.GetIsCollidable(m_componentCreature.ComponentBody, cellValue) && !block4.GetIsCollidable(m_componentCreature.ComponentBody, cellValue4))
                                     || (block2.GetIsCollidable(m_componentCreature.ComponentBody, cellValue2) && !block5.GetIsCollidable(m_componentCreature.ComponentBody, cellValue5))

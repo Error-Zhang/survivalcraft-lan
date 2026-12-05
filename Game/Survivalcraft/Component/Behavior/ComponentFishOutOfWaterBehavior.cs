@@ -135,7 +135,7 @@ namespace Game {
                     false,
                     delegate (int value, float _) {
                         int num = Terrain.ExtractContents(value);
-                        return !(BlocksManager.Blocks[num] is WaterBlock);
+                        return !(BlockRegistry.Blocks[num] is WaterBlock);
                     }
                 );
                 if (!terrainRaycastResult.HasValue) {

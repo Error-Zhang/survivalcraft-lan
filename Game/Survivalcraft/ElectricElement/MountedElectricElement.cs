@@ -12,7 +12,7 @@ namespace Game {
             if (SubsystemElectricity.SubsystemTerrain.Terrain.IsCellValid(x, y, z)) {
                 int cellValue = SubsystemElectricity.SubsystemTerrain.Terrain.GetCellValue(x, y, z);
                 int elementCellValue = SubsystemElectricity.SubsystemTerrain.Terrain.GetCellValue(point.X, point.Y, point.Z);
-                Block block = BlocksManager.Blocks[Terrain.ExtractContents(cellValue)];
+                Block block = BlockRegistry.Blocks[Terrain.ExtractContents(cellValue)];
                 if (block.IsFaceNonAttachable(SubsystemElectricity.SubsystemTerrain, cellFace.Face, cellValue, elementCellValue)
                     && (cellFace.Face != 4 || !(block is FenceBlock))) {
                     SubsystemElectricity.SubsystemTerrain.DestroyCell(

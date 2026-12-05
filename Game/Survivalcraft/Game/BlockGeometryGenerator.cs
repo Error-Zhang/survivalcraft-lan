@@ -1802,7 +1802,7 @@ namespace Game {
                 for (int j = 0; j < 6; j++) {
                     Point3 point = CellFace.FaceToPoint3(j);
                     int cellValueFastChunkExists = Terrain.GetCellValueFastChunkExists(x + point.X, y + point.Y, z + point.Z);
-                    m_visibleSides[j] = BlocksManager.Blocks[Terrain.ExtractContents(cellValueFastChunkExists)]
+                    m_visibleSides[j] = BlockRegistry.Blocks[Terrain.ExtractContents(cellValueFastChunkExists)]
                         .IsFaceTransparent(SubsystemTerrain, CellFace.OppositeFace(j), cellValueFastChunkExists);
                 }
                 for (int k = 0; k < blockMesh.Indices.Count / 3; k++) {
@@ -1876,7 +1876,7 @@ namespace Game {
                 for (int j = 0; j < 6; j++) {
                     Point3 point = CellFace.FaceToPoint3(j);
                     int cellValueFastChunkExists = Terrain.GetCellValueFastChunkExists(x + point.X, y + point.Y, z + point.Z);
-                    m_visibleSides[j] = BlocksManager.Blocks[Terrain.ExtractContents(cellValueFastChunkExists)]
+                    m_visibleSides[j] = BlockRegistry.Blocks[Terrain.ExtractContents(cellValueFastChunkExists)]
                         .IsFaceTransparent(SubsystemTerrain, CellFace.OppositeFace(j), cellValueFastChunkExists);
                 }
                 for (int k = 0; k < blockMesh.Indices.Count / 3; k++) {
@@ -2163,7 +2163,7 @@ namespace Game {
                 return;
             }
             light = Math.Max(light, Terrain.ExtractLight(value));
-            shadow += BlocksManager.Blocks[num].GetShadowStrength(value);
+            shadow += BlockRegistry.Blocks[num].GetShadowStrength(value);
         }
 
         public static int CombineLightAndShadow(int light, int shadow) => MathUtils.Max(light - MathUtils.Max(shadow / 7, 0), 0);

@@ -184,13 +184,13 @@ namespace Game {
                 int num3 = 0;
                 foreach (string item in list) {
                     CraftingRecipesManager.DecodeIngredient(item, out string craftingId, out int? data);
-                    if (craftingId == BlocksManager.Blocks[BuiltInBlocks.Clothing].Properties.Item.CraftingId) {
+                    if (craftingId == BlockRegistry.Blocks[BuiltInBlocks.Clothing].Properties.Item.CraftingId) {
                         num3 = Terrain.MakeBlockValue(BuiltInBlocks.Clothing, 0, data ?? 0);
                     }
-                    else if (craftingId == BlocksManager.Blocks[BuiltInBlocks.PaintBucket].Properties.Item.CraftingId) {
+                    else if (craftingId == BlockRegistry.Blocks[BuiltInBlocks.PaintBucket].Properties.Item.CraftingId) {
                         num1 = Terrain.MakeBlockValue(BuiltInBlocks.PaintBucket, 0, data ?? 0);
                     }
-                    else if (craftingId == BlocksManager.Blocks[BuiltInBlocks.PaintStripperBucket].Properties.Item.CraftingId) {
+                    else if (craftingId == BlockRegistry.Blocks[BuiltInBlocks.PaintStripperBucket].Properties.Item.CraftingId) {
                         num2 = Terrain.MakeBlockValue(BuiltInBlocks.PaintStripperBucket, 0, data ?? 0);
                     }
                 }
@@ -200,11 +200,11 @@ namespace Game {
                     int clothingColor = GetClothingColor(data2);
                     int clothingIndex = GetClothingIndex(data2);
                     bool canBeDyed = GetClothingData(data2)?.CanBeDyed ?? false;
-                    int damage = BlocksManager.Blocks[BuiltInBlocks.Clothing].GetDamage(num3);
+                    int damage = BlockRegistry.Blocks[BuiltInBlocks.Clothing].GetDamage(num3);
                     int color = PaintBucketBlock.GetColor(Terrain.ExtractData(num1));
-                    int damage2 = BlocksManager.Blocks[BuiltInBlocks.PaintBucket].GetDamage(num1);
-                    Block block = BlocksManager.Blocks[BuiltInBlocks.PaintBucket];
-                    Block block2 = BlocksManager.Blocks[BuiltInBlocks.Clothing];
+                    int damage2 = BlockRegistry.Blocks[BuiltInBlocks.PaintBucket].GetDamage(num1);
+                    Block block = BlockRegistry.Blocks[BuiltInBlocks.PaintBucket];
+                    Block block2 = BlockRegistry.Blocks[BuiltInBlocks.Clothing];
                     if (!canBeDyed) {
                         return null;
                     }
@@ -229,10 +229,10 @@ namespace Game {
                     int clothingColor2 = GetClothingColor(data3);
                     int clothingIndex2 = GetClothingIndex(data3);
                     bool canBeDyed2 = GetClothingData(data3)?.CanBeDyed ?? false;
-                    int damage3 = BlocksManager.Blocks[BuiltInBlocks.Clothing].GetDamage(num3);
-                    int damage4 = BlocksManager.Blocks[BuiltInBlocks.PaintStripperBucket].GetDamage(num2);
-                    Block block3 = BlocksManager.Blocks[BuiltInBlocks.PaintStripperBucket];
-                    Block block4 = BlocksManager.Blocks[BuiltInBlocks.Clothing];
+                    int damage3 = BlockRegistry.Blocks[BuiltInBlocks.Clothing].GetDamage(num3);
+                    int damage4 = BlockRegistry.Blocks[BuiltInBlocks.PaintStripperBucket].GetDamage(num2);
+                    Block block3 = BlockRegistry.Blocks[BuiltInBlocks.PaintStripperBucket];
+                    Block block4 = BlockRegistry.Blocks[BuiltInBlocks.Clothing];
                     if (!canBeDyed2) {
                         return null;
                     }

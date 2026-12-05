@@ -139,7 +139,7 @@ namespace Game {
             }
 
             int num = Terrain.ExtractContents(modifiedValue);
-            Block obj = BlocksManager.Blocks[num];
+            Block obj = BlockRegistry.Blocks[num];
             BlockFood food = BlockFood.Get(obj, modifiedValue);
             float num2 = food.Nutrition;
             float sicknessProbability = food.SicknessProbability;

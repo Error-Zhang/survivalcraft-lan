@@ -550,7 +550,7 @@ namespace Game {
         }
 
         public static bool IsBlockMovable(int value, int pistonFace, int y, out bool isEnd) {
-            Block block = BlocksManager.Blocks[Terrain.ExtractContents(value)];
+            Block block = BlockRegistry.Blocks[Terrain.ExtractContents(value)];
             if (block is IPistonMovable movable) {
                 return movable.IsMovableByPiston(value, pistonFace, y, out isEnd);
             }
@@ -558,9 +558,9 @@ namespace Game {
             return !block.IsNonDuplicable_(value) && block.IsCollidable_(value);
         }
 
-        public static bool IsBlockBlocking(int value) => BlocksManager.Blocks[Terrain.ExtractContents(value)].IsCollidable_(value);
+        public static bool IsBlockBlocking(int value) => BlockRegistry.Blocks[Terrain.ExtractContents(value)].IsCollidable_(value);
 
-        public static bool IsFluidBlock(int value) => BlocksManager.FluidBlocks[Terrain.ExtractContents(value)] != null;
+        public static bool IsFluidBlock(int value) => BlockRegistry.FluidBlocks[Terrain.ExtractContents(value)] != null;
     }
 }
 

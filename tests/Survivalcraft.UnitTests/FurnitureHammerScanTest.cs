@@ -41,16 +41,16 @@ public class FurnitureHammerScanTest {
         Dictionary<Point3, int> collected = new();
         Point3 start = new(width - 1, height, depth - 1);
         object[] args = [start, collected, null, null, null];
-        Block originalAir = BlocksManager.Blocks[BuiltInBlocks.Air];
-        Block originalMaterial = BlocksManager.Blocks[material];
+        Block originalAir = BlockRegistry.Blocks[BuiltInBlocks.Air];
+        Block originalMaterial = BlockRegistry.Blocks[material];
         try {
-            BlocksManager.Blocks[BuiltInBlocks.Air] = new AirBlock();
-            BlocksManager.Blocks[material] = new TestFurnitureMaterialBlock();
+            BlockRegistry.Blocks[BuiltInBlocks.Air] = new AirBlock();
+            BlockRegistry.Blocks[material] = new TestFurnitureMaterialBlock();
             Assert.Equal(expected, (bool)s_scan.Invoke(behavior, args)!);
         }
         finally {
-            BlocksManager.Blocks[BuiltInBlocks.Air] = originalAir;
-            BlocksManager.Blocks[material] = originalMaterial;
+            BlockRegistry.Blocks[BuiltInBlocks.Air] = originalAir;
+            BlockRegistry.Blocks[material] = originalMaterial;
         }
 
         if (expected) {
@@ -131,16 +131,16 @@ public class FurnitureHammerScanTest {
         SubsystemFurnitureBlockBehavior behavior = new() {
             SubsystemTerrain = new SubsystemTerrain { Terrain = terrain }
         };
-        Block originalAir = BlocksManager.Blocks[BuiltInBlocks.Air];
-        Block originalMaterial = BlocksManager.Blocks[material];
+        Block originalAir = BlockRegistry.Blocks[BuiltInBlocks.Air];
+        Block originalMaterial = BlockRegistry.Blocks[material];
         try {
-            BlocksManager.Blocks[BuiltInBlocks.Air] = new TestNonCollidableBlock();
-            BlocksManager.Blocks[material] = new TestFurnitureMaterialBlock();
+            BlockRegistry.Blocks[BuiltInBlocks.Air] = new TestNonCollidableBlock();
+            BlockRegistry.Blocks[material] = new TestFurnitureMaterialBlock();
             check(behavior, new CellFace(width / 2, 10, depth / 2, 4), material);
         }
         finally {
-            BlocksManager.Blocks[BuiltInBlocks.Air] = originalAir;
-            BlocksManager.Blocks[material] = originalMaterial;
+            BlockRegistry.Blocks[BuiltInBlocks.Air] = originalAir;
+            BlockRegistry.Blocks[material] = originalMaterial;
         }
     }
 

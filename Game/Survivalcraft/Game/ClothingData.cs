@@ -7,7 +7,7 @@ using XmlUtilities;
 namespace Game {
     public class ClothingData {
         public static ClothingData FromBlockValue(int value) =>
-            (BlocksManager.Blocks[Terrain.ExtractContents(value)] as IClothingBlock)?.GetClothingData(value);
+            (BlockRegistry.Blocks[Terrain.ExtractContents(value)] as IClothingBlock)?.GetClothingData(value);
 
         public ClothingData() { }
 
@@ -129,7 +129,7 @@ namespace Game {
             Attackment attackment,
             ref float attackPowerAfterProtection) {
             int value = clothesBeforeProtection[sequence];
-            Block block = BlocksManager.Blocks[Terrain.ExtractContents(value)];
+            Block block = BlockRegistry.Blocks[Terrain.ExtractContents(value)];
             float maxDurability = block.GetDurability(value) + 1;
             float remainingSturdiness = (maxDurability - block.GetDamage(value)) / maxDurability * Sturdiness;
             float damageToAbsorb = MathF.Min(

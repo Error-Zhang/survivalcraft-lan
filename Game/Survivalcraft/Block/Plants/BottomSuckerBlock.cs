@@ -10,7 +10,7 @@ namespace Game {
             int cellValue = subsystemTerrain.Terrain.GetCellValue(point.X, point.Y, point.Z);
             int num = Terrain.ExtractContents(cellValue);
             int data = Terrain.ExtractData(cellValue);
-            Block obj = BlocksManager.Blocks[num];
+            Block obj = BlockRegistry.Blocks[num];
             int face = Time.FrameIndex % 4;
             BlockPlacementData result;
             if (obj is WaterBlock) {

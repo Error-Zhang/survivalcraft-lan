@@ -61,7 +61,7 @@ namespace Game {
 
         public override void OnHitByProjectile(CellFace cellFace, WorldItem worldItem) {
             int num = Terrain.ExtractContents(worldItem.Value);
-            Block block = BlocksManager.Blocks[num];
+            Block block = BlockRegistry.Blocks[num];
             Press(1f * block.GetDensity(worldItem.Value));
         }
 

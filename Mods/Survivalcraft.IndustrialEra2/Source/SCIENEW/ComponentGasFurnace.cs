@@ -22,7 +22,7 @@ public class ComponentGasFurnace : ComponentIEFurnace, IUpdateable
 		{
 			return 0;
 		}
-		return BlocksManager.Blocks[Terrain.ExtractContents(value)].GetMaxStacking(value);
+		return BlockRegistry.Blocks[Terrain.ExtractContents(value)].GetMaxStacking(value);
 	}
 
 	protected override void ReplaceFurnaceBlock(int cellValue)

@@ -61,7 +61,7 @@ namespace Game {
                     for (int i = m_componentCreativeInventory.OpenSlotsCount; i < m_componentCreativeInventory.SlotsCount; i++) {
                         int slotValue = m_componentCreativeInventory.GetSlotValue(i);
                         int num2 = Terrain.ExtractContents(slotValue);
-                        if (BlocksManager.Blocks[num2].GetCategory(slotValue)
+                        if (BlockRegistry.Blocks[num2].GetCategory(slotValue)
                             == m_creativeInventoryWidget.GetCategoryName(m_componentCreativeInventory.CategoryIndex)) {
                             m_slotIndices.Add(i);
                         }

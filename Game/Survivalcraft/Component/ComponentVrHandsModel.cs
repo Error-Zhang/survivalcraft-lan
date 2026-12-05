@@ -137,7 +137,7 @@ namespace Game {
             else {
                 // 手持物品时绘制方块图标
                 int num5 = Terrain.ExtractContents(m_value);
-                Block block = BlocksManager.Blocks[num5];
+                Block block = BlockRegistry.Blocks[num5];
                 Vector3 vector = block.GetInHandRotation(m_value) * ((float)Math.PI / 180f) + m_itemRotation;
                 Matrix matrix2 = Matrix.CreateFromYawPitchRoll(vector.Y, vector.X, vector.Z)
                     * Matrix.CreateTranslation(block.GetInHandOffset(m_value))
@@ -163,7 +163,7 @@ namespace Game {
             int activeBlockValue = m_componentMiner.ActiveBlockValue;
             if (m_swapAnimationTime == 0f
                 && activeBlockValue != m_value) {
-                if (BlocksManager.Blocks[Terrain.ExtractContents(activeBlockValue)].IsSwapAnimationNeeded(m_value, activeBlockValue)) {
+                if (BlockRegistry.Blocks[Terrain.ExtractContents(activeBlockValue)].IsSwapAnimationNeeded(m_value, activeBlockValue)) {
                     m_swapAnimationTime = 0.0001f;
                 }
                 else {

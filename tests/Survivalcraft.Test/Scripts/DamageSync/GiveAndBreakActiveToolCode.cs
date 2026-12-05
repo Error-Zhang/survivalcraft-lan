@@ -12,12 +12,12 @@ var gameInfo = Game.GameManager.Project.FindSubsystem<Game.SubsystemGameInfo>();
                 inventory.SetSlotValue(i, emptySlot);
             }
             int value = Game.Terrain.MakeBlockValue(Game.BuiltInBlocks.IronPickaxe);
-            int durability = Game.BlocksManager.Blocks[Game.BuiltInBlocks.IronPickaxe].GetDurability(value);
+            int durability = Game.BlockRegistry.Blocks[Game.BuiltInBlocks.IronPickaxe].GetDurability(value);
             inventory.SetSlotValue(0, new Game.ComponentInventoryBase.Slot { Value = value, Count = 1 });
             player.ComponentMiner.DamageActiveTool(durability + 1);
             value = inventory.GetSlotValue(0);
             int count = inventory.GetSlotCount(0);
             if (count <= 0) value = 0;
             int contents = value != 0 ? Game.Terrain.ExtractContents(value) : 0;
-            int damage = value != 0 ? Game.BlocksManager.Blocks[contents].GetDamage(value) : -1;
+            int damage = value != 0 ? Game.BlockRegistry.Blocks[contents].GetDamage(value) : -1;
             return string.Format(System.Globalization.CultureInfo.InvariantCulture, "value={0};count={1};contents={2};damage={3}", value, count, contents, damage);

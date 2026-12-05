@@ -95,7 +95,7 @@ public class ComponentSifter : ComponentInventoryBase, IUpdateable, IInventoryPr
 			m_progress += 0.05f;
 			m_subsystemSoundMaterials.PlayImpactSound(slotValue, new Vector3(m_componentBlockEntity.Coordinates), 1f);
 		}
-		Block block = BlocksManager.Blocks[Terrain.ExtractContents(GetSlotValue(0))];
+		Block block = BlockRegistry.Blocks[Terrain.ExtractContents(GetSlotValue(0))];
 		m_subsystemParticles.AddParticleSystem(block.CreateDebrisParticleSystem(m_subsystemTerrain, new Vector3(m_componentBlockEntity.Coordinates) + new Vector3(0.5f, 0f, 0.5f), GetSlotValue(0), 0.5f));
 		if (m_progress >= 1f)
 		{
@@ -201,7 +201,7 @@ public class ComponentSifter : ComponentInventoryBase, IUpdateable, IInventoryPr
 		int slotValue = GetSlotValue(0);
 		if (Terrain.ExtractContents(slotValue) != AirBlock.Index)
 		{
-			Block obj = BlocksManager.Blocks[Terrain.ExtractContents(slotValue)];
+			Block obj = BlockRegistry.Blocks[Terrain.ExtractContents(slotValue)];
 			Matrix matrix = Matrix.CreateScale(0.875f, (1f - m_progress) * 0.4375f, 0.875f) * Matrix.CreateTranslation(new Vector3(m_componentBlockEntity.Coordinates) + new Vector3(0.5f) + new Vector3(0f, MathUtils.Lerp(9f / 32f, 0.0625f, m_progress), 0f));
 			obj.DrawBlock(m_primitivesRenderer3D, slotValue, Color.White, 1f, ref matrix, m_drawBlockEnvironmentData);
 			m_drawingElements = m_primitivesRenderer3D.FormDrawingElements(ModelRenderingMode.AlphaThreshold);

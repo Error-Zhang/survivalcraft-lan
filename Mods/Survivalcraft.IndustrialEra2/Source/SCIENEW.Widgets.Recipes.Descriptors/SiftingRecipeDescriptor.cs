@@ -62,7 +62,7 @@ public class SiftingRecipeDescriptor : RecipeDescriptor
 			select x.Value into x
 			select new
 			{
-				Block = BlocksManager.Blocks[Terrain.ExtractContents(x)],
+				Block = BlockRegistry.Blocks[Terrain.ExtractContents(x)],
 				Value = x
 			};
 		var source3 = source2.Select(info => info.Block.GetDisplayName(null, info.Value));
@@ -72,7 +72,7 @@ public class SiftingRecipeDescriptor : RecipeDescriptor
 		m_descriptionWidget.IsVisible = true;
 		CraftingRecipesManager.DecodeIngredient(siftingRecipe.Ingredient, out var craftingId, out var data);
 		ValueEnumerable<FromArray<int>, int> source4 = RecipesUtils.FindBlocksByCraftingId(craftingId, data).AsValueEnumerable();
-		m_ingredientWidget.SetIngredients(source4.Select((int blockValue) => new BlockItem(BlocksManager.Blocks[Terrain.ExtractContents(blockValue)], 0, blockValue)).OfType<IRecipaediaItem>().ToArray<ArraySelect<int, BlockItem>, BlockItem, IRecipaediaItem>(), m_navigator);
+		m_ingredientWidget.SetIngredients(source4.Select((int blockValue) => new BlockItem(BlockRegistry.Blocks[Terrain.ExtractContents(blockValue)], 0, blockValue)).OfType<IRecipaediaItem>().ToArray<ArraySelect<int, BlockItem>, BlockItem, IRecipaediaItem>(), m_navigator);
 		int num = 0;
 		float num2 = source.Sum((SiftingRecipe.SiftingResult x) => x.Weight);
 		ValueEnumerator<OfType<FromEnumerable<Widget>, Widget, BlockRecipeSlotWidget>, BlockRecipeSlotWidget> enumerator = ValueEnumerableExtensions.GetEnumerator<OfType<FromEnumerable<Widget>, Widget, BlockRecipeSlotWidget>, BlockRecipeSlotWidget>(in ILSpyHelper_AsRefReadOnly(m_resultGridWidget.Children.AsValueEnumerable().OfType<BlockRecipeSlotWidget>()));

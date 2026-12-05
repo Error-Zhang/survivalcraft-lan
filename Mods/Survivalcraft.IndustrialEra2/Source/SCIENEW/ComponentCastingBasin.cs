@@ -248,13 +248,13 @@ public abstract class ComponentCastingBasin : ComponentInventoryTankBase, IUpdat
 		Color white = Color.White;
 		if (slotValue != 0)
 		{
-			Block obj = BlocksManager.Blocks[Terrain.ExtractContents(slotValue)];
+			Block obj = BlockRegistry.Blocks[Terrain.ExtractContents(slotValue)];
 			Matrix matrix = Matrix.CreateScale(0.75f, 1f, 0.75f) * Matrix.CreateTranslation((float)coordinates.X + 0.5f, (float)coordinates.Y + 0.235f, (float)coordinates.Z + 0.5f);
 			obj.DrawBlock(color: Color.White, primitivesRenderer: m_primitivesRenderer3D, value: slotValue, size: 1f, matrix: ref matrix, environmentData: m_drawBlockEnvironmentData);
 		}
 		if (GetTankVolume(0) > 0f)
 		{
-			Block block = BlocksManager.Blocks[WaterBlock.Index];
+			Block block = BlockRegistry.Blocks[WaterBlock.Index];
 			float f = GetTankVolume(0) / GetTankOriginalCapacity(0);
 			Matrix matrix2 = Matrix.CreateScale(0.875f, MathUtils.Lerp(0f, 0.25f, f), 0.875f) * Matrix.CreateTranslation((float)coordinates.X + 0.5f, (float)coordinates.Y + 0.36f, (float)coordinates.Z + 0.5f);
 			white = m_material.GetMetalColor();
@@ -262,7 +262,7 @@ public abstract class ComponentCastingBasin : ComponentInventoryTankBase, IUpdat
 		}
 		if (GetSlotCount(ResultSlotIndex) > 0)
 		{
-			Block block2 = BlocksManager.Blocks[IronBlock.Index];
+			Block block2 = BlockRegistry.Blocks[IronBlock.Index];
 			Matrix matrix3 = Matrix.CreateScale(0.875f, 0.25f, 0.875f) * Matrix.CreateTranslation((float)coordinates.X + 0.5f, (float)coordinates.Y + 0.36f, (float)coordinates.Z + 0.5f);
 			white = m_material.GetColor();
 			block2.DrawBlock(m_primitivesRenderer3D, block2.BlockIndex, white, 1f, ref matrix3, m_drawBlockEnvironmentData);

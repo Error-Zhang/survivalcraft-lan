@@ -43,7 +43,7 @@ namespace Game {
             };
             m_creaturesList.ItemClicked += OnCreaturesListItemClicked;
             List<BestiaryCreatureInfo> list = new();
-            EggBlock eggBlock = BlocksManager.GetBlock<EggBlock>(true);
+            EggBlock eggBlock = BlockRegistry.GetBlock<EggBlock>(true);
             foreach (ValuesDictionary entitiesValuesDictionary in DatabaseManager.EntitiesValuesDictionaries) {
                 ValuesDictionary valuesDictionary = DatabaseManager.FindValuesDictionaryForComponent(
                     entitiesValuesDictionary,

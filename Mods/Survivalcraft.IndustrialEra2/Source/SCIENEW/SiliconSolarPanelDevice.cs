@@ -48,8 +48,8 @@ public class SiliconSolarPanelDevice : DefaultDevice, IVoltDevice
 	{
 		SolarPanelTextureManager.PanelFacialData facialData = GetFacialData(new Point3(x, y, z), generator.SubsystemTerrain);
 		Texture2D valueOrDefault = SolarPanelTextureManager.m_facialDataToSlot_S.GetValueOrDefault(facialData, m_faceDefaultTexture);
-		generator.GenerateMeshVertices(BlocksManager.Blocks[BaseDeviceBlock.Index], x, y, z, m_panelMesh, Color.White, null, geometry.GetGeometry(m_panelTexture).SubsetOpaque);
-		generator.GenerateMeshVertices(BlocksManager.Blocks[BaseDeviceBlock.Index], x, y, z, m_faceMesh, Color.White, null, geometry.GetGeometry(valueOrDefault).SubsetOpaque);
+		generator.GenerateMeshVertices(BlockRegistry.Blocks[BaseDeviceBlock.Index], x, y, z, m_panelMesh, Color.White, null, geometry.GetGeometry(m_panelTexture).SubsetOpaque);
+		generator.GenerateMeshVertices(BlockRegistry.Blocks[BaseDeviceBlock.Index], x, y, z, m_faceMesh, Color.White, null, geometry.GetGeometry(valueOrDefault).SubsetOpaque);
 	}
 
 	public SolarPanelTextureManager.PanelFacialData GetFacialData(Point3 point, SubsystemTerrain terrain)

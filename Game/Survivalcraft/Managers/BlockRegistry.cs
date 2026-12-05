@@ -3,37 +3,31 @@ using Engine;
 using TemplatesDatabase;
 
 namespace Game {
-    public static class BlocksManager {
-        public static Block[] m_blocks = new Block[Terrain.ContentsMask + 1];
+    public static class BlockRegistry {
+        static BlockRegistrySnapshot m_current = BlockRegistrySnapshot.Empty;
 
-        public static FluidBlock[] m_fluidBlocks = new FluidBlock[Terrain.ContentsMask + 1];
+        public static Block[] Blocks => m_current.Blocks;
 
-        public static List<string> m_categories = [];
+        public static FluidBlock[] FluidBlocks => m_current.FluidBlocks;
 
-        public static Block[] Blocks => m_blocks;
+        public static IReadOnlyDictionary<string, int> BlockNameToIndex => m_current.BlockNameToIndex;
 
-        public static FluidBlock[] FluidBlocks => m_fluidBlocks;
+        public static IReadOnlyDictionary<Type, int> BlockTypeToIndex => m_current.BlockTypeToIndex;
 
-        public static Dictionary<string, int> BlockNameToIndex = new();
-        public static Dictionary<Type, int> BlockTypeToIndex = new();
-        private static Dictionary<string, int> m_blockIndicesById = new(StringComparer.Ordinal);
-        private static string[] m_blockIdsByIndex = new string[Terrain.ContentsMask + 1];
-        internal static IReadOnlyList<YamlCraftingRecipes.ResolvedRecipe> BlockRecipes { get; private set; } = [];
+        public static IReadOnlyDictionary<Type, int> BlockTypeToOriginalIndex => m_current.BlockTypeToOriginalIndex;
+
+        internal static IReadOnlyList<YamlCraftingRecipes.ResolvedRecipe> BlockRecipes => m_current.Recipes;
+
         internal static event Action RegistryChanged;
 
-        public static ReadOnlyList<string> Categories => new(m_categories);
-
-        [Obsolete("Use BlockTypeToOriginalIndex.")]
-        public static int[] m_originalBlockIndex = new int[Terrain.ContentsMask + 1];
-
-        public static Dictionary<Type, int> BlockTypeToOriginalIndex = new();
+        public static List<string> Categories => m_current.Categories;
 
         public static void Initialize() {
             InitializeBlocks(null);
             PostProcessBlocksLoad();
         }
 
-        public static void InitializeCategories() => m_categories.Clear();
+        public static void InitializeCategories() => Categories.Clear();
 
         public static int GetBlockIndex(string BlockName, bool throwIfNotFound = false) {
             bool valueGotten = BlockNameToIndex.TryGetValue(BlockName, out int index);
@@ -47,7 +41,7 @@ namespace Game {
         }
 
         public static int GetBlockIndexById(string blockId, bool throwIfNotFound = false) {
-            if (m_blockIndicesById.TryGetValue(blockId, out int index)) {
+            if (m_current.BlockIndicesById.TryGetValue(blockId, out int index)) {
                 return index;
             }
             if (throwIfNotFound) {
@@ -56,10 +50,10 @@ namespace Game {
             return -1;
         }
 
-        internal static ValuesDictionary SaveCurrentBlockIds() => SubsystemBlocksManager.WriteBlockIds(m_blockIdsByIndex);
+        internal static ValuesDictionary SaveCurrentBlockIds() => SubsystemBlocksManager.WriteBlockIds(m_current.BlockIdsByIndex);
 
         public static string GetBlockId(int index) =>
-            (uint)index < m_blockIdsByIndex.Length ? m_blockIdsByIndex[index] : null;
+            (uint)index < m_current.BlockIdsByIndex.Length ? m_current.BlockIdsByIndex[index] : null;
 
         public static int GetBlockIndex<T>(bool throwIfNotFound = false, bool mustBeInSameType = false) where T : Block =>
             GetBlockIndex(typeof(T), throwIfNotFound, mustBeInSameType);
@@ -67,7 +61,7 @@ namespace Game {
         public static int GetBlockIndex(Type blockType, bool throwIfNotFound = false, bool mustBeInSameType = false) {
             int blockIndexByType = BlockTypeToIndex.GetValueOrDefault(blockType, -1);
             if (blockIndexByType >= 0
-                && blockIndexByType < m_blocks.Length) {
+                && blockIndexByType < Blocks.Length) {
                 return blockIndexByType;
             }
             if (mustBeInSameType) {
@@ -82,7 +76,7 @@ namespace Game {
         public static Block GetBlockGeneral<T>(bool throwIfNotFound = false) where T : Block {
             int blockIndex = GetBlockIndex<T>(throwIfNotFound);
             if (blockIndex >= 0
-                && blockIndex < m_blocks.Length) {
+                && blockIndex < Blocks.Length) {
                 return Blocks[blockIndex];
             }
             return null;
@@ -91,8 +85,8 @@ namespace Game {
         public static Block GetBlock(string BlockName, bool throwIfNotFound = false) {
             int blockIndex = GetBlockIndex(BlockName, throwIfNotFound);
             if (blockIndex >= 0
-                && blockIndex < m_blocks.Length) {
-                return m_blocks[blockIndex];
+                && blockIndex < Blocks.Length) {
+                return Blocks[blockIndex];
             }
             return null;
         }
@@ -133,7 +127,7 @@ namespace Game {
             // 配置与引用全部通过校验后，再替换运行时表。
             BlockRegistrySnapshot snapshot = BuildSnapshot(loaded);
             PublishBlocks(snapshot);
-            world?.CaptureBlockIds(m_blockIdsByIndex);
+            world?.CaptureBlockIds(m_current.BlockIdsByIndex);
             RegistryChanged?.Invoke();
         }
 
@@ -201,15 +195,7 @@ namespace Game {
         }
 
         private static void PublishBlocks(BlockRegistrySnapshot snapshot) {
-            m_blocks = snapshot.Blocks;
-            m_fluidBlocks = snapshot.FluidBlocks;
-            BlockNameToIndex = snapshot.BlockNameToIndex;
-            BlockTypeToIndex = snapshot.BlockTypeToIndex;
-            BlockTypeToOriginalIndex = snapshot.BlockTypeToOriginalIndex;
-            m_blockIndicesById = snapshot.BlockIndicesById;
-            m_blockIdsByIndex = snapshot.BlockIdsByIndex;
-            m_categories = snapshot.Categories;
-            BlockRecipes = snapshot.Recipes;
+            m_current = snapshot;
             if (ModsManager.SurvivalCraftModEntity is { } builtIn && ModsManager.ModList.Contains(builtIn)) {
                 BuiltInBlocks.Bind(snapshot.BlockIndicesById);
             }
@@ -217,11 +203,11 @@ namespace Game {
 
         public static void PostProcessBlocksLoad() {
             PlantsManager.Initialize();
-            for (int index = 0; index < m_blocks.Length; index++) {
-                if (m_blockIdsByIndex[index] == null) {
+            for (int index = 0; index < Blocks.Length; index++) {
+                if (GetBlockId(index) == null) {
                     continue;
                 }
-                Block block = m_blocks[index];
+                Block block = Blocks[index];
                 try {
                     block.Initialize();
                 }
@@ -243,18 +229,9 @@ namespace Game {
         }
 
         public static void AddCategory(string category) {
-            if (!m_categories.Contains(category)) {
-                m_categories.Add(category);
+            if (!Categories.Contains(category)) {
+                Categories.Add(category);
             }
-        }
-
-        [Obsolete("Use BlocksManager.GetBlock() instead.")]
-        public static Block FindBlockByTypeName(string typeName, bool throwIfNotFound) {
-            Block block = GetBlock(typeName);
-            if (block == null && throwIfNotFound) {
-                throw new InvalidOperationException(string.Format(LanguageControl.Get("BlocksManager", 1), typeName));
-            }
-            return block;
         }
 
         public static Block[] FindBlocksByCraftingId(string craftingId) {
@@ -265,18 +242,6 @@ namespace Game {
                 }
             }
             return blocks.ToArray();
-        }
-
-        [Obsolete("Use BlocksManager.GetBlock() instead.")]
-        public static Block GetBlockInMod(string ModSpace, string TypeFullName) {
-            if (ModsManager.GetModEntity(ModSpace, out ModEntity modEntity)) {
-                Type type = modEntity.BlockTypes.Find(p => p.Name == TypeFullName);
-                Block block = GetBlock(type, false, true);
-                if (block != null) {
-                    return block;
-                }
-            }
-            return null;
         }
     }
 }

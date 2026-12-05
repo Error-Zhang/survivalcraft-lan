@@ -24,7 +24,7 @@ public class FluidTankDeviceBehavior : EntityDeviceBehavior<ComponentFluidTank>
 		if (m_subsystemTerrain.Terrain.GetChunkAtCell(x, z) != null)
 		{
 			int cellValueFast = m_subsystemTerrain.Terrain.GetCellValueFast(x, y - 1, z);
-			if (BlocksManager.Blocks[Terrain.ExtractContents(cellValueFast)].IsTransparent_(cellValueFast) && (!(BlocksManager.Blocks[Terrain.ExtractContents(cellValueFast)] is BaseDeviceBlock) || !(DevicesBlockManager.GetDevice(cellValueFast) is FluidTankDevice)))
+			if (BlockRegistry.Blocks[Terrain.ExtractContents(cellValueFast)].IsTransparent_(cellValueFast) && (!(BlockRegistry.Blocks[Terrain.ExtractContents(cellValueFast)] is BaseDeviceBlock) || !(DevicesBlockManager.GetDevice(cellValueFast) is FluidTankDevice)))
 			{
 				m_subsystemTerrain.DestroyCell(0, x, y, z, 0, noDrop: false, noParticleSystem: false);
 			}
@@ -39,7 +39,7 @@ public class FluidTankDeviceBehavior : EntityDeviceBehavior<ComponentFluidTank>
 		}
 		int cellValueFast = m_subsystemTerrain.Terrain.GetCellValueFast(x, y - 1, z);
 		int num = Terrain.ExtractContents(cellValueFast);
-		if (BlocksManager.Blocks[num] is BaseDeviceBlock && DevicesBlockManager.GetDevice(cellValueFast) is FluidTankDevice)
+		if (BlockRegistry.Blocks[num] is BaseDeviceBlock && DevicesBlockManager.GetDevice(cellValueFast) is FluidTankDevice)
 		{
 			ComponentBlockEntity blockEntity;
 			for (Point3 position = new Point3(x, y, z); !BlockEntityUtils.GetBlockEntity(Project.FindSubsystem<SubsystemTerrain>(throwOnError: true), position, out blockEntity) || blockEntity.Entity.FindComponent<ComponentFluidTank>() == null; position -= Point3.UnitY)
@@ -61,7 +61,7 @@ public class FluidTankDeviceBehavior : EntityDeviceBehavior<ComponentFluidTank>
 		}
 		int cellValueFast = m_subsystemTerrain.Terrain.GetCellValueFast(x, y - 1, z);
 		int num = Terrain.ExtractContents(cellValueFast);
-		if (BlocksManager.Blocks[num] is BaseDeviceBlock && DevicesBlockManager.GetDevice(cellValueFast) is FluidTankDevice)
+		if (BlockRegistry.Blocks[num] is BaseDeviceBlock && DevicesBlockManager.GetDevice(cellValueFast) is FluidTankDevice)
 		{
 			ComponentBlockEntity blockEntity;
 			for (Point3 position = new Point3(x, y, z); !BlockEntityUtils.GetBlockEntity(Project.FindSubsystem<SubsystemTerrain>(throwOnError: true), position, out blockEntity) || blockEntity.Entity.FindComponent<ComponentFluidTank>() == null; position -= Point3.UnitY)
@@ -83,7 +83,7 @@ public class FluidTankDeviceBehavior : EntityDeviceBehavior<ComponentFluidTank>
 		}
 		int cellValueFast = m_subsystemTerrain.Terrain.GetCellValueFast(x, y - 1, z);
 		int num = Terrain.ExtractContents(cellValueFast);
-		if (BlocksManager.Blocks[num] is BaseDeviceBlock && DevicesBlockManager.GetDevice(cellValueFast) is FluidTankDevice)
+		if (BlockRegistry.Blocks[num] is BaseDeviceBlock && DevicesBlockManager.GetDevice(cellValueFast) is FluidTankDevice)
 		{
 			ComponentBlockEntity blockEntity;
 			for (Point3 position = new Point3(x, y, z); !BlockEntityUtils.GetBlockEntity(Project.FindSubsystem<SubsystemTerrain>(throwOnError: true), position, out blockEntity) || blockEntity.Entity.FindComponent<ComponentFluidTank>() == null; position -= Point3.UnitY)
@@ -100,7 +100,7 @@ public class FluidTankDeviceBehavior : EntityDeviceBehavior<ComponentFluidTank>
 	public override bool OnInteract(TerrainRaycastResult raycastResult, ComponentMiner componentMiner)
 	{
 		int num = Terrain.ExtractContents(componentMiner.ActiveBlockValue);
-		if (BlocksManager.Blocks[num] is BaseDeviceBlock && DevicesBlockManager.GetDevice(componentMiner.ActiveBlockValue) is FluidTankDevice)
+		if (BlockRegistry.Blocks[num] is BaseDeviceBlock && DevicesBlockManager.GetDevice(componentMiner.ActiveBlockValue) is FluidTankDevice)
 		{
 			return false;
 		}

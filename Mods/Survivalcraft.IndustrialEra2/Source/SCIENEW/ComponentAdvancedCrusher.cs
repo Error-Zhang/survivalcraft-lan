@@ -216,7 +216,7 @@ public class ComponentAdvancedCrusher : ComponentInventoryBase, IUpdateable, IIn
 		{
 			Slot slot = m_slots[ResultSlotIndex];
 			int num = Terrain.ExtractContents(m_craftingRecipe.ResultID);
-			if (slot.Count != 0 && (m_craftingRecipe.ResultID != slot.Value || m_craftingRecipe.ResultCount + slot.Count > BlocksManager.Blocks[num].GetMaxStacking(m_craftingRecipe.ResultID)))
+			if (slot.Count != 0 && (m_craftingRecipe.ResultID != slot.Value || m_craftingRecipe.ResultCount + slot.Count > BlockRegistry.Blocks[num].GetMaxStacking(m_craftingRecipe.ResultID)))
 			{
 				m_craftingRecipe = null;
 			}

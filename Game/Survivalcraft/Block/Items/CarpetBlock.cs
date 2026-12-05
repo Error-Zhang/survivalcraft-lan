@@ -111,13 +111,13 @@ namespace Game {
                 int num3 = 0;
                 foreach (string item in list) {
                     CraftingRecipesManager.DecodeIngredient(item, out string craftingId, out int? data);
-                    if (craftingId == BlocksManager.Blocks[BuiltInBlocks.Carpet].Properties.Item.CraftingId) {
+                    if (craftingId == BlockRegistry.Blocks[BuiltInBlocks.Carpet].Properties.Item.CraftingId) {
                         num3 = Terrain.MakeBlockValue(BuiltInBlocks.Carpet, 0, data ?? 0);
                     }
-                    else if (craftingId == BlocksManager.Blocks[BuiltInBlocks.PaintBucket].Properties.Item.CraftingId) {
+                    else if (craftingId == BlockRegistry.Blocks[BuiltInBlocks.PaintBucket].Properties.Item.CraftingId) {
                         num = Terrain.MakeBlockValue(BuiltInBlocks.PaintBucket, 0, data ?? 0);
                     }
-                    else if (craftingId == BlocksManager.Blocks[BuiltInBlocks.PaintStripperBucket].Properties.Item.CraftingId) {
+                    else if (craftingId == BlockRegistry.Blocks[BuiltInBlocks.PaintStripperBucket].Properties.Item.CraftingId) {
                         num2 = Terrain.MakeBlockValue(BuiltInBlocks.PaintStripperBucket, 0, data ?? 0);
                     }
                 }
@@ -125,8 +125,8 @@ namespace Game {
                     && num3 != 0) {
                     int num4 = Terrain.ExtractData(num3);
                     int color = PaintBucketBlock.GetColor(Terrain.ExtractData(num));
-                    int damage = BlocksManager.Blocks[BuiltInBlocks.PaintBucket].GetDamage(num);
-                    Block block = BlocksManager.Blocks[BuiltInBlocks.PaintBucket];
+                    int damage = BlockRegistry.Blocks[BuiltInBlocks.PaintBucket].GetDamage(num);
+                    Block block = BlockRegistry.Blocks[BuiltInBlocks.PaintBucket];
                     int num5 = PaintBucketBlock.CombineColors(num4, color);
                     if (num5 != num4) {
                         return new CraftingRecipe {
@@ -144,8 +144,8 @@ namespace Game {
                 if (num2 != 0
                     && num3 != 0) {
                     int num6 = Terrain.ExtractData(num3);
-                    int damage2 = BlocksManager.Blocks[BuiltInBlocks.PaintStripperBucket].GetDamage(num2);
-                    Block block2 = BlocksManager.Blocks[BuiltInBlocks.PaintStripperBucket];
+                    int damage2 = BlockRegistry.Blocks[BuiltInBlocks.PaintStripperBucket].GetDamage(num2);
+                    Block block2 = BlockRegistry.Blocks[BuiltInBlocks.PaintStripperBucket];
                     if (num6 != 0) {
                         return new CraftingRecipe {
                             ResultCount = 1,

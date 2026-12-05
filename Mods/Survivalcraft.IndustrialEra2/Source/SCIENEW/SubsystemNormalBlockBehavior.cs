@@ -9,7 +9,7 @@ public class SubsystemNormalBlockBehavior : SubsystemPollableBlockBehavior, IUpd
 {
 	public Dictionary<string, NormalBlockBehavior[]> behaviorsMap = new Dictionary<string, NormalBlockBehavior[]>();
 
-	public override int[] HandledBlocks => new int[1] { BlocksManager.GetBlockIndex<BaseNormalBlock>() };
+	public override int[] HandledBlocks => new int[1] { BlockRegistry.GetBlockIndex<BaseNormalBlock>() };
 
 	public UpdateOrder UpdateOrder => UpdateOrder.Default;
 

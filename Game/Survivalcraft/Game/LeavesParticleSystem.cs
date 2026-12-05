@@ -41,7 +41,7 @@ namespace Game {
             m_createFallenLeaves = createFallenLeaves;
             Texture = ContentManager.Get<Texture2D>("Textures/LeafParticle");
             TextureSlotsCount = 1;
-            Color color = BlocksManager.Blocks[Terrain.ExtractContents(value)] is LeavesBlock leavesBlock
+            Color color = BlockRegistry.Blocks[Terrain.ExtractContents(value)] is LeavesBlock leavesBlock
                 ? leavesBlock.GetLeavesBlockColor(value, m_subsystemTerrain.Terrain, point.X, point.Y, point.Z)
                 : Color.Transparent;
             for (int i = 0; i < Particles.Length; i++) {
@@ -107,7 +107,7 @@ namespace Game {
                 if (particle.BillboardingMode == ParticleBillboardingMode.None) {
                     int cellValue = terrain.GetCellValue(num2, num3, num4);
                     int num6 = Terrain.ExtractContents(cellValue);
-                    Block block = BlocksManager.Blocks[num6];
+                    Block block = BlockRegistry.Blocks[num6];
                     if (block is WaterBlock) {
                         particle.EndTime = particle.Time;
                     }

@@ -16,7 +16,7 @@ public class OilSludgeNBlock : DefaultNBlock
 
 	public override void GenerateTerrainVertices(BlockGeometryGenerator generator, TerrainGeometry geometry, int value, int x, int y, int z)
 	{
-		generator.GenerateCubeVertices(BlocksManager.Blocks[BaseNormalBlock.Index], value, x, y, z, GetColor(value), geometry.GetGeometry(GetTexture(value)).OpaqueSubsetsByFace);
+		generator.GenerateCubeVertices(BlockRegistry.Blocks[BaseNormalBlock.Index], value, x, y, z, GetColor(value), geometry.GetGeometry(GetTexture(value)).OpaqueSubsetsByFace);
 	}
 
 	public override void DrawBlock(PrimitivesRenderer3D primitivesRenderer, int value, Color color, float size, ref Matrix matrix, DrawBlockEnvironmentData environmentData)
@@ -47,7 +47,7 @@ public class OilSludgeNBlock : DefaultNBlock
 	public override bool ShouldGenerateFace(SubsystemTerrain subsystemTerrain, int face, int value, int neighborValue)
 	{
 		int num = Terrain.ExtractContents(neighborValue);
-		if (BlocksManager.Blocks[num].IsFaceTransparent(subsystemTerrain, CellFace.OppositeFace(face), neighborValue))
+		if (BlockRegistry.Blocks[num].IsFaceTransparent(subsystemTerrain, CellFace.OppositeFace(face), neighborValue))
 		{
 			return Terrain.ReplaceLight(neighborValue, 0) != NormalBlockManager.GetNormalBlockID(this);
 		}

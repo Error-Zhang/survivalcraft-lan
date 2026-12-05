@@ -1,5 +1,5 @@
 var terrain = Game.GameManager.Project.FindSubsystem<Game.SubsystemTerrain>();
-Func<string, int> indexOf = n => Game.BlocksManager.GetBlockIndex(typeof(Subnautica.SoulTorchBlock).Assembly.GetType("Subnautica." + n), false);
+Func<string, int> indexOf = n => Game.BlockRegistry.GetBlockIndex(typeof(Subnautica.SoulTorchBlock).Assembly.GetType("Subnautica." + n), false);
 int crystal = indexOf("SoulCrystalBlock");
 int pendant = indexOf("SoulCrystalPendantBlock");
 int eelGun = indexOf("EelGunBlock");

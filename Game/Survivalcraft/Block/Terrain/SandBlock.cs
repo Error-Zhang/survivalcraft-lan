@@ -3,7 +3,7 @@ namespace Game {
     public class SandBlock : CubeBlock, IPlantSupport {
         public bool IsSuitableForPlants(int value, int plantValue) {
             int plantContent = Terrain.ExtractContents(plantValue);
-            Block plantBlock = BlocksManager.Blocks[plantContent];
+            Block plantBlock = BlockRegistry.Blocks[plantContent];
             if (plantBlock is SaplingBlock or BasePumpkinBlock) {
                 return false;
             }

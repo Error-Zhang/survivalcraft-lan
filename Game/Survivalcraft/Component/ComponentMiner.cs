@@ -231,7 +231,7 @@ namespace Game {
                 return false;
             }
 
-            Block block = BlocksManager.Blocks[contents];
+            Block block = BlockRegistry.Blocks[contents];
             digValue = block.GetDigValue(
                 m_subsystemTerrain,
                 this,
@@ -256,10 +256,10 @@ namespace Game {
             CellFace cellFace = raycastResult.CellFace;
             int cellValue = m_subsystemTerrain.Terrain.GetCellValue(cellFace.X, cellFace.Y, cellFace.Z);
             int cellContents = Terrain.ExtractContents(cellValue);
-            Block cellBlock = BlocksManager.Blocks[cellContents];
+            Block cellBlock = BlockRegistry.Blocks[cellContents];
             int activeBlockValue = ActiveBlockValue;
             int activeBlockContents = Terrain.ExtractContents(activeBlockValue);
-            Block activeBlock = BlocksManager.Blocks[activeBlockContents];
+            Block activeBlock = BlockRegistry.Blocks[activeBlockContents];
             if (!DigCellFace.HasValue
                 || DigCellFace.Value.X != cellFace.X
                 || DigCellFace.Value.Y != cellFace.Y
@@ -314,7 +314,7 @@ namespace Game {
                     }
                 }
                 else if (CalculateDigTime(cellValue, bestInventoryToolValue) < 0.5f * digTimeWithActiveTool || flag) {
-                    string displayName = BlocksManager.Blocks[Terrain.ExtractContents(bestInventoryToolValue)]
+                    string displayName = BlockRegistry.Blocks[Terrain.ExtractContents(bestInventoryToolValue)]
                         .GetDisplayName(m_subsystemTerrain, bestInventoryToolValue);
                     ComponentPlayer.ComponentGui.DisplaySmallMessage(
                         string.Format(LanguageControl.Get(fName, "12"), displayName),
@@ -390,7 +390,7 @@ namespace Game {
             }
 
             int activeBlockValue = ActiveBlockValue;
-            Block activeBlock = BlocksManager.Blocks[Terrain.ExtractContents(activeBlockValue)];
+            Block activeBlock = BlockRegistry.Blocks[Terrain.ExtractContents(activeBlockValue)];
             if (!IsLevelSufficientForTool(activeBlockValue)) {
                 return false;
             }
@@ -462,8 +462,8 @@ namespace Game {
         /// <summary>放置主体（原双参 Place 体）。由 Place（原版立即）或 ExecutePlace（pending）调用。</summary>
         bool DoPlace(TerrainRaycastResult raycastResult, int value) {
             int num = Terrain.ExtractContents(value);
-            if (BlocksManager.Blocks[num].IsPlaceable_(value)) {
-                Block block = BlocksManager.Blocks[num];
+            if (BlockRegistry.Blocks[num].IsPlaceable_(value)) {
+                Block block = BlockRegistry.Blocks[num];
                 BlockPlacementData placementData = block.GetPlacementValue(m_subsystemTerrain, this, value, raycastResult);
                 if (placementData.Value != 0) {
                     Point3 point = CellFace.FaceToPoint3(placementData.CellFace.Face);
@@ -606,7 +606,7 @@ namespace Game {
                 return false;
             }
             int num = Terrain.ExtractContents(ActiveBlockValue);
-            Block block = BlocksManager.Blocks[num];
+            Block block = BlockRegistry.Blocks[num];
             if (!IsLevelSufficientForTool(ActiveBlockValue)) {
                 ComponentPlayer?.ComponentGui.DisplaySmallMessage(
                     string.Format(
@@ -700,7 +700,7 @@ namespace Game {
             return false;
         }
 
-        public bool IsHoldingIronHammer => BlocksManager.Blocks[Terrain.ExtractContents(ActiveBlockValue)] is IronHammerBlock;
+        public bool IsHoldingIronHammer => BlockRegistry.Blocks[Terrain.ExtractContents(ActiveBlockValue)] is IronHammerBlock;
 
         internal bool CanSwingIronHammer() => IsHoldingIronHammer && !AnyIsPending && IsToolLevelSufficientOrFeedback();
 
@@ -730,7 +730,7 @@ namespace Game {
                 return;
             }
             m_lastHitTime = m_subsystemTime.GameTime;
-            Block block = BlocksManager.Blocks[Terrain.ExtractContents(ActiveBlockValue)];
+            Block block = BlockRegistry.Blocks[Terrain.ExtractContents(ActiveBlockValue)];
             if (!IsLevelSufficientForTool(ActiveBlockValue)) {
                 ComponentPlayer?.ComponentGui.DisplaySmallMessage(
                     string.Format(
@@ -761,13 +761,13 @@ namespace Game {
         /// <param name="hitDirection">命中方向（已归一）。</param>
         /// <param name="pokeAfter">true=末尾 Poke(false)（原版立即路径，驱动 chop loop）；false=不 Poke（pending 路径）。</param>
         void DoMeleeHit(ComponentBody componentBody, Vector3 hitPoint, Vector3 hitDirection, bool pokeAfter, float? hammerCharge = null) {
-            Block block = BlocksManager.Blocks[Terrain.ExtractContents(ActiveBlockValue)];
+            Block block = BlockRegistry.Blocks[Terrain.ExtractContents(ActiveBlockValue)];
             float num; //伤害
             float num2; //玩家命中率
             float num3 = 1f; //生物命中率
             if (hammerCharge.HasValue) {
                 int macheteValue = Terrain.MakeBlockValue(BuiltInBlocks.IronMachete);
-                float machetePower = BlocksManager.Blocks[BuiltInBlocks.IronMachete].GetMeleePower(macheteValue);
+                float machetePower = BlockRegistry.Blocks[BuiltInBlocks.IronMachete].GetMeleePower(macheteValue);
                 num = HammerChargeState.GetDamage(machetePower, hammerCharge.Value) * AttackPower;
                 num2 = HammerChargeState.GetHitChance(hammerCharge.Value);
             }
@@ -884,7 +884,7 @@ namespace Game {
             if (IsLevelSufficientForTool(ActiveBlockValue)) {
                 return true;
             }
-            Block block = BlocksManager.Blocks[Terrain.ExtractContents(ActiveBlockValue)];
+            Block block = BlockRegistry.Blocks[Terrain.ExtractContents(ActiveBlockValue)];
             ComponentPlayer?.ComponentGui.DisplaySmallMessage(
                 string.Format(
                     LanguageControl.Get(fName, 1),
@@ -1090,7 +1090,7 @@ namespace Game {
         /// <summary>Aim 主体（原 Aim body）：IsAimable_ + 等级 + 遍历 OnAim。由 Aim（立即/非投掷）或 ExecuteAim（pending 消费）调用。</summary>
         bool DoAim(Ray3 aim, AimState state) {
             int num = Terrain.ExtractContents(ActiveBlockValue);
-            Block block = BlocksManager.Blocks[num];
+            Block block = BlockRegistry.Blocks[num];
             if (block.IsAimable_(ActiveBlockValue)) {
                 if (!IsLevelSufficientForTool(ActiveBlockValue)) {
                     ComponentPlayer?.ComponentGui.DisplaySmallMessage(
@@ -1325,8 +1325,8 @@ namespace Game {
         }
 
         public virtual float CalculateDigTime(int digValue, int toolValue) {
-            Block block = BlocksManager.Blocks[Terrain.ExtractContents(toolValue)];
-            Block block2 = BlocksManager.Blocks[Terrain.ExtractContents(digValue)];
+            Block block = BlockRegistry.Blocks[Terrain.ExtractContents(toolValue)];
+            Block block2 = BlockRegistry.Blocks[Terrain.ExtractContents(digValue)];
             float digResilience = block2.GetDigResilience(digValue);
             BlockDigMethod digBlockMethod = block2.GetBlockDigMethod(digValue);
             float ShovelPower = block.GetShovelPower(toolValue);
@@ -1392,7 +1392,7 @@ namespace Game {
             }
             if (m_subsystemGameInfo.WorldSettings.GameMode != 0
                 && m_subsystemGameInfo.WorldSettings.AreAdventureSurvivalMechanicsEnabled) {
-                Block block = BlocksManager.Blocks[Terrain.ExtractContents(toolValue)];
+                Block block = BlockRegistry.Blocks[Terrain.ExtractContents(toolValue)];
                 if (ComponentPlayer != null
                     && ComponentPlayer.PlayerData.Level < block.GetPlayerLevelRequired(toolValue)) {
                     return false;

@@ -67,11 +67,11 @@ public abstract class FourDirectionalDevice : DefaultDevice, IRotatableDevice
 		int direction = GetDirection(value);
 		if (Rotate && (direction == 1 || direction == 3))
 		{
-			generator.GenerateCubeVertices(BlocksManager.Blocks[BaseDeviceBlock.Index], value, x, y, z, 0, 1, 0, Color.White, geometry.GetGeometry(IndustrialModLoader.IETexture).OpaqueSubsetsByFace);
+			generator.GenerateCubeVertices(BlockRegistry.Blocks[BaseDeviceBlock.Index], value, x, y, z, 0, 1, 0, Color.White, geometry.GetGeometry(IndustrialModLoader.IETexture).OpaqueSubsetsByFace);
 		}
 		else
 		{
-			generator.GenerateCubeVertices(BlocksManager.Blocks[BaseDeviceBlock.Index], value, x, y, z, Color.White, geometry.GetGeometry(IndustrialModLoader.IETexture).OpaqueSubsetsByFace);
+			generator.GenerateCubeVertices(BlockRegistry.Blocks[BaseDeviceBlock.Index], value, x, y, z, Color.White, geometry.GetGeometry(IndustrialModLoader.IETexture).OpaqueSubsetsByFace);
 		}
 	}
 

@@ -19,7 +19,7 @@ public class SawDItemBehavior : DamageableItemBehavior
 		{
 			CellFace cellFace = raycastResult.CellFace;
 			int cellValue = miner.m_subsystemTerrain.Terrain.GetCellValue(cellFace.X, cellFace.Y, cellFace.Z);
-			if (!(BlocksManager.Blocks[Terrain.ExtractContents(cellValue)].GetCategory(cellValue) == "Plants") || !(DigProgress >= 1f))
+			if (!(BlockRegistry.Blocks[Terrain.ExtractContents(cellValue)].GetCategory(cellValue) == "Plants") || !(DigProgress >= 1f))
 			{
 				return;
 			}
@@ -34,11 +34,11 @@ public class SawDItemBehavior : DamageableItemBehavior
 					{
 						Point3 point = raycastResult.CellFace.Point + new Point3(i, k, j);
 						int cellValue2 = miner.m_subsystemTerrain.Terrain.GetCellValue(point.X, point.Y, point.Z);
-						Block block = BlocksManager.Blocks[Terrain.ExtractContents(cellValue2)];
+						Block block = BlockRegistry.Blocks[Terrain.ExtractContents(cellValue2)];
 						if (!(block.GetCategory(cellValue2) != "Plants"))
 						{
 							BlockPlacementData digValue = block.GetDigValue(miner.m_subsystemTerrain, miner, cellValue2, activeBlockValue, raycastResult);
-							miner.m_subsystemTerrain.DestroyCell(BlocksManager.Blocks[SteelAxeBlock.Index].GetToolLevel(SteelAxeBlock.Index), point.X, point.Y, point.Z, digValue.Value, noDrop: false, noParticleSystem: false);
+							miner.m_subsystemTerrain.DestroyCell(BlockRegistry.Blocks[SteelAxeBlock.Index].GetToolLevel(SteelAxeBlock.Index), point.X, point.Y, point.Z, digValue.Value, noDrop: false, noParticleSystem: false);
 							if (new Point3(i, k, j) == Point3.Zero)
 							{
 								miner.m_subsystemSoundMaterials.PlayImpactSound(cellValue, new Vector3(cellFace.X, cellFace.Y, cellFace.Z), 2f);

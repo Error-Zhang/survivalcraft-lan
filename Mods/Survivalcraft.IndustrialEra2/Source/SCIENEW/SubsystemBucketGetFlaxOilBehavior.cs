@@ -5,7 +5,7 @@ namespace SCIENEW;
 
 public class SubsystemBucketGetFlaxOilBehavior : SubsystemBlockBehavior
 {
-	public override int[] HandledBlocks => new int[1] { BlocksManager.GetBlockIndex<EmptyBucketBlock>() };
+	public override int[] HandledBlocks => new int[1] { BlockRegistry.GetBlockIndex<EmptyBucketBlock>() };
 
 	public override bool OnUse(Ray3 ray, ComponentMiner componentMiner)
 	{
@@ -16,7 +16,7 @@ public class SubsystemBucketGetFlaxOilBehavior : SubsystemBlockBehavior
 			int cellValue = SubsystemTerrain.Terrain.GetCellValue(cellFace.X, cellFace.Y, cellFace.Z);
 			int num = Terrain.ExtractContents(cellValue);
 			int data = Terrain.ExtractData(cellValue);
-			if (BlocksManager.Blocks[num] is FlaxOilBlock && FluidBlock.GetLevel(data) == 0)
+			if (BlockRegistry.Blocks[num] is FlaxOilBlock && FluidBlock.GetLevel(data) == 0)
 			{
 				return IndustrialFluidBucket.Fill(SubsystemTerrain, componentMiner, cellFace, ItemsBlockManager.GetItemID("FlaxOilBucket"));
 			}

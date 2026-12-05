@@ -1,4 +1,4 @@
-﻿using Engine;
+using Engine;
 using Engine.Graphics;
 using GameEntitySystem;
 using System;
@@ -509,7 +509,7 @@ namespace Game {
                 && m_componentMiner != null
                 && m_componentMiner.ActiveBlockValue != 0) {
                 int num = Terrain.ExtractContents(m_componentMiner.ActiveBlockValue);
-                Block block = BlocksManager.Blocks[num];
+                Block block = BlockRegistry.Blocks[num];
                 Matrix m = AbsoluteBoneTransformsForCamera[m_hand2Bone.Index];
                 m *= camera.InvertedViewMatrix;
                 m.Right = Vector3.Normalize(m.Right);

@@ -12,7 +12,7 @@ int stoppedCount = collapsingSets.Count(s => s.Stopped);
 
 int sandLandCell = terrain.Terrain.GetCellValue(x, y - 1, z);
 int sandOrigCell = terrain.Terrain.GetCellValue(x, y, z);
-int sandIndex = Game.BlocksManager.GetBlockIndex<Game.SandBlock>();
+int sandIndex = Game.BlockRegistry.GetBlockIndex<Game.SandBlock>();
 
 return string.Format(
     System.Globalization.CultureInfo.InvariantCulture,

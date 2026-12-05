@@ -98,7 +98,7 @@ public static class IEIconManager
 
 	private static void RasterizeBlockIcon(int value, DrawBlockEnvironmentData env, RenderTarget2D rt)
 	{
-		Block obj = BlocksManager.Blocks[Terrain.ExtractContents(value)];
+		Block obj = BlockRegistry.Blocks[Terrain.ExtractContents(value)];
 		Matrix matrix = Matrix.CreateLookAt(obj.GetIconViewOffset(value, env), new Vector3(0f, 0f, 0f), Vector3.UnitY);
 		float num = 1f;
 		Matrix matrix2 = Matrix.CreateOrthographic(3.6f, 3.6f, -10f - 1f * num, 10f - 1f * num);

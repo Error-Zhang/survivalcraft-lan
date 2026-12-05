@@ -24,7 +24,7 @@ public class MiningDrillDItemBehavior : DamageableItemBehavior
 
 	public override bool OnUse(Ray3 ray, ComponentMiner componentMiner)
 	{
-		if (Terrain.ExtractContents(componentMiner.ActiveBlockValue) != BlocksManager.GetBlockIndex<BaseDamageableItemBlock>())
+		if (Terrain.ExtractContents(componentMiner.ActiveBlockValue) != BlockRegistry.GetBlockIndex<BaseDamageableItemBlock>())
 		{
 			return false;
 		}
@@ -54,7 +54,7 @@ public class MiningDrillDItemBehavior : DamageableItemBehavior
 		{
 			CellFace cellFace = raycastResult.CellFace;
 			int cellValue = miner.m_subsystemTerrain.Terrain.GetCellValue(cellFace.X, cellFace.Y, cellFace.Z);
-			_ = BlocksManager.Blocks[Terrain.ExtractContents(cellValue)];
+			_ = BlockRegistry.Blocks[Terrain.ExtractContents(cellValue)];
 			float num = miner.CalculateDigTime(BasaltBlock.Index, IronPickaxeBlock.Index);
 			float num2 = miner.CalculateDigTime(cellValue, activeBlockValue);
 			if (!(DigProgress >= 1f) || !(num2 < num))
@@ -74,11 +74,11 @@ public class MiningDrillDItemBehavior : DamageableItemBehavior
 				{
 					continue;
 				}
-				Block block = BlocksManager.Blocks[Terrain.ExtractContents(cellValue2)];
+				Block block = BlockRegistry.Blocks[Terrain.ExtractContents(cellValue2)];
 				if ((!(block is AirBlock) && !(block is FluidBlock)) || 1 == 0)
 				{
-					BlockPlacementData digValue = BlocksManager.Blocks[Terrain.ExtractContents(cellValue2)].GetDigValue(miner.m_subsystemTerrain, miner, cellValue2, activeBlockValue, raycastResult);
-					miner.m_subsystemTerrain.DestroyCell(BlocksManager.Blocks[SteelPickaxeBlock.Index].GetToolLevel(SteelPickaxeBlock.Index), digValue.CellFace.X + point.X, digValue.CellFace.Y + point.Y, digValue.CellFace.Z + point.Z, digValue.Value, noDrop: true, noParticleSystem: false);
+					BlockPlacementData digValue = BlockRegistry.Blocks[Terrain.ExtractContents(cellValue2)].GetDigValue(miner.m_subsystemTerrain, miner, cellValue2, activeBlockValue, raycastResult);
+					miner.m_subsystemTerrain.DestroyCell(BlockRegistry.Blocks[SteelPickaxeBlock.Index].GetToolLevel(SteelPickaxeBlock.Index), digValue.CellFace.X + point.X, digValue.CellFace.Y + point.Y, digValue.CellFace.Z + point.Z, digValue.Value, noDrop: true, noParticleSystem: false);
 					Vector3 position = new Vector3(point) + new Vector3(digValue.CellFace.Point) + new Vector3(0.5f);
 					miner.m_subsystemTerrain.m_subsystemPickables.AddPickable(cellValue2, 1, position, null, null);
 					if (point == Point3.Zero)

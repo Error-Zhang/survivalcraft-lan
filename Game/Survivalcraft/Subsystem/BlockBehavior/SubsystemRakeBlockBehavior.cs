@@ -21,7 +21,7 @@ namespace Game {
                         terrainRaycastResult.Value.CellFace.Z
                     );
                     int num = Terrain.ExtractContents(cellValue);
-                    Block block = BlocksManager.Blocks[num];
+                    Block block = BlockRegistry.Blocks[num];
                     switch (num) {
                         case int blockIndex when blockIndex == BuiltInBlocks.Dirt: {
                                 int value2 = Terrain.ReplaceContents(cellValue, BuiltInBlocks.Soil);

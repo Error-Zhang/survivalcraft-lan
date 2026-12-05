@@ -183,7 +183,7 @@ public class TechTreeScreen : Screen
 		if (m_nodeInfoWidget.m_node != null)
 		{
 			int blockID = m_nodeInfoWidget.m_node.IconBlock;
-			Block block = BlocksManager.Blocks[Terrain.ExtractContents(blockID)];
+			Block block = BlockRegistry.Blocks[Terrain.ExtractContents(blockID)];
 			if (m_nodeInfoWidget.m_recipeButton.IsClicked)
 			{
 				ScreensManager.SwitchScreen("RecipaediaRecipes", new BlockItem(block, 0, blockID), false);
@@ -191,7 +191,7 @@ public class TechTreeScreen : Screen
 			if (m_nodeInfoWidget.m_descButton.IsClicked)
 			{
 				List<IRecipaediaItem> list = (from x in m_nodeWidgets.Keys.AsValueEnumerable()
-					select x.IconBlock).Select<Select<FromEnumerable<TechNode>, TechNode, int>, int, IRecipaediaItem>((Func<int, IRecipaediaItem>)((int x) => new BlockItem(BlocksManager.Blocks[Terrain.ExtractContents(x)], 0, x))).ToList<Select<FromEnumerable<TechNode>, TechNode, int>, int, IRecipaediaItem>();
+					select x.IconBlock).Select<Select<FromEnumerable<TechNode>, TechNode, int>, int, IRecipaediaItem>((Func<int, IRecipaediaItem>)((int x) => new BlockItem(BlockRegistry.Blocks[Terrain.ExtractContents(x)], 0, x))).ToList<Select<FromEnumerable<TechNode>, TechNode, int>, int, IRecipaediaItem>();
 				IRecipaediaItem recipaediaItem = list.FirstOrDefault((IRecipaediaItem x) => x is BlockItem blockItem && blockItem.m_blockValue == blockID) ?? list.FirstOrDefault((IRecipaediaItem x) => object.Equals(x.Value, blockID)) ?? new BlockItem(block, 0, blockID);
 				ScreensManager.SwitchScreen("RecipaediaDescription", recipaediaItem, list);
 			}

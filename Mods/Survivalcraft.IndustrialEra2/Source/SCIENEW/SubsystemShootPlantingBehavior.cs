@@ -35,9 +35,9 @@ public class SubsystemShootPlantingBehavior : SubsystemBlockBehavior
 
 	public override int[] HandledBlocks => new int[3]
 	{
-		BlocksManager.GetBlockIndex<DirtBlock>(),
-		BlocksManager.GetBlockIndex<GrassBlock>(),
-		BlocksManager.GetBlockIndex<SandBlock>()
+		BlockRegistry.GetBlockIndex<DirtBlock>(),
+		BlockRegistry.GetBlockIndex<GrassBlock>(),
+		BlockRegistry.GetBlockIndex<SandBlock>()
 	};
 
 	public override void OnHitByProjectile(CellFace cellFace, WorldItem worldItem)

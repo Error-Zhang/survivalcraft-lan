@@ -37,9 +37,9 @@ namespace Game {
             if (typeInfo == null) {
                 throw new InvalidOperationException("Fluid type not found.");
             }
-            m_theSameFluidsByIndex = new bool[BlocksManager.Blocks.Length];
-            for (int i = 0; i < BlocksManager.Blocks.Length; i++) {
-                Block block = BlocksManager.Blocks[i];
+            m_theSameFluidsByIndex = new bool[BlockRegistry.Blocks.Length];
+            for (int i = 0; i < BlockRegistry.Blocks.Length; i++) {
+                Block block = BlockRegistry.Blocks[i];
                 m_theSameFluidsByIndex[i] = block.GetType().GetTypeInfo() == typeInfo
                     || block.GetType().GetTypeInfo().IsSubclassOf(typeInfo.AsType());
             }

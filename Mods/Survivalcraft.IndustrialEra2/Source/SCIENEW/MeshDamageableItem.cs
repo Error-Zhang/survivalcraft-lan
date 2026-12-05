@@ -45,7 +45,7 @@ public class MeshDamageableItem : DefaultDamageableItem
 
 	public override void GenerateTerrainVertices(BlockGeometryGenerator generator, TerrainGeometry geometry, int value, int x, int y, int z)
 	{
-		generator.GenerateMeshVertices(BlocksManager.Blocks[Terrain.ExtractContents(value)], x, y, z, m_standaloneBlockMesh, Color.White, null, geometry.GetGeometry(Texture).SubsetOpaque);
+		generator.GenerateMeshVertices(BlockRegistry.Blocks[Terrain.ExtractContents(value)], x, y, z, m_standaloneBlockMesh, Color.White, null, geometry.GetGeometry(Texture).SubsetOpaque);
 	}
 
 	public override float GetIconViewScale(int value, DrawBlockEnvironmentData environmentData)

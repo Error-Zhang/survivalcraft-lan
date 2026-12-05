@@ -80,8 +80,8 @@ public class LEDScreenDevice : DefaultDevice, IEntityDevice<ComponentLEDScreen>,
 		int direction = GetDirection(value);
 		LEDScreenTextureManager.LEDFacialData facialData = GetFacialData(direction, new Point3(x, y, z), generator.SubsystemTerrain);
 		Texture2D valueOrDefault = LEDScreenTextureManager.m_facialDataToSlot.GetValueOrDefault(facialData, m_faceDefaultTexture);
-		generator.GenerateMeshVertices(BlocksManager.Blocks[BaseDeviceBlock.Index], x, y, z, m_shellMeshesByFace[direction], Color.White, null, geometry.GetGeometry(m_shellTexture).SubsetOpaque);
-		generator.GenerateMeshVertices(BlocksManager.Blocks[BaseDeviceBlock.Index], x, y, z, m_faceMeshesByFace[direction], Color.White, null, geometry.GetGeometry(valueOrDefault).SubsetOpaque);
+		generator.GenerateMeshVertices(BlockRegistry.Blocks[BaseDeviceBlock.Index], x, y, z, m_shellMeshesByFace[direction], Color.White, null, geometry.GetGeometry(m_shellTexture).SubsetOpaque);
+		generator.GenerateMeshVertices(BlockRegistry.Blocks[BaseDeviceBlock.Index], x, y, z, m_faceMeshesByFace[direction], Color.White, null, geometry.GetGeometry(valueOrDefault).SubsetOpaque);
 	}
 
 	public LEDScreenTextureManager.LEDFacialData GetFacialData(int face, Point3 point, SubsystemTerrain terrain)

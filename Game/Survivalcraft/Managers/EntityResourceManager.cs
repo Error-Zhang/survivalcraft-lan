@@ -95,7 +95,7 @@ namespace Game {
 
             static void ValidateLoot(List<LootEntry> entries, string path) {
                 for (int i = 0; i < entries.Count; i++) {
-                    if (BlocksManager.GetBlockIndexById(entries[i].BlockId) < 0) {
+                    if (BlockRegistry.GetBlockIndexById(entries[i].BlockId) < 0) {
                         throw new InvalidDataException($"{path}/{i + 1}/Block: unknown block ID '{entries[i].BlockId}'.");
                     }
                 }
@@ -121,7 +121,7 @@ namespace Game {
             }
 
             foreach (LootEntry entry in onFire ? resource.LootOnFire : resource.Loot) {
-                int blockIndex = BlocksManager.GetBlockIndexById(entry.BlockId, true);
+                int blockIndex = BlockRegistry.GetBlockIndexById(entry.BlockId, true);
                 loot.Add(
                     new ComponentLoot.Loot {
                         Value = Terrain.MakeBlockValue(blockIndex, 0, entry.Data),

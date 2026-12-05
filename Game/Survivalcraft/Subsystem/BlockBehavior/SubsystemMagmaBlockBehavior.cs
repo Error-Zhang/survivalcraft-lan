@@ -14,7 +14,7 @@ namespace Game {
 
         public UpdateOrder UpdateOrder => UpdateOrder.Default;
 
-        public SubsystemMagmaBlockBehavior() : base(BlocksManager.FluidBlocks[BuiltInBlocks.Magma], false) { }
+        public SubsystemMagmaBlockBehavior() : base(BlockRegistry.FluidBlocks[BuiltInBlocks.Magma], false) { }
 
         public virtual void Update(float dt) {
             if (SubsystemTime.PeriodicGameTimeEvent(2.0, 0.0)) {
@@ -51,7 +51,7 @@ namespace Game {
         }
 
         public override bool OnFluidInteract(int interactValue, int x, int y, int z, int fluidValue) {
-            if (BlocksManager.Blocks[Terrain.ExtractContents(interactValue)] is WaterBlock) {
+            if (BlockRegistry.Blocks[Terrain.ExtractContents(interactValue)] is WaterBlock) {
                 SubsystemAudio.PlayRandomSound("Audio/Sizzles", 1f, m_random.Float(-0.1f, 0.1f), new Vector3(x, y, z), 5f, true);
                 SubsystemTerrain.DestroyCell(
                     0,

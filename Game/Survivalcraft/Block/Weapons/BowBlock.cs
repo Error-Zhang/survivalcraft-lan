@@ -58,7 +58,7 @@ namespace Game {
                 m_standaloneBlockMeshes[i].AppendBlockMesh(blockMesh);
                 m_standaloneBlockMeshes[i].BlendBlockMesh(blockMesh2, factor);
             }
-            m_arrowBlock = BlocksManager.GetBlockGeneral<ArrowBlock>();
+            m_arrowBlock = BlockRegistry.GetBlockGeneral<ArrowBlock>();
             base.Initialize();
         }
 

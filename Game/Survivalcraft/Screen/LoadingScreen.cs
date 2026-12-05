@@ -1,4 +1,4 @@
-﻿using System.Diagnostics;
+using System.Diagnostics;
 using System.Globalization;
 using System.Net;
 using System.Reflection;
@@ -345,7 +345,7 @@ namespace Game {
                 // 系统程序集不是来自模组包，但仍需保持原有的系统 ModLoader 初始化流程。
                 ModsManager.ModListAllDo(modEntity => {
                     if (isLoadSucceed && modEntity is SurvivalCraftModEntity) {
-                        Assembly systemAssembly = typeof(BlocksManager).Assembly;
+                        Assembly systemAssembly = typeof(BlockRegistry).Assembly;
                         RegisterAssembly(systemAssembly);
                         try {
                             modEntity.HandleAssembly(systemAssembly);
@@ -528,7 +528,7 @@ namespace Game {
                 delegate { // 初始化方块管理器
                     Stopwatch stopwatch = Stopwatch.StartNew();
                     BlockRenderer.Initialize();
-                    BlocksManager.Initialize();
+                    BlockRegistry.Initialize();
                     stopwatch.Stop();
                     Info($"{LanguageControl.Get(fName, "4")}({stopwatch.ElapsedMilliseconds}ms)");
                 }

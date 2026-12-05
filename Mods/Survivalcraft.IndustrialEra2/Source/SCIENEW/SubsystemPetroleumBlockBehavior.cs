@@ -12,12 +12,12 @@ public class SubsystemPetroleumBlockBehavior : SubsystemFluidBlockBehavior, IUpd
 
 	public int m_sludgeBlockID;
 
-	public override int[] HandledBlocks => new int[1] { BlocksManager.GetBlockIndex<PetroleumBlock>() };
+	public override int[] HandledBlocks => new int[1] { BlockRegistry.GetBlockIndex<PetroleumBlock>() };
 
 	public UpdateOrder UpdateOrder => UpdateOrder.Default;
 
 	public SubsystemPetroleumBlockBehavior()
-		: base(BlocksManager.FluidBlocks[BlocksManager.GetBlockIndex<PetroleumBlock>()], generateSources: false)
+		: base(BlockRegistry.FluidBlocks[BlockRegistry.GetBlockIndex<PetroleumBlock>()], generateSources: false)
 	{
 	}
 
@@ -31,14 +31,14 @@ public class SubsystemPetroleumBlockBehavior : SubsystemFluidBlockBehavior, IUpd
 
 	public override bool OnFluidInteract(int interactValue, int x, int y, int z, int fluidValue)
 	{
-		Block block = BlocksManager.Blocks[Terrain.ExtractContents(interactValue)];
+		Block block = BlockRegistry.Blocks[Terrain.ExtractContents(interactValue)];
 		if ((block is WaterBlock || block is FlaxOilBlock) ? true : false)
 		{
 			SubsystemTerrain.DestroyCell(0, x, y, z, 0, noDrop: false, noParticleSystem: false);
 			Set(x, y, z, m_sludgeBlockID);
 			return true;
 		}
-		if (BlocksManager.Blocks[Terrain.ExtractContents(interactValue)] is MagmaBlock)
+		if (BlockRegistry.Blocks[Terrain.ExtractContents(interactValue)] is MagmaBlock)
 		{
 			SubsystemTerrain.DestroyCell(0, x, y, z, 0, noDrop: false, noParticleSystem: false);
 			Set(x, y, z, BasaltBlock.Index);

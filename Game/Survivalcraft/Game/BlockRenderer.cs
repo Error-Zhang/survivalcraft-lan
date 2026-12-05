@@ -34,7 +34,7 @@ namespace Game {
 
         internal static void Initialize() {
             if (!s_initialized) {
-                BlocksManager.RegistryChanged += ClearWorldCaches;
+                BlockRegistry.RegistryChanged += ClearWorldCaches;
                 GameManager.ProjectDisposed += _ => ClearWorldCaches();
                 s_initialized = true;
             }
@@ -87,7 +87,7 @@ namespace Game {
 
         public static BlockDrawDemand GetBlockDrawDemand(int value, SubsystemTerrain subsystemTerrain) {
             if (!m_blockDrawDemandCache.TryGetValue(value, out BlockDrawDemand demand)) {
-                Block block = BlocksManager.Blocks[Terrain.ExtractContents(value)];
+                Block block = BlockRegistry.Blocks[Terrain.ExtractContents(value)];
                 demand = block?.GetDrawDemand(value, subsystemTerrain);
                 m_blockDrawDemandCache[value] = demand;
             }
@@ -155,7 +155,7 @@ namespace Game {
                 Vector3.Transform(ref v10, ref m, out v10);
             }
             int num = Terrain.ExtractContents(value);
-            Block block = BlocksManager.Blocks[num];
+            Block block = BlockRegistry.Blocks[num];
             Vector4 vector2;
             int textureSlotCount = BlockTextureAtlas.UsesAtlas(texture) ? 0 : block.GetTextureSlotCount(value);
             int textureSlot = block.GetFaceTextureSlot(0, value);
@@ -302,7 +302,7 @@ namespace Game {
             DrawBlockEnvironmentData environmentData) {
             environmentData = environmentData ?? m_defaultEnvironmentData;
             int num = Terrain.ExtractContents(value);
-            Block block = BlocksManager.Blocks[num];
+            Block block = BlockRegistry.Blocks[num];
             Vector4 vector;
             texture ??= environmentData.SubsystemTerrain != null
                 ? environmentData.SubsystemTerrain.SubsystemAnimatedTextures.AnimatedBlocksTexture
@@ -373,7 +373,7 @@ namespace Game {
             DrawBlockEnvironmentData environmentData) {
             environmentData = environmentData ?? m_defaultEnvironmentData;
             int num = Terrain.ExtractContents(value);
-            Block block = BlocksManager.Blocks[num];
+            Block block = BlockRegistry.Blocks[num];
             try {
                 Image image = environmentData.SubsystemTerrain != null
                     ? (Image)environmentData.SubsystemTerrain.SubsystemAnimatedTextures.AnimatedBlocksTexture.Tag

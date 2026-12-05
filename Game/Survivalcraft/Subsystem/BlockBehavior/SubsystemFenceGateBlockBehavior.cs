@@ -11,7 +11,7 @@ namespace Game {
         public bool OpenCloseGate(int x, int y, int z, bool open) {
             int cellValue = SubsystemTerrain.Terrain.GetCellValue(x, y, z);
             int num = Terrain.ExtractContents(cellValue);
-            if (BlocksManager.Blocks[num] is FenceGateBlock) {
+            if (BlockRegistry.Blocks[num] is FenceGateBlock) {
                 int data = FenceGateBlock.SetOpen(Terrain.ExtractData(cellValue), open);
                 int value = Terrain.ReplaceData(cellValue, data);
                 SubsystemTerrain.ChangeCell(x, y, z, value);
@@ -27,7 +27,7 @@ namespace Game {
             int cellValue = SubsystemTerrain.Terrain.GetCellValue(x, y, z);
             int num = Terrain.ExtractContents(cellValue);
             int data = Terrain.ExtractData(cellValue);
-            if (BlocksManager.Blocks[num] is FenceGateBlock) {
+            if (BlockRegistry.Blocks[num] is FenceGateBlock) {
                 ElectricElement electricElement = m_subsystemElectricity.GetElectricElement(x, y, z, FenceGateBlock.GetHingeFace(data));
                 if (electricElement != null
                     && electricElement.Connections.Count > 0) {

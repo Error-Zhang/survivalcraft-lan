@@ -17,7 +17,7 @@ namespace Game {
                         int y2 = y - point.Y;
                         int z2 = z - point.Z;
                         int cellContents2 = SubsystemTerrain.Terrain.GetCellContents(x2, y2, z2);
-                        if (!BlocksManager.Blocks[cellContents2].IsCollidable_(cellValueFast)) {
+                        if (!BlockRegistry.Blocks[cellContents2].IsCollidable_(cellValueFast)) {
                             SubsystemTerrain.DestroyCell(
                                 0,
                                 x,
@@ -32,7 +32,7 @@ namespace Game {
                     }
                 case int blockIndex when blockIndex == BuiltInBlocks.JackOLantern: {
                         int cellContents = SubsystemTerrain.Terrain.GetCellContents(x, y - 1, z);
-                        if (!BlocksManager.Blocks[cellContents].IsCollidable_(cellValueFast)) {
+                        if (!BlockRegistry.Blocks[cellContents].IsCollidable_(cellValueFast)) {
                             SubsystemTerrain.DestroyCell(
                                 0,
                                 x,

@@ -21,9 +21,9 @@
 | `BlockKindFactory` | 根据 `Kind` 创建共享形状，由每个工厂声明所需参数和方块引用。 |
 | `BlockDefinitionLoader` | 用本次分配出的编号校验并组装 YAML 属性、掉落和配方。各处资源引用共用同一份 ID 与旧名映射。 |
 | `BlockRegistryLoader` | 搜集本体和模组定义，分配编号，解析引用并验证待发布的方块表。 |
-| `BlocksManager` 与 `SubsystemBlocksManager` | 发布和查询通过校验的运行时方块表。世界子系统保存编号对应表。 |
+| `BlockRegistry` 与 `SubsystemBlocksManager` | 发布和查询通过校验的运行时方块表。世界子系统保存编号对应表。 |
 
-方块实例由同类所有地形格与物品栈共享。单个方块的朝向、染色等放在方块值的 Data 中，世界内的额外状态交给对应子系统。资源身份通过 `BlocksManager.GetBlockIndexById` 查询，运行时值用 `Terrain.MakeBlockValue` 构造。跨存档和模组的引用使用资源 ID。
+方块实例由同类所有地形格与物品栈共享。单个方块的朝向、染色等放在方块值的 Data 中，世界内的额外状态交给对应子系统。资源身份通过 `BlockRegistry.GetBlockIndexById` 查询，运行时值用 `Terrain.MakeBlockValue` 构造。跨存档和模组的引用使用资源 ID。
 
 YAML 中的方块属性只写需要覆盖的值。省略字段使用 `BlockProperties` 中的默认值，目录分类和排序也可由配置文件推导。属性组中的空占位和空行为列表可直接省略。配方同样可省略默认字段，比如产量为 `1` 时省略 `ResultCount`，无需加热时省略 `RequiredHeatLevel`。
 

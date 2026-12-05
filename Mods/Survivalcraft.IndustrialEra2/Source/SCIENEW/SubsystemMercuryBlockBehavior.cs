@@ -9,12 +9,12 @@ public class SubsystemMercuryBlockBehavior : SubsystemFocalorsFluidBlockBehavior
 
 	public float m_soundVolume;
 
-	public override int[] HandledBlocks => new int[1] { BlocksManager.GetBlockIndex<MercuryBlock>() };
+	public override int[] HandledBlocks => new int[1] { BlockRegistry.GetBlockIndex<MercuryBlock>() };
 
 	public UpdateOrder UpdateOrder => UpdateOrder.Default;
 
 	public SubsystemMercuryBlockBehavior()
-		: base(BlocksManager.GetBlockIndex<MercuryBlock>())
+		: base(BlockRegistry.GetBlockIndex<MercuryBlock>())
 	{
 	}
 

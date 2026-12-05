@@ -39,7 +39,7 @@ public class ThickeningEquationRecipeDescriptor : RecipeDescriptor
 	{
 		if (recipe is ThickeningEquationRecipe thickeningEquationRecipe)
 		{
-			Block block = BlocksManager.Blocks[Terrain.ExtractContents(thickeningEquationRecipe.ResultValue)];
+			Block block = BlockRegistry.Blocks[Terrain.ExtractContents(thickeningEquationRecipe.ResultValue)];
 			m_nameWidget.Text = block.GetDisplayName(null, thickeningEquationRecipe.ResultValue) + ((!string.IsNullOrEmpty(nameSuffix)) ? nameSuffix : string.Empty);
 			m_descriptionWidget.Text = thickeningEquationRecipe.Description;
 			m_nameWidget.IsVisible = true;
@@ -49,7 +49,7 @@ public class ThickeningEquationRecipeDescriptor : RecipeDescriptor
 				new FluidItem(thickeningEquationRecipe.IngredientFluidValue, FluidsManager.GetFluid(thickeningEquationRecipe.IngredientFluidValue))
 			}, m_navigator);
 			m_fluidWidget.m_volume = thickeningEquationRecipe.IngredientFluidVolume;
-			Block block2 = BlocksManager.Blocks[Terrain.ExtractContents(thickeningEquationRecipe.IngredientValue)];
+			Block block2 = BlockRegistry.Blocks[Terrain.ExtractContents(thickeningEquationRecipe.IngredientValue)];
 			m_rawWidget.SetIngredients(new IRecipaediaItem[1]
 			{
 				new BlockItem(block2, 0, thickeningEquationRecipe.IngredientValue)

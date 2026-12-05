@@ -9,6 +9,17 @@ namespace Game {
         string[] blockIdsByIndex,
         List<string> categories,
         YamlCraftingRecipes.ResolvedRecipe[] recipes) {
+        internal static BlockRegistrySnapshot Empty { get; } = new(
+            new Block[Terrain.ContentsMask + 1],
+            new FluidBlock[Terrain.ContentsMask + 1],
+            new Dictionary<string, int>(StringComparer.Ordinal),
+            new Dictionary<Type, int>(),
+            new Dictionary<Type, int>(),
+            new Dictionary<string, int>(StringComparer.Ordinal),
+            new string[Terrain.ContentsMask + 1],
+            [],
+            []);
+
         public Block[] Blocks { get; } = blocks;
 
         public FluidBlock[] FluidBlocks { get; } = fluidBlocks;

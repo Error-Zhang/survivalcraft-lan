@@ -23,7 +23,7 @@ namespace Game {
                     int cellValue = SubsystemTerrain.Terrain.GetCellValue(cellFace.X, cellFace.Y, cellFace.Z);
                     int num2 = Terrain.ExtractContents(cellValue);
                     int data = Terrain.ExtractData(cellValue);
-                    Block block = BlocksManager.Blocks[num2];
+                    Block block = BlockRegistry.Blocks[num2];
                     int newBucketValue = BuiltInBlocks.Air;
                     if (block is WaterBlock
                         && FluidBlock.GetLevel(data) == 0) {
@@ -154,7 +154,7 @@ namespace Game {
                             CellFace cellFace2 = terrainRaycastResult3.Value.CellFace;
                             int cellValue2 = SubsystemTerrain.Terrain.GetCellValue(cellFace2.X, cellFace2.Y, cellFace2.Z);
                             int num3 = Terrain.ExtractContents(cellValue2);
-                            Block block2 = BlocksManager.Blocks[num3];
+                            Block block2 = BlockRegistry.Blocks[num3];
                             if (IPaintableBlock.Find(block2) is { } paintableBlock) {
                                 Vector3 normal = CellFace.FaceToVector3(terrainRaycastResult3.Value.CellFace.Face);
                                 Vector3 position = terrainRaycastResult3.Value.HitPoint();

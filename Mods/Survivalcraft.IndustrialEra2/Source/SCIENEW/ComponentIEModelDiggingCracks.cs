@@ -40,7 +40,7 @@ public class ComponentIEModelDiggingCracks : Component, IDrawable
 		}
 		Point3 point = m_componentMiner.DigCellFace.Value.Point;
 		int cellValue = m_subsystemTerrain.Terrain.GetCellValue(point.X, point.Y, point.Z);
-		Block block = BlocksManager.Blocks[Terrain.ExtractContents(cellValue)];
+		Block block = BlockRegistry.Blocks[Terrain.ExtractContents(cellValue)];
 		if (!BlockEntityUtils.GetBlockEntity(m_subsystemTerrain, point, out ComponentBlockEntity blockEntity))
 		{
 			return;

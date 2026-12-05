@@ -50,8 +50,8 @@ namespace Game {
             Count = valuesDictionary.GetValue("Count", 1);
             string blocksString = valuesDictionary.GetValue("Blocks", string.Empty);
             foreach (string typeName in blocksString.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)) {
-                if (BlocksManager.BlockNameToIndex.TryGetValue(typeName, out int index)) {
-                    BlockTypes.Add(BlocksManager.Blocks[index].GetType());
+                if (BlockRegistry.BlockNameToIndex.TryGetValue(typeName, out int index)) {
+                    BlockTypes.Add(BlockRegistry.Blocks[index].GetType());
                 }
             }
             SpawnSuitabilityFunction = GetSpawnSuitability;
@@ -86,7 +86,7 @@ namespace Game {
                 if (chunk == null) {
                     return 0f;
                 }
-                Type blockType = BlocksManager.Blocks[chunk.GetCellContentsFast(position.X & 15, position.Y - 1, position.Z & 15)].GetType();
+                Type blockType = BlockRegistry.Blocks[chunk.GetCellContentsFast(position.X & 15, position.Y - 1, position.Z & 15)].GetType();
                 bool notIncluded = true;
                 foreach (Type type in BlockTypes) {
                     if (blockType == type

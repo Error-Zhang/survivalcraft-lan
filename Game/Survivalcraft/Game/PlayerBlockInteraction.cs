@@ -51,7 +51,7 @@ namespace Game {
         }
 
         static int GetInteractionPriority(SubsystemTerrain terrain, int value) {
-            Block block = BlocksManager.Blocks[Terrain.ExtractContents(value)];
+            Block block = BlockRegistry.Blocks[Terrain.ExtractContents(value)];
             return terrain != null && block.IsInteractive(terrain, value) ? block.Properties.Interaction.PriorityInteract : 0;
         }
     }

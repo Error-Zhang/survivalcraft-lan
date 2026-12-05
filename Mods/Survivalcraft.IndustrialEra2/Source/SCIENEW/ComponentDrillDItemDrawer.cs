@@ -52,7 +52,7 @@ public class ComponentDrillDItemDrawer : Component, IDrawable, IUpdateable
 			return;
 		}
 		int activeBlockValue = m_componentPlayer.ComponentMiner.ActiveBlockValue;
-		if (Terrain.ExtractContents(activeBlockValue) != BlocksManager.GetBlockIndex<BaseDamageableItemBlock>() || !(DamageableItemManager.GetItem(activeBlockValue) is MiningDrillDItem miningDrillDItem))
+		if (Terrain.ExtractContents(activeBlockValue) != BlockRegistry.GetBlockIndex<BaseDamageableItemBlock>() || !(DamageableItemManager.GetItem(activeBlockValue) is MiningDrillDItem miningDrillDItem))
 		{
 			return;
 		}

@@ -198,11 +198,11 @@ public class IndustrialModLoader : ModLoader
 		base.OnLoadingFinished(actions);
 		m_ieTexture = ContentManager.Get<Texture2D>("IndustrialMod");
 		m_pixelFont = ContentManager.Get<BitmapFont>("Fonts/Pixel");
-		if (BlocksManager.m_categories.Contains("Devices"))
+		if (BlockRegistry.Categories.Contains("Devices"))
 		{
-			BlocksManager.m_categories.Remove("Devices");
+			BlockRegistry.Categories.Remove("Devices");
 		}
-		BlocksManager.m_categories.Insert(5, "Devices");
+		BlockRegistry.Categories.Insert(5, "Devices");
 		HelpsManager.Init();
 		NESManager.Init();
 		IESettingsManager.LateInit();

@@ -94,7 +94,7 @@ public class ComponentLiquidPump : ComponentInventoryTankBase, IUpdateable
 				}
 				int num = Terrain.ReplaceLight(subsystemTerrain.Terrain.GetCellValue(x, y, z), 0);
 				int num2 = Terrain.ExtractContents(num);
-				if ((!FluidsManager.FluidToBlock.ContainsValue(num) && !FluidsManager.FluidToBlock.ContainsValue(num2)) || !(BlocksManager.Blocks[num2] is FluidBlock) || FluidBlock.GetLevel(Terrain.ExtractData(num)) != 0)
+				if ((!FluidsManager.FluidToBlock.ContainsValue(num) && !FluidsManager.FluidToBlock.ContainsValue(num2)) || !(BlockRegistry.Blocks[num2] is FluidBlock) || FluidBlock.GetLevel(Terrain.ExtractData(num)) != 0)
 				{
 					continue;
 				}
@@ -113,7 +113,7 @@ public class ComponentLiquidPump : ComponentInventoryTankBase, IUpdateable
 						{
 							int damage = DamageableItemManager.GetDamage(slot2.Value);
 							slot2.Value = DamageableItemManager.SetDamage(slot2.Value, damage + 1);
-							if (BlocksManager.Blocks[BaseDamageableItemBlock.Index].GetBlockHealth(slot2.Value) < 0f)
+							if (BlockRegistry.Blocks[BaseDamageableItemBlock.Index].GetBlockHealth(slot2.Value) < 0f)
 							{
 								slot2.Count--;
 							}

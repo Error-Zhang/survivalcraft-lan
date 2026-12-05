@@ -62,7 +62,7 @@ public class FluidTankDevice : ModelDevice, IEntityDevice<ComponentFluidTank>, I
 		{
 			blockMesh = m_straightMesh;
 		}
-		generator.GenerateShadedMeshVertices(BlocksManager.Blocks[BaseDeviceBlock.Index], x, y, z, blockMesh, Color.White, null, null, geometry.GetGeometry(m_texture).SubsetAlphaTest);
+		generator.GenerateShadedMeshVertices(BlockRegistry.Blocks[BaseDeviceBlock.Index], x, y, z, blockMesh, Color.White, null, null, geometry.GetGeometry(m_texture).SubsetAlphaTest);
 	}
 
 	public override int GetFaceTextureSlot(int face, int value)

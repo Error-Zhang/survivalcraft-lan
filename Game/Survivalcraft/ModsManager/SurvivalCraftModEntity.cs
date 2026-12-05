@@ -118,7 +118,7 @@ namespace Game {
             return definitions;
         }
 
-        public override Assembly[] GetAssemblies() => [typeof(BlocksManager).Assembly];
+        public override Assembly[] GetAssemblies() => [typeof(BlockRegistry).Assembly];
 
         public override void HandleAssembly(Assembly assembly) {
 #pragma warning disable IL2026

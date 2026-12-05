@@ -58,7 +58,7 @@ public class IESmeltingRecipeDescriptor : RecipeDescriptor
 			return;
 		}
 		m_recipe = iESmeltingRecipe;
-		Block block = BlocksManager.Blocks[Terrain.ExtractContents(iESmeltingRecipe.ResultValue)];
+		Block block = BlockRegistry.Blocks[Terrain.ExtractContents(iESmeltingRecipe.ResultValue)];
 		m_nameWidget.Text = block.GetDisplayName(null, iESmeltingRecipe.ResultValue) + ((!string.IsNullOrEmpty(nameSuffix)) ? nameSuffix : string.Empty);
 		m_descriptionWidget.Text = iESmeltingRecipe.Description;
 		m_nameWidget.IsVisible = true;
@@ -71,10 +71,10 @@ public class IESmeltingRecipeDescriptor : RecipeDescriptor
 			{
 				CraftingRecipesManager.DecodeIngredient(text, out var craftingId, out var data);
 				ValueEnumerable<FromArray<int>, int> source = RecipesUtils.FindBlocksByCraftingId(craftingId, data).AsValueEnumerable();
-				child.SetIngredients(source.Select((int blockValue) => new BlockItem(BlocksManager.Blocks[Terrain.ExtractContents(blockValue)], 0, blockValue)).OfType<IRecipaediaItem>().ToArray<ArraySelect<int, BlockItem>, BlockItem, IRecipaediaItem>(), m_navigator);
+				child.SetIngredients(source.Select((int blockValue) => new BlockItem(BlockRegistry.Blocks[Terrain.ExtractContents(blockValue)], 0, blockValue)).OfType<IRecipaediaItem>().ToArray<ArraySelect<int, BlockItem>, BlockItem, IRecipaediaItem>(), m_navigator);
 			}
 		}
-		m_resultWidget.SetResult(new BlockItem(BlocksManager.Blocks[Terrain.ExtractContents(iESmeltingRecipe.ResultValue)], 0, iESmeltingRecipe.ResultValue), m_navigator, iESmeltingRecipe.ResultCount);
+		m_resultWidget.SetResult(new BlockItem(BlockRegistry.Blocks[Terrain.ExtractContents(iESmeltingRecipe.ResultValue)], 0, iESmeltingRecipe.ResultValue), m_navigator, iESmeltingRecipe.ResultCount);
 		m_fireWidget.ParticlesPerSecond = 40f;
 	}
 

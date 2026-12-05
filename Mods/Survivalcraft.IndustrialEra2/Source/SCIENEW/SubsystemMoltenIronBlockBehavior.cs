@@ -15,12 +15,12 @@ public class SubsystemMoltenIronBlockBehavior : SubsystemFocalorsFluidBlockBehav
 
 	public SubsystemParticles m_subsystemParticles;
 
-	public override int[] HandledBlocks => new int[1] { BlocksManager.GetBlockIndex<MoltenIronBlock>() };
+	public override int[] HandledBlocks => new int[1] { BlockRegistry.GetBlockIndex<MoltenIronBlock>() };
 
 	public UpdateOrder UpdateOrder => UpdateOrder.Default;
 
 	public SubsystemMoltenIronBlockBehavior()
-		: base(BlocksManager.GetBlockIndex<MoltenIronBlock>())
+		: base(BlockRegistry.GetBlockIndex<MoltenIronBlock>())
 	{
 	}
 

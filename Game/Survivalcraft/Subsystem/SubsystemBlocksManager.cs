@@ -1,7 +1,7 @@
 using System.Globalization;
 using GameEntitySystem;
 using TemplatesDatabase;
-using static Game.BlocksManager;
+using static Game.BlockRegistry;
 
 namespace Game {
     [SubsystemTemplate("BlocksManager")]

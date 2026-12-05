@@ -90,7 +90,7 @@ namespace Game {
                 m_slots.Add(0);
             }
             List<Order> orders = [];
-            foreach (Block item in BlocksManager.Blocks) {
+            foreach (Block item in BlockRegistry.Blocks) {
                 foreach (int creativeValue in item.GetCreativeValues()) {
                     orders.Add(new Order(item, item.GetDisplayOrder(creativeValue), creativeValue));
                 }
@@ -156,7 +156,7 @@ namespace Game {
                 return m_largeNumber << 1;
             }
             int num = Terrain.ExtractContents(value);
-            if (BlocksManager.Blocks[num].IsNonDuplicable_(value)) {
+            if (BlockRegistry.Blocks[num].IsNonDuplicable_(value)) {
                 return m_largeNumber;
             }
             return m_largeNumber << 1;
@@ -202,7 +202,7 @@ namespace Game {
         public virtual int RemoveNetSlotItems(int slotIndex, int count) {
             if (slotIndex >= 0 && slotIndex < OpenSlotsCount) {
                 int num = Terrain.ExtractContents(m_slots[slotIndex]);
-                if (BlocksManager.Blocks[num].IsNonDuplicable_(m_slots[slotIndex])) {
+                if (BlockRegistry.Blocks[num].IsNonDuplicable_(m_slots[slotIndex])) {
                     m_slots[slotIndex] = 0;
                 }
                 if (count >= m_largeNumber) {
@@ -254,10 +254,10 @@ namespace Game {
 
         public virtual int RemoveSlotItems(int slotIndex, int count) {
             int num = Terrain.ExtractContents(m_slots[slotIndex]);
-            int maxStacking = BlocksManager.Blocks[num].GetMaxStacking(m_slots[slotIndex]);
+            int maxStacking = BlockRegistry.Blocks[num].GetMaxStacking(m_slots[slotIndex]);
             if (slotIndex >= 0
                 && slotIndex < OpenSlotsCount) {
-                if (BlocksManager.Blocks[num].IsNonDuplicable_(m_slots[slotIndex])) {
+                if (BlockRegistry.Blocks[num].IsNonDuplicable_(m_slots[slotIndex])) {
                     m_slots[slotIndex] = 0;
                     return 1;
                 }

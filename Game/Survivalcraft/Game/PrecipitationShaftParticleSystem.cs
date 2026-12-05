@@ -292,7 +292,7 @@ namespace Game {
         public void RaycastParticle(Particle particle) {
             particle.YLimit = m_yLimit;
             particle.GenerateSplash = true;
-            Block block = BlocksManager.Blocks[Terrain.ExtractContents(m_topmostValue)];
+            Block block = BlockRegistry.Blocks[Terrain.ExtractContents(m_topmostValue)];
             if (!block.IsTransparent_(m_topmostValue)) {
                 return;
             }
@@ -303,7 +303,7 @@ namespace Game {
                 return;
             }
             particle.YLimit -= 1f;
-            if (BlocksManager.Blocks[Terrain.ExtractContents(m_topmostBelowValue)]
+            if (BlockRegistry.Blocks[Terrain.ExtractContents(m_topmostBelowValue)]
                 .IsFaceTransparent(m_subsystemWeather.SubsystemTerrain, 4, m_topmostBelowValue)) {
                 particle.GenerateSplash = false;
             }

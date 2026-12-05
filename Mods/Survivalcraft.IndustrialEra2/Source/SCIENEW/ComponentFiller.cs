@@ -120,7 +120,7 @@ public class ComponentFiller : ComponentInventoryBase, IUpdateable, IInventoryPr
 		{
 			Slot slot = m_slots[ResultSlotIndex];
 			int num = Terrain.ExtractContents(fillingRecipe.ResultID);
-			if (slot.Count == 0 || (fillingRecipe.ResultID == slot.Value && fillingRecipe.ResultCount + slot.Count <= BlocksManager.Blocks[num].GetMaxStacking(fillingRecipe.ResultID)))
+			if (slot.Count == 0 || (fillingRecipe.ResultID == slot.Value && fillingRecipe.ResultCount + slot.Count <= BlockRegistry.Blocks[num].GetMaxStacking(fillingRecipe.ResultID)))
 			{
 				m_craftingRecipe = fillingRecipe;
 			}

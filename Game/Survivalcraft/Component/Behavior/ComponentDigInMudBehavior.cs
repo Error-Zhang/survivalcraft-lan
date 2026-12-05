@@ -79,7 +79,7 @@ namespace Game {
             m_componentSwimAwayBehavior = Entity.FindComponent<ComponentSwimAwayBehavior>(true);
             string digInBlockName = valuesDictionary.GetValue<string>("DigInBlockName");
             m_digInBlockIndex = !string.IsNullOrEmpty(digInBlockName)
-                ? BlocksManager.Blocks.First(b => b.GetType().Name == digInBlockName).BlockIndex
+                ? BlockRegistry.Blocks.First(b => b.GetType().Name == digInBlockName).BlockIndex
                 : BuiltInBlocks.Air;
             m_maxDigInDepth = valuesDictionary.GetValue<float>("MaxDigInDepth");
             m_componentCreature.ComponentBody.CollidedWithBody += delegate (ComponentBody b) { m_collidedWithBody = b; };
@@ -169,7 +169,7 @@ namespace Game {
                     false,
                     delegate (int value, float _) {
                         int num = Terrain.ExtractContents(value);
-                        return !(BlocksManager.Blocks[num] is WaterBlock);
+                        return !(BlockRegistry.Blocks[num] is WaterBlock);
                     }
                 );
                 if (!terrainRaycastResult.HasValue) {

@@ -32,7 +32,7 @@ public class ComponentGasTurbine : ComponentEngine, IUpdateable, IEngineComponen
 
 	public override int GetSlotCapacity(int slotIndex, int value)
 	{
-		if (!(BlocksManager.Blocks[Terrain.ExtractContents(value)].GetFuelHeatLevel(value) > 0f))
+		if (!(BlockRegistry.Blocks[Terrain.ExtractContents(value)].GetFuelHeatLevel(value) > 0f))
 		{
 			return 0;
 		}

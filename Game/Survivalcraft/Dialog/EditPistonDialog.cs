@@ -34,7 +34,7 @@ namespace Game {
             m_maxExtension = PistonBlock.GetMaxExtension(data);
             m_pullCount = PistonBlock.GetPullCount(data);
             m_speed = PistonBlock.GetSpeed(data);
-            m_title.Text = BlocksManager.Blocks[BuiltInBlocks.Piston].GetDisplayName(null, Terrain.MakeBlockValue(BuiltInBlocks.Piston, 0, data));
+            m_title.Text = BlockRegistry.Blocks[BuiltInBlocks.Piston].GetDisplayName(null, Terrain.MakeBlockValue(BuiltInBlocks.Piston, 0, data));
             m_slider1.Granularity = 1f;
             m_slider1.MinValue = 1f;
             m_slider1.MaxValue = 8f;

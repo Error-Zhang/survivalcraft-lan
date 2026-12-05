@@ -49,7 +49,7 @@ public static class RecipesUtils
 			if (!result.Contains('-'))
 			{
 				string[] array = result.Split(new char[1] { ':' }, StringSplitOptions.None);
-				Block block = BlocksManager.GetBlock(array[0]);
+				Block block = BlockRegistry.GetBlock(array[0]);
 				if (block == null)
 				{
 					return 0;
@@ -163,7 +163,7 @@ public static class RecipesUtils
 			return;
 		}
 		Dictionary<string, List<int>> dictionary = new Dictionary<string, List<int>>();
-		Block[] blocks = BlocksManager.Blocks;
+		Block[] blocks = BlockRegistry.Blocks;
 		foreach (Block block in blocks)
 		{
 			string craftingId = block.CraftingId;
@@ -194,7 +194,7 @@ public static class RecipesUtils
 
 	public static string BlockToCratingID(int value)
 	{
-		Block block = BlocksManager.Blocks[Terrain.ExtractContents(value)];
+		Block block = BlockRegistry.Blocks[Terrain.ExtractContents(value)];
 		int num = Terrain.ExtractData(value);
 		if (!(block is BaseItemBlock))
 		{
@@ -217,7 +217,7 @@ public static class RecipesUtils
 
 	public static string BlockToIEResult(int value)
 	{
-		Block block = BlocksManager.Blocks[Terrain.ExtractContents(value)];
+		Block block = BlockRegistry.Blocks[Terrain.ExtractContents(value)];
 		int num = Terrain.ExtractData(value);
 		if (!(block is BaseItemBlock))
 		{

@@ -24,11 +24,11 @@ public class ClothingCapabilityTest {
         int otherValue = Terrain.ReplaceContents(outerValue, otherIndex);
         ComponentClothing component = new() { m_clothes = { [slot] = [innerValue] } };
 
-        Block existingClothing = BlocksManager.Blocks[clothingIndex];
-        Block existingOther = BlocksManager.Blocks[otherIndex];
+        Block existingClothing = BlockRegistry.Blocks[clothingIndex];
+        Block existingOther = BlockRegistry.Blocks[otherIndex];
         try {
-            BlocksManager.Blocks[clothingIndex] = clothing;
-            BlocksManager.Blocks[otherIndex] = new CubeBlock();
+            BlockRegistry.Blocks[clothingIndex] = clothing;
+            BlockRegistry.Blocks[otherIndex] = new CubeBlock();
 
             Assert.Same(outer, ClothingData.FromBlockValue(outerValue));
             Assert.True(component.CanWearClothing(outerValue));
@@ -37,8 +37,8 @@ public class ClothingCapabilityTest {
             Assert.False(component.CanWearClothing(otherValue));
         }
         finally {
-            BlocksManager.Blocks[clothingIndex] = existingClothing;
-            BlocksManager.Blocks[otherIndex] = existingOther;
+            BlockRegistry.Blocks[clothingIndex] = existingClothing;
+            BlockRegistry.Blocks[otherIndex] = existingOther;
         }
 
         static int ClothingValue(int id) => Terrain.MakeBlockValue(clothingIndex, 0, ClothingBlock.SetClothingIndex(0, id));

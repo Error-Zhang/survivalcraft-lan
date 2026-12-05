@@ -24,7 +24,7 @@ public class SteelFrameDeviceBehavior : DeviceBehavior
 	public override bool OnInteract(TerrainRaycastResult raycastResult, ComponentMiner componentMiner)
 	{
 		int activeBlockValue = componentMiner.ActiveBlockValue;
-		if ((Terrain.ExtractContents(activeBlockValue) != BaseDeviceBlock.Index || !m_frameToContainsMap.ContainsValue(DevicesBlockManager.GetDeviceCraftingID(activeBlockValue))) && BlocksManager.Blocks[Terrain.ExtractContents(activeBlockValue)].IsPlaceable_(activeBlockValue))
+		if ((Terrain.ExtractContents(activeBlockValue) != BaseDeviceBlock.Index || !m_frameToContainsMap.ContainsValue(DevicesBlockManager.GetDeviceCraftingID(activeBlockValue))) && BlockRegistry.Blocks[Terrain.ExtractContents(activeBlockValue)].IsPlaceable_(activeBlockValue))
 		{
 			return false;
 		}

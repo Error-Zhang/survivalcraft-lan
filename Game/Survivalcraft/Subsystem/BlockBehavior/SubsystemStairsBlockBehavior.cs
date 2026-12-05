@@ -9,7 +9,7 @@ namespace Game {
 
         public SubsystemStairsBlockBehavior() {
             List<int> list = new();
-            list.AddRange(from b in BlocksManager.Blocks where b is StairsBlock select b.BlockIndex);
+            list.AddRange(from b in BlockRegistry.Blocks where b is StairsBlock select b.BlockIndex);
             m_handledBlocks = list.ToArray();
         }
 
@@ -40,7 +40,7 @@ namespace Game {
             Point3 point = StairsBlock.RotationToDirection(rotation);
             int cellValue = SubsystemTerrain.Terrain.GetCellValue(x + point.X, y + point.Y, z + point.Z);
             int num = Terrain.ExtractContents(cellValue);
-            if (BlocksManager.Blocks[num] is StairsBlock) {
+            if (BlockRegistry.Blocks[num] is StairsBlock) {
                 int data2 = Terrain.ExtractData(cellValue);
                 bool isUpsideDown2 = StairsBlock.GetIsUpsideDown(data2);
                 StairsBlock.CornerType cornerType = StairsBlock.GetCornerType(data2);
@@ -97,7 +97,7 @@ namespace Game {
             }
             cellValue = SubsystemTerrain.Terrain.GetCellValue(x - point.X, y - point.Y, z - point.Z);
             num = Terrain.ExtractContents(cellValue);
-            if (!(BlocksManager.Blocks[num] is StairsBlock)) {
+            if (!(BlockRegistry.Blocks[num] is StairsBlock)) {
                 return;
             }
             int data4 = Terrain.ExtractData(cellValue);
