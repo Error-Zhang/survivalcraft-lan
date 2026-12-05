@@ -756,6 +756,7 @@ tall_grass:
     DefaultSoundMaterialName: Plant
 
   Interaction:
+    Behaviors: [PlantBehavior]
     IsPlacementTransparent: true
 
   Physics:
@@ -831,6 +832,7 @@ rye:
     DefaultSoundMaterialName: Plant
 
   Interaction:
+    Behaviors: [PlantBehavior]
     IsPlacementTransparent: true
 
   Physics:
@@ -890,6 +892,7 @@ red_flower:
     DefaultSoundMaterialName: Plant
 
   Interaction:
+    Behaviors: [PlantBehavior]
     IsPlacementTransparent: true
 
   Physics:
@@ -952,6 +955,7 @@ purple_flower:
     DefaultSoundMaterialName: Plant
 
   Interaction:
+    Behaviors: [PlantBehavior]
     IsPlacementTransparent: true
 
   Physics:
@@ -1014,6 +1018,7 @@ white_flower:
     DefaultSoundMaterialName: Plant
 
   Interaction:
+    Behaviors: [PlantBehavior]
     IsPlacementTransparent: true
 
   Physics:
@@ -1073,6 +1078,7 @@ dry_bush:
     DefaultSoundMaterialName: Plant
 
   Interaction:
+    Behaviors: [PlantBehavior]
     IsPlacementTransparent: true
 
   Physics:
@@ -1121,6 +1127,7 @@ large_dry_bush:
     DefaultSoundMaterialName: Plant
 
   Interaction:
+    Behaviors: [PlantBehavior]
     IsPlacementTransparent: true
 
   Physics:
@@ -1181,6 +1188,7 @@ sapling:
     DefaultSoundMaterialName: Plant
 
   Interaction:
+    Behaviors: [SaplingBlockBehavior]
     IsPlacementTransparent: true
 
   Physics:
@@ -1266,6 +1274,9 @@ cactus:
     InHandOffset: [0, 0.12, 0]
     InHandRotation: [0, 0, 45]
     DefaultSoundMaterialName: Soft
+
+  Interaction:
+    Behaviors: [CactusBlockBehavior]
 
   Physics:
     HasCollisionBehavior: true
@@ -1382,7 +1393,7 @@ pumpkin:
     DefaultSoundMaterialName: Soft
 
   Interaction:
-    Behaviors: [RotBlockBehavior]
+    Behaviors: [RotBlockBehavior, PlantBehavior]
 
   Physics:
     IsFluidBlocker: false
@@ -1440,6 +1451,9 @@ rotten_pumpkin:
     InHandOffset: [0, 0.12, 0]
     InHandRotation: [0, 0, 45]
     DefaultSoundMaterialName: Soft
+
+  Interaction:
+    Behaviors: [PlantBehavior]
 
   Physics:
     IsFluidBlocker: false
@@ -1591,6 +1605,7 @@ cotton:
     DefaultSoundMaterialName: Plant
 
   Interaction:
+    Behaviors: [PlantBehavior]
     IsPlacementTransparent: true
 
   Physics:

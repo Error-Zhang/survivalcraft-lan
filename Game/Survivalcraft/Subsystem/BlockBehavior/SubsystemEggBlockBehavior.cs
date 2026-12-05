@@ -15,8 +15,6 @@ namespace Game {
 
         public const string fName = "SubsystemEggBlockBehavior";
 
-        public override int[] HandledBlocks => [];
-
         public override bool OnHitAsProjectile(CellFace? cellFace, ComponentBody componentBody, WorldItem worldItem) {
             // In multiplayer, the client simulates the synchronized projectile so that
             // it can render the impact, but creature creation must remain server-authoritative.

@@ -4,7 +4,6 @@ using Engine;
 namespace Game {
     [SubsystemTemplate("MemoryBankBlockBehavior")]
     public class SubsystemMemoryBankBlockBehavior : SubsystemEditableItemBehavior<MemoryBankData> {
-        public override int[] HandledBlocks => [BuiltInBlocks.MemoryBank];
         public static string fName = "MemoryBankBlockBehavior";
 
         public SubsystemMemoryBankBlockBehavior() : base(186) { }

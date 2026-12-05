@@ -25,7 +25,7 @@ wire:
     DefaultSoundMaterialName: Stone
 
   Interaction:
-    Behaviors: []
+    Behaviors: [ElectricBlockBehavior]
     IsPlaceable: true
     IsPlacementTransparent: true
     DefaultIsInteractive: false
@@ -133,6 +133,7 @@ not_gate:
     DefaultSoundMaterialName: Stone
 
   Interaction:
+    Behaviors: [ElectricBlockBehavior]
     IsPlacementTransparent: true
     DefaultIsInteractive: true
 
@@ -192,6 +193,7 @@ and_gate:
     DefaultSoundMaterialName: Stone
 
   Interaction:
+    Behaviors: [ElectricBlockBehavior]
     IsPlacementTransparent: true
     DefaultIsInteractive: true
 
@@ -251,6 +253,7 @@ or_gate:
     DefaultSoundMaterialName: Stone
 
   Interaction:
+    Behaviors: [ElectricBlockBehavior]
     IsPlacementTransparent: true
     DefaultIsInteractive: true
 
@@ -310,6 +313,7 @@ xor_gate:
     DefaultSoundMaterialName: Stone
 
   Interaction:
+    Behaviors: [ElectricBlockBehavior]
     IsPlacementTransparent: true
     DefaultIsInteractive: true
 
@@ -369,6 +373,7 @@ nand_gate:
     DefaultSoundMaterialName: Stone
 
   Interaction:
+    Behaviors: [ElectricBlockBehavior]
     IsPlacementTransparent: true
     DefaultIsInteractive: true
 
@@ -428,6 +433,7 @@ nor_gate:
     DefaultSoundMaterialName: Stone
 
   Interaction:
+    Behaviors: [ElectricBlockBehavior]
     IsPlacementTransparent: true
     DefaultIsInteractive: true
 
@@ -487,6 +493,7 @@ delay_gate:
     DefaultSoundMaterialName: Stone
 
   Interaction:
+    Behaviors: [ElectricBlockBehavior]
     IsPlacementTransparent: true
     DefaultIsInteractive: true
 
@@ -546,6 +553,7 @@ adjustable_delay_gate:
     DefaultSoundMaterialName: Stone
 
   Interaction:
+    Behaviors: [AdjustableDelayGateBlockBehavior, ElectricBlockBehavior]
     IsPlacementTransparent: true
     DefaultIsInteractive: true
     IsEditable: true
@@ -606,6 +614,7 @@ sr_latch:
     DefaultSoundMaterialName: Stone
 
   Interaction:
+    Behaviors: [ElectricBlockBehavior]
     IsPlacementTransparent: true
     DefaultIsInteractive: true
 
@@ -665,6 +674,7 @@ counter:
     DefaultSoundMaterialName: Stone
 
   Interaction:
+    Behaviors: [ElectricBlockBehavior]
     IsPlacementTransparent: true
     DefaultIsInteractive: true
 
@@ -723,6 +733,7 @@ memory_bank:
     DefaultSoundMaterialName: Stone
 
   Interaction:
+    Behaviors: [MemoryBankBlockBehavior, ElectricBlockBehavior]
     IsPlacementTransparent: true
     DefaultIsInteractive: true
     IsEditable: true
@@ -783,6 +794,7 @@ truth_table_circuit:
     DefaultSoundMaterialName: Stone
 
   Interaction:
+    Behaviors: [TruthTableCircuitBlockBehavior, ElectricBlockBehavior]
     IsPlacementTransparent: true
     DefaultIsInteractive: true
     IsEditable: true
@@ -844,6 +856,7 @@ real_time_clock:
     DefaultSoundMaterialName: Stone
 
   Interaction:
+    Behaviors: [ElectricBlockBehavior]
     IsPlacementTransparent: true
     DefaultIsInteractive: true
 
@@ -903,6 +916,7 @@ random_generator:
     DefaultSoundMaterialName: Stone
 
   Interaction:
+    Behaviors: [ElectricBlockBehavior]
     IsPlacementTransparent: true
     DefaultIsInteractive: true
 
@@ -961,6 +975,7 @@ digital_to_analog_converter:
     DefaultSoundMaterialName: Stone
 
   Interaction:
+    Behaviors: [ElectricBlockBehavior]
     IsPlacementTransparent: true
     DefaultIsInteractive: true
 
@@ -1019,6 +1034,7 @@ analog_to_digital_converter:
     DefaultSoundMaterialName: Stone
 
   Interaction:
+    Behaviors: [ElectricBlockBehavior]
     IsPlacementTransparent: true
     DefaultIsInteractive: true
 
@@ -1077,6 +1093,7 @@ sound_generator:
     DefaultSoundMaterialName: Stone
 
   Interaction:
+    Behaviors: [ElectricBlockBehavior]
     IsPlacementTransparent: true
     DefaultIsInteractive: true
 
@@ -1134,6 +1151,7 @@ battery:
     DefaultSoundMaterialName: Stone
 
   Interaction:
+    Behaviors: [BatteryBlockBehavior, ElectricBlockBehavior]
     IsEditable: true
 
   Physics:
@@ -1201,6 +1219,7 @@ lightbulb:
     DefaultSoundMaterialName: Glass
 
   Interaction:
+    Behaviors: [ElectricBlockBehavior]
     IsPlacementTransparent: true
 
   Physics:
@@ -1260,6 +1279,7 @@ switch:
     DefaultSoundMaterialName: Stone
 
   Interaction:
+    Behaviors: [SwitchBlockBehavior, ElectricBlockBehavior]
     IsPlacementTransparent: true
     DefaultIsInteractive: true
     IsEditable: true
@@ -1319,6 +1339,7 @@ button:
     DefaultSoundMaterialName: Stone
 
   Interaction:
+    Behaviors: [ButtonBlockBehavior, ElectricBlockBehavior]
     IsPlacementTransparent: true
     DefaultIsInteractive: true
     IsEditable: true
@@ -1381,6 +1402,7 @@ pressure_plate:
     DefaultSoundMaterialName: Stone
 
   Interaction:
+    Behaviors: [ElectricBlockBehavior]
     IsPlacementTransparent: true
 
   Physics:
@@ -1445,6 +1467,7 @@ motion_detector:
     DefaultSoundMaterialName: Stone
 
   Interaction:
+    Behaviors: [ElectricBlockBehavior]
     IsPlacementTransparent: true
 
   Physics:
@@ -1509,7 +1532,7 @@ piston:
     DefaultSoundMaterialName: Metal
 
   Interaction:
-    Behaviors: [PistonBlockBehavior]
+    Behaviors: [PistonBlockBehavior, ElectricBlockBehavior]
     IsEditable: true
 
   Physics:
@@ -1634,6 +1657,7 @@ wire_through_planks:
     DefaultSoundMaterialName: Wood
 
   Interaction:
+    Behaviors: [ElectricBlockBehavior]
     SleepSuitability: 0.5
 
   Physics:
@@ -1698,6 +1722,9 @@ wire_through_stone:
     InHandRotation: [0, 0, 45]
     DefaultSoundMaterialName: Stone
 
+  Interaction:
+    Behaviors: [ElectricBlockBehavior]
+
   Physics:
     Density: 3
 
@@ -1753,6 +1780,9 @@ wire_through_bricks:
     InHandOffset: [0, 0.12, 0]
     InHandRotation: [0, 0, 45]
     DefaultSoundMaterialName: Stone
+
+  Interaction:
+    Behaviors: [ElectricBlockBehavior]
 
   Physics:
     Density: 3
@@ -1810,6 +1840,9 @@ wire_through_semiconductor:
     InHandRotation: [0, 0, 45]
     DefaultSoundMaterialName: Stone
 
+  Interaction:
+    Behaviors: [ElectricBlockBehavior]
+
   Physics:
     Density: 3
 
@@ -1865,6 +1898,9 @@ wire_through_cobblestone:
     InHandOffset: [0, 0.12, 0]
     InHandRotation: [0, 0, 45]
     DefaultSoundMaterialName: Stone
+
+  Interaction:
+    Behaviors: [ElectricBlockBehavior]
 
   Physics:
     Density: 3
@@ -1922,6 +1958,7 @@ led:
     DefaultSoundMaterialName: Stone
 
   Interaction:
+    Behaviors: [ElectricBlockBehavior]
     IsPlacementTransparent: true
 
   Physics:
@@ -1970,6 +2007,7 @@ four_led:
     DefaultSoundMaterialName: Stone
 
   Interaction:
+    Behaviors: [ElectricBlockBehavior]
     IsPlacementTransparent: true
 
   Physics:
@@ -2018,6 +2056,7 @@ seven_segment_display:
     DefaultSoundMaterialName: Stone
 
   Interaction:
+    Behaviors: [ElectricBlockBehavior]
     IsPlacementTransparent: true
 
   Physics:
@@ -2066,6 +2105,7 @@ multicolored_led:
     DefaultSoundMaterialName: Stone
 
   Interaction:
+    Behaviors: [ElectricBlockBehavior]
     IsPlacementTransparent: true
 
   Physics:
@@ -2114,6 +2154,7 @@ one_led:
     DefaultSoundMaterialName: Stone
 
   Interaction:
+    Behaviors: [ElectricBlockBehavior]
     IsPlacementTransparent: true
 
   Physics:
@@ -2161,6 +2202,7 @@ photodiode:
     DefaultSoundMaterialName: Stone
 
   Interaction:
+    Behaviors: [ElectricBlockBehavior]
     IsPlacementTransparent: true
 
   Physics:
@@ -2215,6 +2257,7 @@ target:
     DefaultSoundMaterialName: Wood
 
   Interaction:
+    Behaviors: [ElectricBlockBehavior]
     IsPlacementTransparent: true
 
   Physics:
@@ -2275,7 +2318,7 @@ detonator:
     DefaultSoundMaterialName: Stone
 
   Interaction:
-    Behaviors: [ExplosivesBlockBehavior, ImpactExplosivesBlockBehavior]
+    Behaviors: [ExplosivesBlockBehavior, ImpactExplosivesBlockBehavior, ElectricBlockBehavior]
     IsPlacementTransparent: true
 
   Physics:

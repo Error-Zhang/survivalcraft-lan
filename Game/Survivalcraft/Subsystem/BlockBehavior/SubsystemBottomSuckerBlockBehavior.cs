@@ -4,8 +4,6 @@ using TemplatesDatabase;
 namespace Game {
     [SubsystemTemplate("BottomSuckerBlockBehavior")]
     public class SubsystemBottomSuckerBlockBehavior : SubsystemInWaterBlockBehavior {
-        public override int[] HandledBlocks => [];
-
         public int m_seaUrchinBlockValue;
 
         public override void Load(ValuesDictionary valuesDictionary) {

@@ -12,8 +12,6 @@ namespace Game {
 
         public UpdateOrder UpdateOrder => UpdateOrder.Default;
 
-        public override int[] HandledBlocks => [BuiltInBlocks.Furnace, BuiltInBlocks.LitFurnace];
-
         public override void OnBlockAdded(int value, int oldValue, int x, int y, int z) {
             if (Terrain.ExtractContents(oldValue) != BuiltInBlocks.Furnace
                 && Terrain.ExtractContents(oldValue) != BuiltInBlocks.LitFurnace) {

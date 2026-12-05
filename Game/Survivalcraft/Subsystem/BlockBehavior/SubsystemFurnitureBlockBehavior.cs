@@ -38,8 +38,6 @@ namespace Game {
 
         public Dictionary<Point3, List<FireParticleSystem>> m_particleSystemsByCell = [];
 
-        public override int[] HandledBlocks => [];
-
         public ReadOnlyList<FurnitureSet> FurnitureSets => new(m_furnitureSets);
 
         public FurnitureDesign GetDesign(int index) {

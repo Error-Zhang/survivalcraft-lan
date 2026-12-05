@@ -28,8 +28,6 @@ namespace Game {
 
         public int[] m_visited = new int[8192];
 
-        public override int[] HandledBlocks => [BuiltInBlocks.Thermometer, BuiltInBlocks.Hygrometer];
-
         public UpdateOrder UpdateOrder => UpdateOrder.Default;
 
         public override void OnNeighborBlockChanged(int x, int y, int z, int neighborX, int neighborY, int neighborZ) {

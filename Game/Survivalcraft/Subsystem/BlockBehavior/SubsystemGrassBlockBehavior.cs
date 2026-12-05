@@ -12,8 +12,6 @@ namespace Game {
 
         public Random m_random = new();
 
-        public override int[] HandledBlocks => [BuiltInBlocks.Grass];
-
         public UpdateOrder UpdateOrder => UpdateOrder.Default;
 
         public override void OnPoll(int value, int x, int y, int z, int pollPass) {

@@ -283,6 +283,7 @@ soil:
     DefaultSoundMaterialName: Dirt
 
   Interaction:
+    Behaviors: [SoilBlockBehavior]
     SleepSuitability: 0.5
 
   Physics:
@@ -653,6 +654,7 @@ grass:
     DefaultSoundMaterialName: Dirt
 
   Interaction:
+    Behaviors: [GrassBlockBehavior]
     SleepSuitability: 1
 
   Physics:
@@ -699,6 +701,7 @@ water:
     InHandRotation: [0, 0, 45]
 
   Interaction:
+    Behaviors: [WaterBehavior]
     CanBeBuiltIntoFurniture: true
     IsPlacementTransparent: true
     IsGatherable: true
@@ -744,6 +747,7 @@ magma:
     DefaultSoundMaterialName: Sand
 
   Interaction:
+    Behaviors: [MagmaBlockBehavior]
     CanBeBuiltIntoFurniture: true
     IsPlacementTransparent: true
     IsGatherable: true
@@ -791,6 +795,7 @@ snow:
     DefaultSoundMaterialName: Snow
 
   Interaction:
+    Behaviors: [SnowBehavior]
     IsPlacementTransparent: true
 
   Physics:
@@ -888,6 +893,7 @@ fire:
     InHandRotation: [0, 0, 45]
 
   Interaction:
+    Behaviors: [FireBlockBehavior]
     IsPlaceable: false
     IsPlacementTransparent: true
 

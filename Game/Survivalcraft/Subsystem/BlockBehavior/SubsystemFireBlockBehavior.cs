@@ -58,8 +58,6 @@ namespace Game {
 
         public UpdateOrder UpdateOrder => UpdateOrder.Default;
 
-        public override int[] HandledBlocks => [BuiltInBlocks.Fire];
-
         public bool IsCellOnFire(int x, int y, int z) {
             for (int i = 0; i < 4; i++) {
                 Point3 point = CellFace.FaceToPoint3(i);

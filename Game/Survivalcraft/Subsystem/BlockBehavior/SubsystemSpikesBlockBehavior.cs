@@ -15,8 +15,6 @@ namespace Game {
 
         public Dictionary<ComponentCreature, double> m_lastInjuryTimes = [];
 
-        public override int[] HandledBlocks => [BlocksManager.GetBlockIndex<SpikedPlankBlock>()];
-
         public UpdateOrder UpdateOrder => UpdateOrder.Default;
 
         public virtual void Update(float dt) {

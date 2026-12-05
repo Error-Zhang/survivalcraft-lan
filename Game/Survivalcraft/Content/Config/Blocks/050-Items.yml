@@ -184,6 +184,7 @@ wooden_door:
     DefaultSoundMaterialName: Wood
 
   Interaction:
+    Behaviors: [DoorBehavior, ElectricBlockBehavior]
     DefaultIsInteractive: true
 
   Physics:
@@ -248,6 +249,7 @@ iron_door:
     DefaultSoundMaterialName: Metal
 
   Interaction:
+    Behaviors: [DoorBehavior, ElectricBlockBehavior]
     DefaultIsInteractive: true
 
   Physics:
@@ -306,6 +308,7 @@ cell_door:
     DefaultSoundMaterialName: Metal
 
   Interaction:
+    Behaviors: [DoorBehavior, ElectricBlockBehavior]
     DefaultIsInteractive: true
 
   Physics:
@@ -364,6 +367,7 @@ wooden_trapdoor:
     DefaultSoundMaterialName: Wood
 
   Interaction:
+    Behaviors: [TrapdoorBehavior, ElectricBlockBehavior]
     DefaultIsInteractive: true
 
   Physics:
@@ -428,6 +432,7 @@ cell_trapdoor:
     DefaultSoundMaterialName: Metal
 
   Interaction:
+    Behaviors: [TrapdoorBehavior, ElectricBlockBehavior]
     DefaultIsInteractive: true
 
   Physics:
@@ -490,6 +495,7 @@ wooden_ladder:
     DefaultSoundMaterialName: Wood
 
   Interaction:
+    Behaviors: [LadderBehavior]
     IsPlacementTransparent: true
 
   Physics:
@@ -551,6 +557,7 @@ iron_ladder:
     DefaultSoundMaterialName: Metal
 
   Interaction:
+    Behaviors: [LadderBehavior]
     IsPlacementTransparent: true
 
   Physics:
@@ -605,6 +612,7 @@ wicker_lamp:
     DefaultSoundMaterialName: Wood
 
   Interaction:
+    Behaviors: [TorchBehavior]
     CanBeBuiltIntoFurniture: true
 
   Physics:
@@ -665,6 +673,7 @@ torch:
     DefaultSoundMaterialName: Wood
 
   Interaction:
+    Behaviors: [TorchBehavior]
     CanBeBuiltIntoFurniture: true
     IsPlacementTransparent: true
 
@@ -721,6 +730,7 @@ stick:
     InHandOffset: [0, 0.2, 0]
 
   Interaction:
+    Behaviors: [SignBlockBehavior]
     IsPlaceable: false
     IsPlacementTransparent: true
 
@@ -923,6 +933,7 @@ crafting_table:
     DefaultSoundMaterialName: Wood
 
   Interaction:
+    Behaviors: [CraftingTableBehavior]
     DefaultIsInteractive: true
     SleepSuitability: 0.5
 
@@ -983,6 +994,7 @@ furnace:
     DefaultSoundMaterialName: Stone
 
   Interaction:
+    Behaviors: [FurnaceBehavior]
     DefaultIsInteractive: true
 
   Physics:
@@ -1042,6 +1054,7 @@ lit_furnace:
     DefaultSoundMaterialName: Stone
 
   Interaction:
+    Behaviors: [FurnaceBehavior]
     DefaultIsInteractive: true
 
   Physics:
@@ -1099,6 +1112,7 @@ chest:
     DefaultSoundMaterialName: Wood
 
   Interaction:
+    Behaviors: [ChestBehavior]
     DefaultIsInteractive: true
     SleepSuitability: 0.5
 
@@ -1163,6 +1177,7 @@ dispenser:
     DefaultSoundMaterialName: Wood
 
   Interaction:
+    Behaviors: [DispenserBlockBehavior, ElectricBlockBehavior]
     DefaultIsInteractive: true
     SleepSuitability: 0.5
 
@@ -1224,6 +1239,9 @@ spiked_plank:
     InHandRotation: [90, 0, 0]
     DefaultSoundMaterialName: Wood
 
+  Interaction:
+    Behaviors: [SpikesBehavior, ElectricBlockBehavior]
+
   Physics:
     HasCollisionBehavior: true
     KillsWhenStuck: true
@@ -1284,6 +1302,7 @@ grass_trap:
     DefaultSoundMaterialName: Plant
 
   Interaction:
+    Behaviors: [GrassTrapBehavior]
     SleepSuitability: 0.5
 
   Physics:
@@ -1415,7 +1434,7 @@ wooden_fence_gate:
     DefaultSoundMaterialName: Wood
 
   Interaction:
-    Behaviors: [FenceGateBlockBehavior]
+    Behaviors: [FenceGateBlockBehavior, ElectricBlockBehavior]
     DefaultIsInteractive: true
 
   Physics:
@@ -1557,7 +1576,7 @@ iron_fence_gate:
     DefaultSoundMaterialName: Metal
 
   Interaction:
-    Behaviors: [FenceGateBlockBehavior]
+    Behaviors: [FenceGateBlockBehavior, ElectricBlockBehavior]
     DefaultIsInteractive: true
 
   Physics:
@@ -1807,6 +1826,7 @@ wooden_posted_sign:
     DefaultSoundMaterialName: Wood
 
   Interaction:
+    Behaviors: [SignBlockBehavior, ElectricBlockBehavior]
     DefaultIsInteractive: true
 
   Physics:
@@ -1875,6 +1895,7 @@ wooden_attached_sign:
     DefaultSoundMaterialName: Wood
 
   Interaction:
+    Behaviors: [SignBlockBehavior, ElectricBlockBehavior]
     DefaultIsInteractive: true
 
   Physics:
@@ -1933,6 +1954,7 @@ iron_posted_sign:
     DefaultSoundMaterialName: Metal
 
   Interaction:
+    Behaviors: [SignBlockBehavior, ElectricBlockBehavior]
     DefaultIsInteractive: true
 
   Physics:
@@ -1999,6 +2021,7 @@ iron_attached_sign:
     DefaultSoundMaterialName: Metal
 
   Interaction:
+    Behaviors: [SignBlockBehavior, ElectricBlockBehavior]
     DefaultIsInteractive: true
 
   Physics:
@@ -2053,7 +2076,7 @@ small_gunpowder_keg:
     DefaultSoundMaterialName: Wood
 
   Interaction:
-    Behaviors: [ExplosivesBlockBehavior, ImpactExplosivesBlockBehavior]
+    Behaviors: [ExplosivesBlockBehavior, ImpactExplosivesBlockBehavior, ElectricBlockBehavior]
 
   Physics:
     IsFluidBlocker: false
@@ -2116,7 +2139,7 @@ medium_gunpowder_keg:
     DefaultSoundMaterialName: Wood
 
   Interaction:
-    Behaviors: [ExplosivesBlockBehavior, ImpactExplosivesBlockBehavior]
+    Behaviors: [ExplosivesBlockBehavior, ImpactExplosivesBlockBehavior, ElectricBlockBehavior]
 
   Physics:
     IsFluidBlocker: false
@@ -2180,7 +2203,7 @@ large_gunpowder_keg:
     DefaultSoundMaterialName: Wood
 
   Interaction:
-    Behaviors: [ExplosivesBlockBehavior, ImpactExplosivesBlockBehavior]
+    Behaviors: [ExplosivesBlockBehavior, ImpactExplosivesBlockBehavior, ElectricBlockBehavior]
 
   Physics:
     IsFluidBlocker: false
@@ -2246,7 +2269,7 @@ small_incendiary_keg:
     DefaultSoundMaterialName: Wood
 
   Interaction:
-    Behaviors: [ExplosivesBlockBehavior, ImpactExplosivesBlockBehavior]
+    Behaviors: [ExplosivesBlockBehavior, ImpactExplosivesBlockBehavior, ElectricBlockBehavior]
 
   Physics:
     IsFluidBlocker: false
@@ -2311,7 +2334,7 @@ medium_incendiary_keg:
     DefaultSoundMaterialName: Wood
 
   Interaction:
-    Behaviors: [ExplosivesBlockBehavior, ImpactExplosivesBlockBehavior]
+    Behaviors: [ExplosivesBlockBehavior, ImpactExplosivesBlockBehavior, ElectricBlockBehavior]
 
   Physics:
     IsFluidBlocker: false
@@ -2376,7 +2399,7 @@ large_incendiary_keg:
     DefaultSoundMaterialName: Wood
 
   Interaction:
-    Behaviors: [ExplosivesBlockBehavior, ImpactExplosivesBlockBehavior]
+    Behaviors: [ExplosivesBlockBehavior, ImpactExplosivesBlockBehavior, ElectricBlockBehavior]
 
   Physics:
     IsFluidBlocker: false
@@ -2437,6 +2460,7 @@ gravestone:
     DefaultSoundMaterialName: Stone
 
   Interaction:
+    Behaviors: [GraveBlockBehavior]
     IsPlacementTransparent: true
 
   Physics:
@@ -2547,6 +2571,7 @@ boat:
     InHandRotation: [90, 0, 0]
 
   Interaction:
+    Behaviors: [BoatBlockBehavior]
     IsPlaceable: false
     IsPlacementTransparent: true
 
@@ -2970,6 +2995,9 @@ jack_o_lantern:
     InHandRotation: [0, 0, 45]
     DefaultSoundMaterialName: Wood
 
+  Interaction:
+    Behaviors: [TorchBehavior, PlantBehavior]
+
   Physics:
     IsFluidBlocker: false
     Density: 0.5
@@ -3030,6 +3058,7 @@ magnet:
     DefaultSoundMaterialName: Metal
 
   Interaction:
+    Behaviors: [MagnetBlockBehavior]
     IsPlacementTransparent: true
 
   Physics:
@@ -3154,6 +3183,7 @@ saddle:
     InHandRotation: [90, 0, 0]
 
   Interaction:
+    Behaviors: [SaddleBlockBehavior]
     IsPlaceable: false
     IsPlacementTransparent: true
 
@@ -3200,6 +3230,9 @@ christmas_tree:
     InHandScale: 0.6
     InHandOffset: [0, 0.12, 0]
     DefaultSoundMaterialName: Plant
+
+  Interaction:
+    Behaviors: [ElectricBlockBehavior]
 
   Physics:
     IsFluidBlocker: false
@@ -3263,7 +3296,7 @@ furniture:
     DefaultSoundMaterialName: Wood
 
   Interaction:
-    Behaviors: [FurnitureBlockBehavior]
+    Behaviors: [FurnitureBlockBehavior, ElectricBlockBehavior]
     SleepSuitability: 1
 
   Physics:
@@ -3316,6 +3349,7 @@ treasure_generator:
     InHandRotation: [90, 0, 0]
 
   Interaction:
+    Behaviors: [TreasureGeneratorBlockBehavior]
     IsPlaceable: false
     IsPlacementTransparent: true
 

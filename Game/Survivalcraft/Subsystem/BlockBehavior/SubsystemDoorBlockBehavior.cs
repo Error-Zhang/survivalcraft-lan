@@ -8,8 +8,6 @@ namespace Game {
 
         public static Random m_random = new();
 
-        public override int[] HandledBlocks => [BuiltInBlocks.WoodenDoor, BuiltInBlocks.IronDoor, BuiltInBlocks.CellDoor];
-
         public bool OpenCloseDoor(int x, int y, int z, bool open) {
             int cellValue = SubsystemTerrain.Terrain.GetCellValue(x, y, z);
             int num = Terrain.ExtractContents(cellValue);

@@ -3,8 +3,6 @@ using Engine;
 namespace Game {
     [SubsystemTemplate("LadderBlockBehavior")]
     public class SubsystemLadderBlockBehavior : SubsystemBlockBehavior {
-        public override int[] HandledBlocks => [BuiltInBlocks.WoodenLadder, BuiltInBlocks.IronLadder];
-
         public override void OnNeighborBlockChanged(int x, int y, int z, int neighborX, int neighborY, int neighborZ) {
             int ladderBlockValue = SubsystemTerrain.Terrain.GetCellValue(x, y, z);
             int face = LadderBlock.GetFace(Terrain.ExtractData(ladderBlockValue));

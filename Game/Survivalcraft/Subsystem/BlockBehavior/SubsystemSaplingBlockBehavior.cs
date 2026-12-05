@@ -27,8 +27,6 @@ namespace Game {
 
         public StringBuilder m_stringBuilder = new();
 
-        public override int[] HandledBlocks => [BuiltInBlocks.Sapling];
-
         public UpdateOrder UpdateOrder => UpdateOrder.Default;
 
         public override void OnNeighborBlockChanged(int x, int y, int z, int neighborX, int neighborY, int neighborZ) {

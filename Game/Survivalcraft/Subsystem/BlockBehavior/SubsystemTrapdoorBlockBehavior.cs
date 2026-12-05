@@ -8,8 +8,6 @@ namespace Game {
 
         public static Random m_random = new();
 
-        public override int[] HandledBlocks => [BuiltInBlocks.WoodenTrapdoor, BuiltInBlocks.CellTrapdoor];
-
         public bool IsTrapdoorElectricallyConnected(int x, int y, int z) {
             int cellValue = SubsystemTerrain.Terrain.GetCellValue(x, y, z);
             int num = Terrain.ExtractContents(cellValue);

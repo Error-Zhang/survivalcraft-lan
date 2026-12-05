@@ -1,8 +1,6 @@
 namespace Game {
     [SubsystemTemplate("InWaterBlockBehavior")]
     public class SubsystemInWaterBlockBehavior : SubsystemWaterBlockBehavior {
-        public override int[] HandledBlocks => [];
-
         public override void OnItemHarvested(int x, int y, int z, int blockValue, ref BlockDropValue dropValue, ref int newBlockValue) {
             int level = FluidBlock.GetLevel(Terrain.ExtractData(blockValue));
             newBlockValue = Terrain.MakeBlockValue(BuiltInBlocks.Water, 0, FluidBlock.SetLevel(0, level));

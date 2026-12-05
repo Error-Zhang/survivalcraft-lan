@@ -26,8 +26,6 @@ namespace Game {
             ArrowBlock.ArrowType.FireArrow
         ];
 
-        public override int[] HandledBlocks => [];
-
         public override bool OnEditInventoryItem(IInventory inventory, int slotIndex, ComponentPlayer componentPlayer) {
             componentPlayer.ComponentGui.ModalPanelWidget = componentPlayer.ComponentGui.ModalPanelWidget == null
                 ? new BowWidget(inventory, slotIndex)

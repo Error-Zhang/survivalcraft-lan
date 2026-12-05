@@ -23,8 +23,6 @@ namespace Game {
         public int m_BulletBlockIndex;
 
         public int m_MusketBlockIndex;
-        public override int[] HandledBlocks => [];
-
         public override bool OnEditInventoryItem(IInventory inventory, int slotIndex, ComponentPlayer componentPlayer) {
             componentPlayer.ComponentGui.ModalPanelWidget = componentPlayer.ComponentGui.ModalPanelWidget == null
                 ? new MusketWidget(inventory, slotIndex)

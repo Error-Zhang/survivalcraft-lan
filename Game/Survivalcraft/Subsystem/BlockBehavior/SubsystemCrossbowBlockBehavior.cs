@@ -22,8 +22,6 @@ namespace Game {
         public int m_CrossbowBlockIndex;
 
         public int m_ArrowBlockIndex;
-        public override int[] HandledBlocks => [];
-
         public override bool OnEditInventoryItem(IInventory inventory, int slotIndex, ComponentPlayer componentPlayer) {
             componentPlayer.ComponentGui.ModalPanelWidget = componentPlayer.ComponentGui.ModalPanelWidget == null
                 ? new CrossbowWidget(inventory, slotIndex)

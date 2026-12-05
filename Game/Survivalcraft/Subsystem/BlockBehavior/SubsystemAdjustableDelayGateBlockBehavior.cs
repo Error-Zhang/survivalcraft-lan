@@ -3,8 +3,6 @@
 namespace Game {
     [SubsystemTemplate("AdjustableDelayGateBlockBehavior")]
     public class SubsystemAdjustableDelayGateBlockBehavior : SubsystemBlockBehavior {
-        public override int[] HandledBlocks => [BuiltInBlocks.AdjustableDelayGate];
-
         public override bool OnEditInventoryItem(IInventory inventory, int slotIndex, ComponentPlayer componentPlayer) {
             int value = inventory.GetSlotValue(slotIndex);
             int count = inventory.GetSlotCount(slotIndex);

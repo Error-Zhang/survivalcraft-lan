@@ -705,6 +705,7 @@ wooden_rake:
     InHandRotation: [0, 90, 0]
 
   Interaction:
+    Behaviors: [RakeBlockBehavior]
     IsPlaceable: false
     IsPlacementTransparent: true
 
@@ -764,6 +765,7 @@ copper_rake:
     InHandRotation: [0, 90, 0]
 
   Interaction:
+    Behaviors: [RakeBlockBehavior]
     IsPlaceable: false
     IsPlacementTransparent: true
 
@@ -824,6 +826,7 @@ iron_rake:
     InHandRotation: [0, 90, 0]
 
   Interaction:
+    Behaviors: [RakeBlockBehavior]
     IsPlaceable: false
     IsPlacementTransparent: true
 
@@ -884,6 +887,7 @@ diamond_rake:
     InHandRotation: [0, 90, 0]
 
   Interaction:
+    Behaviors: [RakeBlockBehavior]
     IsPlaceable: false
     IsPlacementTransparent: true
 
@@ -1194,6 +1198,7 @@ match:
     InHandOffset: [0, 0.05, 0]
 
   Interaction:
+    Behaviors: [MatchBlockBehavior]
     IsPlaceable: false
     IsPlacementTransparent: true
 
@@ -1291,6 +1296,7 @@ thermometer:
     DefaultSoundMaterialName: Stone
 
   Interaction:
+    Behaviors: [MetersBlockBehavior, ElectricBlockBehavior]
     IsPlacementTransparent: true
 
   Physics:
@@ -1348,6 +1354,7 @@ hygrometer:
     DefaultSoundMaterialName: Stone
 
   Interaction:
+    Behaviors: [MetersBlockBehavior, ElectricBlockBehavior]
     IsPlacementTransparent: true
 
   Physics:
@@ -1459,6 +1466,7 @@ whistle:
     InHandRotation: [-30, 0, 0]
 
   Interaction:
+    Behaviors: [WhistleBlockBehavior]
     IsPlaceable: false
     IsPlacementTransparent: true
 

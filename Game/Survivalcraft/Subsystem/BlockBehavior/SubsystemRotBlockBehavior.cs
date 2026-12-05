@@ -18,8 +18,6 @@ namespace Game {
 
         public bool m_isRotEnabled;
 
-        public override int[] HandledBlocks => [];
-
         public override void Load(ValuesDictionary valuesDictionary) {
             base.Load(valuesDictionary);
             m_subsystemGameInfo = Project.FindSubsystem<SubsystemGameInfo>(true);

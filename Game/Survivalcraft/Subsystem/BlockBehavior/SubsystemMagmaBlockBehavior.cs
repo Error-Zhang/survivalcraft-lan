@@ -12,8 +12,6 @@ namespace Game {
 
         public float m_soundVolume;
 
-        public override int[] HandledBlocks => [BuiltInBlocks.Magma];
-
         public UpdateOrder UpdateOrder => UpdateOrder.Default;
 
         public SubsystemMagmaBlockBehavior() : base(BlocksManager.FluidBlocks[BuiltInBlocks.Magma], false) { }

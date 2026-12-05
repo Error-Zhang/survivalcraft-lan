@@ -58,11 +58,14 @@ public sealed class GameStartupTest : IClassFixture<GameFixture> {
                 .Select(index => BlocksManager.GetBlockId(index))
                 .OrderBy(id => id, StringComparer.Ordinal);
             var milkBucketBehaviors = behaviors.GetBlockBehaviors(BuiltInBlocks.MilkBucket).Select(behavior => behavior.GetType().Name);
+            var ironDoorBehaviors = behaviors.GetBlockBehaviors(BuiltInBlocks.IronDoor).Select(behavior => behavior.ValuesDictionary.DatabaseObject.Name);
+            var pistonBehaviors = behaviors.GetBlockBehaviors(BuiltInBlocks.Piston).Select(behavior => behavior.ValuesDictionary.DatabaseObject.Name);
             return string.Join("|", string.Join(",", priorities), sandCollapses, kelpCanBeUsedInFurniture,
-                string.Join(",", buckets), string.Join(",", milkBucketBehaviors));
+                string.Join(",", buckets), string.Join(",", milkBucketBehaviors), string.Join(",", ironDoorBehaviors), string.Join(",", pistonBehaviors));
             """);
         Assert.Equal("1500,1500,1500,0|True|True|empty_bucket,magma_bucket,milk_bucket,paint_bucket,paint_stripper_bucket,"
-            + "pumpkin_soup_bucket,rotten_milk_bucket,rotten_pumpkin_soup_bucket,water_bucket|SubsystemRotBlockBehavior,SubsystemBucketBlockBehavior",
+            + "pumpkin_soup_bucket,rotten_milk_bucket,rotten_pumpkin_soup_bucket,water_bucket|SubsystemRotBlockBehavior,SubsystemBucketBlockBehavior"
+            + "|DoorBehavior,ElectricBlockBehavior|PistonBlockBehavior,ElectricBlockBehavior",
             Assert.IsType<string>(configuredBehavior));
     }
 

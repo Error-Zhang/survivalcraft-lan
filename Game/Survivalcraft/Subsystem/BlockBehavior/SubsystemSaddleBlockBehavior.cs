@@ -9,8 +9,6 @@ namespace Game {
 
         public Random m_random = new();
 
-        public override int[] HandledBlocks => [BuiltInBlocks.Saddle];
-
         public override bool OnUse(Ray3 ray, ComponentMiner componentMiner) {
             if (NetworkManager.IsClientRunning) {
                 return true;

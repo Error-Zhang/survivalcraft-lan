@@ -5,8 +5,6 @@ using TemplatesDatabase;
 namespace Game {
     [SubsystemTemplate("ChestBlockBehavior")]
     public class SubsystemChestBlockBehavior : SubsystemEntityBlockBehavior {
-        public override int[] HandledBlocks => [BuiltInBlocks.Chest];
-
         public override void Load(ValuesDictionary valuesDictionary) {
             base.Load(valuesDictionary);
             m_databaseObject = Project.GameDatabase.Database.FindDatabaseObject("Chest", Project.GameDatabase.EntityTemplateType, true);

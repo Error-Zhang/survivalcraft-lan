@@ -30,8 +30,6 @@ namespace Game {
 
         DynamicArray<LeafParticles> m_tmpLeafParticles = [];
 
-        public override int[] HandledBlocks => [];
-
         UpdateOrder IUpdateable.UpdateOrder => UpdateOrder.Default;
 
         public void CreateFallenLeaves(Point3 p, bool applyImmediately) {

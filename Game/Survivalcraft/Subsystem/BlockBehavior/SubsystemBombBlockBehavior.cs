@@ -16,8 +16,6 @@ namespace Game {
 
         public Dictionary<Projectile, bool> m_projectiles = [];
 
-        public override int[] HandledBlocks => [];
-
         public UpdateOrder UpdateOrder => UpdateOrder.Default;
 
         public override void Load(ValuesDictionary valuesDictionary) {

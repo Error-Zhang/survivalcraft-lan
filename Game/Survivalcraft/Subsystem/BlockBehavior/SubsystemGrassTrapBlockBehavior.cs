@@ -11,8 +11,6 @@ namespace Game {
 
         public List<Point3> m_toRemove = [];
 
-        public override int[] HandledBlocks => [BuiltInBlocks.GrassTrap];
-
         public UpdateOrder UpdateOrder => UpdateOrder.Default;
 
         public override void OnCollide(CellFace cellFace, float velocity, ComponentBody componentBody) {

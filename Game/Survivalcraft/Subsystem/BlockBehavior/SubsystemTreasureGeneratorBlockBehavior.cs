@@ -24,8 +24,6 @@ namespace Game {
 
         public List<TreasureData> m_treasureData;
 
-        public override int[] HandledBlocks => [BuiltInBlocks.TreasureGenerator];
-
         public override void OnNeighborBlockChanged(int x, int y, int z, int neighborX, int neighborY, int neighborZ) {
             int cellContents = SubsystemTerrain.Terrain.GetCellContents(neighborX, neighborY, neighborZ);
             if (cellContents != BuiltInBlocks.Air

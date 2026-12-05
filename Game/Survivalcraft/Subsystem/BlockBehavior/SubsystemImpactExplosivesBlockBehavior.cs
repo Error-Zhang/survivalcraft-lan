@@ -5,8 +5,6 @@ namespace Game {
     public class SubsystemImpactExplosivesBlockBehavior : SubsystemBlockBehavior {
         public SubsystemExplosions m_subsystemExplosions;
 
-        public override int[] HandledBlocks => [];
-
         public override bool OnHitAsProjectile(CellFace? cellFace, ComponentBody componentBody, WorldItem worldItem) =>
             m_subsystemExplosions.TryExplodeBlock(
                 Terrain.ToCell(worldItem.Position.X),

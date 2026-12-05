@@ -26,8 +26,6 @@ namespace Game {
 
         public const string fName = "SubsystemFireworksBlockBehavior";
 
-        public override int[] HandledBlocks => [];
-
         public UpdateOrder UpdateOrder => UpdateOrder.Default;
 
         public void ExplodeFireworks(Vector3 position, int data) {

@@ -14,20 +14,6 @@ namespace Game {
 
         public Random m_random = new();
 
-        public override int[] HandledBlocks => [
-            BuiltInBlocks.TallGrass,
-            BuiltInBlocks.RedFlower,
-            BuiltInBlocks.PurpleFlower,
-            BuiltInBlocks.WhiteFlower,
-            BuiltInBlocks.DryBush,
-            BuiltInBlocks.LargeDryBush,
-            BuiltInBlocks.Pumpkin,
-            BuiltInBlocks.RottenPumpkin,
-            BuiltInBlocks.JackOLantern,
-            BuiltInBlocks.Rye,
-            BuiltInBlocks.Cotton
-        ];
-
         /// <summary>
         ///     该方法进行封装，不再允许覆盖
         ///     添加新的放置植物的逻辑：

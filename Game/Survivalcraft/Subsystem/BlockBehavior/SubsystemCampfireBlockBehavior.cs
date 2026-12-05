@@ -26,8 +26,6 @@ namespace Game {
 
         public UpdateOrder UpdateOrder => UpdateOrder.Default;
 
-        public override int[] HandledBlocks => [];
-
         public virtual void Update(float dt) {
             if (m_subsystemTime.PeriodicGameTimeEvent(5.0, 0.0)) {
                 m_updateIndex++;

@@ -9,6 +9,7 @@
 - `[BlockConfig]` 标记的属性组自动读取同名 YAML 段和字段。省略字段或填写空字符串时使用默认值。向量写成 `[X, Y, Z]`，颜色可以写成 `[R, G, B]` 或 `[R, G, B, A]`。
 - 游戏运行时只读取已加载的属性。方块是否可使用由当前世界注册的 `OnUse` 行为决定，`Interaction.PriorityUse` 控制使用动作的优先级。
 - `Interaction.Behaviors` 按执行顺序列出世界模板中的子系统挂载名，例如 `[RotBlockBehavior, BucketBlockBehavior]`。资源校验会检查名称是否存在、是否重复，以及对应子系统是否为方块行为。
+- 内置方块的固定绑定写在各自的 YAML 条目中。楼梯等按类型发现方块的行为可通过 C# 的 `HandledBlocks` 注册，排在配置的行为之后。
 - 背包、地形和联机会保存当前世界的运行时编号。新增方块的编号由注册表分配，跨方块引用填写资源 ID。
 - `000-Display.yml` 声明创造物品栏和图鉴的分类显示顺序。条目的默认分类来自文件名，`Catalog.Category` 可覆盖分类，`Catalog.Order` 可覆盖条目顺序。默认顺序取文件和条目的声明顺序。
 - `000-AnimationRegions.yml` 声明动画图集区域。水和岩浆各用三行三列贴图 ID，中心 ID 是对应方块的 `Appearance.Texture`。火焰的 `Id` 是对应方块的 `Appearance.Texture`，`Texture` 是三个动画格共用的源图。

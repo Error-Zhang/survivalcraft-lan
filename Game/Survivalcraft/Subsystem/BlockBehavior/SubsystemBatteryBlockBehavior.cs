@@ -3,8 +3,6 @@
 namespace Game {
     [SubsystemTemplate("BatteryBlockBehavior")]
     public class SubsystemBatteryBlockBehavior : SubsystemBlockBehavior {
-        public override int[] HandledBlocks => [BuiltInBlocks.Battery];
-
         public override bool OnEditInventoryItem(IInventory inventory, int slotIndex, ComponentPlayer componentPlayer) {
             if (componentPlayer.DragHostWidget.IsDragInProgress) {
                 return false;

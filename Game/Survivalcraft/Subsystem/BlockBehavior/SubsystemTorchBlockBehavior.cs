@@ -8,8 +8,6 @@ namespace Game {
 
         public Dictionary<Point3, FireParticleSystem> m_particleSystemsByCell = [];
 
-        public override int[] HandledBlocks => [BuiltInBlocks.Torch, BuiltInBlocks.WickerLamp, BuiltInBlocks.JackOLantern];
-
         public override void OnNeighborBlockChanged(int x, int y, int z, int neighborX, int neighborY, int neighborZ) {
             int cellValueFast = SubsystemTerrain.Terrain.GetCellValueFast(x, y, z);
             switch (Terrain.ExtractContents(cellValueFast)) {

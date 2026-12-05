@@ -14,8 +14,6 @@ namespace Game {
 
         public Random m_random = new();
 
-        public override int[] HandledBlocks => [BuiltInBlocks.Match];
-
         public override bool OnUse(Ray3 ray, ComponentMiner componentMiner) {
             object obj = componentMiner.Raycast(ray, RaycastMode.Digging);
             if (obj is TerrainRaycastResult) {

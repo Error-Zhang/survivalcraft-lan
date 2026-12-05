@@ -7,8 +7,6 @@ namespace Game {
 
         public float m_soundVolume;
 
-        public override int[] HandledBlocks => [BuiltInBlocks.Water];
-
         public UpdateOrder UpdateOrder => UpdateOrder.Default;
 
         public SubsystemWaterBlockBehavior() : base(BlocksManager.FluidBlocks[BuiltInBlocks.Water], true) { }

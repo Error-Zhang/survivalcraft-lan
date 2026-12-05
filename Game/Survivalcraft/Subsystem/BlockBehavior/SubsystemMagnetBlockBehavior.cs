@@ -11,8 +11,6 @@ namespace Game {
 
         public const int MaxMagnets = 8;
 
-        public override int[] HandledBlocks => [BuiltInBlocks.Magnet];
-
         public int MagnetsCount => m_magnets.Count;
 
         public Vector3 FindNearestCompassTarget(Vector3 compassPosition) {

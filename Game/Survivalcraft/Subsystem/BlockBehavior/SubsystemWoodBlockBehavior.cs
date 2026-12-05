@@ -15,8 +15,6 @@ namespace Game {
 
         public HashSet<Point3> m_leavesToCheck = [];
 
-        public override int[] HandledBlocks => [];
-
         public UpdateOrder UpdateOrder => UpdateOrder.Default;
 
         public override void OnBlockRemoved(int value, int newValue, int x, int y, int z) {

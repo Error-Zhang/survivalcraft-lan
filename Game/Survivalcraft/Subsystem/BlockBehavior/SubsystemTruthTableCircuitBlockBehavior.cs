@@ -4,8 +4,6 @@ using Engine;
 namespace Game {
     [SubsystemTemplate("TruthTableCircuitBlockBehavior")]
     public class SubsystemTruthTableCircuitBlockBehavior : SubsystemEditableItemBehavior<TruthTableData> {
-        public override int[] HandledBlocks => [BuiltInBlocks.TruthTableCircuit];
-
         public SubsystemTruthTableCircuitBlockBehavior() : base(188) { }
 
         public override bool OnEditInventoryItem(IInventory inventory, int slotIndex, ComponentPlayer componentPlayer) {

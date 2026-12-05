@@ -12,8 +12,6 @@ namespace Game {
 
         public Dictionary<Point3, bool> m_toHydrate = [];
 
-        public override int[] HandledBlocks => [BuiltInBlocks.Soil];
-
         public UpdateOrder UpdateOrder => UpdateOrder.Default;
 
         public override void OnCollide(CellFace cellFace, float velocity, ComponentBody componentBody) {

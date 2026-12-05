@@ -32,8 +32,6 @@ namespace Game {
 
         public UpdateOrder UpdateOrder => UpdateOrder.Default;
 
-        public override int[] HandledBlocks => [];
-
         public bool IgniteFuse(int x, int y, int z) {
             int cellContents = m_subsystemTerrain.Terrain.GetCellContents(x, y, z);
             if (BlocksManager.Blocks[cellContents] is GunpowderKegBlock) {
