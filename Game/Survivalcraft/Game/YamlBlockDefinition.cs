@@ -1,7 +1,9 @@
 using System.Collections.Frozen;
+using System.Collections.Immutable;
 using System.Reflection;
 using Engine;
 using Engine.Serialization;
+using GameEntitySystem;
 using YamlDotNet.RepresentationModel;
 
 namespace Game {
@@ -121,7 +123,8 @@ namespace Game {
                 : fallback;
         }
 
-        public void Apply(Block block, IReadOnlyList<string> categories, YamlCraftingRecipes recipes, YamlBlockDrops drops, YamlEggTypes eggTypes) {
+        public void Apply(Block block, IReadOnlyList<string> categories, YamlCraftingRecipes recipes, YamlBlockDrops drops,
+            YamlEggTypes eggTypes, IReadOnlyDictionary<string, Type> subsystemMounts) {
             BlockProperties configuration = new() {
                 Catalog = new() { Category = category, Order = order }
             };
@@ -152,7 +155,10 @@ namespace Game {
                     if (!s_settings[group.PropertyType].TryGetValue(fieldName, out PropertyInfo setting)) {
                         throw new InvalidDataException($"{Location}: unknown field '{name}.{fieldName}'.");
                     }
-                    if (value is not YamlScalarNode { Value: "" }) {
+                    if (name == "Interaction" && fieldName == nameof(BlockProperties.InteractionSettings.Behaviors)) {
+                        setting.SetValue(settings, ReadBehaviors(value, subsystemMounts));
+                    }
+                    else if (value is not YamlScalarNode { Value: "" }) {
                         setting.SetValue(settings, ConvertValue(value, setting.PropertyType, $"{name}.{fieldName}"));
                     }
                 }
@@ -168,6 +174,40 @@ namespace Game {
             if (Get(properties, "Recipes") is YamlNode recipeList) {
                 recipes.Add(id, block, recipeList, source);
             }
+        }
+
+        internal static IReadOnlyDictionary<string, Type> GetSubsystemMountTypes(GameDatabase database) {
+            var project = database.Database.FindDatabaseObject(WorldsManager.WorldProjectTemplateName, database.ProjectTemplateType, true);
+            return project.GetEffectiveNestingChildren(database.MemberSubsystemTemplateType, true).ToDictionary(
+                member => member.Name,
+                member => TypeCache.FindType(member.GetNestedValue<string>("Class"), false, false),
+                StringComparer.Ordinal
+            );
+        }
+
+        ImmutableArray<string> ReadBehaviors(YamlNode node, IReadOnlyDictionary<string, Type> subsystemMounts) {
+            if (node is not YamlSequenceNode sequence) {
+                throw new InvalidDataException($"{Location}:{node.Start.Line}: Interaction.Behaviors must be a list of subsystem mount names.");
+            }
+            ImmutableArray<string>.Builder behaviors = ImmutableArray.CreateBuilder<string>(sequence.Children.Count);
+            HashSet<string> seen = new(StringComparer.Ordinal);
+            foreach (YamlNode entry in sequence.Children) {
+                string location = $"{Location}:{entry.Start.Line}: Interaction.Behaviors";
+                if (entry is not YamlScalarNode { Value: string name } || string.IsNullOrWhiteSpace(name)) {
+                    throw new InvalidDataException($"{location} requires a nonempty subsystem mount name.");
+                }
+                if (!seen.Add(name)) {
+                    throw new InvalidDataException($"{location} contains duplicate behavior '{name}'.");
+                }
+                if (!subsystemMounts.TryGetValue(name, out Type type)) {
+                    throw new InvalidDataException($"{location} references unknown subsystem mount '{name}'.");
+                }
+                if (!typeof(SubsystemBlockBehavior).IsAssignableFrom(type)) {
+                    throw new InvalidDataException($"{location} references '{name}', which must be a SubsystemBlockBehavior.");
+                }
+                behaviors.Add(name);
+            }
+            return behaviors.MoveToImmutable();
         }
 
         public static string[] ReadCategories(string content, string source) {

@@ -21,26 +21,30 @@ namespace Game {
         public override void Load(ValuesDictionary valuesDictionary) {
             m_blockBehaviorsByContents = new SubsystemBlockBehavior[BlocksManager.Blocks.Length][];
             m_hasUseActionByContents = new bool[m_blockBehaviorsByContents.Length];
-            Dictionary<int, HashSet<SubsystemBlockBehavior>> dictionary = [];
+            List<SubsystemBlockBehavior>[] byContents = new List<SubsystemBlockBehavior>[m_blockBehaviorsByContents.Length];
             for (int i = 0; i < m_blockBehaviorsByContents.Length; i++) {
-                dictionary[i] = [];
-                string[] array = BlocksManager.Blocks[i].Properties.Interaction.Behaviors.Split(',', StringSplitOptions.RemoveEmptyEntries);
-                foreach (string text in array) {
-                    SubsystemBlockBehavior item = Project.FindSubsystem<SubsystemBlockBehavior>(text.Trim(), true);
-                    dictionary[i].Add(item);
+                foreach (string name in BlocksManager.Blocks[i].Properties.Interaction.Behaviors) {
+                    AddBehavior(i, Project.FindSubsystem<SubsystemBlockBehavior>(name, true));
                 }
             }
-            foreach (SubsystemBlockBehavior item2 in Project.FindSubsystems<SubsystemBlockBehavior>()) {
-                m_blockBehaviors.Add(item2);
-                int[] handledBlocks = item2.HandledBlocks;
-                foreach (int key in handledBlocks) {
-                    dictionary[key].Add(item2);
+            m_blockBehaviors.Clear();
+            foreach (SubsystemBlockBehavior behavior in Project.FindSubsystems<SubsystemBlockBehavior>()) {
+                m_blockBehaviors.Add(behavior);
+                foreach (int contents in behavior.HandledBlocks) {
+                    AddBehavior(contents, behavior);
                 }
             }
-            for (int k = 0; k < m_blockBehaviorsByContents.Length; k++) {
-                SubsystemBlockBehavior[] behaviors = dictionary[k].ToArray();
-                m_blockBehaviorsByContents[k] = behaviors;
-                m_hasUseActionByContents[k] = behaviors.Any(OverridesOnUse);
+            for (int i = 0; i < m_blockBehaviorsByContents.Length; i++) {
+                SubsystemBlockBehavior[] behaviors = byContents[i]?.ToArray() ?? [];
+                m_blockBehaviorsByContents[i] = behaviors;
+                m_hasUseActionByContents[i] = behaviors.Any(OverridesOnUse);
+            }
+
+            void AddBehavior(int contents, SubsystemBlockBehavior behavior) {
+                List<SubsystemBlockBehavior> behaviors = byContents[contents] ??= [];
+                if (!behaviors.Contains(behavior)) {
+                    behaviors.Add(behavior);
+                }
             }
         }
 

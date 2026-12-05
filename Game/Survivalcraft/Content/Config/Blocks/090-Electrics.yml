@@ -25,7 +25,7 @@ wire:
     DefaultSoundMaterialName: Stone
 
   Interaction:
-    Behaviors: ''
+    Behaviors: []
     IsPlaceable: true
     IsPlacementTransparent: true
     DefaultIsInteractive: false
@@ -1509,7 +1509,7 @@ piston:
     DefaultSoundMaterialName: Metal
 
   Interaction:
-    Behaviors: PistonBlockBehavior
+    Behaviors: [PistonBlockBehavior]
     IsEditable: true
 
   Physics:
@@ -1588,7 +1588,7 @@ piston_head:
     DefaultSoundMaterialName: Wood
 
   Interaction:
-    Behaviors: PistonBlockBehavior
+    Behaviors: [PistonBlockBehavior]
 
   Physics:
     Density: 3
@@ -2275,7 +2275,7 @@ detonator:
     DefaultSoundMaterialName: Stone
 
   Interaction:
-    Behaviors: 'ExplosivesBlockBehavior, ImpactExplosivesBlockBehavior'
+    Behaviors: [ExplosivesBlockBehavior, ImpactExplosivesBlockBehavior]
     IsPlacementTransparent: true
 
   Physics:

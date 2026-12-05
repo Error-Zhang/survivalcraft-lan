@@ -128,12 +128,13 @@ namespace Game {
             string[] categories = YamlBlockDefinition.ReadCategories(
                 ContentManager.Get<string>("Blocks/000-Display", extension), "Assets/Blocks/000-Display.yml");
             ContentManager.Dispose("Blocks/000-Display.yml");
+            IReadOnlyDictionary<string, Type> subsystemMounts = YamlBlockDefinition.GetSubsystemMountTypes(DatabaseManager.GameDatabase);
             foreach (string category in categories) {
                 BlocksManager.AddCategory(category);
             }
             foreach (YamlBlockDefinition definition in PrepareBlockDefinitions()) {
                 int index = BlocksManager.GetBlockIndexById(definition.Id, throwIfNotFound: true);
-                definition.Apply(BlocksManager.Blocks[index], categories, craftingRecipes, drops, eggTypes);
+                definition.Apply(BlocksManager.Blocks[index], categories, craftingRecipes, drops, eggTypes, subsystemMounts);
             }
             drops.Apply();
             eggTypes.Apply();

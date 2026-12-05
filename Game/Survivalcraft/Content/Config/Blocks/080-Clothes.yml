@@ -23,7 +23,7 @@ clothing:
     DefaultSoundMaterialName: ''
 
   Interaction:
-    Behaviors: ''
+    Behaviors: []
     IsPlaceable: false
     IsPlacementTransparent: false
     DefaultIsInteractive: false

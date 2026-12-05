@@ -25,7 +25,7 @@ wooden_club:
     DefaultSoundMaterialName: ''
 
   Interaction:
-    Behaviors: ''
+    Behaviors: []
     IsPlaceable: false
     IsPlacementTransparent: true
     DefaultIsInteractive: false
@@ -191,7 +191,7 @@ wooden_spear:
     InHandOffset: [0, 0.2, 0]
 
   Interaction:
-    Behaviors: ThrowableBlockBehavior
+    Behaviors: [ThrowableBlockBehavior]
     IsPlaceable: false
     IsPlacementTransparent: true
 
@@ -252,7 +252,7 @@ stone_spear:
     InHandOffset: [0, 0.2, 0]
 
   Interaction:
-    Behaviors: ThrowableBlockBehavior
+    Behaviors: [ThrowableBlockBehavior]
     IsPlaceable: false
     IsPlacementTransparent: true
 
@@ -319,7 +319,7 @@ copper_spear:
     InHandOffset: [0, 0.2, 0]
 
   Interaction:
-    Behaviors: ThrowableBlockBehavior
+    Behaviors: [ThrowableBlockBehavior]
     IsPlaceable: false
     IsPlacementTransparent: true
 
@@ -381,7 +381,7 @@ iron_spear:
     InHandOffset: [0, 0.2, 0]
 
   Interaction:
-    Behaviors: ThrowableBlockBehavior
+    Behaviors: [ThrowableBlockBehavior]
     IsPlaceable: false
     IsPlacementTransparent: true
 
@@ -443,7 +443,7 @@ diamond_spear:
     InHandOffset: [0, 0.2, 0]
 
   Interaction:
-    Behaviors: ThrowableBlockBehavior
+    Behaviors: [ThrowableBlockBehavior]
     IsPlaceable: false
     IsPlacementTransparent: true
 
@@ -671,7 +671,7 @@ bow:
     InHandRotation: [0, -20, 0]
 
   Interaction:
-    Behaviors: BowBlockBehavior
+    Behaviors: [BowBlockBehavior]
     IsPlaceable: false
     IsPlacementTransparent: true
     IsEditable: true
@@ -723,7 +723,7 @@ crossbow:
     InHandRotation: [90, 0, 0]
 
   Interaction:
-    Behaviors: CrossbowBlockBehavior
+    Behaviors: [CrossbowBlockBehavior]
     IsPlaceable: false
     IsPlacementTransparent: true
     IsEditable: true
@@ -775,7 +775,7 @@ musket:
     InHandRotation: [90, 0, 0]
 
   Interaction:
-    Behaviors: MusketBlockBehavior
+    Behaviors: [MusketBlockBehavior]
     IsPlaceable: false
     IsPlacementTransparent: true
     IsEditable: true
@@ -870,7 +870,7 @@ arrow:
     InHandScale: 0.4
 
   Interaction:
-    Behaviors: 'ArrowBlockBehavior, ImpactExplosivesBlockBehavior'
+    Behaviors: [ArrowBlockBehavior, ImpactExplosivesBlockBehavior]
     IsPlaceable: false
     IsPlacementTransparent: true
 
@@ -989,7 +989,7 @@ bullet:
     InHandRotation: [0, 0, 45]
 
   Interaction:
-    Behaviors: 'BulletBlockBehavior, ImpactExplosivesBlockBehavior'
+    Behaviors: [BulletBlockBehavior, ImpactExplosivesBlockBehavior]
     IsPlaceable: false
     IsPlacementTransparent: true
 
@@ -1059,7 +1059,7 @@ bomb:
     InHandScale: 0.25
 
   Interaction:
-    Behaviors: 'ThrowableBlockBehavior, BombBlockBehavior'
+    Behaviors: [ThrowableBlockBehavior, BombBlockBehavior]
     IsPlaceable: false
     IsPlacementTransparent: true
 
@@ -1112,7 +1112,7 @@ incendiary_bomb:
     InHandScale: 0.25
 
   Interaction:
-    Behaviors: 'ThrowableBlockBehavior, BombBlockBehavior'
+    Behaviors: [ThrowableBlockBehavior, BombBlockBehavior]
     IsPlaceable: false
     IsPlacementTransparent: true
 

@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using Engine;
 
 namespace Game {
@@ -68,7 +69,7 @@ namespace Game {
         }
 
         public sealed class InteractionSettings {
-            public string Behaviors { get; init; } = string.Empty;
+            public ImmutableArray<string> Behaviors { get; init; } = [];
             public bool IsPlaceable { get; init; } = true;
             public bool IsPlacementTransparent { get; init; }
             public bool DefaultIsInteractive { get; init; }

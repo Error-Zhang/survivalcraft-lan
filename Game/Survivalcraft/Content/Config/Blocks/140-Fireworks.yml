@@ -23,7 +23,7 @@ fireworks:
     DefaultSoundMaterialName: ''
 
   Interaction:
-    Behaviors: 'ThrowableBlockBehavior, FireworksBlockBehavior'
+    Behaviors: [ThrowableBlockBehavior, FireworksBlockBehavior]
     IsPlaceable: false
     IsPlacementTransparent: true
     DefaultIsInteractive: false

@@ -23,7 +23,7 @@ dirt:
     DefaultSoundMaterialName: Dirt
 
   Interaction:
-    Behaviors: ''
+    Behaviors: []
     IsPlaceable: true
     IsPlacementTransparent: false
     DefaultIsInteractive: false
@@ -491,7 +491,7 @@ gravel:
     DefaultSoundMaterialName: Sand
 
   Interaction:
-    Behaviors: CollapsingBlockBehavior
+    Behaviors: [CollapsingBlockBehavior]
 
   Physics:
     IsCollapsable: true
@@ -597,7 +597,7 @@ sand:
 
   Interaction:
     CanBeBuiltIntoFurniture: true
-    Behaviors: CollapsingBlockBehavior
+    Behaviors: [CollapsingBlockBehavior]
     SleepSuitability: 0.5
 
   Physics:
@@ -944,7 +944,7 @@ stone_chunk:
     InHandRotation: [0, 0, 45]
 
   Interaction:
-    Behaviors: ThrowableBlockBehavior
+    Behaviors: [ThrowableBlockBehavior]
     IsPlaceable: false
 
   Physics:

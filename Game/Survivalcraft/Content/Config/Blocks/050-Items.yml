@@ -23,7 +23,7 @@ brick:
     DefaultSoundMaterialName: ''
 
   Interaction:
-    Behaviors: ThrowableBlockBehavior
+    Behaviors: [ThrowableBlockBehavior]
     IsPlaceable: false
     IsPlacementTransparent: false
     DefaultIsInteractive: false
@@ -140,7 +140,7 @@ snowball:
     InHandOffset: [0, 0.12, 0]
 
   Interaction:
-    Behaviors: ThrowableBlockBehavior
+    Behaviors: [ThrowableBlockBehavior]
     IsPlaceable: false
 
   Physics:
@@ -1347,7 +1347,7 @@ wooden_fence:
     DefaultSoundMaterialName: Wood
 
   Interaction:
-    Behaviors: FenceBlockBehavior
+    Behaviors: [FenceBlockBehavior]
 
   Physics:
     IsFluidBlocker: false
@@ -1415,7 +1415,7 @@ wooden_fence_gate:
     DefaultSoundMaterialName: Wood
 
   Interaction:
-    Behaviors: FenceGateBlockBehavior
+    Behaviors: [FenceGateBlockBehavior]
     DefaultIsInteractive: true
 
   Physics:
@@ -1487,7 +1487,7 @@ iron_fence:
     DefaultSoundMaterialName: Metal
 
   Interaction:
-    Behaviors: FenceBlockBehavior
+    Behaviors: [FenceBlockBehavior]
 
   Physics:
     IsFluidBlocker: false
@@ -1557,7 +1557,7 @@ iron_fence_gate:
     DefaultSoundMaterialName: Metal
 
   Interaction:
-    Behaviors: FenceGateBlockBehavior
+    Behaviors: [FenceGateBlockBehavior]
     DefaultIsInteractive: true
 
   Physics:
@@ -1619,7 +1619,7 @@ stone_fence:
     DefaultSoundMaterialName: Stone
 
   Interaction:
-    Behaviors: FenceBlockBehavior
+    Behaviors: [FenceBlockBehavior]
 
   Physics:
     IsFluidBlocker: false
@@ -1680,7 +1680,7 @@ brick_fence:
     DefaultSoundMaterialName: Stone
 
   Interaction:
-    Behaviors: FenceBlockBehavior
+    Behaviors: [FenceBlockBehavior]
 
   Physics:
     IsFluidBlocker: false
@@ -1741,7 +1741,7 @@ basalt_fence:
     DefaultSoundMaterialName: Stone
 
   Interaction:
-    Behaviors: FenceBlockBehavior
+    Behaviors: [FenceBlockBehavior]
 
   Physics:
     IsFluidBlocker: false
@@ -2053,7 +2053,7 @@ small_gunpowder_keg:
     DefaultSoundMaterialName: Wood
 
   Interaction:
-    Behaviors: 'ExplosivesBlockBehavior, ImpactExplosivesBlockBehavior'
+    Behaviors: [ExplosivesBlockBehavior, ImpactExplosivesBlockBehavior]
 
   Physics:
     IsFluidBlocker: false
@@ -2116,7 +2116,7 @@ medium_gunpowder_keg:
     DefaultSoundMaterialName: Wood
 
   Interaction:
-    Behaviors: 'ExplosivesBlockBehavior, ImpactExplosivesBlockBehavior'
+    Behaviors: [ExplosivesBlockBehavior, ImpactExplosivesBlockBehavior]
 
   Physics:
     IsFluidBlocker: false
@@ -2180,7 +2180,7 @@ large_gunpowder_keg:
     DefaultSoundMaterialName: Wood
 
   Interaction:
-    Behaviors: 'ExplosivesBlockBehavior, ImpactExplosivesBlockBehavior'
+    Behaviors: [ExplosivesBlockBehavior, ImpactExplosivesBlockBehavior]
 
   Physics:
     IsFluidBlocker: false
@@ -2246,7 +2246,7 @@ small_incendiary_keg:
     DefaultSoundMaterialName: Wood
 
   Interaction:
-    Behaviors: 'ExplosivesBlockBehavior, ImpactExplosivesBlockBehavior'
+    Behaviors: [ExplosivesBlockBehavior, ImpactExplosivesBlockBehavior]
 
   Physics:
     IsFluidBlocker: false
@@ -2311,7 +2311,7 @@ medium_incendiary_keg:
     DefaultSoundMaterialName: Wood
 
   Interaction:
-    Behaviors: 'ExplosivesBlockBehavior, ImpactExplosivesBlockBehavior'
+    Behaviors: [ExplosivesBlockBehavior, ImpactExplosivesBlockBehavior]
 
   Physics:
     IsFluidBlocker: false
@@ -2376,7 +2376,7 @@ large_incendiary_keg:
     DefaultSoundMaterialName: Wood
 
   Interaction:
-    Behaviors: 'ExplosivesBlockBehavior, ImpactExplosivesBlockBehavior'
+    Behaviors: [ExplosivesBlockBehavior, ImpactExplosivesBlockBehavior]
 
   Physics:
     IsFluidBlocker: false
@@ -2743,7 +2743,7 @@ carpet:
 
   Interaction:
     CanBeBuiltIntoFurniture: true
-    Behaviors: CarpetBlockBehavior
+    Behaviors: [CarpetBlockBehavior]
     IsPlacementTransparent: true
     SleepSuitability: 1
 
@@ -2809,7 +2809,7 @@ campfire:
     DefaultSoundMaterialName: Wood
 
   Interaction:
-    Behaviors: CampfireBlockBehavior
+    Behaviors: [CampfireBlockBehavior]
     IsPlacementTransparent: true
     DefaultIsInteractive: true
 
@@ -2875,7 +2875,7 @@ gunpowder:
     InHandRotation: [0, 0, 45]
 
   Interaction:
-    Behaviors: ThrowableBlockBehavior
+    Behaviors: [ThrowableBlockBehavior]
     IsPlaceable: false
 
   Physics:
@@ -3263,7 +3263,7 @@ furniture:
     DefaultSoundMaterialName: Wood
 
   Interaction:
-    Behaviors: FurnitureBlockBehavior
+    Behaviors: [FurnitureBlockBehavior]
     SleepSuitability: 1
 
   Physics:
@@ -3357,7 +3357,7 @@ experience:
     InHandRotation: [90, 0, 0]
 
   Interaction:
-    Behaviors: 'ThrowableBlockBehavior,ExperienceBlockBehavior'
+    Behaviors: [ThrowableBlockBehavior, ExperienceBlockBehavior]
     IsPlaceable: false
     IsPlacementTransparent: true
 

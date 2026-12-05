@@ -27,7 +27,7 @@ oak_wood:
     DefaultSoundMaterialName: Wood
 
   Interaction:
-    Behaviors: WoodBlockBehavior
+    Behaviors: [WoodBlockBehavior]
     IsPlaceable: true
     IsPlacementTransparent: false
     DefaultIsInteractive: false
@@ -126,7 +126,7 @@ birch_wood:
     DefaultSoundMaterialName: Wood
 
   Interaction:
-    Behaviors: WoodBlockBehavior
+    Behaviors: [WoodBlockBehavior]
     SleepSuitability: 0.5
 
   Physics:
@@ -183,7 +183,7 @@ spruce_wood:
     DefaultSoundMaterialName: Wood
 
   Interaction:
-    Behaviors: WoodBlockBehavior
+    Behaviors: [WoodBlockBehavior]
     SleepSuitability: 0.5
 
   Physics:
@@ -240,7 +240,7 @@ mimosa_wood:
     DefaultSoundMaterialName: Wood
 
   Interaction:
-    Behaviors: WoodBlockBehavior
+    Behaviors: [WoodBlockBehavior]
     SleepSuitability: 0.5
 
   Physics:
@@ -297,7 +297,7 @@ poplar_wood:
     DefaultSoundMaterialName: Wood
 
   Interaction:
-    Behaviors: WoodBlockBehavior
+    Behaviors: [WoodBlockBehavior]
     SleepSuitability: 0.5
 
   Physics:
@@ -351,7 +351,7 @@ fallen_leaves:
     DefaultSoundMaterialName: Leaves
 
   Interaction:
-    Behaviors: FallenLeavesBlockBehavior
+    Behaviors: [FallenLeavesBlockBehavior]
     IsPlacementTransparent: true
     SleepSuitability: 0.5
 
@@ -409,7 +409,7 @@ oak_leaves:
     DefaultSoundMaterialName: Leaves
 
   Interaction:
-    Behaviors: DeciduousLeavesBlockBehavior
+    Behaviors: [DeciduousLeavesBlockBehavior]
     SleepSuitability: 0.5
 
   Physics:
@@ -473,7 +473,7 @@ birch_leaves:
     DefaultSoundMaterialName: Leaves
 
   Interaction:
-    Behaviors: DeciduousLeavesBlockBehavior
+    Behaviors: [DeciduousLeavesBlockBehavior]
     SleepSuitability: 0.5
 
   Physics:
@@ -638,7 +638,7 @@ mimosa_leaves:
     DefaultSoundMaterialName: Leaves
 
   Interaction:
-    Behaviors: DeciduousLeavesBlockBehavior
+    Behaviors: [DeciduousLeavesBlockBehavior]
     SleepSuitability: 0.5
 
   Physics:
@@ -697,7 +697,7 @@ poplar_leaves:
     DefaultSoundMaterialName: Leaves
 
   Interaction:
-    Behaviors: DeciduousLeavesBlockBehavior
+    Behaviors: [DeciduousLeavesBlockBehavior]
     SleepSuitability: 0.5
 
   Physics:
@@ -1323,7 +1323,7 @@ ivy:
     DefaultSoundMaterialName: Plant
 
   Interaction:
-    Behaviors: IvyBlockBehavior
+    Behaviors: [IvyBlockBehavior]
     IsPlacementTransparent: true
 
   Physics:
@@ -1382,7 +1382,7 @@ pumpkin:
     DefaultSoundMaterialName: Soft
 
   Interaction:
-    Behaviors: RotBlockBehavior
+    Behaviors: [RotBlockBehavior]
 
   Physics:
     IsFluidBlocker: false
@@ -1687,7 +1687,7 @@ sea_urchin:
 
   Interaction:
     CanBeBuiltIntoFurniture: true
-    Behaviors: BottomSuckerBlockBehavior
+    Behaviors: [BottomSuckerBlockBehavior]
     IsGatherable: true
 
   Physics:
@@ -1748,7 +1748,7 @@ starfish:
 
   Interaction:
     CanBeBuiltIntoFurniture: true
-    Behaviors: BottomSuckerBlockBehavior
+    Behaviors: [BottomSuckerBlockBehavior]
     IsGatherable: true
 
   Physics:
@@ -1803,7 +1803,7 @@ kelp:
 
   Interaction:
     CanBeBuiltIntoFurniture: true
-    Behaviors: WaterPlantBlockBehavior
+    Behaviors: [WaterPlantBlockBehavior]
     IsPlacementTransparent: true
     IsGatherable: true
 
@@ -1858,7 +1858,7 @@ seagrass:
 
   Interaction:
     CanBeBuiltIntoFurniture: true
-    Behaviors: WaterPlantBlockBehavior
+    Behaviors: [WaterPlantBlockBehavior]
     IsPlacementTransparent: true
     IsGatherable: true
 

@@ -57,10 +57,13 @@ public sealed class GameStartupTest : IClassFixture<GameFixture> {
                 .Where(index => behaviors.GetBlockBehaviors(index).Any(behavior => behavior is SubsystemBucketBlockBehavior))
                 .Select(index => BlocksManager.GetBlockId(index))
                 .OrderBy(id => id, StringComparer.Ordinal);
-            return string.Join(",", priorities) + "|" + sandCollapses + "|" + kelpCanBeUsedInFurniture + "|" + string.Join(",", buckets);
+            var milkBucketBehaviors = behaviors.GetBlockBehaviors(BuiltInBlocks.MilkBucket).Select(behavior => behavior.GetType().Name);
+            return string.Join("|", string.Join(",", priorities), sandCollapses, kelpCanBeUsedInFurniture,
+                string.Join(",", buckets), string.Join(",", milkBucketBehaviors));
             """);
         Assert.Equal("1500,1500,1500,0|True|True|empty_bucket,magma_bucket,milk_bucket,paint_bucket,paint_stripper_bucket,"
-            + "pumpkin_soup_bucket,rotten_milk_bucket,rotten_pumpkin_soup_bucket,water_bucket", Assert.IsType<string>(configuredBehavior));
+            + "pumpkin_soup_bucket,rotten_milk_bucket,rotten_pumpkin_soup_bucket,water_bucket|SubsystemRotBlockBehavior,SubsystemBucketBlockBehavior",
+            Assert.IsType<string>(configuredBehavior));
     }
 
     [Fact, TestOrder(Priority = 2)]

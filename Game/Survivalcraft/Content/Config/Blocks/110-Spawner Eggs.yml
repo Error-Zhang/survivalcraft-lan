@@ -524,7 +524,7 @@ egg:
     DefaultSoundMaterialName: ''
 
   Interaction:
-    Behaviors: 'ThrowableBlockBehavior, EggBlockBehavior, RotBlockBehavior'
+    Behaviors: [ThrowableBlockBehavior, EggBlockBehavior, RotBlockBehavior]
     IsPlaceable: false
     IsPlacementTransparent: false
     DefaultIsInteractive: false

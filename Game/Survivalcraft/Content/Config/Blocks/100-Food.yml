@@ -23,7 +23,7 @@ flour:
     DefaultSoundMaterialName: ''
 
   Interaction:
-    Behaviors: ''
+    Behaviors: []
     IsPlaceable: false
     IsPlacementTransparent: false
     DefaultIsInteractive: false
@@ -134,7 +134,7 @@ dough:
     InHandRotation: [90, 0, 0]
 
   Interaction:
-    Behaviors: RotBlockBehavior
+    Behaviors: [RotBlockBehavior]
     IsPlaceable: false
 
   Physics:
@@ -241,7 +241,7 @@ bread:
     InHandRotation: [90, 0, 0]
 
   Interaction:
-    Behaviors: RotBlockBehavior
+    Behaviors: [RotBlockBehavior]
     IsPlaceable: false
 
   Physics:
@@ -351,7 +351,7 @@ raw_bird:
     InHandOffset: [0, 0.06, 0]
 
   Interaction:
-    Behaviors: RotBlockBehavior
+    Behaviors: [RotBlockBehavior]
     IsPlaceable: false
 
   Physics:
@@ -403,7 +403,7 @@ cooked_bird:
     InHandOffset: [0, 0.06, 0]
 
   Interaction:
-    Behaviors: RotBlockBehavior
+    Behaviors: [RotBlockBehavior]
     IsPlaceable: false
 
   Physics:
@@ -511,7 +511,7 @@ raw_meat:
     InHandOffset: [0, 0.06, 0]
 
   Interaction:
-    Behaviors: RotBlockBehavior
+    Behaviors: [RotBlockBehavior]
     IsPlaceable: false
 
   Physics:
@@ -563,7 +563,7 @@ cooked_meat:
     InHandOffset: [0, 0.06, 0]
 
   Interaction:
-    Behaviors: RotBlockBehavior
+    Behaviors: [RotBlockBehavior]
     IsPlaceable: false
 
   Physics:
@@ -671,7 +671,7 @@ raw_fish:
     InHandOffset: [0, 0.06, 0]
 
   Interaction:
-    Behaviors: RotBlockBehavior
+    Behaviors: [RotBlockBehavior]
     IsPlaceable: false
 
   Physics:
@@ -723,7 +723,7 @@ cooked_fish:
     InHandOffset: [0, 0.06, 0]
 
   Interaction:
-    Behaviors: RotBlockBehavior
+    Behaviors: [RotBlockBehavior]
     IsPlaceable: false
 
   Physics:
@@ -826,7 +826,7 @@ milk_bucket:
     InHandRotation: [60, 0, 0]
 
   Interaction:
-    Behaviors: RotBlockBehavior, BucketBlockBehavior
+    Behaviors: [RotBlockBehavior, BucketBlockBehavior]
     IsPlaceable: false
     IsPlacementTransparent: true
 
@@ -870,7 +870,7 @@ rotten_milk_bucket:
     InHandRotation: [60, 0, 0]
 
   Interaction:
-    Behaviors: BucketBlockBehavior
+    Behaviors: [BucketBlockBehavior]
     IsPlaceable: false
     IsPlacementTransparent: true
 
@@ -961,7 +961,7 @@ pumpkin_soup_bucket:
     InHandRotation: [60, 0, 0]
 
   Interaction:
-    Behaviors: RotBlockBehavior, BucketBlockBehavior
+    Behaviors: [RotBlockBehavior, BucketBlockBehavior]
     IsPlaceable: false
     IsPlacementTransparent: true
 
@@ -1005,7 +1005,7 @@ rotten_pumpkin_soup_bucket:
     InHandRotation: [60, 0, 0]
 
   Interaction:
-    Behaviors: BucketBlockBehavior
+    Behaviors: [BucketBlockBehavior]
     IsPlaceable: false
     IsPlacementTransparent: true
 

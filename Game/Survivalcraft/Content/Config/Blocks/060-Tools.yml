@@ -30,7 +30,7 @@ stone_axe:
     DefaultSoundMaterialName: ''
 
   Interaction:
-    Behaviors: ''
+    Behaviors: []
     IsPlaceable: false
     IsPlacementTransparent: true
     DefaultIsInteractive: false
@@ -934,7 +934,7 @@ empty_bucket:
     InHandRotation: [60, 0, 0]
 
   Interaction:
-    Behaviors: BucketBlockBehavior
+    Behaviors: [BucketBlockBehavior]
     PriorityUse: 1500
     IsPlaceable: false
     IsPlacementTransparent: true
@@ -1018,7 +1018,7 @@ water_bucket:
     InHandRotation: [60, 0, 0]
 
   Interaction:
-    Behaviors: BucketBlockBehavior
+    Behaviors: [BucketBlockBehavior]
     PriorityUse: 1500
     IsPlaceable: false
     IsPlacementTransparent: true
@@ -1059,7 +1059,7 @@ magma_bucket:
     InHandRotation: [60, 0, 0]
 
   Interaction:
-    Behaviors: BucketBlockBehavior
+    Behaviors: [BucketBlockBehavior]
     PriorityUse: 1500
     IsPlaceable: false
     IsPlacementTransparent: true
@@ -1100,7 +1100,7 @@ paint_stripper_bucket:
     InHandRotation: [60, 0, 0]
 
   Interaction:
-    Behaviors: BucketBlockBehavior
+    Behaviors: [BucketBlockBehavior]
     IsPlaceable: false
     IsPlacementTransparent: true
 
@@ -1148,7 +1148,7 @@ paint_bucket:
     InHandRotation: [60, 0, 0]
 
   Interaction:
-    Behaviors: BucketBlockBehavior
+    Behaviors: [BucketBlockBehavior]
     IsPlaceable: false
     IsPlacementTransparent: true
 
@@ -1404,7 +1404,7 @@ iron_hammer:
     InHandOffset: [0, 0.2, 0]
 
   Interaction:
-    Behaviors: HammerBlockBehavior
+    Behaviors: [HammerBlockBehavior]
     IsPlaceable: false
     IsPlacementTransparent: true
 

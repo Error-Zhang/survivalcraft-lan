@@ -29,7 +29,7 @@ planks:
 
   Interaction:
     CanBeBuiltIntoFurniture: true
-    Behaviors: ''
+    Behaviors: []
     IsPlaceable: true
     IsPlacementTransparent: false
     DefaultIsInteractive: false
