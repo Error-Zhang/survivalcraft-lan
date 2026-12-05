@@ -9,10 +9,10 @@ namespace Game {
             }
             int front = Math.Min(Terrain.ExtractData(value), 3);
             return face == front
-                ? GetNamedFaceTextureSlot("Front")
+                ? Textures.GetNamedFaceSlot("Front")
                 : face == CellFace.OppositeFace(front)
-                    ? GetNamedFaceTextureSlot("Back")
-                    : GetNamedFaceTextureSlot("Side");
+                    ? Textures.GetNamedFaceSlot("Back")
+                    : Textures.GetNamedFaceSlot("Side");
         }
 
         public override BlockPlacementData GetPlacementValue(SubsystemTerrain subsystemTerrain,

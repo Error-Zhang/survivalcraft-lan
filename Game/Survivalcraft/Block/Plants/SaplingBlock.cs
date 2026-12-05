@@ -10,7 +10,7 @@ namespace Game {
                 5 => "Poplar",
                 _ => "Oak"
             };
-            return GetVariantTextureSlot(variant);
+            return Textures.GetVariantSlot(variant);
         }
 
         public override IEnumerable<int> GetCreativeValues() {

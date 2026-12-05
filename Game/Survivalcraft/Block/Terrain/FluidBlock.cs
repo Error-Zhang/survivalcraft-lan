@@ -24,7 +24,7 @@ namespace Game {
 
         public override void Initialize() {
             base.Initialize();
-            m_animationTextures = BlockTextureAtlas.GetAnimationFrames(DefaultTextureSlot, 9);
+            m_animationTextures = BlockTextureAtlas.GetAnimationFrames(Textures.DefaultSlot, 9);
             TypeInfo typeInfo = null;
             TypeInfo typeInfo2 = GetType().GetTypeInfo();
             while (typeInfo2 != null) {
@@ -88,7 +88,7 @@ namespace Game {
                 float x3 = ZeroSubst(num4, levelHeight) - ZeroSubst(num, levelHeight);
                 int dx = MathF.Sign(x2);
                 int dy = MathF.Sign(x3);
-                int overrideTopTextureSlot = m_animationTextures?[4 - dx - 3 * dy] ?? DefaultTextureSlot - dx - 16 * dy;
+                int overrideTopTextureSlot = m_animationTextures?[4 - dx - 3 * dy] ?? Textures.DefaultSlot - dx - 16 * dy;
                 generator.GenerateCubeVertices(
                     this,
                     value,
@@ -154,9 +154,9 @@ namespace Game {
 
         public override int GetFaceTextureSlot(int face, int value) {
             if (face >= 4) {
-                return DefaultTextureSlot;
+                return Textures.DefaultSlot;
             }
-            return m_animationTextures?[7] ?? DefaultTextureSlot + 16;
+            return m_animationTextures?[7] ?? Textures.DefaultSlot + 16;
         }
 
         public override bool ShouldGenerateFace(SubsystemTerrain subsystemTerrain,

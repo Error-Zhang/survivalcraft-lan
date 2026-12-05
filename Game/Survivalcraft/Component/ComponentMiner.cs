@@ -666,7 +666,7 @@ namespace Game {
         bool DoUse(Ray3 ray) {
             SubsystemBlockBehavior[] blockBehaviors = m_subsystemBlockBehaviors.GetBlockBehaviors(Terrain.ExtractContents(ActiveBlockValue));
             for (int i = 0; i < blockBehaviors.Length; i++) {
-                if (blockBehaviors[i].OnUse(ray, this)) {
+                if (blockBehaviors[i].CanUse(this) && blockBehaviors[i].OnUse(ray, this)) {
                     Poke(false);
                     return true;
                 }

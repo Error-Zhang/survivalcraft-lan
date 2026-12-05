@@ -42,7 +42,7 @@ namespace Game {
                     false,
                     Color.White
                 );
-                m_bulbBlockMeshes[i].BindTextureTile(GetPartTextureSlot("Bulb"));
+                m_bulbBlockMeshes[i].BindTextureTile(Textures.GetPartSlot("Bulb"));
                 m_bulbBlockMeshesLit[i] = new BlockMesh();
                 m_bulbBlockMeshesLit[i]
                 .AppendModelMeshPart(
@@ -54,7 +54,7 @@ namespace Game {
                     false,
                     new Color(255, 255, 230)
                 );
-                m_bulbBlockMeshesLit[i].BindTextureTile(GetPartTextureSlot("Bulb", variant: "Lit"));
+                m_bulbBlockMeshesLit[i].BindTextureTile(Textures.GetPartSlot("Bulb", variant: "Lit"));
                 m_sidesBlockMeshes[i] = new BlockMesh();
                 m_sidesBlockMeshes[i]
                 .AppendModelMeshPart(
@@ -66,7 +66,7 @@ namespace Game {
                     false,
                     Color.White
                 );
-                m_sidesBlockMeshes[i].BindTextureTile(GetPartTextureSlot("Base"));
+                m_sidesBlockMeshes[i].BindTextureTile(Textures.GetPartSlot("Base"));
                 m_collisionBoxes[i] = [m_sidesBlockMeshes[i].CalculateBoundingBox()];
             }
             Matrix m2 = Matrix.CreateRotationY(-(float)Math.PI / 2f) * Matrix.CreateRotationZ((float)Math.PI / 2f);
@@ -79,7 +79,7 @@ namespace Game {
                 false,
                 Color.White
             );
-            m_standaloneBulbBlockMesh.BindTextureTile(GetPartTextureSlot("Bulb"));
+            m_standaloneBulbBlockMesh.BindTextureTile(Textures.GetPartSlot("Bulb"));
             m_standaloneSidesBlockMesh.AppendModelMeshPart(
                 model.FindMesh("Sides").MeshParts[0],
                 boneAbsoluteTransform2 * m2,
@@ -89,7 +89,7 @@ namespace Game {
                 false,
                 Color.White
             );
-            m_standaloneSidesBlockMesh.BindTextureTile(GetPartTextureSlot("Base"));
+            m_standaloneSidesBlockMesh.BindTextureTile(Textures.GetPartSlot("Base"));
         }
 
         public override IEnumerable<int> GetCreativeValues() {
@@ -140,7 +140,7 @@ namespace Game {
             List<BlockDropValue> dropValues,
             out bool showDebris) {
             int? color = GetColor(Terrain.ExtractData(oldValue));
-            showDebris = AddStateDrops(dropValues, SetColor(0, color), BlockIndex);
+            showDebris = Drops.AddStateDrops(Random, dropValues, SetColor(0, color), BlockIndex);
         }
 
         public override BoundingBox[] GetCustomCollisionBoxes(SubsystemTerrain terrain, int value) {

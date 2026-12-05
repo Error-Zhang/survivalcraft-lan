@@ -3,21 +3,24 @@ using Engine.Graphics;
 
 namespace Game {
     [BlockId("furnace")]
-    public class FurnaceBlock : Block {
+    public class FurnaceBlock : Block, IBlockModelProvider {
+        const string FurnaceMesh = "Furnace";
+        public BlockModelReference BlockModel => new("Models/Furnace", [FurnaceMesh]);
+
         public BlockMesh m_standaloneBlockMesh = new();
 
         public BlockMesh[] m_blockMeshesByData = new BlockMesh[4];
 
         public override void Initialize() {
-            Model model = ContentManager.Get<Model>("Models/Furnace");
-            Matrix boneAbsoluteTransform = BlockMesh.GetBoneAbsoluteTransform(model.FindMesh("Furnace").ParentBone);
+            Model model = BlockModel.Load();
+            Matrix boneAbsoluteTransform = BlockMesh.GetBoneAbsoluteTransform(model.FindMesh(FurnaceMesh).ParentBone);
             for (int i = 0; i < 4; i++) {
                 m_blockMeshesByData[i] = new BlockMesh();
                 Matrix identity = Matrix.Identity;
                 identity *= Matrix.CreateRotationY(i * (float)Math.PI / 2f) * Matrix.CreateTranslation(0.5f, 0f, 0.5f);
                 m_blockMeshesByData[i]
                     .AppendModelMeshPart(
-                        model.FindMesh("Furnace").MeshParts[0],
+                        model.FindMesh(FurnaceMesh).MeshParts[0],
                         boneAbsoluteTransform * identity,
                         false,
                         false,
@@ -27,7 +30,7 @@ namespace Game {
                     );
             }
             m_standaloneBlockMesh.AppendModelMeshPart(
-                model.FindMesh("Furnace").MeshParts[0],
+                model.FindMesh(FurnaceMesh).MeshParts[0],
                 boneAbsoluteTransform * Matrix.CreateTranslation(0f, -0.5f, 0f),
                 false,
                 false,

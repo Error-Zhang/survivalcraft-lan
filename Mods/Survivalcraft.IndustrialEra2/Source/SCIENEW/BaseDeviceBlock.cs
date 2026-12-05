@@ -7,7 +7,7 @@ using RecipaediaEX;
 
 namespace SCIENEW;
 
-public class BaseDeviceBlock : Block, IElectricElementBlock, ICrafter
+public class BaseDeviceBlock : Block, IElectricElementBlock, ICrafter, IBlockFood, ICustomBlockConsumption
 {
 	public static int Index = 503;
 
@@ -332,22 +332,22 @@ public class BaseDeviceBlock : Block, IElectricElementBlock, ICrafter
 		return DevicesBlockManager.GetDevice(value).GetProjectileResilience(value);
 	}
 
-	public override float GetNutritionalValue(int value)
+	public float GetNutritionalValue(int value)
 	{
 		return DevicesBlockManager.GetDevice(value).GetNutritionalValue(value);
 	}
 
-	public override float GetSicknessProbability(int value)
+	public float GetSicknessProbability(int value)
 	{
 		return DevicesBlockManager.GetDevice(value).GetSicknessProbability(value);
 	}
 
-	public override FoodType GetFoodType(int value)
+	public FoodType GetFoodType(int value)
 	{
 		return DevicesBlockManager.GetDevice(value).GetFoodType(value);
 	}
 
-	public override int GetRotPeriod(int value)
+	public int GetRotPeriod(int value)
 	{
 		return DevicesBlockManager.GetDevice(value).GetRotPeriod(value);
 	}
@@ -367,7 +367,10 @@ public class BaseDeviceBlock : Block, IElectricElementBlock, ICrafter
 		return DevicesBlockManager.GetDevice(value).GetDamageDestructionValue(value);
 	}
 
-	public override bool Eat(ComponentVitalStats vitalStats, int value)
+	public BlockFood GetFood(int value) =>
+		new(GetFoodType(value), GetNutritionalValue(value), GetSicknessProbability(value), GetRotPeriod(value));
+
+	public bool Eat(ComponentVitalStats vitalStats, int value)
 	{
 		return DevicesBlockManager.GetDevice(value).Eat(vitalStats, value);
 	}

@@ -11,7 +11,7 @@ namespace Game {
         public ValuesDictionary m_savedValuesDictionary;
 
         internal Dictionary<int, string> SavedBlockIds { get; private set; }
-        private readonly Dictionary<int, string> m_blockIds = [];
+        private IReadOnlyList<string> m_blockIds = [];
 
         public override void Initialize(Project project, ValuesDictionary valuesDictionary) {
             base.Initialize(project, valuesDictionary);
@@ -45,20 +45,20 @@ namespace Game {
             return ids;
         }
 
-        internal void CaptureBlockIds(BlockAllocateData[] assignments) {
-            m_blockIds.Clear();
-            for (int index = 0; index < assignments.Length; index++) {
-                if (assignments[index] is BlockAllocateData entry) {
-                    m_blockIds.Add(index, entry.ResourceId);
+        internal void CaptureBlockIds(IReadOnlyList<string> resourceIds) => m_blockIds = resourceIds;
+
+        internal static ValuesDictionary WriteBlockIds(IReadOnlyList<string> resourceIds) {
+            ValuesDictionary ids = new();
+            for (int index = 0; index < resourceIds.Count; index++) {
+                if (resourceIds[index] is string id) {
+                    ids.SetValue(index.ToString(CultureInfo.InvariantCulture), id);
                 }
             }
+            return ids;
         }
 
         public override void Save(ValuesDictionary valuesDictionary) {
-            ValuesDictionary ids = new();
-            foreach ((int index, string id) in m_blockIds) {
-                ids.SetValue(index.ToString(CultureInfo.InvariantCulture), id);
-            }
+            ValuesDictionary ids = WriteBlockIds(m_blockIds);
             if (ids.Count > 0) {
                 valuesDictionary.SetValue(BlockIdsKey, ids);
             }

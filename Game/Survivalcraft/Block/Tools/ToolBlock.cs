@@ -2,7 +2,9 @@ using Engine;
 using Engine.Graphics;
 
 namespace Game {
-    public class ToolBlock(string modelName, int handleTextureSlot = -1, int headTextureSlot = -1) : Block {
+    public class ToolBlock(string modelName, int handleTextureSlot = -1, int headTextureSlot = -1) : Block, IBlockModelProvider {
+        public BlockModelReference BlockModel => new(modelName, [HandleMesh, HeadMesh]);
+
         internal const string HandleMesh = "Handle";
         internal const string HeadMesh = "Head";
 
@@ -10,7 +12,7 @@ namespace Game {
 
         public override void Initialize() {
             base.Initialize();
-            Model model = ContentManager.Get<Model>(modelName);
+            Model model = BlockModel.Load();
             BlockMesh mesh = new();
             AppendPart(HandleMesh, handleTextureSlot);
             AppendPart(HeadMesh, headTextureSlot);
@@ -29,7 +31,7 @@ namespace Game {
                     false,
                     Color.White
                 );
-                partMesh.BindTextureTile(GetPartTextureSlot(name, fallbackSlot));
+                partMesh.BindTextureTile(Textures.GetPartSlot(name, fallbackSlot));
                 mesh.AppendBlockMesh(partMesh);
             }
         }

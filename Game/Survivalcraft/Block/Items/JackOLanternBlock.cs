@@ -3,7 +3,7 @@ using Engine.Graphics;
 
 namespace Game {
     [BlockId("jack_o_lantern")]
-    public class JackOLanternBlock : Block {
+    public class JackOLanternBlock : Block, IPistonMovable {
         public BlockMesh[] m_blockMeshesByData = new BlockMesh[4];
 
         public BlockMesh m_standaloneBlockMesh = new();
@@ -124,7 +124,7 @@ namespace Game {
             }
         }
 
-        public override bool IsMovableByPiston(int value, int pistonFace, int y, out bool isEnd) {
+        public virtual bool IsMovableByPiston(int value, int pistonFace, int y, out bool isEnd) {
             isEnd = false;
             return false;
         }

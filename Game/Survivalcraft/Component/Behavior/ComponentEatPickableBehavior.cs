@@ -308,7 +308,7 @@ namespace Game {
 
         public virtual bool TryAddPickable(Pickable pickable) {
             Block block = BlocksManager.Blocks[Terrain.ExtractContents(pickable.Value)];
-            if (m_foodFactors[(int)block.GetFoodType(pickable.Value)] > 0f
+            if (m_foodFactors[(int)BlockFood.Get(block, pickable.Value).Type] > 0f
                 && Vector3.DistanceSquared(pickable.Position, m_componentCreature.ComponentBody.Position) < 256f) {
                 m_pickables.Add(pickable, true);
                 return true;

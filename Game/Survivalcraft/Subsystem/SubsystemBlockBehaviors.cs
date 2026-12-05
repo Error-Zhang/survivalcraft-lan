@@ -10,17 +10,25 @@ namespace Game {
 
         public List<SubsystemBlockBehavior> m_blockBehaviors = [];
 
-        bool[] m_hasUseActionByContents;
+        SubsystemBlockBehavior[][] m_useBehaviorsByContents;
 
         public ReadOnlyList<SubsystemBlockBehavior> BlockBehaviors => new(m_blockBehaviors);
 
         public SubsystemBlockBehavior[] GetBlockBehaviors(int contents) => m_blockBehaviorsByContents[contents];
 
-        internal bool HasUseAction(int contents) => m_hasUseActionByContents?[contents] == true;
+        public int GetUsePriority(int value, ComponentMiner miner) {
+            int contents = Terrain.ExtractContents(value);
+            foreach (SubsystemBlockBehavior behavior in m_useBehaviorsByContents[contents]) {
+                if (behavior.CanUse(miner)) {
+                    return BlocksManager.Blocks[contents].Properties.Interaction.PriorityUse;
+                }
+            }
+            return 0;
+        }
 
         public override void Load(ValuesDictionary valuesDictionary) {
             m_blockBehaviorsByContents = new SubsystemBlockBehavior[BlocksManager.Blocks.Length][];
-            m_hasUseActionByContents = new bool[m_blockBehaviorsByContents.Length];
+            m_useBehaviorsByContents = new SubsystemBlockBehavior[m_blockBehaviorsByContents.Length][];
             List<SubsystemBlockBehavior>[] byContents = new List<SubsystemBlockBehavior>[m_blockBehaviorsByContents.Length];
             for (int i = 0; i < m_blockBehaviorsByContents.Length; i++) {
                 foreach (string name in BlocksManager.Blocks[i].Properties.Interaction.Behaviors) {
@@ -37,7 +45,7 @@ namespace Game {
             for (int i = 0; i < m_blockBehaviorsByContents.Length; i++) {
                 SubsystemBlockBehavior[] behaviors = byContents[i]?.ToArray() ?? [];
                 m_blockBehaviorsByContents[i] = behaviors;
-                m_hasUseActionByContents[i] = behaviors.Any(OverridesOnUse);
+                m_useBehaviorsByContents[i] = Array.FindAll(behaviors, OverridesOnUse);
             }
 
             void AddBehavior(int contents, SubsystemBlockBehavior behavior) {

@@ -487,7 +487,7 @@ namespace Game {
             );
             if (!notToProcessVanilla
                 && maxCapacity < 1) {
-                if (block.GetNutritionalValue(value) > 0f) {
+                if (BlockFood.Get(block, value).Nutrition > 0f) {
                     return 1;
                 }
                 if (CanWearClothing(value)) {
@@ -550,7 +550,7 @@ namespace Game {
                 return;
             }
             Block block = BlocksManager.Blocks[Terrain.ExtractContents(value)];
-            if (block.GetNutritionalValue(value) > 0f) {
+            if (BlockFood.Get(block, value).Nutrition > 0f) {
                 if (block is BucketBlock) {
                     processedValue = BuiltInBlocks.EmptyBucket;
                     processedCount = 1;
@@ -561,7 +561,7 @@ namespace Game {
                     processedValue = value;
                     processedCount = processCount;
                 }
-                else if (block.Eat(m_componentVitalStats, value)
+                else if ((block is ICustomBlockConsumption custom && custom.Eat(m_componentVitalStats, value))
                     || !m_componentVitalStats.Eat(value)) {
                     processedValue = value;
                     processedCount = processCount;

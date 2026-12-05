@@ -732,10 +732,15 @@ namespace Game {
                                 BlockMesh blockMesh3 = blockMesh;
                                 int num13 = Terrain.ExtractContents(value2);
                                 Block block = BlocksManager.Blocks[num13];
-                                bool isEmissive = block.IsFurnitureEmissive(value2);
+                                IFurnitureAppearance appearance = block as IFurnitureAppearance;
+                                bool isEmissive = appearance?.IsFurnitureEmissive(value2) == true;
                                 int faceTextureSlot = isEmissive ? 31 : block is WaterBlock ? 189 : block.GetFaceTextureSlot(num, value2);
-                                Color color = block.GetFurnitureColor(value2, m_subsystemTerrain.SubsystemPalette);
-                                GeometrySubsetType subsetType = block.GetFurnitureSubsetType(value2);
+                                SubsystemPalette palette = m_subsystemTerrain.SubsystemPalette;
+                                Color color = appearance?.GetFurnitureColor(value2, palette)
+                                    ?? (palette != null && (block as IPaintableBlock)?.GetPaintColor(value2) is int paint
+                                        ? palette.GetColor(paint)
+                                        : Color.White);
+                                GeometrySubsetType subsetType = appearance?.GetFurnitureSubsetType(value2) ?? GeometrySubsetType.Opaque;
                                 ModsManager.HookAction(
                                     "SetFurnitureDesignColor",
                                     loader => {

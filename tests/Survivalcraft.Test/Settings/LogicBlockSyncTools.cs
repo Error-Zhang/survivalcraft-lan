@@ -9,19 +9,19 @@ namespace Survivalcraft.Test;
 
 public static class LogicBlockSyncTools {
     public static readonly LogicBlockCase[] EditableSettingCases = [
-        new("Battery", 138, 0, 7, 8, 8f, 6f),
-        new("Button", 142, 4, 6, 76, 10f, 6f),
-        new("Switch", 141, 8, 5, 168, 12f, 6f),
-        new("AdjustableDelayGate", 224, 16, 9, 304, 14f, 6f),
-        new("Piston", 237, 66, 13634, 13634, 16f, 6f)
+        new("Battery", "battery", 0, 7, 8, 8f, 6f),
+        new("Button", "button", 4, 6, 76, 10f, 6f),
+        new("Switch", "switch", 8, 5, 168, 12f, 6f),
+        new("AdjustableDelayGate", "adjustable_delay_gate", 16, 9, 304, 14f, 6f),
+        new("Piston", "piston", 66, 13634, 13634, 16f, 6f)
     ];
 
     public static readonly StructuredBlockCase[] StructuredDataCases = [
-        new("MemoryBank", 186, 16, "1234ABCD", string.Empty, string.Empty, string.Empty, 8f, 8f),
-        new("TruthTable", 188, 16, string.Empty, "F0E1D2C3B4A59687", string.Empty, string.Empty, 10f, 8f),
+        new("MemoryBank", "memory_bank", 16, "1234ABCD", string.Empty, string.Empty, string.Empty, 8f, 8f),
+        new("TruthTable", "truth_table_circuit", 16, string.Empty, "F0E1D2C3B4A59687", string.Empty, string.Empty, 10f, 8f),
         new(
             "Sign",
-            97,
+            "wooden_posted_sign",
             0,
             string.Empty,
             string.Empty,
@@ -33,14 +33,14 @@ public static class LogicBlockSyncTools {
 
     public static readonly MechanicalBlockCase PistonMotionCase = new(
         "Piston",
-        237,
+        "piston",
         12736,
         18f,
         10f);
 
     public static readonly MechanicalBlockCase DispenserSettingsCase = new(
         "Dispenser",
-        216,
+        "dispenser",
         0,
         20f,
         10f);
@@ -60,34 +60,15 @@ public static class LogicBlockSyncTools {
         return result.Matched;
     }
 
-    public static async Task<LogicBlockState> CreateLogicBlockAsync(GameContext context, LogicBlockCase testCase) {
+    public static async Task<int> FindBlockIndexAsync(GameContext context, string resourceId) =>
+        Assert.IsType<int>(await context.PushCommandAsync($"FUNC return Game.BlocksManager.GetBlockIndexById(\"{resourceId}\", true);"));
+
+    public static async Task<LogicBlockState> CreateBlockAsync(GameContext context, int index, int data, float offsetX, float offsetZ) {
         string script = GameTools.ReadScript("LogicBlockSync/CreateLogicBlockCode.cs")
-            .Replace("__OFFSET_X__", testCase.OffsetX.ToString(CultureInfo.InvariantCulture))
-            .Replace("__OFFSET_Z__", testCase.OffsetZ.ToString(CultureInfo.InvariantCulture))
-            .Replace("__BLOCK_INDEX__", testCase.BlockIndex.ToString(CultureInfo.InvariantCulture))
-            .Replace("__INITIAL_DATA__", testCase.InitialData.ToString(CultureInfo.InvariantCulture));
-
-        string raw = (string?)await context.PushCommandAsync("FUNC " + script) ?? string.Empty;
-        return ParseLogicBlockState(raw);
-    }
-
-    public static async Task<LogicBlockState> CreateStructuredBlockAsync(GameContext context, StructuredBlockCase testCase) {
-        string script = GameTools.ReadScript("LogicBlockSync/CreateLogicBlockCode.cs")
-            .Replace("__OFFSET_X__", testCase.OffsetX.ToString(CultureInfo.InvariantCulture))
-            .Replace("__OFFSET_Z__", testCase.OffsetZ.ToString(CultureInfo.InvariantCulture))
-            .Replace("__BLOCK_INDEX__", testCase.BlockIndex.ToString(CultureInfo.InvariantCulture))
-            .Replace("__INITIAL_DATA__", testCase.InitialData.ToString(CultureInfo.InvariantCulture));
-
-        string raw = (string?)await context.PushCommandAsync("FUNC " + script) ?? string.Empty;
-        return ParseLogicBlockState(raw);
-    }
-
-    public static async Task<LogicBlockState> CreateMechanicalBlockAsync(GameContext context, MechanicalBlockCase testCase) {
-        string script = GameTools.ReadScript("LogicBlockSync/CreateLogicBlockCode.cs")
-            .Replace("__OFFSET_X__", testCase.OffsetX.ToString(CultureInfo.InvariantCulture))
-            .Replace("__OFFSET_Z__", testCase.OffsetZ.ToString(CultureInfo.InvariantCulture))
-            .Replace("__BLOCK_INDEX__", testCase.BlockIndex.ToString(CultureInfo.InvariantCulture))
-            .Replace("__INITIAL_DATA__", testCase.InitialData.ToString(CultureInfo.InvariantCulture));
+            .Replace("__OFFSET_X__", offsetX.ToString(CultureInfo.InvariantCulture))
+            .Replace("__OFFSET_Z__", offsetZ.ToString(CultureInfo.InvariantCulture))
+            .Replace("__BLOCK_INDEX__", index.ToString(CultureInfo.InvariantCulture))
+            .Replace("__INITIAL_DATA__", data.ToString(CultureInfo.InvariantCulture));
 
         string raw = (string?)await context.PushCommandAsync("FUNC " + script) ?? string.Empty;
         return ParseLogicBlockState(raw);
@@ -242,7 +223,7 @@ public static class LogicBlockSyncTools {
         StructuredBlockCase testCase) {
         return await WaitForStateOrLastAsync(
             () => GetStructuredBlockStateAsync(context, target),
-            state => StructuredBlockStatesMatch(state, testCase));
+            state => StructuredBlockStatesMatch(state, testCase, target.Contents));
     }
 
     public static async Task<MechanicalBlockState> WaitForPistonMovingAsync(GameContext context, LogicBlockState target) {
@@ -261,7 +242,7 @@ public static class LogicBlockSyncTools {
     public static async Task<MechanicalBlockState> WaitForDispenserStateAsync(GameContext context, LogicBlockState target, int expectedData) {
         return await WaitForStateOrLastAsync(
             () => GetMechanicalBlockStateAsync(context, target),
-            state => state.Contents == DispenserSettingsCase.BlockIndex
+            state => state.Contents == target.Contents
                 && state.Data == expectedData
                 && state.DispenserEntity);
     }
@@ -269,13 +250,13 @@ public static class LogicBlockSyncTools {
     public static async Task<VoltageState> WaitForVoltageStateAsync(GameContext context, VoltageState target) {
         return await WaitForStateOrLastAsync(
             () => GetVoltageStateAsync(context, target),
-            state => state.Contents == CounterBlockIndex);
+            state => state.Contents == target.Contents);
     }
 
     public static async Task<VoltageState> WaitForCounterVoltageAsync(GameContext context, VoltageState target, int expectedCounter) {
         return await WaitForStateOrLastAsync(
             () => GetVoltageStateAsync(context, target),
-            state => state.Contents == CounterBlockIndex
+            state => state.Contents == target.Contents
                 && state.Counter == expectedCounter
                 && state.HasPersistent
                 && VoltageEquals(state.PersistentVoltage, expectedCounter / 15f));
@@ -284,7 +265,7 @@ public static class LogicBlockSyncTools {
     public static async Task<VoltageState> WaitForCounterReadyForPulseAsync(GameContext context, VoltageState target, int expectedCounter) {
         return await WaitForStateOrLastAsync(
             () => GetVoltageStateAsync(context, target),
-            state => state.Contents == CounterBlockIndex
+            state => state.Contents == target.Contents
                 && state.SourceContents == 0
                 && state.Counter == expectedCounter
                 && state.PlusAllowed);
@@ -293,7 +274,7 @@ public static class LogicBlockSyncTools {
     public static async Task<VoltageState> WaitForPersistentVoltageAsync(GameContext context, VoltageState target, int expectedCounter) {
         return await WaitForStateOrLastAsync(
             () => GetVoltageStateAsync(context, target),
-            state => state.Contents == CounterBlockIndex
+            state => state.Contents == target.Contents
                 && state.HasPersistent
                 && VoltageEquals(state.PersistentVoltage, expectedCounter / 15f));
     }
@@ -301,7 +282,7 @@ public static class LogicBlockSyncTools {
     public static async Task<VoltageState> WaitForVoltageRemovedAsync(GameContext context, VoltageState target) {
         return await WaitForStateOrLastAsync(
             () => GetVoltageStateAsync(context, target),
-            state => state.Contents != CounterBlockIndex
+            state => state.Contents != target.Contents
                 && state.SourceContents == 0
                 && !state.HasPersistent);
     }
@@ -406,8 +387,8 @@ public static class LogicBlockSyncTools {
         return new PistonPushBlockState(offset, blockValue, $"{offset}:{blockValue}", value);
     }
 
-    public static bool StructuredBlockStatesMatch(StructuredBlockState state, StructuredBlockCase testCase) {
-        if (state.Contents != testCase.BlockIndex
+    public static bool StructuredBlockStatesMatch(StructuredBlockState state, StructuredBlockCase testCase, int blockIndex) {
+        if (state.Contents != blockIndex
             || state.Data != testCase.InitialData) {
             return false;
         }
@@ -449,11 +430,9 @@ public static class LogicBlockSyncTools {
     private static bool VoltageEquals(float actual, float expected) =>
         Math.Abs(actual - expected) <= 0.001f;
 
-    public const int CounterBlockIndex = 184;
-
     public readonly record struct LogicBlockCase(
         string Kind,
-        int BlockIndex,
+        string ResourceId,
         int InitialData,
         int EditValue,
         int ExpectedData,
@@ -462,7 +441,7 @@ public static class LogicBlockSyncTools {
 
     public readonly record struct StructuredBlockCase(
         string Kind,
-        int BlockIndex,
+        string ResourceId,
         int InitialData,
         string ExpectedMemory,
         string ExpectedTruth,
@@ -483,7 +462,7 @@ public static class LogicBlockSyncTools {
 
     public readonly record struct MechanicalBlockCase(
         string Kind,
-        int BlockIndex,
+        string ResourceId,
         int InitialData,
         float OffsetX,
         float OffsetZ);

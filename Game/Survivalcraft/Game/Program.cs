@@ -80,10 +80,10 @@ namespace Game {
 #endif
             // ReSharper restore UnusedMember.Local
 #if WINDOWS
-            if (args is ["--validate-resources"]) {
+            if (args is ["--validate-resources", ..]) {
                 try {
-                    BuiltInResourceValidation.Validate(Path.Combine(AppContext.BaseDirectory, "Content.zip"));
-                    Console.WriteLine("Built-in Content.zip validation passed.");
+                    BuiltInResourceValidation.Validate(Path.Combine(AppContext.BaseDirectory, "Content.zip"), args.Skip(1));
+                    Console.WriteLine(args.Length == 1 ? "Built-in Content.zip validation passed." : "Block resource validation passed.");
                 }
                 catch (Exception exception) {
                     Console.Error.WriteLine(exception);

@@ -77,12 +77,14 @@ namespace Game {
             return true;
         }
 
-        private bool CanEatHeldFood(Block block, int value) =>
-            value != 0
-            && !block.IsAimable_(value)
-            && block.GetNutritionalValue(value) > 0f
-            && ComponentVitalStats.Food < 0.98f
-            && (!ComponentSickness.IsSick || block.GetSicknessProbability(value) <= 0f);
+        private bool CanEatHeldFood(Block block, int value) {
+            if (value == 0 || block.IsAimable_(value)) {
+                return false;
+            }
+            BlockFood food = BlockFood.Get(block, value);
+            return food.Nutrition > 0f && ComponentVitalStats.Food < 0.98f
+                && (!ComponentSickness.IsSick || food.SicknessProbability <= 0f);
+        }
 
         private void ResetEating() {
             if (m_foodSlot >= 0) {
@@ -114,7 +116,8 @@ namespace Game {
                 return false;
             }
             Block block = BlocksManager.Blocks[Terrain.ExtractContents(value)];
-            if (!CanEatHeldFood(block, value) || block.Eat(ComponentVitalStats, value)) {
+            if (!CanEatHeldFood(block, value)
+                || (block is ICustomBlockConsumption custom && custom.Eat(ComponentVitalStats, value))) {
                 return false;
             }
             bool eaten = PlayerData.IsMainPlayer

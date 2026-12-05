@@ -297,7 +297,7 @@ namespace Game {
                 return;
             }
             Ray3 ray = new(new Vector3(particle.Position.X - Point.X, 1f, particle.Position.Z - Point.Y), -Vector3.UnitY);
-            float? num = block.Raycast(ray, m_subsystemWeather.SubsystemTerrain, m_topmostValue, false, out int _, out BoundingBox _);
+            float? num = BlockCollision.Raycast(block, ray, m_subsystemWeather.SubsystemTerrain, m_topmostValue, false, out _, out _);
             if (num.HasValue) {
                 particle.YLimit -= num.Value;
                 return;

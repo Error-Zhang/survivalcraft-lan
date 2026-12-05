@@ -11,7 +11,7 @@ namespace Game {
         public BoundingBox[][] m_collisionBoxesByData = new BoundingBox[16][];
 
 
-        int GetMaterialTextureSlot(int material) => GetVariantTextureSlot(material == 0 ? "Wood" : "Stone");
+        int GetMaterialTextureSlot(int material) => Textures.GetVariantSlot(material == 0 ? "Wood" : "Stone");
 
         public override void Initialize() {
             Model model = ContentManager.Get<Model>("Models/PressurePlate");
@@ -116,7 +116,7 @@ namespace Game {
             List<BlockDropValue> dropValues,
             out bool showDebris) {
             int material = GetMaterial(Terrain.ExtractData(oldValue));
-            showDebris = AddStateDrops(dropValues, SetMaterial(0, material), BlockIndex);
+            showDebris = Drops.AddStateDrops(Random, dropValues, SetMaterial(0, material), BlockIndex);
         }
 
         public override BoundingBox[] GetCustomCollisionBoxes(SubsystemTerrain terrain, int value) {

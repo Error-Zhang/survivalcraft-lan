@@ -17,7 +17,7 @@ namespace Game {
         ];
 
         public override void Initialize() {
-            int num = GetPartTextureSlot("Body");
+            int num = Textures.GetPartSlot("Body");
             Model model = ContentManager.Get<Model>("Models/Starfish");
             Matrix boneAbsoluteTransform = BlockMesh.GetBoneAbsoluteTransform(model.FindMesh("Starfish").ParentBone);
             Matrix boneAbsoluteTransform2 = BlockMesh.GetBoneAbsoluteTransform(model.FindMesh("Bottom").ParentBone);
@@ -122,6 +122,6 @@ namespace Game {
         public override BlockDebrisParticleSystem CreateDebrisParticleSystem(SubsystemTerrain subsystemTerrain,
             Vector3 position,
             int value,
-            float strength) => new(subsystemTerrain, position, 0.75f * strength, Properties.Appearance.DestructionDebrisScale, new Color(64, 64, 64), DefaultTextureSlot);
+            float strength) => new(subsystemTerrain, position, 0.75f * strength, Properties.Appearance.DestructionDebrisScale, new Color(64, 64, 64), Textures.DefaultSlot);
     }
 }

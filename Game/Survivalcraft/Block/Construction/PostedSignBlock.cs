@@ -2,12 +2,17 @@ using Engine;
 using Engine.Graphics;
 
 namespace Game {
-    public class PostedSignBlock : SignBlock, IElectricElementBlock, IPaintableBlock {
+    public class PostedSignBlock : SignBlock, IElectricElementBlock, IPaintableBlock, IBlockModelProvider {
+        const string SignMesh = "Sign";
+        const string PostMesh = "Post";
+        const string SurfaceMesh = "Surface";
+        public BlockModelReference BlockModel => new(m_modelName, [SignMesh, PostMesh, SurfaceMesh]);
+
         public string m_modelName;
 
         public int m_coloredTextureSlot;
 
-        int ColoredTextureSlot => GetVariantTextureSlot("Painted", m_coloredTextureSlot);
+        int ColoredTextureSlot => Textures.GetVariantSlot("Painted", m_coloredTextureSlot);
 
         public int m_attachedSignBlockIndex;
 
@@ -36,10 +41,10 @@ namespace Game {
         }
 
         public override void Initialize() {
-            Model model = ContentManager.Get<Model>(m_modelName);
-            Matrix boneAbsoluteTransform = BlockMesh.GetBoneAbsoluteTransform(model.FindMesh("Sign").ParentBone);
-            Matrix boneAbsoluteTransform2 = BlockMesh.GetBoneAbsoluteTransform(model.FindMesh("Post").ParentBone);
-            Matrix boneAbsoluteTransform3 = BlockMesh.GetBoneAbsoluteTransform(model.FindMesh("Surface").ParentBone);
+            Model model = BlockModel.Load();
+            Matrix boneAbsoluteTransform = BlockMesh.GetBoneAbsoluteTransform(model.FindMesh(SignMesh).ParentBone);
+            Matrix boneAbsoluteTransform2 = BlockMesh.GetBoneAbsoluteTransform(model.FindMesh(PostMesh).ParentBone);
+            Matrix boneAbsoluteTransform3 = BlockMesh.GetBoneAbsoluteTransform(model.FindMesh(SurfaceMesh).ParentBone);
             for (int i = 0; i < 16; i++) {
                 bool hanging = GetHanging(i);
                 Matrix m = Matrix.CreateRotationY(GetDirection(i) * (float)Math.PI / 4f) * Matrix.CreateTranslation(0.5f, 0f, 0.5f);
@@ -49,7 +54,7 @@ namespace Game {
                 m_directions[i] = m.Forward;
                 BlockMesh blockMesh = new();
                 blockMesh.AppendModelMeshPart(
-                    model.FindMesh("Sign").MeshParts[0],
+                    model.FindMesh(SignMesh).MeshParts[0],
                     boneAbsoluteTransform * m,
                     false,
                     hanging,
@@ -59,7 +64,7 @@ namespace Game {
                 );
                 BlockMesh blockMesh2 = new();
                 blockMesh2.AppendModelMeshPart(
-                    model.FindMesh("Post").MeshParts[0],
+                    model.FindMesh(PostMesh).MeshParts[0],
                     boneAbsoluteTransform2 * m,
                     false,
                     hanging,
@@ -73,7 +78,7 @@ namespace Game {
                 m_coloredBlockMeshes[i] = new BlockMesh();
                 m_coloredBlockMeshes[i].AppendBlockMesh(m_blockMeshes[i]);
                 m_blockMeshes[i]
-                    .BindTextureTile(DefaultTextureSlot);
+                    .BindTextureTile(Textures.DefaultSlot);
                 m_coloredBlockMeshes[i]
                     .BindTextureTile(ColoredTextureSlot);
                 m_collisionBoxes[i] = new BoundingBox[2];
@@ -82,7 +87,7 @@ namespace Game {
                 m_surfaceMeshes[i] = new BlockMesh();
                 m_surfaceMeshes[i]
                     .AppendModelMeshPart(
-                        model.FindMesh("Surface").MeshParts[0],
+                        model.FindMesh(SurfaceMesh).MeshParts[0],
                         boneAbsoluteTransform3 * m,
                         false,
                         hanging,
@@ -100,7 +105,7 @@ namespace Game {
                 }
             }
             m_standaloneBlockMesh.AppendModelMeshPart(
-                model.FindMesh("Sign").MeshParts[0],
+                model.FindMesh(SignMesh).MeshParts[0],
                 boneAbsoluteTransform * Matrix.CreateTranslation(0f, -0.6f, 0f),
                 false,
                 false,
@@ -109,7 +114,7 @@ namespace Game {
                 Color.White
             );
             m_standaloneBlockMesh.AppendModelMeshPart(
-                model.FindMesh("Post").MeshParts[0],
+                model.FindMesh(PostMesh).MeshParts[0],
                 boneAbsoluteTransform2 * Matrix.CreateTranslation(0f, -0.6f, 0f),
                 false,
                 false,
@@ -118,7 +123,7 @@ namespace Game {
                 Color.White
             );
             m_standaloneColoredBlockMesh.AppendBlockMesh(m_standaloneBlockMesh);
-            m_standaloneBlockMesh.BindTextureTile(DefaultTextureSlot);
+            m_standaloneBlockMesh.BindTextureTile(Textures.DefaultSlot);
             m_standaloneColoredBlockMesh.BindTextureTile(ColoredTextureSlot);
             base.Initialize();
         }
@@ -153,7 +158,7 @@ namespace Game {
             out bool showDebris) {
             int? color = GetColor(Terrain.ExtractData(oldValue));
             int data = SetColor(0, color);
-            showDebris = AddStateDrops(dropValues, data, BlockIndex);
+            showDebris = Drops.AddStateDrops(Random, dropValues, data, BlockIndex);
         }
 
         public override BlockDebrisParticleSystem CreateDebrisParticleSystem(SubsystemTerrain subsystemTerrain,
@@ -171,7 +176,7 @@ namespace Game {
                     ColoredTextureSlot
                 );
             }
-            return new BlockDebrisParticleSystem(subsystemTerrain, position, strength, Properties.Appearance.DestructionDebrisScale, Color.White, DefaultTextureSlot);
+            return new BlockDebrisParticleSystem(subsystemTerrain, position, strength, Properties.Appearance.DestructionDebrisScale, Color.White, Textures.DefaultSlot);
         }
 
         public override void GenerateTerrainVertices(BlockGeometryGenerator generator, TerrainGeometry geometry, int value, int x, int y, int z) {

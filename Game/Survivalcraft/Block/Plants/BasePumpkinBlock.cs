@@ -2,7 +2,7 @@ using Engine;
 using Engine.Graphics;
 
 namespace Game {
-    public abstract class BasePumpkinBlock : Block {
+    public abstract class BasePumpkinBlock : Block, IBlockFood {
         public BlockMesh[] m_blockMeshesBySize = new BlockMesh[8];
 
         public BlockMesh[] m_standaloneBlockMeshesBySize = new BlockMesh[8];
@@ -42,7 +42,7 @@ namespace Game {
                             color
                         );
                 }
-                m_blockMeshesBySize[i].BindTextureTile(GetPartTextureSlot("Body", m_isRotten ? 160 : 102), sourceSlot: 102);
+                m_blockMeshesBySize[i].BindTextureTile(Textures.GetPartSlot("Body", m_isRotten ? 160 : 102), sourceSlot: 102);
                 m_standaloneBlockMeshesBySize[i] = new BlockMesh();
                 m_standaloneBlockMeshesBySize[i]
                     .AppendModelMeshPart(
@@ -54,7 +54,7 @@ namespace Game {
                         false,
                         color
                     );
-                m_standaloneBlockMeshesBySize[i].BindTextureTile(GetPartTextureSlot("Body", m_isRotten ? 160 : 102), sourceSlot: 102);
+                m_standaloneBlockMeshesBySize[i].BindTextureTile(Textures.GetPartSlot("Body", m_isRotten ? 160 : 102), sourceSlot: 102);
             }
             for (int j = 0; j < 8; j++) {
                 BoundingBox boundingBox = m_blockMeshesBySize[j].Vertices.Count > 0
@@ -146,11 +146,13 @@ namespace Game {
 
         public override int GetShadowStrength(int value) => GetSize(Terrain.ExtractData(value));
 
-        public override float GetNutritionalValue(int value) {
-            if (GetSize(Terrain.ExtractData(value)) != 7) {
-                return 0f;
-            }
-            return base.GetNutritionalValue(value);
+        public BlockFood GetFood(int value) {
+            int data = Terrain.ExtractData(value);
+            BlockFood food = BlockFood.FromSettings(Properties.Food);
+            return food with {
+                Nutrition = GetSize(data) == 7 ? food.Nutrition : 0f,
+                RotPeriod = GetIsDead(data) ? food.RotPeriod : 0
+            };
         }
 
         public override void GetDropValues(SubsystemTerrain subsystemTerrain,
@@ -163,7 +165,7 @@ namespace Game {
             int size = GetSize(Terrain.ExtractData(oldValue));
             if (size >= 1) {
                 int value = SetDamage(Terrain.MakeBlockValue(BlockIndex, 0, SetSize(SetIsDead(0, true), size)), GetDamage(oldValue));
-                showDebris = AddStateDrops(dropValues, Terrain.ExtractData(value), BlockIndex);
+                showDebris = Drops.AddStateDrops(Random, dropValues, Terrain.ExtractData(value), BlockIndex);
             }
         }
 
@@ -180,7 +182,7 @@ namespace Game {
                 1.5f * strength,
                 Properties.Appearance.DestructionDebrisScale * num,
                 color,
-                DefaultTextureSlot
+                Textures.DefaultSlot
             );
         }
 
@@ -219,7 +221,7 @@ namespace Game {
             return data | 8;
         }
 
-        protected override (int Shift, int Mask) DamageField => (4, 1);
+        protected override BlockDamageLayout DamageLayout => new(4, 1);
 
         public override int GetDamageDestructionValue(int value) {
             if (m_isRotten) {
@@ -229,13 +231,5 @@ namespace Game {
             return SetDamage(Terrain.MakeBlockValue(BuiltInBlocks.RottenPumpkin, 0, data), 0);
         }
 
-        public override int GetRotPeriod(int value) {
-            if (!GetIsDead(Terrain.ExtractData(value))) {
-                return 0;
-            }
-            return Properties.Food.DefaultRotPeriod;
-        }
-
-        public override bool IsSuitableForPlants(int value, int plantValue) => false;
     }
 }

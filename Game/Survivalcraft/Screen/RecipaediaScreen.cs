@@ -36,9 +36,7 @@ namespace Game {
         public virtual void OnBlocksListItemClicked(object item) {
             if (m_blocksList.SelectedItem == item
                 && item is int) {
-                int value = (int)item;
-                Block block = BlocksManager.Blocks[Terrain.ExtractContents(value)];
-                ScreensManager.m_screens["RecipaediaDescription"] = block.GetBlockDescriptionScreen(value);
+                ScreensManager.m_screens["RecipaediaDescription"] = RecipaediaDescriptionScreen.Default;
                 ScreensManager.SwitchScreen("RecipaediaDescription", item, m_blocksList.Items.Cast<int>().ToList());
             }
         }
@@ -112,14 +110,12 @@ namespace Game {
             }
             if (value.HasValue
                 && m_detailsButton.IsClicked) {
-                Block block = BlocksManager.Blocks[Terrain.ExtractContents(value.Value)];
-                ScreensManager.m_screens["RecipaediaDescription"] = block.GetBlockDescriptionScreen(value.Value);
+                ScreensManager.m_screens["RecipaediaDescription"] = RecipaediaDescriptionScreen.Default;
                 ScreensManager.SwitchScreen("RecipaediaDescription", value.Value, m_blocksList.Items.Cast<int>().ToList());
             }
             if (value.HasValue
                 && m_recipesButton.IsClicked) {
-                Block block = BlocksManager.Blocks[Terrain.ExtractContents(value.Value)];
-                ScreensManager.m_screens["RecipaediaRecipes"] = block.GetBlockRecipeScreen(value.Value);
+                ScreensManager.m_screens["RecipaediaRecipes"] = RecipaediaRecipesScreen.Default;
                 ScreensManager.SwitchScreen("RecipaediaRecipes", value.Value);
             }
             if (Input.Back

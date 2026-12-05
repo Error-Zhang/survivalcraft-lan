@@ -6,7 +6,7 @@ namespace Game {
     public class SeagrassBlock : WaterPlantBlock {
         public override int GetFaceTextureSlot(int face, int value) {
             if (face < 0) {
-                return GetNamedFaceTextureSlot("Inventory");
+                return Textures.GetNamedFaceSlot("Inventory");
             }
             return base.GetFaceTextureSlot(face, value);
         }

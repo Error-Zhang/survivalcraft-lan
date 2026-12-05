@@ -45,9 +45,9 @@ namespace Game {
             int wiredFace = GetWiredFace(Terrain.ExtractData(value));
             if (wiredFace == face
                 || CellFace.OppositeFace(wiredFace) == face) {
-                return GetNamedFaceTextureSlot("Wired", m_wiredTextureSlot);
+                return Textures.GetNamedFaceSlot("Wired", m_wiredTextureSlot);
             }
-            return GetNamedFaceTextureSlot("Unwired", m_unwiredTextureSlot);
+            return Textures.GetNamedFaceSlot("Unwired", m_unwiredTextureSlot);
         }
 
         public override BlockPlacementData GetPlacementValue(SubsystemTerrain subsystemTerrain,

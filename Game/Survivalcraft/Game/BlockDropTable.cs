@@ -40,18 +40,46 @@ namespace Game {
         }
     }
 
-    internal sealed class BlockDropTable(BlockDropOutcome[] outcomes) {
-        public static BlockDropTable Empty { get; } = new([new BlockDropOutcome(null, [], 0f, null)]);
+    public sealed class BlockDropTable {
+        readonly BlockDropOutcome[] m_outcomes;
 
-        public bool? DefaultDebris => outcomes.Length == 1 ? outcomes[0].Debris : null;
+        internal BlockDropTable(BlockDropOutcome[] outcomes) => m_outcomes = outcomes;
 
-        public BlockDropOutcome Choose(Random random) {
-            if (outcomes.Length == 1) {
-                return outcomes[0];
+        internal static BlockDropTable Empty { get; } = new([new BlockDropOutcome(null, [], 0f, null)]);
+
+        public bool IsConfigured => this != Empty;
+
+        internal bool Roll(Random random, int toolLevel, float requiredToolLevel, bool defaultDebris, List<BlockDropValue> drops) {
+            bool showDebris = (m_outcomes.Length == 1 ? m_outcomes[0].Debris : null) ?? defaultDebris;
+            if (toolLevel >= requiredToolLevel) {
+                BlockDropOutcome outcome = Choose(random);
+                outcome.AddDrops(random, drops, 0, stackItems: false, includeExperience: true);
+                showDebris = outcome.Debris ?? showDebris;
+            }
+            return showDebris;
+        }
+
+        public bool AddStateDrops(Random random, List<BlockDropValue> drops, int data, int fallbackContents = BuiltInBlocks.Air,
+            bool includeExperience = true) {
+            if (!IsConfigured) {
+                if (fallbackContents != BuiltInBlocks.Air) {
+                    drops.Add(new BlockDropValue { Value = Terrain.MakeBlockValue(fallbackContents, 0, data), Count = 1 });
+                }
+                return true;
+            }
+
+            BlockDropOutcome outcome = Choose(random);
+            outcome.AddDrops(random, drops, data, stackItems: true, includeExperience);
+            return outcome.Debris ?? true;
+        }
+
+        BlockDropOutcome Choose(Random random) {
+            if (m_outcomes.Length == 1) {
+                return m_outcomes[0];
             }
             float roll = random.Float();
             float cumulativeChance = 0f;
-            foreach (BlockDropOutcome outcome in outcomes) {
+            foreach (BlockDropOutcome outcome in m_outcomes) {
                 if (outcome.Chance is not float chance) {
                     return outcome;
                 }
@@ -67,7 +95,7 @@ namespace Game {
             get {
                 double expected = 0d;
                 double remainingChance = 1d;
-                foreach (BlockDropOutcome outcome in outcomes) {
+                foreach (BlockDropOutcome outcome in m_outcomes) {
                     double chance = outcome.Chance is float probability ? probability : remainingChance;
                     expected += chance * (outcome.Experience ?? 0f);
                     remainingChance -= chance;

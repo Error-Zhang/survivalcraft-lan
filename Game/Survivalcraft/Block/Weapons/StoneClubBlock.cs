@@ -7,8 +7,8 @@ namespace Game {
         public BlockMesh m_standaloneBlockMesh = new();
 
         public override void Initialize() {
-            int num = GetPartTextureSlot("Handle");
-            int num2 = GetPartTextureSlot("Head");
+            int num = Textures.GetPartSlot("Handle");
+            int num2 = Textures.GetPartSlot("Head");
             Model model = ContentManager.Get<Model>("Models/StoneClub");
             Matrix boneAbsoluteTransform = BlockMesh.GetBoneAbsoluteTransform(model.FindMesh("Handle").ParentBone);
             Matrix boneAbsoluteTransform2 = BlockMesh.GetBoneAbsoluteTransform(model.FindMesh("Spikes").ParentBone);

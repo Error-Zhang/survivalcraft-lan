@@ -134,7 +134,7 @@ namespace Game {
                     false,
                     Color.White
                 );
-                blockMesh.BindTextureTile(GetPartTextureSlot("Tip", variant: variant));
+                blockMesh.BindTextureTile(Textures.GetPartSlot("Tip", variant: variant));
                 BlockMesh blockMesh2 = new();
                 blockMesh2.AppendModelMeshPart(
                     model.FindMesh(m_shaftNames[enumValue]).MeshParts[0],
@@ -145,7 +145,7 @@ namespace Game {
                     false,
                     Color.White
                 );
-                blockMesh2.BindTextureTile(GetPartTextureSlot("Shaft", variant: variant));
+                blockMesh2.BindTextureTile(Textures.GetPartSlot("Shaft", variant: variant));
                 BlockMesh blockMesh3 = new();
                 blockMesh3.AppendModelMeshPart(
                     model.FindMesh(m_stabilizerNames[enumValue]).MeshParts[0],
@@ -156,7 +156,7 @@ namespace Game {
                     false,
                     Color.White
                 );
-                blockMesh3.BindTextureTile(GetPartTextureSlot("Stabilizer", variant: variant));
+                blockMesh3.BindTextureTile(Textures.GetPartSlot("Stabilizer", variant: variant));
                 BlockMesh blockMesh4 = new();
                 blockMesh4.AppendBlockMesh(blockMesh);
                 blockMesh4.AppendBlockMesh(blockMesh2);

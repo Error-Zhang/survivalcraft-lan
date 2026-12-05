@@ -2,7 +2,12 @@ using Engine;
 using Engine.Graphics;
 
 namespace Game {
-    public class StairsBlock : Block, IPaintableBlock {
+    public class StairsBlock : Block, IPaintableBlock, IBlockModelProvider {
+        const string StairsMesh = "Stairs";
+        const string StairsOuterCornerMesh = "StairsOuterCorner";
+        const string StairsInnerCornerMesh = "StairsInnerCorner";
+        public BlockModelReference BlockModel => new("Models/Stairs", [StairsMesh, StairsOuterCornerMesh, StairsInnerCornerMesh]);
+
         public enum CornerType {
             None = 0,
             OneQuarter = 1,
@@ -21,17 +26,17 @@ namespace Game {
 
         public int m_coloredTextureSlot;
 
-        int ColoredTextureSlot => GetVariantTextureSlot("Painted", m_coloredTextureSlot);
+        int ColoredTextureSlot => Textures.GetVariantSlot("Painted", m_coloredTextureSlot);
 
         protected internal StairsBlock() : this(-1) { }
 
         public StairsBlock(int coloredTextureSlot) => m_coloredTextureSlot = coloredTextureSlot;
 
         public override void Initialize() {
-            Model model = ContentManager.Get<Model>("Models/Stairs");
-            Matrix boneAbsoluteTransform = BlockMesh.GetBoneAbsoluteTransform(model.FindMesh("Stairs").ParentBone);
-            Matrix boneAbsoluteTransform2 = BlockMesh.GetBoneAbsoluteTransform(model.FindMesh("StairsOuterCorner").ParentBone);
-            Matrix boneAbsoluteTransform3 = BlockMesh.GetBoneAbsoluteTransform(model.FindMesh("StairsInnerCorner").ParentBone);
+            Model model = BlockModel.Load();
+            Matrix boneAbsoluteTransform = BlockMesh.GetBoneAbsoluteTransform(model.FindMesh(StairsMesh).ParentBone);
+            Matrix boneAbsoluteTransform2 = BlockMesh.GetBoneAbsoluteTransform(model.FindMesh(StairsOuterCornerMesh).ParentBone);
+            Matrix boneAbsoluteTransform3 = BlockMesh.GetBoneAbsoluteTransform(model.FindMesh(StairsInnerCornerMesh).ParentBone);
             for (int i = 0; i < 24; i++) {
                 int rotation = GetRotation(i);
                 bool isUpsideDown = GetIsUpsideDown(i);
@@ -46,7 +51,7 @@ namespace Game {
                 switch (cornerType) {
                     case CornerType.None:
                         blockMesh.AppendModelMeshPart(
-                            model.FindMesh("Stairs").MeshParts[0],
+                            model.FindMesh(StairsMesh).MeshParts[0],
                             boneAbsoluteTransform * m,
                             false,
                             isUpsideDown,
@@ -56,7 +61,7 @@ namespace Game {
                         ); break;
                     case CornerType.OneQuarter:
                         blockMesh.AppendModelMeshPart(
-                            model.FindMesh("StairsOuterCorner").MeshParts[0],
+                            model.FindMesh(StairsOuterCornerMesh).MeshParts[0],
                             boneAbsoluteTransform2 * m,
                             false,
                             isUpsideDown,
@@ -66,7 +71,7 @@ namespace Game {
                         ); break;
                     case CornerType.ThreeQuarters:
                         blockMesh.AppendModelMeshPart(
-                            model.FindMesh("StairsInnerCorner").MeshParts[0],
+                            model.FindMesh(StairsInnerCornerMesh).MeshParts[0],
                             boneAbsoluteTransform3 * m,
                             false,
                             isUpsideDown,
@@ -103,11 +108,11 @@ namespace Game {
                 m_uncoloredBlockMeshes[i] = new BlockMesh();
                 m_uncoloredBlockMeshes[i].AppendBlockMesh(blockMesh);
                 m_uncoloredBlockMeshes[i]
-                    .BindTextureTile(DefaultTextureSlot);
+                    .BindTextureTile(Textures.DefaultSlot);
                 m_uncoloredBlockMeshes[i].GenerateSidesData();
             }
             m_standaloneUncoloredBlockMesh.AppendModelMeshPart(
-                model.FindMesh("Stairs").MeshParts[0],
+                model.FindMesh(StairsMesh).MeshParts[0],
                 boneAbsoluteTransform * Matrix.CreateTranslation(0f, -0.5f, 0f),
                 false,
                 false,
@@ -115,9 +120,9 @@ namespace Game {
                 false,
                 Color.White
             );
-            m_standaloneUncoloredBlockMesh.BindTextureTile(DefaultTextureSlot);
+            m_standaloneUncoloredBlockMesh.BindTextureTile(Textures.DefaultSlot);
             m_standaloneColoredBlockMesh.AppendModelMeshPart(
-                model.FindMesh("Stairs").MeshParts[0],
+                model.FindMesh(StairsMesh).MeshParts[0],
                 boneAbsoluteTransform * Matrix.CreateTranslation(0f, -0.5f, 0f),
                 false,
                 false,
@@ -399,7 +404,7 @@ namespace Game {
             out bool showDebris) {
             int data = Terrain.ExtractData(oldValue);
             int data2 = SetColor(0, GetColor(data));
-            showDebris = AddStateDrops(dropValues, data2, BlockIndex);
+            showDebris = Drops.AddStateDrops(Random, dropValues, data2, BlockIndex);
         }
 
         public override BlockDebrisParticleSystem CreateDebrisParticleSystem(SubsystemTerrain subsystemTerrain,

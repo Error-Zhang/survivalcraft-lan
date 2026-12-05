@@ -22,71 +22,11 @@ namespace Game {
         public virtual float GetInHandScale(int value) => Properties.Appearance.InHandScale;
         public virtual Vector3 GetInHandOffset(int value) => Properties.Appearance.InHandOffset;
         public virtual Vector3 GetInHandRotation(int value) => Properties.Appearance.InHandRotation;
-        BlockDropTable m_dropTable;
+        public BlockTextureSlots Textures { get; } = new();
 
-        protected bool HasConfiguredDrops => m_dropTable != null;
+        protected internal BlockDropTable Drops { get; internal set; } = BlockDropTable.Empty;
 
-        internal void SetDropTable(BlockDropTable table) => m_dropTable = table;
-
-        internal virtual double GetExpectedDropExperience(int value) => m_dropTable?.ExpectedExperience ?? 0d;
-
-        public int DefaultTextureSlot;
-
-        public int TopTextureSlot = -1;
-
-        public int SideTextureSlot = -1;
-
-        public int BottomTextureSlot = -1;
-
-        Dictionary<(BlockTextureKind Kind, string Role, string Variant), int> m_textureBindings;
-
-        internal void SetTextureBinding(BlockTextureBinding binding) {
-            int slot = BlockTextureAtlas.GetSlot(binding.Id);
-            if (binding.Variant.Length == 0) {
-                switch (binding.Kind, binding.Role) {
-                    case (BlockTextureKind.Texture, _): DefaultTextureSlot = slot; return;
-                    case (BlockTextureKind.Face, "Top"): TopTextureSlot = slot; return;
-                    case (BlockTextureKind.Face, "Side"): SideTextureSlot = slot; return;
-                    case (BlockTextureKind.Face, "Bottom"): BottomTextureSlot = slot; return;
-                }
-            }
-            (m_textureBindings ??= []).Add((binding.Kind, binding.Role, binding.Variant), slot);
-        }
-
-        protected int GetVariantTextureSlot(string variant, int fallback = -1) =>
-            GetTextureBinding(BlockTextureKind.Texture, "", variant, fallback < 0 ? DefaultTextureSlot : fallback);
-
-        protected int GetNamedFaceTextureSlot(string face, int fallback = -1, string variant = "") {
-            int defaultSlot = face switch {
-                "Top" => TopTextureSlot,
-                "Side" => SideTextureSlot,
-                "Bottom" => BottomTextureSlot,
-                _ => -1
-            };
-            return GetTextureBinding(BlockTextureKind.Face, face, variant,
-                defaultSlot >= 0 ? defaultSlot : fallback >= 0 ? fallback : DefaultTextureSlot);
-        }
-
-        protected int GetPartTextureSlot(string part, int fallback = -1, string variant = "") =>
-            GetTextureBinding(BlockTextureKind.Part, part, variant, fallback < 0 ? DefaultTextureSlot : fallback);
-
-        protected bool TryGetPartTextureSlot(string part, out int slot) {
-            slot = -1;
-            return m_textureBindings?.TryGetValue((BlockTextureKind.Part, part, ""), out slot) == true;
-        }
-
-        int GetTextureBinding(BlockTextureKind kind, string role, string variant, int fallback) {
-            if (m_textureBindings == null) {
-                return fallback;
-            }
-            if (m_textureBindings.TryGetValue((kind, role, variant), out int slot)) {
-                return slot;
-            }
-            if (variant.Length > 0 && m_textureBindings.TryGetValue((kind, role, ""), out slot)) {
-                return slot;
-            }
-            return fallback;
-        }
+        internal virtual double GetExpectedDropExperience(int value) => Drops.ExpectedExperience;
 
         public Random Random = new();
 
@@ -95,16 +35,11 @@ namespace Game {
 
         public virtual float GetFirstPersonScale(int value) => Properties.Appearance.FirstPersonScale;
 
-        protected virtual (int Shift, int Mask) DamageField => (4, 0xFFF);
+        protected virtual BlockDamageLayout DamageLayout => BlockDamageLayout.Default;
 
         public virtual void Initialize() => ValidateDurability(Properties.Tool.Durability, ResourceId ?? GetType().Name);
 
-        internal void ValidateDurability(int durability, string location) {
-            int maximum = DamageField.Mask;
-            if (durability < -1 || durability > maximum) {
-                throw new InvalidDataException($"{location}: Tool.Durability {durability} must be between -1 and {maximum}.");
-            }
-        }
+        internal void ValidateDurability(int durability, string location) => DamageLayout.ValidateDurability(durability, location);
 
         public virtual TerrainVertex SetDiggingCrackingTextureTransform(TerrainVertex vertex) {
             byte b = (byte)((vertex.Color.R + vertex.Color.G + vertex.Color.B) / 3);
@@ -152,27 +87,17 @@ namespace Game {
             return Properties.Catalog.DefaultDisplayName;
         }
 
-        /// <summary>
-        ///     设置材质(正方形)单行格子(分割后每个材质)数,对放置后的方块无效
-        /// </summary>
-        /// <param name="value">材质(正方形)单行格子(分割后每个材质)数</param>
+        /// <summary>返回物品贴图每行的槽位数。</summary>
         public virtual int GetTextureSlotCount(int value) => 16;
 
         public virtual bool IsEditable_(int value) => Properties.Interaction.IsEditable;
 
         public virtual bool IsAimable_(int value) => Properties.Combat.IsAimable;
 
-        public virtual bool Eat(ComponentVitalStats vitalStats, int value) => false;
-
         public virtual int GetToolLevel(int value) => Properties.Tool.ToolLevel;
 
         public virtual bool IsCollidable_(int value) => Properties.Physics.IsCollidable;
-        /// <summary>
-        /// 用于判断身体组件与某特定方块是否可发生碰撞
-        /// </summary>
-        /// <param name="componentBody"></param>
-        /// <param name="value"></param>
-        /// <returns></returns>
+
         public virtual bool GetIsCollidable(ComponentBody componentBody, int value) => IsCollidable_(value);
 
         public virtual bool IsTransparent_(int value) => Properties.Appearance.IsTransparent;
@@ -211,8 +136,6 @@ namespace Game {
             return LanguageControl.TryGetBlock($"{GetType().Name}:{data}", property, out text);
         }
 
-        public virtual FoodType GetFoodType(int value) => Properties.Food.FoodType;
-
         public virtual string GetCategory(int value) => Properties.Catalog.Category;
 
         public virtual float GetDigResilience(int value) => Properties.Mining.DigResilience;
@@ -250,27 +173,10 @@ namespace Game {
 
         public virtual int GetShadowStrength(int value) => Properties.Lighting.DefaultShadowStrength;
 
-        public virtual int GetFaceTextureSlot(int face, int value) {
-            int slot = face switch {
-                4 => TopTextureSlot,
-                5 => BottomTextureSlot,
-                >= 0 and < 4 => SideTextureSlot,
-                _ => -1
-            };
-            return slot >= 0 ? slot : DefaultTextureSlot;
-        }
+        public virtual int GetFaceTextureSlot(int face, int value) => Textures.GetFaceSlot(face);
 
         public virtual string GetSoundMaterialName(SubsystemTerrain subsystemTerrain, int value) => Properties.Appearance.DefaultSoundMaterialName;
 
-        /// <summary>
-        ///     生成地形顶点(用于绘制放置的方块)
-        /// </summary>
-        /// <param name="generator"></param>
-        /// <param name="geometry"></param>
-        /// <param name="value"></param>
-        /// <param name="x"></param>
-        /// <param name="y"></param>
-        /// <param name="z"></param>
         public abstract void GenerateTerrainVertices(BlockGeometryGenerator generator, TerrainGeometry geometry, int value, int x, int y, int z);
 
         public virtual void GenerateTerrainVertices(BlockGeometryGenerator generator,
@@ -280,33 +186,17 @@ namespace Game {
             int y,
             int z) { }
 
-        /// <summary>
-        ///     绘制方块_用于绘制方块物品形态
-        /// </summary>
-        /// <param name="primitivesRenderer"></param>
-        /// <param name="value"></param>
-        /// <param name="color"></param>
-        /// <param name="size"></param>
-        /// <param name="matrix"></param>
-        /// <param name="environmentData"></param>
+        /// <summary>绘制手持、背包或世界中的物品外观。</summary>
         public abstract void DrawBlock(PrimitivesRenderer3D primitivesRenderer,
             int value,
             Color color,
             float size,
             ref Matrix matrix,
             DrawBlockEnvironmentData environmentData);
-        /// <summary>
-        ///     独立即场景（掉落物/抛射物）绘制的容量需求自报：本方块一次绘制最多向哪些批次入队多少顶点/索引。
-        ///     SubsystemPickables/SubsystemProjectiles 增删实体时据此记账，绘制前对共享批次一次性预扩容
-        ///     （避免大批量入队在 DynamicArray 精确扩容策略下触发逐块 O(N²) 整段拷贝）。
-        ///     返回 null 表示不参与预扩容（走原生逐块扩容行为）；需求必须与 DrawBlock 实际路径一致，
-        ///     未自报的类保持默认（按六面体计，实际走 mesh 时仅多备容量无正确性问题）。
-        /// </summary>
+
+        /// <summary>报告 DrawBlock 使用的批次及容量。返回 null 时由批次按需扩容。</summary>
         public virtual BlockDrawDemand GetDrawDemand(int value, SubsystemTerrain subsystemTerrain) => BlockDrawDemand.Cube;
 
-        /// <summary>
-        ///     方块放置方向
-        /// </summary>
         public virtual BlockPlacementData GetPlacementValue(SubsystemTerrain subsystemTerrain,
             ComponentMiner componentMiner,
             int value,
@@ -339,48 +229,14 @@ namespace Game {
             int newValue,
             int toolLevel,
             List<BlockDropValue> dropValues,
-            out bool showDebris) {
-            BlockDropTable table = m_dropTable ?? BlockDropTable.Empty;
-            showDebris = table.DefaultDebris ?? Properties.Appearance.DestructionDebrisScale > 0f;
-            if (toolLevel >= GetRequiredToolLevel(oldValue)) {
-                BlockDropOutcome outcome = table.Choose(Random);
-                outcome.AddDrops(Random, dropValues, 0, stackItems: false, includeExperience: true);
-                showDebris = outcome.Debris ?? showDebris;
-            }
-        }
+            out bool showDebris) =>
+            showDebris = Drops.Roll(Random, toolLevel, GetRequiredToolLevel(oldValue), Properties.Appearance.DestructionDebrisScale > 0f, dropValues);
 
-        protected bool AddStateDrops(List<BlockDropValue> drops, int data, int fallbackContents = BuiltInBlocks.Air,
-            Random random = null, bool includeExperience = true) {
-            if (m_dropTable == null) {
-                if (fallbackContents != BuiltInBlocks.Air) {
-                    drops.Add(new BlockDropValue { Value = Terrain.MakeBlockValue(fallbackContents, 0, data), Count = 1 });
-                }
-                return true;
-            }
+        public virtual int GetDamage(int value) => DamageLayout.Read(value);
 
-            random ??= Random;
-            BlockDropOutcome outcome = m_dropTable.Choose(random);
-            outcome.AddDrops(random, drops, data, stackItems: true, includeExperience);
-            return outcome.Debris ?? true;
-        }
-
-        public virtual int GetDamage(int value) {
-            (int shift, int mask) = DamageField;
-            return (Terrain.ExtractData(value) >> shift) & mask;
-        }
-
-        public virtual int SetDamage(int value, int damage) {
-            (int shift, int mask) = DamageField;
-            int data = Terrain.ExtractData(value);
-            data = (data & ~(mask << shift)) | (Math.Clamp(damage, 0, mask) << shift);
-            return Terrain.ReplaceData(value, data);
-        }
+        public virtual int SetDamage(int value, int damage) => DamageLayout.Write(value, damage);
 
         public virtual int GetDamageDestructionValue(int value) => BuiltInBlocks.Air;
-
-        public virtual int GetRotPeriod(int value) => Properties.Food.DefaultRotPeriod;
-
-        public virtual float GetSicknessProbability(int value) => Properties.Food.DefaultSicknessProbability;
 
         public virtual float GetMeleePower(int value) => Properties.Combat.DefaultMeleePower;
 
@@ -390,14 +246,7 @@ namespace Game {
 
         public virtual float GetHeat(int value) => Properties.Fire.DefaultHeat;
 
-        public virtual float GetBlockHealth(int value) {
-            int dur = GetDurability(value);
-            int dag = GetDamage(value);
-            if (dur > 0) {
-                return (dur - dag) / (float)dur;
-            }
-            return -1f;
-        }
+        public virtual float GetBlockHealth(int value) => BlockDurability.GetHealth(GetDurability(value), GetDamage(value));
 
         public virtual int GetDurability(int value) => Properties.Tool.Durability;
 
@@ -420,8 +269,6 @@ namespace Game {
 
         public virtual int GetEmittedLightAmount(int value) => Properties.Lighting.DefaultEmittedLightAmount;
 
-        public virtual float GetNutritionalValue(int value) => Properties.Food.DefaultNutritionalValue;
-
         public virtual bool ShouldAvoid(int value) => false;
 
         public virtual bool ShouldAvoid(int value, ComponentPilot componentPilot) => ShouldAvoid(value);
@@ -430,51 +277,12 @@ namespace Game {
 
         public virtual bool IsHeatBlocker(int value) => IsCollidable_(value);
 
-        public virtual float? Raycast(Ray3 ray,
-            SubsystemTerrain subsystemTerrain,
-            int value,
-            bool useInteractionBoxes,
-            out int nearestBoxIndex,
-            out BoundingBox nearestBox) {
-            float? result = null;
-            nearestBoxIndex = 0;
-            nearestBox = default;
-            BoundingBox[] array = useInteractionBoxes
-                ? GetCustomInteractionBoxes(subsystemTerrain, value)
-                : GetCustomCollisionBoxes(subsystemTerrain, value);
-            for (int i = 0; i < array.Length; i++) {
-                float? num = ray.Intersection(array[i]);
-                if (num.HasValue
-                    && (!result.HasValue || num.Value < result.Value)) {
-                    nearestBoxIndex = i;
-                    result = num;
-                }
-            }
-            nearestBox = array[nearestBoxIndex];
-            return result;
-        }
-
         public virtual bool GetIsCollapsable(int value) => Properties.Physics.IsCollapsable;
 
         public virtual bool IsCollapseSupportBlock(SubsystemTerrain subsystemTerrain, int value) =>
             !IsFaceNonAttachable(subsystemTerrain, 4, value, 0);
 
         public virtual bool IsCollapseDestructibleBlock(int value) => true;
-
-        public virtual bool IsMovableByPiston(int value, int pistonFace, int y, out bool isEnd) {
-            isEnd = false;
-            if (IsNonDuplicable_(value)) {
-                return false;
-            }
-            if (IsCollidable_(value)) {
-                return true;
-            }
-            return false;
-        }
-
-        public virtual bool IsBlockingPiston(int value) => IsCollidable_(value);
-
-        public virtual bool IsSuitableForPlants(int value, int plantValue) => false;
 
         public virtual bool IsNonAttachable(int value) {
             if (Properties.Interaction.DefaultIsNonAttachable.HasValue) {
@@ -495,68 +303,11 @@ namespace Game {
 
         public virtual bool CanBlockBeBuiltIntoFurniture(int value) => Properties.Interaction.CanBeBuiltIntoFurniture;
 
-        public virtual int GetPriorityUse(int value, ComponentMiner componentMiner) =>
-            componentMiner?.m_subsystemBlockBehaviors?.HasUseAction(Terrain.ExtractContents(value)) == true
-                ? Properties.Interaction.PriorityUse
-                : 0;
-
-        public virtual int GetPriorityInteract(int value, ComponentMiner componentMiner) {
-            if (componentMiner.m_subsystemTerrain != null
-                && IsInteractive(componentMiner.m_subsystemTerrain, value)) {
-                return Properties.Interaction.PriorityInteract;
-            }
-            return 0;
-        }
-
-        public virtual int GetPriorityPlace(int value, ComponentMiner componentMiner) {
-            if (!IsPlaceable_(value)) {
-                return 0;
-            }
-            return Properties.Interaction.PriorityPlace;
-        }
-
         public virtual bool CanBeFiredByDispenser(int value) => true;
 
-        public virtual RecipaediaDescriptionScreen GetBlockDescriptionScreen(int value) => RecipaediaDescriptionScreen.Default;
 
-        public virtual RecipaediaRecipesScreen GetBlockRecipeScreen(int value) => RecipaediaRecipesScreen.Default;
-
-        /// <summary>
-        /// 获取默认纹理<br />
-        /// 如果返回 null，将使用 SubsystemAnimatedTextures.AnimatedBlocksTexture
-        /// </summary>
-        /// <param name="value"></param>
-        /// <returns></returns>
+        /// <summary>返回 null 时使用世界的动态方块图集。</summary>
         public virtual Texture2D GetDefaultTexture(int value) => null;
 
-        /// <summary>
-        /// 获取此方块在家具中的渲染类型
-        /// </summary>
-        /// <param name="value"></param>
-        /// <returns></returns>
-        public virtual GeometrySubsetType GetFurnitureSubsetType(int value) => GeometrySubsetType.Opaque;
-
-        /// <summary>
-        /// 获取此方块在家具中的颜色
-        /// </summary>
-        /// <param name="value"></param>
-        /// <param name="subsystemPalette"></param>
-        /// <returns></returns>
-        public virtual Color GetFurnitureColor(int value, SubsystemPalette subsystemPalette) {
-            if (this is IPaintableBlock paintableBlock
-                && subsystemPalette != null) {
-                int? paintColor = paintableBlock.GetPaintColor(value);
-                if (paintColor.HasValue) {
-                    return subsystemPalette.GetColor(paintColor.Value);
-                }
-            }
-            return Color.White;
-        }
-
-        /// <summary>
-        /// 家具中此方块是否为发光体素（如火把、灯）。<br />
-        /// 返回 true 时强制使用发光纹理槽 31。
-        /// </summary>
-        public virtual bool IsFurnitureEmissive(int value) => false;
     }
 }

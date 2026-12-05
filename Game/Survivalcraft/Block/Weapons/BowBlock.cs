@@ -99,7 +99,7 @@ namespace Game {
             }
         }
 
-        protected override (int Shift, int Mask) DamageField => (8, 0xFF);
+        protected override BlockDamageLayout DamageLayout => new(8, 0xFF);
 
         public override bool IsSwapAnimationNeeded(int oldValue, int newValue) {
             int num = Terrain.ExtractContents(oldValue);

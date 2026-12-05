@@ -115,7 +115,7 @@ namespace Game {
                         && !(block is LeavesBlock)) {
                         float num7 = 0.5f;
                         Ray3 ray = new(particle.Position - new Vector3(num2, num3, num4) + new Vector3(0f, num7, 0f), -Vector3.UnitY);
-                        float? num8 = block.Raycast(ray, m_subsystemTerrain, cellValue, false, out int _, out BoundingBox _);
+                        float? num8 = BlockCollision.Raycast(block, ray, m_subsystemTerrain, cellValue, false, out _, out _);
                         if (num8.HasValue
                             && num8 < num7 - 0f) {
                             particle.BillboardingMode = ParticleBillboardingMode.Horizontal;

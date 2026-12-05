@@ -2,16 +2,12 @@ using System.Globalization;
 using YamlDotNet.RepresentationModel;
 
 namespace Game {
-    internal sealed class YamlBlockDrops {
-        readonly Dictionary<string, Block> m_blocks = new(StringComparer.Ordinal);
+    internal sealed class YamlBlockDrops(Func<string, int> indexOf) {
         readonly List<(Block Block, string Location, YamlNode Definition)> m_pending = [];
 
-        public void Add(string id, Block block, YamlNode definition, string source) {
-            if (!m_blocks.TryAdd(id, block)) {
-                throw new InvalidDataException($"{source}: duplicate block ID '{id}'.");
-            }
+        public void Add(Block block, YamlNode definition, string location) {
             if (definition != null) {
-                m_pending.Add((block, $"{source} ({id})", definition));
+                m_pending.Add((block, location, definition));
             }
         }
 
@@ -26,7 +22,7 @@ namespace Game {
                 }
             }
             foreach ((Block block, BlockDropTable table) in resolved) {
-                block.SetDropTable(table);
+                block.Drops = table;
             }
         }
 
@@ -106,10 +102,11 @@ namespace Game {
             if (id == "self") {
                 return new BlockDropItem(block.BlockIndex, data, count);
             }
-            if (id == null || !m_blocks.TryGetValue(id, out Block target)) {
+            int index = id == null ? -1 : indexOf(id);
+            if (index < 0) {
                 throw new InvalidDataException($"Unknown drop block ID '{id}'.");
             }
-            return new BlockDropItem(target.BlockIndex, data, count);
+            return new BlockDropItem(index, data, count);
         }
 
         static BlockDropQuantity ReadItemCount(YamlNode node) {

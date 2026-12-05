@@ -25,9 +25,9 @@ namespace Game {
             }
         }
 
-        public static Block[] m_blocks = new Block[1024];
+        public static Block[] m_blocks = new Block[Terrain.ContentsMask + 1];
 
-        public static FluidBlock[] m_fluidBlocks = new FluidBlock[1024];
+        public static FluidBlock[] m_fluidBlocks = new FluidBlock[Terrain.ContentsMask + 1];
 
         public static List<string> m_categories = [];
 
@@ -39,82 +39,22 @@ namespace Game {
 
         public static Block[] Blocks => m_blocks;
 
-        public static List<BlockAllocateData> BlocksAllocateData = new();
         public static FluidBlock[] FluidBlocks => m_fluidBlocks;
 
-        //将ModBlock和BlockIndex联系起来的表格。
         public static Dictionary<string, int> BlockNameToIndex = new();
         public static Dictionary<Type, int> BlockTypeToIndex = new();
         private static Dictionary<string, int> m_blockIndicesById = new(StringComparer.Ordinal);
         private static string[] m_blockIdsByIndex = new string[Terrain.ContentsMask + 1];
+        internal static IReadOnlyList<YamlCraftingRecipes.ResolvedRecipe> BlockRecipes { get; private set; } = [];
 
         public static ReadOnlyList<string> Categories => new(m_categories);
 
         [Obsolete("Use BlockTypeToOriginalIndex.")]
-        public static int[] m_originalBlockIndex = new int[1024];
+        public static int[] m_originalBlockIndex = new int[Terrain.ContentsMask + 1];
 
         public static Dictionary<Type, int> BlockTypeToOriginalIndex = new();
 
         public static bool DrawImageExtrusionEnabled = true;
-
-        public class BlockAllocateDataComparer : IComparer<BlockAllocateData> {
-            public static BlockAllocateDataComparer Instance = new();
-
-            public int Compare(BlockAllocateData u1, BlockAllocateData u2) {
-                ArgumentNullException.ThrowIfNull(u1);
-                ArgumentNullException.ThrowIfNull(u2);
-                //首先比对是否已分配，未分配的排前面
-                int blockAllocate = (u1.Allocated ? 1 : 0) - (u2.Allocated ? 1 : 0);
-                if (blockAllocate != 0) {
-                    return blockAllocate;
-                }
-                int comparison = StringComparer.Ordinal.Compare(u1.PackageName, u2.PackageName);
-                if (comparison != 0) {
-                    return comparison;
-                }
-                comparison = u1.Block.BlockIndex.CompareTo(u2.Block.BlockIndex);
-                return comparison != 0 ? comparison
-                    : StringComparer.Ordinal.Compare(u1.ResourceId ?? u1.Block.GetType().Name, u2.ResourceId ?? u2.Block.GetType().Name);
-            }
-        }
-
-        public static void AllocateBlock(BlockAllocateData allocateData, int Index) {
-            Block block = allocateData.Block;
-            m_blocks[Index] = block;
-            block.RegisteredResourceId = allocateData.ResourceId;
-            m_fluidBlocks[Index] = block as FluidBlock;
-            allocateData.Allocated = true;
-            allocateData.Index = Index;
-            if (allocateData.ModEntity is SurvivalCraftModEntity) {
-                block.BlockIndex = Index;
-                if (ResourceBindings.Blocks.ContainsKey(allocateData.ResourceId)) {
-                    BlockNameToIndex.TryAdd(block.GetType().Name, Index);
-                    BlockTypeToIndex.TryAdd(block.GetType(), Index);
-                }
-                return;
-            }
-            BlockNameToIndex[block.GetType().Name] = Index;
-            BlockTypeToIndex[block.GetType()] = Index;
-            if (!BlockTypeToOriginalIndex.ContainsKey(block.GetType())) {
-                BlockTypeToOriginalIndex.Add(block.GetType(), allocateData.Block.BlockIndex);
-            }
-
-            block.BlockIndex = Index;
-            // 修改模组方块的静态 Index 字段值
-#pragma warning disable IL2072
-            FieldInfo fieldInfo = block.GetType().GetRuntimeFields().FirstOrDefault(p => p.Name == "Index" && p.IsPublic && p.IsStatic);
-#pragma warning restore IL2072
-            if (fieldInfo != null
-                && fieldInfo.FieldType == typeof(int)
-                && !fieldInfo.IsLiteral) {
-                try {
-                    fieldInfo.SetValue(null, block.BlockIndex); // 对于静态字段，第一个参数为null
-                }
-                catch (Exception ex) {
-                    Log.Error($"Failed to edit Index of <{block.GetType().AssemblyQualifiedName}>! {ex}");
-                }
-            }
-        }
 
         public static void Initialize() {
             GameManager.ProjectDisposed += delegate { m_imageExtrusionsCache.Clear(); };
@@ -128,13 +68,6 @@ namespace Game {
 
         public static void InitializeCategories() => m_categories.Clear();
 
-        /// <summary>
-        ///     通过方块名称来获取方块的Index
-        /// </summary>
-        /// <param name="BlockName">方块名称</param>
-        /// <param name="throwIfNotFound">在方块未查找到时是否抛出异常</param>
-        /// <returns></returns>
-        /// <exception cref="KeyNotFoundException"></exception>
         public static int GetBlockIndex(string BlockName, bool throwIfNotFound = false) {
             bool valueGotten = BlockNameToIndex.TryGetValue(BlockName, out int index);
             if (valueGotten) {
@@ -156,42 +89,18 @@ namespace Game {
             return -1;
         }
 
-        internal static ValuesDictionary SaveCurrentBlockIds() {
-            ValuesDictionary ids = new();
-            for (int index = 0; index < m_blockIdsByIndex.Length; index++) {
-                if (m_blockIdsByIndex[index] is string id) {
-                    ids.SetValue(index.ToString(System.Globalization.CultureInfo.InvariantCulture), id);
-                }
-            }
-            return ids;
-        }
+        internal static ValuesDictionary SaveCurrentBlockIds() => SubsystemBlocksManager.WriteBlockIds(m_blockIdsByIndex);
 
         public static string GetBlockId(int index) =>
             (uint)index < m_blockIdsByIndex.Length ? m_blockIdsByIndex[index] : null;
 
-        /// <summary>
-        ///     获取方块的Index
-        /// </summary>
-        /// <typeparam name="T">方块类型</typeparam>
-        /// <param name="throwIfNotFound">在方块没有查找到时是否抛出异常</param>
-        /// <param name="mustBeInSameType">方块是否要求必须要和目标类型完全一致</param>
-        /// <returns></returns>
-        /// <exception cref="KeyNotFoundException"></exception>
         public static int GetBlockIndex<T>(bool throwIfNotFound = false, bool mustBeInSameType = false) where T : Block =>
             GetBlockIndex(typeof(T), throwIfNotFound, mustBeInSameType);
 
-        /// <summary>
-        ///     获取方块的Index
-        /// </summary>
-        /// <param name="blockType">方块类型</param>
-        /// <param name="throwIfNotFound">在方块没有查找到时是否抛出异常</param>
-        /// <param name="mustBeInSameType">方块是否要求必须要和目标类型完全一致</param>
-        /// <returns></returns>
-        /// <exception cref="KeyNotFoundException"></exception>
         public static int GetBlockIndex(Type blockType, bool throwIfNotFound = false, bool mustBeInSameType = false) {
             int blockIndexByType = BlockTypeToIndex.GetValueOrDefault(blockType, -1);
             if (blockIndexByType >= 0
-                && blockIndexByType < 1024) {
+                && blockIndexByType < m_blocks.Length) {
                 return blockIndexByType;
             }
             if (mustBeInSameType) {
@@ -203,16 +112,10 @@ namespace Game {
             return GetBlockIndex(blockType.Name, throwIfNotFound);
         }
 
-        /// <summary>
-        ///     获取一个方块的通用Block类，具有较好的模组兼容稳定性
-        /// </summary>
-        /// <typeparam name="T"></typeparam>
-        /// <param name="throwIfNotFound"></param>
-        /// <returns></returns>
         public static Block GetBlockGeneral<T>(bool throwIfNotFound = false) where T : Block {
             int blockIndex = GetBlockIndex<T>(throwIfNotFound);
             if (blockIndex >= 0
-                && blockIndex < 1024) {
+                && blockIndex < m_blocks.Length) {
                 return Blocks[blockIndex];
             }
             return null;
@@ -221,20 +124,12 @@ namespace Game {
         public static Block GetBlock(string BlockName, bool throwIfNotFound = false) {
             int blockIndex = GetBlockIndex(BlockName, throwIfNotFound);
             if (blockIndex >= 0
-                && blockIndex < 1024) {
+                && blockIndex < m_blocks.Length) {
                 return m_blocks[blockIndex];
             }
             return null;
         }
 
-        /// <summary>
-        /// </summary>
-        /// <typeparam name="T"></typeparam>
-        /// <param name="throwIfNotFound">在方块没有查找到时是否抛出异常</param>
-        /// <param name="mustBeInSameType">方块是否要求必须要和目标类型完全一致</param>
-        /// <returns></returns>
-        /// <exception cref="KeyNotFoundException">没有找到对应的方块</exception>
-        /// <exception cref="InvalidCastException">有名称相同的方块，但类型不相容</exception>
         public static T GetBlock<T>(bool throwIfNotFound = false, bool mustBeInSameType = false) where T : Block {
             int blockIndex = GetBlockIndex<T>(throwIfNotFound, mustBeInSameType);
             if (blockIndex < 0) {
@@ -249,12 +144,6 @@ namespace Game {
             return blockT; //方块列表中有名为"T"的方块，但无法转化为T也返回null
         }
 
-        /// <param name="blockType">方块类型</param>
-        /// <param name="throwIfNotFound">在方块没有查找到时是否抛出异常</param>
-        /// <param name="mustBeInSameType">方块是否要求必须要和目标类型完全一致</param>
-        /// <returns></returns>
-        /// <exception cref="KeyNotFoundException">没有找到对应的方块</exception>
-        /// <exception cref="InvalidCastException">有名称相同的方块，但类型不相容</exception>
         public static Block GetBlock(Type blockType, bool throwIfNotFound = false, bool mustBeInSameType = false) {
             int blockIndex = GetBlockIndex(blockType, throwIfNotFound, mustBeInSameType);
             if (blockIndex < 0) {
@@ -269,188 +158,182 @@ namespace Game {
             return block;
         }
 
-        public static void InitializeBlocks(SubsystemBlocksManager subsystemBlocksManager) {
+        public static void InitializeBlocks(SubsystemBlocksManager world) => InitializeBlocks(world, null);
+
+        internal static void InitializeBlocks(SubsystemBlocksManager world, Action<IReadOnlyList<BlockRegistration>> validate) {
+            BlockRegistration[] registrations = DiscoverBlocks(world).ToArray();
+            Dictionary<string, BlockRegistration> byId = IndexResourceIds(registrations);
+            world?.CallAllocate();
+            BlockRegistration[] byIndex = BlockIndexAllocator.Assign(registrations, byId, world?.SavedBlockIds, GameManager.IsNetworkProject);
+            Dictionary<string, int> indices = byId.ToDictionary(pair => pair.Key, pair => pair.Value.Block.BlockIndex, StringComparer.Ordinal);
+            int IndexOf(string id) => indices.GetValueOrDefault(id, -1);
+
+            foreach (BlockRegistration registration in registrations) {
+                registration.ResolveReferences?.Invoke(IndexOf);
+            }
+            var (categories, recipes) = BlockDefinitionLoader.Prepare(registrations, IndexOf);
+            validate?.Invoke(registrations);
+
+            // 配置与引用全部通过校验后，再替换运行时表。
+            PublishBlocks(byIndex, indices, categories, recipes);
+            world?.CaptureBlockIds(m_blockIdsByIndex);
+        }
+
+        private static IEnumerable<BlockRegistration> DiscoverBlocks(SubsystemBlocksManager world) {
             SurvivalCraftModEntity builtIn = ModsManager.SurvivalCraftModEntity;
-            List<BlockAllocateData> definitions = [];
-            foreach (ModEntity entity in ModsManager.ModList) {
-                if (ReferenceEquals(entity, builtIn)) {
-                    foreach (YamlBlockDefinition definition in builtIn.PrepareBlockDefinitions()) {
-                        Block block = definition.CreateBlock(out Action resolveReferences);
-                        block.BlockIndex = definition.Id == BuiltInBlocks.AirId ? BuiltInBlocks.Air : -1;
-                        if (block.ShouldBeAddedToProject(subsystemBlocksManager)) {
-                            definitions.Add(new BlockAllocateData {
-                                Block = block,
-                                ResourceId = definition.Id,
-                                PackageName = entity.modInfo?.PackageName,
-                                StaticBlockIndex = block.BlockIndex == BuiltInBlocks.Air,
-                                ModEntity = entity,
-                                ResolveReferences = resolveReferences
-                            });
-                        }
+            foreach (ModEntity mod in ModsManager.ModList) {
+                if (ReferenceEquals(mod, builtIn)) {
+                    foreach (BlockRegistration registration in ReadYamlBlocks(mod, builtIn.PrepareBlockDefinitions(),
+                        ResourceBindings.BlockTypes, world, isBuiltIn: true)) {
+                        yield return registration;
                     }
                     continue;
                 }
-                for (int i = 0; i < entity.BlockTypes.Count; i++) {
-                    Type type = entity.BlockTypes[i];
+
+                ModBlockDefinitions definitions = mod.BlockDefinitions ??= ModBlockDefinitions.Read(mod);
+                foreach (BlockRegistration registration in ReadYamlBlocks(mod, definitions.Definitions, definitions.Bindings, world, isBuiltIn: false)) {
+                    yield return registration;
+                }
+                foreach (Type type in mod.BlockTypes) {
+                    if (!definitions.BoundTypes.Contains(type) && ReadCodeBlock(type, mod, world) is BlockRegistration registration) {
+                        yield return registration;
+                    }
+                }
+            }
+        }
+
+        private static IEnumerable<BlockRegistration> ReadYamlBlocks(ModEntity mod, IReadOnlyList<YamlBlockDefinition> definitions,
+            IReadOnlyDictionary<string, Type> bindings, SubsystemBlocksManager world, bool isBuiltIn) {
+            foreach (YamlBlockDefinition definition in definitions) {
+                Block block = definition.CreateBlock(bindings, out Action<Func<string, int>> resolveReferences);
+                block.RegisteredResourceId = definition.Id;
+                block.BlockIndex = definition.Id == BuiltInBlocks.AirId ? BuiltInBlocks.Air : -1;
+                if (!block.ShouldBeAddedToProject(world)) {
+                    continue;
+                }
+
+                int originalIndex = block.BlockIndex;
+                block.BlockIndex = -1;
+                yield return new BlockRegistration(block, definition.Id, mod.modInfo?.PackageName, originalIndex) {
+                    Definition = definition,
+                    ResolveReferences = resolveReferences,
+                    IsBuiltIn = isBuiltIn,
+                    HasTypeBinding = bindings.ContainsKey(definition.Id)
+                };
+            }
+        }
+
+        private static BlockRegistration ReadCodeBlock(Type type, ModEntity mod, SubsystemBlocksManager world) {
 #pragma warning disable IL2072
-                    Block block = (Block)Activator.CreateInstance(type);
-                    if (block == null) {
-                        continue;
-                    }
-                    FieldInfo fieldInfo = type.GetRuntimeFields().FirstOrDefault(p => p.Name == "Index" && p.IsPublic && p.IsStatic);
+            Block block = (Block)Activator.CreateInstance(type);
+            FieldInfo indexField = type.GetRuntimeFields().FirstOrDefault(field =>
+                field.Name == "Index" && field.IsPublic && field.IsStatic);
 #pragma warning restore IL2072
-                    if (fieldInfo != null
-                        && fieldInfo.FieldType == typeof(int)) {
-                        int staticIndex = (int)fieldInfo.GetValue(null)!;
-                        block.BlockIndex = BlockTypeToOriginalIndex.GetValueOrDefault(type, staticIndex);
-                    }
-                    else {
-                        block.BlockIndex = -1;
-                    }
-                    if (block.ShouldBeAddedToProject(subsystemBlocksManager)) {
-                        string packageName = entity.modInfo?.PackageName;
-                        if (string.IsNullOrEmpty(packageName)) {
-                            packageName = type.Assembly.GetName().Name;
-                        }
-                        string resourceId = block.ResourceId;
-                        if (string.IsNullOrEmpty(resourceId) || resourceId.Any(char.IsWhiteSpace)) {
-                            throw new InvalidDataException($"Block '{type.FullName}' must declare a resource ID.");
-                        }
-                        definitions.Add(
-                            new BlockAllocateData {
-                                Block = block,
-                                ResourceId = resourceId,
-                                PackageName = packageName,
-                                Index = 0,
-                                Allocated = false,
-                                StaticBlockIndex = !block.IsIndexDynamic,
-                                ModEntity = entity
-                            }
-                        );
+            if (block == null) {
+                return null;
+            }
+            if (indexField?.FieldType != typeof(int)) {
+                indexField = null;
+            }
+            block.BlockIndex = indexField == null ? -1 : BlockTypeToOriginalIndex.GetValueOrDefault(type, (int)indexField.GetValue(null)!);
+            if (!block.ShouldBeAddedToProject(world)) {
+                return null;
+            }
+
+            string resourceId = block.ResourceId;
+            if (string.IsNullOrEmpty(resourceId) || resourceId.Any(char.IsWhiteSpace)) {
+                throw new InvalidDataException($"Block '{type.FullName}' must declare a resource ID.");
+            }
+            string packageName = mod.modInfo?.PackageName;
+            if (string.IsNullOrEmpty(packageName)) {
+                packageName = type.Assembly.GetName().Name;
+            }
+            int originalIndex = block.BlockIndex;
+            bool requestsFixedIndex = !block.IsIndexDynamic;
+            block.RegisteredResourceId = resourceId;
+            block.BlockIndex = -1;
+            return new BlockRegistration(block, resourceId, packageName, originalIndex) {
+                RequestsFixedIndex = requestsFixedIndex,
+                LegacyIndexField = indexField
+            };
+        }
+
+        private static Dictionary<string, BlockRegistration> IndexResourceIds(IReadOnlyList<BlockRegistration> registrations) {
+            Dictionary<string, BlockRegistration> byId = new(StringComparer.Ordinal);
+            foreach (BlockRegistration registration in registrations) {
+                if (!byId.TryAdd(registration.ResourceId, registration)) {
+                    BlockRegistration previous = byId[registration.ResourceId];
+                    throw new InvalidDataException(
+                        $"Duplicate block resource ID '{registration.ResourceId}' in '{previous.PackageName}' and '{registration.PackageName}'.");
+                }
+            }
+            foreach (BlockRegistration registration in registrations) {
+                if (registration.Definition is not { } definition) {
+                    continue;
+                }
+                foreach (string formerId in definition.GetFormerIds()) {
+                    if (!byId.TryAdd(formerId, registration)) {
+                        throw new InvalidDataException($"{definition.Location}: FormerIds entry '{formerId}' is already registered.");
                     }
                 }
             }
-            Dictionary<string, BlockAllocateData> identities = new(StringComparer.Ordinal);
-            foreach (BlockAllocateData entry in definitions) {
-                if (!identities.TryAdd(entry.ResourceId, entry)) {
-                    throw new InvalidDataException($"Duplicate block resource ID '{entry.ResourceId}' in '{identities[entry.ResourceId].PackageName}' and '{entry.PackageName}'.");
-                }
-            }
-            subsystemBlocksManager?.CallAllocate();
-            BlockAllocateData[] assignments = PlanBlockAllocation(definitions, identities, subsystemBlocksManager);
-            Array.Clear(m_blocks);
-            Array.Clear(m_fluidBlocks);
+            return byId;
+        }
+
+        private static void PublishBlocks(BlockRegistration[] byIndex, Dictionary<string, int> indices, string[] categories,
+            YamlCraftingRecipes.ResolvedRecipe[] recipes) {
             BlockNameToIndex.Clear();
             BlockTypeToIndex.Clear();
-            BlocksAllocateData.Clear();
-            BlocksAllocateData.AddRange(definitions);
-            for (int index = 0; index < assignments.Length; index++) {
-                if (assignments[index] is BlockAllocateData entry) {
-                    AllocateBlock(entry, index);
+            string[] resourceIds = new string[byIndex.Length];
+            Block air = byIndex[BuiltInBlocks.Air]?.Block;
+            for (int index = 0; index < byIndex.Length; index++) {
+                BlockRegistration registration = byIndex[index];
+                m_blocks[index] = registration?.Block ?? air;
+                m_fluidBlocks[index] = registration?.Block as FluidBlock;
+                if (registration != null) {
+                    resourceIds[index] = registration.ResourceId;
+                    PublishTypeBinding(registration);
                 }
-            }
-            PublishBlockIds();
-            if (builtIn != null && ModsManager.ModList.Contains(builtIn)) {
-                BuiltInBlocks.Bind(m_blockIndicesById);
-            }
-            foreach (BlockAllocateData entry in definitions) {
-                entry.ResolveReferences?.Invoke();
-            }
-            subsystemBlocksManager?.CaptureBlockIds(assignments);
-            for (int index = 0; index < m_blocks.Length; index++) {
-                m_blocks[index] ??= m_blocks[0];
-            }
-        }
-
-        private static BlockAllocateData[] PlanBlockAllocation(List<BlockAllocateData> definitions,
-            Dictionary<string, BlockAllocateData> identities, SubsystemBlocksManager world) {
-            BlockAllocateData[] assignments = new BlockAllocateData[Terrain.ContentsMask + 1];
-            if (world?.SavedBlockIds is { } saved) {
-                foreach ((int index, string resourceId) in saved) {
-                    if (!identities.TryGetValue(resourceId, out BlockAllocateData entry)) {
-                        throw new InvalidDataException($"World block index {index} requires missing resource ID '{resourceId}'.");
-                    }
-                    Reserve(entry, index);
-                }
-                if (GameManager.IsNetworkProject) {
-                    string[] extras = definitions.Where(entry => !entry.Allocated).Select(entry => entry.ResourceId)
-                        .Order(StringComparer.Ordinal).ToArray();
-                    if (extras.Length > 0) {
-                        throw new InvalidDataException($"Client has block IDs outside the host's world table: {string.Join(", ", extras)}.");
-                    }
-                    return assignments;
-                }
-            }
-
-            if (identities.TryGetValue(BuiltInBlocks.AirId, out BlockAllocateData air) && !air.Allocated) {
-                Reserve(air, BuiltInBlocks.Air);
-            }
-
-            foreach (BlockAllocateData entry in definitions) {
-                int index = entry.Block.BlockIndex;
-                if (entry.Allocated || index < 0 || !entry.StaticBlockIndex) {
-                    continue;
-                }
-                if (index >= assignments.Length) {
-                    throw new InvalidDataException($"Block '{entry.ResourceId}' declares index {index} outside the terrain format.");
-                }
-                if (assignments[index] != null) {
-                    Log.Warning($"Block index {index} is occupied by '{assignments[index].ResourceId}'. '{entry.ResourceId}' will get a dynamic index.");
-                    continue;
-                }
-                Reserve(entry, index);
-            }
-
-            definitions.Sort(BlockAllocateDataComparer.Instance);
-            int freeIndex = BuiltInBlocks.Air + 1;
-            foreach (BlockAllocateData entry in definitions) {
-                if (entry.Allocated) {
-                    continue;
-                }
-                while (freeIndex < assignments.Length && assignments[freeIndex] != null) {
-                    freeIndex++;
-                }
-                if (freeIndex == assignments.Length) {
-                    throw new InvalidDataException($"No block index is available for '{entry.ResourceId}'.");
-                }
-                Reserve(entry, freeIndex);
-            }
-            return assignments;
-
-            void Reserve(BlockAllocateData entry, int index) {
-                if ((uint)index >= assignments.Length || (index == BuiltInBlocks.Air) != (entry.ResourceId == BuiltInBlocks.AirId)
-                    || (index == BuiltInBlocks.Air && entry.Block is not AirBlock)) {
-                    throw new InvalidDataException($"Invalid index {index} for block '{entry.ResourceId}'.");
-                }
-                if (entry.Allocated) {
-                    throw new InvalidDataException($"Block '{entry.ResourceId}' has more than one saved index.");
-                }
-                if (assignments[index] != null) {
-                    throw new InvalidDataException($"Block index {index} is shared by '{assignments[index].ResourceId}' and '{entry.ResourceId}'.");
-                }
-                entry.Index = index;
-                entry.Allocated = true;
-                assignments[index] = entry;
-            }
-        }
-
-        private static void PublishBlockIds() {
-            Dictionary<string, int> indices = new(StringComparer.Ordinal);
-            string[] ids = new string[Terrain.ContentsMask + 1];
-            foreach (BlockAllocateData entry in BlocksAllocateData.Where(entry => entry.Allocated)) {
-                if (ids[entry.Index] != null) {
-                    throw new InvalidDataException($"Block index {entry.Index} is shared by '{ids[entry.Index]}' and '{entry.ResourceId}'.");
-                }
-                indices.Add(entry.ResourceId, entry.Index);
-                ids[entry.Index] = entry.ResourceId;
             }
             m_blockIndicesById = indices;
-            m_blockIdsByIndex = ids;
+            m_blockIdsByIndex = resourceIds;
+            if (ModsManager.SurvivalCraftModEntity is { } builtIn && ModsManager.ModList.Contains(builtIn)) {
+                BuiltInBlocks.Bind(indices);
+            }
+
+            m_categories.Clear();
+            foreach (string category in categories) {
+                AddCategory(category);
+            }
+            BlockRecipes = recipes;
+        }
+
+        private static void PublishTypeBinding(BlockRegistration registration) {
+            Block block = registration.Block;
+            Type type = block.GetType();
+            if (registration.Definition != null) {
+                // 共享形状对应多个资源。只有显式绑定才允许按类型查找。
+                if (registration.HasTypeBinding) {
+                    BlockNameToIndex.TryAdd(type.Name, block.BlockIndex);
+                    BlockTypeToIndex.TryAdd(type, block.BlockIndex);
+                }
+                return;
+            }
+
+            BlockNameToIndex[type.Name] = block.BlockIndex;
+            BlockTypeToIndex[type] = block.BlockIndex;
+            BlockTypeToOriginalIndex.TryAdd(type, registration.OriginalIndex);
+            if (registration.LegacyIndexField is { IsLiteral: false } indexField) {
+                try {
+                    indexField.SetValue(null, block.BlockIndex);
+                }
+                catch (Exception exception) {
+                    Log.Error($"Failed to set Index on '{type.AssemblyQualifiedName}': {exception}");
+                }
+            }
         }
 
         public static void PostProcessBlocksLoad() {
-            InitializeCategories();
-            ModsManager.SurvivalCraftModEntity.LoadBlocksData();
             PlantsManager.Initialize();
             for (int index = 0; index < m_blocks.Length; index++) {
                 if (m_blockIdsByIndex[index] == null) {
@@ -524,13 +407,7 @@ namespace Game {
             );
         }
 
-        /// <summary>
-        /// 独立即场景（掉落物/抛射物）方块绘制的批次获取单源：layer/光栅/采样三项
-        /// 由 batchKey 键内承载（方块域恒为 0/CullCounterClockwiseScissor/PointClamp，见 TexturedBatchKey 静态单例），
-        /// 可变三元组（alphaTest/depth/blend）同样在键内（depth/blend 已在构造器归一化为引擎缺省：
-        /// 深度=Default、混合=AlphaBlend）。
-        /// 所有 Draw*Block 路径与预扩容循环都必须经此处取批次，防止参数漂移出孤儿批次。
-        /// </summary>
+        // 绘制与预扩容使用同一批次键，确保预留容量能被实际批次使用。
         public static TexturedBatch3D GetTexturedBatch(PrimitivesRenderer3D primitivesRenderer, Texture2D texture, TexturedBatchKey batchKey) =>
             primitivesRenderer.TexturedBatch(
                 texture,
@@ -544,10 +421,6 @@ namespace Game {
 
         static readonly Dictionary<int, BlockDrawDemand> m_blockDrawDemandCache = [];
 
-        /// <summary>
-        /// 按方块值查询独立即场景容量需求（结果缓存；需求由各 Block 经
-        /// GetDrawDemand 自报，依赖世界数据的需求如家具自行取用 subsystemTerrain）。
-        /// </summary>
         public static BlockDrawDemand GetBlockDrawDemand(int value, SubsystemTerrain subsystemTerrain) {
             if (!m_blockDrawDemandCache.TryGetValue(value, out BlockDrawDemand demand)) {
                 Block block = Blocks[Terrain.ExtractContents(value)];
@@ -967,10 +840,7 @@ namespace Game {
             float num = LightingManager.LightIntensityByLightValue[environmentData.Light];
             Vector4 vector = new(color);
             Vector4 vector2 = new(new Vector3(vector.X, vector.Y, vector.Z) * num, vector.W);
-            // AlphaTest：cutout 着色器，写深度（镂空边缘硬边）。Transparent：关闭 alpha-test 走 blend，
-            // 且不写深度（DepthRead），避免半透明体素互相 z-reject 导致后绘背面不混合。
-            // Opaque 子集与 AlphaTest 共用 MeshAlphaTest 键（原 Opaque 走 alphaTest=false 的独立批次，
-            // 现调用点已无显式 Opaque 传参；如需区分再补键）。
+            // 半透明网格只读深度，让前后表面继续参与混合。
             TexturedBatchKey batchKey = subsetType == GeometrySubsetType.Transparent
                 ? TexturedBatchKey.MeshTransparent
                 : TexturedBatchKey.MeshAlphaTest;
@@ -1050,15 +920,7 @@ namespace Game {
             if (skipVanilla) {
                 return result;
             }
-            int durability = block.GetDurability(value);
-            if (durability >= 0) {
-                int num2 = block.GetDamage(value) + damageCount;
-                if (num2 <= durability) {
-                    return block.SetDamage(value, num2);
-                }
-                return block.GetDamageDestructionValue(value);
-            }
-            return value;
+            return BlockDurability.ApplyDamage(block, value, damageCount);
         }
 
         public static void CalculateSlotTexCoordTables() {

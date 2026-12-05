@@ -87,13 +87,14 @@ namespace Game {
                     : LanguageControl.No
             );
             dictionary.Add("Is Flammable", block.GetFireDuration(value) > 0f ? LanguageControl.Yes : LanguageControl.No);
-            if (block.GetNutritionalValue(value) > 0f) {
-                dictionary.Add("Nutrition", block.GetNutritionalValue(value).ToString("F", CultureInfo.InvariantCulture));
+            BlockFood food = BlockFood.Get(block, value);
+            if (food.Nutrition > 0f) {
+                dictionary.Add("Nutrition", food.Nutrition.ToString("F", CultureInfo.InvariantCulture));
             }
-            if (block.GetRotPeriod(value) > 0) {
+            if (food.RotPeriod > 0) {
                 dictionary.Add(
                     "Max Storage Time",
-                    string.Format(LanguageControl.Get(fName, 2), $"{2 * block.GetRotPeriod(value) * 60f / 1200f:0.0}")
+                    string.Format(LanguageControl.Get(fName, 2), $"{2 * food.RotPeriod * 60f / 1200f:0.0}")
                 );
             }
             if (block.GetBlockDigMethod(value) != 0) {

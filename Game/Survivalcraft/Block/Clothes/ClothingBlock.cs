@@ -155,7 +155,7 @@ namespace Game {
             return "Dyed";
         }
 
-        protected override (int Shift, int Mask) DamageField => (8, 0xF);
+        protected override BlockDamageLayout DamageLayout => new(8, 0xF);
 
         public virtual ClothingData GetClothingData(int value) =>
             m_clothingData.GetValueOrDefault(GetClothingIndex(Terrain.ExtractData(value)));

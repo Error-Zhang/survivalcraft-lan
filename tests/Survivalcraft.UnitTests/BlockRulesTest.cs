@@ -1,4 +1,5 @@
 using System.Reflection;
+using Engine;
 using Game;
 using GameEntitySystem;
 using Xunit;
@@ -12,6 +13,33 @@ public class BlockRulesTest {
     static readonly Lazy<IReadOnlyDictionary<string, Type>> s_subsystemMounts = new(() =>
         (IReadOnlyDictionary<string, Type>)s_definition.GetMethod("GetSubsystemMountTypes", BindingFlags.Static | BindingFlags.NonPublic)!
             .Invoke(null, [new GameDatabase(YamlGameDatabaseTest.BuildBuiltInDatabase())])!);
+
+    [Fact]
+    public void FoodUsesYamlDefaultsAndAppliesPumpkinState() {
+        const string food = "Food: {FoodType: Fruit, DefaultNutritionalValue: 0.25, DefaultRotPeriod: 12}";
+        Block cube = new CubeBlock();
+        Block pumpkin = new PumpkinBlock();
+        ApplyDefinition(cube, food);
+        ApplyDefinition(pumpkin, food);
+
+        int young = Terrain.MakeBlockValue(1, 0, BasePumpkinBlock.SetSize(0, 3));
+        int ripe = Terrain.MakeBlockValue(1, 0, BasePumpkinBlock.SetIsDead(BasePumpkinBlock.SetSize(0, 7), true));
+        Assert.Equal(new BlockFood(FoodType.Fruit, 0.25f, 0f, 12), BlockFood.Get(cube, young));
+        Assert.Equal(new BlockFood(FoodType.Fruit, 0f, 0f, 0), BlockFood.Get(pumpkin, young));
+        Assert.Equal(new BlockFood(FoodType.Fruit, 0.25f, 0f, 12), BlockFood.Get(pumpkin, ripe));
+    }
+
+    [Fact]
+    public void RaycastUsesTheRequestedBoxesAndHandlesEmptyShapes() {
+        Block block = new InteractionOnlyBlock();
+        Ray3 ray = new(new Vector3(-1, 0.5f, 0.5f), Vector3.UnitX);
+
+        Assert.Null(BlockCollision.Raycast(block, ray, null, BuiltInBlocks.Air, false, out _, out _));
+        float? distance = BlockCollision.Raycast(block, ray, null, BuiltInBlocks.Air, true, out int boxIndex, out BoundingBox box);
+        Assert.Equal(1f, distance);
+        Assert.Equal(1, boxIndex);
+        Assert.Equal(Vector3.Zero, box.Min);
+    }
 
     [Fact]
     public void ConfiguredDropsUseTheSameTableForQuantitiesDebrisAndState() {
@@ -143,27 +171,31 @@ public class BlockRulesTest {
             .Invoke(null, [$"test_block: {{{sections}}}", "blocks.yml", "Tools", 1])!;
         object definition = definitions.Cast<object>().Single();
         s_definition.GetMethod("Apply")!.Invoke(definition,
-            [block, new[] { "Tools" }, CreateLoader("YamlCraftingRecipes"), CreateLoader("YamlBlockDrops"), CreateLoader("YamlEggTypes"),
+            [block, new[] { "Tools" }, CreateLoader("YamlCraftingRecipes"), CreateLoader("YamlBlockDrops", (Func<string, int>)(_ => -1)), CreateLoader("YamlEggTypes"),
                 subsystemMounts ?? new Dictionary<string, Type>()]);
     }
 
     static void ApplyDrops(Block block, int blockIndex, int otherIndex, string definition) {
         YamlStream yaml = new();
         yaml.Load(new StringReader(definition));
-        object loader = CreateLoader("YamlBlockDrops");
+        object loader = CreateLoader("YamlBlockDrops", (Func<string, int>)(id => id == "other" ? otherIndex : -1));
         Type loaderType = loader.GetType();
-        Block other = new CubeBlock();
         PropertyInfo index = typeof(Block).GetProperty(nameof(Block.BlockIndex))!;
         index.SetValue(block, blockIndex);
-        index.SetValue(other, otherIndex);
-        loaderType.GetMethod("Add")!.Invoke(loader, ["test_block", block, yaml.Documents[0].RootNode, "drops.yml"]);
-        loaderType.GetMethod("Add")!.Invoke(loader, ["other", other, null, "drops.yml"]);
+        loaderType.GetMethod("Add")!.Invoke(loader, [block, yaml.Documents[0].RootNode, "drops.yml"]);
         loaderType.GetMethod("Apply")!.Invoke(loader, null);
     }
 
-    static object CreateLoader(string name) => Activator.CreateInstance(s_game.GetType("Game." + name, throwOnError: true)!)!;
+    static object CreateLoader(string name, params object[] args) => Activator.CreateInstance(s_game.GetType("Game." + name, throwOnError: true)!, args)!;
 
     sealed class StateDropBlock : CubeBlock {
-        public bool RollStateDrops(List<BlockDropValue> drops, int data) => AddStateDrops(drops, data);
+        public bool RollStateDrops(List<BlockDropValue> drops, int data) => Drops.AddStateDrops(Random, drops, data);
+    }
+
+    sealed class InteractionOnlyBlock : CubeBlock {
+        public override BoundingBox[] GetCustomCollisionBoxes(SubsystemTerrain terrain, int value) => [];
+
+        public override BoundingBox[] GetCustomInteractionBoxes(SubsystemTerrain terrain, int value) =>
+            [new(Vector3.UnitX, new Vector3(2, 1, 1)), new(Vector3.Zero, Vector3.One)];
     }
 }

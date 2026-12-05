@@ -77,7 +77,7 @@ namespace Game {
                 BulletType.BuckshotBall => nameof(BulletType.BuckshotBall),
                 _ => nameof(BulletType.MusketBall)
             };
-            return GetVariantTextureSlot(variant);
+            return Textures.GetVariantSlot(variant);
         }
 
         public static BulletType GetBulletType(int data) => (BulletType)(data & 0xF);

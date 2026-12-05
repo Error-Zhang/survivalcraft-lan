@@ -3,16 +3,16 @@ using Engine.Graphics;
 
 namespace Game {
     [BlockId("grass")]
-    public class GrassBlock : CubeBlock {
+    public class GrassBlock : CubeBlock, IPlantSupport {
         public override int GetFaceTextureSlot(int face, int value) {
             switch (face) {
-                case 4: return TopTextureSlot >= 0 ? TopTextureSlot : 0;
-                case 5: return BottomTextureSlot >= 0 ? BottomTextureSlot : 2;
+                case 4: return Textures.TopSlot >= 0 ? Textures.TopSlot : 0;
+                case 5: return Textures.BottomSlot >= 0 ? Textures.BottomSlot : 2;
                 default:
                     if (Terrain.ExtractData(value) == 0) {
-                        return SideTextureSlot >= 0 ? SideTextureSlot : 3;
+                        return Textures.SideSlot >= 0 ? Textures.SideSlot : 3;
                     }
-                    return GetNamedFaceTextureSlot("Side", variant: "SnowCovered");
+                    return Textures.GetNamedFaceSlot("Side", variant: "SnowCovered");
             }
         }
 
@@ -80,6 +80,6 @@ namespace Game {
             int value,
             float strength) => new(subsystemTerrain, position, strength, Properties.Appearance.DestructionDebrisScale, Color.White, 2);
 
-        public override bool IsSuitableForPlants(int value, int plantValue) => true;
+        public bool IsSuitableForPlants(int value, int plantValue) => true;
     }
 }

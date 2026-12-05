@@ -322,7 +322,8 @@ namespace Game {
                         ray.Position - movingBlockSet.Position - new Vector3(movingBlock.Offset.X, movingBlock.Offset.Y, movingBlock.Offset.Z),
                         ray.Direction
                     );
-                    float? dist = block.Raycast(
+                    float? dist = BlockCollision.Raycast(
+                        block,
                         equalRay,
                         m_subsystemTerrain,
                         blockValue,

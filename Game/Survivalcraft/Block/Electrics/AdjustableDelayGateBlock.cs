@@ -13,7 +13,7 @@ namespace Game {
             if (toolLevel >= Properties.Mining.RequiredToolLevel) {
                 int delay = GetDelay(Terrain.ExtractData(oldValue));
                 int data = SetDelay(0, delay);
-                showDebris = AddStateDrops(dropValues, data, BlockIndex);
+                showDebris = Drops.AddStateDrops(Random, dropValues, data, BlockIndex);
             }
         }
 

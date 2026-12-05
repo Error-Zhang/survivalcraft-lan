@@ -22,14 +22,16 @@ public sealed class LogicBlockSyncTest : IClassFixture<GameFixture> {
         Assert.True(await LogicBlockSyncTools.WaitForMainPlayerAsync(client), "Client main player was not ready.");
 
         foreach (LogicBlockSyncTools.LogicBlockCase testCase in LogicBlockSyncTools.EditableSettingCases) {
-            LogicBlockSyncTools.LogicBlockState target = await LogicBlockSyncTools.CreateLogicBlockAsync(server, testCase);
-            Assert.Equal(testCase.BlockIndex, target.Contents);
+            int blockIndex = await LogicBlockSyncTools.FindBlockIndexAsync(server, testCase.ResourceId);
+            LogicBlockSyncTools.LogicBlockState target = await LogicBlockSyncTools.CreateBlockAsync(server, blockIndex,
+                testCase.InitialData, testCase.OffsetX, testCase.OffsetZ);
+            Assert.Equal(blockIndex, target.Contents);
             Assert.Equal(testCase.InitialData, target.Data);
 
             LogicBlockSyncTools.LogicBlockState clientInitial = await LogicBlockSyncTools.WaitForLogicBlockStateAsync(
                 client,
                 target,
-                testCase.BlockIndex,
+                blockIndex,
                 testCase.InitialData);
             Assert.Equal(testCase.InitialData, clientInitial.Data);
 
@@ -39,12 +41,12 @@ public sealed class LogicBlockSyncTest : IClassFixture<GameFixture> {
             LogicBlockSyncTools.LogicBlockState serverEdited = await LogicBlockSyncTools.WaitForLogicBlockStateAsync(
                 server,
                 target,
-                testCase.BlockIndex,
+                blockIndex,
                 testCase.ExpectedData);
             LogicBlockSyncTools.LogicBlockState clientEdited = await LogicBlockSyncTools.WaitForLogicBlockStateAsync(
                 client,
                 target,
-                testCase.BlockIndex,
+                blockIndex,
                 testCase.ExpectedData);
 
             Assert.True(
@@ -56,14 +58,16 @@ public sealed class LogicBlockSyncTest : IClassFixture<GameFixture> {
     [Fact, TestOrder(Priority = 2)]
     public async Task TestStructuredLogicBlockDataSync() {
         foreach (LogicBlockSyncTools.StructuredBlockCase testCase in LogicBlockSyncTools.StructuredDataCases) {
-            LogicBlockSyncTools.LogicBlockState target = await LogicBlockSyncTools.CreateStructuredBlockAsync(server, testCase);
-            Assert.Equal(testCase.BlockIndex, target.Contents);
+            int blockIndex = await LogicBlockSyncTools.FindBlockIndexAsync(server, testCase.ResourceId);
+            LogicBlockSyncTools.LogicBlockState target = await LogicBlockSyncTools.CreateBlockAsync(server, blockIndex,
+                testCase.InitialData, testCase.OffsetX, testCase.OffsetZ);
+            Assert.Equal(blockIndex, target.Contents);
             Assert.Equal(testCase.InitialData, target.Data);
 
             LogicBlockSyncTools.LogicBlockState clientInitial = await LogicBlockSyncTools.WaitForLogicBlockStateAsync(
                 client,
                 target,
-                testCase.BlockIndex,
+                blockIndex,
                 testCase.InitialData);
             Assert.Equal(testCase.InitialData, clientInitial.Data);
 
@@ -80,8 +84,8 @@ public sealed class LogicBlockSyncTest : IClassFixture<GameFixture> {
                 testCase);
 
             Assert.True(
-                LogicBlockSyncTools.StructuredBlockStatesMatch(serverEdited, testCase)
-                && LogicBlockSyncTools.StructuredBlockStatesMatch(clientEdited, testCase),
+                LogicBlockSyncTools.StructuredBlockStatesMatch(serverEdited, testCase, blockIndex)
+                && LogicBlockSyncTools.StructuredBlockStatesMatch(clientEdited, testCase, blockIndex),
                 $"{testCase.Kind} data did not sync. Server={serverEdited.Raw}, Client={clientEdited.Raw}.");
         }
     }
@@ -94,14 +98,16 @@ public sealed class LogicBlockSyncTest : IClassFixture<GameFixture> {
 
     private async Task VerifyPistonMovingBlockSyncAsync() {
         LogicBlockSyncTools.MechanicalBlockCase testCase = LogicBlockSyncTools.PistonMotionCase;
-        LogicBlockSyncTools.LogicBlockState target = await LogicBlockSyncTools.CreateMechanicalBlockAsync(server, testCase);
-        Assert.Equal(testCase.BlockIndex, target.Contents);
+        int blockIndex = await LogicBlockSyncTools.FindBlockIndexAsync(server, testCase.ResourceId);
+        LogicBlockSyncTools.LogicBlockState target = await LogicBlockSyncTools.CreateBlockAsync(server, blockIndex,
+            testCase.InitialData, testCase.OffsetX, testCase.OffsetZ);
+        Assert.Equal(blockIndex, target.Contents);
         Assert.Equal(testCase.InitialData, target.Data);
 
         LogicBlockSyncTools.LogicBlockState clientInitial = await LogicBlockSyncTools.WaitForLogicBlockStateAsync(
             client,
             target,
-            testCase.BlockIndex,
+            blockIndex,
             testCase.InitialData);
         Assert.Equal(testCase.InitialData, clientInitial.Data);
 
@@ -129,8 +135,10 @@ public sealed class LogicBlockSyncTest : IClassFixture<GameFixture> {
 
     private async Task VerifyDispenserSettingsSyncAsync() {
         LogicBlockSyncTools.MechanicalBlockCase testCase = LogicBlockSyncTools.DispenserSettingsCase;
-        LogicBlockSyncTools.LogicBlockState target = await LogicBlockSyncTools.CreateMechanicalBlockAsync(server, testCase);
-        Assert.Equal(testCase.BlockIndex, target.Contents);
+        int blockIndex = await LogicBlockSyncTools.FindBlockIndexAsync(server, testCase.ResourceId);
+        LogicBlockSyncTools.LogicBlockState target = await LogicBlockSyncTools.CreateBlockAsync(server, blockIndex,
+            testCase.InitialData, testCase.OffsetX, testCase.OffsetZ);
+        Assert.Equal(blockIndex, target.Contents);
         Assert.Equal(testCase.InitialData, target.Data);
 
         LogicBlockSyncTools.MechanicalBlockState clientInitial = await LogicBlockSyncTools.WaitForDispenserStateAsync(
@@ -157,17 +165,15 @@ public sealed class LogicBlockSyncTest : IClassFixture<GameFixture> {
             $"Dispenser settings were not synchronized. Server={serverEdited.Raw}, Client={clientEdited.Raw}, ExpectedData={expectedData}.");
     }
 
-    // 首先判断 Counter 电压从 1/15 到 2/15
-    // 然后判断 spectator 是否能在中途加入并获取到当前电压
-    // 最后判断 Counter 电压被移除后，客户端是否能同步到移除状态
-    // 第一次上电，电压为 1/15，断电并且第二次上电，电压为 2/15
+    // 验证计数电压更新、晚加入同步和移除后的清理。
     [Fact, TestOrder(Priority = 4)]
     public async Task TestCounterPersistentVoltageSyncsAfterInputChanges() {
+        int counterIndex = await LogicBlockSyncTools.FindBlockIndexAsync(server, "counter");
         LogicBlockSyncTools.VoltageState target = await LogicBlockSyncTools.CreateCounterVoltageCircuitAsync(server);
-        Assert.Equal(LogicBlockSyncTools.CounterBlockIndex, target.Contents);
+        Assert.Equal(counterIndex, target.Contents);
 
         LogicBlockSyncTools.VoltageState clientInitial = await LogicBlockSyncTools.WaitForVoltageStateAsync(client, target);
-        Assert.Equal(LogicBlockSyncTools.CounterBlockIndex, clientInitial.Contents);
+        Assert.Equal(counterIndex, clientInitial.Contents);
         Assert.Equal(0, clientInitial.Counter);
         Assert.Equal(0, clientInitial.SourceContents);
 
@@ -205,7 +211,7 @@ public sealed class LogicBlockSyncTest : IClassFixture<GameFixture> {
 
         LogicBlockSyncTools.VoltageState serverRemoved = await LogicBlockSyncTools.WaitForVoltageRemovedAsync(server, target);
         LogicBlockSyncTools.VoltageState clientRemoved = await LogicBlockSyncTools.WaitForVoltageRemovedAsync(client, target);
-        AssertVoltageRemoved(serverRemoved, clientRemoved);
+        AssertVoltageRemoved(serverRemoved, clientRemoved, counterIndex);
     }
 
     private static void AssertVoltageSynced(
@@ -226,12 +232,13 @@ public sealed class LogicBlockSyncTest : IClassFixture<GameFixture> {
 
     private static void AssertVoltageRemoved(
         LogicBlockSyncTools.VoltageState serverState,
-        LogicBlockSyncTools.VoltageState clientState) {
+        LogicBlockSyncTools.VoltageState clientState,
+        int counterIndex) {
         Assert.True(
-            serverState.Contents != LogicBlockSyncTools.CounterBlockIndex && !serverState.HasPersistent,
+            serverState.Contents != counterIndex && !serverState.HasPersistent,
             $"Server counter voltage was not removed. State={serverState.Raw}");
         Assert.True(
-            clientState.Contents != LogicBlockSyncTools.CounterBlockIndex && !clientState.HasPersistent,
+            clientState.Contents != counterIndex && !clientState.HasPersistent,
             $"Client counter voltage did not clear after removal. Server={serverState.Raw}, Client={clientState.Raw}");
     }
 

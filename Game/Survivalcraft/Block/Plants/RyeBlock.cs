@@ -114,11 +114,11 @@ namespace Game {
             int size = GetSize(data);
             if (GetIsWild(data)) {
                 if (size > 2) {
-                    return GetVariantTextureSlot("WildMature");
+                    return Textures.GetVariantSlot("WildMature");
                 }
-                return GetVariantTextureSlot("WildYoung");
+                return Textures.GetVariantSlot("WildYoung");
             }
-            return GetVariantTextureSlot(m_growthTextures[size]);
+            return Textures.GetVariantSlot(m_growthTextures[size]);
         }
 
         public override void GetDropValues(SubsystemTerrain subsystemTerrain,

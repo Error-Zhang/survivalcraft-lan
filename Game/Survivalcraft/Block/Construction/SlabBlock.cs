@@ -2,10 +2,13 @@ using Engine;
 using Engine.Graphics;
 
 namespace Game {
-    public class SlabBlock : Block, IPaintableBlock {
+    public class SlabBlock : Block, IPaintableBlock, IBlockModelProvider {
+        const string SlabMesh = "Slab";
+        public BlockModelReference BlockModel => new("Models/Slab", [SlabMesh]);
+
         public int m_coloredTextureSlot;
 
-        int ColoredTextureSlot => GetVariantTextureSlot("Painted", m_coloredTextureSlot);
+        int ColoredTextureSlot => Textures.GetVariantSlot("Painted", m_coloredTextureSlot);
 
         public int m_fullBlockIndex;
 
@@ -27,9 +30,9 @@ namespace Game {
         }
 
         public override void Initialize() {
-            Model model = ContentManager.Get<Model>("Models/Slab");
-            ModelMeshPart meshPart = model.FindMesh("Slab").MeshParts[0];
-            Matrix boneAbsoluteTransform = BlockMesh.GetBoneAbsoluteTransform(model.FindMesh("Slab").ParentBone);
+            Model model = BlockModel.Load();
+            ModelMeshPart meshPart = model.FindMesh(SlabMesh).MeshParts[0];
+            Matrix boneAbsoluteTransform = BlockMesh.GetBoneAbsoluteTransform(model.FindMesh(SlabMesh).ParentBone);
             for (int i = 0; i < 2; i++) {
                 Matrix matrix = boneAbsoluteTransform * Matrix.CreateTranslation(0.5f, i == 0 ? 0f : 0.5f, 0.5f);
                 m_uncoloredBlockMeshes[i] = new BlockMesh();
@@ -44,7 +47,7 @@ namespace Game {
                     Color.White
                 );
                 m_uncoloredBlockMeshes[i]
-                    .BindTextureTile(DefaultTextureSlot);
+                    .BindTextureTile(Textures.DefaultSlot);
                 m_uncoloredBlockMeshes[i].GenerateSidesData();
                 m_coloredBlockMeshes[i] = new BlockMesh();
                 m_coloredBlockMeshes[i]
@@ -70,7 +73,7 @@ namespace Game {
                 false,
                 Color.White
             );
-            m_standaloneUncoloredBlockMesh.BindTextureTile(DefaultTextureSlot);
+            m_standaloneUncoloredBlockMesh.BindTextureTile(Textures.DefaultSlot);
             m_standaloneColoredBlockMesh.AppendModelMeshPart(
                 meshPart,
                 boneAbsoluteTransform * Matrix.CreateTranslation(0f, -0.5f, 0f),
@@ -173,7 +176,7 @@ namespace Game {
             if (Terrain.ExtractContents(newValue) != m_fullBlockIndex) {
                 int data = Terrain.ExtractData(oldValue);
                 int data2 = SetColor(0, GetColor(data));
-                showDebris = AddStateDrops(dropValues, data2, BlockIndex);
+                showDebris = Drops.AddStateDrops(Random, dropValues, data2, BlockIndex);
             }
             else {
                 showDebris = false;

@@ -1,0 +1,22 @@
+'example.blocks:painted_tile':
+  Kind: PaintedCube
+  Catalog:
+    DefaultDisplayName: Painted Tile
+  Appearance:
+    Texture: planks_tile
+    Variants:
+      Painted:
+        Texture: slot_023_tile
+  Interaction:
+    CanBeBuiltIntoFurniture: true
+  Mining:
+    Drops:
+      Items:
+        - Block: self
+  Item:
+    CraftingId: 'example.blocks:painted_tile'
+  Recipes:
+    make_tile:
+      ResultPaint: 6
+      Ingredients:
+        - [planks]

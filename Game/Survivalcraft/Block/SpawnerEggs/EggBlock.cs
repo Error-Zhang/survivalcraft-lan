@@ -4,7 +4,7 @@ using Engine.Graphics;
 
 namespace Game {
     [BlockId("egg")]
-    public class EggBlock : Block, IProceduralCraftingRecipeProvider {
+    public class EggBlock : Block, IProceduralCraftingRecipeProvider, IBlockFood {
         public class EggType {
             public int EggTypeIndex;
 
@@ -94,29 +94,16 @@ namespace Game {
             return string.Format(LanguageControl.Get(fName, 6), eggType.DisplayName);
         }
 
-        public override float GetNutritionalValue(int value) {
-            EggType eggType = GetEggType(Terrain.ExtractData(value));
-            if (!GetIsCooked(Terrain.ExtractData(value))) {
-                return eggType.NutritionalValue;
-            }
-            return 1.5f * eggType.NutritionalValue;
+        public BlockFood GetFood(int value) {
+            int data = Terrain.ExtractData(value);
+            bool cooked = GetIsCooked(data);
+            float nutrition = GetEggType(data).NutritionalValue * (cooked ? 1.5f : 1f);
+            BlockProperties.FoodSettings settings = Properties.Food;
+            return new BlockFood(settings.FoodType, nutrition, cooked ? 0f : settings.DefaultSicknessProbability,
+                nutrition > 0f ? settings.DefaultRotPeriod : 0);
         }
 
-        public override float GetSicknessProbability(int value) {
-            if (!GetIsCooked(Terrain.ExtractData(value))) {
-                return Properties.Food.DefaultSicknessProbability;
-            }
-            return 0f;
-        }
-
-        public override int GetRotPeriod(int value) {
-            if (GetNutritionalValue(value) > 0f) {
-                return base.GetRotPeriod(value);
-            }
-            return 0;
-        }
-
-        protected override (int Shift, int Mask) DamageField => (16, 1);
+        protected override BlockDamageLayout DamageLayout => new(16, 1);
 
         public override int GetDamageDestructionValue(int value) => BuiltInBlocks.RottenEgg;
 

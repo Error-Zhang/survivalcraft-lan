@@ -8,7 +8,7 @@ using RecipaediaEX;
 
 namespace SCIENEW;
 
-public class BaseNormalBlock : CubeBlock
+public class BaseNormalBlock : CubeBlock, IBlockFood, ICustomBlockConsumption
 {
 	public static int Index = 501;
 
@@ -329,22 +329,22 @@ public class BaseNormalBlock : CubeBlock
 		return NormalBlockManager.GetNormalBlock(value).GetProjectileResilience(value);
 	}
 
-	public override float GetNutritionalValue(int value)
+	public float GetNutritionalValue(int value)
 	{
 		return NormalBlockManager.GetNormalBlock(value).GetNutritionalValue(value);
 	}
 
-	public override float GetSicknessProbability(int value)
+	public float GetSicknessProbability(int value)
 	{
 		return NormalBlockManager.GetNormalBlock(value).GetSicknessProbability(value);
 	}
 
-	public override FoodType GetFoodType(int value)
+	public FoodType GetFoodType(int value)
 	{
 		return NormalBlockManager.GetNormalBlock(value).GetFoodType(value);
 	}
 
-	public override int GetRotPeriod(int value)
+	public int GetRotPeriod(int value)
 	{
 		return NormalBlockManager.GetNormalBlock(value).GetRotPeriod(value);
 	}
@@ -364,7 +364,10 @@ public class BaseNormalBlock : CubeBlock
 		return NormalBlockManager.GetNormalBlock(value).GetDamageDestructionValue(value);
 	}
 
-	public override bool Eat(ComponentVitalStats vitalStats, int value)
+	public BlockFood GetFood(int value) =>
+		new(GetFoodType(value), GetNutritionalValue(value), GetSicknessProbability(value), GetRotPeriod(value));
+
+	public bool Eat(ComponentVitalStats vitalStats, int value)
 	{
 		return NormalBlockManager.GetNormalBlock(value).Eat(vitalStats, value);
 	}

@@ -3,7 +3,7 @@ using Engine.Graphics;
 
 namespace Game {
     [BlockId("piston_head")]
-    public class PistonHeadBlock : Block {
+    public class PistonHeadBlock : Block, IPistonMovable {
         public BlockMesh[] m_blockMeshesByData = new BlockMesh[48];
 
         public override void Initialize() {
@@ -12,7 +12,7 @@ namespace Game {
                 string name = i == 0 ? "PistonHead" : "PistonShaft";
                 Matrix boneAbsoluteTransform = BlockMesh.GetBoneAbsoluteTransform(model.FindMesh(name).ParentBone);
                 for (PistonMode pistonMode = PistonMode.Pushing; pistonMode <= PistonMode.StrictPulling; pistonMode++) {
-                    int frontTexture = GetPartTextureSlot("Front", variant: pistonMode.ToString());
+                    int frontTexture = Textures.GetPartSlot("Front", variant: pistonMode.ToString());
                     for (int j = 0; j < 6; j++) {
                         int num = SetFace(SetMode(SetIsShaft(0, i != 0), pistonMode), j);
                         Matrix m = j < 4 ? Matrix.CreateTranslation(0f, -0.5f, 0f)
@@ -99,7 +99,7 @@ namespace Game {
 
         public override bool IsCollapseSupportBlock(SubsystemTerrain subsystemTerrain, int value) => true;
 
-        public override bool IsMovableByPiston(int value, int pistonFace, int y, out bool isEnd) {
+        public virtual bool IsMovableByPiston(int value, int pistonFace, int y, out bool isEnd) {
             isEnd = false;
             return false;
         }

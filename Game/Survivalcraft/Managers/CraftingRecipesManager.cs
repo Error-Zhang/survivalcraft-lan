@@ -17,7 +17,7 @@ namespace Game {
 
         public static void Initialize() {
             m_recipes.Clear();
-            m_recipes.AddRange(ModsManager.SurvivalCraftModEntity.LoadCraftingRecipes());
+            m_recipes.AddRange(BlocksManager.BlockRecipes.Select(recipe => recipe.CreateLocalizedRecipe()));
             s_adHocProviders = BlocksManager.Blocks.OfType<IAdHocCraftingRecipeProvider>().ToArray();
             foreach (IProceduralCraftingRecipeProvider provider in BlocksManager.Blocks.OfType<IProceduralCraftingRecipeProvider>()) {
                 m_recipes.AddRange(provider.GetProceduralCraftingRecipes());
@@ -125,9 +125,14 @@ namespace Game {
                 data = data_R;
                 return;
             }
-            string[] array = ingredient.Split([':'], StringSplitOptions.None);
-            craftingId = array[0];
-            data = array.Length >= 2 ? new int?(int.Parse(array[1], CultureInfo.InvariantCulture)) : null;
+            int separator = ingredient.LastIndexOf(':');
+            if (separator >= 0 && int.TryParse(ingredient.AsSpan(separator + 1), NumberStyles.Integer, CultureInfo.InvariantCulture, out int value)) {
+                craftingId = ingredient[..separator];
+                data = value;
+                return;
+            }
+            craftingId = ingredient;
+            data = null;
         }
 
         public static bool MatchRecipe(string[] requiredIngredients, string[] actualIngredients) {

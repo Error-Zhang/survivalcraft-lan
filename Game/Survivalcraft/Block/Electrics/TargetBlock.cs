@@ -54,7 +54,7 @@ namespace Game {
                         y,
                         z + 1,
                         color,
-                        DefaultTextureSlot,
+                        Textures.DefaultSlot,
                         textureSlotCount,
                         0,
                         ref vertices.Array[count]
@@ -64,7 +64,7 @@ namespace Game {
                         y,
                         z + 1,
                         color,
-                        DefaultTextureSlot,
+                        Textures.DefaultSlot,
                         textureSlotCount,
                         1,
                         ref vertices.Array[count + 1]
@@ -74,7 +74,7 @@ namespace Game {
                         y + 1,
                         z + 1,
                         color,
-                        DefaultTextureSlot,
+                        Textures.DefaultSlot,
                         textureSlotCount,
                         2,
                         ref vertices.Array[count + 2]
@@ -84,7 +84,7 @@ namespace Game {
                         y + 1,
                         z + 1,
                         color,
-                        DefaultTextureSlot,
+                        Textures.DefaultSlot,
                         textureSlotCount,
                         3,
                         ref vertices.Array[count + 3]
@@ -109,7 +109,7 @@ namespace Game {
                         y,
                         z,
                         color,
-                        DefaultTextureSlot,
+                        Textures.DefaultSlot,
                         textureSlotCount,
                         0,
                         ref vertices.Array[count]
@@ -119,7 +119,7 @@ namespace Game {
                         y + 1,
                         z,
                         color,
-                        DefaultTextureSlot,
+                        Textures.DefaultSlot,
                         textureSlotCount,
                         3,
                         ref vertices.Array[count + 1]
@@ -129,7 +129,7 @@ namespace Game {
                         y + 1,
                         z + 1,
                         color,
-                        DefaultTextureSlot,
+                        Textures.DefaultSlot,
                         textureSlotCount,
                         2,
                         ref vertices.Array[count + 2]
@@ -139,7 +139,7 @@ namespace Game {
                         y,
                         z + 1,
                         color,
-                        DefaultTextureSlot,
+                        Textures.DefaultSlot,
                         textureSlotCount,
                         1,
                         ref vertices.Array[count + 3]
@@ -164,7 +164,7 @@ namespace Game {
                         y,
                         z,
                         color,
-                        DefaultTextureSlot,
+                        Textures.DefaultSlot,
                         textureSlotCount,
                         0,
                         ref vertices.Array[count]
@@ -174,7 +174,7 @@ namespace Game {
                         y,
                         z,
                         color,
-                        DefaultTextureSlot,
+                        Textures.DefaultSlot,
                         textureSlotCount,
                         1,
                         ref vertices.Array[count + 1]
@@ -184,7 +184,7 @@ namespace Game {
                         y + 1,
                         z,
                         color,
-                        DefaultTextureSlot,
+                        Textures.DefaultSlot,
                         textureSlotCount,
                         2,
                         ref vertices.Array[count + 2]
@@ -194,7 +194,7 @@ namespace Game {
                         y + 1,
                         z,
                         color,
-                        DefaultTextureSlot,
+                        Textures.DefaultSlot,
                         textureSlotCount,
                         3,
                         ref vertices.Array[count + 3]
@@ -219,7 +219,7 @@ namespace Game {
                         y,
                         z,
                         color,
-                        DefaultTextureSlot,
+                        Textures.DefaultSlot,
                         textureSlotCount,
                         0,
                         ref vertices.Array[count]
@@ -229,7 +229,7 @@ namespace Game {
                         y + 1,
                         z,
                         color,
-                        DefaultTextureSlot,
+                        Textures.DefaultSlot,
                         textureSlotCount,
                         3,
                         ref vertices.Array[count + 1]
@@ -239,7 +239,7 @@ namespace Game {
                         y + 1,
                         z + 1,
                         color,
-                        DefaultTextureSlot,
+                        Textures.DefaultSlot,
                         textureSlotCount,
                         2,
                         ref vertices.Array[count + 2]
@@ -249,7 +249,7 @@ namespace Game {
                         y,
                         z + 1,
                         color,
-                        DefaultTextureSlot,
+                        Textures.DefaultSlot,
                         textureSlotCount,
                         1,
                         ref vertices.Array[count + 3]

@@ -38,7 +38,7 @@ namespace Game {
             if (m_isRotEnabled) {
                 int num = Terrain.ExtractContents(value);
                 Block block = BlocksManager.Blocks[num];
-                int rotPeriod = block.GetRotPeriod(value);
+                int rotPeriod = BlockFood.Get(block, value).RotPeriod;
                 if (rotPeriod > 0
                     && pollPass % rotPeriod == 0) {
                     int num2 = block.GetDamage(value) + 1;
@@ -55,7 +55,7 @@ namespace Game {
                     foreach (ScannedItemData item in items) {
                         int num2 = Terrain.ExtractContents(item.Value);
                         Block block = BlocksManager.Blocks[num2];
-                        int rotPeriod = block.GetRotPeriod(item.Value);
+                        int rotPeriod = BlockFood.Get(block, item.Value).RotPeriod;
                         if (rotPeriod > 0) {
                             int num3 = block.GetDamage(item.Value);
                             for (int i = 0; i < num; i++) {

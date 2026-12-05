@@ -33,6 +33,8 @@ namespace Game {
 
         public virtual void OnNeighborBlockChanged(int x, int y, int z, int neighborX, int neighborY, int neighborZ) { }
 
+        public virtual bool CanUse(ComponentMiner componentMiner) => true;
+
         public virtual bool OnUse(Ray3 ray, ComponentMiner componentMiner) => false;
 
         public virtual bool OnInteract(TerrainRaycastResult raycastResult, ComponentMiner componentMiner) => false;

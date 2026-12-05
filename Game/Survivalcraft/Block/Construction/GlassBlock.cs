@@ -1,9 +1,9 @@
 namespace Game {
     [BlockId("glass")]
-    public class GlassBlock : AlphaTestCubeBlock {
+    public class GlassBlock : AlphaTestCubeBlock, IFurnitureAppearance {
         public bool IsCollapseSupportBlock_ = false;
 
-        public override GeometrySubsetType GetFurnitureSubsetType(int value) => GeometrySubsetType.AlphaTest;
+        public GeometrySubsetType GetFurnitureSubsetType(int value) => GeometrySubsetType.AlphaTest;
 
         public override bool ShouldGenerateFace(SubsystemTerrain subsystemTerrain,
             int face,

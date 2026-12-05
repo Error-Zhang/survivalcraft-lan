@@ -195,7 +195,7 @@ namespace Game {
                 Terrain.ToCell(position.Y),
                 Terrain.ToCell(position.Z)
             );
-            return new BlockDebrisParticleSystem(subsystemTerrain, position, strength, Properties.Appearance.DestructionDebrisScale, color, DefaultTextureSlot);
+            return new BlockDebrisParticleSystem(subsystemTerrain, position, strength, Properties.Appearance.DestructionDebrisScale, color, Textures.DefaultSlot);
         }
 
         public override int GetEmittedLightAmount(int value) {

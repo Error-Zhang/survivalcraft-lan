@@ -2,7 +2,10 @@ using Engine;
 using Engine.Graphics;
 
 namespace Game {
-    public class DoorBlock : Block, IElectricElementBlock {
+    public class DoorBlock : Block, IElectricElementBlock, IBlockModelProvider, IPistonMovable {
+        const string DoorMesh = "Door";
+        public BlockModelReference BlockModel => new(m_modelName, [DoorMesh]);
+
         public float m_pivotDistance;
 
         public string m_modelName;
@@ -19,8 +22,8 @@ namespace Game {
         }
 
         public override void Initialize() {
-            Model model = ContentManager.Get<Model>(m_modelName);
-            Matrix boneAbsoluteTransform = BlockMesh.GetBoneAbsoluteTransform(model.FindMesh("Door").ParentBone);
+            Model model = BlockModel.Load();
+            Matrix boneAbsoluteTransform = BlockMesh.GetBoneAbsoluteTransform(model.FindMesh(DoorMesh).ParentBone);
             for (int i = 0; i < 16; i++) {
                 int rotation = GetRotation(i);
                 bool open = GetOpen(i);
@@ -37,7 +40,7 @@ namespace Game {
                     * Matrix.CreateTranslation(0.5f, 0f, 0.5f);
                 m_blockMeshesByData[i]
                     .AppendModelMeshPart(
-                        model.FindMesh("Door").MeshParts[0],
+                        model.FindMesh(DoorMesh).MeshParts[0],
                         boneAbsoluteTransform * identity,
                         false,
                         !rightHanded,
@@ -50,7 +53,7 @@ namespace Game {
                 m_collisionBoxesByData[i] = [boundingBox];
             }
             m_standaloneBlockMesh.AppendModelMeshPart(
-                model.FindMesh("Door").MeshParts[0],
+                model.FindMesh(DoorMesh).MeshParts[0],
                 boneAbsoluteTransform * Matrix.CreateTranslation(0f, -1f, 0f),
                 false,
                 false,
@@ -241,7 +244,7 @@ namespace Game {
             return num;
         }
 
-        public override bool IsMovableByPiston(int value, int pistonFace, int y, out bool isEnd) {
+        public virtual bool IsMovableByPiston(int value, int pistonFace, int y, out bool isEnd) {
             isEnd = false;
             return false;
         }

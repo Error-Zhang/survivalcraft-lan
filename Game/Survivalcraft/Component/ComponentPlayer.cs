@@ -318,6 +318,12 @@ namespace Game {
             }
         }
 
+        int GetInteractionPriority(int value) {
+            Block block = BlocksManager.Blocks[Terrain.ExtractContents(value)];
+            SubsystemTerrain terrain = ComponentMiner.m_subsystemTerrain;
+            return terrain != null && block.IsInteractive(terrain, value) ? block.Properties.Interaction.PriorityInteract : 0;
+        }
+
         public virtual void DealWithPlayerInteract(int priorityUse,
             int priorityPlace,
             int priorityInteract,
@@ -811,20 +817,19 @@ namespace Game {
                     playerInput.Interact.Value,
                     RaycastMode.Interaction
                 );
-                int priorityUse = block.GetPriorityUse(ComponentMiner.ActiveBlockValue, ComponentMiner);
+                int priorityUse = ComponentMiner.m_subsystemBlockBehaviors.GetUsePriority(ComponentMiner.ActiveBlockValue, ComponentMiner);
                 int priorityPlace = 0;
                 int priorityInteract = 0;
                 if (movingBlocksRaycastResult.HasValue) {
                     int raycastValue = movingBlocksRaycastResult.Value.MovingBlock?.Value ?? 0;
                     if (raycastValue != 0) {
-                        priorityInteract = BlocksManager.Blocks[Terrain.ExtractContents(raycastValue)]
-                            .GetPriorityInteract(raycastValue, ComponentMiner);
+                        priorityInteract = GetInteractionPriority(raycastValue);
                     }
                 }
                 else if (terrainRaycastResult.HasValue) {
                     int raycastValue = terrainRaycastResult.Value.Value;
-                    priorityPlace = block.GetPriorityPlace(ComponentMiner.ActiveBlockValue, ComponentMiner);
-                    priorityInteract = BlocksManager.Blocks[Terrain.ExtractContents(raycastValue)].GetPriorityInteract(raycastValue, ComponentMiner);
+                    priorityPlace = block.IsPlaceable_(ComponentMiner.ActiveBlockValue) ? block.Properties.Interaction.PriorityPlace : 0;
+                    priorityInteract = GetInteractionPriority(raycastValue);
                 }
                 ModsManager.HookAction(
                     "OnPlayerInputInteract",

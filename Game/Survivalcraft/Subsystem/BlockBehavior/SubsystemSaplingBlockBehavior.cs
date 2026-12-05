@@ -142,7 +142,7 @@ namespace Game {
                 int saplingValue = SubsystemTerrain.Terrain.GetCellValue(x, y, z);
                 int cellContents = Terrain.ExtractContents(cellValue);
                 Block cellBlock = BlocksManager.Blocks[cellContents];
-                if (cellBlock.IsSuitableForPlants(cellValue, saplingValue)) {
+                if (cellBlock is IPlantSupport support && support.IsSuitableForPlants(cellValue, saplingValue)) {
                     if (SubsystemTerrain.Terrain.GetCellLight(x, y + 1, z) >= 9) {
                         bool flag = false;
                         for (int i = x - 1; i <= x + 1; i++) {

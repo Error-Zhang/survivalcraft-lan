@@ -359,7 +359,8 @@ namespace Game {
                     int slotValue = m_inventory.GetSlotValue(m_slotIndex);
                     int num2 = Terrain.ExtractContents(slotValue);
                     Block block = BlocksManager.Blocks[num2];
-                    bool flag2 = block.GetRotPeriod(slotValue) > 0 && block.GetDamage(slotValue) > 0;
+                    bool isPerishable = BlockFood.Get(block, slotValue).RotPeriod > 0;
+                    bool flag2 = isPerishable && block.GetDamage(slotValue) > 0;
                     m_blockIconWidget.Value = Terrain.ReplaceLight(slotValue, 15);
                     m_blockIconWidget.IsVisible = !HideBlockIcon;
                     if (num != m_lastCount) {
@@ -369,7 +370,7 @@ namespace Game {
                     m_countWidget.IsVisible = num > 1 && !flag;
                     m_editOverlayWidget.IsVisible = !HideEditOverlay && block.IsEditable_(slotValue);
                     m_interactiveOverlayWidget.IsVisible = !HideInteractiveOverlay && block.IsInteractive(m_subsystemTerrain, slotValue);
-                    m_foodOverlayWidget.IsVisible = !HideFoodOverlay && block.GetRotPeriod(slotValue) > 0;
+                    m_foodOverlayWidget.IsVisible = !HideFoodOverlay && isPerishable;
                     m_foodOverlayWidget.FillColor = flag2 ? new Color(128, 64, 0) : new Color(160, 160, 160);
                     if (!flag) {
                         float percent = block.GetBlockHealth(slotValue);

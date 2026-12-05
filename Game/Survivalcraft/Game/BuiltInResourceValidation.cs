@@ -7,7 +7,7 @@ using TemplatesDatabase;
 
 namespace Game {
     internal static class BuiltInResourceValidation {
-        public static void Validate(string packagePath) {
+        public static void Validate(string packagePath, IEnumerable<string> modPaths) {
             Dispatcher.Initialize();
             ContentManager.Initialize();
             using FileStream package = File.OpenRead(packagePath);
@@ -18,6 +18,19 @@ namespace Game {
             ModsManager.SurvivalCraftModEntity = builtIn;
             ModsManager.ModList.Add(builtIn);
             builtIn.CombineContent();
+            List<Stream> archives = [];
+            try {
+                LoadModResources(modPaths, archives);
+                ValidateLoadedResources(builtIn, packagePath);
+            }
+            finally {
+                foreach (Stream archive in archives) {
+                    archive.Dispose();
+                }
+            }
+        }
+
+        static void ValidateLoadedResources(SurvivalCraftModEntity builtIn, string packagePath) {
             using (Stream language = ContentManager.GetStream("Lang/en-US.json")
                 ?? throw new InvalidDataException($"{packagePath}: missing Lang/en-US.json.")) {
                 LanguageControl.loadJson(language);
@@ -34,10 +47,7 @@ namespace Game {
             using Stream atlasLayout = ContentManager.GetStream(BlocksTexturesManager.DefaultAtlasAsset + ".json")
                 ?? throw new InvalidDataException($"{packagePath}: missing generated block atlas layout.");
             BlockTextureAtlas.Load(atlasLayout);
-            BlocksManager.InitializeBlocks(null);
-            builtIn.LoadBlocksData();
-            ValidateBlockModels(builtIn.PrepareBlockDefinitions());
-            _ = builtIn.LoadCraftingRecipes().ToArray();
+            BlocksManager.InitializeBlocks(null, ValidateBlockModels);
             EntityResourceManager.ValidateBlockReferences();
 
             ClothingSlot.Initialize();
@@ -47,34 +57,53 @@ namespace Game {
             YamlCreatureSpawnRules.Load(null);
         }
 
-        static void ValidateBlockModels(IEnumerable<YamlBlockDefinition> definitions) {
+        static void LoadModResources(IEnumerable<string> paths, List<Stream> archives) {
+            HashSet<string> packages = new(StringComparer.Ordinal) { ModsManager.SurvivalCraftModEntity.modInfo.PackageName };
+            foreach (string path in paths) {
+                FileStream stream = File.OpenRead(path);
+                archives.Add(stream);
+                ModEntity mod = new(ZipArchive.Open(stream, true));
+                if (mod.IsDisabled || !packages.Add(mod.modInfo.PackageName)) {
+                    throw new InvalidDataException($"{path}: invalid or duplicate mod package.");
+                }
+                foreach (var assembly in mod.GetAssemblies()) {
+                    mod.HandleAssembly(assembly);
+                }
+                mod.CombineContent();
+                mod.BlockDefinitions = ModBlockDefinitions.Read(mod);
+                ModsManager.ModList.Add(mod);
+            }
+        }
+
+        static void ValidateBlockModels(IEnumerable<BlockRegistration> entries) {
             Dictionary<string, ModelData> models = new(StringComparer.Ordinal);
             string[] suffixes = new DaeModelReader().DefaultSuffix;
-            foreach (YamlBlockDefinition definition in definitions) {
-                if (definition.GetModelRequirement() is not { } requirement) {
+            foreach (BlockRegistration entry in entries) {
+                if (entry.Block is not IBlockModelProvider provider) {
                     continue;
                 }
-                (string model, string[] meshes) = requirement;
+                string location = entry.Definition?.Location ?? entry.ResourceId;
+                var (model, meshes) = provider.BlockModel;
                 if (!models.TryGetValue(model, out ModelData data)) {
                     ContentInfo content = suffixes.Select(suffix => ContentManager.Resources.GetValueOrDefault($"{model}.{suffix}"))
-                        .FirstOrDefault(entry => entry != null);
+                        .FirstOrDefault(resource => resource != null);
                     if (content == null) {
-                        throw new InvalidDataException($"{definition.Location}: missing block model '{model}'.");
+                        throw new InvalidDataException($"{location}: missing block model '{model}'.");
                     }
                     try {
                         data = DaeModelReader.ReadModelData(content);
                     }
                     catch (Exception exception) {
-                        throw new InvalidDataException($"{definition.Location}: could not read block model '{model}'.", exception);
+                        throw new InvalidDataException($"{location}: could not read block model '{model}'.", exception);
                     }
                     models.Add(model, data);
                 }
                 if (meshes.Length == 0 && (data.Meshes.Count == 0 || data.Meshes[0].MeshParts.Count == 0)) {
-                    throw new InvalidDataException($"{definition.Location}: block model '{model}' requires a first mesh with geometry.");
+                    throw new InvalidDataException($"{location}: block model '{model}' requires a first mesh with geometry.");
                 }
                 foreach (string mesh in meshes) {
-                    if (!data.Meshes.Any(entry => entry.Name == mesh && entry.MeshParts.Count > 0)) {
-                        throw new InvalidDataException($"{definition.Location}: block model '{model}' is missing required mesh '{mesh}' with geometry.");
+                    if (!data.Meshes.Any(part => part.Name == mesh && part.MeshParts.Count > 0)) {
+                        throw new InvalidDataException($"{location}: block model '{model}' is missing required mesh '{mesh}' with geometry.");
                     }
                 }
             }

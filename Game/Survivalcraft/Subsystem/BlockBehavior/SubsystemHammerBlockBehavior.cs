@@ -6,8 +6,10 @@ namespace Game {
     public class SubsystemHammerBlockBehavior : SubsystemBlockBehavior {
         public SubsystemFurnitureBlockBehavior m_subsystemFurnitureBlockBehavior;
 
+        public override bool CanUse(ComponentMiner componentMiner) => m_subsystemFurnitureBlockBehavior.CanCraftFurnitureWithHammer;
+
         public override bool OnUse(Ray3 ray, ComponentMiner componentMiner) {
-            if (!m_subsystemFurnitureBlockBehavior.CanCraftFurnitureWithHammer) {
+            if (!CanUse(componentMiner)) {
                 return false;
             }
             if (NetworkManager.IsServerRunning

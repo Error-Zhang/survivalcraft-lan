@@ -2,7 +2,11 @@ using Engine;
 using Engine.Graphics;
 
 namespace Game {
-    public class GunpowderKegBlock : Block, IElectricElementBlock {
+    public class GunpowderKegBlock : Block, IElectricElementBlock, IBlockModelProvider {
+        const string KegMesh = "Keg";
+        const string FuseMesh = "Fuse";
+        public BlockModelReference BlockModel => new(m_modelName, [KegMesh, FuseMesh]);
+
         public BlockMesh m_standaloneBlockMesh = new();
 
         public BlockMesh m_blockMesh = new();
@@ -21,12 +25,12 @@ namespace Game {
         }
 
         public override void Initialize() {
-            Model model = ContentManager.Get<Model>(m_modelName);
-            Matrix boneAbsoluteTransform = BlockMesh.GetBoneAbsoluteTransform(model.FindMesh("Keg").ParentBone);
-            FuseOffset = BlockMesh.GetBoneAbsoluteTransform(model.FindMesh("Fuse").ParentBone).Translation + new Vector3(0.5f, 0f, 0.5f);
+            Model model = BlockModel.Load();
+            Matrix boneAbsoluteTransform = BlockMesh.GetBoneAbsoluteTransform(model.FindMesh(KegMesh).ParentBone);
+            FuseOffset = BlockMesh.GetBoneAbsoluteTransform(model.FindMesh(FuseMesh).ParentBone).Translation + new Vector3(0.5f, 0f, 0.5f);
             BlockMesh blockMesh = new();
             blockMesh.AppendModelMeshPart(
-                model.FindMesh("Keg").MeshParts[0],
+                model.FindMesh(KegMesh).MeshParts[0],
                 boneAbsoluteTransform * Matrix.CreateTranslation(0.5f, 0f, 0.5f),
                 false,
                 false,
@@ -35,10 +39,10 @@ namespace Game {
                 Color.White
             );
             m_blockMesh.AppendBlockMesh(blockMesh);
-            m_blockMesh.BindTextureTile(GetPartTextureSlot("Body", m_isIncendiary ? 57 : 61), sourceSlot: 61);
+            m_blockMesh.BindTextureTile(Textures.GetPartSlot("Body", m_isIncendiary ? 57 : 61), sourceSlot: 61);
             m_collisionBoxes = [blockMesh.CalculateBoundingBox()];
             m_standaloneBlockMesh.AppendModelMeshPart(
-                model.FindMesh("Keg").MeshParts[0],
+                model.FindMesh(KegMesh).MeshParts[0],
                 boneAbsoluteTransform * Matrix.CreateTranslation(0f, -0.5f, 0f),
                 false,
                 false,
@@ -46,7 +50,7 @@ namespace Game {
                 false,
                 Color.White
             );
-            m_standaloneBlockMesh.BindTextureTile(GetPartTextureSlot("Body", m_isIncendiary ? 57 : 61), sourceSlot: 61);
+            m_standaloneBlockMesh.BindTextureTile(Textures.GetPartSlot("Body", m_isIncendiary ? 57 : 61), sourceSlot: 61);
             base.Initialize();
         }
 

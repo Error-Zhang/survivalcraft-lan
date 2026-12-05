@@ -1,0 +1,29 @@
+'example.blocks:glazed_tile':
+  FormerIds: ['example.blocks:painted_tile']
+  Kind: PaintedCube
+  Parameters:
+    PaintStateVersion: 2
+  Catalog:
+    DefaultDisplayName: Glazed Tile
+  Appearance:
+    Texture: planks_tile
+    Variants:
+      Painted:
+        Texture: slot_023_tile
+  Interaction:
+    CanBeBuiltIntoFurniture: true
+  Mining:
+    Drops:
+      Items:
+        - Block: 'example.blocks:painted_tile'
+  Item:
+    CraftingId: 'example.blocks:glazed_tile'
+  Recipes:
+    make_tile:
+      ResultPaint: 6
+      Ingredients:
+        - [planks]
+'example.blocks:accent_tile':
+  Kind: Cube
+  Appearance:
+    Texture: planks_tile

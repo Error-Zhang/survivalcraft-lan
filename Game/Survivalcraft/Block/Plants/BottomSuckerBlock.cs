@@ -1,7 +1,7 @@
 using Engine;
 
 namespace Game {
-    public abstract class BottomSuckerBlock : WaterBlock {
+    public abstract class BottomSuckerBlock : WaterBlock, IPistonMovable {
         public override BlockPlacementData GetPlacementValue(SubsystemTerrain subsystemTerrain,
             ComponentMiner componentMiner,
             int value,
@@ -31,7 +31,7 @@ namespace Game {
 
         public static int SetSubvariant(int data, int face) => (data & -6145) | ((face & 3) << 11);
 
-        public override bool IsMovableByPiston(int value, int pistonFace, int y, out bool isEnd) {
+        public virtual bool IsMovableByPiston(int value, int pistonFace, int y, out bool isEnd) {
             isEnd = false;
             return false;
         }

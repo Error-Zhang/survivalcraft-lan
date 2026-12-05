@@ -2,7 +2,11 @@ using Engine;
 using Engine.Graphics;
 
 namespace Game {
-    public class FenceBlock : Block, IPaintableBlock {
+    public class FenceBlock : Block, IPaintableBlock, IBlockModelProvider {
+        const string PostMesh = "Post";
+        const string PlanksMesh = "Planks";
+        public BlockModelReference BlockModel => new(m_modelName, [PostMesh, PlanksMesh]);
+
         public string m_modelName;
 
         public bool m_doubleSidedPlanks;
@@ -11,7 +15,7 @@ namespace Game {
 
         public int m_coloredTextureSlot;
 
-        int ColoredTextureSlot => GetVariantTextureSlot("Painted", m_coloredTextureSlot);
+        int ColoredTextureSlot => Textures.GetVariantSlot("Painted", m_coloredTextureSlot);
 
         public Color m_postColor;
 
@@ -45,9 +49,9 @@ namespace Game {
         }
 
         public override void Initialize() {
-            Model model = ContentManager.Get<Model>(m_modelName);
-            Matrix boneAbsoluteTransform = BlockMesh.GetBoneAbsoluteTransform(model.FindMesh("Post").ParentBone);
-            Matrix boneAbsoluteTransform2 = BlockMesh.GetBoneAbsoluteTransform(model.FindMesh("Planks").ParentBone);
+            Model model = BlockModel.Load();
+            Matrix boneAbsoluteTransform = BlockMesh.GetBoneAbsoluteTransform(model.FindMesh(PostMesh).ParentBone);
+            Matrix boneAbsoluteTransform2 = BlockMesh.GetBoneAbsoluteTransform(model.FindMesh(PlanksMesh).ParentBone);
             for (int i = 0; i < 16; i++) {
                 bool num = (i & 1) != 0;
                 bool flag = (i & 2) != 0;
@@ -57,7 +61,7 @@ namespace Game {
                 Matrix m = Matrix.CreateTranslation(0.5f, 0f, 0.5f);
                 BlockMesh blockMesh = new();
                 blockMesh.AppendModelMeshPart(
-                    model.FindMesh("Post").MeshParts[0],
+                    model.FindMesh(PostMesh).MeshParts[0],
                     boneAbsoluteTransform * m,
                     false,
                     false,
@@ -76,7 +80,7 @@ namespace Game {
                     BlockMesh blockMesh3 = new();
                     Matrix m2 = Matrix.CreateRotationY(0f) * Matrix.CreateTranslation(0.5f, 0f, 0.5f);
                     blockMesh3.AppendModelMeshPart(
-                        model.FindMesh("Planks").MeshParts[0],
+                        model.FindMesh(PlanksMesh).MeshParts[0],
                         boneAbsoluteTransform2 * m2,
                         false,
                         false,
@@ -86,7 +90,7 @@ namespace Game {
                     );
                     if (m_doubleSidedPlanks) {
                         blockMesh3.AppendModelMeshPart(
-                            model.FindMesh("Planks").MeshParts[0],
+                            model.FindMesh(PlanksMesh).MeshParts[0],
                             boneAbsoluteTransform2 * m2,
                             false,
                             true,
@@ -103,7 +107,7 @@ namespace Game {
                     BlockMesh blockMesh4 = new();
                     Matrix m3 = Matrix.CreateRotationY((float)Math.PI) * Matrix.CreateTranslation(0.5f, 0f, 0.5f);
                     blockMesh4.AppendModelMeshPart(
-                        model.FindMesh("Planks").MeshParts[0],
+                        model.FindMesh(PlanksMesh).MeshParts[0],
                         boneAbsoluteTransform2 * m3,
                         false,
                         false,
@@ -113,7 +117,7 @@ namespace Game {
                     );
                     if (m_doubleSidedPlanks) {
                         blockMesh4.AppendModelMeshPart(
-                            model.FindMesh("Planks").MeshParts[0],
+                            model.FindMesh(PlanksMesh).MeshParts[0],
                             boneAbsoluteTransform2 * m3,
                             false,
                             true,
@@ -130,7 +134,7 @@ namespace Game {
                     BlockMesh blockMesh5 = new();
                     Matrix m4 = Matrix.CreateRotationY(4.712389f) * Matrix.CreateTranslation(0.5f, 0f, 0.5f);
                     blockMesh5.AppendModelMeshPart(
-                        model.FindMesh("Planks").MeshParts[0],
+                        model.FindMesh(PlanksMesh).MeshParts[0],
                         boneAbsoluteTransform2 * m4,
                         false,
                         false,
@@ -140,7 +144,7 @@ namespace Game {
                     );
                     if (m_doubleSidedPlanks) {
                         blockMesh5.AppendModelMeshPart(
-                            model.FindMesh("Planks").MeshParts[0],
+                            model.FindMesh(PlanksMesh).MeshParts[0],
                             boneAbsoluteTransform2 * m4,
                             false,
                             true,
@@ -157,7 +161,7 @@ namespace Game {
                     BlockMesh blockMesh6 = new();
                     Matrix m5 = Matrix.CreateRotationY((float)Math.PI / 2f) * Matrix.CreateTranslation(0.5f, 0f, 0.5f);
                     blockMesh6.AppendModelMeshPart(
-                        model.FindMesh("Planks").MeshParts[0],
+                        model.FindMesh(PlanksMesh).MeshParts[0],
                         boneAbsoluteTransform2 * m5,
                         false,
                         false,
@@ -167,7 +171,7 @@ namespace Game {
                     );
                     if (m_doubleSidedPlanks) {
                         blockMesh6.AppendModelMeshPart(
-                            model.FindMesh("Planks").MeshParts[0],
+                            model.FindMesh(PlanksMesh).MeshParts[0],
                             boneAbsoluteTransform2 * m5,
                             false,
                             true,
@@ -185,7 +189,7 @@ namespace Game {
                 m_blockMeshes[i].AppendBlockMesh(blockMesh);
                 m_blockMeshes[i].AppendBlockMesh(blockMesh2);
                 m_blockMeshes[i]
-                    .BindTextureTile(DefaultTextureSlot);
+                    .BindTextureTile(Textures.DefaultSlot);
                 m_blockMeshes[i].GenerateSidesData();
                 m_coloredBlockMeshes[i] = new BlockMesh();
                 m_coloredBlockMeshes[i].AppendBlockMesh(blockMesh);
@@ -196,7 +200,7 @@ namespace Game {
                 m_collisionBoxes[i] = list.ToArray();
             }
             m_standaloneBlockMesh.AppendModelMeshPart(
-                model.FindMesh("Post").MeshParts[0],
+                model.FindMesh(PostMesh).MeshParts[0],
                 boneAbsoluteTransform * Matrix.CreateTranslation(-0.5f, -0.5f, 0f),
                 false,
                 false,
@@ -205,7 +209,7 @@ namespace Game {
                 Color.White
             );
             m_standaloneBlockMesh.AppendModelMeshPart(
-                model.FindMesh("Post").MeshParts[0],
+                model.FindMesh(PostMesh).MeshParts[0],
                 boneAbsoluteTransform * Matrix.CreateTranslation(0.5f, -0.5f, 0f),
                 false,
                 false,
@@ -214,7 +218,7 @@ namespace Game {
                 Color.White
             );
             m_standaloneBlockMesh.AppendModelMeshPart(
-                model.FindMesh("Planks").MeshParts[0],
+                model.FindMesh(PlanksMesh).MeshParts[0],
                 boneAbsoluteTransform2 * Matrix.CreateRotationY(0f) * Matrix.CreateTranslation(-0.5f, -0.5f, 0f),
                 false,
                 false,
@@ -224,7 +228,7 @@ namespace Game {
             );
             if (m_doubleSidedPlanks) {
                 m_standaloneBlockMesh.AppendModelMeshPart(
-                    model.FindMesh("Planks").MeshParts[0],
+                    model.FindMesh(PlanksMesh).MeshParts[0],
                     boneAbsoluteTransform2 * Matrix.CreateRotationY(0f) * Matrix.CreateTranslation(-0.5f, -0.5f, 0f),
                     false,
                     true,
@@ -234,7 +238,7 @@ namespace Game {
                 );
             }
             m_standaloneBlockMesh.AppendModelMeshPart(
-                model.FindMesh("Planks").MeshParts[0],
+                model.FindMesh(PlanksMesh).MeshParts[0],
                 boneAbsoluteTransform2 * Matrix.CreateRotationY((float)Math.PI) * Matrix.CreateTranslation(0.5f, -0.5f, 0f),
                 false,
                 false,
@@ -244,7 +248,7 @@ namespace Game {
             );
             if (m_doubleSidedPlanks) {
                 m_standaloneBlockMesh.AppendModelMeshPart(
-                    model.FindMesh("Planks").MeshParts[0],
+                    model.FindMesh(PlanksMesh).MeshParts[0],
                     boneAbsoluteTransform2 * Matrix.CreateRotationY((float)Math.PI) * Matrix.CreateTranslation(0.5f, -0.5f, 0f),
                     false,
                     true,
@@ -254,7 +258,7 @@ namespace Game {
                 );
             }
             m_standaloneColoredBlockMesh.AppendBlockMesh(m_standaloneBlockMesh);
-            m_standaloneBlockMesh.BindTextureTile(DefaultTextureSlot);
+            m_standaloneBlockMesh.BindTextureTile(Textures.DefaultSlot);
             m_standaloneColoredBlockMesh.BindTextureTile(ColoredTextureSlot);
             base.Initialize();
         }
@@ -288,7 +292,7 @@ namespace Game {
             List<BlockDropValue> dropValues,
             out bool showDebris) {
             int data = SetVariant(Terrain.ExtractData(oldValue), 0);
-            showDebris = AddStateDrops(dropValues, data, BlockIndex);
+            showDebris = Drops.AddStateDrops(Random, dropValues, data, BlockIndex);
         }
 
         public override BlockDebrisParticleSystem CreateDebrisParticleSystem(SubsystemTerrain subsystemTerrain,
@@ -306,7 +310,7 @@ namespace Game {
                     ColoredTextureSlot
                 );
             }
-            return new BlockDebrisParticleSystem(subsystemTerrain, position, strength, Properties.Appearance.DestructionDebrisScale, Color.White, DefaultTextureSlot);
+            return new BlockDebrisParticleSystem(subsystemTerrain, position, strength, Properties.Appearance.DestructionDebrisScale, Color.White, Textures.DefaultSlot);
         }
 
         public override void GenerateTerrainVertices(BlockGeometryGenerator generator, TerrainGeometry geometry, int value, int x, int y, int z) {

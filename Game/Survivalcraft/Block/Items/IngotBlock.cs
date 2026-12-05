@@ -2,7 +2,9 @@ using Engine;
 using Engine.Graphics;
 
 namespace Game {
-    public class IngotBlock : Block {
+    public class IngotBlock : Block, IBlockModelProvider {
+        public BlockModelReference BlockModel => new("Models/Ingots", [m_meshName]);
+
         public string m_meshName;
 
         public BlockMesh m_standaloneBlockMesh = new();
@@ -10,7 +12,7 @@ namespace Game {
         public IngotBlock(string meshName) => m_meshName = meshName;
 
         public override void Initialize() {
-            Model model = ContentManager.Get<Model>("Models/Ingots");
+            Model model = BlockModel.Load();
             Matrix boneAbsoluteTransform = BlockMesh.GetBoneAbsoluteTransform(model.FindMesh(m_meshName).ParentBone);
             m_standaloneBlockMesh.AppendModelMeshPart(
                 model.FindMesh(m_meshName).MeshParts[0],

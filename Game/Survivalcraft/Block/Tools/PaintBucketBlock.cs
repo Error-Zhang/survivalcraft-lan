@@ -33,7 +33,7 @@ namespace Game {
                 false,
                 Color.White
             );
-            m_standalonePaintBlockMesh.BindTextureTile(GetPartTextureSlot("Contents"));
+            m_standalonePaintBlockMesh.BindTextureTile(Textures.GetPartSlot("Contents"));
             base.Initialize();
         }
 

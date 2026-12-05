@@ -3,7 +3,7 @@ using Engine.Graphics;
 
 namespace Game {
     [BlockId("furniture")]
-    public class FurnitureBlock : Block, IPaintableBlock, IElectricElementBlock, IAdHocCraftingRecipeProvider {
+    public class FurnitureBlock : Block, IPaintableBlock, IElectricElementBlock, IAdHocCraftingRecipeProvider, IPistonMovable {
         public Matrix[] m_matrices = new Matrix[4];
         public int[][] m_facesMaps = [[0, 1, 2, 3, 4, 5], [1, 2, 3, 0, 4, 5], [2, 3, 0, 1, 4, 5], [3, 0, 1, 2, 4, 5]];
         public int[][] m_reverseFacesMaps = [[0, 1, 2, 3, 4, 5], [3, 0, 1, 2, 4, 5], [2, 3, 0, 1, 4, 5], [1, 2, 3, 0, 4, 5]];
@@ -395,7 +395,7 @@ namespace Game {
             List<BlockDropValue> dropValues,
             out bool showDebris) {
             int data = SetRotation(Terrain.ExtractData(oldValue), 0);
-            showDebris = AddStateDrops(dropValues, data, BlockIndex);
+            showDebris = Drops.AddStateDrops(Random, dropValues, data, BlockIndex);
         }
 
         public override float GetIconViewScale(int value, DrawBlockEnvironmentData environmentData) {
@@ -624,7 +624,7 @@ namespace Game {
 
         public static bool GetIsLightEmitter(int data) => ((data >> 14) & 1) != 0;
 
-        public override bool IsMovableByPiston(int value, int pistonFace, int y, out bool isEnd) {
+        public virtual bool IsMovableByPiston(int value, int pistonFace, int y, out bool isEnd) {
             isEnd = false;
             return true;
         }

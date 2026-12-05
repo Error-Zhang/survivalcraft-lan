@@ -3,8 +3,8 @@ using Engine.Graphics;
 
 namespace Game {
     [BlockId("torch")]
-    public class TorchBlock : Block {
-        public override bool IsFurnitureEmissive(int value) => true;
+    public class TorchBlock : Block, IFurnitureAppearance {
+        public bool IsFurnitureEmissive(int value) => true;
 
         public BlockMesh m_standaloneBlockMesh = new();
 

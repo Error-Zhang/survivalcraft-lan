@@ -2,7 +2,10 @@ using Engine;
 using Engine.Graphics;
 
 namespace Game {
-    public class LadderBlock : Block {
+    public class LadderBlock : Block, IBlockModelProvider, IPistonMovable {
+        const string LadderMesh = "Ladder";
+        public BlockModelReference BlockModel => new(m_modelName, [LadderMesh]);
+
         public string m_modelName;
 
         public float m_offset;
@@ -19,8 +22,8 @@ namespace Game {
         }
 
         public override void Initialize() {
-            Model model = ContentManager.Get<Model>(m_modelName);
-            Matrix boneAbsoluteTransform = BlockMesh.GetBoneAbsoluteTransform(model.FindMesh("Ladder").ParentBone);
+            Model model = BlockModel.Load();
+            Matrix boneAbsoluteTransform = BlockMesh.GetBoneAbsoluteTransform(model.FindMesh(LadderMesh).ParentBone);
             for (int i = 0; i < 4; i++) {
                 m_blockMeshesByData[i] = new BlockMesh();
                 Matrix m = Matrix.CreateTranslation(0f, 0f, 0f - (0.5f - m_offset))
@@ -28,7 +31,7 @@ namespace Game {
                     * Matrix.CreateTranslation(0.5f, 0f, 0.5f);
                 m_blockMeshesByData[i]
                     .AppendModelMeshPart(
-                        model.FindMesh("Ladder").MeshParts[0],
+                        model.FindMesh(LadderMesh).MeshParts[0],
                         boneAbsoluteTransform * m,
                         false,
                         false,
@@ -40,7 +43,7 @@ namespace Game {
                 m_collisionBoxesByData[i] = [m_blockMeshesByData[i].CalculateBoundingBox()];
             }
             m_standaloneBlockMesh.AppendModelMeshPart(
-                model.FindMesh("Ladder").MeshParts[0],
+                model.FindMesh(LadderMesh).MeshParts[0],
                 boneAbsoluteTransform * Matrix.CreateTranslation(0f, -0.5f, 0f),
                 false,
                 false,
@@ -109,7 +112,7 @@ namespace Game {
 
         public static int SetFace(int data, int face) => (data & -4) | (face & 3);
 
-        public override bool IsMovableByPiston(int value, int pistonFace, int y, out bool isEnd) {
+        public virtual bool IsMovableByPiston(int value, int pistonFace, int y, out bool isEnd) {
             isEnd = true;
             int data = Terrain.ExtractData(value);
             return pistonFace == GetFace(data);

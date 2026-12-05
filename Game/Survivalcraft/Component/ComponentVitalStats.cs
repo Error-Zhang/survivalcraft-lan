@@ -140,8 +140,9 @@ namespace Game {
 
             int num = Terrain.ExtractContents(modifiedValue);
             Block obj = BlocksManager.Blocks[num];
-            float num2 = obj.GetNutritionalValue(modifiedValue);
-            float sicknessProbability = obj.GetSicknessProbability(modifiedValue);
+            BlockFood food = BlockFood.Get(obj, modifiedValue);
+            float num2 = food.Nutrition;
+            float sicknessProbability = food.SicknessProbability;
             if (num2 > 0f) {
                 if (m_componentPlayer.ComponentSickness.IsSick
                     && sicknessProbability > 0f) {

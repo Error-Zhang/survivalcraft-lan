@@ -3,7 +3,7 @@ using Engine.Graphics;
 
 namespace Game {
     [BlockId("soil")]
-    public class SoilBlock : CubeBlock {
+    public class SoilBlock : CubeBlock, IPlantSupport {
         public static string fName = "SoilBlock";
 
         public static BoundingBox[] m_collisionBoxes = [new(new Vector3(0f, 0f, 0f), new Vector3(1f, 0.9375f, 1f))];
@@ -19,12 +19,12 @@ namespace Game {
         public override int GetFaceTextureSlot(int face, int value) {
             int nitrogen = GetNitrogen(Terrain.ExtractData(value));
             if (face != 4) {
-                return GetNamedFaceTextureSlot("Side");
+                return Textures.GetNamedFaceSlot("Side");
             }
             if (nitrogen <= 0) {
-                return GetNamedFaceTextureSlot("Top");
+                return Textures.GetNamedFaceSlot("Top");
             }
-            return GetNamedFaceTextureSlot("Top", variant: "Fertilized");
+            return Textures.GetNamedFaceSlot("Top", variant: "Fertilized");
         }
 
         public static bool GetHydration(int data) => (data & 1) != 0;
@@ -104,7 +104,7 @@ namespace Game {
 
         public override bool IsCollapseSupportBlock(SubsystemTerrain subsystemTerrain, int value) => true;
 
-        public override bool IsSuitableForPlants(int value, int plantValue) {
+        public bool IsSuitableForPlants(int value, int plantValue) {
             int plantContent = Terrain.ExtractContents(plantValue);
             Block plantBlock = BlocksManager.Blocks[plantContent];
             if (plantBlock is SaplingBlock) {

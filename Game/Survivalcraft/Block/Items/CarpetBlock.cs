@@ -3,7 +3,7 @@ using Engine.Graphics;
 
 namespace Game {
     [BlockId("carpet")]
-    public class CarpetBlock : CubeBlock, IAdHocCraftingRecipeProvider {
+    public class CarpetBlock : CubeBlock, IAdHocCraftingRecipeProvider, IFurnitureAppearance {
         public BoundingBox[] m_collisionBoxes = [new(new Vector3(0f, 0f, 0f), new Vector3(1f, 0.0625f, 1f))];
 
         public override bool IsFaceTransparent(SubsystemTerrain subsystemTerrain, int face, int value) => face != 5;
@@ -84,7 +84,7 @@ namespace Game {
             showDebris = true;
             if (toolLevel >= Properties.Mining.RequiredToolLevel) {
                 int data = Terrain.ExtractData(oldValue);
-                showDebris = AddStateDrops(dropValues, data, BlockIndex);
+                showDebris = Drops.AddStateDrops(Random, dropValues, data, BlockIndex);
             }
         }
 
@@ -94,7 +94,7 @@ namespace Game {
             float strength) {
             int data = Terrain.ExtractData(value);
             Color fabricColor = SubsystemPalette.GetFabricColor(subsystemTerrain, GetColor(data));
-            return new BlockDebrisParticleSystem(subsystemTerrain, position, strength, Properties.Appearance.DestructionDebrisScale, fabricColor, DefaultTextureSlot);
+            return new BlockDebrisParticleSystem(subsystemTerrain, position, strength, Properties.Appearance.DestructionDebrisScale, fabricColor, Textures.DefaultSlot);
         }
 
         public virtual CraftingRecipe GetAdHocCraftingRecipe(SubsystemTerrain subsystemTerrain,
@@ -176,6 +176,6 @@ namespace Game {
 
         public static int SetColor(int data, int color) => (data & -16) | (color & 0xF);
 
-        public override Color GetFurnitureColor(int value, SubsystemPalette subsystemPalette) => subsystemPalette?.GetFabricColor(GetColor(Terrain.ExtractData(value))) ?? Color.White;
+        public Color? GetFurnitureColor(int value, SubsystemPalette subsystemPalette) => subsystemPalette?.GetFabricColor(GetColor(Terrain.ExtractData(value))) ?? Color.White;
     }
 }

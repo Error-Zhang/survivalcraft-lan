@@ -3,7 +3,7 @@ using Engine.Graphics;
 
 namespace Game {
     [BlockId("piston")]
-    public class PistonBlock : Block, IElectricElementBlock {
+    public class PistonBlock : Block, IElectricElementBlock, IPistonMovable {
         public BlockMesh[] m_standaloneBlockMeshes = new BlockMesh[4];
 
         public BlockMesh[] m_blockMeshesByData = new BlockMesh[48];
@@ -11,7 +11,7 @@ namespace Game {
         public override void Initialize() {
             Model model = ContentManager.Get<Model>("Models/Pistons");
             for (PistonMode pistonMode = PistonMode.Pushing; pistonMode <= PistonMode.StrictPulling; pistonMode++) {
-                int frontTexture = GetPartTextureSlot("Front", variant: pistonMode.ToString());
+                int frontTexture = Textures.GetPartSlot("Front", variant: pistonMode.ToString());
                 for (int i = 0; i < 2; i++) {
                     string name = i == 0 ? "PistonRetracted" : "PistonExtended";
                     Matrix boneAbsoluteTransform = BlockMesh.GetBoneAbsoluteTransform(model.FindMesh(name).ParentBone);
@@ -172,7 +172,7 @@ namespace Game {
             List<BlockDropValue> dropValues,
             out bool showDebris) {
             int data = Terrain.ExtractData(oldValue);
-            showDebris = AddStateDrops(dropValues, SetFace(SetIsExtended(data, false), 0), BlockIndex);
+            showDebris = Drops.AddStateDrops(Random, dropValues, SetFace(SetIsExtended(data, false), 0), BlockIndex);
         }
 
         public static bool GetIsExtended(int data) => (data & 1) != 0;
@@ -199,7 +199,7 @@ namespace Game {
 
         public static int SetSpeed(int data, int speed) => (data & -12289) | ((speed & 3) << 12);
 
-        public override bool IsMovableByPiston(int value, int pistonFace, int y, out bool isEnd) {
+        public virtual bool IsMovableByPiston(int value, int pistonFace, int y, out bool isEnd) {
             int data = Terrain.ExtractData(value);
             isEnd = false;
             return !GetIsExtended(data);

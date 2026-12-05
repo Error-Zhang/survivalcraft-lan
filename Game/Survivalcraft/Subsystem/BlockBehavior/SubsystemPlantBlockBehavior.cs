@@ -14,31 +14,20 @@ namespace Game {
 
         public Random m_random = new();
 
-        /// <summary>
-        ///     该方法进行封装，不再允许覆盖
-        ///     添加新的放置植物的逻辑：
-        ///     如果是添加新植物，则建议自己添加新的ModPlantBlockBehavior，只负责属于自己模组的植物的生长
-        ///     如果是添加新的能种植植物的土质（如黑土），则调整该土质方块的IsSuitableForPlants属性即可
-        /// </summary>
-        /// <param name="x"></param>
-        /// <param name="y"></param>
-        /// <param name="z"></param>
-        /// <param name="neighborX"></param>
-        /// <param name="neighborY"></param>
-        /// <param name="neighborZ"></param>
+        /// <summary>由下方方块的种植能力决定植物能否留在地形上。</summary>
         public sealed override void OnNeighborBlockChanged(int x, int y, int z, int neighborX, int neighborY, int neighborZ) {
             bool destroyCell = false;
             int plantValue = SubsystemTerrain.Terrain.GetCellValue(x, y, z);
             int plantContents = Terrain.ExtractContents(plantValue);
             int cellValue = SubsystemTerrain.Terrain.GetCellValue(x, y - 1, z);
             Block blockUnder = BlocksManager.Blocks[Terrain.ExtractContents(cellValue)];
-            if (plantContents == BuiltInBlocks.JackOLantern) { //JackOLanternBlock
+            if (plantContents == BuiltInBlocks.JackOLantern) {
                 if (blockUnder.IsFaceTransparent(SubsystemTerrain, 4, cellValue)
                     && blockUnder is not FenceBlock) {
                     destroyCell = true;
                 }
             }
-            else if (!blockUnder.IsSuitableForPlants(cellValue, plantValue)) {
+            else if (blockUnder is not IPlantSupport support || !support.IsSuitableForPlants(cellValue, plantValue)) {
                 destroyCell = true;
             }
             if (destroyCell) {

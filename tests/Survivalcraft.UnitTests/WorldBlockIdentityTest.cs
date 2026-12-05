@@ -1,4 +1,5 @@
 using System.Reflection;
+using System.Text;
 using System.Xml.Linq;
 using Game;
 using Game.Network;
@@ -21,9 +22,11 @@ public class WorldBlockIdentityTest : IDisposable {
         ReplaceField(typeof(BlocksManager), nameof(BlocksManager.BlockNameToIndex), new Dictionary<string, int>());
         ReplaceField(typeof(BlocksManager), nameof(BlocksManager.BlockTypeToIndex), new Dictionary<Type, int>());
         ReplaceField(typeof(BlocksManager), nameof(BlocksManager.BlockTypeToOriginalIndex), new Dictionary<Type, int>());
-        ReplaceField(typeof(BlocksManager), nameof(BlocksManager.BlocksAllocateData), new List<BlockAllocateData>());
         ReplaceField(typeof(BlocksManager), "m_blockIndicesById", new Dictionary<string, int>());
         ReplaceField(typeof(BlocksManager), "m_blockIdsByIndex", new string[1024]);
+        ReplaceField(typeof(BlocksManager), nameof(BlocksManager.m_categories), new List<string>());
+        FieldInfo recipes = typeof(BlocksManager).GetField("<BlockRecipes>k__BackingField", BindingFlags.NonPublic | BindingFlags.Static)!;
+        ReplaceField(typeof(BlocksManager), recipes.Name, recipes.GetValue(null));
         SetNetworkProject(false);
     }
 
@@ -116,6 +119,24 @@ public class WorldBlockIdentityTest : IDisposable {
     }
 
     [Fact]
+    public void InvalidYamlReferenceLeavesThePreviousWorldTableAvailable() {
+        Install(typeof(OriginalBlock), typeof(OtherBlock));
+        LoadWorld(new ValuesDictionary { { "BlockIds", new ValuesDictionary { { "341", "example_block" } } } });
+        Block previous = BlocksManager.Blocks[341];
+        ModsManager.ModList.Add(new MissingReferenceMod {
+            modInfo = new ModInfo { PackageName = "fixture.yaml" }
+        });
+
+        InvalidDataException error = Assert.Throws<InvalidDataException>(() => LoadWorld(
+            new ValuesDictionary { { "BlockIds", new ValuesDictionary { { "462", "example_block" } } } }));
+
+        Assert.Contains("fixture.yaml:missing", error.Message);
+        Assert.Equal(341, BlocksManager.GetBlockIndexById("example_block"));
+        Assert.Same(previous, BlocksManager.Blocks[341]);
+        Assert.Equal(-1, BlocksManager.GetBlockIndexById("fixture.yaml:slab"));
+    }
+
+    [Fact]
     public void ClientChecksHostBlockIdsBeforeInterpretingTerrainPackets() {
         Install(typeof(OriginalBlock), typeof(OtherBlock));
         var world = LoadWorld(new ValuesDictionary { { "BlockIds", new ValuesDictionary { { "341", "example_block" } } } });
@@ -205,5 +226,20 @@ public class WorldBlockIdentityTest : IDisposable {
 
     public class ExtraBlock : CubeBlock {
         public override string ResourceId => "extra_block";
+    }
+
+    sealed class MissingReferenceMod : ModEntity {
+        public override void GetFiles(string extension, Action<string, Stream> action) {
+            if (extension != ".yml") {
+                return;
+            }
+            using MemoryStream stream = new(Encoding.UTF8.GetBytes("""
+                fixture.yaml:slab:
+                  Kind: Slab
+                  Parameters:
+                    FullBlock: 'fixture.yaml:missing'
+                """));
+            action("Assets/Blocks/fixture.yaml/010-Construction.yml", stream);
+        }
     }
 }

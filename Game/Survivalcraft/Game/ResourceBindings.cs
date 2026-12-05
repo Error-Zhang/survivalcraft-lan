@@ -3,11 +3,11 @@ using GameEntitySystem;
 
 namespace Game {
     [AttributeUsage(AttributeTargets.Class, Inherited = false)]
-    internal abstract class ResourceBindingAttribute(string id) : Attribute {
+    public abstract class ResourceBindingAttribute(string id) : Attribute {
         public string Id { get; } = id;
     }
 
-    internal sealed class BlockIdAttribute(string id) : ResourceBindingAttribute(id) { }
+    public sealed class BlockIdAttribute(string id) : ResourceBindingAttribute(id) { }
 
     internal sealed class ComponentTemplateAttribute(string id) : ResourceBindingAttribute(id) { }
 
@@ -23,6 +23,8 @@ namespace Game {
 #pragma warning restore IL2026
 
         internal static readonly IReadOnlyDictionary<string, Binding<BlockIdAttribute>> Blocks = Read<Block, BlockIdAttribute>(false);
+        internal static readonly IReadOnlyDictionary<string, Type> BlockTypes = Blocks.ToDictionary(entry => entry.Key, entry => entry.Value.Type,
+            StringComparer.Ordinal);
         internal static readonly IReadOnlyDictionary<string, Binding<ComponentTemplateAttribute>> Components =
             Read<Component, ComponentTemplateAttribute>(false);
         internal static readonly IReadOnlyDictionary<string, Binding<SubsystemTemplateAttribute>> Subsystems =

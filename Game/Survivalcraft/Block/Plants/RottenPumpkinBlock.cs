@@ -1,9 +1,9 @@
 namespace Game {
     [BlockId("rotten_pumpkin")]
-    public class RottenPumpkinBlock : BasePumpkinBlock {
+    public class RottenPumpkinBlock : BasePumpkinBlock, IPistonMovable {
         public RottenPumpkinBlock() : base(true) { }
 
-        public override bool IsMovableByPiston(int value, int pistonFace, int y, out bool isEnd) {
+        public virtual bool IsMovableByPiston(int value, int pistonFace, int y, out bool isEnd) {
             isEnd = false;
             return false;
         }

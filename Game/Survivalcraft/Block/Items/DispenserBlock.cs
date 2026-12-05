@@ -11,9 +11,9 @@ namespace Game {
         public override int GetFaceTextureSlot(int face, int value) {
             int direction = GetDirection(Terrain.ExtractData(value));
             if (face != direction) {
-                return GetNamedFaceTextureSlot("Side");
+                return Textures.GetNamedFaceSlot("Side");
             }
-            return GetNamedFaceTextureSlot("Front");
+            return Textures.GetNamedFaceSlot("Front");
         }
 
         public override BlockPlacementData GetPlacementValue(SubsystemTerrain subsystemTerrain,

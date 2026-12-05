@@ -22,7 +22,7 @@ namespace Game {
                 false,
                 Color.White
             );
-            m_standaloneBlockMesh.BindTextureTile(GetPartTextureSlot("Wire"));
+            m_standaloneBlockMesh.BindTextureTile(Textures.GetPartSlot("Wire"));
             for (int i = 0; i < 6; i++) {
                 Vector3 v = CellFace.FaceToVector3(i);
                 Vector3 v2 = new Vector3(0.5f, 0.5f, 0.5f) - 0.5f * v;
@@ -187,7 +187,7 @@ namespace Game {
             for (int i = 0; i < 6; i++) {
                 if (WireExistsOnFace(oldValue, i)
                     && !WireExistsOnFace(newValue, i)) {
-                    AddStateDrops(dropValues, SetColor(0, paintColor), BlockIndex);
+                    Drops.AddStateDrops(Random, dropValues, SetColor(0, paintColor), BlockIndex);
                 }
             }
             showDebris = dropValues.Count > 0;

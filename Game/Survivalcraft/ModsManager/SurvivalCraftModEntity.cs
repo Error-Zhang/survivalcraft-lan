@@ -9,7 +9,6 @@ using Engine;
 namespace Game {
     public class SurvivalCraftModEntity : ModEntity {
         public new const string fName = "SurvivalCraftModEntity";
-        private YamlCraftingRecipes m_builtinCraftingRecipes;
 
         public SurvivalCraftModEntity() : this(null) { }
 
@@ -119,28 +118,6 @@ namespace Game {
             return definitions;
         }
 
-        internal void LoadBlocksData() {
-            LoadingScreen.Info($"[{modInfo?.Name}] {LanguageControl.Get(fName, "1")}");
-            const string extension = ".yml";
-            YamlCraftingRecipes craftingRecipes = new();
-            YamlBlockDrops drops = new();
-            YamlEggTypes eggTypes = new();
-            string[] categories = YamlBlockDefinition.ReadCategories(
-                ContentManager.Get<string>("Blocks/000-Display", extension), "Assets/Blocks/000-Display.yml");
-            ContentManager.Dispose("Blocks/000-Display.yml");
-            IReadOnlyDictionary<string, Type> subsystemMounts = YamlBlockDefinition.GetSubsystemMountTypes(DatabaseManager.GameDatabase);
-            foreach (string category in categories) {
-                BlocksManager.AddCategory(category);
-            }
-            foreach (YamlBlockDefinition definition in PrepareBlockDefinitions()) {
-                int index = BlocksManager.GetBlockIndexById(definition.Id, throwIfNotFound: true);
-                definition.Apply(BlocksManager.Blocks[index], categories, craftingRecipes, drops, eggTypes, subsystemMounts);
-            }
-            drops.Apply();
-            eggTypes.Apply();
-            m_builtinCraftingRecipes = craftingRecipes;
-        }
-
         public override Assembly[] GetAssemblies() => [typeof(BlocksManager).Assembly];
 
         public override void HandleAssembly(Assembly assembly) {
@@ -210,14 +187,6 @@ namespace Game {
                     EntityResourceManager.LoadEntries(entries, path);
                 }
             }
-        }
-
-        internal IEnumerable<CraftingRecipe> LoadCraftingRecipes() {
-            LoadingScreen.Info($"[{modInfo?.Name}] {LanguageControl.Get(fName, "3")}");
-            if (m_builtinCraftingRecipes == null) {
-                throw new InvalidOperationException("Load built-in block definitions before loading crafting recipes.");
-            }
-            return m_builtinCraftingRecipes.CreateRecipes();
         }
 
         internal XElement LoadClothing(ClothingBlock block) {

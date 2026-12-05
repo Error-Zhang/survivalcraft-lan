@@ -61,9 +61,9 @@ namespace Game {
             int cutFace = GetCutFace(Terrain.ExtractData(value));
             if (cutFace == face
                 || CellFace.OppositeFace(cutFace) == face) {
-                return GetNamedFaceTextureSlot("End", m_cutTextureSlot);
+                return Textures.GetNamedFaceSlot("End", m_cutTextureSlot);
             }
-            return GetNamedFaceTextureSlot("Side", m_sideTextureSlot);
+            return Textures.GetNamedFaceSlot("Side", m_sideTextureSlot);
         }
 
         public override BlockPlacementData GetPlacementValue(SubsystemTerrain subsystemTerrain,
@@ -96,7 +96,7 @@ namespace Game {
             if (toolLevel >= GetRequiredToolLevel(oldValue)) {
                 int data = Terrain.ExtractData(oldValue);
                 data = SetCutFace(data, 4);
-                showDebris = AddStateDrops(dropValues, data, BlockIndex);
+                showDebris = Drops.AddStateDrops(Random, dropValues, data, BlockIndex);
             }
         }
 

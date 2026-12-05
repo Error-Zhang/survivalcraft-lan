@@ -60,7 +60,7 @@ public abstract class FocalorsFluidBlock : CubeBlock
 			float height4 = CalculateFluidVertexHeight(num2, levelHeight, h3, num4);
 			float x2 = ZeroSubst(num3, levelHeight) - ZeroSubst(num2, levelHeight);
 			float value2 = ZeroSubst(num4, levelHeight) - ZeroSubst(num, levelHeight);
-			int overrideTopTextureSlot = DefaultTextureSlot - MathF.Sign(x2) - 16 * Math.Sign(value2);
+			int overrideTopTextureSlot = Textures.DefaultSlot - MathF.Sign(x2) - 16 * Math.Sign(value2);
 			generator.GenerateCubeVertices(this, value, x, y, z, height, height2, height3, height4, sideColor, topColor, topColor, topColor, topColor, overrideTopTextureSlot, subset);
 		}
 		else
@@ -87,9 +87,9 @@ public abstract class FocalorsFluidBlock : CubeBlock
 	{
 		if (face < 4)
 		{
-			return DefaultTextureSlot + 16;
+			return Textures.DefaultSlot + 16;
 		}
-		return DefaultTextureSlot;
+		return Textures.DefaultSlot;
 	}
 
 	public override bool ShouldGenerateFace(SubsystemTerrain subsystemTerrain, int face, int value, int neighborValue, int x, int y, int z)

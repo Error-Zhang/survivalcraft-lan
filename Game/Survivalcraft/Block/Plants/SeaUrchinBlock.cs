@@ -134,6 +134,6 @@ namespace Game {
         public override BlockDebrisParticleSystem CreateDebrisParticleSystem(SubsystemTerrain subsystemTerrain,
             Vector3 position,
             int value,
-            float strength) => new(subsystemTerrain, position, 0.75f * strength, Properties.Appearance.DestructionDebrisScale, new Color(64, 64, 64), DefaultTextureSlot);
+            float strength) => new(subsystemTerrain, position, 0.75f * strength, Properties.Appearance.DestructionDebrisScale, new Color(64, 64, 64), Textures.DefaultSlot);
     }
 }

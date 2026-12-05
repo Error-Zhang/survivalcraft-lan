@@ -7,7 +7,7 @@ using RecipaediaEX;
 
 namespace SCIENEW;
 
-public class BaseItemBlock : Block
+public class BaseItemBlock : Block, IBlockFood, ICustomBlockConsumption
 {
 	public static int Index = 500;
 
@@ -33,7 +33,10 @@ public class BaseItemBlock : Block
 		ItemsBlockManager.GetItem(value).GenerateTerrainVertices(generator, geometry, value, x, y, z);
 	}
 
-	public override bool Eat(ComponentVitalStats vitalStats, int value)
+	public BlockFood GetFood(int value) =>
+		new(GetFoodType(value), GetNutritionalValue(value), GetSicknessProbability(value), GetRotPeriod(value));
+
+	public bool Eat(ComponentVitalStats vitalStats, int value)
 	{
 		return ItemsBlockManager.GetItem(value).Eat(vitalStats, value);
 	}
@@ -197,12 +200,12 @@ public class BaseItemBlock : Block
 		return ItemsBlockManager.GetItem(value).GetFireDuration(value);
 	}
 
-	public override FoodType GetFoodType(int value)
+	public FoodType GetFoodType(int value)
 	{
 		return ItemsBlockManager.GetItem(value).GetFoodType(value);
 	}
 
-	public override float GetNutritionalValue(int value)
+	public float GetNutritionalValue(int value)
 	{
 		return ItemsBlockManager.GetItem(value).GetNutritionalValue(value);
 	}
@@ -237,7 +240,7 @@ public class BaseItemBlock : Block
 		return ItemsBlockManager.GetItem(value).GetProjectileSpeed(value);
 	}
 
-	public override int GetRotPeriod(int value)
+	public int GetRotPeriod(int value)
 	{
 		return ItemsBlockManager.GetItem(value).GetRotPeriod(value);
 	}
@@ -252,7 +255,7 @@ public class BaseItemBlock : Block
 		return ItemsBlockManager.GetItem(value).GetShadowStrength(value);
 	}
 
-	public override float GetSicknessProbability(int value)
+	public float GetSicknessProbability(int value)
 	{
 		return ItemsBlockManager.GetItem(value).GetSicknessProbability(value);
 	}

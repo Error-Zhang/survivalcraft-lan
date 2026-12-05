@@ -178,7 +178,7 @@ namespace Game {
             int toolLevel,
             List<BlockDropValue> dropValues,
             out bool showDebris) {
-            showDebris = AddStateDrops(dropValues, Terrain.ExtractData(oldValue), BlockIndex);
+            showDebris = Drops.AddStateDrops(Random, dropValues, Terrain.ExtractData(oldValue), BlockIndex);
         }
 
         public static int GetRotation(int data) => (data & 8) >> 3;

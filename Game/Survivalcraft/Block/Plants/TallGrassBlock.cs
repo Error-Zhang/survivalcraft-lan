@@ -19,9 +19,9 @@ namespace Game {
 
         public override int GetFaceTextureSlot(int face, int value) {
             if (!GetIsSmall(Terrain.ExtractData(value))) {
-                return GetVariantTextureSlot("Full");
+                return Textures.GetVariantSlot("Full");
             }
-            return GetVariantTextureSlot("Small");
+            return Textures.GetVariantSlot("Small");
         }
 
         public override void DrawBlock(PrimitivesRenderer3D primitivesRenderer,

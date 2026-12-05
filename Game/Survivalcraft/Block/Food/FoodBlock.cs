@@ -2,7 +2,9 @@ using Engine;
 using Engine.Graphics;
 
 namespace Game {
-    public class FoodBlock : Block {
+    public class FoodBlock : Block, IBlockModelProvider {
+        public BlockModelReference BlockModel => new(m_modelName, []);
+
         public BlockMesh m_standaloneBlockMesh = new();
 
         public string m_modelName;
@@ -23,7 +25,7 @@ namespace Game {
         }
 
         public override void Initialize() {
-            Model model = ContentManager.Get<Model>(m_modelName);
+            Model model = BlockModel.Load();
             Matrix boneAbsoluteTransform = BlockMesh.GetBoneAbsoluteTransform(model.Meshes[0].ParentBone);
             m_standaloneBlockMesh.AppendModelMeshPart(
                 model.Meshes[0].MeshParts[0],
@@ -35,7 +37,7 @@ namespace Game {
                 m_color
             );
             m_standaloneBlockMesh.TransformTextureCoordinates(m_tcTransform);
-            if (TryGetPartTextureSlot("Body", out int textureSlot)) {
+            if (Textures.TryGetPartSlot("Body", out int textureSlot)) {
                 m_standaloneBlockMesh.BindBakedTextureTile(textureSlot);
             }
             base.Initialize();

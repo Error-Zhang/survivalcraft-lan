@@ -3,7 +3,7 @@ using Engine.Graphics;
 
 namespace Game {
     [BlockId("cactus")]
-    public class CactusBlock : Block {
+    public class CactusBlock : Block, IPistonMovable {
         public BlockMesh m_blockMesh = new();
 
         public BlockMesh m_standaloneBlockMesh = new();
@@ -67,7 +67,7 @@ namespace Game {
 
         public override bool ShouldAvoid(int value) => true;
 
-        public override bool IsMovableByPiston(int value, int pistonFace, int y, out bool isEnd) {
+        public virtual bool IsMovableByPiston(int value, int pistonFace, int y, out bool isEnd) {
             isEnd = false;
             return false;
         }

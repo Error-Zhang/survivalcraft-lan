@@ -3,7 +3,7 @@ using Engine.Graphics;
 
 namespace Game {
     [BlockId("water")]
-    public class WaterBlock : FluidBlock {
+    public class WaterBlock : FluidBlock, IFurnitureAppearance {
         public new static int MaxLevel = 7;
 
         public WaterBlock() : base(MaxLevel) { }
@@ -27,6 +27,6 @@ namespace Game {
             );
         }
 
-        public override Color GetFurnitureColor(int value, SubsystemPalette subsystemPalette) => BlockColorsMap.Water.Lookup(12, 12);
+        public Color? GetFurnitureColor(int value, SubsystemPalette subsystemPalette) => BlockColorsMap.Water.Lookup(12, 12);
     }
 }

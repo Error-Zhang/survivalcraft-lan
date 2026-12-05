@@ -172,14 +172,14 @@ namespace Game {
             if (Terrain.ExtractContents(newValue) == Terrain.ExtractContents(oldValue)) {
                 showDebris = false;
             }
-            else if (!HasConfiguredDrops && m_random1.Bool(0.25f)) {
+            else if (!Drops.IsConfigured && m_random1.Bool(0.25f)) {
                 dropValues.Add(new BlockDropValue { Value = BuiltInBlocks.Stick, Count = 1 });
                 showDebris = true;
             }
             else {
                 int data = Terrain.ExtractData(oldValue);
                 int data2 = SetTimeOfSeason(data, GetSeason(data) == Season.Autumn ? 0.999f : 0f);
-                showDebris = AddStateDrops(dropValues, data2, random: m_random1);
+                showDebris = Drops.AddStateDrops(m_random1, dropValues, data2);
             }
         }
 

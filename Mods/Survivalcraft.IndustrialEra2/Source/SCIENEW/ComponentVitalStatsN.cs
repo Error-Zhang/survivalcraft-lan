@@ -25,8 +25,9 @@ public class ComponentVitalStatsN : ComponentVitalStats
 	{
 		int num = Terrain.ExtractContents(value);
 		Block obj = BlocksManager.Blocks[num];
-		float num2 = obj.GetNutritionalValue(value);
-		float sicknessProbability = obj.GetSicknessProbability(value);
+		BlockFood food = BlockFood.Get(obj, value);
+		float num2 = food.Nutrition;
+		float sicknessProbability = food.SicknessProbability;
 		if (ItemsBlockManager.GetItemID("SleepingPill") == value)
 		{
 			return true;

@@ -96,7 +96,7 @@ namespace Game {
             return SetHammerState(Terrain.ExtractData(newValue), true) != SetHammerState(data, true);
         }
 
-        protected override (int Shift, int Mask) DamageField => (8, 0xFF);
+        protected override BlockDamageLayout DamageLayout => new(8, 0xFF);
 
         public static LoadState GetLoadState(int data) => (LoadState)(data & 3);
 

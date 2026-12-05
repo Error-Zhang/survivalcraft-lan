@@ -1,6 +1,6 @@
 namespace Game {
     [BlockId("pumpkin")]
-    public class PumpkinBlock : BasePumpkinBlock {
+    public class PumpkinBlock : BasePumpkinBlock, IPistonMovable {
         public PumpkinBlock() : base(false) { }
 
         public override void GetDropValues(SubsystemTerrain subsystemTerrain,
@@ -18,7 +18,7 @@ namespace Game {
             }
         }
 
-        public override bool IsMovableByPiston(int value, int pistonFace, int y, out bool isEnd) {
+        public virtual bool IsMovableByPiston(int value, int pistonFace, int y, out bool isEnd) {
             isEnd = false;
             return false;
         }

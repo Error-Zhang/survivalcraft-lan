@@ -2,7 +2,10 @@ using Engine;
 using Engine.Graphics;
 
 namespace Game {
-    public class TrapdoorBlock : Block, IElectricElementBlock {
+    public class TrapdoorBlock : Block, IElectricElementBlock, IBlockModelProvider, IPistonMovable {
+        const string TrapdoorMesh = "Trapdoor";
+        public BlockModelReference BlockModel => new(m_modelName, [TrapdoorMesh]);
+
         public string m_modelName;
 
         public BlockMesh m_standaloneBlockMesh = new();
@@ -14,8 +17,8 @@ namespace Game {
         public TrapdoorBlock(string modelName) => m_modelName = modelName;
 
         public override void Initialize() {
-            Model model = ContentManager.Get<Model>(m_modelName);
-            Matrix boneAbsoluteTransform = BlockMesh.GetBoneAbsoluteTransform(model.FindMesh("Trapdoor").ParentBone);
+            Model model = BlockModel.Load();
+            Matrix boneAbsoluteTransform = BlockMesh.GetBoneAbsoluteTransform(model.FindMesh(TrapdoorMesh).ParentBone);
             for (int i = 0; i < 16; i++) {
                 int rotation = GetRotation(i);
                 bool open = GetOpen(i);
@@ -30,7 +33,7 @@ namespace Game {
                 identity *= Matrix.CreateTranslation(new Vector3(0.5f, upsideDown ? 1 : 0, 0.5f));
                 m_blockMeshesByData[i]
                     .AppendModelMeshPart(
-                        model.FindMesh("Trapdoor").MeshParts[0],
+                        model.FindMesh(TrapdoorMesh).MeshParts[0],
                         boneAbsoluteTransform * identity,
                         false,
                         false,
@@ -42,7 +45,7 @@ namespace Game {
                 m_collisionBoxesByData[i] = [m_blockMeshesByData[i].CalculateBoundingBox()];
             }
             m_standaloneBlockMesh.AppendModelMeshPart(
-                model.FindMesh("Trapdoor").MeshParts[0],
+                model.FindMesh(TrapdoorMesh).MeshParts[0],
                 boneAbsoluteTransform * Matrix.CreateTranslation(0f, 0f, 0f),
                 false,
                 false,
@@ -195,7 +198,7 @@ namespace Game {
             return true;
         }
 
-        public override bool IsMovableByPiston(int value, int pistonFace, int y, out bool isEnd) {
+        public virtual bool IsMovableByPiston(int value, int pistonFace, int y, out bool isEnd) {
             isEnd = false;
             return false;
         }

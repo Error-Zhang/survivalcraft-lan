@@ -12,6 +12,7 @@ namespace Game {
         public ZipArchive ModArchive;
         public Dictionary<string, ZipArchiveEntry> ModFiles = [];
         public List<Type> BlockTypes = [];
+        internal ModBlockDefinitions BlockDefinitions;
         public string ModFilePath;
         public bool IsDisabled;
         public ModDisableReason DisableReason = ModDisableReason.Unknown;

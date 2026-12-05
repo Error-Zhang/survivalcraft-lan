@@ -19,36 +19,8 @@ namespace Game {
 
         public string Id => id;
         public string Source => source;
+        internal int Order => order;
         internal string Location => $"{source}/{id}";
-
-        internal (string Model, string[] Meshes)? GetModelRequirement() {
-            string kind = Get(properties, "Kind") is YamlNode kindNode ? Scalar(kindNode) : null;
-            YamlMappingNode parameters = Get(properties, "Parameters") as YamlMappingNode;
-            return kind switch {
-                "Tool" => (ReadParameter("Model"), [ToolBlock.HandleMesh, ToolBlock.HeadMesh]),
-                "Spear" => ("Models/Spear", [ToolBlock.HandleMesh, ToolBlock.HeadMesh]),
-                "Door" => (ReadParameter("Model"), ["Door"]),
-                "Trapdoor" => (ReadParameter("Model"), ["Trapdoor"]),
-                "Ladder" => (ReadParameter("Model"), ["Ladder"]),
-                "PostedSign" => (ReadParameter("Model"), ["Sign", "Post", "Surface"]),
-                "AttachedSign" => (ReadParameter("Model"), ["Sign", "Surface"]),
-                "Fence" or "FenceGate" => (ReadParameter("Model"), ["Post", "Planks"]),
-                "Keg" => (ReadParameter("Model"), ["Keg", "Fuse"]),
-                "Food" => (ReadParameter("Model"), []),
-                "Ingot" => ("Models/Ingots", [ReadParameter("Mesh")]),
-                "Furnace" => ("Models/Furnace", ["Furnace"]),
-                "Slab" => ("Models/Slab", ["Slab"]),
-                "Stairs" => ("Models/Stairs", ["Stairs", "StairsInnerCorner", "StairsOuterCorner"]),
-                "Chunk" => (parameters is not null && Get(parameters, "Smooth") is YamlNode smooth
-                    && (bool)ConvertValue(smooth, typeof(bool), "Parameters.Smooth") ? "Models/ChunkSmooth" : "Models/Chunk", []),
-                null when id == "iron_hammer" => ("Models/Hammer", [ToolBlock.HandleMesh, ToolBlock.HeadMesh]),
-                _ => null
-            };
-
-            string ReadParameter(string name) => parameters is not null && Get(parameters, name) is YamlNode value
-                ? Scalar(value)
-                : throw new InvalidDataException($"{Location}: {kind} requires Parameters.{name}.");
-        }
 
         public static IEnumerable<YamlBlockDefinition> Read(string content, string source, string category, int firstOrder) {
             YamlStream document = new();
@@ -57,29 +29,54 @@ namespace Game {
                 throw new InvalidDataException($"{source}: expected a mapping of block IDs to properties.");
             }
             foreach ((YamlNode key, YamlNode value) in blocks.Children) {
-                if (key is not YamlScalarNode { Value: string id } || id.Length == 0 || !char.IsAsciiLetterLower(id[0])
-                    || id.Any(c => !(char.IsAsciiLetterLower(c) || char.IsAsciiDigit(c) || c == '_'))
+                if (key is not YamlScalarNode { Value: string id } || !IsResourceId(id)
                     || value is not YamlMappingNode properties) {
-                    throw new InvalidDataException($"{source}:{key.Start.Line}: expected a lowercase block ID and a property mapping.");
+                    throw new InvalidDataException($"{source}:{key.Start.Line}: expected a lowercase block ID, optionally qualified by a package name, and a property mapping.");
                 }
                 yield return new YamlBlockDefinition(id, properties, source, category, firstOrder++);
             }
         }
 
-        public Block CreateBlock(out Action resolveReferences) {
+        internal static bool IsResourceId(string id) {
+            string[] parts = id.Split(':');
+            return parts.Length <= 2 && (parts.Length == 1 || (parts[0].Length > 0
+                    && parts[0].All(c => char.IsAsciiLetterOrDigit(c) || c is '.' or '_' or '-')))
+                && parts[^1].Length > 0 && char.IsAsciiLetterLower(parts[^1][0])
+                && parts[^1].All(c => char.IsAsciiLetterLower(c) || char.IsAsciiDigit(c) || c == '_');
+        }
+
+        internal IEnumerable<string> GetFormerIds() {
+            if (Get(properties, "FormerIds") is not { } node) {
+                yield break;
+            }
+            if (node is not YamlSequenceNode ids) {
+                throw new InvalidDataException($"{Location}: FormerIds must be a list of former block resource IDs.");
+            }
+            int separator = id.IndexOf(':');
+            foreach (YamlNode item in ids.Children) {
+                string formerId = Scalar(item);
+                if (!IsResourceId(formerId) || formerId == BuiltInBlocks.AirId || id == BuiltInBlocks.AirId
+                    || (separator < 0 ? formerId.Contains(':') : !formerId.StartsWith(id[..(separator + 1)], StringComparison.Ordinal))) {
+                    throw new InvalidDataException($"{Location}: invalid FormerIds entry '{formerId}'. Keep former IDs in the same namespace.");
+                }
+                yield return formerId;
+            }
+        }
+
+        public Block CreateBlock(IReadOnlyDictionary<string, Type> bindings, out Action<Func<string, int>> resolveReferences) {
             resolveReferences = null;
             if (Get(properties, "Kind") is not YamlNode kindNode) {
                 if (Get(properties, "Parameters") != null) {
                     throw new InvalidDataException($"{Location}: Parameters requires Kind.");
                 }
-                if (!ResourceBindings.Blocks.TryGetValue(id, out var binding)) {
+                if (!bindings.TryGetValue(id, out Type type)) {
                     throw new InvalidDataException($"{Location}: specify Kind or bind a specialized class with BlockId.");
                 }
 #pragma warning disable IL2072
-                return (Block)Activator.CreateInstance(binding.Type);
+                return (Block)Activator.CreateInstance(type);
 #pragma warning restore IL2072
             }
-            if (ResourceBindings.Blocks.ContainsKey(id)) {
+            if (bindings.ContainsKey(id)) {
                 throw new InvalidDataException($"{Location}: Kind conflicts with a specialized class.");
             }
             string kind = Scalar(kindNode);
@@ -88,7 +85,7 @@ namespace Game {
                 : new(StringComparer.Ordinal);
             Block block = kind switch {
                 "Cube" => new CubeBlock(),
-                "PaintedCube" => new PaintedCubeBlock(),
+                "PaintedCube" => new PaintedCubeBlock(-1, Optional("PaintStateVersion", 1)),
                 "Flat" => new FlatBlock(),
                 "Cross" => new CrossBlock(),
                 "Flower" => new FlowerBlock(),
@@ -120,7 +117,7 @@ namespace Game {
             };
             if (block is SlabBlock slab) {
                 string target = Required<string>("FullBlock");
-                resolveReferences = () => slab.m_fullBlockIndex = ResolveBlock(target);
+                resolveReferences = indexOf => slab.m_fullBlockIndex = ResolveBlock(target, indexOf);
             }
             else if (block is FoodBlock food) {
                 string target = Required<string>("SpoilsInto");
@@ -128,15 +125,15 @@ namespace Game {
                 if (data < 0 || Terrain.ExtractData(Terrain.MakeBlockValue(BuiltInBlocks.Air, 0, data)) != data) {
                     throw new InvalidDataException($"{Location}: SpoilsIntoData is outside the terrain format.");
                 }
-                resolveReferences = () => food.m_rottenValue = Terrain.MakeBlockValue(ResolveBlock(target), 0, data);
+                resolveReferences = indexOf => food.m_rottenValue = Terrain.MakeBlockValue(ResolveBlock(target, indexOf), 0, data);
             }
             else if (block is PostedSignBlock posted) {
                 string target = Required<string>("AttachedSign");
-                resolveReferences = () => posted.m_attachedSignBlockIndex = ResolveBlock(target);
+                resolveReferences = indexOf => posted.m_attachedSignBlockIndex = ResolveBlock(target, indexOf);
             }
             else if (block is AttachedSignBlock attached) {
                 string target = Required<string>("PostedSign");
-                resolveReferences = () => attached.m_postedSignBlockIndex = ResolveBlock(target);
+                resolveReferences = indexOf => attached.m_postedSignBlockIndex = ResolveBlock(target, indexOf);
             }
             if (parameters.Count > 0) {
                 throw new InvalidDataException($"{Location}: unknown parameters for {kind}: {string.Join(", ", parameters.Keys)}.");
@@ -164,6 +161,7 @@ namespace Game {
                     case "Parameters":
                     case "EggTypes":
                     case "Recipes":
+                    case "FormerIds":
                         continue;
                 }
                 if (!s_groups.TryGetValue(name, out PropertyInfo group)) {
@@ -174,7 +172,7 @@ namespace Game {
                     string fieldName = Scalar(fieldKey);
                     if (name == "Appearance" && BlockTextureFields.IsTextureField(fieldName)) {
                         foreach (BlockTextureBinding binding in BlockTextureFields.Read(fieldName, value)) {
-                            block.SetTextureBinding(binding);
+                            block.Textures.Bind(binding, BlockTextureAtlas.GetSlot(binding.Id));
                         }
                         continue;
                     }
@@ -198,7 +196,7 @@ namespace Game {
             block.ValidateDurability(configuration.Tool.Durability, Location);
             block.Properties = configuration;
             YamlNode mining = Get(properties, "Mining");
-            drops.Add(id, block, mining == null ? null : Get(Mapping(mining), "Drops"), source);
+            drops.Add(block, mining == null ? null : Get(Mapping(mining), "Drops"), Location);
             eggTypes.Add(block, Get(properties, "EggTypes"), Location);
             if (Get(properties, "Recipes") is YamlNode recipeList) {
                 recipes.Add(id, block, recipeList, source);
@@ -252,8 +250,8 @@ namespace Game {
                 : throw new InvalidDataException($"{source}:{node.Start.Line}: expected a unique category name.")).ToArray();
         }
 
-        int ResolveBlock(string target) {
-            int index = BlocksManager.GetBlockIndexById(target == "self" ? id : target);
+        int ResolveBlock(string target, Func<string, int> indexOf) {
+            int index = indexOf(target == "self" ? id : target);
             return index >= 0 ? index : throw new InvalidDataException($"{Location}: unknown block ID '{target}'.");
         }
 

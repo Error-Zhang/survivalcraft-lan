@@ -24,5 +24,11 @@ namespace Game {
         ///     在配方表中的显示顺序，DisplayOrder越小，配方越靠前
         /// </summary>
         public int DisplayOrder = 0;
+
+        internal CraftingRecipe Copy() {
+            CraftingRecipe copy = (CraftingRecipe)MemberwiseClone();
+            copy.Ingredients = (string[])Ingredients.Clone();
+            return copy;
+        }
     }
 }

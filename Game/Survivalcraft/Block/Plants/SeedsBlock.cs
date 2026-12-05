@@ -27,9 +27,9 @@ namespace Game {
             int num = Terrain.ExtractData(value);
             if (num == 5
                 || num == 4) {
-                return GetVariantTextureSlot("Cereal");
+                return Textures.GetVariantSlot("Cereal");
             }
-            return GetVariantTextureSlot("Other");
+            return Textures.GetVariantSlot("Other");
         }
 
         public override BlockPlacementData GetPlacementValue(SubsystemTerrain subsystemTerrain,

@@ -2,7 +2,9 @@ using Engine;
 using Engine.Graphics;
 
 namespace Game {
-    public class ChunkBlock : Block {
+    public class ChunkBlock : Block, IBlockModelProvider {
+        public BlockModelReference BlockModel => new(m_smooth ? "Models/ChunkSmooth" : "Models/Chunk", []);
+
         public BlockMesh m_standaloneBlockMesh = new();
 
         public Matrix m_transform;
@@ -21,7 +23,7 @@ namespace Game {
         }
 
         public override void Initialize() {
-            Model model = m_smooth ? ContentManager.Get<Model>("Models/ChunkSmooth") : ContentManager.Get<Model>("Models/Chunk");
+            Model model = BlockModel.Load();
             Matrix matrix = BlockMesh.GetBoneAbsoluteTransform(model.Meshes[0].ParentBone) * m_transform;
             m_standaloneBlockMesh.AppendModelMeshPart(
                 model.Meshes[0].MeshParts[0],
@@ -33,7 +35,7 @@ namespace Game {
                 m_color
             );
             m_standaloneBlockMesh.TransformTextureCoordinates(m_tcTransform);
-            if (TryGetPartTextureSlot("Body", out int textureSlot)) {
+            if (Textures.TryGetPartSlot("Body", out int textureSlot)) {
                 m_standaloneBlockMesh.BindTextureTile(textureSlot);
             }
             base.Initialize();

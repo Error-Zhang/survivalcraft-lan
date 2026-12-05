@@ -8,10 +8,10 @@ namespace Game {
 
         public override void Initialize() {
             base.Initialize();
-            m_animationTextures = BlockTextureAtlas.GetAnimationFrames(DefaultTextureSlot, 3);
+            m_animationTextures = BlockTextureAtlas.GetAnimationFrames(Textures.DefaultSlot, 3);
         }
 
-        int GetAnimationTexture(int height) => m_animationTextures?[height] ?? DefaultTextureSlot + 16 * height;
+        int GetAnimationTexture(int height) => m_animationTextures?[height] ?? Textures.DefaultSlot + 16 * height;
 
         public override void GenerateTerrainVertices(BlockGeometryGenerator generator, TerrainGeometry geometry, int value, int x, int y, int z) {
             Texture2D texture = GetDefaultTexture(value);

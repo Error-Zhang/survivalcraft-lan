@@ -83,7 +83,7 @@ namespace Game {
             int toolLevel,
             List<BlockDropValue> dropValues,
             out bool showDebris) {
-            showDebris = AddStateDrops(dropValues, 0);
+            showDebris = Drops.AddStateDrops(Random, dropValues, 0);
         }
 
         public override BoundingBox[] GetCustomCollisionBoxes(SubsystemTerrain terrain, int value) => m_collisionBoxes;

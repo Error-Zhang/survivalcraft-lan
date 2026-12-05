@@ -1,5 +1,5 @@
 namespace Game {
-    public abstract class MountedElectricElementBlock : Block, IElectricElementBlock {
+    public abstract class MountedElectricElementBlock : Block, IElectricElementBlock, IPistonMovable {
         public abstract int GetFace(int value);
 
         public abstract ElectricElement CreateElectricElement(SubsystemElectricity subsystemElectricity, int value, int x, int y, int z);
@@ -14,7 +14,7 @@ namespace Game {
 
         public virtual int GetConnectionMask(int value) => int.MaxValue;
 
-        public override bool IsMovableByPiston(int value, int pistonFace, int y, out bool isEnd) {
+        public virtual bool IsMovableByPiston(int value, int pistonFace, int y, out bool isEnd) {
             isEnd = true;
             Block block = BlocksManager.Blocks[Terrain.ExtractContents(value)];
             return ((MountedElectricElementBlock)block).GetFace(value) == pistonFace;
