@@ -36,7 +36,7 @@ public class SubsystemNPickables : Subsystem, IUpdateable
 				TerrainChunk chunkAtCell = m_subsystemPickables.m_subsystemTerrain.Terrain.GetChunkAtCell(Terrain.ToCell(pickable.Position.X), Terrain.ToCell(pickable.Position.Z));
 				if (chunkAtCell != null && chunkAtCell.State > TerrainChunkState.InvalidContents4 && !pickable.FlyToPosition.HasValue)
 				{
-					Block block = BlockRegistry.Blocks[m_subsystemPickables.m_subsystemTerrain.Terrain.GetCellContents(Terrain.ToCell(pickable.Position.X), Terrain.ToCell(pickable.Position.Y + 0.1f), Terrain.ToCell(pickable.Position.Z))];
+					Block block = BlockRegistry.Current.Blocks[m_subsystemPickables.m_subsystemTerrain.Terrain.GetCellContents(Terrain.ToCell(pickable.Position.X), Terrain.ToCell(pickable.Position.Y + 0.1f), Terrain.ToCell(pickable.Position.Z))];
 					bool flag = ((block is MoltenIronBlock || block is MoltenSteelBlock) ? true : false);
 					if (flag && !pickable.SplashGenerated)
 					{

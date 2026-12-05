@@ -59,7 +59,7 @@ namespace Game {
             m_subsystemAudio = Project.FindSubsystem<SubsystemAudio>(true);
             m_componentCreature = Entity.FindComponent<ComponentCreature>(true);
             m_componentPathfinding = Entity.FindComponent<ComponentPathfinding>(true);
-            EggBlock eggBlock = (EggBlock)BlockRegistry.Blocks[BuiltInBlocks.Egg];
+            EggBlock eggBlock = (EggBlock)BlockRegistry.Current.Blocks[BuiltInBlocks.Egg];
             m_layFrequency = valuesDictionary.GetValue<float>("LayFrequency");
             m_eggType = eggBlock.GetEggTypeByCreatureTemplateName(Entity.ValuesDictionary.DatabaseObject.Name);
             m_stateMachine.AddState(

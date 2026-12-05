@@ -51,7 +51,7 @@ namespace Game {
             EntityResourceManager.ValidateBlockReferences();
 
             ClothingSlot.Initialize();
-            builtIn.LoadClothing(BlockRegistry.GetBlock<ClothingBlock>(throwIfNotFound: true));
+            builtIn.LoadClothing(BlockRegistry.Current.GetBlock<ClothingBlock>(throwIfNotFound: true));
             PlayerStartLoadouts.Load();
             NewWorldDefaults.Create();
             YamlCreatureSpawnRules.Load(null);

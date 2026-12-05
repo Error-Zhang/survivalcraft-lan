@@ -28,7 +28,7 @@ internal static class EnchantmentSyncTools
 
 	public static async Task<string> GetBlockIndicesAsync(GameContext context)
 	{
-		object? result = await context.PushCommandAsync("FUNC return string.Join(\",\", Game.BlockRegistry.GetBlockIndex<Enchantment.EnchantingTableBlock>(false, false), Game.BlockRegistry.GetBlockIndex<Enchantment.ENBooks.EnchantedBookBlock>(false, false), Game.BlockRegistry.GetBlockIndex<Enchantment.ENBooks.BlankEnchantedBookBlock>(false, false), Game.BlockRegistry.GetBlockIndex<Enchantment.MagicRemovalPlatformBlock>(false, false), Game.BlockRegistry.GetBlockIndex<Enchantment.ENFishingrodBlock>(false, false), Game.BlockRegistry.GetBlockIndex<Enchantment.ENBobberBlock>(false, false), Game.BlockRegistry.GetBlockIndex<Enchantment.ENClothing.ENClothingBlock>(false, false));");
+		object? result = await context.PushCommandAsync("FUNC return string.Join(\",\", Game.BlockRegistry.Current.GetBlockIndex<Enchantment.EnchantingTableBlock>(false, false), Game.BlockRegistry.Current.GetBlockIndex<Enchantment.ENBooks.EnchantedBookBlock>(false, false), Game.BlockRegistry.Current.GetBlockIndex<Enchantment.ENBooks.BlankEnchantedBookBlock>(false, false), Game.BlockRegistry.Current.GetBlockIndex<Enchantment.MagicRemovalPlatformBlock>(false, false), Game.BlockRegistry.Current.GetBlockIndex<Enchantment.ENFishingrodBlock>(false, false), Game.BlockRegistry.Current.GetBlockIndex<Enchantment.ENBobberBlock>(false, false), Game.BlockRegistry.Current.GetBlockIndex<Enchantment.ENClothing.ENClothingBlock>(false, false));");
 		return result as string ?? string.Empty;
 	}
 
@@ -451,7 +451,7 @@ internal static class EnchantmentSyncTools
 	public static async Task<string> BuildEnchantedClothingAsync(GameContext context, int clothingSlot, int enchantBit)
 	{
 		object? result = await context.PushCommandAsync($$"""
-		FUNC var baseClothing = Game.BlockRegistry.Blocks[BuiltInBlocks.Clothing] as Game.ClothingBlock;
+		FUNC var baseClothing = Game.BlockRegistry.Current.Blocks[BuiltInBlocks.Clothing] as Game.ClothingBlock;
 		if (baseClothing == null) return "-1";
 		var target = baseClothing.m_clothingData.Where(kv => kv.Value.Slot == (Game.ClothingSlot){{clothingSlot}});
 		var pair = target.FirstOrDefault();
@@ -470,7 +470,7 @@ internal static class EnchantmentSyncTools
 		if ((enabled & 0x8000) != 0) {
 			data = Enchantment.EnchantmentManager.HelmetSetAutoFeed(data, true);
 		}
-		return Game.Terrain.MakeBlockValue(Game.BlockRegistry.GetBlockIndex<Enchantment.ENClothing.ENClothingBlock>(false, false), 0, data).ToString(System.Globalization.CultureInfo.InvariantCulture);
+		return Game.Terrain.MakeBlockValue(Game.BlockRegistry.Current.GetBlockIndex<Enchantment.ENClothing.ENClothingBlock>(false, false), 0, data).ToString(System.Globalization.CultureInfo.InvariantCulture);
 		""");
 		string raw = result as string ?? "-1";
 		if (!int.TryParse(raw, NumberStyles.Integer, CultureInfo.InvariantCulture, out int parsed) || parsed <= 0)
@@ -522,7 +522,7 @@ internal static class EnchantmentSyncTools
 		if (pd?.ComponentPlayer == null) return false;
 		var owner = pd.ComponentPlayer.Entity.FindComponent<Game.ComponentCreature>();
 		if (owner == null) return false;
-		Game.Block block = Game.BlockRegistry.Blocks[Game.Terrain.ExtractContents({{spearValue}})];
+		Game.Block block = Game.BlockRegistry.Current.Blocks[Game.Terrain.ExtractContents({{spearValue}})];
 		if (block == null) return false;
 		var basePos = owner.ComponentBody.Position;
 		var start = basePos + new Engine.Vector3(1f, {{y}}f, 0f);

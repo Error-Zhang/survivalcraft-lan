@@ -559,10 +559,10 @@ namespace Game {
                         int cellContents2 = terrain.GetCellContents(num5 - 1, num6, num7);
                         int cellContents3 = terrain.GetCellContents(num5, num6, num7 - 1);
                         int cellContents4 = terrain.GetCellContents(num5, num6, num7 + 1);
-                        bool num8 = BlockRegistry.FluidBlocks[cellContents] == null && cellContents != BuiltInBlocks.Air;
-                        bool flag = BlockRegistry.FluidBlocks[cellContents2] == null && cellContents2 != BuiltInBlocks.Air;
-                        bool flag2 = BlockRegistry.FluidBlocks[cellContents3] == null && cellContents3 != BuiltInBlocks.Air;
-                        bool flag3 = BlockRegistry.FluidBlocks[cellContents4] == null && cellContents4 != BuiltInBlocks.Air;
+                        bool num8 = BlockRegistry.Current.FluidBlocks[cellContents] == null && cellContents != BuiltInBlocks.Air;
+                        bool flag = BlockRegistry.Current.FluidBlocks[cellContents2] == null && cellContents2 != BuiltInBlocks.Air;
+                        bool flag2 = BlockRegistry.Current.FluidBlocks[cellContents3] == null && cellContents3 != BuiltInBlocks.Air;
+                        bool flag3 = BlockRegistry.Current.FluidBlocks[cellContents4] == null && cellContents4 != BuiltInBlocks.Air;
                         if (num8
                             || flag
                             || flag2

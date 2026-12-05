@@ -71,10 +71,10 @@ namespace Game {
                     int num = TerrainChunk.CalculateCellIndex(x & 0xF, 0, z & 0xF);
                     while (y < 255) {
                         int num2 = Terrain.ExtractContents(chunkAtCell.GetCellValueFast(num + y + 1));
-                        if (BlockRegistry.FluidBlocks[num2] == null) {
+                        if (BlockRegistry.Current.FluidBlocks[num2] == null) {
                             int cellValueFast = chunkAtCell.GetCellValueFast(num + y);
                             int num3 = Terrain.ExtractContents(cellValueFast);
-                            FluidBlock fluidBlock = BlockRegistry.FluidBlocks[num3];
+                            FluidBlock fluidBlock = BlockRegistry.Current.FluidBlocks[num3];
                             if (fluidBlock != null) {
                                 surfaceFluidBlock = fluidBlock;
                                 int level = FluidBlock.GetLevel(Terrain.ExtractData(cellValueFast));
@@ -99,7 +99,7 @@ namespace Game {
                 y = (int)surfaceHeight.Value;
                 int cellValue = SubsystemTerrain.Terrain.GetCellValue(x, y, z);
                 int num = Terrain.ExtractContents(cellValue);
-                if (BlockRegistry.Blocks[num] is FluidBlock) {
+                if (BlockRegistry.Current.Blocks[num] is FluidBlock) {
                     int cellValue2 = SubsystemTerrain.Terrain.GetCellValue(x - 1, y, z);
                     int cellValue3 = SubsystemTerrain.Terrain.GetCellValue(x + 1, y, z);
                     int cellValue4 = SubsystemTerrain.Terrain.GetCellValue(x, y, z - 1);
@@ -242,7 +242,7 @@ namespace Game {
                     int value = item.Value;
                     int contents5 = Terrain.ExtractContents(item.Value);
                     int cellContents = SubsystemTerrain.Terrain.GetCellContents(x2, y2, z2);
-                    FluidBlock fluidBlock = BlockRegistry.FluidBlocks[cellContents];
+                    FluidBlock fluidBlock = BlockRegistry.Current.FluidBlocks[cellContents];
                     if (fluidBlock != null
                         && !fluidBlock.IsTheSameFluid(contents5)) {
                         SubsystemTerrain.DestroyCell(
@@ -265,7 +265,7 @@ namespace Game {
         }
 
         public virtual bool OnFluidInteract(int interactValue, int x, int y, int z, int fluidValue) {
-            if (!BlockRegistry.Blocks[Terrain.ExtractContents(interactValue)].IsFluidBlocker_(interactValue)) {
+            if (!BlockRegistry.Current.Blocks[Terrain.ExtractContents(interactValue)].IsFluidBlocker_(interactValue)) {
                 SubsystemTerrain.DestroyCell(
                     0,
                     x,
@@ -369,12 +369,12 @@ namespace Game {
                     return int.MaxValue;
                 }
             }
-            else if (BlockRegistry.Blocks[num].IsFluidBlocker_(cellValue)) {
+            else if (BlockRegistry.Current.Blocks[num].IsFluidBlocker_(cellValue)) {
                 return int.MaxValue;
             }
             int cellValue2 = SubsystemTerrain.Terrain.GetCellValue(x, y - 1, z);
             int num2 = Terrain.ExtractContents(cellValue2);
-            Block block = BlockRegistry.Blocks[num2];
+            Block block = BlockRegistry.Current.Blocks[num2];
             if (m_fluidBlock.IsTheSameFluid(num2)
                 || !block.IsFluidBlocker_(cellValue2)) {
                 return level;

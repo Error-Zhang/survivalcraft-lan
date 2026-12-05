@@ -307,7 +307,7 @@ namespace Game {
                 if (design != null) {
                     int mainValue = design.MainValue;
                     int num = Terrain.ExtractContents(mainValue);
-                    return BlockRegistry.Blocks[num].GetSoundMaterialName(subsystemTerrain, mainValue);
+                    return BlockRegistry.Current.Blocks[num].GetSoundMaterialName(subsystemTerrain, mainValue);
                 }
             }
             return base.GetSoundMaterialName(subsystemTerrain, value);
@@ -349,7 +349,7 @@ namespace Game {
             if (design != null) {
                 int mainValue = design.MainValue;
                 int num = Terrain.ExtractContents(mainValue);
-                return BlockRegistry.Blocks[num].CreateDebrisParticleSystem(subsystemTerrain, position, mainValue, strength);
+                return BlockRegistry.Current.Blocks[num].CreateDebrisParticleSystem(subsystemTerrain, position, mainValue, strength);
             }
             return new BlockDebrisParticleSystem(subsystemTerrain, position, strength, Properties.Appearance.DestructionDebrisScale, Color.White, faceTextureSlot);
         }
@@ -444,21 +444,21 @@ namespace Game {
                     continue;
                 }
                 CraftingRecipesManager.DecodeIngredient(ingredients[i], out string craftingId, out int? data);
-                if (craftingId == BlockRegistry.Blocks[BuiltInBlocks.Furniture].Properties.Item.CraftingId) {
+                if (craftingId == BlockRegistry.Current.Blocks[BuiltInBlocks.Furniture].Properties.Item.CraftingId) {
                     FurnitureDesign design = terrain.SubsystemFurnitureBlockBehavior.GetDesign(GetDesignIndex(data.GetValueOrDefault()));
                     if (design == null) {
                         return null;
                     }
                     list.Add(design);
                 }
-                else if (craftingId == BlockRegistry.Blocks[BuiltInBlocks.Button].Properties.Item.CraftingId) {
+                else if (craftingId == BlockRegistry.Current.Blocks[BuiltInBlocks.Button].Properties.Item.CraftingId) {
                     num++;
                 }
-                else if (craftingId == BlockRegistry.Blocks[BuiltInBlocks.Switch].Properties.Item.CraftingId) {
+                else if (craftingId == BlockRegistry.Current.Blocks[BuiltInBlocks.Switch].Properties.Item.CraftingId) {
                     num2++;
                 }
                 else {
-                    if (craftingId != BlockRegistry.Blocks[BuiltInBlocks.Wire].Properties.Item.CraftingId) {
+                    if (craftingId != BlockRegistry.Current.Blocks[BuiltInBlocks.Wire].Properties.Item.CraftingId) {
                         return null;
                     }
                     num3++;
@@ -574,7 +574,7 @@ namespace Game {
                     && SubsystemElectricity.GetConnectorDirection(face, 0, connectorFace).HasValue) {
                     Point3 point = CellFace.FaceToPoint3(face);
                     int cellValue = terrain.Terrain.GetCellValue(x - point.X, y - point.Y, z - point.Z);
-                    if (!BlockRegistry.Blocks[Terrain.ExtractContents(cellValue)]
+                    if (!BlockRegistry.Current.Blocks[Terrain.ExtractContents(cellValue)]
                         .IsFaceNonAttachable(terrain, CellFace.OppositeFace(num), cellValue, value)) {
                         if (design.InteractionMode == FurnitureInteractionMode.Multistate
                             || design.InteractionMode == FurnitureInteractionMode.ConnectedMultistate) {

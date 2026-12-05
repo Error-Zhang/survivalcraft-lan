@@ -30,7 +30,7 @@ public class ComponentStirlingEngine : ComponentEngine, IUpdateable, IEngineComp
 
 	public override int GetSlotCapacity(int slotIndex, int value)
 	{
-		if (!(BlockRegistry.Blocks[Terrain.ExtractContents(value)].GetFuelHeatLevel(value) > 0f))
+		if (!(BlockRegistry.Current.Blocks[Terrain.ExtractContents(value)].GetFuelHeatLevel(value) > 0f))
 		{
 			return 0;
 		}
@@ -66,7 +66,7 @@ public class ComponentStirlingEngine : ComponentEngine, IUpdateable, IEngineComp
 			if (GetSlotCount(0) > 0)
 			{
 				int slotValue = GetSlotValue(0);
-				Block block = BlockRegistry.Blocks[Terrain.ExtractContents(slotValue)];
+				Block block = BlockRegistry.Current.Blocks[Terrain.ExtractContents(slotValue)];
 				if (block.GetExplosionPressure(slotValue) > 0f)
 				{
 					m_slots[0].Count--;

@@ -258,14 +258,14 @@ public class ComponentCokeOven : ComponentInventoryBase, IUpdateable, IInventory
 		Point3 point3 = point - CellFace.FaceToPoint3(direction_Static);
 		Point3 point4 = point - CellFace.FaceToPoint3(face);
 		Point3 point5 = point + CellFace.FaceToPoint3(face);
-		bool flag = m_subsystemTerrain.Terrain.GetCellContentsFast(point.X, point.Y, point.Z) == BlockRegistry.GetBlockIndex<AirBlock>();
+		bool flag = m_subsystemTerrain.Terrain.GetCellContentsFast(point.X, point.Y, point.Z) == BlockRegistry.Current.GetBlockIndex<AirBlock>();
 		bool flag2 = CheckFireBrick(point.X - 1, point.Y, point.Z - 1);
 		bool flag3 = CheckFireBrick(point.X - 1, point.Y, point.Z + 1);
 		bool flag4 = CheckFireBrick(point.X + 1, point.Y, point.Z + 1);
 		bool flag5 = CheckFireBrick(point.X + 1, point.Y, point.Z - 1);
 		bool flag6 = CheckFireBrick(point3.X, point3.Y, point3.Z);
 		bool flag7 = CheckFireBrick(point4.X, point4.Y, point4.Z);
-		bool flag8 = m_subsystemTerrain.Terrain.GetCellContentsFast(point5.X, point5.Y, point5.Z) == BlockRegistry.GetBlockIndex<AirBlock>();
+		bool flag8 = m_subsystemTerrain.Terrain.GetCellContentsFast(point5.X, point5.Y, point5.Z) == BlockRegistry.Current.GetBlockIndex<AirBlock>();
 		if (!(flag & flag2 & flag3 & flag4 & flag5 & flag6 & flag7 & flag8))
 		{
 			IsIntegrity = false;
@@ -352,7 +352,7 @@ public class ComponentCokeOven : ComponentInventoryBase, IUpdateable, IInventory
 			{
 				Slot slot2 = m_slots[ResultSlotIndex];
 				int num = Terrain.ExtractContents(cokingRecipe.ResultID);
-				if (slot2.Count == 0 || (cokingRecipe.ResultID == slot2.Value && cokingRecipe.ResultCount + slot2.Count <= BlockRegistry.Blocks[num].GetMaxStacking(cokingRecipe.ResultID)))
+				if (slot2.Count == 0 || (cokingRecipe.ResultID == slot2.Value && cokingRecipe.ResultCount + slot2.Count <= BlockRegistry.Current.Blocks[num].GetMaxStacking(cokingRecipe.ResultID)))
 				{
 					m_craftingRecipe = cokingRecipe;
 					break;

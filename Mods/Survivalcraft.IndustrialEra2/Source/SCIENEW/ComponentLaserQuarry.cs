@@ -210,7 +210,7 @@ public class ComponentLaserQuarry : ComponentInventoryBase, IUpdateable, IDrawab
 	private bool CheckBlock(Point3 position)
 	{
 		int cellValueFast = m_subsystemTerrain.Terrain.GetCellValueFast(position.X, position.Y, position.Z);
-		Block block = BlockRegistry.Blocks[Terrain.ExtractContents(cellValueFast)];
+		Block block = BlockRegistry.Current.Blocks[Terrain.ExtractContents(cellValueFast)];
 		if ((block is AirBlock || block is FluidBlock || block is BedrockBlock || block is FocalorsFluidBlock) ? true : false)
 		{
 			return false;

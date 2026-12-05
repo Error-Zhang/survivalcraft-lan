@@ -79,7 +79,7 @@ public class RadarDevice : DefaultDevice, IEntityDevice<ComponentRadar>, IVoltDe
 
 	public override void GenerateTerrainVertices(BlockGeometryGenerator generator, TerrainGeometry geometry, int value, int x, int y, int z)
 	{
-		generator.GenerateShadedMeshVertices(BlockRegistry.Blocks[BaseDeviceBlock.Index], x, y, z, m_bottomMesh, Color.White, null, null, geometry.GetGeometry(m_texture).SubsetAlphaTest);
+		generator.GenerateShadedMeshVertices(BlockRegistry.Current.Blocks[BaseDeviceBlock.Index], x, y, z, m_bottomMesh, Color.White, null, null, geometry.GetGeometry(m_texture).SubsetAlphaTest);
 		generator.GenerateWireVertices(value, x, y, z, 4, 0.8f, Vector2.Zero, geometry.SubsetOpaque);
 	}
 

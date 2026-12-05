@@ -16,7 +16,7 @@ namespace Game {
 
         public virtual bool IsMovableByPiston(int value, int pistonFace, int y, out bool isEnd) {
             isEnd = true;
-            Block block = BlockRegistry.Blocks[Terrain.ExtractContents(value)];
+            Block block = BlockRegistry.Current.Blocks[Terrain.ExtractContents(value)];
             return ((MountedElectricElementBlock)block).GetFace(value) == pistonFace;
         }
     }

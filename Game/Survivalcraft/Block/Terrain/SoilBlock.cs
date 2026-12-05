@@ -9,7 +9,7 @@ namespace Game {
         public static BoundingBox[] m_collisionBoxes = [new(new Vector3(0f, 0f, 0f), new Vector3(1f, 0.9375f, 1f))];
 
         public override bool IsFaceNonAttachable(SubsystemTerrain subsystemTerrain, int face, int value, int attachBlockValue) {
-            Block block = BlockRegistry.Blocks[Terrain.ExtractContents(attachBlockValue)];
+            Block block = BlockRegistry.Current.Blocks[Terrain.ExtractContents(attachBlockValue)];
             if (block is BasePumpkinBlock) {
                 return false;
             }
@@ -106,7 +106,7 @@ namespace Game {
 
         public bool IsSuitableForPlants(int value, int plantValue) {
             int plantContent = Terrain.ExtractContents(plantValue);
-            Block plantBlock = BlockRegistry.Blocks[plantContent];
+            Block plantBlock = BlockRegistry.Current.Blocks[plantContent];
             if (plantBlock is SaplingBlock) {
                 return false;
             }

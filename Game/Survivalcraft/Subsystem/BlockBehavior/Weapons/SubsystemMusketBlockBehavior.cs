@@ -294,8 +294,8 @@ namespace Game {
             m_subsystemParticles = Project.FindSubsystem<SubsystemParticles>(true);
             m_subsystemAudio = Project.FindSubsystem<SubsystemAudio>(true);
             m_subsystemNoise = Project.FindSubsystem<SubsystemNoise>(true);
-            m_BulletBlockIndex = BlockRegistry.GetBlockIndex<BulletBlock>();
-            m_MusketBlockIndex = BlockRegistry.GetBlockIndex<MusketBlock>();
+            m_BulletBlockIndex = BlockRegistry.Current.GetBlockIndex<BulletBlock>();
+            m_MusketBlockIndex = BlockRegistry.Current.GetBlockIndex<MusketBlock>();
             base.Load(valuesDictionary);
         }
     }

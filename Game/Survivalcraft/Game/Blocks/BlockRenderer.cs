@@ -30,14 +30,12 @@ namespace Game {
 
         public static bool DrawImageExtrusionEnabled = true;
 
-        static bool s_initialized;
+        static BlockRenderer() {
+            BlockRegistry.RegistryChanged += ClearWorldCaches;
+            GameManager.ProjectDisposed += _ => ClearWorldCaches();
+        }
 
         internal static void Initialize() {
-            if (!s_initialized) {
-                BlockRegistry.RegistryChanged += ClearWorldCaches;
-                GameManager.ProjectDisposed += _ => ClearWorldCaches();
-                s_initialized = true;
-            }
             using Stream layout = ContentManager.GetStream(BlocksTexturesManager.DefaultAtlasAsset + ".json")
                 ?? throw new InvalidDataException("Missing generated block atlas layout.");
             BlockTextureAtlas.Load(layout);
@@ -87,7 +85,7 @@ namespace Game {
 
         public static BlockDrawDemand GetBlockDrawDemand(int value, SubsystemTerrain subsystemTerrain) {
             if (!m_blockDrawDemandCache.TryGetValue(value, out BlockDrawDemand demand)) {
-                Block block = BlockRegistry.Blocks[Terrain.ExtractContents(value)];
+                Block block = BlockRegistry.Current.Blocks[Terrain.ExtractContents(value)];
                 demand = block?.GetDrawDemand(value, subsystemTerrain);
                 m_blockDrawDemandCache[value] = demand;
             }
@@ -155,7 +153,7 @@ namespace Game {
                 Vector3.Transform(ref v10, ref m, out v10);
             }
             int num = Terrain.ExtractContents(value);
-            Block block = BlockRegistry.Blocks[num];
+            Block block = BlockRegistry.Current.Blocks[num];
             Vector4 vector2;
             int textureSlotCount = BlockTextureAtlas.UsesAtlas(texture) ? 0 : block.GetTextureSlotCount(value);
             int textureSlot = block.GetFaceTextureSlot(0, value);
@@ -302,7 +300,7 @@ namespace Game {
             DrawBlockEnvironmentData environmentData) {
             environmentData = environmentData ?? m_defaultEnvironmentData;
             int num = Terrain.ExtractContents(value);
-            Block block = BlockRegistry.Blocks[num];
+            Block block = BlockRegistry.Current.Blocks[num];
             Vector4 vector;
             texture ??= environmentData.SubsystemTerrain != null
                 ? environmentData.SubsystemTerrain.SubsystemAnimatedTextures.AnimatedBlocksTexture
@@ -373,7 +371,7 @@ namespace Game {
             DrawBlockEnvironmentData environmentData) {
             environmentData = environmentData ?? m_defaultEnvironmentData;
             int num = Terrain.ExtractContents(value);
-            Block block = BlockRegistry.Blocks[num];
+            Block block = BlockRegistry.Current.Blocks[num];
             try {
                 Image image = environmentData.SubsystemTerrain != null
                     ? (Image)environmentData.SubsystemTerrain.SubsystemAnimatedTextures.AnimatedBlocksTexture.Tag

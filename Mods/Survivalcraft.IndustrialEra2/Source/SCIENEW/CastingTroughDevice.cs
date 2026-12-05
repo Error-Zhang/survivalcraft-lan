@@ -75,20 +75,20 @@ public class CastingTroughDevice : FourDirectionModelDevice, IFluidTransferrerPi
 
 	public override void GenerateTerrainVertices(BlockGeometryGenerator generator, TerrainGeometry geometry, int value, int x, int y, int z)
 	{
-		generator.GenerateShadedMeshVertices(BlockRegistry.Blocks[BaseDeviceBlock.Index], x, y, z, m_blockMeshesByData[GetDirection(value)], Color.White, null, null, geometry.GetGeometry(IndustrialModLoader.IETexture).SubsetAlphaTest);
+		generator.GenerateShadedMeshVertices(BlockRegistry.Current.Blocks[BaseDeviceBlock.Index], x, y, z, m_blockMeshesByData[GetDirection(value)], Color.White, null, null, geometry.GetGeometry(IndustrialModLoader.IETexture).SubsetAlphaTest);
 		int direction = GetDirection(value);
 		Point3 point = CellFace.FaceToPoint3(direction);
 		int cellValueFast = generator.Terrain.GetCellValueFast(x + point.X, y + point.Y, z + point.Z);
 		if (BlockInterfaceResolver.HasFluidConnectorOnFace(generator.Terrain, cellValueFast, CellFace.OppositeFace(direction), x + point.X, y + point.Y, z + point.Z))
 		{
-			generator.GenerateShadedMeshVertices(BlockRegistry.Blocks[BaseDeviceBlock.Index], x, y, z, m_portMeshByFaces[direction], Color.White, null, null, geometry.GetGeometry(IndustrialModLoader.IETexture).SubsetAlphaTest);
+			generator.GenerateShadedMeshVertices(BlockRegistry.Current.Blocks[BaseDeviceBlock.Index], x, y, z, m_portMeshByFaces[direction], Color.White, null, null, geometry.GetGeometry(IndustrialModLoader.IETexture).SubsetAlphaTest);
 		}
 		int num = CellFace.OppositeFace(direction);
 		Point3 point2 = CellFace.FaceToPoint3(num);
 		int cellValueFast2 = generator.Terrain.GetCellValueFast(x + point2.X, y + point2.Y, z + point2.Z);
 		if (BlockInterfaceResolver.HasFluidConnectorOnFace(generator.Terrain, cellValueFast2, CellFace.OppositeFace(num), x + point2.X, y + point2.Y, z + point2.Z))
 		{
-			generator.GenerateShadedMeshVertices(BlockRegistry.Blocks[BaseDeviceBlock.Index], x, y, z, m_portMeshByFaces[num], Color.White, null, null, geometry.GetGeometry(IndustrialModLoader.IETexture).SubsetAlphaTest);
+			generator.GenerateShadedMeshVertices(BlockRegistry.Current.Blocks[BaseDeviceBlock.Index], x, y, z, m_portMeshByFaces[num], Color.White, null, null, geometry.GetGeometry(IndustrialModLoader.IETexture).SubsetAlphaTest);
 		}
 	}
 

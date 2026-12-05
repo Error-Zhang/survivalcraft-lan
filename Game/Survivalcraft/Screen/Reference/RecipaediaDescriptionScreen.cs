@@ -73,7 +73,7 @@ namespace Game {
         public virtual Dictionary<string, string> GetBlockProperties(int value) {
             Dictionary<string, string> dictionary = new();
             int num = Terrain.ExtractContents(value);
-            Block block = BlockRegistry.Blocks[num];
+            Block block = BlockRegistry.Current.Blocks[num];
             if (block.GetEmittedLightAmount(value) > 0) {
                 dictionary.Add("Luminosity", block.GetEmittedLightAmount(value).ToString());
             }
@@ -169,7 +169,7 @@ namespace Game {
                 && m_index < m_valuesList.Count) {
                 int value = m_valuesList[m_index];
                 int num = Terrain.ExtractContents(value);
-                Block block = BlockRegistry.Blocks[num];
+                Block block = BlockRegistry.Current.Blocks[num];
                 m_blockIconWidget.Value = value;
                 m_nameWidget.Text = block.GetDisplayName(null, value);
                 m_descriptionWidget.Text = block.GetDescription(value);

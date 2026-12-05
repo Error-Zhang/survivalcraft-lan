@@ -160,7 +160,7 @@ namespace Game {
 
         public virtual bool CanFireProjectile(int value, Vector3 position, Vector3 velocity, ComponentCreature owner, out Vector3 firePosition) {
             int num = Terrain.ExtractContents(value);
-            Block block = BlockRegistry.Blocks[num];
+            Block block = BlockRegistry.Current.Blocks[num];
             Vector3 v = Vector3.Normalize(velocity);
             firePosition = position;
             if (owner != null) {
@@ -183,7 +183,7 @@ namespace Game {
                     end,
                     false,
                     true,
-                    (testValue, _) => BlockRegistry.Blocks[Terrain.ExtractContents(testValue)].IsCollidable_(testValue)
+                    (testValue, _) => BlockRegistry.Current.Blocks[Terrain.ExtractContents(testValue)].IsCollidable_(testValue)
                 )
                 .HasValue;
         }
@@ -364,7 +364,7 @@ namespace Game {
                 Terrain.ToCell(position.Y),
                 Terrain.ToCell(position.Z)
             );
-            return BlockRegistry.Blocks[cellContents] is FluidBlock;
+            return BlockRegistry.Current.Blocks[cellContents] is FluidBlock;
         }
 
         [Obsolete("SubsystemProjectiles不再提供射弹更新，请转移到Projectile.Update()中")]
@@ -374,7 +374,7 @@ namespace Game {
                 Terrain.ToCell(position.Y),
                 Terrain.ToCell(position.Z)
             );
-            return BlockRegistry.Blocks[cellContents] is MagmaBlock;
+            return BlockRegistry.Current.Blocks[cellContents] is MagmaBlock;
         }
 
         [Obsolete("SubsystemProjectiles不再提供射弹更新，请转移到Projectile.Update()中")]

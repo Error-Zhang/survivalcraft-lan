@@ -509,7 +509,7 @@ namespace Game {
                 && m_componentMiner != null
                 && m_componentMiner.ActiveBlockValue != 0) {
                 int num = Terrain.ExtractContents(m_componentMiner.ActiveBlockValue);
-                Block block = BlockRegistry.Blocks[num];
+                Block block = BlockRegistry.Current.Blocks[num];
                 Matrix m = AbsoluteBoneTransformsForCamera[m_hand2Bone.Index];
                 m *= camera.InvertedViewMatrix;
                 m.Right = Vector3.Normalize(m.Right);

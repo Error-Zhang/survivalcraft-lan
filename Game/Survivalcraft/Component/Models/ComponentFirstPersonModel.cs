@@ -148,7 +148,7 @@ namespace Game {
                     if (!skipVanilla) {
                         if (m_value != 0 && !ForceDrawHandOnly) { //手持物品时绘制方块图标
                             int num6 = Terrain.ExtractContents(m_value);
-                            Block block = BlockRegistry.Blocks[num6];
+                            Block block = BlockRegistry.Current.Blocks[num6];
                             Vector3 vector = block.GetFirstPersonRotation(m_value) * ((float)Math.PI / 180f) + m_itemRotation;
                             Vector3 position3 = block.GetFirstPersonOffset(m_value) + m_itemOffset;
                             // Apply camera bob and swap after the hammer's pivoted pose, before the item offset.
@@ -236,7 +236,7 @@ namespace Game {
             int activeBlockValue = m_componentMiner.ActiveBlockValue;
             if (m_swapAnimationTime == 0f
                 && activeBlockValue != m_value) {
-                if (BlockRegistry.Blocks[Terrain.ExtractContents(activeBlockValue)].IsSwapAnimationNeeded(m_value, activeBlockValue)) {
+                if (BlockRegistry.Current.Blocks[Terrain.ExtractContents(activeBlockValue)].IsSwapAnimationNeeded(m_value, activeBlockValue)) {
                     m_swapAnimationTime = 0.0001f;
                 }
                 else {

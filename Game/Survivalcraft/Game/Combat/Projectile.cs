@@ -159,7 +159,7 @@ namespace Game {
         }
 
         public virtual float AttackPower {
-            get => m_attackPower ?? BlockRegistry.Blocks[Terrain.ExtractContents(Value)].GetProjectilePower(Value);
+            get => m_attackPower ?? BlockRegistry.Current.Blocks[Terrain.ExtractContents(Value)].GetProjectilePower(Value);
             set => m_attackPower = value;
         }
 
@@ -176,7 +176,7 @@ namespace Game {
         }
 
         public virtual void Initialize(int value, Vector3 position, Vector3 velocity, Vector3 angularVelocity, Entity owner) {
-            Block block = BlockRegistry.Blocks[Terrain.ExtractContents(value)];
+            Block block = BlockRegistry.Current.Blocks[Terrain.ExtractContents(value)];
             Value = value;
             Position = position;
             Velocity = velocity;
@@ -192,7 +192,7 @@ namespace Game {
         }
 
         public virtual void Raycast(float dt, out BodyRaycastResult? bodyRaycastResult, out TerrainRaycastResult? terrainRaycastResult) {
-            Block block = BlockRegistry.Blocks[Terrain.ExtractContents(Value)];
+            Block block = BlockRegistry.Current.Blocks[Terrain.ExtractContents(Value)];
             Vector3 position = Position;
             Vector3 positionAtdt = position + Velocity * dt;
             Vector3 v = block.Properties.Combat.ProjectileTipOffset * Vector3.Normalize(Velocity);
@@ -204,14 +204,14 @@ namespace Game {
                         positionAtdt + v,
                         false,
                         true,
-                        (value, _) => BlockRegistry.Blocks[Terrain.ExtractContents(value)].IsCollidable_(value)
+                        (value, _) => BlockRegistry.Current.Blocks[Terrain.ExtractContents(value)].IsCollidable_(value)
                     )
                     : SubsystemTerrain.Raycast(
                         position + v,
                         positionAtdt + v,
                         false,
                         true,
-                        (value, _) => BlockRegistry.Blocks[Terrain.ExtractContents(value)].IsCollidable_(value)
+                        (value, _) => BlockRegistry.Current.Blocks[Terrain.ExtractContents(value)].IsCollidable_(value)
                     );
             }
             else {
@@ -368,9 +368,9 @@ namespace Game {
             CellFace cellFace,
             ref Vector3 positionAtdt,
             ref Vector3? pickableStuckMatrix) {
-            Block block = BlockRegistry.Blocks[Terrain.ExtractContents(Value)];
+            Block block = BlockRegistry.Current.Blocks[Terrain.ExtractContents(Value)];
             int cellValue = CurrnetTerrain().GetCellValue(cellFace.X, cellFace.Y, cellFace.Z);
-            Block blockHitted = BlockRegistry.Blocks[Terrain.ExtractContents(cellValue)];
+            Block blockHitted = BlockRegistry.Current.Blocks[Terrain.ExtractContents(cellValue)];
             float velocityLength = Velocity.Length();
             Vector3 velocityAfterHit = Velocity;
             Vector3 angularVelocityAfterHit = AngularVelocity * -0.3f;
@@ -466,7 +466,7 @@ namespace Game {
         }
 
         public virtual void TurnIntoPickable(Vector3? pickableStuckMatrix) {
-            Block block = BlockRegistry.Blocks[Terrain.ExtractContents(Value)];
+            Block block = BlockRegistry.Current.Blocks[Terrain.ExtractContents(Value)];
             int damagedBlockValue = BlockDurability.DamageItem(Value, DamageToPickable, OwnerEntity);
             if (TurnIntoPickableBlockValue.HasValue) {
                 damagedBlockValue = TurnIntoPickableBlockValue.Value;
@@ -499,7 +499,7 @@ namespace Game {
         }
 
         public virtual void UpdateInChunk(float dt) {
-            Block block = BlockRegistry.Blocks[Terrain.ExtractContents(Value)];
+            Block block = BlockRegistry.Current.Blocks[Terrain.ExtractContents(Value)];
             Vector3 position = Position;
             Vector3 positionAtdt = position + Velocity * dt;
             Vector3? pickableStuckMatrix = null;
@@ -544,7 +544,7 @@ namespace Game {
         }
 
         public virtual void UpdateMovement(float dt, ref Vector3 positionAtdt) {
-            Block block = BlockRegistry.Blocks[Terrain.ExtractContents(Value)];
+            Block block = BlockRegistry.Current.Blocks[Terrain.ExtractContents(Value)];
             if (Damping < 0f) {
                 Damping = block.GetProjectileDamping(Value);
             }
@@ -555,7 +555,7 @@ namespace Game {
             Position = positionAtdt;
             Rotation += AngularVelocity * dt;
             int cellContents = CurrnetTerrain().GetCellContents(Terrain.ToCell(Position.X), Terrain.ToCell(Position.Y), Terrain.ToCell(Position.Z));
-            Block blockTheProjectileIn = BlockRegistry.Blocks[cellContents];
+            Block blockTheProjectileIn = BlockRegistry.Current.Blocks[cellContents];
             bool isProjectileInFluid = blockTheProjectileIn is FluidBlock;
             if (TrailParticleSystem != null) {
                 UpdateTrailParticleSystem(dt);
@@ -670,7 +670,7 @@ namespace Game {
                 int num2 = Terrain.ToCell(position.Y);
                 int z = Terrain.ToCell(position.Z);
                 int num3 = Terrain.ExtractContents(Value);
-                Block block = BlockRegistry.Blocks[num3];
+                Block block = BlockRegistry.Current.Blocks[num3];
                 TerrainChunk chunkAtCell = CurrnetTerrain().GetChunkAtCell(x, z);
                 if (chunkAtCell != null
                     && chunkAtCell.State >= TerrainChunkState.InvalidVertices1

@@ -148,19 +148,19 @@ namespace Game {
             switch (num5) {
                 case 0:
                     int cellValue = subsystemTerrain.Terrain.GetCellValue(num6 - 1, y, num7);
-                    rightHanded = BlockRegistry.Blocks[Terrain.ExtractContents(cellValue)].IsNonAttachable(cellValue);
+                    rightHanded = BlockRegistry.Current.Blocks[Terrain.ExtractContents(cellValue)].IsNonAttachable(cellValue);
                     break;
                 case 1:
                     cellValue = subsystemTerrain.Terrain.GetCellValue(num6, y, num7 + 1);
-                    rightHanded = BlockRegistry.Blocks[Terrain.ExtractContents(cellValue)].IsNonAttachable(cellValue);
+                    rightHanded = BlockRegistry.Current.Blocks[Terrain.ExtractContents(cellValue)].IsNonAttachable(cellValue);
                     break;
                 case 2:
                     cellValue = subsystemTerrain.Terrain.GetCellValue(num6 + 1, y, num7);
-                    rightHanded = BlockRegistry.Blocks[Terrain.ExtractContents(cellValue)].IsNonAttachable(cellValue);
+                    rightHanded = BlockRegistry.Current.Blocks[Terrain.ExtractContents(cellValue)].IsNonAttachable(cellValue);
                     break;
                 case 3:
                     cellValue = subsystemTerrain.Terrain.GetCellValue(num6, y, num7 - 1);
-                    rightHanded = BlockRegistry.Blocks[Terrain.ExtractContents(cellValue)].IsNonAttachable(cellValue);
+                    rightHanded = BlockRegistry.Current.Blocks[Terrain.ExtractContents(cellValue)].IsNonAttachable(cellValue);
                     break;
             }
             int data = new DoorState(num5, IsOpen: false, rightHanded).Write(0);
@@ -218,10 +218,10 @@ namespace Game {
 
         public static int SetRightHanded(int data, bool rightHanded) => (DoorState.Read(data) with { RightHanded = rightHanded }).Write(data);
 
-        public static bool IsTopPart(Terrain terrain, int x, int y, int z) => BlockRegistry.Blocks[terrain.GetCellContents(x, y - 1, z)] is DoorBlock;
+        public static bool IsTopPart(Terrain terrain, int x, int y, int z) => BlockRegistry.Current.Blocks[terrain.GetCellContents(x, y - 1, z)] is DoorBlock;
 
         public static bool IsBottomPart(Terrain terrain, int x, int y, int z) =>
-            BlockRegistry.Blocks[terrain.GetCellContents(x, y + 1, z)] is DoorBlock;
+            BlockRegistry.Current.Blocks[terrain.GetCellContents(x, y + 1, z)] is DoorBlock;
 
         public static int GetHingeFace(int data) => DoorState.Read(data).HingeFace;
 

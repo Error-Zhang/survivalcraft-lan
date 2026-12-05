@@ -184,8 +184,8 @@ namespace Game {
             m_subsystemTime = Project.FindSubsystem<SubsystemTime>(true);
             m_subsystemProjectiles = Project.FindSubsystem<SubsystemProjectiles>(true);
             m_subsystemAudio = Project.FindSubsystem<SubsystemAudio>(true);
-            m_CrossbowBlockIndex = BlockRegistry.GetBlockIndex<CrossbowBlock>();
-            m_ArrowBlockIndex = BlockRegistry.GetBlockIndex<ArrowBlock>();
+            m_CrossbowBlockIndex = BlockRegistry.Current.GetBlockIndex<CrossbowBlock>();
+            m_ArrowBlockIndex = BlockRegistry.Current.GetBlockIndex<ArrowBlock>();
             base.Load(valuesDictionary);
         }
     }

@@ -20,18 +20,18 @@ namespace Game {
             int contents = Terrain.ExtractContents(value);
             foreach (SubsystemBlockBehavior behavior in m_useBehaviorsByContents[contents]) {
                 if (behavior.CanUse(miner)) {
-                    return BlockRegistry.Blocks[contents].Properties.Interaction.PriorityUse;
+                    return BlockRegistry.Current.Blocks[contents].Properties.Interaction.PriorityUse;
                 }
             }
             return 0;
         }
 
         public override void Load(ValuesDictionary valuesDictionary) {
-            m_blockBehaviorsByContents = new SubsystemBlockBehavior[BlockRegistry.Blocks.Length][];
+            m_blockBehaviorsByContents = new SubsystemBlockBehavior[BlockRegistry.Current.Blocks.Length][];
             m_useBehaviorsByContents = new SubsystemBlockBehavior[m_blockBehaviorsByContents.Length][];
             List<SubsystemBlockBehavior>[] byContents = new List<SubsystemBlockBehavior>[m_blockBehaviorsByContents.Length];
             for (int i = 0; i < m_blockBehaviorsByContents.Length; i++) {
-                foreach (string name in BlockRegistry.Blocks[i].Properties.Interaction.Behaviors) {
+                foreach (string name in BlockRegistry.Current.Blocks[i].Properties.Interaction.Behaviors) {
                     AddBehavior(i, Project.FindSubsystem<SubsystemBlockBehavior>(name, true));
                 }
             }

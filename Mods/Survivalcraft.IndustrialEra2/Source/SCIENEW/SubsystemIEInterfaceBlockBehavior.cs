@@ -13,7 +13,7 @@ public class SubsystemIEInterfaceBlockBehavior : SubsystemBlockBehavior
 
 	private SubsystemVoltNet m_subsystemVoltNet;
 
-	public override int[] HandledBlocks => (from block in BlockRegistry.Blocks
+	public override int[] HandledBlocks => (from block in BlockRegistry.Current.Blocks
 		where block != null && BlockInterfaceResolver.HasBehaviorTag(block.Behaviors, "IEInterfaceBlockBehavior")
 		select block.BlockIndex).ToArray();
 

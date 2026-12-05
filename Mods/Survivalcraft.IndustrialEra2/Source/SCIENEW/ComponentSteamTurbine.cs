@@ -30,7 +30,7 @@ public class ComponentSteamTurbine : ComponentEngine, IUpdateable, IEngineCompon
 
 	public override int GetSlotCapacity(int slotIndex, int value)
 	{
-		if (!(BlockRegistry.Blocks[Terrain.ExtractContents(value)].GetFuelHeatLevel(value) > 0f))
+		if (!(BlockRegistry.Current.Blocks[Terrain.ExtractContents(value)].GetFuelHeatLevel(value) > 0f))
 		{
 			return 0;
 		}
@@ -77,7 +77,7 @@ public class ComponentSteamTurbine : ComponentEngine, IUpdateable, IEngineCompon
 			if (GetSlotCount(0) > 0)
 			{
 				int slotValue = GetSlotValue(0);
-				Block block = BlockRegistry.Blocks[Terrain.ExtractContents(slotValue)];
+				Block block = BlockRegistry.Current.Blocks[Terrain.ExtractContents(slotValue)];
 				if (block.GetExplosionPressure(slotValue) > 0f && HasWater())
 				{
 					m_slots[0].Count--;

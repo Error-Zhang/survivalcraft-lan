@@ -711,7 +711,7 @@ namespace Game {
                     while (num4 >= 0) {
                         int cellValue = chunk.GetCellValueFast(num3);
                         int num5 = Terrain.ExtractContents(cellValue);
-                        if (!BlockRegistry.Blocks[num5].IsTransparent_(cellValue)) {
+                        if (!BlockRegistry.Current.Blocks[num5].IsTransparent_(cellValue)) {
                             float num6 = CalculateMountainRangeFactor(num, num2);
                             int temperature = terrain.GetTemperature(num, num2);
                             int humidity = terrain.GetHumidity(num, num2);
@@ -1112,11 +1112,11 @@ namespace Game {
                                 flag = false;
                                 break;
                             }
-                            if (BlockRegistry.Blocks[terrain.GetCellContentsFast(num11, num9, num12)].Properties.Physics.IsCollidable) {
+                            if (BlockRegistry.Current.Blocks[terrain.GetCellContentsFast(num11, num9, num12)].Properties.Physics.IsCollidable) {
                                 flag = false;
                                 break;
                             }
-                            if (BlockRegistry.Blocks[terrain.GetCellContentsFast(num11, num9 - 1, num12)].Properties.Physics.IsCollidable) {
+                            if (BlockRegistry.Current.Blocks[terrain.GetCellContentsFast(num11, num9 - 1, num12)].Properties.Physics.IsCollidable) {
                                 if (l <= MathUtils.Max(num10 / 2, 0)) {
                                     flag2 = true;
                                 }
@@ -1149,27 +1149,27 @@ namespace Game {
                                 terrain.SetCellValueFast(num13, num9, num14, treeTrunkValue);
                                 if (m > num10 / 2) {
                                     if (random.Bool(0.5f)
-                                        && !BlockRegistry.Blocks[terrain.GetCellContentsFast(num13 + point2.X, num9, num14 + point2.Z)]
+                                        && !BlockRegistry.Current.Blocks[terrain.GetCellContentsFast(num13 + point2.X, num9, num14 + point2.Z)]
                                             .Properties.Physics.IsCollidable) {
                                         terrain.SetCellValueFast(num13 + point2.X, num9, num14 + point2.Z, treeLeavesValue);
                                     }
                                     if (random.Bool(0.05f)
-                                        && !BlockRegistry.Blocks[terrain.GetCellContentsFast(num13 + point2.X, num9, num14 + point2.Z)]
+                                        && !BlockRegistry.Current.Blocks[terrain.GetCellContentsFast(num13 + point2.X, num9, num14 + point2.Z)]
                                             .Properties.Physics.IsCollidable) {
                                         terrain.SetCellValueFast(num13 + point2.X, num9, num14 + point2.Z, treeTrunkValue);
                                     }
                                     if (random.Bool(0.5f)
-                                        && !BlockRegistry.Blocks[terrain.GetCellContentsFast(num13 - point2.X, num9, num14 - point2.Z)]
+                                        && !BlockRegistry.Current.Blocks[terrain.GetCellContentsFast(num13 - point2.X, num9, num14 - point2.Z)]
                                             .Properties.Physics.IsCollidable) {
                                         terrain.SetCellValueFast(num13 - point2.X, num9, num14 - point2.Z, treeLeavesValue);
                                     }
                                     if (random.Bool(0.05f)
-                                        && !BlockRegistry.Blocks[terrain.GetCellContentsFast(num13 - point2.X, num9, num14 - point2.Z)]
+                                        && !BlockRegistry.Current.Blocks[terrain.GetCellContentsFast(num13 - point2.X, num9, num14 - point2.Z)]
                                             .Properties.Physics.IsCollidable) {
                                         terrain.SetCellValueFast(num13 - point2.X, num9, num14 - point2.Z, treeTrunkValue);
                                     }
                                     if (random.Bool(0.5f)
-                                        && !BlockRegistry.Blocks[terrain.GetCellContentsFast(num13, num9 + 1, num14)].Properties.Physics.IsCollidable) {
+                                        && !BlockRegistry.Current.Blocks[terrain.GetCellContentsFast(num13, num9 + 1, num14)].Properties.Physics.IsCollidable) {
                                         terrain.SetCellValueFast(num13, num9 + 1, num14, treeLeavesValue);
                                     }
                                 }
@@ -1214,10 +1214,10 @@ namespace Game {
                             continue;
                         }
                         num7++;
-                        if (!BlockRegistry.Blocks[terrain.GetCellContentsFast(num5 + 1, num7, num6)].Properties.Physics.IsCollidable
-                            && !BlockRegistry.Blocks[terrain.GetCellContentsFast(num5 - 1, num7, num6)].Properties.Physics.IsCollidable
-                            && !BlockRegistry.Blocks[terrain.GetCellContentsFast(num5, num7, num6 + 1)].Properties.Physics.IsCollidable
-                            && !BlockRegistry.Blocks[terrain.GetCellContentsFast(num5, num7, num6 - 1)].Properties.Physics.IsCollidable) {
+                        if (!BlockRegistry.Current.Blocks[terrain.GetCellContentsFast(num5 + 1, num7, num6)].Properties.Physics.IsCollidable
+                            && !BlockRegistry.Current.Blocks[terrain.GetCellContentsFast(num5 - 1, num7, num6)].Properties.Physics.IsCollidable
+                            && !BlockRegistry.Current.Blocks[terrain.GetCellContentsFast(num5, num7, num6 + 1)].Properties.Physics.IsCollidable
+                            && !BlockRegistry.Current.Blocks[terrain.GetCellContentsFast(num5, num7, num6 - 1)].Properties.Physics.IsCollidable) {
                             TreeType? treeType = PlantsManager.GenerateRandomTreeType(
                                 random,
                                 num + SubsystemWeather.GetTemperatureAdjustmentAtHeight(num7),
@@ -1263,7 +1263,7 @@ namespace Game {
                         int cellValueFast = chunk.GetCellValueFast(i, num, j);
                         int num2 = Terrain.ExtractContents(cellValueFast);
                         if (num2 != BuiltInBlocks.Air) {
-                            if (!(BlockRegistry.Blocks[num2] is FluidBlock)) {
+                            if (!(BlockRegistry.Current.Blocks[num2] is FluidBlock)) {
                                 int temperatureFast = chunk.GetTemperatureFast(i, j);
                                 int humidityFast = chunk.GetHumidityFast(i, j);
                                 int num3 = PlantsManager.GenerateRandomPlantValue(random, cellValueFast, temperatureFast, humidityFast, num + 1);
@@ -1488,7 +1488,7 @@ namespace Game {
                     int num11 = 0;
                     for (int num12 = 254; num12 >= 0; num12--) {
                         int num13 = Terrain.ExtractContents(chunk.GetCellValueFast(x2, num12, z));
-                        Block block = BlockRegistry.Blocks[num13];
+                        Block block = BlockRegistry.Current.Blocks[num13];
                         if (num13 != BuiltInBlocks.Air) {
                             if (!(block is WaterBlock)) {
                                 if ((num13 == BuiltInBlocks.Dirt || num13 == BuiltInBlocks.Sand || num13 == BuiltInBlocks.Clay)
@@ -1716,7 +1716,7 @@ namespace Game {
                             for (int m = num7 - 2; m <= num7 + 2; m++) {
                                 for (int n = num12; n <= num13; n++) {
                                     int num14 = Terrain.ExtractContents(chunk.GetCellValueFast(l, m, n));
-                                    Block block = BlockRegistry.Blocks[num14];
+                                    Block block = BlockRegistry.Current.Blocks[num14];
                                     if (m > num7) {
                                         if (!block.Properties.Physics.IsCollidable) {
                                             continue;
@@ -1901,12 +1901,12 @@ namespace Game {
                             if (!SubsystemWeather.IsPlaceFrozen(chunk.GetTemperatureFast(i, j), num3)) {
                                 break;
                             }
-                            if (BlockRegistry.Blocks[num4] is WaterBlock) {
+                            if (BlockRegistry.Current.Blocks[num4] is WaterBlock) {
                                 if (CalculateOceanShoreDistance(num, num2) > -20f) {
                                     float num5 = 1 + (int)(2f * MathUtils.Sqr(SimplexNoise.OctavedNoise(num, num2, 0.2f, 1, 2f, 1f)));
                                     for (int k = 0; k < num5; k++) {
                                         if (num3 - k > 0) {
-                                            if (!(BlockRegistry.Blocks[chunk.GetCellContentsFast(i, num3 - k, j)] is WaterBlock)) {
+                                            if (!(BlockRegistry.Current.Blocks[chunk.GetCellContentsFast(i, num3 - k, j)] is WaterBlock)) {
                                                 break;
                                             }
                                             chunk.SetCellValueFast(i, num3 - k, j, BuiltInBlocks.Ice);
@@ -1940,7 +1940,7 @@ namespace Game {
                         int num4 = Terrain.ExtractContents(chunk.GetCellValueFast(num));
                         if (num4 == BuiltInBlocks.Air
                             && num2 != BuiltInBlocks.Air
-                            && BlockRegistry.FluidBlocks[num2] != null) {
+                            && BlockRegistry.Current.FluidBlocks[num2] != null) {
                             chunk.SetCellValueFast(num, num2);
                             num4 = num2;
                         }
@@ -1962,8 +1962,8 @@ namespace Game {
                         int cellValueFast = chunk.GetCellValueFast(num);
                         int num4 = Terrain.ExtractContents(cellValueFast);
                         if (num4 != num2
-                            && BlockRegistry.FluidBlocks[num4] != null
-                            && BlockRegistry.FluidBlocks[num2] == null) {
+                            && BlockRegistry.Current.FluidBlocks[num4] != null
+                            && BlockRegistry.Current.FluidBlocks[num2] == null) {
                             int data = Terrain.ExtractData(cellValueFast);
                             chunk.SetCellValueFast(num, Terrain.MakeBlockValue(num4, 0, FluidBlock.SetIsTop(data, true)));
                         }

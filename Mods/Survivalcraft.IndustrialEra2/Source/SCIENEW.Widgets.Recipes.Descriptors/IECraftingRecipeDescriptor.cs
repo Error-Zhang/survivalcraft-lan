@@ -52,7 +52,7 @@ public class IECraftingRecipeDescriptor : RecipeDescriptor
 		{
 			return;
 		}
-		Block block = BlockRegistry.Blocks[Terrain.ExtractContents(iECraftingRecipe.ResultValue)];
+		Block block = BlockRegistry.Current.Blocks[Terrain.ExtractContents(iECraftingRecipe.ResultValue)];
 		m_nameWidget.Text = block.GetDisplayName(null, iECraftingRecipe.ResultValue) + ((!string.IsNullOrEmpty(nameSuffix)) ? nameSuffix : string.Empty);
 		m_descriptionWidget.Text = iECraftingRecipe.Description;
 		m_nameWidget.IsVisible = true;
@@ -65,10 +65,10 @@ public class IECraftingRecipeDescriptor : RecipeDescriptor
 			{
 				CraftingRecipesManager.DecodeIngredient(text, out var craftingId, out var data);
 				ValueEnumerable<FromArray<int>, int> source = RecipesUtils.FindBlocksByCraftingId(craftingId, data).AsValueEnumerable();
-				child.SetIngredients(source.Select((int blockValue) => new BlockItem(BlockRegistry.Blocks[Terrain.ExtractContents(blockValue)], 0, blockValue)).OfType<IRecipaediaItem>().ToArray<ArraySelect<int, BlockItem>, BlockItem, IRecipaediaItem>(), m_navigator);
+				child.SetIngredients(source.Select((int blockValue) => new BlockItem(BlockRegistry.Current.Blocks[Terrain.ExtractContents(blockValue)], 0, blockValue)).OfType<IRecipaediaItem>().ToArray<ArraySelect<int, BlockItem>, BlockItem, IRecipaediaItem>(), m_navigator);
 			}
 		}
-		m_resultWidget.SetResult(new BlockItem(BlockRegistry.Blocks[Terrain.ExtractContents(iECraftingRecipe.ResultValue)], 0, iECraftingRecipe.ResultValue), m_navigator, iECraftingRecipe.ResultCount);
+		m_resultWidget.SetResult(new BlockItem(BlockRegistry.Current.Blocks[Terrain.ExtractContents(iECraftingRecipe.ResultValue)], 0, iECraftingRecipe.ResultValue), m_navigator, iECraftingRecipe.ResultCount);
 	}
 
 	public override void Hide()

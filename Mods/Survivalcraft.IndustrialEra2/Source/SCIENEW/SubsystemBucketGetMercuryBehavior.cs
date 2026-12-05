@@ -5,7 +5,7 @@ namespace SCIENEW;
 
 public class SubsystemBucketGetMercuryBehavior : SubsystemBlockBehavior
 {
-	public override int[] HandledBlocks => new int[1] { BlockRegistry.GetBlockIndex<EmptyBucketBlock>() };
+	public override int[] HandledBlocks => new int[1] { BlockRegistry.Current.GetBlockIndex<EmptyBucketBlock>() };
 
 	public override bool OnUse(Ray3 ray, ComponentMiner componentMiner)
 	{
@@ -16,7 +16,7 @@ public class SubsystemBucketGetMercuryBehavior : SubsystemBlockBehavior
 			int cellValue = SubsystemTerrain.Terrain.GetCellValue(cellFace.X, cellFace.Y, cellFace.Z);
 			int num = Terrain.ExtractContents(cellValue);
 			int data = Terrain.ExtractData(cellValue);
-			if (BlockRegistry.Blocks[num] is MercuryBlock && FocalorsFluidBlock.GetLevel(data) <= 0.1f)
+			if (BlockRegistry.Current.Blocks[num] is MercuryBlock && FocalorsFluidBlock.GetLevel(data) <= 0.1f)
 			{
 				return IndustrialFluidBucket.Fill(SubsystemTerrain, componentMiner, cellFace, ItemsBlockManager.GetItemID("MercuryBucket"));
 			}

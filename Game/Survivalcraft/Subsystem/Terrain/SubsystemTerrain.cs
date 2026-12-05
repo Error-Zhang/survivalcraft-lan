@@ -133,7 +133,7 @@ namespace Game {
                 if (num24 != BuiltInBlocks.Air
                     || !skipAirBlocks) {
                     Ray3 ray2 = new(ray.Position - new Vector3(num2, num3, num4), ray.Direction);
-                    float? num25 = BlockCollision.Raycast(BlockRegistry.Blocks[num24], ray2, this, cellValue,
+                    float? num25 = BlockCollision.Raycast(BlockRegistry.Current.Blocks[num24], ray2, this, cellValue,
                         useInteractionBoxes, out int nearestBoxIndex, out BoundingBox nearestBox);
                     if (num25.HasValue /* && (!num23.HasValue || num25.Value < num23.Value)*/) {
                         num23 = num25;
@@ -274,7 +274,7 @@ namespace Game {
                 if (num24 != BuiltInBlocks.Air
                     || !skipAirBlocks) {
                     Ray3 ray2 = new(ray.Position - new Vector3(num2, num3, num4), ray.Direction);
-                    float? num25 = BlockCollision.Raycast(BlockRegistry.Blocks[num24], ray2, null, cellValue,
+                    float? num25 = BlockCollision.Raycast(BlockRegistry.Current.Blocks[num24], ray2, null, cellValue,
                         useInteractionBoxes, out int nearestBoxIndex, out BoundingBox nearestBox);
                     if (num25.HasValue /* && (!num23.HasValue || num25.Value < num23.Value)*/) {
                         num23 = num25;
@@ -442,7 +442,7 @@ namespace Game {
             MovingBlock movingBlock = null) {
             int cellValue = Terrain.GetCellValue(x, y, z);
             int num = Terrain.ExtractContents(cellValue);
-            Block block = BlockRegistry.Blocks[num];
+            Block block = BlockRegistry.Current.Blocks[num];
             if (num != BuiltInBlocks.Air) {
                 bool showDebris = true;
                 if (!noDrop) {

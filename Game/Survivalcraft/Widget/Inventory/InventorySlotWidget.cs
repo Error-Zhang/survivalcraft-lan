@@ -215,7 +215,7 @@ namespace Game {
             ComponentPlayer viewPlayer = GetViewPlayer();
             int slotValue = m_inventory.GetSlotValue(m_slotIndex);
             int num = Terrain.ExtractContents(slotValue);
-            Block block = BlockRegistry.Blocks[num];
+            Block block = BlockRegistry.Current.Blocks[num];
             UpdateEnvironmentData(m_blockIconWidget.DrawBlockEnvironmentData);
             m_blockIconWidget.DrawBlockEnvironmentData.Owner = m_entity;
             if (m_focus && !input.Press.HasValue) {
@@ -358,7 +358,7 @@ namespace Game {
                 if (num > 0) {
                     int slotValue = m_inventory.GetSlotValue(m_slotIndex);
                     int num2 = Terrain.ExtractContents(slotValue);
-                    Block block = BlockRegistry.Blocks[num2];
+                    Block block = BlockRegistry.Current.Blocks[num2];
                     bool isPerishable = BlockFood.Get(block, slotValue).RotPeriod > 0;
                     bool flag2 = isPerishable && block.GetDamage(slotValue) > 0;
                     m_blockIconWidget.Value = Terrain.ReplaceLight(slotValue, 15);

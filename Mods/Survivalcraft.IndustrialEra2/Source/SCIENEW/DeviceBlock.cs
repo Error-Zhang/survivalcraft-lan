@@ -13,7 +13,7 @@ public abstract class DeviceBlock : IIEBlock, IDynamicRecipeProvider, IElectricD
 {
 	public virtual void GenerateTerrainVertices(BlockGeometryGenerator generator, TerrainGeometry geometry, int value, int x, int y, int z)
 	{
-		generator.GenerateCubeVertices(BlockRegistry.Blocks[BaseDeviceBlock.Index], value, x, y, z, GetColor(value), geometry.GetGeometry(GetTexture(value)).OpaqueSubsetsByFace);
+		generator.GenerateCubeVertices(BlockRegistry.Current.Blocks[BaseDeviceBlock.Index], value, x, y, z, GetColor(value), geometry.GetGeometry(GetTexture(value)).OpaqueSubsetsByFace);
 	}
 
 	public virtual void DrawBlock(PrimitivesRenderer3D primitivesRenderer, int value, Color color, float size, ref Matrix matrix, DrawBlockEnvironmentData environmentData)
@@ -412,7 +412,7 @@ public abstract class DeviceBlock : IIEBlock, IDynamicRecipeProvider, IElectricD
 	public virtual bool ShouldGenerateFace(SubsystemTerrain subsystemTerrain, int face, int value, int neighborValue)
 	{
 		int num = Terrain.ExtractContents(neighborValue);
-		return BlockRegistry.Blocks[num].IsFaceTransparent(subsystemTerrain, CellFace.OppositeFace(face), neighborValue);
+		return BlockRegistry.Current.Blocks[num].IsFaceTransparent(subsystemTerrain, CellFace.OppositeFace(face), neighborValue);
 	}
 
 	public virtual Texture2D GetTexture(int value)

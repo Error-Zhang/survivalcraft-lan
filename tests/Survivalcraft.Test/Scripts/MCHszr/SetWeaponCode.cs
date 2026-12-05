@@ -11,7 +11,7 @@ for (int i = 0; i < inventory.SlotsCount; i++) {
 }
 inventory.SetSlotValue(0, new Game.ComponentInventoryBase.Slot { Value = __ITEM_VALUE__, Count = __ITEM_COUNT__ });
 inventory.ActiveSlotIndex = 0;
-var block = Game.BlockRegistry.Blocks[Game.Terrain.ExtractContents(__ITEM_VALUE__)];
+var block = Game.BlockRegistry.Current.Blocks[Game.Terrain.ExtractContents(__ITEM_VALUE__)];
 if (block != null) {
     block.DefaultMeleeHitProbability = 1f;
 }

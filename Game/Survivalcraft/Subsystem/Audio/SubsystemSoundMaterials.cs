@@ -17,7 +17,7 @@ namespace Game {
 
         public void PlayImpactSound(int value, Vector3 position, float loudnessMultiplier) {
             int num = Terrain.ExtractContents(value);
-            string soundMaterialName = BlockRegistry.Blocks[num].GetSoundMaterialName(m_subsystemTerrain, value);
+            string soundMaterialName = BlockRegistry.Current.Blocks[num].GetSoundMaterialName(m_subsystemTerrain, value);
             if (!string.IsNullOrEmpty(soundMaterialName)) {
                 string value2 = m_impactsSoundsValuesDictionary.GetValue<string>(soundMaterialName, null);
                 if (!string.IsNullOrEmpty(value2)) {
@@ -84,10 +84,10 @@ namespace Game {
                 Terrain.ToCell(position.Z)
             );
             int num = Terrain.ExtractContents(cellValue);
-            string soundMaterialName = BlockRegistry.Blocks[num].GetSoundMaterialName(m_subsystemTerrain, cellValue);
+            string soundMaterialName = BlockRegistry.Current.Blocks[num].GetSoundMaterialName(m_subsystemTerrain, cellValue);
             if (string.IsNullOrEmpty(soundMaterialName)
                 && componentCreature.ComponentBody.StandingOnValue.HasValue) {
-                soundMaterialName = BlockRegistry.Blocks[Terrain.ExtractContents(componentCreature.ComponentBody.StandingOnValue.Value)]
+                soundMaterialName = BlockRegistry.Current.Blocks[Terrain.ExtractContents(componentCreature.ComponentBody.StandingOnValue.Value)]
                     .GetSoundMaterialName(m_subsystemTerrain, componentCreature.ComponentBody.StandingOnValue.Value);
             }
             if (!string.IsNullOrEmpty(soundMaterialName)) {

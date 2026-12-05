@@ -196,7 +196,7 @@ public class ComponentWindTurbine : ComponentInventoryBase, IUpdateable
 			m_workingTime = 0f;
 			int damage = DamageableItemManager.GetDamage(GetSlotValue(0));
 			m_slots[0].Value = DamageableItemManager.SetDamage(GetSlotValue(0), damage + 1);
-			if (BlockRegistry.Blocks[BaseDamageableItemBlock.Index].GetBlockHealth(GetSlotValue(0)) < 0f)
+			if (BlockRegistry.Current.Blocks[BaseDamageableItemBlock.Index].GetBlockHealth(GetSlotValue(0)) < 0f)
 			{
 				m_slots[0].Count--;
 				UpdateRotor();

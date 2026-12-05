@@ -1011,7 +1011,7 @@ namespace Survivalcraft.Multiplayer {
             Terrain.ToCell(position.Y - 0.01f),
             Terrain.ToCell(position.Z)
         );
-        body.StandingOnValue = BlockRegistry.Blocks[Terrain.ExtractContents(value)].GetIsCollidable(body, value)
+        body.StandingOnValue = BlockRegistry.Current.Blocks[Terrain.ExtractContents(value)].GetIsCollidable(body, value)
             ? value
             : null;
     }

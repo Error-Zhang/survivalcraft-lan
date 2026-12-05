@@ -17,9 +17,9 @@ namespace Game {
 
         public static void Initialize() {
             m_recipes.Clear();
-            m_recipes.AddRange(BlockRegistry.BlockRecipes.Select(recipe => recipe.CreateLocalizedRecipe()));
-            s_adHocProviders = BlockRegistry.Blocks.OfType<IAdHocCraftingRecipeProvider>().ToArray();
-            foreach (IProceduralCraftingRecipeProvider provider in BlockRegistry.Blocks.OfType<IProceduralCraftingRecipeProvider>()) {
+            m_recipes.AddRange(BlockRegistry.Current.Recipes.Select(recipe => recipe.CreateLocalizedRecipe()));
+            s_adHocProviders = BlockRegistry.Current.Blocks.OfType<IAdHocCraftingRecipeProvider>().ToArray();
+            foreach (IProceduralCraftingRecipeProvider provider in BlockRegistry.Current.Blocks.OfType<IProceduralCraftingRecipeProvider>()) {
                 m_recipes.AddRange(provider.GetProceduralCraftingRecipes());
             }
             bool sort = true;
@@ -103,7 +103,7 @@ namespace Game {
             }
             if (!string.IsNullOrEmpty(result)) {
                 string[] array = result.Split([':'], StringSplitOptions.None);
-                int blockIndex = BlockRegistry.GetBlockIndex(array[0], true);
+                int blockIndex = BlockRegistry.Current.GetBlockIndex(array[0], true);
                 return Terrain.MakeBlockValue(blockIndex, 0, array.Length == 2 ? int.Parse(array[1], CultureInfo.InvariantCulture) : 0);
             }
             return 0;

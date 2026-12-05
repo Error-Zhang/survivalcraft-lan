@@ -34,7 +34,7 @@ namespace Game {
             if (!flag) {
                 Point3 point = CellFace.FaceToPoint3(face);
                 int cellValue2 = SubsystemTerrain.Terrain.GetCellValue(x + point.X, y + point.Y, z + point.Z);
-                if (!BlockRegistry.Blocks[Terrain.ExtractContents(cellValue2)].IsCollidable_(cellValue2)) {
+                if (!BlockRegistry.Current.Blocks[Terrain.ExtractContents(cellValue2)].IsCollidable_(cellValue2)) {
                     SubsystemTerrain.DestroyCell(
                         0,
                         x,

@@ -43,15 +43,15 @@ public class One2OneRecipeDescriptor : RecipeDescriptor
 	{
 		if (recipe is One2OneRecipe one2OneRecipe)
 		{
-			Block block = BlockRegistry.Blocks[Terrain.ExtractContents(one2OneRecipe.ResultID)];
+			Block block = BlockRegistry.Current.Blocks[Terrain.ExtractContents(one2OneRecipe.ResultID)];
 			m_nameWidget.Text = block.GetDisplayName(null, one2OneRecipe.ResultID) + ((!string.IsNullOrEmpty(nameSuffix)) ? nameSuffix : string.Empty);
 			m_descriptionWidget.Text = one2OneRecipe.Description;
 			m_nameWidget.IsVisible = true;
 			m_descriptionWidget.IsVisible = true;
 			CraftingRecipesManager.DecodeIngredient(one2OneRecipe.Ingredient, out var craftingId, out var data);
 			ValueEnumerable<FromArray<int>, int> source = RecipesUtils.FindBlocksByCraftingId(craftingId, data).AsValueEnumerable();
-			m_ingredientWidget.SetIngredients(source.Select((int blockValue) => new BlockItem(BlockRegistry.Blocks[Terrain.ExtractContents(blockValue)], 0, blockValue)).OfType<IRecipaediaItem>().ToArray<ArraySelect<int, BlockItem>, BlockItem, IRecipaediaItem>(), m_navigator);
-			m_resultWidget.SetResult(new BlockItem(BlockRegistry.Blocks[Terrain.ExtractContents(one2OneRecipe.ResultID)], 0, one2OneRecipe.ResultID), m_navigator, one2OneRecipe.ResultCount);
+			m_ingredientWidget.SetIngredients(source.Select((int blockValue) => new BlockItem(BlockRegistry.Current.Blocks[Terrain.ExtractContents(blockValue)], 0, blockValue)).OfType<IRecipaediaItem>().ToArray<ArraySelect<int, BlockItem>, BlockItem, IRecipaediaItem>(), m_navigator);
+			m_resultWidget.SetResult(new BlockItem(BlockRegistry.Current.Blocks[Terrain.ExtractContents(one2OneRecipe.ResultID)], 0, one2OneRecipe.ResultID), m_navigator, one2OneRecipe.ResultCount);
 			m_smeltingWidget.IsVisible = one2OneRecipe.Smelting;
 			m_fireWidget.ParticlesPerSecond = 40f;
 		}

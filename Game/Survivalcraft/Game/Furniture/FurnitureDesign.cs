@@ -312,7 +312,7 @@ namespace Game {
             for (int i = 0; i < m_values.Length; i++) {
                 int num = m_values[i];
                 int num2 = Terrain.ExtractContents(num);
-                IPaintableBlock paintableBlock = IPaintableBlock.Find(BlockRegistry.Blocks[num2]);
+                IPaintableBlock paintableBlock = IPaintableBlock.Find(BlockRegistry.Current.Blocks[num2]);
                 array[i] = paintableBlock?.Paint(null, num, color) ?? num;
             }
             SetValues(Resolution, array);
@@ -731,7 +731,7 @@ namespace Game {
                                 float z4 = j * point.Z + num12 * point3.Z + num9 * point2.Z + point4.Z;
                                 BlockMesh blockMesh3 = blockMesh;
                                 int num13 = Terrain.ExtractContents(value2);
-                                Block block = BlockRegistry.Blocks[num13];
+                                Block block = BlockRegistry.Current.Blocks[num13];
                                 IFurnitureAppearance appearance = block as IFurnitureAppearance;
                                 bool isEmissive = appearance?.IsFurnitureEmissive(value2) == true;
                                 int faceTextureSlot = isEmissive ? 31 : block is WaterBlock ? 189 : block.GetFaceTextureSlot(num, value2);

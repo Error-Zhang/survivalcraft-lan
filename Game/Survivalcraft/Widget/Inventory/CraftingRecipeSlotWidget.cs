@@ -37,7 +37,7 @@ namespace Game {
             m_labelWidget.IsVisible = false;
             if (!string.IsNullOrEmpty(m_ingredient)) {
                 CraftingRecipesManager.DecodeIngredient(m_ingredient, out string craftingId, out int? data);
-                Block[] array = BlockRegistry.FindBlocksByCraftingId(craftingId);
+                Block[] array = BlockRegistry.Current.FindBlocksByCraftingId(craftingId);
                 if (array.Length != 0) {
                     Block block = array[(int)(1.0 * Time.RealTime) % array.Length];
                     if (block != null) {

@@ -5,6 +5,7 @@ using Xunit;
 
 namespace Survivalcraft.UnitTests;
 
+[Collection("World block table")]
 public class FurnitureHammerScanTest {
     private static readonly MethodInfo s_scan = typeof(SubsystemFurnitureBlockBehavior)
         .GetMethod("TryCollectFurnitureBlocks", BindingFlags.Instance | BindingFlags.NonPublic)!;
@@ -41,17 +42,10 @@ public class FurnitureHammerScanTest {
         Dictionary<Point3, int> collected = new();
         Point3 start = new(width - 1, height, depth - 1);
         object[] args = [start, collected, null, null, null];
-        Block originalAir = BlockRegistry.Blocks[BuiltInBlocks.Air];
-        Block originalMaterial = BlockRegistry.Blocks[material];
-        try {
-            BlockRegistry.Blocks[BuiltInBlocks.Air] = new AirBlock();
-            BlockRegistry.Blocks[material] = new TestFurnitureMaterialBlock();
-            Assert.Equal(expected, (bool)s_scan.Invoke(behavior, args)!);
-        }
-        finally {
-            BlockRegistry.Blocks[BuiltInBlocks.Air] = originalAir;
-            BlockRegistry.Blocks[material] = originalMaterial;
-        }
+        using IDisposable registry = BlockRegistryFixture.Install(
+            (BuiltInBlocks.Air, new AirBlock()),
+            (material, new TestFurnitureMaterialBlock()));
+        Assert.Equal(expected, (bool)s_scan.Invoke(behavior, args)!);
 
         if (expected) {
             Assert.Equal(width * height * depth, collected.Count);
@@ -131,17 +125,10 @@ public class FurnitureHammerScanTest {
         SubsystemFurnitureBlockBehavior behavior = new() {
             SubsystemTerrain = new SubsystemTerrain { Terrain = terrain }
         };
-        Block originalAir = BlockRegistry.Blocks[BuiltInBlocks.Air];
-        Block originalMaterial = BlockRegistry.Blocks[material];
-        try {
-            BlockRegistry.Blocks[BuiltInBlocks.Air] = new TestNonCollidableBlock();
-            BlockRegistry.Blocks[material] = new TestFurnitureMaterialBlock();
-            check(behavior, new CellFace(width / 2, 10, depth / 2, 4), material);
-        }
-        finally {
-            BlockRegistry.Blocks[BuiltInBlocks.Air] = originalAir;
-            BlockRegistry.Blocks[material] = originalMaterial;
-        }
+        using IDisposable registry = BlockRegistryFixture.Install(
+            (BuiltInBlocks.Air, new TestNonCollidableBlock()),
+            (material, new TestFurnitureMaterialBlock()));
+        check(behavior, new CellFace(width / 2, 10, depth / 2, 4), material);
     }
 
     private sealed class TestFurnitureMaterialBlock : AirBlock {

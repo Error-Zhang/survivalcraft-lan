@@ -26,7 +26,7 @@ public class AirBlowerDevice : DefaultDevice, IEntityDevice<ComponentAirBlower>
 
 	public override void GenerateTerrainVertices(BlockGeometryGenerator generator, TerrainGeometry geometry, int value, int x, int y, int z)
 	{
-		generator.GenerateShadedMeshVertices(BlockRegistry.Blocks[BaseDeviceBlock.Index], x, y, z, IsWorking(value) ? m_blockMesh_Working : m_blockMesh, Color.White, null, null, geometry.GetGeometry(IndustrialModLoader.IETexture).SubsetOpaque);
+		generator.GenerateShadedMeshVertices(BlockRegistry.Current.Blocks[BaseDeviceBlock.Index], x, y, z, IsWorking(value) ? m_blockMesh_Working : m_blockMesh, Color.White, null, null, geometry.GetGeometry(IndustrialModLoader.IETexture).SubsetOpaque);
 	}
 
 	public override void DrawBlock(PrimitivesRenderer3D primitivesRenderer, int value, Color color, float size, ref Matrix matrix, DrawBlockEnvironmentData environmentData)

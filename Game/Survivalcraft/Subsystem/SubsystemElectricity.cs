@@ -304,7 +304,7 @@ namespace Game {
 
         public void GetAllConnectedNeighbors(int x, int y, int z, int mountingFace, DynamicArray<ElectricConnectionPath> list) {
             int cellValue = SubsystemTerrain.Terrain.GetCellValue(x, y, z);
-            if (BlockRegistry.Blocks[Terrain.ExtractContents(cellValue)] is not IElectricElementBlock electricElementBlock) {
+            if (BlockRegistry.Current.Blocks[Terrain.ExtractContents(cellValue)] is not IElectricElementBlock electricElementBlock) {
                 return;
             }
             for (ElectricConnectorDirection electricConnectorDirection = ElectricConnectorDirection.Top;
@@ -332,7 +332,7 @@ namespace Game {
                     int y2 = y + electricConnectionPath.NeighborOffsetY;
                     int z2 = z + electricConnectionPath.NeighborOffsetZ;
                     int cellValue2 = SubsystemTerrain.Terrain.GetCellValue(x2, y2, z2);
-                    IElectricElementBlock electricElementBlock2 = BlockRegistry.Blocks[Terrain.ExtractContents(cellValue2)] as IElectricElementBlock;
+                    IElectricElementBlock electricElementBlock2 = BlockRegistry.Current.Blocks[Terrain.ExtractContents(cellValue2)] as IElectricElementBlock;
                     if (electricElementBlock2 == null) {
                         continue;
                     }
@@ -616,7 +616,7 @@ namespace Game {
                         && value != electricElement) {
                         int cellValue = SubsystemTerrain.Terrain.GetCellValue(cellFace2.X, cellFace2.Y, cellFace2.Z);
                         int num = Terrain.ExtractContents(cellValue);
-                        ElectricConnectorType value2 = ((IElectricElementBlock)BlockRegistry.Blocks[num]).GetConnectorType(
+                        ElectricConnectorType value2 = ((IElectricElementBlock)BlockRegistry.Current.Blocks[num]).GetConnectorType(
                             SubsystemTerrain,
                             cellValue,
                             cellFace2.Face,
@@ -627,7 +627,7 @@ namespace Game {
                         )!.Value;
                         int cellValue2 = SubsystemTerrain.Terrain.GetCellValue(cellFace.X, cellFace.Y, cellFace.Z);
                         int num2 = Terrain.ExtractContents(cellValue2);
-                        ElectricConnectorType value3 = ((IElectricElementBlock)BlockRegistry.Blocks[num2]).GetConnectorType(
+                        ElectricConnectorType value3 = ((IElectricElementBlock)BlockRegistry.Current.Blocks[num2]).GetConnectorType(
                             SubsystemTerrain,
                             cellValue2,
                             cellFace.Face,
@@ -700,11 +700,11 @@ namespace Game {
                     m_persistentElementsVoltages.Remove(key);
                 }
                 int num = Terrain.ExtractContents(cellValue);
-                if (BlockRegistry.Blocks[num] is IElectricWireElementBlock) {
+                if (BlockRegistry.Current.Blocks[num] is IElectricWireElementBlock) {
                     m_wiresToUpdate[key] = true;
                 }
                 else {
-                    if (BlockRegistry.Blocks[num] is IElectricElementBlock electricElementBlock) {
+                    if (BlockRegistry.Current.Blocks[num] is IElectricElementBlock electricElementBlock) {
                         ElectricElement electricElement2 = electricElementBlock.CreateElectricElement(this, cellValue, key.X, key.Y, key.Z);
                         if (electricElement2 != null) {
                             m_electricElementsToAdd[key] = electricElement2;
@@ -777,7 +777,7 @@ namespace Game {
                 }
                 int cellValue = SubsystemTerrain.Terrain.GetCellValue(key.X, key.Y, key.Z);
                 int num = Terrain.ExtractContents(cellValue);
-                if (BlockRegistry.Blocks[num] is not IElectricWireElementBlock electricWireElementBlock) {
+                if (BlockRegistry.Current.Blocks[num] is not IElectricWireElementBlock electricWireElementBlock) {
                     continue;
                 }
                 int connectedWireFacesMask = electricWireElementBlock.GetConnectedWireFacesMask(cellValue, key.Face);

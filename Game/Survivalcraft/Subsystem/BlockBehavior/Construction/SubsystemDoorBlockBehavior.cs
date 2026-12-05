@@ -11,7 +11,7 @@ namespace Game {
         public bool OpenCloseDoor(int x, int y, int z, bool open) {
             int cellValue = SubsystemTerrain.Terrain.GetCellValue(x, y, z);
             int num = Terrain.ExtractContents(cellValue);
-            if (BlockRegistry.Blocks[num] is DoorBlock) {
+            if (BlockRegistry.Current.Blocks[num] is DoorBlock) {
                 int data = Terrain.ExtractData(cellValue);
                 DoorState state = DoorState.Read(data) with { IsOpen = open };
                 int value = Terrain.ReplaceData(cellValue, state.Write(data));
@@ -28,7 +28,7 @@ namespace Game {
             int cellValue = SubsystemTerrain.Terrain.GetCellValue(x, y, z);
             int num = Terrain.ExtractContents(cellValue);
             int data = Terrain.ExtractData(cellValue);
-            if (BlockRegistry.Blocks[num] is DoorBlock) {
+            if (BlockRegistry.Current.Blocks[num] is DoorBlock) {
                 int num2 = DoorBlock.IsBottomPart(SubsystemTerrain.Terrain, x, y, z) ? y : y - 1;
                 int hingeFace = DoorState.Read(data).HingeFace;
                 for (int i = num2; i <= num2 + 1; i++) {
@@ -57,7 +57,7 @@ namespace Game {
         public override void OnBlockAdded(int value, int oldValue, int x, int y, int z) {
             int cellValue = SubsystemTerrain.Terrain.GetCellValue(x, y - 1, z);
             int cellValue2 = SubsystemTerrain.Terrain.GetCellValue(x, y + 1, z);
-            if (!BlockRegistry.Blocks[Terrain.ExtractContents(cellValue)].IsNonAttachable(cellValue)
+            if (!BlockRegistry.Current.Blocks[Terrain.ExtractContents(cellValue)].IsNonAttachable(cellValue)
                 && Terrain.ExtractContents(cellValue2) == BuiltInBlocks.Air) {
                 SubsystemTerrain.ChangeCell(x, y + 1, z, value);
             }
@@ -75,7 +75,7 @@ namespace Game {
         public override void OnNeighborBlockChanged(int x, int y, int z, int neighborX, int neighborY, int neighborZ) {
             int cellValue = SubsystemTerrain.Terrain.GetCellValue(x, y, z);
             int num = Terrain.ExtractContents(cellValue);
-            Block obj = BlockRegistry.Blocks[num];
+            Block obj = BlockRegistry.Current.Blocks[num];
             int data = Terrain.ExtractData(cellValue);
             if (!(obj is DoorBlock)) {
                 return;
@@ -94,7 +94,7 @@ namespace Game {
             }
             if (DoorBlock.IsBottomPart(SubsystemTerrain.Terrain, x, y, z)) {
                 int cellValue2 = SubsystemTerrain.Terrain.GetCellValue(x, y - 1, z);
-                if (BlockRegistry.Blocks[Terrain.ExtractContents(cellValue2)].IsNonAttachable(cellValue2)) {
+                if (BlockRegistry.Current.Blocks[Terrain.ExtractContents(cellValue2)].IsNonAttachable(cellValue2)) {
                     SubsystemTerrain.DestroyCell(
                         0,
                         x,

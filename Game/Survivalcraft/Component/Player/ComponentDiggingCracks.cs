@@ -37,7 +37,7 @@ namespace Game {
             }
             Point3 point = m_componentMiner.DigCellFace.Value.Point;
             int cellValue = m_subsystemTerrain.Terrain.GetCellValue(point.X, point.Y, point.Z);
-            Block block = BlockRegistry.Blocks[Terrain.ExtractContents(cellValue)];
+            Block block = BlockRegistry.Current.Blocks[Terrain.ExtractContents(cellValue)];
             if (m_geometry == null
                 || cellValue != m_value
                 || point != m_point) {

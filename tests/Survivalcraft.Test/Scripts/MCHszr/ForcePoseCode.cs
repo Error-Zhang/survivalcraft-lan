@@ -6,7 +6,7 @@ if (player?.ComponentMiner?.Inventory == null) return "missing";
 var inventory = player.ComponentMiner.Inventory;
 int value = inventory.GetSlotValue(inventory.ActiveSlotIndex);
 if (value == 0) return "no-item";
-var block = Game.BlockRegistry.Blocks[Game.Terrain.ExtractContents(value)];
+var block = Game.BlockRegistry.Current.Blocks[Game.Terrain.ExtractContents(value)];
 var behavior = project.FindSubsystem<MCHszr.SubsystemSpearEditBehavior>();
 if (behavior == null) return "no-behavior";
 var dictField = behavior.GetType().GetField("m_playerPoseStates", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);

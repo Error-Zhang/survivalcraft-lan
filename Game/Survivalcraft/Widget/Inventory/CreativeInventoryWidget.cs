@@ -58,7 +58,7 @@ namespace Game {
             m_panelContainer.Children.Add(creativeInventoryPanel);
             this.furnitureInventoryPanel = new(this) { IsVisible = false };
             m_panelContainer.Children.Add(this.furnitureInventoryPanel);
-            foreach (string category in BlockRegistry.Categories) {
+            foreach (string category in BlockRegistry.Current.Categories) {
                 m_categories.Add(new Category { Name = category, Panel = creativeInventoryPanel });
             }
             m_categories.Add(new Category { Name = LanguageControl.Get(fName, 1), Panel = furnitureInventoryPanel });

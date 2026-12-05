@@ -72,7 +72,7 @@ namespace Game {
         }
 
         public override void OnExplosion(int value, int x, int y, int z, float damage) {
-            if (damage > BlockRegistry.Blocks[BuiltInBlocks.Grass].Properties.Explosion.ExplosionResilience * m_random.Float(0f, 1f)) {
+            if (damage > BlockRegistry.Current.Blocks[BuiltInBlocks.Grass].Properties.Explosion.ExplosionResilience * m_random.Float(0f, 1f)) {
                 SubsystemTerrain.ChangeCell(x, y, z, Terrain.MakeBlockValue(BuiltInBlocks.Dirt, 0, 0));
             }
         }
@@ -106,7 +106,7 @@ namespace Game {
 
         public bool KillsGrassIfOnTopOfIt(int value) {
             int num = Terrain.ExtractContents(value);
-            Block block = BlockRegistry.Blocks[num];
+            Block block = BlockRegistry.Current.Blocks[num];
             if (!(block is FluidBlock)) {
                 if (!block.IsFaceTransparent(SubsystemTerrain, 5, value)) {
                     return block.IsCollidable_(value);

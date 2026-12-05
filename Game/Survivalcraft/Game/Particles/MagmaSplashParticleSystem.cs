@@ -84,7 +84,7 @@ namespace Game {
                 if (num2 == BuiltInBlocks.Air) {
                     continue;
                 }
-                Block block = BlockRegistry.Blocks[num2];
+                Block block = BlockRegistry.Current.Blocks[num2];
                 if (block.IsCollidable_(cellValue)) {
                     particle.IsActive = true;
                 }

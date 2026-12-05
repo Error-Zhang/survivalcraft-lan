@@ -82,7 +82,7 @@ public class ComponentPetroleumPump : ComponentInventoryTankBase
 			{
 				int damage = DamageableItemManager.GetDamage(slot2.Value);
 				slot2.Value = DamageableItemManager.SetDamage(slot2.Value, damage + 1);
-				if (BlockRegistry.Blocks[BaseDamageableItemBlock.Index].GetBlockHealth(slot2.Value) < 0f)
+				if (BlockRegistry.Current.Blocks[BaseDamageableItemBlock.Index].GetBlockHealth(slot2.Value) < 0f)
 				{
 					slot2.Count--;
 				}

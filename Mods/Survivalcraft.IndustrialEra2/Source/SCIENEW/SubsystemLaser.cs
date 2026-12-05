@@ -138,7 +138,7 @@ public class SubsystemLaser : Subsystem, IUpdateable, IDrawable
 		Vector3 vector = start + direction * 100f;
 		BodyRaycastResult? bodyRaycastResult = m_subsystemBodies.Raycast(start, vector, 0.35f, (ComponentBody body, float distance) => true);
 		m_subsystemMovingBlocks.Raycast(start, vector, extendToFillCells: true);
-		TerrainRaycastResult? terrainRaycastResult = m_subsystemTerrain.Raycast(start, vector, useInteractionBoxes: false, skipAirBlocks: true, (int value2, float distance) => !BlockRegistry.Blocks[Terrain.ExtractContents(value2)].GetIsDiggingTransparent(value2));
+		TerrainRaycastResult? terrainRaycastResult = m_subsystemTerrain.Raycast(start, vector, useInteractionBoxes: false, skipAirBlocks: true, (int value2, float distance) => !BlockRegistry.Current.Blocks[Terrain.ExtractContents(value2)].GetIsDiggingTransparent(value2));
 		if (terrainRaycastResult.HasValue || bodyRaycastResult.HasValue)
 		{
 			if (terrainRaycastResult.HasValue && (!bodyRaycastResult.HasValue || terrainRaycastResult.Value.Distance < bodyRaycastResult.Value.Distance))
@@ -147,7 +147,7 @@ public class SubsystemLaser : Subsystem, IUpdateable, IDrawable
 				Point3 point = terrainRaycastResult.Value.CellFace.Point;
 				Vector3 position = new Vector3(point) + new Vector3(0.5f);
 				BlockEntityUtils.GetBlockEntity(m_subsystemTerrain, point, out ComponentBlockEntity blockEntity);
-				Block block = BlockRegistry.Blocks[Terrain.ExtractContents(terrainRaycastResult.Value.Value)];
+				Block block = BlockRegistry.Current.Blocks[Terrain.ExtractContents(terrainRaycastResult.Value.Value)];
 				int value = terrainRaycastResult.Value.Value;
 				ILaserHandler laserHandler = blockEntity?.Entity.FindComponent<ILaserHandler>();
 				if (laserHandler != null)

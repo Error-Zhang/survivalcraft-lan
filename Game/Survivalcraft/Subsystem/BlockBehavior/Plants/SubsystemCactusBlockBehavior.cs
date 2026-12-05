@@ -64,8 +64,8 @@ namespace Game {
             m_subsystemTime = Project.FindSubsystem<SubsystemTime>(true);
             m_subsystemCellChangeQueue = Project.FindSubsystem<SubsystemCellChangeQueue>(true);
             m_subsystemGameInfo = Project.FindSubsystem<SubsystemGameInfo>(true);
-            m_sandBlockIndex = BlockRegistry.GetBlockIndex<SandBlock>();
-            m_cactusBlockIndex = BlockRegistry.GetBlockIndex<CactusBlock>();
+            m_sandBlockIndex = BlockRegistry.Current.GetBlockIndex<SandBlock>();
+            m_cactusBlockIndex = BlockRegistry.Current.GetBlockIndex<CactusBlock>();
             base.Load(valuesDictionary);
         }
     }

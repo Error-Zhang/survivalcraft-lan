@@ -27,7 +27,7 @@ namespace Game {
                     int slotCount = GetSlotCount(num);
                     if (slotValue != 0
                         && slotCount > 0
-                        && BlockRegistry.Blocks[Terrain.ExtractContents(slotValue)].CanBeFiredByDispenser(slotValue)) {
+                        && BlockRegistry.Current.Blocks[Terrain.ExtractContents(slotValue)].CanBeFiredByDispenser(slotValue)) {
                         break;
                     }
                     num++;

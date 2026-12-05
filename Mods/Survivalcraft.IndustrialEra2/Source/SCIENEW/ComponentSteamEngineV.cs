@@ -31,7 +31,7 @@ public class ComponentSteamEngineV : ComponentInventoryTankBase, IUpdateable, IE
 	{
 		if (slotIndex == FuelSlotIndex)
 		{
-			if (!(BlockRegistry.Blocks[Terrain.ExtractContents(value)].GetFuelHeatLevel(value) > 0f))
+			if (!(BlockRegistry.Current.Blocks[Terrain.ExtractContents(value)].GetFuelHeatLevel(value) > 0f))
 			{
 				return 0;
 			}
@@ -69,7 +69,7 @@ public class ComponentSteamEngineV : ComponentInventoryTankBase, IUpdateable, IE
 			if (GetSlotCount(0) > 0 && start)
 			{
 				int slotValue = GetSlotValue(0);
-				Block block = BlockRegistry.Blocks[Terrain.ExtractContents(slotValue)];
+				Block block = BlockRegistry.Current.Blocks[Terrain.ExtractContents(slotValue)];
 				if (block.GetFuelFireDuration(slotValue) > 0f && HasWater())
 				{
 					m_fireTimeRemaining = block.GetFuelFireDuration(slotValue);

@@ -770,6 +770,9 @@ namespace Game {
         /// </summary>
         public virtual void BlocksInitalized() { }
 
+        /// <summary>在方块初始化后调整当前方块表的创造分类和显示顺序。</summary>
+        public virtual void ConfigureBlockCategories(List<string> categories) { }
+
         /// <summary>
         ///     存档开始加载前执行
         /// </summary>

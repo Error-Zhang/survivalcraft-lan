@@ -34,7 +34,7 @@ namespace Game {
             for (int i = 0; i < Particles.Length; i++) {
                 Particle particle = Particles[i];
                 if (!particle.IsActive) {
-                    Block block = BlockRegistry.Blocks[Terrain.ExtractContents(value)];
+                    Block block = BlockRegistry.Current.Blocks[Terrain.ExtractContents(value)];
                     particle.IsActive = true;
                     particle.Position = position;
                     particle.BaseColor = color;

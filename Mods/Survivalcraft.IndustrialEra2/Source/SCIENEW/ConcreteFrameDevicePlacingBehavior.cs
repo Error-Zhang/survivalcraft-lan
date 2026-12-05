@@ -19,10 +19,10 @@ public class ConcreteFrameDevicePlacingBehavior : DeviceBehavior
 	public override void OnNeighborBlockChanged(int x, int y, int z, int neighborX, int neighborY, int neighborZ)
 	{
 		int cellValueFast = Project.FindSubsystem<SubsystemTerrain>(throwOnError: true).Terrain.GetCellValueFast(x, y - 1, z);
-		bool flag = BlockRegistry.Blocks[Terrain.ExtractContents(cellValueFast)].IsTransparent_(cellValueFast);
+		bool flag = BlockRegistry.Current.Blocks[Terrain.ExtractContents(cellValueFast)].IsTransparent_(cellValueFast);
 		if (flag)
 		{
-			bool flag2 = BlockRegistry.Blocks[Terrain.ExtractContents(cellValueFast)] is BaseDeviceBlock;
+			bool flag2 = BlockRegistry.Current.Blocks[Terrain.ExtractContents(cellValueFast)] is BaseDeviceBlock;
 			if (flag2)
 			{
 				DeviceBlock device = DevicesBlockManager.GetDevice(cellValueFast);

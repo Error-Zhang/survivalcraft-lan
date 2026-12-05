@@ -24,22 +24,13 @@ public class ClothingCapabilityTest {
         int otherValue = Terrain.ReplaceContents(outerValue, otherIndex);
         ComponentClothing component = new() { m_clothes = { [slot] = [innerValue] } };
 
-        Block existingClothing = BlockRegistry.Blocks[clothingIndex];
-        Block existingOther = BlockRegistry.Blocks[otherIndex];
-        try {
-            BlockRegistry.Blocks[clothingIndex] = clothing;
-            BlockRegistry.Blocks[otherIndex] = new CubeBlock();
+        using IDisposable registry = BlockRegistryFixture.Install((clothingIndex, clothing), (otherIndex, new CubeBlock()));
 
-            Assert.Same(outer, ClothingData.FromBlockValue(outerValue));
-            Assert.True(component.CanWearClothing(outerValue));
-            Assert.False(component.CanWearClothing(innerValue));
-            Assert.False(component.CanWearClothing(missingValue));
-            Assert.False(component.CanWearClothing(otherValue));
-        }
-        finally {
-            BlockRegistry.Blocks[clothingIndex] = existingClothing;
-            BlockRegistry.Blocks[otherIndex] = existingOther;
-        }
+        Assert.Same(outer, ClothingData.FromBlockValue(outerValue));
+        Assert.True(component.CanWearClothing(outerValue));
+        Assert.False(component.CanWearClothing(innerValue));
+        Assert.False(component.CanWearClothing(missingValue));
+        Assert.False(component.CanWearClothing(otherValue));
 
         static int ClothingValue(int id) => Terrain.MakeBlockValue(clothingIndex, 0, ClothingBlock.SetClothingIndex(0, id));
     }

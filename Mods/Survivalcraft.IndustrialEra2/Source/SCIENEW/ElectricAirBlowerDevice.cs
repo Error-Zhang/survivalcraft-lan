@@ -38,10 +38,10 @@ public class ElectricAirBlowerDevice : DefaultDevice, IEntityDevice<ComponentEle
 
 	public override void GenerateTerrainVertices(BlockGeometryGenerator generator, TerrainGeometry geometry, int value, int x, int y, int z)
 	{
-		generator.GenerateShadedMeshVertices(BlockRegistry.Blocks[BaseDeviceBlock.Index], x, y, z, IsWorking(value) ? m_blockMesh_Working : m_blockMesh, Color.White, null, null, geometry.GetGeometry(m_texture).SubsetOpaque);
+		generator.GenerateShadedMeshVertices(BlockRegistry.Current.Blocks[BaseDeviceBlock.Index], x, y, z, IsWorking(value) ? m_blockMesh_Working : m_blockMesh, Color.White, null, null, geometry.GetGeometry(m_texture).SubsetOpaque);
 		if (!IsWorking(value))
 		{
-			generator.GenerateShadedMeshVertices(BlockRegistry.Blocks[BaseDeviceBlock.Index], x, y, z, m_fanMesh, Color.White, null, null, geometry.GetGeometry(m_texture).SubsetAlphaTest);
+			generator.GenerateShadedMeshVertices(BlockRegistry.Current.Blocks[BaseDeviceBlock.Index], x, y, z, m_fanMesh, Color.White, null, null, geometry.GetGeometry(m_texture).SubsetAlphaTest);
 		}
 	}
 

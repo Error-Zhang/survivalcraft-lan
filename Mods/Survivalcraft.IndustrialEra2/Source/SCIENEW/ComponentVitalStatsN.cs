@@ -24,7 +24,7 @@ public class ComponentVitalStatsN : ComponentVitalStats
 	public override bool Eat(int value)
 	{
 		int num = Terrain.ExtractContents(value);
-		Block obj = BlockRegistry.Blocks[num];
+		Block obj = BlockRegistry.Current.Blocks[num];
 		BlockFood food = BlockFood.Get(obj, value);
 		float num2 = food.Nutrition;
 		float sicknessProbability = food.SicknessProbability;

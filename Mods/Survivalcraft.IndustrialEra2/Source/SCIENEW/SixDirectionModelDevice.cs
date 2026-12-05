@@ -67,7 +67,7 @@ public class SixDirectionModelDevice : DefaultDevice, IRotatableDevice
 
 	public override void GenerateTerrainVertices(BlockGeometryGenerator generator, TerrainGeometry geometry, int value, int x, int y, int z)
 	{
-		generator.GenerateShadedMeshVertices(BlockRegistry.Blocks[BaseDeviceBlock.Index], x, y, z, m_blockMeshesByFace[GetDirection(value)], Color.White, null, null, geometry.GetGeometry(m_texture).SubsetAlphaTest);
+		generator.GenerateShadedMeshVertices(BlockRegistry.Current.Blocks[BaseDeviceBlock.Index], x, y, z, m_blockMeshesByFace[GetDirection(value)], Color.White, null, null, geometry.GetGeometry(m_texture).SubsetAlphaTest);
 	}
 
 	public override void DrawBlock(PrimitivesRenderer3D primitivesRenderer, int value, Color color, float size, ref Matrix matrix, DrawBlockEnvironmentData environmentData)

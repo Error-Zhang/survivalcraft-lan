@@ -17,7 +17,7 @@ namespace Game {
 
         public static bool CanSupportSnow(int value) {
             int num = Terrain.ExtractContents(value);
-            Block block = BlockRegistry.Blocks[num];
+            Block block = BlockRegistry.Current.Blocks[num];
             if (block.IsNonAttachable(value)) {
                 return block is LeavesBlock;
             }
@@ -26,7 +26,7 @@ namespace Game {
 
         public static bool CanBeReplacedBySnow(int value) {
             int num = Terrain.ExtractContents(value);
-            return BlockRegistry.Blocks[num] is FallenLeavesBlock;
+            return BlockRegistry.Current.Blocks[num] is FallenLeavesBlock;
         }
     }
 }

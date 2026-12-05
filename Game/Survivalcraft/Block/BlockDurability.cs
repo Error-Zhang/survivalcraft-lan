@@ -3,7 +3,7 @@ using GameEntitySystem;
 namespace Game {
     public static class BlockDurability {
         public static int DamageItem(int value, int damageCount, Entity owner = null) {
-            Block block = BlockRegistry.Blocks[Terrain.ExtractContents(value)];
+            Block block = BlockRegistry.Current.Blocks[Terrain.ExtractContents(value)];
             int result = 0;
             bool skipVanilla = false;
             ModsManager.HookAction(

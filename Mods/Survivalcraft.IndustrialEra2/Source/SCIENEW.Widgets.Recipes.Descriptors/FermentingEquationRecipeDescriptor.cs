@@ -44,7 +44,7 @@ public class FermentingEquationRecipeDescriptor : RecipeDescriptor
 			m_descriptionWidget.IsVisible = true;
 			m_ingredientWidget.SetIngredients(new IRecipaediaItem[1]
 			{
-				new BlockItem(BlockRegistry.Blocks[Terrain.ExtractContents(fermentingRecipe.IngredientValue)], 0, fermentingRecipe.IngredientValue)
+				new BlockItem(BlockRegistry.Current.Blocks[Terrain.ExtractContents(fermentingRecipe.IngredientValue)], 0, fermentingRecipe.IngredientValue)
 			}, m_navigator);
 			m_ingredientWidget.IsCountVisible = (BlockRecipeSlotWidget _) => true;
 			m_ingredientWidget.CountTextProcesser = (int _) => fermentingRecipe.IngredientCount.ToString();

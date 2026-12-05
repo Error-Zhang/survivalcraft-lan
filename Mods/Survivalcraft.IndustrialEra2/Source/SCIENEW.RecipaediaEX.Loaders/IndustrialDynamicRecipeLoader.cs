@@ -14,7 +14,7 @@ public class IndustrialDynamicRecipeLoader : IDynamicRecipeLoader
 
 	public IRecipe GetDynamicRecipe(IRecipe actual, Project project)
 	{
-		Block[] blocks = BlockRegistry.Blocks;
+		var blocks = BlockRegistry.Current.Blocks;
 		for (int i = 0; i < blocks.Length; i++)
 		{
 			IRecipe industrialDynamicRecipe = blocks[i].GetIndustrialDynamicRecipe(actual, project);

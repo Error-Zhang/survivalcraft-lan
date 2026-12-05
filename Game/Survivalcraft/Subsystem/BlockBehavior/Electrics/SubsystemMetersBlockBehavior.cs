@@ -33,7 +33,7 @@ namespace Game {
         public override void OnNeighborBlockChanged(int x, int y, int z, int neighborX, int neighborY, int neighborZ) {
             Point3 point = CellFace.FaceToPoint3(Terrain.ExtractData(SubsystemTerrain.Terrain.GetCellValue(x, y, z)));
             int cellValue = SubsystemTerrain.Terrain.GetCellValue(x - point.X, y - point.Y, z - point.Z);
-            if (BlockRegistry.Blocks[Terrain.ExtractContents(cellValue)].IsNonAttachable(cellValue)) {
+            if (BlockRegistry.Current.Blocks[Terrain.ExtractContents(cellValue)].IsNonAttachable(cellValue)) {
                 SubsystemTerrain.DestroyCell(
                     0,
                     x,
@@ -157,7 +157,7 @@ namespace Game {
                 int z2 = num13 & 0xF;
                 int cellValueFast = chunkAtCell.GetCellValueFast(x2, y2, z2);
                 int num14 = Terrain.ExtractContents(cellValueFast);
-                Block block = BlockRegistry.Blocks[num14];
+                Block block = BlockRegistry.Current.Blocks[num14];
                 float heat = GetHeat(cellValueFast);
                 if (heat > 0f) {
                     int num15 = Math.Abs(num8) + Math.Abs(num9) + Math.Abs(num10);
@@ -238,7 +238,7 @@ namespace Game {
                                         false,
                                         true,
                                         delegate (int raycastValue, float _) {
-                                            Block block2 = BlockRegistry.Blocks[Terrain.ExtractContents(raycastValue)];
+                                            Block block2 = BlockRegistry.Current.Blocks[Terrain.ExtractContents(raycastValue)];
                                             return block2.IsCollidable_(raycastValue) && !block2.IsTransparent_(raycastValue);
                                         }
                                     )
@@ -282,7 +282,7 @@ namespace Game {
 
         public static float GetHeat(int value) {
             int num = Terrain.ExtractContents(value);
-            return BlockRegistry.Blocks[num].GetHeat(value);
+            return BlockRegistry.Current.Blocks[num].GetHeat(value);
         }
 
         public void SimulateThermometer(int x, int y, int z, bool invalidateTerrainOnChange) {

@@ -28,7 +28,7 @@ public static class BlockInterfaceResolver
 	public static object GetInterfaceProviderByValue(int blockValue)
 	{
 		int num = Terrain.ExtractContents(blockValue);
-		Block block = BlockRegistry.Blocks[num];
+		Block block = BlockRegistry.Current.Blocks[num];
 		if (block is BaseDeviceBlock)
 		{
 			return DevicesBlockManager.GetDevice(blockValue);

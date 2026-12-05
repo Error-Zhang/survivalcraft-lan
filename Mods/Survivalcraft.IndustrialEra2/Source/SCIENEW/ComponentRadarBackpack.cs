@@ -71,7 +71,7 @@ public class ComponentRadarBackpack : ComponentIEModel, IUpdateable
 	public void CheckIsWearing()
 	{
 		ReadOnlyList<int> clothes = m_componentPlayer.ComponentClothing.GetClothes(ClothingSlot.Torso);
-		ClothingBlock clothingBlock = BlockRegistry.Blocks[ClothingBlock.Index] as ClothingBlock;
+		ClothingBlock clothingBlock = BlockRegistry.Current.Blocks[ClothingBlock.Index] as ClothingBlock;
 		int isWearing;
 		if (clothes.Count > 0)
 		{

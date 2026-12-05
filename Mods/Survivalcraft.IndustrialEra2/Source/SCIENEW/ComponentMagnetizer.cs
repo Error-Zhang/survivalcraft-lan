@@ -52,7 +52,7 @@ public class ComponentMagnetizer : ComponentInventoryBase, IUpdateable, IInvento
 		}
 		if (slotIndex == FuelSlotIndex)
 		{
-			if (!(BlockRegistry.Blocks[Terrain.ExtractContents(value)].GetFuelHeatLevel(value) > 0f))
+			if (!(BlockRegistry.Current.Blocks[Terrain.ExtractContents(value)].GetFuelHeatLevel(value) > 0f))
 			{
 				return 0;
 			}
@@ -112,7 +112,7 @@ public class ComponentMagnetizer : ComponentInventoryBase, IUpdateable, IInvento
 		{
 			Slot slot = m_slots[ResultSlotIndex];
 			int num = Terrain.ExtractContents(m_craftingRecipe.ResultID);
-			if (slot.Count != 0 && (m_craftingRecipe.ResultID != slot.Value || m_craftingRecipe.ResultCount + slot.Count > BlockRegistry.Blocks[num].GetMaxStacking(m_craftingRecipe.ResultID)))
+			if (slot.Count != 0 && (m_craftingRecipe.ResultID != slot.Value || m_craftingRecipe.ResultCount + slot.Count > BlockRegistry.Current.Blocks[num].GetMaxStacking(m_craftingRecipe.ResultID)))
 			{
 				m_craftingRecipe = null;
 			}
@@ -158,7 +158,7 @@ public class ComponentMagnetizer : ComponentInventoryBase, IUpdateable, IInvento
 			if (slot.Count > 0)
 			{
 				int num = Terrain.ExtractContents(slot.Value);
-				Block block = BlockRegistry.Blocks[num];
+				Block block = BlockRegistry.Current.Blocks[num];
 				if (block.GetExplosionPressure(slot.Value) > 0f)
 				{
 					slot.Count = 0;

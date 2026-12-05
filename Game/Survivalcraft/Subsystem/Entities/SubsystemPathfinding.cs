@@ -76,7 +76,7 @@ namespace Game {
                 int num4 = Terrain.ToCell(p.Z) + dz;
                 int cellValue = SubsystemTerrain.Terrain.GetCellValue(num2, num3, num4);
                 int num5 = Terrain.ExtractContents(cellValue);
-                Block block = BlockRegistry.Blocks[num5];
+                Block block = BlockRegistry.Current.Blocks[num5];
                 if (block.ShouldAvoid(cellValue)) {
                     return;
                 }
@@ -95,7 +95,7 @@ namespace Game {
                     for (int num6 = -1; num6 >= -4; num6--) {
                         int cellValue2 = SubsystemTerrain.Terrain.GetCellValue(num2, num3 + num6, num4);
                         int num7 = Terrain.ExtractContents(cellValue2);
-                        Block block2 = BlockRegistry.Blocks[num7];
+                        Block block2 = BlockRegistry.Current.Blocks[num7];
                         if (block2.ShouldAvoid(cellValue2)) {
                             return;
                         }
@@ -159,7 +159,7 @@ namespace Game {
                             int cellValueFast = chunkAtCell.GetCellValueFast(num7);
                             int num9 = Terrain.ExtractContents(cellValueFast);
                             if (num9 != BuiltInBlocks.Air) {
-                                Block block = BlockRegistry.Blocks[num9];
+                                Block block = BlockRegistry.Current.Blocks[num9];
                                 if (block.ShouldAvoid(cellValueFast)) {
                                     return true;
                                 }
@@ -329,7 +329,7 @@ namespace Game {
 
         public static bool SmoothingRaycastFunction_Obstacle(int value, float distance) {
             int num = Terrain.ExtractContents(value);
-            Block block = BlockRegistry.Blocks[num];
+            Block block = BlockRegistry.Current.Blocks[num];
             if (block.ShouldAvoid(value)) {
                 return true;
             }
@@ -341,7 +341,7 @@ namespace Game {
 
         public static bool SmoothingRaycastFunction_Support(int value, float distance) {
             int num = Terrain.ExtractContents(value);
-            Block block = BlockRegistry.Blocks[num];
+            Block block = BlockRegistry.Current.Blocks[num];
             if (block.ShouldAvoid(value)) {
                 return true;
             }

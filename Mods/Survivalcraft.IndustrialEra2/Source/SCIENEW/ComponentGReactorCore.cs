@@ -276,7 +276,7 @@ public class ComponentGReactorCore : ComponentInventoryBase, IUpdateable, IDrawa
 				if (GetSlotCount(slotIndex) != 0)
 				{
 					int slotValue = GetSlotValue(slotIndex);
-					if (Terrain.ExtractContents(slotValue) == BlockRegistry.GetBlockIndex<BaseDamageableItemBlock>() && DamageableItemManager.GetItem(slotValue) is FuelRodDItem fuelRodDItem)
+					if (Terrain.ExtractContents(slotValue) == BlockRegistry.Current.GetBlockIndex<BaseDamageableItemBlock>() && DamageableItemManager.GetItem(slotValue) is FuelRodDItem fuelRodDItem)
 					{
 						int num = 2 + i * 5;
 						int num2 = 2 + j * 5;

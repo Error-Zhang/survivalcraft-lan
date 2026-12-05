@@ -290,7 +290,7 @@ internal static class ContainerSlotPlacementPlanner
 	private static int TryAddToInventory(IInventory inventory, int value, int count)
 	{
 		int num = 0;
-		int maxStacking = BlockRegistry.Blocks[Terrain.ExtractContents(value)].GetMaxStacking(value);
+		int maxStacking = BlockRegistry.Current.Blocks[Terrain.ExtractContents(value)].GetMaxStacking(value);
 		for (int i = 0; i < inventory.SlotsCount; i++)
 		{
 			if (inventory.GetSlotCapacity(i, value) == 0)
@@ -466,7 +466,7 @@ internal static class ContainerSlotPlacementPlanner
 		int num = Terrain.ExtractContents(value);
 		if (num >= 0)
 		{
-			return num < BlockRegistry.Blocks.Length;
+			return num < BlockRegistry.Current.Blocks.Length;
 		}
 		return false;
 	}
@@ -482,7 +482,7 @@ internal static class ContainerSlotPlacementPlanner
 
 	private static string FormatMissingValue(int blockValue, int count)
 	{
-		string displayName = BlockRegistry.Blocks[Terrain.ExtractContents(blockValue)].GetDisplayName(null, blockValue);
+		string displayName = BlockRegistry.Current.Blocks[Terrain.ExtractContents(blockValue)].GetDisplayName(null, blockValue);
 		if (count <= 1)
 		{
 			return "缺少 " + displayName;

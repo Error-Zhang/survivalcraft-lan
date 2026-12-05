@@ -33,7 +33,7 @@ namespace Game {
             TerrainRaycastResult? hit = terrain.Raycast(
                 from, to + dirNorm * 0.6f, false, true,
                 delegate(int value, float _) {
-                    Block block = BlockRegistry.Blocks[Terrain.ExtractContents(value)];
+                    Block block = BlockRegistry.Current.Blocks[Terrain.ExtractContents(value)];
                     for (int k = 0; k < 6; k++) {
                         if (!block.IsFaceTransparent(terrain, k, value)) return true;
                     }
@@ -148,7 +148,7 @@ namespace Game {
                         false,
                         true,
                         delegate (int value, float _) {
-                            Block block = BlockRegistry.Blocks[Terrain.ExtractContents(value)];
+                            Block block = BlockRegistry.Current.Blocks[Terrain.ExtractContents(value)];
                             for (int k = 0; k < 6; k++) {
                                 if (!block.IsFaceTransparent(subsystemTerrain, k, value)) {
                                     return true;

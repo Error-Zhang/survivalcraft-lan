@@ -3,7 +3,7 @@ var playerData = players.PlayersData.FirstOrDefault(p => p.PlayerIndex == __PLAY
 var inventory = playerData?.ComponentPlayer?.ComponentMiner?.Inventory;
 if (inventory == null) return "missing";
 inventory.RemoveSlotItems(0, inventory.GetSlotCount(0));
-int apple = Game.BlockRegistry.GetBlockIndex<WonderfulEra.AppleBlock>(false, false);
+int apple = Game.BlockRegistry.Current.GetBlockIndex<WonderfulEra.AppleBlock>(false, false);
 inventory.AddSlotItems(0, Game.Terrain.MakeBlockValue(apple), 8);
 Game.Network.InventoryPacketHelpers.QueueInventorySync(inventory);
 return "seeded";

@@ -119,7 +119,7 @@ namespace Game {
                     false,
                     delegate (int value, float _) {
                         int num3 = Terrain.ExtractContents(value);
-                        return !(BlockRegistry.Blocks[num3] is WaterBlock);
+                        return !(BlockRegistry.Current.Blocks[num3] is WaterBlock);
                     }
                 );
                 Vector3 vector4 = terrainRaycastResult.HasValue ? vector + v * terrainRaycastResult.Value.Distance : vector3;

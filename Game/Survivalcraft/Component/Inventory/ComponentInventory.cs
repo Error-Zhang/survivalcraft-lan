@@ -51,7 +51,7 @@ namespace Game {
                 && slotIndex < 10) {
                 return 0;
             }
-            return BlockRegistry.Blocks[Terrain.ExtractContents(value)].GetMaxStacking(value);
+            return BlockRegistry.Current.Blocks[Terrain.ExtractContents(value)].GetMaxStacking(value);
         }
     }
 }

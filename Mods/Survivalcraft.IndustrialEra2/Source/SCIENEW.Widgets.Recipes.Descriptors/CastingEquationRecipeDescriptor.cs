@@ -43,7 +43,7 @@ public class CastingEquationRecipeDescriptor : RecipeDescriptor
 		{
 			return;
 		}
-		Block block = BlockRegistry.Blocks[Terrain.ExtractContents(castingEquationRecipe.ResultValue)];
+		Block block = BlockRegistry.Current.Blocks[Terrain.ExtractContents(castingEquationRecipe.ResultValue)];
 		m_nameWidget.Text = block.GetDisplayName(null, castingEquationRecipe.ResultValue) + ((!string.IsNullOrEmpty(nameSuffix)) ? nameSuffix : string.Empty);
 		m_descriptionWidget.Text = castingEquationRecipe.Description;
 		m_nameWidget.IsVisible = true;
@@ -65,7 +65,7 @@ public class CastingEquationRecipeDescriptor : RecipeDescriptor
 		}
 		int moduleCount = castingEquationRecipe.ModuleCount;
 		m_moduleWidget.SetIngredients((from v in castingEquationRecipe.ModuleValues.AsValueEnumerable()
-			select new BlockItem(BlockRegistry.Blocks[Terrain.ExtractContents(v)], 0, v)).OfType<IRecipaediaItem>().ToArray<ArraySelect<int, BlockItem>, BlockItem, IRecipaediaItem>(), m_navigator);
+			select new BlockItem(BlockRegistry.Current.Blocks[Terrain.ExtractContents(v)], 0, v)).OfType<IRecipaediaItem>().ToArray<ArraySelect<int, BlockItem>, BlockItem, IRecipaediaItem>(), m_navigator);
 		m_moduleWidget.IsCountVisible = (BlockRecipeSlotWidget _) => true;
 		m_moduleWidget.CountTextProcesser = (int _) => moduleCount.ToString();
 	}

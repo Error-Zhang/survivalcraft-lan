@@ -8,7 +8,7 @@ blockEntity.BlockValue = Game.Terrain.ReplaceData(blockEntity.BlockValue, data);
 
 var inventory = entity.FindComponent<WonderfulEra.ComponentVehicleInventory>();
 if (inventory == null) return "no-vehicle-inventory";
-int gas = Game.BlockRegistry.GetBlockIndex<WonderfulEra.GasBlock>(false, false);
+int gas = Game.BlockRegistry.Current.GetBlockIndex<WonderfulEra.GasBlock>(false, false);
 inventory.AddSlotItems(inventory.FuelSlotIndex, Game.Terrain.MakeBlockValue(gas), 10);
 inventory.SetEnergyProcess(1f);
 return "ok";

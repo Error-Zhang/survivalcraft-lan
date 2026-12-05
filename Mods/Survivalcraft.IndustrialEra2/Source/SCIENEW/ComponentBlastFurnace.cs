@@ -216,14 +216,14 @@ public class ComponentBlastFurnace : ComponentInventoryTankBase, IUpdateable, IB
 		Point3 point3 = point - CellFace.FaceToPoint3(direction_Static);
 		Point3 point4 = point - CellFace.FaceToPoint3(face);
 		Point3 point5 = point + CellFace.FaceToPoint3(face);
-		bool num2 = m_subsystemTerrain.Terrain.GetCellContentsFast(point.X, point.Y, point.Z) == BlockRegistry.GetBlockIndex<AirBlock>() || m_subsystemTerrain.Terrain.GetCellContentsFast(point.X, point.Y, point.Z) == BlockRegistry.GetBlockIndex<MoltenIronBlock>();
+		bool num2 = m_subsystemTerrain.Terrain.GetCellContentsFast(point.X, point.Y, point.Z) == BlockRegistry.Current.GetBlockIndex<AirBlock>() || m_subsystemTerrain.Terrain.GetCellContentsFast(point.X, point.Y, point.Z) == BlockRegistry.Current.GetBlockIndex<MoltenIronBlock>();
 		bool flag = m_subsystemTerrain.Terrain.GetCellContentsFast(point.X - 1, point.Y, point.Z - 1) == BricksBlock.Index;
 		bool flag2 = m_subsystemTerrain.Terrain.GetCellContentsFast(point.X - 1, point.Y, point.Z + 1) == BricksBlock.Index;
 		bool flag3 = m_subsystemTerrain.Terrain.GetCellContentsFast(point.X + 1, point.Y, point.Z + 1) == BricksBlock.Index;
 		bool flag4 = m_subsystemTerrain.Terrain.GetCellContentsFast(point.X + 1, point.Y, point.Z - 1) == BricksBlock.Index;
 		bool flag5 = m_subsystemTerrain.Terrain.GetCellContentsFast(point3.X, point3.Y, point3.Z) == BricksBlock.Index;
 		bool flag6 = m_subsystemTerrain.Terrain.GetCellContentsFast(point4.X, point4.Y, point4.Z) == BricksBlock.Index;
-		bool flag7 = m_subsystemTerrain.Terrain.GetCellContentsFast(point5.X, point5.Y, point5.Z) == BlockRegistry.GetBlockIndex<AirBlock>() || m_subsystemTerrain.Terrain.GetCellContentsFast(point.X, point.Y, point.Z) == BlockRegistry.GetBlockIndex<MoltenIronBlock>();
+		bool flag7 = m_subsystemTerrain.Terrain.GetCellContentsFast(point5.X, point5.Y, point5.Z) == BlockRegistry.Current.GetBlockIndex<AirBlock>() || m_subsystemTerrain.Terrain.GetCellContentsFast(point.X, point.Y, point.Z) == BlockRegistry.Current.GetBlockIndex<MoltenIronBlock>();
 		if (!(num2 & flag & flag2 & flag3 & flag4 & flag5 & flag6 & flag7))
 		{
 			IsIntegrity = false;

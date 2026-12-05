@@ -14,10 +14,11 @@ public class WorldBlockTableCollection { }
 [Collection("World block table")]
 public class WorldBlockIdentityTest : IDisposable {
     readonly List<Action> m_restore = [];
+    readonly IDisposable m_registry;
 
     public WorldBlockIdentityTest() {
         ReplaceField(typeof(ModsManager), nameof(ModsManager.ModList), new List<ModEntity>());
-        ReplaceField(typeof(BlockRegistry), "m_current", EmptyRegistrySnapshot());
+        m_registry = BlockRegistryFixture.Install();
         SetNetworkProject(false);
     }
 
@@ -25,9 +26,9 @@ public class WorldBlockIdentityTest : IDisposable {
     public void SavedChunkKeepsItsBlockAcrossClassRenameAndModReordering() {
         Install(typeof(OriginalBlock), typeof(OtherBlock));
         var world = LoadWorld(new ValuesDictionary { { "BlockIds", new ValuesDictionary { { "341", "example_block" } } } });
-        Assert.Equal(341, BlockRegistry.GetBlockIndexById("example_block"));
-        Assert.Equal("example_block", BlockRegistry.GetBlockId(341));
-        Assert.Null(BlockRegistry.GetBlockId(1023));
+        Assert.Equal(341, BlockRegistry.Current.GetBlockIndexById("example_block"));
+        Assert.Equal("example_block", BlockRegistry.Current.GetBlockId(341));
+        Assert.Null(BlockRegistry.Current.GetBlockId(1023));
         using TerrainChunk chunk = new(null, 3, -4);
         using TerrainSerializer23 codec = new();
         chunk.SetCellValueFast(0, 70, 0, Terrain.MakeBlockValue(341, 0, 37));
@@ -42,8 +43,8 @@ public class WorldBlockIdentityTest : IDisposable {
         reopened.ApplyOverrides(xml);
         Install(typeof(RenamedBlock), typeof(OtherBlock), reverse: true);
         LoadWorld(reopened);
-        Assert.Equal(341, BlockRegistry.GetBlockIndexById("example_block"));
-        Assert.IsType<RenamedBlock>(BlockRegistry.Blocks[341]);
+        Assert.Equal(341, BlockRegistry.Current.GetBlockIndexById("example_block"));
+        Assert.IsType<RenamedBlock>(BlockRegistry.Current.Blocks[341]);
         using TerrainChunk restored = new(null, 3, -4);
         codec.DecompressChunkData(restored, before, length);
         Assert.Equal(Terrain.MakeBlockValue(341, 0, 37), restored.GetCellValueFast(0, 70, 0));
@@ -100,21 +101,26 @@ public class WorldBlockIdentityTest : IDisposable {
         var world = LoadWorld(new ValuesDictionary());
         ValuesDictionary saved = new();
         world.Save(saved);
-        int index = BlockRegistry.GetBlockIndexById("example_block");
+        int index = BlockRegistry.Current.GetBlockIndexById("example_block");
         Install(typeof(OtherBlock), null);
         Assert.Contains("example_block", Assert.Throws<InvalidDataException>(() => LoadWorld(saved)).Message);
-        Assert.Equal(index, BlockRegistry.GetBlockIndexById("example_block"));
+        Assert.Equal(index, BlockRegistry.Current.GetBlockIndexById("example_block"));
         Install(typeof(OriginalBlock), typeof(RenamedBlock));
         Assert.Contains("Duplicate block resource ID", Assert.Throws<InvalidDataException>(() => LoadWorld(new())).Message);
-        Assert.Equal(index, BlockRegistry.GetBlockIndexById("example_block"));
+        Assert.Equal(index, BlockRegistry.Current.GetBlockIndexById("example_block"));
     }
 
     [Fact]
     public void InvalidYamlReferenceLeavesThePreviousWorldTableAvailable() {
         Install(typeof(OriginalBlock), typeof(OtherBlock));
         LoadWorld(new ValuesDictionary { { "BlockIds", new ValuesDictionary { { "341", "example_block" } } } });
-        Block previous = BlockRegistry.Blocks[341];
-        ModsManager.ModList.Add(new MissingReferenceMod {
+        BlockRegistrySnapshot previous = BlockRegistry.Current;
+        ModsManager.ModList.Add(new YamlFixtureMod("""
+            fixture.yaml:slab:
+              Kind: Slab
+              Parameters:
+                FullBlock: 'fixture.yaml:missing'
+            """) {
             modInfo = new ModInfo { PackageName = "fixture.yaml" }
         });
 
@@ -122,37 +128,69 @@ public class WorldBlockIdentityTest : IDisposable {
             new ValuesDictionary { { "BlockIds", new ValuesDictionary { { "462", "example_block" } } } }));
 
         Assert.Contains("fixture.yaml:missing", error.Message);
-        Assert.Equal(341, BlockRegistry.GetBlockIndexById("example_block"));
-        Assert.Same(previous, BlockRegistry.Blocks[341]);
-        Assert.Equal(-1, BlockRegistry.GetBlockIndexById("fixture.yaml:slab"));
+        Assert.Equal(341, BlockRegistry.Current.GetBlockIndexById("example_block"));
+        Assert.Same(previous, BlockRegistry.Current);
+        Assert.Equal(-1, BlockRegistry.Current.GetBlockIndexById("fixture.yaml:slab"));
+    }
+
+    [Fact]
+    public void FormerResourceIdCannotReplaceAnActiveId() {
+        Install(typeof(OriginalBlock), null);
+        LoadWorld(new());
+        BlockRegistrySnapshot previous = BlockRegistry.Current;
+        ModsManager.ModList.Add(new YamlFixtureMod("""
+            fixture.yaml:first:
+              Kind: Cube
+              FormerIds: ['fixture.yaml:second']
+            fixture.yaml:second:
+              Kind: Cube
+            """) {
+            modInfo = new ModInfo { PackageName = "fixture.yaml" }
+        });
+
+        InvalidDataException error = Assert.Throws<InvalidDataException>(() => LoadWorld(new()));
+        Assert.Contains("FormerIds entry 'fixture.yaml:second' is already registered", error.Message);
+        Assert.Same(previous, BlockRegistry.Current);
     }
 
     [Fact]
     public void SuccessfulReloadPublishesIndependentRegistryTables() {
         Install(typeof(OriginalBlock), typeof(OtherBlock));
-        LoadWorld(new ValuesDictionary { { "BlockIds", new ValuesDictionary { { "341", "example_block" } } } });
+        SubsystemBlocksManager previousWorld = LoadWorld(new ValuesDictionary { { "BlockIds", new ValuesDictionary { { "341", "example_block" } } } });
 
-        Block[] previousBlocks = BlockRegistry.Blocks;
-        FluidBlock[] previousFluidBlocks = BlockRegistry.FluidBlocks;
-        IReadOnlyDictionary<string, int> previousNames = BlockRegistry.BlockNameToIndex;
-        IReadOnlyDictionary<Type, int> previousTypes = BlockRegistry.BlockTypeToIndex;
-        IReadOnlyDictionary<Type, int> previousOriginalIndices = BlockRegistry.BlockTypeToOriginalIndex;
-        List<string> previousCategories = BlockRegistry.Categories;
-        Block previousExample = previousBlocks[341];
+        BlockRegistrySnapshot previous = BlockRegistry.Current;
+        Block previousExample = previous.Blocks[341];
 
         Install(typeof(RenamedBlock), null);
-        LoadWorld(new ValuesDictionary { { "BlockIds", new ValuesDictionary { { "341", "example_block" } } } });
+        LoadWorld(new ValuesDictionary { { "BlockIds", new ValuesDictionary { { "462", "example_block" } } } });
 
-        Assert.NotSame(previousBlocks, BlockRegistry.Blocks);
-        Assert.NotSame(previousFluidBlocks, BlockRegistry.FluidBlocks);
-        Assert.NotSame(previousNames, BlockRegistry.BlockNameToIndex);
-        Assert.NotSame(previousTypes, BlockRegistry.BlockTypeToIndex);
-        Assert.NotSame(previousOriginalIndices, BlockRegistry.BlockTypeToOriginalIndex);
-        Assert.NotSame(previousCategories, BlockRegistry.Categories);
-        Assert.Same(previousExample, previousBlocks[341]);
-        Assert.IsType<RenamedBlock>(BlockRegistry.Blocks[341]);
-        Assert.Contains(typeof(OriginalBlock), previousOriginalIndices.Keys);
-        Assert.DoesNotContain(typeof(RenamedBlock), previousTypes.Keys);
+        BlockRegistrySnapshot current = BlockRegistry.Current;
+        Assert.NotSame(previous, current);
+        Assert.Equal(341, previous.GetBlockIndexById("example_block"));
+        Assert.Same(previousExample, previous.GetBlock<OriginalBlock>());
+        Assert.Equal("example_block", previous.GetBlockId(341));
+        Assert.Equal(462, current.GetBlockIndexById("example_block"));
+        Assert.Null(current.GetBlockId(341));
+        Assert.IsType<RenamedBlock>(current.Blocks[462]);
+        Assert.Null(current.GetBlock<OriginalBlock>());
+        Assert.Equal(-1, current.GetBlockIndexById("other_block"));
+
+        ValuesDictionary saved = new();
+        previousWorld.Save(saved);
+        Assert.Equal("example_block", saved.GetValue<ValuesDictionary>("BlockIds").GetValue<string>("341"));
+    }
+
+    [Fact]
+    public void ReloadInvalidatesDrawDemandWhenAWorldReusesAnIndex() {
+        const int index = 341;
+        int value = Terrain.MakeBlockValue(index);
+        Install(typeof(OriginalBlock), null);
+        LoadWorld(new ValuesDictionary { { "BlockIds", new ValuesDictionary { { "341", "example_block" } } } });
+        Assert.Same(BlockDrawDemand.Cube, BlockRenderer.GetBlockDrawDemand(value, null));
+
+        Install(typeof(FlatDemandBlock), null);
+        LoadWorld(new ValuesDictionary { { "BlockIds", new ValuesDictionary { { "341", "flat_block" } } } });
+        Assert.Same(BlockDrawDemand.Flat, BlockRenderer.GetBlockDrawDemand(value, null));
     }
 
     [Fact]
@@ -173,11 +211,11 @@ public class WorldBlockIdentityTest : IDisposable {
         TerrainChangeCellPacket packet = new();
         packet.Serialize(new PacketSerializer(new PacketStreamReader(writer.Data())));
         Assert.Equal(sent.m_value, packet.m_value);
-        Assert.Equal("example_block", BlockRegistry.GetBlockId(Terrain.ExtractContents(packet.m_value)));
+        Assert.Equal("example_block", BlockRegistry.Current.GetBlockId(Terrain.ExtractContents(packet.m_value)));
 
         Install(typeof(RenamedBlock), typeof(OtherBlock), extra: typeof(ExtraBlock));
         Assert.Contains("extra_block", Assert.Throws<InvalidDataException>(() => LoadWorld(received)).Message);
-        Assert.Null(BlockRegistry.GetBlockId(BlockRegistry.GetBlockIndexById("extra_block")));
+        Assert.Null(BlockRegistry.Current.GetBlockId(BlockRegistry.Current.GetBlockIndexById("extra_block")));
     }
 
     static void Install(Type first, Type second, bool reverse = false, Type extra = null) {
@@ -213,11 +251,6 @@ public class WorldBlockIdentityTest : IDisposable {
         field.SetValue(null, value);
     }
 
-    static object EmptyRegistrySnapshot() {
-        Type snapshotType = typeof(BlockRegistry).Assembly.GetType("Game.BlockRegistrySnapshot", throwOnError: true)!;
-        return snapshotType.GetProperty("Empty", BindingFlags.NonPublic | BindingFlags.Static)!.GetValue(null)!;
-    }
-
     void SetNetworkProject(bool value) {
         PropertyInfo property = typeof(GameManager).GetProperty(nameof(GameManager.IsNetworkProject));
         object previous = property.GetValue(null);
@@ -226,6 +259,7 @@ public class WorldBlockIdentityTest : IDisposable {
     }
 
     public void Dispose() {
+        m_registry.Dispose();
         foreach (Action action in m_restore.AsEnumerable().Reverse()) {
             action();
         }
@@ -252,17 +286,18 @@ public class WorldBlockIdentityTest : IDisposable {
         public override string ResourceId => "extra_block";
     }
 
-    sealed class MissingReferenceMod : ModEntity {
+    public class FlatDemandBlock : CubeBlock {
+        public override string ResourceId => "flat_block";
+
+        public override BlockDrawDemand GetDrawDemand(int value, SubsystemTerrain terrain) => BlockDrawDemand.Flat;
+    }
+
+    sealed class YamlFixtureMod(string yaml) : ModEntity {
         public override void GetFiles(string extension, Action<string, Stream> action) {
             if (extension != ".yml") {
                 return;
             }
-            using MemoryStream stream = new(Encoding.UTF8.GetBytes("""
-                fixture.yaml:slab:
-                  Kind: Slab
-                  Parameters:
-                    FullBlock: 'fixture.yaml:missing'
-                """));
+            using MemoryStream stream = new(Encoding.UTF8.GetBytes(yaml));
             action("Assets/Blocks/fixture.yaml/010-Construction.yml", stream);
         }
     }

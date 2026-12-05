@@ -83,7 +83,6 @@ public sealed class GameStartupTest : IClassFixture<GameFixture> {
             }
             finally {
                 player.ComponentBody.Position = position;
-                player.ComponentCreatureModel.Update(0f);
             }
             """);
         Assert.True(Assert.IsType<bool>(doorInteraction));
@@ -92,21 +91,21 @@ public sealed class GameStartupTest : IClassFixture<GameFixture> {
             var miner = GameManager.Project.FindSubsystem<SubsystemPlayers>().ComponentPlayers.First().ComponentMiner;
             var behaviors = GameManager.Project.FindSubsystem<SubsystemBlockBehaviors>();
             var ids = new[] { "empty_bucket", "water_bucket", "magma_bucket", "sand", "match" };
-            var priorities = ids.Select(id => BlockRegistry.GetBlockIndexById(id, true))
+            var priorities = ids.Select(id => BlockRegistry.Current.GetBlockIndexById(id, true))
                 .Select(index => behaviors.GetUsePriority(Terrain.MakeBlockValue(index), miner));
             var worldSettings = GameManager.Project.FindSubsystem<SubsystemGameInfo>().WorldSettings;
             var gameMode = worldSettings.GameMode;
-            int hammerValue = Terrain.MakeBlockValue(BlockRegistry.GetBlockIndexById("iron_hammer", true));
+            int hammerValue = Terrain.MakeBlockValue(BlockRegistry.Current.GetBlockIndexById("iron_hammer", true));
             worldSettings.GameMode = GameMode.Survival;
             int survivalHammerPriority = behaviors.GetUsePriority(hammerValue, miner);
             worldSettings.GameMode = GameMode.Creative;
             int creativeHammerPriority = behaviors.GetUsePriority(hammerValue, miner);
             worldSettings.GameMode = gameMode;
-            bool sandCollapses = BlockRegistry.Blocks[BuiltInBlocks.Sand].GetIsCollapsable(BuiltInBlocks.Sand);
-            bool kelpCanBeUsedInFurniture = BlockRegistry.Blocks[BuiltInBlocks.Kelp].CanBlockBeBuiltIntoFurniture(BuiltInBlocks.Kelp);
-            var buckets = Enumerable.Range(0, BlockRegistry.Blocks.Length)
+            bool sandCollapses = BlockRegistry.Current.Blocks[BuiltInBlocks.Sand].GetIsCollapsable(BuiltInBlocks.Sand);
+            bool kelpCanBeUsedInFurniture = BlockRegistry.Current.Blocks[BuiltInBlocks.Kelp].CanBlockBeBuiltIntoFurniture(BuiltInBlocks.Kelp);
+            var buckets = Enumerable.Range(0, BlockRegistry.Current.Blocks.Length)
                 .Where(index => behaviors.GetBlockBehaviors(index).Any(behavior => behavior is SubsystemBucketBlockBehavior))
-                .Select(index => BlockRegistry.GetBlockId(index))
+                .Select(index => BlockRegistry.Current.GetBlockId(index))
                 .OrderBy(id => id, StringComparer.Ordinal);
             var milkBucketBehaviors = behaviors.GetBlockBehaviors(BuiltInBlocks.MilkBucket).Select(behavior => behavior.GetType().Name);
             var ironDoorBehaviors = behaviors.GetBlockBehaviors(BuiltInBlocks.IronDoor).Select(behavior => behavior.ValuesDictionary.DatabaseObject.Name);
@@ -121,9 +120,9 @@ public sealed class GameStartupTest : IClassFixture<GameFixture> {
 
         object? recipeBehavior = await server.PushCommandAsync("FUNC " + """
             var terrain = GameManager.Project.FindSubsystem<SubsystemTerrain>();
-            string carpet = BlockRegistry.Blocks[BuiltInBlocks.Carpet].GetCraftingId(BuiltInBlocks.Carpet);
-            string stripper = BlockRegistry.Blocks[BuiltInBlocks.PaintStripperBucket].GetCraftingId(BuiltInBlocks.PaintStripperBucket);
-            string paintBucket = BlockRegistry.Blocks[BuiltInBlocks.PaintBucket].GetCraftingId(BuiltInBlocks.PaintBucket);
+            string carpet = BlockRegistry.Current.Blocks[BuiltInBlocks.Carpet].GetCraftingId(BuiltInBlocks.Carpet);
+            string stripper = BlockRegistry.Current.Blocks[BuiltInBlocks.PaintStripperBucket].GetCraftingId(BuiltInBlocks.PaintStripperBucket);
+            string paintBucket = BlockRegistry.Current.Blocks[BuiltInBlocks.PaintBucket].GetCraftingId(BuiltInBlocks.PaintBucket);
             var ingredients = new string[9];
             ingredients[0] = carpet + ":1";
             ingredients[1] = stripper + ":0";

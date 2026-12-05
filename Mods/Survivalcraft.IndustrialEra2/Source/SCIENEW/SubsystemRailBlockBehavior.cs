@@ -29,7 +29,7 @@ public class SubsystemRailBlockBehavior : SubsystemBlockBehavior
 		}
 	};
 
-	public override int[] HandledBlocks => new int[1] { BlockRegistry.GetBlockIndex<RailBlock>() };
+	public override int[] HandledBlocks => new int[1] { BlockRegistry.Current.GetBlockIndex<RailBlock>() };
 
 	public override void OnBlockAdded(int value, int oldValue, int x, int y, int z)
 	{
@@ -39,7 +39,7 @@ public class SubsystemRailBlockBehavior : SubsystemBlockBehavior
 	public override void OnNeighborBlockChanged(int x, int y, int z, int neighborX, int neighborY, int neighborZ)
 	{
 		int cellValue = SubsystemTerrain.Terrain.GetCellValue(x, y - 1, z);
-		if (BlockRegistry.Blocks[Terrain.ExtractContents(cellValue)].IsTransparent_(cellValue))
+		if (BlockRegistry.Current.Blocks[Terrain.ExtractContents(cellValue)].IsTransparent_(cellValue))
 		{
 			SubsystemTerrain.DestroyCell(0, x, y, z, 0, noDrop: false, noParticleSystem: false);
 		}

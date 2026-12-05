@@ -168,7 +168,7 @@ namespace Game {
             int y,
             int z) {
             int num = Terrain.ExtractContents(neighborValue);
-            return BlockRegistry.Blocks[num].IsFaceTransparent(subsystemTerrain, CellFace.OppositeFace(face), neighborValue);
+            return BlockRegistry.Current.Blocks[num].IsFaceTransparent(subsystemTerrain, CellFace.OppositeFace(face), neighborValue);
         }
 
         public virtual int GetShadowStrength(int value) => Properties.Lighting.DefaultShadowStrength;

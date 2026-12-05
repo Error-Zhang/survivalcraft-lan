@@ -169,7 +169,7 @@ public class ComponentVacuumFurnace : ComponentInventoryBase, IUpdateable, IInve
 		}
 		Slot slot = m_slots[ResultSlotIndex];
 		int num = Terrain.ExtractContents(vacuumFurnaceRecipe.ResultID);
-		if (slot.Count != 0 && (vacuumFurnaceRecipe.ResultID != slot.Value || vacuumFurnaceRecipe.ResultCount + slot.Count > BlockRegistry.Blocks[num].GetMaxStacking(vacuumFurnaceRecipe.ResultID)))
+		if (slot.Count != 0 && (vacuumFurnaceRecipe.ResultID != slot.Value || vacuumFurnaceRecipe.ResultCount + slot.Count > BlockRegistry.Current.Blocks[num].GetMaxStacking(vacuumFurnaceRecipe.ResultID)))
 		{
 			return;
 		}
@@ -177,7 +177,7 @@ public class ComponentVacuumFurnace : ComponentInventoryBase, IUpdateable, IInve
 		{
 			Slot slot2 = m_slots[RemainsSlotIndex];
 			int num2 = Terrain.ExtractContents(vacuumFurnaceRecipe.RemainsID);
-			if (slot2.Count != 0 && (vacuumFurnaceRecipe.RemainsID != slot2.Value || vacuumFurnaceRecipe.RemainsCount + slot2.Count > BlockRegistry.Blocks[num2].GetMaxStacking(vacuumFurnaceRecipe.RemainsID)))
+			if (slot2.Count != 0 && (vacuumFurnaceRecipe.RemainsID != slot2.Value || vacuumFurnaceRecipe.RemainsCount + slot2.Count > BlockRegistry.Current.Blocks[num2].GetMaxStacking(vacuumFurnaceRecipe.RemainsID)))
 			{
 				return;
 			}

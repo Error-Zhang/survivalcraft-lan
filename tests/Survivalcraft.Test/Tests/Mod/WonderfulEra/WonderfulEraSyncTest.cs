@@ -226,7 +226,7 @@ public sealed class WonderfulEraSyncTest : IClassFixture<WonderfulEraGameFixture
         string seeded = (string?)await server.PushCommandAsync(
             "FUNC " + GameTools.ReadScript("WonderfulEra/SeedPlayerAppleCode.cs").Replace("__PLAYER_INDEX__", playerIndex.ToString(CultureInfo.InvariantCulture))) ?? "missing";
         Assert.Equal("seeded", seeded);
-        object? appleIndexResult = await server.PushCommandAsync("FUNC return Game.BlockRegistry.GetBlockIndex<WonderfulEra.AppleBlock>(false, false);");
+        object? appleIndexResult = await server.PushCommandAsync("FUNC return Game.BlockRegistry.Current.GetBlockIndex<WonderfulEra.AppleBlock>(false, false);");
         int appleContents = appleIndexResult is int appleId ? appleId : Convert.ToInt32(appleIndexResult, CultureInfo.InvariantCulture);
         await InventoryTestTools.AssertInventoryEventuallyAsync(client, playerIndex, $"0:{appleContents}:8");
         output.WriteLine($"[记录] 客户端玩家库存 slot0={appleContents}:8（苹果已就位）");

@@ -20,7 +20,7 @@ namespace Game {
             int plantValue = SubsystemTerrain.Terrain.GetCellValue(x, y, z);
             int plantContents = Terrain.ExtractContents(plantValue);
             int cellValue = SubsystemTerrain.Terrain.GetCellValue(x, y - 1, z);
-            Block blockUnder = BlockRegistry.Blocks[Terrain.ExtractContents(cellValue)];
+            Block blockUnder = BlockRegistry.Current.Blocks[Terrain.ExtractContents(cellValue)];
             if (plantContents == BuiltInBlocks.JackOLantern) {
                 if (blockUnder.IsFaceTransparent(SubsystemTerrain, 4, cellValue)
                     && blockUnder is not FenceBlock) {
@@ -70,7 +70,7 @@ namespace Game {
             );
             if (!skipVanilla) {
                 int num = Terrain.ExtractContents(value);
-                Block block = BlockRegistry.Blocks[num];
+                Block block = BlockRegistry.Current.Blocks[num];
                 if (num == BuiltInBlocks.TallGrass) {
                     GrowTallGrass(value, x, y, z, pollPass);
                     return;

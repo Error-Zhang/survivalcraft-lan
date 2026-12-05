@@ -226,7 +226,7 @@ public class ComponentBlastDrill : ComponentInventoryBase, IUpdateable, IDrawabl
 	private bool CheckBlock(Point3 position)
 	{
 		int cellValueFast = m_subsystemTerrain.Terrain.GetCellValueFast(position.X, position.Y, position.Z);
-		Block block = BlockRegistry.Blocks[Terrain.ExtractContents(cellValueFast)];
+		Block block = BlockRegistry.Current.Blocks[Terrain.ExtractContents(cellValueFast)];
 		if ((block is AirBlock || block is FluidBlock || block is BedrockBlock || block is FocalorsFluidBlock) ? true : false)
 		{
 			return false;
@@ -236,7 +236,7 @@ public class ComponentBlastDrill : ComponentInventoryBase, IUpdateable, IDrawabl
 
 	private bool CheckBlockI(int value)
 	{
-		Block block = BlockRegistry.Blocks[Terrain.ExtractContents(value)];
+		Block block = BlockRegistry.Current.Blocks[Terrain.ExtractContents(value)];
 		if ((block is AirBlock || block is FluidBlock || block is BedrockBlock || block is FocalorsFluidBlock) ? true : false)
 		{
 			return false;

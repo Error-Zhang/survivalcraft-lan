@@ -15,6 +15,6 @@ try {
     return "exception:" + ex.GetType().Name;
 }
 int value = inventory.GetSlotValue(slotIndex);
-var block = Game.BlockRegistry.Blocks[Game.Terrain.ExtractContents(value)];
+var block = Game.BlockRegistry.Current.Blocks[Game.Terrain.ExtractContents(value)];
 int pose = behavior.GetPlayerPoseState(player.PlayerData.Name, block);
 return string.Format(System.Globalization.CultureInfo.InvariantCulture, "toggled={0};pose={1}", toggled, pose);

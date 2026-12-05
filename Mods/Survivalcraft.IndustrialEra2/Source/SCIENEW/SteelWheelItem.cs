@@ -77,7 +77,7 @@ public class SteelWheelItem : MeshItem, IMaterialBlock
 			null,
 			null
 		};
-		Block hammerBlock = BlockRegistry.Blocks[IronHammerBlock.Index];
+		Block hammerBlock = BlockRegistry.Current.Blocks[IronHammerBlock.Index];
 		int num = craftingIngredientStrings.FirstIndex((string x) => x?.Contains(hammerBlock.GetCraftingId(IronHammerBlock.Index)) ?? false);
 		if (num == -1)
 		{

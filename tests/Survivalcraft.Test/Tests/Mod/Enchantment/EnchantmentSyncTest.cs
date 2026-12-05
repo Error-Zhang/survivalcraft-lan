@@ -535,7 +535,7 @@ public sealed class EnchantmentSyncTest : IClassFixture<EnchantmentGameFixture>,
 
 	private static async Task<int> MakeBlockValueAsync(GameContext context, string typeFullName, int data)
 	{
-		string script = string.Create(CultureInfo.InvariantCulture, $"FUNC var project = Game.GameManager.Project;\nvar type = System.AppDomain.CurrentDomain.GetAssemblies().Select(a => a.GetType(\"{typeFullName}\")).FirstOrDefault(t => t != null);\nif (type == null) return -1;\nint blockIndex = Game.BlockRegistry.GetBlockIndex(type);\nreturn Game.Terrain.MakeBlockValue(blockIndex, 0, {data});");
+		string script = string.Create(CultureInfo.InvariantCulture, $"FUNC var project = Game.GameManager.Project;\nvar type = System.AppDomain.CurrentDomain.GetAssemblies().Select(a => a.GetType(\"{typeFullName}\")).FirstOrDefault(t => t != null);\nif (type == null) return -1;\nint blockIndex = Game.BlockRegistry.Current.GetBlockIndex(type);\nreturn Game.Terrain.MakeBlockValue(blockIndex, 0, {data});");
 		object result = await context.PushCommandAsync(script);
 		return result is int value ? value : Convert.ToInt32(result, CultureInfo.InvariantCulture);
 	}

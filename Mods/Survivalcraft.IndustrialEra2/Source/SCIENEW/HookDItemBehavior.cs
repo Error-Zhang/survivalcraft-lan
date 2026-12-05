@@ -41,7 +41,7 @@ public class HookDItemBehavior : DamageableItemBehavior
 		{
 			if ((double)(start + distance * direction).DistanceSquared(creaturePosition) <= (double)reach * (double)reach)
 			{
-				Block block = BlockRegistry.Blocks[Terrain.ExtractContents(value)];
+				Block block = BlockRegistry.Current.Blocks[Terrain.ExtractContents(value)];
 				if ((double)distance == 0.0 && block is CrossBlock && (double)direction.Dot(new Vector3(startCell) + new Vector3(0.5f) - start) < 0.0)
 				{
 					return false;

@@ -44,7 +44,7 @@ public class TechTreeBlockIconWidget : Widget
 					m_needRefresh = true;
 					m_pendingRedrawFrames = MathUtils.Max(m_pendingRedrawFrames, 2);
 				}
-				Block block = BlockRegistry.Blocks[Contents];
+				Block block = BlockRegistry.Current.Blocks[Contents];
 				m_viewMatrix = Matrix.CreateLookAt(block.GetIconViewOffset(Value, DrawBlockEnvironmentData), new Vector3(0f, 0f, 0f), Vector3.UnitY);
 			}
 		}
@@ -143,7 +143,7 @@ public class TechTreeBlockIconWidget : Widget
 			if (m_needRefresh)
 			{
 				m_needRefresh = false;
-				Block obj = BlockRegistry.Blocks[Contents];
+				Block obj = BlockRegistry.Current.Blocks[Contents];
 				if (DrawBlockEnvironmentData.SubsystemTerrain == null)
 				{
 					_ = BlocksTexturesManager.DefaultBlocksTexture;
@@ -155,8 +155,8 @@ public class TechTreeBlockIconWidget : Widget
 				Matrix matrix = Matrix.CreateOrthographic(3.6f, 3.6f, -10f - 1f * Depth, 10f - 1f * Depth);
 				DrawBlockEnvironmentData.DrawBlockMode = DrawBlockMode.UI;
 				DrawBlockEnvironmentData.ViewProjectionMatrix = (CustomViewMatrix ?? m_viewMatrix) * matrix;
-				float size = BlockRegistry.Blocks[Contents].GetIconViewScale(Value, DrawBlockEnvironmentData) * 2.2f;
-				Matrix matrix2 = (CustomViewMatrix.HasValue ? (Matrix.Identity * Matrix.CreateScale(10f, 10f, 10f)) : Matrix.CreateTranslation(BlockRegistry.Blocks[Contents].GetIconBlockOffset(Value, DrawBlockEnvironmentData)));
+				float size = BlockRegistry.Current.Blocks[Contents].GetIconViewScale(Value, DrawBlockEnvironmentData) * 2.2f;
+				Matrix matrix2 = (CustomViewMatrix.HasValue ? (Matrix.Identity * Matrix.CreateScale(10f, 10f, 10f)) : Matrix.CreateTranslation(BlockRegistry.Current.Blocks[Contents].GetIconBlockOffset(Value, DrawBlockEnvironmentData)));
 				obj.DrawBlock(m_primitivesRenderer3D, Value, GlobalColorTransform, size, ref matrix2, DrawBlockEnvironmentData);
 				RenderTarget2D renderTarget = Display.RenderTarget;
 				Display.RenderTarget = m_renderTarget2D;

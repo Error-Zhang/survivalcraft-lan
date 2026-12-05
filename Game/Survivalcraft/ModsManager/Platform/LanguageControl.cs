@@ -390,8 +390,8 @@ namespace Game {
             // 语言直到重进世界
             ScreensManager.RebuildAllScreens(static s => s is GameScreen, "MainMenu");
             CraftingRecipesManager.Initialize();
-            BlockRegistry.Blocks[BuiltInBlocks.Clothing].Initialize();
-            BlockRegistry.Blocks[BuiltInBlocks.Egg].Initialize();
+            BlockRegistry.Current.Blocks[BuiltInBlocks.Clothing].Initialize();
+            BlockRegistry.Current.Blocks[BuiltInBlocks.Egg].Initialize();
             ClothingSlot.Initialize();
             SubsystemPalette.m_nameFormat = LanguageControl.Get("SubsystemPalette", "1");
         }

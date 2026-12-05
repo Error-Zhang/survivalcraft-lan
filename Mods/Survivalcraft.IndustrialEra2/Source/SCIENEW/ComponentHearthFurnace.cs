@@ -244,14 +244,14 @@ public class ComponentHearthFurnace : ComponentInventoryTankBase, IUpdateable, I
 		Point3 point3 = point - CellFace.FaceToPoint3(direction_Static);
 		Point3 point4 = point + CellFace.FaceToPoint3(array[0]);
 		Point3 point5 = point + CellFace.FaceToPoint3(array[1]);
-		bool flag3 = m_subsystemTerrain.Terrain.GetCellContentsFast(point.X, point.Y, point.Z) == BlockRegistry.GetBlockIndex<AirBlock>();
+		bool flag3 = m_subsystemTerrain.Terrain.GetCellContentsFast(point.X, point.Y, point.Z) == BlockRegistry.Current.GetBlockIndex<AirBlock>();
 		bool flag4 = CheckSteelBlock(point.X - 1, point.Y, point.Z - 1);
 		bool flag5 = CheckSteelBlock(point.X - 1, point.Y, point.Z + 1);
 		bool flag6 = CheckSteelBlock(point.X + 1, point.Y, point.Z + 1);
 		bool flag7 = CheckSteelBlock(point.X + 1, point.Y, point.Z - 1);
 		bool flag8 = CheckSteelBlock(point3.X, point3.Y, point3.Z);
-		bool flag9 = m_subsystemTerrain.Terrain.GetCellContentsFast(point4.X, point4.Y, point4.Z) == BlockRegistry.GetBlockIndex<AirBlock>();
-		bool flag10 = m_subsystemTerrain.Terrain.GetCellContentsFast(point5.X, point5.Y, point5.Z) == BlockRegistry.GetBlockIndex<AirBlock>();
+		bool flag9 = m_subsystemTerrain.Terrain.GetCellContentsFast(point4.X, point4.Y, point4.Z) == BlockRegistry.Current.GetBlockIndex<AirBlock>();
+		bool flag10 = m_subsystemTerrain.Terrain.GetCellContentsFast(point5.X, point5.Y, point5.Z) == BlockRegistry.Current.GetBlockIndex<AirBlock>();
 		if (!(flag3 & flag4 & flag5 & flag6 & flag7 & flag8 & flag9 & flag10))
 		{
 			IsIntegrity = false;

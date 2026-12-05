@@ -193,16 +193,17 @@ public class IndustrialModLoader : ModLoader
 		RecipaediaEventBus.GetPublisher<IndustrialModInitializedEvent>().Publish(new IndustrialModInitializedEvent(DevicesBlockManager.Devices.Length));
 	}
 
+	public override void ConfigureBlockCategories(List<string> categories)
+	{
+		categories.Remove("Devices");
+		categories.Insert(Math.Min(5, categories.Count), "Devices");
+	}
+
 	public override void OnLoadingFinished(List<Action> actions)
 	{
 		base.OnLoadingFinished(actions);
 		m_ieTexture = ContentManager.Get<Texture2D>("IndustrialMod");
 		m_pixelFont = ContentManager.Get<BitmapFont>("Fonts/Pixel");
-		if (BlockRegistry.Categories.Contains("Devices"))
-		{
-			BlockRegistry.Categories.Remove("Devices");
-		}
-		BlockRegistry.Categories.Insert(5, "Devices");
 		HelpsManager.Init();
 		NESManager.Init();
 		IESettingsManager.LateInit();

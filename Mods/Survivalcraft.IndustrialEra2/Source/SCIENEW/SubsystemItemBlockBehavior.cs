@@ -14,7 +14,7 @@ public class SubsystemItemBlockBehavior : SubsystemBlockBehavior, IUpdateable, I
 
 	public List<IDrawable> m_drawables = new List<IDrawable>();
 
-	public override int[] HandledBlocks => new int[1] { BlockRegistry.GetBlockIndex<BaseItemBlock>() };
+	public override int[] HandledBlocks => new int[1] { BlockRegistry.Current.GetBlockIndex<BaseItemBlock>() };
 
 	public UpdateOrder UpdateOrder => UpdateOrder.Default;
 

@@ -90,7 +90,7 @@ namespace Game {
             int ToPackValue(int value) {
                 int index = Terrain.ExtractContents(value);
                 if (!packIndices.TryGetValue(index, out int packIndex)) {
-                    string id = BlockRegistry.GetBlockId(index)
+                    string id = BlockRegistry.Current.GetBlockId(index)
                         ?? throw new InvalidDataException($"Furniture uses unregistered block index {index}.");
                     packIndex = packIndices.Count;
                     packIndices.Add(index, packIndex);
@@ -153,7 +153,7 @@ namespace Game {
                 }
                 Dictionary<int, int> worldIndices = new(packIds.Count);
                 foreach ((int packIndex, string id) in packIds) {
-                    int worldIndex = BlockRegistry.GetBlockIndexById(id);
+                    int worldIndex = BlockRegistry.Current.GetBlockIndexById(id);
                     if (worldIndex < 0) {
                         throw new InvalidDataException($"Furniture pack requires unavailable block '{id}'.");
                     }

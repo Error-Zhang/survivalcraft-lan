@@ -4,7 +4,7 @@ var blockType = asm.GetType("{3}");
 if (blockType == null) return "no-block-type";
 var project = Game.GameManager.Project;
 if (project == null) return "no-project";
-int index = Game.BlockRegistry.GetBlockIndex(blockType, false, false);
+int index = Game.BlockRegistry.Current.GetBlockIndex(blockType, false, false);
 if (index < 0) return "no-block-index";
 var terrain = project.FindSubsystem<Game.SubsystemTerrain>();
 terrain.ChangeCell({0}, {1}, {2}, Game.Terrain.MakeBlockValue(index, 0, {4}));

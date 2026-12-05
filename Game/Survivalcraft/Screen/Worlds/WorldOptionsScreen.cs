@@ -342,7 +342,7 @@ namespace Game {
                             XElement node2 = ContentManager.Get<XElement>("Widgets/SelectBlockItem");
                             ContainerWidget obj2 = (ContainerWidget)LoadWidget(null, node2, null);
                             obj2.Children.Find<BlockIconWidget>("SelectBlockItem.Block").Contents = (int)index;
-                            obj2.Children.Find<LabelWidget>("SelectBlockItem.Text").Text = BlockRegistry.Blocks[(int)index]
+                            obj2.Children.Find<LabelWidget>("SelectBlockItem.Text").Text = BlockRegistry.Current.Blocks[(int)index]
                                 .GetDisplayName(null, Terrain.MakeBlockValue((int)index));
                             return obj2;
                         },
@@ -359,7 +359,7 @@ namespace Game {
                                             if (int.TryParse(str, out int num)) {
                                                 int contents = Terrain.ExtractContents(num);
                                                 if (contents == BuiltInBlocks.Air
-                                                    || BlockRegistry.Blocks[contents] is not AirBlock) {
+                                                    || BlockRegistry.Current.Blocks[contents] is not AirBlock) {
                                                     flag = false;
                                                     m_worldSettings.TerrainBlockIndex = num;
                                                 }
@@ -510,7 +510,7 @@ namespace Game {
             m_flatTerrainShoreRoughnessSlider.Text = $"{m_worldSettings.ShoreRoughness * 100f:0}%";
             m_flatTerrainBlock.Contents = m_worldSettings.TerrainBlockIndex;
             m_flatTerrainMagmaOceanCheckbox.IsChecked = m_worldSettings.TerrainOceanBlockIndex == BuiltInBlocks.Magma;
-            string text = BlockRegistry.Blocks[Terrain.ExtractContents(m_worldSettings.TerrainBlockIndex)]
+            string text = BlockRegistry.Current.Blocks[Terrain.ExtractContents(m_worldSettings.TerrainBlockIndex)]
                     ?.GetDisplayName(null, m_worldSettings.TerrainBlockIndex)
                 ?? string.Empty;
             m_flatTerrainBlockLabel.Text = text.Length > 10 ? $"{text.Substring(0, 10)}..." : text;

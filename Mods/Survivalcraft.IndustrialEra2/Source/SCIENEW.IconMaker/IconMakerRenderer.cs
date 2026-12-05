@@ -133,7 +133,7 @@ public static class IconMakerRenderer
 	{
 		if (project.BlockValue != 0)
 		{
-			Block obj = BlockRegistry.Blocks[Terrain.ExtractContents(project.BlockValue)];
+			Block obj = BlockRegistry.Current.Blocks[Terrain.ExtractContents(project.BlockValue)];
 			DrawBlockEnvironmentData drawBlockEnvironmentData = new DrawBlockEnvironmentData();
 			Matrix matrix = Matrix.CreateLookAt(obj.GetIconViewOffset(project.BlockValue, drawBlockEnvironmentData), Vector3.Zero, Vector3.UnitY);
 			float num = 1f;

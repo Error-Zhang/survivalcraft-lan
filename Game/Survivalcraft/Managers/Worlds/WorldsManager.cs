@@ -249,7 +249,7 @@ namespace Game {
             valuesDictionary2.Save(xElement4);
             xElement2.Add(xElement4);
             ValuesDictionary blockRegistry = new();
-            blockRegistry.SetValue(SubsystemBlocksManager.BlockIdsKey, BlockRegistry.SaveCurrentBlockIds());
+            blockRegistry.SetValue(SubsystemBlocksManager.BlockIdsKey, BlockRegistry.Current.SaveBlockIds());
             XElement blockRegistryNode = new("Values", new XAttribute("Name", "BlocksManager"));
             blockRegistry.Save(blockRegistryNode);
             xElement2.Add(blockRegistryNode);

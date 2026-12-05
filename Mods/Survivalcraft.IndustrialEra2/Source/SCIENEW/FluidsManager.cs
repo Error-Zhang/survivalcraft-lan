@@ -353,7 +353,7 @@ public static class FluidsManager
 
 	public static float GetContainerVolume(int value)
 	{
-		int num = ((value == BlockRegistry.GetBlockIndex<EmptyBucketBlock>() || value == BlockRegistry.GetBlockIndex<WaterBucketBlock>() || value == BlockRegistry.GetBlockIndex<MagmaBucketBlock>()) ? 4 : ((ItemsBlockManager.GetItem(value) is BottleItem) ? 1 : ((ItemsBlockManager.GetItem(value) is BucketItem) ? 4 : ((ItemsBlockManager.GetItem(value) is GasTankItem) ? 4 : ((DevicesBlockManager.GetDevice(value) is OilTankDevice) ? 64 : ((ItemsBlockManager.GetItem(value) is GasolineTankItem) ? 16 : 0))))));
+		int num = ((value == BlockRegistry.Current.GetBlockIndex<EmptyBucketBlock>() || value == BlockRegistry.Current.GetBlockIndex<WaterBucketBlock>() || value == BlockRegistry.Current.GetBlockIndex<MagmaBucketBlock>()) ? 4 : ((ItemsBlockManager.GetItem(value) is BottleItem) ? 1 : ((ItemsBlockManager.GetItem(value) is BucketItem) ? 4 : ((ItemsBlockManager.GetItem(value) is GasTankItem) ? 4 : ((DevicesBlockManager.GetDevice(value) is OilTankDevice) ? 64 : ((ItemsBlockManager.GetItem(value) is GasolineTankItem) ? 16 : 0))))));
 		return num;
 	}
 }

@@ -84,7 +84,7 @@ public static class WireDrawingManager
 	{
 		if (m_meshes.TryGetValue(targetMaterial, out (BlockMesh, BlockMesh[]) value2))
 		{
-			generator.GenerateShadedMeshVertices(BlockRegistry.Blocks[BaseDeviceBlock.Index], x, y, z, value2.Item1, Color.White, null, null, geometry.GetGeometry(IndustrialModLoader.IETexture).SubsetAlphaTest);
+			generator.GenerateShadedMeshVertices(BlockRegistry.Current.Blocks[BaseDeviceBlock.Index], x, y, z, value2.Item1, Color.White, null, null, geometry.GetGeometry(IndustrialModLoader.IETexture).SubsetAlphaTest);
 		}
 		HashSet<int> voltConnectionFaceMask = BlockInterfaceResolver.GetVoltConnectionFaceMask(value);
 		for (int i = 0; i < 6; i++)
@@ -100,7 +100,7 @@ public static class WireDrawingManager
 			}
 			if (interfaceProviderByValue is IVoltDevice)
 			{
-				generator.GenerateShadedMeshVertices(BlockRegistry.Blocks[BaseDeviceBlock.Index], x, y, z, m_meshes[m_meshes.ContainsKey(targetMaterial) ? targetMaterial : Materials.Copper].AroundMeshes[i], Color.White, null, null, geometry.GetGeometry(IndustrialModLoader.IETexture).SubsetAlphaTest);
+				generator.GenerateShadedMeshVertices(BlockRegistry.Current.Blocks[BaseDeviceBlock.Index], x, y, z, m_meshes[m_meshes.ContainsKey(targetMaterial) ? targetMaterial : Materials.Copper].AroundMeshes[i], Color.White, null, null, geometry.GetGeometry(IndustrialModLoader.IETexture).SubsetAlphaTest);
 			}
 			if (!(interfaceProviderByValue is IVoltWireDevice voltWireDevice))
 			{
@@ -112,12 +112,12 @@ public static class WireDrawingManager
 			{
 				if (material == targetMaterial || material == Materials.None)
 				{
-					generator.GenerateShadedMeshVertices(BlockRegistry.Blocks[BaseDeviceBlock.Index], x, y, z, m_meshes[targetMaterial].AroundMeshes[i], Color.White, null, null, geometry.GetGeometry(IndustrialModLoader.IETexture).SubsetAlphaTest);
+					generator.GenerateShadedMeshVertices(BlockRegistry.Current.Blocks[BaseDeviceBlock.Index], x, y, z, m_meshes[targetMaterial].AroundMeshes[i], Color.White, null, null, geometry.GetGeometry(IndustrialModLoader.IETexture).SubsetAlphaTest);
 				}
 			}
 			else if (m_meshes.TryGetValue(material, out value3))
 			{
-				generator.GenerateShadedMeshVertices(BlockRegistry.Blocks[BaseDeviceBlock.Index], x, y, z, value3.Item2[i], Color.White, null, null, geometry.GetGeometry(IndustrialModLoader.IETexture).SubsetAlphaTest);
+				generator.GenerateShadedMeshVertices(BlockRegistry.Current.Blocks[BaseDeviceBlock.Index], x, y, z, value3.Item2[i], Color.White, null, null, geometry.GetGeometry(IndustrialModLoader.IETexture).SubsetAlphaTest);
 			}
 		}
 	}

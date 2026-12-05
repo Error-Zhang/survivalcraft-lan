@@ -27,7 +27,7 @@ namespace Game {
         public override void OnNeighborBlockChanged(CellFace cellFace, int neighborX, int neighborY, int neighborZ) {
             int cellValue = SubsystemElectricity.SubsystemTerrain.Terrain.GetCellValue(cellFace.X, cellFace.Y, cellFace.Z);
             int num = Terrain.ExtractContents(cellValue);
-            if (!(BlockRegistry.Blocks[num] is WireBlock)) {
+            if (!(BlockRegistry.Current.Blocks[num] is WireBlock)) {
                 return;
             }
             int wireFacesBitmask = WireBlock.GetWireFacesBitmask(cellValue);
@@ -39,7 +39,7 @@ namespace Game {
                     cellFace.Y - point.Y,
                     cellFace.Z - point.Z
                 );
-                Block block = BlockRegistry.Blocks[Terrain.ExtractContents(cellValue2)];
+                Block block = BlockRegistry.Current.Blocks[Terrain.ExtractContents(cellValue2)];
                 if (block.IsFaceNonAttachable(SubsystemElectricity.SubsystemTerrain, cellFace.Face, cellValue2, cellValue)) {
                     num2 &= ~(1 << cellFace.Face);
                 }

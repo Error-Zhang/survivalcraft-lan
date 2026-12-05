@@ -41,7 +41,7 @@ namespace Game {
                     for (int num11 = num9; num11 >= num10; num11--) {
                         int cellValueFast = m_subsystemTerrain.Terrain.GetCellValueFast(i, num11, j);
                         int num12 = Terrain.ExtractContents(cellValueFast);
-                        Block block = BlockRegistry.Blocks[num12];
+                        Block block = BlockRegistry.Current.Blocks[num12];
                         if (block.GetObjectShadowStrength(cellValueFast) > 0f) {
                             BoundingBox[] customCollisionBoxes = block.GetCustomCollisionBoxes(m_subsystemTerrain, cellValueFast);
                             for (int k = 0; k < customCollisionBoxes.Length; k++) {

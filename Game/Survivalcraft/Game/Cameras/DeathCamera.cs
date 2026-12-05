@@ -58,7 +58,7 @@ namespace Game {
                     vector2,
                     false,
                     true,
-                    (v, _) => !BlockRegistry.Blocks[Terrain.ExtractContents(v)].IsTransparent_(v)
+                    (v, _) => !BlockRegistry.Current.Blocks[Terrain.ExtractContents(v)].IsTransparent_(v)
                 );
                 Vector3 zero;
                 if (terrainRaycastResult.HasValue) {

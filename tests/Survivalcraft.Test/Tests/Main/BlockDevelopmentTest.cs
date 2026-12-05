@@ -33,12 +33,12 @@ public sealed class BlockDevelopmentTest(BlockDevelopmentFixture fixture) : ICla
         await GameTools.CreateTestWorld(original, "block-definition-upgrade");
         Assert.True(await original.WaitLogAsync("Player into playing."), original.GetRecentLogText());
         string saved = Assert.IsType<string>(await original.PushCommandAsync("FUNC " + """
-            int index = BlockRegistry.GetBlockIndexById("example.blocks:painted_tile", true);
+            int index = BlockRegistry.Current.GetBlockIndexById("example.blocks:painted_tile", true);
             var player = GameManager.Project.FindSubsystem<SubsystemPlayers>().ComponentPlayers.First();
             var terrain = GameManager.Project.FindSubsystem<SubsystemTerrain>();
             var position = player.ComponentBody.Position;
             var point = new Point3(Terrain.ToCell(position.X) + 2, Terrain.ToCell(position.Y), Terrain.ToCell(position.Z));
-            var block = BlockRegistry.Blocks[index];
+            var block = BlockRegistry.Current.Blocks[index];
             var paintable = IPaintableBlock.Find(block) ?? throw new InvalidOperationException("Missing paint capability.");
             int value = paintable.Paint(terrain, Terrain.MakeBlockValue(index), 6);
             terrain.ChangeCell(point.X, point.Y, point.Z, value);
@@ -63,7 +63,7 @@ public sealed class BlockDevelopmentTest(BlockDevelopmentFixture fixture) : ICla
         original.Dispose();
         upgraded.Start();
         Assert.True(await upgraded.WaitLogAsync("Entered screen \"MainMenu\""), upgraded.GetRecentLogText());
-        int newWorldIndex = Assert.IsType<int>(await upgraded.PushCommandAsync("FUNC return BlockRegistry.GetBlockIndexById(\"example.blocks:glazed_tile\", true);"));
+        int newWorldIndex = Assert.IsType<int>(await upgraded.PushCommandAsync("FUNC return BlockRegistry.Current.GetBlockIndexById(\"example.blocks:glazed_tile\", true);"));
         Assert.NotEqual(int.Parse(state[4], System.Globalization.CultureInfo.InvariantCulture), newWorldIndex);
         await upgraded.PushCommandAsync("EXEC WorldsManager.UpdateWorldsList(); ScreensManager.SwitchScreen(\"GameLoading\", WorldsManager.WorldInfos[0], null);");
         Assert.True(await upgraded.WaitLogAsync("Player into playing."), upgraded.GetRecentLogText());
@@ -71,11 +71,11 @@ public sealed class BlockDevelopmentTest(BlockDevelopmentFixture fixture) : ICla
         string inspect = $$"""
             var project = GameManager.Project;
             var terrain = project.FindSubsystem<SubsystemTerrain>();
-            int index = BlockRegistry.GetBlockIndexById("example.blocks:glazed_tile", true);
-            var block = BlockRegistry.Blocks[index];
+            int index = BlockRegistry.Current.GetBlockIndexById("example.blocks:glazed_tile", true);
+            var block = BlockRegistry.Current.Blocks[index];
             var paintable = IPaintableBlock.Find(block) ?? throw new InvalidOperationException("Missing paint capability.");
             int value = terrain.Terrain.GetCellValue({{state[0]}}, {{state[1]}}, {{state[2]}});
-            bool identityMatches = index == {{state[4]}} && BlockRegistry.GetBlockId(index) == "example.blocks:glazed_tile";
+            bool identityMatches = index == {{state[4]}} && BlockRegistry.Current.GetBlockId(index) == "example.blocks:glazed_tile";
             bool cellMatches = Terrain.ExtractContents(value) == index && paintable.GetPaintColor(value) == 6;
             """;
         object? result = await upgraded.PushCommandAsync("FUNC " + inspect + $$"""

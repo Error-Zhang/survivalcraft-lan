@@ -12,7 +12,7 @@ namespace Game {
         public static WorldSettings Create() => Create(
             ContentManager.Get<string>(SettingsAsset, ".yml"),
             ContentManager.Get<string>(PaletteAsset, ".yml"),
-            id => BlockRegistry.GetBlockIndexById(id)
+            id => BlockRegistry.Current.GetBlockIndexById(id)
         );
 
         internal static WorldSettings Create(string settingsYaml, string paletteYaml, Func<string, int> resolveBlock) {

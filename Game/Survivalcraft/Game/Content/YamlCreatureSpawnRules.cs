@@ -304,13 +304,13 @@ namespace Game {
             }
             return point => {
                 int contents = point.Ground;
-                return (leaves && BlockRegistry.Blocks[contents] is LeavesBlock) || Array.IndexOf(blocks, contents) >= 0;
+                return (leaves && BlockRegistry.Current.Blocks[contents] is LeavesBlock) || Array.IndexOf(blocks, contents) >= 0;
             };
         }
 
         static int ResolveBlock(YamlNode node, string location) {
             string id = Scalar(node, location);
-            int index = BlockRegistry.GetBlockIndexById(id);
+            int index = BlockRegistry.Current.GetBlockIndexById(id);
             return index >= 0 ? index : throw new InvalidDataException($"{location}: unknown block ID '{id}'.");
         }
 

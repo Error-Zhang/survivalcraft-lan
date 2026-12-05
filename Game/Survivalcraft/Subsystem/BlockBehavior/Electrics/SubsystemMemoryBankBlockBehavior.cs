@@ -59,7 +59,7 @@ namespace Game {
                     new EditMemoryBankDialog(
                         memoryBankData,
                         () => {
-                            int face = ((MemoryBankBlock)BlockRegistry.Blocks[BuiltInBlocks.MemoryBank]).GetFace(value);
+                            int face = ((MemoryBankBlock)BlockRegistry.Current.Blocks[BuiltInBlocks.MemoryBank]).GetFace(value);
                             var cell = new CellFace(x, y, z, face);
                             if (!NetworkManager.IsClientRunning) {
                                 SetBlockData(new Point3(x, y, z), memoryBankData);
@@ -81,7 +81,7 @@ namespace Game {
                         memoryBankData,
                         delegate {
                             SetBlockData(new Point3(x, y, z), memoryBankData);
-                            int face = ((MemoryBankBlock)BlockRegistry.Blocks[BuiltInBlocks.MemoryBank]).GetFace(value);
+                            int face = ((MemoryBankBlock)BlockRegistry.Current.Blocks[BuiltInBlocks.MemoryBank]).GetFace(value);
                             SubsystemElectricity subsystemElectricity = SubsystemTerrain.Project.FindSubsystem<SubsystemElectricity>(true);
                             ElectricElement electricElement = subsystemElectricity.GetElectricElement(x, y, z, face);
                             if (electricElement != null) {

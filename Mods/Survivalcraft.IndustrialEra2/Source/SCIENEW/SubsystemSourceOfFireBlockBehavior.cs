@@ -17,12 +17,12 @@ public class SubsystemSourceOfFireBlockBehavior : SubsystemTorchBlockBehavior, I
 
 	public override int[] HandledBlocks => new int[6]
 	{
-		BlockRegistry.GetBlockIndex<WickerLampBlock>(),
-		BlockRegistry.GetBlockIndex<TorchBlock>(),
-		BlockRegistry.GetBlockIndex<MagmaBlock>(),
-		BlockRegistry.GetBlockIndex<FireBlock>(),
-		BlockRegistry.GetBlockIndex<JackOLanternBlock>(),
-		BlockRegistry.GetBlockIndex<CampfireBlock>()
+		BlockRegistry.Current.GetBlockIndex<WickerLampBlock>(),
+		BlockRegistry.Current.GetBlockIndex<TorchBlock>(),
+		BlockRegistry.Current.GetBlockIndex<MagmaBlock>(),
+		BlockRegistry.Current.GetBlockIndex<FireBlock>(),
+		BlockRegistry.Current.GetBlockIndex<JackOLanternBlock>(),
+		BlockRegistry.Current.GetBlockIndex<CampfireBlock>()
 	};
 
 	public UpdateOrder UpdateOrder => UpdateOrder.Default;

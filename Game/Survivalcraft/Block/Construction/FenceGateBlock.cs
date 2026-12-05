@@ -220,8 +220,8 @@ namespace Game {
             }
             int cellValue = subsystemTerrain.Terrain.GetCellValue(num6 + num8, y, num7 + num9);
             int cellValue2 = subsystemTerrain.Terrain.GetCellValue(num6 - num8, y, num7 - num9);
-            Block block = BlockRegistry.Blocks[Terrain.ExtractContents(cellValue)];
-            Block block2 = BlockRegistry.Blocks[Terrain.ExtractContents(cellValue2)];
+            Block block = BlockRegistry.Current.Blocks[Terrain.ExtractContents(cellValue)];
+            Block block2 = BlockRegistry.Current.Blocks[Terrain.ExtractContents(cellValue2)];
             int data = Terrain.ExtractData(cellValue);
             int data2 = Terrain.ExtractData(cellValue2);
             int data3 = SetRightHanded(

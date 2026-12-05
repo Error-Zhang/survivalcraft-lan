@@ -34,11 +34,11 @@ namespace Game {
 
         public bool IgniteFuse(int x, int y, int z) {
             int cellContents = m_subsystemTerrain.Terrain.GetCellContents(x, y, z);
-            if (BlockRegistry.Blocks[cellContents] is GunpowderKegBlock) {
+            if (BlockRegistry.Current.Blocks[cellContents] is GunpowderKegBlock) {
                 AddExplosive(new Point3(x, y, z), m_random.Float(6f, 7f));
                 return true;
             }
-            if (BlockRegistry.Blocks[cellContents] is DetonatorBlock) {
+            if (BlockRegistry.Current.Blocks[cellContents] is DetonatorBlock) {
                 AddExplosive(new Point3(x, y, z), m_random.Float(0.8f, 1.2f));
                 return true;
             }
@@ -53,7 +53,7 @@ namespace Game {
                     Point3 point = explosiveData.Point;
                     int cellValue = m_subsystemTerrain.Terrain.GetCellValue(point.X, point.Y, point.Z);
                     int num2 = Terrain.ExtractContents(cellValue);
-                    Block block = BlockRegistry.Blocks[num2];
+                    Block block = BlockRegistry.Current.Blocks[num2];
                     if (explosiveData.FuseParticleSystem == null) {
                         if (block is GunpowderKegBlock gunpowderKegBlock) {
                             explosiveData.FuseParticleSystem = new FuseParticleSystem(
@@ -109,7 +109,7 @@ namespace Game {
 
         public override void OnExplosion(int value, int x, int y, int z, float damage) {
             int num = Terrain.ExtractContents(value);
-            Block block = BlockRegistry.Blocks[num];
+            Block block = BlockRegistry.Current.Blocks[num];
             if (block.GetExplosionPressure(value) > 0f
                 && MathUtils.Saturate(damage / block.Properties.Explosion.ExplosionResilience) > 0.01f
                 && m_random.Float(0f, 1f) < 0.5f) {

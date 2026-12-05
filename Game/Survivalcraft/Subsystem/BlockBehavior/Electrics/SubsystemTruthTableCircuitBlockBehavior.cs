@@ -40,7 +40,7 @@ namespace Game {
                 new EditTruthTableDialog(
                     truthTableData,
                     delegate {
-                        int face = ((TruthTableCircuitBlock)BlockRegistry.Blocks[BuiltInBlocks.TruthTableCircuit]).GetFace(value);
+                        int face = ((TruthTableCircuitBlock)BlockRegistry.Current.Blocks[BuiltInBlocks.TruthTableCircuit]).GetFace(value);
                         var cell = new CellFace(x, y, z, face);
                         if (!NetworkManager.IsClientRunning) {
                             SetBlockData(new Point3(x, y, z), truthTableData);

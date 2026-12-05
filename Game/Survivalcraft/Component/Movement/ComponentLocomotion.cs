@@ -298,7 +298,7 @@ namespace Game {
                 int z = Terrain.ToCell(position.Z);
                 int cellValue = m_subsystemTerrain.Terrain.GetCellValue(x2, y, z);
                 int num = Terrain.ExtractContents(cellValue);
-                Block block = BlockRegistry.Blocks[num];
+                Block block = BlockRegistry.Current.Blocks[num];
                 LookAngles += LookSpeed * LookOrder * dt;
                 if (VrLookOrder.HasValue) {
                     if (m_componentCreature.ComponentBody.ParentBody != null) {
@@ -507,7 +507,7 @@ namespace Game {
                     float num4;
                     if (m_componentCreature.ComponentBody.StandingOnValue.HasValue) {
                         float num3 = MathUtils.Max(
-                            BlockRegistry.Blocks[Terrain.ExtractContents(m_componentCreature.ComponentBody.StandingOnValue.Value)].Properties.Physics.FrictionFactor,
+                            BlockRegistry.Current.Blocks[Terrain.ExtractContents(m_componentCreature.ComponentBody.StandingOnValue.Value)].Properties.Physics.FrictionFactor,
                             m_minFrictionFactor
                         );
                         num4 = MathUtils.Saturate(dt * 6f * AccelerationFactor * num3);
@@ -603,7 +603,7 @@ namespace Game {
             Vector3 position = m_componentCreature.ComponentBody.Position;
             Vector3 velocity = m_componentCreature.ComponentBody.Velocity;
             int num = Terrain.ExtractContents(value);
-            if (BlockRegistry.Blocks[num] is LadderBlock) {
+            if (BlockRegistry.Current.Blocks[num] is LadderBlock) {
                 LadderValue = value;
                 if (WalkOrder.HasValue) {
                     Vector2 value2 = WalkOrder.Value;

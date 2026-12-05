@@ -89,10 +89,10 @@ namespace Game {
 
         public virtual IEnumerable<CraftingRecipe> GetProceduralCraftingRecipes() {
             string[] additives = [
-                BlockRegistry.Blocks[BuiltInBlocks.MalachiteChunk].Properties.Item.CraftingId,
-                BlockRegistry.Blocks[BuiltInBlocks.PurpleFlower].Properties.Item.CraftingId,
-                BlockRegistry.Blocks[BuiltInBlocks.SulphurChunk].Properties.Item.CraftingId,
-                BlockRegistry.Blocks[BuiltInBlocks.CoalChunk].Properties.Item.CraftingId
+                BlockRegistry.Current.Blocks[BuiltInBlocks.MalachiteChunk].Properties.Item.CraftingId,
+                BlockRegistry.Current.Blocks[BuiltInBlocks.PurpleFlower].Properties.Item.CraftingId,
+                BlockRegistry.Current.Blocks[BuiltInBlocks.SulphurChunk].Properties.Item.CraftingId,
+                BlockRegistry.Current.Blocks[BuiltInBlocks.CoalChunk].Properties.Item.CraftingId
             ];
             int color = 0;
             while (color < 16) {
@@ -106,7 +106,7 @@ namespace Game {
                             ResultCount = 1,
                             RequiredHeatLevel = 1f,
                             Ingredients = {
-                                [0] = $"{BlockRegistry.Blocks[BuiltInBlocks.PaintBucket].Properties.Item.CraftingId}:{color.ToString(CultureInfo.InvariantCulture)}",
+                                [0] = $"{BlockRegistry.Current.Blocks[BuiltInBlocks.PaintBucket].Properties.Item.CraftingId}:{color.ToString(CultureInfo.InvariantCulture)}",
                                 [1] = additives[additive]
                             }
                         };

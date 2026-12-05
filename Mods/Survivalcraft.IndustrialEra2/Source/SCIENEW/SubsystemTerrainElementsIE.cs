@@ -286,7 +286,7 @@ public class SubsystemTerrainElementsIE : Subsystem
 					int num5 = Terrain.ExtractContents(cellValueFast4);
 					if (num2 != AirBlock.Index)
 					{
-						if (num2 == BlockRegistry.GetBlockIndex<GrassBlock>() && num3 == BlockRegistry.GetBlockIndex<AirBlock>() && num4 == BlockRegistry.GetBlockIndex<AirBlock>() && num5 == BlockRegistry.GetBlockIndex<AirBlock>())
+						if (num2 == BlockRegistry.Current.GetBlockIndex<GrassBlock>() && num3 == BlockRegistry.Current.GetBlockIndex<AirBlock>() && num4 == BlockRegistry.Current.GetBlockIndex<AirBlock>() && num5 == BlockRegistry.Current.GetBlockIndex<AirBlock>())
 						{
 							int temperatureFast = chunk.GetTemperatureFast(i, j);
 							int humidityFast = chunk.GetHumidityFast(i, j);

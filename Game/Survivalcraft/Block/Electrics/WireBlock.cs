@@ -149,7 +149,7 @@ namespace Game {
                 raycastResult.CellFace.Z + point.Z
             );
             int num = Terrain.ExtractContents(cellValue);
-            Block block = BlockRegistry.Blocks[num];
+            Block block = BlockRegistry.Current.Blocks[num];
             int wireFacesBitmask = GetWireFacesBitmask(cellValue);
             int num2 = wireFacesBitmask | (1 << raycastResult.CellFace.Face);
             BlockPlacementData result;

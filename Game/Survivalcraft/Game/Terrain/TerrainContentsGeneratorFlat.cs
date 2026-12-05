@@ -145,7 +145,7 @@ namespace Game {
                         int num4 = Terrain.ExtractContents(cellValueFast);
                         if (num4 != BuiltInBlocks.Air
                             && num4 != num2
-                            && BlockRegistry.Blocks[num4] is FluidBlock) {
+                            && BlockRegistry.Current.Blocks[num4] is FluidBlock) {
                             int data = Terrain.ExtractData(cellValueFast);
                             chunk.SetCellValueFast(num, Terrain.MakeBlockValue(num4, 0, FluidBlock.SetIsTop(data, true)));
                         }

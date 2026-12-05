@@ -19,14 +19,14 @@ public class PetroleumPumpDevice : SixDirectionalDevice, IEntityDevice<Component
 		{
 		case 4:
 		case 5:
-			generator.GenerateCubeVertices(BlockRegistry.Blocks[BaseDeviceBlock.Index], value, x, y, z, Color.White, geometry.GetGeometry(IndustrialModLoader.IETexture).OpaqueSubsetsByFace);
+			generator.GenerateCubeVertices(BlockRegistry.Current.Blocks[BaseDeviceBlock.Index], value, x, y, z, Color.White, geometry.GetGeometry(IndustrialModLoader.IETexture).OpaqueSubsetsByFace);
 			break;
 		case 0:
 		case 2:
-			generator.GenerateCubeVertices(BlockRegistry.Blocks[BaseDeviceBlock.Index], value, x, y, z, 1, 0, 0, Color.White, geometry.GetGeometry(IndustrialModLoader.IETexture).OpaqueSubsetsByFace);
+			generator.GenerateCubeVertices(BlockRegistry.Current.Blocks[BaseDeviceBlock.Index], value, x, y, z, 1, 0, 0, Color.White, geometry.GetGeometry(IndustrialModLoader.IETexture).OpaqueSubsetsByFace);
 			break;
 		default:
-			generator.GenerateCubeVertices(BlockRegistry.Blocks[BaseDeviceBlock.Index], value, x, y, z, 0, 1, 1, Color.White, geometry.GetGeometry(IndustrialModLoader.IETexture).OpaqueSubsetsByFace);
+			generator.GenerateCubeVertices(BlockRegistry.Current.Blocks[BaseDeviceBlock.Index], value, x, y, z, 0, 1, 1, Color.White, geometry.GetGeometry(IndustrialModLoader.IETexture).OpaqueSubsetsByFace);
 			break;
 		}
 	}
