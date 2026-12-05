@@ -3,7 +3,7 @@ using Engine.Graphics;
 
 namespace Game {
     [BlockId("carpet")]
-    public class CarpetBlock : CubeBlock {
+    public class CarpetBlock : CubeBlock, IAdHocCraftingRecipeProvider {
         public BoundingBox[] m_collisionBoxes = [new(new Vector3(0f, 0f, 0f), new Vector3(1f, 0.0625f, 1f))];
 
         public override bool IsFaceTransparent(SubsystemTerrain subsystemTerrain, int face, int value) => face != 5;
@@ -97,7 +97,7 @@ namespace Game {
             return new BlockDebrisParticleSystem(subsystemTerrain, position, strength, Properties.Appearance.DestructionDebrisScale, fabricColor, DefaultTextureSlot);
         }
 
-        public override CraftingRecipe GetAdHocCraftingRecipe(SubsystemTerrain subsystemTerrain,
+        public virtual CraftingRecipe GetAdHocCraftingRecipe(SubsystemTerrain subsystemTerrain,
             string[] ingredients,
             float heatLevel,
             float playerLevel) {

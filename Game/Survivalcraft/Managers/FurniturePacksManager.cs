@@ -1,9 +1,14 @@
+using System.Globalization;
 using System.Xml.Linq;
 using Engine;
 using TemplatesDatabase;
 
 namespace Game {
     public static class FurniturePacksManager {
+        const int PackFormatVersion = 1;
+        const string DesignsFileName = "FurnitureDesigns.xml";
+        const string BlockIdsKey = "BlockIds";
+
         public static List<string> m_furniturePackNames;
 
         public static ReadOnlyList<string> FurniturePackNames => new(m_furniturePackNames);
@@ -62,19 +67,37 @@ namespace Game {
         }
 
         public static string CreateFurniturePack(string name, ICollection<FurnitureDesign> designs) {
-            MemoryStream memoryStream = new();
-            using (ZipArchive zipArchive = ZipArchive.Create(memoryStream, true)) {
-                ValuesDictionary valuesDictionary = new();
-                SubsystemFurnitureBlockBehavior.SaveFurnitureDesigns(valuesDictionary, designs);
-                XElement xElement = new("FurnitureDesigns");
-                valuesDictionary.Save(xElement);
-                MemoryStream memoryStream2 = new();
-                xElement.Save(memoryStream2);
-                memoryStream2.Position = 0L;
-                zipArchive.AddStream("FurnitureDesigns.xml", memoryStream2);
+            using MemoryStream stream = new();
+            WriteFurniturePack(stream, designs);
+            stream.Position = 0;
+            return ImportFurniturePack(name, stream);
+        }
+
+        internal static void WriteFurniturePack(Stream stream, ICollection<FurnitureDesign> designs) {
+            Dictionary<int, int> packIndices = new() { [BuiltInBlocks.Air] = BuiltInBlocks.Air };
+            ValuesDictionary blockIds = new() { { "0", BuiltInBlocks.AirId } };
+            ValuesDictionary data = new();
+            SubsystemFurnitureBlockBehavior.SaveFurnitureDesigns(data, designs, ToPackValue);
+            data.SetValue(BlockIdsKey, blockIds);
+            XElement root = new("FurnitureDesigns", new XAttribute("Version", PackFormatVersion));
+            data.Save(root);
+            using MemoryStream xml = new();
+            root.Save(xml);
+            xml.Position = 0;
+            using ZipArchive archive = ZipArchive.Create(stream, true);
+            archive.AddStream(DesignsFileName, xml);
+
+            int ToPackValue(int value) {
+                int index = Terrain.ExtractContents(value);
+                if (!packIndices.TryGetValue(index, out int packIndex)) {
+                    string id = BlocksManager.GetBlockId(index)
+                        ?? throw new InvalidDataException($"Furniture uses unregistered block index {index}.");
+                    packIndex = packIndices.Count;
+                    packIndices.Add(index, packIndex);
+                    blockIds.SetValue(packIndex.ToString(CultureInfo.InvariantCulture), id);
+                }
+                return Terrain.ReplaceContents(value, packIndex);
             }
-            memoryStream.Position = 0L;
-            return ImportFurniturePack(name, memoryStream);
         }
 
         public static void DeleteFurniturePack(string name) {
@@ -109,17 +132,43 @@ namespace Game {
         public static List<FurnitureDesign> LoadFurniturePack(SubsystemTerrain subsystemTerrain, Stream stream) {
             using (ZipArchive zipArchive = ZipArchive.Open(stream, true)) {
                 List<ZipArchiveEntry> list = zipArchive.ReadCentralDir();
-                if (list.Count != 1
-                    || list[0].FilenameInZip != "FurnitureDesigns.xml") {
+                if (list.Count != 1 || list[0].FilenameInZip != DesignsFileName) {
                     throw new InvalidOperationException("Invalid furniture pack.");
                 }
-                MemoryStream memoryStream = new();
+                using MemoryStream memoryStream = new();
                 zipArchive.ExtractFile(list[0], memoryStream);
                 memoryStream.Position = 0L;
-                XElement overridesNode = XElement.Load(memoryStream);
-                ValuesDictionary valuesDictionary = new();
-                valuesDictionary.ApplyOverrides(overridesNode);
-                return SubsystemFurnitureBlockBehavior.LoadFurnitureDesigns(subsystemTerrain, valuesDictionary);
+                XElement root = XElement.Load(memoryStream);
+                if (root.Name != "FurnitureDesigns" || (int?)root.Attribute("Version") != PackFormatVersion) {
+                    throw new InvalidDataException("Unsupported furniture pack version. A block resource ID table is required.");
+                }
+                ValuesDictionary data = new();
+                data.ApplyOverrides(root);
+                if (!data.TryGetValue(BlockIdsKey, out object blockIds)) {
+                    throw new InvalidDataException("The furniture pack has no block resource ID table.");
+                }
+                Dictionary<int, string> packIds = SubsystemBlocksManager.ReadBlockIds(blockIds);
+                if (!packIds.TryGetValue(BuiltInBlocks.Air, out string air) || air != BuiltInBlocks.AirId) {
+                    throw new InvalidDataException("The furniture pack must map index 0 to air.");
+                }
+                Dictionary<int, int> worldIndices = new(packIds.Count);
+                foreach ((int packIndex, string id) in packIds) {
+                    int worldIndex = BlocksManager.GetBlockIndexById(id);
+                    if (worldIndex < 0) {
+                        throw new InvalidDataException($"Furniture pack requires unavailable block '{id}'.");
+                    }
+                    worldIndices.Add(packIndex, worldIndex);
+                }
+                data.Remove(BlockIdsKey);
+                return SubsystemFurnitureBlockBehavior.LoadFurnitureDesigns(subsystemTerrain, data, ToWorldValue);
+
+                int ToWorldValue(int value) {
+                    int packIndex = Terrain.ExtractContents(value);
+                    if (!worldIndices.TryGetValue(packIndex, out int worldIndex)) {
+                        throw new InvalidDataException($"Furniture uses unmapped pack block index {packIndex}.");
+                    }
+                    return Terrain.ReplaceContents(value, worldIndex);
+                }
             }
         }
     }

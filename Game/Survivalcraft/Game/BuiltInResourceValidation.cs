@@ -1,6 +1,8 @@
 #if WINDOWS
 using Engine;
+using Engine.Media;
 using Game.Animation;
+using Game.IContentReader;
 using TemplatesDatabase;
 
 namespace Game {
@@ -34,6 +36,7 @@ namespace Game {
             BlockTextureAtlas.Load(atlasLayout);
             BlocksManager.InitializeBlocks(null);
             builtIn.LoadBlocksData();
+            ValidateBlockModels(builtIn.PrepareBlockDefinitions());
             _ = builtIn.LoadCraftingRecipes().ToArray();
             EntityResourceManager.ValidateBlockReferences();
 
@@ -42,6 +45,39 @@ namespace Game {
             PlayerStartLoadouts.Load();
             NewWorldDefaults.Create();
             YamlCreatureSpawnRules.Load(null);
+        }
+
+        static void ValidateBlockModels(IEnumerable<YamlBlockDefinition> definitions) {
+            Dictionary<string, ModelData> models = new(StringComparer.Ordinal);
+            string[] suffixes = new DaeModelReader().DefaultSuffix;
+            foreach (YamlBlockDefinition definition in definitions) {
+                if (definition.GetModelRequirement() is not { } requirement) {
+                    continue;
+                }
+                (string model, string[] meshes) = requirement;
+                if (!models.TryGetValue(model, out ModelData data)) {
+                    ContentInfo content = suffixes.Select(suffix => ContentManager.Resources.GetValueOrDefault($"{model}.{suffix}"))
+                        .FirstOrDefault(entry => entry != null);
+                    if (content == null) {
+                        throw new InvalidDataException($"{definition.Location}: missing block model '{model}'.");
+                    }
+                    try {
+                        data = DaeModelReader.ReadModelData(content);
+                    }
+                    catch (Exception exception) {
+                        throw new InvalidDataException($"{definition.Location}: could not read block model '{model}'.", exception);
+                    }
+                    models.Add(model, data);
+                }
+                if (meshes.Length == 0 && (data.Meshes.Count == 0 || data.Meshes[0].MeshParts.Count == 0)) {
+                    throw new InvalidDataException($"{definition.Location}: block model '{model}' requires a first mesh with geometry.");
+                }
+                foreach (string mesh in meshes) {
+                    if (!data.Meshes.Any(entry => entry.Name == mesh && entry.MeshParts.Count > 0)) {
+                        throw new InvalidDataException($"{definition.Location}: block model '{model}' is missing required mesh '{mesh}' with geometry.");
+                    }
+                }
+            }
         }
 
         static void ValidateEntityAnimations() {

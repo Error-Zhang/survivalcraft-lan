@@ -6,6 +6,9 @@ using XmlUtilities;
 
 namespace Game {
     public class ClothingData {
+        public static ClothingData FromBlockValue(int value) =>
+            (BlocksManager.Blocks[Terrain.ExtractContents(value)] as IClothingBlock)?.GetClothingData(value);
+
         public ClothingData() { }
 
         public ClothingData(XElement item) {
@@ -139,8 +142,7 @@ namespace Game {
                     float x2 = damageToAbsorb / Sturdiness * maxDurability + 0.001f;
                     int damageCount = (int)(MathF.Floor(x2) + (componentClothing.m_random.Bool(MathUtils.Remainder(x2, 1f)) ? 1 : 0));
                     clothesAfterProtection[sequence] = BlocksManager.DamageItem(value, damageCount, componentClothing.Entity);
-                    Block blockDamaged = BlocksManager.Blocks[Terrain.ExtractContents(clothesAfterProtection[sequence])];
-                    if (!blockDamaged.CanWear(clothesAfterProtection[sequence])) {
+                    if (FromBlockValue(clothesAfterProtection[sequence]) == null) {
                         componentClothing.m_subsystemParticles.AddParticleSystem(
                             new BlockDebrisParticleSystem(
                                 componentClothing.m_subsystemTerrain,
@@ -190,8 +192,7 @@ namespace Game {
                         );
                         //检查衣服是否已损坏
                         int damagedClothingBlockValue = componentClothing.m_clothesList[indexInClothesList];
-                        Block clothingBlock = BlocksManager.Blocks[Terrain.ExtractContents(damagedClothingBlockValue)];
-                        if (!clothingBlock.CanWear(damagedClothingBlockValue)) {
+                        if (FromBlockValue(damagedClothingBlockValue) == null) {
                             componentClothing.m_subsystemParticles.AddParticleSystem(
                                 new BlockDebrisParticleSystem(
                                     componentClothing.m_subsystemTerrain,

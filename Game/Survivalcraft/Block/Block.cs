@@ -164,10 +164,6 @@ namespace Game {
 
         public virtual bool Eat(ComponentVitalStats vitalStats, int value) => false;
 
-        public virtual bool CanWear(int value) => false;
-
-        public virtual ClothingData GetClothingData(int value) => null;
-
         public virtual int GetToolLevel(int value) => Properties.Tool.ToolLevel;
 
         public virtual bool IsCollidable_(int value) => Properties.Physics.IsCollidable;
@@ -238,15 +234,6 @@ namespace Game {
         public virtual bool GetAlignToVelocity(int value) => Properties.Combat.AlignToVelocity;
 
         public virtual bool IsInteractive(SubsystemTerrain subsystemTerrain, int value) => Properties.Interaction.DefaultIsInteractive;
-
-        public virtual IEnumerable<CraftingRecipe> GetProceduralCraftingRecipes() {
-            yield break;
-        }
-
-        public virtual CraftingRecipe GetAdHocCraftingRecipe(SubsystemTerrain subsystemTerrain,
-            string[] ingredients,
-            float heatLevel,
-            float playerLevel) => null;
 
         public virtual bool IsFaceTransparent(SubsystemTerrain subsystemTerrain, int face, int value) => Properties.Appearance.IsTransparent;
 

@@ -172,8 +172,7 @@ namespace Game {
                 }
                 foreach (KeyValuePair<ClothingSlot, List<int>> clothe in m_clothes) {
                     foreach (int item in clothe.Value) {
-                        Block block = BlocksManager.Blocks[Terrain.ExtractContents(item)];
-                        ClothingData clothingData = block.GetClothingData(item);
+                        ClothingData clothingData = ClothingData.FromBlockValue(item);
                         clothingData?.OnClotheSet(this);
                     }
                 }
@@ -242,8 +241,7 @@ namespace Game {
                 //对每件衣物，结算护甲
                 for (int i = 0; i < listBeforeProtection.Count; i++) {
                     int value = listBeforeProtection[i];
-                    Block block = BlocksManager.Blocks[Terrain.ExtractContents(value)];
-                    ClothingData clothingData = block.GetClothingData(value);
+                    ClothingData clothingData = ClothingData.FromBlockValue(value);
                     if (clothingData == null) {
                         continue;
                     }
@@ -262,19 +260,10 @@ namespace Game {
                     }
                 }
                 //移除护甲结算后，破损衣物
-                int num4 = 0;
-                while (num4 < listAfterProtection.Count) {
-                    Block block = BlocksManager.Blocks[Terrain.ExtractContents(listAfterProtection[num4])];
-                    if (!block.CanWear(listAfterProtection[num4])) {
-                        listAfterProtection.RemoveAt(num4);
-                    }
-                    else {
-                        num4++;
-                    }
-                }
+                listAfterProtection.RemoveAll(value => ClothingData.FromBlockValue(value) == null);
                 listAfterProtection.Sort((a, b) => {
-                    ClothingData clothingDataA = BlocksManager.Blocks[Terrain.ExtractContents(a)].GetClothingData(a);
-                    ClothingData clothingDataB = BlocksManager.Blocks[Terrain.ExtractContents(b)].GetClothingData(b);
+                    ClothingData clothingDataA = ClothingData.FromBlockValue(a);
+                    ClothingData clothingDataB = ClothingData.FromBlockValue(b);
                     return (clothingDataA?.Layer ?? 0) - (clothingDataB?.Layer ?? 0);
                 }
                 );
@@ -397,15 +386,13 @@ namespace Game {
             //触发ClothingData.Update
             foreach (ClothingSlot slot in m_innerSlotsOrder) {
                 foreach (int clothe in GetClothes(slot)) {
-                    Block block = BlocksManager.Blocks[Terrain.ExtractContents(clothe)];
-                    ClothingData clothingData = block.GetClothingData(clothe);
+                    ClothingData clothingData = ClothingData.FromBlockValue(clothe);
                     clothingData?.Update?.Invoke(clothe, this);
                 }
             }
             foreach (ClothingSlot slot in m_outerSlotsOrder) {
                 foreach (int clothe in GetClothes(slot)) {
-                    Block block = BlocksManager.Blocks[Terrain.ExtractContents(clothe)];
-                    ClothingData clothingData = block.GetClothingData(clothe);
+                    ClothingData clothingData = ClothingData.FromBlockValue(clothe);
                     clothingData?.Update?.Invoke(clothe, this);
                 }
             }
@@ -418,14 +405,13 @@ namespace Game {
                     int num = 0;
                     while (num < m_clothesList.Count) {
                         int value = m_clothesList[num];
-                        Block block = BlocksManager.Blocks[Terrain.ExtractContents(value)];
-                        ClothingData clothingData = block.GetClothingData(value);
+                        ClothingData clothingData = ClothingData.FromBlockValue(value);
                         if (clothingData == null) {
                             m_clothesList.RemoveAt(num);
                             flag = true;
+                            continue;
                         }
-                        if (clothingData != null
-                            && clothingData.PlayerLevelRequired > m_componentPlayer.PlayerData.Level) {
+                        if (clothingData.PlayerLevelRequired > m_componentPlayer.PlayerData.Level) {
                             m_componentGui.DisplaySmallMessage(
                                 string.Format(LanguageControl.Get(fName, 1), clothingData.PlayerLevelRequired, clothingData.DisplayName),
                                 Color.White,
@@ -456,8 +442,7 @@ namespace Game {
                         m_clothesList.AddRange(GetClothes(clothingSlot));
                         for (int i = 0; i < m_clothesList.Count; i++) {
                             int value2 = m_clothesList[i];
-                            Block block2 = BlocksManager.Blocks[Terrain.ExtractContents(value2)];
-                            ClothingData clothingData2 = block2.GetClothingData(value2);
+                            ClothingData clothingData2 = ClothingData.FromBlockValue(value2);
                             if (clothingData2 == null) {
                                 continue;
                             }
@@ -467,17 +452,7 @@ namespace Game {
                             }
                         }
                         //移除已经损坏的衣物
-                        int num4 = 0;
-                        while (num4 < m_clothesList.Count) {
-                            Block block = BlocksManager.Blocks[Terrain.ExtractContents(m_clothesList[num4])];
-                            if (!block.CanWear(m_clothesList[num4])) {
-                                m_clothesList.RemoveAt(num4);
-                            }
-                            else {
-                                num4++;
-                            }
-                        }
-                        if (setClothesNeeded) {
+                        if (m_clothesList.RemoveAll(value => ClothingData.FromBlockValue(value) == null) > 0 || setClothesNeeded) {
                             SetClothes(clothingSlot, m_clothesList);
                         }
                     }
@@ -515,8 +490,7 @@ namespace Game {
                 if (block.GetNutritionalValue(value) > 0f) {
                     return 1;
                 }
-                if (block.CanWear(value)
-                    && CanWearClothing(value)) {
+                if (CanWearClothing(value)) {
                     return 1;
                 }
             }
@@ -593,11 +567,7 @@ namespace Game {
                     processedCount = processCount;
                 }
             }
-            if (block.CanWear(value)) {
-                ClothingData clothingData = block.GetClothingData(value);
-                if (clothingData == null) {
-                    return;
-                }
+            if (block is IClothingBlock clothing && clothing.GetClothingData(value) is ClothingData clothingData) {
                 clothingData.Mount?.Invoke(value, this);
                 List<int> list = [.. GetClothes(clothingData.Slot), value];
                 SetClothes(clothingData.Slot, list);
@@ -633,8 +603,7 @@ namespace Game {
         }
 
         public virtual bool CanWearClothing(int value) {
-            Block block = BlocksManager.Blocks[Terrain.ExtractContents(value)];
-            ClothingData clothingData = block.GetClothingData(value);
+            ClothingData clothingData = ClothingData.FromBlockValue(value);
             if (clothingData == null) {
                 return false;
             }
@@ -643,8 +612,7 @@ namespace Game {
                 return true;
             }
             int value2 = list[list.Count - 1];
-            Block block2 = BlocksManager.Blocks[Terrain.ExtractContents(value2)];
-            ClothingData clothingData2 = block2.GetClothingData(value2);
+            ClothingData clothingData2 = ClothingData.FromBlockValue(value2);
             if (clothingData2 == null) {
                 return false;
             }
@@ -712,8 +680,7 @@ namespace Game {
                     ClothingSlot[] innerSlotsOrder = m_innerSlotsOrder;
                     foreach (ClothingSlot slot in innerSlotsOrder) {
                         foreach (int clothe in GetClothes(slot)) {
-                            Block block = BlocksManager.Blocks[Terrain.ExtractContents(clothe)];
-                            ClothingData clothingData = block.GetClothingData(clothe);
+                            ClothingData clothingData = ClothingData.FromBlockValue(clothe);
                             if (clothingData == null) {
                                 continue;
                             }
@@ -747,8 +714,7 @@ namespace Game {
                     innerSlotsOrder = m_outerSlotsOrder;
                     foreach (ClothingSlot slot2 in innerSlotsOrder) {
                         foreach (int clothe2 in GetClothes(slot2)) {
-                            Block block2 = BlocksManager.Blocks[Terrain.ExtractContents(clothe2)];
-                            ClothingData clothingData2 = block2.GetClothingData(clothe2);
+                            ClothingData clothingData2 = ClothingData.FromBlockValue(clothe2);
                             if (clothingData2 == null) {
                                 continue;
                             }

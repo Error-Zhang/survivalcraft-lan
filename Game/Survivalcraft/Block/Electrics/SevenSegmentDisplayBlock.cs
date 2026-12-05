@@ -4,7 +4,7 @@ using Engine.Graphics;
 
 namespace Game {
     [BlockId("seven_segment_display")]
-    public class SevenSegmentDisplayBlock : MountedElectricElementBlock {
+    public class SevenSegmentDisplayBlock : MountedElectricElementBlock, IProceduralCraftingRecipeProvider {
         public BlockMesh m_standaloneBlockMesh;
 
         public BlockMesh[] m_blockMeshesByFace = new BlockMesh[4];
@@ -45,7 +45,7 @@ namespace Game {
             );
         }
 
-        public override IEnumerable<CraftingRecipe> GetProceduralCraftingRecipes() {
+        public virtual IEnumerable<CraftingRecipe> GetProceduralCraftingRecipes() {
             int color = 0;
             while (color < 8) {
                 CraftingRecipe craftingRecipe = new() {

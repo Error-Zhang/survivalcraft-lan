@@ -19,7 +19,36 @@ namespace Game {
 
         public string Id => id;
         public string Source => source;
-        string Location => $"{source}/{id}";
+        internal string Location => $"{source}/{id}";
+
+        internal (string Model, string[] Meshes)? GetModelRequirement() {
+            string kind = Get(properties, "Kind") is YamlNode kindNode ? Scalar(kindNode) : null;
+            YamlMappingNode parameters = Get(properties, "Parameters") as YamlMappingNode;
+            return kind switch {
+                "Tool" => (ReadParameter("Model"), [ToolBlock.HandleMesh, ToolBlock.HeadMesh]),
+                "Spear" => ("Models/Spear", [ToolBlock.HandleMesh, ToolBlock.HeadMesh]),
+                "Door" => (ReadParameter("Model"), ["Door"]),
+                "Trapdoor" => (ReadParameter("Model"), ["Trapdoor"]),
+                "Ladder" => (ReadParameter("Model"), ["Ladder"]),
+                "PostedSign" => (ReadParameter("Model"), ["Sign", "Post", "Surface"]),
+                "AttachedSign" => (ReadParameter("Model"), ["Sign", "Surface"]),
+                "Fence" or "FenceGate" => (ReadParameter("Model"), ["Post", "Planks"]),
+                "Keg" => (ReadParameter("Model"), ["Keg", "Fuse"]),
+                "Food" => (ReadParameter("Model"), []),
+                "Ingot" => ("Models/Ingots", [ReadParameter("Mesh")]),
+                "Furnace" => ("Models/Furnace", ["Furnace"]),
+                "Slab" => ("Models/Slab", ["Slab"]),
+                "Stairs" => ("Models/Stairs", ["Stairs", "StairsInnerCorner", "StairsOuterCorner"]),
+                "Chunk" => (parameters is not null && Get(parameters, "Smooth") is YamlNode smooth
+                    && (bool)ConvertValue(smooth, typeof(bool), "Parameters.Smooth") ? "Models/ChunkSmooth" : "Models/Chunk", []),
+                null when id == "iron_hammer" => ("Models/Hammer", [ToolBlock.HandleMesh, ToolBlock.HeadMesh]),
+                _ => null
+            };
+
+            string ReadParameter(string name) => parameters is not null && Get(parameters, name) is YamlNode value
+                ? Scalar(value)
+                : throw new InvalidDataException($"{Location}: {kind} requires Parameters.{name}.");
+        }
 
         public static IEnumerable<YamlBlockDefinition> Read(string content, string source, string category, int firstOrder) {
             YamlStream document = new();

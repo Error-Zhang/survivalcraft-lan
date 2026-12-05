@@ -12,11 +12,11 @@ namespace Game.IContentReader {
             if (content == null) {
                 return null;
             }
-            if (GltfLoader.IsGltfFile(content.ContentSuffix)) {
-                ModelData modelData = GltfLoader.Load(content.Duplicate(), Path.GetDirectoryName(content.AbsolutePath));
-                return Model.Load(modelData, true);
-            }
-            return Model.Load(content.Duplicate(), true);
+            return Model.Load(ReadModelData(content), true);
         }
+
+        internal static ModelData ReadModelData(ContentInfo content) => GltfLoader.IsGltfFile(content.ContentSuffix)
+            ? GltfLoader.Load(content.Duplicate(), Path.GetDirectoryName(content.AbsolutePath))
+            : ModelData.Load(content.Duplicate());
     }
 }

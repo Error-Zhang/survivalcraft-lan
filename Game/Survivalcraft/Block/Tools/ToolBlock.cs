@@ -3,14 +3,17 @@ using Engine.Graphics;
 
 namespace Game {
     public class ToolBlock(string modelName, int handleTextureSlot = -1, int headTextureSlot = -1) : Block {
+        internal const string HandleMesh = "Handle";
+        internal const string HeadMesh = "Head";
+
         BlockMesh m_standaloneBlockMesh = new();
 
         public override void Initialize() {
             base.Initialize();
             Model model = ContentManager.Get<Model>(modelName);
             BlockMesh mesh = new();
-            AppendPart("Handle", handleTextureSlot);
-            AppendPart("Head", headTextureSlot);
+            AppendPart(HandleMesh, handleTextureSlot);
+            AppendPart(HeadMesh, headTextureSlot);
             m_standaloneBlockMesh = mesh;
 
             void AppendPart(string name, int fallbackSlot) {

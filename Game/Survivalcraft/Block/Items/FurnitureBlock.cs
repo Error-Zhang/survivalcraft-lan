@@ -3,7 +3,7 @@ using Engine.Graphics;
 
 namespace Game {
     [BlockId("furniture")]
-    public class FurnitureBlock : Block, IPaintableBlock, IElectricElementBlock {
+    public class FurnitureBlock : Block, IPaintableBlock, IElectricElementBlock, IAdHocCraftingRecipeProvider {
         public Matrix[] m_matrices = new Matrix[4];
         public int[][] m_facesMaps = [[0, 1, 2, 3, 4, 5], [1, 2, 3, 0, 4, 5], [2, 3, 0, 1, 4, 5], [3, 0, 1, 2, 4, 5]];
         public int[][] m_reverseFacesMaps = [[0, 1, 2, 3, 4, 5], [3, 0, 1, 2, 4, 5], [2, 3, 0, 1, 4, 5], [1, 2, 3, 0, 4, 5]];
@@ -431,7 +431,7 @@ namespace Game {
             return value;
         }
 
-        public override CraftingRecipe GetAdHocCraftingRecipe(SubsystemTerrain terrain, string[] ingredients, float heatLevel, float playerLevel) {
+        public virtual CraftingRecipe GetAdHocCraftingRecipe(SubsystemTerrain terrain, string[] ingredients, float heatLevel, float playerLevel) {
             if (heatLevel != 0f) {
                 return null;
             }

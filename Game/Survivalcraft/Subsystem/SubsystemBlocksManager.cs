@@ -29,7 +29,7 @@ namespace Game {
             }
         }
 
-        private static Dictionary<int, string> ReadBlockIds(object value) {
+        internal static Dictionary<int, string> ReadBlockIds(object value) {
             if (value is not ValuesDictionary saved || saved.Count == 0) {
                 throw new InvalidDataException("The world block ID table is empty or invalid.");
             }

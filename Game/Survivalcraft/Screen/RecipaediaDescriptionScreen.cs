@@ -138,8 +138,7 @@ namespace Game {
             if (expectedExperience > 0d) {
                 dictionary.Add("Experience Orbs", expectedExperience.ToString("G7", CultureInfo.InvariantCulture));
             }
-            if (block.CanWear(value)) {
-                ClothingData clothingData = block.GetClothingData(value);
+            if (block is IClothingBlock clothing && clothing.GetClothingData(value) is ClothingData clothingData) {
                 dictionary.Add("Can Be Dyed", clothingData.CanBeDyed ? LanguageControl.Yes : LanguageControl.No);
                 dictionary.Add("Armor Protection", $"{(int)(clothingData.ArmorProtection * 100f)}%");
                 dictionary.Add("Armor Durability", clothingData.Sturdiness.ToString(CultureInfo.InvariantCulture));

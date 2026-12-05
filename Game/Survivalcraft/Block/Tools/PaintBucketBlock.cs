@@ -4,7 +4,7 @@ using Engine.Graphics;
 
 namespace Game {
     [BlockId("paint_bucket")]
-    public class PaintBucketBlock : BucketBlock {
+    public class PaintBucketBlock : BucketBlock, IProceduralCraftingRecipeProvider {
         public BlockMesh m_standaloneBucketBlockMesh = new();
 
         public BlockMesh m_standalonePaintBlockMesh = new();
@@ -87,7 +87,7 @@ namespace Game {
             }
         }
 
-        public override IEnumerable<CraftingRecipe> GetProceduralCraftingRecipes() {
+        public virtual IEnumerable<CraftingRecipe> GetProceduralCraftingRecipes() {
             string[] additives = [
                 BlocksManager.Blocks[BuiltInBlocks.MalachiteChunk].Properties.Item.CraftingId,
                 BlocksManager.Blocks[BuiltInBlocks.PurpleFlower].Properties.Item.CraftingId,

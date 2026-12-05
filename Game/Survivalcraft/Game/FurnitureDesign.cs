@@ -198,12 +198,18 @@ namespace Game {
 
         public FurnitureDesign(SubsystemTerrain subsystemTerrain) => m_subsystemTerrain = subsystemTerrain;
 
-        public FurnitureDesign(int index, SubsystemTerrain subsystemTerrain, ValuesDictionary valuesDictionary) {
+        public FurnitureDesign(int index, SubsystemTerrain subsystemTerrain, ValuesDictionary valuesDictionary)
+            : this(index, subsystemTerrain, valuesDictionary, null) { }
+
+        internal FurnitureDesign(int index, SubsystemTerrain subsystemTerrain, ValuesDictionary valuesDictionary, Func<int, int> remapValue) {
             m_subsystemTerrain = subsystemTerrain;
             m_index = index;
             Name = valuesDictionary.GetValue("Name", string.Empty);
             m_terrainUseCount = valuesDictionary.GetValue<int>("TerrainUseCount");
             int value = valuesDictionary.GetValue<int>("Resolution");
+            if (value < MinResolution || value > MaxResolution) {
+                throw new InvalidDataException($"Invalid furniture resolution {value} in design {index}.");
+            }
             InteractionMode = valuesDictionary.GetValue<FurnitureInteractionMode>("InteractionMode");
             m_loadTimeLinkedDesignIndex = valuesDictionary.GetValue("LinkedDesign", -1);
             string value2 = valuesDictionary.GetValue<string>("Values");
@@ -215,14 +221,16 @@ namespace Game {
                 if (array3.Length != 2) {
                     throw new InvalidOperationException(LanguageControl.Get(fName, 2));
                 }
-                int num2 = int.Parse(array3[0], CultureInfo.InvariantCulture);
-                int num3 = int.Parse(array3[1], CultureInfo.InvariantCulture);
-                int num4 = 0;
-                while (num4 < num2) {
-                    array[num] = num3;
-                    num4++;
-                    num++;
+                if (!int.TryParse(array3[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out int length)
+                    || length <= 0 || length > array.Length - num
+                    || !int.TryParse(array3[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out int cellValue)) {
+                    throw new InvalidDataException($"Invalid furniture cell data in design {index}.");
                 }
+                Array.Fill(array, remapValue?.Invoke(cellValue) ?? cellValue, num, length);
+                num += length;
+            }
+            if (num != array.Length) {
+                throw new InvalidDataException($"Incomplete furniture cell data in design {index}.");
             }
             SetValues(value, array);
         }
@@ -416,7 +424,9 @@ namespace Game {
             SetValues(m_resolution, array);
         }
 
-        public ValuesDictionary Save() {
+        public ValuesDictionary Save() => Save(null);
+
+        internal ValuesDictionary Save(Func<int, int> remapValue) {
             StringBuilder stringBuilder = new();
             int num = m_values[0];
             int num2 = 1;
@@ -424,7 +434,7 @@ namespace Game {
                 if (m_values[i] != num) {
                     stringBuilder.Append(num2.ToString(CultureInfo.InvariantCulture));
                     stringBuilder.Append('*');
-                    stringBuilder.Append(num.ToString(CultureInfo.InvariantCulture));
+                    stringBuilder.Append((remapValue?.Invoke(num) ?? num).ToString(CultureInfo.InvariantCulture));
                     stringBuilder.Append(',');
                     num = m_values[i];
                     num2 = 1;
@@ -435,7 +445,7 @@ namespace Game {
             }
             stringBuilder.Append(num2.ToString(CultureInfo.InvariantCulture));
             stringBuilder.Append('*');
-            stringBuilder.Append(num.ToString(CultureInfo.InvariantCulture));
+            stringBuilder.Append((remapValue?.Invoke(num) ?? num).ToString(CultureInfo.InvariantCulture));
             stringBuilder.Append(',');
             ValuesDictionary valuesDictionary = new();
             if (!string.IsNullOrEmpty(Name)) {

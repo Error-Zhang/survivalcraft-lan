@@ -541,7 +541,7 @@ namespace Game {
                         && m_componentCreature.ComponentBody.ImmersionFactor < 0.1f) {
                         bool flag = false;
                         int value2 = m_componentPlayer.ComponentClothing.GetClothes(ClothingSlot.Feet).LastOrDefault();
-                        ClothingData clothingData = BlocksManager.Blocks[Terrain.ExtractContents(value2)].GetClothingData(value2);
+                        ClothingData clothingData = ClothingData.FromBlockValue(value2);
                         if (clothingData != null) {
                             flag = clothingData.MovementSpeedFactor > 1f;
                         }

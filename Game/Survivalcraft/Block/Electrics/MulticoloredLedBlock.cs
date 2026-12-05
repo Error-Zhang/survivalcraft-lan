@@ -3,7 +3,7 @@ using Engine.Graphics;
 
 namespace Game {
     [BlockId("multicolored_led")]
-    public class MulticoloredLedBlock : MountedElectricElementBlock {
+    public class MulticoloredLedBlock : MountedElectricElementBlock, IProceduralCraftingRecipeProvider {
         public BlockMesh m_standaloneBlockMesh;
 
         public BlockMesh[] m_blockMeshesByData = new BlockMesh[6];
@@ -71,7 +71,7 @@ namespace Game {
             }
         }
 
-        public override IEnumerable<CraftingRecipe> GetProceduralCraftingRecipes() {
+        public virtual IEnumerable<CraftingRecipe> GetProceduralCraftingRecipes() {
             CraftingRecipe craftingRecipe = new() {
                 ResultCount = 4,
                 ResultValue = Terrain.MakeBlockValue(BuiltInBlocks.MulticoloredLed, 0, 0),

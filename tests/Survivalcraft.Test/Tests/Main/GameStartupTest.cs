@@ -67,6 +67,22 @@ public sealed class GameStartupTest : IClassFixture<GameFixture> {
             + "pumpkin_soup_bucket,rotten_milk_bucket,rotten_pumpkin_soup_bucket,water_bucket|SubsystemRotBlockBehavior,SubsystemBucketBlockBehavior"
             + "|DoorBehavior,ElectricBlockBehavior|PistonBlockBehavior,ElectricBlockBehavior",
             Assert.IsType<string>(configuredBehavior));
+
+        object? recipeBehavior = await server.PushCommandAsync("FUNC " + """
+            var terrain = GameManager.Project.FindSubsystem<SubsystemTerrain>();
+            string carpet = BlocksManager.Blocks[BuiltInBlocks.Carpet].GetCraftingId(BuiltInBlocks.Carpet);
+            string stripper = BlocksManager.Blocks[BuiltInBlocks.PaintStripperBucket].GetCraftingId(BuiltInBlocks.PaintStripperBucket);
+            string paintBucket = BlocksManager.Blocks[BuiltInBlocks.PaintBucket].GetCraftingId(BuiltInBlocks.PaintBucket);
+            var ingredients = new string[9];
+            ingredients[0] = carpet + ":1";
+            ingredients[1] = stripper + ":0";
+            var recipe = CraftingRecipesManager.FindMatchingRecipe(terrain, ingredients, 1f, 10f);
+            return recipe != null && recipe.ResultValue == Terrain.MakeBlockValue(BuiltInBlocks.Carpet)
+                && Terrain.ExtractContents(recipe.RemainsValue) == BuiltInBlocks.PaintStripperBucket
+                && CraftingRecipesManager.Recipes.Any(candidate => Terrain.ExtractContents(candidate.ResultValue) == BuiltInBlocks.PaintBucket
+                    && candidate.Ingredients.Any(ingredient => ingredient != null && ingredient.StartsWith(paintBucket + ":", StringComparison.Ordinal)));
+            """);
+        Assert.True(Assert.IsType<bool>(recipeBehavior));
     }
 
     [Fact, TestOrder(Priority = 2)]

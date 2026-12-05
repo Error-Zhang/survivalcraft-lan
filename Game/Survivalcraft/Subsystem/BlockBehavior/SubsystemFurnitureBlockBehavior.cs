@@ -709,12 +709,16 @@ namespace Game {
             return m_furnitureDesigns.Where(fd => fd != null && fd.FurnitureSet == furnitureSet);
         }
 
-        public static List<FurnitureDesign> LoadFurnitureDesigns(SubsystemTerrain subsystemTerrain, ValuesDictionary valuesDictionary) {
+        public static List<FurnitureDesign> LoadFurnitureDesigns(SubsystemTerrain subsystemTerrain, ValuesDictionary valuesDictionary) =>
+            LoadFurnitureDesigns(subsystemTerrain, valuesDictionary, null);
+
+        internal static List<FurnitureDesign> LoadFurnitureDesigns(SubsystemTerrain subsystemTerrain, ValuesDictionary valuesDictionary,
+            Func<int, int> remapValue) {
             List<FurnitureDesign> list = [];
             foreach (KeyValuePair<string, object> item2 in valuesDictionary) {
                 int index = int.Parse(item2.Key, CultureInfo.InvariantCulture);
                 ValuesDictionary valuesDictionary2 = (ValuesDictionary)item2.Value;
-                FurnitureDesign item = new(index, subsystemTerrain, valuesDictionary2);
+                FurnitureDesign item = new(index, subsystemTerrain, valuesDictionary2, remapValue);
                 list.Add(item);
             }
             foreach (FurnitureDesign design in list) {
@@ -725,9 +729,12 @@ namespace Game {
             return list;
         }
 
-        public static void SaveFurnitureDesigns(ValuesDictionary valuesDictionary, ICollection<FurnitureDesign> designs) {
+        public static void SaveFurnitureDesigns(ValuesDictionary valuesDictionary, ICollection<FurnitureDesign> designs) =>
+            SaveFurnitureDesigns(valuesDictionary, designs, null);
+
+        internal static void SaveFurnitureDesigns(ValuesDictionary valuesDictionary, ICollection<FurnitureDesign> designs, Func<int, int> remapValue) {
             foreach (FurnitureDesign design in designs) {
-                valuesDictionary.SetValue(design.Index.ToString(CultureInfo.InvariantCulture), design.Save());
+                valuesDictionary.SetValue(design.Index.ToString(CultureInfo.InvariantCulture), design.Save(remapValue));
             }
         }
 

@@ -4,7 +4,7 @@ using Engine.Graphics;
 
 namespace Game {
     [BlockId("egg")]
-    public class EggBlock : Block {
+    public class EggBlock : Block, IProceduralCraftingRecipeProvider {
         public class EggType {
             public int EggTypeIndex;
 
@@ -135,7 +135,7 @@ namespace Game {
             }
         }
 
-        public override IEnumerable<CraftingRecipe> GetProceduralCraftingRecipes() {
+        public virtual IEnumerable<CraftingRecipe> GetProceduralCraftingRecipes() {
             string description = LanguageControl.Get(fName, 4);
             foreach (EggType eggType in EggTypes) {
                 if (eggType == null) {

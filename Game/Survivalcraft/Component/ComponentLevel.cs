@@ -357,8 +357,7 @@ namespace Game {
         }
 
         public void GenerateClothingSpeedFactors(int clothingValue) {
-            Block block = BlocksManager.Blocks[Terrain.ExtractContents(clothingValue)];
-            ClothingData clothingData = block.GetClothingData(clothingValue);
+            ClothingData clothingData = ClothingData.FromBlockValue(clothingValue);
             if (clothingData != null
                 && clothingData.MovementSpeedFactor != 1f) {
                 m_speedFactors.Add(
@@ -370,8 +369,7 @@ namespace Game {
         }
 
         private int GenerateClothingSpeedFactorIntoSlot(int clothingValue, List<Factor> slots, int index) {
-            Block block = BlocksManager.Blocks[Terrain.ExtractContents(clothingValue)];
-            ClothingData clothingData = block.GetClothingData(clothingValue);
+            ClothingData clothingData = ClothingData.FromBlockValue(clothingValue);
             if (clothingData != null
                 && clothingData.MovementSpeedFactor != 1f) {
                 EnsureSlots(slots, index + 1);
@@ -394,8 +392,7 @@ namespace Game {
 
         [Obsolete("Use GenerateClothingSpeedFactors.")]
         public static void AddClothingFactor(int clothingValue, ref float clothingFactor, ICollection<Factor> factors) {
-            Block block = BlocksManager.Blocks[Terrain.ExtractContents(clothingValue)];
-            ClothingData clothingData = block.GetClothingData(clothingValue);
+            ClothingData clothingData = ClothingData.FromBlockValue(clothingValue);
             if (clothingData != null
                 && clothingData.MovementSpeedFactor != 1f) {
                 clothingFactor *= clothingData.MovementSpeedFactor;

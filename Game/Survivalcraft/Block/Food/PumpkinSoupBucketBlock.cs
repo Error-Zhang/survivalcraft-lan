@@ -4,7 +4,7 @@ using Engine.Graphics;
 
 namespace Game {
     [BlockId("pumpkin_soup_bucket")]
-    public class PumpkinSoupBucketBlock : BucketBlock {
+    public class PumpkinSoupBucketBlock : BucketBlock, IProceduralCraftingRecipeProvider {
         public BlockMesh m_standaloneBlockMesh = new();
 
         public const string fName = "PumpkinSoupBucketBlock";
@@ -54,7 +54,7 @@ namespace Game {
 
         public override int GetDamageDestructionValue(int value) => BuiltInBlocks.RottenPumpkinSoupBucket;
 
-        public override IEnumerable<CraftingRecipe> GetProceduralCraftingRecipes() {
+        public virtual IEnumerable<CraftingRecipe> GetProceduralCraftingRecipes() {
             int isDead = 0;
             while (isDead <= 1) {
                 int num;

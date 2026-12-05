@@ -7,6 +7,8 @@ namespace Game {
         public static List<CraftingRecipe> Recipes => m_recipes;
         public static string fName = "CraftingRecipesManager";
 
+        static IAdHocCraftingRecipeProvider[] s_adHocProviders = [];
+
         /// <summary>
         ///     启用等级限制
         ///     Mod在初始化时，设置为false可以让物品合成不受玩家等级限制
@@ -16,9 +18,9 @@ namespace Game {
         public static void Initialize() {
             m_recipes.Clear();
             m_recipes.AddRange(ModsManager.SurvivalCraftModEntity.LoadCraftingRecipes());
-            Block[] blocks = BlocksManager.Blocks;
-            foreach (Block block in blocks) {
-                m_recipes.AddRange(block.GetProceduralCraftingRecipes());
+            s_adHocProviders = BlocksManager.Blocks.OfType<IAdHocCraftingRecipeProvider>().ToArray();
+            foreach (IProceduralCraftingRecipeProvider provider in BlocksManager.Blocks.OfType<IProceduralCraftingRecipeProvider>()) {
+                m_recipes.AddRange(provider.GetProceduralCraftingRecipes());
             }
             bool sort = true;
             ModsManager.HookAction(
@@ -55,9 +57,8 @@ namespace Game {
                 return null;
             }
             CraftingRecipe craftingRecipe = null;
-            Block[] blocks = BlocksManager.Blocks;
-            for (int i = 0; i < blocks.Length; i++) {
-                CraftingRecipe adHocCraftingRecipe = blocks[i].GetAdHocCraftingRecipe(terrain, ingredients, heatLevel, playerLevel);
+            foreach (IAdHocCraftingRecipeProvider provider in s_adHocProviders) {
+                CraftingRecipe adHocCraftingRecipe = provider.GetAdHocCraftingRecipe(terrain, ingredients, heatLevel, playerLevel);
                 if (adHocCraftingRecipe != null
                     && MatchRecipe(adHocCraftingRecipe.Ingredients, ingredients)) {
                     craftingRecipe = adHocCraftingRecipe;

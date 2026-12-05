@@ -5,7 +5,7 @@ using Engine.Serialization;
 
 namespace Game {
     [BlockId("clothing")]
-    public class ClothingBlock : Block {
+    public class ClothingBlock : Block, IClothingBlock, IAdHocCraftingRecipeProvider {
         public Dictionary<int, ClothingData> m_clothingData = [];
         internal IReadOnlyDictionary<string, int> ResourceIndices { get; set; } = new Dictionary<string, int>(StringComparer.Ordinal);
 
@@ -157,13 +157,8 @@ namespace Game {
 
         protected override (int Shift, int Mask) DamageField => (8, 0xF);
 
-        public override bool CanWear(int value) => true;
-
-        public override ClothingData GetClothingData(int value) {
-            int data = Terrain.ExtractData(value);
-            int num1 = GetClothingIndex(data);
-            return m_clothingData.TryGetValue(num1, out ClothingData clothingData) ? clothingData : null;
-        }
+        public virtual ClothingData GetClothingData(int value) =>
+            m_clothingData.GetValueOrDefault(GetClothingIndex(Terrain.ExtractData(value)));
 
         public override IEnumerable<int> GetCreativeValues() {
             foreach (ClothingData clothingData in m_clothingData.Values.ToList().OrderBy(cd => cd.DisplayIndex)) {
@@ -178,7 +173,7 @@ namespace Game {
             }
         }
 
-        public override CraftingRecipe GetAdHocCraftingRecipe(SubsystemTerrain terrain, string[] ingredients, float heatLevel, float playerLevel) {
+        public virtual CraftingRecipe GetAdHocCraftingRecipe(SubsystemTerrain terrain, string[] ingredients, float heatLevel, float playerLevel) {
             if (heatLevel < 1f) {
                 return null;
             }

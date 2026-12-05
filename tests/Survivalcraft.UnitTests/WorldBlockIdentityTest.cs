@@ -59,6 +59,48 @@ public class WorldBlockIdentityTest : IDisposable {
     }
 
     [Fact]
+    public void FurniturePackResolvesMaterialsInTheDestinationWorldAndKeepsCellState() {
+        const int sourceIndex = 341;
+        const int targetIndex = 462;
+        string id = "example_block";
+        Install(typeof(OriginalBlock), typeof(OtherBlock));
+        LoadWorld(new ValuesDictionary { { "BlockIds", new ValuesDictionary { { sourceIndex.ToString(), id } } } });
+
+        int paintedValue = Terrain.MakeBlockValue(sourceIndex, 7, 37);
+        int rotatedValue = Terrain.MakeBlockValue(sourceIndex, 0, 15);
+        FurnitureDesign first = new(null) { Index = 4, Name = "First" };
+        FurnitureDesign second = new(null) { Index = 5, Name = "Second" };
+        first.LinkedDesign = second;
+        first.SetValues(2, [paintedValue, paintedValue, 0, 0, 0, 0, 0, 0]);
+        second.SetValues(2, [rotatedValue, 0, 0, 0, 0, 0, 0, 0]);
+        using MemoryStream pack = new();
+        typeof(FurniturePacksManager).GetMethod("WriteFurniturePack", BindingFlags.Static | BindingFlags.NonPublic)!
+            .Invoke(null, [pack, new[] { first, second }]);
+
+        Install(typeof(RenamedBlock), typeof(OtherBlock), reverse: true);
+        LoadWorld(new ValuesDictionary { { "BlockIds", new ValuesDictionary {
+            { sourceIndex.ToString(), "other_block" }, { targetIndex.ToString(), id }
+        } } });
+        pack.Position = 0;
+        List<FurnitureDesign> loaded = FurniturePacksManager.LoadFurniturePack(null, pack);
+        Assert.Collection(loaded, design => {
+            Assert.Equal("First", design.Name);
+            Assert.Equal(Terrain.MakeBlockValue(targetIndex, 7, 37), design.GetValue(0));
+            Assert.Equal(design.GetValue(0), design.GetValue(1));
+            Assert.Equal(0, design.GetValue(2));
+            Assert.Same(loaded[1], design.LinkedDesign);
+        }, design => {
+            Assert.Equal("Second", design.Name);
+            Assert.Equal(Terrain.MakeBlockValue(targetIndex, 0, 15), design.GetValue(0));
+        });
+
+        Install(typeof(OtherBlock), null);
+        LoadWorld(new ValuesDictionary());
+        pack.Position = 0;
+        Assert.Contains(id, Assert.Throws<InvalidDataException>(() => FurniturePacksManager.LoadFurniturePack(null, pack)).Message);
+    }
+
+    [Fact]
     public void MissingWorldBlocksAndDuplicateIdentitiesFailBeforePublishingARegistry() {
         Install(typeof(OriginalBlock), typeof(OtherBlock));
         var world = LoadWorld(new ValuesDictionary());

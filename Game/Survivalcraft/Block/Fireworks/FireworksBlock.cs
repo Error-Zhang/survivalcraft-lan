@@ -4,7 +4,7 @@ using Engine.Graphics;
 
 namespace Game {
     [BlockId("fireworks")]
-    public class FireworksBlock : Block {
+    public class FireworksBlock : Block, IProceduralCraftingRecipeProvider {
         public enum Shape {
             SmallBurst = 0,
             LargeBurst = 1,
@@ -191,7 +191,7 @@ namespace Game {
             }
         }
 
-        public override IEnumerable<CraftingRecipe> GetProceduralCraftingRecipes() {
+        public virtual IEnumerable<CraftingRecipe> GetProceduralCraftingRecipes() {
             int shape = 0;
             while (shape < 8) {
                 int num;

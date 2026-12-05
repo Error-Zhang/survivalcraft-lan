@@ -4,7 +4,7 @@ using Engine.Graphics;
 
 namespace Game {
     [BlockId("led")]
-    public class LedBlock : MountedElectricElementBlock {
+    public class LedBlock : MountedElectricElementBlock, IProceduralCraftingRecipeProvider {
         public static readonly Color[] LedColors = [
             new(255, 255, 255),
             new(0, 255, 255),
@@ -89,7 +89,7 @@ namespace Game {
             }
         }
 
-        public override IEnumerable<CraftingRecipe> GetProceduralCraftingRecipes() {
+        public virtual IEnumerable<CraftingRecipe> GetProceduralCraftingRecipes() {
             int color = 0;
             while (color < 8) {
                 CraftingRecipe craftingRecipe = new() {
