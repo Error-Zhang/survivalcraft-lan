@@ -80,18 +80,24 @@ graph TB
 │       └── NewWorldNames.txt # 新世界名称列表
 │
 ├── Animation/               # 3D 模型动画帮助类和内置驱动
-├── Block/                   # 方块基类、共享形状和按用途归类的实现
-├── Component/               # 实体组件实现
+├── Block/                   # 方块基类、能力接口和按用途归类的实现
+├── Component/               # 实体组件，含 Behavior/、Models/、Player/ 等
 ├── ContentProvider/         # 内容提供器
-├── Dialog/                  # 对话框
-├── ElectricElement/         # 电路元件
-├── Game/Program.cs          # 程序入口
-├── IContentReader/          # 资源读取器
-├── Managers/                # 原版游戏就有的管理器
-├── ModsManager/             # 实现模组支持
-├── Screen/                  # 全屏界面
-├── Subsystem/               # 子系统实现
-└── Widget/                  # 界面控件
+├── Dialog/                  # 通用对话框及 BlockEditing/、World/、Community/ 等专题对话框
+├── ElectricElement/         # 电路元件，含 Logic/、Inputs/、Lighting/ 等
+├── Game/
+│   ├── Program.cs           # 程序入口
+│   ├── Blocks/              # 方块定义加载、注册和几何生成
+│   ├── Cameras/             # 相机基类和不同视角实现
+│   ├── Terrain/             # 地形区块、生成、渲染和存储
+│   ├── Particles/           # 粒子系统和特效
+│   └── Worlds/              # 世界设置、预设和运行模式
+├── IContentReader/          # 按音频、模型、图形等资源类型组织的读取器
+├── Managers/                # 管理器，含 Blocks/、Content/、Rendering/、Worlds/ 等
+├── ModsManager/             # 模组加载、脚本、设置及社区支持
+├── Screen/                  # 全屏界面，含 Loading/、Worlds/、Settings/ 等
+├── Subsystem/               # 子系统，含 BlockBehavior/、Entities/、Rendering/ 等
+└── Widget/                  # 界面控件，含 Controls/、Layout/、Inventory/ 等
 ```
 
 ## 4. 游戏启动流程
@@ -136,7 +142,7 @@ sequenceDiagram
    - 初始化 `SettingsManager`、`ScreensManager` 等管理器
    - 进入 `LoadingScreen`
 
-4. **内容加载** [LoadingScreen](../Game/Survivalcraft/Screen/LoadingScreen.cs)
+4. **内容加载** [LoadingScreen](../Game/Survivalcraft/Screen/Loading/LoadingScreen.cs)
    - 加载模组列表并排序
    - 合并资源，完成后正式开始渲染游戏画面
    - 合并方块表、数据库、合成表等数据
