@@ -1,12 +1,17 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <Import Project="..\..\build\Windows.props" />
+  <Import Project="..\..\build\Common.props" />
   <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>disable</Nullable>
     <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
     <GenerateModPackage Condition="'$(GenerateModPackage)' == '' and '$(BuildingInsideVisualStudio)' == 'true' and '$(DesignTimeBuild)' != 'true'">true</GenerateModPackage>
   </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="**\*.cs" Exclude="obj\**\*.cs;bin\**\*.cs" />
+  </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\..\Networking\Matchmaking\Survivalcraft.Networking.Matchmaking.csproj"
@@ -15,7 +20,8 @@
                       GlobalPropertiesToRemove="TargetFramework;RuntimeIdentifier;SelfContained;WindowsRuntimeIdentifier;PublishTrimmed;RunAOTCompilation;IsAotCompatible" />
     <ProjectReference Include="..\..\Networking\LiteNetLib\Survivalcraft.Transport.LiteNetLib.csproj"
                       GlobalPropertiesToRemove="TargetFramework;RuntimeIdentifier;SelfContained;WindowsRuntimeIdentifier;PublishTrimmed;RunAOTCompilation;IsAotCompatible" />
-    <ProjectReference Include="..\..\Platforms\Windows\Engine\Engine.Windows.csproj">
+    <ProjectReference Include="..\..\Engine\Runtime\Engine.csproj"
+                      GlobalPropertiesToRemove="TargetFramework;RuntimeIdentifier;SelfContained;WindowsRuntimeIdentifier;PublishTrimmed;RunAOTCompilation;IsAotCompatible">
       <Private>false</Private>
     </ProjectReference>
     <ProjectReference Include="..\..\EntitySystem\EntitySystem\EntitySystem.csproj"
@@ -26,7 +32,7 @@
                       GlobalPropertiesToRemove="TargetFramework;RuntimeIdentifier;SelfContained;WindowsRuntimeIdentifier;PublishTrimmed;RunAOTCompilation;IsAotCompatible">
       <Private>false</Private>
     </ProjectReference>
-    <ProjectReference Include="..\..\Platforms\Windows\Game\Survivalcraft.Windows.csproj" AdditionalProperties="PrepareProjectDebugMods=false"
+    <ProjectReference Include="..\..\Game\Survivalcraft\Survivalcraft.csproj" AdditionalProperties="PrepareProjectDebugMods=false"
                       GlobalPropertiesToRemove="PackageInternalMods;GenerateModPackage;ModOutputPath" Condition="'$(NetworkModGameAssembly)' == ''">
       <Private>false</Private>
     </ProjectReference>

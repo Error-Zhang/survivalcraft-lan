@@ -3,12 +3,16 @@
   <PropertyGroup>
     <ImplicitUsings>enable</ImplicitUsings>
     <IsPackable>false</IsPackable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.9.0" />
     <PackageReference Include="xunit" Version="2.7.0" />
     <PackageReference Include="xunit.runner.visualstudio" Version="2.5.7" PrivateAssets="all" />
+    <ProjectReference Include="..\..\Game\Survivalcraft\Survivalcraft.csproj" />
+    <ProjectReference Include="..\..\Engine\Runtime\Engine.csproj" />
     <ProjectReference Include="..\..\Mods\Survivalcraft.Multiplayer\Survivalcraft.Multiplayer.csproj" />
+    <Compile Include="..\..\Platforms\Windows\Engine\Shell\WindowsFileAssociations.cs" Link="Platform\WindowsFileAssociations.cs" />
     <Compile Include="..\Survivalcraft.Test\Tests\Single\NetworkBodyInterpolationTest.cs" Link="NetworkBodyInterpolationTest.cs" />
     <None Include="..\..\Game\Survivalcraft\Content\Assets\Audio\ExperienceCollected.flac" Link="ExperienceCollected.flac" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\Game\Survivalcraft\Content\Config\Blocks\110-Spawner Eggs.yml"

@@ -4,7 +4,6 @@ using System.Linq;
 using System.Text;
 using Engine;
 using GameEntitySystem;
-using Silk.NET.OpenXR;
 using TemplatesDatabase;
 
 namespace Game.Network;
@@ -48,7 +47,7 @@ public class ConnectPacket : Packet {
                 (NetworkManager.NetworkServer as NetworkServer)?.Disconnect(From);
                 existing.NetworkState = NetworkState.NotConnected; // 断开已有会话
                 From.NetworkState = NetworkState.NotConnected;     // 同时拒绝当前连接
-                Log.Warning($"Rejected duplicate network GUID: {playerGuid}");
+                Log.Warning($"拒绝重复网络 GUID {playerGuid}。{reason}");
                 return;
             }
 

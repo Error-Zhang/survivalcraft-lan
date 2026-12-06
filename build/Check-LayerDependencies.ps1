@@ -2,15 +2,31 @@ $ErrorActionPreference = 'Stop'
 $repository = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..')).Path
 $mathematics = 'Engine/Foundations/Mathematics/Engine.Mathematics.csproj'
 $core = 'Engine/Foundations/Core/Engine.Core.csproj'
+$runtime = 'Engine/Runtime/Engine.csproj'
+$voxels = 'Engine/Voxels/Engine.Voxels.csproj'
+$entitySystem = 'EntitySystem/EntitySystem/EntitySystem.csproj'
+$game = 'Game/Survivalcraft/Survivalcraft.csproj'
 $transport = 'Networking/Transport/Survivalcraft.Transport.csproj'
 $allowedReferences = [ordered]@{
     $mathematics = @()
     $core = @($mathematics)
-    'Engine/Voxels/Engine.Voxels.csproj' = @($mathematics)
-    'EntitySystem/EntitySystem/EntitySystem.csproj' = @($core, $mathematics)
+    $runtime = @($core, $mathematics)
+    $voxels = @($mathematics)
+    $entitySystem = @($core, $mathematics)
+    $game = @($runtime, $voxels, $entitySystem, 'build/ResourceBindingGenerator/ResourceBindingGenerator.csproj')
     $transport = @()
     'Networking/LiteNetLib/Survivalcraft.Transport.LiteNetLib.csproj' = @($transport)
     'Networking/Matchmaking/Survivalcraft.Networking.Matchmaking.csproj' = @()
+    'Mods/Survivalcraft.Multiplayer/Survivalcraft.Multiplayer.csproj' = @(
+        'Networking/Matchmaking/Survivalcraft.Networking.Matchmaking.csproj',
+        $transport,
+        'Networking/LiteNetLib/Survivalcraft.Transport.LiteNetLib.csproj',
+        $runtime,
+        $entitySystem,
+        $voxels,
+        $game
+    )
+    'Mods/Survivalcraft.CompatNet/Survivalcraft.CompatNet.csproj' = @($game, 'Mods/Survivalcraft.Multiplayer/Survivalcraft.Multiplayer.csproj')
 }
 
 foreach ($project in $allowedReferences.Keys) {
