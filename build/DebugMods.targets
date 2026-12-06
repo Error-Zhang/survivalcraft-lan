@@ -8,13 +8,18 @@
           Condition="'$(Configuration)' == 'Debug' and '$(PrepareProjectDebugMods)' != 'false' and '$(DesignTimeBuild)' != 'true'">
     <PropertyGroup>
       <_DebugModsOutput>$(TargetDir)Mods\</_DebugModsOutput>
-      <_DebugModsBuildProperties>Configuration=$(Configuration);TargetFramework=$(TargetFramework);RuntimeIdentifier=$(WindowsRuntimeIdentifier);WindowsRuntimeIdentifier=$(WindowsRuntimeIdentifier);BuildProjectReferences=false;PrepareProjectDebugMods=false;BuildingInsideVisualStudio=false</_DebugModsBuildProperties>
-      <_DebugModsRemovedProperties>OutDir;OutputPath</_DebugModsRemovedProperties>
+      <_DebugModsBuildProperties>Configuration=$(Configuration);WindowsRuntimeIdentifier=$(WindowsRuntimeIdentifier);PrepareProjectDebugMods=false;BuildingInsideVisualStudio=false;GenerateModPackage=false;NetworkModGameAssembly=$(TargetPath)</_DebugModsBuildProperties>
     </PropertyGroup>
 
-    <!-- The game has already built. Build the multiplayer package without rebuilding the game. -->
-    <MSBuild Projects="$(NetworkModProject)" Targets="Restore;Build"
-             Properties="$(_DebugModsBuildProperties);GenerateModPackage=true" RemoveProperties="$(_DebugModsRemovedProperties);ModOutputPath;InstallModPath" />
-    <Copy SourceFiles="$(NetworkModPackagePath)" DestinationFolder="$(_DebugModsOutput)" SkipUnchangedFiles="true" />
+    <!-- 编译联机库时直接引用本次已生成的游戏程序集。 -->
+    <MSBuild Projects="$(NetworkModProject)" Targets="Restore;Build;PackageMod"
+             Properties="$(_DebugModsBuildProperties)" RemoveProperties="$(_NetworkModHostProperties);ModOutputPath;InstallModPath">
+      <Output TaskParameter="TargetOutputs" ItemName="_DebugModsOutputs" />
+    </MSBuild>
+    <ItemGroup>
+      <_DebugNetworkModPackage Include="@(_DebugModsOutputs)" Condition="'%(_DebugModsOutputs.Extension)' == '.scmod'" />
+    </ItemGroup>
+    <Error Condition="'@(_DebugNetworkModPackage->Count())' != '1'" Text="Expected one network mod package from $(NetworkModProject)." />
+    <Copy SourceFiles="@(_DebugNetworkModPackage)" DestinationFolder="$(_DebugModsOutput)" SkipUnchangedFiles="true" />
   </Target>
 </Project>

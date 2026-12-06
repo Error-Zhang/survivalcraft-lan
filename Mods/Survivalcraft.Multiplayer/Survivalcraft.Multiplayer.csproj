@@ -9,18 +9,32 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\Engine\Engine.Windows\Engine.Windows.csproj">
+    <ProjectReference Include="..\..\Networking\Matchmaking\Survivalcraft.Networking.Matchmaking.csproj"
+                      GlobalPropertiesToRemove="TargetFramework;RuntimeIdentifier;SelfContained;WindowsRuntimeIdentifier;PublishTrimmed;RunAOTCompilation;IsAotCompatible" />
+    <ProjectReference Include="..\..\Networking\Transport\Survivalcraft.Transport.csproj"
+                      GlobalPropertiesToRemove="TargetFramework;RuntimeIdentifier;SelfContained;WindowsRuntimeIdentifier;PublishTrimmed;RunAOTCompilation;IsAotCompatible" />
+    <ProjectReference Include="..\..\Networking\LiteNetLib\Survivalcraft.Transport.LiteNetLib.csproj"
+                      GlobalPropertiesToRemove="TargetFramework;RuntimeIdentifier;SelfContained;WindowsRuntimeIdentifier;PublishTrimmed;RunAOTCompilation;IsAotCompatible" />
+    <ProjectReference Include="..\..\Platforms\Windows\Engine\Engine.Windows.csproj">
       <Private>false</Private>
     </ProjectReference>
-    <ProjectReference Include="..\..\EntitySystem\EntitySystem.Windows\EntitySystem.Windows.csproj">
+    <ProjectReference Include="..\..\EntitySystem\EntitySystem\EntitySystem.csproj"
+                      GlobalPropertiesToRemove="TargetFramework;RuntimeIdentifier;SelfContained;WindowsRuntimeIdentifier;PublishTrimmed;RunAOTCompilation;IsAotCompatible">
       <Private>false</Private>
     </ProjectReference>
-    <ProjectReference Include="..\..\Game\Survivalcraft.Windows\Survivalcraft.Windows.csproj" AdditionalProperties="PrepareProjectDebugMods=false" GlobalPropertiesToRemove="PackageInternalMods;GenerateModPackage;ModOutputPath">
+    <ProjectReference Include="..\..\Engine\Voxels\Engine.Voxels.csproj"
+                      GlobalPropertiesToRemove="TargetFramework;RuntimeIdentifier;SelfContained;WindowsRuntimeIdentifier;PublishTrimmed;RunAOTCompilation;IsAotCompatible">
       <Private>false</Private>
     </ProjectReference>
+    <ProjectReference Include="..\..\Platforms\Windows\Game\Survivalcraft.Windows.csproj" AdditionalProperties="PrepareProjectDebugMods=false"
+                      GlobalPropertiesToRemove="PackageInternalMods;GenerateModPackage;ModOutputPath" Condition="'$(NetworkModGameAssembly)' == ''">
+      <Private>false</Private>
+    </ProjectReference>
+    <Reference Include="Survivalcraft" HintPath="$(NetworkModGameAssembly)" Private="false" Condition="'$(NetworkModGameAssembly)' != ''" />
   </ItemGroup>
 
   <ItemGroup>
+    <InternalsVisibleTo Include="Survivalcraft.UnitTests" />
     <ModAsset Include="Assets\**\*" />
   </ItemGroup>
 
@@ -35,6 +49,7 @@
     <RemoveDir Directories="$(ModPackageStagingDirectory)" />
     <MakeDir Directories="$(ModPackageStagingDirectory);$(ModPackageDirectory)" />
     <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(ModPackageStagingDirectory)" />
+    <Copy SourceFiles="$(TargetDir)LiteNetLib.dll;$(TargetDir)Survivalcraft.Transport.dll;$(TargetDir)Survivalcraft.Transport.LiteNetLib.dll;$(TargetDir)Survivalcraft.Networking.Matchmaking.dll" DestinationFolder="$(ModPackageStagingDirectory)" />
     <Copy SourceFiles="$(MSBuildProjectDirectory)\modinfo.json" DestinationFolder="$(ModPackageStagingDirectory)" />
     <Copy SourceFiles="@(ModAsset)" DestinationFiles="@(ModAsset->'$(ModPackageStagingDirectory)%(Identity)')" />
     <ZipDirectory SourceDirectory="$(ModPackageStagingDirectory)" DestinationFile="$(ModPackageFile)" Overwrite="true" />
@@ -47,7 +62,7 @@
 
   <Target Name="CopyNetworkModToWindowsOutput" AfterTargets="PackageModOnBuild" Condition="'$(GenerateModPackage)' == 'true' and '$(BuildingInsideVisualStudio)' == 'true' and '$(DesignTimeBuild)' != 'true'">
     <PropertyGroup>
-      <NetworkModWindowsDestinationDirectory>$(MSBuildThisFileDirectory)..\..\Game\Survivalcraft.Windows\bin\$(Configuration)\$(TargetFramework)\$(WindowsRuntimeIdentifier)\Mods\</NetworkModWindowsDestinationDirectory>
+      <NetworkModWindowsDestinationDirectory>$(MSBuildThisFileDirectory)..\..\Platforms\Windows\Game\bin\$(Configuration)\$(TargetFramework)\$(WindowsRuntimeIdentifier)\Mods\</NetworkModWindowsDestinationDirectory>
       <NetworkModWindowsDestinationFile>$(NetworkModWindowsDestinationDirectory)Survivalcraft.Multiplayer.scmod</NetworkModWindowsDestinationFile>
     </PropertyGroup>
     <MakeDir Directories="$(NetworkModWindowsDestinationDirectory)" />

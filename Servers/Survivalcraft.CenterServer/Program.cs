@@ -2,6 +2,7 @@ using System.Collections.Concurrent;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json.Serialization;
+using Survivalcraft.Networking.Matchmaking;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddCors(options => {
@@ -427,38 +428,10 @@ public sealed record ErrorResponse(string Error);
 
 public sealed record RelayHeartbeatResponse(string RelayId, DateTimeOffset LastSeenUtc);
 
-public sealed record RelayCandidateResponse(
-    string RelayId,
-    string Host,
-    int UdpPort,
-    string? Region,
-    string? Version,
-    string Status,
-    int Priority,
-    int RoomCount,
-    int PeerCount,
-    int LastSeenSecondsAgo);
-
-public sealed record RelayCandidatesResponse(RelayCandidateResponse[] Relays);
-
 public sealed record RoomRegistrationResponse(
     string GlobalCode,
     DateTimeOffset ExpiresAtUtc,
     int HeartbeatIntervalSeconds);
-
-public sealed record RoomLookupResponse(
-    string GlobalCode,
-    DateTimeOffset ExpiresAtUtc,
-    RoomRelayResponse[] Relays);
-
-public sealed record RoomRelayResponse(
-    string RelayId,
-    string Host,
-    int UdpPort,
-    string RoomCode,
-    string? Region,
-    string? Version,
-    int Priority);
 
 public sealed record RoomHeartbeatResponse(string GlobalCode, DateTimeOffset ExpiresAtUtc);
 

@@ -3,20 +3,30 @@
     <NetworkModProject Condition="'$(NetworkModProject)' == ''">$(MSBuildThisFileDirectory)..\Mods\Survivalcraft.Multiplayer\Survivalcraft.Multiplayer.csproj</NetworkModProject>
     <NetworkModRuntimeIdentifier Condition="'$(NetworkModRuntimeIdentifier)' == '' and '$(WindowsRuntimeIdentifier)' != ''">$(WindowsRuntimeIdentifier)</NetworkModRuntimeIdentifier>
     <NetworkModRuntimeIdentifier Condition="'$(NetworkModRuntimeIdentifier)' == ''">win-x64</NetworkModRuntimeIdentifier>
-    <NetworkModPackagePath Condition="'$(NetworkModPackagePath)' == ''">$(MSBuildThisFileDirectory)..\Mods\Survivalcraft.Multiplayer\bin\$(Configuration)\net10.0-windows\$(NetworkModRuntimeIdentifier)\scmod\Survivalcraft.Multiplayer.scmod</NetworkModPackagePath>
     <NetworkModPackageName Condition="'$(NetworkModPackageName)' == ''">Survivalcraft.Multiplayer.scmod</NetworkModPackageName>
     <NetworkModDestinationDirectory Condition="'$(NetworkModDestinationDirectory)' == '' and '$(OutputPath)' != ''">$(OutputPath)Mods\</NetworkModDestinationDirectory>
     <NetworkModDestinationFile Condition="'$(NetworkModDestinationFile)' == '' and '$(NetworkModDestinationDirectory)' != ''">$(NetworkModDestinationDirectory)$(NetworkModPackageName)</NetworkModDestinationFile>
+    <_NetworkModHostProperties>TargetFramework;RuntimeIdentifier;RuntimeIdentifiers;SelfContained;PublishSelfContained;PublishTrimmed;PublishAot;RunAOTCompilation;IsAotCompatible;TargetPlatformIdentifier;TargetPlatformVersion;SupportedOSPlatformVersion;OutDir;OutputPath</_NetworkModHostProperties>
   </PropertyGroup>
 
   <Target Name="PackageAndCopyNetworkMod" BeforeTargets="_ComputeAndroidAssetsPaths" AfterTargets="Build" Condition="'$(SkipNetworkModPackage)' != 'true' and '$(PackageInternalMods)' != 'false'">
     <PropertyGroup>
       <NetworkModDestinationDirectory Condition="'$(NetworkModDestinationDirectory)' == ''">$(TargetDir)Mods\</NetworkModDestinationDirectory>
       <NetworkModDestinationFile Condition="'$(NetworkModDestinationFile)' == ''">$(NetworkModDestinationDirectory)$(NetworkModPackageName)</NetworkModDestinationFile>
+      <_NetworkModGameReference Condition="'$(MSBuildProjectName)' == 'Survivalcraft.Windows'">;NetworkModGameAssembly=$(TargetPath)</_NetworkModGameReference>
     </PropertyGroup>
-    <MSBuild Projects="$(NetworkModProject)" Targets="Restore;Build" Properties="Configuration=$(Configuration);GenerateModPackage=true;TargetFramework=net10.0-windows;WindowsRuntimeIdentifier=$(NetworkModRuntimeIdentifier);RuntimeIdentifier=$(NetworkModRuntimeIdentifier);EnableWindowsTargeting=true" BuildInParallel="false" />
+    <!-- 平台目标由模组工程声明，通用依赖按各自的目标框架还原。 -->
+    <MSBuild Projects="$(NetworkModProject)" Targets="Restore;Build;PackageMod"
+             Properties="Configuration=$(Configuration);WindowsRuntimeIdentifier=$(NetworkModRuntimeIdentifier);EnableWindowsTargeting=true;GenerateModPackage=false;PrepareProjectDebugMods=false;SkipNetworkModPackage=true$(_NetworkModGameReference)"
+             RemoveProperties="$(_NetworkModHostProperties)" BuildInParallel="false">
+      <Output TaskParameter="TargetOutputs" ItemName="_NetworkModOutputs" />
+    </MSBuild>
+    <ItemGroup>
+      <_NetworkModPackage Include="@(_NetworkModOutputs)" Condition="'%(_NetworkModOutputs.Extension)' == '.scmod'" />
+    </ItemGroup>
+    <Error Condition="'@(_NetworkModPackage->Count())' != '1'" Text="Expected one network mod package from $(NetworkModProject)." />
     <MakeDir Directories="$(NetworkModDestinationDirectory)" />
-    <Copy SourceFiles="$(NetworkModPackagePath)" DestinationFiles="$(NetworkModDestinationFile)" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(_NetworkModPackage)" DestinationFiles="$(NetworkModDestinationFile)" SkipUnchangedFiles="true" />
     <Message Importance="high" Text="Copied Network mod to $(NetworkModDestinationFile)" />
   </Target>
 </Project>

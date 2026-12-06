@@ -1,0 +1,209 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Net;
+using System.Net.Sockets;
+using Engine;
+using LiteNetLib;
+using LiteNetLib.Utils;
+using Survivalcraft.Transport;
+using Survivalcraft.Transport.LiteNetLib;
+
+namespace Game.Network;
+
+public sealed class RelayHost : INetEventListener {
+    private readonly ConnectionRegistry<int, PacketReceiveSession> _sessions = new();
+    private double _lastFragmentCleanupTime;
+    private readonly LiteNetEndpoint _transport;
+    private NetPeer _relayPeer;
+    private bool _hasRetried;
+    public bool IsConnected { get; private set; }
+    public string RoomCode { get; set; }
+    public string GlobalCode { get; set; }
+    public IReadOnlyCollection<ClientSession> Sessions => _sessions.Connections;
+
+    public RelayHost() {
+        _transport = new(this, RelayFrameCodec.ChannelsCount, 10000, maxConnectAttempts: 6);
+    }
+
+    public void Start(IPEndPoint relayAddress) {
+        if (!_transport.TryStart()) {
+            throw new InvalidOperationException("Failed to start relay host transport.");
+        }
+        _transport.Connect(relayAddress, RelayFrameCodec.ConnectionKey);
+        Log.Information($"Connecting relay {relayAddress}");
+    }
+
+    public void Update() {
+        _transport.PollEvents();
+        PacketReceiveSession.CleanupSessions(_sessions.Connections, ref _lastFragmentCleanupTime);
+    }
+
+    public void Disconnect() {
+        try {
+            _transport.Stop();
+        }
+        finally {
+            ClearSessions();
+        }
+    }
+
+    public void Board(Packet packet) {
+        if (packet.To != null) Send(packet, packet.To);
+        else foreach (ClientSession session in Sessions.ToArray()) if (session != packet.Except) Send(packet, session);
+    }
+
+    public void Send(Packet packet, ClientSession session) {
+        if (packet.MinNeedState > session.NetworkState) return;
+        if (session is not PacketReceiveSession receiveSession || !_sessions.TryGetId(receiveSession, out int connectionId) || connectionId == 0) return;
+        foreach (byte[] chunk in PacketManager.EncodePacket(packet)) {
+            NetDataWriter frame = RelayFrameAdapter.Begin(RelayMessageType.DataToPeer);
+            frame.Put(connectionId);
+            frame.PutBytesWithLength(chunk);
+            _relayPeer?.Send(frame, packet.Channel, DeliveryMethod.ReliableOrdered);
+        }
+    }
+
+    public void OnPeerConnected(NetPeer peer) {
+        _relayPeer = peer;
+        peer.Send(RelayFrameAdapter.Begin(RelayMessageType.CreateRoom), DeliveryMethod.ReliableOrdered);
+    }
+
+    public void OnNetworkReceive(NetPeer peer, NetPacketReader reader, byte channelNumber, DeliveryMethod deliveryMethod) {
+        if (!RelayFrameAdapter.TryReadHeader(reader, out RelayMessageType type)) return;
+        if (type == RelayMessageType.RoomCreated) {
+            RoomCode = reader.GetString();
+            GlobalCode = reader.AvailableBytes > 0 ? reader.GetString() : null;
+            IsConnected = true;
+            _hasRetried = false;
+            Log.Information(string.IsNullOrWhiteSpace(GlobalCode)
+                ? $"Relay room created: {RoomCode}"
+                : $"Relay room created: {RoomCode}, global={GlobalCode}");
+            NetworkManager.RelayHost = this;
+            NetworkManager.RelayHostCodeStatus = RelayHostCodeStatus.Ready;
+        }
+        else if (type == RelayMessageType.PeerJoined) {
+            int id = reader.GetInt();
+            Log.Information($"Relay peer joined: connection={id}");
+            GetOrCreateSession(id);
+        }
+        else if (type == RelayMessageType.PeerLeft) {
+            int id = reader.GetInt();
+            if (_sessions.Remove(id, out PacketReceiveSession session)) {
+                session.DiscardFragments();
+                PlayerBodyUpdatePacket.RemoveSnapshotsForSession(session);
+                EntityBodyUpdatePacket.RemoveSnapshotsForSession(session);
+                GameManager.Project?.FindSubsystem<SubsystemNetwork>().MakePlayerOffline(session);
+            }
+        }
+        else if (type == RelayMessageType.DataToHost) {
+            int id = reader.GetInt();
+            // 加入通知和玩家的首个数据包可能以任意顺序到达。
+            PacketReceiveSession session = GetOrCreateSession(id);
+            byte[] data = reader.GetBytesWithLength();
+            if (session.TryReassemble(data, out byte[] payload)) {
+                foreach (Packet packet in PacketManager.DecodePackets(payload)) {
+                    if (session.NetworkState == NetworkState.NotConnected && packet is not ConnectPacket) {
+                        continue;
+                    }
+                    if (packet.MinNeedState <= session.NetworkState) {
+                        packet.From = session;
+                        packet.Handle(true);
+                    }
+                }
+            }
+        }
+    }
+
+    private PacketReceiveSession GetOrCreateSession(int id) {
+        if (!_sessions.TryGetConnection(id, out PacketReceiveSession session)) {
+            session = new PacketReceiveSession {
+                PlayerIndex = -1,
+                NetworkGuid = Guid.Empty,
+                NetworkState = NetworkState.NotConnected
+            };
+            _sessions.TryAdd(id, session);
+        }
+        return session;
+    }
+
+    public void OnPeerDisconnected(NetPeer peer, DisconnectInfo disconnectInfo) {
+        _relayPeer = null;
+        IsConnected = false;
+
+        PlayerBodyUpdatePacket.ClearSnapshots();
+        ClearSessions();
+        GameManager.Project?.FindSubsystem<SubsystemNetwork>().MakeAllPlayersOffline();
+
+        NetworkManager.RelayHostCodeStatus = RelayHostCodeStatus.Failed;
+        Log.Information($"Relay disconnected: {peer.Address}, Reason: {disconnectInfo.Reason}");
+
+        if (!_transport.ShutdownRequested) {
+            bool retry = !_hasRetried;
+            _hasRetried = true;
+            if (retry) {
+                Log.Information("Attempting to retry to create relay host.");
+                NetworkManager.RelayHostCodeStatus = RelayHostCodeStatus.Creating;
+            }
+            int generation = _transport.Generation;
+            _ = Task.Run(() => FinishDisconnectAsync(generation, retry));
+        }
+    }
+
+    private void ClearSessions() {
+        foreach (PacketReceiveSession session in _sessions.Connections) {
+            session.DiscardFragments();
+        }
+        _sessions.Clear();
+    }
+
+    private async Task FinishDisconnectAsync(int generation, bool retry) {
+        IPEndPoint nextAddress = null;
+        Exception failure = null;
+        if (retry) {
+            try {
+                nextAddress = await CenterServerClient.GetBestRelayEndPointAsync(2);
+            }
+            catch (Exception ex) {
+                failure = ex;
+            }
+        }
+
+        Dispatcher.Dispatch(() => {
+            if (_transport.ShutdownRequested || _transport.Generation != generation || !ReferenceEquals(NetworkManager.RelayHost, this)) {
+                return;
+            }
+
+            // 断线回调结束后释放旧端点，再开启下一次连接。
+            _transport.Stop(flushDisconnectEvents: false);
+            if (nextAddress != null) {
+                try {
+                    Start(nextAddress);
+                }
+                catch (Exception ex) {
+                    failure = ex;
+                }
+            }
+            if (failure != null) {
+                Log.Warning($"Failed to retry relay host: {failure.Message}");
+                NetworkManager.RelayHostCodeStatus = RelayHostCodeStatus.Failed;
+            }
+        });
+    }
+
+    public void OnConnectionRequest(ConnectionRequest request) {
+        Log.Information($"Connection request by: {request.RemoteEndPoint}");
+    }
+
+    public void OnNetworkError(IPEndPoint endPoint, SocketError socketError) {
+        Log.Error($"Relay error on {endPoint}: {socketError}");
+    }
+
+    public void OnNetworkLatencyUpdate(NetPeer peer, int latency) {
+        // 可以用来计算延迟
+    }
+
+    public void OnNetworkReceiveUnconnected(IPEndPoint remoteEndPoint, NetPacketReader reader, UnconnectedMessageType messageType) {
+        Log.Information($"Unconnected receive by: {remoteEndPoint}");
+    }
+}

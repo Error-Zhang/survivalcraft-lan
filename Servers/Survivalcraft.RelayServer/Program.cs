@@ -3,6 +3,8 @@ using System.Net.Http.Json;
 using System.Net.Sockets;
 using LiteNetLib;
 using LiteNetLib.Utils;
+using Survivalcraft.Transport;
+using Survivalcraft.Transport.LiteNetLib;
 
 const int defaultPort = 28888;
 int port = args.Length > 0 && int.TryParse(args[0], out int parsed) ? parsed : defaultPort;
@@ -21,49 +23,42 @@ while (!cancellation.IsCancellationRequested) {
 server.Stop();
 return 0;
 
-internal enum RelayMessageType : byte { CreateRoom = 1, RoomCreated, JoinRoom, JoinAccepted, JoinRejected, PeerJoined, PeerLeft, DataToHost, DataToPeer, CloseRoom }
-
-internal static class RelayProtocol {
-    public const uint Magic = 0x5343524C;
-    public const byte Version = 1;
-    public const string ConnectionKey = "x26.08.01";
-    public const int MaxPayloadLength = 64 * 1024;
-    public const byte ChannelsCount = 2;
-    public static NetDataWriter Begin(RelayMessageType type) { NetDataWriter w = new(); w.Put(Magic); w.Put(Version); w.Put((byte)type); return w; }
-    public static bool Read(NetDataReader r, out RelayMessageType type) { type = default; if (r.AvailableBytes < 6 || r.GetUInt() != Magic || r.GetByte() != Version) return false; type = (RelayMessageType)r.GetByte(); return true; }
-}
-
 internal sealed class Room {
     public required string Code { get; init; }
     public string? GlobalCode { get; set; }
     public required NetPeer Host { get; init; }
-    public Dictionary<int, NetPeer> Peers { get; } = [];
+    public ConnectionRegistry<int, NetPeer> Peers { get; } = new();
     public int NextConnectionId { get; set; } = 1;
     public DateTime LastHeartbeatUtc { get; set; } = DateTime.MinValue;
 }
 
-internal sealed class RelayServer(RelayCenterOptions centerOptions) : INetEventListener {
+internal sealed class RelayServer : INetEventListener {
     private readonly Dictionary<string, Room> rooms = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<NetPeer, Room> memberships = [];
-    private readonly RelayCenterClient centerClient = new(centerOptions);
+    private readonly RelayCenterClient centerClient;
     private readonly Random random = new();
     private readonly Queue<Action> mainThreadActions = [];
     private readonly object mainThreadActionsLock = new();
     private DateTime lastRelayHeartbeatUtc = DateTime.MinValue;
-    private NetManager? manager;
+    private readonly LiteNetEndpoint transport;
 
-    public bool Start(int port) { manager = new NetManager(this) { ChannelsCount = RelayProtocol.ChannelsCount, DisconnectTimeout = 15000, UpdateTime = 15, ReuseAddress = true }; return manager.Start(port); }
+    public RelayServer(RelayCenterOptions centerOptions) {
+        centerClient = new RelayCenterClient(centerOptions);
+        transport = new LiteNetEndpoint(this, RelayFrameCodec.ChannelsCount, 15000, reuseAddress: true, updateTime: 15);
+    }
+
+    public bool Start(int port) => transport.TryStart(port);
     public void PollEvents() {
         DrainMainThreadActions();
-        manager?.PollEvents();
+        transport.PollEvents();
         DrainMainThreadActions();
         UpdateCenter();
     }
-    public void Stop() => manager?.Stop(true);
-    public void OnConnectionRequest(ConnectionRequest request) => request.AcceptIfKey(RelayProtocol.ConnectionKey);
+    public void Stop() => transport.Stop(flushDisconnectEvents: false);
+    public void OnConnectionRequest(ConnectionRequest request) => request.AcceptIfKey(RelayFrameCodec.ConnectionKey);
 
     public void OnNetworkReceive(NetPeer sender, NetPacketReader reader, byte channel, DeliveryMethod method) {
-        if (!RelayProtocol.Read(reader, out RelayMessageType type)) return;
+        if (!RelayFrameAdapter.TryReadHeader(reader, out RelayMessageType type)) return;
         try {
             switch (type) {
                 case RelayMessageType.CreateRoom: CreateRoom(sender); break;
@@ -106,7 +101,7 @@ internal sealed class RelayServer(RelayCenterOptions centerOptions) : INetEventL
         }
 
         room.GlobalCode = globalCode;
-        NetDataWriter reply = RelayProtocol.Begin(RelayMessageType.RoomCreated);
+        NetDataWriter reply = RelayFrameAdapter.Begin(RelayMessageType.RoomCreated);
         reply.Put(room.Code);
         if (!string.IsNullOrWhiteSpace(room.GlobalCode)) reply.Put(room.GlobalCode);
         room.Host.Send(reply, DeliveryMethod.ReliableOrdered);
@@ -117,38 +112,44 @@ internal sealed class RelayServer(RelayCenterOptions centerOptions) : INetEventL
 
     private void JoinRoom(NetPeer peer, string code) {
         Remove(peer);
-        if (!rooms.TryGetValue(code, out Room? room) || room.Peers.Count >= 32) { Reject(peer, "房间不存在或已满"); return; }
-        int id = room.NextConnectionId++; room.Peers[id] = peer; memberships[peer] = room;
-        NetDataWriter accepted = RelayProtocol.Begin(RelayMessageType.JoinAccepted); accepted.Put(id); peer.Send(accepted, DeliveryMethod.ReliableOrdered);
-        NetDataWriter joined = RelayProtocol.Begin(RelayMessageType.PeerJoined); joined.Put(id); room.Host.Send(joined, DeliveryMethod.ReliableOrdered);
+        if (!rooms.TryGetValue(code, out Room? room) || room.Peers.Connections.Count >= 32) { Reject(peer, "房间不存在或已满"); return; }
+        int id = room.NextConnectionId++;
+        room.Peers.TryAdd(id, peer);
+        memberships[peer] = room;
+        NetDataWriter accepted = RelayFrameAdapter.Begin(RelayMessageType.JoinAccepted); accepted.Put(id); peer.Send(accepted, DeliveryMethod.ReliableOrdered);
+        NetDataWriter joined = RelayFrameAdapter.Begin(RelayMessageType.PeerJoined); joined.Put(id); room.Host.Send(joined, DeliveryMethod.ReliableOrdered);
     }
 
     private void ForwardToHost(NetPeer peer, NetPacketReader reader, byte channel) {
         if (!memberships.TryGetValue(peer, out Room? room) || peer == room.Host) return;
-        int id = room.Peers.FirstOrDefault(p => p.Value == peer).Key; if (id == 0) return;
+        if (!room.Peers.TryGetId(peer, out int id) || id == 0) return;
         byte[] payload = ReadPayload(reader);
-        NetDataWriter frame = RelayProtocol.Begin(RelayMessageType.DataToHost); frame.Put(id); frame.PutBytesWithLength(payload); room.Host.Send(frame, channel, DeliveryMethod.ReliableOrdered);
+        NetDataWriter frame = RelayFrameAdapter.Begin(RelayMessageType.DataToHost); frame.Put(id); frame.PutBytesWithLength(payload); room.Host.Send(frame, channel, DeliveryMethod.ReliableOrdered);
     }
 
     private void ForwardToPeer(NetPeer host, NetPacketReader reader, byte channel) {
         if (!memberships.TryGetValue(host, out Room? room) || host != room.Host) return;
         int id = reader.GetInt(); byte[] payload = ReadPayload(reader);
-        if (room.Peers.TryGetValue(id, out NetPeer? peer)) { NetDataWriter frame = RelayProtocol.Begin(RelayMessageType.DataToPeer); frame.PutBytesWithLength(payload); peer.Send(frame, channel, DeliveryMethod.ReliableOrdered); }
+        if (room.Peers.TryGetConnection(id, out NetPeer? peer)) { NetDataWriter frame = RelayFrameAdapter.Begin(RelayMessageType.DataToPeer); frame.PutBytesWithLength(payload); peer.Send(frame, channel, DeliveryMethod.ReliableOrdered); }
     }
 
-    private static byte[] ReadPayload(NetDataReader reader) { byte[] data = reader.GetBytesWithLength(); if (data.Length > RelayProtocol.MaxPayloadLength) throw new InvalidDataException("payload too large"); return data; }
-    private static void Reject(NetPeer peer, string reason) { NetDataWriter w = RelayProtocol.Begin(RelayMessageType.JoinRejected); w.Put(reason); peer.Send(w, DeliveryMethod.ReliableOrdered); }
+    private static byte[] ReadPayload(NetDataReader reader) { byte[] data = reader.GetBytesWithLength(); if (data.Length > RelayFrameCodec.MaxPayloadLength) throw new InvalidDataException("payload too large"); return data; }
+    private static void Reject(NetPeer peer, string reason) { NetDataWriter w = RelayFrameAdapter.Begin(RelayMessageType.JoinRejected); w.Put(reason); peer.Send(w, DeliveryMethod.ReliableOrdered); }
 
     private void Remove(NetPeer peer) {
         if (!memberships.Remove(peer, out Room? room)) return;
         if (peer == room.Host) {
-            foreach (NetPeer p in room.Peers.Values) p.Disconnect();
+            foreach (NetPeer p in room.Peers.Connections) p.Disconnect();
             rooms.Remove(room.Code);
             _ = centerClient.DeleteRoomAsync(room.GlobalCode, CancellationToken.None);
             return;
         }
-        int id = room.Peers.FirstOrDefault(p => p.Value == peer).Key;
-        if (id != 0) { room.Peers.Remove(id); NetDataWriter left = RelayProtocol.Begin(RelayMessageType.PeerLeft); left.Put(id); room.Host.Send(left, DeliveryMethod.ReliableOrdered); }
+        if (room.Peers.TryGetId(peer, out int id) && id != 0) {
+            room.Peers.Remove(id, out _);
+            NetDataWriter left = RelayFrameAdapter.Begin(RelayMessageType.PeerLeft);
+            left.Put(id);
+            room.Host.Send(left, DeliveryMethod.ReliableOrdered);
+        }
     }
 
     public void OnPeerDisconnected(NetPeer peer, DisconnectInfo info) => Remove(peer);
@@ -163,7 +164,7 @@ internal sealed class RelayServer(RelayCenterOptions centerOptions) : INetEventL
         DateTime now = DateTime.UtcNow;
         if (now - lastRelayHeartbeatUtc >= centerClient.RelayHeartbeatInterval) {
             lastRelayHeartbeatUtc = now;
-            _ = centerClient.SendRelayHeartbeatAsync(rooms.Count, rooms.Sum(r => r.Value.Peers.Count), CancellationToken.None);
+            _ = centerClient.SendRelayHeartbeatAsync(rooms.Count, rooms.Sum(r => r.Value.Peers.Connections.Count), CancellationToken.None);
         }
 
         foreach (Room room in rooms.Values) {
@@ -219,7 +220,7 @@ internal sealed record RelayCenterOptions(
             ?? Environment.GetEnvironmentVariable("SC_RELAY_ID")
             ?? $"{publicHost}:{publicUdpPort}";
         string? region = Environment.GetEnvironmentVariable("SC_RELAY_REGION");
-        string? version = Environment.GetEnvironmentVariable("SC_RELAY_VERSION") ?? RelayProtocol.Version.ToString();
+        string? version = Environment.GetEnvironmentVariable("SC_RELAY_VERSION") ?? RelayFrameCodec.Version.ToString();
         int priority = TryReadInt(Environment.GetEnvironmentVariable("SC_RELAY_PRIORITY"), 0);
         return new RelayCenterOptions(NormalizeUrl(centerUrl), relayToken, relayId, publicHost, publicUdpPort, region, version, priority);
     }
