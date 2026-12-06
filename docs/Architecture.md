@@ -98,6 +98,8 @@ dotnet test tests/Engine.Voxels.Tests/Engine.Voxels.Tests.csproj -c Release
 
 各平台的窗口循环和图形上下文仍与共享运行时一起编译，沿用同名的引擎和游戏程序集。Windows 集成测试将游戏的运行时与本次构建的模组包放入独立的 `GameHost/`，每个测试进程从该目录创建运行副本。
 
+渲染层通过 `IGraphicsContext` 接收宿主创建的 OpenGL ES 上下文。宿主在上下文绑定的线程上用实际帧缓冲尺寸初始化 `Display`，由 `Display` 在同一线程结束会话。无窗口工具可以接入自己的上下文。音频宿主提供 `IOpenAlDevice` 工厂，`Mixer` 负责音源、PCM 缓冲区和关闭顺序。手柄后端通过 `IGamePadBackend` 提交设备状态，共享层维护槽位、按键状态和断线清理。 [渲染上下文](../Engine/Runtime/Graphics/Device/IGraphicsContext.cs) · [音频设备](../Engine/Runtime/Audio/IOpenAlDevice.cs) · [手柄后端](../Engine/Runtime/Input/IGamePadBackend.cs)
+
 共享图形运行时在 `Engine/Runtime/Graphics/` 内按设备、状态、缓冲区、纹理、渲染目标、着色器、批处理和模型组织。窗口宿主提供图形上下文，渲染与资源生命周期由共享层管理。媒体读取按音频、图像、模型、字体归档。 [共享运行时](../Engine/Runtime/)
 
 解决方案仍按平台组织各平台项目，方便在 IDE 中卸载不需要的平台。命令行构建使用仓库根目录作为起点，参见 [开发文档](Development.md)。
