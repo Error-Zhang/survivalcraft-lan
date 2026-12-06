@@ -226,7 +226,7 @@ namespace Game {
 
         public bool TryExplodeBlock(int x, int y, int z, int value) {
             int num = Terrain.ExtractContents(value);
-            Block obj = BlockRegistry.Current.Blocks[num];
+            Block obj = m_subsystemTerrain.RuntimeServices.BlockRegistry.Blocks[num];
             float explosionPressure = obj.GetExplosionPressure(value);
             bool explosionIncendiary = obj.GetExplosionIncendiary(value);
             if (explosionPressure > 0f) {
@@ -665,7 +665,8 @@ namespace Game {
                 if (explosionPower % 8 == 0) {
                     num3 *= 3f;
                 }
-                Block block = BlockRegistry.Current.Blocks[num];
+                BlockRegistrySnapshot registry = m_subsystemTerrain.RuntimeServices.BlockRegistry;
+                Block block = registry.Blocks[num];
                 float num4 = m_pressureByPoint.Get(x - 1, y, z)
                     + m_pressureByPoint.Get(x + 1, y, z)
                     + m_pressureByPoint.Get(x, y - 1, z)
@@ -708,7 +709,7 @@ namespace Game {
                         }
                         foreach (BlockDropValue item in list) {
                             int num7 = Terrain.ExtractContents(item.Value);
-                            Block block2 = BlockRegistry.Current.Blocks[num7];
+                            Block block2 = registry.Blocks[num7];
                             if (block2 is FluidBlock) {
                                 continue;
                             }
@@ -816,7 +817,7 @@ namespace Game {
                     }
                 }
                 float probability = item2.Value.IsIncendiary ? 0.5f : 0.2f;
-                Block block = BlockRegistry.Current.Blocks[num6];
+                Block block = m_subsystemTerrain.RuntimeServices.BlockRegistry.Blocks[num6];
                 if (block.GetFireDuration(cellValue) > 0f
                     && item2.Value.Pressure / block.GetExplosionResilience(cellValue) > 0.2f
                     && m_random.Bool(probability)) {
@@ -828,7 +829,6 @@ namespace Game {
                 body.UnderExplosion(impulse, damage);
             }
             foreach (Pickable pickable in m_subsystemPickables.Pickables) {
-                //Block block2 = BlockRegistry.Current.Blocks[Terrain.ExtractContents(pickable.Value)];
                 CalculateImpulseAndDamage(
                     pickable.Position + new Vector3(0f, 0.5f, 0f),
                     pickable.ExplosionMass,

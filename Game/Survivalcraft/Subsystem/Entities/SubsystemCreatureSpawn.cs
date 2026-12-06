@@ -148,7 +148,10 @@ namespace Game {
                     }
                     if (m_creatureSpawnRules.TryGetValue(ruleTypeName, out Type ruleType)) {
                         try {
-                            m_creatureTypes.Add((CreatureType)Activator.CreateInstance(ruleType, this, valuesDictionary1));
+                            CreatureType rule = ResourceBindings.CreatureRuleFactories.TryGetValue(ruleType, out var factory)
+                                ? factory(this, valuesDictionary1)
+                                : (CreatureType)Activator.CreateInstance(ruleType, this, valuesDictionary1);
+                            m_creatureTypes.Add(rule);
                         }
                         catch (Exception e) {
                             Log.Error($"An error occurred while initializing creature types from database. Reason: {e.Message}");
@@ -329,6 +332,7 @@ namespace Game {
                 || y >= TerrainChunk.Height - 3) {
                 return false;
             }
+            var blocks = m_subsystemTerrain.RuntimeServices.BlockRegistry.Blocks;
             switch (spawnLocationType) {
                 case SpawnLocationType.Surface: {
                         int cellLightFast2 = m_subsystemTerrain.Terrain.GetCellLightFast(x, y, z);
@@ -338,9 +342,9 @@ namespace Game {
                         int cellValueFast7 = m_subsystemTerrain.Terrain.GetCellValueFast(x, y - 1, z);
                         int cellValueFast8 = m_subsystemTerrain.Terrain.GetCellValueFast(x, y, z);
                         int cellValueFast9 = m_subsystemTerrain.Terrain.GetCellValueFast(x, y + 1, z);
-                        Block block6 = BlockRegistry.Current.Blocks[Terrain.ExtractContents(cellValueFast7)];
-                        Block block7 = BlockRegistry.Current.Blocks[Terrain.ExtractContents(cellValueFast8)];
-                        Block block8 = BlockRegistry.Current.Blocks[Terrain.ExtractContents(cellValueFast9)];
+                        Block block6 = blocks[Terrain.ExtractContents(cellValueFast7)];
+                        Block block7 = blocks[Terrain.ExtractContents(cellValueFast8)];
+                        Block block8 = blocks[Terrain.ExtractContents(cellValueFast9)];
                         if ((block6.IsCollidable_(cellValueFast7) || block6 is WaterBlock)
                             && !block7.IsCollidable_(cellValueFast8)
                             && !(block7 is WaterBlock)
@@ -357,9 +361,9 @@ namespace Game {
                         int cellValueFast4 = m_subsystemTerrain.Terrain.GetCellValueFast(x, y - 1, z);
                         int cellValueFast5 = m_subsystemTerrain.Terrain.GetCellValueFast(x, y, z);
                         int cellValueFast6 = m_subsystemTerrain.Terrain.GetCellValueFast(x, y + 1, z);
-                        Block block3 = BlockRegistry.Current.Blocks[Terrain.ExtractContents(cellValueFast4)];
-                        Block block4 = BlockRegistry.Current.Blocks[Terrain.ExtractContents(cellValueFast5)];
-                        Block block5 = BlockRegistry.Current.Blocks[Terrain.ExtractContents(cellValueFast6)];
+                        Block block3 = blocks[Terrain.ExtractContents(cellValueFast4)];
+                        Block block4 = blocks[Terrain.ExtractContents(cellValueFast5)];
+                        Block block5 = blocks[Terrain.ExtractContents(cellValueFast6)];
                         if ((block3.IsCollidable_(cellValueFast4) || block3 is WaterBlock)
                             && !block4.IsCollidable_(cellValueFast5)
                             && !(block4 is WaterBlock)
@@ -372,9 +376,9 @@ namespace Game {
                         int cellContentsFast = m_subsystemTerrain.Terrain.GetCellContentsFast(x, y, z);
                         int cellValueFast2 = m_subsystemTerrain.Terrain.GetCellValueFast(x, y + 1, z);
                         int cellValueFast3 = m_subsystemTerrain.Terrain.GetCellValueFast(x, y + 2, z);
-                        Block obj = BlockRegistry.Current.Blocks[Terrain.ExtractContents(cellContentsFast)];
-                        Block block = BlockRegistry.Current.Blocks[Terrain.ExtractContents(cellValueFast2)];
-                        Block block2 = BlockRegistry.Current.Blocks[Terrain.ExtractContents(cellValueFast3)];
+                        Block obj = blocks[cellContentsFast];
+                        Block block = blocks[Terrain.ExtractContents(cellValueFast2)];
+                        Block block2 = blocks[Terrain.ExtractContents(cellValueFast3)];
                         if (obj is WaterBlock
                             && !block.IsCollidable_(cellValueFast2)) {
                             return !block2.IsCollidable_(cellValueFast3);

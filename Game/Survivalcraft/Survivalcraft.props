@@ -22,6 +22,9 @@
     </ItemGroup>
     <ItemGroup>
         <Compile Include="$(MSBuildThisFileDirectory)**\*.cs" Exclude="$(MSBuildThisFileDirectory)obj\**\*.cs"/>
+        <ProjectReference Include="$(MSBuildThisFileDirectory)..\..\build\ResourceBindingGenerator\ResourceBindingGenerator.csproj"
+                          OutputItemType="Analyzer" ReferenceOutputAssembly="false"
+                          GlobalPropertiesToRemove="TargetFramework;RuntimeIdentifier;SelfContained;PublishTrimmed;RunAOTCompilation;IsAotCompatible" />
     </ItemGroup>
     <ItemGroup>
         <PackageReference Include="LiteNetLib" Version="2.0.1" />

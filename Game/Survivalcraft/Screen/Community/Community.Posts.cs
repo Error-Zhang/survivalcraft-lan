@@ -1,3 +1,4 @@
+using Game.Community.Application;
 using System.Globalization;
 using System.Text.Json;
 using Engine;
@@ -33,8 +34,7 @@ namespace Game {
             );
             string currentApiVersion = VersionCatalogCache.CurrentApiVersion;
             m_postsLoadSlot.Start(async (requestId, _) => {
-                    CommunityPostsLoad load = await CommunityManager.LoadPostsPageAsync(
-                        CommunityManager.ApiClient,
+                    CommunityPostsLoad load = await CommunityContentQueries.Default.LoadPostsPageAsync(
                         new CommunityPostsLoadRequest {
                             ApiBaseUrl = apiBaseUrl,
                             Token = token,
@@ -158,8 +158,7 @@ namespace Game {
             m_postDialogSlot.TryStart(
                 async (requestId, _) => {
                     string token = AuthSessionManager.Instance.CurrentToken;
-                    CommunityPostDetailLoad load = await CommunityManager.LoadPostDetailAsync(
-                        CommunityManager.ApiClient,
+                    CommunityPostDetailLoad load = await CommunityContentQueries.Default.LoadPostDetailAsync(
                         apiBaseUrl,
                         token,
                         version.PostId
@@ -182,8 +181,7 @@ namespace Game {
             m_postDialogSlot.TryStart(
                 async (requestId, _) => {
                     string token = AuthSessionManager.Instance.CurrentToken;
-                    CommunityPostDetailLoad load = await CommunityManager.LoadPostDetailAsync(
-                        CommunityManager.ApiClient,
+                    CommunityPostDetailLoad load = await CommunityContentQueries.Default.LoadPostDetailAsync(
                         apiBaseUrl,
                         token,
                         post.Id,

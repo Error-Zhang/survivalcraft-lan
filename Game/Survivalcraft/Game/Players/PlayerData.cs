@@ -247,7 +247,7 @@ namespace Game {
                 if (NetworkManager.IsClientRunning) {
                     ModsManager.HookAction("OnNetworkPlayerPlaying", loader => loader.OnNetworkPlayerPlaying(this));
                 }
-                Log.Verbose($"Player into playing. Index: {0}", PlayerIndex);
+                Log.Verbose($"Player into playing. Index: {PlayerIndex}");
             }, delegate {
                 if (ComponentPlayer == null) {
                     if (NetworkManager.IsClientRunning && !IsMainPlayer) {
@@ -488,7 +488,7 @@ namespace Game {
                 num -= 5f;
             }
             int cellValue = m_subsystemTerrain.Terrain.GetCellValue(x, num2, z);
-            if (BlockRegistry.Current.Blocks[Terrain.ExtractContents(cellValue)].IsTransparent_(cellValue)) {
+            if (m_subsystemTerrain.RuntimeServices.BlockRegistry.Blocks[Terrain.ExtractContents(cellValue)].IsTransparent_(cellValue)) {
                 num -= 5f;
             }
             for (int i = x - 1; i <= x + 1; i++) {
@@ -512,7 +512,7 @@ namespace Game {
                 if (terrainRaycastResult.HasValue) {
                     CellFace cellFace = terrainRaycastResult.Value.CellFace;
                     int cellContents2 = m_subsystemTerrain.Terrain.GetCellContents(cellFace.X, cellFace.Y, cellFace.Z);
-                    if (cellContents2 != BuiltInBlocks.Water
+                    if (cellContents2 != m_subsystemTerrain.RuntimeServices.BlockRegistry.BuiltIn.Water
                         && cellContents2 != BuiltInBlocks.Air) {
                         num -= 2f;
                     }
@@ -530,9 +530,9 @@ namespace Game {
             int objvalue = m_subsystemTerrain.Terrain.GetCellValue(x, y - 1, z);
             int blockvalue = m_subsystemTerrain.Terrain.GetCellValue(x, y, z);
             int block2value = m_subsystemTerrain.Terrain.GetCellValue(x, y + 1, z);
-            Block obj = BlockRegistry.Current.Blocks[Terrain.ExtractContents(objvalue)];
-            Block block = BlockRegistry.Current.Blocks[Terrain.ExtractContents(blockvalue)];
-            Block block2 = BlockRegistry.Current.Blocks[Terrain.ExtractContents(block2value)];
+            Block obj = m_subsystemTerrain.RuntimeServices.BlockRegistry.Blocks[Terrain.ExtractContents(objvalue)];
+            Block block = m_subsystemTerrain.RuntimeServices.BlockRegistry.Blocks[Terrain.ExtractContents(blockvalue)];
+            Block block2 = m_subsystemTerrain.RuntimeServices.BlockRegistry.Blocks[Terrain.ExtractContents(block2value)];
             if (obj.IsTransparent_(objvalue)) {
                 num -= 10f;
             }
@@ -559,7 +559,7 @@ namespace Game {
                 for (int j = p.Z - 1; j < p.Z + 1; j++) {
                     for (int num = p.Y; num > 0; num--) {
                         int cellValue = m_subsystemTerrain.Terrain.GetCellValue(p.X, num, p.Z);
-                        Block block = BlockRegistry.Current.Blocks[Terrain.ExtractContents(cellValue)];
+                        Block block = m_subsystemTerrain.RuntimeServices.BlockRegistry.Blocks[Terrain.ExtractContents(cellValue)];
                         if (block.IsCollidable_(cellValue)) {
                             return false;
                         }
@@ -651,8 +651,8 @@ namespace Game {
             }
         }
 
-        public static string MakeClothingValue(int index, int color) => Terrain
-            .MakeBlockValue(BuiltInBlocks.Clothing, 0, ClothingBlock.SetClothingIndex(ClothingBlock.SetClothingColor(0, color), index))
+        internal static string MakeClothingValue(int clothingBlockId, int index, int color) => Terrain
+            .MakeBlockValue(clothingBlockId, 0, ClothingBlock.SetClothingIndex(ClothingBlock.SetClothingColor(0, color), index))
             .ToString(CultureInfo.InvariantCulture);
     }
 }

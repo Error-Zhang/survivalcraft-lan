@@ -1,6 +1,7 @@
 using Engine;
 
 using GameEntitySystem;
+using Game.Gameplay;
 using System;
 using TemplatesDatabase;
 
@@ -107,7 +108,9 @@ namespace Game {
             End
         }
 
-        public struct DigEventItem {
+        public interface INetworkAction { }
+
+        public struct DigEventItem : INetworkAction {
             public DigEvent digEvent;
             public Ray3? NetDigRay;
             public TerrainRaycastResult? NetDigRaycast;
@@ -117,18 +120,29 @@ namespace Game {
             public int DigExpectedValue;
         }
 
-        public struct AimEventItem {
+        public struct AimEventItem : INetworkAction {
             public AimEvent aimEvent;
             public Ray3? NetAim;
         }
 
-        public struct HitEventItem {
-            public int BodyId;
-            public Vector3 HitPosition;
-            public Vector3 HitDirection;
-        }
+        public readonly record struct HitEventItem(int BodyId, Vector3 HitPosition, Vector3 HitDirection) : INetworkAction;
 
-        public struct InteractEventItem {
+        public readonly record struct EatRequest(int Slot, int Food, Vector3 Direction, Action<IInventory> OnAccepted) : INetworkAction;
+
+        public readonly record struct HammerRequest(
+            HammerChargeAction Action,
+            Vector3 Direction,
+            float Charge,
+            Action<float> OnAccepted
+        ) : INetworkAction;
+
+        public readonly record struct SelectSlotRequest(IInventory Inventory, int Slot) : INetworkAction;
+
+        public readonly record struct PickBlockRequest(Vector3 Direction, int Slot, Action<IInventory> OnAccepted) : INetworkAction;
+
+        public readonly record struct DropRequest : INetworkAction;
+
+        public struct InteractEventItem : INetworkAction {
             public InteractEvent interactEvent;
             public InteractAction action;
             public Ray3 NetInteractRay;
@@ -148,84 +162,11 @@ namespace Game {
         public AimEventItem last_aimEvent;
         public DigEventItem last_digEvent;
 
-        public List<AimEventItem> aimEvents = new List<AimEventItem>();
-        public List<DigEventItem> digEvents = new List<DigEventItem>();
-        public List<HitEventItem> hitEvents = new List<HitEventItem>();
-        public List<InteractEventItem> interactEvents = new List<InteractEventItem>();
+        ReplicatedPlayerActions m_replicatedActions;
         public byte LastActiveSlot;
 
-        public void AddDigEvent(
-            DigEvent digEvent,
-            Ray3? digRay,
-            TerrainRaycastResult? raycastResult,
-            bool hasDigTarget,
-            CellFace digTarget,
-            int digOldValue,
-            int digExpectedValue
-        ) {
-            digEvents.Add(new DigEventItem {
-                digEvent = digEvent,
-                NetDigRay = digRay,
-                NetDigRaycast = raycastResult,
-                HasDigTarget = hasDigTarget,
-                DigTarget = digTarget,
-                DigOldValue = digOldValue,
-                DigExpectedValue = digExpectedValue
-            });
-        }
-
-        public void AddDigEvent(DigEvent digEvent, Ray3? digRay, TerrainRaycastResult? raycastResult) {
-            AddDigEvent(digEvent, digRay, raycastResult, false, default, 0, 0);
-        }
-
-        public void AddAimEvent(AimEvent aimEvent, Ray3? aimRay) {
-            aimEvents.Add(new AimEventItem { aimEvent = aimEvent, NetAim = aimRay });
-        }
-
-        public void AddHitEvent(int bodyId, Vector3 hitPosition, Vector3 hitDirection) {
-            hitEvents.Add(new HitEventItem {
-                BodyId = bodyId,
-                HitPosition = hitPosition,
-                HitDirection = hitDirection
-            });
-        }
-
-        public void AddInteractEvent(
-            InteractEvent interactEvent,
-            InteractAction action,
-            Ray3 digRay,
-            TerrainRaycastResult? raycastResult,
-            bool hasPlacePrediction,
-            int placeActionId,
-            CellFace placeCellFace,
-            int placeOldValue,
-            int placeExpectedValue
-        ) {
-            interactEvents.Add(new InteractEventItem {
-                interactEvent = interactEvent,
-                action = action,
-                NetInteractRay = digRay,
-                NetPlaceRaycast = raycastResult,
-                HasPlacePrediction = hasPlacePrediction,
-                PlaceActionId = placeActionId,
-                PlaceCellFace = placeCellFace,
-                PlaceOldValue = placeOldValue,
-                PlaceExpectedValue = placeExpectedValue
-            });
-        }
-
-        public void AddInteractEvent(
-            InteractEvent interactEvent,
-            InteractAction action,
-            Ray3 digRay,
-            TerrainRaycastResult? raycastResult
-        ) {
-            AddInteractEvent(interactEvent, action, digRay, raycastResult, false, 0, default, 0, 0);
-        }
-
-        public void AddInteractEvent(InteractEvent interactEvent, Ray3 digRay, TerrainRaycastResult? raycastResult) {
-            AddInteractEvent(interactEvent, InteractAction.None, digRay, raycastResult);
-        }
+        public void EnqueueNetworkAction(INetworkAction request) =>
+            (m_replicatedActions ??= new ReplicatedPlayerActions(this)).Enqueue(request);
 
         public GameWidget GameWidget => PlayerData.GameWidget;
 
@@ -254,12 +195,12 @@ namespace Game {
 
         internal void InterruptHammerChargeOnDamage(float damage) => m_hammerAttack?.InterruptOnDamage(damage);
 
-        public bool ApplyNetworkHammerCharge(HammerChargeAction action, Vector3 direction, ref float charge, bool authoritative) =>
+        internal bool ApplyNetworkHammerCharge(HammerChargeAction action, Vector3 direction, ref float charge, bool authoritative) =>
             m_hammerAttack != null && m_hammerAttack.ApplyNetworkCharge(action, direction, ref charge, authoritative);
 
-        public bool TryEatNetworkFood(int slot, int value, Vector3 direction) => m_eating?.TryEatNetworkFood(slot, value, direction) == true;
+        internal bool TryEatNetworkFood(int slot, int value, Vector3 direction) => m_eating?.TryEatNetworkFood(slot, value, direction) == true;
 
-        public void ShowNetworkEating(int value) => m_eating?.ShowNetworkEating(value);
+        internal void ShowNetworkEating(int value) => m_eating?.ShowNetworkEating(value);
 
         public ComponentRider ComponentRider { get; set; }
 
@@ -351,11 +292,6 @@ namespace Game {
             }
         }
 
-        TerrainRaycastResult? RaycastAuthoritativeTerrain(Ray3 requestedRay, RaycastMode mode) {
-            Vector3 direction = requestedRay.Direction == Vector3.Zero ? ComponentBody.Matrix.Forward : requestedRay.Direction;
-            return ComponentMiner.Raycast<TerrainRaycastResult>(new Ray3(ComponentCreatureModel.EyePosition, direction), mode);
-        }
-
         static bool IsAimRayChanged(Ray3? previous, Ray3? current) {
             if (!previous.HasValue || !current.HasValue) {
                 return previous.HasValue != current.HasValue;
@@ -374,62 +310,6 @@ namespace Game {
             // mouse/touch ray, while still keeping continuous aiming responsive.
             return Vector3.DistanceSquared(previous.Value.Position, current.Value.Position) > 0.0025f
                 || Vector3.Dot(previousDirection, currentDirection) < 0.9995f;
-        }
-
-        TerrainRaycastResult? BuildNetworkTargetRaycast(
-            Ray3? requestedRay,
-            TerrainRaycastResult? requestedRaycast,
-            bool hasTarget,
-            CellFace target,
-            int expectedOldValue,
-            int expectedNewValue = -1
-        ) {
-            if (!hasTarget) {
-                return null;
-            }
-
-            Vector3 eyePosition = ComponentCreatureModel.EyePosition;
-            float reach = m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Creative
-                ? SettingsManager.CreativeReach
-                : 5f;
-            reach = Math.Min(reach, SettingsManager.VisibilityRange);
-            Vector3 targetCenter = target.GetFaceCenter();
-            float reportedDistance = requestedRaycast.HasValue
-                ? requestedRaycast.Value.Distance
-                : Vector3.Distance(eyePosition, targetCenter);
-            if (reportedDistance > reach + 1f
-                || Vector3.DistanceSquared(eyePosition, targetCenter) > (reach + 2f) * (reach + 2f)) {
-                return null;
-            }
-
-            int value = m_subsystemTerrain.Terrain.GetCellValue(target.X, target.Y, target.Z);
-            if (Terrain.ExtractContents(value) == BuiltInBlocks.Air
-                || expectedOldValue != 0
-                && Terrain.ExtractContents(value) != Terrain.ExtractContents(expectedOldValue)) {
-                return null;
-            }
-
-            Vector3 direction = requestedRay?.Direction ?? ComponentBody.Matrix.Forward;
-            if (direction == Vector3.Zero) {
-                direction = ComponentBody.Matrix.Forward;
-            }
-
-            TerrainRaycastResult result = requestedRaycast ?? default;
-            result.Ray = new Ray3(eyePosition, Vector3.Normalize(direction));
-            result.Value = value;
-            result.CellFace = target;
-            result.Distance = Vector3.Distance(eyePosition, targetCenter);
-
-            if (expectedNewValue >= 0
-                && (!ComponentMiner.TryGetDigOperation(
-                    result,
-                    out BlockPlacementData authoritativeDigValue,
-                    out _
-                )
-                || Terrain.ExtractContents(authoritativeDigValue.Value) != Terrain.ExtractContents(expectedNewValue))) {
-                return null;
-            }
-            return result;
         }
 
         public virtual void Update(float dt) {
@@ -572,191 +452,12 @@ namespace Game {
                 ComponentLocomotion.VrLookOrder = playerInput.VrLook;
                 ComponentLocomotion.VrMoveOrder = playerInput.VrMove;
             }
-            int num = Terrain.ExtractContents(ComponentMiner.ActiveBlockValue);
-            Block block = BlockRegistry.Current.Blocks[num];
             ModsManager.HookAction("OnNetworkPlayerBodyUpdate", loader => loader.OnNetworkPlayerBodyUpdate(this, PlayerData.IsMainPlayer));
 
-            if (hammerStunned) {
-                hitEvents.Clear();
-            }
-            if (hitEvents.Count > 0) {
-                HitEventItem hitEvent = hitEvents[0];
-                hitEvents.RemoveAt(0);
-                ComponentCreatureModel.Update(0f);
-                Vector3 direction = hitEvent.HitDirection;
-                if (direction.LengthSquared() < 1E-06f) {
-                    direction = ComponentMiner.ComponentCreature.ComponentBody.Matrix.Forward;
-                }
-                direction = Vector3.Normalize(direction);
-                if (NetworkManager.IsServerRunning) {
-                    GameManager.Project.FindEntity(hitEvent.BodyId, entity => {
-                        ComponentBody body = entity.FindComponent<ComponentBody>();
-                        if (body != null) {
-                            ComponentMiner.Hit(body, hitEvent.HitPosition, direction);
-                        }
-                    });
-                }
-                else {
-                    ComponentMiner.Poke(false);
-                }
-            }
+            m_replicatedActions?.Update(hammerStunned);
 
-            // Discard actions received during the stun instead of executing them after it ends.
-            if (hammerStunned && !PlayerData.IsMainPlayer) {
-                if (aimEvent.NetAim.HasValue) {
-                    ComponentMiner.Aim(aimEvent.NetAim.Value, AimState.Cancelled);
-                }
-                digEvents.Clear();
-                aimEvents.Clear();
-                interactEvents.Clear();
-                digEvent = default;
-                aimEvent = default;
-                interactEvent = default;
-                ComponentMiner.DigCellFace = null;
-                ComponentMiner.EndNetworkDigVisual();
-            }
-            // Handle replicated Interact/Aim/Dig events on server and remote clients.
-            else if (!PlayerData.IsMainPlayer) {
-                if (digEvents.Count > 0) {
-                    digEvent = digEvents[0];
-                    digEvents.RemoveAt(0);
-                }
-                if (digEvent.digEvent == DigEvent.Start) {
-                    if (NetworkManager.IsServerRunning && digEvent.NetDigRay.HasValue) {
-                        TerrainRaycastResult? raycast = digEvent.HasDigTarget
-                            ? BuildNetworkTargetRaycast(
-                                digEvent.NetDigRay,
-                                digEvent.NetDigRaycast,
-                                true,
-                                digEvent.DigTarget,
-                                digEvent.DigOldValue,
-                                digEvent.DigExpectedValue
-                            )
-                            : RaycastAuthoritativeTerrain(digEvent.NetDigRay.Value, RaycastMode.Digging);
-                        if (raycast.HasValue) ComponentMiner.Dig(raycast.Value);
-                    }
-                    else if (!NetworkManager.IsServerRunning && digEvent.HasDigTarget) {
-                        int cellValue = m_subsystemTerrain.Terrain.GetCellValue(
-                            digEvent.DigTarget.X,
-                            digEvent.DigTarget.Y,
-                            digEvent.DigTarget.Z
-                        );
-                        if (Terrain.ExtractContents(cellValue) == BuiltInBlocks.Air) cellValue = digEvent.DigOldValue;
-                        ComponentMiner.BeginNetworkDigVisual(digEvent.DigTarget, cellValue);
-                    }
-                }
-                else if (digEvent.digEvent == DigEvent.Cancel) {
-                    digEvent = default;
-                    digEvent.NetDigRaycast = null;
-                    digEvent.NetDigRay = null;
-                    ComponentMiner.DigCellFace = null;
-                    ComponentMiner.m_digProgress = 0f;
-                    ComponentMiner.EndNetworkDigVisual();
-                }
-                else if (digEvent.digEvent == DigEvent.End) {
-                    if (NetworkManager.IsServerRunning && digEvent.NetDigRay.HasValue) {
-                        TerrainRaycastResult? raycast = digEvent.HasDigTarget
-                            ? BuildNetworkTargetRaycast(
-                                digEvent.NetDigRay,
-                                digEvent.NetDigRaycast,
-                                true,
-                                digEvent.DigTarget,
-                                digEvent.DigOldValue,
-                                digEvent.DigExpectedValue
-                            )
-                            : RaycastAuthoritativeTerrain(digEvent.NetDigRay.Value, RaycastMode.Digging);
-                        if (raycast.HasValue) ComponentMiner.Dig(raycast.Value, forceComplete: true);
-                    }
-                    digEvent = default;
-                    digEvent.NetDigRaycast = null;
-                    digEvent.NetDigRay = null;
-                    ComponentMiner.DigCellFace = null;
-                    ComponentMiner.EndNetworkDigVisual();
-                }
-                else if (digEvent.digEvent == DigEvent.None) {
-                    ComponentMiner.EndNetworkDigVisual();
-                }
-
-                if (aimEvents.Count > 0) {
-                    aimEvent = aimEvents[0];
-                    aimEvents.RemoveAt(0);
-                }
-                if (aimEvent.aimEvent == AimEvent.InProgress) {
-                    if (aimEvent.NetAim.HasValue) {
-                        ComponentMiner.Aim(aimEvent.NetAim.Value, AimState.InProgress);
-                    }
-                }
-                else if (aimEvent.aimEvent == AimEvent.Cancel) {
-                    if (aimEvent.NetAim.HasValue) {
-                        ComponentMiner.Aim(aimEvent.NetAim.Value, AimState.Cancelled);
-                    }
-                    aimEvent.NetAim = null;
-                    aimEvent = default;
-                }
-                else if (aimEvent.aimEvent == AimEvent.Complete) {
-                    if (aimEvent.NetAim.HasValue) {
-                        ComponentMiner.Aim(aimEvent.NetAim.Value, AimState.Completed);
-                    }
-                    m_isAimBlocked = false;
-                    aimEvent.NetAim = null;
-                    aimEvent = default;
-                }
-
-                if (interactEvents.Count > 0) {
-                    interactEvent = interactEvents[0];
-                    interactEvents.RemoveAt(0);
-                }
-                if (interactEvent.interactEvent == InteractEvent.Start) {
-                    Vector3 direction = interactEvent.NetInteractRay.Direction == Vector3.Zero ? ComponentBody.Matrix.Forward : interactEvent.NetInteractRay.Direction;
-                    if (NetworkManager.IsServerRunning) {
-                        switch (interactEvent.action) {
-                            case InteractAction.Use:
-                                ComponentMiner.Use(new Ray3(ComponentCreatureModel.EyePosition, direction));
-                                break;
-                            case InteractAction.Interact:
-                                if (interactEvent.NetPlaceRaycast.HasValue) {
-                                    TerrainRaycastResult? raycast = BuildNetworkTargetRaycast(
-                                        interactEvent.NetInteractRay,
-                                        interactEvent.NetPlaceRaycast,
-                                        true,
-                                        interactEvent.NetPlaceRaycast.Value.CellFace,
-                                        0
-                                    );
-                                    if (raycast.HasValue) ComponentMiner.Interact(raycast.Value);
-                                }
-                                break;
-                            case InteractAction.Place:
-                                bool placed = false;
-                                if (interactEvent.NetPlaceRaycast.HasValue) {
-                                    TerrainRaycastResult? raycast = BuildNetworkTargetRaycast(
-                                        interactEvent.NetInteractRay,
-                                        interactEvent.NetPlaceRaycast,
-                                        true,
-                                        interactEvent.NetPlaceRaycast.Value.CellFace,
-                                        0
-                                    );
-                                    if (raycast.HasValue) {
-                                        placed = ComponentMiner.Place(raycast.Value);
-                                    }
-                                }
-                                ModsManager.HookAction(
-                                    "OnNetworkPlayerPlace",
-                                    loader => loader.OnNetworkPlayerPlace(this, interactEvent, placed)
-                                );
-                                break;
-                            default:
-                                break;
-                        }
-                    }
-                    else if (interactEvent.action != InteractAction.None) {
-                        // Remote clients only need the immediate visual feedback;
-                        // gameplay side effects remain server-authoritative.
-                        ComponentMiner.Poke(false);
-                    }
-                    interactEvent = default;
-                }
-            }
-
+            int contents = Terrain.ExtractContents(ComponentMiner.ActiveBlockValue);
+            Block block = ComponentMiner.RuntimeServices.BlockRegistry.Blocks[contents];
             bool shouldSyncPlayerEvents = PlayerData.IsMainPlayer;
             if (shouldSyncPlayerEvents) {
                 digEvent = default;
@@ -1082,7 +783,7 @@ namespace Game {
             }
             int value = Terrain.ReplaceLight(terrainRaycastResult.Value.Value, 0);
             int contents = Terrain.ExtractContents(value);
-            Block block = BlockRegistry.Current.Blocks[contents];
+            Block block = ComponentMiner.RuntimeServices.BlockRegistry.Blocks[contents];
             int pickedValue = 0;
             IEnumerable<int> creativeValues = block.GetCreativeValues();
             if (creativeValues.Contains(value)) {

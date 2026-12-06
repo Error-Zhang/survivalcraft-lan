@@ -121,29 +121,21 @@ namespace Game {
         public override Assembly[] GetAssemblies() => [typeof(BlockRegistry).Assembly];
 
         public override void HandleAssembly(Assembly assembly) {
-#pragma warning disable IL2026
-            Type[] types = assembly.GetTypes();
-#pragma warning restore IL2026
-            foreach (Type type in types) {
-                if (type.IsSubclassOf(typeof(ModLoader))
-                    && !type.IsAbstract) {
-#pragma warning disable IL2072
-                    if (Activator.CreateInstance(type) is not ModLoader modLoader) {
-#pragma warning restore IL2072
-                        continue;
-                    }
-                    modLoader.Entity = this;
-                    modLoader.__ModInitialize();
-                    Loaders.Add(modLoader);
-                    if (modLoader is SurvivalCraftModLoader) {
-                        Loader = modLoader;
-                    }
-                    ModsManager.ModLoaders.Add(modLoader);
+            if (assembly != typeof(SurvivalCraftModEntity).Assembly) {
+                base.HandleAssembly(assembly);
+                return;
+            }
+            foreach (ModLoader modLoader in ResourceBindings.CreateModLoaders()) {
+                modLoader.Entity = this;
+                modLoader.__ModInitialize();
+                Loaders.Add(modLoader);
+                if (modLoader is SurvivalCraftModLoader) {
+                    Loader = modLoader;
                 }
-                else if (type.IsSubclassOf(typeof(SubsystemCreatureSpawn.CreatureType))
-                    && !type.IsAbstract) {
-                    SubsystemCreatureSpawn.m_creatureSpawnRules.TryAdd(type.FullName, type);
-                }
+                ModsManager.ModLoaders.Add(modLoader);
+            }
+            foreach (Type type in ResourceBindings.CreatureRuleFactories.Keys) {
+                SubsystemCreatureSpawn.m_creatureSpawnRules.TryAdd(type.FullName, type);
             }
         }
 

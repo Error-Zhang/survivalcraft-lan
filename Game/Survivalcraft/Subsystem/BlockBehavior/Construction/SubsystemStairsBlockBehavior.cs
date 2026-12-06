@@ -7,10 +7,8 @@ namespace Game {
 
         public override int[] HandledBlocks => m_handledBlocks;
 
-        public SubsystemStairsBlockBehavior() {
-            List<int> list = new();
-            list.AddRange(from b in BlockRegistry.Current.Blocks where b is StairsBlock select b.BlockIndex);
-            m_handledBlocks = list.ToArray();
+        public override void BindDependencies() {
+            m_handledBlocks = Registry.Blocks.OfType<StairsBlock>().Select(block => block.BlockIndex).ToArray();
         }
 
         public override void OnNeighborBlockChanged(int x, int y, int z, int neighborX, int neighborY, int neighborZ) {
@@ -40,7 +38,7 @@ namespace Game {
             Point3 point = StairsBlock.RotationToDirection(rotation);
             int cellValue = SubsystemTerrain.Terrain.GetCellValue(x + point.X, y + point.Y, z + point.Z);
             int num = Terrain.ExtractContents(cellValue);
-            if (BlockRegistry.Current.Blocks[num] is StairsBlock) {
+            if (Registry.Blocks[num] is StairsBlock) {
                 int data2 = Terrain.ExtractData(cellValue);
                 bool isUpsideDown2 = StairsBlock.GetIsUpsideDown(data2);
                 StairsBlock.CornerType cornerType = StairsBlock.GetCornerType(data2);
@@ -97,7 +95,7 @@ namespace Game {
             }
             cellValue = SubsystemTerrain.Terrain.GetCellValue(x - point.X, y - point.Y, z - point.Z);
             num = Terrain.ExtractContents(cellValue);
-            if (!(BlockRegistry.Current.Blocks[num] is StairsBlock)) {
+            if (!(Registry.Blocks[num] is StairsBlock)) {
                 return;
             }
             int data4 = Terrain.ExtractData(cellValue);

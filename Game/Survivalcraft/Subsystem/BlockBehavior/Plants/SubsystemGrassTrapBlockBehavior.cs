@@ -31,7 +31,7 @@ namespace Game {
                     for (int i = -1; i <= 1; i++) {
                         for (int j = -1; j <= 1; j++) {
                             if (MathF.Abs(i) + MathF.Abs(j) <= 1
-                                && SubsystemTerrain.Terrain.GetCellContents(trapValue.Key.X + i, trapValue.Key.Y, trapValue.Key.Z + j) == BuiltInBlocks.GrassTrap) {
+                                && SubsystemTerrain.Terrain.GetCellContents(trapValue.Key.X + i, trapValue.Key.Y, trapValue.Key.Z + j) == Registry.BuiltIn.GrassTrap) {
                                 SubsystemTerrain.DestroyCell(
                                     0,
                                     trapValue.Key.X + i,

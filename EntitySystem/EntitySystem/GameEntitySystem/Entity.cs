@@ -3,7 +3,6 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
-using Engine.Serialization;
 using TemplatesDatabase;
 
 namespace GameEntitySystem {
@@ -99,29 +98,16 @@ namespace GameEntitySystem {
                 bool isOptional = item.GetValue<bool>("IsOptional");
                 string className = item.GetValue<string>("Class");
                 int loadOrder = item.GetValue<int>("LoadOrder");
-                Type type = TypeCache.FindType(className, false, !isOptional);
+                Type type = project.GameDatabase.ResolveTemplateType(className, false, !isOptional);
                 if (type != null) {
-                    object obj;
-                    try {
-#pragma warning disable IL2072
-                        obj = Activator.CreateInstance(type);
-#pragma warning restore IL2072
-                    }
-                    catch (TargetInvocationException ex) {
-                        if (ex.InnerException is not null) {
-                            throw ex.InnerException;
-                        }
-                        throw;
-                    }
+                    object obj = project.GameDatabase.CreateTemplateInstance(className, type);
                     if (obj is not Component component) {
                         throw new InvalidOperationException(
                             $"Type \"{className}\" cannot be used as a component because it does not inherit from Component class."
                         );
                     }
                     component.Initialize(this, item);
-                    bool isModComponent = type.Namespace != "Game";
-                    //如果是原版的组件，则按原来顺序，否则往后
-                    int adjustedLoadOrder = isModComponent ? loadOrder + 10000 : loadOrder;
+                    int adjustedLoadOrder = project.GameDatabase.UsesBuiltInLoadOrder(className, type) ? loadOrder : loadOrder + 10000;
                     list.Add(new KeyValuePair<int, Component>(adjustedLoadOrder, component));
                 }
             }

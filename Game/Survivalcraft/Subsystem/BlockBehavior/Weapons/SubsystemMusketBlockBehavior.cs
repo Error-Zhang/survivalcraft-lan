@@ -231,13 +231,14 @@ namespace Game {
 
         public override int GetProcessInventoryItemCapacity(IInventory inventory, int slotIndex, int value) {
             int num = Terrain.ExtractContents(value);
+            BuiltInBlocks.Indices indices = m_subsystemTerrain.RuntimeServices.BlockRegistry.BuiltIn;
             MusketBlock.LoadState loadState = MusketBlock.GetLoadState(Terrain.ExtractData(inventory.GetSlotValue(slotIndex)));
             if (loadState == MusketBlock.LoadState.Empty
-                && num == BuiltInBlocks.Gunpowder) {
+                && num == indices.Gunpowder) {
                 return 1;
             }
             if (loadState == MusketBlock.LoadState.Gunpowder
-                && num == BuiltInBlocks.CottonWad) {
+                && num == indices.CottonWad) {
                 return 1;
             }
             if (loadState == MusketBlock.LoadState.Wad
@@ -294,8 +295,9 @@ namespace Game {
             m_subsystemParticles = Project.FindSubsystem<SubsystemParticles>(true);
             m_subsystemAudio = Project.FindSubsystem<SubsystemAudio>(true);
             m_subsystemNoise = Project.FindSubsystem<SubsystemNoise>(true);
-            m_BulletBlockIndex = BlockRegistry.Current.GetBlockIndex<BulletBlock>();
-            m_MusketBlockIndex = BlockRegistry.Current.GetBlockIndex<MusketBlock>();
+            BlockRegistrySnapshot blockRegistry = m_subsystemTerrain.RuntimeServices.BlockRegistry;
+            m_BulletBlockIndex = blockRegistry.GetBlockIndex<BulletBlock>();
+            m_MusketBlockIndex = blockRegistry.GetBlockIndex<MusketBlock>();
             base.Load(valuesDictionary);
         }
     }

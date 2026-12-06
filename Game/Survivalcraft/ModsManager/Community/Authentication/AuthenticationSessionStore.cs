@@ -1,8 +1,10 @@
+using Game.Community.Application;
+
 namespace Game {
     /// <summary>
     /// 按归一化服务器地址读写各服凭据文件（CommunityStoragePaths.AuthDirectory/&lt;sha256&gt;.bin，v4）。
     /// </summary>
-    sealed class AuthenticationSessionStore {
+    sealed class AuthenticationSessionStore : ICommunitySessionStore {
         public Exception TrySave(string apiBaseUrl, string token, UserData user) {
             try {
                 CommunityCredentialStore.Save(apiBaseUrl, token, user);

@@ -8,6 +8,7 @@
 
 ## 子目录
 
+- [`Application/`](Application/) · 社区浏览、认证会话、下载与导入、上传与登记、评分提交和整合包本地资源查询
 - [`Domain/`](Domain/README.md) · 社区业务规则
 - [`Infrastructure/`](Infrastructure/README.md) · 社区基础设施
 - [`Models/`](Models/README.md) · 社区数据模型

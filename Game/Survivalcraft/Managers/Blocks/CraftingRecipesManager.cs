@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Runtime.CompilerServices;
 using Engine;
 
 namespace Game {
@@ -7,7 +8,14 @@ namespace Game {
         public static List<CraftingRecipe> Recipes => m_recipes;
         public static string fName = "CraftingRecipesManager";
 
-        static IAdHocCraftingRecipeProvider[] s_adHocProviders = [];
+        static readonly ConditionalWeakTable<BlockRegistrySnapshot, RecipeCatalog> s_catalogs = new();
+        static volatile PublishedCatalog s_current = new(BlockRegistrySnapshot.Empty, new RecipeCatalog([], []));
+
+        /// <summary>在游戏线程修改 <see cref="Recipes"/> 后，发布供合成和配方手册读取的新快照。</summary>
+        public static void PublishRecipes() {
+            PublishedCatalog current = s_current;
+            Publish(current.Registry, current.Catalog.WithRecipes(m_recipes));
+        }
 
         /// <summary>
         ///     启用等级限制
@@ -16,12 +24,13 @@ namespace Game {
         public static bool EnableLevelRestrictions = true;
 
         public static void Initialize() {
-            m_recipes.Clear();
-            m_recipes.AddRange(BlockRegistry.Current.Recipes.Select(recipe => recipe.CreateLocalizedRecipe()));
-            s_adHocProviders = BlockRegistry.Current.Blocks.OfType<IAdHocCraftingRecipeProvider>().ToArray();
-            foreach (IProceduralCraftingRecipeProvider provider in BlockRegistry.Current.Blocks.OfType<IProceduralCraftingRecipeProvider>()) {
-                m_recipes.AddRange(provider.GetProceduralCraftingRecipes());
+            BlockRegistrySnapshot registry = BlockRegistry.Current;
+            List<CraftingRecipe> recipes = registry.Recipes.Select(recipe => recipe.CreateLocalizedRecipe()).ToList();
+            IAdHocCraftingRecipeProvider[] adHocProviders = registry.Blocks.OfType<IAdHocCraftingRecipeProvider>().ToArray();
+            foreach (IProceduralCraftingRecipeProvider provider in registry.Blocks.OfType<IProceduralCraftingRecipeProvider>()) {
+                recipes.AddRange(provider.GetProceduralCraftingRecipes());
             }
+            m_recipes = recipes;
             bool sort = true;
             ModsManager.HookAction(
                 "CraftingRecipesManagerInitialize",
@@ -50,14 +59,31 @@ namespace Game {
                     return false;
                 }
             );
+            Publish(registry, new RecipeCatalog(m_recipes, adHocProviders));
         }
 
-        public static CraftingRecipe FindMatchingRecipe(SubsystemTerrain terrain, string[] ingredients, float heatLevel, float playerLevel) {
+        static void Publish(BlockRegistrySnapshot registry, RecipeCatalog catalog) {
+            s_catalogs.AddOrUpdate(registry, catalog);
+            s_current = new PublishedCatalog(registry, catalog);
+        }
+
+        internal static int CountRecipesFor(int resultValue) => s_current.Catalog.CountFor(resultValue);
+
+        internal static IEnumerable<CraftingRecipe> GetRecipesFor(int resultValue) => s_current.Catalog.GetFor(resultValue);
+
+        public static CraftingRecipe FindMatchingRecipe(SubsystemTerrain terrain, string[] ingredients, float heatLevel, float playerLevel) =>
+            FindMatchingRecipe(terrain.RuntimeServices.BlockRegistry, terrain, ingredients, heatLevel, playerLevel);
+
+        internal static CraftingRecipe FindMatchingRecipe(BlockRegistrySnapshot registry, SubsystemTerrain terrain, string[] ingredients,
+            float heatLevel, float playerLevel) {
             if (ingredients.All(string.IsNullOrEmpty)) {
                 return null;
             }
+            if (!s_catalogs.TryGetValue(registry, out RecipeCatalog catalog)) {
+                throw new InvalidOperationException("Recipes have not been published for this block registry.");
+            }
             CraftingRecipe craftingRecipe = null;
-            foreach (IAdHocCraftingRecipeProvider provider in s_adHocProviders) {
+            foreach (IAdHocCraftingRecipeProvider provider in catalog.AdHocProviders) {
                 CraftingRecipe adHocCraftingRecipe = provider.GetAdHocCraftingRecipe(terrain, ingredients, heatLevel, playerLevel);
                 if (adHocCraftingRecipe != null
                     && MatchRecipe(adHocCraftingRecipe.Ingredients, ingredients)) {
@@ -65,14 +91,7 @@ namespace Game {
                     break;
                 }
             }
-            if (craftingRecipe == null) {
-                foreach (CraftingRecipe recipe in Recipes) {
-                    if (MatchRecipe(recipe.Ingredients, ingredients)) {
-                        craftingRecipe = recipe;
-                        break;
-                    }
-                }
-            }
+            craftingRecipe ??= catalog.FindMatch(ingredients);
             if (craftingRecipe != null) {
                 if (heatLevel < craftingRecipe.RequiredHeatLevel) {
                     craftingRecipe = !(heatLevel > 0f)
@@ -86,6 +105,33 @@ namespace Game {
                 }
             }
             return craftingRecipe;
+        }
+
+        sealed record PublishedCatalog(BlockRegistrySnapshot Registry, RecipeCatalog Catalog);
+
+        sealed class RecipeCatalog(IEnumerable<CraftingRecipe> recipes, IAdHocCraftingRecipeProvider[] adHocProviders) {
+            readonly CraftingRecipe[] m_recipes = recipes.Select(recipe => recipe.Copy()).ToArray();
+
+            public ReadOnlySpan<IAdHocCraftingRecipeProvider> AdHocProviders => adHocProviders;
+
+            public RecipeCatalog WithRecipes(IEnumerable<CraftingRecipe> recipes) => new(recipes, adHocProviders);
+
+            public int CountFor(int value) => m_recipes.Count(recipe => recipe.ResultValue == value);
+
+            public IEnumerable<CraftingRecipe> GetFor(int value) =>
+                m_recipes.Where(recipe => recipe.ResultValue == value).Select(recipe => recipe.Copy());
+
+            public CraftingRecipe FindMatch(string[] ingredients) {
+                foreach (CraftingRecipe recipe in m_recipes) {
+                    string[] required = ModsManager.ModHooks.ContainsKey("MatchRecipe")
+                        ? (string[])recipe.Ingredients.Clone()
+                        : recipe.Ingredients;
+                    if (MatchRecipe(required, ingredients)) {
+                        return recipe.Copy();
+                    }
+                }
+                return null;
+            }
         }
 
         public static int DecodeResult(string result) {

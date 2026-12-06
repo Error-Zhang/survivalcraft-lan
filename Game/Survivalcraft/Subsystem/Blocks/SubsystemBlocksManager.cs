@@ -11,14 +11,14 @@ namespace Game {
         public ValuesDictionary m_savedValuesDictionary;
 
         internal Dictionary<int, string> SavedBlockIds { get; private set; }
-        private IReadOnlyList<string> m_blockIds = [];
+        GameRuntimeServices RuntimeServices => GameRuntimeServices.ForProject(Project);
 
         public override void Initialize(Project project, ValuesDictionary valuesDictionary) {
             base.Initialize(project, valuesDictionary);
             SavedBlockIds = null;
             m_savedValuesDictionary = valuesDictionary;
             InitializeBlocks(this);
-            PostProcessBlocksLoad();
+            PostProcessBlocksLoad(this);
             CraftingRecipesManager.Initialize();
         }
 
@@ -45,7 +45,7 @@ namespace Game {
             return ids;
         }
 
-        internal void CaptureBlockIds(IReadOnlyList<string> resourceIds) => m_blockIds = resourceIds;
+        internal void CaptureBlockRegistry(BlockRegistrySnapshot snapshot) => RuntimeServices.CaptureBlockRegistry(snapshot);
 
         internal static ValuesDictionary WriteBlockIds(IReadOnlyList<string> resourceIds) {
             ValuesDictionary ids = new();
@@ -58,10 +58,7 @@ namespace Game {
         }
 
         public override void Save(ValuesDictionary valuesDictionary) {
-            ValuesDictionary ids = WriteBlockIds(m_blockIds);
-            if (ids.Count > 0) {
-                valuesDictionary.SetValue(BlockIdsKey, ids);
-            }
+            valuesDictionary.SetValue(BlockIdsKey, RuntimeServices.BlockRegistry.SaveBlockIds());
         }
     }
 }

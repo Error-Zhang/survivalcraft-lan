@@ -11,6 +11,8 @@ namespace Game {
 
         public SubsystemTerrain m_subsystemTerrain;
 
+        BlockRegistrySnapshot Registry => m_subsystemTerrain.RuntimeServices.BlockRegistry;
+
         public ComponentCreature m_componentCreature;
 
         public Random m_random = new();
@@ -214,7 +216,7 @@ namespace Game {
                                     v + new Vector3(0f, 0.5f, 0f),
                                     false,
                                     true,
-                                    (value, _) => BlockRegistry.Current.Blocks[Terrain.ExtractContents(value)].GetIsCollidable(m_componentCreature.ComponentBody, value)
+                                    (value, _) => Registry.Blocks[Terrain.ExtractContents(value)].GetIsCollidable(m_componentCreature.ComponentBody, value)
                                 )
                                 .HasValue) {
                                 Destination = null;
@@ -293,7 +295,7 @@ namespace Game {
                             Terrain.ToCell(vector.Y) + num,
                             Terrain.ToCell(vector.Z) + j
                         );
-                        Block block = BlockRegistry.Current.Blocks[Terrain.ExtractContents(cellValue)];
+                        Block block = Registry.Blocks[Terrain.ExtractContents(cellValue)];
                         if (ShouldAvoidBlock(block, cellValue)) {
                             return false;
                         }
@@ -312,7 +314,7 @@ namespace Game {
                     Terrain.ToCell(vector2.Y) + num3,
                     Terrain.ToCell(vector2.Z)
                 );
-                Block block2 = BlockRegistry.Current.Blocks[Terrain.ExtractContents(cellValue2)];
+                Block block2 = Registry.Blocks[Terrain.ExtractContents(cellValue2)];
                 if ((block2.GetIsCollidable(m_componentCreature.ComponentBody, cellValue2) || block2 is FluidBlock)
                     && !ShouldAvoidBlock(block2, cellValue2)) {
                     isBlockBeneathDangerous = false;

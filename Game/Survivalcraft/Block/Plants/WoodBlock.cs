@@ -96,7 +96,7 @@ namespace Game {
             if (toolLevel >= GetRequiredToolLevel(oldValue)) {
                 int data = Terrain.ExtractData(oldValue);
                 data = SetCutFace(data, 4);
-                showDebris = Drops.AddStateDrops(Random, dropValues, data, BlockIndex);
+                showDebris = Drops.AddStateDrops(subsystemTerrain.RuntimeServices.BlockRegistry, Random, dropValues, data, BlockIndex);
             }
         }
 

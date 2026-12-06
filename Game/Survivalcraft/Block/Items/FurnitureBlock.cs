@@ -395,7 +395,7 @@ namespace Game {
             List<BlockDropValue> dropValues,
             out bool showDebris) {
             int data = SetRotation(Terrain.ExtractData(oldValue), 0);
-            showDebris = Drops.AddStateDrops(Random, dropValues, data, BlockIndex);
+            showDebris = Drops.AddStateDrops(subsystemTerrain.RuntimeServices.BlockRegistry, Random, dropValues, data, BlockIndex);
         }
 
         public override float GetIconViewScale(int value, DrawBlockEnvironmentData environmentData) {

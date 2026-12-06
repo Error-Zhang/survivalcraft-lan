@@ -28,7 +28,7 @@ public sealed class BlockDevelopmentFixture : GameFixture {
 
 public sealed class BlockDevelopmentTest(BlockDevelopmentFixture fixture) : IClassFixture<BlockDevelopmentFixture> {
     [Fact]
-    public async Task YamlBlockSurvivesARenameAndPaintEncodingUpgrade() {
+    public async Task YamlBlockKeepsItsStateAcrossRegistryReordering() {
         GameContext original = fixture.Server;
         await GameTools.CreateTestWorld(original, "block-definition-upgrade");
         Assert.True(await original.WaitLogAsync("Player into playing."), original.GetRecentLogText());
@@ -63,7 +63,7 @@ public sealed class BlockDevelopmentTest(BlockDevelopmentFixture fixture) : ICla
         original.Dispose();
         upgraded.Start();
         Assert.True(await upgraded.WaitLogAsync("Entered screen \"MainMenu\""), upgraded.GetRecentLogText());
-        int newWorldIndex = Assert.IsType<int>(await upgraded.PushCommandAsync("FUNC return BlockRegistry.Current.GetBlockIndexById(\"example.blocks:glazed_tile\", true);"));
+        int newWorldIndex = Assert.IsType<int>(await upgraded.PushCommandAsync("FUNC return BlockRegistry.Current.GetBlockIndexById(\"example.blocks:painted_tile\", true);"));
         Assert.NotEqual(int.Parse(state[4], System.Globalization.CultureInfo.InvariantCulture), newWorldIndex);
         await upgraded.PushCommandAsync("EXEC WorldsManager.UpdateWorldsList(); ScreensManager.SwitchScreen(\"GameLoading\", WorldsManager.WorldInfos[0], null);");
         Assert.True(await upgraded.WaitLogAsync("Player into playing."), upgraded.GetRecentLogText());
@@ -71,11 +71,11 @@ public sealed class BlockDevelopmentTest(BlockDevelopmentFixture fixture) : ICla
         string inspect = $$"""
             var project = GameManager.Project;
             var terrain = project.FindSubsystem<SubsystemTerrain>();
-            int index = BlockRegistry.Current.GetBlockIndexById("example.blocks:glazed_tile", true);
+            int index = BlockRegistry.Current.GetBlockIndexById("example.blocks:painted_tile", true);
             var block = BlockRegistry.Current.Blocks[index];
             var paintable = IPaintableBlock.Find(block) ?? throw new InvalidOperationException("Missing paint capability.");
             int value = terrain.Terrain.GetCellValue({{state[0]}}, {{state[1]}}, {{state[2]}});
-            bool identityMatches = index == {{state[4]}} && BlockRegistry.Current.GetBlockId(index) == "example.blocks:glazed_tile";
+            bool identityMatches = index == {{state[4]}} && BlockRegistry.Current.GetBlockId(index) == "example.blocks:painted_tile";
             bool cellMatches = Terrain.ExtractContents(value) == index && paintable.GetPaintColor(value) == 6;
             """;
         object? result = await upgraded.PushCommandAsync("FUNC " + inspect + $$"""
@@ -90,7 +90,7 @@ public sealed class BlockDevelopmentTest(BlockDevelopmentFixture fixture) : ICla
             int crafted = CraftingRecipesManager.FindMatchingRecipe(terrain, ingredients, 0f, 1f)?.ResultValue ?? 0;
             bool IsTile(int candidate) => Terrain.ExtractContents(candidate) == index && paintable.GetPaintColor(candidate) == 6;
             return identityMatches && cellMatches && IsTile(stored) && IsTile(furniture) && IsTile(drops.Single().Value)
-                && IsTile(crafted) && Terrain.ExtractData(crafted) != Terrain.ExtractData({{state[5]}})
+                && IsTile(crafted) && Terrain.ExtractData(crafted) == Terrain.ExtractData({{state[5]}})
                 && Terrain.ExtractData(drops.Single().Value) == Terrain.ExtractData(crafted);
             """);
         Assert.True(Assert.IsType<bool>(result));

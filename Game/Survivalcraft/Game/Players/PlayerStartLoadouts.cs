@@ -15,13 +15,15 @@ namespace Game {
         readonly Dictionary<PlayerClass, OutfitSet> m_outfits = [];
         readonly Dictionary<int, Item> m_inventory = [];
 
-        public static PlayerStartLoadouts Load() {
-            var clothing = (ClothingBlock)BlockRegistry.Current.Blocks[BuiltInBlocks.Clothing];
-            return new PlayerStartLoadouts(ContentManager.Get<string>(Asset, ".yml"), clothing.ResourceIndices,
-                id => BlockRegistry.Current.GetBlockIndexById(id));
+        public static PlayerStartLoadouts Load(GameRuntimeServices runtime) {
+            BlockRegistrySnapshot registry = runtime.BlockRegistry;
+            int clothingBlockId = registry.BuiltIn.Clothing;
+            var clothing = (ClothingBlock)registry.Blocks[clothingBlockId];
+            return new PlayerStartLoadouts(runtime.GetContent<string>(Asset, ".yml"), clothingBlockId, clothing.ResourceIndices,
+                id => registry.GetBlockIndexById(id));
         }
 
-        internal PlayerStartLoadouts(string content, IReadOnlyDictionary<string, int> clothing, Func<string, int> resolveBlock) {
+        internal PlayerStartLoadouts(string content, int clothingBlockId, IReadOnlyDictionary<string, int> clothing, Func<string, int> resolveBlock) {
             YamlStream yaml = new();
             try {
                 yaml.Load(new StringReader(content));
@@ -60,7 +62,7 @@ namespace Game {
                                 throw Invalid(itemLocation, "Unknown clothing ID.");
                             }
                             string color = Scalar(colorNode, itemLocation);
-                            values.Add(PlayerData.MakeClothingValue(index, color == "_" ? 0 : ReadInt(color, 0, 15, itemLocation)));
+                            values.Add(PlayerData.MakeClothingValue(clothingBlockId, index, color == "_" ? 0 : ReadInt(color, 0, 15, itemLocation)));
                         }
                         clothes.Add(slot, string.Join(';', values));
                     }

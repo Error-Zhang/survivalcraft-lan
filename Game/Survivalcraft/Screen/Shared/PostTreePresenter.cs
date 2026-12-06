@@ -1,3 +1,4 @@
+using Game.Community.Application;
 using System.Globalization;
 using Engine;
 using Engine.Graphics;
@@ -130,8 +131,7 @@ namespace Game {
             string apiBaseUrl = AuthSessionManager.Instance.ApiBaseUrl;
             if (!m_postDetailSlot.TryStart(
                     async (requestId, _) => {
-                        CommunityPostDetailLoad load = await CommunityManager.LoadPostDetailAsync(
-                            CommunityManager.ApiClient,
+                        CommunityPostDetailLoad load = await CommunityContentQueries.Default.LoadPostDetailAsync(
                             apiBaseUrl,
                             token,
                             post.Id

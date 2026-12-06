@@ -1,5 +1,6 @@
 using System.Globalization;
 using Engine;
+using Game.Community.Application;
 
 namespace Game {
     /// <summary>评分提交请求：本地屏（存档/模组/家具等）与社区屏（自评分）共用同一形状。</summary>
@@ -32,12 +33,8 @@ namespace Game {
 
         internal Func<string> ApiBaseUrlProvider { get; set; } = () => AuthSessionManager.Instance.ApiBaseUrl;
 
-        /// <summary>提交执行口：默认走 SharedServices 工作流；测试注入桩。</summary>
-        internal Func<LocalResourceScoreRequest, Task<LocalResourceScoreResult>> SubmitProvider { get; set; } = request => SubmitScoreAsync(
-            LocalModPostResolver.Instance,
-            CommunityManager.ApiClient,
-            request
-        );
+        internal Func<LocalResourceScoreRequest, Task<LocalResourceScoreResult>> SubmitProvider { get; set; } =
+            request => CommunityReviews.Default.SubmitAsync(request);
 
         /// <param name="showToast">toast 展示入口；两屏的 ShowToastPrompt(message, autoHideSeconds) 签名一致。</param>
         public ReviewSubmissionHandler(Action<string, double> showToast) =>
@@ -185,69 +182,6 @@ namespace Game {
                 UpdatedAt = DateTime.UtcNow.ToString("O", CultureInfo.InvariantCulture)
             };
             LocalModStateStore.SaveLocalModReviews();
-        }
-
-        /// <summary>
-        /// 提交评分：缓存 postId 命中则跳过解析，否则按文件名/包名解析；解析不到
-        /// 已发布帖子返回带文件名的 Error 结果。resolver 与 api 客户端经参数穿线
-        /// （生产传组合根静态字段，测试传 HTTP 桩）。
-        /// </summary>
-        internal static async Task<LocalResourceScoreResult> SubmitScoreAsync(LocalModPostResolver postResolver,
-            CommunityApiClient apiClient,
-            LocalResourceScoreRequest request,
-            CancellationToken cancellationToken = default) {
-            if (request == null) {
-                throw new ArgumentNullException(nameof(request));
-            }
-            try {
-                int postId = request.CachedPostId > 0
-                    ? request.CachedPostId
-                    : await postResolver.ResolvePostIdAsync(
-                        request.ApiBaseUrl,
-                        request.Token,
-                        request.FileName,
-                        request.PackageName,
-                        cancellationToken
-                    );
-                if (postId <= 0) {
-                    return new LocalResourceScoreResult {
-                        ResourceKey = request.ResourceKey,
-                        Error = string.Format(
-                            CultureInfo.InvariantCulture,
-                            LanguageControl.Get("LocalModNetworkManager", "CannotFindPublishedPostByFileName"),
-                            request.FileName
-                        )
-                    };
-                }
-                await CommunityManager.SubmitScoreAsync(
-                    apiClient,
-                    new CommunityScoreRequest {
-                        ApiBaseUrl = request.ApiBaseUrl,
-                        Token = request.Token,
-                        PostId = postId,
-                        Rating = request.Rating,
-                        Content = request.Content,
-                        PlaySeconds = request.PlaySeconds,
-                        Platform = request.Platform,
-                        GameVersion = request.GameVersion
-                    },
-                    cancellationToken
-                );
-                return new LocalResourceScoreResult {
-                    ResourceKey = request.ResourceKey,
-                    PostId = postId,
-                    Rating = request.Rating,
-                    Content = request.Content ?? string.Empty,
-                    SuccessToastMessage = request.SuccessToastMessage
-                };
-            }
-            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) {
-                // 用户取消：传播，不上报为查询错误。
-                throw;
-            }
-            catch (Exception ex) {
-                return new LocalResourceScoreResult { ResourceKey = request.ResourceKey, Error = ex.Message };
-            }
         }
     }
 }

@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Net.Http;
 using Engine;
+using Game.Community.Application;
 
 namespace Game {
     public static partial class RemoteImportManager {

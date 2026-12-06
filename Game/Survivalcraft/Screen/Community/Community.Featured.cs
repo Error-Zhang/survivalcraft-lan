@@ -1,3 +1,4 @@
+using Game.Community.Application;
 ﻿using System.Globalization;
 using Engine;
 
@@ -10,7 +11,7 @@ namespace Game {
             }
             m_featuredSlot.Start(async (requestId, _) => {
                     try {
-                        CommunityFeaturedData featured = await CommunityManager.LoadFeaturedAsync(CommunityManager.ApiClient, CurrentApiBaseUrl);
+                        CommunityFeaturedData featured = await CommunityContentQueries.Default.LoadFeaturedAsync(CurrentApiBaseUrl);
                         return new FeaturedLoadResult {
                             RequestId = requestId, TopResources = featured.TopResources, RecentUpdates = featured.RecentUpdates
                         };

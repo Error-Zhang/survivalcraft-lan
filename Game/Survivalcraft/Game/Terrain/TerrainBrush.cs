@@ -266,7 +266,10 @@ namespace Game {
             }
         }
 
-        public void PaintFastAvoidWater(TerrainChunk chunk, int x, int y, int z) {
+        public void PaintFastAvoidWater(TerrainChunk chunk, int x, int y, int z) =>
+            PaintFastAvoidWater(chunk, x, y, z, BuiltInBlocks.Water);
+
+        internal void PaintFastAvoidWater(TerrainChunk chunk, int x, int y, int z, int waterContents) {
             Terrain terrain = chunk.Terrain;
             x -= chunk.Origin.X;
             z -= chunk.Origin.Y;
@@ -285,12 +288,12 @@ namespace Game {
                     int num4 = num + chunk.Origin.X;
                     int y2 = num2;
                     int num5 = num3 + chunk.Origin.Y;
-                    if (chunk.GetCellContentsFast(num, num2, num3) != BuiltInBlocks.Water
-                        && terrain.GetCellContents(num4 - 1, y2, num5) != BuiltInBlocks.Water
-                        && terrain.GetCellContents(num4 + 1, y2, num5) != BuiltInBlocks.Water
-                        && terrain.GetCellContents(num4, y2, num5 - 1) != BuiltInBlocks.Water
-                        && terrain.GetCellContents(num4, y2, num5 + 1) != BuiltInBlocks.Water
-                        && chunk.GetCellContentsFast(num, num2 + 1, num3) != BuiltInBlocks.Water) {
+                    if (chunk.GetCellContentsFast(num, num2, num3) != waterContents
+                        && terrain.GetCellContents(num4 - 1, y2, num5) != waterContents
+                        && terrain.GetCellContents(num4 + 1, y2, num5) != waterContents
+                        && terrain.GetCellContents(num4, y2, num5 - 1) != waterContents
+                        && terrain.GetCellContents(num4, y2, num5 + 1) != waterContents
+                        && chunk.GetCellContentsFast(num, num2 + 1, num3) != waterContents) {
                         chunk.SetCellValueFast(num, num2, num3, cell.Value);
                     }
                 }

@@ -14,7 +14,12 @@ namespace Game {
 
         public UpdateOrder UpdateOrder => UpdateOrder.Default;
 
-        public SubsystemMagmaBlockBehavior() : base(BlockRegistry.Current.FluidBlocks[BuiltInBlocks.Magma], false) { }
+        public SubsystemMagmaBlockBehavior() : base(null, false) { }
+
+        public override void BindDependencies() {
+            base.BindDependencies();
+            m_fluidBlock ??= Registry.FluidBlocks[Registry.BuiltIn.Magma];
+        }
 
         public virtual void Update(float dt) {
             if (SubsystemTime.PeriodicGameTimeEvent(2.0, 0.0)) {
@@ -51,7 +56,7 @@ namespace Game {
         }
 
         public override bool OnFluidInteract(int interactValue, int x, int y, int z, int fluidValue) {
-            if (BlockRegistry.Current.Blocks[Terrain.ExtractContents(interactValue)] is WaterBlock) {
+            if (Registry.Blocks[Terrain.ExtractContents(interactValue)] is WaterBlock) {
                 SubsystemAudio.PlayRandomSound("Audio/Sizzles", 1f, m_random.Float(-0.1f, 0.1f), new Vector3(x, y, z), 5f, true);
                 SubsystemTerrain.DestroyCell(
                     0,
@@ -77,7 +82,7 @@ namespace Game {
         public void ApplyMagmaNeighborhoodEffect(int x, int y, int z) {
             m_subsystemFireBlockBehavior.SetCellOnFire(x, y, z, 1f);
             switch (SubsystemTerrain.Terrain.GetCellContents(x, y, z)) {
-                case int blockIndex when blockIndex == BuiltInBlocks.Snow || blockIndex == BuiltInBlocks.Ice:
+                case int blockIndex when blockIndex == Registry.BuiltIn.Snow || blockIndex == Registry.BuiltIn.Ice:
                     SubsystemTerrain.DestroyCell(
                         0,
                         x,
@@ -89,8 +94,8 @@ namespace Game {
                     );
                     m_subsystemParticles.AddParticleSystem(new BurntDebrisParticleSystem(SubsystemTerrain, new Vector3(x + 0.5f, y + 1, z + 0.5f)));
                     break;
-                case int blockIndex when blockIndex == BuiltInBlocks.Grass:
-                    SubsystemTerrain.ChangeCell(x, y, z, BuiltInBlocks.Dirt);
+                case int blockIndex when blockIndex == Registry.BuiltIn.Grass:
+                    SubsystemTerrain.ChangeCell(x, y, z, Registry.BuiltIn.Dirt);
                     m_subsystemParticles.AddParticleSystem(new BurntDebrisParticleSystem(SubsystemTerrain, new Vector3(x + 0.5f, y + 1, z + 0.5f)));
                     break;
             }

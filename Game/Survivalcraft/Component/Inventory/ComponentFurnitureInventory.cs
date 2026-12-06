@@ -5,6 +5,10 @@ using TemplatesDatabase;
 namespace Game {
     [ComponentTemplate("FurnitureInventory")]
     public class ComponentFurnitureInventory : Component, IInventory {
+        GameRuntimeServices m_runtime = GameRuntimeServices.Application;
+
+        BlockRegistrySnapshot Registry => m_runtime.BlockRegistry;
+
         public SubsystemFurnitureBlockBehavior m_subsystemFurnitureBlockBehavior;
 
         public List<int> m_slots = [];
@@ -47,7 +51,7 @@ namespace Game {
                     int num = (from f in design.ListChain() select f.Index).Min();
                     if (design.Index == num) {
                         int data = FurnitureBlock.SetDesignIndex(0, i, design.ShadowStrengthFactor, design.IsLightEmitter);
-                        int item = Terrain.MakeBlockValue(BuiltInBlocks.Furniture, 0, data);
+                        int item = Terrain.MakeBlockValue(Registry.BuiltIn.Furniture, 0, data);
                         m_slots.Add(item);
                     }
                 }
@@ -59,6 +63,7 @@ namespace Game {
         }
 
         public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap) {
+            m_runtime = GameRuntimeServices.ForProject(Project);
             Id = valuesDictionary.GetValue("Id", -1);
             SubsystemInventories subsystemInventories = Project.FindSubsystem<SubsystemInventories>();
             if (Id == -1) {

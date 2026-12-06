@@ -1,7 +1,8 @@
 using Engine;
 
-namespace Game {
-    internal sealed class InteractionRaycaster(SubsystemTerrain terrain, SubsystemBodies bodies, SubsystemMovingBlocks movingBlocks) {
+namespace Game.Gameplay {
+    internal sealed class InteractionRaycaster(GameRuntimeServices runtime, SubsystemTerrain terrain, SubsystemBodies bodies,
+        SubsystemMovingBlocks movingBlocks) {
         public object Cast(Ray3 ray, RaycastMode mode, ComponentBody actor, Vector3 eyePosition, float reach,
             bool raycastTerrain, bool raycastBodies, bool raycastMovingBlocks) {
             Vector3 start = ray.Position;
@@ -42,7 +43,7 @@ namespace Game {
                 if (!WithinReach(distance)) {
                     return false;
                 }
-                Block block = BlockRegistry.Current.Blocks[Terrain.ExtractContents(value)];
+                Block block = runtime.BlockRegistry.Blocks[Terrain.ExtractContents(value)];
                 // A cross-shaped block behind the ray origin should not capture the interaction.
                 if (distance == 0f && block is CrossBlock
                     && Vector3.Dot(direction, new Vector3(startCell) + new Vector3(0.5f) - start) < 0f) {

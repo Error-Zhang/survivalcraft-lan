@@ -62,7 +62,7 @@ namespace Game {
 
             int slot = inventory.ActiveSlotIndex;
             int value = m_miner.ActiveBlockValue;
-            Block block = BlockRegistry.Current.Blocks[Terrain.ExtractContents(value)];
+            Block block = m_miner.RuntimeServices.BlockRegistry.Blocks[Terrain.ExtractContents(value)];
             if (slot < 0 || !CanEatHeldFood(block, value)
                 || m_miner.Raycast(useRay.Value, RaycastMode.Interaction) is not Ray3) {
                 ResetEating();
@@ -152,7 +152,8 @@ namespace Game {
                 || inventory.GetSlotValue(slot) != value || inventory.GetSlotCount(slot) < 1) {
                 return false;
             }
-            Block block = BlockRegistry.Current.Blocks[Terrain.ExtractContents(value)];
+            BlockRegistrySnapshot blockRegistry = m_miner.RuntimeServices.BlockRegistry;
+            Block block = blockRegistry.Blocks[Terrain.ExtractContents(value)];
             if (!CanEatHeldFood(block, value)
                 || (block is ICustomBlockConsumption custom && custom.Eat(m_vitalStats, value))) {
                 return false;
@@ -165,7 +166,7 @@ namespace Game {
             }
             if (inventory is not ComponentCreativeInventory && inventory.GetSlotValue(slot) == value
                 && inventory.RemoveSlotItems(slot, 1) == 1 && block is BucketBlock) {
-                int emptyBucket = BlockRegistry.Current.GetBlockIndex<EmptyBucketBlock>();
+                int emptyBucket = blockRegistry.GetBlockIndex<EmptyBucketBlock>();
                 if (inventory.GetSlotCount(slot) == 0 && inventory.GetSlotCapacity(slot, emptyBucket) > 0) {
                     inventory.AddSlotItems(slot, emptyBucket, 1);
                 }
@@ -182,7 +183,7 @@ namespace Game {
         }
 
         private void ShowFoodCrumbs(int value) {
-            Block block = BlockRegistry.Current.Blocks[Terrain.ExtractContents(value)];
+            Block block = m_miner.RuntimeServices.BlockRegistry.Blocks[Terrain.ExtractContents(value)];
             if (block is BucketBlock) {
                 return;
             }

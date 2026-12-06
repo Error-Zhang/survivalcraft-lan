@@ -771,7 +771,7 @@ namespace Game {
 
                 // Raycast between consecutive points — only accept collidable blocks
                 TerrainRaycastResult? hit = m_subsystemTerrain.Raycast(pos, newPos, false, true,
-                    (value, _) => BlockRegistry.Current.Blocks[Terrain.ExtractContents(value)].IsCollidable_(value));
+                    (value, _) => m_subsystemTerrain.RuntimeServices.BlockRegistry.Blocks[Terrain.ExtractContents(value)].IsCollidable_(value));
                 if (hit.HasValue) {
                     m_vrTeleportArcPoints.Add(hit.Value.HitPoint());
                     ValidateTeleportLanding(hit.Value);
@@ -792,7 +792,7 @@ namespace Game {
             int clearance = 0;
             for (int y = Math.Max(cellY, 0); y <= cellY + 1 && y < 255; y++) {
                 int value = m_subsystemTerrain.Terrain.GetCellValue(cellX, y, cellZ);
-                Block block = BlockRegistry.Current.Blocks[Terrain.ExtractContents(value)];
+                Block block = m_subsystemTerrain.RuntimeServices.BlockRegistry.Blocks[Terrain.ExtractContents(value)];
                 if (block is LadderBlock || !block.IsCollidable_(value))
                     clearance++;
                 else break;
@@ -824,7 +824,7 @@ namespace Game {
                 return;
             }
             m_vrTeleportHitFace = face;
-            Block block = BlockRegistry.Current.Blocks[Terrain.ExtractContents(hit.Value)];
+            Block block = m_subsystemTerrain.RuntimeServices.BlockRegistry.Blocks[Terrain.ExtractContents(hit.Value)];
 
             // Wall hit (face 0-3): only allow if creative fly or LadderBlock
             if (face >= 0 && face <= 3) {

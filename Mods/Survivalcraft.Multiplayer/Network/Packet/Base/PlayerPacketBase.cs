@@ -56,6 +56,11 @@ public abstract class PlayerPacketBase : Packet {
         }
         return playerData != null;
     }
+
+    protected bool TryResolvePlayerComponent(bool isServer, out ComponentPlayer player) {
+        player = TryResolvePlayer(isServer, out PlayerData data) ? data.ComponentPlayer : null;
+        return player != null;
+    }
 }
 
 

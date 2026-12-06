@@ -21,7 +21,7 @@ namespace Game {
             }
             int num = Terrain.ExtractLight(SubsystemTerrain.Terrain.GetCellValue(x, y + 1, z));
             if (num == 0) {
-                m_toUpdate[new Point3(x, y, z)] = Terrain.ReplaceContents(value, BuiltInBlocks.Grass);
+                m_toUpdate[new Point3(x, y, z)] = Terrain.ReplaceContents(value, Registry.BuiltIn.Grass);
             }
             if (num < 13) {
                 return;
@@ -30,7 +30,7 @@ namespace Game {
                 for (int j = z - 1; j <= z + 1; j++) {
                     for (int k = y - 2; k <= y + 1; k++) {
                         int cellValue = SubsystemTerrain.Terrain.GetCellValue(i, k, j);
-                        if (Terrain.ExtractContents(cellValue) != BuiltInBlocks.Dirt) {
+                        if (Terrain.ExtractContents(cellValue) != Registry.BuiltIn.Dirt) {
                             continue;
                         }
                         int cellValue2 = SubsystemTerrain.Terrain.GetCellValue(i, k + 1, j);
@@ -39,7 +39,7 @@ namespace Game {
                             || !(m_random.Float(0f, 1f) < 0.1f)) {
                             continue;
                         }
-                        int num2 = Terrain.ReplaceContents(cellValue, BuiltInBlocks.Grass);
+                        int num2 = Terrain.ReplaceContents(cellValue, Registry.BuiltIn.Grass);
                         m_toUpdate[new Point3(i, k, j)] = num2;
                         if (Terrain.ExtractContents(cellValue2) == BuiltInBlocks.Air) {
                             int temperature = SubsystemTerrain.Terrain.GetTemperature(i, j);
@@ -56,7 +56,7 @@ namespace Game {
 
         public override void OnNeighborBlockChanged(int x, int y, int z, int neighborX, int neighborY, int neighborZ) {
             int cellValue = SubsystemTerrain.Terrain.GetCellValue(x, y + 1, z);
-            if (Terrain.ExtractContents(cellValue) == BuiltInBlocks.Snow) {
+            if (Terrain.ExtractContents(cellValue) == Registry.BuiltIn.Snow) {
                 int cellValueFast = SubsystemTerrain.Terrain.GetCellValueFast(x, y, z);
                 cellValueFast = Terrain.ReplaceData(cellValueFast, 1);
                 SubsystemTerrain.ChangeCell(x, y, z, cellValueFast);
@@ -67,13 +67,14 @@ namespace Game {
                 SubsystemTerrain.ChangeCell(x, y, z, cellValueFast2);
             }
             if (KillsGrassIfOnTopOfIt(cellValue)) {
-                SubsystemTerrain.ChangeCell(x, y, z, Terrain.MakeBlockValue(BuiltInBlocks.Dirt, 0, 0));
+                SubsystemTerrain.ChangeCell(x, y, z, Terrain.MakeBlockValue(Registry.BuiltIn.Dirt, 0, 0));
             }
         }
 
         public override void OnExplosion(int value, int x, int y, int z, float damage) {
-            if (damage > BlockRegistry.Current.Blocks[BuiltInBlocks.Grass].Properties.Explosion.ExplosionResilience * m_random.Float(0f, 1f)) {
-                SubsystemTerrain.ChangeCell(x, y, z, Terrain.MakeBlockValue(BuiltInBlocks.Dirt, 0, 0));
+            BlockRegistrySnapshot registry = Registry;
+            if (damage > registry.Blocks[registry.BuiltIn.Grass].Properties.Explosion.ExplosionResilience * m_random.Float(0f, 1f)) {
+                SubsystemTerrain.ChangeCell(x, y, z, Terrain.MakeBlockValue(registry.BuiltIn.Dirt, 0, 0));
             }
         }
 
@@ -86,14 +87,14 @@ namespace Game {
         public virtual void Update(float dt) {
             if (m_subsystemTime.PeriodicGameTimeEvent(60.0, 0.0)) {
                 foreach (KeyValuePair<Point3, int> item in m_toUpdate) {
-                    if (Terrain.ExtractContents(item.Value) == BuiltInBlocks.Grass) {
-                        if (SubsystemTerrain.Terrain.GetCellContents(item.Key.X, item.Key.Y, item.Key.Z) != BuiltInBlocks.Dirt) {
+                    if (Terrain.ExtractContents(item.Value) == Registry.BuiltIn.Grass) {
+                        if (SubsystemTerrain.Terrain.GetCellContents(item.Key.X, item.Key.Y, item.Key.Z) != Registry.BuiltIn.Dirt) {
                             continue;
                         }
                     }
                     else {
                         int cellContents = SubsystemTerrain.Terrain.GetCellContents(item.Key.X, item.Key.Y - 1, item.Key.Z);
-                        if ((cellContents != BuiltInBlocks.Grass && cellContents != BuiltInBlocks.Dirt)
+                        if ((cellContents != Registry.BuiltIn.Grass && cellContents != Registry.BuiltIn.Dirt)
                             || SubsystemTerrain.Terrain.GetCellContents(item.Key.X, item.Key.Y, item.Key.Z) != BuiltInBlocks.Air) {
                             continue;
                         }
@@ -106,7 +107,7 @@ namespace Game {
 
         public bool KillsGrassIfOnTopOfIt(int value) {
             int num = Terrain.ExtractContents(value);
-            Block block = BlockRegistry.Current.Blocks[num];
+            Block block = Registry.Blocks[num];
             if (!(block is FluidBlock)) {
                 if (!block.IsFaceTransparent(SubsystemTerrain, 5, value)) {
                     return block.IsCollidable_(value);

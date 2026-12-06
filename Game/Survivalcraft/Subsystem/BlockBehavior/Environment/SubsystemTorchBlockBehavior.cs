@@ -11,13 +11,13 @@ namespace Game {
         public override void OnNeighborBlockChanged(int x, int y, int z, int neighborX, int neighborY, int neighborZ) {
             int cellValueFast = SubsystemTerrain.Terrain.GetCellValueFast(x, y, z);
             switch (Terrain.ExtractContents(cellValueFast)) {
-                case int blockIndex when blockIndex == BuiltInBlocks.Torch: {
+                case int blockIndex when blockIndex == Registry.BuiltIn.Torch: {
                         Point3 point = CellFace.FaceToPoint3(Terrain.ExtractData(cellValueFast));
                         int x2 = x - point.X;
                         int y2 = y - point.Y;
                         int z2 = z - point.Z;
                         int cellContents2 = SubsystemTerrain.Terrain.GetCellContents(x2, y2, z2);
-                        if (!BlockRegistry.Current.Blocks[cellContents2].IsCollidable_(cellValueFast)) {
+                        if (!Registry.Blocks[cellContents2].IsCollidable_(cellValueFast)) {
                             SubsystemTerrain.DestroyCell(
                                 0,
                                 x,
@@ -30,9 +30,9 @@ namespace Game {
                         }
                         break;
                     }
-                case int blockIndex when blockIndex == BuiltInBlocks.JackOLantern: {
+                case int blockIndex when blockIndex == Registry.BuiltIn.JackOLantern: {
                         int cellContents = SubsystemTerrain.Terrain.GetCellContents(x, y - 1, z);
-                        if (!BlockRegistry.Current.Blocks[cellContents].IsCollidable_(cellValueFast)) {
+                        if (!Registry.Blocks[cellContents].IsCollidable_(cellValueFast)) {
                             SubsystemTerrain.DestroyCell(
                                 0,
                                 x,
@@ -89,7 +89,7 @@ namespace Game {
             Vector3 v;
             float size;
             switch (Terrain.ExtractContents(value)) {
-                case int blockIndex when blockIndex == BuiltInBlocks.Torch:
+                case int blockIndex when blockIndex == Registry.BuiltIn.Torch:
                     switch (Terrain.ExtractData(value)) {
                         case 0: v = new Vector3(0.5f, 0.58f, 0.27f); break;
                         case 1: v = new Vector3(0.27f, 0.58f, 0.5f); break;
@@ -99,7 +99,7 @@ namespace Game {
                     }
                     size = 0.15f;
                     break;
-                case int blockIndex when blockIndex == BuiltInBlocks.JackOLantern:
+                case int blockIndex when blockIndex == Registry.BuiltIn.JackOLantern:
                     v = new Vector3(0.5f, 0.1f, 0.5f);
                     size = 0.1f;
                     break;

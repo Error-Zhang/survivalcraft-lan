@@ -7,6 +7,8 @@
 - [`CharacterSkinsCache.cs`](CharacterSkinsCache.cs) · 缓存已加载的角色皮肤供渲染使用。
 - [`InteractionRaycaster.cs`](InteractionRaycaster.cs) · 对玩家交互射线进行查询并识别地形、实体或移动方块目标。
 - [`LookControlMode.cs`](LookControlMode.cs) · 选择玩家控制视角旋转的方式。
+- [`MinerBlockActions.cs`](MinerBlockActions.cs) · 执行挖掘、放置、瞄准、物品使用和方块交互。
+- [`MinerMeleeActions.cs`](MinerMeleeActions.cs) · 处理近战和蓄力铁锤的命中判定、伤害与反馈。
 - [`MoveControlMode.cs`](MoveControlMode.cs) · 选择玩家移动的输入方式。
 - [`PendingMinerActions.cs`](PendingMinerActions.cs) · 跟踪正在等待动画或回调的玩家挖掘、放置等动作。
 - [`PlayerBlockInteraction.cs`](PlayerBlockInteraction.cs) · 按交互优先级把玩家动作分派给命中的方块及其行为。
@@ -18,6 +20,7 @@
 - [`PlayerStartLoadouts.cs`](PlayerStartLoadouts.cs) · 加载并为首次生成的玩家应用配置内的服装和物品。
 - [`PlayerStats.cs`](PlayerStats.cs) · 保存单个玩家的游玩统计和生存记录。
 - [`RaycastMode.cs`](RaycastMode.cs) · 区分射线用于挖掘、交互或其他类型查询时的匹配规则。
+- [`ReplicatedPlayerActions.cs`](ReplicatedPlayerActions.cs) · 消费联机玩家动作，校验服务端挖掘与交互目标，并驱动远端表现。
 - [`VrLookControlMode.cs`](VrLookControlMode.cs) · 定义VR `LookControl`可用的模式，包括 `Smooth`、`Snap`。
 - [`VrMoveControlMode.cs`](VrMoveControlMode.cs) · 定义VR `MoveControl`可用的模式，包括 `Smooth`、`Teleport`。
 

@@ -4,7 +4,7 @@ namespace Game;
 
 [SubsystemTemplate("BedrockBlockBehavior", OptionalMount = true)]
 public class SubsystemBedrockBlockBehavior : SubsystemBlockBehavior, IDrawable {
-    public override int[] HandledBlocks => [BuiltInBlocks.Bedrock];
+    public override int[] HandledBlocks => [Registry.BuiltIn.Bedrock];
 
     public int[] DrawOrders => [2];
 

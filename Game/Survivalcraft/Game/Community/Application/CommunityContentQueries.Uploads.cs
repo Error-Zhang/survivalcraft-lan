@@ -1,11 +1,11 @@
-namespace Game {
+namespace Game.Community.Application {
     // 上传文件列表查询：我的发布屏"只看未发布"开关直查 /upload/list（token 归属"我的上传"，
     // 与帖子解耦——未发正式帖子的资源也可见）。
-    static partial class CommunityManager {
+    internal sealed partial class CommunityContentQueries {
         // orderType=4（热门）与 Web 端默认一致，固定值；name 恒空（本屏无搜索框），
         // 保留参数对齐 Web 请求。types 直接用 CommunityFileType 整数值。
         // publishState：0 全部、1 已发布、2 未发布；本屏开关只查未发布，固定 2。
-        public static async Task<CommunityUploadFilesLoad> LoadMyUploadsAsync(CommunityApiClient apiClient,
+        public async Task<CommunityUploadFilesLoad> LoadMyUploadsAsync(
             string apiBaseUrl,
             string token,
             int page,

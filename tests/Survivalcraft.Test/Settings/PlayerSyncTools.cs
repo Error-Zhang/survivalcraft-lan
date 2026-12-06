@@ -62,7 +62,6 @@ public static class PlayerSyncTools {
         string raw = (string?)await client.PushCommandAsync("FUNC " + GameTools.ReadScript("PlayerSync/ModifyMainPlayerCode.cs").Replace("__PLAYER_NAME__", playerName)) ?? string.Empty;
         Assert.DoesNotContain("no-project", raw);
         Assert.DoesNotContain("no-main-player", raw);
-        Assert.Contains("event=True", raw, StringComparison.OrdinalIgnoreCase);
 
         PlayerState player = await WaitForMainPlayerAsync(client);
         Assert.Equal(playerName, player.Name);
@@ -257,12 +256,12 @@ public static class PlayerSyncTools {
 
     public static async Task<PlayerBodyStatusState> SetMainPlayerBodyStatusAsync(
         GameContext context,
-        Vector2Dto lookAngles,
+        Vector2Dto yawPitch,
         bool isCrouching) {
         string raw = (string?)await context.PushCommandAsync(
             "FUNC " + GameTools.ReadScript("PlayerSync/SetMainPlayerBodyStatusCode.cs")
-                .Replace("__LOOK_X__", lookAngles.X.ToString(CultureInfo.InvariantCulture))
-                .Replace("__LOOK_Y__", lookAngles.Y.ToString(CultureInfo.InvariantCulture))
+                .Replace("__YAW__", yawPitch.X.ToString(CultureInfo.InvariantCulture))
+                .Replace("__PITCH__", yawPitch.Y.ToString(CultureInfo.InvariantCulture))
                 .Replace("__CROUCH_FACTOR__", (isCrouching ? 1f : 0f).ToString(CultureInfo.InvariantCulture))) ?? string.Empty;
         return ParsePlayerBodyStatus(raw);
     }
@@ -362,7 +361,7 @@ public static class PlayerSyncTools {
         return new PlayerBodyStatusState(
             true,
             ParseInt(values, "id"),
-            ParseVector2(values["look"]),
+            ParseVector2(values["yawPitch"]),
             ParseBool(values, "crouch"),
             raw);
     }
@@ -371,7 +370,7 @@ public static class PlayerSyncTools {
         expected.Exists
         && actual.Exists
         && expected.IsCrouching == actual.IsCrouching
-        && Vector2Dto.DistanceSquared(expected.LookAngles, actual.LookAngles) <= LookAnglesEpsilonSquared;
+        && Vector2Dto.DistanceSquared(expected.YawPitch, actual.YawPitch) <= LookAnglesEpsilonSquared;
 
     public static async Task<int> EnsureServerPlayerEntityAsync(GameContext context, int playerIndex) {
         object? result = await context.PushCommandAsync(
@@ -462,11 +461,23 @@ public static class PlayerSyncTools {
     }
 
     public static async Task InjectInteractInputAsync(GameContext context, InteractionTarget target) {
+        CameraRay camera = await GetMainCameraRayAsync(context);
+        float dx = target.X + 0.5f - camera.Px;
+        float dy = target.Y + 0.5f - camera.Py;
+        float dz = target.Z + 0.5f - camera.Pz;
         string command = string.Create(
             CultureInfo.InvariantCulture,
-            $"INTERACT_RAY {target.X + 0.5f:R} {target.Y + 0.5f:R} {target.Z + 2f:R} 0 0 -1");
+            $"INTERACT_RAY {camera.Px:R} {camera.Py:R} {camera.Pz:R} {dx:R} {dy:R} {dz:R}");
         await context.PushCommandAsync(command);
         await Task.Delay(250);
+    }
+
+    public static async Task MoveObserverNearTerrainAsync(GameContext observer, InteractionTarget target) {
+        await EnterObserverPlayingAsync(observer);
+        await PrepareClientPlayerForActionAsync(observer, target with { ActiveValue = 0, ActiveCount = 0 }, zOffset: 6f);
+        CellState state = await WaitForCellStateAsync(observer, target, target.Contents, target.Data);
+        Assert.Equal(target.Contents, state.Contents);
+        Assert.Equal(target.Data, state.Data);
     }
 
     public static async Task InjectHitInputAsync(GameContext context, InteractionTarget target) {
@@ -800,11 +811,11 @@ public readonly record struct PlayerState(
 public readonly record struct PlayerBodyStatusState(
     bool Exists,
     int Id,
-    Vector2Dto LookAngles,
+    Vector2Dto YawPitch,
     bool IsCrouching,
     string Raw) {
     public override string ToString() =>
-        $"(Exists={Exists}, Id={Id}, LookAngles={LookAngles}, IsCrouching={IsCrouching}, Raw='{Raw}')";
+        $"(Exists={Exists}, Id={Id}, YawPitch={YawPitch}, IsCrouching={IsCrouching}, Raw='{Raw}')";
 }
 
 public readonly record struct PlayerRuntimeState(

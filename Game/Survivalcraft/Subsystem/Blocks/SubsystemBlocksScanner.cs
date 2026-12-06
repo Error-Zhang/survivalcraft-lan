@@ -73,7 +73,7 @@ namespace Game {
                                         }
                                         catch (Exception e) {
                                             Log.Error(
-                                                $"{array[i]} Poll {BlockRegistry.Current.Blocks[num3].GetType().Name} {cellValueFast} at ({x},{y},{z}) \n{e}"
+                                                $"{array[i]} Poll {m_subsystemTerrain.RuntimeServices.BlockRegistry.Blocks[num3]?.GetType().Name} {cellValueFast} at ({x},{y},{z}) \n{e}"
                                             );
                                         }
                                     }
@@ -109,7 +109,7 @@ namespace Game {
             m_pollX = value.X;
             m_pollZ = value.Y;
             m_pollPass = valuesDictionary.GetValue<int>("PollPass");
-            m_pollableBehaviorsByContents = new SubsystemPollableBlockBehavior[BlockRegistry.Current.Blocks.Length][];
+            m_pollableBehaviorsByContents = new SubsystemPollableBlockBehavior[m_subsystemTerrain.RuntimeServices.BlockRegistry.Blocks.Length][];
             for (int i = 0; i < m_pollableBehaviorsByContents.Length; i++) {
                 m_pollableBehaviorsByContents[i] = (from s in m_subsystemBlockBehaviors.GetBlockBehaviors(i)
                                                     where s is SubsystemPollableBlockBehavior

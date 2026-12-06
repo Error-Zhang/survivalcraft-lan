@@ -29,12 +29,14 @@ public sealed class PlayerHammerChargePacket : PlayerPacketBase {
     }
 
     public override void Handle(bool isServer) {
-        if (!TryResolvePlayer(isServer, out PlayerData data) || data.ComponentPlayer is not ComponentPlayer player
-            || (!isServer && data.IsMainPlayer)) {
+        if (!TryResolvePlayerComponent(isServer, out ComponentPlayer player) || player.PlayerData.IsMainPlayer) {
             return;
         }
-        if (player.ApplyNetworkHammerCharge(m_action, m_direction, ref m_charge, isServer)) {
-            QueuePlayerPacket(this, isServer);
-        }
+        player.EnqueueNetworkAction(new ComponentPlayer.HammerRequest(m_action, m_direction, m_charge, isServer ? BroadcastAccepted : null));
+    }
+
+    private void BroadcastAccepted(float charge) {
+        m_charge = charge;
+        QueuePlayerPacket(this, true);
     }
 }

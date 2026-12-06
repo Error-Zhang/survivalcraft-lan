@@ -219,6 +219,7 @@ public sealed class PlayerSyncTest : IClassFixture<GameFixture> {
         int playerIndex = await PlayerSyncTools.WaitForClientPlayerIndexAsync(client);
         InteractionTarget target = await PlayerSyncTools.PrepareUseBoatTargetAsync(server, playerIndex);
         Assert.Equal(await GameTools.FindBlockIndexAsync(server, "boat"), target.ExpectedContents);
+        await PlayerSyncTools.PrepareClientPlayerForActionAsync(client, target);
 
         int initialServerCount = await PlayerSyncTools.GetBoatCountNearAsync(server, target);
         int initialSpectatorCount = await PlayerSyncTools.GetBoatCountNearAsync(spectator, target);
@@ -238,6 +239,8 @@ public sealed class PlayerSyncTest : IClassFixture<GameFixture> {
         InteractionTarget target = await PlayerSyncTools.PrepareDoorTargetAsync(server, playerIndex);
         int doorIndex = await GameTools.FindBlockIndexAsync(server, "wooden_door");
         Assert.Equal(doorIndex, target.Contents);
+        await PlayerSyncTools.PrepareClientPlayerForActionAsync(client, target);
+        await PlayerSyncTools.MoveObserverNearTerrainAsync(spectator, target);
 
         await PlayerSyncTools.InjectInteractInputAsync(client, target);
 
@@ -263,6 +266,8 @@ public sealed class PlayerSyncTest : IClassFixture<GameFixture> {
         InteractionTarget target = await PlayerSyncTools.PreparePlaceTargetAsync(server, playerIndex);
         Assert.Equal(0, target.Contents);
         int planksIndex = await GameTools.FindBlockIndexAsync(server, "planks");
+        await PlayerSyncTools.PrepareClientPlayerForActionAsync(client, target);
+        await PlayerSyncTools.MoveObserverNearTerrainAsync(spectator, target);
 
         await PlayerSyncTools.InjectInteractInputAsync(client, target);
 
@@ -287,6 +292,7 @@ public sealed class PlayerSyncTest : IClassFixture<GameFixture> {
         int playerIndex = await PlayerSyncTools.WaitForClientPlayerIndexAsync(client);
         InteractionTarget target = await PlayerSyncTools.PreparePaintBucketTargetAsync(server, playerIndex);
         await PlayerSyncTools.PrepareClientPlayerForActionAsync(client, target);
+        await PlayerSyncTools.MoveObserverNearTerrainAsync(spectator, target);
 
         await PlayerSyncTools.InjectInteractInputAsync(client, target);
 

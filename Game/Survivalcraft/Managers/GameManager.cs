@@ -44,8 +44,9 @@ namespace Game {
             valuesDictionary.SetValue("Views", valuesDictionary3);
             valuesDictionary3.SetValue("GamesWidget", gamesWidget);
             BindModProjectHooks();
-            var projectData = new ProjectData(DatabaseManager.GameDatabase, messagePackData, valuesDictionary, ignoreInvalidEntities: true);
-            m_project = new Project(DatabaseManager.GameDatabase, projectData);
+            GameDatabase database = GameRuntimeServices.Application.Database;
+            var projectData = new ProjectData(database, messagePackData, valuesDictionary, ignoreInvalidEntities: true);
+            m_project = new Project(database, projectData, project => GameRuntimeServices.CreateForProject(project));
             m_subsystemUpdate = m_project.FindSubsystem<SubsystemUpdate>(throwOnError: true);
             m_worldInfo = new WorldInfo();
             Log.Information("Loading network project...");
@@ -82,8 +83,9 @@ namespace Game {
                     }
                 );
                 BindModProjectHooks();
-                ProjectData projectData = new(DatabaseManager.GameDatabase, projectNode, valuesDictionary, true);
-                m_project = new Project(DatabaseManager.GameDatabase, projectData);
+                GameDatabase database = GameRuntimeServices.Application.Database;
+                ProjectData projectData = new(database, projectNode, valuesDictionary, true);
+                m_project = new Project(database, projectData, project => GameRuntimeServices.CreateForProject(project));
                 m_subsystemUpdate = m_project.FindSubsystem<SubsystemUpdate>(true);
             }
             m_worldInfo = worldInfo;

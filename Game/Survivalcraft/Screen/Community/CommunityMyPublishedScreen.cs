@@ -1,3 +1,4 @@
+using Game.Community.Application;
 ﻿using System.Globalization;
 using System.Xml.Linq;
 using Engine;
@@ -197,8 +198,7 @@ namespace Game {
             );
             bool needVersionCatalog = VersionCatalogCache.ShouldLoadVersionCatalogForFileType(fileType);
             m_postsLoadSlot.Start(async (requestId, _) => {
-                    CommunityUserPostsLoad load = await CommunityManager.LoadUserPostsPageAsync(
-                        CommunityManager.ApiClient,
+                    CommunityUserPostsLoad load = await CommunityContentQueries.Default.LoadUserPostsPageAsync(
                         apiBaseUrl,
                         token,
                         userId,
@@ -248,8 +248,7 @@ namespace Game {
                 )
             );
             m_uploadsLoadSlot.Start(async (requestId, _) => {
-                    CommunityUploadFilesLoad load = await CommunityManager.LoadMyUploadsAsync(
-                        CommunityManager.ApiClient,
+                    CommunityUploadFilesLoad load = await CommunityContentQueries.Default.LoadMyUploadsAsync(
                         apiBaseUrl,
                         token,
                         m_postsPresenter.Page,

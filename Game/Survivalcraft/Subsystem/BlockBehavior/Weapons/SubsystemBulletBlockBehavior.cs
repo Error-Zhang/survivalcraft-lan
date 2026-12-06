@@ -18,7 +18,7 @@ namespace Game {
             if (cellFace.HasValue) {
                 int cellValue = m_subsystemTerrain.Terrain.GetCellValue(cellFace.Value.X, cellFace.Value.Y, cellFace.Value.Z);
                 int num = Terrain.ExtractContents(cellValue);
-                Block obj = BlockRegistry.Current.Blocks[num];
+                Block obj = Registry.Blocks[num];
                 if (worldItem.Velocity.Length() > 30f) {
                     m_subsystemExplosions.TryExplodeBlock(cellFace.Value.X, cellFace.Value.Y, cellFace.Value.Z, cellValue);
                 }

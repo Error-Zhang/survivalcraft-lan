@@ -168,15 +168,27 @@ sequenceDiagram
 
 内置实体、组件、子系统和项目模板由 YAML 加载。模板之间使用稳定 ID 引用。常规方块由 YAML 选择共享实现，专用方块、组件和子系统的 C# 类通过特性绑定相应 ID。启动时校验引用与绑定，再构造运行时数据库。世界存档和联机项目数据通过名称引用模板。[模板规则](../Game/Survivalcraft/Content/Config/README.md#模板规则)
 
+构建时从 C# 特性生成内置资源绑定表和实例工厂，并报告无效、缺失的子系统绑定或重复的 ID。启动资源校验检查生成的绑定是否能与 YAML 对应。带资源绑定的内置方块、组件和子系统由生成的工厂创建。外部模组类型通过原有的反射入口加载。
+
 本体和模组的方块定义共用注册表。方块配置、行为、能力接口与版本迁移的约定见 [方块开发规范](BlockDevelopment.md)。
 
-玩家交互由 `InteractionRaycaster` 查询目标，`PlayerBlockInteraction` 按优先级分派动作。矿工组件执行动作，`PendingMinerActions` 保存需要等待动画或外部回调的目标。进食和铁锤蓄力通过玩家模板挂载独立组件。
+玩家交互由 `InteractionRaycaster` 查询目标。`PlayerBlockInteraction` 按优先级分派本地动作。联机玩家的选槽、挖掘、瞄准、交互、近战、进食、蓄力和丢弃请求进入同一队列，由 `ReplicatedPlayerActions` 按收到的顺序处理。进食和铁锤蓄力由玩家模板挂载的组件执行，服务端接受请求后才向其他玩家广播结果。`PendingMinerActions` 保存等待动画或回调的目标。`MinerBlockActions` 和 `MinerMeleeActions` 执行世界操作。
+
+渲染、路径、实体生成、电路、植物和方块掉落都通过所属世界的 `BlockRegistrySnapshot` 解析方块索引。掉落表生成经验物品时使用当前世界的经验方块索引。
+
+配方加载先汇总 YAML、动态配方提供器和模组钩子的结果，再按方块注册表发布配方目录。合成台和熔炉使用所属世界的目录，配方手册使用最近发布的目录。模组通过初始化钩子配置配方。若运行期间在游戏线程修改 `CraftingRecipesManager.Recipes`，调用 `PublishRecipes()` 发布修改。合成匹配返回独立的配方副本。
+
+游戏启动层负责接入进程级内容、设置和模板数据库。世界通过 `SubsystemBlocksManager` 拥有方块注册表快照。玩家交互、方块行为、射弹、地形生成、光照和网格构建通过 `GameRuntimeServices` 读取所属世界的方块表。常规地形生成器在 `OnTerrainBrushesCreated` 钩子执行后保留本世界的笔刷集合。新增核心逻辑从调用方或世界读取依赖，界面负责选择操作并提交输入。
+
+`./build/Check-GameDependencies.ps1` 统计核心目录中对全局管理器的直接引用。Windows CI 检查各目录的计数，迁移现有调用后可下调对应基线。脚本按源码文本匹配，类型别名和间接依赖需要在代码审查中检查。
+
+内部实现可按职责使用分层命名空间，例如 `Game.Gameplay` 中的玩家交互和射线查询。公开给模组使用的类型保留完整类型名。移动内部类型前检查 YAML、存档和反射入口中的类型名引用。
 
 **加载流程**：
-1. `Project` 根据存档中的 `Project.xml` 和 `DatabaseManager.GameDatabase` 进行实例化
-2. 反射创建相应 `Subsystem` 列表和 `Entity` 列表
-3. 每个 `Entity` 根据模板创建其 `Component` 列表
-4. 上面具有 `IUpdateable` 接口的 `Subsystem` 和 `Component` 将加入 `SubsystemUpdate.m_updateables`，它们的 `Update` 方法将被每帧调用；具有 `IDrawable` 接口的同理
+1. `DatabaseManager` 在模组配置完成后校验依赖并发布模板默认值。读档与创建实体时复制模板参数，再应用各自的覆盖值。
+2. `Project` 创建和初始化挂载的子系统与实体，根据实际挂载项检查缺失依赖和依赖环。
+3. `Project` 调用 `BindDependencies()`，按依赖顺序加载子系统状态，然后加载实体状态。
+4. `Project` 调用 `OnProjectReady()`，再通知现有的项目加载钩子。`SubsystemUpdate` 逐帧调度 `IUpdateable` 实例。
 
 ## 6. 跨平台策略
 

@@ -253,6 +253,8 @@ namespace Game {
 
         public SubsystemTerrain SubsystemTerrain { get; set; }
 
+        BlockRegistrySnapshot Registry => SubsystemTerrain.RuntimeServices.BlockRegistry;
+
         public SubsystemAudio SubsystemAudio { get; set; }
 
         public int FrameStartCircuitStep { get; set; }
@@ -304,7 +306,8 @@ namespace Game {
 
         public void GetAllConnectedNeighbors(int x, int y, int z, int mountingFace, DynamicArray<ElectricConnectionPath> list) {
             int cellValue = SubsystemTerrain.Terrain.GetCellValue(x, y, z);
-            if (BlockRegistry.Current.Blocks[Terrain.ExtractContents(cellValue)] is not IElectricElementBlock electricElementBlock) {
+            var blocks = Registry.Blocks;
+            if (blocks[Terrain.ExtractContents(cellValue)] is not IElectricElementBlock electricElementBlock) {
                 return;
             }
             for (ElectricConnectorDirection electricConnectorDirection = ElectricConnectorDirection.Top;
@@ -332,7 +335,7 @@ namespace Game {
                     int y2 = y + electricConnectionPath.NeighborOffsetY;
                     int z2 = z + electricConnectionPath.NeighborOffsetZ;
                     int cellValue2 = SubsystemTerrain.Terrain.GetCellValue(x2, y2, z2);
-                    IElectricElementBlock electricElementBlock2 = BlockRegistry.Current.Blocks[Terrain.ExtractContents(cellValue2)] as IElectricElementBlock;
+                    IElectricElementBlock electricElementBlock2 = blocks[Terrain.ExtractContents(cellValue2)] as IElectricElementBlock;
                     if (electricElementBlock2 == null) {
                         continue;
                     }
@@ -509,6 +512,7 @@ namespace Game {
         }
 
         public void RemoveInvalidPersistentVoltages() {
+            BuiltInBlocks.Indices ids = Registry.BuiltIn;
             foreach (Point3 point in m_persistentElementsVoltages.Keys.ToArray()) {
                 TerrainChunk chunk = SubsystemTerrain.Terrain.GetChunkAtCell(point.X, point.Z);
                 if (chunk == null) {
@@ -516,9 +520,7 @@ namespace Game {
                 }
 
                 int contents = Terrain.ExtractContents(SubsystemTerrain.Terrain.GetCellValue(point.X, point.Y, point.Z));
-                if (contents != BuiltInBlocks.Counter
-                    && contents != BuiltInBlocks.SrLatch
-                    && contents != BuiltInBlocks.RandomGenerator) {
+                if (contents != ids.Counter && contents != ids.SrLatch && contents != ids.RandomGenerator) {
                     m_persistentElementsVoltages.Remove(point);
                 }
             }
@@ -600,6 +602,7 @@ namespace Game {
         }
 
         public void AddElectricElement(ElectricElement electricElement) {
+            var blocks = Registry.Blocks;
             m_electricElements.Add(electricElement, true);
             foreach (CellFace cellFace2 in electricElement.CellFaces) {
                 m_electricElementsByCellFace.Add(cellFace2, electricElement);
@@ -616,26 +619,18 @@ namespace Game {
                         && value != electricElement) {
                         int cellValue = SubsystemTerrain.Terrain.GetCellValue(cellFace2.X, cellFace2.Y, cellFace2.Z);
                         int num = Terrain.ExtractContents(cellValue);
-                        ElectricConnectorType value2 = ((IElectricElementBlock)BlockRegistry.Current.Blocks[num]).GetConnectorType(
-                            SubsystemTerrain,
-                            cellValue,
-                            cellFace2.Face,
-                            tmpConnectionPath.ConnectorFace,
-                            cellFace2.X,
-                            cellFace2.Y,
-                            cellFace2.Z
-                        )!.Value;
+                        if (blocks[num] is not IElectricElementBlock block
+                            || block.GetConnectorType(SubsystemTerrain, cellValue, cellFace2.Face, tmpConnectionPath.ConnectorFace,
+                                cellFace2.X, cellFace2.Y, cellFace2.Z) is not ElectricConnectorType value2) {
+                            continue;
+                        }
                         int cellValue2 = SubsystemTerrain.Terrain.GetCellValue(cellFace.X, cellFace.Y, cellFace.Z);
                         int num2 = Terrain.ExtractContents(cellValue2);
-                        ElectricConnectorType value3 = ((IElectricElementBlock)BlockRegistry.Current.Blocks[num2]).GetConnectorType(
-                            SubsystemTerrain,
-                            cellValue2,
-                            cellFace.Face,
-                            tmpConnectionPath.NeighborConnectorFace,
-                            cellFace.X,
-                            cellFace.Y,
-                            cellFace.Z
-                        )!.Value;
+                        if (blocks[num2] is not IElectricElementBlock neighborBlock
+                            || neighborBlock.GetConnectorType(SubsystemTerrain, cellValue2, cellFace.Face, tmpConnectionPath.NeighborConnectorFace,
+                                cellFace.X, cellFace.Y, cellFace.Z) is not ElectricConnectorType value3) {
+                            continue;
+                        }
                         electricElement.Connections.Add(
                             new ElectricConnection {
                                 CellFace = cellFace2,
@@ -700,11 +695,11 @@ namespace Game {
                     m_persistentElementsVoltages.Remove(key);
                 }
                 int num = Terrain.ExtractContents(cellValue);
-                if (BlockRegistry.Current.Blocks[num] is IElectricWireElementBlock) {
+                if (Registry.Blocks[num] is IElectricWireElementBlock) {
                     m_wiresToUpdate[key] = true;
                 }
                 else {
-                    if (BlockRegistry.Current.Blocks[num] is IElectricElementBlock electricElementBlock) {
+                    if (Registry.Blocks[num] is IElectricElementBlock electricElementBlock) {
                         ElectricElement electricElement2 = electricElementBlock.CreateElectricElement(this, cellValue, key.X, key.Y, key.Z);
                         if (electricElement2 != null) {
                             m_electricElementsToAdd[key] = electricElement2;
@@ -777,7 +772,7 @@ namespace Game {
                 }
                 int cellValue = SubsystemTerrain.Terrain.GetCellValue(key.X, key.Y, key.Z);
                 int num = Terrain.ExtractContents(cellValue);
-                if (BlockRegistry.Current.Blocks[num] is not IElectricWireElementBlock electricWireElementBlock) {
+                if (Registry.Blocks[num] is not IElectricWireElementBlock electricWireElementBlock) {
                     continue;
                 }
                 int connectedWireFacesMask = electricWireElementBlock.GetConnectedWireFacesMask(cellValue, key.Face);

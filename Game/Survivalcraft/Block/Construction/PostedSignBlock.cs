@@ -158,7 +158,7 @@ namespace Game {
             out bool showDebris) {
             int? color = GetColor(Terrain.ExtractData(oldValue));
             int data = SetColor(0, color);
-            showDebris = Drops.AddStateDrops(Random, dropValues, data, BlockIndex);
+            showDebris = Drops.AddStateDrops(subsystemTerrain.RuntimeServices.BlockRegistry, Random, dropValues, data, BlockIndex);
         }
 
         public override BlockDebrisParticleSystem CreateDebrisParticleSystem(SubsystemTerrain subsystemTerrain,

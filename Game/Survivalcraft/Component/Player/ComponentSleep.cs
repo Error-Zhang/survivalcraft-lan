@@ -196,7 +196,7 @@ namespace Game {
                 "OnDryLand",
                 delegate {
                     Block block = m_componentPlayer.ComponentBody.StandingOnValue.HasValue
-                        ? BlockRegistry.Current.Blocks[Terrain.ExtractContents(m_componentPlayer.ComponentBody.StandingOnValue.Value)]
+                        ? m_subsystemTerrain.RuntimeServices.BlockRegistry.Blocks[Terrain.ExtractContents(m_componentPlayer.ComponentBody.StandingOnValue.Value)]
                         : null;
                     if (block == null
                         || m_componentPlayer.ComponentBody.ImmersionDepth > 0f) {
@@ -209,7 +209,7 @@ namespace Game {
                 "BlockIsComfortable",
                 delegate {
                     Block block = m_componentPlayer.ComponentBody.StandingOnValue.HasValue
-                        ? BlockRegistry.Current.Blocks[Terrain.ExtractContents(m_componentPlayer.ComponentBody.StandingOnValue.Value)]
+                        ? m_subsystemTerrain.RuntimeServices.BlockRegistry.Blocks[Terrain.ExtractContents(m_componentPlayer.ComponentBody.StandingOnValue.Value)]
                         : null;
                     if (block != null
                         && block.Properties.Interaction.SleepSuitability == 0f) {

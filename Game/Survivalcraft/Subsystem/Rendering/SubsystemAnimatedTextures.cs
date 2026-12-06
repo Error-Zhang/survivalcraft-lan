@@ -6,6 +6,7 @@ using TemplatesDatabase;
 namespace Game {
     [SubsystemTemplate("AnimatedTextures")]
     public class SubsystemAnimatedTextures : Subsystem, IUpdateable {
+        GameRuntimeServices m_runtime;
         public SubsystemTime m_subsystemTime;
 
         public SubsystemBlocksTexture m_subsystemBlocksTexture;
@@ -110,6 +111,7 @@ namespace Game {
         }
 
         public override void Load(ValuesDictionary valuesDictionary) {
+            m_runtime = GameRuntimeServices.ForProject(Project);
             m_subsystemTime = Project.FindSubsystem<SubsystemTime>(true);
             m_subsystemBlocksTexture = Project.FindSubsystem<SubsystemBlocksTexture>(true);
             Display.DeviceReset += Display_DeviceReset;
@@ -134,7 +136,8 @@ namespace Game {
                 BlendState.AlphaBlend,
                 SamplerState.PointClamp
             );
-            Point2 cell = BlockTextureAtlas.GetCell(BlockRegistry.Current.Blocks[BuiltInBlocks.Water].Textures.DefaultSlot);
+            BlockRegistrySnapshot registry = m_runtime.BlockRegistry;
+            Point2 cell = BlockTextureAtlas.GetCell(registry.Blocks[registry.BuiltIn.Water].Textures.DefaultSlot);
             int num = cell.X;
             int num2 = cell.Y;
             double num3 = 1.0 * m_subsystemTime.GameTime;
@@ -353,7 +356,8 @@ namespace Game {
                 BlendState.AlphaBlend,
                 SamplerState.PointClamp
             );
-            Point2 cell = BlockTextureAtlas.GetCell(BlockRegistry.Current.Blocks[BuiltInBlocks.Magma].Textures.DefaultSlot);
+            BlockRegistrySnapshot registry = m_runtime.BlockRegistry;
+            Point2 cell = BlockTextureAtlas.GetCell(registry.Blocks[registry.BuiltIn.Magma].Textures.DefaultSlot);
             int num = cell.X;
             int num2 = cell.Y;
             double num3 = 0.5 * m_subsystemTime.GameTime;
@@ -563,7 +567,8 @@ namespace Game {
         }
 
         public Rectangle AnimateFireBlocksTexture(float dt) {
-            Point2 cell = BlockTextureAtlas.GetCell(BlockRegistry.Current.Blocks[BuiltInBlocks.Fire].Textures.DefaultSlot);
+            BlockRegistrySnapshot registry = m_runtime.BlockRegistry;
+            Point2 cell = BlockTextureAtlas.GetCell(registry.Blocks[registry.BuiltIn.Fire].Textures.DefaultSlot);
             int num = BlockTextureAtlas.TileSize;
             int num2 = cell.X;
             int num3 = cell.Y;

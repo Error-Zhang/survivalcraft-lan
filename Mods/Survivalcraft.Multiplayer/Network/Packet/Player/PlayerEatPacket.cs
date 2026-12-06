@@ -26,18 +26,14 @@ public sealed class PlayerEatPacket : PlayerPacketBase {
     }
 
     public override void Handle(bool isServer) {
-        if (!TryResolvePlayer(isServer, out PlayerData data) || data.ComponentPlayer is not ComponentPlayer player) {
+        if (!TryResolvePlayerComponent(isServer, out ComponentPlayer player) || player.PlayerData.IsMainPlayer) {
             return;
         }
-        if (isServer) {
-            if (!player.TryEatNetworkFood(m_slot, m_food, m_direction)) {
-                return;
-            }
-            InventoryPacketHelpers.QueueInventorySync(player.ComponentMiner.Inventory);
-            QueuePlayerPacket(this, true);
-        }
-        else if (!data.IsMainPlayer) {
-            player.ShowNetworkEating(m_food);
-        }
+        player.EnqueueNetworkAction(new ComponentPlayer.EatRequest(m_slot, m_food, m_direction, isServer ? BroadcastAccepted : null));
+    }
+
+    private void BroadcastAccepted(IInventory inventory) {
+        InventoryPacketHelpers.QueueInventorySync(inventory);
+        QueuePlayerPacket(this, true);
     }
 }

@@ -14,24 +14,26 @@ namespace Game {
 
         public override bool OnUse(Ray3 ray, ComponentMiner componentMiner) {
             IInventory inventory = componentMiner.Inventory;
+            BlockRegistrySnapshot registry = Registry;
+            BuiltInBlocks.Indices ids = registry.BuiltIn;
             int activeBlockValue = componentMiner.ActiveBlockValue;
             int contents = Terrain.ExtractContents(activeBlockValue);
-            if (contents == BuiltInBlocks.EmptyBucket) {
+            if (contents == ids.EmptyBucket) {
                 object obj = componentMiner.Raycast(ray, RaycastMode.Gathering);
                 if (obj is TerrainRaycastResult) {
                     CellFace cellFace = ((TerrainRaycastResult)obj).CellFace;
                     int cellValue = SubsystemTerrain.Terrain.GetCellValue(cellFace.X, cellFace.Y, cellFace.Z);
                     int num2 = Terrain.ExtractContents(cellValue);
                     int data = Terrain.ExtractData(cellValue);
-                    Block block = BlockRegistry.Current.Blocks[num2];
+                    Block block = registry.Blocks[num2];
                     int newBucketValue = BuiltInBlocks.Air;
                     if (block is WaterBlock
                         && FluidBlock.GetLevel(data) == 0) {
-                        newBucketValue = BuiltInBlocks.WaterBucket;
+                        newBucketValue = ids.WaterBucket;
                     }
                     if (block is MagmaBlock
                         && FluidBlock.GetLevel(data) == 0) {
-                        newBucketValue = BuiltInBlocks.MagmaBucket;
+                        newBucketValue = ids.MagmaBucket;
                     }
                     if (newBucketValue == BuiltInBlocks.Air) {
                         return false;
@@ -75,7 +77,7 @@ namespace Game {
                 }
                 else if (obj is BodyRaycastResult) {
                     ComponentUdder componentUdder = ((BodyRaycastResult)obj).ComponentBody.Entity.FindComponent<ComponentUdder>();
-                    int newBucketValue = BuiltInBlocks.MilkBucket;
+                    int newBucketValue = ids.MilkBucket;
                     int currentCount = inventory.GetSlotCount(inventory.ActiveSlotIndex);
                     if (currentCount > 1) {
                         inventory.RemoveSlotItems(inventory.ActiveSlotIndex, 1);
@@ -102,7 +104,7 @@ namespace Game {
                         && componentUdder.Milk(componentMiner)) {
                         inventory.RemoveSlotItems(inventory.ActiveSlotIndex, currentCount);
                         if (inventory.GetSlotCount(inventory.ActiveSlotIndex) == 0) {
-                            inventory.AddSlotItems(inventory.ActiveSlotIndex, BuiltInBlocks.MilkBucket, 1);
+                            inventory.AddSlotItems(inventory.ActiveSlotIndex, ids.MilkBucket, 1);
                         }
                         m_subsystemAudio.PlaySound("Audio/Milked", 1f, 0f, ray.Position, 2f, true);
                         return true;
@@ -110,15 +112,15 @@ namespace Game {
                     return false;
                 }
             }
-            if (contents == BuiltInBlocks.WaterBucket
-                || contents == BuiltInBlocks.MagmaBucket) {
-                int fluidValue = contents == BuiltInBlocks.WaterBucket ? BuiltInBlocks.Water : BuiltInBlocks.Magma;
+            if (contents == ids.WaterBucket
+                || contents == ids.MagmaBucket) {
+                int fluidValue = contents == ids.WaterBucket ? ids.Water : ids.Magma;
                 TerrainRaycastResult? terrainRaycastResult = componentMiner.Raycast<TerrainRaycastResult>(ray, RaycastMode.Interaction);
                 if (terrainRaycastResult.HasValue) {
                     int currentCount = inventory.GetSlotCount(inventory.ActiveSlotIndex);
                     if (currentCount > 1) {
                         inventory.RemoveSlotItems(inventory.ActiveSlotIndex, 1);
-                        int newBucketValue = BuiltInBlocks.EmptyBucket;
+                        int newBucketValue = ids.EmptyBucket;
                         int acquireSlot = ComponentInventoryBase.FindAcquireSlotForItem(inventory, newBucketValue);
                         if (acquireSlot >= 0
                             && componentMiner.Place(terrainRaycastResult.Value, Terrain.MakeBlockValue(fluidValue))) {
@@ -139,26 +141,26 @@ namespace Game {
                     if (componentMiner.Place(terrainRaycastResult.Value, Terrain.MakeBlockValue(fluidValue))) {
                         inventory.RemoveSlotItems(inventory.ActiveSlotIndex, 1);
                         if (inventory.GetSlotCount(inventory.ActiveSlotIndex) == 0) {
-                            inventory.AddSlotItems(inventory.ActiveSlotIndex, BuiltInBlocks.EmptyBucket, 1);
+                            inventory.AddSlotItems(inventory.ActiveSlotIndex, ids.EmptyBucket, 1);
                         }
                         return true;
                     }
                 }
             }
             switch (contents) {
-                case int blockIndex when blockIndex == BuiltInBlocks.MilkBucket || blockIndex == BuiltInBlocks.RottenMilkBucket: return true;
-                case int blockIndex when blockIndex == BuiltInBlocks.PumpkinSoupBucket || blockIndex == BuiltInBlocks.RottenPumpkinSoupBucket: return true;
-                case int blockIndex when blockIndex == BuiltInBlocks.PaintStripperBucket || blockIndex == BuiltInBlocks.PaintBucket: {
+                case int blockIndex when blockIndex == ids.MilkBucket || blockIndex == ids.RottenMilkBucket: return true;
+                case int blockIndex when blockIndex == ids.PumpkinSoupBucket || blockIndex == ids.RottenPumpkinSoupBucket: return true;
+                case int blockIndex when blockIndex == ids.PaintStripperBucket || blockIndex == ids.PaintBucket: {
                         TerrainRaycastResult? terrainRaycastResult3 = componentMiner.Raycast<TerrainRaycastResult>(ray, RaycastMode.Digging);
                         if (terrainRaycastResult3.HasValue) {
                             CellFace cellFace2 = terrainRaycastResult3.Value.CellFace;
                             int cellValue2 = SubsystemTerrain.Terrain.GetCellValue(cellFace2.X, cellFace2.Y, cellFace2.Z);
                             int num3 = Terrain.ExtractContents(cellValue2);
-                            Block block2 = BlockRegistry.Current.Blocks[num3];
+                            Block block2 = registry.Blocks[num3];
                             if (IPaintableBlock.Find(block2) is { } paintableBlock) {
                                 Vector3 normal = CellFace.FaceToVector3(terrainRaycastResult3.Value.CellFace.Face);
                                 Vector3 position = terrainRaycastResult3.Value.HitPoint();
-                                int? num4 = contents == BuiltInBlocks.PaintStripperBucket ? null : new int?(PaintBucketBlock.GetColor(Terrain.ExtractData(activeBlockValue)));
+                                int? num4 = contents == ids.PaintStripperBucket ? null : new int?(PaintBucketBlock.GetColor(Terrain.ExtractData(activeBlockValue)));
                                 Color color = num4.HasValue ? SubsystemPalette.GetColor(SubsystemTerrain, num4) : new Color(128, 128, 128, 128);
                                 int value6 = paintableBlock.Paint(SubsystemTerrain, cellValue2, num4);
                                 if (value6 != cellValue2) {

@@ -31,14 +31,14 @@ namespace Game {
             foreach (ModEntity mod in ModsManager.ModList) {
                 if (ReferenceEquals(mod, builtIn)) {
                     foreach (BlockRegistration registration in ReadYamlBlocks(mod, builtIn.PrepareBlockDefinitions(),
-                        ResourceBindings.BlockTypes, world, isBuiltIn: true)) {
+                        ResourceBindings.BlockFactories, world, isBuiltIn: true)) {
                         yield return registration;
                     }
                     continue;
                 }
 
                 ModBlockDefinitions definitions = mod.BlockDefinitions ??= ModBlockDefinitions.Read(mod);
-                foreach (BlockRegistration registration in ReadYamlBlocks(mod, definitions.Definitions, definitions.Bindings, world, isBuiltIn: false)) {
+                foreach (BlockRegistration registration in ReadYamlBlocks(mod, definitions.Definitions, definitions.Factories, world, isBuiltIn: false)) {
                     yield return registration;
                 }
                 foreach (Type type in mod.BlockTypes) {
@@ -50,9 +50,9 @@ namespace Game {
         }
 
         private static IEnumerable<BlockRegistration> ReadYamlBlocks(ModEntity mod, IReadOnlyList<YamlBlockDefinition> definitions,
-            IReadOnlyDictionary<string, Type> bindings, SubsystemBlocksManager world, bool isBuiltIn) {
+            IReadOnlyDictionary<string, Func<object>> factories, SubsystemBlocksManager world, bool isBuiltIn) {
             foreach (YamlBlockDefinition definition in definitions) {
-                Block block = definition.CreateBlock(bindings, out Action<Func<string, int>> resolveReferences);
+                Block block = definition.CreateBlock(factories, out Action<Func<string, int>> resolveReferences);
                 block.RegisteredResourceId = definition.Id;
                 block.BlockIndex = definition.Id == BuiltInBlocks.AirId ? BuiltInBlocks.Air : -1;
                 if (!block.ShouldBeAddedToProject(world)) {
@@ -65,7 +65,7 @@ namespace Game {
                     Definition = definition,
                     ResolveReferences = resolveReferences,
                     IsBuiltIn = isBuiltIn,
-                    HasTypeBinding = bindings.ContainsKey(definition.Id)
+                    HasTypeBinding = factories.ContainsKey(definition.Id)
                 };
             }
         }
@@ -113,16 +113,6 @@ namespace Game {
                     BlockRegistration previous = byId[registration.ResourceId];
                     throw new InvalidDataException(
                         $"Duplicate block resource ID '{registration.ResourceId}' in '{previous.PackageName}' and '{registration.PackageName}'.");
-                }
-            }
-            foreach (BlockRegistration registration in registrations) {
-                if (registration.Definition is not { } definition) {
-                    continue;
-                }
-                foreach (string formerId in definition.GetFormerIds()) {
-                    if (!byId.TryAdd(formerId, registration)) {
-                        throw new InvalidDataException($"{definition.Location}: FormerIds entry '{formerId}' is already registered.");
-                    }
                 }
             }
             return byId;

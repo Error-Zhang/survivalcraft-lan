@@ -205,7 +205,7 @@ namespace Game {
         }
 
         public void FindBodyByCreatureID(int CreatureId, Action<ComponentBody> action, Action fail = null) {
-            if (!GameManager.Project.FindEntity(CreatureId, e => {
+            if (!Project.FindEntity(CreatureId, e => {
                 ComponentBody body = e.FindComponent<ComponentBody>();
                 if (body != null) {
                     action?.Invoke(body);

@@ -43,7 +43,7 @@ namespace Game {
             showDebris = true;
             if (toolLevel >= Properties.Mining.RequiredToolLevel) {
                 int data = Terrain.ExtractData(oldValue);
-                showDebris = Drops.AddStateDrops(Random, dropValues, data, BlockIndex);
+                showDebris = Drops.AddStateDrops(subsystemTerrain.RuntimeServices.BlockRegistry, Random, dropValues, data, BlockIndex);
             }
         }
 

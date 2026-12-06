@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Xml.Linq;
 using Engine;
+using Game.Community.Application;
 
 namespace Game {
     /// <summary>
@@ -223,7 +224,7 @@ namespace Game {
                     : displayName,
                 TitleColor = isActive ? new Color(120, 220, 140) : Color.White
             };
-            (int downloadedCount, int totalCount) = ModpackPresenceRules.GetDownloadCounts(record, EnsurePresenceSnapshot());
+            (int downloadedCount, int totalCount) = ModpackLocalResources.GetDownloadCounts(record, EnsurePresenceSnapshot());
             ModpackManifest manifest = record.Manifest;
             widget.Information = string.Format(
                 CultureInfo.InvariantCulture,
@@ -337,7 +338,7 @@ namespace Game {
             IReadOnlyList<ModpackItem> missingItems = m_modpackManager.GetMissingDownloadItems(
                 record,
                 item => ModpackPresenceRules.IsEmbeddedItemMissing(record, item),
-                item => ModpackPresenceRules.IsItemDownloaded(item, presenceSnapshot, record)
+                item => ModpackLocalResources.IsItemDownloaded(item, presenceSnapshot, record)
             );
             decision = m_modpackManager.EvaluateEnable(
                 new ModpackDecisionInput {
@@ -410,7 +411,7 @@ namespace Game {
             IReadOnlyList<ModpackItem> missingItems = m_modpackManager.GetMissingDownloadItems(
                 record,
                 item => ModpackPresenceRules.IsEmbeddedItemMissing(record, item),
-                item => ModpackPresenceRules.IsItemDownloaded(item, presenceSnapshot, record)
+                item => ModpackLocalResources.IsItemDownloaded(item, presenceSnapshot, record)
             );
             if (missingItems.Count == 0) {
                 CommunityToastManager.Show(LanguageControl.Get(fName, "AllResourcesReady"), autoHideSeconds: 2.5);
@@ -458,7 +459,7 @@ namespace Game {
                     bool hasMissingItems = m_modpackManager.GetMissingDownloadItems(
                                 latestRecord,
                                 item => ModpackPresenceRules.IsEmbeddedItemMissing(latestRecord, item),
-                                item => ModpackPresenceRules.IsItemDownloaded(item, latestPresenceSnapshot, latestRecord)
+                                item => ModpackLocalResources.IsItemDownloaded(item, latestPresenceSnapshot, latestRecord)
                             )
                             .Count
                         > 0;
@@ -508,7 +509,7 @@ namespace Game {
         }
 
         void ImportEmbeddedItemsAndEnable(LocalResourceItem resourceItem, LocalModpackRecord record) {
-            IReadOnlyList<ModpackItem> embeddedItems = ModpackPresenceRules.GetEmbeddedItems(record, EnsurePresenceSnapshot());
+            IReadOnlyList<ModpackItem> embeddedItems = ModpackLocalResources.GetEmbeddedItems(record, EnsurePresenceSnapshot());
             if (embeddedItems.Count == 0) {
                 ApplyModpackEnabledState(resourceItem, record);
                 return;
@@ -773,7 +774,7 @@ namespace Game {
             return m_modpackManager.GetMissingDownloadItems(
                     record,
                     item => ModpackPresenceRules.IsEmbeddedItemMissing(record, item),
-                    item => ModpackPresenceRules.IsItemDownloaded(item, snapshot, record)
+                    item => ModpackLocalResources.IsItemDownloaded(item, snapshot, record)
                 )
                 .Count;
         }
@@ -907,7 +908,7 @@ namespace Game {
             ModpackPresenceSnapshot snapshot = EnsurePresenceSnapshot();
             IReadOnlyList<string> fileIds = record.Manifest.Items
                 .Where(item => item != null && item.IsEnabled && !string.IsNullOrWhiteSpace(item.FileId))
-                .Where(item => !ModpackPresenceRules.IsItemDownloaded(item, snapshot, record))
+                .Where(item => !ModpackLocalResources.IsItemDownloaded(item, snapshot, record))
                 .Select(item => item.FileId.Trim())
                 .Distinct(StringComparer.OrdinalIgnoreCase)
                 .Where(fileId => !s_fileInfoManager.TryGetCached(AuthSessionManager.Instance.ApiBaseUrl, fileId, out _))

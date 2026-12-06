@@ -78,8 +78,7 @@ namespace Game {
                 Project.GameDatabase.EntityTemplateType,
                 true
             );
-            ValuesDictionary valuesDictionary = new();
-            valuesDictionary.PopulateFromDatabaseObject(databaseObject);
+            ValuesDictionary valuesDictionary = Project.GameDatabase.CreateEntityTemplateValues(databaseObject);
             Entity entity = Project.CreateEntity(valuesDictionary);
             Vector3 vector4 = new(vector3.X, m_subsystemTerrain.TerrainContentsGenerator.OceanLevel + 0.5f, vector3.Y);
             entity.FindComponent<ComponentFrame>(true).Position = vector4;

@@ -68,53 +68,26 @@ namespace Game {
                             }
                         }
                         if (flag) {
-                            int cellValue = m_subsystemTerrain.Terrain.GetCellValue(Terrain.ToCell(v3.X), Terrain.ToCell(v3.Y), Terrain.ToCell(v3.Z));
-                            int cellValue2 = m_subsystemTerrain.Terrain.GetCellValue(
-                                Terrain.ToCell(vector3.X),
-                                Terrain.ToCell(vector3.Y),
-                                Terrain.ToCell(vector3.Z)
-                            );
-                            int cellValue3 = m_subsystemTerrain.Terrain.GetCellValue(
-                                Terrain.ToCell(vector4.X),
-                                Terrain.ToCell(vector4.Y),
-                                Terrain.ToCell(vector4.Z)
-                            );
-                            int cellValue4 = m_subsystemTerrain.Terrain.GetCellValue(
-                                Terrain.ToCell(v3.X),
-                                Terrain.ToCell(v3.Y) + 1,
-                                Terrain.ToCell(v3.Z)
-                            );
-                            int cellValue5 = m_subsystemTerrain.Terrain.GetCellValue(
-                                Terrain.ToCell(vector3.X),
-                                Terrain.ToCell(vector3.Y) + 1,
-                                Terrain.ToCell(vector3.Z)
-                            );
-                            int cellValue6 = m_subsystemTerrain.Terrain.GetCellValue(
-                                Terrain.ToCell(vector4.X),
-                                Terrain.ToCell(vector4.Y) + 1,
-                                Terrain.ToCell(vector4.Z)
-                            );
-                            int cellContents = Terrain.ExtractContents(cellValue);
-                            int cellContents2 = Terrain.ExtractContents(cellValue2);
-                            int cellContents3 = Terrain.ExtractContents(cellValue3);
-                            int cellContents4 = Terrain.ExtractContents(cellValue4);
-                            int cellContents5 = Terrain.ExtractContents(cellValue5);
-                            int cellContents6 = Terrain.ExtractContents(cellValue6);
-                            Block block = BlockRegistry.Current.Blocks[cellContents];
-                            Block block2 = BlockRegistry.Current.Blocks[cellContents2];
-                            Block block3 = BlockRegistry.Current.Blocks[cellContents3];
-                            Block block4 = BlockRegistry.Current.Blocks[cellContents4];
-                            Block block5 = BlockRegistry.Current.Blocks[cellContents5];
-                            Block block6 = BlockRegistry.Current.Blocks[cellContents6];
-                            if (!block.Properties.Physics.NoAutoJump
-                                && ((block.GetIsCollidable(m_componentCreature.ComponentBody, cellValue) && !block4.GetIsCollidable(m_componentCreature.ComponentBody, cellValue4))
-                                    || (block2.GetIsCollidable(m_componentCreature.ComponentBody, cellValue2) && !block5.GetIsCollidable(m_componentCreature.ComponentBody, cellValue5))
-                                    || (block3.GetIsCollidable(m_componentCreature.ComponentBody, cellValue3) && !block6.GetIsCollidable(m_componentCreature.ComponentBody, cellValue6)))) {
+                            var blocks = m_subsystemTerrain.RuntimeServices.BlockRegistry.Blocks;
+                            if (CanJumpOver(v3) || CanJumpOver(vector3) || CanJumpOver(vector4)) {
                                 m_componentCreature.ComponentLocomotion.JumpOrder = MathUtils.Max(
                                     m_jumpStrength,
                                     m_componentCreature.ComponentLocomotion.JumpOrder
                                 );
                                 m_lastAutoJumpTime = m_subsystemTime.GameTime;
+                            }
+
+                            bool CanJumpOver(Vector3 position) {
+                                Point3 cell = Terrain.ToCell(position);
+                                int obstacleValue = m_subsystemTerrain.Terrain.GetCellValue(cell.X, cell.Y, cell.Z);
+                                Block obstacle = blocks[Terrain.ExtractContents(obstacleValue)];
+                                if (obstacle.Properties.Physics.NoAutoJump
+                                    || !obstacle.GetIsCollidable(m_componentCreature.ComponentBody, obstacleValue)) {
+                                    return false;
+                                }
+                                int aboveValue = m_subsystemTerrain.Terrain.GetCellValue(cell.X, cell.Y + 1, cell.Z);
+                                Block above = blocks[Terrain.ExtractContents(aboveValue)];
+                                return !above.GetIsCollidable(m_componentCreature.ComponentBody, aboveValue);
                             }
                         }
                     }

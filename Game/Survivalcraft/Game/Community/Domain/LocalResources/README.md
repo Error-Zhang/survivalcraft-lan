@@ -11,6 +11,6 @@
 - [`ModUpdateSelector.cs`](ModUpdateSelector.cs) · 实现模组更新 `Selector`，提供 `FindLatestVersion`、`FindBestFile`、`CompareVersions` 等入口。
 - [`ModpackActivationRules.cs`](ModpackActivationRules.cs) · 定义整合包 `Activation`规则。主要入口包括 `BuildEnableChanges`、`BuildDisableChanges`。
 - [`ModpackModMatcher.cs`](ModpackModMatcher.cs) · 实现整合包模组 `Matcher`，提供 `HasManagedMods`、`GetManagedModItems`、`BuildManagedSet` 等入口。
-- [`ModpackPresenceRules.cs`](ModpackPresenceRules.cs) · 定义整合包 `Presence`规则。主要入口包括 `GetEmbeddedItems`、`IsItemDownloaded`、`IsItemInstalled`。
+- [`ModpackPresenceRules.cs`](ModpackPresenceRules.cs) · 依据清单和资源快照判定内嵌文件与游戏资源是否可用。自定义文件的磁盘查询由应用层处理。 [整合包本地资源查询](../../Application/ModpackLocalResources.cs)
 - [`ModpackPresenceSnapshot.cs`](ModpackPresenceSnapshot.cs) · 整合包在场判定用的本机资源快照（纯数据，自 PresenceManager 拆分独立文件）。
 - [`ModpackRules.cs`](ModpackRules.cs) · 定义整合包规则。主要入口包括 `NormalizeManifest`、`TryGetEmbeddedFile`、`IsHttpUrl`。

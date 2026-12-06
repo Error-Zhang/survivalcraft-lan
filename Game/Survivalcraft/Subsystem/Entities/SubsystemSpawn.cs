@@ -263,7 +263,9 @@ namespace Game {
             }
 
             try {
-                ValuesDictionary valuesDictionary = DatabaseManager.FindEntityValuesDictionary(data.TemplateName, true);
+                GameDatabase database = Project.GameDatabase;
+                DatabaseObject template = database.Database.FindDatabaseObject(data.TemplateName, database.EntityTemplateType, true);
+                ValuesDictionary valuesDictionary = database.CreateEntityTemplateValues(template);
                 Entity entity = Project.CreateEntity(valuesDictionary, data.EntityId);
                 ModsManager.HookAction(
                     "OnReadSpawnData",

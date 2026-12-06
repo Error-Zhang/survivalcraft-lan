@@ -7,7 +7,7 @@ namespace Game {
         static readonly FrozenDictionary<string, Func<Parameters, Block>> s_factories =
             new Dictionary<string, Func<Parameters, Block>>(StringComparer.Ordinal) {
                 ["Cube"] = CreateCube,
-                ["PaintedCube"] = p => new PaintedCubeBlock(-1, p.Optional("PaintStateVersion", 1)),
+                ["PaintedCube"] = _ => new PaintedCubeBlock(-1),
                 ["Flat"] = _ => new FlatBlock(),
                 ["Cross"] = _ => new CrossBlock(),
                 ["Flower"] = _ => new FlowerBlock(),
@@ -49,8 +49,8 @@ namespace Game {
         }
 
         static CubeBlock CreateCube(Parameters parameters) =>
-            parameters.TryRead("PaintStateVersion", out int version)
-                ? new CubeBlock { Painting = new CubePaint(version) }
+            parameters.Optional("Paintable", false)
+                ? new CubeBlock { Painting = new CubePaint() }
                 : new CubeBlock();
 
         static SlabBlock CreateSlab(Parameters parameters) {

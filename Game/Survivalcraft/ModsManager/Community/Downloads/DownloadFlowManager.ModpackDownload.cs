@@ -1,6 +1,7 @@
 ﻿using System.Globalization;
 using System.Text;
 using Engine;
+using Game.Community.Application;
 
 namespace Game {
     sealed partial class DownloadFlowManager {
@@ -19,32 +20,7 @@ namespace Game {
             }
             m_modpackDownloadCompletedAction = null;
             int requestId = ++m_modpackDownloadRequestId;
-            m_modpackManifestLoadTask = Task.Run(() => DownloadAndParseModpackManifestAsync(requestId, url, fileName));
-        }
-
-        static async Task<ModpackManifestLoadResult> DownloadAndParseModpackManifestAsync(int requestId, string url, string fileName) {
-            try {
-                (byte[] data, _) = await TransferManager.ModpackSourceResolver.DownloadBytesAsync(url);
-                ModpackManifestLoadResult result = new ModpackManifestParser().Parse(requestId, data, url, fileName);
-                ModpackManifest manifest = result.Manifest;
-                if (manifest is not { Items.Length: > 0 }) {
-                    Log.Error(
-                        string.Format(CultureInfo.InvariantCulture, LanguageControl.Get("RemoteImportManager", "ModpackManifestEmptyOrInvalid"), url)
-                    );
-                    return string.IsNullOrWhiteSpace(result.Error)
-                        ? new ModpackManifestLoadResult {
-                            RequestId = requestId, Error = LanguageControl.Get("DownloadFlowManager", "TheModpackManifestIsEmptyOrInvalid")
-                        }
-                        : result;
-                }
-                return result;
-            }
-            catch (Exception ex) {
-                Log.Error(
-                    string.Format(CultureInfo.InvariantCulture, LanguageControl.Get("RemoteImportManager", "ModpackManifestDownloadFailed"), url, ex)
-                );
-                return new ModpackManifestLoadResult { RequestId = requestId, Error = ex.Message };
-            }
+            m_modpackManifestLoadTask = Task.Run(() => m_modpackDownloader.LoadManifestAsync(requestId, url, fileName));
         }
 
         void ConfirmAndProcessModpack(ModpackManifestLoadResult result) {
@@ -123,7 +99,7 @@ namespace Game {
                     continue;
                 }
                 bool bundled = IsBundledItem(item, embeddedFiles);
-                bool installed = !bundled && ModpackPresenceRules.IsItemInstalled(item, snapshot);
+                bool installed = !bundled && ModpackLocalResources.IsItemInstalled(item, snapshot);
                 string state = bundled ? LanguageControl.Get("ModpackDetailsDialog", "StateBundled") :
                     installed ? LanguageControl.Get("ModpackDetailsDialog", "StateExists") :
                     LanguageControl.Get("ModpackDetailsDialog", "StateNeedDownload");

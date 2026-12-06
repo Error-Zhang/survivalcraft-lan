@@ -16,8 +16,7 @@ namespace GameEntitySystem {
             rootNode.ApplyOverridesUseMessagePack(msgPack);
             string templateName = rootNode.GetValue<string>("Name");
             DatabaseObject databaseObject = gameDatabase.Database.FindDatabaseObject(templateName, gameDatabase.ProjectTemplateType, true);
-            ValuesDictionary = new ValuesDictionary();
-            ValuesDictionary.PopulateFromDatabaseObject(databaseObject);
+            ValuesDictionary = gameDatabase.CreateProjectTemplateValues(databaseObject);
             ValuesDictionary Subsystems = rootNode.GetValue<ValuesDictionary>("Subsystems", new ValuesDictionary());
             if (Subsystems.Count > 0) {
                 ValuesDictionary.ApplyOverrides(Subsystems);
@@ -32,12 +31,8 @@ namespace GameEntitySystem {
             }
         }
 
-        // ReSharper disable UnusedParameter.Local
-        public ProjectData(GameDatabase gameDatabase, DatabaseObject projectTemplate, ValuesDictionary overrides)
-            // ReSharper restore UnusedParameter.Local
-        {
-            ValuesDictionary = [];
-            ValuesDictionary.PopulateFromDatabaseObject(projectTemplate);
+        public ProjectData(GameDatabase gameDatabase, DatabaseObject projectTemplate, ValuesDictionary overrides) {
+            ValuesDictionary = gameDatabase.CreateProjectTemplateValues(projectTemplate);
             if (overrides != null) {
                 ValuesDictionary.ApplyOverrides(overrides);
             }
@@ -46,8 +41,7 @@ namespace GameEntitySystem {
         public ProjectData(GameDatabase gameDatabase, XElement projectNode, ValuesDictionary overrides, bool ignoreInvalidEntities) {
             string templateName = XmlUtils.GetAttributeValue<string>(projectNode, "Name");
             DatabaseObject databaseObject = gameDatabase.Database.FindDatabaseObject(templateName, gameDatabase.ProjectTemplateType, true);
-            ValuesDictionary = [];
-            ValuesDictionary.PopulateFromDatabaseObject(databaseObject);
+            ValuesDictionary = gameDatabase.CreateProjectTemplateValues(databaseObject);
             XElement xElement = XmlUtils.FindChildElement(projectNode, "Subsystems", false);
             if (xElement != null) {
                 ValuesDictionary.ApplyOverrides(xElement);

@@ -1,8 +1,8 @@
 using System;
 using System.IO;
-using System.Threading;
 using System.Threading.Tasks;
 using Engine;
+using Game.Community.Application;
 
 namespace Game {
     /// <summary>
@@ -85,43 +85,24 @@ namespace Game {
         public void Link(string path, CancellableProgress progress, Action<string> success, Action<Exception> failure)
             => throw new NotImplementedException();
 
-        // 新接口发布链（同模组 CommunityUploadClient 工作流）：取又拍云直传凭证 → 直传文件服务 → POST /upload 登记。
-        // path 仅用作文件名（ShowUploadUi 传裸文件名），类型按扩展名归一；用户取消以异常对象回调
-        // （ShowUploadUi 的 failure 直接解引用 error.Message，不得传 null）。
-        private static readonly CommunityUploadClient s_uploadClient = new(HttpClientProvider.Upload);
-
         public void Upload(string path, Stream stream, CancellableProgress progress, Action<string> success, Action<Exception> failure) {
             _ = UploadAsync(path, stream, progress, success, failure);
         }
 
         private async Task UploadAsync(string path, Stream stream, CancellableProgress progress, Action<string> success, Action<Exception> failure) {
             try {
-                string fileName = Storage.GetFileName(path ?? string.Empty);
-                if (string.IsNullOrWhiteSpace(fileName)) {
-                    throw new InvalidOperationException(LanguageControl.Get("ChineseCommunityExternalContentProvider", "CannotFindLocalFile"));
-                }
-                CommunityFileType fileType = CommunityFileTypes.FromUploadableExternal(ExternalContentManager.ExtensionToType(Storage.GetExtension(fileName).ToLower()));
-                string token = AuthSessionManager.Instance.CurrentToken;
-                string apiBaseUrl = AuthSessionManager.Instance.ApiBaseUrl;
-                string saveKey = CommunityUploadFileNaming.MakeSaveKey(fileName, DateTime.UtcNow);
-                // 凭证/登记是小请求：30s 有限超时防 API 静默挂起；上传本体由无限超时的
-                // Upload 客户端池承载（HttpClientProvider.Upload 注释），取消统一走令牌。
-                using CancellationTokenSource credentialsCts = CancellationTokenSource.CreateLinkedTokenSource(progress.CancellationToken);
-                credentialsCts.CancelAfter(TimeSpan.FromSeconds(30));
-                UpyunCredentials credentials = await s_uploadClient.GetUpyunCredentialsAsync(apiBaseUrl, token, saveKey, fileType, credentialsCts.Token);
-                string uploadedUrl = await s_uploadClient.UploadToUpyunAsync(
-                    credentials,
+                AuthSessionManager auth = AuthSessionManager.Instance;
+                string uploadedUrl = await CommunityUploads.Default.UploadAsync(
+                    auth.ApiBaseUrl,
+                    auth.CurrentToken,
+                    path,
                     stream,
-                    fileName,
                     delegate(float percent) {
                         progress.Total = 100f;
                         progress.Completed = Math.Clamp(percent, 0f, 100f);
                     },
                     progress.CancellationToken);
-                using CancellationTokenSource registerCts = CancellationTokenSource.CreateLinkedTokenSource(progress.CancellationToken);
-                registerCts.CancelAfter(TimeSpan.FromSeconds(30));
-                UploadFileData fileData = await s_uploadClient.RegisterUploadedFileAsync(apiBaseUrl, token, uploadedUrl, fileType, registerCts.Token);
-                success?.Invoke(fileData?.Url ?? uploadedUrl);
+                success?.Invoke(uploadedUrl);
             }
             catch (OperationCanceledException) when (progress.CancellationToken.IsCancellationRequested) {
                 failure?.Invoke(new InvalidOperationException(LanguageControl.Cancel));

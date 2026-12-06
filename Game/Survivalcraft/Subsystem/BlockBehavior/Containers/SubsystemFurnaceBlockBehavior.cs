@@ -13,27 +13,27 @@ namespace Game {
         public UpdateOrder UpdateOrder => UpdateOrder.Default;
 
         public override void OnBlockAdded(int value, int oldValue, int x, int y, int z) {
-            if (Terrain.ExtractContents(oldValue) != BuiltInBlocks.Furnace
-                && Terrain.ExtractContents(oldValue) != BuiltInBlocks.LitFurnace) {
+            if (Terrain.ExtractContents(oldValue) != Registry.BuiltIn.Furnace
+                && Terrain.ExtractContents(oldValue) != Registry.BuiltIn.LitFurnace) {
                 base.OnBlockAdded(value, oldValue, x, y, z);
             }
-            if (Terrain.ExtractContents(value) == BuiltInBlocks.LitFurnace) {
+            if (Terrain.ExtractContents(value) == Registry.BuiltIn.LitFurnace) {
                 AddFire(value, x, y, z);
             }
         }
 
         public override void OnBlockRemoved(int value, int newValue, int x, int y, int z) {
-            if (Terrain.ExtractContents(newValue) != BuiltInBlocks.Furnace
-                && Terrain.ExtractContents(newValue) != BuiltInBlocks.LitFurnace) {
+            if (Terrain.ExtractContents(newValue) != Registry.BuiltIn.Furnace
+                && Terrain.ExtractContents(newValue) != Registry.BuiltIn.LitFurnace) {
                 base.OnBlockRemoved(value, newValue, x, y, z);
             }
-            if (Terrain.ExtractContents(value) == BuiltInBlocks.LitFurnace) {
+            if (Terrain.ExtractContents(value) == Registry.BuiltIn.LitFurnace) {
                 RemoveFire(x, y, z);
             }
         }
 
         public override void OnBlockGenerated(int value, int x, int y, int z, bool isLoaded) {
-            if (Terrain.ExtractContents(value) == BuiltInBlocks.LitFurnace) {
+            if (Terrain.ExtractContents(value) == Registry.BuiltIn.LitFurnace) {
                 AddFire(value, x, y, z);
             }
         }

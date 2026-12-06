@@ -165,7 +165,7 @@ namespace Game {
             int size = GetSize(Terrain.ExtractData(oldValue));
             if (size >= 1) {
                 int value = SetDamage(Terrain.MakeBlockValue(BlockIndex, 0, SetSize(SetIsDead(0, true), size)), GetDamage(oldValue));
-                showDebris = Drops.AddStateDrops(Random, dropValues, Terrain.ExtractData(value), BlockIndex);
+                showDebris = Drops.AddStateDrops(subsystemTerrain.RuntimeServices.BlockRegistry, Random, dropValues, Terrain.ExtractData(value), BlockIndex);
             }
         }
 

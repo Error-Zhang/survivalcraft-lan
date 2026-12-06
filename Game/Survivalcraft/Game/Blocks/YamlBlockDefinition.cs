@@ -45,38 +45,18 @@ namespace Game {
                 && parts[^1].All(c => char.IsAsciiLetterLower(c) || char.IsAsciiDigit(c) || c == '_');
         }
 
-        internal IEnumerable<string> GetFormerIds() {
-            if (Get(properties, "FormerIds") is not { } node) {
-                yield break;
-            }
-            if (node is not YamlSequenceNode ids) {
-                throw new InvalidDataException($"{Location}: FormerIds must be a list of former block resource IDs.");
-            }
-            int separator = id.IndexOf(':');
-            foreach (YamlNode item in ids.Children) {
-                string formerId = Scalar(item);
-                if (!IsResourceId(formerId) || formerId == BuiltInBlocks.AirId || id == BuiltInBlocks.AirId
-                    || (separator < 0 ? formerId.Contains(':') : !formerId.StartsWith(id[..(separator + 1)], StringComparison.Ordinal))) {
-                    throw new InvalidDataException($"{Location}: invalid FormerIds entry '{formerId}'. Keep former IDs in the same namespace.");
-                }
-                yield return formerId;
-            }
-        }
-
-        public Block CreateBlock(IReadOnlyDictionary<string, Type> bindings, out Action<Func<string, int>> resolveReferences) {
+        public Block CreateBlock(IReadOnlyDictionary<string, Func<object>> factories, out Action<Func<string, int>> resolveReferences) {
             resolveReferences = null;
             if (Get(properties, "Kind") is not YamlNode kindNode) {
                 if (Get(properties, "Parameters") != null) {
                     throw new InvalidDataException($"{Location}: Parameters requires Kind.");
                 }
-                if (!bindings.TryGetValue(id, out Type type)) {
+                if (!factories.TryGetValue(id, out Func<object> factory)) {
                     throw new InvalidDataException($"{Location}: specify Kind or bind a specialized class with BlockId.");
                 }
-#pragma warning disable IL2072
-                return (Block)Activator.CreateInstance(type);
-#pragma warning restore IL2072
+                return (Block)factory();
             }
-            if (bindings.ContainsKey(id)) {
+            if (factories.ContainsKey(id)) {
                 throw new InvalidDataException($"{Location}: Kind conflicts with a specialized class.");
             }
             string kind = Scalar(kindNode);
@@ -98,7 +78,6 @@ namespace Game {
                     case "Parameters":
                     case "EggTypes":
                     case "Recipes":
-                    case "FormerIds":
                         continue;
                 }
                 if (!s_groups.TryGetValue(name, out PropertyInfo group)) {

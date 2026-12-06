@@ -52,7 +52,7 @@ namespace Game {
                 CellFace cellFace = terrainRaycastResult.CellFace;
                 Point3 point = cellFace.Point;
                 int cellValue = m_subsystemTerrain.Terrain.GetCellValue(point.X, point.Y, point.Z);
-                Block obj = BlockRegistry.Current.Blocks[Terrain.ExtractContents(cellValue)];
+                Block obj = m_subsystemTerrain.RuntimeServices.BlockRegistry.Blocks[Terrain.ExtractContents(cellValue)];
                 if (obj is CrossBlock) {
                     terrainRaycastResult.Distance = MathUtils.Max(terrainRaycastResult.Distance, 0.1f);
                     m_highlightRaycastResult = terrainRaycastResult;
@@ -135,7 +135,7 @@ namespace Game {
                 }
                 Vector3 vector = result.HitPoint();
                 Vector3 vector2;
-                if (BlockRegistry.Current.Blocks[Terrain.ExtractContents(result.Value)] is CrossBlock) {
+                if (m_subsystemTerrain.RuntimeServices.BlockRegistry.Blocks[Terrain.ExtractContents(result.Value)] is CrossBlock) {
                     vector2 = -result.Ray.Direction;
                 }
                 else {
@@ -186,7 +186,7 @@ namespace Game {
                 CellFace cellFace = result.CellFace;
                 int cellValue = m_subsystemTerrain.Terrain.GetCellValue(cellFace.X, cellFace.Y, cellFace.Z);
                 int num = Terrain.ExtractContents(cellValue);
-                Block block = BlockRegistry.Current.Blocks[num];
+                Block block = m_subsystemTerrain.RuntimeServices.BlockRegistry.Blocks[num];
                 if (m_geometry == null
                     || cellValue != m_value
                     || cellFace != m_cellFace) {
@@ -343,7 +343,7 @@ namespace Game {
 
         public BoundingBox GetCellFaceBoundingBox(Point3 point) {
             int cellValue = m_subsystemTerrain.Terrain.GetCellValue(point.X, point.Y, point.Z);
-            BoundingBox[] customCollisionBoxes = BlockRegistry.Current.Blocks[Terrain.ExtractContents(cellValue)]
+            BoundingBox[] customCollisionBoxes = m_subsystemTerrain.RuntimeServices.BlockRegistry.Blocks[Terrain.ExtractContents(cellValue)]
                 .GetCustomCollisionBoxes(m_subsystemTerrain, cellValue);
             Vector3 vector = new(point.X, point.Y, point.Z);
             if (customCollisionBoxes.Length != 0) {

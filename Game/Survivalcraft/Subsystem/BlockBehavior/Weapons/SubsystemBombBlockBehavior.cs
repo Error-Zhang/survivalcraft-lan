@@ -38,7 +38,7 @@ namespace Game {
                 if (m_subsystemBlockBehaviors.GetBlockBehaviors(Terrain.ExtractContents(projectile.Value)).Contains(this)) {
                     m_projectiles.Add(projectile, true);
                     projectile.ProjectileStoppedAction = ProjectileStoppedAction.DoNothing;
-                    Color color = num == BuiltInBlocks.IncendiaryBomb ? new Color(255, 140, 192) : Color.White;
+                    Color color = num == Registry.BuiltIn.IncendiaryBomb ? new Color(255, 140, 192) : Color.White;
                     m_subsystemProjectiles.AddTrail(
                         projectile,
                         new Vector3(0f, 0.25f, 0.1f),

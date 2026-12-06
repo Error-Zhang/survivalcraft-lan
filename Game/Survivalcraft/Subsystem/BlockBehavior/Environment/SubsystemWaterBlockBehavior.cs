@@ -9,7 +9,12 @@ namespace Game {
 
         public UpdateOrder UpdateOrder => UpdateOrder.Default;
 
-        public SubsystemWaterBlockBehavior() : base(BlockRegistry.Current.FluidBlocks[BuiltInBlocks.Water], true) { }
+        public SubsystemWaterBlockBehavior() : base(null, true) { }
+
+        public override void BindDependencies() {
+            base.BindDependencies();
+            m_fluidBlock ??= Registry.FluidBlocks[Registry.BuiltIn.Water];
+        }
 
         public virtual void Update(float dt) {
             if (SubsystemTime.PeriodicGameTimeEvent(0.25, 0.0)) {
@@ -30,7 +35,7 @@ namespace Game {
         }
 
         public override bool OnFluidInteract(int interactValue, int x, int y, int z, int fluidValue) {
-            if (BlockRegistry.Current.Blocks[Terrain.ExtractContents(interactValue)] is MagmaBlock) {
+            if (Registry.Blocks[Terrain.ExtractContents(interactValue)] is MagmaBlock) {
                 SubsystemAudio.PlayRandomSound("Audio/Sizzles", 1f, m_random.Float(-0.1f, 0.1f), new Vector3(x, y, z), 5f, true);
                 SubsystemTerrain.DestroyCell(
                     0,
@@ -50,7 +55,7 @@ namespace Game {
         public override void OnItemHarvested(int x, int y, int z, int blockValue, ref BlockDropValue dropValue, ref int newBlockValue) {
             if (y > 80
                 && SubsystemWeather.IsPlaceFrozen(SubsystemTerrain.Terrain.GetSeasonalTemperature(x, z), y)) {
-                dropValue.Value = Terrain.MakeBlockValue(BuiltInBlocks.Ice);
+                dropValue.Value = Terrain.MakeBlockValue(Registry.BuiltIn.Ice);
             }
             else {
                 base.OnItemHarvested(x, y, z, blockValue, ref dropValue, ref newBlockValue);

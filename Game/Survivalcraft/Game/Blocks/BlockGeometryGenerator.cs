@@ -1802,7 +1802,7 @@ namespace Game {
                 for (int j = 0; j < 6; j++) {
                     Point3 point = CellFace.FaceToPoint3(j);
                     int cellValueFastChunkExists = Terrain.GetCellValueFastChunkExists(x + point.X, y + point.Y, z + point.Z);
-                    m_visibleSides[j] = BlockRegistry.Current.Blocks[Terrain.ExtractContents(cellValueFastChunkExists)]
+                    m_visibleSides[j] = SubsystemTerrain.RuntimeServices.BlockRegistry.Blocks[Terrain.ExtractContents(cellValueFastChunkExists)]
                         .IsFaceTransparent(SubsystemTerrain, CellFace.OppositeFace(j), cellValueFastChunkExists);
                 }
                 for (int k = 0; k < blockMesh.Indices.Count / 3; k++) {
@@ -1876,7 +1876,7 @@ namespace Game {
                 for (int j = 0; j < 6; j++) {
                     Point3 point = CellFace.FaceToPoint3(j);
                     int cellValueFastChunkExists = Terrain.GetCellValueFastChunkExists(x + point.X, y + point.Y, z + point.Z);
-                    m_visibleSides[j] = BlockRegistry.Current.Blocks[Terrain.ExtractContents(cellValueFastChunkExists)]
+                    m_visibleSides[j] = SubsystemTerrain.RuntimeServices.BlockRegistry.Blocks[Terrain.ExtractContents(cellValueFastChunkExists)]
                         .IsFaceTransparent(SubsystemTerrain, CellFace.OppositeFace(j), cellValueFastChunkExists);
                 }
                 for (int k = 0; k < blockMesh.Indices.Count / 3; k++) {
@@ -1909,7 +1909,7 @@ namespace Game {
             }
             Color color = WireBlock.WireColor;
             int num = Terrain.ExtractContents(value);
-            if (num == BuiltInBlocks.Wire) {
+            if (num == SubsystemTerrain.RuntimeServices.BlockRegistry.BuiltIn.Wire) {
                 int? color2 = WireBlock.GetColor(Terrain.ExtractData(value));
                 if (color2.HasValue) {
                     color = SubsystemPalette.GetColor(this, color2);
@@ -1927,7 +1927,7 @@ namespace Game {
             }
             Point3 point = CellFace.FaceToPoint3(mountingFace);
             int cellContents = Terrain.GetCellContents(x - point.X, y - point.Y, z - point.Z);
-            bool flag = cellContents == BuiltInBlocks.Dirt || cellContents == BuiltInBlocks.Sand || cellContents == BuiltInBlocks.Grass || cellContents == BuiltInBlocks.Gravel || cellContents == BuiltInBlocks.Ice || cellContents == BuiltInBlocks.Clay;
+            bool flag = cellContents == SubsystemTerrain.RuntimeServices.BlockRegistry.BuiltIn.Dirt || cellContents == SubsystemTerrain.RuntimeServices.BlockRegistry.BuiltIn.Sand || cellContents == SubsystemTerrain.RuntimeServices.BlockRegistry.BuiltIn.Grass || cellContents == SubsystemTerrain.RuntimeServices.BlockRegistry.BuiltIn.Gravel || cellContents == SubsystemTerrain.RuntimeServices.BlockRegistry.BuiltIn.Ice || cellContents == SubsystemTerrain.RuntimeServices.BlockRegistry.BuiltIn.Clay;
             Vector3 v4 = CellFace.FaceToVector3(SubsystemElectricity.GetConnectorFace(mountingFace, ElectricConnectorDirection.Top));
             Vector3 vector2 = CellFace.FaceToVector3(SubsystemElectricity.GetConnectorFace(mountingFace, ElectricConnectorDirection.Left))
                 * centerOffset.X
@@ -1946,13 +1946,13 @@ namespace Game {
                         || connectorDirection != ElectricConnectorDirection.In) {
                         num4 |= 1 << tmpConnectionPath.ConnectorFace;
                         Color color3 = color;
-                        if (num != BuiltInBlocks.Wire) {
+                        if (num != SubsystemTerrain.RuntimeServices.BlockRegistry.BuiltIn.Wire) {
                             int cellValue = Terrain.GetCellValue(
                                 x + tmpConnectionPath.NeighborOffsetX,
                                 y + tmpConnectionPath.NeighborOffsetY,
                                 z + tmpConnectionPath.NeighborOffsetZ
                             );
-                            if (Terrain.ExtractContents(cellValue) == BuiltInBlocks.Wire) {
+                            if (Terrain.ExtractContents(cellValue) == SubsystemTerrain.RuntimeServices.BlockRegistry.BuiltIn.Wire) {
                                 int? color4 = WireBlock.GetColor(Terrain.ExtractData(cellValue));
                                 if (color4.HasValue) {
                                     color3 = SubsystemPalette.GetColor(this, color4);
@@ -2091,7 +2091,7 @@ namespace Game {
                 }
             }
             if (centerBoxSize != 0f
-                || (num4 == 0 && num != BuiltInBlocks.Wire)) {
+                || (num4 == 0 && num != SubsystemTerrain.RuntimeServices.BlockRegistry.BuiltIn.Wire)) {
                 return;
             }
             for (int i = 0; i < 6; i++) {
@@ -2156,14 +2156,14 @@ namespace Game {
             }
         }
 
-        public static void CalculateCubeVertexLight(int value, ref int light, ref int shadow) {
+        public virtual void CalculateCubeVertexLight(int value, ref int light, ref int shadow) {
             int num = Terrain.ExtractContents(value);
-            if (num == BuiltInBlocks.Air) {
+            if (num == 0) {
                 light = Math.Max(light, Terrain.ExtractLight(value));
                 return;
             }
             light = Math.Max(light, Terrain.ExtractLight(value));
-            shadow += BlockRegistry.Current.Blocks[num].GetShadowStrength(value);
+            shadow += SubsystemTerrain.RuntimeServices.BlockRegistry.Blocks[num].GetShadowStrength(value);
         }
 
         public static int CombineLightAndShadow(int light, int shadow) => MathUtils.Max(light - MathUtils.Max(shadow / 7, 0), 0);

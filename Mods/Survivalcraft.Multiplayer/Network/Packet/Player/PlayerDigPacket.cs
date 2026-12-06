@@ -34,16 +34,16 @@ public class PlayerDigPacket : PlayerPacketBase {
         archive.Value(ref m_digExpectedValue);
     }
     public override void Handle(bool isServer) {
-        if (!TryResolvePlayer(isServer, out PlayerData playerData)) return;
-        playerData.ComponentPlayer.AddDigEvent(
-            m_digEvent,
-            m_netDigRay,
-            m_netDigRaycast,
-            m_hasDigTarget,
-            m_digTarget,
-            m_digOldValue,
-            m_digExpectedValue
-        );
+        if (!TryResolvePlayerComponent(isServer, out ComponentPlayer player)) return;
+        player.EnqueueNetworkAction(new ComponentPlayer.DigEventItem {
+            digEvent = m_digEvent,
+            NetDigRay = m_netDigRay,
+            NetDigRaycast = m_netDigRaycast,
+            HasDigTarget = m_hasDigTarget,
+            DigTarget = m_digTarget,
+            DigOldValue = m_digOldValue,
+            DigExpectedValue = m_digExpectedValue
+        });
         QueuePlayerPacket(this, isServer);
     }
 }

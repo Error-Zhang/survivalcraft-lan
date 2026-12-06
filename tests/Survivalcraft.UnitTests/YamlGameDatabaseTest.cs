@@ -13,6 +13,111 @@ public class YamlGameDatabaseTest {
     static readonly MethodInfo Build = LoaderType.GetMethod("Build");
 
     [Fact]
+    public void TemplateBindingsResolveLegacyNamesAndFallBackToModTypes() {
+        const string legacyName = "Game.LegacyComponentMiner";
+        GameDatabase database = new(BuildBuiltInDatabase(), new Dictionary<string, TemplateTypeBinding> {
+            [legacyName] = new(typeof(ComponentMiner), static () => new ComponentMiner())
+        });
+
+        Assert.Equal(typeof(ComponentMiner), database.ResolveTemplateType(legacyName, false, true));
+        Assert.Equal(typeof(YamlGameDatabaseTest), database.ResolveTemplateType(typeof(YamlGameDatabaseTest).FullName, false, true));
+        Assert.Null(database.ResolveTemplateType("Mod.OptionalMissingComponent", false, false));
+    }
+
+    [Fact]
+    public void PublishedDefaultsAreIsolatedFromEntityAndProjectOverrides() {
+        GameDatabase database = new(BuildBuiltInDatabase());
+        database.PublishTemplates();
+        TemplateCaptureProject project = new() { m_gameDatabase = database };
+        DatabaseObject player = database.Database.FindDatabaseObject("MalePlayer", database.EntityTemplateType, true);
+        float defaultMass = database.CreateEntityTemplateValues(player).GetValue<ValuesDictionary>("Body").GetValue<float>("Mass");
+        ValuesDictionary body = new();
+        body.SetValue("Mass", defaultMass + 10f);
+        ValuesDictionary overrides = new();
+        overrides.SetValue("Body", body);
+
+        Entity first = DatabaseManager.CreateEntity(project, player.Name, overrides, true);
+        Entity second = DatabaseManager.CreateEntity(project, player.Name, true);
+        Assert.Equal(defaultMass + 10f, first.ValuesDictionary.GetValue<ValuesDictionary>("Body").GetValue<float>("Mass"));
+        Assert.Equal(defaultMass, second.ValuesDictionary.GetValue<ValuesDictionary>("Body").GetValue<float>("Mass"));
+
+        DatabaseObject template = database.Database.FindDatabaseObject(WorldsManager.WorldProjectTemplateName, database.ProjectTemplateType, true);
+        ProjectData firstWorld = new(database, template, null);
+        ProjectData secondWorld = new(database, template, null);
+        string[] firstDependencies = firstWorld.ValuesDictionary.GetValue<ValuesDictionary>("Players").GetValue<string[]>("Dependencies");
+        firstDependencies[0] = "ChangedForThisWorld";
+        Assert.Equal(new[] { "GameInfo", "Terrain" },
+            secondWorld.ValuesDictionary.GetValue<ValuesDictionary>("Players").GetValue<string[]>("Dependencies"));
+    }
+
+    sealed class TemplateCaptureProject : Project {
+        public override Entity CreateEntity(ValuesDictionary valuesDictionary, int entityId = 0) =>
+            new() { m_valuesDictionary = valuesDictionary };
+    }
+
+    [Fact]
+    public void PublishingRejectsCyclesIntroducedByDatabaseConfiguration() {
+        GameDatabase database = new(BuildBuiltInDatabase());
+        DatabaseObject project = database.Database.FindDatabaseObject(WorldsManager.WorldProjectTemplateName, database.ProjectTemplateType, true);
+        DatabaseObject gameInfo = project.FindExplicitNestedChild("GameInfo", database.MemberSubsystemTemplateType, true, true);
+        gameInfo.SetNestedValue("Dependencies", new[] { "Players" });
+
+        InvalidOperationException error = Assert.Throws<InvalidOperationException>(database.PublishTemplates);
+        Assert.Contains("GameProject", error.Message);
+        Assert.Contains("dependency cycle", error.Message);
+        Assert.Contains("GameInfo -> Players", error.Message);
+        Assert.Contains("Players -> GameInfo", error.Message);
+    }
+
+    [Fact]
+    public void SubsystemPhasesHonorLongDependencyChains() {
+        const string probeClass = "Test.LifecycleProbe";
+        const int subsystemCount = 110;
+        GameDatabase database = new(BuildBuiltInDatabase(), new Dictionary<string, TemplateTypeBinding> {
+            [probeClass] = new(typeof(LifecycleProbe), static () => new LifecycleProbe())
+        });
+        DatabaseObject template = database.Database.FindDatabaseObject(WorldsManager.WorldProjectTemplateName, database.ProjectTemplateType, true);
+        ProjectData data = new(database, template, null);
+        data.ValuesDictionary.Clear();
+        for (int index = 0; index < subsystemCount; index++) {
+            string name = $"Probe{index}";
+            ValuesDictionary values = new() { DatabaseObject = new DatabaseObject(database.MemberSubsystemTemplateType, name) };
+            values.SetValue("Class", probeClass);
+            values.SetValue("IsOptional", false);
+            values.SetValue("Dependencies", index == subsystemCount - 1 ? Array.Empty<string>() : new[] { $"Probe{index + 1}" });
+            data.ValuesDictionary.SetValue(name, values);
+        }
+
+        using Project project = new(database, data);
+        Assert.Equal(subsystemCount, project.Subsystems.Count);
+        Assert.All(project.Subsystems, subsystem => Assert.True(Assert.IsType<LifecycleProbe>(subsystem).Ready));
+    }
+
+    public sealed class LifecycleProbe : Subsystem {
+        public bool Bound { get; private set; }
+        public bool Loaded { get; private set; }
+        public bool Ready { get; private set; }
+
+        public override void BindDependencies() {
+            Assert.All(Project.Subsystems.OfType<LifecycleProbe>(), subsystem => Assert.False(subsystem.Loaded));
+            Bound = true;
+        }
+
+        public override void Load(ValuesDictionary valuesDictionary) {
+            Assert.All(Project.Subsystems.OfType<LifecycleProbe>(), subsystem => Assert.True(subsystem.Bound));
+            foreach (string dependency in valuesDictionary.GetValue("Dependencies", Array.Empty<string>())) {
+                Assert.True(Project.FindSubsystem<LifecycleProbe>(dependency, true).Loaded);
+            }
+            Loaded = true;
+        }
+
+        public override void OnProjectReady() {
+            Assert.All(Project.Subsystems.OfType<LifecycleProbe>(), subsystem => Assert.True(subsystem.Loaded));
+            Ready = true;
+        }
+    }
+
+    [Fact]
     public void DatabaseLoadsNamedTemplatesAndRoundTripsPlayer() {
         GameDatabase database = new(BuildBuiltInDatabase()) {
             ApplyEntityTemplateDefaults = EntityResourceManager.ApplyOverrides

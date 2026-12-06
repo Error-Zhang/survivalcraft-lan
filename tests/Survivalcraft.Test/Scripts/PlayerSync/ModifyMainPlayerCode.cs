@@ -20,12 +20,8 @@ if (!string.IsNullOrEmpty(nextSkin)) {
     playerData.CharacterSkinName = nextSkin;
 }
 
-var eventField = typeof(PlayerScreen).GetField(
-    "OnPlayerModify",
-    System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic);
-var handler = eventField?.GetValue(null) as Action<PlayerData>;
-handler?.Invoke(playerData);
+ModsManager.HookAction("OnNetworkPlayerModify", loader => loader.OnNetworkPlayerModify(playerData));
 
 return string.Create(
     System.Globalization.CultureInfo.InvariantCulture,
-    $"index={playerData.PlayerIndex};name={playerData.Name};skin={playerData.CharacterSkinName};class={playerData.PlayerClass};event={(handler != null)}");
+    $"index={playerData.PlayerIndex};name={playerData.Name};skin={playerData.CharacterSkinName};class={playerData.PlayerClass}");

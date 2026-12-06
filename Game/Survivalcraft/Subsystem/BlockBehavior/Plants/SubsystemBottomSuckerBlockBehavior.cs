@@ -8,7 +8,7 @@ namespace Game {
 
         public override void Load(ValuesDictionary valuesDictionary) {
             base.Load(valuesDictionary);
-            m_seaUrchinBlockValue = BlockRegistry.Current.GetBlockIndex<SeaUrchinBlock>();
+            m_seaUrchinBlockValue = Registry.GetBlockIndex<SeaUrchinBlock>();
         }
 
         public override void OnNeighborBlockChanged(int x, int y, int z, int neighborX, int neighborY, int neighborZ) {
@@ -46,10 +46,10 @@ namespace Game {
             }
         }
 
-        public bool IsSupport(int value, int face) => IsSupport(value, face, BuiltInBlocks.SeaUrchin);
+        public bool IsSupport(int value, int face) => IsSupport(value, face, Registry.BuiltIn.SeaUrchin);
 
         public virtual bool IsSupport(int value, int face, int bottomSuckerBlockValue) {
-            Block block = BlockRegistry.Current.Blocks[Terrain.ExtractContents(value)];
+            Block block = Registry.Blocks[Terrain.ExtractContents(value)];
             if (block.IsCollidable_(value)) {
                 return !block.IsFaceNonAttachable(SubsystemTerrain, CellFace.OppositeFace(face), value, bottomSuckerBlockValue);
             }

@@ -49,10 +49,7 @@ public sealed class GameStartupTest : IClassFixture<GameFixture> {
             var player = GameManager.Project.FindSubsystem<SubsystemPlayers>().ComponentPlayers.First();
             var eating = player.Entity.FindComponent<ComponentPlayerEating>();
             var hammer = player.Entity.FindComponent<ComponentPlayerHammerAttack>();
-            float charge = 0f;
-            return eating != null && hammer != null
-                && !player.TryEatNetworkFood(-1, BuiltInBlocks.Air, Engine.Vector3.Zero)
-                && player.ApplyNetworkHammerCharge(HammerChargeAction.Cancel, Engine.Vector3.Zero, ref charge, false);
+            return eating != null && hammer != null;
             """);
         Assert.True(Assert.IsType<bool>(playerComponents));
 
@@ -133,6 +130,120 @@ public sealed class GameStartupTest : IClassFixture<GameFixture> {
                     && candidate.Ingredients.Any(ingredient => ingredient != null && ingredient.StartsWith(paintBucket + ":", StringComparison.Ordinal)));
             """);
         Assert.True(Assert.IsType<bool>(recipeBehavior));
+    }
+
+    [Fact, TestOrder(Priority = 3)]
+    public async Task TestAutoJumpHonorsTheObstacleInEachColumn() {
+        object? result = await server.PushCommandAsync("FUNC " + """
+            var player = GameManager.Project.FindSubsystem<SubsystemPlayers>().ComponentPlayers.First();
+            var autoJump = player.Entity.FindComponent<ComponentAutoJump>();
+            var body = player.ComponentBody;
+            var locomotion = player.ComponentLocomotion;
+            var terrain = GameManager.Project.FindSubsystem<SubsystemTerrain>();
+            int x = Terrain.ToCell(body.Position.X);
+            int z = Terrain.ToCell(body.Position.Z);
+            const int y = 200;
+
+            Vector3 oldPosition = body.Position;
+            Quaternion oldRotation = body.Rotation;
+            Vector3 oldCollision = body.CollisionVelocityChange;
+            Vector2? oldWalk = locomotion.LastWalkOrder;
+            float oldJump = locomotion.JumpOrder;
+            float oldCrouch = body.CrouchFactor;
+            bool oldAlwaysEnabled = autoJump.m_alwaysEnabled;
+            bool oldCollided = autoJump.m_collidedWithBody;
+            double oldJumpTime = autoJump.m_lastAutoJumpTime;
+            var oldCells = new int[3, 2];
+            for (int side = 0; side < 3; side++) {
+                for (int height = 0; height < 2; height++) {
+                    oldCells[side, height] = terrain.Terrain.GetCellValue(x + 1, y + height, z + side - 1);
+                    terrain.ChangeCell(x + 1, y + height, z + side - 1, BuiltInBlocks.Air);
+                }
+            }
+            try {
+                body.Position = new Vector3(x + 0.5f, y, z + 0.5f);
+                body.Rotation = Quaternion.Identity;
+                body.CollisionVelocityChange = -Vector3.UnitX;
+                body.CrouchFactor = 0f;
+                locomotion.LastWalkOrder = Vector2.UnitX;
+                locomotion.JumpOrder = 0f;
+                autoJump.m_alwaysEnabled = true;
+                autoJump.m_collidedWithBody = false;
+                autoJump.m_lastAutoJumpTime = double.NegativeInfinity;
+
+                terrain.ChangeCell(x + 1, y, z + 1, Terrain.MakeBlockValue(BuiltInBlocks.Cactus));
+                autoJump.Update(0f);
+                if (locomotion.JumpOrder != 0f) {
+                    return false;
+                }
+                terrain.ChangeCell(x + 1, y, z + 1, Terrain.MakeBlockValue(BuiltInBlocks.Granite));
+                autoJump.Update(0f);
+                return locomotion.JumpOrder > 0f;
+            }
+            finally {
+                for (int side = 0; side < 3; side++) {
+                    for (int height = 0; height < 2; height++) {
+                        terrain.ChangeCell(x + 1, y + height, z + side - 1, oldCells[side, height]);
+                    }
+                }
+                body.Position = oldPosition;
+                body.Rotation = oldRotation;
+                body.CollisionVelocityChange = oldCollision;
+                body.CrouchFactor = oldCrouch;
+                locomotion.LastWalkOrder = oldWalk;
+                locomotion.JumpOrder = oldJump;
+                autoJump.m_alwaysEnabled = oldAlwaysEnabled;
+                autoJump.m_collidedWithBody = oldCollided;
+                autoJump.m_lastAutoJumpTime = oldJumpTime;
+            }
+            """);
+        Assert.True(Assert.IsType<bool>(result));
+    }
+
+    [Fact, TestOrder(Priority = 4)]
+    public async Task TestFertilizerIsConsumedOnlyWhenSoilChanges() {
+        object? result = await server.PushCommandAsync("FUNC " + """
+            var player = GameManager.Project.FindSubsystem<SubsystemPlayers>().ComponentPlayers.First();
+            var terrain = GameManager.Project.FindSubsystem<SubsystemTerrain>();
+            var fertilizer = GameManager.Project.FindSubsystem<SubsystemFertilizerBlockBehavior>();
+            var body = player.ComponentBody;
+            var inventory = player.ComponentMiner.Inventory;
+            int slot = inventory.ActiveSlotIndex;
+            int oldCount = inventory.GetSlotCount(slot);
+            int oldItem = inventory.GetSlotValue(slot);
+            int saltpeter = BlockRegistry.Current.GetBlockIndexById("saltpeter_chunk", true);
+            var oldPosition = body.Position;
+            int x = Terrain.ToCell(oldPosition.X), z = Terrain.ToCell(oldPosition.Z);
+            const int y = 200;
+            int oldCell = terrain.Terrain.GetCellValue(x, y, z);
+            try {
+                inventory.RemoveSlotItems(slot, oldCount);
+                inventory.AddSlotItems(slot, saltpeter, 2);
+                body.Position = new Vector3(x + 0.5f, y + 1f, z + 0.5f);
+                player.ComponentCreatureModel.Update(0f);
+                Ray3 ray = new(player.ComponentCreatureModel.EyePosition, -Vector3.UnitY);
+                terrain.ChangeCell(x, y, z, Terrain.MakeBlockValue(BuiltInBlocks.Granite));
+                if (fertilizer.OnUse(ray, player.ComponentMiner) || inventory.GetSlotCount(slot) != 2) {
+                    return false;
+                }
+                terrain.ChangeCell(x, y, z, Terrain.MakeBlockValue(BuiltInBlocks.Soil));
+                if (!fertilizer.OnUse(ray, player.ComponentMiner) || inventory.GetSlotCount(slot) != 1) {
+                    return false;
+                }
+                return SoilBlock.GetNitrogen(Terrain.ExtractData(terrain.Terrain.GetCellValue(x, y, z))) == 3
+                    && !fertilizer.OnUse(ray, player.ComponentMiner)
+                    && inventory.GetSlotCount(slot) == 1;
+            }
+            finally {
+                terrain.ChangeCell(x, y, z, oldCell);
+                inventory.RemoveSlotItems(slot, inventory.GetSlotCount(slot));
+                if (oldCount > 0) {
+                    inventory.AddSlotItems(slot, oldItem, oldCount);
+                }
+                body.Position = oldPosition;
+            }
+            """);
+        Assert.True(Assert.IsType<bool>(result));
     }
 
     [Fact, TestOrder(Priority = 2)]

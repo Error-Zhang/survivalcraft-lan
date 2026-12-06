@@ -22,7 +22,10 @@ public class ClothingCapabilityTest {
         int outerValue = clothing.SetDamage(ClothingValue(outerId), 3);
         int missingValue = ClothingValue(missingId);
         int otherValue = Terrain.ReplaceContents(outerValue, otherIndex);
-        ComponentClothing component = new() { m_clothes = { [slot] = [innerValue] } };
+        ComponentClothing component = new() {
+            m_subsystemTerrain = new SubsystemTerrain(),
+            m_clothes = { [slot] = [innerValue] }
+        };
 
         using IDisposable registry = BlockRegistryFixture.Install((clothingIndex, clothing), (otherIndex, new CubeBlock()));
 

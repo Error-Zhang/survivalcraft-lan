@@ -7,10 +7,8 @@ namespace Game {
 
         protected internal PaintedCubeBlock() : this(-1) { }
 
-        public PaintedCubeBlock(int coloredTextureSlot) : this(coloredTextureSlot, 1) { }
-
-        internal PaintedCubeBlock(int coloredTextureSlot, int paintStateVersion) {
-            Painting = new CubePaint(paintStateVersion) { FallbackTextureSlot = coloredTextureSlot };
+        public PaintedCubeBlock(int coloredTextureSlot) {
+            Painting = new CubePaint { FallbackTextureSlot = coloredTextureSlot };
         }
 
         public int? GetPaintColor(int value) => Painting.GetPaintColor(value);
@@ -21,6 +19,6 @@ namespace Game {
 
         public static int? GetColor(int data) => PaintStateCodec.ReadColor(data);
 
-        public static int SetColor(int data, int? color) => PaintStateCodec.WriteColor(data, color, 1);
+        public static int SetColor(int data, int? color) => PaintStateCodec.WriteColor(data, color);
     }
 }

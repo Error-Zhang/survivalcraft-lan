@@ -1,4 +1,7 @@
-namespace Game {
+using System.Globalization;
+using Engine;
+
+namespace Game.Community.Application {
     sealed class ModpackDownloader {
         // 下载阶段的有界并发预取（原逐项串行下载 20 子项 20-60s → 约 1/3）；导入仍逐项
         // 保序执行（进度展示与失败汇总依赖清单顺序）。批大小即内存峰值（批内数据驻留），
@@ -15,7 +18,32 @@ namespace Game {
             m_isCurrentRequest = isCurrentRequest ?? throw new ArgumentNullException(nameof(isCurrentRequest));
         }
 
-        /// <summary>单条目的并发预取结果；ValidationFailed 标记校验失败（不发起下载），ResolveError 存解析异常。</summary>
+        public async Task<ModpackManifestLoadResult> LoadManifestAsync(int requestId, string url, string fileName) {
+            try {
+                (byte[] data, _) = await m_sourceResolver.DownloadBytesAsync(url);
+                ModpackManifestLoadResult result = new ModpackManifestParser().Parse(requestId, data, url, fileName);
+                ModpackManifest manifest = result.Manifest;
+                if (manifest is not { Items.Length: > 0 }) {
+                    Log.Error(
+                        string.Format(CultureInfo.InvariantCulture, LanguageControl.Get("RemoteImportManager", "ModpackManifestEmptyOrInvalid"), url)
+                    );
+                    return string.IsNullOrWhiteSpace(result.Error)
+                        ? new ModpackManifestLoadResult {
+                            RequestId = requestId, Error = LanguageControl.Get("DownloadFlowManager", "TheModpackManifestIsEmptyOrInvalid")
+                        }
+                        : result;
+                }
+                return result;
+            }
+            catch (Exception ex) {
+                Log.Error(
+                    string.Format(CultureInfo.InvariantCulture, LanguageControl.Get("RemoteImportManager", "ModpackManifestDownloadFailed"), url, ex)
+                );
+                return new ModpackManifestLoadResult { RequestId = requestId, Error = ex.Message };
+            }
+        }
+
+        /// <summary>单条目的并发预取结果。ValidationFailed 标记校验失败，ResolveError 保存解析错误。</summary>
         sealed class PrefetchedItem {
             public bool ValidationFailed;
             public byte[] Data;

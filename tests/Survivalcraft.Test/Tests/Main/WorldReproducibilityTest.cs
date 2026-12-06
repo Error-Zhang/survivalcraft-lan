@@ -62,19 +62,18 @@ public class WorldReproducibilityTest : IClassFixture<GameFixture> {
     private static bool CompareDirectories(string dir1, string dir2) {
         var files1 = Directory.GetFiles(dir1, "*.*", SearchOption.AllDirectories)
             .Select(f => Path.GetRelativePath(dir1, f))
-            .OrderBy(f => f)
+            .Order(StringComparer.Ordinal)
             .ToArray();
         var files2 = Directory.GetFiles(dir2, "*.*", SearchOption.AllDirectories)
             .Select(f => Path.GetRelativePath(dir2, f))
-            .OrderBy(f => f)
+            .Order(StringComparer.Ordinal)
             .ToArray();
 
-        var commonFiles = files1.Intersect(files2).ToArray();
-        if (files1.Length != files2.Length) {
-            throw new Exception($"File count mismatch. Server: {files1.Length}, Client: {files2.Length}. Server unique: {string.Join(", ", files1.Except(files2))}. Client unique: {string.Join(", ", files2.Except(files1))}");
+        if (!files1.SequenceEqual(files2, StringComparer.Ordinal)) {
+            throw new Exception($"World file sets differ. Server unique: {string.Join(", ", files1.Except(files2, StringComparer.Ordinal))}. Client unique: {string.Join(", ", files2.Except(files1, StringComparer.Ordinal))}");
         }
 
-        foreach (var relative in commonFiles) {
+        foreach (var relative in files1) {
             var path1 = Path.Combine(dir1, relative);
             var path2 = Path.Combine(dir2, relative);
 

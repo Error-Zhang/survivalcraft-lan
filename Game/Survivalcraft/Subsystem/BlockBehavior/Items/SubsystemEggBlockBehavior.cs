@@ -9,7 +9,7 @@ namespace Game {
 
         public SubsystemCreatureSpawn m_subsystemCreatureSpawn;
 
-        public EggBlock m_eggBlock = (EggBlock)BlockRegistry.Current.Blocks[BuiltInBlocks.Egg];
+        public EggBlock m_eggBlock;
 
         public Random m_random = new();
 
@@ -54,6 +54,8 @@ namespace Game {
 
         public override void Load(ValuesDictionary valuesDictionary) {
             base.Load(valuesDictionary);
+            BlockRegistrySnapshot registry = Registry;
+            m_eggBlock ??= (EggBlock)registry.Blocks[registry.BuiltIn.Egg];
             m_subsystemGameInfo = Project.FindSubsystem<SubsystemGameInfo>(true);
             m_subsystemCreatureSpawn = Project.FindSubsystem<SubsystemCreatureSpawn>(true);
         }

@@ -54,7 +54,7 @@ namespace Game {
 
         public override void OnNeighborBlockChanged(int x, int y, int z, int neighborX, int neighborY, int neighborZ) {
             int cellValue = SubsystemTerrain.Terrain.GetCellValue(x, y - 1, z);
-            if (BlockRegistry.Current.Blocks[Terrain.ExtractContents(cellValue)].IsNonAttachable(cellValue)) {
+            if (Registry.Blocks[Terrain.ExtractContents(cellValue)].IsNonAttachable(cellValue)) {
                 SubsystemTerrain.DestroyCell(
                     0,
                     x,
@@ -144,13 +144,13 @@ namespace Game {
         public bool AddFuel(int x, int y, int z, int value, int count) {
             if (Terrain.ExtractData(SubsystemTerrain.Terrain.GetCellValue(x, y, z)) > 0) {
                 int num = Terrain.ExtractContents(value);
-                Block block = BlockRegistry.Current.Blocks[num];
+                Block block = Registry.Blocks[num];
                 if (Project.FindSubsystem<SubsystemExplosions>(true).TryExplodeBlock(x, y, z, value)) {
                     return true;
                 }
                 if (block is SnowBlock
                     || block is SnowballBlock
-                    || num == BuiltInBlocks.Ice) {
+                    || num == Registry.BuiltIn.Ice) {
                     return ResizeCampfire(x, y, z, -1, true);
                 }
                 if (block.GetFuelHeatLevel(value) > 0f) {

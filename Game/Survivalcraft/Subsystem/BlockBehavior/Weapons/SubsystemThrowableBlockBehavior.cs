@@ -14,7 +14,7 @@ namespace Game {
             switch (state) {
                 case AimState.InProgress: {
                         componentMiner.ComponentCreature.ComponentCreatureModel.AimHandAngleOrder = 3.2f;
-                        Block block2 = BlockRegistry.Current.Blocks[Terrain.ExtractContents(componentMiner.ActiveBlockValue)];
+                        Block block2 = componentMiner.RuntimeServices.BlockRegistry.Blocks[Terrain.ExtractContents(componentMiner.ActiveBlockValue)];
                         ComponentFirstPersonModel componentFirstPersonModel = componentMiner.Entity.FindComponent<ComponentFirstPersonModel>();
                         if (componentFirstPersonModel != null) {
                             componentMiner.ComponentPlayer?.ComponentAimingSights.ShowAimingSights(aim.Position, aim.Direction);
@@ -40,7 +40,7 @@ namespace Game {
                         int slotValue = componentMiner.Inventory.GetSlotValue(activeSlotIndex);
                         int slotCount = componentMiner.Inventory.GetSlotCount(activeSlotIndex);
                         int num = Terrain.ExtractContents(slotValue);
-                        Block block = BlockRegistry.Current.Blocks[num];
+                        Block block = componentMiner.RuntimeServices.BlockRegistry.Blocks[num];
                         if (slotCount > 0) {
                             float num2 = block.GetProjectileSpeed(slotValue);
                             if (componentMiner.ComponentPlayer != null) {

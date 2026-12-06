@@ -1,5 +1,7 @@
 namespace Game {
     interface IModpackSourceResolver {
+        Task<(byte[] data, string fileName)> DownloadBytesAsync(string url, CancellationToken cancellationToken = default);
+
         Task<PostFileItem> FetchFileInfoByIdAsync(string apiBaseUrl, string token, string fileId, CancellationToken cancellationToken = default);
 
         Task<(byte[] data, string downloadedFileName, string resolvedUrl, PostFileItem communityFile)> ResolveAsync(ModpackItem item,

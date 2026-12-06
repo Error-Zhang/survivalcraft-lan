@@ -37,7 +37,7 @@ namespace Game {
         public override void OnPoll(int value, int x, int y, int z, int pollPass) {
             if (m_isRotEnabled) {
                 int num = Terrain.ExtractContents(value);
-                Block block = BlockRegistry.Current.Blocks[num];
+                Block block = Registry.Blocks[num];
                 int rotPeriod = BlockFood.Get(block, value).RotPeriod;
                 if (rotPeriod > 0
                     && pollPass % rotPeriod == 0) {
@@ -52,9 +52,10 @@ namespace Game {
             int num = (int)((m_subsystemGameInfo.TotalElapsedGameTime - m_lastRotTime) / 60.0);
             if (num > 0) {
                 if (m_isRotEnabled) {
+                    var blocks = Registry.Blocks;
                     foreach (ScannedItemData item in items) {
                         int num2 = Terrain.ExtractContents(item.Value);
-                        Block block = BlockRegistry.Current.Blocks[num2];
+                        Block block = blocks[num2];
                         int rotPeriod = BlockFood.Get(block, item.Value).RotPeriod;
                         if (rotPeriod > 0) {
                             int num3 = block.GetDamage(item.Value);

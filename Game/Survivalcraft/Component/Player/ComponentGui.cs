@@ -625,7 +625,7 @@ namespace Game {
                     int activeSlotIndex = inventory.ActiveSlotIndex;
                     int value = inventory.GetSlotValue(activeSlotIndex);
                     int num = Terrain.ExtractContents(value);
-                    if (BlockRegistry.Current.Blocks[num].IsEditable_(value)) {
+                    if (m_subsystemTerrain.RuntimeServices.BlockRegistry.Blocks[num].IsEditable_(value)) {
                         SubsystemBlockBehavior[] blockBehaviors = m_subsystemBlockBehaviors.GetBlockBehaviors(Terrain.ExtractContents(num));
                         for (int i = 0;
                             i < blockBehaviors.Length && !blockBehaviors[i].OnEditInventoryItem(inventory, activeSlotIndex, m_componentPlayer);
@@ -764,7 +764,7 @@ namespace Game {
                 int activeSlotIndex = inventory.ActiveSlotIndex;
                 int value = inventory.GetSlotValue(activeSlotIndex);
                 int num = Terrain.ExtractContents(value);
-                if (BlockRegistry.Current.Blocks[num].IsEditable_(value)) {
+                if (m_subsystemTerrain.RuntimeServices.BlockRegistry.Blocks[num].IsEditable_(value)) {
                     return true;
                 }
             }

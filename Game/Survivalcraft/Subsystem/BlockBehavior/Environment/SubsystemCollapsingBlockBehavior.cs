@@ -33,7 +33,7 @@ namespace Game {
                 if (IsCollapseSupportBlock(cellValue)) {
                     movingBlockSet.Stop();
                 }
-                else if (IsCollapseDestructibleBlock(cellValue)) {
+                else if (IsCollapseDestructibleBlock(Registry, cellValue)) {
                     SubsystemTerrain.DestroyCell(
                         0,
                         p.X,
@@ -76,7 +76,7 @@ namespace Game {
             List<MovingBlock> list = new();
             for (int i = p.Y; i < 256; i++) {
                 int cellValue2 = SubsystemTerrain.Terrain.GetCellValue(p.X, i, p.Z);
-                Block block = BlockRegistry.Current.Blocks[Terrain.ExtractContents(cellValue2)];
+                Block block = Registry.Blocks[Terrain.ExtractContents(cellValue2)];
                 if (!block.GetIsCollapsable(cellValue2)) {
                     break;
                 }
@@ -106,14 +106,11 @@ namespace Game {
 
         public bool IsCollapseSupportBlock(int value) {
             int num = Terrain.ExtractContents(value);
-            Block block = BlockRegistry.Current.Blocks[num];
+            Block block = Registry.Blocks[num];
             return block.IsCollapseSupportBlock(SubsystemTerrain, value);
         }
 
-        public static bool IsCollapseDestructibleBlock(int value) {
-            int num = Terrain.ExtractContents(value);
-            Block block = BlockRegistry.Current.Blocks[num];
-            return block.IsCollapseDestructibleBlock(value);
-        }
+        public static bool IsCollapseDestructibleBlock(BlockRegistrySnapshot registry, int value) =>
+            registry.Blocks[Terrain.ExtractContents(value)].IsCollapseDestructibleBlock(value);
     }
 }

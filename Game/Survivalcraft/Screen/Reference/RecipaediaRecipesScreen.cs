@@ -27,7 +27,9 @@ namespace Game {
         public override void Enter(object[] parameters) {
             int value = (int)parameters[0];
             m_craftingRecipes.Clear();
-            m_craftingRecipes.AddRange(CraftingRecipesManager.Recipes.Where(r => r.ResultValue == value && r.ResultValue != 0));
+            if (value != 0) {
+                m_craftingRecipes.AddRange(CraftingRecipesManager.GetRecipesFor(value));
+            }
             RecipesCount = m_craftingRecipes.Count;
             m_recipeIndex = 0;
         }

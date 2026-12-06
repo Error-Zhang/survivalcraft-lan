@@ -170,6 +170,8 @@ namespace Game {
 
         public SubsystemTerrain m_subsystemTerrain;
 
+        BlockRegistrySnapshot Registry => m_subsystemTerrain.RuntimeServices.BlockRegistry;
+
         public SubsystemGameInfo m_subsystemGameInfo;
 
         public SubsystemSky m_subsystemSky;
@@ -221,8 +223,6 @@ namespace Game {
         public event Action<TerrainChunk> ChunkInitialized;
 
         public Dictionary<int, UpdateLocation> UpdateLocations => m_updateParameters.Locations;
-
-        public TerrainUpdater() { }
 
         public TerrainUpdater(SubsystemTerrain subsystemTerrain) {
             ChunkUpdates = 0;
@@ -989,6 +989,7 @@ namespace Game {
         }
 
         public virtual void GenerateChunkSunLightAndHeight(TerrainChunk chunk, int skylightValue) {
+            ImmutableArray<Block> blocks = Registry.Blocks;
             for (int i = 0; i < TerrainChunk.Size; i++) {
                 for (int j = 0; j < TerrainChunk.Size; j++) {
                     int num = 0;
@@ -1011,7 +1012,7 @@ namespace Game {
                     while (num4 <= num + 1) {
                         int cellValueFast2 = chunk.GetCellValueFast(num5);
                         int num6 = Terrain.ExtractContents(cellValueFast2);
-                        if (BlockRegistry.Current.Blocks[num6].IsTransparent_(cellValueFast2)) {
+                        if (blocks[num6].IsTransparent_(cellValueFast2)) {
                             num2 = num4;
                             break;
                         }
@@ -1028,7 +1029,7 @@ namespace Game {
                             int cellValueFast3 = chunk.GetCellValueFast(num5);
                             int num8 = Terrain.ExtractContents(cellValueFast3);
                             if (num8 != BuiltInBlocks.Air) {
-                                Block block = BlockRegistry.Current.Blocks[num8];
+                                Block block = blocks[num8];
                                 if (!block.IsTransparent_(cellValueFast3)
                                     || block.Properties.Lighting.LightAttenuation >= num7) {
                                     break;
@@ -1064,7 +1065,7 @@ namespace Game {
                     return false;
                 }
             );
-            ImmutableArray<Block> blocks = BlockRegistry.Current.Blocks;
+            ImmutableArray<Block> blocks = Registry.Blocks;
             for (int i = 0; i < TerrainChunk.Size; i++) {
                 for (int j = 0; j < TerrainChunk.Size; j++) {
                     int topHeightFast = chunk.GetTopHeightFast(i, j);
@@ -1138,7 +1139,7 @@ namespace Game {
         }
 
         public virtual void GenerateChunkEdgeLightSources(TerrainChunk chunk, int face) {
-            ImmutableArray<Block> blocks = BlockRegistry.Current.Blocks;
+            ImmutableArray<Block> blocks = Registry.Blocks;
             int num = 0;
             int num2 = 0;
             int num3 = 0;
@@ -1219,7 +1220,7 @@ namespace Game {
             int index = TerrainChunk.CalculateCellIndex(x & 0xF, y, z & 0xF);
             int cellValueFast = chunkAtCell.GetCellValueFast(index);
             int num = Terrain.ExtractContents(cellValueFast);
-            Block block = BlockRegistry.Current.Blocks[num];
+            Block block = Registry.Blocks[num];
             if (block.IsTransparent_(cellValueFast)) {
                 int num2 = light - block.Properties.Lighting.LightAttenuation - m_lightAttenuationWithDistance;
                 if (num2 > Terrain.ExtractLight(cellValueFast)) {
@@ -1294,7 +1295,7 @@ namespace Game {
                 int num = TerrainChunk.CalculateCellIndex(x & TerrainChunk.SizeMinusOne, y, z & TerrainChunk.SizeMinusOne);
                 int cellValueFast = chunk.GetCellValueFast(num);
                 int num2 = Terrain.ExtractContents(cellValueFast);
-                Block block = BlockRegistry.Current.Blocks[num2];
+                Block block = Registry.Blocks[num2];
                 if (block.IsTransparent_(cellValueFast)) {
                     int num3 = light - block.Properties.Lighting.LightAttenuation - m_lightAttenuationWithDistance;
                     if (num3 > Terrain.ExtractLight(cellValueFast)) {
@@ -1308,6 +1309,7 @@ namespace Game {
         }
 
         public virtual void GenerateChunkVertices(TerrainChunk chunk, int stage) {
+            ImmutableArray<Block> blocks = Registry.Blocks;
             m_subsystemTerrain.BlockGeometryGenerator.ResetCache();
             TerrainChunk chunkAtCoords1 = m_terrain.GetChunkAtCoords(chunk.Coords.X - 1, chunk.Coords.Y - 1);
             TerrainChunk chunkAtCoords2 = m_terrain.GetChunkAtCoords(chunk.Coords.X, chunk.Coords.Y - 1);
@@ -1384,7 +1386,7 @@ namespace Game {
                                         int cellValueFast = chunk.GetCellValueFast(cellIndex + y);
                                         int contents = Terrain.ExtractContents(cellValueFast);
                                         if (contents != BuiltInBlocks.Air) {
-                                            BlockRegistry.Current.Blocks[contents]
+                                            blocks[contents]
                                                 .GenerateTerrainVertices(
                                                     m_subsystemTerrain.BlockGeometryGenerator,
                                                     geometry,

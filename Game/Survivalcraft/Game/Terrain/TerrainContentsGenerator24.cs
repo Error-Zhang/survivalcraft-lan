@@ -256,30 +256,59 @@ namespace Game {
         public List<ChunkGenerationStep> ChunkGenerationStep3 = [];
         public List<ChunkGenerationStep> ChunkGenerationStep4 = [];
 
-        private static void InitializeBrushes() {
-            m_coalBrushes = [];
-            m_ironBrushes = [];
-            m_copperBrushes = [];
-            m_saltpeterBrushes = [];
-            m_sulphurBrushes = [];
-            m_diamondBrushes = [];
-            m_germaniumBrushes = [];
-            m_dirtPocketBrushes = [];
-            m_gravelPocketBrushes = [];
-            m_limestonePocketBrushes = [];
-            m_sandPocketBrushes = [];
-            m_basaltPocketBrushes = [];
-            m_granitePocketBrushes = [];
-            m_clayPocketBrushes = [];
-            m_waterPocketBrushes = [];
-            m_magmaPocketBrushes = [];
-            m_caveBrushesByType = [];
-            CreateBrushes();
+        static readonly Lock s_brushLock = new();
+        readonly BlockRegistrySnapshot m_registry;
+        readonly BrushSet m_brushes;
+        BuiltInBlocks.Indices BlockIds => m_registry.BuiltIn;
+
+        sealed class BrushSet {
+            internal List<TerrainBrush> CoalBrushes { get; } = m_coalBrushes;
+            internal List<TerrainBrush> IronBrushes { get; } = m_ironBrushes;
+            internal List<TerrainBrush> CopperBrushes { get; } = m_copperBrushes;
+            internal List<TerrainBrush> SaltpeterBrushes { get; } = m_saltpeterBrushes;
+            internal List<TerrainBrush> SulphurBrushes { get; } = m_sulphurBrushes;
+            internal List<TerrainBrush> DiamondBrushes { get; } = m_diamondBrushes;
+            internal List<TerrainBrush> GermaniumBrushes { get; } = m_germaniumBrushes;
+            internal List<TerrainBrush> DirtPocketBrushes { get; } = m_dirtPocketBrushes;
+            internal List<TerrainBrush> GravelPocketBrushes { get; } = m_gravelPocketBrushes;
+            internal List<TerrainBrush> LimestonePocketBrushes { get; } = m_limestonePocketBrushes;
+            internal List<TerrainBrush> SandPocketBrushes { get; } = m_sandPocketBrushes;
+            internal List<TerrainBrush> BasaltPocketBrushes { get; } = m_basaltPocketBrushes;
+            internal List<TerrainBrush> GranitePocketBrushes { get; } = m_granitePocketBrushes;
+            internal List<TerrainBrush> ClayPocketBrushes { get; } = m_clayPocketBrushes;
+            internal List<TerrainBrush> WaterPocketBrushes { get; } = m_waterPocketBrushes;
+            internal List<TerrainBrush> MagmaPocketBrushes { get; } = m_magmaPocketBrushes;
+            internal List<List<TerrainBrush>> CaveBrushesByType { get; } = m_caveBrushesByType;
+        }
+
+        static BrushSet InitializeBrushes(BuiltInBlocks.Indices blockIds) {
+            lock (s_brushLock) {
+                m_coalBrushes = [];
+                m_ironBrushes = [];
+                m_copperBrushes = [];
+                m_saltpeterBrushes = [];
+                m_sulphurBrushes = [];
+                m_diamondBrushes = [];
+                m_germaniumBrushes = [];
+                m_dirtPocketBrushes = [];
+                m_gravelPocketBrushes = [];
+                m_limestonePocketBrushes = [];
+                m_sandPocketBrushes = [];
+                m_basaltPocketBrushes = [];
+                m_granitePocketBrushes = [];
+                m_clayPocketBrushes = [];
+                m_waterPocketBrushes = [];
+                m_magmaPocketBrushes = [];
+                m_caveBrushesByType = [];
+                CreateBrushes(blockIds);
+                return new BrushSet();
+            }
         }
 
         public TerrainContentsGenerator24(SubsystemTerrain subsystemTerrain) {
-            InitializeBrushes();
             m_subsystemTerrain = subsystemTerrain;
+            m_registry = subsystemTerrain.RuntimeServices.BlockRegistry;
+            m_brushes = InitializeBrushes(BlockIds);
             m_subsystemBottomSuckerBlockBehavior = subsystemTerrain.Project.FindSubsystem<SubsystemBottomSuckerBlockBehavior>(true);
             SubsystemGameInfo subsystemGameInfo = subsystemTerrain.Project.FindSubsystem<SubsystemGameInfo>(true);
             m_worldSettings = subsystemGameInfo.WorldSettings;
@@ -676,12 +705,12 @@ namespace Game {
                                     int value = BuiltInBlocks.Air;
                                     if (num30 < 0f) {
                                         if (num38 <= oceanLevel) {
-                                            value = BuiltInBlocks.Water;
+                                            value = BlockIds.Water;
                                         }
                                     }
                                     else {
-                                        value = !flag ? !(num30 < num35) ? BuiltInBlocks.Basalt : BuiltInBlocks.Granite :
-                                            !(num30 < num34) ? !(num30 < num35) ? BuiltInBlocks.Basalt : BuiltInBlocks.Granite : BuiltInBlocks.Sandstone;
+                                        value = !flag ? !(num30 < num35) ? BlockIds.Basalt : BlockIds.Granite :
+                                            !(num30 < num34) ? !(num30 < num35) ? BlockIds.Basalt : BlockIds.Granite : BlockIds.Sandstone;
                                     }
                                     chunk.SetCellValueFast(num36 + num38, value);
                                     num30 += num29;
@@ -711,23 +740,23 @@ namespace Game {
                     while (num4 >= 0) {
                         int cellValue = chunk.GetCellValueFast(num3);
                         int num5 = Terrain.ExtractContents(cellValue);
-                        if (!BlockRegistry.Current.Blocks[num5].IsTransparent_(cellValue)) {
+                        if (!m_registry.Blocks[num5].IsTransparent_(cellValue)) {
                             float num6 = CalculateMountainRangeFactor(num, num2);
                             int temperature = terrain.GetTemperature(num, num2);
                             int humidity = terrain.GetHumidity(num, num2);
                             int num7;
-                            if (num5 == BuiltInBlocks.Sandstone) {
-                                num7 = temperature > 4 && temperature < 7 ? BuiltInBlocks.Gravel : BuiltInBlocks.Sand;
+                            if (num5 == BlockIds.Sandstone) {
+                                num7 = temperature > 4 && temperature < 7 ? BlockIds.Gravel : BlockIds.Sand;
                             }
                             else {
                                 int num8 = temperature / 4;
                                 int num9 = num4 + 1 < 255 ? chunk.GetCellContentsFast(i, num4 + 1, j) : BuiltInBlocks.Air;
-                                num7 = num4 > 120 && SubsystemWeather.IsPlaceFrozen(temperature, num4) ? BuiltInBlocks.Ice :
-                                    (num4 < 66 || num4 == 84 + num8 || num4 == 103 + num8) && humidity == 9 && temperature % 6 == 1 ? BuiltInBlocks.Limestone :
-                                    num9 != BuiltInBlocks.Water || humidity <= 8 || humidity % 2 != 0 || temperature % 3 != 0 ? BuiltInBlocks.Dirt : BuiltInBlocks.Clay;
+                                num7 = num4 > 120 && SubsystemWeather.IsPlaceFrozen(temperature, num4) ? BlockIds.Ice :
+                                    (num4 < 66 || num4 == 84 + num8 || num4 == 103 + num8) && humidity == 9 && temperature % 6 == 1 ? BlockIds.Limestone :
+                                    num9 != BlockIds.Water || humidity <= 8 || humidity % 2 != 0 || temperature % 3 != 0 ? BlockIds.Dirt : BlockIds.Clay;
                             }
                             int num10;
-                            if (num7 == BuiltInBlocks.Ice) {
+                            if (num7 == BlockIds.Ice) {
                                 num10 = (int)Math.Clamp(1f * -temperature, 1f, 7f);
                             }
                             else {
@@ -774,49 +803,49 @@ namespace Game {
                         int x2 = i * 16 + random.Int(0, 15);
                         int y2 = random.Int(5, 200);
                         int z = j * 16 + random.Int(0, 15);
-                        m_coalBrushes[random.Int(0, m_coalBrushes.Count - 1)].PaintFastSelective(chunk, x2, y2, z, BuiltInBlocks.Granite);
+                        m_brushes.CoalBrushes[random.Int(0, m_brushes.CoalBrushes.Count - 1)].PaintFastSelective(chunk, x2, y2, z, BlockIds.Granite);
                     }
                     int num4 = (int)(6f + 2f * num2 * SimplexNoise.OctavedNoise(i + 1211, j + 396, 0.33f, 1, 1f, 1f));
                     for (int m = 0; m < num4; m++) {
                         int x3 = i * 16 + random.Int(0, 15);
                         int y3 = random.Int(20, 65);
                         int z2 = j * 16 + random.Int(0, 15);
-                        m_copperBrushes[random.Int(0, m_copperBrushes.Count - 1)].PaintFastSelective(chunk, x3, y3, z2, BuiltInBlocks.Granite);
+                        m_brushes.CopperBrushes[random.Int(0, m_brushes.CopperBrushes.Count - 1)].PaintFastSelective(chunk, x3, y3, z2, BlockIds.Granite);
                     }
                     int num5 = (int)(5f + 2f * num2 * SimplexNoise.OctavedNoise(i + 713, j + 211, 0.33f, 1, 1f, 1f));
                     for (int n = 0; n < num5; n++) {
                         int x4 = i * 16 + random.Int(0, 15);
                         int y4 = random.Int(2, 40);
                         int z3 = j * 16 + random.Int(0, 15);
-                        m_ironBrushes[random.Int(0, m_ironBrushes.Count - 1)].PaintFastSelective(chunk, x4, y4, z3, BuiltInBlocks.Basalt);
+                        m_brushes.IronBrushes[random.Int(0, m_brushes.IronBrushes.Count - 1)].PaintFastSelective(chunk, x4, y4, z3, BlockIds.Basalt);
                     }
                     int num6 = (int)(3f + 3f * num2 * SimplexNoise.OctavedNoise(i + 915, j + 272, 0.33f, 1, 1f, 1f));
                     for (int num7 = 0; num7 < num6; num7++) {
                         int x5 = i * 16 + random.Int(0, 15);
                         int y5 = random.Int(50, 90);
                         int z4 = j * 16 + random.Int(0, 15);
-                        m_saltpeterBrushes[random.Int(0, m_saltpeterBrushes.Count - 1)].PaintFastSelective(chunk, x5, y5, z4, BuiltInBlocks.Sandstone);
+                        m_brushes.SaltpeterBrushes[random.Int(0, m_brushes.SaltpeterBrushes.Count - 1)].PaintFastSelective(chunk, x5, y5, z4, BlockIds.Sandstone);
                     }
                     int num8 = (int)(3f + 2f * num2 * SimplexNoise.OctavedNoise(i + 711, j + 1194, 0.33f, 1, 1f, 1f));
                     for (int num9 = 0; num9 < num8; num9++) {
                         int x6 = i * 16 + random.Int(0, 15);
                         int y6 = random.Int(2, 40);
                         int z5 = j * 16 + random.Int(0, 15);
-                        m_sulphurBrushes[random.Int(0, m_sulphurBrushes.Count - 1)].PaintFastSelective(chunk, x6, y6, z5, BuiltInBlocks.Basalt);
+                        m_brushes.SulphurBrushes[random.Int(0, m_brushes.SulphurBrushes.Count - 1)].PaintFastSelective(chunk, x6, y6, z5, BlockIds.Basalt);
                     }
                     int num10 = (int)(0.5f + 2f * num2 * SimplexNoise.OctavedNoise(i + 432, j + 907, 0.33f, 1, 1f, 1f));
                     for (int num11 = 0; num11 < num10; num11++) {
                         int x7 = i * 16 + random.Int(0, 15);
                         int y7 = random.Int(2, 15);
                         int z6 = j * 16 + random.Int(0, 15);
-                        m_diamondBrushes[random.Int(0, m_diamondBrushes.Count - 1)].PaintFastSelective(chunk, x7, y7, z6, BuiltInBlocks.Basalt);
+                        m_brushes.DiamondBrushes[random.Int(0, m_brushes.DiamondBrushes.Count - 1)].PaintFastSelective(chunk, x7, y7, z6, BlockIds.Basalt);
                     }
                     int num12 = (int)(3f + 2f * num2 * SimplexNoise.OctavedNoise(i + 799, j + 131, 0.33f, 1, 1f, 1f));
                     for (int num13 = 0; num13 < num12; num13++) {
                         int x8 = i * 16 + random.Int(0, 15);
                         int y8 = random.Int(2, 50);
                         int z7 = j * 16 + random.Int(0, 15);
-                        m_germaniumBrushes[random.Int(0, m_germaniumBrushes.Count - 1)].PaintFastSelective(chunk, x8, y8, z7, BuiltInBlocks.Basalt);
+                        m_brushes.GermaniumBrushes[random.Int(0, m_brushes.GermaniumBrushes.Count - 1)].PaintFastSelective(chunk, x8, y8, z7, BlockIds.Basalt);
                     }
                 }
             }
@@ -840,55 +869,55 @@ namespace Game {
                         int x = num * 16 + random.Int(0, 15);
                         int y = random.Int(50, 150);
                         int z = num2 * 16 + random.Int(0, 15);
-                        m_dirtPocketBrushes[random.Int(0, m_dirtPocketBrushes.Count - 1)].PaintFastSelective(chunk, x, y, z, BuiltInBlocks.Granite);
+                        m_brushes.DirtPocketBrushes[random.Int(0, m_brushes.DirtPocketBrushes.Count - 1)].PaintFastSelective(chunk, x, y, z, BlockIds.Granite);
                     }
                     for (int m = 0; m < 20; m++) {
                         int x2 = num * 16 + random.Int(0, 15);
                         int y2 = random.Int(20, 120);
                         int z2 = num2 * 16 + random.Int(0, 15);
-                        m_gravelPocketBrushes[random.Int(0, m_gravelPocketBrushes.Count - 1)].PaintFastSelective(chunk, x2, y2, z2, BuiltInBlocks.Granite);
+                        m_brushes.GravelPocketBrushes[random.Int(0, m_brushes.GravelPocketBrushes.Count - 1)].PaintFastSelective(chunk, x2, y2, z2, BlockIds.Granite);
                     }
                     for (int n = 0; n < 5; n++) {
                         int x3 = num * 16 + random.Int(0, 15);
                         int y3 = random.Int(10, 200);
                         int z3 = num2 * 16 + random.Int(0, 15);
-                        m_limestonePocketBrushes[random.Int(0, m_limestonePocketBrushes.Count - 1)].PaintFastSelective(chunk, x3, y3, z3, BuiltInBlocks.Granite);
+                        m_brushes.LimestonePocketBrushes[random.Int(0, m_brushes.LimestonePocketBrushes.Count - 1)].PaintFastSelective(chunk, x3, y3, z3, BlockIds.Granite);
                     }
                     for (int num5 = 0; num5 < 1; num5++) {
                         int x4 = num * 16 + random.Int(0, 15);
                         int y4 = random.Int(50, 70);
                         int z4 = num2 * 16 + random.Int(0, 15);
-                        m_clayPocketBrushes[random.Int(0, m_clayPocketBrushes.Count - 1)].PaintFastSelective(chunk, x4, y4, z4, BuiltInBlocks.Granite);
+                        m_brushes.ClayPocketBrushes[random.Int(0, m_brushes.ClayPocketBrushes.Count - 1)].PaintFastSelective(chunk, x4, y4, z4, BlockIds.Granite);
                     }
                     for (int num6 = 0; num6 < 20; num6++) {
                         int x5 = num * 16 + random.Int(0, 15);
                         int y5 = random.Int(20, 120);
                         int z5 = num2 * 16 + random.Int(0, 15);
-                        m_sandPocketBrushes[random.Int(0, m_sandPocketBrushes.Count - 1)].PaintFastSelective(chunk, x5, y5, z5, BuiltInBlocks.Sandstone);
+                        m_brushes.SandPocketBrushes[random.Int(0, m_brushes.SandPocketBrushes.Count - 1)].PaintFastSelective(chunk, x5, y5, z5, BlockIds.Sandstone);
                     }
                     for (int num7 = 0; num7 < 4; num7++) {
                         int x6 = num * 16 + random.Int(0, 15);
                         int y6 = random.Int(40, 60);
                         int z6 = num2 * 16 + random.Int(0, 15);
-                        m_basaltPocketBrushes[random.Int(0, m_basaltPocketBrushes.Count - 1)].PaintFastSelective(chunk, x6, y6, z6, BuiltInBlocks.Sandstone);
+                        m_brushes.BasaltPocketBrushes[random.Int(0, m_brushes.BasaltPocketBrushes.Count - 1)].PaintFastSelective(chunk, x6, y6, z6, BlockIds.Sandstone);
                     }
                     for (int num8 = 0; num8 < 3; num8++) {
                         int x7 = num * 16 + random.Int(0, 15);
                         int y7 = random.Int(20, 40);
                         int z7 = num2 * 16 + random.Int(0, 15);
-                        m_basaltPocketBrushes[random.Int(0, m_basaltPocketBrushes.Count - 1)].PaintFastSelective(chunk, x7, y7, z7, BuiltInBlocks.Granite);
+                        m_brushes.BasaltPocketBrushes[random.Int(0, m_brushes.BasaltPocketBrushes.Count - 1)].PaintFastSelective(chunk, x7, y7, z7, BlockIds.Granite);
                     }
                     for (int num9 = 0; num9 < 6; num9++) {
                         int x8 = num * 16 + random.Int(0, 15);
                         int y8 = random.Int(4, 50);
                         int z8 = num2 * 16 + random.Int(0, 15);
-                        m_granitePocketBrushes[random.Int(0, m_granitePocketBrushes.Count - 1)].PaintFastSelective(chunk, x8, y8, z8, BuiltInBlocks.Basalt);
+                        m_brushes.GranitePocketBrushes[random.Int(0, m_brushes.GranitePocketBrushes.Count - 1)].PaintFastSelective(chunk, x8, y8, z8, BlockIds.Basalt);
                     }
                     for (int num10 = 0; num10 < 20; num10++) {
                         int x9 = num * 16 + random.Int(0, 15);
                         int y9 = random.Int(4, 120);
                         int z9 = num2 * 16 + random.Int(0, 15);
-                        m_gravelPocketBrushes[random.Int(0, m_gravelPocketBrushes.Count - 1)].PaintFastSelective(chunk, x9, y9, z9, BuiltInBlocks.Basalt);
+                        m_brushes.GravelPocketBrushes[random.Int(0, m_brushes.GravelPocketBrushes.Count - 1)].PaintFastSelective(chunk, x9, y9, z9, BlockIds.Basalt);
                     }
                     if (random.Bool(0.02f + 0.01f * num4)) {
                         int num11 = num * 16;
@@ -900,7 +929,7 @@ namespace Game {
                             int num16 = 8 + (int)MathF.Round(vector.X);
                             int num17 = 0;
                             int num18 = 8 + (int)MathF.Round(vector.Y);
-                            m_waterPocketBrushes[random.Int(0, m_waterPocketBrushes.Count - 1)]
+                            m_brushes.WaterPocketBrushes[random.Int(0, m_brushes.WaterPocketBrushes.Count - 1)]
                                 .PaintFast(chunk, num11 + num16, num12 + num17, num13 + num18);
                         }
                     }
@@ -914,7 +943,7 @@ namespace Game {
                             int num24 = 8 + (int)MathF.Round(vector2.X);
                             int num25 = random.Int(0, 1);
                             int num26 = 8 + (int)MathF.Round(vector2.Y);
-                            m_magmaPocketBrushes[random.Int(0, m_magmaPocketBrushes.Count - 1)]
+                            m_brushes.MagmaPocketBrushes[random.Int(0, m_brushes.MagmaPocketBrushes.Count - 1)]
                                 .PaintFast(chunk, num19 + num24, num20 + num25, num21 + num26);
                         }
                     }
@@ -954,13 +983,14 @@ namespace Game {
                     int num8 = 0;
                     while (num8 < list.Count) {
                         CavePoint cavePoint = list[num8];
-                        List<TerrainBrush> list2 = m_caveBrushesByType[cavePoint.BrushType];
+                        List<TerrainBrush> list2 = m_brushes.CaveBrushesByType[cavePoint.BrushType];
                         list2[random.Int(0, list2.Count - 1)]
                             .PaintFastAvoidWater(
                                 chunk,
                                 Terrain.ToCell(cavePoint.Position.X),
                                 Terrain.ToCell(cavePoint.Position.Y),
-                                Terrain.ToCell(cavePoint.Position.Z)
+                                Terrain.ToCell(cavePoint.Position.Z),
+                                BlockIds.Water
                             );
                         cavePoint.Position += 2f * cavePoint.Direction;
                         cavePoint.StepsTaken += 2;
@@ -989,7 +1019,7 @@ namespace Game {
                         if (cavePoint.StepsTaken > 20
                             && random.Bool(0.05f)) {
                             cavePoint.Direction.Y = 0f;
-                            cavePoint.BrushType = MathUtils.Min(cavePoint.BrushType + 2, m_caveBrushesByType.Count - 1);
+                            cavePoint.BrushType = MathUtils.Min(cavePoint.BrushType + 2, m_brushes.CaveBrushesByType.Count - 1);
                         }
                         if (cavePoint.StepsTaken > 30
                             && random.Bool(0.03f)) {
@@ -1005,7 +1035,7 @@ namespace Game {
                             cavePoint.Direction.Z = 0f;
                         }
                         if (random.Bool(0.33f)) {
-                            cavePoint.BrushType = (int)(MathF.Pow(random.Float(0f, 0.999f), 7f) * m_caveBrushesByType.Count);
+                            cavePoint.BrushType = (int)(MathF.Pow(random.Float(0f, 0.999f), 7f) * m_brushes.CaveBrushesByType.Count);
                         }
                         if (random.Bool(0.06f)
                             && list.Count < 12
@@ -1015,7 +1045,7 @@ namespace Game {
                                 new CavePoint {
                                     Position = cavePoint.Position,
                                     Direction = Vector3.Normalize(random.Vector3(1f, 1f) * new Vector3(1f, 0.33f, 1f)),
-                                    BrushType = (int)(MathF.Pow(random.Float(0f, 0.999f), 7f) * m_caveBrushesByType.Count),
+                                    BrushType = (int)(MathF.Pow(random.Float(0f, 0.999f), 7f) * m_brushes.CaveBrushesByType.Count),
                                     Length = random.Int(40, 180)
                                 }
                             );
@@ -1076,8 +1106,8 @@ namespace Game {
                             continue;
                         }
                         int cellContentsFast = terrain.GetCellContentsFast(num7, num9, num8);
-                        if (cellContentsFast != BuiltInBlocks.Dirt
-                            && cellContentsFast != BuiltInBlocks.Grass) {
+                        if (cellContentsFast != BlockIds.Dirt
+                            && cellContentsFast != BlockIds.Grass) {
                             continue;
                         }
                         num9++;
@@ -1112,11 +1142,11 @@ namespace Game {
                                 flag = false;
                                 break;
                             }
-                            if (BlockRegistry.Current.Blocks[terrain.GetCellContentsFast(num11, num9, num12)].Properties.Physics.IsCollidable) {
+                            if (m_registry.Blocks[terrain.GetCellContentsFast(num11, num9, num12)].Properties.Physics.IsCollidable) {
                                 flag = false;
                                 break;
                             }
-                            if (BlockRegistry.Current.Blocks[terrain.GetCellContentsFast(num11, num9 - 1, num12)].Properties.Physics.IsCollidable) {
+                            if (m_registry.Blocks[terrain.GetCellContentsFast(num11, num9 - 1, num12)].Properties.Physics.IsCollidable) {
                                 if (l <= MathUtils.Max(num10 / 2, 0)) {
                                     flag2 = true;
                                 }
@@ -1149,27 +1179,27 @@ namespace Game {
                                 terrain.SetCellValueFast(num13, num9, num14, treeTrunkValue);
                                 if (m > num10 / 2) {
                                     if (random.Bool(0.5f)
-                                        && !BlockRegistry.Current.Blocks[terrain.GetCellContentsFast(num13 + point2.X, num9, num14 + point2.Z)]
+                                        && !m_registry.Blocks[terrain.GetCellContentsFast(num13 + point2.X, num9, num14 + point2.Z)]
                                             .Properties.Physics.IsCollidable) {
                                         terrain.SetCellValueFast(num13 + point2.X, num9, num14 + point2.Z, treeLeavesValue);
                                     }
                                     if (random.Bool(0.05f)
-                                        && !BlockRegistry.Current.Blocks[terrain.GetCellContentsFast(num13 + point2.X, num9, num14 + point2.Z)]
+                                        && !m_registry.Blocks[terrain.GetCellContentsFast(num13 + point2.X, num9, num14 + point2.Z)]
                                             .Properties.Physics.IsCollidable) {
                                         terrain.SetCellValueFast(num13 + point2.X, num9, num14 + point2.Z, treeTrunkValue);
                                     }
                                     if (random.Bool(0.5f)
-                                        && !BlockRegistry.Current.Blocks[terrain.GetCellContentsFast(num13 - point2.X, num9, num14 - point2.Z)]
+                                        && !m_registry.Blocks[terrain.GetCellContentsFast(num13 - point2.X, num9, num14 - point2.Z)]
                                             .Properties.Physics.IsCollidable) {
                                         terrain.SetCellValueFast(num13 - point2.X, num9, num14 - point2.Z, treeLeavesValue);
                                     }
                                     if (random.Bool(0.05f)
-                                        && !BlockRegistry.Current.Blocks[terrain.GetCellContentsFast(num13 - point2.X, num9, num14 - point2.Z)]
+                                        && !m_registry.Blocks[terrain.GetCellContentsFast(num13 - point2.X, num9, num14 - point2.Z)]
                                             .Properties.Physics.IsCollidable) {
                                         terrain.SetCellValueFast(num13 - point2.X, num9, num14 - point2.Z, treeTrunkValue);
                                     }
                                     if (random.Bool(0.5f)
-                                        && !BlockRegistry.Current.Blocks[terrain.GetCellContentsFast(num13, num9 + 1, num14)].Properties.Physics.IsCollidable) {
+                                        && !m_registry.Blocks[terrain.GetCellContentsFast(num13, num9 + 1, num14)].Properties.Physics.IsCollidable) {
                                         terrain.SetCellValueFast(num13, num9 + 1, num14, treeLeavesValue);
                                     }
                                 }
@@ -1209,15 +1239,15 @@ namespace Game {
                             continue;
                         }
                         int cellContentsFast = terrain.GetCellContentsFast(num5, num7, num6);
-                        if (cellContentsFast != BuiltInBlocks.Dirt
-                            && cellContentsFast != BuiltInBlocks.Grass) {
+                        if (cellContentsFast != BlockIds.Dirt
+                            && cellContentsFast != BlockIds.Grass) {
                             continue;
                         }
                         num7++;
-                        if (!BlockRegistry.Current.Blocks[terrain.GetCellContentsFast(num5 + 1, num7, num6)].Properties.Physics.IsCollidable
-                            && !BlockRegistry.Current.Blocks[terrain.GetCellContentsFast(num5 - 1, num7, num6)].Properties.Physics.IsCollidable
-                            && !BlockRegistry.Current.Blocks[terrain.GetCellContentsFast(num5, num7, num6 + 1)].Properties.Physics.IsCollidable
-                            && !BlockRegistry.Current.Blocks[terrain.GetCellContentsFast(num5, num7, num6 - 1)].Properties.Physics.IsCollidable) {
+                        if (!m_registry.Blocks[terrain.GetCellContentsFast(num5 + 1, num7, num6)].Properties.Physics.IsCollidable
+                            && !m_registry.Blocks[terrain.GetCellContentsFast(num5 - 1, num7, num6)].Properties.Physics.IsCollidable
+                            && !m_registry.Blocks[terrain.GetCellContentsFast(num5, num7, num6 + 1)].Properties.Physics.IsCollidable
+                            && !m_registry.Blocks[terrain.GetCellContentsFast(num5, num7, num6 - 1)].Properties.Physics.IsCollidable) {
                             TreeType? treeType = PlantsManager.GenerateRandomTreeType(
                                 random,
                                 num + SubsystemWeather.GetTemperatureAdjustmentAtHeight(num7),
@@ -1238,7 +1268,7 @@ namespace Game {
         }
 
         public virtual void GenerateBedrockAndAir(TerrainChunk chunk) {
-            int value = Terrain.MakeBlockValue(BuiltInBlocks.Bedrock);
+            int value = Terrain.MakeBlockValue(BlockIds.Bedrock);
             for (int i = 0; i < 16; i++) {
                 for (int j = 0; j < 16; j++) {
                     int num = i + chunk.Origin.X;
@@ -1263,15 +1293,15 @@ namespace Game {
                         int cellValueFast = chunk.GetCellValueFast(i, num, j);
                         int num2 = Terrain.ExtractContents(cellValueFast);
                         if (num2 != BuiltInBlocks.Air) {
-                            if (!(BlockRegistry.Current.Blocks[num2] is FluidBlock)) {
+                            if (!(m_registry.Blocks[num2] is FluidBlock)) {
                                 int temperatureFast = chunk.GetTemperatureFast(i, j);
                                 int humidityFast = chunk.GetHumidityFast(i, j);
                                 int num3 = PlantsManager.GenerateRandomPlantValue(random, cellValueFast, temperatureFast, humidityFast, num + 1);
                                 if (num3 != BuiltInBlocks.Air) {
                                     chunk.SetCellValueFast(i, num + 1, j, num3);
                                 }
-                                if (num2 == BuiltInBlocks.Dirt) {
-                                    chunk.SetCellValueFast(i, num, j, Terrain.MakeBlockValue(BuiltInBlocks.Grass, 0, 0));
+                                if (num2 == BlockIds.Dirt) {
+                                    chunk.SetCellValueFast(i, num, j, Terrain.MakeBlockValue(BlockIds.Grass, 0, 0));
                                 }
                             }
                             break;
@@ -1299,7 +1329,7 @@ namespace Game {
                     }
                     int num3 = 0;
                     for (int num4 = 254; num4 >= 0; num4--) {
-                        if (Terrain.ExtractContents(chunk.GetCellValueFast(i, num4, j)) == BuiltInBlocks.Water) {
+                        if (Terrain.ExtractContents(chunk.GetCellValueFast(i, num4, j)) == BlockIds.Water) {
                             num3++;
                             int face = random.Int(0, 5);
                             Point3 point = CellFace.FaceToPoint3(face);
@@ -1334,12 +1364,12 @@ namespace Game {
                                     float num8 = random.Float(0f, 1f);
                                     num8 -= num6;
                                     if ( /*num5 == 0 && */num8 < 0f) {
-                                        num5 = BuiltInBlocks.SeaUrchin;
+                                        num5 = BlockIds.SeaUrchin;
                                     }
                                     num8 -= num7;
                                     if (num5 == BuiltInBlocks.Air
                                         && num8 < 0f) {
-                                        num5 = BuiltInBlocks.Starfish;
+                                        num5 = BlockIds.Starfish;
                                     }
                                     if (num5 != BuiltInBlocks.Air) {
                                         int face2 = random.Int(0, 3);
@@ -1383,7 +1413,7 @@ namespace Game {
                     int num5 = num3 + random.Int(-2, 2);
                     for (int num6 = 251; num6 >= 0; num6--) {
                         switch (Terrain.ExtractContents(chunk.GetCellValueFast(num4, num6, num5))) {
-                            case int blockIndex when blockIndex == BuiltInBlocks.Sand: {
+                            case int blockIndex when blockIndex == BlockIds.Sand: {
                                     for (int k = num6 + 1;
                                         k <= num6 + 3
                                         && chunk.GetCellContentsFast(num4 + 1, k, num5) == BuiltInBlocks.Air
@@ -1391,7 +1421,7 @@ namespace Game {
                                         && chunk.GetCellContentsFast(num4, k, num5 + 1) == BuiltInBlocks.Air
                                         && chunk.GetCellContentsFast(num4, k, num5 - 1) == BuiltInBlocks.Air;
                                         k++) {
-                                        chunk.SetCellValueFast(num4, k, num5, Terrain.MakeBlockValue(BuiltInBlocks.Cactus));
+                                        chunk.SetCellValueFast(num4, k, num5, Terrain.MakeBlockValue(BlockIds.Cactus));
                                     }
                                     break;
                                 }
@@ -1428,12 +1458,12 @@ namespace Game {
                     int z = num3 + random.Int(-1, 1);
                     for (int num4 = 254; num4 >= 0; num4--) {
                         switch (Terrain.ExtractContents(chunk.GetCellValueFast(x2, num4, z))) {
-                            case int blockIndex when blockIndex == BuiltInBlocks.Grass:
+                            case int blockIndex when blockIndex == BlockIds.Grass:
                                 chunk.SetCellValueFast(
                                     x2,
                                     num4 + 1,
                                     z,
-                                    random.Bool(0.25f) ? Terrain.MakeBlockValue(BuiltInBlocks.RottenPumpkin) : Terrain.MakeBlockValue(BuiltInBlocks.Pumpkin)
+                                    random.Bool(0.25f) ? Terrain.MakeBlockValue(BlockIds.RottenPumpkin) : Terrain.MakeBlockValue(BlockIds.Pumpkin)
                                 ); break;
                             case int blockIndex when blockIndex == BuiltInBlocks.Air: continue;
                         }
@@ -1488,14 +1518,14 @@ namespace Game {
                     int num11 = 0;
                     for (int num12 = 254; num12 >= 0; num12--) {
                         int num13 = Terrain.ExtractContents(chunk.GetCellValueFast(x2, num12, z));
-                        Block block = BlockRegistry.Current.Blocks[num13];
+                        Block block = m_registry.Blocks[num13];
                         if (num13 != BuiltInBlocks.Air) {
                             if (!(block is WaterBlock)) {
-                                if ((num13 == BuiltInBlocks.Dirt || num13 == BuiltInBlocks.Sand || num13 == BuiltInBlocks.Clay)
+                                if ((num13 == BlockIds.Dirt || num13 == BlockIds.Sand || num13 == BlockIds.Clay)
                                     && num11 >= 2) {
                                     int num14 = flag ? random.Int(num11 - 2, num11 - 1) : random.Int(num11 - 1, num11);
                                     for (int l = 0; l < num14; l++) {
-                                        chunk.SetCellValueFast(x2, num12 + 1 + l, z, Terrain.MakeBlockValue(BuiltInBlocks.Kelp));
+                                        chunk.SetCellValueFast(x2, num12 + 1 + l, z, Terrain.MakeBlockValue(BlockIds.Kelp));
                                     }
                                 }
                                 break;
@@ -1531,7 +1561,7 @@ namespace Game {
                     for (int num7 = 254; num7 >= 0; num7--) {
                         int num8 = Terrain.ExtractContents(chunk.GetCellValueFast(x2, num7, z));
                         switch (num8) {
-                            case int blockIndex when blockIndex == BuiltInBlocks.Water:
+                            case int blockIndex when blockIndex == BlockIds.Water:
                                 num6++;
                                 if (num6 <= 16) {
                                     continue;
@@ -1539,11 +1569,11 @@ namespace Game {
                                 break;
                             default:
                                 if (num6 > 1
-                                    && (num8 == BuiltInBlocks.Dirt || num8 == BuiltInBlocks.Sand || num8 == BuiltInBlocks.Clay || num8 == BuiltInBlocks.Granite)) {
+                                    && (num8 == BlockIds.Dirt || num8 == BlockIds.Sand || num8 == BlockIds.Clay || num8 == BlockIds.Granite)) {
                                     int x3 = !random.Bool(0.1f) ? 1 : 2;
                                     x3 = flag ? MathUtils.Min(x3, num6 - 1) : MathUtils.Min(x3, num6);
                                     for (int k = 0; k < x3; k++) {
-                                        chunk.SetCellValueFast(x2, num7 + 1 + k, z, Terrain.MakeBlockValue(BuiltInBlocks.Seagrass));
+                                        chunk.SetCellValueFast(x2, num7 + 1 + k, z, Terrain.MakeBlockValue(BlockIds.Seagrass));
                                     }
                                 }
                                 break;
@@ -1576,7 +1606,7 @@ namespace Game {
                     int num6 = Math.Clamp(num4 + random.Int(-12, 1), 1, 255);
                     int num7 = num3 + random.Int(-3, 3);
                     switch (Terrain.ExtractContents(chunk.GetCellValueFast(num5, num6, num7))) {
-                        case int blockIndex when blockIndex == BuiltInBlocks.Dirt || blockIndex == BuiltInBlocks.Granite || blockIndex == BuiltInBlocks.Grass || blockIndex == BuiltInBlocks.OakWood || blockIndex == BuiltInBlocks.OakLeaves || blockIndex == BuiltInBlocks.Limestone || blockIndex == BuiltInBlocks.Basalt: {
+                        case int blockIndex when blockIndex == BlockIds.Dirt || blockIndex == BlockIds.Granite || blockIndex == BlockIds.Grass || blockIndex == BlockIds.OakWood || blockIndex == BlockIds.OakLeaves || blockIndex == BlockIds.Limestone || blockIndex == BlockIds.Basalt: {
                                 int num8 = random.Int(0, 3);
                                 for (int k = 0; k < 4; k++) {
                                     int face = (k + num8) % 4;
@@ -1594,7 +1624,7 @@ namespace Game {
                                         break;
                                     }
                                     num9++;
-                                    int value = Terrain.MakeBlockValue(BuiltInBlocks.Ivy, 0, IvyBlock.SetFace(0, CellFace.OppositeFace(face)));
+                                    int value = Terrain.MakeBlockValue(BlockIds.Ivy, 0, IvyBlock.SetFace(0, CellFace.OppositeFace(face)));
                                     while (num9 >= 1
                                         && chunk.GetCellContentsFast(num5 + point.X, num9, num7 + point.Z) == BuiltInBlocks.Air) {
                                         chunk.SetCellValueFast(num5 + point.X, num9, num7 + point.Z, value);
@@ -1640,7 +1670,7 @@ namespace Game {
                             int num9 = chunk.CalculateTopmostCellHeight(num8, j);
                             int num10 = MathUtils.Max(num9 - 20, 5);
                             while (num9 >= num10
-                                && chunk.GetCellContentsFast(num8, num9, j) != BuiltInBlocks.Grass) {
+                                && chunk.GetCellContentsFast(num8, num9, j) != BlockIds.Grass) {
                                 num9--;
                             }
                             if (num7.HasValue
@@ -1648,7 +1678,7 @@ namespace Game {
                                 goto end_IL_01a0;
                             }
                             num7 = num9;
-                            if (chunk.GetCellContentsFast(num8, num9, j) != BuiltInBlocks.Grass) {
+                            if (chunk.GetCellContentsFast(num8, num9, j) != BlockIds.Grass) {
                                 goto end_IL_01a0;
                             }
                         }
@@ -1664,10 +1694,10 @@ namespace Game {
                             for (int num11 = num7.Value - 1; num11 >= num7 - num6 + 1; num11--) {
                                 chunk.SetCellValueFast(k, num11, l, Terrain.MakeBlockValue(BuiltInBlocks.Air));
                             }
-                            chunk.SetCellValueFast(k, num7.Value, l, Terrain.MakeBlockValue(BuiltInBlocks.GrassTrap));
+                            chunk.SetCellValueFast(k, num7.Value, l, Terrain.MakeBlockValue(BlockIds.GrassTrap));
                             if (flag) {
                                 int data = SpikedPlankBlock.SetSpikesState(0, random.Float(0f, 1f) < 0.33f);
-                                chunk.SetCellValueFast(k, num7.Value - num6 + 1, l, Terrain.MakeBlockValue(BuiltInBlocks.SpikedPlank, 0, data));
+                                chunk.SetCellValueFast(k, num7.Value - num6 + 1, l, Terrain.MakeBlockValue(BlockIds.SpikedPlank, 0, data));
                             }
                         }
                     }
@@ -1716,17 +1746,17 @@ namespace Game {
                             for (int m = num7 - 2; m <= num7 + 2; m++) {
                                 for (int n = num12; n <= num13; n++) {
                                     int num14 = Terrain.ExtractContents(chunk.GetCellValueFast(l, m, n));
-                                    Block block = BlockRegistry.Current.Blocks[num14];
+                                    Block block = m_registry.Blocks[num14];
                                     if (m > num7) {
                                         if (!block.Properties.Physics.IsCollidable) {
                                             continue;
                                         }
                                     }
-                                    else if (num14 == BuiltInBlocks.Grass
-                                        || num14 == BuiltInBlocks.Dirt
-                                        || num14 == BuiltInBlocks.Sand
-                                        || num14 == BuiltInBlocks.Granite
-                                        || num14 == BuiltInBlocks.Sandstone) {
+                                    else if (num14 == BlockIds.Grass
+                                        || num14 == BlockIds.Dirt
+                                        || num14 == BlockIds.Sand
+                                        || num14 == BlockIds.Granite
+                                        || num14 == BlockIds.Sandstone) {
                                         continue;
                                     }
                                     goto IL_06ac;
@@ -1736,26 +1766,26 @@ namespace Game {
                         int num15 = random.Int(0, 7);
                         int data = GravestoneBlock.SetVariant(GravestoneBlock.SetRotation(0, num9 % 2), num15);
                         int? num16 = null;
-                        int contents = BuiltInBlocks.StoneStairs;
-                        int contents2 = BuiltInBlocks.StoneSlab;
+                        int contents = BlockIds.StoneStairs;
+                        int contents2 = BlockIds.StoneSlab;
                         if (num15 >= 4
                             && !flag) {
                             int cellContentsFast = chunk.GetCellContentsFast(num5, num7, num6);
-                            if (cellContentsFast == BuiltInBlocks.Sand
-                                || cellContentsFast == BuiltInBlocks.Sandstone) {
-                                num16 = Terrain.MakeBlockValue(BuiltInBlocks.Sandstone);
-                                contents = BuiltInBlocks.SandstoneStairs;
-                                contents2 = BuiltInBlocks.SandstoneSlab;
+                            if (cellContentsFast == BlockIds.Sand
+                                || cellContentsFast == BlockIds.Sandstone) {
+                                num16 = Terrain.MakeBlockValue(BlockIds.Sandstone);
+                                contents = BlockIds.SandstoneStairs;
+                                contents2 = BlockIds.SandstoneSlab;
                             }
                             else if (random.Float(0f, 1f) < 0.5f) {
-                                num16 = Terrain.MakeBlockValue(BuiltInBlocks.Granite);
-                                contents = BuiltInBlocks.StoneStairs;
-                                contents2 = BuiltInBlocks.StoneSlab;
+                                num16 = Terrain.MakeBlockValue(BlockIds.Granite);
+                                contents = BlockIds.StoneStairs;
+                                contents2 = BlockIds.StoneSlab;
                             }
                             else {
-                                num16 = Terrain.MakeBlockValue(BuiltInBlocks.Basalt);
-                                contents = BuiltInBlocks.BasaltStairs;
-                                contents2 = BuiltInBlocks.BasaltSlab;
+                                num16 = Terrain.MakeBlockValue(BlockIds.Basalt);
+                                contents = BlockIds.BasaltStairs;
+                                contents2 = BlockIds.BasaltSlab;
                             }
                         }
                         bool flag2 = num16.HasValue && random.Bool(0.33f);
@@ -1764,31 +1794,31 @@ namespace Game {
                         int num19 = random.Int(-1, 0);
                         int num20 = random.Int(1, 2);
                         int num21 = flag2 ? num7 + 2 : num7 + 1;
-                        chunk.SetCellValueFast(num5, num21, num6, Terrain.MakeBlockValue(BuiltInBlocks.Gravestone, 0, data));
+                        chunk.SetCellValueFast(num5, num21, num6, Terrain.MakeBlockValue(BlockIds.Gravestone, 0, data));
                         for (int num22 = num19; num22 <= num20; num22++) {
                             int num23 = num5 + p.X * num22;
                             int num24 = num6 + p.Z * num22;
                             if (num22 == 0
                                 || num22 == 1) {
-                                chunk.SetCellValueFast(num23, num21 - 2, num24, Terrain.MakeBlockValue(BuiltInBlocks.TreasureGenerator));
+                                chunk.SetCellValueFast(num23, num21 - 2, num24, Terrain.MakeBlockValue(BlockIds.TreasureGenerator));
                                 if (num16.HasValue) {
                                     chunk.SetCellValueFast(num23, num21 - 1, num24, num16.Value);
                                     if (num22 == 1) {
                                         int num25 = BuiltInBlocks.Air;
                                         if (num18 < 0.2f) {
-                                            num25 = Terrain.MakeBlockValue(BuiltInBlocks.RedFlower);
+                                            num25 = Terrain.MakeBlockValue(BlockIds.RedFlower);
                                         }
                                         else if (num18 < 0.3f) {
-                                            num25 = Terrain.MakeBlockValue(BuiltInBlocks.PurpleFlower);
+                                            num25 = Terrain.MakeBlockValue(BlockIds.PurpleFlower);
                                         }
                                         else if (num18 < 0.4f) {
-                                            num25 = Terrain.MakeBlockValue(BuiltInBlocks.WhiteFlower);
+                                            num25 = Terrain.MakeBlockValue(BlockIds.WhiteFlower);
                                         }
                                         else if (num18 < 0.5f) {
-                                            num25 = Terrain.MakeBlockValue(BuiltInBlocks.Torch, 0, 4);
+                                            num25 = Terrain.MakeBlockValue(BlockIds.Torch, 0, 4);
                                         }
                                         else if (num18 < 0.6f) {
-                                            num25 = Terrain.MakeBlockValue(BuiltInBlocks.JackOLantern, 0, CellFace.OppositeFace(num9));
+                                            num25 = Terrain.MakeBlockValue(BlockIds.JackOLantern, 0, CellFace.OppositeFace(num9));
                                         }
                                         if (num25 != BuiltInBlocks.Air) {
                                             chunk.SetCellValueFast(num23, num21, num24, num25);
@@ -1838,20 +1868,20 @@ namespace Game {
                                         num23 + p2.X,
                                         num21 - 1,
                                         num24 + p2.Z,
-                                        Terrain.MakeBlockValue(BuiltInBlocks.Torch, 0, CellFace.Point3ToFace(p2))
+                                        Terrain.MakeBlockValue(BlockIds.Torch, 0, CellFace.Point3ToFace(p2))
                                     );
                                     chunk.SetCellValueFast(
                                         num23 - p2.X,
                                         num21 - 1,
                                         num24 - p2.Z,
-                                        Terrain.MakeBlockValue(BuiltInBlocks.Torch, 0, CellFace.OppositeFace(CellFace.Point3ToFace(p2)))
+                                        Terrain.MakeBlockValue(BlockIds.Torch, 0, CellFace.OppositeFace(CellFace.Point3ToFace(p2)))
                                     );
                                 }
                                 if (num22 == -1) {
-                                    chunk.SetCellValueFast(num23, num21 - 1, num24, Terrain.MakeBlockValue(BuiltInBlocks.Torch, 0, CellFace.OppositeFace(num9)));
+                                    chunk.SetCellValueFast(num23, num21 - 1, num24, Terrain.MakeBlockValue(BlockIds.Torch, 0, CellFace.OppositeFace(num9)));
                                 }
                                 if (num22 == 2) {
-                                    chunk.SetCellValueFast(num23, num21 - 1, num24, Terrain.MakeBlockValue(BuiltInBlocks.Torch, 0, num9));
+                                    chunk.SetCellValueFast(num23, num21 - 1, num24, Terrain.MakeBlockValue(BlockIds.Torch, 0, num9));
                                 }
                             }
                         }
@@ -1885,7 +1915,7 @@ namespace Game {
                 && point.Y >= 1
                 && point.Y < 15) {
                 int data = Math.Clamp((int)(4f * MathUtils.LinearStep(190f, 256f, num)), 0, 3);
-                chunk.SetCellValueFast(point.X, num, point.Y, Terrain.MakeBlockValue(BuiltInBlocks.Cairn, 0, data));
+                chunk.SetCellValueFast(point.X, num, point.Y, Terrain.MakeBlockValue(BlockIds.Cairn, 0, data));
             }
         }
 
@@ -1901,27 +1931,27 @@ namespace Game {
                             if (!SubsystemWeather.IsPlaceFrozen(chunk.GetTemperatureFast(i, j), num3)) {
                                 break;
                             }
-                            if (BlockRegistry.Current.Blocks[num4] is WaterBlock) {
+                            if (m_registry.Blocks[num4] is WaterBlock) {
                                 if (CalculateOceanShoreDistance(num, num2) > -20f) {
                                     float num5 = 1 + (int)(2f * MathUtils.Sqr(SimplexNoise.OctavedNoise(num, num2, 0.2f, 1, 2f, 1f)));
                                     for (int k = 0; k < num5; k++) {
                                         if (num3 - k > 0) {
-                                            if (!(BlockRegistry.Current.Blocks[chunk.GetCellContentsFast(i, num3 - k, j)] is WaterBlock)) {
+                                            if (!(m_registry.Blocks[chunk.GetCellContentsFast(i, num3 - k, j)] is WaterBlock)) {
                                                 break;
                                             }
-                                            chunk.SetCellValueFast(i, num3 - k, j, BuiltInBlocks.Ice);
+                                            chunk.SetCellValueFast(i, num3 - k, j, BlockIds.Ice);
                                         }
                                     }
                                     if (SubsystemWeather.ShaftHasSnowOnIce(num, num2)) {
-                                        chunk.SetCellValueFast(i, num3 + 1, j, BuiltInBlocks.Snow);
+                                        chunk.SetCellValueFast(i, num3 + 1, j, BlockIds.Snow);
                                     }
                                 }
                             }
-                            else if (SubsystemSnowBlockBehavior.CanSupportSnow(cellValueFast)) {
-                                chunk.SetCellValueFast(i, num3 + 1, j, BuiltInBlocks.Snow);
+                            else if (SubsystemSnowBlockBehavior.CanSupportSnow(m_registry, cellValueFast)) {
+                                chunk.SetCellValueFast(i, num3 + 1, j, BlockIds.Snow);
                             }
-                            if (num4 == BuiltInBlocks.Grass) {
-                                chunk.SetCellValueFast(i, num3, j, Terrain.MakeBlockValue(BuiltInBlocks.Grass, 0, 1));
+                            if (num4 == BlockIds.Grass) {
+                                chunk.SetCellValueFast(i, num3, j, Terrain.MakeBlockValue(BlockIds.Grass, 0, 1));
                             }
                             break;
                         }
@@ -1940,7 +1970,7 @@ namespace Game {
                         int num4 = Terrain.ExtractContents(chunk.GetCellValueFast(num));
                         if (num4 == BuiltInBlocks.Air
                             && num2 != BuiltInBlocks.Air
-                            && BlockRegistry.Current.FluidBlocks[num2] != null) {
+                            && m_registry.FluidBlocks[num2] != null) {
                             chunk.SetCellValueFast(num, num2);
                             num4 = num2;
                         }
@@ -1962,8 +1992,8 @@ namespace Game {
                         int cellValueFast = chunk.GetCellValueFast(num);
                         int num4 = Terrain.ExtractContents(cellValueFast);
                         if (num4 != num2
-                            && BlockRegistry.Current.FluidBlocks[num4] != null
-                            && BlockRegistry.Current.FluidBlocks[num2] == null) {
+                            && m_registry.FluidBlocks[num4] != null
+                            && m_registry.FluidBlocks[num2] == null) {
                             int data = Terrain.ExtractData(cellValueFast);
                             chunk.SetCellValueFast(num, Terrain.MakeBlockValue(num4, 0, FluidBlock.SetIsTop(data, true)));
                         }
@@ -1975,7 +2005,7 @@ namespace Game {
             }
         }
 
-        public static void CreateBrushes() {
+        static void CreateBrushes(BuiltInBlocks.Indices blockIds) {
             Random random = new(24);
             for (int i = 0; i < 16; i++) {
                 TerrainBrush terrainBrush = new();
@@ -1992,13 +2022,13 @@ namespace Game {
                             1,
                             1,
                             1,
-                            BuiltInBlocks.CoalOre
+                            blockIds.CoalOre
                         );
                         zero += vector;
                     }
                 }
                 if (i == 0) {
-                    terrainBrush.AddCell(0, 0, 0, BuiltInBlocks.Coal);
+                    terrainBrush.AddCell(0, 0, 0, blockIds.Coal);
                 }
                 terrainBrush.Compile();
                 m_coalBrushes.Add(terrainBrush);
@@ -2018,7 +2048,7 @@ namespace Game {
                             1,
                             1,
                             1,
-                            BuiltInBlocks.IronOre
+                            blockIds.IronOre
                         );
                         zero2 += vector2;
                     }
@@ -2041,7 +2071,7 @@ namespace Game {
                             1,
                             1,
                             1,
-                            BuiltInBlocks.CopperOre
+                            blockIds.CopperOre
                         );
                         zero3 += vector3;
                     }
@@ -2065,7 +2095,7 @@ namespace Game {
                             1,
                             1,
                             1,
-                            BuiltInBlocks.SaltpeterOre
+                            blockIds.SaltpeterOre
                         );
                         zero4 += vector4;
                     }
@@ -2088,7 +2118,7 @@ namespace Game {
                             1,
                             1,
                             1,
-                            BuiltInBlocks.SulphurOre
+                            blockIds.SulphurOre
                         );
                         zero5 += vector5;
                     }
@@ -2111,7 +2141,7 @@ namespace Game {
                             1,
                             1,
                             1,
-                            BuiltInBlocks.DiamondOre
+                            blockIds.DiamondOre
                         );
                         zero6 += vector6;
                     }
@@ -2134,7 +2164,7 @@ namespace Game {
                             1,
                             1,
                             1,
-                            BuiltInBlocks.GermaniumOre
+                            blockIds.GermaniumOre
                         );
                         zero7 += vector7;
                     }
@@ -2158,7 +2188,7 @@ namespace Game {
                             1,
                             1,
                             1,
-                            BuiltInBlocks.Dirt
+                            blockIds.Dirt
                         );
                         zero8 += vector8;
                     }
@@ -2182,7 +2212,7 @@ namespace Game {
                             1,
                             1,
                             1,
-                            BuiltInBlocks.Gravel
+                            blockIds.Gravel
                         );
                         zero9 += vector9;
                     }
@@ -2206,7 +2236,7 @@ namespace Game {
                             1,
                             1,
                             1,
-                            BuiltInBlocks.Limestone
+                            blockIds.Limestone
                         );
                         zero10 += vector10;
                     }
@@ -2229,7 +2259,7 @@ namespace Game {
                             1,
                             1,
                             1,
-                            BuiltInBlocks.Clay
+                            blockIds.Clay
                         );
                         zero11 += vector11;
                     }
@@ -2253,7 +2283,7 @@ namespace Game {
                             1,
                             1,
                             1,
-                            BuiltInBlocks.Sand
+                            blockIds.Sand
                         );
                         zero12 += vector12;
                     }
@@ -2277,7 +2307,7 @@ namespace Game {
                             1,
                             1,
                             1,
-                            BuiltInBlocks.Basalt
+                            blockIds.Basalt
                         );
                         zero13 += vector13;
                     }
@@ -2300,7 +2330,7 @@ namespace Game {
                             1,
                             1,
                             1,
-                            BuiltInBlocks.Granite
+                            blockIds.Granite
                         );
                         zero14 += vector14;
                     }
@@ -2336,7 +2366,7 @@ namespace Game {
                         num72,
                         num67,
                         num72,
-                        BuiltInBlocks.Water
+                        blockIds.Water
                     );
                 }
                 terrainBrush15.Compile();
@@ -2371,7 +2401,7 @@ namespace Game {
                         num80,
                         num81,
                         num80,
-                        BuiltInBlocks.Magma
+                        blockIds.Magma
                     );
                 }
                 terrainBrush16.Compile();

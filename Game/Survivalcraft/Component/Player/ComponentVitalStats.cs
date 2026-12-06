@@ -139,8 +139,8 @@ namespace Game {
             }
 
             int num = Terrain.ExtractContents(modifiedValue);
-            Block obj = BlockRegistry.Current.Blocks[num];
-            BlockFood food = BlockFood.Get(obj, modifiedValue);
+            Block block = m_componentPlayer.ComponentMiner.RuntimeServices.BlockRegistry.Blocks[num];
+            BlockFood food = BlockFood.Get(block, modifiedValue);
             float num2 = food.Nutrition;
             float sicknessProbability = food.SicknessProbability;
             if (num2 > 0f) {

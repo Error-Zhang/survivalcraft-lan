@@ -36,15 +36,16 @@ public class FurnitureHammerScanTest {
                 }
             }
         }
-        SubsystemFurnitureBlockBehavior behavior = new() {
-            SubsystemTerrain = new SubsystemTerrain { Terrain = terrain }
-        };
         Dictionary<Point3, int> collected = new();
         Point3 start = new(width - 1, height, depth - 1);
         object[] args = [start, collected, null, null, null];
         using IDisposable registry = BlockRegistryFixture.Install(
             (BuiltInBlocks.Air, new AirBlock()),
             (material, new TestFurnitureMaterialBlock()));
+        SubsystemFurnitureBlockBehavior behavior = new() {
+            m_project = new BlockRegistryFixture.TestProject(BlockRegistry.Current),
+            SubsystemTerrain = new SubsystemTerrain { Terrain = terrain }
+        };
         Assert.Equal(expected, (bool)s_scan.Invoke(behavior, args)!);
 
         if (expected) {
@@ -122,12 +123,13 @@ public class FurnitureHammerScanTest {
                 }
             }
         }
-        SubsystemFurnitureBlockBehavior behavior = new() {
-            SubsystemTerrain = new SubsystemTerrain { Terrain = terrain }
-        };
         using IDisposable registry = BlockRegistryFixture.Install(
             (BuiltInBlocks.Air, new TestNonCollidableBlock()),
             (material, new TestFurnitureMaterialBlock()));
+        SubsystemFurnitureBlockBehavior behavior = new() {
+            m_project = new BlockRegistryFixture.TestProject(BlockRegistry.Current),
+            SubsystemTerrain = new SubsystemTerrain { Terrain = terrain }
+        };
         check(behavior, new CellFace(width / 2, 10, depth / 2, 4), material);
     }
 

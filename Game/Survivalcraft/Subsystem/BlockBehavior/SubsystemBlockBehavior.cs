@@ -8,6 +8,8 @@ namespace Game {
 
         public SubsystemTerrain SubsystemTerrain { get; set; }
 
+        protected BlockRegistrySnapshot Registry => GameRuntimeServices.ForProject(Project).BlockRegistry;
+
 
         public Func<ComponentPlayer, bool> IsMainPlayer;
 

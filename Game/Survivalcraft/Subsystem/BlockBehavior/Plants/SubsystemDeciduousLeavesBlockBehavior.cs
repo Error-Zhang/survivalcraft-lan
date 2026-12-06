@@ -33,17 +33,18 @@ namespace Game {
         UpdateOrder IUpdateable.UpdateOrder => UpdateOrder.Default;
 
         public void CreateFallenLeaves(Point3 p, bool applyImmediately) {
+            BlockRegistrySnapshot registry = Registry;
             int? num = null;
             while (p.Y >= 1
                 && p.Y < 256) {
                 int cellValue = m_subsystemTerrain.Terrain.GetCellValue(p.X, p.Y, p.Z);
                 if (num.HasValue) {
-                    if (SubsystemFallenLeavesBlockBehavior.CanSupportFallenLeaves(cellValue)
+                    if (SubsystemFallenLeavesBlockBehavior.CanSupportFallenLeaves(registry, cellValue)
                         && SubsystemFallenLeavesBlockBehavior.CanBeReplacedByFallenLeaves(num.Value)) {
-                        m_subsystemCellChangeQueue.QueueCellChange(p.X, p.Y + 1, p.Z, Terrain.MakeBlockValue(BuiltInBlocks.FallenLeaves), applyImmediately);
+                        m_subsystemCellChangeQueue.QueueCellChange(p.X, p.Y + 1, p.Z, Terrain.MakeBlockValue(registry.BuiltIn.FallenLeaves), applyImmediately);
                         break;
                     }
-                    if (SubsystemFallenLeavesBlockBehavior.StopsFallenLeaves(cellValue)) {
+                    if (SubsystemFallenLeavesBlockBehavior.StopsFallenLeaves(registry, cellValue)) {
                         break;
                     }
                 }
@@ -86,7 +87,7 @@ namespace Game {
                             leafParticle.Position.Z
                         );
                         int num = Terrain.ExtractContents(cellValue);
-                        if (BlockRegistry.Current.Blocks[num] is DeciduousLeavesBlock deciduousLeavesBlock
+                        if (Registry.Blocks[num] is DeciduousLeavesBlock deciduousLeavesBlock
                             && deciduousLeavesBlock.GetLeafDropProbability(cellValue) > 0f) {
                             m_subsystemParticles.AddParticleSystem(
                                 new LeavesParticleSystem(m_subsystemTerrain, leafParticle.Position, m_random.Int(1, 2), true, false, cellValue)
@@ -105,7 +106,7 @@ namespace Game {
         void UpdateTimeOfYear(int value, int x, int y, int z, bool applyImmediately) {
             float num = 0.03f * MathUtils.Hash((uint)(x + y * 59 + z * 3319)) / 4.2949673E+09f;
             float timeOfYear = IntervalUtils.Normalize(m_subsystemGameInfo.WorldSettings.TimeOfYear + num);
-            if (BlockRegistry.Current.Blocks[Terrain.ExtractContents(value)] is not DeciduousLeavesBlock obj) {
+            if (Registry.Blocks[Terrain.ExtractContents(value)] is not DeciduousLeavesBlock obj) {
                 return;
             }
             int num2 = Terrain.ExtractData(value);
@@ -122,7 +123,7 @@ namespace Game {
         }
 
         void QueueLeafParticles(int value, int x, int y, int z) {
-            if (BlockRegistry.Current.Blocks[Terrain.ExtractContents(value)] is not DeciduousLeavesBlock deciduousLeavesBlock) {
+            if (Registry.Blocks[Terrain.ExtractContents(value)] is not DeciduousLeavesBlock deciduousLeavesBlock) {
                 return;
             }
             if (m_leafParticles.Count < 30000

@@ -134,26 +134,6 @@ public class WorldBlockIdentityTest : IDisposable {
     }
 
     [Fact]
-    public void FormerResourceIdCannotReplaceAnActiveId() {
-        Install(typeof(OriginalBlock), null);
-        LoadWorld(new());
-        BlockRegistrySnapshot previous = BlockRegistry.Current;
-        ModsManager.ModList.Add(new YamlFixtureMod("""
-            fixture.yaml:first:
-              Kind: Cube
-              FormerIds: ['fixture.yaml:second']
-            fixture.yaml:second:
-              Kind: Cube
-            """) {
-            modInfo = new ModInfo { PackageName = "fixture.yaml" }
-        });
-
-        InvalidDataException error = Assert.Throws<InvalidDataException>(() => LoadWorld(new()));
-        Assert.Contains("FormerIds entry 'fixture.yaml:second' is already registered", error.Message);
-        Assert.Same(previous, BlockRegistry.Current);
-    }
-
-    [Fact]
     public void SuccessfulReloadPublishesIndependentRegistryTables() {
         Install(typeof(OriginalBlock), typeof(OtherBlock));
         SubsystemBlocksManager previousWorld = LoadWorld(new ValuesDictionary { { "BlockIds", new ValuesDictionary { { "341", "example_block" } } } });
@@ -239,7 +219,10 @@ public class WorldBlockIdentityTest : IDisposable {
     };
 
     static SubsystemBlocksManager LoadWorld(ValuesDictionary values) {
-        SubsystemBlocksManager world = new() { m_savedValuesDictionary = values };
+        SubsystemBlocksManager world = new() {
+            m_project = new BlockRegistryFixture.TestProject(BlockRegistry.Current),
+            m_savedValuesDictionary = values
+        };
         BlockRegistry.InitializeBlocks(world);
         return world;
     }

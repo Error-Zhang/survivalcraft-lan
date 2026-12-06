@@ -1,5 +1,6 @@
 using System.Globalization;
 using Engine;
+using Game.Gameplay;
 using GameEntitySystem;
 using TemplatesDatabase;
 
@@ -22,6 +23,9 @@ namespace Game {
 
         public SubsystemBlockBehaviors m_subsystemBlockBehaviors;
 
+        internal GameRuntimeServices RuntimeServices { get; private set; }
+
+        readonly MinerBlockActions m_blockActions;
         ComponentHealth m_componentHealth;
         InteractionRaycaster m_interactionRaycaster;
 
@@ -145,7 +149,7 @@ namespace Game {
             public int Value;
         }
 
-        public PlacementOperation? LastPlacementOperation { get; private set; }
+        public PlacementOperation? LastPlacementOperation { get; internal set; }
 
         /// <summary>
         /// Client-only visual mining state for a replicated remote player. It
@@ -178,6 +182,8 @@ namespace Game {
         public bool m_canJumpToPlace = false;
 
         public UpdateOrder UpdateOrder => UpdateOrder.Default;
+
+        public ComponentMiner() => m_blockActions = new(this);
 
         public virtual void Poke(bool forceRestart) {
             if (AnyIsPending) {
@@ -231,7 +237,7 @@ namespace Game {
                 return false;
             }
 
-            Block block = BlockRegistry.Current.Blocks[contents];
+            Block block = RuntimeServices.BlockRegistry.Blocks[contents];
             digValue = block.GetDigValue(
                 m_subsystemTerrain,
                 this,
@@ -256,10 +262,10 @@ namespace Game {
             CellFace cellFace = raycastResult.CellFace;
             int cellValue = m_subsystemTerrain.Terrain.GetCellValue(cellFace.X, cellFace.Y, cellFace.Z);
             int cellContents = Terrain.ExtractContents(cellValue);
-            Block cellBlock = BlockRegistry.Current.Blocks[cellContents];
+            Block cellBlock = RuntimeServices.BlockRegistry.Blocks[cellContents];
             int activeBlockValue = ActiveBlockValue;
             int activeBlockContents = Terrain.ExtractContents(activeBlockValue);
-            Block activeBlock = BlockRegistry.Current.Blocks[activeBlockContents];
+            Block activeBlock = RuntimeServices.BlockRegistry.Blocks[activeBlockContents];
             if (!DigCellFace.HasValue
                 || DigCellFace.Value.X != cellFace.X
                 || DigCellFace.Value.Y != cellFace.Y
@@ -308,13 +314,13 @@ namespace Game {
                 bool flag = digTimeWithActiveTool == CalculateDigTime(cellValue, 0); //flag:该物品挖掘时间和空手相同
                 int bestInventoryToolValue = FindBestInventoryToolForDigging(cellValue);
                 if (bestInventoryToolValue == 0) {
-                    if (activeBlockContents != BuiltInBlocks.Stick && flag) {
+                    if (activeBlockContents != RuntimeServices.BlockRegistry.BuiltIn.Stick && flag) {
                         ComponentPlayer.ComponentGui.DisplaySmallMessage(LanguageControl.Get(fName, "11"), Color.White, true, true);
                         m_lastToolHintTime = Time.FrameStartTime;
                     }
                 }
                 else if (CalculateDigTime(cellValue, bestInventoryToolValue) < 0.5f * digTimeWithActiveTool || flag) {
-                    string displayName = BlockRegistry.Current.Blocks[Terrain.ExtractContents(bestInventoryToolValue)]
+                    string displayName = RuntimeServices.BlockRegistry.Blocks[Terrain.ExtractContents(bestInventoryToolValue)]
                         .GetDisplayName(m_subsystemTerrain, bestInventoryToolValue);
                     ComponentPlayer.ComponentGui.DisplaySmallMessage(
                         string.Format(LanguageControl.Get(fName, "12"), displayName),
@@ -332,34 +338,7 @@ namespace Game {
                         Poke(true);
                     }
                     BlockPlacementData digValue = cellBlock.GetDigValue(m_subsystemTerrain, this, cellValue, activeBlockValue, raycastResult);
-                    m_subsystemTerrain.DestroyCell(
-                        activeBlock.GetToolLevel(activeBlockValue),
-                        digValue.CellFace.X,
-                        digValue.CellFace.Y,
-                        digValue.CellFace.Z,
-                        digValue.Value,
-                        false,
-                        false
-                    );
-                    int durabilityReduction = 1;
-                    int playerDataAdd = 1;
-                    bool mute_ = false;
-                    ModsManager.HookAction(
-                        "OnBlockDug",
-                        modLoader => {
-                            bool mute = false;
-                            modLoader.OnBlockDug(this, digValue, cellValue, ref durabilityReduction, ref mute, ref playerDataAdd);
-                            mute_ |= mute;
-                            return false;
-                        }
-                    );
-                    if (!mute_) {
-                        m_subsystemSoundMaterials.PlayImpactSound(cellValue, new Vector3(cellFace.X, cellFace.Y, cellFace.Z), 2f);
-                    }
-                    DamageActiveTool(durabilityReduction);
-                    if (ComponentCreature.PlayerStats != null) {
-                        ComponentCreature.PlayerStats.BlocksDug += playerDataAdd;
-                    }
+                    m_blockActions.CompleteDig(cellFace, cellValue, digValue, activeBlock.GetToolLevel(activeBlockValue));
                     result = true;
                 }
                 else {
@@ -381,56 +360,7 @@ namespace Game {
         /// coordinate. This path is used when the client ray no longer matches
         /// the server's interpolated player position.
         /// </summary>
-        public bool DigAtCell(CellFace cellFace, int newValue) {
-            m_lastDigFrameIndex = Time.FrameIndex;
-            int cellValue = m_subsystemTerrain.Terrain.GetCellValue(cellFace.X, cellFace.Y, cellFace.Z);
-            int cellContents = Terrain.ExtractContents(cellValue);
-            if (cellContents == BuiltInBlocks.Air) {
-                return false;
-            }
-
-            int activeBlockValue = ActiveBlockValue;
-            Block activeBlock = BlockRegistry.Current.Blocks[Terrain.ExtractContents(activeBlockValue)];
-            if (!IsLevelSufficientForTool(activeBlockValue)) {
-                return false;
-            }
-
-            DigCellFace = null;
-            BlockPlacementData digValue = new() {
-                CellFace = cellFace,
-                Value = newValue
-            };
-            m_subsystemTerrain.DestroyCell(
-                activeBlock.GetToolLevel(activeBlockValue),
-                cellFace.X,
-                cellFace.Y,
-                cellFace.Z,
-                digValue.Value,
-                false,
-                false
-            );
-
-            int durabilityReduction = 1;
-            int playerDataAdd = 1;
-            bool mute_ = false;
-            ModsManager.HookAction(
-                "OnBlockDug",
-                modLoader => {
-                    bool mute = false;
-                    modLoader.OnBlockDug(this, digValue, cellValue, ref durabilityReduction, ref mute, ref playerDataAdd);
-                    mute_ |= mute;
-                    return false;
-                }
-            );
-            if (!mute_) {
-                m_subsystemSoundMaterials.PlayImpactSound(cellValue, new Vector3(cellFace.X, cellFace.Y, cellFace.Z), 2f);
-            }
-            DamageActiveTool(durabilityReduction);
-            if (ComponentCreature.PlayerStats != null) {
-                ComponentCreature.PlayerStats.BlocksDug += playerDataAdd;
-            }
-            return true;
-        }
+        public bool DigAtCell(CellFace cellFace, int newValue) => m_blockActions.DigAtCell(cellFace, newValue);
 
         public bool Place(TerrainRaycastResult raycastResult) {
             LastPlacementOperation = null;
@@ -460,153 +390,14 @@ namespace Game {
         }
 
         /// <summary>放置主体（原双参 Place 体）。由 Place（原版立即）或 ExecutePlace（pending）调用。</summary>
-        bool DoPlace(TerrainRaycastResult raycastResult, int value) {
-            int num = Terrain.ExtractContents(value);
-            if (BlockRegistry.Current.Blocks[num].IsPlaceable_(value)) {
-                Block block = BlockRegistry.Current.Blocks[num];
-                BlockPlacementData placementData = block.GetPlacementValue(m_subsystemTerrain, this, value, raycastResult);
-                if (placementData.Value != 0) {
-                    Point3 point = CellFace.FaceToPoint3(placementData.CellFace.Face);
-                    int num2 = placementData.CellFace.X + point.X;
-                    int num3 = placementData.CellFace.Y + point.Y;
-                    int num4 = placementData.CellFace.Z + point.Z;
-                    bool placed = false;
-                    bool placementNotAllowed_ = false;
-                    ModsManager.HookAction(
-                        "BeforeMinerPlace",
-                        loader => {
-                            // ReSharper disable AccessToModifiedClosure
-                            loader.BeforeMinerPlace(
-                                this,
-                                raycastResult,
-                                num2,
-                                num3,
-                                num4,
-                                placementData,
-                                out bool placementNotAllowed
-                            );
-                            // ReSharper restore AccessToModifiedClosure
-                            placementNotAllowed_ |= placementNotAllowed;
-                            return false;
-                        }
-                    );
-                    if (placementNotAllowed_) {
-                        return false;
-                    }
-                    ModsManager.HookAction(
-                        "OnMinerPlace",
-                        modLoader => {
-#pragma warning disable CS0618 // 类型或成员已过时
-                            modLoader.OnMinerPlace(
-                                this,
-                                raycastResult,
-                                num2,
-                                num3,
-                                num4,
-                                value,
-                                out bool Placed
-                            );
-#pragma warning restore CS0618 // 类型或成员已过时
-                            placed |= Placed;
-                            return false;
-                        }
-                    );
-                    ModsManager.HookAction(
-                        "OnMinerPlace",
-                        modLoader => {
-                            modLoader.OnMinerPlace(
-                                this,
-                                raycastResult,
-                                num2,
-                                num3,
-                                num4,
-                                value,
-                                placementData,
-                                out bool Placed
-                            );
-                            placed |= Placed;
-                            return false;
-                        }
-                    );
-                    if (placed) {
-                        return true;
-                    }
-                    if (!m_canSqueezeBlock) {
-                        if (m_subsystemTerrain.Terrain.GetCellContents(num2, num3, num4) != BuiltInBlocks.Air) {
-                            return false;
-                        }
-                    }
-                    if (num3 > 0
-                        && num3 < TerrainChunk.HeightMinusOne
-                        && (m_canJumpToPlace
-                            || IsBlockPlacingAllowed(ComponentCreature.ComponentBody)
-                            || m_subsystemGameInfo.WorldSettings.GameMode <= GameMode.Survival)) {
-                        bool flag = false;
-                        if (block.GetIsCollidable(ComponentCreature.ComponentBody, value)) {
-                            BoundingBox boundingBox = ComponentCreature.ComponentBody.BoundingBox;
-                            boundingBox.Min += new Vector3(0.2f);
-                            boundingBox.Max -= new Vector3(0.2f);
-                            BoundingBox[] customCollisionBoxes = block.GetCustomCollisionBoxes(m_subsystemTerrain, placementData.Value);
-                            for (int i = 0; i < customCollisionBoxes.Length; i++) {
-                                BoundingBox box = customCollisionBoxes[i];
-                                box.Min += new Vector3(num2, num3, num4);
-                                box.Max += new Vector3(num2, num3, num4);
-                                if (boundingBox.Intersection(box)) {
-                                    flag = true;
-                                    break;
-                                }
-                            }
-                        }
-                        if (!flag) {
-                            SubsystemBlockBehavior[] blockBehaviors =
-                                m_subsystemBlockBehaviors.GetBlockBehaviors(Terrain.ExtractContents(placementData.Value));
-                            for (int i = 0; i < blockBehaviors.Length; i++) {
-                                blockBehaviors[i].OnItemPlaced(num2, num3, num4, ref placementData, value);
-                            }
-                            int oldValue = m_subsystemTerrain.Terrain.GetCellValue(num2, num3, num4);
-                            bool isClientPredictedPlace = NetworkManager.IsClientRunning
-                                && !NetworkManager.IsServerRunning
-                                && ComponentPlayer?.PlayerData?.IsMainPlayer == true;
-                            m_subsystemTerrain.DestroyCell(
-                                0,
-                                num2,
-                                num3,
-                                num4,
-                                placementData.Value,
-                                isClientPredictedPlace,
-                                false
-                            );
-                            LastPlacementOperation = new PlacementOperation {
-                                CellFace = new CellFace(num2, num3, num4, placementData.CellFace.Face),
-                                OldValue = oldValue,
-                                Value = placementData.Value
-                            };
-                            m_subsystemAudio.PlaySound(
-                                "Audio/BlockPlaced",
-                                1f,
-                                0f,
-                                new Vector3(placementData.CellFace.X, placementData.CellFace.Y, placementData.CellFace.Z),
-                                5f,
-                                false
-                            );
-                            Poke(false);
-                            if (ComponentCreature.PlayerStats != null) {
-                                ComponentCreature.PlayerStats.BlocksPlaced++;
-                            }
-                            return true;
-                        }
-                    }
-                }
-            }
-            return false;
-        }
+        bool DoPlace(TerrainRaycastResult raycastResult, int value) => m_blockActions.Place(raycastResult, value);
 
         public bool Use(Ray3 ray) {
             if (AnyIsPending) {
                 return false;
             }
             int num = Terrain.ExtractContents(ActiveBlockValue);
-            Block block = BlockRegistry.Current.Blocks[num];
+            Block block = RuntimeServices.BlockRegistry.Blocks[num];
             if (!IsLevelSufficientForTool(ActiveBlockValue)) {
                 ComponentPlayer?.ComponentGui.DisplaySmallMessage(
                     string.Format(
@@ -629,16 +420,7 @@ namespace Game {
         }
 
         /// <summary>Use 主体（原 Use 行为循环）。由 Use（原版立即）或 ExecuteUse（pending）调用。</summary>
-        bool DoUse(Ray3 ray) {
-            SubsystemBlockBehavior[] blockBehaviors = m_subsystemBlockBehaviors.GetBlockBehaviors(Terrain.ExtractContents(ActiveBlockValue));
-            for (int i = 0; i < blockBehaviors.Length; i++) {
-                if (blockBehaviors[i].CanUse(this) && blockBehaviors[i].OnUse(ray, this)) {
-                    Poke(false);
-                    return true;
-                }
-            }
-            return false;
-        }
+        bool DoUse(Ray3 ray) => m_blockActions.Use(ray);
 
         public bool Interact(TerrainRaycastResult raycastResult) {
             if (AnyIsPending) {
@@ -652,19 +434,7 @@ namespace Game {
         }
 
         /// <summary>Interact(Terrain) 主体。由 Interact（原版立即）或 ExecuteInteract（pending）调用。</summary>
-        bool DoInteractTerrain(TerrainRaycastResult raycastResult) {
-            SubsystemBlockBehavior[] blockBehaviors = m_subsystemBlockBehaviors.GetBlockBehaviors(Terrain.ExtractContents(raycastResult.Value));
-            for (int i = 0; i < blockBehaviors.Length; i++) {
-                if (blockBehaviors[i].OnInteract(raycastResult, this)) {
-                    if (ComponentCreature.PlayerStats != null) {
-                        ComponentCreature.PlayerStats.BlocksInteracted++;
-                    }
-                    Poke(false);
-                    return true;
-                }
-            }
-            return false;
-        }
+        bool DoInteractTerrain(TerrainRaycastResult raycastResult) => m_blockActions.Interact(raycastResult);
 
         public bool Interact(MovingBlocksRaycastResult raycastResult) {
             if (AnyIsPending) {
@@ -681,26 +451,9 @@ namespace Game {
         }
 
         /// <summary>Interact(MovingBlocks) 主体。由 Interact（原版立即）或 ExecuteInteract（pending）调用。</summary>
-        bool DoInteractMoving(MovingBlocksRaycastResult raycastResult) {
-            if (raycastResult.MovingBlock == null) {
-                return false;
-            }
-            SubsystemBlockBehavior[] blockBehaviors = m_subsystemBlockBehaviors.GetBlockBehaviors(
-                Terrain.ExtractContents(raycastResult.MovingBlock.Value)
-            );
-            for (int i = 0; i < blockBehaviors.Length; i++) {
-                if (blockBehaviors[i].OnInteract(raycastResult, this)) {
-                    if (ComponentCreature.PlayerStats != null) {
-                        ComponentCreature.PlayerStats.BlocksInteracted++;
-                    }
-                    Poke(false);
-                    return true;
-                }
-            }
-            return false;
-        }
+        bool DoInteractMoving(MovingBlocksRaycastResult raycastResult) => m_blockActions.Interact(raycastResult);
 
-        public bool IsHoldingIronHammer => BlockRegistry.Current.Blocks[Terrain.ExtractContents(ActiveBlockValue)] is IronHammerBlock;
+        public bool IsHoldingIronHammer => RuntimeServices.BlockRegistry.Blocks[Terrain.ExtractContents(ActiveBlockValue)] is IronHammerBlock;
 
         internal bool CanSwingIronHammer() => IsHoldingIronHammer && !AnyIsPending && IsToolLevelSufficientOrFeedback();
 
@@ -730,7 +483,7 @@ namespace Game {
                 return;
             }
             m_lastHitTime = m_subsystemTime.GameTime;
-            Block block = BlockRegistry.Current.Blocks[Terrain.ExtractContents(ActiveBlockValue)];
+            Block block = RuntimeServices.BlockRegistry.Blocks[Terrain.ExtractContents(ActiveBlockValue)];
             if (!IsLevelSufficientForTool(ActiveBlockValue)) {
                 ComponentPlayer?.ComponentGui.DisplaySmallMessage(
                     string.Format(
@@ -760,104 +513,9 @@ namespace Game {
         /// <param name="hitPoint">命中点（世界坐标）。</param>
         /// <param name="hitDirection">命中方向（已归一）。</param>
         /// <param name="pokeAfter">true=末尾 Poke(false)（原版立即路径，驱动 chop loop）；false=不 Poke（pending 路径）。</param>
-        void DoMeleeHit(ComponentBody componentBody, Vector3 hitPoint, Vector3 hitDirection, bool pokeAfter, float? hammerCharge = null) {
-            Block block = BlockRegistry.Current.Blocks[Terrain.ExtractContents(ActiveBlockValue)];
-            float num; //伤害
-            float num2; //玩家命中率
-            float num3 = 1f; //生物命中率
-            if (hammerCharge.HasValue) {
-                int macheteValue = Terrain.MakeBlockValue(BuiltInBlocks.IronMachete);
-                float machetePower = BlockRegistry.Current.Blocks[BuiltInBlocks.IronMachete].GetMeleePower(macheteValue);
-                num = HammerChargeState.GetDamage(machetePower, hammerCharge.Value) * AttackPower;
-                num2 = HammerChargeState.GetHitChance(hammerCharge.Value);
-            }
-            else if (ActiveBlockValue != 0) {
-                num = block.GetMeleePower(ActiveBlockValue) * AttackPower * m_random.Float(0.8f, 1.2f);
-                num2 = block.GetMeleeHitProbability(ActiveBlockValue);
-            }
-            else {
-                num = AttackPower * m_random.Float(0.8f, 1.2f);
-                num2 = 0.66f;
-            }
-            if (!hammerCharge.HasValue && componentBody.Velocity.Length() < 0.05f) {
-                num2 *= 2f;
-            }
-            bool flag;
-            ModsManager.HookAction(
-                "OnMinerHit",
-                modLoader => {
-                    // ReSharper disable AccessToModifiedClosure
-                    modLoader.OnMinerHit(
-                        this,
-                        componentBody,
-                        hitPoint,
-                        hitDirection,
-                        ref num,
-                        ref num2,
-                        ref num3,
-                        out bool _
-                    );
-                    // ReSharper restore AccessToModifiedClosure
-                    return false;
-                }
-            );
-            if (ComponentPlayer != null) {
-                if (!hammerCharge.HasValue) {
-                    m_subsystemAudio.PlaySound("Audio/Swoosh", 1f, m_random.Float(-0.2f, 0.2f), componentBody.Position, 3f, false);
-                }
-                flag = m_random.Bool(hammerCharge.HasValue ? Math.Clamp(num2, 0f, HammerChargeState.MaxHitChance) : num2);
-            }
-            else {
-                flag = m_random.Bool(num3);
-            }
-            num *= StrengthFactor;
-            if (flag) {
-                int durabilityReduction = 1;
-                Attackment attackment = hammerCharge.HasValue
-                    ? new HammerAttackment(componentBody, Entity, hitPoint, hitDirection, num, hammerCharge.Value)
-                    : new MeleeAttackment(componentBody, Entity, hitPoint, hitDirection, num);
-                ModsManager.HookAction(
-                    "OnMinerHit2",
-                    loader => {
-                        loader.OnMinerHit2(this, componentBody, hitPoint, hitDirection, ref durabilityReduction, ref attackment);
-                        return false;
-                    }
-                );
-                AttackBody(attackment);
-                if (hammerCharge.HasValue) {
-                    m_subsystemAudio.PlayRandomSound("Audio/Impacts/Metal", 0.7f, -0.25f, hitPoint, 4f, false);
-                }
-                DamageActiveTool(durabilityReduction);
-            }
-            else if (ComponentCreature is ComponentPlayer) {
-                HitValueParticleSystem particleSystem = new(
-                    hitPoint + 0.75f * hitDirection,
-                    1f * hitDirection + ComponentCreature.ComponentBody.Velocity,
-                    Color.White,
-                    LanguageControl.Get(fName, 2)
-                );
-                if (ComponentPlayer != null) {
-                    particleSystem.AttackerPlayerIndex = ComponentPlayer.PlayerData.PlayerIndex;
-                }
-                ModsManager.HookAction(
-                    "SetHitValueParticleSystem",
-                    modLoader => {
-                        modLoader.SetHitValueParticleSystem(particleSystem, null);
-                        return false;
-                    }
-                );
-                Project.FindSubsystem<SubsystemParticles>(true).AddParticleSystem(particleSystem);
-            }
-            if (ComponentCreature.PlayerStats != null) {
-                ComponentCreature.PlayerStats.MeleeAttacks++;
-                if (flag) {
-                    ComponentCreature.PlayerStats.MeleeHits++;
-                }
-            }
-            if (pokeAfter) {
-                Poke(false);
-            }
-        }
+        /// <param name="hammerCharge">蓄力铁锤提供释放时的蓄力值。</param>
+        void DoMeleeHit(ComponentBody componentBody, Vector3 hitPoint, Vector3 hitDirection, bool pokeAfter, float? hammerCharge = null) =>
+            MinerMeleeActions.Hit(this, new MinerAttackTarget(componentBody, hitPoint, hitDirection), pokeAfter, hammerCharge);
 
         /// <summary>目标获取射线（ExecuteXxx 的 Reraycast 起点）。player 用相机 ViewPosition/ViewDirection（与 playerInput.Interact 同源）——
         /// 自定义玩家模型 EyeRotation 可能与相机不同步；非 player creature 无相机，回退眼位射线（与 auto-interact 同源）。
@@ -884,7 +542,7 @@ namespace Game {
             if (IsLevelSufficientForTool(ActiveBlockValue)) {
                 return true;
             }
-            Block block = BlockRegistry.Current.Blocks[Terrain.ExtractContents(ActiveBlockValue)];
+            Block block = RuntimeServices.BlockRegistry.Blocks[Terrain.ExtractContents(ActiveBlockValue)];
             ComponentPlayer?.ComponentGui.DisplaySmallMessage(
                 string.Format(
                     LanguageControl.Get(fName, 1),
@@ -914,9 +572,9 @@ namespace Game {
                 Vector3 start = targetingRay.Position;
                 Vector3 direction = targetingRay.Direction;
                 float reach = m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Creative
-                    ? SettingsManager.CreativeReach
+                    ? RuntimeServices.InteractionSettings.CreativeReach
                     : 5f;
-                reach = Math.Min(reach, SettingsManager.VisibilityRange);
+                reach = Math.Min(reach, RuntimeServices.InteractionSettings.VisibilityRange);
                 BodyRaycastResult? bodyRaycastResult = m_subsystemBodies.Raycast(
                     start,
                     start + direction * (reach + 1f),
@@ -1019,39 +677,28 @@ namespace Game {
         /// </summary>
         /// <param name="mode">Pending=入口存的原目标；Reraycast=触发时刻眼位重射线取当前目标（按 isMoving 重射线对应类型，取不到则 no-op 清 pending）。</param>
         public virtual bool ExecuteInteract(TargetMode mode) {
+            BlockInteractionTarget target = m_pendingActions.Interaction;
             if (mode == TargetMode.Reraycast) {
                 Ray3 eye = GetTargetingRay();
-                if (m_pendingActions.MovingTarget.HasValue) {
+                if (target.MovingHit.HasValue) {
                     MovingBlocksRaycastResult? r = Raycast<MovingBlocksRaycastResult>(eye, RaycastMode.Interaction, false, false, true);
-                    if (!r.HasValue) {
-                        ClearIsPending(PendingAction.Interact);
-                        return false;
-                    }
                     ClearIsPending(PendingAction.Interact);
-                    return DoInteractMoving(r.Value);
+                    return r is MovingBlocksRaycastResult moving && DoInteractMoving(moving);
                 }
                 TerrainRaycastResult? rt = Raycast<TerrainRaycastResult>(eye, RaycastMode.Interaction, true, false, false);
-                if (!rt.HasValue) {
-                    ClearIsPending(PendingAction.Interact);
-                    return false;
-                }
                 ClearIsPending(PendingAction.Interact);
-                return DoInteractTerrain(rt.Value);
+                return rt is TerrainRaycastResult terrain && DoInteractTerrain(terrain);
             }
             ClearIsPending(PendingAction.Interact);
-            // 存的目标可能 pending 期失效（移动方块停止/销毁、地形格子被挖/替换）→ no-op，仿 ExecuteHit 的 IsAddedToProject 校验。
-            if (m_pendingActions.MovingTarget.HasValue) {
-                if (MovingBlock.IsNullOrStopped(m_pendingActions.MovingTarget.Value.MovingBlock)) {
-                    return false;
-                }
-                return DoInteractMoving(m_pendingActions.MovingTarget.Value);
+            if (target.MovingHit is MovingBlocksRaycastResult movingHit) {
+                return !MovingBlock.IsNullOrStopped(movingHit.MovingBlock) && DoInteractMoving(movingHit);
             }
-            // 地形分支：当前格子内容与按下时存的 Value 不一致（pending 期格子被改）→ no-op（对称移动分支校验）
-            CellFace pendingCell = m_pendingActions.TerrainTarget.CellFace;
-            if (m_subsystemTerrain.Terrain.GetCellValue(pendingCell.X, pendingCell.Y, pendingCell.Z) != m_pendingActions.TerrainTarget.Value) {
+            if (target.TerrainHit is not TerrainRaycastResult terrainHit) {
                 return false;
             }
-            return DoInteractTerrain(m_pendingActions.TerrainTarget);
+            CellFace pendingCell = terrainHit.CellFace;
+            return m_subsystemTerrain.Terrain.GetCellValue(pendingCell.X, pendingCell.Y, pendingCell.Z) == terrainHit.Value
+                && DoInteractTerrain(terrainHit);
         }
 
         /// <summary>
@@ -1064,10 +711,8 @@ namespace Game {
                 if (!IsPending(PendingAction.Interact)) {
                     return 0;
                 }
-                if (m_pendingActions.MovingTarget.HasValue) {
-                    return m_pendingActions.MovingTarget.Value.MovingBlock?.Value ?? 0;
-                }
-                return m_pendingActions.TerrainTarget.Value;
+                BlockInteractionTarget target = m_pendingActions.Interaction;
+                return target.MovingHit?.MovingBlock?.Value ?? target.TerrainHit?.Value ?? 0;
             }
         }
 
@@ -1088,33 +733,7 @@ namespace Game {
         }
 
         /// <summary>Aim 主体（原 Aim body）：IsAimable_ + 等级 + 遍历 OnAim。由 Aim（立即/非投掷）或 ExecuteAim（pending 消费）调用。</summary>
-        bool DoAim(Ray3 aim, AimState state) {
-            int num = Terrain.ExtractContents(ActiveBlockValue);
-            Block block = BlockRegistry.Current.Blocks[num];
-            if (block.IsAimable_(ActiveBlockValue)) {
-                if (!IsLevelSufficientForTool(ActiveBlockValue)) {
-                    ComponentPlayer?.ComponentGui.DisplaySmallMessage(
-                        string.Format(
-                            LanguageControl.Get(fName, 1),
-                            block.GetPlayerLevelRequired(ActiveBlockValue),
-                            block.GetDisplayName(m_subsystemTerrain, ActiveBlockValue)
-                        ),
-                        Color.White,
-                        true,
-                        true
-                    );
-                    Poke(false);
-                    return true;
-                }
-                SubsystemBlockBehavior[] blockBehaviors = m_subsystemBlockBehaviors.GetBlockBehaviors(num);
-                for (int i = 0; i < blockBehaviors.Length; i++) {
-                    if (blockBehaviors[i].OnAim(aim, this, state)) {
-                        return true;
-                    }
-                }
-            }
-            return false;
-        }
+        bool DoAim(Ray3 aim, AimState state) => m_blockActions.Aim(aim, state);
 
         /// <summary>
         ///     发出射线检测，检测玩家点击到的目标
@@ -1132,13 +751,13 @@ namespace Game {
             bool raycastBodies = true,
             bool raycastMovingBlocks = true,
             float? Reach = null) {
-            float reach = Reach ?? (m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Creative ? SettingsManager.CreativeReach : 5f);
+            float reach = Reach ?? (m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Creative ? RuntimeServices.InteractionSettings.CreativeReach : 5f);
             return m_interactionRaycaster.Cast(
                 ray,
                 mode,
                 ComponentCreature.ComponentBody,
                 ComponentCreature.ComponentCreatureModel.EyePosition,
-                Math.Min(reach, SettingsManager.VisibilityRange),
+                Math.Min(reach, RuntimeServices.InteractionSettings.VisibilityRange),
                 raycastTerrain,
                 raycastBodies,
                 raycastMovingBlocks
@@ -1229,7 +848,7 @@ namespace Game {
         }
 
         public virtual void Update(float dt) {
-            float num = m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Creative ? 1f / SettingsManager.CreativeDigTime : 4f;
+            float num = m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Creative ? 1f / RuntimeServices.InteractionSettings.CreativeDigTime : 4f;
             m_lastPokingPhase = PokingPhase;
             if (DigCellFace.HasValue
                 || PokingPhase > 0f) {
@@ -1266,7 +885,7 @@ namespace Game {
                 );
                 if (terrainRaycastResult.HasValue
                     && terrainRaycastResult.Value.Distance < 1.5f
-                    && Terrain.ExtractContents(terrainRaycastResult.Value.Value) != BuiltInBlocks.IronDoor
+                    && Terrain.ExtractContents(terrainRaycastResult.Value.Value) != RuntimeServices.BlockRegistry.BuiltIn.IronDoor
                     && Interact(terrainRaycastResult.Value)) {
                     break;
                 }
@@ -1274,10 +893,11 @@ namespace Game {
         }
 
         public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap) {
+            RuntimeServices = GameRuntimeServices.ForProject(Project);
             m_subsystemTerrain = Project.FindSubsystem<SubsystemTerrain>(true);
             m_subsystemBodies = Project.FindSubsystem<SubsystemBodies>(true);
             m_subsystemMovingBlocks = Project.FindSubsystem<SubsystemMovingBlocks>(true);
-            m_interactionRaycaster = new InteractionRaycaster(m_subsystemTerrain, m_subsystemBodies, m_subsystemMovingBlocks);
+            m_interactionRaycaster = new InteractionRaycaster(RuntimeServices, m_subsystemTerrain, m_subsystemBodies, m_subsystemMovingBlocks);
             m_subsystemGameInfo = Project.FindSubsystem<SubsystemGameInfo>(true);
             m_subsystemTime = Project.FindSubsystem<SubsystemTime>(true);
             m_subsystemAudio = Project.FindSubsystem<SubsystemAudio>(true);
@@ -1325,8 +945,8 @@ namespace Game {
         }
 
         public virtual float CalculateDigTime(int digValue, int toolValue) {
-            Block block = BlockRegistry.Current.Blocks[Terrain.ExtractContents(toolValue)];
-            Block block2 = BlockRegistry.Current.Blocks[Terrain.ExtractContents(digValue)];
+            Block block = RuntimeServices.BlockRegistry.Blocks[Terrain.ExtractContents(toolValue)];
+            Block block2 = RuntimeServices.BlockRegistry.Blocks[Terrain.ExtractContents(digValue)];
             float digResilience = block2.GetDigResilience(digValue);
             BlockDigMethod digBlockMethod = block2.GetBlockDigMethod(digValue);
             float ShovelPower = block.GetShovelPower(toolValue);
@@ -1392,7 +1012,7 @@ namespace Game {
             }
             if (m_subsystemGameInfo.WorldSettings.GameMode != 0
                 && m_subsystemGameInfo.WorldSettings.AreAdventureSurvivalMechanicsEnabled) {
-                Block block = BlockRegistry.Current.Blocks[Terrain.ExtractContents(toolValue)];
+                Block block = RuntimeServices.BlockRegistry.Blocks[Terrain.ExtractContents(toolValue)];
                 if (ComponentPlayer != null
                     && ComponentPlayer.PlayerData.Level < block.GetPlayerLevelRequired(toolValue)) {
                     return false;

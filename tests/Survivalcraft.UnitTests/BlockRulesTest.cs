@@ -88,7 +88,8 @@ public class BlockRulesTest {
     public void ConfiguredDropsUseTheSameTableForQuantitiesDebrisAndState() {
         const int blockIndex = 40;
         const int otherIndex = 41;
-        StateDropBlock block = new();
+        CubeBlock block = new();
+        SubsystemTerrain terrain = new();
         ApplyDefinition(block, "Mining: {RequiredToolLevel: 2}");
         ApplyDrops(block, blockIndex, otherIndex, """
             Items:
@@ -102,18 +103,18 @@ public class BlockRulesTest {
 
         List<BlockDropValue> drops = [];
         int oldValue = Terrain.MakeBlockValue(blockIndex, 0, 9);
-        block.GetDropValues(null, oldValue, BuiltInBlocks.Air, 1, drops, out bool showDebris);
+        block.GetDropValues(terrain, oldValue, BuiltInBlocks.Air, 1, drops, out bool showDebris);
         Assert.Empty(drops);
         Assert.False(showDebris);
 
-        block.GetDropValues(null, oldValue, BuiltInBlocks.Air, 2, drops, out showDebris);
+        block.GetDropValues(terrain, oldValue, BuiltInBlocks.Air, 2, drops, out showDebris);
         Assert.False(showDebris);
         Assert.Equal([blockIndex, blockIndex, Terrain.MakeBlockValue(otherIndex, 0, 5), Terrain.MakeBlockValue(otherIndex, 0, 5),
             Terrain.MakeBlockValue(otherIndex, 0, 5)], drops.Select(drop => drop.Value));
         Assert.All(drops, drop => Assert.Equal(1, drop.Count));
 
         drops.Clear();
-        Assert.False(block.RollStateDrops(drops, Terrain.ExtractData(oldValue)));
+        Assert.False(block.Drops.AddStateDrops(terrain.RuntimeServices.BlockRegistry, block.Random, drops, Terrain.ExtractData(oldValue)));
         Assert.Collection(drops,
             drop => Assert.Equal((oldValue, 2), (drop.Value, drop.Count)),
             drop => Assert.Equal((Terrain.MakeBlockValue(otherIndex, 0, 5), 3), (drop.Value, drop.Count)));
@@ -209,6 +210,14 @@ public class BlockRulesTest {
         Assert.Contains(diagnosis, error.Message);
     }
 
+    [Fact]
+    public void ObsoleteBlockIdAliasesAreRejected() {
+        TargetInvocationException wrapped = Assert.Throws<TargetInvocationException>(() =>
+            ApplyDefinition(new CubeBlock(), "FormerIds: [old_block]"));
+        InvalidDataException error = Assert.IsType<InvalidDataException>(wrapped.InnerException);
+        Assert.Contains("unknown block section 'FormerIds'", error.Message);
+    }
+
     static void ApplyDefinition(Block block, string sections, IReadOnlyDictionary<string, Type> subsystemMounts = null) {
         System.Collections.IEnumerable definitions = (System.Collections.IEnumerable)s_definition.GetMethod("Read")!
             .Invoke(null, [$"test_block: {{{sections}}}", "blocks.yml", "Tools", 1])!;
@@ -230,10 +239,6 @@ public class BlockRulesTest {
     }
 
     static object CreateLoader(string name, params object[] args) => Activator.CreateInstance(s_game.GetType("Game." + name, throwOnError: true)!, args)!;
-
-    sealed class StateDropBlock : CubeBlock {
-        public bool RollStateDrops(List<BlockDropValue> drops, int data) => Drops.AddStateDrops(Random, drops, data);
-    }
 
     sealed class InteractionOnlyBlock : CubeBlock {
         public override BoundingBox[] GetCustomCollisionBoxes(SubsystemTerrain terrain, int value) => [];

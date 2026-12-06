@@ -15,9 +15,9 @@ public class PlayerDropPacket : PlayerPacketBase {
     }
 
     public override void Handle(bool isServer) {
-        if (!isServer || !TryResolvePlayer(true, out PlayerData playerData)) {
+        if (!isServer || !TryResolvePlayerComponent(true, out ComponentPlayer player)) {
             return;
         }
-        playerData.ComponentPlayer.DoDrop();
+        player.EnqueueNetworkAction(new ComponentPlayer.DropRequest());
     }
 }

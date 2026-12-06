@@ -1,4 +1,4 @@
-namespace Game {
+namespace Game.Community.Application {
     sealed class RemoteModpackInstaller {
         readonly IModpackSourceResolver m_sourceResolver;
         readonly IModpackItemImporter m_itemImporter;

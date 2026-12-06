@@ -16,8 +16,8 @@ if (body == null || locomotion == null) {
 
 return string.Format(
     System.Globalization.CultureInfo.InvariantCulture,
-    "id={0};look={1:R},{2:R};crouch={3}",
+    "id={0};yawPitch={1:R},{2:R};crouch={3}",
     body.Entity.Id,
-    locomotion.LookAngles.X,
+    body.Rotation.ToYawPitchRoll().X,
     locomotion.LookAngles.Y,
     body.IsCrouching);

@@ -74,6 +74,8 @@ namespace Game {
         }
 
         internal static void WriteFurniturePack(Stream stream, ICollection<FurnitureDesign> designs) {
+            BlockRegistrySnapshot registry = designs.FirstOrDefault()?.m_subsystemTerrain?.RuntimeServices.BlockRegistry
+                ?? GameRuntimeServices.Application.BlockRegistry;
             Dictionary<int, int> packIndices = new() { [BuiltInBlocks.Air] = BuiltInBlocks.Air };
             ValuesDictionary blockIds = new() { { "0", BuiltInBlocks.AirId } };
             ValuesDictionary data = new();
@@ -90,7 +92,7 @@ namespace Game {
             int ToPackValue(int value) {
                 int index = Terrain.ExtractContents(value);
                 if (!packIndices.TryGetValue(index, out int packIndex)) {
-                    string id = BlockRegistry.Current.GetBlockId(index)
+                    string id = registry.GetBlockId(index)
                         ?? throw new InvalidDataException($"Furniture uses unregistered block index {index}.");
                     packIndex = packIndices.Count;
                     packIndices.Add(index, packIndex);
@@ -130,6 +132,8 @@ namespace Game {
         }
 
         public static List<FurnitureDesign> LoadFurniturePack(SubsystemTerrain subsystemTerrain, Stream stream) {
+            BlockRegistrySnapshot registry = subsystemTerrain?.RuntimeServices.BlockRegistry
+                ?? GameRuntimeServices.Application.BlockRegistry;
             using (ZipArchive zipArchive = ZipArchive.Open(stream, true)) {
                 List<ZipArchiveEntry> list = zipArchive.ReadCentralDir();
                 if (list.Count != 1 || list[0].FilenameInZip != DesignsFileName) {
@@ -153,7 +157,7 @@ namespace Game {
                 }
                 Dictionary<int, int> worldIndices = new(packIds.Count);
                 foreach ((int packIndex, string id) in packIds) {
-                    int worldIndex = BlockRegistry.Current.GetBlockIndexById(id);
+                    int worldIndex = registry.GetBlockIndexById(id);
                     if (worldIndex < 0) {
                         throw new InvalidDataException($"Furniture pack requires unavailable block '{id}'.");
                     }

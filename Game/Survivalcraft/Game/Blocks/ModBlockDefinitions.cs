@@ -3,7 +3,7 @@ using System.Reflection;
 namespace Game {
     internal sealed class ModBlockDefinitions {
         public readonly List<YamlBlockDefinition> Definitions = [];
-        public readonly Dictionary<string, Type> Bindings = new(StringComparer.Ordinal);
+        public readonly Dictionary<string, Func<object>> Factories = new(StringComparer.Ordinal);
         public readonly HashSet<Type> BoundTypes = [];
 
         public static ModBlockDefinitions Read(ModEntity owner) {
@@ -38,7 +38,9 @@ namespace Game {
                     continue;
                 }
                 ValidateOwner(binding.Id, type.FullName);
-                if (!declared.Contains(binding.Id) || !result.Bindings.TryAdd(binding.Id, type)) {
+#pragma warning disable IL2072
+                if (!declared.Contains(binding.Id) || !result.Factories.TryAdd(binding.Id, () => Activator.CreateInstance(type))) {
+#pragma warning restore IL2072
                     throw new InvalidDataException($"{type.FullName}: BlockId '{binding.Id}' requires a unique YAML definition and binding.");
                 }
                 result.BoundTypes.Add(type);

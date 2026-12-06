@@ -17,6 +17,8 @@ namespace Game {
 
         public SubsystemTerrain m_subsystemTerrain;
 
+        BlockRegistrySnapshot Registry => m_subsystemTerrain.RuntimeServices.BlockRegistry;
+
         public SubsystemPickables m_subsystemPickables;
 
         public ComponentGui m_componentGui;
@@ -474,7 +476,7 @@ namespace Game {
         public virtual int GetSlotCapacity(int slotIndex, int value) => 0;
 
         public virtual int GetSlotProcessCapacity(int slotIndex, int value) {
-            Block block = BlockRegistry.Current.Blocks[Terrain.ExtractContents(value)];
+            Block block = Registry.Blocks[Terrain.ExtractContents(value)];
             bool notToProcessVanilla = false;
             int maxCapacity = 0;
             ModsManager.HookAction(
@@ -529,7 +531,7 @@ namespace Game {
                     );
                     bool oldLoaderResult = modLoader.ClothingProcessSlotItems(
                         m_componentPlayer,
-                        BlockRegistry.Current.Blocks[Terrain.ExtractContents(value)],
+                        Registry.Blocks[Terrain.ExtractContents(value)],
                         slotIndex,
                         value,
                         count
@@ -549,10 +551,10 @@ namespace Game {
             if (processCount != 1) {
                 return;
             }
-            Block block = BlockRegistry.Current.Blocks[Terrain.ExtractContents(value)];
+            Block block = Registry.Blocks[Terrain.ExtractContents(value)];
             if (BlockFood.Get(block, value).Nutrition > 0f) {
                 if (block is BucketBlock) {
-                    processedValue = BuiltInBlocks.EmptyBucket;
+                    processedValue = Registry.BuiltIn.EmptyBucket;
                     processedCount = 1;
                 }
                 if (count > 1

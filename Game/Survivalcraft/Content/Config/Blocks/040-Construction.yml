@@ -3,7 +3,7 @@ planks:
 
   Kind: Cube
   Parameters:
-    PaintStateVersion: 1
+    Paintable: true
 
   Catalog:
     Order: 67
@@ -75,7 +75,7 @@ cobblestone:
 
   Kind: Cube
   Parameters:
-    PaintStateVersion: 1
+    Paintable: true
 
   Catalog:
     Order: 68
@@ -128,7 +128,7 @@ stone_brick:
 
   Kind: Cube
   Parameters:
-    PaintStateVersion: 1
+    Paintable: true
 
   Catalog:
     Order: 69
@@ -189,7 +189,7 @@ bricks:
 
   Kind: Cube
   Parameters:
-    PaintStateVersion: 1
+    Paintable: true
 
   Catalog:
     Order: 70
@@ -250,7 +250,7 @@ marble:
 
   Kind: Cube
   Parameters:
-    PaintStateVersion: 1
+    Paintable: true
 
   Catalog:
     Order: 71

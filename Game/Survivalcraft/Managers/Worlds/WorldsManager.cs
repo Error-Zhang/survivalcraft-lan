@@ -23,12 +23,14 @@ namespace Game {
         public static event Action<string> WorldDeleted;
         public static bool Loaded;
 
-        public static void Initialize() {
+        public static void Initialize() => Initialize(GameRuntimeServices.Application);
+
+        internal static void Initialize(GameRuntimeServices runtime) {
             if (Loaded) {
                 return;
             }
             Storage.CreateDirectory(WorldsDirectoryName);
-            string text = ContentManager.Get<string>("NewWorldNames");
+            string text = runtime.GetContent<string>("NewWorldNames");
             m_newWorldNames = new ReadOnlyList<string>(text.Split(['\n', '\r'], StringSplitOptions.RemoveEmptyEntries));
             Loaded = true;
         }
@@ -203,7 +205,9 @@ namespace Game {
             return settings;
         }
 
-        public static WorldInfo CreateWorld(WorldSettings worldSettings) {
+        public static WorldInfo CreateWorld(WorldSettings worldSettings) => CreateWorld(worldSettings, GameRuntimeServices.Application);
+
+        internal static WorldInfo CreateWorld(WorldSettings worldSettings, GameRuntimeServices runtime) {
             string unusedWorldDirectoryName = GetUnusedWorldDirectoryName();
             Storage.CreateDirectory(unusedWorldDirectoryName);
             if (!ValidateWorldName(worldSettings.Name)) {
@@ -249,7 +253,7 @@ namespace Game {
             valuesDictionary2.Save(xElement4);
             xElement2.Add(xElement4);
             ValuesDictionary blockRegistry = new();
-            blockRegistry.SetValue(SubsystemBlocksManager.BlockIdsKey, BlockRegistry.Current.SaveBlockIds());
+            blockRegistry.SetValue(SubsystemBlocksManager.BlockIdsKey, runtime.BlockRegistry.SaveBlockIds());
             XElement blockRegistryNode = new("Values", new XAttribute("Name", "BlocksManager"));
             blockRegistry.Save(blockRegistryNode);
             xElement2.Add(blockRegistryNode);

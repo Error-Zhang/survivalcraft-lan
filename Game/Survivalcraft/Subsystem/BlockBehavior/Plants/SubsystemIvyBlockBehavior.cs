@@ -27,14 +27,14 @@ namespace Game {
             int face = IvyBlock.GetFace(Terrain.ExtractData(SubsystemTerrain.Terrain.GetCellValue(x, y, z)));
             bool flag = false;
             int cellValue = SubsystemTerrain.Terrain.GetCellValue(x, y + 1, z);
-            if (Terrain.ExtractContents(cellValue) == BuiltInBlocks.Ivy
+            if (Terrain.ExtractContents(cellValue) == Registry.BuiltIn.Ivy
                 && IvyBlock.GetFace(Terrain.ExtractData(cellValue)) == face) {
                 flag = true;
             }
             if (!flag) {
                 Point3 point = CellFace.FaceToPoint3(face);
                 int cellValue2 = SubsystemTerrain.Terrain.GetCellValue(x + point.X, y + point.Y, z + point.Z);
-                if (!BlockRegistry.Current.Blocks[Terrain.ExtractContents(cellValue2)].IsCollidable_(cellValue2)) {
+                if (!Registry.Blocks[Terrain.ExtractContents(cellValue2)].IsCollidable_(cellValue2)) {
                     SubsystemTerrain.DestroyCell(
                         0,
                         x,

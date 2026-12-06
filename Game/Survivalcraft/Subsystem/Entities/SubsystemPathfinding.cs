@@ -76,7 +76,8 @@ namespace Game {
                 int num4 = Terrain.ToCell(p.Z) + dz;
                 int cellValue = SubsystemTerrain.Terrain.GetCellValue(num2, num3, num4);
                 int num5 = Terrain.ExtractContents(cellValue);
-                Block block = BlockRegistry.Current.Blocks[num5];
+                var blocks = SubsystemTerrain.RuntimeServices.BlockRegistry.Blocks;
+                Block block = blocks[num5];
                 if (block.ShouldAvoid(cellValue)) {
                     return;
                 }
@@ -95,7 +96,7 @@ namespace Game {
                     for (int num6 = -1; num6 >= -4; num6--) {
                         int cellValue2 = SubsystemTerrain.Terrain.GetCellValue(num2, num3 + num6, num4);
                         int num7 = Terrain.ExtractContents(cellValue2);
-                        Block block2 = BlockRegistry.Current.Blocks[num7];
+                        Block block2 = blocks[num7];
                         if (block2.ShouldAvoid(cellValue2)) {
                             return;
                         }
@@ -159,7 +160,7 @@ namespace Game {
                             int cellValueFast = chunkAtCell.GetCellValueFast(num7);
                             int num9 = Terrain.ExtractContents(cellValueFast);
                             if (num9 != BuiltInBlocks.Air) {
-                                Block block = BlockRegistry.Current.Blocks[num9];
+                                Block block = SubsystemTerrain.RuntimeServices.BlockRegistry.Blocks[num9];
                                 if (block.ShouldAvoid(cellValueFast)) {
                                     return true;
                                 }
@@ -285,13 +286,13 @@ namespace Game {
             Vector3 vector = new(p1.X, p1.Y + 0.5f, p1.Z);
             Vector3 vector2 = new(p2.X, p2.Y + 0.5f, p2.Z);
             Vector3 v = (0.5f * boxSize.X + 0.1f) * Vector3.Normalize(Vector3.Cross(Vector3.UnitY, vector2 - vector));
-            if (m_subsystemTerrain.Raycast(vector, vector2, false, true, SmoothingRaycastFunction_Obstacle).HasValue) {
+            if (m_subsystemTerrain.Raycast(vector, vector2, false, true, IsSmoothingObstacle).HasValue) {
                 return false;
             }
-            if (m_subsystemTerrain.Raycast(vector - v, vector2 - v, false, true, SmoothingRaycastFunction_Obstacle).HasValue) {
+            if (m_subsystemTerrain.Raycast(vector - v, vector2 - v, false, true, IsSmoothingObstacle).HasValue) {
                 return false;
             }
-            if (m_subsystemTerrain.Raycast(vector + v, vector2 + v, false, true, SmoothingRaycastFunction_Obstacle).HasValue) {
+            if (m_subsystemTerrain.Raycast(vector + v, vector2 + v, false, true, IsSmoothingObstacle).HasValue) {
                 return false;
             }
             if (m_subsystemTerrain.Raycast(
@@ -299,7 +300,7 @@ namespace Game {
                     vector2 + new Vector3(0f, -1f, 0f),
                     false,
                     false,
-                    SmoothingRaycastFunction_Support
+                    IsSmoothingUnsupported
                 )
                 .HasValue) {
                 return false;
@@ -309,7 +310,7 @@ namespace Game {
                     vector2 + new Vector3(0f, -1f, 0f) - v,
                     false,
                     false,
-                    SmoothingRaycastFunction_Support
+                    IsSmoothingUnsupported
                 )
                 .HasValue) {
                 return false;
@@ -319,7 +320,7 @@ namespace Game {
                     vector2 + new Vector3(0f, -1f, 0f) + v,
                     false,
                     false,
-                    SmoothingRaycastFunction_Support
+                    IsSmoothingUnsupported
                 )
                 .HasValue) {
                 return false;
@@ -327,28 +328,14 @@ namespace Game {
             return true;
         }
 
-        public static bool SmoothingRaycastFunction_Obstacle(int value, float distance) {
-            int num = Terrain.ExtractContents(value);
-            Block block = BlockRegistry.Current.Blocks[num];
-            if (block.ShouldAvoid(value)) {
-                return true;
-            }
-            if (block.IsCollidable_(value)) {
-                return true;
-            }
-            return false;
+        bool IsSmoothingObstacle(int value, float _) {
+            Block block = m_subsystemTerrain.RuntimeServices.BlockRegistry.Blocks[Terrain.ExtractContents(value)];
+            return block.ShouldAvoid(value) || block.IsCollidable_(value);
         }
 
-        public static bool SmoothingRaycastFunction_Support(int value, float distance) {
-            int num = Terrain.ExtractContents(value);
-            Block block = BlockRegistry.Current.Blocks[num];
-            if (block.ShouldAvoid(value)) {
-                return true;
-            }
-            if (!block.IsCollidable_(value)) {
-                return true;
-            }
-            return false;
+        bool IsSmoothingUnsupported(int value, float _) {
+            Block block = m_subsystemTerrain.RuntimeServices.BlockRegistry.Blocks[Terrain.ExtractContents(value)];
+            return block.ShouldAvoid(value) || !block.IsCollidable_(value);
         }
     }
 }

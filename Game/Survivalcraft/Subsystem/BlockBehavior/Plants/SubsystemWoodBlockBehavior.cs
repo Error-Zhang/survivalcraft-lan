@@ -20,7 +20,7 @@ namespace Game {
         public override void OnBlockRemoved(int value, int newValue, int x, int y, int z) {
             if (m_subsystemGameInfo.WorldSettings.EnvironmentBehaviorMode != EnvironmentBehaviorMode.Living
                 || m_leavesToCheck.Count >= 5000
-                || BlockRegistry.Current.Blocks[Terrain.ExtractContents(value)] is not WoodBlock) {
+                || Registry.Blocks[Terrain.ExtractContents(value)] is not WoodBlock) {
                 return;
             }
             int num = x - 3;
@@ -39,7 +39,7 @@ namespace Game {
                     for (int k = num2; k <= num5; k++) {
                         int num8 = Terrain.ExtractContents(chunkAtCell.GetCellValueFast(num7 + k));
                         if (num8 != BuiltInBlocks.Air
-                            && BlockRegistry.Current.Blocks[num8] is LeavesBlock) {
+                            && Registry.Blocks[num8] is LeavesBlock) {
                             m_leavesToCheck.Add(new Point3(i, k, j));
                         }
                     }
@@ -99,7 +99,7 @@ namespace Game {
 
         public void DecayLeavesIfNeeded(Point3 p) {
             m_leavesToCheck.Remove(p);
-            if (!(BlockRegistry.Current.Blocks[SubsystemTerrain.Terrain.GetCellContents(p.X, p.Y, p.Z)] is LeavesBlock)) {
+            if (!(Registry.Blocks[SubsystemTerrain.Terrain.GetCellContents(p.X, p.Y, p.Z)] is LeavesBlock)) {
                 return;
             }
             bool flag = false;
@@ -120,7 +120,7 @@ namespace Game {
                     while (num8 <= num5) {
                         int num9 = Terrain.ExtractContents(chunkAtCell.GetCellValueFast(num7 + num8));
                         if (num9 == BuiltInBlocks.Air
-                            || !(BlockRegistry.Current.Blocks[num9] is WoodBlock)) {
+                            || !(Registry.Blocks[num9] is WoodBlock)) {
                             num8++;
                             continue;
                         }

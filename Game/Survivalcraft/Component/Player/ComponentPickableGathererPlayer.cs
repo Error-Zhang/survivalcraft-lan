@@ -60,7 +60,7 @@ namespace Game {
         public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap) {
             base.Load(valuesDictionary, idToEntityMap);
             m_componentPlayer = Entity.FindComponent<ComponentPlayer>(true);
-            m_experienceBlockIndex = BlockRegistry.Current.GetBlockIndex<ExperienceBlock>(true);
+            m_experienceBlockIndex = GameRuntimeServices.ForProject(Project).BlockRegistry.GetBlockIndex<ExperienceBlock>(true);
             m_componentHealth = Entity.FindComponent<ComponentHealth>(true);
         }
     }

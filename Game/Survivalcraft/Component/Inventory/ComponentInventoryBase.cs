@@ -6,6 +6,8 @@ using TemplatesDatabase;
 
 namespace Game {
     public abstract class ComponentInventoryBase : Component, IInventory {
+        internal GameRuntimeServices RuntimeServices { get; private set; } = GameRuntimeServices.Application;
+
         public class Slot {
             public int Value;
 
@@ -33,14 +35,21 @@ namespace Game {
         }
 
         public static int FindAcquireSlotForItem(IInventory inventory, int value) {
-            for (int i = 0; i < inventory.SlotsCount; i++) {
+            if (inventory == null) {
+                return -1;
+            }
+            int slotCount = inventory.SlotsCount;
+            if (inventory is ComponentCreativeInventory creative) {
+                slotCount = Math.Min(slotCount, creative.OpenSlotsCount);
+            }
+            for (int i = 0; i < slotCount; i++) {
                 if (inventory.GetSlotCount(i) > 0
                     && inventory.GetSlotValue(i) == value
                     && inventory.GetSlotCount(i) < inventory.GetSlotCapacity(i, value)) {
                     return i;
                 }
             }
-            for (int j = 0; j < inventory.SlotsCount; j++) {
+            for (int j = 0; j < slotCount; j++) {
                 if (inventory.GetSlotCount(j) == 0
                     && inventory.GetSlotCapacity(j, value) > 0) {
                     return j;
@@ -93,6 +102,7 @@ namespace Game {
         }
 
         public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap) {
+            RuntimeServices = GameRuntimeServices.ForProject(Project);
             Id = valuesDictionary.GetValue("Id", -1);
             SubsystemInventories subsystemInventories = Project.FindSubsystem<SubsystemInventories>();
             if (Id == -1) {
@@ -153,7 +163,7 @@ namespace Game {
         public virtual int GetSlotCapacity(int slotIndex, int value) {
             if (slotIndex >= 0
                 && slotIndex < m_slots.Count) {
-                return BlockRegistry.Current.Blocks[Terrain.ExtractContents(value)].GetMaxStacking(value);
+                return RuntimeServices.BlockRegistry.Blocks[Terrain.ExtractContents(value)].GetMaxStacking(value);
             }
             return 0;
         }

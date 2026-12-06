@@ -13,7 +13,8 @@ namespace Game {
 
         public Dictionary<Point3, int> m_visited = [];
 
-        public Dictionary<Point3, Vector2> m_fluidRandomFlowDirections = [];
+        readonly Dictionary<Point2, Vector2> m_flowOffsets = [];
+        double m_flowSampleTime = double.NaN;
 
         public bool m_generateSources;
 
@@ -71,10 +72,10 @@ namespace Game {
                     int num = TerrainChunk.CalculateCellIndex(x & 0xF, 0, z & 0xF);
                     while (y < 255) {
                         int num2 = Terrain.ExtractContents(chunkAtCell.GetCellValueFast(num + y + 1));
-                        if (BlockRegistry.Current.FluidBlocks[num2] == null) {
+                        if (Registry.FluidBlocks[num2] == null) {
                             int cellValueFast = chunkAtCell.GetCellValueFast(num + y);
                             int num3 = Terrain.ExtractContents(cellValueFast);
-                            FluidBlock fluidBlock = BlockRegistry.Current.FluidBlocks[num3];
+                            FluidBlock fluidBlock = Registry.FluidBlocks[num3];
                             if (fluidBlock != null) {
                                 surfaceFluidBlock = fluidBlock;
                                 int level = FluidBlock.GetLevel(Terrain.ExtractData(cellValueFast));
@@ -99,7 +100,7 @@ namespace Game {
                 y = (int)surfaceHeight.Value;
                 int cellValue = SubsystemTerrain.Terrain.GetCellValue(x, y, z);
                 int num = Terrain.ExtractContents(cellValue);
-                if (BlockRegistry.Current.Blocks[num] is FluidBlock) {
+                if (Registry.Blocks[num] is FluidBlock) {
                     int cellValue2 = SubsystemTerrain.Terrain.GetCellValue(x - 1, y, z);
                     int cellValue3 = SubsystemTerrain.Terrain.GetCellValue(x + 1, y, z);
                     int cellValue4 = SubsystemTerrain.Terrain.GetCellValue(x, y, z - 1);
@@ -120,24 +121,31 @@ namespace Game {
                     if (v.LengthSquared() > 1f) {
                         v = Vector2.Normalize(v);
                     }
-                    if (!m_fluidRandomFlowDirections.TryGetValue(new Point3(x, y, z), out Vector2 value)) {
-                        value.X = 0.05f * (2f * SimplexNoise.OctavedNoise(x + 0.2f * (float)SubsystemTime.GameTime, z, 0.1f, 1, 1f, 1f) - 1f);
-                        value.Y = 0.05f * (2f * SimplexNoise.OctavedNoise(x + 0.2f * (float)SubsystemTime.GameTime + 100f, z, 0.1f, 1, 1f, 1f) - 1f);
-                        if (m_fluidRandomFlowDirections.Count < 1000) {
-                            m_fluidRandomFlowDirections[new Point3(x, y, z)] = value;
-                        }
-                        else {
-                            m_fluidRandomFlowDirections.Clear();
-                        }
-                    }
-                    v += value;
-                    return v * 2f;
+                    return (v + GetFlowOffset(x, z)) * 2f;
                 }
             }
             return null;
         }
 
         public Vector2? CalculateFlowSpeed(int x, int y, int z) => CalculateFlowSpeed(x, y, z, out FluidBlock _, out float? _);
+
+        Vector2 GetFlowOffset(int x, int z) {
+            double gameTime = SubsystemTime.GameTime;
+            if (m_flowSampleTime != gameTime) {
+                m_flowSampleTime = gameTime;
+                m_flowOffsets.Clear();
+            }
+            Point2 cell = new(x, z);
+            if (!m_flowOffsets.TryGetValue(cell, out Vector2 offset)) {
+                float sampleX = x + 0.2f * (float)gameTime;
+                offset.X = 0.05f * (2f * SimplexNoise.OctavedNoise(sampleX, z, 0.1f, 1, 1f, 1f) - 1f);
+                offset.Y = 0.05f * (2f * SimplexNoise.OctavedNoise(sampleX + 100f, z, 0.1f, 1, 1f, 1f) - 1f);
+                if (m_flowOffsets.Count < 1000) {
+                    m_flowOffsets.Add(cell, offset);
+                }
+            }
+            return offset;
+        }
 
         public override void Load(ValuesDictionary valuesDictionary) {
             base.Load(valuesDictionary);
@@ -242,7 +250,7 @@ namespace Game {
                     int value = item.Value;
                     int contents5 = Terrain.ExtractContents(item.Value);
                     int cellContents = SubsystemTerrain.Terrain.GetCellContents(x2, y2, z2);
-                    FluidBlock fluidBlock = BlockRegistry.Current.FluidBlocks[cellContents];
+                    FluidBlock fluidBlock = Registry.FluidBlocks[cellContents];
                     if (fluidBlock != null
                         && !fluidBlock.IsTheSameFluid(contents5)) {
                         SubsystemTerrain.DestroyCell(
@@ -265,7 +273,7 @@ namespace Game {
         }
 
         public virtual bool OnFluidInteract(int interactValue, int x, int y, int z, int fluidValue) {
-            if (!BlockRegistry.Current.Blocks[Terrain.ExtractContents(interactValue)].IsFluidBlocker_(interactValue)) {
+            if (!Registry.Blocks[Terrain.ExtractContents(interactValue)].IsFluidBlocker_(interactValue)) {
                 SubsystemTerrain.DestroyCell(
                     0,
                     x,
@@ -369,12 +377,12 @@ namespace Game {
                     return int.MaxValue;
                 }
             }
-            else if (BlockRegistry.Current.Blocks[num].IsFluidBlocker_(cellValue)) {
+            else if (Registry.Blocks[num].IsFluidBlocker_(cellValue)) {
                 return int.MaxValue;
             }
             int cellValue2 = SubsystemTerrain.Terrain.GetCellValue(x, y - 1, z);
             int num2 = Terrain.ExtractContents(cellValue2);
-            Block block = BlockRegistry.Current.Blocks[num2];
+            Block block = Registry.Blocks[num2];
             if (m_fluidBlock.IsTheSameFluid(num2)
                 || !block.IsFluidBlocker_(cellValue2)) {
                 return level;

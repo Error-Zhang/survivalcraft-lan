@@ -175,8 +175,9 @@ namespace Game {
             }
         }
 
+        public override void BindDependencies() => m_subsystemTime = Project.FindSubsystem<SubsystemTime>(true);
+
         public override void Load(ValuesDictionary valuesDictionary) {
-            m_subsystemTime = Project.FindSubsystem<SubsystemTime>(true);
             foreach (IUpdateable item in Project.FindSubsystems<IUpdateable>()) {
                 AddUpdateable(item);
             }

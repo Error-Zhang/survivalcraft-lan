@@ -89,7 +89,7 @@ namespace Game {
             int num = 0;
             if (m_blocksList.SelectedItem is int) {
                 value = (int)m_blocksList.SelectedItem;
-                num = CraftingRecipesManager.Recipes.Count(r => r.ResultValue == value);
+                num = CraftingRecipesManager.CountRecipesFor(value.Value);
             }
             if (num > 0) {
                 m_recipesButton.Text = $"{num} {(num == 1 ? LanguageControl.Get(fName, 1) : LanguageControl.Get(fName, 2))}";

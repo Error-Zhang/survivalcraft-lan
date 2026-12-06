@@ -2,6 +2,7 @@ using System;
 using System.Globalization;
 using System.Net;
 using System.Net.Sockets;
+using System.Runtime.CompilerServices;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
@@ -18,6 +19,7 @@ namespace Survivalcraft.TestAutomation {
         private CancellationTokenSource cts = new();
         private readonly Queue<string> pendingWidgetClicks = new();
         private int lastWidgetClickInjectionFrame = -1;
+        private static readonly ConditionalWeakTable<ComponentMiner, object> minersWithGuaranteedHits = new();
 
         public override void __ModInitialize() {
             // Apply Harmony patches to hijack input
@@ -25,6 +27,7 @@ namespace Survivalcraft.TestAutomation {
             harmony.PatchAll();
             ModsManager.RegisterHook("BeforeWidgetUpdate", this);
             ModsManager.RegisterHook("AfterWidgetUpdate", this);
+            ModsManager.RegisterHook("OnMinerHit", this);
 
             string[] args = Environment.GetCommandLineArgs();
             for (int i = 0; i < args.Length; i++) {
@@ -43,6 +46,17 @@ namespace Survivalcraft.TestAutomation {
 
             // Start UDP Server
             StartUdpServer();
+        }
+
+        public static void GuaranteeMeleeHits(ComponentMiner miner) =>
+            minersWithGuaranteedHits.GetOrCreateValue(miner);
+
+        public override void OnMinerHit(ComponentMiner miner, ComponentBody componentBody, Vector3 hitPoint, Vector3 hitDirection,
+            ref float attackPower, ref float playerProbability, ref float creatureProbability, out bool hitted) {
+            if (minersWithGuaranteedHits.TryGetValue(miner, out _)) {
+                playerProbability = 1f;
+            }
+            hitted = false;
         }
 
         private void StartUdpServer() {

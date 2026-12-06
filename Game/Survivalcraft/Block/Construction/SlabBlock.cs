@@ -176,7 +176,7 @@ namespace Game {
             if (Terrain.ExtractContents(newValue) != m_fullBlockIndex) {
                 int data = Terrain.ExtractData(oldValue);
                 int data2 = SetColor(0, GetColor(data));
-                showDebris = Drops.AddStateDrops(Random, dropValues, data2, BlockIndex);
+                showDebris = Drops.AddStateDrops(subsystemTerrain.RuntimeServices.BlockRegistry, Random, dropValues, data2, BlockIndex);
             }
             else {
                 showDebris = false;

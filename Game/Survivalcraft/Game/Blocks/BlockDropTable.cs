@@ -12,13 +12,13 @@ namespace Game {
     internal readonly record struct BlockDropItem(int BlockIndex, int? Data, BlockDropQuantity Quantity);
 
     internal sealed record BlockDropOutcome(float? Chance, BlockDropItem[] Items, float? Experience, bool? Debris) {
-        public void AddDrops(Random random, List<BlockDropValue> drops, int data, bool stackItems, bool includeExperience) {
+        public void AddDrops(BlockRegistrySnapshot registry, Random random, List<BlockDropValue> drops, int data, bool stackItems, bool includeExperience) {
             foreach (BlockDropItem item in Items) {
                 int count = item.Quantity.Roll(random, rollWholeNumbers: !stackItems);
                 AddItems(drops, Terrain.MakeBlockValue(item.BlockIndex, 0, item.Data ?? data), count, stackItems);
             }
             if (includeExperience && Experience is float experience) {
-                AddExperience(random, drops, experience, rollWholeNumbers: !stackItems);
+                AddExperience(registry, random, drops, experience, rollWholeNumbers: !stackItems);
             }
         }
 
@@ -34,9 +34,9 @@ namespace Game {
             }
         }
 
-        internal static void AddExperience(Random random, List<BlockDropValue> drops, float experience, bool rollWholeNumbers) {
+        internal static void AddExperience(BlockRegistrySnapshot registry, Random random, List<BlockDropValue> drops, float experience, bool rollWholeNumbers) {
             int count = new BlockDropQuantity(experience).Roll(random, rollWholeNumbers);
-            AddItems(drops, Terrain.MakeBlockValue(BuiltInBlocks.Experience), count, stackItems: false);
+            AddItems(drops, Terrain.MakeBlockValue(registry.BuiltIn.Experience), count, stackItems: false);
         }
     }
 
@@ -49,27 +49,27 @@ namespace Game {
 
         public bool IsConfigured => this != Empty;
 
-        internal bool Roll(Random random, int toolLevel, float requiredToolLevel, bool defaultDebris, List<BlockDropValue> drops) {
+        internal bool Roll(BlockRegistrySnapshot registry, Random random, int toolLevel, float requiredToolLevel, bool defaultDebris, List<BlockDropValue> drops) {
             bool showDebris = (m_outcomes.Length == 1 ? m_outcomes[0].Debris : null) ?? defaultDebris;
             if (toolLevel >= requiredToolLevel) {
                 BlockDropOutcome outcome = Choose(random);
-                outcome.AddDrops(random, drops, 0, stackItems: false, includeExperience: true);
+                outcome.AddDrops(registry, random, drops, 0, stackItems: false, includeExperience: true);
                 showDebris = outcome.Debris ?? showDebris;
             }
             return showDebris;
         }
 
-        public bool AddStateDrops(Random random, List<BlockDropValue> drops, int data, int fallbackContents = BuiltInBlocks.Air,
+        public bool AddStateDrops(BlockRegistrySnapshot registry, Random random, List<BlockDropValue> drops, int data, int fallbackContents = 0,
             bool includeExperience = true) {
             if (!IsConfigured) {
-                if (fallbackContents != BuiltInBlocks.Air) {
+                if (fallbackContents != 0) {
                     drops.Add(new BlockDropValue { Value = Terrain.MakeBlockValue(fallbackContents, 0, data), Count = 1 });
                 }
                 return true;
             }
 
             BlockDropOutcome outcome = Choose(random);
-            outcome.AddDrops(random, drops, data, stackItems: true, includeExperience);
+            outcome.AddDrops(registry, random, drops, data, stackItems: true, includeExperience);
             return outcome.Debris ?? true;
         }
 

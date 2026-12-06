@@ -37,7 +37,7 @@ player.ComponentCreatureModel.Update(0f);
 int expectedValue = Game.Terrain.MakeBlockValue(Game.BuiltInBlocks.Planks);
 return string.Format(
     System.Globalization.CultureInfo.InvariantCulture,
-    "x={0};y={1};z={2};expectedX={0};expectedY={1};expectedZ={3};contents={4};data={5};expectedContents={6};expectedData={7}",
+    "x={0};y={1};z={2};expectedX={0};expectedY={1};expectedZ={3};contents={4};data={5};expectedContents={6};expectedData={7};activeValue={8};activeCount=1",
     x,
     y,
     z,
@@ -45,4 +45,5 @@ return string.Format(
     Game.Terrain.ExtractContents(terrain.Terrain.GetCellValue(x, y, z + 1)),
     Game.Terrain.ExtractData(terrain.Terrain.GetCellValue(x, y, z + 1)),
     Game.Terrain.ExtractContents(expectedValue),
-    Game.Terrain.ExtractData(expectedValue));
+    Game.Terrain.ExtractData(expectedValue),
+    inventory.GetSlotValue(0));

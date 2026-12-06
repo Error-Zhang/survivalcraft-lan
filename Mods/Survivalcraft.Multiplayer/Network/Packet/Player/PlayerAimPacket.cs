@@ -19,8 +19,8 @@ public class PlayerAimPacket : PlayerPacketBase {
         archive.Value(ref m_netAimRay);
     }
     public override void Handle(bool isServer) {
-        if (!TryResolvePlayer(isServer, out PlayerData playerData)) return;
-        playerData.ComponentPlayer.AddAimEvent(m_aimEvent, m_netAimRay);
+        if (!TryResolvePlayerComponent(isServer, out ComponentPlayer player)) return;
+        player.EnqueueNetworkAction(new ComponentPlayer.AimEventItem { aimEvent = m_aimEvent, NetAim = m_netAimRay });
         QueuePlayerPacket(this, isServer);
     }
 }

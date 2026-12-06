@@ -1,6 +1,6 @@
 using System.Globalization;
-using System.Security.Cryptography;
 using Engine;
+using Game.Community.Application;
 
 namespace Game {
     /// <summary>
@@ -21,10 +21,7 @@ namespace Game {
             LoginCanceled
         }
 
-        // 认证客户端与会话存储本控制器独占（登录/登出/凭据持久化），不再经共享组合根转发。
-        // static readonly：控制器是进程单例，存储须同样进程级，不随实例重建。
-        static readonly CommunityAuthClient s_authClient = new(HttpClientProvider.Community);
-        static readonly AuthenticationSessionStore s_authenticationSessionStore = new();
+        readonly CommunitySessions m_sessions = CommunitySessions.Default;
         Task<LoginResponse> m_loginTask;
 
         CancellationTokenSource m_loginCancellation;
@@ -35,14 +32,6 @@ namespace Game {
         string m_logoutApiBaseUrl;
         Task<bool> m_logoutTask;
         CommunityLoginDialog m_loginDialog;
-
-        bool m_storedAuthLoaded;
-
-        // 内存会话表：归一化地址 → 该服登录数据。任意时刻只有当前地址是活跃上下文。
-        readonly Dictionary<string, LoginData> m_sessions = new(StringComparer.OrdinalIgnoreCase);
-
-        // 每 URL 每进程只读一次盘（含查空结果）。
-        readonly HashSet<string> m_sessionLoadAttempted = new(StringComparer.OrdinalIgnoreCase);
 
         // 401/403 并发多请求只处理一次：首个触发置 1 并派发，派发执行后复位允许下次过期再触发。
         int m_unauthorizedHandled;
@@ -57,7 +46,7 @@ namespace Game {
             remove => m_loginStateChanged.Unsubscribe(value);
         }
 
-        LoginData CurrentSession => m_sessions.TryGetValue(ApiBaseUrl, out LoginData session) ? session : null;
+        LoginData CurrentSession => m_sessions.Get(ApiBaseUrl);
 
         public string CurrentToken => CurrentSession?.Token;
 
@@ -86,6 +75,7 @@ namespace Game {
                 return;
             }
             m_loadedSessionUrl = current;
+            m_sessions.Restore(current);
             m_loginStateChanged.Raise(IsLoggedIn ? AuthChangeKind.LoggedIn : AuthChangeKind.LoggedOut);
         }
 
@@ -136,7 +126,7 @@ namespace Game {
             string loginApiBaseUrl = ApiBaseUrl;
             m_loginApiBaseUrl = loginApiBaseUrl;
             try {
-                m_loginTask = s_authClient.LoginAsync(loginApiBaseUrl, account, password, m_loginCancellation.Token);
+                m_loginTask = m_sessions.AuthenticateAsync(loginApiBaseUrl, account, password, m_loginCancellation.Token);
             }
             catch (Exception ex) {
                 m_loginApiBaseUrl = null;
@@ -163,11 +153,10 @@ namespace Game {
             }
             string apiBaseUrl = ApiBaseUrl;
             m_logoutApiBaseUrl = apiBaseUrl;
-            m_logoutTask = s_authClient.LogoutAsync(apiBaseUrl, session.Token);
+            m_logoutTask = m_sessions.LogoutAsync(apiBaseUrl, session);
 
             // 内存先清该服条目；凭据文件等服务端登出成功后删除（见 Update 轮询）：
             // 服务端失败时保留文件供重试，避免删了本地却残留服务端会话。
-            m_sessions.Remove(apiBaseUrl);
             m_loginStateChanged.Raise(AuthChangeKind.LoggedOut);
         }
 
@@ -177,42 +166,8 @@ namespace Game {
         /// Enter 里先调本方法，否则 IsLoggedIn 恒 false，已登录用户也会被弹登录框。
         /// </summary>
         public void EnsureStoredAuthLoaded() {
-            if (m_storedAuthLoaded) {
-                return;
-            }
-            m_storedAuthLoaded = true;
-            LoadSessionFromDisk(ApiBaseUrl);
-        }
-
-        void LoadSessionFromDisk(string apiBaseUrl) {
-            if (!m_sessionLoadAttempted.Add(apiBaseUrl)) {
-                return;
-            }
-            try {
-                LoginData data = s_authenticationSessionStore.Load(apiBaseUrl);
-                if (data != null
-                    && !string.IsNullOrEmpty(data.Token)
-                    && data.User != null) {
-                    m_sessions[apiBaseUrl] = data;
-                    if (string.Equals(apiBaseUrl, ApiBaseUrl, StringComparison.OrdinalIgnoreCase)) {
-                        m_loginStateChanged.Raise(AuthChangeKind.LoggedIn);
-                    }
-                }
-            }
-            catch (PlatformNotSupportedException ex) {
-                Log.Warning(
-                    string.Format(CultureInfo.InvariantCulture, LanguageControl.Get("AuthSessionManager", "ClearedUnreadableCredentials"), ex.Message)
-                );
-                s_authenticationSessionStore.TryDelete(apiBaseUrl);
-            }
-            catch (CryptographicException) {
-                Log.Information(LanguageControl.Get("AuthSessionManager", "CredentialDecryptionFailedClearedOld"));
-                s_authenticationSessionStore.TryDelete(apiBaseUrl);
-            }
-            catch (Exception ex) {
-                Log.Error(
-                    string.Format(CultureInfo.InvariantCulture, LanguageControl.Get("AuthSessionManager", "LoadCredentialsFailed"), ex.Message)
-                );
+            if (m_sessions.Restore(ApiBaseUrl)) {
+                m_loginStateChanged.Raise(AuthChangeKind.LoggedIn);
             }
         }
 
@@ -249,14 +204,14 @@ namespace Game {
                         && result.Data?.User != null) {
                         // 登录成功：按发起时快照写入目标服（在途期间可能已切服）。
                         string loginApiBaseUrl = m_loginApiBaseUrl ?? ApiBaseUrl;
-                        m_sessions[loginApiBaseUrl] = new LoginData { Token = result.Data.Token, User = result.Data.User };
+                        m_sessions.RecordLogin(loginApiBaseUrl, result.Data);
                         if (m_loginDialog != null) {
                             DialogsManager.HideDialog(m_loginDialog);
                             m_loginDialog = null;
                         }
 
                         // 持久化登录数据
-                        SaveStoredAuth(loginApiBaseUrl);
+                        m_sessions.Save(loginApiBaseUrl);
                         if (string.Equals(loginApiBaseUrl, ApiBaseUrl, StringComparison.OrdinalIgnoreCase)) {
                             m_loginStateChanged.Raise(AuthChangeKind.LoggedIn);
                         }
@@ -292,7 +247,7 @@ namespace Game {
                     try {
                         if (m_logoutTask.Result) {
                             // 服务端登出成功：删除该服本地凭据（BeginLogout 阶段仅清了内存态）。
-                            DeleteStoredAuth(m_logoutApiBaseUrl ?? ApiBaseUrl);
+                            m_sessions.CompleteLogout(m_logoutApiBaseUrl ?? ApiBaseUrl);
                         }
                         else {
                             // 服务端登出失败：本地凭据已保留（可重试登录/登出），Toast 说明。
@@ -310,47 +265,6 @@ namespace Game {
             }
             catch (Exception ex) {
                 Log.Error(string.Format(CultureInfo.InvariantCulture, LanguageControl.Get("AuthSessionManager", "AuthSessionPollFaulted"), ex));
-            }
-        }
-
-        void SaveStoredAuth(string apiBaseUrl) {
-            LoginData session = m_sessions.TryGetValue(CommunityServerManager.NormalizeApiBaseUrl(apiBaseUrl), out LoginData value) ? value : null;
-            if (session == null) {
-                return;
-            }
-            try {
-                Exception error = s_authenticationSessionStore.TrySave(apiBaseUrl, session.Token, session.User);
-                if (error != null) {
-                    throw error;
-                }
-            }
-            catch (PlatformNotSupportedException ex) {
-                try {
-                    s_authenticationSessionStore.TryDelete(apiBaseUrl);
-                }
-                catch {
-                    // ignored
-                }
-                Log.Warning($"Saving community login credentials is not supported on this platform: {ex.Message}");
-            }
-            catch (Exception ex) {
-                Log.Error(
-                    string.Format(CultureInfo.InvariantCulture, LanguageControl.Get("AuthSessionManager", "SaveCredentialsFailed"), ex.Message)
-                );
-            }
-        }
-
-        static void DeleteStoredAuth(string apiBaseUrl) {
-            try {
-                Exception error = s_authenticationSessionStore.TryDelete(apiBaseUrl);
-                if (error != null) {
-                    throw error;
-                }
-            }
-            catch (Exception ex) {
-                Log.Error(
-                    string.Format(CultureInfo.InvariantCulture, LanguageControl.Get("AuthSessionManager", "DeleteCredentialFileFailed"), ex.Message)
-                );
             }
         }
 
@@ -386,20 +300,10 @@ namespace Game {
             Dispatcher.Dispatch(
                 () => {
                     m_unauthorizedHandled = 0;
-                    // token 全表定位归属服：旧 token 的在途请求（发起时按值复制了 token）在重新登录/
-                    // 切服后才返回 401，只清其所属会话，不误杀其他服与当前服。
-                    string ownerUrl = null;
-                    foreach (KeyValuePair<string, LoginData> kvp in m_sessions) {
-                        if (string.Equals(kvp.Value.Token, token, StringComparison.Ordinal)) {
-                            ownerUrl = kvp.Key;
-                            break;
-                        }
-                    }
+                    string ownerUrl = m_sessions.Expire(token);
                     if (ownerUrl == null) {
                         return;
                     }
-                    m_sessions.Remove(ownerUrl);
-                    DeleteStoredAuth(ownerUrl);
                     if (string.Equals(ownerUrl, ApiBaseUrl, StringComparison.OrdinalIgnoreCase)) {
                         Log.Information(LanguageControl.Get("AuthSessionManager", "TokenInvalidatedClearingLocalState"));
                         m_loginStateChanged.Raise(AuthChangeKind.SessionExpired);

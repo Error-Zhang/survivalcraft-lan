@@ -1,17 +1,16 @@
 using Engine;
 using PendingAction = Game.ComponentMiner.PendingAction;
 
-namespace Game {
+namespace Game.Gameplay {
     internal sealed class PendingMinerActions {
         PendingAction m_required;
         PendingAction m_pending;
 
         public bool HasPending => m_pending != PendingAction.None;
-        public (ComponentBody Body, Vector3 Point, Vector3 Direction) Attack { get; private set; }
+        public MinerAttackTarget Attack { get; private set; }
         public TerrainRaycastResult Placement { get; private set; }
         public Ray3 UseRay { get; private set; }
-        public TerrainRaycastResult TerrainTarget { get; private set; }
-        public MovingBlocksRaycastResult? MovingTarget { get; private set; }
+        public BlockInteractionTarget Interaction { get; private set; }
         public Ray3? AimRay { get; private set; }
 
         public bool Requires(PendingAction action) => (m_required & action) != PendingAction.None;
@@ -23,7 +22,7 @@ namespace Game {
         public void ClearAimRay() => AimRay = null;
 
         public void DeferAttack(ComponentBody body, Vector3 point, Vector3 direction) {
-            Attack = (body, point, direction);
+            Attack = new(body, point, direction);
             m_pending |= PendingAction.Attack;
         }
 
@@ -38,13 +37,12 @@ namespace Game {
         }
 
         public void DeferInteraction(TerrainRaycastResult target) {
-            TerrainTarget = target;
-            MovingTarget = null;
+            Interaction = new(null, target, null);
             m_pending |= PendingAction.Interact;
         }
 
         public void DeferInteraction(MovingBlocksRaycastResult target) {
-            MovingTarget = target;
+            Interaction = new(null, null, target);
             m_pending |= PendingAction.Interact;
         }
 

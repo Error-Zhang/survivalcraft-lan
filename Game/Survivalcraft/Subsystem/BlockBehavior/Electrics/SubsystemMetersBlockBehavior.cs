@@ -33,7 +33,7 @@ namespace Game {
         public override void OnNeighborBlockChanged(int x, int y, int z, int neighborX, int neighborY, int neighborZ) {
             Point3 point = CellFace.FaceToPoint3(Terrain.ExtractData(SubsystemTerrain.Terrain.GetCellValue(x, y, z)));
             int cellValue = SubsystemTerrain.Terrain.GetCellValue(x - point.X, y - point.Y, z - point.Z);
-            if (BlockRegistry.Current.Blocks[Terrain.ExtractContents(cellValue)].IsNonAttachable(cellValue)) {
+            if (Registry.Blocks[Terrain.ExtractContents(cellValue)].IsNonAttachable(cellValue)) {
                 SubsystemTerrain.DestroyCell(
                     0,
                     x,
@@ -157,7 +157,7 @@ namespace Game {
                 int z2 = num13 & 0xF;
                 int cellValueFast = chunkAtCell.GetCellValueFast(x2, y2, z2);
                 int num14 = Terrain.ExtractContents(cellValueFast);
-                Block block = BlockRegistry.Current.Blocks[num14];
+                Block block = Registry.Blocks[num14];
                 float heat = GetHeat(cellValueFast);
                 if (heat > 0f) {
                     int num15 = Math.Abs(num8) + Math.Abs(num9) + Math.Abs(num10);
@@ -173,7 +173,7 @@ namespace Game {
                     float num21 = terrain.SeasonTemperature;
                     float num22 = SubsystemWeather.GetTemperatureAdjustmentAtHeight(y2);
                     float num23 = block is WaterBlock ? MathUtils.Max(chunkAtCell.GetTemperatureFast(x2, z2) + num21 - 7f, 0f) + num22 :
-                        block.BlockIndex != BuiltInBlocks.Ice ? MathUtils.Max(chunkAtCell.GetTemperatureFast(x2, z2) + num21, 0f) + num22 :
+                        block.BlockIndex != Registry.BuiltIn.Ice ? MathUtils.Max(chunkAtCell.GetTemperatureFast(x2, z2) + num21, 0f) + num22 :
                         MathUtils.Max(0f + num21 + num22, 0f);
                     num += num20 * num23;
                     num2 += num20;
@@ -238,7 +238,7 @@ namespace Game {
                                         false,
                                         true,
                                         delegate (int raycastValue, float _) {
-                                            Block block2 = BlockRegistry.Current.Blocks[Terrain.ExtractContents(raycastValue)];
+                                            Block block2 = Registry.Blocks[Terrain.ExtractContents(raycastValue)];
                                             return block2.IsCollidable_(raycastValue) && !block2.IsTransparent_(raycastValue);
                                         }
                                     )
@@ -280,9 +280,9 @@ namespace Game {
             targetTemperatureFlux = 0.01f + 0.004f * MathUtils.Max(num35 - meterInsulation, 0f);
         }
 
-        public static float GetHeat(int value) {
+        public float GetHeat(int value) {
             int num = Terrain.ExtractContents(value);
-            return BlockRegistry.Current.Blocks[num].GetHeat(value);
+            return Registry.Blocks[num].GetHeat(value);
         }
 
         public void SimulateThermometer(int x, int y, int z, bool invalidateTerrainOnChange) {
@@ -314,7 +314,7 @@ namespace Game {
         }
 
         public void AddRemoveMeter(int value, int x, int y, int z) {
-            if (Terrain.ExtractContents(value) == BuiltInBlocks.Thermometer) {
+            if (Terrain.ExtractContents(value) == Registry.BuiltIn.Thermometer) {
                 m_thermometersByPoint[new Point3(x, y, z)] = 0;
                 SimulateThermometer(x, y, z, false);
             }

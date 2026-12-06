@@ -10,7 +10,7 @@ namespace Game {
         Random m_random = new();
 
         public override void OnNeighborBlockChanged(int x, int y, int z, int neighborX, int neighborY, int neighborZ) {
-            if (!CanSupportFallenLeaves(SubsystemTerrain.Terrain.GetCellValue(x, y - 1, z))) {
+            if (!CanSupportFallenLeaves(Registry, SubsystemTerrain.Terrain.GetCellValue(x, y - 1, z))) {
                 SubsystemTerrain.DestroyCell(
                     0,
                     x,
@@ -39,18 +39,14 @@ namespace Game {
             m_subsystemSeasons = Project.FindSubsystem<SubsystemSeasons>(true);
         }
 
-        public static bool CanSupportFallenLeaves(int value) {
+        public static bool CanSupportFallenLeaves(BlockRegistrySnapshot registry, int value) {
             int num = Terrain.ExtractContents(value);
-            return !BlockRegistry.Current.Blocks[num].IsTransparent_(value);
+            return !registry.Blocks[num].IsTransparent_(value);
         }
 
-        public static bool StopsFallenLeaves(int value) {
+        public static bool StopsFallenLeaves(BlockRegistrySnapshot registry, int value) {
             int num = Terrain.ExtractContents(value);
-            Block block = BlockRegistry.Current.Blocks[num];
-            if (!(block is AirBlock)) {
-                return !(block is LeavesBlock);
-            }
-            return false;
+            return registry.Blocks[num] is not (AirBlock or LeavesBlock);
         }
 
         public static bool CanBeReplacedByFallenLeaves(int value) => Terrain.ExtractContents(value) == BuiltInBlocks.Air;

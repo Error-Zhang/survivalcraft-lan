@@ -102,7 +102,7 @@ namespace Game {
             out bool showDebris) {
             int? color = GetColor(Terrain.ExtractData(oldValue));
             int data = PostedSignBlock.SetColor(0, color);
-            showDebris = Drops.AddStateDrops(Random, dropValues, data, m_postedSignBlockIndex);
+            showDebris = Drops.AddStateDrops(subsystemTerrain.RuntimeServices.BlockRegistry, Random, dropValues, data, m_postedSignBlockIndex);
         }
 
         public override BlockDebrisParticleSystem CreateDebrisParticleSystem(SubsystemTerrain subsystemTerrain,

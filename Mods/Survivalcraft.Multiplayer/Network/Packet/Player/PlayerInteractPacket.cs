@@ -47,18 +47,18 @@ public class PlayerInteractPacket : PlayerPacketBase {
         archive.Value(ref m_placeExpectedValue);
     }
     public override void Handle(bool isServer) {
-        if (!TryResolvePlayer(isServer, out PlayerData playerData)) return;
-        playerData.ComponentPlayer.AddInteractEvent(
-            m_interactEvent,
-            m_action,
-            m_netInteractRay,
-            m_netInteractRaycast,
-            m_hasPlacePrediction,
-            m_placeActionId,
-            m_placeCellFace,
-            m_placeOldValue,
-            m_placeExpectedValue
-        );
+        if (!TryResolvePlayerComponent(isServer, out ComponentPlayer player)) return;
+        player.EnqueueNetworkAction(new ComponentPlayer.InteractEventItem {
+            interactEvent = m_interactEvent,
+            action = m_action,
+            NetInteractRay = m_netInteractRay,
+            NetPlaceRaycast = m_netInteractRaycast,
+            HasPlacePrediction = m_hasPlacePrediction,
+            PlaceActionId = m_placeActionId,
+            PlaceCellFace = m_placeCellFace,
+            PlaceOldValue = m_placeOldValue,
+            PlaceExpectedValue = m_placeExpectedValue
+        });
         QueuePlayerPacket(this, isServer);
     }
 }

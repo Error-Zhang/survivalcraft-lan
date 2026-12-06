@@ -1,10 +1,9 @@
-'example.blocks:glazed_tile':
-  FormerIds: ['example.blocks:painted_tile']
+'example.blocks:painted_tile':
   Kind: Cube
   Parameters:
-    PaintStateVersion: 2
+    Paintable: true
   Catalog:
-    DefaultDisplayName: Glazed Tile
+    DefaultDisplayName: Painted Tile
   Appearance:
     Texture: planks_tile
     Variants:
@@ -17,7 +16,7 @@
       Items:
         - Block: 'example.blocks:painted_tile'
   Item:
-    CraftingId: 'example.blocks:glazed_tile'
+    CraftingId: 'example.blocks:painted_tile'
   Recipes:
     make_tile:
       ResultPaint: 6

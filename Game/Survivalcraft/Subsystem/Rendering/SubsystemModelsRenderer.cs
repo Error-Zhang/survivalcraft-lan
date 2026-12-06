@@ -622,6 +622,7 @@ namespace Game {
             }
             float num2 = MathF.Sqrt(num);
             float num3 = MathUtils.Saturate(4f * (1f - num2 / 32f));
+            BlockRegistrySnapshot registry = subsystemShadows.m_subsystemTerrain.RuntimeServices.BlockRegistry;
             float num4 = shadowDiameter / 2f; //阴影直径/2
             int num5 = Terrain.ToCell(shadowPosition.X - num4);
             int num6 = Terrain.ToCell(shadowPosition.Z - num4);
@@ -634,8 +635,9 @@ namespace Game {
                     for (int num11 = num9; num11 >= num10; num11--) {
                         int cellValueFast = subsystemShadows.m_subsystemTerrain.Terrain.GetCellValueFast(i, num11, j);
                         int num12 = Terrain.ExtractContents(cellValueFast);
-                        Block block = BlockRegistry.Current.Blocks[num12];
-                        if (block.Properties.Lighting.ObjectShadowStrength > 0f) {
+                        Block block = registry.Blocks[num12];
+                        float shadowStrength = block.GetObjectShadowStrength(cellValueFast);
+                        if (shadowStrength > 0f) {
                             BoundingBox[] customCollisionBoxes = block.GetCustomCollisionBoxes(subsystemShadows.m_subsystemTerrain, cellValueFast);
                             for (int k = 0; k < customCollisionBoxes.Length; k++) {
                                 BoundingBox boundingBox = customCollisionBoxes[k];
@@ -656,14 +658,14 @@ namespace Game {
                                             p4,
                                             shadowPosition,
                                             shadowDiameter,
-                                            0.45f * block.Properties.Lighting.ObjectShadowStrength * alpha * num3 * num16
+                                            0.45f * shadowStrength * alpha * num3 * num16
                                         );
                                     }
                                 }
                             }
                             break;
                         }
-                        if (num12 == BuiltInBlocks.Water) {
+                        if (num12 == registry.BuiltIn.Water) {
                             break;
                         }
                     }

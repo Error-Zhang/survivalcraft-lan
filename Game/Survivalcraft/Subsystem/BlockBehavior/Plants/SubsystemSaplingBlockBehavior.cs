@@ -31,7 +31,7 @@ namespace Game {
 
         public override void OnNeighborBlockChanged(int x, int y, int z, int neighborX, int neighborY, int neighborZ) {
             int cellValue = SubsystemTerrain.Terrain.GetCellValue(x, y - 1, z);
-            if (BlockRegistry.Current.Blocks[Terrain.ExtractContents(cellValue)].IsNonAttachable(cellValue)) {
+            if (Registry.Blocks[Terrain.ExtractContents(cellValue)].IsNonAttachable(cellValue)) {
                 SubsystemTerrain.DestroyCell(
                     0,
                     x,
@@ -141,14 +141,14 @@ namespace Game {
                 int cellValue = SubsystemTerrain.Terrain.GetCellValue(x, y - 1, z);
                 int saplingValue = SubsystemTerrain.Terrain.GetCellValue(x, y, z);
                 int cellContents = Terrain.ExtractContents(cellValue);
-                Block cellBlock = BlockRegistry.Current.Blocks[cellContents];
+                Block cellBlock = Registry.Blocks[cellContents];
                 if (cellBlock is IPlantSupport support && support.IsSuitableForPlants(cellValue, saplingValue)) {
                     if (SubsystemTerrain.Terrain.GetCellLight(x, y + 1, z) >= 9) {
                         bool flag = false;
                         for (int i = x - 1; i <= x + 1; i++) {
                             for (int j = z - 1; j <= z + 1; j++) {
                                 int cellContents2 = SubsystemTerrain.Terrain.GetCellContents(i, y - 1, j);
-                                if (BlockRegistry.Current.Blocks[cellContents2] is WaterBlock) {
+                                if (Registry.Blocks[cellContents2] is WaterBlock) {
                                     flag = true;
                                     break;
                                 }
@@ -170,19 +170,19 @@ namespace Game {
                         if (m_random.Bool(num)) {
                             SubsystemTerrain.ChangeCell(x, y, z, Terrain.MakeBlockValue(BuiltInBlocks.Air, 0, 0));
                             if (!GrowTree(x, y, z, saplingData.Type)) {
-                                SubsystemTerrain.ChangeCell(x, y, z, Terrain.MakeBlockValue(BuiltInBlocks.DryBush, 0, 0));
+                                SubsystemTerrain.ChangeCell(x, y, z, Terrain.MakeBlockValue(Registry.BuiltIn.DryBush, 0, 0));
                             }
                         }
                         else {
-                            SubsystemTerrain.ChangeCell(x, y, z, Terrain.MakeBlockValue(BuiltInBlocks.DryBush, 0, 0));
+                            SubsystemTerrain.ChangeCell(x, y, z, Terrain.MakeBlockValue(Registry.BuiltIn.DryBush, 0, 0));
                         }
                     }
                     else if (m_subsystemGameInfo.TotalElapsedGameTime > saplingData.MatureTime + m_subsystemTimeOfDay.DayDuration) {
-                        SubsystemTerrain.ChangeCell(x, y, z, Terrain.MakeBlockValue(BuiltInBlocks.DryBush, 0, 0));
+                        SubsystemTerrain.ChangeCell(x, y, z, Terrain.MakeBlockValue(Registry.BuiltIn.DryBush, 0, 0));
                     }
                 }
                 else {
-                    SubsystemTerrain.ChangeCell(x, y, z, Terrain.MakeBlockValue(BuiltInBlocks.DryBush, 0, 0));
+                    SubsystemTerrain.ChangeCell(x, y, z, Terrain.MakeBlockValue(Registry.BuiltIn.DryBush, 0, 0));
                 }
             }
             else {
@@ -202,7 +202,7 @@ namespace Game {
                         && (cell.X != 0 || cell.Y != 0 || cell.Z != 0)) {
                         int cellContents = SubsystemTerrain.Terrain.GetCellContents(cell.X + x, cell.Y + y, cell.Z + z);
                         if (cellContents != BuiltInBlocks.Air
-                            && !(BlockRegistry.Current.Blocks[cellContents] is LeavesBlock)) {
+                            && !(Registry.Blocks[cellContents] is LeavesBlock)) {
                             flag = false;
                             break;
                         }

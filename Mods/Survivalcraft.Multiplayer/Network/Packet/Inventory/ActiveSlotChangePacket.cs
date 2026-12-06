@@ -25,12 +25,14 @@ public class ActiveSlotChangePacket : Packet {
     public override void Handle(bool isServer) {
         var subsystemInventories = GameManager.Project.FindSubsystem<SubsystemInventories>();
         IInventory inventory = subsystemInventories.GetInventoryById(m_inventoryId);
-        if (inventory != null) {
-            inventory.ActiveSlotIndex = m_activeSlotIndex;
-            if (isServer) {
-                Except = From;
-                NetworkManager.Queue(this);
+        if (inventory is Component component
+            && component.Entity.FindComponent<ComponentPlayer>() is ComponentPlayer player
+            && ReferenceEquals(player.ComponentMiner.Inventory, inventory)) {
+            if (isServer && !PlayerPacketBase.ValidateServerSender(player.PlayerData, From)) {
+                return;
             }
+            player.EnqueueNetworkAction(new ComponentPlayer.SelectSlotRequest(inventory, m_activeSlotIndex));
+            PlayerPacketBase.QueuePlayerPacket(this, isServer);
         }
     }
 }

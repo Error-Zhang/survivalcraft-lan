@@ -27,7 +27,7 @@ namespace Game {
         public bool RetractExtendSpikes(int x, int y, int z, bool extend) {
             int cellValue = SubsystemTerrain.Terrain.GetCellValue(x, y, z);
             int num = Terrain.ExtractContents(cellValue);
-            if (BlockRegistry.Current.Blocks[num] is SpikedPlankBlock) {
+            if (Registry.Blocks[num] is SpikedPlankBlock) {
                 int data = SpikedPlankBlock.SetSpikesState(Terrain.ExtractData(cellValue), extend);
                 int value = Terrain.ReplaceData(cellValue, data);
                 SubsystemTerrain.ChangeCell(x, y, z, value);

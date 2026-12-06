@@ -5,8 +5,6 @@ namespace Game {
     public class CubeBlock : Block {
         internal CubePaint Painting { get; init; }
 
-        protected override BlockDamageLayout DamageLayout => Painting?.DamageLayout ?? base.DamageLayout;
-
         public override int GetFaceTextureSlot(int face, int value) =>
             Painting?.GetPaintColor(value) != null
                 ? Textures.GetVariantSlot("Painted", Painting.FallbackTextureSlot)
@@ -69,7 +67,7 @@ namespace Game {
         public override void GetDropValues(SubsystemTerrain terrain, int oldValue, int newValue, int toolLevel,
             List<BlockDropValue> dropValues, out bool showDebris) {
             if (Painting?.GetPaintColor(oldValue) is int color) {
-                showDebris = !(toolLevel >= Properties.Mining.RequiredToolLevel) || Painting.AddDrops(Drops, Random, oldValue, color, dropValues);
+                showDebris = !(toolLevel >= Properties.Mining.RequiredToolLevel) || Painting.AddDrops(terrain.RuntimeServices.BlockRegistry, Drops, Random, oldValue, color, dropValues);
                 return;
             }
             base.GetDropValues(terrain, oldValue, newValue, toolLevel, dropValues, out showDebris);

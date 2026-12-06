@@ -11,6 +11,7 @@ namespace Game {
         public List<SubsystemBlockBehavior> m_blockBehaviors = [];
 
         SubsystemBlockBehavior[][] m_useBehaviorsByContents;
+        GameRuntimeServices m_runtime;
 
         public ReadOnlyList<SubsystemBlockBehavior> BlockBehaviors => new(m_blockBehaviors);
 
@@ -20,18 +21,21 @@ namespace Game {
             int contents = Terrain.ExtractContents(value);
             foreach (SubsystemBlockBehavior behavior in m_useBehaviorsByContents[contents]) {
                 if (behavior.CanUse(miner)) {
-                    return BlockRegistry.Current.Blocks[contents].Properties.Interaction.PriorityUse;
+                    return m_runtime.BlockRegistry.Blocks[contents].Properties.Interaction.PriorityUse;
                 }
             }
             return 0;
         }
 
+        public override void BindDependencies() => m_runtime = GameRuntimeServices.ForProject(Project);
+
         public override void Load(ValuesDictionary valuesDictionary) {
-            m_blockBehaviorsByContents = new SubsystemBlockBehavior[BlockRegistry.Current.Blocks.Length][];
+            BlockRegistrySnapshot blockRegistry = m_runtime.BlockRegistry;
+            m_blockBehaviorsByContents = new SubsystemBlockBehavior[blockRegistry.Blocks.Length][];
             m_useBehaviorsByContents = new SubsystemBlockBehavior[m_blockBehaviorsByContents.Length][];
             List<SubsystemBlockBehavior>[] byContents = new List<SubsystemBlockBehavior>[m_blockBehaviorsByContents.Length];
             for (int i = 0; i < m_blockBehaviorsByContents.Length; i++) {
-                foreach (string name in BlockRegistry.Current.Blocks[i].Properties.Interaction.Behaviors) {
+                foreach (string name in blockRegistry.Blocks[i].Properties.Interaction.Behaviors) {
                     AddBehavior(i, Project.FindSubsystem<SubsystemBlockBehavior>(name, true));
                 }
             }

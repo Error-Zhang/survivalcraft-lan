@@ -23,7 +23,7 @@ namespace Game {
             // 配置与引用全部通过校验后，再替换运行时表。
             BlockRegistrySnapshot snapshot = BuildSnapshot(loaded);
             UpdateCodeBlockIndices(loaded.Assignments);
-            world?.CaptureBlockIds(snapshot.BlockIdsByIndex);
+            world?.CaptureBlockRegistry(snapshot);
             m_current = snapshot;
             RegistryChanged?.Invoke();
         }
@@ -95,7 +95,7 @@ namespace Game {
             }
         }
 
-        internal static void PostProcessBlocksLoad() {
+        internal static void PostProcessBlocksLoad(SubsystemBlocksManager world = null) {
             BlockRegistrySnapshot snapshot = Current;
             List<string> categories = [.. snapshot.Categories];
             PlantsManager.Initialize();
@@ -121,7 +121,9 @@ namespace Game {
                 loader.ConfigureBlockCategories(categories);
             }
             if (!snapshot.Categories.SequenceEqual(categories)) {
-                m_current = snapshot with { Categories = categories.ToImmutableArray() };
+                snapshot = snapshot with { Categories = categories.ToImmutableArray() };
+                world?.CaptureBlockRegistry(snapshot);
+                m_current = snapshot;
             }
             ModsManager.HookAction(
                 "BlocksInitalized",

@@ -2,7 +2,7 @@
 
 `010-Terrain.yml` 等文件定义方块。YAML 条目键是存档、配方及代码使用的资源 ID。
 
-- 常规方块在 YAML 内写 `Kind`，例如 `Cube`、`Flat`、`Stairs` 和 `Slab`。可用 `Parameters.PaintStateVersion` 为 `Cube` 挂载染色能力。加载器为每个资源 ID 创建独立实例。
+- 常规方块在 YAML 内写 `Kind`，例如 `Cube`、`Flat`、`Stairs` 和 `Slab`。用 `Parameters.Paintable: true` 为 `Cube` 启用染色。加载器为每个资源 ID 创建独立实例。
 - 台阶、食物和门等实现通过 `Parameters` 读取各自的参数。例如台阶的 `FullBlock: basalt` 指向可叠成的完整方块。食物用 `SpoilsInto` 和可选的 `SpoilsIntoData` 声明腐坏产物。
 - 使用通用工具模型的物品填写 `Kind: Tool`，并用 `Parameters.Model` 指定模型资源，例如 `Models/Axe`。模型需提供 `Handle` 和 `Head` 两个网格，贴图由 `Appearance` 配置。
 - 专用逻辑由 C# 类实现。类用 `[BlockId("dirt")]` 绑定 YAML 条目，条目省略 `Kind`。

@@ -28,12 +28,14 @@ namespace Game {
             public string Message = log;
         }
 
+        static GameRuntimeServices RuntimeServices => GameRuntimeServices.Application;
+
         List<Action> LoadingActoins = [];
         List<Action> ModLoadingActoins = [];
         CanvasWidget Canvas = new() { Size = new Vector2(float.PositiveInfinity) };
 
         RectangleWidget Background = new() {
-            FillColor = SettingsManager.DisplayLog ? Color.Black : Color.White,
+            FillColor = RuntimeServices.DisplayLoadingLog ? Color.Black : Color.White,
             OutlineThickness = 0f,
             DepthWriteEnabled = true
         };
@@ -43,7 +45,7 @@ namespace Game {
         public const string fName = "LoadingScreen";
 
         static LoadingScreen() {
-            if (SettingsManager.DisplayLog) {
+            if (RuntimeServices.DisplayLoadingLog) {
                 LogList = new ListPanelWidget { Direction = LayoutDirection.Vertical, PlayClickSound = false };
                 LogList.ItemWidgetFactory = obj => {
                     if (obj is LogItem logItem) {
@@ -79,7 +81,7 @@ namespace Game {
         }
 
         public LoadingScreen() {
-            if (SettingsManager.DisplayLog) {
+            if (RuntimeServices.DisplayLoadingLog) {
                 Canvas.AddChildren(Background);
                 Canvas.AddChildren(LogList);
                 AddChildren(Canvas);
@@ -88,8 +90,8 @@ namespace Game {
         }
 
         public void ContentLoaded() {
-            if (SettingsManager.DisplayLog) {
-                _ = ContentManager.Get<Image>("Fonts/Pericles", ".webp");
+            if (RuntimeServices.DisplayLoadingLog) {
+                _ = RuntimeServices.GetContent<Image>("Fonts/Pericles", ".webp");
                 m_isContentLoaded = true;
                 return;
             }
@@ -101,7 +103,7 @@ namespace Game {
                 VerticalAlignment = WidgetAlignment.Center,
                 HorizontalAlignment = WidgetAlignment.Center
             };
-            rectangle1.Subtexture = ContentManager.Get<Subtexture>("Textures/Gui/CandyRufusLogo");
+            rectangle1.Subtexture = RuntimeServices.GetContent<Subtexture>("Textures/Gui/CandyRufusLogo");
             RectangleWidget rectangle2 = new() {
                 FillColor = Color.White,
                 OutlineColor = Color.Transparent,
@@ -110,7 +112,7 @@ namespace Game {
                 HorizontalAlignment = WidgetAlignment.Far,
                 Margin = new Vector2(10f)
             };
-            rectangle2.Subtexture = ContentManager.Get<Subtexture>("Textures/Gui/EngineLogo");
+            rectangle2.Subtexture = RuntimeServices.GetContent<Subtexture>("Textures/Gui/EngineLogo");
             BusyBarWidget busyBar = new() {
                 VerticalAlignment = WidgetAlignment.Far,
                 HorizontalAlignment = WidgetAlignment.Center,
@@ -123,7 +125,7 @@ namespace Game {
             AddChildren(Canvas);
             m_isContentLoaded = true;
             Task.Run(() => {
-                _ = ContentManager.Get<Image>("Fonts/Pericles", ".webp");
+                _ = RuntimeServices.GetContent<Image>("Fonts/Pericles", ".webp");
             });
         }
 
@@ -153,7 +155,7 @@ namespace Game {
                         case LogType.Error: Log.Error(mesg); break;
                         case LogType.Warning: Log.Warning(mesg); break;
                     }
-                    if (SettingsManager.DisplayLog && LogList != null) {
+                    if (RuntimeServices.DisplayLoadingLog && LogList != null) {
                         LogItem item = new(type, mesg);
                         LogList.AddItem(item);
                         LogList.ScrollToItem(item);

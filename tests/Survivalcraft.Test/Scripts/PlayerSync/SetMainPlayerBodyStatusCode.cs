@@ -19,12 +19,13 @@ body.TargetCrouchFactor = __CROUCH_FACTOR__f;
 locomotion.m_lookAutoLevelX = false;
 locomotion.m_lookAutoLevelY = false;
 locomotion.LookOrder = Engine.Vector2.Zero;
-locomotion.LookAngles = new Engine.Vector2(__LOOK_X__f, __LOOK_Y__f);
+body.Rotation = Engine.Quaternion.CreateFromAxisAngle(Engine.Vector3.UnitY, __YAW__f);
+locomotion.LookAngles = new Engine.Vector2(0f, __PITCH__f);
 
 return string.Format(
     System.Globalization.CultureInfo.InvariantCulture,
-    "id={0};look={1:R},{2:R};crouch={3}",
+    "id={0};yawPitch={1:R},{2:R};crouch={3}",
     body.Entity.Id,
-    locomotion.LookAngles.X,
+    body.Rotation.ToYawPitchRoll().X,
     locomotion.LookAngles.Y,
     body.IsCrouching);

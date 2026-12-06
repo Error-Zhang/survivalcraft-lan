@@ -539,6 +539,7 @@ namespace Game {
             }
             m_shuffledOrder.RandomShuffle(i => m_random.Int(i));
             Terrain terrain = SubsystemTerrain.Terrain;
+            BlockRegistrySnapshot registry = SubsystemTerrain.RuntimeServices.BlockRegistry;
             for (int j = 0; j < m_shuffledOrder.Length; j++) {
                 int num = m_shuffledOrder[j] & 0xF;
                 int num2 = m_shuffledOrder[j] >> 4;
@@ -553,21 +554,21 @@ namespace Game {
                     if (!m_random.Bool(freezeProbability)) {
                         continue;
                     }
-                    if (num4 == BuiltInBlocks.Water
+                    if (num4 == registry.BuiltIn.Water
                         && SubsystemTerrain.TerrainContentsGenerator.CalculateOceanShoreDistance(num5, num7) > -35f) {
                         int cellContents = terrain.GetCellContents(num5 + 1, num6, num7);
                         int cellContents2 = terrain.GetCellContents(num5 - 1, num6, num7);
                         int cellContents3 = terrain.GetCellContents(num5, num6, num7 - 1);
                         int cellContents4 = terrain.GetCellContents(num5, num6, num7 + 1);
-                        bool num8 = BlockRegistry.Current.FluidBlocks[cellContents] == null && cellContents != BuiltInBlocks.Air;
-                        bool flag = BlockRegistry.Current.FluidBlocks[cellContents2] == null && cellContents2 != BuiltInBlocks.Air;
-                        bool flag2 = BlockRegistry.Current.FluidBlocks[cellContents3] == null && cellContents3 != BuiltInBlocks.Air;
-                        bool flag3 = BlockRegistry.Current.FluidBlocks[cellContents4] == null && cellContents4 != BuiltInBlocks.Air;
+                        bool num8 = registry.FluidBlocks[cellContents] == null && cellContents != BuiltInBlocks.Air;
+                        bool flag = registry.FluidBlocks[cellContents2] == null && cellContents2 != BuiltInBlocks.Air;
+                        bool flag2 = registry.FluidBlocks[cellContents3] == null && cellContents3 != BuiltInBlocks.Air;
+                        bool flag3 = registry.FluidBlocks[cellContents4] == null && cellContents4 != BuiltInBlocks.Air;
                         if (num8
                             || flag
                             || flag2
                             || flag3) {
-                            SubsystemTerrain.ChangeCell(num5, num6, num7, Terrain.MakeBlockValue(BuiltInBlocks.Ice));
+                            SubsystemTerrain.ChangeCell(num5, num6, num7, Terrain.MakeBlockValue(registry.BuiltIn.Ice));
                         }
                     }
                     else {
@@ -575,14 +576,14 @@ namespace Game {
                             || num6 + 1 >= 255) {
                             continue;
                         }
-                        if (SubsystemSnowBlockBehavior.CanSupportSnow(cellValueFast)) {
-                            if (num4 != BuiltInBlocks.Ice
+                        if (SubsystemSnowBlockBehavior.CanSupportSnow(registry, cellValueFast)) {
+                            if (num4 != registry.BuiltIn.Ice
                                 || ShaftHasSnowOnIce(num5, num7)) {
-                                SubsystemTerrain.ChangeCell(num5, num6 + 1, num7, Terrain.MakeBlockValue(BuiltInBlocks.Snow));
+                                SubsystemTerrain.ChangeCell(num5, num6 + 1, num7, Terrain.MakeBlockValue(registry.BuiltIn.Snow));
                             }
                         }
-                        else if (SubsystemSnowBlockBehavior.CanBeReplacedBySnow(cellValueFast)) {
-                            SubsystemTerrain.ChangeCell(num5, num6, num7, Terrain.MakeBlockValue(BuiltInBlocks.Snow));
+                        else if (SubsystemSnowBlockBehavior.CanBeReplacedBySnow(registry, cellValueFast)) {
+                            SubsystemTerrain.ChangeCell(num5, num6, num7, Terrain.MakeBlockValue(registry.BuiltIn.Snow));
                         }
                     }
                 }
@@ -594,7 +595,7 @@ namespace Game {
                         num6 > 0;
                         num3--, num6--, cellValueFast = chunk.GetCellValueFast(num, num3, num2), num4 = Terrain.ExtractContents(cellValueFast)) {
                         switch (num4) {
-                            case int blockIndex when blockIndex == BuiltInBlocks.Snow:
+                            case int blockIndex when blockIndex == registry.BuiltIn.Snow:
                                 SubsystemTerrain.DestroyCell(
                                     0,
                                     num5,
@@ -605,7 +606,7 @@ namespace Game {
                                     true
                                 );
                                 continue;
-                            case int blockIndex when blockIndex == BuiltInBlocks.Ice:
+                            case int blockIndex when blockIndex == registry.BuiltIn.Ice:
                                 SubsystemTerrain.DestroyCell(
                                     0,
                                     num5,

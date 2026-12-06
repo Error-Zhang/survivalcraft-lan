@@ -52,7 +52,7 @@ namespace Game {
 
             ClothingSlot.Initialize();
             builtIn.LoadClothing(BlockRegistry.Current.GetBlock<ClothingBlock>(throwIfNotFound: true));
-            PlayerStartLoadouts.Load();
+            PlayerStartLoadouts.Load(GameRuntimeServices.Application);
             NewWorldDefaults.Create();
             YamlCreatureSpawnRules.Load(null);
         }

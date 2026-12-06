@@ -3,6 +3,7 @@
 - 内置方块使用 `Content/Config/Blocks/` 中的 YAML 键作为资源 ID。模组方块通过 `Block.ResourceId` 声明全局唯一的 ID。
 - 方块类更名时沿用资源 ID。
 - 运行时按整数编号访问区块、物品和方块属性。`BlockRegistry.Current.GetBlockIndexById` 和 `GetBlockId` 在资源 ID 和当前世界编号之间查询。
+- 模组运行逻辑应通过 `BlockRegistry.Current.GetBlockIndex<T>()` 或 `GetBlockIndexById` 查询方块编号。公开的静态 `Index` 字段只用于旧模组装载，不应作为世界状态来源。
 - 新建世界时把当前注册表写入 `BlocksManager/BlockIds`。新增方块由注册表分配可用编号。空气占用编号 0，这是空区块的默认值。
 - 读档优先恢复存档的方块表，再为新增方块分配空位。同一个资源 ID 在该世界中的已有区块和物品值可以继续使用。缺失的资源 ID、重复编号或缺少方块表的世界会在读取地形前报错。
 - 升级时保留 YAML 条目键和状态位的含义。若要变更资源 ID 或状态编码，需要先迁移世界方块表及受影响的方块值。

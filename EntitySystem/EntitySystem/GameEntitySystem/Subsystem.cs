@@ -17,7 +17,13 @@ namespace GameEntitySystem {
 
         public virtual void OnEntityRemoved(Entity entity) { }
 
+        /// <summary>Resolve references to mounted subsystems before world state is loaded.</summary>
+        public virtual void BindDependencies() { }
+
         public virtual void Load(ValuesDictionary valuesDictionary) { }
+
+        /// <summary>Start work that requires all subsystem and entity state to be loaded.</summary>
+        public virtual void OnProjectReady() { }
 
         public virtual void Save(ValuesDictionary valuesDictionary) { }
 

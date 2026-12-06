@@ -2,10 +2,10 @@ using System.Globalization;
 using System.Text.Json;
 using Engine;
 
-namespace Game {
+namespace Game.Community.Application {
     // 首页精选资源：置顶榜与最近更新两路并行加载，单侧失败降级为空列表。
-    static partial class CommunityManager {
-        public static async Task<CommunityFeaturedData> LoadFeaturedAsync(CommunityApiClient apiClient,
+    internal sealed partial class CommunityContentQueries {
+        public async Task<CommunityFeaturedData> LoadFeaturedAsync(
             string apiBaseUrl,
             CancellationToken cancellationToken = default) {
             string topUrl = $"{apiBaseUrl}/public-stats/post-views/top?type=2&granularity=day&limit=6&format=post-list";

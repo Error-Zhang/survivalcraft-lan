@@ -47,7 +47,8 @@ Subsystems:
   # 管理非持久的游戏时间
   Time: {}
 
-  Update: {}
+  Update:
+    Dependencies: [Time]
 
   # 管理 AI 使用的噪声
   Noise: {}

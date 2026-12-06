@@ -2,7 +2,7 @@ namespace Game {
     [SubsystemTemplate("SnowBlockBehavior")]
     public class SubsystemSnowBlockBehavior : SubsystemBlockBehavior {
         public override void OnNeighborBlockChanged(int x, int y, int z, int neighborX, int neighborY, int neighborZ) {
-            if (!CanSupportSnow(SubsystemTerrain.Terrain.GetCellValue(x, y - 1, z))) {
+            if (!CanSupportSnow(Registry, SubsystemTerrain.Terrain.GetCellValue(x, y - 1, z))) {
                 SubsystemTerrain.DestroyCell(
                     0,
                     x,
@@ -15,18 +15,15 @@ namespace Game {
             }
         }
 
-        public static bool CanSupportSnow(int value) {
-            int num = Terrain.ExtractContents(value);
-            Block block = BlockRegistry.Current.Blocks[num];
+        public static bool CanSupportSnow(BlockRegistrySnapshot registry, int value) {
+            Block block = registry.Blocks[Terrain.ExtractContents(value)];
             if (block.IsNonAttachable(value)) {
                 return block is LeavesBlock;
             }
             return true;
         }
 
-        public static bool CanBeReplacedBySnow(int value) {
-            int num = Terrain.ExtractContents(value);
-            return BlockRegistry.Current.Blocks[num] is FallenLeavesBlock;
-        }
+        public static bool CanBeReplacedBySnow(BlockRegistrySnapshot registry, int value) =>
+            registry.Blocks[Terrain.ExtractContents(value)] is FallenLeavesBlock;
     }
 }

@@ -27,6 +27,7 @@ namespace Game {
                 return;
             }
             float num2 = MathF.Sqrt(num);
+            BlockRegistrySnapshot registry = m_subsystemTerrain.RuntimeServices.BlockRegistry;
             float num3 = MathUtils.Saturate(4f * (1f - num2 / 48f));
             float num0 = 1f - m_subsystemSky.CalculateFog(camera.ViewPosition, shadowPosition);
             float num4 = shadowDiameter / 2f;
@@ -41,8 +42,9 @@ namespace Game {
                     for (int num11 = num9; num11 >= num10; num11--) {
                         int cellValueFast = m_subsystemTerrain.Terrain.GetCellValueFast(i, num11, j);
                         int num12 = Terrain.ExtractContents(cellValueFast);
-                        Block block = BlockRegistry.Current.Blocks[num12];
-                        if (block.GetObjectShadowStrength(cellValueFast) > 0f) {
+                        Block block = registry.Blocks[num12];
+                        float shadowStrength = block.GetObjectShadowStrength(cellValueFast);
+                        if (shadowStrength > 0f) {
                             BoundingBox[] customCollisionBoxes = block.GetCustomCollisionBoxes(m_subsystemTerrain, cellValueFast);
                             for (int k = 0; k < customCollisionBoxes.Length; k++) {
                                 BoundingBox boundingBox = customCollisionBoxes[k];
@@ -63,14 +65,14 @@ namespace Game {
                                             p4,
                                             shadowPosition,
                                             shadowDiameter,
-                                            0.45f * block.GetObjectShadowStrength(cellValueFast) * alpha * num3 * num0 * num16
+                                            0.45f * shadowStrength * alpha * num3 * num0 * num16
                                         );
                                     }
                                 }
                             }
                             break;
                         }
-                        if (num12 == BuiltInBlocks.Water) {
+                        if (num12 == registry.BuiltIn.Water) {
                             break;
                         }
                     }

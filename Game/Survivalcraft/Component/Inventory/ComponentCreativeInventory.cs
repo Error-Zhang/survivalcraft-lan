@@ -6,6 +6,10 @@ using TemplatesDatabase;
 namespace Game {
     [ComponentTemplate("CreativeInventory")]
     public class ComponentCreativeInventory : Component, IInventory {
+        GameRuntimeServices m_runtime = GameRuntimeServices.Application;
+
+        BlockRegistrySnapshot Registry => m_runtime.BlockRegistry;
+
         internal class Order {
             public Block block;
             public int order;
@@ -74,6 +78,7 @@ namespace Game {
         }
 
         public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap) {
+            m_runtime = GameRuntimeServices.ForProject(Project);
             m_activeSlotIndex = valuesDictionary.GetValue<int>("ActiveSlotIndex");
             OpenSlotsCount = valuesDictionary.GetValue<int>("OpenSlotsCount");
             CategoryIndex = valuesDictionary.GetValue<int>("CategoryIndex");
@@ -90,7 +95,7 @@ namespace Game {
                 m_slots.Add(0);
             }
             List<Order> orders = [];
-            foreach (Block item in BlockRegistry.Current.Blocks) {
+            foreach (Block item in Registry.Blocks) {
                 foreach (int creativeValue in item.GetCreativeValues()) {
                     orders.Add(new Order(item, item.GetDisplayOrder(creativeValue), creativeValue));
                 }
@@ -156,7 +161,7 @@ namespace Game {
                 return m_largeNumber << 1;
             }
             int num = Terrain.ExtractContents(value);
-            if (BlockRegistry.Current.Blocks[num].IsNonDuplicable_(value)) {
+            if (Registry.Blocks[num].IsNonDuplicable_(value)) {
                 return m_largeNumber;
             }
             return m_largeNumber << 1;
@@ -202,7 +207,7 @@ namespace Game {
         public virtual int RemoveNetSlotItems(int slotIndex, int count) {
             if (slotIndex >= 0 && slotIndex < OpenSlotsCount) {
                 int num = Terrain.ExtractContents(m_slots[slotIndex]);
-                if (BlockRegistry.Current.Blocks[num].IsNonDuplicable_(m_slots[slotIndex])) {
+                if (Registry.Blocks[num].IsNonDuplicable_(m_slots[slotIndex])) {
                     m_slots[slotIndex] = 0;
                 }
                 if (count >= m_largeNumber) {
@@ -254,10 +259,10 @@ namespace Game {
 
         public virtual int RemoveSlotItems(int slotIndex, int count) {
             int num = Terrain.ExtractContents(m_slots[slotIndex]);
-            int maxStacking = BlockRegistry.Current.Blocks[num].GetMaxStacking(m_slots[slotIndex]);
+            int maxStacking = Registry.Blocks[num].GetMaxStacking(m_slots[slotIndex]);
             if (slotIndex >= 0
                 && slotIndex < OpenSlotsCount) {
-                if (BlockRegistry.Current.Blocks[num].IsNonDuplicable_(m_slots[slotIndex])) {
+                if (Registry.Blocks[num].IsNonDuplicable_(m_slots[slotIndex])) {
                     m_slots[slotIndex] = 0;
                     return 1;
                 }

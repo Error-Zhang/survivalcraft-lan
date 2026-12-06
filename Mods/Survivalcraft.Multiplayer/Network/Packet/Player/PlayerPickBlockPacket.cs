@@ -27,33 +27,11 @@ public sealed class PlayerPickBlockPacket : PlayerPacketBase {
     }
 
     public override void Handle(bool isServer) {
-        if (!isServer
-            || !TryResolvePlayer(true, out PlayerData playerData)
-            || playerData.ComponentPlayer == null
-            || playerData.ComponentPlayer.m_subsystemGameInfo.WorldSettings.GameMode != GameMode.Creative
-            || m_pickRay.Direction.LengthSquared() < 1E-06f) {
-            return;
+        if (isServer && TryResolvePlayerComponent(true, out ComponentPlayer player)) {
+            player.EnqueueNetworkAction(new ComponentPlayer.PickBlockRequest(m_pickRay.Direction, m_slotIndex, inventory => {
+                InventoryPacketHelpers.QueueInventorySync(inventory, From);
+                NetworkManager.Queue(new ActiveSlotChangePacket(inventory) { To = From });
+            }));
         }
-
-        ComponentPlayer player = playerData.ComponentPlayer;
-        Ray3 serverRay = new(
-            player.ComponentCreatureModel.EyePosition,
-            Vector3.Normalize(m_pickRay.Direction)
-        );
-        if (!player.TryPickBlock(
-                serverRay,
-                out _,
-                displayFeedback: false,
-                preferredSlotIndex: m_slotIndex
-            )) {
-            return;
-        }
-
-        IInventory inventory = player.ComponentMiner?.Inventory;
-        if (inventory == null) {
-            return;
-        }
-        InventoryPacketHelpers.QueueInventorySync(inventory, From);
-        NetworkManager.Queue(new ActiveSlotChangePacket(inventory) { To = From });
     }
 }

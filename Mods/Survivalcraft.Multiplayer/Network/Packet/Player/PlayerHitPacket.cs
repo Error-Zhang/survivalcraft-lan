@@ -22,8 +22,8 @@ public class PlayerHitPacket : PlayerPacketBase {
         archive.Value(ref m_hitDirection);
     }
     public override void Handle(bool isServer) {
-        if (!TryResolvePlayer(isServer, out PlayerData playerData)) return;
-        playerData.ComponentPlayer.AddHitEvent(bodyId, m_hitPosition, m_hitDirection);
+        if (!TryResolvePlayerComponent(isServer, out ComponentPlayer player)) return;
+        player.EnqueueNetworkAction(new ComponentPlayer.HitEventItem(bodyId, m_hitPosition, m_hitDirection));
         QueuePlayerPacket(this, isServer);
     }
 }

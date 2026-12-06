@@ -179,7 +179,7 @@ namespace Game {
             else {
                 int data = Terrain.ExtractData(oldValue);
                 int data2 = SetTimeOfSeason(data, GetSeason(data) == Season.Autumn ? 0.999f : 0f);
-                showDebris = Drops.AddStateDrops(m_random1, dropValues, data2);
+                showDebris = Drops.AddStateDrops(subsystemTerrain.RuntimeServices.BlockRegistry, m_random1, dropValues, data2);
             }
         }
 

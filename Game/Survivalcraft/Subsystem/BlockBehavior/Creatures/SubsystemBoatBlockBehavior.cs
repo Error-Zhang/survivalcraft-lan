@@ -17,7 +17,7 @@ namespace Game {
 
         public override bool OnUse(Ray3 ray, ComponentMiner componentMiner) {
             _ = componentMiner.Inventory;
-            if (Terrain.ExtractContents(componentMiner.ActiveBlockValue) == BuiltInBlocks.Boat) {
+            if (Terrain.ExtractContents(componentMiner.ActiveBlockValue) == Registry.BuiltIn.Boat) {
                 TerrainRaycastResult? terrainRaycastResult = componentMiner.Raycast<TerrainRaycastResult>(ray, RaycastMode.Digging);
                 if (terrainRaycastResult.HasValue) {
                     Vector3 position = terrainRaycastResult.Value.HitPoint();

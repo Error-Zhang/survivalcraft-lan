@@ -260,11 +260,12 @@ namespace Game {
             int num3 = Terrain.ToCell(targetPosition.X);
             int num4 = Terrain.ToCell(targetPosition.Y);
             int num5 = Terrain.ToCell(targetPosition.Z);
+            var blocks = m_subsystemTerrain.RuntimeServices.BlockRegistry.Blocks;
             if (!manual) {
                 for (int j = -1; j <= 1; j++) {
                     for (int k = -1; k <= 1; k++) {
                         for (int l = -1; l <= 1; l++) {
-                            if (BlockRegistry.Current.Blocks[m_subsystemTerrain.Terrain.GetCellContents(num3 + j, num4 + k, num5 + l)] is LeavesBlock) {
+                            if (blocks[m_subsystemTerrain.Terrain.GetCellContents(num3 + j, num4 + k, num5 + l)] is LeavesBlock) {
                                 flag = false;
                             }
                         }
@@ -278,7 +279,7 @@ namespace Game {
             int cellValue = m_subsystemTerrain.Terrain.GetCellValue(num3, num4, num5);
             int num6 = Terrain.ExtractContents(cellValue);
             if (num6 != BuiltInBlocks.Air) {
-                Block block = BlockRegistry.Current.Blocks[num6];
+                Block block = blocks[num6];
                 m_subsystemParticles.AddParticleSystem(
                     block.CreateDebrisParticleSystem(m_subsystemTerrain, new Vector3(num3 + 0.5f, num4 + 1.5f, num5 + 0.5f), cellValue, 2.5f)
                 );

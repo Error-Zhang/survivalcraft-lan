@@ -21,7 +21,7 @@ public sealed class MechanicsSyncTest : IClassFixture<GameFixture> {
         Assert.True(await MechanicsSyncTools.WaitForMainPlayerAsync(client), "Client main player was not ready.");
     }
 
-    [Fact, TestOrder(Priority = 2)]
+    [Fact, TestOrder(Priority = 3)]
     public async Task TestSleepAndWakeupSync() {
         int playerIndex = await MechanicsSyncTools.WaitForClientPlayerIndexAsync(client);
         int serverPlayerEntityId = await MechanicsSyncTools.EnsureServerPlayerEntityAsync(server, playerIndex);
@@ -44,7 +44,7 @@ public sealed class MechanicsSyncTest : IClassFixture<GameFixture> {
         Assert.False(clientAwake.IsSleeping);
     }
 
-    [Fact, TestOrder(Priority = 3)]
+    [Fact, TestOrder(Priority = 4)]
     public async Task TestMountAndDismountSync() {
         int playerIndex = await MechanicsSyncTools.WaitForClientPlayerIndexAsync(client);
         int boatId = await MechanicsSyncTools.CreateBoatNearPlayerAsync(server, playerIndex, 4f, 1f, 4f);
@@ -68,7 +68,7 @@ public sealed class MechanicsSyncTest : IClassFixture<GameFixture> {
         Assert.Equal(0, clientDismounted.MountId);
     }
 
-    [Fact, TestOrder(Priority = 4)]
+    [Fact, TestOrder(Priority = 5)]
     public async Task TestEntityFireAndFireBlockSync() {
         int playerIndex = await MechanicsSyncTools.WaitForClientPlayerIndexAsync(client);
         MechanicsSyncTools.EntityFireState serverOnFire = await MechanicsSyncTools.SetPlayerOnFireAsync(server, playerIndex, 12f);
@@ -90,7 +90,7 @@ public sealed class MechanicsSyncTest : IClassFixture<GameFixture> {
         Assert.False(clientRemoved.OnFire, $"Client did not receive fire block remove. Server={removed.Raw}, Client={clientRemoved.Raw}");
     }
 
-    [Fact, TestOrder(Priority = 5)]
+    [Fact, TestOrder(Priority = 6)]
     public async Task TestSicknessAndNauseaSync() {
         int playerIndex = await MechanicsSyncTools.WaitForClientPlayerIndexAsync(client);
         MechanicsSyncTools.SicknessState serverSick = await MechanicsSyncTools.StartSicknessAsync(server, playerIndex);
@@ -106,7 +106,7 @@ public sealed class MechanicsSyncTest : IClassFixture<GameFixture> {
         Assert.True(clientNausea.HasNausea, $"Client did not receive nausea effect. Server={serverNausea.Raw}, Client={clientNausea.Raw}");
     }
 
-    [Fact, TestOrder(Priority = 6)]
+    [Fact, TestOrder(Priority = 7)]
     public async Task TestProjectileCrossbowExplosionAndHitValueSync() {
         int playerIndex = await MechanicsSyncTools.WaitForClientPlayerIndexAsync(client);
 
@@ -136,6 +136,78 @@ public sealed class MechanicsSyncTest : IClassFixture<GameFixture> {
         Assert.True(serverHitValue.Exists, $"Server attack did not create hit-value particle. State={serverHitValue.Raw}");
         MechanicsSyncTools.HitValueState clientHitValue = await MechanicsSyncTools.WaitForHitValueAsync(client, serverHitValue.Text);
         Assert.True(clientHitValue.Exists, $"Client did not receive hit-value particle. Server={serverHitValue.Raw}, Client={clientHitValue.Raw}");
+    }
+
+    [Fact, TestOrder(Priority = 2)]
+    public async Task TestEatRequestUsesTheSlotSelectedBeforeIt() {
+        int playerIndex = await MechanicsSyncTools.WaitForClientPlayerIndexAsync(client);
+        await TestWaiter.UntilAsync(
+            () => server.PushCommandAsync("FUNC " + $$"""
+                return NetworkManager.ServerSessions.Any(session =>
+                    session.PlayerIndex == {{playerIndex}} && session.NetworkState == NetworkState.Playing)
+                    && GameManager.Project.FindSubsystem<SubsystemPlayers>()
+                        .FindPlayerData(data => data.PlayerIndex == {{playerIndex}}) is
+                        { IsReadyForPlaying: true, ComponentPlayer: not null };
+                """),
+            ready => ready is true,
+            TestTimeouts.LongEventually,
+            "Server did not finish joining the player.");
+        int food = await GameTools.FindBlockIndexAsync(server, "cooked_fish");
+        string preparation = Assert.IsType<string>(await server.PushCommandAsync("FUNC " + $$"""
+            var player = GameManager.Project.FindSubsystem<SubsystemPlayers>()
+                .FindPlayerData(data => data.PlayerIndex == {{playerIndex}}).ComponentPlayer;
+            var inventory = player.ComponentMiner.Inventory;
+            inventory.RemoveSlotItems(1, inventory.GetSlotCount(1));
+            inventory.AddSlotItems(1, {{food}}, 2);
+            inventory.ActiveSlotIndex = 2;
+            player.ComponentVitalStats.Food = 0.5f;
+            var directions = new[] { Vector3.UnitY, Vector3.UnitX, -Vector3.UnitX, Vector3.UnitZ, -Vector3.UnitZ };
+            int direction = Array.FindIndex(directions, vector => player.ComponentMiner.Raycast(
+                new Ray3(player.ComponentCreatureModel.EyePosition, vector), RaycastMode.Interaction) is Ray3);
+            return FormattableString.Invariant($"{player.PlayerStats.FoodItemsEaten}:{direction}");
+            """));
+        string[] setup = preparation.Split(':');
+        int meals = int.Parse(setup[0], System.Globalization.CultureInfo.InvariantCulture);
+        int direction = int.Parse(setup[1], System.Globalization.CultureInfo.InvariantCulture);
+        Assert.InRange(direction, 0, 4);
+
+        await TestWaiter.UntilAsync(
+            () => client.PushCommandAsync("FUNC " + $$"""
+                var inventory = GameManager.Project.FindSubsystem<SubsystemPlayers>()
+                    .FindPlayerData(data => data.IsMainPlayer).ComponentPlayer.ComponentMiner.Inventory;
+                return inventory.GetSlotValue(1) == {{food}} && inventory.GetSlotCount(1) == 2;
+                """),
+            ready => ready is true,
+            TestTimeouts.DefaultEventually,
+            "Client did not receive the food stack.");
+
+        await client.PushCommandAsync("EXEC " + $$"""
+            var player = GameManager.Project.FindSubsystem<SubsystemPlayers>()
+                .FindPlayerData(data => data.IsMainPlayer).ComponentPlayer;
+            var inventory = player.ComponentMiner.Inventory;
+            var directions = new[] { Vector3.UnitY, Vector3.UnitX, -Vector3.UnitX, Vector3.UnitZ, -Vector3.UnitZ };
+            inventory.ActiveSlotIndex = 1;
+            NetworkManager.Queue(new Game.Network.ActiveSlotChangePacket(inventory));
+            NetworkManager.Queue(new Game.Network.PlayerEatPacket(player, 1, {{food}}, directions[{{direction}}]));
+            inventory.ActiveSlotIndex = 2;
+            NetworkManager.Queue(new Game.Network.ActiveSlotChangePacket(inventory));
+            """);
+
+        try {
+            await TestWaiter.UntilAsync(
+                () => server.PushCommandAsync("FUNC " + $$"""
+                    var player = GameManager.Project.FindSubsystem<SubsystemPlayers>()
+                        .FindPlayerData(data => data.PlayerIndex == {{playerIndex}}).ComponentPlayer;
+                    var inventory = player.ComponentMiner.Inventory;
+                    return $"{inventory.ActiveSlotIndex}:{inventory.GetSlotCount(1)}:{player.PlayerStats.FoodItemsEaten}";
+                    """),
+                state => Equals(state, $"2:1:{meals + 1}"),
+                TestTimeouts.DefaultEventually,
+                "Server did not apply eating between the two slot selections.");
+        }
+        catch (TimeoutException exception) {
+            throw new TimeoutException(exception.Message + "\n" + server.GetRecentLogText(60), exception);
+        }
     }
 
     [Fact]

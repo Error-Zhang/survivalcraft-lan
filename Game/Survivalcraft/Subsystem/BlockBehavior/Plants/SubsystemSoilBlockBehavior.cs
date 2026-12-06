@@ -41,7 +41,7 @@ namespace Game {
             int cellValue = SubsystemTerrain.Terrain.GetCellValue(x, y + 1, z);
             if (DegradesSoilIfOnTopOfIt(cellValue)) {
                 int cellValue2 = SubsystemTerrain.Terrain.GetCellValue(x, y, z);
-                SubsystemTerrain.ChangeCell(x, y, z, Terrain.ReplaceContents(cellValue2, BuiltInBlocks.Dirt));
+                SubsystemTerrain.ChangeCell(x, y, z, Terrain.ReplaceContents(cellValue2, Registry.BuiltIn.Dirt));
             }
         }
 
@@ -53,9 +53,9 @@ namespace Game {
         public virtual void Update(float dt) {
             if (m_subsystemTime.PeriodicGameTimeEvent(2.5, 0.0)) {
                 foreach (Point3 key2 in m_toDegrade.Keys) {
-                    if (SubsystemTerrain.Terrain.GetCellContents(key2.X, key2.Y, key2.Z) == BuiltInBlocks.Soil) {
+                    if (SubsystemTerrain.Terrain.GetCellContents(key2.X, key2.Y, key2.Z) == Registry.BuiltIn.Soil) {
                         int cellValue = SubsystemTerrain.Terrain.GetCellValue(key2.X, key2.Y, key2.Z);
-                        SubsystemTerrain.ChangeCell(key2.X, key2.Y, key2.Z, Terrain.ReplaceContents(cellValue, BuiltInBlocks.Dirt));
+                        SubsystemTerrain.ChangeCell(key2.X, key2.Y, key2.Z, Terrain.ReplaceContents(cellValue, Registry.BuiltIn.Dirt));
                     }
                 }
                 m_toDegrade.Clear();
@@ -65,7 +65,7 @@ namespace Game {
                     Point3 key = item.Key;
                     bool value = item.Value;
                     int cellValue2 = SubsystemTerrain.Terrain.GetCellValue(key.X, key.Y, key.Z);
-                    if (Terrain.ExtractContents(cellValue2) == BuiltInBlocks.Soil) {
+                    if (Terrain.ExtractContents(cellValue2) == Registry.BuiltIn.Soil) {
                         int data = SoilBlock.SetHydration(Terrain.ExtractData(cellValue2), value);
                         int value2 = Terrain.ReplaceData(cellValue2, data);
                         SubsystemTerrain.ChangeCell(key.X, key.Y, key.Z, value2);
@@ -77,7 +77,7 @@ namespace Game {
 
         public bool DegradesSoilIfOnTopOfIt(int value) {
             int num = Terrain.ExtractContents(value);
-            Block block = BlockRegistry.Current.Blocks[num];
+            Block block = Registry.Blocks[num];
             if (!block.IsFaceTransparent(SubsystemTerrain, 5, value)) {
                 return block.IsCollidable_(value);
             }
@@ -117,14 +117,14 @@ namespace Game {
             int num = Terrain.ExtractContents(cellValueFast);
             int data = Terrain.ExtractData(cellValueFast);
             switch (num) {
-                case int blockIndex when blockIndex == BuiltInBlocks.Water: return true;
-                case int blockIndex when blockIndex == BuiltInBlocks.Soil:
+                case int blockIndex when blockIndex == Registry.BuiltIn.Water: return true;
+                case int blockIndex when blockIndex == Registry.BuiltIn.Soil:
                     if (SoilBlock.GetHydration(data)) {
                         return DetermineHydration(x, y, z, steps);
                     }
                     break;
             }
-            if (num == BuiltInBlocks.Dirt) {
+            if (num == Registry.BuiltIn.Dirt) {
                 return DetermineHydration(x, y, z, steps);
             }
             return false;

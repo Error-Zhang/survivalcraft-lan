@@ -1,7 +1,7 @@
 'example.blocks:painted_tile':
   Kind: Cube
   Parameters:
-    PaintStateVersion: 1
+    Paintable: true
   Catalog:
     DefaultDisplayName: Painted Tile
   Appearance:

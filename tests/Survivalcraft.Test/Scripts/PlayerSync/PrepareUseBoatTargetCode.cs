@@ -37,10 +37,11 @@ player.ComponentCreatureModel.Update(0f);
 
 return string.Format(
     System.Globalization.CultureInfo.InvariantCulture,
-    "x={0};y={1};z={2};expectedX={0};expectedY={1};expectedZ={2};contents={3};data={4};expectedContents={5};expectedData=0",
+    "x={0};y={1};z={2};expectedX={0};expectedY={1};expectedZ={2};contents={3};data={4};expectedContents={5};expectedData=0;activeValue={6};activeCount=1",
     x,
     y,
     z,
     Game.Terrain.ExtractContents(terrain.Terrain.GetCellValue(x, y, z)),
     Game.Terrain.ExtractData(terrain.Terrain.GetCellValue(x, y, z)),
-    Game.BuiltInBlocks.Boat);
+    Game.BuiltInBlocks.Boat,
+    inventory.GetSlotValue(0));

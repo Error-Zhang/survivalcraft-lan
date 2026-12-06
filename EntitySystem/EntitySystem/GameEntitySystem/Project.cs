@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using Engine;
-using Engine.Serialization;
 using TemplatesDatabase;
 
 namespace GameEntitySystem {
@@ -24,6 +23,9 @@ namespace GameEntitySystem {
 
         public virtual Dictionary<Entity, bool>.KeyCollection Entities => m_entities.Keys;
 
+        /// <summary>Application-layer services registered for this project.</summary>
+        public virtual object RuntimeServices { get; private set; }
+
         public event EventHandler<EntityAddRemoveEventArgs> BeforeEntityAdded;
 
         public static event EventHandler<EntityAddRemoveEventArgs> EntityAdded;
@@ -41,11 +43,12 @@ namespace GameEntitySystem {
         public bool PostponeFireEntityAddedEvents = true;
 
         public Project() { }
-        public Project(GameDatabase gameDatabase, ProjectData projectData) {
+        public Project(GameDatabase gameDatabase, ProjectData projectData, Func<Project, object> runtimeServicesFactory = null) {
             try {
                 m_gameDatabase = gameDatabase;
                 m_projectData = projectData;
                 m_projectTemplate = m_projectData.ValuesDictionary.DatabaseObject;
+                RuntimeServices = runtimeServicesFactory?.Invoke(this);
                 Dictionary<string, Subsystem> dictionary = [];
                 foreach (ValuesDictionary item in from x in projectData.ValuesDictionary.Values
                                                   select x as ValuesDictionary
@@ -54,20 +57,9 @@ namespace GameEntitySystem {
                                                   select x) {
                     bool value = item.GetValue<bool>("IsOptional");
                     string value2 = item.GetValue<string>("Class");
-                    Type type = TypeCache.FindType(value2, false, !value);
+                    Type type = gameDatabase.ResolveTemplateType(value2, false, !value);
                     if (type != null) {
-                        object obj;
-                        try {
-#pragma warning disable IL2072
-                            obj = Activator.CreateInstance(type);
-#pragma warning restore IL2072
-                        }
-                        catch (TargetInvocationException ex) {
-                            if (ex.InnerException != null) {
-                                throw ex.InnerException;
-                            }
-                            throw;
-                        }
+                        object obj = gameDatabase.CreateTemplateInstance(value2, type);
                         if (obj is not Subsystem subsystem) {
                             throw new InvalidOperationException(
                                 $"Type \"{value2}\" cannot be used as a subsystem because it does not inherit from Subsystem class."
@@ -78,7 +70,6 @@ namespace GameEntitySystem {
                         m_subsystems.Add(subsystem);
                     }
                 }
-                Dictionary<Subsystem, bool> loadedSubsystems = [];
                 List<Entity> entities = new();
                 if (projectData.EntityDataList != null) {
                     entities = InitializeEntities(projectData.EntityDataList);
@@ -86,10 +77,19 @@ namespace GameEntitySystem {
                     AddEntities(entities);
                 }
                 BeforeSubsystemsAndEntitiesLoad?.Invoke(this);
-                foreach (Subsystem value3 in dictionary.Values) {
-                    LoadSubsystem(value3, dictionary, loadedSubsystems, 0);
+                foreach (Subsystem subsystem in dictionary.Values) {
+                    subsystem.BindDependencies();
+                }
+                IReadOnlyList<string> loadOrder = SubsystemDependencies.GetLoadOrder(m_projectTemplate.Name,
+                    dictionary.Values.Select(subsystem => subsystem.ValuesDictionary));
+                foreach (string name in loadOrder) {
+                    Subsystem subsystem = dictionary[name];
+                    subsystem.Load(subsystem.ValuesDictionary);
                 }
                 LoadEntities(projectData.EntityDataList, entities);
+                foreach (Subsystem subsystem in dictionary.Values) {
+                    subsystem.OnProjectReady();
+                }
                 OnProjectLoad?.Invoke(this);
             }
             catch (Exception e) {
@@ -353,6 +353,7 @@ namespace GameEntitySystem {
                     subsystem.DisposeInternal();
                 }
             }
+            RuntimeServices = null;
             OnProjectLoad = null;
             EntityRemoved = null;
             EntityAdded = null;
@@ -399,30 +400,6 @@ namespace GameEntitySystem {
                 dictionary.Remove(list[i]);
             }
             return dictionary;
-        }
-
-        public virtual void LoadSubsystem(Subsystem subsystem,
-            Dictionary<string, Subsystem> subsystemsByName,
-            Dictionary<Subsystem, bool> loadedSubsystems,
-            int depth) {
-            if (depth > 100) {
-                throw new InvalidOperationException(
-                    $"Too deep dependencies recursion while loading subsystem \"{subsystem.ValuesDictionary.DatabaseObject.Name}\"."
-                );
-            }
-            if (loadedSubsystems.ContainsKey(subsystem)) {
-                return;
-            }
-            foreach (string dependencyName in subsystem.ValuesDictionary.GetValue("Dependencies", Array.Empty<string>())) {
-                if (!subsystemsByName.TryGetValue(dependencyName, out Subsystem dependency)) {
-                    throw new InvalidOperationException(
-                        $"Dependency subsystem \"{dependencyName}\" not found when loading subsystem \"{subsystem.ValuesDictionary.DatabaseObject.Name}\"."
-                    );
-                }
-                LoadSubsystem(dependency, subsystemsByName, loadedSubsystems, depth + 1);
-            }
-            subsystem.Load(subsystem.ValuesDictionary);
-            loadedSubsystems.Add(subsystem, true);
         }
 
         public virtual List<Entity> InitializeAndLoadEntities(EntityDataList entityDataList) {

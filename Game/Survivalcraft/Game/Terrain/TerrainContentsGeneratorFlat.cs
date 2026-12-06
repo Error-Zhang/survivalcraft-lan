@@ -4,6 +4,8 @@ namespace Game {
     public class TerrainContentsGeneratorFlat : ITerrainContentsGenerator {
         public SubsystemTerrain m_subsystemTerrain;
 
+        readonly BlockRegistrySnapshot m_registry;
+
         public WorldSettings m_worldSettings;
 
         public Vector2 m_oceanCorner;
@@ -22,6 +24,7 @@ namespace Game {
 
         public TerrainContentsGeneratorFlat(SubsystemTerrain subsystemTerrain) {
             m_subsystemTerrain = subsystemTerrain;
+            m_registry = subsystemTerrain.RuntimeServices.BlockRegistry;
             SubsystemGameInfo subsystemGameInfo = subsystemTerrain.Project.FindSubsystem<SubsystemGameInfo>(true);
             m_worldSettings = subsystemGameInfo.WorldSettings;
             m_oceanCorner = new Vector2(-199f, -199f);
@@ -57,6 +60,7 @@ namespace Game {
         }
 
         public void GenerateChunkContentsPass1(TerrainChunk chunk) {
+            BuiltInBlocks.Indices blockIds = m_registry.BuiltIn;
             for (int i = 0; i < TerrainChunk.Size; i++) {
                 for (int j = 0; j < TerrainChunk.Size; j++) {
                     int num = i + chunk.Origin.X;
@@ -70,10 +74,10 @@ namespace Game {
                         if (flag) {
                             if (k < 2
                                 && m_worldSettings.TerrainLevel > 0) {
-                                value = Terrain.MakeBlockValue(BuiltInBlocks.Bedrock);
+                                value = Terrain.MakeBlockValue(blockIds.Bedrock);
                             }
                             else if (k < m_worldSettings.TerrainLevel) {
-                                value = Terrain.MakeBlockValue(m_worldSettings.TerrainBlockIndex == BuiltInBlocks.Grass ? BuiltInBlocks.Dirt : m_worldSettings.TerrainBlockIndex);
+                                value = Terrain.MakeBlockValue(m_worldSettings.TerrainBlockIndex == blockIds.Grass ? blockIds.Dirt : m_worldSettings.TerrainBlockIndex);
                             }
                             else if (k == m_worldSettings.TerrainLevel) {
                                 value = Terrain.MakeBlockValue(m_worldSettings.TerrainBlockIndex);
@@ -84,7 +88,7 @@ namespace Game {
                         }
                         else if (k < 2
                             && m_worldSettings.TerrainLevel > 0) {
-                            value = Terrain.MakeBlockValue(BuiltInBlocks.Bedrock);
+                            value = Terrain.MakeBlockValue(blockIds.Bedrock);
                         }
                         else if (k <= OceanLevel) {
                             value = Terrain.MakeBlockValue(m_worldSettings.TerrainOceanBlockIndex);
@@ -145,7 +149,7 @@ namespace Game {
                         int num4 = Terrain.ExtractContents(cellValueFast);
                         if (num4 != BuiltInBlocks.Air
                             && num4 != num2
-                            && BlockRegistry.Current.Blocks[num4] is FluidBlock) {
+                            && m_registry.FluidBlocks[num4] != null) {
                             int data = Terrain.ExtractData(cellValueFast);
                             chunk.SetCellValueFast(num, Terrain.MakeBlockValue(num4, 0, FluidBlock.SetIsTop(data, true)));
                         }

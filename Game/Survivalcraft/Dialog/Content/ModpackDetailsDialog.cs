@@ -1,6 +1,7 @@
 ﻿using System.Globalization;
 using System.Xml.Linq;
 using Engine;
+using Game.Community.Application;
 
 namespace Game {
     /// <summary>
@@ -88,7 +89,7 @@ namespace Game {
             }
             AddField("7", Storage.GetFileName(m_item?.LocalFilePath ?? string.Empty));
             AddField("8", m_record?.PackageName);
-            (int downloadedCount, int totalCount) = ModpackPresenceRules.GetDownloadCounts(m_record, m_screen.EnsurePresenceSnapshot());
+            (int downloadedCount, int totalCount) = ModpackLocalResources.GetDownloadCounts(m_record, m_screen.EnsurePresenceSnapshot());
             m_downloadStatusLabel = new LabelWidget {
                 Text = string.Format(CultureInfo.InvariantCulture, LanguageControl.Get(fName, "9"), downloadedCount, totalCount), Margin = margin
             };
@@ -165,7 +166,7 @@ namespace Game {
 
         /// <summary>子项持有状态行：x/x 随 fileId 补全刷新，颜色按齐全度分级，激活中追加激活标记。</summary>
         void RefreshDownloadStatusRow() {
-            (int downloadedCount, int totalCount) = ModpackPresenceRules.GetDownloadCounts(m_record, m_screen.EnsurePresenceSnapshot());
+            (int downloadedCount, int totalCount) = ModpackLocalResources.GetDownloadCounts(m_record, m_screen.EnsurePresenceSnapshot());
             bool isActive = m_screen.IsModpackActive(m_item);
             string statusText = string.Format(CultureInfo.InvariantCulture, LanguageControl.Get(fName, "9"), downloadedCount, totalCount);
             if (isActive) {
@@ -190,7 +191,7 @@ namespace Game {
                     continue;
                 }
                 bool bundled = ModpackPresenceRules.IsEmbeddedItem(m_record, item);
-                bool installed = !bundled && ModpackPresenceRules.IsItemDownloaded(item, snapshot, m_record);
+                bool installed = !bundled && ModpackLocalResources.IsItemDownloaded(item, snapshot, m_record);
                 string state = bundled ? LanguageControl.Get(fName, "StateBundled") :
                     installed ? LanguageControl.Get(fName, "StateExists") : LanguageControl.Get(fName, "StateNeedDownload");
                 lines.Add($"- [{state}][{GetModpackItemCategoryName(item)}] {ModpacksManageContentScreen.GetModpackItemDisplayName(item)}");

@@ -35,8 +35,7 @@ namespace Game {
                 Log.Error("A blockEntity already exists. The new entity does not add.");
                 return;
             }
-            ValuesDictionary valuesDictionary = new();
-            valuesDictionary.PopulateFromDatabaseObject(m_databaseObject);
+            ValuesDictionary valuesDictionary = Project.GameDatabase.CreateEntityTemplateValues(m_databaseObject);
             valuesDictionary.GetValue<ValuesDictionary>("BlockEntity").SetValue("Coordinates", new Point3(x, y, z));
             Entity entity = Project.CreateEntity(valuesDictionary);
             Project.AddEntity(entity);

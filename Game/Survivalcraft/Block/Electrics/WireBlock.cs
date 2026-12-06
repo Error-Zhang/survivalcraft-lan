@@ -187,7 +187,7 @@ namespace Game {
             for (int i = 0; i < 6; i++) {
                 if (WireExistsOnFace(oldValue, i)
                     && !WireExistsOnFace(newValue, i)) {
-                    Drops.AddStateDrops(Random, dropValues, SetColor(0, paintColor), BlockIndex);
+                    Drops.AddStateDrops(subsystemTerrain.RuntimeServices.BlockRegistry, Random, dropValues, SetColor(0, paintColor), BlockIndex);
                 }
             }
             showDebris = dropValues.Count > 0;

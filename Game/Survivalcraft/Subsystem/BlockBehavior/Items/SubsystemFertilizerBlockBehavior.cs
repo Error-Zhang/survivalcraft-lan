@@ -14,16 +14,25 @@ namespace Game {
             TerrainRaycastResult? terrainRaycastResult = componentMiner.Raycast<TerrainRaycastResult>(ray, RaycastMode.Interaction);
             if (terrainRaycastResult.HasValue
                 && terrainRaycastResult.Value.CellFace.Face == 4) {
+                BlockRegistrySnapshot registry = Registry;
+                int soil = registry.BuiltIn.Soil;
+                bool fertilized = false;
                 int y = terrainRaycastResult.Value.CellFace.Y;
                 for (int i = terrainRaycastResult.Value.CellFace.X - 1; i <= terrainRaycastResult.Value.CellFace.X + 1; i++) {
                     for (int j = terrainRaycastResult.Value.CellFace.Z - 1; j <= terrainRaycastResult.Value.CellFace.Z + 1; j++) {
                         int cellValue = m_subsystemTerrain.Terrain.GetCellValue(i, y, j);
-                        if (Terrain.ExtractContents(cellValue) == BuiltInBlocks.Soil) {
+                        if (Terrain.ExtractContents(cellValue) == soil) {
                             int data = SoilBlock.SetNitrogen(Terrain.ExtractData(cellValue), 3);
                             int value = Terrain.ReplaceData(cellValue, data);
-                            m_subsystemTerrain.ChangeCell(i, y, j, value);
+                            if (value != cellValue) {
+                                m_subsystemTerrain.ChangeCell(i, y, j, value);
+                                fertilized = true;
+                            }
                         }
                     }
+                }
+                if (!fertilized) {
+                    return false;
                 }
                 m_subsystemAudio.PlayRandomSound(
                     "Audio/Impacts/Dirt",
@@ -38,7 +47,7 @@ namespace Game {
                     terrainRaycastResult.Value.CellFace.Y + 1.5f,
                     terrainRaycastResult.Value.CellFace.Z + 0.5f
                 );
-                Block block = BlockRegistry.Current.Blocks[Terrain.ExtractContents(componentMiner.ActiveBlockValue)];
+                Block block = registry.Blocks[Terrain.ExtractContents(componentMiner.ActiveBlockValue)];
                 m_subsystemParticles.AddParticleSystem(
                     block.CreateDebrisParticleSystem(m_subsystemTerrain, position, componentMiner.ActiveBlockValue, 1.25f)
                 );

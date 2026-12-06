@@ -110,7 +110,7 @@ namespace Game {
             return directFile;
         }
 
-        internal async Task<(byte[] data, string fileName)> DownloadBytesAsync(string url, CancellationToken cancellationToken = default) {
+        public async Task<(byte[] data, string fileName)> DownloadBytesAsync(string url, CancellationToken cancellationToken = default) {
             // 默认 GetAsync 先缓冲整个响应体，叠加 30s 客户端超时，慢网下载较大整合包子项会触发
             // TaskCanceledException。照 CommunityHttpDownloader 改 ResponseHeadersRead：先拿响应头、
             // 再按块读体，超时只作用于头部阶段，体读取不再受 30s 总超时约束。

@@ -118,7 +118,7 @@ namespace Game {
             int cellValueFast = SubsystemTerrain.Terrain.GetCellValueFast(x, y, z);
             int num = Terrain.ExtractContents(cellValueFast);
             int data = Terrain.ExtractData(cellValueFast);
-            Block block = BlockRegistry.Current.Blocks[num];
+            Block block = Registry.Blocks[num];
             if (block is AttachedSignBlock) {
                 Point3 point = CellFace.FaceToPoint3(AttachedSignBlock.GetFace(data));
                 int x2 = x - point.X;
@@ -126,7 +126,7 @@ namespace Game {
                 int z2 = z - point.Z;
                 int cellValue = SubsystemTerrain.Terrain.GetCellValue(x2, y2, z2);
                 int cellContents = Terrain.ExtractContents(cellValue);
-                if (!BlockRegistry.Current.Blocks[cellContents].IsCollidable_(cellValue)) {
+                if (!Registry.Blocks[cellContents].IsCollidable_(cellValue)) {
                     SubsystemTerrain.DestroyCell(
                         0,
                         x,
@@ -142,7 +142,7 @@ namespace Game {
                 int num2 = PostedSignBlock.GetHanging(data)
                     ? SubsystemTerrain.Terrain.GetCellValue(x, y + 1, z)
                     : SubsystemTerrain.Terrain.GetCellValue(x, y - 1, z);
-                if (!BlockRegistry.Current.Blocks[Terrain.ExtractContents(num2)].IsCollidable_(num2)) {
+                if (!Registry.Blocks[Terrain.ExtractContents(num2)].IsCollidable_(num2)) {
                     SubsystemTerrain.DestroyCell(
                         0,
                         x,
@@ -539,7 +539,7 @@ namespace Game {
                     cellValue = nearText.MovingBlock.Value;
                 }
                 int num = Terrain.ExtractContents(cellValue);
-                if (!(BlockRegistry.Current.Blocks[num] is SignBlock signBlock)) {
+                if (!(Registry.Blocks[num] is SignBlock signBlock)) {
                     continue;
                 }
                 int data = Terrain.ExtractData(cellValue);

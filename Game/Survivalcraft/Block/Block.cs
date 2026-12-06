@@ -11,11 +11,7 @@ namespace Game {
 
         public BlockProperties Properties { get; internal set; } = BlockProperties.Default;
 
-        [Obsolete("overrode \"IsIndexDynamic\" instead.")]
-        public bool StaticBlockIndex = false;
-#pragma warning disable CS0618
-        public virtual bool IsIndexDynamic => !StaticBlockIndex;
-#pragma warning restore CS0618
+        public virtual bool IsIndexDynamic => true;
         public virtual Vector3 GetFirstPersonOffset(int value) => Properties.Appearance.FirstPersonOffset;
 
         public virtual Vector3 GetFirstPersonRotation(int value) => Properties.Appearance.FirstPersonRotation;
@@ -230,7 +226,14 @@ namespace Game {
             int toolLevel,
             List<BlockDropValue> dropValues,
             out bool showDebris) =>
-            showDebris = Drops.Roll(Random, toolLevel, GetRequiredToolLevel(oldValue), Properties.Appearance.DestructionDebrisScale > 0f, dropValues);
+            showDebris = Drops.Roll(
+                subsystemTerrain.RuntimeServices.BlockRegistry,
+                Random,
+                toolLevel,
+                GetRequiredToolLevel(oldValue),
+                Properties.Appearance.DestructionDebrisScale > 0f,
+                dropValues
+            );
 
         public virtual int GetDamage(int value) => DamageLayout.Read(value);
 

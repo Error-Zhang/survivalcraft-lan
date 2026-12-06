@@ -42,7 +42,7 @@ if (spawn != null) {
 project.AddEntity(entity);
 
 int activeValue = Game.Terrain.MakeBlockValue(Game.BuiltInBlocks.WoodenClub);
-Game.BlockRegistry.Current.Blocks[Game.BuiltInBlocks.WoodenClub].DefaultMeleeHitProbability = 1f;
+Survivalcraft.TestAutomation.TestAutomationModLoader.GuaranteeMeleeHits(player.ComponentMiner);
 player.ComponentMiner.AttackPower = 10f;
 var inventory = player.ComponentMiner.Inventory;
 inventory.ActiveSlotIndex = 0;

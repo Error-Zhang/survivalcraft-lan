@@ -172,7 +172,7 @@ namespace Game {
             List<BlockDropValue> dropValues,
             out bool showDebris) {
             int data = Terrain.ExtractData(oldValue);
-            showDebris = Drops.AddStateDrops(Random, dropValues, SetFace(SetIsExtended(data, false), 0), BlockIndex);
+            showDebris = Drops.AddStateDrops(subsystemTerrain.RuntimeServices.BlockRegistry, Random, dropValues, SetFace(SetIsExtended(data, false), 0), BlockIndex);
         }
 
         public static bool GetIsExtended(int data) => (data & 1) != 0;

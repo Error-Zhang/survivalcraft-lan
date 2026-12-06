@@ -48,7 +48,7 @@ namespace Game {
                         && m_matchedRecipe.RemainsCount > 0) {
                         if (m_slots[RemainsSlotIndex].Count == 0
                             || m_slots[RemainsSlotIndex].Value == m_matchedRecipe.RemainsValue) {
-                            int num2 = BlockRegistry.Current.Blocks[Terrain.ExtractContents(m_matchedRecipe.RemainsValue)]
+                            int num2 = RuntimeServices.BlockRegistry.Blocks[Terrain.ExtractContents(m_matchedRecipe.RemainsValue)]
                                     .GetMaxStacking(m_matchedRecipe.RemainsValue)
                                 - m_slots[RemainsSlotIndex].Count;
                             count = MathUtils.Min(count, num2 / m_matchedRecipe.RemainsCount * m_matchedRecipe.ResultCount);
@@ -128,7 +128,7 @@ namespace Game {
                     int num4 = Terrain.ExtractData(slotValue);
                     int slotCount = GetSlotCount(slotIndex);
                     if (slotCount > 0) {
-                        Block block = BlockRegistry.Current.Blocks[num3];
+                        Block block = RuntimeServices.BlockRegistry.Blocks[num3];
                         m_matchedIngredients[num2] = $"{block.GetCraftingId(slotValue)}:{num4.ToString(CultureInfo.InvariantCulture)}";
                         num = MathUtils.Min(num, slotCount);
                     }

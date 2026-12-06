@@ -2,6 +2,7 @@ using System.Collections.Frozen;
 using System.Collections.Immutable;
 using System.Reflection;
 using Game;
+using GameEntitySystem;
 
 namespace Survivalcraft.UnitTests;
 
@@ -38,4 +39,14 @@ internal sealed class BlockRegistryFixture : IDisposable {
     }
 
     public void Dispose() => s_current.SetValue(null, m_previous);
+
+    internal sealed class TestProject : Project {
+        public override object RuntimeServices { get; }
+
+        internal TestProject(BlockRegistrySnapshot registry) {
+            GameRuntimeServices services = GameRuntimeServices.CreateForProject(this);
+            services.CaptureBlockRegistry(registry);
+            RuntimeServices = services;
+        }
+    }
 }
