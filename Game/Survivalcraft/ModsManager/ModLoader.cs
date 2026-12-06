@@ -118,7 +118,7 @@ namespace Game {
         /// <param name="toolValue">方块值</param>
         /// <param name="canUse">能使用</param>
         /// <param name="skip">跳过原版后，返回canUse值</param>
-        public virtual void IsLevelSufficientForTool(ComponentMiner miner, int toolValue, ref bool canUse, out bool skip) {
+        public virtual void IsLevelSufficientForTool(ComponentMiner miner, long toolValue, ref bool canUse, out bool skip) {
             skip = false;
         }
 
@@ -187,7 +187,7 @@ namespace Game {
             int x,
             int y,
             int z,
-            int value,
+            long value,
             out bool placed) {
             placed = false;
         }
@@ -209,7 +209,7 @@ namespace Game {
             int x,
             int y,
             int z,
-            int value,
+            long value,
             BlockPlacementData placementData,
             out bool placed) {
             placed = false;
@@ -226,7 +226,7 @@ namespace Game {
         /// <summary>
         ///     设置家具的颜色
         /// </summary>
-        public virtual void SetFurnitureDesignColor(FurnitureDesign design, Block block, int value, ref int faceTextureSlot, ref Color color) { }
+        public virtual void SetFurnitureDesignColor(FurnitureDesign design, Block block, long value, ref int faceTextureSlot, ref Color color) { }
 
         /// <summary>
         ///     更改击退和晕眩效果
@@ -257,7 +257,7 @@ namespace Game {
         /// <param name="count"></param>
         /// <returns>如果为 true：不移交到下一个 mod 处理</returns>
         [Obsolete("使用另一个ClothingProcessSlotItems接口")]
-        public virtual bool ClothingProcessSlotItems(ComponentPlayer componentPlayer, Block block, int slotIndex, int value, int count) => false;
+        public virtual bool ClothingProcessSlotItems(ComponentPlayer componentPlayer, Block block, int slotIndex, long value, int count) => false;
 
         /// <summary>
         ///     控制物品拖动到人物上方时，是否能执行操作。
@@ -272,13 +272,13 @@ namespace Game {
         /// <returns></returns>
         public virtual void ClothingSlotProcessCapacity(ComponentClothing componentClothing,
             int slotIndex,
-            int blockValue,
+            long blockValue,
             ref bool notToProcessVanilla,
             out int capacity) {
             capacity = 0;
         }
 
-        public virtual void SetClothes(ComponentClothing componentClothing, ClothingSlot slot, IEnumerable<int> clothes) { }
+        public virtual void SetClothes(ComponentClothing componentClothing, ClothingSlot slot, IEnumerable<long> clothes) { }
 
         /// <summary>
         ///     动物吃掉落物时执行
@@ -472,7 +472,7 @@ namespace Game {
         /// <summary>
         ///     当方块被炸掉时执行
         /// </summary>
-        public virtual void OnBlockExploded(SubsystemTerrain subsystemTerrain, int x, int y, int z, int value) { }
+        public virtual void OnBlockExploded(SubsystemTerrain subsystemTerrain, int x, int y, int z, long value) { }
 
         /// <summary>
         ///     当实体被添加时执行
@@ -533,7 +533,7 @@ namespace Game {
         /// <summary>
         ///     重定义方块更改方法，Skip为true则不执行原ChangeCell代码
         /// </summary>
-        public virtual void TerrainChangeCell(SubsystemTerrain subsystemTerrain, int x, int y, int z, int value, out bool skip) {
+        public virtual void TerrainChangeCell(SubsystemTerrain subsystemTerrain, int x, int y, int z, long value, out bool skip) {
             skip = false;
         }
 
@@ -662,13 +662,17 @@ namespace Game {
         ///     注意此方法运行在子线程中
         /// </summary>
         /// <param name="chunk"></param>
-        public virtual void OnTerrainContentsGenerated(TerrainChunk chunk) { }
+        public virtual void OnTerrainContentsGenerated(TerrainColumn chunk) { }
+
+        // 在世界初始化阶段选择地形生成器。返回 null 时继续询问其他已注册的模组。
+        public virtual ITerrainContentsGenerator CreateTerrainContentsGenerator(
+            SubsystemTerrain terrain, TerrainGenerationMode mode) => null;
 
         /// <summary>
         ///     当区块即将被释放时
         ///     KeepWorking为True时该区块会继续保持运作，不被释放
         /// </summary>
-        public virtual void ToFreeChunks(TerrainUpdater terrainUpdater, TerrainChunk chunk, out bool keepWorking) {
+        public virtual void ToFreeChunks(TerrainUpdater terrainUpdater, TerrainColumn chunk, out bool keepWorking) {
             keepWorking = false;
         }
 
@@ -687,14 +691,14 @@ namespace Game {
         public virtual void OnTerrainCreated(SubsystemTerrain subsystemTerrain, ref Terrain terrain) { }
 
         /// <summary>
-        ///     在分配区块（Terrain.AllocateChunk）时执行，可通过替换TerrainChunk实例来自定义区块数据的存取
+        ///     在分配区块（Terrain.AllocateColumn）时执行，可通过替换TerrainColumn实例来自定义区块数据的存取
         ///     注意此方法可能在地形更新线程中执行
         /// </summary>
         /// <param name="terrain">区块所属的Terrain</param>
         /// <param name="chunkX">区块坐标X</param>
         /// <param name="chunkZ">区块坐标Z</param>
-        /// <param name="chunk">即将分配的区块实例，可以替换为自己的TerrainChunk子类</param>
-        public virtual void OnTerrainChunkCreated(Terrain terrain, int chunkX, int chunkZ, ref TerrainChunk chunk) { }
+        /// <param name="chunk">即将分配的区块实例，可以替换为自己的TerrainColumn实现</param>
+        public virtual void OnTerrainColumnCreated(Terrain terrain, int chunkX, int chunkZ, ref TerrainColumn chunk) { }
 
         /// <summary>
         ///     在保存地形数据之前执行（原版在此之后等待地形更新线程，然后逐区块保存），
@@ -850,7 +854,7 @@ namespace Game {
         /// <param name="result">结果字符串</param>
         /// <param name="decoded">是否解码成功，不成功交由下一个Mod处理</param>
         /// <returns></returns>
-        public virtual int DecodeResult(string result, out bool decoded) {
+        public virtual long DecodeResult(string result, out bool decoded) {
             decoded = false;
             return 0;
         }
@@ -989,7 +993,7 @@ namespace Game {
             int neighborX,
             int neighborY,
             int neighborZ,
-            ref int blockValue,
+            ref long blockValue,
             ref int count,
             out bool isGenerate) {
             isGenerate = false;
@@ -1043,14 +1047,14 @@ namespace Game {
         /// </summary>
         /// <param name="chunk"></param>
         /// <param name="even"></param>
-        public virtual void GenerateChunkVertices(TerrainChunk chunk, bool even) { }
+        public virtual void GenerateChunkVertices(TerrainColumn chunk, bool even) { }
 
         /// <summary>
         ///     生成光源数据
         /// </summary>
         /// <param name="lightSources">光源</param>
         /// <param name="chunk">区块</param>
-        public virtual void GenerateChunkLightSources(DynamicArray<TerrainUpdater.LightSource> lightSources, TerrainChunk chunk) { }
+        public virtual void GenerateChunkLightSources(DynamicArray<TerrainUpdater.LightSource> lightSources, TerrainColumn chunk) { }
 
         /// <summary>
         ///     计算动物模型光照
@@ -1074,7 +1078,7 @@ namespace Game {
         /// <param name="owner">方块的拥有者</param>
         /// <param name="skipVanilla">跳过原版执行逻辑</param>
         /// <returns></returns>
-        public virtual int DamageItem(Block block, int oldValue, int damageCount, Entity owner, out bool skipVanilla) {
+        public virtual long DamageItem(Block block, long oldValue, int damageCount, Entity owner, out bool skipVanilla) {
             skipVanilla = false;
             return 0;
         }
@@ -1262,7 +1266,7 @@ namespace Game {
         /// <param name="playerDataDugAdd">是否增加玩家统计信息的挖掘方块计数</param>
         public virtual void OnBlockDug(ComponentMiner componentMiner,
             BlockPlacementData digValue,
-            int cellValue,
+            long cellValue,
             ref int durabilityReduction,
             ref bool mute,
             ref int playerDataDugAdd) {
@@ -1641,7 +1645,7 @@ namespace Game {
         /// <param name="slot">选择消耗哪一个格子的物品</param>
         /// <param name="value">选择发射什么物品</param>
         /// <param name="chosen">是否已经选择。若已经选择，则会跳过后面模组中执行。为了兼容性，仅推荐发射器在有自己模组方块的时候才执行</param>
-        public virtual void DispenserChooseItemToDispense(ComponentDispenser componentDispenser, ref int slot, ref int value, out bool chosen) {
+        public virtual void DispenserChooseItemToDispense(ComponentDispenser componentDispenser, ref int slot, ref long value, out bool chosen) {
             chosen = false;
         }
 
@@ -1657,7 +1661,7 @@ namespace Game {
         ///     在方块介绍页面中，增加或减少方块的属性字段
         /// </summary>
         /// <param name="blockProperties"></param>
-        [Obsolete("Override EditBlockDescriptionScreen(Dictionary<string,string> blockProperties, int blockValue) instead.")]
+        [Obsolete("Override EditBlockDescriptionScreen(Dictionary<string,string> blockProperties, long blockValue) instead.")]
         public virtual void EditBlockDescriptionScreen(Dictionary<string, string> blockProperties) { }
 
         /// <summary>
@@ -1665,7 +1669,7 @@ namespace Game {
         /// </summary>
         /// <param name="blockProperties">已有的方块属性表</param>
         /// <param name="blockValue">被介绍的方块完整值</param>
-        public virtual void EditBlockDescriptionScreen(Dictionary<string, string> blockProperties, int blockValue) { }
+        public virtual void EditBlockDescriptionScreen(Dictionary<string, string> blockProperties, long blockValue) { }
 
         /// <summary>
         ///     在合成表页面时每帧更新时，编辑该页面
@@ -1726,7 +1730,7 @@ namespace Game {
         /// </summary>
         public virtual void PlayInGameMusic() { }
 
-        public virtual void TerrainContentsGenerator24Initialize(ITerrainContentsGenerator terrainContentsGenerator,
+        public virtual void StandardTerrainGeneratorInitialize(ITerrainContentsGenerator terrainContentsGenerator,
             SubsystemTerrain subsystemTerrain) { }
 
         public virtual void PrepareModels(SubsystemModelsRenderer subsystemModelsRenderer, Camera camera, bool skippedByOtherMods, out bool skip) {
@@ -1894,7 +1898,7 @@ namespace Game {
         public virtual void DecideArmorProtectionSequence(ComponentClothing componentClothing,
             Attackment attackment,
             float randomNumber,
-            List<int> clothesList) { }
+            List<long> clothesList) { }
 
         /// <summary>
         ///     在计算护甲防御前，自定义新的结算
@@ -1916,7 +1920,7 @@ namespace Game {
         /// <param name="attackPowerAfterProtection">结算护甲后的攻击力</param>
         public virtual void ApplyProtectionAfterClothes(ComponentClothing componentClothing,
             Attackment attackment,
-            List<int> listAfterProtection,
+            List<long> listAfterProtection,
             ref float attackPowerAfterProtection) { }
 
         /// <summary>
@@ -2041,9 +2045,9 @@ namespace Game {
         /// <param name="skipVanilla">是否由本模组接管执行。为保证模组间兼容性，建议只在处理本模组物品时，才将skipVanilla设置为true或改动inputValue和inputCount。</param>
         public virtual void ClothingProcessSlotItems(ComponentClothing componentClothing,
             int slotIndex,
-            ref int inputValue,
+            ref long inputValue,
             ref int inputCount,
-            ref int processedValue,
+            ref long processedValue,
             ref int processedCount,
             bool skippedByOtherMods,
             out bool skipVanilla) {
@@ -2051,13 +2055,13 @@ namespace Game {
         }
 
         [Obsolete(
-            "该接口有误，建议使用另一个同名接口ClothingProcessSlotItems(ComponentClothing componentClothing,int slotIndex,ref int inputValue,ref int inputCount,ref int processedValue,ref int processedCount,bool skippedByOtherMods,out bool skipVanilla)"
+            "该接口有误，建议使用另一个同名接口ClothingProcessSlotItems(ComponentClothing componentClothing,int slotIndex,ref long inputValue,ref int inputCount,ref long processedValue,ref int processedCount,bool skippedByOtherMods,out bool skipVanilla)"
         )]
         public virtual void ClothingProcessSlotItems(ComponentPlayer componentPlayer,
             int slotIndex,
-            ref int inputValue,
+            ref long inputValue,
             ref int inputCount,
-            ref int processedValue,
+            ref long processedValue,
             ref int processedCount,
             bool skippedByOtherMods,
             out bool skipVanilla) {
@@ -2090,7 +2094,7 @@ namespace Game {
         /// <param name="skip"></param>
         public virtual void OnFirstPersonModelDrawing(ComponentFirstPersonModel componentFirstPersonModel,
             Camera camera,
-            int itemValue,
+            long itemValue,
             ref Matrix matrix,
             out bool skip) {
             skip = false;
@@ -2158,7 +2162,7 @@ namespace Game {
         /// <param name="eatSuccess">输出：进食是否成功</param>
         public virtual void OnVitalStatsEat(
             ComponentVitalStats vitalStats,
-            ref int value,
+            ref long value,
             ref bool skipVanilla,
             out bool eatSuccess) {
             // 默认返回进食失败，模组可重写修改
@@ -2349,7 +2353,7 @@ namespace Game {
         public virtual void OnNetworkActiveSlotChanged(ComponentPlayer player) { }
         public virtual void OnNetworkPlayerPickBlock(ComponentPlayer player, Ray3 ray, int slotIndex) { }
 
-        public virtual void OnNetworkPlayerEat(ComponentPlayer player, int slot, int food, Vector3 direction) { }
+        public virtual void OnNetworkPlayerEat(ComponentPlayer player, int slot, long food, Vector3 direction) { }
         public virtual void OnNetworkPlayerAim(ComponentPlayer player) { }
         public virtual void OnNetworkPlayerDig(ComponentPlayer player) { }
         public virtual void OnNetworkPlayerHit(ComponentPlayer player, ComponentBody hitBody, Vector3 hitPoint, Vector3 direction) { }
@@ -2397,13 +2401,13 @@ namespace Game {
         public virtual void OnNetworkSkyLightning(Vector3 targetPosition) { }
         public virtual void OnNetworkSwitchBlockVoltageEdited(SubsystemSwitchBlockBehavior subsystem, CellFace cell, int newVoltageLevel) { }
         public virtual void OnNetworkSwitchItemVoltageEdited(SubsystemSwitchBlockBehavior subsystem, int inventoryId, int slotIndex, int newVoltageLevel) { }
-        public virtual void OnNetworkTerrainCellChanged(SubsystemTerrain subsystem, int x, int y, int z, int value) { }
+        public virtual void OnNetworkTerrainCellChanged(SubsystemTerrain subsystem, int x, int y, int z, long value) { }
         public virtual void OnNetworkTruthTableBlockEdited(SubsystemTruthTableCircuitBlockBehavior subsystem, CellFace cell, TruthTableData data) { }
         public virtual void OnNetworkTruthTableItemEdited(SubsystemTruthTableCircuitBlockBehavior subsystem, int inventoryId, int slotIndex, TruthTableData data) { }
         public virtual void OnNetworkTruthTableDataHarvested(int id, TruthTableData data) { }
         public virtual void OnNetworkFogChanged(double startTime, float rampTime, double endTime) { }
         public virtual void OnNetworkPrecipitationChanged(double startTime, double endTime, float intensity, float rampTime) { }
-        public virtual void OnNetworkTerrainSyncChunkList(TerrainUpdater updater, int playerIndex, List<TerrainChunk> chunks) { }
+        public virtual void OnNetworkTerrainSyncSections(TerrainUpdater updater, int playerIndex, IReadOnlyList<Point3> coordinates) { }
         public virtual void OnNetworkPlayerRestart(PlayerData playerData) { }
         public virtual void OnNetworkPlayerIntoPlaying() { }
         public virtual void OnNetworkPlayerCreate(PlayerData playerData) { }

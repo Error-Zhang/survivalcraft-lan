@@ -9,7 +9,7 @@ namespace Game {
         public Dictionary<Point3, FireParticleSystem> m_particleSystemsByCell = [];
 
         public override void OnNeighborBlockChanged(int x, int y, int z, int neighborX, int neighborY, int neighborZ) {
-            int cellValueFast = SubsystemTerrain.Terrain.GetCellValueFast(x, y, z);
+            long cellValueFast = SubsystemTerrain.Terrain.GetCellValueFast(x, y, z);
             switch (Terrain.ExtractContents(cellValueFast)) {
                 case int blockIndex when blockIndex == Registry.BuiltIn.Torch: {
                         Point3 point = CellFace.FaceToPoint3(Terrain.ExtractData(cellValueFast));
@@ -48,24 +48,24 @@ namespace Game {
             }
         }
 
-        public override void OnBlockAdded(int value, int oldValue, int x, int y, int z) {
+        public override void OnBlockAdded(long value, long oldValue, int x, int y, int z) {
             AddTorch(value, x, y, z);
         }
 
-        public override void OnBlockRemoved(int value, int newValue, int x, int y, int z) {
+        public override void OnBlockRemoved(long value, long newValue, int x, int y, int z) {
             RemoveTorch(x, y, z);
         }
 
-        public override void OnBlockModified(int value, int oldValue, int x, int y, int z) {
+        public override void OnBlockModified(long value, long oldValue, int x, int y, int z) {
             RemoveTorch(x, y, z);
             AddTorch(value, x, y, z);
         }
 
-        public override void OnBlockGenerated(int value, int x, int y, int z, bool isLoaded) {
+        public override void OnBlockGenerated(long value, int x, int y, int z, bool isLoaded) {
             AddTorch(value, x, y, z);
         }
 
-        public override void OnChunkDiscarding(TerrainChunk chunk) {
+        public override void OnChunkDiscarding(TerrainColumn chunk) {
             List<Point3> list = new();
             foreach (Point3 key in m_particleSystemsByCell.Keys) {
                 if (key.X >= chunk.Origin.X
@@ -85,7 +85,7 @@ namespace Game {
             m_subsystemParticles = Project.FindSubsystem<SubsystemParticles>(true);
         }
 
-        public void AddTorch(int value, int x, int y, int z) {
+        public void AddTorch(long value, int x, int y, int z) {
             Vector3 v;
             float size;
             switch (Terrain.ExtractContents(value)) {

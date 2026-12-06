@@ -25,7 +25,7 @@ namespace Game {
             }
         }
 
-        public override void OnPoll(int value, int x, int y, int z, int pollPass) {
+        public override void OnPoll(long value, int x, int y, int z, int pollPass) {
             bool hydration = SoilBlock.GetHydration(Terrain.ExtractData(value));
             if (DetermineHydration(x, y, z, 3)) {
                 if (!hydration) {
@@ -38,9 +38,9 @@ namespace Game {
         }
 
         public override void OnNeighborBlockChanged(int x, int y, int z, int neighborX, int neighborY, int neighborZ) {
-            int cellValue = SubsystemTerrain.Terrain.GetCellValue(x, y + 1, z);
+            long cellValue = SubsystemTerrain.Terrain.GetCellValue(x, y + 1, z);
             if (DegradesSoilIfOnTopOfIt(cellValue)) {
-                int cellValue2 = SubsystemTerrain.Terrain.GetCellValue(x, y, z);
+                long cellValue2 = SubsystemTerrain.Terrain.GetCellValue(x, y, z);
                 SubsystemTerrain.ChangeCell(x, y, z, Terrain.ReplaceContents(cellValue2, Registry.BuiltIn.Dirt));
             }
         }
@@ -54,7 +54,7 @@ namespace Game {
             if (m_subsystemTime.PeriodicGameTimeEvent(2.5, 0.0)) {
                 foreach (Point3 key2 in m_toDegrade.Keys) {
                     if (SubsystemTerrain.Terrain.GetCellContents(key2.X, key2.Y, key2.Z) == Registry.BuiltIn.Soil) {
-                        int cellValue = SubsystemTerrain.Terrain.GetCellValue(key2.X, key2.Y, key2.Z);
+                        long cellValue = SubsystemTerrain.Terrain.GetCellValue(key2.X, key2.Y, key2.Z);
                         SubsystemTerrain.ChangeCell(key2.X, key2.Y, key2.Z, Terrain.ReplaceContents(cellValue, Registry.BuiltIn.Dirt));
                     }
                 }
@@ -64,10 +64,10 @@ namespace Game {
                 foreach (KeyValuePair<Point3, bool> item in m_toHydrate) {
                     Point3 key = item.Key;
                     bool value = item.Value;
-                    int cellValue2 = SubsystemTerrain.Terrain.GetCellValue(key.X, key.Y, key.Z);
+                    long cellValue2 = SubsystemTerrain.Terrain.GetCellValue(key.X, key.Y, key.Z);
                     if (Terrain.ExtractContents(cellValue2) == Registry.BuiltIn.Soil) {
                         int data = SoilBlock.SetHydration(Terrain.ExtractData(cellValue2), value);
-                        int value2 = Terrain.ReplaceData(cellValue2, data);
+                        long value2 = Terrain.ReplaceData(cellValue2, data);
                         SubsystemTerrain.ChangeCell(key.X, key.Y, key.Z, value2);
                     }
                 }
@@ -75,7 +75,7 @@ namespace Game {
             }
         }
 
-        public bool DegradesSoilIfOnTopOfIt(int value) {
+        public bool DegradesSoilIfOnTopOfIt(long value) {
             int num = Terrain.ExtractContents(value);
             Block block = Registry.Blocks[num];
             if (!block.IsFaceTransparent(SubsystemTerrain, 5, value)) {
@@ -113,7 +113,7 @@ namespace Game {
         }
 
         public bool DetermineHydrationHelper(int x, int y, int z, int steps) {
-            int cellValueFast = SubsystemTerrain.Terrain.GetCellValueFast(x, y, z);
+            long cellValueFast = SubsystemTerrain.Terrain.GetCellValueFast(x, y, z);
             int num = Terrain.ExtractContents(cellValueFast);
             int data = Terrain.ExtractData(cellValueFast);
             switch (num) {

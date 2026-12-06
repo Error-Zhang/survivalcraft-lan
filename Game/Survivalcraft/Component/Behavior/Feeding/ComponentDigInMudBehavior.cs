@@ -112,7 +112,7 @@ namespace Game {
                 },
                 delegate {
                     if (m_random.Float(0f, 1f) < 2f * m_subsystemTime.GameTimeDelta
-                        && m_componentCreature.ComponentBody.StandingOnValue == m_digInBlockIndex
+                        && IsStandingOnDigInBlock()
                         && m_componentCreature.ComponentBody.Velocity.LengthSquared() < 1f) {
                         m_stateMachine.TransitionTo("DigIn");
                     }
@@ -146,7 +146,7 @@ namespace Game {
                     }
                     if (!IsActive
                         || m_subsystemTime.GameTime >= m_digOutTime
-                        || m_componentCreature.ComponentBody.StandingOnValue != m_digInBlockIndex
+                        || !IsStandingOnDigInBlock()
                         || m_componentCreature.ComponentBody.Velocity.LengthSquared() > 1f) {
                         m_stateMachine.TransitionTo("Inactive");
                     }
@@ -155,6 +155,10 @@ namespace Game {
             );
             m_stateMachine.TransitionTo("Inactive");
         }
+
+        private bool IsStandingOnDigInBlock() =>
+            m_componentCreature.ComponentBody.StandingOnValue is long value
+            && Terrain.ExtractContents(value) == m_digInBlockIndex;
 
         public virtual Vector3? FindDestination() {
             for (int i = 0; i < 8; i++) {
@@ -167,7 +171,7 @@ namespace Game {
                     vector2,
                     false,
                     false,
-                    delegate (int value, float _) {
+                    delegate (long value, float _) {
                         int num = Terrain.ExtractContents(value);
                         return !(BlockRegistry.Current.Blocks[num] is WaterBlock);
                     }

@@ -42,8 +42,8 @@ public class BlockRulesTest {
         ApplyDefinition(cube, food);
         ApplyDefinition(pumpkin, food);
 
-        int young = Terrain.MakeBlockValue(1, 0, BasePumpkinBlock.SetSize(0, 3));
-        int ripe = Terrain.MakeBlockValue(1, 0, BasePumpkinBlock.SetIsDead(BasePumpkinBlock.SetSize(0, 7), true));
+        long young = Terrain.MakeBlockValue(1, 0, BasePumpkinBlock.SetSize(0, 3));
+        long ripe = Terrain.MakeBlockValue(1, 0, BasePumpkinBlock.SetIsDead(BasePumpkinBlock.SetSize(0, 7), true));
         Assert.Equal(new BlockFood(FoodType.Fruit, 0.25f, 0f, 12), BlockFood.Get(cube, young));
         Assert.Equal(new BlockFood(FoodType.Fruit, 0f, 0f, 0), BlockFood.Get(pumpkin, young));
         Assert.Equal(new BlockFood(FoodType.Fruit, 0.25f, 0f, 12), BlockFood.Get(pumpkin, ripe));
@@ -102,7 +102,7 @@ public class BlockRulesTest {
             """);
 
         List<BlockDropValue> drops = [];
-        int oldValue = Terrain.MakeBlockValue(blockIndex, 0, 9);
+        long oldValue = Terrain.MakeBlockValue(blockIndex, 0, 9);
         block.GetDropValues(terrain, oldValue, BuiltInBlocks.Air, 1, drops, out bool showDebris);
         Assert.Empty(drops);
         Assert.False(showDebris);
@@ -133,12 +133,12 @@ public class BlockRulesTest {
               - Items: []
             """);
 
-        int unpaintedValue = Terrain.MakeBlockValue(blockIndex);
-        int paintedValue = Terrain.MakeBlockValue(blockIndex, 0, PaintedCubeBlock.SetColor(0, 3));
+        long unpaintedValue = Terrain.MakeBlockValue(blockIndex);
+        long paintedValue = Terrain.MakeBlockValue(blockIndex, 0, PaintedCubeBlock.SetColor(0, 3));
         Assert.Equal(2d, GetExpectedExperience(block, unpaintedValue));
         Assert.Equal(0d, GetExpectedExperience(block, paintedValue));
 
-        static double GetExpectedExperience(Block block, int value) => (double)typeof(Block)
+        static double GetExpectedExperience(Block block, long value) => (double)typeof(Block)
             .GetMethod("GetExpectedDropExperience", BindingFlags.Instance | BindingFlags.NonPublic)!
             .Invoke(block, [value])!;
     }
@@ -153,13 +153,13 @@ public class BlockRulesTest {
     [InlineData(typeof(EggBlock), 16, 1)]
     public void DamageUsesTheDeclaredBitsAndPreservesOtherCellData(Type blockType, int shift, int mask) {
         Block block = (Block)Activator.CreateInstance(blockType)!;
-        const int contents = 42;
+        const int contents = 4042;
         const int light = 5;
         int damageMask = mask << shift;
-        int otherData = 0x1FFFF & ~damageMask;
-        int value = Terrain.MakeBlockValue(contents, light, otherData);
+        int otherData = 0x3FFFF & ~damageMask;
+        long value = Terrain.MakeBlockValue(contents, light, otherData);
 
-        int damaged = block.SetDamage(value, mask + 1);
+        long damaged = block.SetDamage(value, mask + 1);
         Assert.Equal(mask, block.GetDamage(damaged));
         Assert.Equal(otherData, Terrain.ExtractData(damaged) & ~damageMask);
         Assert.Equal(contents, Terrain.ExtractContents(damaged));
@@ -241,9 +241,9 @@ public class BlockRulesTest {
     static object CreateLoader(string name, params object[] args) => Activator.CreateInstance(s_game.GetType("Game." + name, throwOnError: true)!, args)!;
 
     sealed class InteractionOnlyBlock : CubeBlock {
-        public override BoundingBox[] GetCustomCollisionBoxes(SubsystemTerrain terrain, int value) => [];
+        public override BoundingBox[] GetCustomCollisionBoxes(SubsystemTerrain terrain, long value) => [];
 
-        public override BoundingBox[] GetCustomInteractionBoxes(SubsystemTerrain terrain, int value) =>
+        public override BoundingBox[] GetCustomInteractionBoxes(SubsystemTerrain terrain, long value) =>
             [new(Vector3.UnitX, new Vector3(2, 1, 1)), new(Vector3.Zero, Vector3.One)];
     }
 }

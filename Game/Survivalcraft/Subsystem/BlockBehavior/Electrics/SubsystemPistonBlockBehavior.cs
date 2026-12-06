@@ -60,7 +60,7 @@ namespace Game {
             if (componentPlayer.DragHostWidget.IsDragInProgress) {
                 return false;
             }
-            int value = inventory.GetSlotValue(slotIndex);
+            long value = inventory.GetSlotValue(slotIndex);
             int count = inventory.GetSlotCount(slotIndex);
             int data = Terrain.ExtractData(value);
             DialogsManager.ShowDialog(
@@ -68,7 +68,7 @@ namespace Game {
                 new EditPistonDialog(
                     data,
                     delegate (int newData) {
-                        int num = Terrain.ReplaceData(value, newData);
+                        long num = Terrain.ReplaceData(value, newData);
                         if (num != value) {
                             if (!NetworkManager.IsClientRunning) {
                                 inventory.RemoveSlotItems(slotIndex, count);
@@ -82,7 +82,7 @@ namespace Game {
             return true;
         }
 
-        public override bool OnEditBlock(int x, int y, int z, int value, ComponentPlayer componentPlayer) {
+        public override bool OnEditBlock(int x, int y, int z, long value, ComponentPlayer componentPlayer) {
             int contents = Terrain.ExtractContents(value);
             int data = Terrain.ExtractData(value);
             DialogsManager.ShowDialog(
@@ -94,7 +94,7 @@ namespace Game {
                             && SubsystemTerrain.Terrain.GetCellContents(x, y, z) == contents) {
                             var cell = new CellFace(x, y, z, 0);
                             if (!NetworkManager.IsClientRunning) {
-                                int newValue = Terrain.ReplaceData(value, newData);
+                                long newValue = Terrain.ReplaceData(value, newData);
                                 SubsystemTerrain.ChangeCell(x, y, z, newValue);
                             }
                             ModsManager.HookAction("OnNetworkPistonBlockEdited", loader => loader.OnNetworkPistonBlockEdited(this, cell, newData));
@@ -105,7 +105,7 @@ namespace Game {
             return true;
         }
 
-        public override void OnBlockRemoved(int value, int newValue, int x, int y, int z) {
+        public override void OnBlockRemoved(long value, long newValue, int x, int y, int z) {
             int num = Terrain.ExtractContents(value);
             int data = Terrain.ExtractData(value);
             switch (num) {
@@ -113,7 +113,7 @@ namespace Game {
                         StopPiston(new Point3(x, y, z));
                         int face2 = PistonBlock.GetFace(data);
                         Point3 point2 = CellFace.FaceToPoint3(face2);
-                        int cellValue3 = m_subsystemTerrain.Terrain.GetCellValue(x + point2.X, y + point2.Y, z + point2.Z);
+                        long cellValue3 = m_subsystemTerrain.Terrain.GetCellValue(x + point2.X, y + point2.Y, z + point2.Z);
                         int num4 = Terrain.ExtractContents(cellValue3);
                         int data4 = Terrain.ExtractData(cellValue3);
                         if (num4 == Registry.BuiltIn.PistonHead
@@ -134,8 +134,8 @@ namespace Game {
                     if (!m_allowPistonHeadRemove) {
                         int face = PistonHeadBlock.GetFace(data);
                         Point3 point = CellFace.FaceToPoint3(face);
-                        int cellValue = m_subsystemTerrain.Terrain.GetCellValue(x + point.X, y + point.Y, z + point.Z);
-                        int cellValue2 = m_subsystemTerrain.Terrain.GetCellValue(x - point.X, y - point.Y, z - point.Z);
+                        long cellValue = m_subsystemTerrain.Terrain.GetCellValue(x + point.X, y + point.Y, z + point.Z);
+                        long cellValue2 = m_subsystemTerrain.Terrain.GetCellValue(x - point.X, y - point.Y, z - point.Z);
                         int num2 = Terrain.ExtractContents(cellValue);
                         int num3 = Terrain.ExtractContents(cellValue2);
                         int data2 = Terrain.ExtractData(cellValue);
@@ -181,7 +181,7 @@ namespace Game {
             }
         }
 
-        public override void OnChunkDiscarding(TerrainChunk chunk) {
+        public override void OnChunkDiscarding(TerrainColumn chunk) {
             BoundingBox boundingBox = new(chunk.BoundingBox.Min - new Vector3(16f), chunk.BoundingBox.Max + new Vector3(16f));
             DynamicArray<IMovingBlockSet> dynamicArray = new();
             m_subsystemMovingBlocks.FindMovingBlocks(boundingBox, false, dynamicArray);
@@ -230,9 +230,9 @@ namespace Game {
                     bool flag = true;
                     for (int i = -1; i <= 1; i++) {
                         for (int j = -1; j <= 1; j++) {
-                            TerrainChunk chunkAtCell = m_subsystemTerrain.Terrain.GetChunkAtCell(key2.X + i * 16, key2.Z + j * 16);
+                            TerrainColumn chunkAtCell = m_subsystemTerrain.Terrain.GetColumnAtCell(key2.X + i * 16, key2.Z + j * 16);
                             if (chunkAtCell == null
-                                || chunkAtCell.State <= TerrainChunkState.InvalidContents4) {
+                                || chunkAtCell.State <= TerrainColumnState.InvalidContents4) {
                                 flag = false;
                             }
                         }
@@ -256,7 +256,7 @@ namespace Game {
             foreach (IMovingBlockSet movingBlockSet in m_subsystemMovingBlocks.MovingBlockSetEnumerable) {
                 if (movingBlockSet.Id == "Piston") {
                     Point3 point = (Point3)movingBlockSet.Tag;
-                    int cellValue = m_subsystemTerrain.Terrain.GetCellValue(point.X, point.Y, point.Z);
+                    long cellValue = m_subsystemTerrain.Terrain.GetCellValue(point.X, point.Y, point.Z);
                     if (Terrain.ExtractContents(cellValue) == Registry.BuiltIn.Piston) {
                         int data = Terrain.ExtractData(cellValue);
                         PistonMode mode = PistonBlock.GetMode(data);
@@ -325,7 +325,7 @@ namespace Game {
             Point3 offset = point;
             MovingBlock item;
             while (m_movingBlocks.Count < 8) {
-                int cellValue = terrain.GetCellValue(position.X + offset.X, position.Y + offset.Y, position.Z + offset.Z);
+                long cellValue = terrain.GetCellValue(position.X + offset.X, position.Y + offset.Y, position.Z + offset.Z);
                 int num2 = Terrain.ExtractContents(cellValue);
                 int face2 = PistonHeadBlock.GetFace(Terrain.ExtractData(cellValue));
                 if (num2 != Registry.BuiltIn.PistonHead
@@ -351,7 +351,7 @@ namespace Game {
                 movingBlocks2.Add(item);
                 int num3 = 0;
                 while (num3 < 8) {
-                    int cellValue2 = terrain.GetCellValue(position.X + offset.X, position.Y + offset.Y, position.Z + offset.Z);
+                    long cellValue2 = terrain.GetCellValue(position.X + offset.X, position.Y + offset.Y, position.Z + offset.Z);
                     if (!IsBlockMovable(cellValue2, face, position.Y + offset.Y, out bool isEnd)) {
                         break;
                     }
@@ -413,7 +413,7 @@ namespace Game {
                 if (mode != 0) {
                     int num4 = 0;
                     for (int i = 0; i < pullCount + 1; i++) {
-                        int cellValue3 = terrain.GetCellValue(position.X + offset.X, position.Y + offset.Y, position.Z + offset.Z);
+                        long cellValue3 = terrain.GetCellValue(position.X + offset.X, position.Y + offset.Y, position.Z + offset.Z);
                         if (!IsBlockMovable(cellValue3, face, position.Y + offset.Y, out bool isEnd2)) {
                             break;
                         }
@@ -473,7 +473,7 @@ namespace Game {
         public void StopPiston(Point3 position) {
             IMovingBlockSet movingBlockSet = m_subsystemMovingBlocks.FindMovingBlocks("Piston", position);
             if (movingBlockSet != null) {
-                int cellValue = m_subsystemTerrain.Terrain.GetCellValue(position.X, position.Y, position.Z);
+                long cellValue = m_subsystemTerrain.Terrain.GetCellValue(position.X, position.Y, position.Z);
                 int num = Terrain.ExtractContents(cellValue);
                 int data = Terrain.ExtractData(cellValue);
                 bool flag = num == Registry.BuiltIn.Piston;
@@ -509,7 +509,7 @@ namespace Game {
                 return;
             }
             Point3 point = (Point3)movingBlockSet.Tag;
-            int cellValue = m_subsystemTerrain.Terrain.GetCellValue(point.X, point.Y, point.Z);
+            long cellValue = m_subsystemTerrain.Terrain.GetCellValue(point.X, point.Y, point.Z);
             if (Terrain.ExtractContents(cellValue) != Registry.BuiltIn.Piston) {
                 return;
             }
@@ -517,7 +517,7 @@ namespace Game {
             int num = p.X * point2.X + p.Y * point2.Y + p.Z * point2.Z;
             int num2 = point.X * point2.X + point.Y * point2.Y + point.Z * point2.Z;
             if (num > num2) {
-                int collidedCellValue = SubsystemTerrain.Terrain.GetCellValue(p.X, p.Y, p.Z);
+                long collidedCellValue = SubsystemTerrain.Terrain.GetCellValue(p.X, p.Y, p.Z);
                 if (IsBlockBlocking(collidedCellValue)) {
                     movingBlockSet.Stop();
                 }
@@ -549,7 +549,7 @@ namespace Game {
             }
         }
 
-        public bool IsBlockMovable(int value, int pistonFace, int y, out bool isEnd) {
+        public bool IsBlockMovable(long value, int pistonFace, int y, out bool isEnd) {
             Block block = Registry.Blocks[Terrain.ExtractContents(value)];
             if (block is IPistonMovable movable) {
                 return movable.IsMovableByPiston(value, pistonFace, y, out isEnd);
@@ -558,9 +558,9 @@ namespace Game {
             return !block.IsNonDuplicable_(value) && block.IsCollidable_(value);
         }
 
-        public bool IsBlockBlocking(int value) => Registry.Blocks[Terrain.ExtractContents(value)].IsCollidable_(value);
+        public bool IsBlockBlocking(long value) => Registry.Blocks[Terrain.ExtractContents(value)].IsCollidable_(value);
 
-        public bool IsFluidBlock(int value) => Registry.FluidBlocks[Terrain.ExtractContents(value)] != null;
+        public bool IsFluidBlock(long value) => Registry.FluidBlocks[Terrain.ExtractContents(value)] != null;
     }
 }
 

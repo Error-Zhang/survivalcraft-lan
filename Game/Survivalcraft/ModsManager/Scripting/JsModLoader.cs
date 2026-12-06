@@ -23,7 +23,7 @@ namespace Game {
             int x,
             int y,
             int z,
-            int value,
+            long value,
             out bool Placed) {
             bool Placed1 = false;
             if (JsInterface.handlersDictionary.TryGetValue("OnMinerPlace", out List<Function> functions)) {

@@ -35,8 +35,8 @@ namespace Game {
         }
 
         public override void GetDropValues(SubsystemTerrain subsystemTerrain,
-            int oldValue,
-            int newValue,
+            long oldValue,
+            long newValue,
             int toolLevel,
             List<BlockDropValue> dropValues,
             out bool showDebris) {
@@ -47,9 +47,9 @@ namespace Game {
             }
         }
 
-        public override BoundingBox[] GetCustomCollisionBoxes(SubsystemTerrain terrain, int value) => m_collisionBoxes;
+        public override BoundingBox[] GetCustomCollisionBoxes(SubsystemTerrain terrain, long value) => m_collisionBoxes;
 
-        public override void GenerateTerrainVertices(BlockGeometryGenerator generator, TerrainGeometry geometry, int value, int x, int y, int z) {
+        public override void GenerateTerrainVertices(BlockGeometryGenerator generator, TerrainGeometry geometry, long value, int x, int y, int z) {
             Texture2D texture = GetDefaultTexture(value);
             TerrainGeometrySubset subsetOpaque = texture == null ? geometry.SubsetOpaque : geometry.GetGeometry(texture).SubsetOpaque;
             generator.GenerateMeshVertices(
@@ -74,11 +74,11 @@ namespace Game {
             );
         }
 
-        public override BlockDrawDemand GetDrawDemand(int value, SubsystemTerrain subsystemTerrain) =>
+        public override BlockDrawDemand GetDrawDemand(long value, SubsystemTerrain subsystemTerrain) =>
             BlockDrawDemand.FromBlockMesh(TexturedBatchKey.MeshAlphaTest, m_standaloneBlockMesh);
 
         public override void DrawBlock(PrimitivesRenderer3D primitivesRenderer,
-            int value,
+            long value,
             Color color,
             float size,
             ref Matrix matrix,
@@ -92,11 +92,11 @@ namespace Game {
             }
         }
 
-        public ElectricElement CreateElectricElement(SubsystemElectricity subsystemElectricity, int value, int x, int y, int z) =>
+        public ElectricElement CreateElectricElement(SubsystemElectricity subsystemElectricity, long value, int x, int y, int z) =>
             new BatteryElectricElement(subsystemElectricity, new CellFace(x, y, z, 4));
 
         public ElectricConnectorType? GetConnectorType(SubsystemTerrain terrain,
-            int value,
+            long value,
             int face,
             int connectorFace,
             int x,
@@ -109,7 +109,7 @@ namespace Game {
             return null;
         }
 
-        public int GetConnectionMask(int value) => int.MaxValue;
+        public int GetConnectionMask(long value) => int.MaxValue;
 
         public static int GetVoltageLevel(int data) => 15 - (data & 0xF);
 

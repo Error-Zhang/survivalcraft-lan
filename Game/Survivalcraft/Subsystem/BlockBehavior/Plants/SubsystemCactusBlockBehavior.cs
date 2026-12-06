@@ -30,11 +30,11 @@ namespace Game {
             }
         }
 
-        public override void OnPoll(int value, int x, int y, int z, int pollPass) {
+        public override void OnPoll(long value, int x, int y, int z, int pollPass) {
             if (m_subsystemGameInfo.WorldSettings.EnvironmentBehaviorMode != 0) {
                 return;
             }
-            int cellValue = SubsystemTerrain.Terrain.GetCellValue(x, y + 1, z);
+            long cellValue = SubsystemTerrain.Terrain.GetCellValue(x, y + 1, z);
             if (Terrain.ExtractContents(cellValue) == BuiltInBlocks.Air
                 && Terrain.ExtractLight(cellValue) >= 12) {
                 int cellContents = SubsystemTerrain.Terrain.GetCellContents(x, y - 1, z);

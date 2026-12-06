@@ -19,8 +19,10 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\Game\Survivalcraft.Windows\Survivalcraft.Windows.csproj" AdditionalProperties="PrepareProjectDebugMods=false" GlobalPropertiesToRemove="PackageInternalMods;GenerateModPackage;ModOutputPath" />
+    <ProjectReference Include="..\..\Platforms\Windows\Game\Survivalcraft.Windows.csproj" AdditionalProperties="PrepareProjectDebugMods=false" GlobalPropertiesToRemove="PackageInternalMods;GenerateModPackage;ModOutputPath" />
     <ProjectReference Include="..\..\Mods\Survivalcraft.Multiplayer\Survivalcraft.Multiplayer.csproj" />
+    <ProjectReference Include="..\..\Networking\LiteNetLib\Survivalcraft.Transport.LiteNetLib.csproj"
+                      GlobalPropertiesToRemove="TargetFramework;RuntimeIdentifier;SelfContained;WindowsRuntimeIdentifier;PublishTrimmed;RunAOTCompilation;IsAotCompatible" />
     <ProjectReference Include="..\..\Mods\Survivalcraft.CompatNet\Survivalcraft.CompatNet.csproj">
       <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
     </ProjectReference>
@@ -49,7 +51,10 @@
 
   <Target Name="CopyIntegrationServers" AfterTargets="Build">
     <ItemGroup>
-      <RelayServerOutput Include="..\..\Servers\Survivalcraft.RelayServer\bin\$(Configuration)\net10.0\Survivalcraft.RelayServer.*" />
+      <RelayServerOutput Include="..\..\Servers\Survivalcraft.RelayServer\bin\$(Configuration)\net10.0\Survivalcraft.RelayServer.*;
+                                  ..\..\Servers\Survivalcraft.RelayServer\bin\$(Configuration)\net10.0\LiteNetLib.dll;
+                                  ..\..\Servers\Survivalcraft.RelayServer\bin\$(Configuration)\net10.0\Survivalcraft.Transport.dll;
+                                  ..\..\Servers\Survivalcraft.RelayServer\bin\$(Configuration)\net10.0\Survivalcraft.Transport.LiteNetLib.dll" />
       <CenterServerOutput Include="..\..\Servers\Survivalcraft.CenterServer\bin\$(Configuration)\net10.0\Survivalcraft.CenterServer.*" />
     </ItemGroup>
     <Copy SourceFiles="@(RelayServerOutput)" DestinationFolder="$(OutputPath)" SkipUnchangedFiles="true" />

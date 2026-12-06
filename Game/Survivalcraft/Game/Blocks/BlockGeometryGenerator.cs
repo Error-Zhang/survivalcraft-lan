@@ -1,4 +1,5 @@
 using Engine;
+using Engine.Voxels;
 
 namespace Game {
     public class BlockGeometryGenerator {
@@ -164,7 +165,7 @@ namespace Game {
         }
 
         public virtual void GenerateCrossfaceVertices(Block block,
-            int value,
+            long value,
             int x,
             int y,
             int z,
@@ -172,7 +173,7 @@ namespace Game {
             int textureSlot,
             TerrainGeometrySubset subset) {
             DynamicArray<TerrainVertex> vertices = subset.Vertices;
-            TerrainGeometryDynamicArray<int> indices = subset.Indices;
+            PooledDynamicArray<int> indices = subset.Indices;
             int num = Terrain.ExtractLight(value);
             float num2 = LightingManager.LightIntensityByLightValueAndFace[num + 64];
             Color color2 = new((byte)(color.R * num2), (byte)(color.G * num2), (byte)(color.B * num2), color.A);
@@ -376,437 +377,90 @@ namespace Game {
         }
 
         public virtual void GenerateCubeVertices(Block block,
-            int value,
+            long value,
             int x,
             int y,
             int z,
             Color color,
             TerrainGeometrySubset[] subsetsByFace) {
-            int blockIndex = block.BlockIndex;
-            TerrainChunk chunkAtCell = Terrain.GetChunkAtCell(x, z);
-            TerrainChunk chunkAtCell2 = Terrain.GetChunkAtCell(x, z + 1);
-            TerrainChunk chunkAtCell3 = Terrain.GetChunkAtCell(x + 1, z);
-            TerrainChunk chunkAtCell4 = Terrain.GetChunkAtCell(x, z - 1);
-            TerrainChunk chunkAtCell5 = Terrain.GetChunkAtCell(x - 1, z);
-            int cellValueFast = chunkAtCell2.GetCellValueFast(x & 0xF, y, (z + 1) & 0xF);
+            Point3 cell = new(x, y, z);
+            TerrainColumn chunk = Terrain.GetColumnAtCell(x, z);
             int textureSlotCount = subsetsByFace[0].UsesBlockAtlas ? 0 : block.GetTextureSlotCount(value);
-            if ((block.Properties.Appearance.GenerateFacesForSameNeighbors || Terrain.ExtractContents(cellValueFast) != blockIndex)
-                && block.ShouldGenerateFace(
-                    SubsystemTerrain,
-                    0,
-                    value,
-                    cellValueFast,
-                    x,
-                    y,
-                    z
-                )) {
-                DynamicArray<TerrainVertex> vertices = subsetsByFace[0].Vertices;
-                TerrainGeometryDynamicArray<int> indices = subsetsByFace[0].Indices;
-                int faceTextureSlot = block.GetFaceTextureSlot(0, value);
-                int count = vertices.Count;
-                vertices.Count += 4;
-                SetupCubeVertexFace0(
-                    x,
-                    y,
-                    z + 1,
-                    1f,
-                    0,
-                    faceTextureSlot,
-                    textureSlotCount,
-                    color,
-                    ref vertices.Array[count]
-                ); //A
-                SetupCubeVertexFace0(
-                    x + 1,
-                    y,
-                    z + 1,
-                    1f,
-                    1,
-                    faceTextureSlot,
-                    textureSlotCount,
-                    color,
-                    ref vertices.Array[count + 1]
-                ); //B
-                SetupCubeVertexFace0(
-                    x + 1,
-                    y + 1,
-                    z + 1,
-                    1f,
-                    2,
-                    faceTextureSlot,
-                    textureSlotCount,
-                    color,
-                    ref vertices.Array[count + 2]
-                ); //C
-                SetupCubeVertexFace0(
-                    x,
-                    y + 1,
-                    z + 1,
-                    1f,
-                    3,
-                    faceTextureSlot,
-                    textureSlotCount,
-                    color,
-                    ref vertices.Array[count + 3]
-                ); //D
-                int count2 = indices.Count;
-                indices.Count += 6;
-                indices.Array[count2] = count; //A
-                indices.Array[count2 + 1] = count + 2; //C
-                indices.Array[count2 + 2] = count + 1; //B
-                indices.Array[count2 + 3] = count + 2; //C
-                indices.Array[count2 + 4] = count; //A
-                indices.Array[count2 + 5] = count + 3; //D
+            CubeMeshTarget target = new(this, chunk, block, value, cell, color, textureSlotCount, subsetsByFace);
+            VoxelCubeMesher.EmitVisibleFaces(cell, ref target);
+        }
+
+        private readonly struct CubeMeshTarget(
+            BlockGeometryGenerator generator,
+            TerrainColumn chunk,
+            Block block,
+            long value,
+            Point3 cell,
+            Color color,
+            int textureSlotCount,
+            TerrainGeometrySubset[] subsetsByFace
+        ) : IVoxelCubeMeshTarget {
+            public bool ShouldEmitFace(int face, Point3 neighbor) {
+                TerrainColumn neighborChunk = (neighbor.X >> VoxelChunk.SizeBits) == (cell.X >> VoxelChunk.SizeBits)
+                    && (neighbor.Z >> VoxelChunk.SizeBits) == (cell.Z >> VoxelChunk.SizeBits)
+                    ? chunk
+                    : generator.Terrain.GetColumnAtCell(neighbor.X, neighbor.Z);
+                long neighborValue = neighborChunk.GetCellValueFast(
+                    neighbor.X & TerrainColumn.SizeMinusOne,
+                    neighbor.Y,
+                    neighbor.Z & TerrainColumn.SizeMinusOne
+                );
+                return (block.Properties.Appearance.GenerateFacesForSameNeighbors || Terrain.ExtractContents(neighborValue) != block.BlockIndex)
+                    && block.ShouldGenerateFace(generator.SubsystemTerrain, face, value, neighborValue, cell.X, cell.Y, cell.Z);
             }
-            cellValueFast = chunkAtCell3.GetCellValueFast((x + 1) & 0xF, y, z & 0xF);
-            if ((block.Properties.Appearance.GenerateFacesForSameNeighbors || Terrain.ExtractContents(cellValueFast) != blockIndex)
-                && block.ShouldGenerateFace(
-                    SubsystemTerrain,
-                    1,
-                    value,
-                    cellValueFast,
-                    x,
-                    y,
-                    z
-                )) {
-                DynamicArray<TerrainVertex> vertices2 = subsetsByFace[1].Vertices;
-                TerrainGeometryDynamicArray<int> indices2 = subsetsByFace[1].Indices;
-                int faceTextureSlot2 = block.GetFaceTextureSlot(1, value);
-                int count3 = vertices2.Count;
-                vertices2.Count += 4;
-                SetupCubeVertexFace1(
-                    x + 1,
-                    y,
-                    z,
-                    1f,
-                    1,
-                    faceTextureSlot2,
-                    textureSlotCount,
-                    color,
-                    ref vertices2.Array[count3]
-                );
-                SetupCubeVertexFace1(
-                    x + 1,
-                    y + 1,
-                    z,
-                    1f,
-                    2,
-                    faceTextureSlot2,
-                    textureSlotCount,
-                    color,
-                    ref vertices2.Array[count3 + 1]
-                );
-                SetupCubeVertexFace1(
-                    x + 1,
-                    y + 1,
-                    z + 1,
-                    1f,
-                    3,
-                    faceTextureSlot2,
-                    textureSlotCount,
-                    color,
-                    ref vertices2.Array[count3 + 2]
-                );
-                SetupCubeVertexFace1(
-                    x + 1,
-                    y,
-                    z + 1,
-                    1f,
-                    0,
-                    faceTextureSlot2,
-                    textureSlotCount,
-                    color,
-                    ref vertices2.Array[count3 + 3]
-                );
-                int count4 = indices2.Count;
-                indices2.Count += 6;
-                indices2.Array[count4] = count3;
-                indices2.Array[count4 + 1] = count3 + 2;
-                indices2.Array[count4 + 2] = count3 + 1;
-                indices2.Array[count4 + 3] = count3 + 2;
-                indices2.Array[count4 + 4] = count3;
-                indices2.Array[count4 + 5] = count3 + 3;
+
+            public void EmitFace(int face) =>
+                generator.EmitUnitCubeFace(cell, face, color, block.GetFaceTextureSlot(face, value), textureSlotCount, subsetsByFace[face]);
+        }
+
+        static ReadOnlySpan<int> UnitCubeTextureCorners => [
+            0, 1, 2, 3,
+            1, 2, 3, 0,
+            1, 0, 3, 2,
+            0, 3, 2, 1,
+            3, 2, 1, 0,
+            0, 1, 2, 3
+        ];
+
+        void EmitUnitCubeFace(Point3 cell, int face, Color color, int textureSlot, int textureSlotCount, TerrainGeometrySubset subset) {
+            DynamicArray<TerrainVertex> vertices = subset.Vertices;
+            PooledDynamicArray<int> indices = subset.Indices;
+            int vertexStart = vertices.Count;
+            vertices.Count += VoxelCubeMesher.VerticesPerFace;
+
+            ReadOnlySpan<Point3> cornerOffsets = VoxelCubeMesher.GetCornerOffsets(face);
+            ReadOnlySpan<int> textureCorners = UnitCubeTextureCorners.Slice(face * VoxelCubeMesher.VerticesPerFace, VoxelCubeMesher.VerticesPerFace);
+            for (int vertex = 0; vertex < VoxelCubeMesher.VerticesPerFace; vertex++) {
+                Point3 corner = cell + cornerOffsets[vertex];
+                int textureCorner = textureCorners[vertex];
+                ref TerrainVertex output = ref vertices.Array[vertexStart + vertex];
+                switch (face) {
+                    case 0: SetupCubeVertexFace0(corner.X, corner.Y, corner.Z, 1f, textureCorner, textureSlot, textureSlotCount, color, ref output); break;
+                    case 1: SetupCubeVertexFace1(corner.X, corner.Y, corner.Z, 1f, textureCorner, textureSlot, textureSlotCount, color, ref output); break;
+                    case 2: SetupCubeVertexFace2(corner.X, corner.Y, corner.Z, 1f, textureCorner, textureSlot, textureSlotCount, color, ref output); break;
+                    case 3: SetupCubeVertexFace3(corner.X, corner.Y, corner.Z, 1f, textureCorner, textureSlot, textureSlotCount, color, ref output); break;
+                    case 4: SetupCubeVertexFace4(corner.X, corner.Y, corner.Z, 1f, textureCorner, textureSlot, textureSlotCount, color, ref output); break;
+                    case 5: SetupCubeVertexFace5(corner.X, corner.Y, corner.Z, 1f, textureCorner, textureSlot, textureSlotCount, color, ref output); break;
+                }
             }
-            cellValueFast = chunkAtCell4.GetCellValueFast(x & 0xF, y, (z - 1) & 0xF);
-            if ((block.Properties.Appearance.GenerateFacesForSameNeighbors || Terrain.ExtractContents(cellValueFast) != blockIndex)
-                && block.ShouldGenerateFace(
-                    SubsystemTerrain,
-                    2,
-                    value,
-                    cellValueFast,
-                    x,
-                    y,
-                    z
-                )) {
-                DynamicArray<TerrainVertex> vertices3 = subsetsByFace[2].Vertices;
-                TerrainGeometryDynamicArray<int> indices3 = subsetsByFace[2].Indices;
-                int faceTextureSlot3 = block.GetFaceTextureSlot(2, value);
-                int count5 = vertices3.Count;
-                vertices3.Count += 4;
-                SetupCubeVertexFace2(
-                    x,
-                    y,
-                    z,
-                    1f,
-                    1,
-                    faceTextureSlot3,
-                    textureSlotCount,
-                    color,
-                    ref vertices3.Array[count5]
-                );
-                SetupCubeVertexFace2(
-                    x + 1,
-                    y,
-                    z,
-                    1f,
-                    0,
-                    faceTextureSlot3,
-                    textureSlotCount,
-                    color,
-                    ref vertices3.Array[count5 + 1]
-                );
-                SetupCubeVertexFace2(
-                    x + 1,
-                    y + 1,
-                    z,
-                    1f,
-                    3,
-                    faceTextureSlot3,
-                    textureSlotCount,
-                    color,
-                    ref vertices3.Array[count5 + 2]
-                );
-                SetupCubeVertexFace2(
-                    x,
-                    y + 1,
-                    z,
-                    1f,
-                    2,
-                    faceTextureSlot3,
-                    textureSlotCount,
-                    color,
-                    ref vertices3.Array[count5 + 3]
-                );
-                int count6 = indices3.Count;
-                indices3.Count += 6;
-                indices3.Array[count6] = count5;
-                indices3.Array[count6 + 1] = count5 + 1;
-                indices3.Array[count6 + 2] = count5 + 2;
-                indices3.Array[count6 + 3] = count5 + 2;
-                indices3.Array[count6 + 4] = count5 + 3;
-                indices3.Array[count6 + 5] = count5;
-            }
-            cellValueFast = chunkAtCell5.GetCellValueFast((x - 1) & 0xF, y, z & 0xF);
-            if ((block.Properties.Appearance.GenerateFacesForSameNeighbors || Terrain.ExtractContents(cellValueFast) != blockIndex)
-                && block.ShouldGenerateFace(
-                    SubsystemTerrain,
-                    3,
-                    value,
-                    cellValueFast,
-                    x,
-                    y,
-                    z
-                )) {
-                DynamicArray<TerrainVertex> vertices4 = subsetsByFace[3].Vertices;
-                TerrainGeometryDynamicArray<int> indices4 = subsetsByFace[3].Indices;
-                int faceTextureSlot4 = block.GetFaceTextureSlot(3, value);
-                int count7 = vertices4.Count;
-                vertices4.Count += 4;
-                SetupCubeVertexFace3(
-                    x,
-                    y,
-                    z,
-                    1f,
-                    0,
-                    faceTextureSlot4,
-                    textureSlotCount,
-                    color,
-                    ref vertices4.Array[count7]
-                );
-                SetupCubeVertexFace3(
-                    x,
-                    y + 1,
-                    z,
-                    1f,
-                    3,
-                    faceTextureSlot4,
-                    textureSlotCount,
-                    color,
-                    ref vertices4.Array[count7 + 1]
-                );
-                SetupCubeVertexFace3(
-                    x,
-                    y + 1,
-                    z + 1,
-                    1f,
-                    2,
-                    faceTextureSlot4,
-                    textureSlotCount,
-                    color,
-                    ref vertices4.Array[count7 + 2]
-                );
-                SetupCubeVertexFace3(
-                    x,
-                    y,
-                    z + 1,
-                    1f,
-                    1,
-                    faceTextureSlot4,
-                    textureSlotCount,
-                    color,
-                    ref vertices4.Array[count7 + 3]
-                );
-                int count8 = indices4.Count;
-                indices4.Count += 6;
-                indices4.Array[count8] = count7;
-                indices4.Array[count8 + 1] = count7 + 1;
-                indices4.Array[count8 + 2] = count7 + 2;
-                indices4.Array[count8 + 3] = count7 + 2;
-                indices4.Array[count8 + 4] = count7 + 3;
-                indices4.Array[count8 + 5] = count7;
-            }
-            cellValueFast = chunkAtCell.GetCellValueFast(x & 0xF, y + 1, z & 0xF);
-            if ((block.Properties.Appearance.GenerateFacesForSameNeighbors || Terrain.ExtractContents(cellValueFast) != blockIndex)
-                && block.ShouldGenerateFace(
-                    SubsystemTerrain,
-                    4,
-                    value,
-                    cellValueFast,
-                    x,
-                    y,
-                    z
-                )) {
-                DynamicArray<TerrainVertex> vertices5 = subsetsByFace[4].Vertices;
-                TerrainGeometryDynamicArray<int> indices5 = subsetsByFace[4].Indices;
-                int faceTextureSlot5 = block.GetFaceTextureSlot(4, value);
-                int count9 = vertices5.Count;
-                vertices5.Count += 4;
-                SetupCubeVertexFace4(
-                    x,
-                    y + 1,
-                    z,
-                    1f,
-                    3,
-                    faceTextureSlot5,
-                    textureSlotCount,
-                    color,
-                    ref vertices5.Array[count9]
-                );
-                SetupCubeVertexFace4(
-                    x + 1,
-                    y + 1,
-                    z,
-                    1f,
-                    2,
-                    faceTextureSlot5,
-                    textureSlotCount,
-                    color,
-                    ref vertices5.Array[count9 + 1]
-                );
-                SetupCubeVertexFace4(
-                    x + 1,
-                    y + 1,
-                    z + 1,
-                    1f,
-                    1,
-                    faceTextureSlot5,
-                    textureSlotCount,
-                    color,
-                    ref vertices5.Array[count9 + 2]
-                );
-                SetupCubeVertexFace4(
-                    x,
-                    y + 1,
-                    z + 1,
-                    1f,
-                    0,
-                    faceTextureSlot5,
-                    textureSlotCount,
-                    color,
-                    ref vertices5.Array[count9 + 3]
-                );
-                int count10 = indices5.Count;
-                indices5.Count += 6;
-                indices5.Array[count10] = count9;
-                indices5.Array[count10 + 1] = count9 + 1;
-                indices5.Array[count10 + 2] = count9 + 2;
-                indices5.Array[count10 + 3] = count9 + 2;
-                indices5.Array[count10 + 4] = count9 + 3;
-                indices5.Array[count10 + 5] = count9;
-            }
-            cellValueFast = chunkAtCell.GetCellValueFast(x & 0xF, y - 1, z & 0xF);
-            if ((block.Properties.Appearance.GenerateFacesForSameNeighbors || Terrain.ExtractContents(cellValueFast) != blockIndex)
-                && block.ShouldGenerateFace(
-                    SubsystemTerrain,
-                    5,
-                    value,
-                    cellValueFast,
-                    x,
-                    y,
-                    z
-                )) {
-                DynamicArray<TerrainVertex> vertices6 = subsetsByFace[5].Vertices;
-                TerrainGeometryDynamicArray<int> indices6 = subsetsByFace[5].Indices;
-                int faceTextureSlot6 = block.GetFaceTextureSlot(5, value);
-                int count11 = vertices6.Count;
-                vertices6.Count += 4;
-                SetupCubeVertexFace5(
-                    x,
-                    y,
-                    z,
-                    1f,
-                    0,
-                    faceTextureSlot6,
-                    textureSlotCount,
-                    color,
-                    ref vertices6.Array[count11]
-                );
-                SetupCubeVertexFace5(
-                    x + 1,
-                    y,
-                    z,
-                    1f,
-                    1,
-                    faceTextureSlot6,
-                    textureSlotCount,
-                    color,
-                    ref vertices6.Array[count11 + 1]
-                );
-                SetupCubeVertexFace5(
-                    x + 1,
-                    y,
-                    z + 1,
-                    1f,
-                    2,
-                    faceTextureSlot6,
-                    textureSlotCount,
-                    color,
-                    ref vertices6.Array[count11 + 2]
-                );
-                SetupCubeVertexFace5(
-                    x,
-                    y,
-                    z + 1,
-                    1f,
-                    3,
-                    faceTextureSlot6,
-                    textureSlotCount,
-                    color,
-                    ref vertices6.Array[count11 + 3]
-                );
-                int count12 = indices6.Count;
-                indices6.Count += 6;
-                indices6.Array[count12] = count11;
-                indices6.Array[count12 + 1] = count11 + 2;
-                indices6.Array[count12 + 2] = count11 + 1;
-                indices6.Array[count12 + 3] = count11 + 2;
-                indices6.Array[count12 + 4] = count11;
-                indices6.Array[count12 + 5] = count11 + 3;
-            }
+
+            int indexStart = indices.Count;
+            indices.Count += VoxelCubeMesher.IndicesPerFace;
+            VoxelCubeMesher.WriteIndices(
+                face,
+                vertexStart,
+                indices.Array.AsSpan(indexStart, VoxelCubeMesher.IndicesPerFace),
+                clockwise: true
+            );
         }
 
         public virtual void GenerateCubeVertices(Block block,
-            int value,
+            long value,
             int x,
             int y,
             int z,
@@ -822,12 +476,12 @@ namespace Game {
             int overrideTopTextureSlot,
             TerrainGeometrySubset[] subsetsByFace) {
             int blockIndex = block.BlockIndex;
-            TerrainChunk chunkAtCell = Terrain.GetChunkAtCell(x, z);
-            TerrainChunk chunkAtCell2 = Terrain.GetChunkAtCell(x, z + 1);
-            TerrainChunk chunkAtCell3 = Terrain.GetChunkAtCell(x + 1, z);
-            TerrainChunk chunkAtCell4 = Terrain.GetChunkAtCell(x, z - 1);
-            TerrainChunk chunkAtCell5 = Terrain.GetChunkAtCell(x - 1, z);
-            int cellValueFast = chunkAtCell2.GetCellValueFast(x & 0xF, y, (z + 1) & 0xF);
+            TerrainColumn chunkAtCell = Terrain.GetColumnAtCell(x, z);
+            TerrainColumn chunkAtCell2 = Terrain.GetColumnAtCell(x, z + 1);
+            TerrainColumn chunkAtCell3 = Terrain.GetColumnAtCell(x + 1, z);
+            TerrainColumn chunkAtCell4 = Terrain.GetColumnAtCell(x, z - 1);
+            TerrainColumn chunkAtCell5 = Terrain.GetColumnAtCell(x - 1, z);
+            long cellValueFast = chunkAtCell2.GetCellValueFast(x & 0xF, y, (z + 1) & 0xF);
             int textureSlotCount = subsetsByFace[0].UsesBlockAtlas ? 0 : block.GetTextureSlotCount(value);
             if ((block.Properties.Appearance.GenerateFacesForSameNeighbors || Terrain.ExtractContents(cellValueFast) != blockIndex)
                 && block.ShouldGenerateFace(
@@ -840,7 +494,7 @@ namespace Game {
                     z
                 )) {
                 DynamicArray<TerrainVertex> vertices = subsetsByFace[0].Vertices;
-                TerrainGeometryDynamicArray<int> indices = subsetsByFace[0].Indices;
+                PooledDynamicArray<int> indices = subsetsByFace[0].Indices;
                 int faceTextureSlot = block.GetFaceTextureSlot(0, value);
                 int count = vertices.Count;
                 vertices.Count += 4;
@@ -909,7 +563,7 @@ namespace Game {
                     z
                 )) {
                 DynamicArray<TerrainVertex> vertices2 = subsetsByFace[1].Vertices;
-                TerrainGeometryDynamicArray<int> indices2 = subsetsByFace[1].Indices;
+                PooledDynamicArray<int> indices2 = subsetsByFace[1].Indices;
                 int faceTextureSlot2 = block.GetFaceTextureSlot(1, value);
                 int count3 = vertices2.Count;
                 vertices2.Count += 4;
@@ -978,7 +632,7 @@ namespace Game {
                     z
                 )) {
                 DynamicArray<TerrainVertex> vertices3 = subsetsByFace[2].Vertices;
-                TerrainGeometryDynamicArray<int> indices3 = subsetsByFace[2].Indices;
+                PooledDynamicArray<int> indices3 = subsetsByFace[2].Indices;
                 int faceTextureSlot3 = block.GetFaceTextureSlot(2, value);
                 int count5 = vertices3.Count;
                 vertices3.Count += 4;
@@ -1047,7 +701,7 @@ namespace Game {
                     z
                 )) {
                 DynamicArray<TerrainVertex> vertices4 = subsetsByFace[3].Vertices;
-                TerrainGeometryDynamicArray<int> indices4 = subsetsByFace[3].Indices;
+                PooledDynamicArray<int> indices4 = subsetsByFace[3].Indices;
                 int faceTextureSlot4 = block.GetFaceTextureSlot(3, value);
                 int count7 = vertices4.Count;
                 vertices4.Count += 4;
@@ -1120,7 +774,7 @@ namespace Game {
                 || height21 < 1f
                 || height22 < 1f) {
                 DynamicArray<TerrainVertex> vertices5 = subsetsByFace[4].Vertices;
-                TerrainGeometryDynamicArray<int> indices5 = subsetsByFace[4].Indices;
+                PooledDynamicArray<int> indices5 = subsetsByFace[4].Indices;
                 int textureSlot = overrideTopTextureSlot >= 0 ? overrideTopTextureSlot : block.GetFaceTextureSlot(4, value);
                 int count9 = vertices5.Count;
                 vertices5.Count += 4;
@@ -1189,7 +843,7 @@ namespace Game {
                     z
                 )) {
                 DynamicArray<TerrainVertex> vertices6 = subsetsByFace[5].Vertices;
-                TerrainGeometryDynamicArray<int> indices6 = subsetsByFace[5].Indices;
+                PooledDynamicArray<int> indices6 = subsetsByFace[5].Indices;
                 int faceTextureSlot5 = block.GetFaceTextureSlot(5, value);
                 int count11 = vertices6.Count;
                 vertices6.Count += 4;
@@ -1249,7 +903,7 @@ namespace Game {
         }
 
         public virtual void GenerateCubeVertices(Block block,
-            int value,
+            long value,
             int x,
             int y,
             int z,
@@ -1259,12 +913,12 @@ namespace Game {
             Color color,
             TerrainGeometrySubset[] subsetsByFace) {
             int blockIndex = block.BlockIndex;
-            TerrainChunk chunkAtCell = Terrain.GetChunkAtCell(x, z);
-            TerrainChunk chunkAtCell2 = Terrain.GetChunkAtCell(x, z + 1);
-            TerrainChunk chunkAtCell3 = Terrain.GetChunkAtCell(x + 1, z);
-            TerrainChunk chunkAtCell4 = Terrain.GetChunkAtCell(x, z - 1);
-            TerrainChunk chunkAtCell5 = Terrain.GetChunkAtCell(x - 1, z);
-            int cellValueFast = chunkAtCell2.GetCellValueFast(x & 0xF, y, (z + 1) & 0xF);
+            TerrainColumn chunkAtCell = Terrain.GetColumnAtCell(x, z);
+            TerrainColumn chunkAtCell2 = Terrain.GetColumnAtCell(x, z + 1);
+            TerrainColumn chunkAtCell3 = Terrain.GetColumnAtCell(x + 1, z);
+            TerrainColumn chunkAtCell4 = Terrain.GetColumnAtCell(x, z - 1);
+            TerrainColumn chunkAtCell5 = Terrain.GetColumnAtCell(x - 1, z);
+            long cellValueFast = chunkAtCell2.GetCellValueFast(x & 0xF, y, (z + 1) & 0xF);
             int textureSlotCount = subsetsByFace[0].UsesBlockAtlas ? 0 : block.GetTextureSlotCount(value);
             if ((block.Properties.Appearance.GenerateFacesForSameNeighbors || Terrain.ExtractContents(cellValueFast) != blockIndex)
                 && block.ShouldGenerateFace(
@@ -1277,7 +931,7 @@ namespace Game {
                     z
                 )) {
                 DynamicArray<TerrainVertex> vertices = subsetsByFace[0].Vertices;
-                TerrainGeometryDynamicArray<int> indices = subsetsByFace[0].Indices;
+                PooledDynamicArray<int> indices = subsetsByFace[0].Indices;
                 int faceTextureSlot = block.GetFaceTextureSlot(0, value);
                 int count = vertices.Count;
                 vertices.Count += 4;
@@ -1346,7 +1000,7 @@ namespace Game {
                     z
                 )) {
                 DynamicArray<TerrainVertex> vertices2 = subsetsByFace[1].Vertices;
-                TerrainGeometryDynamicArray<int> indices2 = subsetsByFace[1].Indices;
+                PooledDynamicArray<int> indices2 = subsetsByFace[1].Indices;
                 int faceTextureSlot2 = block.GetFaceTextureSlot(1, value);
                 int count3 = vertices2.Count;
                 vertices2.Count += 4;
@@ -1415,7 +1069,7 @@ namespace Game {
                     z
                 )) {
                 DynamicArray<TerrainVertex> vertices3 = subsetsByFace[2].Vertices;
-                TerrainGeometryDynamicArray<int> indices3 = subsetsByFace[2].Indices;
+                PooledDynamicArray<int> indices3 = subsetsByFace[2].Indices;
                 int faceTextureSlot3 = block.GetFaceTextureSlot(2, value);
                 int count5 = vertices3.Count;
                 vertices3.Count += 4;
@@ -1484,7 +1138,7 @@ namespace Game {
                     z
                 )) {
                 DynamicArray<TerrainVertex> vertices4 = subsetsByFace[3].Vertices;
-                TerrainGeometryDynamicArray<int> indices4 = subsetsByFace[3].Indices;
+                PooledDynamicArray<int> indices4 = subsetsByFace[3].Indices;
                 int faceTextureSlot4 = block.GetFaceTextureSlot(3, value);
                 int count7 = vertices4.Count;
                 vertices4.Count += 4;
@@ -1553,7 +1207,7 @@ namespace Game {
                     z
                 )) {
                 DynamicArray<TerrainVertex> vertices5 = subsetsByFace[4].Vertices;
-                TerrainGeometryDynamicArray<int> indices5 = subsetsByFace[4].Indices;
+                PooledDynamicArray<int> indices5 = subsetsByFace[4].Indices;
                 int faceTextureSlot5 = block.GetFaceTextureSlot(4, value);
                 int count9 = vertices5.Count;
                 vertices5.Count += 4;
@@ -1622,7 +1276,7 @@ namespace Game {
                     z
                 )) {
                 DynamicArray<TerrainVertex> vertices6 = subsetsByFace[5].Vertices;
-                TerrainGeometryDynamicArray<int> indices6 = subsetsByFace[5].Indices;
+                PooledDynamicArray<int> indices6 = subsetsByFace[5].Indices;
                 int faceTextureSlot6 = block.GetFaceTextureSlot(5, value);
                 int count11 = vertices6.Count;
                 vertices6.Count += 4;
@@ -1682,7 +1336,7 @@ namespace Game {
         }
 
         public virtual void GenerateFlatVertices(Block block,
-            int value,
+            long value,
             int x,
             int y,
             int z,
@@ -1690,7 +1344,7 @@ namespace Game {
             Color color,
             TerrainGeometrySubset[] subsetsByFace) {
             DynamicArray<TerrainVertex> vertices = subsetsByFace[4].Vertices;
-            TerrainGeometryDynamicArray<int> indices = subsetsByFace[4].Indices;
+            PooledDynamicArray<int> indices = subsetsByFace[4].Indices;
             int faceTextureSlot = block.GetFaceTextureSlot(4, value);
             int textureSlotCount = subsetsByFace[0].UsesBlockAtlas ? 0 : block.GetTextureSlotCount(value);
             int count = vertices.Count;
@@ -1761,7 +1415,7 @@ namespace Game {
                 blockMesh = BlockTextureAtlas.GetPackedMesh(blockMesh);
             }
             DynamicArray<TerrainVertex> vertices = subset.Vertices;
-            TerrainGeometryDynamicArray<int> indices = subset.Indices;
+            PooledDynamicArray<int> indices = subset.Indices;
             int count = vertices.Count;
             int cellLightFast = Terrain.GetCellLightFast(x, y, z);
             float num = LightingManager.LightIntensityByLightValue[cellLightFast];
@@ -1801,7 +1455,7 @@ namespace Game {
             if (blockMesh.Sides != null) {
                 for (int j = 0; j < 6; j++) {
                     Point3 point = CellFace.FaceToPoint3(j);
-                    int cellValueFastChunkExists = Terrain.GetCellValueFastChunkExists(x + point.X, y + point.Y, z + point.Z);
+                    long cellValueFastChunkExists = Terrain.GetCellValueFastChunkExists(x + point.X, y + point.Y, z + point.Z);
                     m_visibleSides[j] = SubsystemTerrain.RuntimeServices.BlockRegistry.Blocks[Terrain.ExtractContents(cellValueFastChunkExists)]
                         .IsFaceTransparent(SubsystemTerrain, CellFace.OppositeFace(j), cellValueFastChunkExists);
                 }
@@ -1836,7 +1490,7 @@ namespace Game {
                 blockMesh = BlockTextureAtlas.GetPackedMesh(blockMesh);
             }
             DynamicArray<TerrainVertex> vertices = subset.Vertices;
-            TerrainGeometryDynamicArray<int> indices = subset.Indices;
+            PooledDynamicArray<int> indices = subset.Indices;
             int count = vertices.Count;
             vertices.Count += blockMesh.Vertices.Count;
             for (int i = 0; i < blockMesh.Vertices.Count; i++) {
@@ -1875,7 +1529,7 @@ namespace Game {
             if (blockMesh.Sides != null) {
                 for (int j = 0; j < 6; j++) {
                     Point3 point = CellFace.FaceToPoint3(j);
-                    int cellValueFastChunkExists = Terrain.GetCellValueFastChunkExists(x + point.X, y + point.Y, z + point.Z);
+                    long cellValueFastChunkExists = Terrain.GetCellValueFastChunkExists(x + point.X, y + point.Y, z + point.Z);
                     m_visibleSides[j] = SubsystemTerrain.RuntimeServices.BlockRegistry.Blocks[Terrain.ExtractContents(cellValueFastChunkExists)]
                         .IsFaceTransparent(SubsystemTerrain, CellFace.OppositeFace(j), cellValueFastChunkExists);
                 }
@@ -1896,7 +1550,7 @@ namespace Game {
             }
         }
 
-        public virtual void GenerateWireVertices(int value,
+        public virtual void GenerateWireVertices(long value,
             int x,
             int y,
             int z,
@@ -1947,7 +1601,7 @@ namespace Game {
                         num4 |= 1 << tmpConnectionPath.ConnectorFace;
                         Color color3 = color;
                         if (num != SubsystemTerrain.RuntimeServices.BlockRegistry.BuiltIn.Wire) {
-                            int cellValue = Terrain.GetCellValue(
+                            long cellValue = Terrain.GetCellValue(
                                 x + tmpConnectionPath.NeighborOffsetX,
                                 y + tmpConnectionPath.NeighborOffsetY,
                                 z + tmpConnectionPath.NeighborOffsetZ
@@ -2156,7 +1810,7 @@ namespace Game {
             }
         }
 
-        public virtual void CalculateCubeVertexLight(int value, ref int light, ref int shadow) {
+        public virtual void CalculateCubeVertexLight(long value, ref int light, ref int shadow) {
             int num = Terrain.ExtractContents(value);
             if (num == 0) {
                 light = Math.Max(light, Terrain.ExtractLight(value));
@@ -2171,16 +1825,16 @@ namespace Game {
         public virtual int CalculateVertexLightFace0(int x, int y, int z) {
             int light = 0;
             int shadow = 0;
-            TerrainChunk chunkAtCell = Terrain.GetChunkAtCell(x - 1, z);
-            int num = TerrainChunk.CalculateCellIndex((x - 1) & 0xF, y, z & 0xF);
-            int cellValueFast = chunkAtCell.GetCellValueFast(num - 1);
-            int cellValueFast2 = chunkAtCell.GetCellValueFast(num);
+            TerrainColumn chunkAtCell = Terrain.GetColumnAtCell(x - 1, z);
+            int num = TerrainColumn.CalculateCellIndex((x - 1) & 0xF, y, z & 0xF);
+            long cellValueFast = chunkAtCell.GetCellValueFast(num - 1);
+            long cellValueFast2 = chunkAtCell.GetCellValueFast(num);
             CalculateCubeVertexLight(cellValueFast, ref light, ref shadow);
             CalculateCubeVertexLight(cellValueFast2, ref light, ref shadow);
-            TerrainChunk chunkAtCell2 = Terrain.GetChunkAtCell(x, z);
-            int num2 = TerrainChunk.CalculateCellIndex(x & 0xF, y, z & 0xF);
-            int cellValueFast3 = chunkAtCell2.GetCellValueFast(num2 - 1);
-            int cellValueFast4 = chunkAtCell2.GetCellValueFast(num2);
+            TerrainColumn chunkAtCell2 = Terrain.GetColumnAtCell(x, z);
+            int num2 = TerrainColumn.CalculateCellIndex(x & 0xF, y, z & 0xF);
+            long cellValueFast3 = chunkAtCell2.GetCellValueFast(num2 - 1);
+            long cellValueFast4 = chunkAtCell2.GetCellValueFast(num2);
             CalculateCubeVertexLight(cellValueFast3, ref light, ref shadow);
             CalculateCubeVertexLight(cellValueFast4, ref light, ref shadow);
             return CombineLightAndShadow(light, shadow);
@@ -2189,16 +1843,16 @@ namespace Game {
         public virtual int CalculateVertexLightFace1(int x, int y, int z) {
             int light = 0;
             int shadow = 0;
-            TerrainChunk chunkAtCell = Terrain.GetChunkAtCell(x, z - 1);
-            int num = TerrainChunk.CalculateCellIndex(x & 0xF, y, (z - 1) & 0xF);
-            int cellValueFast = chunkAtCell.GetCellValueFast(num - 1);
-            int cellValueFast2 = chunkAtCell.GetCellValueFast(num);
+            TerrainColumn chunkAtCell = Terrain.GetColumnAtCell(x, z - 1);
+            int num = TerrainColumn.CalculateCellIndex(x & 0xF, y, (z - 1) & 0xF);
+            long cellValueFast = chunkAtCell.GetCellValueFast(num - 1);
+            long cellValueFast2 = chunkAtCell.GetCellValueFast(num);
             CalculateCubeVertexLight(cellValueFast, ref light, ref shadow);
             CalculateCubeVertexLight(cellValueFast2, ref light, ref shadow);
-            TerrainChunk chunkAtCell2 = Terrain.GetChunkAtCell(x, z);
-            int num2 = TerrainChunk.CalculateCellIndex(x & 0xF, y, z & 0xF);
-            int cellValueFast3 = chunkAtCell2.GetCellValueFast(num2 - 1);
-            int cellValueFast4 = chunkAtCell2.GetCellValueFast(num2);
+            TerrainColumn chunkAtCell2 = Terrain.GetColumnAtCell(x, z);
+            int num2 = TerrainColumn.CalculateCellIndex(x & 0xF, y, z & 0xF);
+            long cellValueFast3 = chunkAtCell2.GetCellValueFast(num2 - 1);
+            long cellValueFast4 = chunkAtCell2.GetCellValueFast(num2);
             CalculateCubeVertexLight(cellValueFast3, ref light, ref shadow);
             CalculateCubeVertexLight(cellValueFast4, ref light, ref shadow);
             return CombineLightAndShadow(light, shadow);
@@ -2207,16 +1861,16 @@ namespace Game {
         public virtual int CalculateVertexLightFace2(int x, int y, int z) {
             int light = 0;
             int shadow = 0;
-            TerrainChunk chunkAtCell = Terrain.GetChunkAtCell(x - 1, z - 1);
-            int num = TerrainChunk.CalculateCellIndex((x - 1) & 0xF, y, (z - 1) & 0xF);
-            int cellValueFast = chunkAtCell.GetCellValueFast(num - 1);
-            int cellValueFast2 = chunkAtCell.GetCellValueFast(num);
+            TerrainColumn chunkAtCell = Terrain.GetColumnAtCell(x - 1, z - 1);
+            int num = TerrainColumn.CalculateCellIndex((x - 1) & 0xF, y, (z - 1) & 0xF);
+            long cellValueFast = chunkAtCell.GetCellValueFast(num - 1);
+            long cellValueFast2 = chunkAtCell.GetCellValueFast(num);
             CalculateCubeVertexLight(cellValueFast, ref light, ref shadow);
             CalculateCubeVertexLight(cellValueFast2, ref light, ref shadow);
-            TerrainChunk chunkAtCell2 = Terrain.GetChunkAtCell(x, z - 1);
-            int num2 = TerrainChunk.CalculateCellIndex(x & 0xF, y, (z - 1) & 0xF);
-            int cellValueFast3 = chunkAtCell2.GetCellValueFast(num2 - 1);
-            int cellValueFast4 = chunkAtCell2.GetCellValueFast(num2);
+            TerrainColumn chunkAtCell2 = Terrain.GetColumnAtCell(x, z - 1);
+            int num2 = TerrainColumn.CalculateCellIndex(x & 0xF, y, (z - 1) & 0xF);
+            long cellValueFast3 = chunkAtCell2.GetCellValueFast(num2 - 1);
+            long cellValueFast4 = chunkAtCell2.GetCellValueFast(num2);
             CalculateCubeVertexLight(cellValueFast3, ref light, ref shadow);
             CalculateCubeVertexLight(cellValueFast4, ref light, ref shadow);
             return CombineLightAndShadow(light, shadow);
@@ -2225,16 +1879,16 @@ namespace Game {
         public virtual int CalculateVertexLightFace3(int x, int y, int z) {
             int light = 0;
             int shadow = 0;
-            TerrainChunk chunkAtCell = Terrain.GetChunkAtCell(x - 1, z - 1);
-            int num = TerrainChunk.CalculateCellIndex((x - 1) & 0xF, y, (z - 1) & 0xF);
-            int cellValueFast = chunkAtCell.GetCellValueFast(num - 1);
-            int cellValueFast2 = chunkAtCell.GetCellValueFast(num);
+            TerrainColumn chunkAtCell = Terrain.GetColumnAtCell(x - 1, z - 1);
+            int num = TerrainColumn.CalculateCellIndex((x - 1) & 0xF, y, (z - 1) & 0xF);
+            long cellValueFast = chunkAtCell.GetCellValueFast(num - 1);
+            long cellValueFast2 = chunkAtCell.GetCellValueFast(num);
             CalculateCubeVertexLight(cellValueFast, ref light, ref shadow);
             CalculateCubeVertexLight(cellValueFast2, ref light, ref shadow);
-            TerrainChunk chunkAtCell2 = Terrain.GetChunkAtCell(x - 1, z);
-            int num2 = TerrainChunk.CalculateCellIndex((x - 1) & 0xF, y, z & 0xF);
-            int cellValueFast3 = chunkAtCell2.GetCellValueFast(num2 - 1);
-            int cellValueFast4 = chunkAtCell2.GetCellValueFast(num2);
+            TerrainColumn chunkAtCell2 = Terrain.GetColumnAtCell(x - 1, z);
+            int num2 = TerrainColumn.CalculateCellIndex((x - 1) & 0xF, y, z & 0xF);
+            long cellValueFast3 = chunkAtCell2.GetCellValueFast(num2 - 1);
+            long cellValueFast4 = chunkAtCell2.GetCellValueFast(num2);
             CalculateCubeVertexLight(cellValueFast3, ref light, ref shadow);
             CalculateCubeVertexLight(cellValueFast4, ref light, ref shadow);
             return CombineLightAndShadow(light, shadow);

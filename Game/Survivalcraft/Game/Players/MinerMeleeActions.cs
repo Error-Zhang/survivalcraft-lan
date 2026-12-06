@@ -12,7 +12,7 @@ namespace Game.Gameplay {
             float num3 = 1f; //生物命中率
             if (hammerCharge.HasValue) {
                 int macheteIndex = miner.RuntimeServices.BlockRegistry.BuiltIn.IronMachete;
-                int macheteValue = Terrain.MakeBlockValue(macheteIndex);
+                long macheteValue = Terrain.MakeBlockValue(macheteIndex);
                 float machetePower = miner.RuntimeServices.BlockRegistry.Blocks[macheteIndex].GetMeleePower(macheteValue);
                 num = HammerChargeState.GetDamage(machetePower, hammerCharge.Value) * miner.AttackPower;
                 num2 = HammerChargeState.GetHitChance(hammerCharge.Value);

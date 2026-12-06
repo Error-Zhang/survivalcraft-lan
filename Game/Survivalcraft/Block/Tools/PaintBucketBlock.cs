@@ -37,14 +37,14 @@ namespace Game {
             base.Initialize();
         }
 
-        public override BlockDrawDemand GetDrawDemand(int value, SubsystemTerrain subsystemTerrain) =>
+        public override BlockDrawDemand GetDrawDemand(long value, SubsystemTerrain subsystemTerrain) =>
             BlockDrawDemand.Sum(
                 BlockDrawDemand.FromBlockMesh(TexturedBatchKey.MeshAlphaTest, m_standaloneBucketBlockMesh),
                 BlockDrawDemand.FromBlockMesh(TexturedBatchKey.MeshAlphaTest, m_standalonePaintBlockMesh)
             );
 
         public override void DrawBlock(PrimitivesRenderer3D primitivesRenderer,
-            int value,
+            long value,
             Color color,
             float size,
             ref Matrix matrix,
@@ -78,7 +78,7 @@ namespace Game {
             }
         }
 
-        public override IEnumerable<int> GetCreativeValues() {
+        public override IEnumerable<long> GetCreativeValues() {
             int i = 0;
             while (i < 16) {
                 yield return Terrain.MakeBlockValue(BuiltInBlocks.PaintBucket, 0, SetColor(0, i));
@@ -119,12 +119,12 @@ namespace Game {
             }
         }
 
-        public override string GetDisplayName(SubsystemTerrain subsystemTerrain, int value) {
+        public override string GetDisplayName(SubsystemTerrain subsystemTerrain, long value) {
             int color = GetColor(Terrain.ExtractData(value));
             return SubsystemPalette.GetName(subsystemTerrain, color, LanguageControl.GetBlock("PaintBucketBlock", "DisplayName"));
         }
 
-        public override int GetDamageDestructionValue(int value) => Terrain.MakeBlockValue(BuiltInBlocks.EmptyBucket);
+        public override long GetDamageDestructionValue(long value) => Terrain.MakeBlockValue(BuiltInBlocks.EmptyBucket);
 
         public static int GetColor(int data) => data & 0xF;
 

@@ -40,7 +40,7 @@ namespace Game {
                     int num9 = MathUtils.Min(Terrain.ToCell(shadowPosition.Y), 255);
                     int num10 = MathUtils.Max(num9 - 2, 0);
                     for (int num11 = num9; num11 >= num10; num11--) {
-                        int cellValueFast = m_subsystemTerrain.Terrain.GetCellValueFast(i, num11, j);
+                        long cellValueFast = m_subsystemTerrain.Terrain.GetCellValueFast(i, num11, j);
                         int num12 = Terrain.ExtractContents(cellValueFast);
                         Block block = registry.Blocks[num12];
                         float shadowStrength = block.GetObjectShadowStrength(cellValueFast);

@@ -83,7 +83,7 @@ public sealed class CreativeDropSyncTest : IClassFixture<GameFixture> {
         var player = playerData?.ComponentPlayer;
         var inventory = player?.ComponentMiner?.Inventory;
         if (player == null || inventory == null) return 0;
-        int expectedValue = Game.Terrain.MakeBlockValue({{contents}});
+        long expectedValue = Game.Terrain.MakeBlockValue({{contents}});
         var dragData = new Game.InventoryDragData {
             Inventory = inventory,
             SlotIndex = {{slotIndex}},
@@ -110,7 +110,7 @@ public sealed class CreativeDropSyncTest : IClassFixture<GameFixture> {
         var player = playerData?.ComponentPlayer;
         if (player == null) return 0;
         player.DoDrop();
-        int expectedValue = Game.Terrain.MakeBlockValue({{contents}});
+        long expectedValue = Game.Terrain.MakeBlockValue({{contents}});
         var pickable = Game.GameManager.Project.FindSubsystem<Game.SubsystemPickables>()
             .Pickables.LastOrDefault(p => p.Value == expectedValue && p.Count == 1);
         return pickable?.Id ?? 0;

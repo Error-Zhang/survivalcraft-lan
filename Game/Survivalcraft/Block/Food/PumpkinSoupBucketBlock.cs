@@ -35,11 +35,11 @@ namespace Game {
             base.Initialize();
         }
 
-        public override BlockDrawDemand GetDrawDemand(int value, SubsystemTerrain subsystemTerrain) =>
+        public override BlockDrawDemand GetDrawDemand(long value, SubsystemTerrain subsystemTerrain) =>
             BlockDrawDemand.FromBlockMesh(TexturedBatchKey.MeshAlphaTest, m_standaloneBlockMesh);
 
         public override void DrawBlock(PrimitivesRenderer3D primitivesRenderer,
-            int value,
+            long value,
             Color color,
             float size,
             ref Matrix matrix,
@@ -52,7 +52,7 @@ namespace Game {
             }
         }
 
-        public override int GetDamageDestructionValue(int value) => BuiltInBlocks.RottenPumpkinSoupBucket;
+        public override long GetDamageDestructionValue(long value) => BuiltInBlocks.RottenPumpkinSoupBucket;
 
         public virtual IEnumerable<CraftingRecipe> GetProceduralCraftingRecipes() {
             int isDead = 0;
@@ -66,7 +66,7 @@ namespace Game {
                         Description = LanguageControl.Get(fName, "1")
                     };
                     int data = BasePumpkinBlock.SetIsDead(BasePumpkinBlock.SetSize(0, 7), isDead != 0);
-                    int value = SetDamage(Terrain.MakeBlockValue(BuiltInBlocks.Pumpkin, 0, data), rot);
+                    long value = SetDamage(Terrain.MakeBlockValue(BuiltInBlocks.Pumpkin, 0, data), rot);
                     craftingRecipe.Ingredients[0] = $"pumpkin:{Terrain.ExtractData(value).ToString(CultureInfo.InvariantCulture)}";
                     craftingRecipe.Ingredients[1] = "waterbucket";
                     yield return craftingRecipe;

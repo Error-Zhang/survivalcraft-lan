@@ -14,7 +14,7 @@ namespace Game {
 
         public ComponentRider m_componentRider;
 
-        public int m_value;
+        public long m_value;
 
         public Model m_handModel;
 
@@ -120,9 +120,9 @@ namespace Game {
                     if (m_value != 0 && !ForceDrawHandOnly) {
                         if (num5 >= 0
                             && num5 <= 255) {
-                            TerrainChunk chunkAtCell = m_subsystemTerrain.Terrain.GetChunkAtCell(x, z);
+                            TerrainColumn chunkAtCell = m_subsystemTerrain.Terrain.GetColumnAtCell(x, z);
                             if (chunkAtCell != null
-                                && chunkAtCell.State >= TerrainChunkState.InvalidVertices1) {
+                                && chunkAtCell.State >= TerrainColumnState.InvalidVertices1) {
                                 m_itemLight = m_subsystemTerrain.Terrain.GetCellLightFast(x, num5, z);
                             }
                         }
@@ -233,7 +233,7 @@ namespace Game {
                 m_lagAngles.Y = Math.Clamp(m_lagAngles.Y - 0.08f * MathUtils.NormalizeAngle(vector2.Y), -0.1f, 0.1f);
             }
             m_lastYpr = vector;
-            int activeBlockValue = m_componentMiner.ActiveBlockValue;
+            long activeBlockValue = m_componentMiner.ActiveBlockValue;
             if (m_swapAnimationTime == 0f
                 && activeBlockValue != m_value) {
                 if (BlockRegistry.Current.Blocks[Terrain.ExtractContents(activeBlockValue)].IsSwapAnimationNeeded(m_value, activeBlockValue)) {

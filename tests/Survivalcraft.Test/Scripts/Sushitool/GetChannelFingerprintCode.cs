@@ -27,7 +27,7 @@ if (invDict != null)
         int nonEmptyCount = 0;
         for (int i = 0; i < inv.SlotsCount && i < 64; i++)
         {
-            int val = inv.GetSlotValue(i);
+            long val = inv.GetSlotValue(i);
             int cnt = inv.GetSlotCount(i);
             if (cnt > 0)
             {

@@ -38,7 +38,7 @@ namespace Game {
         }
 
         public override void Update() {
-            int slotValue = m_inventory.GetSlotValue(m_slotIndex);
+            long slotValue = m_inventory.GetSlotValue(m_slotIndex);
             int slotCount = m_inventory.GetSlotCount(m_slotIndex);
             if (Terrain.ExtractContents(slotValue) == BuiltInBlocks.Musket
                 && slotCount > 0) {

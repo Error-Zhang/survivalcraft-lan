@@ -63,28 +63,62 @@ namespace Game {
             return new ReadOnlyList<ScannedItemData>(m_items);
         }
 
-        public bool TryModifyItem(ScannedItemData itemData, int newValue) {
-            if (itemData.Container is IInventory) {
-                IInventory obj = (IInventory)itemData.Container;
-                int slotCapacity = obj.GetSlotCapacity(itemData.IndexInContainer, newValue);
-                if (slotCapacity < itemData.Count) {
+        public bool TryModifyItem(ScannedItemData itemData, long newValue) {
+            if (itemData.Container is IInventory inventory) {
+                return TryModifyInventorySlot(inventory, itemData, newValue);
+            }
+            if (itemData.Container is WorldItem worldItem && !worldItem.ToRemove && worldItem.Value == itemData.Value
+                && (worldItem is not Pickable pickable || pickable.Count == itemData.Count)) {
+                if (newValue == 0) {
+                    worldItem.ToRemove = true;
+                }
+                else {
+                    worldItem.Value = newValue;
+                }
+                return true;
+            }
+            if (itemData.Container is IMovingBlockSet movingBlockSet
+                && (uint)itemData.IndexInContainer < (uint)movingBlockSet.Blocks.Count) {
+                MovingBlock movingBlock = movingBlockSet.Blocks[itemData.IndexInContainer];
+                if (movingBlock.Value != itemData.Value) {
                     return false;
                 }
-                obj.RemoveSlotItems(itemData.IndexInContainer, itemData.Count);
-                obj.AddSlotItems(itemData.IndexInContainer, newValue, itemData.Count);
-                return true;
-            }
-            if (itemData.Container is WorldItem) {
-                ((WorldItem)itemData.Container).Value = newValue;
-                return true;
-            }
-            if (itemData.Container is IMovingBlockSet) {
-                IMovingBlockSet obj2 = (IMovingBlockSet)itemData.Container;
-                MovingBlock movingBlock = obj2.Blocks.ElementAt(itemData.IndexInContainer);
-                obj2.SetBlock(movingBlock.Offset, newValue);
+                movingBlockSet.SetBlock(movingBlock.Offset, newValue);
                 return true;
             }
             return false;
+        }
+
+        static bool TryModifyInventorySlot(IInventory inventory, ScannedItemData item, long newValue) {
+            int slot = item.IndexInContainer;
+            // 扫描后的回调可能已经移动或增减这一叠物品。
+            if ((uint)slot >= (uint)inventory.SlotsCount || item.Count <= 0
+                || inventory.GetSlotCount(slot) != item.Count || inventory.GetSlotValue(slot) != item.Value) {
+                return false;
+            }
+            // 合成结果是预览，创造目录是模板。两者都不持有可替换的物品。
+            if ((inventory is ComponentCraftingTable table && slot == table.ResultSlotIndex)
+                || (inventory is ComponentCreativeInventory creative && slot >= creative.OpenSlotsCount)) {
+                return false;
+            }
+            if (newValue == item.Value) {
+                return true;
+            }
+            if (newValue != 0 && inventory.GetSlotCapacity(slot, newValue) < item.Count) {
+                return false;
+            }
+
+            int removed = inventory.RemoveSlotItems(slot, item.Count);
+            if (removed != item.Count && inventory.GetSlotCount(slot) != 0) {
+                if (removed > 0) {
+                    inventory.AddSlotItems(slot, item.Value, removed);
+                }
+                return false;
+            }
+            if (newValue != 0) {
+                inventory.AddSlotItems(slot, newValue, item.Count);
+            }
+            return true;
         }
 
         public virtual void Update(float dt) {
@@ -102,7 +136,7 @@ namespace Game {
             for (int i = 0; i < inventory.SlotsCount; i++) {
                 int slotCount = inventory.GetSlotCount(i);
                 if (slotCount > 0) {
-                    int slotValue = inventory.GetSlotValue(i);
+                    long slotValue = inventory.GetSlotValue(i);
                     if (slotValue != 0) {
                         items.Add(new ScannedItemData { Container = inventory, IndexInContainer = i, Value = slotValue, Count = slotCount });
                     }

@@ -3,7 +3,7 @@ using Engine.Graphics;
 
 namespace Game {
     public abstract class AlphaTestCubeBlock : CubeBlock {
-        public override void GenerateTerrainVertices(BlockGeometryGenerator generator, TerrainGeometry geometry, int value, int x, int y, int z) {
+        public override void GenerateTerrainVertices(BlockGeometryGenerator generator, TerrainGeometry geometry, long value, int x, int y, int z) {
             Texture2D texture = GetDefaultTexture(value);
             generator.GenerateCubeVertices(
                 this,

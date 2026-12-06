@@ -1,0 +1,52 @@
+using Game;
+using Xunit;
+
+namespace Survivalcraft.UnitTests;
+
+public sealed class SubsystemDrawingOrderTest {
+    [Fact]
+    public void PreservesDrawOrderAndTheOrderOfDuplicateCommands() {
+        SubsystemDrawing drawing = new();
+        List<(string Name, int Order)> drawn = [];
+        drawing.AddDrawable(new TestDrawable([-2, 10, 10, 30], order => drawn.Add(("first", order))));
+        drawing.AddDrawable(new TestDrawable([10, -2], order => drawn.Add(("second", order))));
+        drawing.AddDrawable(new TestDrawable([10, 30], order => drawn.Add(("third", order))));
+
+        drawing.Draw(null);
+
+        Assert.Equal(
+            [("second", -2), ("first", -2), ("first", 10), ("second", 10), ("third", 10), ("first", 10), ("third", 30), ("first", 30)],
+            drawn
+        );
+    }
+
+    [Fact]
+    public void RebuildsTheBatchForTheNextViewWhenDrawablesChangeDuringDrawing() {
+        SubsystemDrawing drawing = new();
+        List<string> drawn = [];
+        TestDrawable toRemove = new([1], _ => drawn.Add("removed"));
+        TestDrawable toAdd = new([1], _ => drawn.Add("added"));
+        bool changed = false;
+        drawing.AddDrawable(new TestDrawable([0], _ => {
+            drawn.Add("first");
+            if (!changed) {
+                changed = true;
+                drawing.RemoveDrawable(toRemove);
+                drawing.AddDrawable(toAdd);
+            }
+        }));
+        drawing.AddDrawable(toRemove);
+
+        drawing.Draw(null);
+        Assert.Equal(["first", "removed"], drawn);
+
+        drawn.Clear();
+        drawing.Draw(null);
+        Assert.Equal(["first", "added"], drawn);
+    }
+
+    sealed class TestDrawable(int[] orders, Action<int> draw) : IDrawable {
+        public int[] DrawOrders => orders;
+        public void Draw(Camera camera, int drawOrder) => draw(drawOrder);
+    }
+}

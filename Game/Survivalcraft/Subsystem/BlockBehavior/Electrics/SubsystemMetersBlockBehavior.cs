@@ -32,7 +32,7 @@ namespace Game {
 
         public override void OnNeighborBlockChanged(int x, int y, int z, int neighborX, int neighborY, int neighborZ) {
             Point3 point = CellFace.FaceToPoint3(Terrain.ExtractData(SubsystemTerrain.Terrain.GetCellValue(x, y, z)));
-            int cellValue = SubsystemTerrain.Terrain.GetCellValue(x - point.X, y - point.Y, z - point.Z);
+            long cellValue = SubsystemTerrain.Terrain.GetCellValue(x - point.X, y - point.Y, z - point.Z);
             if (Registry.Blocks[Terrain.ExtractContents(cellValue)].IsNonAttachable(cellValue)) {
                 SubsystemTerrain.DestroyCell(
                     0,
@@ -46,23 +46,23 @@ namespace Game {
             }
         }
 
-        public override void OnBlockAdded(int value, int oldValue, int x, int y, int z) {
+        public override void OnBlockAdded(long value, long oldValue, int x, int y, int z) {
             AddRemoveMeter(value, x, y, z);
         }
 
-        public override void OnBlockRemoved(int value, int oldValue, int x, int y, int z) {
+        public override void OnBlockRemoved(long value, long oldValue, int x, int y, int z) {
             AddRemoveMeter(oldValue, x, y, z);
         }
 
-        public override void OnBlockModified(int value, int oldValue, int x, int y, int z) {
+        public override void OnBlockModified(long value, long oldValue, int x, int y, int z) {
             AddRemoveMeter(value, x, y, z);
         }
 
-        public override void OnBlockGenerated(int value, int x, int y, int z, bool isLoaded) {
+        public override void OnBlockGenerated(long value, int x, int y, int z, bool isLoaded) {
             AddRemoveMeter(value, x, y, z);
         }
 
-        public override void OnChunkDiscarding(TerrainChunk chunk) {
+        public override void OnChunkDiscarding(TerrainColumn chunk) {
             List<Point3> list = new();
             foreach (Point3 key in m_thermometersByPoint.Keys) {
                 if (key.X >= chunk.Origin.X
@@ -146,7 +146,7 @@ namespace Game {
                 int num11 = num8 + x;
                 int num12 = num9 + y;
                 int num13 = num10 + z;
-                TerrainChunk chunkAtCell = terrain.GetChunkAtCell(num11, num13);
+                TerrainColumn chunkAtCell = terrain.GetColumnAtCell(num11, num13);
                 if (chunkAtCell == null
                     || num12 < 0
                     || num12 >= 256) {
@@ -155,7 +155,7 @@ namespace Game {
                 int x2 = num11 & 0xF;
                 int y2 = num12;
                 int z2 = num13 & 0xF;
-                int cellValueFast = chunkAtCell.GetCellValueFast(x2, y2, z2);
+                long cellValueFast = chunkAtCell.GetCellValueFast(x2, y2, z2);
                 int num14 = Terrain.ExtractContents(cellValueFast);
                 Block block = Registry.Blocks[num14];
                 float heat = GetHeat(cellValueFast);
@@ -214,9 +214,9 @@ namespace Game {
             float num31 = 0f;
             for (int j = -7; j <= 7; j++) {
                 for (int k = -7; k <= 7; k++) {
-                    TerrainChunk chunkAtCell2 = SubsystemTerrain.Terrain.GetChunkAtCell(x + j, z + k);
+                    TerrainColumn chunkAtCell2 = SubsystemTerrain.Terrain.GetColumnAtCell(x + j, z + k);
                     if (chunkAtCell2 == null
-                        || chunkAtCell2.State < TerrainChunkState.InvalidLight) {
+                        || chunkAtCell2.State < TerrainColumnState.InvalidLight) {
                         continue;
                     }
                     for (int l = -7; l <= 7; l++) {
@@ -237,7 +237,7 @@ namespace Game {
                                         new Vector3(x + j, y + l, z + k) + new Vector3(0.5f, 0.75f, 0.5f),
                                         false,
                                         true,
-                                        delegate (int raycastValue, float _) {
+                                        delegate (long raycastValue, float _) {
                                             Block block2 = Registry.Blocks[Terrain.ExtractContents(raycastValue)];
                                             return block2.IsCollidable_(raycastValue) && !block2.IsTransparent_(raycastValue);
                                         }
@@ -280,7 +280,7 @@ namespace Game {
             targetTemperatureFlux = 0.01f + 0.004f * MathUtils.Max(num35 - meterInsulation, 0f);
         }
 
-        public float GetHeat(int value) {
+        public float GetHeat(long value) {
             int num = Terrain.ExtractContents(value);
             return Registry.Blocks[num].GetHeat(value);
         }
@@ -306,14 +306,14 @@ namespace Game {
             }
             m_thermometersByPoint[new Point3(x, y, z)] = num2;
             if (invalidateTerrainOnChange) {
-                TerrainChunk chunkAtCell = SubsystemTerrain.Terrain.GetChunkAtCell(x, z);
+                TerrainColumn chunkAtCell = SubsystemTerrain.Terrain.GetColumnAtCell(x, z);
                 if (chunkAtCell != null) {
-                    SubsystemTerrain.TerrainUpdater.DowngradeChunkNeighborhoodState(chunkAtCell.Coords, 0, TerrainChunkState.InvalidVertices1, true);
+                    SubsystemTerrain.TerrainUpdater.DowngradeChunkNeighborhoodState(chunkAtCell.Coords, 0, TerrainColumnState.InvalidVertices1, true);
                 }
             }
         }
 
-        public void AddRemoveMeter(int value, int x, int y, int z) {
+        public void AddRemoveMeter(long value, int x, int y, int z) {
             if (Terrain.ExtractContents(value) == Registry.BuiltIn.Thermometer) {
                 m_thermometersByPoint[new Point3(x, y, z)] = 0;
                 SimulateThermometer(x, y, z, false);

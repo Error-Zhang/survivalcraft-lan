@@ -1,8 +1,11 @@
-<Project Sdk="Microsoft.NET.Sdk" TreatAsLocalProperty="TargetFramework;RuntimeIdentifier;SelfContained">
+<Project Sdk="Microsoft.NET.Sdk" TreatAsLocalProperty="TargetFramework;RuntimeIdentifier;SelfContained;PublishTrimmed;PublishAot;PublishSingleFile">
   <PropertyGroup>
     <TargetFramework>netstandard2.0</TargetFramework>
     <RuntimeIdentifier></RuntimeIdentifier>
     <SelfContained>false</SelfContained>
+    <PublishTrimmed>false</PublishTrimmed>
+    <PublishAot>false</PublishAot>
+    <PublishSingleFile>false</PublishSingleFile>
     <LangVersion>latest</LangVersion>
     <IsPackable>false</IsPackable>
     <IsRoslynComponent>true</IsRoslynComponent>

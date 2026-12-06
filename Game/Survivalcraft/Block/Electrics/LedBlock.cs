@@ -113,9 +113,9 @@ namespace Game {
             }
         }
 
-        public override int GetFace(int value) => GetMountingFace(Terrain.ExtractData(value));
+        public override int GetFace(long value) => GetMountingFace(Terrain.ExtractData(value));
 
-        public override string GetDisplayName(SubsystemTerrain subsystemTerrain, int value) {
+        public override string GetDisplayName(SubsystemTerrain subsystemTerrain, long value) {
             int data = Terrain.ExtractData(value);
             int color = GetColor(data);
             return string.Format(
@@ -125,7 +125,7 @@ namespace Game {
             );
         }
 
-        public override IEnumerable<int> GetCreativeValues() {
+        public override IEnumerable<long> GetCreativeValues() {
             int i = 0;
             while (i < 8) {
                 yield return Terrain.MakeBlockValue(BuiltInBlocks.Led, 0, SetColor(0, i));
@@ -136,10 +136,10 @@ namespace Game {
 
         public override BlockPlacementData GetPlacementValue(SubsystemTerrain subsystemTerrain,
             ComponentMiner componentMiner,
-            int value,
+            long value,
             TerrainRaycastResult raycastResult) {
             int data = SetMountingFace(Terrain.ExtractData(value), raycastResult.CellFace.Face);
-            int value2 = Terrain.ReplaceData(value, data);
+            long value2 = Terrain.ReplaceData(value, data);
             BlockPlacementData result = default;
             result.Value = value2;
             result.CellFace = raycastResult.CellFace;
@@ -147,8 +147,8 @@ namespace Game {
         }
 
         public override void GetDropValues(SubsystemTerrain subsystemTerrain,
-            int oldValue,
-            int newValue,
+            long oldValue,
+            long newValue,
             int toolLevel,
             List<BlockDropValue> dropValues,
             out bool showDebris) {
@@ -156,7 +156,7 @@ namespace Game {
             showDebris = Drops.AddStateDrops(subsystemTerrain.RuntimeServices.BlockRegistry, Random, dropValues, SetColor(0, color), BlockIndex);
         }
 
-        public override BoundingBox[] GetCustomCollisionBoxes(SubsystemTerrain terrain, int value) {
+        public override BoundingBox[] GetCustomCollisionBoxes(SubsystemTerrain terrain, long value) {
             int num = Terrain.ExtractData(value);
             if (num >= m_collisionBoxesByData.Length) {
                 return null;
@@ -164,7 +164,7 @@ namespace Game {
             return m_collisionBoxesByData[num];
         }
 
-        public override void GenerateTerrainVertices(BlockGeometryGenerator generator, TerrainGeometry geometry, int value, int x, int y, int z) {
+        public override void GenerateTerrainVertices(BlockGeometryGenerator generator, TerrainGeometry geometry, long value, int x, int y, int z) {
             int num = Terrain.ExtractData(value);
             if (num < m_blockMeshesByData.Length) {
                 Texture2D texture = GetDefaultTexture(value);
@@ -192,11 +192,11 @@ namespace Game {
             }
         }
 
-        public override BlockDrawDemand GetDrawDemand(int value, SubsystemTerrain subsystemTerrain) =>
+        public override BlockDrawDemand GetDrawDemand(long value, SubsystemTerrain subsystemTerrain) =>
             BlockDrawDemand.FromBlockMesh(TexturedBatchKey.MeshAlphaTest, m_standaloneBlockMeshesByColor[GetColor(Terrain.ExtractData(value))]);
 
         public override void DrawBlock(PrimitivesRenderer3D primitivesRenderer,
-            int value,
+            long value,
             Color color,
             float size,
             ref Matrix matrix,
@@ -211,11 +211,11 @@ namespace Game {
             }
         }
 
-        public override ElectricElement CreateElectricElement(SubsystemElectricity subsystemElectricity, int value, int x, int y, int z) =>
+        public override ElectricElement CreateElectricElement(SubsystemElectricity subsystemElectricity, long value, int x, int y, int z) =>
             new LedElectricElement(subsystemElectricity, new CellFace(x, y, z, GetFace(value)));
 
         public override ElectricConnectorType? GetConnectorType(SubsystemTerrain terrain,
-            int value,
+            long value,
             int face,
             int connectorFace,
             int x,

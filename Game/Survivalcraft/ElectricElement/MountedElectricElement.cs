@@ -10,8 +10,8 @@ namespace Game {
             int y = cellFace.Y - point.Y;
             int z = cellFace.Z - point.Z;
             if (SubsystemElectricity.SubsystemTerrain.Terrain.IsCellValid(x, y, z)) {
-                int cellValue = SubsystemElectricity.SubsystemTerrain.Terrain.GetCellValue(x, y, z);
-                int elementCellValue = SubsystemElectricity.SubsystemTerrain.Terrain.GetCellValue(point.X, point.Y, point.Z);
+                long cellValue = SubsystemElectricity.SubsystemTerrain.Terrain.GetCellValue(x, y, z);
+                long elementCellValue = SubsystemElectricity.SubsystemTerrain.Terrain.GetCellValue(point.X, point.Y, point.Z);
                 Block block = BlockRegistry.Current.Blocks[Terrain.ExtractContents(cellValue)];
                 if (block.IsFaceNonAttachable(SubsystemElectricity.SubsystemTerrain, cellFace.Face, cellValue, elementCellValue)
                     && (cellFace.Face != 4 || !(block is FenceBlock))) {

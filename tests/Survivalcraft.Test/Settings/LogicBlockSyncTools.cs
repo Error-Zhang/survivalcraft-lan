@@ -380,7 +380,7 @@ public static class LogicBlockSyncTools {
     public static PistonPushBlockState ParsePistonPushBlockState(string value) {
         Dictionary<string, string> values = ParseKeyValuePairs(value);
         string offset = values.TryGetValue("offset", out string? parsedOffset) ? parsedOffset : string.Empty;
-        int blockValue = ParseInt(values, "value");
+        long blockValue = ParseLong(values, "value");
         return new PistonPushBlockState(offset, blockValue, $"{offset}:{blockValue}", value);
     }
 
@@ -410,6 +410,12 @@ public static class LogicBlockSyncTools {
     private static int ParseInt(Dictionary<string, string> values, string key) =>
         values.TryGetValue(key, out string? value)
         && int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out int result)
+            ? result
+            : 0;
+
+    private static long ParseLong(Dictionary<string, string> values, string key) =>
+        values.TryGetValue(key, out string? value)
+        && long.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out long result)
             ? result
             : 0;
 
@@ -490,7 +496,7 @@ public static class LogicBlockSyncTools {
 
     public readonly record struct PistonPushBlockState(
         string Offset,
-        int Value,
+        long Value,
         string Signature,
         string Raw);
 

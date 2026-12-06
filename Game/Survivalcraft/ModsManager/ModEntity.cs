@@ -1,3 +1,4 @@
+using System.IO.Compression;
 using System.Reflection;
 using System.Text.Json;
 using System.Xml.Linq;
@@ -29,7 +30,9 @@ namespace Game {
         private bool m_constructAsPending;
         public bool IsDependencyChecked;
         public string LoadAfter;
-        public static HashSet<string> InvalidDllNames = ["Survivalcraft.dll", "Engine.dll", "EntitySystem.dll"];
+        public static HashSet<string> InvalidDllNames = [
+            "Survivalcraft.dll", "Engine.dll", "Engine.Core.dll", "Engine.Mathematics.dll", "Engine.Voxels.dll", "EntitySystem.dll"
+        ];
         public const string fName = "ModEntity";
 
         /// <summary>
@@ -122,13 +125,13 @@ namespace Game {
             foreach ((string filename, ZipArchiveEntry zipArchiveEntry) in ModFiles) {
                 if (Storage.GetExtension(filename) == extension) {
                     MemoryStream stream = new();
-                    ExtractModFile(zipArchiveEntry, stream);
+                    ExtractModFile(filename, zipArchiveEntry, stream);
                     stream.Position = 0L;
                     try {
-                        action.Invoke(zipArchiveEntry.FilenameInZip, stream);
+                        action.Invoke(filename, stream);
                     }
                     catch (Exception e) {
-                        Log.Error($"Get file [{zipArchiveEntry.FilenameInZip}] failed: {e}");
+                        Log.Error($"Get file [{filename}] failed: {e}");
                     }
                     finally {
                         stream.Dispose();
@@ -141,7 +144,7 @@ namespace Game {
         /// <param name="action">参数1文件名参数，2打开的文件流</param>
         /// <return>列表是否为空</return>
         public virtual bool GetFilesAndExist(string extension, Action<string, Stream> action) {
-            if (ModArchive?.ReadCentralDir().Count != 0) {
+            if (ModArchive?.Entries.Count != 0) {
                 GetFiles(extension, action);
                 return false;
             }
@@ -163,7 +166,7 @@ namespace Game {
             }
             if (ModFiles.TryGetValue(filename, out ZipArchiveEntry entry)) {
                 using MemoryStream ms = new();
-                ExtractModFile(entry, ms);
+                ExtractModFile(filename, entry, ms);
                 ms.Position = 0L;
                 try {
                     action?.Invoke(ms);
@@ -197,7 +200,7 @@ namespace Game {
                 return false;
             }
             using MemoryStream stream = new();
-            ModArchive.ExtractFile(entry, stream);
+            CopyEntry(entry, stream);
             bytes = stream.ToArray();
             return true;
         }
@@ -258,12 +261,17 @@ namespace Game {
 
         private static string NormalizeModFilePath(string filename) => filename?.Replace((char)92, '/');
 
-        private void ExtractModFile(ZipArchiveEntry entry, Stream destination) {
-            if (m_modFileOverrides.TryGetValue(entry.FilenameInZip, out byte[] replacement)) {
+        private void ExtractModFile(string filename, ZipArchiveEntry entry, Stream destination) {
+            if (m_modFileOverrides.TryGetValue(filename, out byte[] replacement)) {
                 destination.Write(replacement, 0, replacement.Length);
                 return;
             }
-            ModArchive.ExtractFile(entry, destination);
+            CopyEntry(entry, destination);
+        }
+
+        private static void CopyEntry(ZipArchiveEntry entry, Stream destination) {
+            using Stream source = entry.Open();
+            source.CopyTo(destination);
         }
 
         /// <summary>
@@ -298,10 +306,9 @@ namespace Game {
             if (ModArchive == null) {
                 return;
             }
-            List<ZipArchiveEntry> entries = ModArchive.ReadCentralDir();
-            foreach (ZipArchiveEntry zipArchiveEntry in entries) {
-                if (zipArchiveEntry.FileSize > 0) {
-                    ModFiles.Add(zipArchiveEntry.FilenameInZip, zipArchiveEntry);
+            foreach (ZipArchiveEntry entry in ModArchive.Entries) {
+                if (entry.Length > 0) {
+                    ModFiles.Add(NormalizeModFilePath(entry.FullName).Trim('/'), entry);
                 }
             }
             if (GetFile("icon.webp", ReadIconData)) {
@@ -332,7 +339,7 @@ namespace Game {
                 });
             if (SettingsManager.SafeMode && this is not SurvivalCraftModEntity) {
                 ModFiles.Clear();
-                ModArchive?.ZipFileStream.Dispose();
+                ModArchive?.Dispose();
                 ModArchive = null;
             }
             if (modInfo == null) {
@@ -396,20 +403,11 @@ namespace Game {
         }
 
         public virtual void CombineContent() {
-            foreach (KeyValuePair<string, ZipArchiveEntry> c in ModFiles) {
-                ZipArchiveEntry zipArchiveEntry = c.Value;
-                string filename = zipArchiveEntry.FilenameInZip;
-                if (!zipArchiveEntry.IsFilenameUtf8) {
-                    ModsManager.AddException(
-                        new Exception(
-                            $"[{modInfo.Name}] The file name [{zipArchiveEntry.FilenameInZip}] is not encoded in UTF-8, need to be corrected."
-                        )
-                    );
-                }
+            foreach ((string filename, ZipArchiveEntry entry) in ModFiles) {
                 if (filename.StartsWith("Assets/")) {
                     MemoryStream memoryStream = new();
                     ContentInfo contentInfo = new(filename.Substring(7));
-                    ExtractModFile(zipArchiveEntry, memoryStream);
+                    ExtractModFile(filename, entry, memoryStream);
                     contentInfo.SetContentStream(memoryStream);
                     ContentManager.Add(contentInfo);
                 }
@@ -617,7 +615,8 @@ namespace Game {
             catch {
                 // ignored
             }
-            ModArchive?.ZipFileStream.Dispose();
+            ModArchive?.Dispose();
+            ModArchive = null;
         }
 
         public override bool Equals(object obj) {

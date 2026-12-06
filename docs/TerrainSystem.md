@@ -30,19 +30,19 @@ graph TB
     subgraph "核心管理层"
         TU[TerrainUpdater<br/>更新管理器]
         TR[TerrainRenderer<br/>渲染管理器]
-        TS[TerrainSerializer23<br/>序列化器]
+        TS[TerrainStore<br/>序列化器]
     end
     
     subgraph "数据层"
         T[Terrain<br/>地形容器]
-        TC[TerrainChunk<br/>地形区块]
+        TC[TerrainColumn<br/>地形区块]
         TG[TerrainGeometry<br/>几何数据]
     end
     
     subgraph "生成层"
         ITG[ITerrainContentsGenerator<br/>内容生成器接口]
-        TG24[TerrainContentsGenerator24<br/>标准生成器]
-        TGF[TerrainContentsGeneratorFlat<br/>平坦生成器]
+        TG24[StandardTerrainGenerator<br/>标准生成器]
+        TGF[FlatTerrainGenerator<br/>平坦生成器]
     end
     
     ST --> TU
@@ -67,12 +67,14 @@ graph TB
 | 模块 | 职责 | 关键特性 |
 |------|------|----------|
 | **SubsystemTerrain** | 地形系统入口，整合所有地形功能 | 实现 `IUpdateable` 和 `IDrawable`，管理射线检测、方块变更通知 |
-| **Terrain** | 地形数据容器，管理所有 Chunk | 使用哈希表存储 Chunk，提供坐标转换和单元格访问接口 |
-| **TerrainChunk** | 地形区块，存储实际方块数据 | 16×16×256 单元格，包含温度/湿度/高度等 Shaft 数据 |
+| **Terrain** | 地形数据容器，管理地形列 | 使用开放寻址索引存储列，提供坐标转换和单元格访问接口 |
+| **TerrainColumn** | 地形列，定位三维区块 | 管理同一 XZ 的分段槽和列元数据 |
 | **TerrainUpdater** | 地形更新管理器 | 多线程更新，状态机驱动，优先级调度 |
 | **TerrainRenderer** | 地形渲染器 | 分 Pass 渲染（不透明/Alpha测试/透明），支持雾效淡入 |
-| **TerrainSerializer23** | 地形序列化器 | RLE 压缩 + Deflate 压缩，区域文件存储 |
-| **ITerrainContentsGenerator** | 地形内容生成器接口 | 四阶段生成，支持不同生成模式 |
+| **TerrainStore** | 地形存档适配 | 按 XYZ 读写独立区块，列元数据单独存储 |
+| **ITerrainContentsGenerator** | 地形环境查询 | 出生点、海岸、气候和地形高度 |
+| **IColumnTerrainContentsGenerator** | 整列地形生成 | 四阶段生成，支持跨分段自然特征 |
+| **ISectionTerrainContentsGenerator** | 独立分段生成 | 按玩家高度生成请求的分段 |
 
 ### 1.3 Chunk 状态机
 
@@ -116,143 +118,29 @@ stateDiagram-v2
 
 ## 2. 核心数据结构
 
-### 2.1 Terrain - 地形容器
+### 2.1 Terrain 与 TerrainColumn
 
-`Terrain` 是地形系统的顶层容器，负责管理所有 `TerrainChunk`：
+`Terrain` 通过开放寻址索引查找 XZ 地形列。`GetColumnAtCell(x, z)` 返回列，`GetVoxelChunkAtCell(x, y, z)` 返回当前实际分配方块数据的区块。独立体素世界可用 `VoxelWorld.TryGetChunk` 检查驻留。
 
-```cs
-public class Terrain : IDisposable {
-    // Chunk 存储结构（开放寻址哈希表）
-    public class ChunksStorage {
-        public const int Capacity = 65536;        // 最大 Chunk 数量
-        public TerrainChunk[] m_array;             // 哈希表数组
-    }
-    
-    public ChunksStorage m_allChunks;              // 所有 Chunk 的存储
-    public HashSet<TerrainChunk> m_allocatedChunks; // 已分配的 Chunk 集合
-    
-    // 单元格值编码常量
-    public const int ContentsMask = 1023;    // 低 10 位：方块 ID
-    public const int LightMask = 15360;      // 4 位：光照值
-    public const int DataMask = -16384;      // 高 18 位：方块数据
-}
-```
+`TerrainColumn` 管理 Y=0–255 范围内的 16 个区块槽、气候、高度和游戏更新状态。区块尺寸为 16×16×16。算术右移将世界坐标映射到区块，低 4 位给出区块内坐标，负坐标同样适用。
 
-**关键方法**：
+### 2.2 列元数据
 
-- `GetChunkAtCell(x, y, z)` - 根据世界坐标获取 Chunk
-- `GetCellValue(x, y, z)` - 获取单元格完整值（带边界检查）
-- `GetCellValueFast(x, y, z)` - 快速获取单元格值（无边界检查）
-- `SetCellValueFast(x, y, z, value)` - 快速设置单元格值
+每个 XZ 柱内位置用一个 32 位 `int` 保存环境信息。
 
-**坐标转换**：
+| 31–24 | 23–16 | 15–12 | 11–8 | 7–0 |
+| --- | --- | --- | --- | --- |
+| 天光边界 | 最低透光点 | 湿度 | 温度 | 最高点 |
 
-```cs
-// 世界坐标 -> Chunk 坐标
-chunkX = x >> TerrainChunk.SizeBits;  // SizeBits = 4
-chunkZ = z >> TerrainChunk.SizeBits;
+### 2.3 方块值
 
-// 世界坐标 -> Chunk 内坐标
-localX = x & 0xF;  // 等价于 x % 16
-localZ = z & 0xF;
-```
+每个方块值使用 64 位保存，方块编号 0 表示空气。
 
-### 2.2 TerrainChunk - 地形区块
+| 63–34 | 33–16 | 15–12 | 11–0 |
+| --- | --- | --- | --- |
+| 保留 | 方块状态 | 光照 | 方块编号 |
 
-`TerrainChunk` 是地形系统的核心数据单元：
-
-```cs
-public class TerrainChunk : IDisposable {
-    // 尺寸常量
-    public const int SizeBits = 4;          // 16 = 2^4
-    public const int Size = 16;             // Chunk 水平尺寸
-    public const int HeightBits = 8;        // 256 = 2^8
-    public const int Height = 256;          // Chunk 高度
-    public const int SliceHeight = 16;      // 切片高度
-    public const int SlicesCount = 16;      // 切片数量（256/16）
-    
-    // 核心数据
-    public Terrain Terrain;                 // 所属地形
-    public Point2 Coords;                   // Chunk 坐标
-    public Point2 Origin;                   // 世界原点坐标
-    public BoundingBox BoundingBox;         // 包围盒
-    
-    // 方块数据（使用对象池缓存）
-    public int[] Cells;                     // 65536 个单元格值
-    public int[] Shafts;                    // 256 个 Shaft 值（温度/湿度/高度）
-    
-    // 渲染数据
-    public TerrainChunkGeometry Geometry;
-    public TerrainGeometry[] ChunkSliceGeometries; // 16 个切片几何
-    public DynamicArray<TerrainChunkGeometry.Buffer> Buffers;
-    
-    // 状态
-    public TerrainChunkState State;         // 主线程状态
-    public TerrainChunkState ThreadState;   // 更新线程状态
-    public volatile bool NewGeometryData;   // 新几何数据标志
-}
-```
-
-**单元格索引计算**：
-
-源码中有两种实现方式：
-
-```cs
-// 方式1：位运算（用于 CalculateCellIndex，支持超范围 Y 坐标）
-public static int CalculateCellIndex(int x, int y, int z) {
-    return y | (x << HeightBits) | (z << 12);  // HeightBits=8, 12=8+4
-}
-
-// 方式2：乘法运算（用于 GetCellValueFast/SetCellValueFast）
-public int GetCellValueFast(int x, int y, int z) {
-    return Cells[y + x * Height + z * Height * Size];  // Height=256, Size=16
-}
-```
-
-两种方式数学上等价。
-
-**Shaft 值编码**（每列一个，存储环境信息）：
-
-Shaft 值的位布局
-
-| 31-24 | 23-16 | 15-12 | 11-8 | 7-0 |
-|-------|-------|-------|------|-----|
-| SunlightHeight | BottomHeight | Humidity | Temperature | TopHeight |
-
-```cs
-int shaftValue = GetShaftValue(x, z);
-int topHeight = ExtractTopHeight(shaftValue);      // 地表高度
-int bottomHeight = ExtractBottomHeight(shaftValue); // 底部高度
-int sunlightHeight = ExtractSunlightHeight(shaftValue); // 阳光穿透高度
-int temperature = ExtractTemperature(shaftValue);   // 温度
-int humidity = ExtractHumidity(shaftValue);         // 湿度
-```
-
-### 2.3 单元格值编码
-
-每个单元格使用 32 位整数存储完整的方块信息：
-
-单元格值位布局
-
-| 31-14 | 13-10 | 9-0 |
-|-------|-------|-----|
-| Data | Light | Contents |
-
-```cs
-int cellValue = GetCellValue(x, y, z);
-
-// 提取数据
-int contents = Terrain.ExtractContents(cellValue);  // 方块 ID（0-1023）
-int light = Terrain.ExtractLight(cellValue);        // 光照值（0-15）
-int data = Terrain.ExtractData(cellValue);          // 方块数据
-
-// 构建单元格值
-int value = Terrain.MakeBlockValue(contents, light, data);
-
-// 替换单个字段
-value = Terrain.ReplaceLight(cellValue, newLight);
-value = Terrain.ReplaceContents(cellValue, newContents);
-```
+方块编号范围为 0–4095，光照范围为 0–15，方块状态占 18 位。`VoxelValue` 提供字段读写。驻留掩码区分已加载空气和未加载区块。平坦世界能直接生成所需高度。标准世界首次计算自然地形时准备整列内容，暂不驻留的区块以压缩快照保留。
 
 ### 2.4 TerrainVertex - 地形顶点
 
@@ -349,7 +237,7 @@ graph LR
 ```cs
 public struct UpdateLocation {
     public Vector2 Center;               // 更新中心
-    public Vector2? LastChunksUpdateCenter; // 上次更新中心
+    public Vector3? LastChunksUpdateCenter; // 上次更新中心
     public float VisibilityDistance;     // 可见距离
     public float ContentDistance;        // 内容生成距离
 }
@@ -372,74 +260,21 @@ flowchart TD
     
     C --> I[保存到存档]
     I --> J[调用 OnChunkDiscarding]
-    J --> K[FreeChunk]
+    J --> K[FreeColumn]
     
-    G --> L[AllocateChunk]
+    G --> L[AllocateColumn]
     L --> M[降级邻居状态]
 ```
 
 ### 3.4 状态更新流程
 
-**单步更新（UpdateChunkSingleStep）**：
-
-```cs
-void UpdateChunkSingleStep(TerrainChunk chunk, int skylightValue) {
-    switch (chunk.ThreadState) {
-        case TerrainChunkState.NotLoaded:
-            // 尝试从存档加载
-            if (TerrainSerializer.LoadChunk(chunk))
-                chunk.ThreadState = TerrainChunkState.InvalidLight;
-            else
-                chunk.ThreadState = TerrainChunkState.InvalidContents1;
-            break;
-            
-        case TerrainChunkState.InvalidContents1:
-            TerrainContentsGenerator.GenerateChunkContentsPass1(chunk);
-            chunk.ThreadState = TerrainChunkState.InvalidContents2;
-            break;
-            
-        // ... 其他状态处理
-        
-        case TerrainChunkState.InvalidVertices1:
-            // 等待邻居准备就绪
-            CalculateChunkSliceContentsHashes(chunk);
-            GenerateChunkVertices(chunk, 0);  // 奇数切片，最终用于渲染
-            chunk.ThreadState = TerrainChunkState.InvalidVertices2;
-            break;
-            
-        case TerrainChunkState.InvalidVertices2:
-            GenerateChunkVertices(chunk, 1);  // 偶数切片，最终用于渲染
-            chunk.NewGeometryData = true;     // 通知渲染器
-            chunk.ThreadState = TerrainChunkState.Valid;
-            break;
-    }
-}
-```
+本地世界从 `NotLoaded` 开始。独立分段生成器优先读取存档，再生成缺少的分段。整列生成器首次加载时完成四阶段生成，然后覆盖存档中修改过的分段。完成光照后，整列生成器的远处高度分段进入压缩暂存。联机客户端由主机发送所需分段，再更新光照和绘制数据。网格分两轮生成，完成时通知渲染器。
 
 ### 3.5 地形内容生成
 
-`ITerrainContentsGenerator` 接口定义了四阶段生成流程：
+`ITerrainContentsGenerator` 提供统一的环境查询。`IColumnTerrainContentsGenerator` 定义四阶段生成，供洞穴、矿物和植被等需要读取地形上下文的规则使用。`ISectionTerrainContentsGenerator` 根据分段掩码生成内容，并单独生成列元数据。
 
-```cs
-public interface ITerrainContentsGenerator {
-    int OceanLevel { get; }
-    
-    // 环境查询
-    Vector3 FindCoarseSpawnPosition();
-    float CalculateOceanShoreDistance(float x, float z);
-    float CalculateHeight(float x, float z);
-    int CalculateTemperature(float x, float z);
-    int CalculateHumidity(float x, float z);
-    
-    // 四阶段生成
-    void GenerateChunkContentsPass1(TerrainChunk chunk);  // 地形高度、温度、湿度
-    void GenerateChunkContentsPass2(TerrainChunk chunk);  // 细节生成
-    void GenerateChunkContentsPass3(TerrainChunk chunk);  // 洞穴、矿物
-    void GenerateChunkContentsPass4(TerrainChunk chunk);  // 植被、装饰
-}
-```
-
-**TerrainContentsGenerator24 生成步骤**：
+**StandardTerrainGenerator 生成步骤**：
 
 | Pass | 步骤 | 内容 |
 |------|------|------|
@@ -485,7 +320,7 @@ flowchart TD
 
 ```cs
 // 收集光源
-void GenerateChunkLightSources(TerrainChunk chunk) {
+void GenerateChunkLightSources(TerrainColumn chunk) {
     // 1. 收集方块自身发光源
     // 2. 收集从邻居 Chunk 传播过来的光
 }
@@ -621,7 +456,7 @@ sequenceDiagram
     TR->>TR: PrepareForDrawing
     loop 每个 Chunk
         alt 有新几何数据
-            TR->>GPU: SetupTerrainChunkGeometryVertexIndexBuffers
+            TR->>GPU: SetupTerrainColumnGeometryVertexIndexBuffers
         end
         alt 在视野内
             TR->>TR: 添加到 m_chunksToDraw
@@ -650,7 +485,7 @@ sequenceDiagram
 
 ```cs
 static void CompileDrawSubsets(TerrainGeometry[] chunkSliceGeometries,
-    DynamicArray<TerrainChunkGeometry.Buffer> buffers) {
+    DynamicArray<TerrainColumnGeometry.Buffer> buffers) {
     
     // 1. 统计每个纹理的顶点/索引数量
     // 2. 按纹理分组创建 Buffer
@@ -694,21 +529,21 @@ if (viewPosition.X > chunk.BoundingBox.Min.X) subsetsMask |= 2;  // +X 面
 if (viewPosition.Z < chunk.BoundingBox.Max.Z) subsetsMask |= 4;  // -Z 面
 if (viewPosition.X < chunk.BoundingBox.Max.X) subsetsMask |= 8;  // -X 面
 
-DrawTerrainChunkGeometrySubsets(shader, chunk, subsetsMask);
+DrawTerrainColumnGeometrySubsets(shader, chunk, subsetsMask);
 ```
 
 ### 5.5 Chunk 淡入效果
 
 ```cs
 // 开始淡入
-void StartChunkFadeIn(Camera camera, TerrainChunk chunk) {
+void StartChunkFadeIn(Camera camera, TerrainColumn chunk) {
     // 计算 Chunk 四角到相机的最小距离
     float hazeEnd = Math.Min(distances);
     chunk.HazeEnds[gameWidgetIndex] = hazeEnd;
 }
 
 // 逐帧淡入
-void RunChunkFadeIn(Camera camera, TerrainChunk chunk) {
+void RunChunkFadeIn(Camera camera, TerrainColumn chunk) {
     chunk.HazeEnds[gameWidgetIndex] += 32f * Time.FrameDuration;
     if (hazeEnd >= VisibilityRange) {
         // 淡入完成
@@ -720,90 +555,11 @@ void RunChunkFadeIn(Camera camera, TerrainChunk chunk) {
 
 ## 6. 地形序列化与存储
 
-### 6.1 存储架构
+`TerrainStore` 通过 `VoxelSectionStorage` 读写 `Regions3D/`。区块数据用 XYZ 坐标寻址，同一高度的 16×16 个横向区块共享区域文件。列元数据单独按 XZ 保存，每列包含 256 个小端 `int`。
 
-系统支持两种存储方式：
+`VoxelChunkCodec` 为全空气、同质区块和普通区块选择对应编码。普通区块按内存顺序使用游程编码。存档省略光照，联机快照保留权威光照。存档区分缺少记录和显式保存的空气。
 
-```cs
-public interface IStorage : IDisposable {
-    void Open(string directoryName, string suffix);
-    int Load(Point2 coords, byte[] buffer);
-    void Save(Point2 coords, byte[] buffer, int size);
-}
-```
-
-| 存储方式 | 文件结构 | 特点 |
-|----------|----------|------|
-| **SingleFileStorage** | Chunks32fs.dat | 单文件，节点链表结构 |
-| **RegionFileStorage** | Regions/Region X,Y.dat | 区域文件，每文件 256 个 Chunk |
-
-**默认使用 RegionFileStorage**，结构如下：
-
-```
-World/
-└── Regions/
-    ├── Region 0,0.dat     # 包含 (0,0) 到 (15,15) 的 Chunk
-    ├── Region 0,1.dat
-    ├── Region 1,0.dat
-    └── ...
-```
-
-### 6.2 数据压缩
-
-```mermaid
-flowchart LR
-    A[Chunk 数据] --> B[RLE 编码]
-    B --> C[Deflate 压缩]
-    C --> D[存储]
-    
-    D --> E[读取]
-    E --> F[Deflate 解压]
-    F --> G[RLE 解码]
-    G --> H[Chunk 数据]
-```
-
-**RLE 编码格式**：
-
-```cs
-// 短格式（count ≤ 15）：4 字节
-// | Light = count-1 | Data | Contents |
-
-// 长格式（count > 15）：5 字节
-// | Light = 15 | Data | Contents | extraCount = count - 16 |
-```
-
-**压缩示例**：
-
-```cs
-int CompressChunkData(TerrainChunk chunk, byte[] buffer) {
-    // 1. 写入 Shaft 数据（温度/湿度）
-    for (int i = 0; i < 16; i++) {
-        for (int j = 0; j < 16; j++) {
-            int shaft = chunk.GetShaftValueFast(i, j);
-            buffer[pos++] = (byte)((temperature << 4) | humidity);
-        }
-    }
-    
-    // 2. RLE 编码单元格数据
-    // 3. Deflate 压缩
-    return Deflate(compressBuffer, 0, pos, outputBuffer);
-}
-```
-
-### 6.3 增量保存
-
-```cs
-void SaveChunk(TerrainChunk chunk) {
-    if (chunk.State > InvalidContents4 && chunk.ModificationCounter > 0) {
-        SaveChunkData(chunk);
-        chunk.ModificationCounter = 0;
-    }
-}
-```
-
-只保存修改过的 Chunk，避免重复写入。
-
----
+本地按高度加载的世界只保存驻留范围中发生修改的区块。驱逐前先保存，写入成功后清除脏标记。所有高度共享有界区域文件缓存。导入、导出和快照保留 `Regions3D/` 相对目录。
 
 ## 7. 核心流程图
 
@@ -841,7 +597,7 @@ flowchart TB
 
 ```mermaid
 flowchart TD
-    A[玩家接近] --> B[AllocateChunk]
+    A[玩家接近] --> B[AllocateColumn]
     B --> C[State = NotLoaded]
     
     C --> D{从存档加载?}
@@ -868,7 +624,7 @@ flowchart TD
     
     P -- 是 --> S[SaveChunk]
     S --> T[OnChunkDiscarding]
-    T --> U[FreeChunk]
+    T --> U[FreeColumn]
 ```
 
 ### 7.3 方块变更流程
@@ -878,7 +634,7 @@ sequenceDiagram
     participant Game as 游戏逻辑
     participant ST as SubsystemTerrain
     participant T as Terrain
-    participant TC as TerrainChunk
+    participant TC as TerrainColumn
     participant TU as TerrainUpdater
     participant SBB as SubsystemBlockBehaviors
     
@@ -910,7 +666,7 @@ classDiagram
         +Terrain Terrain
         +TerrainUpdater TerrainUpdater
         +TerrainRenderer TerrainRenderer
-        +TerrainSerializer23 TerrainSerializer
+        +TerrainStore TerrainSerializer
         +ITerrainContentsGenerator TerrainContentsGenerator
         +ChangeCell()
         +DestroyCell()
@@ -919,19 +675,19 @@ classDiagram
     
     class Terrain {
         +ChunksStorage m_allChunks
-        +HashSet~TerrainChunk~ m_allocatedChunks
-        +AllocateChunk()
-        +FreeChunk()
+        +HashSet~TerrainColumn~ m_allocatedChunks
+        +AllocateColumn()
+        +FreeColumn()
         +GetCellValue()
         +SetCellValueFast()
     }
     
-    class TerrainChunk {
+    class TerrainColumn {
         +Point2 Coords
         +Point2 Origin
         +int[] Cells
         +int[] Shafts
-        +TerrainChunkState State
+        +TerrainColumnState State
         +TerrainGeometry[] ChunkSliceGeometries
     }
     
@@ -949,13 +705,23 @@ classDiagram
     
     class ITerrainContentsGenerator {
         <<interface>>
+        +CalculateTemperature()
+        +CalculateHumidity()
+        +CalculateMountainRangeFactor()
+    }
+
+    class IColumnTerrainContentsGenerator {
+        <<interface>>
         +GenerateChunkContentsPass1()
         +GenerateChunkContentsPass2()
         +GenerateChunkContentsPass3()
         +GenerateChunkContentsPass4()
-        +CalculateTemperature()
-        +CalculateHumidity()
-        +CalculateMountainRangeFactor()
+    }
+
+    class ISectionTerrainContentsGenerator {
+        <<interface>>
+        +GenerateColumnMetadata()
+        +GenerateSections()
     }
     
     class TerrainBrush {
@@ -988,11 +754,13 @@ classDiagram
     SubsystemTerrain --> TerrainUpdater
     SubsystemTerrain --> TerrainRenderer
     SubsystemTerrain --> ITerrainContentsGenerator
-    Terrain --> TerrainChunk
-    TerrainUpdater --> TerrainChunk
-    TerrainRenderer --> TerrainChunk
+    ITerrainContentsGenerator <|-- IColumnTerrainContentsGenerator
+    ITerrainContentsGenerator <|-- ISectionTerrainContentsGenerator
+    Terrain --> TerrainColumn
+    TerrainUpdater --> TerrainColumn
+    TerrainRenderer --> TerrainColumn
     ITerrainContentsGenerator --> TerrainBrush
-    ITerrainContentsGenerator --> TerrainChunk
+    ITerrainContentsGenerator --> TerrainColumn
     ITerrainContentsGenerator --> PlantsManager
     ITerrainContentsGenerator --> WorldSettings
     PlantsManager --> TerrainBrush
@@ -1136,7 +904,7 @@ flowchart TD
 在 `GenerateSurface` 方法中，根据环境参数决定地表方块类型：
 
 ```cs
-void GenerateSurface(TerrainChunk chunk) {
+void GenerateSurface(TerrainColumn chunk) {
     // 遍历每个水平位置
     for (int i = 0; i < 16; i++) {
         for (int j = 0; j < 16; j++) {
@@ -1240,7 +1008,7 @@ float CalculateTreeProbability(TreeType.Oak, int temperature, int humidity, int 
 在 `GenerateSnowAndIce` 方法中处理：
 
 ```cs
-void GenerateSnowAndIce(TerrainChunk chunk) {
+void GenerateSnowAndIce(TerrainColumn chunk) {
     for (int i = 0; i < 16; i++) {
         for (int j = 0; j < 16; j++) {
             int temperature = chunk.GetTemperatureFast(i, j);
@@ -1307,10 +1075,12 @@ float CalculateHeight(float x, float z) {
 
 模组可以通过以下方式自定义生物群系：
 
-1. **TerrainContentsGenerator24Initialize 钩子**：修改生成参数
+需要替换整个地形生成器时，可以注册并实现 `CreateTerrainContentsGenerator`。世界初始化时采用第一个返回有效生成器的模组。可独立生成任意高度分段的实现使用 `ISectionTerrainContentsGenerator`。需要完整地形列作为上下文的实现使用 `IColumnTerrainContentsGenerator`，流送阶段会在地形生成完成后按玩家高度管理分段。
+
+1. **StandardTerrainGeneratorInitialize 钩子**：修改生成参数
    ```cs
-   public override void TerrainContentsGenerator24Initialize(
-       TerrainContentsGenerator24 generator, SubsystemTerrain subsystemTerrain) {
+   public override void StandardTerrainGeneratorInitialize(
+       StandardTerrainGenerator generator, SubsystemTerrain subsystemTerrain) {
        // 修改参数
        generator.TGBiomeScaling = 2.0f;  // 更大的生物群系
        generator.TGHillsStrength = 50f;  // 更高的丘陵
@@ -1335,7 +1105,7 @@ Survivalcraft 的地形系统是一个精心设计的高性能体素引擎，具
 1. **分层架构**：数据层、管理层、生成层职责清晰
 2. **状态机驱动**：Chunk 通过状态转换实现渐进式加载
 3. **多线程更新**：主线程和更新线程通过事件同步
-4. **高效存储**：RLE + Deflate 压缩，区域文件组织
+4. **高效存储**：区块游程编码，按 XYZ 存储
 5. **灵活渲染**：分 Pass 渲染，支持多种材质和透明度
 6. **隐式生物群系**：通过温度/湿度/山地因子组合实现自然的生物群系过渡
 

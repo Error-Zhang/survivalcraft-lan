@@ -6,9 +6,9 @@ namespace Game {
     public class CarpetBlock : CubeBlock, IAdHocCraftingRecipeProvider, IFurnitureAppearance {
         public BoundingBox[] m_collisionBoxes = [new(new Vector3(0f, 0f, 0f), new Vector3(1f, 0.0625f, 1f))];
 
-        public override bool IsFaceTransparent(SubsystemTerrain subsystemTerrain, int face, int value) => face != 5;
+        public override bool IsFaceTransparent(SubsystemTerrain subsystemTerrain, int face, long value) => face != 5;
 
-        public override void GenerateTerrainVertices(BlockGeometryGenerator generator, TerrainGeometry geometry, int value, int x, int y, int z) {
+        public override void GenerateTerrainVertices(BlockGeometryGenerator generator, TerrainGeometry geometry, long value, int x, int y, int z) {
             Texture2D texture = GetDefaultTexture(value);
             int data = Terrain.ExtractData(value);
             Color fabricColor = SubsystemPalette.GetFabricColor(generator, GetColor(data));
@@ -33,7 +33,7 @@ namespace Game {
         }
 
         public override void DrawBlock(PrimitivesRenderer3D primitivesRenderer,
-            int value,
+            long value,
             Color color,
             float size,
             ref Matrix matrix,
@@ -66,7 +66,7 @@ namespace Game {
             }
         }
 
-        public override IEnumerable<int> GetCreativeValues() {
+        public override IEnumerable<long> GetCreativeValues() {
             int i = 0;
             while (i < 16) {
                 yield return Terrain.MakeBlockValue(BuiltInBlocks.Carpet, 0, i);
@@ -76,8 +76,8 @@ namespace Game {
         }
 
         public override void GetDropValues(SubsystemTerrain subsystemTerrain,
-            int oldValue,
-            int newValue,
+            long oldValue,
+            long newValue,
             int toolLevel,
             List<BlockDropValue> dropValues,
             out bool showDebris) {
@@ -90,7 +90,7 @@ namespace Game {
 
         public override BlockDebrisParticleSystem CreateDebrisParticleSystem(SubsystemTerrain subsystemTerrain,
             Vector3 position,
-            int value,
+            long value,
             float strength) {
             int data = Terrain.ExtractData(value);
             Color fabricColor = SubsystemPalette.GetFabricColor(subsystemTerrain, GetColor(data));
@@ -106,9 +106,9 @@ namespace Game {
             }
             List<string> list = ingredients.Where(i => !string.IsNullOrEmpty(i)).ToList();
             if (list.Count == 2) {
-                int num = 0;
-                int num2 = 0;
-                int num3 = 0;
+                long num = 0;
+                long num2 = 0;
+                long num3 = 0;
                 foreach (string item in list) {
                     CraftingRecipesManager.DecodeIngredient(item, out string craftingId, out int? data);
                     if (craftingId == BlockRegistry.Current.Blocks[BuiltInBlocks.Carpet].Properties.Item.CraftingId) {
@@ -165,9 +165,9 @@ namespace Game {
             return null;
         }
 
-        public override BoundingBox[] GetCustomCollisionBoxes(SubsystemTerrain terrain, int value) => m_collisionBoxes;
+        public override BoundingBox[] GetCustomCollisionBoxes(SubsystemTerrain terrain, long value) => m_collisionBoxes;
 
-        public override string GetDisplayName(SubsystemTerrain subsystemTerrain, int value) {
+        public override string GetDisplayName(SubsystemTerrain subsystemTerrain, long value) {
             int value2 = Terrain.ExtractData(value);
             return SubsystemPalette.GetName(subsystemTerrain, value2, LanguageControl.GetBlock("CarpetBlock", "DisplayName"));
         }
@@ -176,6 +176,6 @@ namespace Game {
 
         public static int SetColor(int data, int color) => (data & -16) | (color & 0xF);
 
-        public Color? GetFurnitureColor(int value, SubsystemPalette subsystemPalette) => subsystemPalette?.GetFabricColor(GetColor(Terrain.ExtractData(value))) ?? Color.White;
+        public Color? GetFurnitureColor(long value, SubsystemPalette subsystemPalette) => subsystemPalette?.GetFabricColor(GetColor(Terrain.ExtractData(value))) ?? Color.White;
     }
 }

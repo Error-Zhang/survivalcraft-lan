@@ -7,6 +7,8 @@ namespace Game {
     public class Pickable : WorldItem {
         public int Count;
 
+        internal BlockDrawDemand BookedDrawDemand;
+
         public Vector3? FlyToPosition;
 
         public Matrix? StuckMatrix;
@@ -110,7 +112,7 @@ namespace Game {
 
         public override void Load(ValuesDictionary valuesDictionary) {
             Id = valuesDictionary.GetValue<int>("Id");
-            Value = valuesDictionary.GetValue<int>("Value");
+            Value = valuesDictionary.GetValue<long>("Value");
             Count = valuesDictionary.GetValue<int>("Count");
             Position = valuesDictionary.GetValue<Vector3>("Position");
             Velocity = valuesDictionary.GetValue<Vector3>("Velocity");
@@ -137,7 +139,7 @@ namespace Game {
             PrimitivesRenderer = primitivesRenderer;
         }
 
-        public virtual void Initialize(int value, int count, Vector3 position, Vector3? velocity, Matrix? stuckMatrix, Entity owner) {
+        public virtual void Initialize(long value, int count, Vector3 position, Vector3? velocity, Matrix? stuckMatrix, Entity owner) {
             Value = value;
             Count = count;
             Position = position;
@@ -156,7 +158,7 @@ namespace Game {
         }
 
         protected TerrainRaycastResult?
-            WrappedRaycast(Vector3 start, Vector3 end, bool useInteractionBoxes, bool skipAirBlocks, Func<int, float, bool> action) =>
+            WrappedRaycast(Vector3 start, Vector3 end, bool useInteractionBoxes, bool skipAirBlocks, Func<long, float, bool> action) =>
             m_subsystemTerrain == null
                 ? SubsystemTerrain.Raycast(CurrnetTerrain(), start, end, useInteractionBoxes, skipAirBlocks, action)
                 : m_subsystemTerrain.Raycast(start, end, useInteractionBoxes, skipAirBlocks, action);
@@ -167,9 +169,9 @@ namespace Game {
                 ToRemove = true;
             }
             else {
-                TerrainChunk chunkAtCell = CurrnetTerrain().GetChunkAtCell(Terrain.ToCell(Position.X), Terrain.ToCell(Position.Z));
+                TerrainColumn chunkAtCell = CurrnetTerrain().GetColumnAtCell(Terrain.ToCell(Position.X), Terrain.ToCell(Position.Z));
                 if (chunkAtCell != null
-                    && chunkAtCell.State > TerrainChunkState.InvalidContents4) {
+                    && chunkAtCell.State > TerrainColumnState.InvalidContents4) {
                     Vector3 positionAtdt = Position + Velocity * dt;
                     if (FlyToPosition.HasValue) {
                         UpdateMovementWithTarget(FlyToGatherer, dt);
@@ -232,7 +234,7 @@ namespace Game {
                     (value, _) => BlockRegistry.Current.Blocks[Terrain.ExtractContents(value)].IsCollidable_(value)
                 );
                 bool isMovingRaycastDominant = false;
-                int cellValue = 0;
+                long cellValue = 0;
                 if (movingBlocksRaycastResult.HasValue
                     && movingBlocksRaycastResult.Value.MovingBlock != null
                     && (!terrainRaycastResult.HasValue || terrainRaycastResult.Value.Distance >= movingBlocksRaycastResult.Value.Distance)) {
@@ -506,11 +508,11 @@ namespace Game {
                 int x = Terrain.ToCell(position.X);
                 int num6 = Terrain.ToCell(position.Y);
                 int z = Terrain.ToCell(position.Z);
-                TerrainChunk chunkAtCell = CurrnetTerrain().GetChunkAtCell(x, z);
+                TerrainColumn chunkAtCell = CurrnetTerrain().GetColumnAtCell(x, z);
                 if (chunkAtCell != null
-                    && chunkAtCell.State >= TerrainChunkState.InvalidVertices1
+                    && chunkAtCell.State >= TerrainColumnState.InvalidVertices1
                     && num6 >= 0
-                    && num6 < TerrainChunk.HeightMinusOne) {
+                    && num6 < TerrainColumn.HeightMinusOne) {
                     DrawBlockEnvironmentData().Humidity = CurrnetTerrain().GetSeasonalHumidity(x, z);
                     DrawBlockEnvironmentData().Temperature = CurrnetTerrain().GetSeasonalTemperature(x, z)
                         + SubsystemWeather.GetTemperatureAdjustmentAtHeight(num6);

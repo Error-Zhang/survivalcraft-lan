@@ -6,9 +6,9 @@ namespace Game {
         public class Order {
             public Block block;
             public int order;
-            public int value;
+            public long value;
 
-            public Order(Block b, int o, int v) {
+            public Order(Block b, int o, long v) {
                 block = b;
                 order = o;
                 value = v;
@@ -35,9 +35,9 @@ namespace Game {
         /// <param name="item"></param>
         public virtual void OnBlocksListItemClicked(object item) {
             if (m_blocksList.SelectedItem == item
-                && item is int) {
+                && item is long) {
                 ScreensManager.m_screens["RecipaediaDescription"] = RecipaediaDescriptionScreen.Default;
-                ScreensManager.SwitchScreen("RecipaediaDescription", item, m_blocksList.Items.Cast<int>().ToList());
+                ScreensManager.SwitchScreen("RecipaediaDescription", item, m_blocksList.Items.Cast<long>().ToList());
             }
         }
 
@@ -53,7 +53,7 @@ namespace Game {
             m_categories.Add(null);
             m_categories.AddRange(BlockRegistry.Current.Categories);
             m_blocksList.ItemWidgetFactory = delegate (object item) {
-                int value = (int)item;
+                long value = (long)item;
                 int num = Terrain.ExtractContents(value);
                 Block block = BlockRegistry.Current.Blocks[num];
                 XElement node2 = ContentManager.Get<XElement>("Widgets/RecipaediaItem");
@@ -85,10 +85,10 @@ namespace Game {
             m_categoryLabel.Text = $"{arg} ({m_blocksList.Items.Count})";
             m_prevCategoryButton.IsEnabled = m_categoryIndex > 0;
             m_nextCategoryButton.IsEnabled = m_categoryIndex < m_categories.Count - 1;
-            int? value = null;
+            long? value = null;
             int num = 0;
-            if (m_blocksList.SelectedItem is int) {
-                value = (int)m_blocksList.SelectedItem;
+            if (m_blocksList.SelectedItem is long) {
+                value = (long)m_blocksList.SelectedItem;
                 num = CraftingRecipesManager.CountRecipesFor(value.Value);
             }
             if (num > 0) {
@@ -111,7 +111,7 @@ namespace Game {
             if (value.HasValue
                 && m_detailsButton.IsClicked) {
                 ScreensManager.m_screens["RecipaediaDescription"] = RecipaediaDescriptionScreen.Default;
-                ScreensManager.SwitchScreen("RecipaediaDescription", value.Value, m_blocksList.Items.Cast<int>().ToList());
+                ScreensManager.SwitchScreen("RecipaediaDescription", value.Value, m_blocksList.Items.Cast<long>().ToList());
             }
             if (value.HasValue
                 && m_recipesButton.IsClicked) {
@@ -132,7 +132,7 @@ namespace Game {
             m_blocksList.ClearItems();
             List<Order> orders = [];
             foreach (Block item in BlockRegistry.Current.Blocks) {
-                foreach (int creativeValue in item.GetCreativeValues()) {
+                foreach (long creativeValue in item.GetCreativeValues()) {
                     if (string.IsNullOrEmpty(text)
                         || item.GetCategory(creativeValue) == text) {
                         orders.Add(new Order(item, item.GetDisplayOrder(creativeValue), creativeValue));

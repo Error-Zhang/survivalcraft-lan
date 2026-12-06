@@ -1,9 +1,9 @@
 namespace Game {
     [BlockId("wicker_lamp")]
     public class WickerLampBlock : AlphaTestCubeBlock, IFurnitureAppearance {
-        public bool IsFurnitureEmissive(int value) => true;
+        public bool IsFurnitureEmissive(long value) => true;
 
-        public override int GetFaceTextureSlot(int face, int value) {
+        public override int GetFaceTextureSlot(int face, long value) {
             if (face != 5) {
                 return Textures.DefaultSlot;
             }

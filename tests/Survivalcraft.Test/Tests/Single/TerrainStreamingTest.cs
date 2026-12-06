@@ -94,6 +94,8 @@ public sealed class TerrainStreamingTest : IClassFixture<GameFixture> {
     [Fact, TestOrder(Priority = 3)]
     public async Task TestClientLargerViewDistancesAreServerDriven() {
         Assert.True(clientPlayerIndex >= 0, "Initial terrain streaming test did not initialize the client player.");
+        Assert.True(await server.PushCommandAsync("FUNC " + GameTools.ReadScript("TerrainStreaming/PrepareStationaryHostCode.cs")) is true,
+            "The server player body was not available.");
 
         foreach (float clientVisibilityDistance in new[] { 128f, 256f }) {
             await TerrainStreamingTools.SetVisibilityDistanceAsync(client, clientVisibilityDistance);
@@ -134,8 +136,9 @@ public sealed class TerrainStreamingTest : IClassFixture<GameFixture> {
                 $"Server did not load the {clientVisibilityDistance}-block edge chunk {targetChunkX},{targetChunkZ}.");
             Assert.True((await clientTargetTask).Loaded,
                 $"Client did not receive the {clientVisibilityDistance}-block edge chunk {targetChunkX},{targetChunkZ}.");
-            Assert.True(Vector3Dto.HorizontalDistanceSquared(serverBeforeMove.BodyPosition, serverAfterMove.BodyPosition) < 0.01f,
-                $"Server player moved while only the client moved at {clientVisibilityDistance}-block view distance.");
+            Assert.True(serverBeforeMove.Ready && serverAfterMove.Ready && serverBeforeMove.PlayerIndex == serverAfterMove.PlayerIndex
+                && Vector3Dto.HorizontalDistanceSquared(serverBeforeMove.BodyPosition, serverAfterMove.BodyPosition) < 0.01f,
+                $"Server player did not stay at its original horizontal position while only the client moved at {clientVisibilityDistance}-block view distance. Before={serverBeforeMove.Raw}; After={serverAfterMove.Raw}");
         }
     }
 

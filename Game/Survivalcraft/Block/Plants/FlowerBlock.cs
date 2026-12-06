@@ -1,6 +1,6 @@
 namespace Game {
     public class FlowerBlock : CrossBlock {
-        public override int GetFaceTextureSlot(int face, int value) {
+        public override int GetFaceTextureSlot(int face, long value) {
             if (GetIsSmall(Terrain.ExtractData(value))) {
                 return Textures.GetVariantSlot("Small", 11);
             }
@@ -8,8 +8,8 @@ namespace Game {
         }
 
         public override void GetDropValues(SubsystemTerrain subsystemTerrain,
-            int oldValue,
-            int newValue,
+            long oldValue,
+            long newValue,
             int toolLevel,
             List<BlockDropValue> dropValues,
             out bool showDebris) {
@@ -20,7 +20,7 @@ namespace Game {
             showDebris = true;
         }
 
-        public override int GetShadowStrength(int value) {
+        public override int GetShadowStrength(long value) {
             if (!GetIsSmall(Terrain.ExtractData(value))) {
                 return Properties.Lighting.DefaultShadowStrength;
             }

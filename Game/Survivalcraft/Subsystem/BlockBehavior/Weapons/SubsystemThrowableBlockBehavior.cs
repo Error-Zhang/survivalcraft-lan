@@ -37,7 +37,7 @@ namespace Game {
                             break;
                         }
                         int activeSlotIndex = componentMiner.Inventory.ActiveSlotIndex;
-                        int slotValue = componentMiner.Inventory.GetSlotValue(activeSlotIndex);
+                        long slotValue = componentMiner.Inventory.GetSlotValue(activeSlotIndex);
                         int slotCount = componentMiner.Inventory.GetSlotCount(activeSlotIndex);
                         int num = Terrain.ExtractContents(slotValue);
                         Block block = componentMiner.RuntimeServices.BlockRegistry.Blocks[num];

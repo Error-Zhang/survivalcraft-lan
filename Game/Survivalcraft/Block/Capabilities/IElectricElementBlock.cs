@@ -1,15 +1,15 @@
 namespace Game {
     public interface IElectricElementBlock {
-        ElectricElement CreateElectricElement(SubsystemElectricity subsystemElectricity, int value, int x, int y, int z);
+        ElectricElement CreateElectricElement(SubsystemElectricity subsystemElectricity, long value, int x, int y, int z);
 
         ElectricConnectorType? GetConnectorType(SubsystemTerrain terrain,
-            int value,
+            long value,
             int face,
             int connectorFace,
             int x,
             int y,
             int z);
 
-        int GetConnectionMask(int value);
+        int GetConnectionMask(long value);
     }
 }

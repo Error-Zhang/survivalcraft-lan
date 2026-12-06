@@ -90,7 +90,7 @@ namespace Game {
 
         public Point3 Offset;
 
-        public int Value;
+        public long Value;
 
         public IMovingBlockSet MovingBlockSet;
     }

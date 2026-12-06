@@ -72,12 +72,14 @@ namespace Game {
             }
         }
 
+        static readonly int m_foodTypeCount = (int)Enum.GetValues<FoodType>().Max() + 1;
+
         public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap) {
             m_subsystemTime = Project.FindSubsystem<SubsystemTime>(true);
             m_subsystemPickables = Project.FindSubsystem<SubsystemPickables>(true);
             m_componentCreature = Entity.FindComponent<ComponentCreature>(true);
             m_componentPathfinding = Entity.FindComponent<ComponentPathfinding>(true);
-            m_foodFactors = new float[EnumUtils.GetEnumValues<FoodType>().Max() + 1];
+            m_foodFactors = new float[m_foodTypeCount];
             if (EntityResourceManager.TryGetFoodFactors(Entity.ValuesDictionary.DatabaseObject.Name, out Dictionary<string, float> foodFactors)) {
                 foreach (KeyValuePair<string, float> item in foodFactors) {
                     FoodType foodType = (FoodType)Enum.Parse(typeof(FoodType), item.Key, false);

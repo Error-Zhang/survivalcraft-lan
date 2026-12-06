@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Runtime.CompilerServices;
 using Engine;
+using Engine.Voxels;
 
 namespace Game {
     public static class CraftingRecipesManager {
@@ -67,9 +68,9 @@ namespace Game {
             s_current = new PublishedCatalog(registry, catalog);
         }
 
-        internal static int CountRecipesFor(int resultValue) => s_current.Catalog.CountFor(resultValue);
+        internal static int CountRecipesFor(long resultValue) => s_current.Catalog.CountFor(resultValue);
 
-        internal static IEnumerable<CraftingRecipe> GetRecipesFor(int resultValue) => s_current.Catalog.GetFor(resultValue);
+        internal static IEnumerable<CraftingRecipe> GetRecipesFor(long resultValue) => s_current.Catalog.GetFor(resultValue);
 
         public static CraftingRecipe FindMatchingRecipe(SubsystemTerrain terrain, string[] ingredients, float heatLevel, float playerLevel) =>
             FindMatchingRecipe(terrain.RuntimeServices.BlockRegistry, terrain, ingredients, heatLevel, playerLevel);
@@ -116,9 +117,9 @@ namespace Game {
 
             public RecipeCatalog WithRecipes(IEnumerable<CraftingRecipe> recipes) => new(recipes, adHocProviders);
 
-            public int CountFor(int value) => m_recipes.Count(recipe => recipe.ResultValue == value);
+            public int CountFor(long value) => m_recipes.Count(recipe => recipe.ResultValue == value);
 
-            public IEnumerable<CraftingRecipe> GetFor(int value) =>
+            public IEnumerable<CraftingRecipe> GetFor(long value) =>
                 m_recipes.Where(recipe => recipe.ResultValue == value).Select(recipe => recipe.Copy());
 
             public CraftingRecipe FindMatch(string[] ingredients) {
@@ -134,9 +135,9 @@ namespace Game {
             }
         }
 
-        public static int DecodeResult(string result) {
+        public static long DecodeResult(string result) {
             bool flag2 = false;
-            int result2 = 0;
+            long result2 = 0;
             ModsManager.HookAction(
                 "DecodeResult",
                 modLoader => {
@@ -147,12 +148,27 @@ namespace Game {
             if (flag2) {
                 return result2;
             }
-            if (!string.IsNullOrEmpty(result)) {
-                string[] array = result.Split([':'], StringSplitOptions.None);
-                int blockIndex = BlockRegistry.Current.GetBlockIndex(array[0], true);
-                return Terrain.MakeBlockValue(blockIndex, 0, array.Length == 2 ? int.Parse(array[1], CultureInfo.InvariantCulture) : 0);
+            if (string.IsNullOrEmpty(result)) {
+                return 0;
             }
-            return 0;
+
+            string blockId = result;
+            int data = 0;
+            int separator = result.LastIndexOf(':');
+            if (separator >= 0 && int.TryParse(result.AsSpan(separator + 1), NumberStyles.Integer, CultureInfo.InvariantCulture, out int parsedData)) {
+                if (unchecked((uint)parsedData) > VoxelValue.MaximumData) {
+                    throw new InvalidDataException($"Block result '{result}' must use data between 0 and {VoxelValue.MaximumData}.");
+                }
+                blockId = result[..separator];
+                data = parsedData;
+            }
+
+            BlockRegistrySnapshot registry = BlockRegistry.Current;
+            int blockIndex = registry.GetBlockIndexById(blockId);
+            if (blockIndex < 0) {
+                blockIndex = registry.GetBlockIndex(blockId, true);
+            }
+            return Terrain.MakeBlockValue(blockIndex, 0, data);
         }
 
         public static void DecodeIngredient(string ingredient, out string craftingId, out int? data) {

@@ -5,18 +5,18 @@ var player = players.ComponentPlayers.FirstOrDefault(p => p.PlayerData.PlayerInd
 if (player == null) return "no-player";
 
 var basePosition = player.ComponentBody.Position;
-int chunkX = Game.Terrain.ToCell(basePosition.X) >> Game.TerrainChunk.SizeBits;
-int chunkZ = Game.Terrain.ToCell(basePosition.Z) >> Game.TerrainChunk.SizeBits;
-int originX = (chunkX << Game.TerrainChunk.SizeBits) + 8;
-int originZ = (chunkZ << Game.TerrainChunk.SizeBits) + 8;
-int sampleY = System.Math.Clamp(Game.Terrain.ToCell(basePosition.Y) + 2, 10, Game.TerrainChunk.Height - 10);
+int chunkX = Game.Terrain.ToCell(basePosition.X) >> Game.TerrainColumn.SizeBits;
+int chunkZ = Game.Terrain.ToCell(basePosition.Z) >> Game.TerrainColumn.SizeBits;
+int originX = (chunkX << Game.TerrainColumn.SizeBits) + 8;
+int originZ = (chunkZ << Game.TerrainColumn.SizeBits) + 8;
+int sampleY = System.Math.Clamp(Game.Terrain.ToCell(basePosition.Y) + 2, 10, Game.TerrainColumn.Height - 10);
 
-var center = new Engine.Vector2(originX + 0.5f, originZ + 0.5f);
+var center = new Engine.Vector3(originX + 0.5f, sampleY, originZ + 0.5f);
 terrain.TerrainUpdater.SetUpdateLocation(9001, center, 0f, 24f);
 terrain.TerrainUpdater.UpdateFullySynchronously();
 
-int graniteValue = Game.Terrain.MakeBlockValue(Game.BuiltInBlocks.Granite);
-int sandValue = Game.Terrain.MakeBlockValue(Game.BuiltInBlocks.Sand);
+long graniteValue = Game.Terrain.MakeBlockValue(Game.BuiltInBlocks.Granite);
+long sandValue = Game.Terrain.MakeBlockValue(Game.BuiltInBlocks.Sand);
 
 // Clear a pocket around the column so the injected dig ray and the fall are unobstructed.
 for (int dx = -2; dx <= 2; dx++) {

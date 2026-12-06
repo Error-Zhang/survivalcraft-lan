@@ -9,7 +9,7 @@ namespace Game {
         public static Random m_random = new();
 
         public bool IsTrapdoorElectricallyConnected(int x, int y, int z) {
-            int cellValue = SubsystemTerrain.Terrain.GetCellValue(x, y, z);
+            long cellValue = SubsystemTerrain.Terrain.GetCellValue(x, y, z);
             int num = Terrain.ExtractContents(cellValue);
             int data = Terrain.ExtractData(cellValue);
             if (Registry.Blocks[num] is TrapdoorBlock) {
@@ -23,11 +23,11 @@ namespace Game {
         }
 
         public bool OpenCloseTrapdoor(int x, int y, int z, bool open) {
-            int cellValue = SubsystemTerrain.Terrain.GetCellValue(x, y, z);
+            long cellValue = SubsystemTerrain.Terrain.GetCellValue(x, y, z);
             int num = Terrain.ExtractContents(cellValue);
             if (Registry.Blocks[num] is TrapdoorBlock) {
                 int data = TrapdoorBlock.SetOpen(Terrain.ExtractData(cellValue), open);
-                int value = Terrain.ReplaceData(cellValue, data);
+                long value = Terrain.ReplaceData(cellValue, data);
                 SubsystemTerrain.ChangeCell(x, y, z, value);
                 string name = open ? "Audio/Doors/DoorOpen" : "Audio/Doors/DoorClose";
                 SubsystemTerrain.Project.FindSubsystem<SubsystemAudio>(true)
@@ -39,7 +39,7 @@ namespace Game {
 
         public override bool OnInteract(TerrainRaycastResult raycastResult, ComponentMiner componentMiner) {
             CellFace cellFace = raycastResult.CellFace;
-            int cellValue = SubsystemTerrain.Terrain.GetCellValue(cellFace.X, cellFace.Y, cellFace.Z);
+            long cellValue = SubsystemTerrain.Terrain.GetCellValue(cellFace.X, cellFace.Y, cellFace.Z);
             int num = Terrain.ExtractContents(cellValue);
             int data = Terrain.ExtractData(cellValue);
             if (num == Registry.BuiltIn.WoodenTrapdoor
@@ -51,7 +51,7 @@ namespace Game {
         }
 
         public override void OnNeighborBlockChanged(int x, int y, int z, int neighborX, int neighborY, int neighborZ) {
-            int cellValue = SubsystemTerrain.Terrain.GetCellValue(x, y, z);
+            long cellValue = SubsystemTerrain.Terrain.GetCellValue(x, y, z);
             int num = Terrain.ExtractContents(cellValue);
             Block obj = Registry.Blocks[num];
             int data = Terrain.ExtractData(cellValue);
@@ -60,18 +60,18 @@ namespace Game {
                 bool upsideDown = TrapdoorBlock.GetUpsideDown(data);
                 bool flag = false;
                 Point3 point = CellFace.FaceToPoint3(rotation);
-                int cellValue2 = SubsystemTerrain.Terrain.GetCellValue(x - point.X, y - point.Y, z - point.Z);
+                long cellValue2 = SubsystemTerrain.Terrain.GetCellValue(x - point.X, y - point.Y, z - point.Z);
                 flag |= !Registry.Blocks[Terrain.ExtractContents(cellValue2)].IsNonAttachable(cellValue2);
                 if (upsideDown) {
-                    int cellValue3 = SubsystemTerrain.Terrain.GetCellValue(x, y + 1, z);
+                    long cellValue3 = SubsystemTerrain.Terrain.GetCellValue(x, y + 1, z);
                     flag |= !Registry.Blocks[Terrain.ExtractContents(cellValue3)].IsNonAttachable(cellValue3);
-                    int cellValue4 = SubsystemTerrain.Terrain.GetCellValue(x - point.X, y - point.Y + 1, z - point.Z);
+                    long cellValue4 = SubsystemTerrain.Terrain.GetCellValue(x - point.X, y - point.Y + 1, z - point.Z);
                     flag |= !Registry.Blocks[Terrain.ExtractContents(cellValue4)].IsNonAttachable(cellValue4);
                 }
                 else {
-                    int cellValue5 = SubsystemTerrain.Terrain.GetCellValue(x, y - 1, z);
+                    long cellValue5 = SubsystemTerrain.Terrain.GetCellValue(x, y - 1, z);
                     flag |= !Registry.Blocks[Terrain.ExtractContents(cellValue5)].IsNonAttachable(cellValue5);
-                    int cellValue6 = SubsystemTerrain.Terrain.GetCellValue(x - point.X, y - point.Y - 1, z - point.Z);
+                    long cellValue6 = SubsystemTerrain.Terrain.GetCellValue(x - point.X, y - point.Y - 1, z - point.Z);
                     flag |= !Registry.Blocks[Terrain.ExtractContents(cellValue6)].IsNonAttachable(cellValue6);
                 }
                 if (!flag) {

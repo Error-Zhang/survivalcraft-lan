@@ -129,7 +129,7 @@ namespace Game {
             base.Initialize();
         }
 
-        public override string GetDisplayName(SubsystemTerrain subsystemTerrain, int value) {
+        public override string GetDisplayName(SubsystemTerrain subsystemTerrain, long value) {
             int data = Terrain.ExtractData(value);
             ClothingData clothingData = GetClothingData(value);
             if (clothingData == null) {
@@ -143,12 +143,12 @@ namespace Game {
             return displayName;
         }
 
-        public override string GetDescription(int value) {
+        public override string GetDescription(long value) {
             ClothingData clothingData = GetClothingData(value);
             return clothingData == null ? string.Empty : clothingData.Description;
         }
 
-        public override string GetCategory(int value) {
+        public override string GetCategory(long value) {
             if (GetClothingColor(Terrain.ExtractData(value)) == 0) {
                 return base.GetCategory(value);
             }
@@ -157,10 +157,10 @@ namespace Game {
 
         protected override BlockDamageLayout DamageLayout => new(8, 0xF);
 
-        public virtual ClothingData GetClothingData(int value) =>
+        public virtual ClothingData GetClothingData(long value) =>
             m_clothingData.GetValueOrDefault(GetClothingIndex(Terrain.ExtractData(value)));
 
-        public override IEnumerable<int> GetCreativeValues() {
+        public override IEnumerable<long> GetCreativeValues() {
             foreach (ClothingData clothingData in m_clothingData.Values.ToList().OrderBy(cd => cd.DisplayIndex)) {
                 //if (clothingData == null) continue;
                 int colorsCount = !clothingData.CanBeDyed ? 1 : 16;
@@ -179,9 +179,9 @@ namespace Game {
             }
             List<string> list = ingredients.Where(i => !string.IsNullOrEmpty(i)).ToList();
             if (list.Count == 2) {
-                int num1 = 0;
-                int num2 = 0;
-                int num3 = 0;
+                long num1 = 0;
+                long num2 = 0;
+                long num3 = 0;
                 foreach (string item in list) {
                     CraftingRecipesManager.DecodeIngredient(item, out string craftingId, out int? data);
                     if (craftingId == BlockRegistry.Current.Blocks[BuiltInBlocks.Clothing].Properties.Item.CraftingId) {
@@ -266,9 +266,9 @@ namespace Game {
 
         public static int SetClothingColor(int data, int color) => (data & -61441) | ((color & 0xF) << 12);
 
-        public override void GenerateTerrainVertices(BlockGeometryGenerator generator, TerrainGeometry geometry, int value, int x, int y, int z) { }
+        public override void GenerateTerrainVertices(BlockGeometryGenerator generator, TerrainGeometry geometry, long value, int x, int y, int z) { }
 
-        public override BlockDrawDemand GetDrawDemand(int value, SubsystemTerrain subsystemTerrain) {
+        public override BlockDrawDemand GetDrawDemand(long value, SubsystemTerrain subsystemTerrain) {
             ClothingData clothingData = GetClothingData(value);
             if (clothingData == null) {
                 return null;
@@ -277,7 +277,7 @@ namespace Game {
         }
 
         public override void DrawBlock(PrimitivesRenderer3D primitivesRenderer,
-            int value,
+            long value,
             Color color,
             float size,
             ref Matrix matrix,

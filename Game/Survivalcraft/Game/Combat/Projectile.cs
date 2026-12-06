@@ -50,7 +50,7 @@ namespace Game {
         /// </summary>
         public int DamageToPickable = 1;
 
-        public int? TurnIntoPickableBlockValue = null;
+        public long? TurnIntoPickableBlockValue = null;
 
         public bool TerrainCollidable = true;
 
@@ -128,7 +128,7 @@ namespace Game {
         ///     在进入加载存档时执行
         /// </summary>
         public override void Load(ValuesDictionary valuesDictionary) {
-            Value = valuesDictionary.GetValue<int>("Value");
+            Value = valuesDictionary.GetValue<long>("Value");
             Position = valuesDictionary.GetValue<Vector3>("Position");
             Velocity = valuesDictionary.GetValue<Vector3>("Velocity");
             CreationTime = valuesDictionary.GetValue<double>("CreationTime");
@@ -177,7 +177,7 @@ namespace Game {
             PrimitivesRenderer = primitivesRenderer;
         }
 
-        public virtual void Initialize(int value, Vector3 position, Vector3 velocity, Vector3 angularVelocity, Entity owner) {
+        public virtual void Initialize(long value, Vector3 position, Vector3 velocity, Vector3 angularVelocity, Entity owner) {
             Block block = Registry.Blocks[Terrain.ExtractContents(value)];
             Value = value;
             Position = position;
@@ -189,7 +189,7 @@ namespace Game {
             ProjectileStoppedAction = ProjectileStoppedAction.TurnIntoPickable;
         }
 
-        public virtual void Initialize(int value, Vector3 position, Vector3 velocity, Vector3 angularVelocity, ComponentCreature owner) {
+        public virtual void Initialize(long value, Vector3 position, Vector3 velocity, Vector3 angularVelocity, ComponentCreature owner) {
             Initialize(value, position, velocity, angularVelocity, owner?.Entity);
         }
 
@@ -267,9 +267,9 @@ namespace Game {
             if (Project != null) {
                 UpdateTimeToRemove();
             }
-            TerrainChunk chunkAtCell = CurrnetTerrain().GetChunkAtCell(Terrain.ToCell(Position.X), Terrain.ToCell(Position.Z));
+            TerrainColumn chunkAtCell = CurrnetTerrain().GetColumnAtCell(Terrain.ToCell(Position.X), Terrain.ToCell(Position.Z));
             if (chunkAtCell == null
-                || chunkAtCell.State <= TerrainChunkState.InvalidContents4) {
+                || chunkAtCell.State <= TerrainColumnState.InvalidContents4) {
                 NoChunk = true;
                 if (TrailParticleSystem != null) {
                     TrailParticleSystem.IsStopped = true;
@@ -371,7 +371,7 @@ namespace Game {
             ref Vector3 positionAtdt,
             ref Vector3? pickableStuckMatrix) {
             Block block = Registry.Blocks[Terrain.ExtractContents(Value)];
-            int cellValue = CurrnetTerrain().GetCellValue(cellFace.X, cellFace.Y, cellFace.Z);
+            long cellValue = CurrnetTerrain().GetCellValue(cellFace.X, cellFace.Y, cellFace.Z);
             Block blockHitted = Registry.Blocks[Terrain.ExtractContents(cellValue)];
             float velocityLength = Velocity.Length();
             Vector3 velocityAfterHit = Velocity;
@@ -469,7 +469,7 @@ namespace Game {
 
         public virtual void TurnIntoPickable(Vector3? pickableStuckMatrix) {
             Block block = Registry.Blocks[Terrain.ExtractContents(Value)];
-            int damagedBlockValue = BlockDurability.DamageItem(Value, DamageToPickable, OwnerEntity);
+            long damagedBlockValue = BlockDurability.DamageItem(Value, DamageToPickable, OwnerEntity);
             if (TurnIntoPickableBlockValue.HasValue) {
                 damagedBlockValue = TurnIntoPickableBlockValue.Value;
             }
@@ -673,9 +673,9 @@ namespace Game {
                 int z = Terrain.ToCell(position.Z);
                 int num3 = Terrain.ExtractContents(Value);
                 Block block = Registry.Blocks[num3];
-                TerrainChunk chunkAtCell = CurrnetTerrain().GetChunkAtCell(x, z);
+                TerrainColumn chunkAtCell = CurrnetTerrain().GetColumnAtCell(x, z);
                 if (chunkAtCell != null
-                    && chunkAtCell.State >= TerrainChunkState.InvalidVertices1
+                    && chunkAtCell.State >= TerrainColumnState.InvalidVertices1
                     && num2 >= 0
                     && num2 < 255) {
                     DrawBlockEnvironmentData().Humidity = CurrnetTerrain().GetSeasonalHumidity(x, z);

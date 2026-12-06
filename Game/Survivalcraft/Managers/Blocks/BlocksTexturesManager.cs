@@ -64,7 +64,7 @@ namespace Game {
                             using (Stream stream = Storage.OpenFile(fileName, OpenFileMode.Read)) {
                                 if (CompressedTexture2D.GetParameters(stream, out int width, out int height, out _, out _)) {
                                     ValidateBlocksTexture(width, height);
-                                    texture2D = CompressedTexture2D.Load(stream);
+                                    texture2D = CompressedTexture2D.Load(stream, linear: extension == ".astc");
                                 }
                             }
                         }

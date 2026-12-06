@@ -8,7 +8,7 @@ int x = (int)System.MathF.Floor(position.X);
 int y = (int)System.MathF.Floor(position.Y);
 int z = (int)System.MathF.Floor(position.Z);
 
-int activeValue = Game.Terrain.MakeBlockValue(Game.BuiltInBlocks.CoalChunk);
+long activeValue = Game.Terrain.MakeBlockValue(Game.BuiltInBlocks.CoalChunk);
 var inventory = player.ComponentMiner.Inventory;
 inventory.ActiveSlotIndex = 0;
 var emptySlot = new Game.ComponentInventoryBase.Slot { Value = 0, Count = 0 };

@@ -279,7 +279,7 @@ namespace Game {
             m_pointsToUpdate[new Point3(x, y, z)] = true;
         }
 
-        public void OnChunkDiscarding(TerrainChunk chunk) {
+        public void OnChunkDiscarding(TerrainColumn chunk) {
             foreach (CellFace key in m_electricElementsByCellFace.Keys) {
                 if (key.X >= chunk.Origin.X
                     && key.X < chunk.Origin.X + 16
@@ -305,7 +305,7 @@ namespace Game {
             m_connectorFacesTable[(int)(5 * mountingFace + connectionDirection)];
 
         public void GetAllConnectedNeighbors(int x, int y, int z, int mountingFace, DynamicArray<ElectricConnectionPath> list) {
-            int cellValue = SubsystemTerrain.Terrain.GetCellValue(x, y, z);
+            long cellValue = SubsystemTerrain.Terrain.GetCellValue(x, y, z);
             var blocks = Registry.Blocks;
             if (blocks[Terrain.ExtractContents(cellValue)] is not IElectricElementBlock electricElementBlock) {
                 return;
@@ -334,7 +334,7 @@ namespace Game {
                     int x2 = x + electricConnectionPath.NeighborOffsetX;
                     int y2 = y + electricConnectionPath.NeighborOffsetY;
                     int z2 = z + electricConnectionPath.NeighborOffsetZ;
-                    int cellValue2 = SubsystemTerrain.Terrain.GetCellValue(x2, y2, z2);
+                    long cellValue2 = SubsystemTerrain.Terrain.GetCellValue(x2, y2, z2);
                     IElectricElementBlock electricElementBlock2 = blocks[Terrain.ExtractContents(cellValue2)] as IElectricElementBlock;
                     if (electricElementBlock2 == null) {
                         continue;
@@ -514,7 +514,7 @@ namespace Game {
         public void RemoveInvalidPersistentVoltages() {
             BuiltInBlocks.Indices ids = Registry.BuiltIn;
             foreach (Point3 point in m_persistentElementsVoltages.Keys.ToArray()) {
-                TerrainChunk chunk = SubsystemTerrain.Terrain.GetChunkAtCell(point.X, point.Z);
+                TerrainColumn chunk = SubsystemTerrain.Terrain.GetColumnAtCell(point.X, point.Z);
                 if (chunk == null) {
                     continue;
                 }
@@ -617,14 +617,14 @@ namespace Game {
                     );
                     if (m_electricElementsByCellFace.TryGetValue(cellFace, out ElectricElement value)
                         && value != electricElement) {
-                        int cellValue = SubsystemTerrain.Terrain.GetCellValue(cellFace2.X, cellFace2.Y, cellFace2.Z);
+                        long cellValue = SubsystemTerrain.Terrain.GetCellValue(cellFace2.X, cellFace2.Y, cellFace2.Z);
                         int num = Terrain.ExtractContents(cellValue);
                         if (blocks[num] is not IElectricElementBlock block
                             || block.GetConnectorType(SubsystemTerrain, cellValue, cellFace2.Face, tmpConnectionPath.ConnectorFace,
                                 cellFace2.X, cellFace2.Y, cellFace2.Z) is not ElectricConnectorType value2) {
                             continue;
                         }
-                        int cellValue2 = SubsystemTerrain.Terrain.GetCellValue(cellFace.X, cellFace.Y, cellFace.Z);
+                        long cellValue2 = SubsystemTerrain.Terrain.GetCellValue(cellFace.X, cellFace.Y, cellFace.Z);
                         int num2 = Terrain.ExtractContents(cellValue2);
                         if (blocks[num2] is not IElectricElementBlock neighborBlock
                             || neighborBlock.GetConnectorType(SubsystemTerrain, cellValue2, cellFace.Face, tmpConnectionPath.NeighborConnectorFace,
@@ -669,7 +669,7 @@ namespace Game {
                 m_electricElementsByCellFace.Remove(cellFace);
             }
             foreach (ElectricConnection connection in electricElement.Connections) {
-                int num = connection.NeighborElectricElement.Connections.FirstIndex(c => c.NeighborElectricElement == electricElement);
+                int num = connection.NeighborElectricElement.Connections.FindIndex(c => c.NeighborElectricElement == electricElement);
                 if (num >= 0) {
                     connection.NeighborElectricElement.Connections.RemoveAt(num);
                 }
@@ -679,7 +679,7 @@ namespace Game {
         public virtual void UpdateElectricElements() {
             foreach (KeyValuePair<Point3, bool> item in m_pointsToUpdate) {
                 Point3 key = item.Key;
-                int cellValue = SubsystemTerrain.Terrain.GetCellValue(key.X, key.Y, key.Z);
+                long cellValue = SubsystemTerrain.Terrain.GetCellValue(key.X, key.Y, key.Z);
                 for (int i = 0; i < 6; i++) {
                     ElectricElement electricElement = GetElectricElement(key.X, key.Y, key.Z, i);
                     if (electricElement != null) {
@@ -765,12 +765,12 @@ namespace Game {
                 if (visited.ContainsKey(key)) {
                     continue;
                 }
-                TerrainChunk chunkAtCell = SubsystemTerrain.Terrain.GetChunkAtCell(key.X, key.Z);
+                TerrainColumn chunkAtCell = SubsystemTerrain.Terrain.GetColumnAtCell(key.X, key.Z);
                 if (chunkAtCell == null
                     || !chunkAtCell.AreBehaviorsNotified) {
                     continue;
                 }
-                int cellValue = SubsystemTerrain.Terrain.GetCellValue(key.X, key.Y, key.Z);
+                long cellValue = SubsystemTerrain.Terrain.GetCellValue(key.X, key.Y, key.Z);
                 int num = Terrain.ExtractContents(cellValue);
                 if (Registry.Blocks[num] is not IElectricWireElementBlock electricWireElementBlock) {
                     continue;

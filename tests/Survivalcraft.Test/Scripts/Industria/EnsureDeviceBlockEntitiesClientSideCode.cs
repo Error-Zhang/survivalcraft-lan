@@ -16,7 +16,7 @@ var positions = new Engine.Point3[]
 int created = 0;
 for (int i = 0; i < positions.Length; i++)
 {
-    int value = subsystemTerrain.Terrain.GetCellValue(positions[i].X, positions[i].Y, positions[i].Z);
+    long value = subsystemTerrain.Terrain.GetCellValue(positions[i].X, positions[i].Y, positions[i].Z);
     if (value > 0 && subsystemBlockEntities.GetBlockEntity(positions[i].X, positions[i].Y, positions[i].Z) == null)
     {
         subsystemDeviceBehavior.OnBlockAdded(value, 0, positions[i].X, positions[i].Y, positions[i].Z);

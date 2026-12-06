@@ -1,4 +1,4 @@
-﻿# Survivalcraft API 开发文档
+# Survivalcraft API 开发文档
 
 ## 开始
 
@@ -16,14 +16,14 @@
 
 ## 构建游戏本体
 
-**Windows**：在仓库根目录执行 `dotnet build Game/Survivalcraft.Windows/Survivalcraft.Windows.csproj -c Release`。普通构建会生成 `Content.zip`，但不生成或复制联机。
+**Windows**：在仓库根目录执行 `dotnet build Platforms/Windows/Game/Survivalcraft.Windows.csproj -c Release`。普通构建会生成 `Content.zip`，但不生成或复制联机。
 
 在 IDE 中调试 `Survivalcraft.Windows` 时，Debug 构建会打包联机模组并放进输出目录的 `Mods/`。用 `-p:PrepareProjectDebugMods=false` 跳过自动打包。
 
 发布带联机功能的 Windows 包时执行：
 
 ```powershell
-dotnet publish Game/Survivalcraft.Windows/Survivalcraft.Windows.csproj -c Release -p:PackageInternalMods=true
+dotnet publish Platforms/Windows/Game/Survivalcraft.Windows.csproj -c Release -p:PackageInternalMods=true
 ```
 
 发布任务会将 `Survivalcraft.Multiplayer.scmod` 放进发布目录的 `Mods/`。
@@ -56,6 +56,12 @@ dotnet test tests/Survivalcraft.Test/Survivalcraft.Test.csproj -c Release --filt
 ```
 
 该入口支持 MSBuild 默认并行构建。集成测试会复用项目引用已编译的联机模组，只单独执行打包，不再为打包重新构建游戏依赖。
+
+地形加载性能测量复用 Windows 集成测试的 Release 运行目录。生成该目录后，在 .NET 10 或更新版本的 PowerShell 中运行脚本。每轮启动一个主机，使用 `terrain-streaming-64` 创建新世界，从首次观察到 64 格可视范围开始记录区块内容和网格完成时间、帧数和帧耗时分位数。脚本在网格完成时及再过 120 帧后采集进程内存和区块存储统计。使用 `-RuntimeDirectory` 可为基线指定完整的运行目录，包括对应版本的测试自动化模组。
+
+```powershell
+pwsh -File tests/Survivalcraft.Test/ProfileTerrainStreaming.ps1 -Runs 3
+```
 
 `Windows validation` 在 GitHub PR 中运行 Windows 构建和不启动游戏的单元测试。`Survivalcraft.Test` 是单独的集成入口，会准备游戏运行文件、测试自动化模组、联机模组以及 Center/Relay 服务。部分测试依赖本地第三方 `.scmod`；没有准备对应文件时，不要直接跑全集，请用 `--filter` 选择要验证的测试类。
 
@@ -117,7 +123,7 @@ https://atomgit.com/SC-SPM/SurvivalcraftApi/raw/SCAPI1.9/docs/HowToDevelopAMod.m
 * 新增公开方法需考虑易用性
 * 避免引入任何与原版不一致的特性
 * 提交前至少构建并启动游戏进入存档，作为最基本的测试
-* 修改 `Engine/Engine/` 目录下的代码时，注意跨平台兼容性，推荐使用 `#if` 条件编译处理平台差异
+* 将操作系统接口放在对应的 `Platforms/<平台>/Engine/` 下，`Engine/Runtime/` 维护共享的引擎行为
 * 不要使用 IDE 的项目属性编辑功能，请手动编辑`.csproj` 文件和 `build/` 目录下的 `.props` 文件
 
 ### 对于模组开发者

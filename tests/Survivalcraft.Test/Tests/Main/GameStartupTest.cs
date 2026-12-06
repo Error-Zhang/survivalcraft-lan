@@ -60,7 +60,7 @@ public sealed class GameStartupTest : IClassFixture<GameFixture> {
             int x = Terrain.ToCell(position.X);
             int y = Terrain.ToCell(position.Y) + 8;
             int z = Terrain.ToCell(position.Z) + 4;
-            int door = Terrain.MakeBlockValue(BuiltInBlocks.WoodenDoor);
+            long door = Terrain.MakeBlockValue(BuiltInBlocks.WoodenDoor);
             terrain.ChangeCell(x, y - 1, z, Terrain.MakeBlockValue(BuiltInBlocks.Granite));
             terrain.ChangeCell(x, y, z, door);
             terrain.ChangeCell(x, y + 1, z, door);
@@ -92,7 +92,7 @@ public sealed class GameStartupTest : IClassFixture<GameFixture> {
                 .Select(index => behaviors.GetUsePriority(Terrain.MakeBlockValue(index), miner));
             var worldSettings = GameManager.Project.FindSubsystem<SubsystemGameInfo>().WorldSettings;
             var gameMode = worldSettings.GameMode;
-            int hammerValue = Terrain.MakeBlockValue(BlockRegistry.Current.GetBlockIndexById("iron_hammer", true));
+            long hammerValue = Terrain.MakeBlockValue(BlockRegistry.Current.GetBlockIndexById("iron_hammer", true));
             worldSettings.GameMode = GameMode.Survival;
             int survivalHammerPriority = behaviors.GetUsePriority(hammerValue, miner);
             worldSettings.GameMode = GameMode.Creative;
@@ -153,7 +153,7 @@ public sealed class GameStartupTest : IClassFixture<GameFixture> {
             bool oldAlwaysEnabled = autoJump.m_alwaysEnabled;
             bool oldCollided = autoJump.m_collidedWithBody;
             double oldJumpTime = autoJump.m_lastAutoJumpTime;
-            var oldCells = new int[3, 2];
+            var oldCells = new long[3, 2];
             for (int side = 0; side < 3; side++) {
                 for (int height = 0; height < 2; height++) {
                     oldCells[side, height] = terrain.Terrain.GetCellValue(x + 1, y + height, z + side - 1);
@@ -210,12 +210,12 @@ public sealed class GameStartupTest : IClassFixture<GameFixture> {
             var inventory = player.ComponentMiner.Inventory;
             int slot = inventory.ActiveSlotIndex;
             int oldCount = inventory.GetSlotCount(slot);
-            int oldItem = inventory.GetSlotValue(slot);
+            long oldItem = inventory.GetSlotValue(slot);
             int saltpeter = BlockRegistry.Current.GetBlockIndexById("saltpeter_chunk", true);
             var oldPosition = body.Position;
             int x = Terrain.ToCell(oldPosition.X), z = Terrain.ToCell(oldPosition.Z);
             const int y = 200;
-            int oldCell = terrain.Terrain.GetCellValue(x, y, z);
+            long oldCell = terrain.Terrain.GetCellValue(x, y, z);
             try {
                 inventory.RemoveSlotItems(slot, oldCount);
                 inventory.AddSlotItems(slot, saltpeter, 2);

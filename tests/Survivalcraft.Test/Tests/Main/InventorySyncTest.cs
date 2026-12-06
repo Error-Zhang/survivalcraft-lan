@@ -319,6 +319,27 @@ public sealed class InventorySyncTest : IClassFixture<GameFixture> {
             $"Furnace result inventory was not synchronized. AfterStart={afterStart}, Server={serverInventory}, Client={clientInventory}.");
     }
 
+    [Fact, TestOrder(Priority = 19)]
+    public async Task TestDroppingOnSameSlotAndDraggingFromEmptySlotAreNoOps() {
+        int playerIndex = await GetReadyPlayerIndexAsync();
+        string expected = SlotSpec((0, InventoryTestTools.DirtContents, 4), (1, 0, 0));
+        await InventoryTestTools.SeedInventoryAsync(server, playerIndex, expected);
+        await InventoryTestTools.AssertInventoryEventuallyAsync(client, playerIndex, expected);
+
+        object? result = await client.PushCommandAsync($$"""
+        FUNC var players = Game.GameManager.Project.FindSubsystem<Game.SubsystemPlayers>();
+        var inventory = players.PlayersData.First(p => p.PlayerIndex == {{playerIndex}}).ComponentPlayer.ComponentMiner.Inventory;
+        var widget = new Game.InventorySlotWidget();
+        bool movedToSameSlot = widget.HandleMoveItem(inventory, 0, inventory, 0, 1);
+        bool draggedToSameSlot = widget.HandleDragDrop(inventory, 0, Game.DragMode.SingleItem, inventory, 0);
+        bool draggedFromEmptySlot = widget.HandleDragDrop(inventory, 1, Game.DragMode.HalfItems, inventory, 0);
+        return !(movedToSameSlot || draggedToSameSlot || draggedFromEmptySlot);
+        """);
+
+        Assert.True(Assert.IsType<bool>(result));
+        await AssertInventoryOnServerAndClientAsync(playerIndex, expected);
+    }
+
     [Fact]
     public void Dispose() {
         fixture.ThrowIfAnyContextHasError();

@@ -62,20 +62,20 @@ namespace Game {
             base.Initialize();
         }
 
-        public override void GenerateTerrainVertices(BlockGeometryGenerator generator, TerrainGeometry geometry, int value, int x, int y, int z) { }
+        public override void GenerateTerrainVertices(BlockGeometryGenerator generator, TerrainGeometry geometry, long value, int x, int y, int z) { }
 
-        public override BlockDrawDemand GetDrawDemand(int value, SubsystemTerrain subsystemTerrain) {
+        public override BlockDrawDemand GetDrawDemand(long value, SubsystemTerrain subsystemTerrain) {
             BlockDrawDemand demand = BlockDrawDemand.FromBlockMesh(TexturedBatchKey.MeshAlphaTest, m_standaloneBlockMeshes[GetDraw(Terrain.ExtractData(value))]);
             ArrowBlock.ArrowType? arrowType = GetArrowType(Terrain.ExtractData(value));
             if (arrowType.HasValue) {
-                int value2 = Terrain.MakeBlockValue(m_arrowBlock.BlockIndex, 0, ArrowBlock.SetArrowType(0, arrowType.Value));
+                long value2 = Terrain.MakeBlockValue(m_arrowBlock.BlockIndex, 0, ArrowBlock.SetArrowType(0, arrowType.Value));
                 demand = BlockDrawDemand.Sum(demand, m_arrowBlock.GetDrawDemand(value2, subsystemTerrain));
             }
             return demand;
         }
 
         public override void DrawBlock(PrimitivesRenderer3D primitivesRenderer,
-            int value,
+            long value,
             Color color,
             float size,
             ref Matrix matrix,
@@ -94,14 +94,14 @@ namespace Game {
                 Matrix matrix2 = Matrix.CreateRotationX(-(float)Math.PI / 2f)
                     * Matrix.CreateTranslation(0f, 0.4f * size, (-1f + 2f * num) * size)
                     * matrix;
-                int value2 = Terrain.MakeBlockValue(m_arrowBlock.BlockIndex, 0, ArrowBlock.SetArrowType(0, arrowType.Value));
+                long value2 = Terrain.MakeBlockValue(m_arrowBlock.BlockIndex, 0, ArrowBlock.SetArrowType(0, arrowType.Value));
                 m_arrowBlock.DrawBlock(primitivesRenderer, value2, color, size, ref matrix2, environmentData);
             }
         }
 
         protected override BlockDamageLayout DamageLayout => new(8, 0xFF);
 
-        public override bool IsSwapAnimationNeeded(int oldValue, int newValue) {
+        public override bool IsSwapAnimationNeeded(long oldValue, long newValue) {
             int num = Terrain.ExtractContents(oldValue);
             int data = Terrain.ExtractData(oldValue);
             int data2 = Terrain.ExtractData(newValue);

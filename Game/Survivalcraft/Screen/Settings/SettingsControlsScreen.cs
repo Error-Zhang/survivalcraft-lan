@@ -79,11 +79,11 @@ namespace Game {
         public override void Update() {
             if (m_moveControlModeButton.IsClicked) {
                 SettingsManager.MoveControlMode = (MoveControlMode)((int)(SettingsManager.MoveControlMode + 1)
-                    % EnumUtils.GetEnumValues<MoveControlMode>().Count);
+                    % Enum.GetValues<MoveControlMode>().Length);
             }
             if (m_lookControlModeButton.IsClicked) {
                 SettingsManager.LookControlMode = (LookControlMode)((int)(SettingsManager.LookControlMode + 1)
-                    % EnumUtils.GetEnumValues<LookControlMode>().Count);
+                    % Enum.GetValues<LookControlMode>().Length);
             }
             if (m_leftHandedLayoutButton.IsClicked) {
                 SettingsManager.LeftHandedLayout = !SettingsManager.LeftHandedLayout;
@@ -156,11 +156,11 @@ namespace Game {
             }
             if (m_vrLookControlModeButton.IsClicked) {
                 SettingsManager.VrLookControlMode = (VrLookControlMode)((int)(SettingsManager.VrLookControlMode + 1)
-                    % EnumUtils.GetEnumValues<VrLookControlMode>().Count);
+                    % Enum.GetValues<VrLookControlMode>().Length);
             }
             if (m_vrMoveControlModeButton.IsClicked) {
                 SettingsManager.VrMoveControlMode = (VrMoveControlMode)((int)(SettingsManager.VrMoveControlMode + 1)
-                    % EnumUtils.GetEnumValues<VrMoveControlMode>().Count);
+                    % Enum.GetValues<VrMoveControlMode>().Length);
             }
             if (m_AllowInitialIntro.IsClicked) {
                 SettingsManager.AllowInitialIntro = !SettingsManager.AllowInitialIntro;

@@ -8,7 +8,7 @@ namespace Game {
 
         public BoundingBox[] m_collisionBoxes = [new(new Vector3(0f, 0f, 0f), new Vector3(1f, m_height, 1f))];
 
-        public override void GenerateTerrainVertices(BlockGeometryGenerator generator, TerrainGeometry geometry, int value, int x, int y, int z) {
+        public override void GenerateTerrainVertices(BlockGeometryGenerator generator, TerrainGeometry geometry, long value, int x, int y, int z) {
             Texture2D texture = GetDefaultTexture(value);
             Color sideColor = new(180, 170, 160);
             Color color = GetColor(x, y, z);
@@ -36,7 +36,7 @@ namespace Game {
         }
 
         public override void DrawBlock(PrimitivesRenderer3D primitivesRenderer,
-            int value,
+            long value,
             Color color,
             float size,
             ref Matrix matrix,
@@ -71,22 +71,22 @@ namespace Game {
 
         public override BlockDebrisParticleSystem CreateDebrisParticleSystem(SubsystemTerrain subsystemTerrain,
             Vector3 position,
-            int value,
+            long value,
             float strength) {
             Color color = GetColor(Terrain.ToCell(position.X), Terrain.ToCell(position.Y), Terrain.ToCell(position.Z));
             return new BlockDebrisParticleSystem(subsystemTerrain, position, strength, Properties.Appearance.DestructionDebrisScale, color, GetFaceTextureSlot(4, value));
         }
 
         public override void GetDropValues(SubsystemTerrain subsystemTerrain,
-            int oldValue,
-            int newValue,
+            long oldValue,
+            long newValue,
             int toolLevel,
             List<BlockDropValue> dropValues,
             out bool showDebris) {
             showDebris = Drops.AddStateDrops(subsystemTerrain.RuntimeServices.BlockRegistry, Random, dropValues, 0);
         }
 
-        public override BoundingBox[] GetCustomCollisionBoxes(SubsystemTerrain terrain, int value) => m_collisionBoxes;
+        public override BoundingBox[] GetCustomCollisionBoxes(SubsystemTerrain terrain, long value) => m_collisionBoxes;
 
         public static Color GetColor(int x, int y, int z) {
             uint num = (uint)MathUtils.Hash(x + y * 59 + z * 2411);

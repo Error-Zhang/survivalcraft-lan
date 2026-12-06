@@ -18,36 +18,71 @@
 
 ## 2. 整体分层架构
 
-项目采用三层架构设计，依赖关系自下而上：
+箭头从被依赖层指向使用它的模块。
 
 ```mermaid
 graph TB
-    E1["Engine 层"] --> E2["EntitySystem 层"]
-    E1 --> S["Survivalcraft 层"]
-    E2 --> S
+    M["Engine.Mathematics"] --> V["Engine.Voxels"]
+    M --> C["Engine.Core"]
+    C --> E["Engine 共享运行时"]
+    C --> ES["EntitySystem"]
+    E --> P["Platforms 平台宿主"]
+    P --> S["Survivalcraft"]
+    V --> S
+    ES --> S
+    N["Survivalcraft.Transport"] --> MP["Survivalcraft.Multiplayer"]
+    N --> R["Survivalcraft.RelayServer"]
+    MM["Survivalcraft.Networking.Matchmaking"] --> MP
+    MM --> CS["Survivalcraft.CenterServer"]
+    S --> MP
 ```
 
 ### 层级职责
 
 | 层级 | 职责 | 关键内容 |
 |------|------|----------|
-| **Engine** | 底层引擎服务 | 窗口管理、图形渲染、音频播放、输入处理、媒体解码、序列化 |
+| **Engine.Mathematics** | 共用数学类型 | 坐标、向量、变换、包围盒和射线 |
+| **Engine.Core** | 无平台基础服务 | 集合、A* 搜索、固定步长时钟、日志接口、序列化、类型发现 |
+| **Engine.Voxels** | 体素运行时 | 16×16×16 三维区块、区块列索引、按 XYZ 加载卸载、密度采样、光照传播、网格面生成、射线遍历和区块编码 |
+| **Engine** | 共享运行时 | 窗口生命周期、图形渲染、音频播放、输入状态和媒体解码 |
+| **Platforms** | 平台宿主 | 操作系统入口、原生窗口和图形上下文、文件选择、系统存储和打包 |
 | **EntitySystem** | 实体系统框架 | Entity（实体）、Component（组件）、Subsystem（子系统）、模板数据库 |
+| **Survivalcraft.Transport** | 联机传输 | 中继帧、分片、组包和连接索引。LiteNetLib 适配在独立项目中 |
+| **Survivalcraft.Networking.Matchmaking** | 房间查询 | 中心服务响应契约、房间码解析和中继候选选择 |
 | **Survivalcraft** | 游戏业务逻辑 | 方块定义、具体管理器/子系统/实体组件实现、UI 界面、模组支持 |
+
+体素值用 64 位保存，包含 12 位方块编号、4 位光照和 18 位状态，编号 0 表示空气。体素引擎支持配置高度范围，游戏世界使用 Y=0–255。存档和联机快照用 XYZ 区块坐标寻址，列元数据与区块分别保存。数据驻留、联机发送和渲染网格随玩家高度更新，数据范围在网格外保留额外高度用于碰撞和光照。平坦世界按分段生成。标准世界首次进入地形列时仍集中计算有跨高度依赖的自然特征，远离玩家的分段压缩暂存。游戏层提供地形规则、方块材质、交互规则和渲染提交。
+
+体素运行时可直接引用 `Engine.Voxels`，仅依赖 `.NET 10` 和 `Engine.Mathematics`。从仓库根目录可单独运行它的测试。
+
+```powershell
+dotnet test tests/Engine.Voxels.Tests/Engine.Voxels.Tests.csproj -c Release
+```
+
+体素模块的目录按职责划分。`Chunks/` 管理体素数据与索引，`World/` 管理世界高度和驻留窗口，`Storage/` 封装区块编码和存储。`Generation/` 接收宿主提供的材料和密度规则，`Queries/` 提供射线遍历，`Simulation/` 提供光照和流体通用操作，`Meshing/` 输出供渲染器使用的方块面。
+
+独立宿主可将 `VoxelSectionStorage.TryLoad` 直接接到 `VoxelWorld.UpdateStreaming`，也可以提供生成器或异步任务的查询回调。回调返回 `false` 时该区块仍不可用，可在后续更新重新查询。返回 `true` 且区块为空时，世界将其登记为可编辑的全空气区块。释放回调可以先保存区块，保存抛出异常时区块会保留。
 
 ### 联机、服务端与测试
 
 - `Survivalcraft.Multiplayer` 是联机模组。Windows 通过 `PackageInternalMods=true` 显式生成和复制内置模组，普通构建不做这一步。桌面端的随包模组和自行安装的模组共用 `Mods/`；Android 在计算 APK 资源前将随包模组放入 `assets/Mods/`，玩家安装的模组仍位于可写数据目录的 `Mods/`。
 - `Survivalcraft.CenterServer` 负责房间登记和中继发现，`Survivalcraft.RelayServer` 负责转发联机流量；两者是独立进程，并不是 Windows 游戏项目的源码目录。
+- `Networking/Transport/Discovery/` 提供局域网报文和 UDP 收发。联机模组按游戏状态生成房间快照。`Networking/Matchmaking/` 提供中心服务查询契约，由中心服务和联机模组共同引用。
+- 联机模组的 `Network/Connections/` 存放局域网和中继会话，`Network/Discovery/` 负责查询和发现，`Network/Protocol/` 存放消息与编解码，`Network/Replication/` 处理游戏状态同步。游戏挂接代码在 `Integration/`，联机界面在 `UI/`。
 - `Survivalcraft.UnitTests` 不启动游戏，包含联机移动插值回归测试；`Survivalcraft.Test` 启动游戏和服务执行集成测试，`Survivalcraft.TestAutomation` 是协助驱动游戏的模组。运行命令与外部夹具要求见 [Development.md](Development.md#windows-测试)。
 
 ## 3. 目录结构速览
 
 ```text
 仓库根目录/
-├── Engine/          # 引擎：Engine/ 共享代码，Engine.<平台>/ 平台项目
-├── EntitySystem/    # 实体系统：EntitySystem/ 共享代码，EntitySystem.<平台>/ 平台项目
-├── Game/            # 游戏：Survivalcraft/ 共享源码和资源，Survivalcraft.<平台>/ 平台项目
+├── Platforms/       # 五个平台宿主与操作系统接口适配
+├── Engine/
+│   ├── Foundations/ # Core/ 与 Mathematics/，供无宿主项目引用
+│   ├── Voxels/       # 独立体素运行时
+│   └── Runtime/      # 窗口生命周期、渲染、输入和音频的共享运行时
+├── EntitySystem/    # 实体系统和模板数据库
+├── Game/            # 游戏源码与内容资源
+├── Networking/      # 共享联机传输项目
 ├── Mods/            # 联机、第三方兼容、工业时代 2 模组
 ├── Servers/         # CenterServer、RelayServer 独立服务
 ├── tests/               # 集成测试、游戏内测试驱动、单元测试
@@ -57,7 +92,9 @@ graph TB
 └── SurvivalcraftApi.sln # 解决方案入口
 ```
 
-共享的引擎代码位于 [`Engine/Engine/`](../Engine/Engine/)，按图形、输入、音频等模块组织。实体系统位于 [`EntitySystem/EntitySystem/`](../EntitySystem/EntitySystem/)，主要包含 `GameEntitySystem/` 和 `TemplatesDatabase/`。
+每个平台下的 `Engine/` 存放引擎适配，`Game/` 存放应用入口和平台打包配置。共享的原生适配位于 `Platforms/Shared/`。实体系统主要包含 `GameEntitySystem/` 和 `TemplatesDatabase/`，游戏和工具可直接引用同一项目。 [平台宿主](../Platforms/) · [实体系统](../EntitySystem/EntitySystem/)
+
+共享图形运行时在 `Engine/Runtime/Graphics/` 内按设备、状态、缓冲区、纹理、渲染目标、着色器、批处理和模型组织。窗口宿主提供图形上下文，渲染与资源生命周期由共享层管理。媒体读取按音频、图像、模型、字体归档。 [共享运行时](../Engine/Runtime/)
 
 解决方案仍按平台组织各平台项目，方便在 IDE 中卸载不需要的平台。命令行构建使用仓库根目录作为起点，参见 [开发文档](Development.md)。
 
@@ -133,7 +170,7 @@ sequenceDiagram
    - `Main()` 方法处理命令行参数（Windows 端）
    - 调用 `EntryPoint()` 进入游戏初始化
 
-2. **窗口创建** [Window.cs](../Engine/Engine/Engine/Window.cs)
+2. **窗口创建** [Window.cs](../Engine/Runtime/Services/Window.cs)
    - 使用 Silk.NET 创建跨平台窗口，初始化 OpenGL ES 上下文
    - 触发窗口 `Load` 事件，调用 `LoadHandler()` 进行引擎初始化和注册窗口事件
    - 触发窗口 `Render` 事件，首帧时开始游戏初始化
@@ -174,6 +211,8 @@ sequenceDiagram
 
 玩家交互由 `InteractionRaycaster` 查询目标。`PlayerBlockInteraction` 按优先级分派本地动作。联机玩家的选槽、挖掘、瞄准、交互、近战、进食、蓄力和丢弃请求进入同一队列，由 `ReplicatedPlayerActions` 按收到的顺序处理。进食和铁锤蓄力由玩家模板挂载的组件执行，服务端接受请求后才向其他玩家广播结果。`PendingMinerActions` 保存等待动画或回调的目标。`MinerBlockActions` 和 `MinerMeleeActions` 执行世界操作。
 
+`InventoryTransfer` 执行格位之间的移动、交换和处理。库存界面负责输入、提示和本地预测，联机包负责定位库存与同步结果。调用方把格位和数量传给同一套转移逻辑。
+
 渲染、路径、实体生成、电路、植物和方块掉落都通过所属世界的 `BlockRegistrySnapshot` 解析方块索引。掉落表生成经验物品时使用当前世界的经验方块索引。
 
 配方加载先汇总 YAML、动态配方提供器和模组钩子的结果，再按方块注册表发布配方目录。合成台和熔炉使用所属世界的目录，配方手册使用最近发布的目录。模组通过初始化钩子配置配方。若运行期间在游戏线程修改 `CraftingRecipesManager.Recipes`，调用 `PublishRecipes()` 发布修改。合成匹配返回独立的配方副本。
@@ -181,6 +220,10 @@ sequenceDiagram
 游戏启动层负责接入进程级内容、设置和模板数据库。世界通过 `SubsystemBlocksManager` 拥有方块注册表快照。玩家交互、方块行为、射弹、地形生成、光照和网格构建通过 `GameRuntimeServices` 读取所属世界的方块表。常规地形生成器在 `OnTerrainBrushesCreated` 钩子执行后保留本世界的笔刷集合。新增核心逻辑从调用方或世界读取依赖，界面负责选择操作并提交输入。
 
 `./build/Check-GameDependencies.ps1` 统计核心目录中对全局管理器的直接引用。Windows CI 检查各目录的计数，迁移现有调用后可下调对应基线。脚本按源码文本匹配，类型别名和间接依赖需要在代码审查中检查。
+
+`./build/Check-LayerDependencies.ps1` 用 MSBuild 核对基础库、体素、实体框架和联机传输的项目引用，确保这些项目可以在无宿主环境中构建。新增平台时在 `Platforms/` 提供宿主实现。地形生成器可以通过 `ISectionTerrainContentsGenerator` 直接按坐标生成分段。需要跨高度上下文的规则使用整列生成流程，流送器在生成后按高度保留活跃分段。两种生成器共用 `Engine.Voxels` 的存储、窗口和编码。
+
+`./build/Get-ProjectSourceInventory.ps1` 清点整个工作区的文本、资产和已从工作区移除的受版本控制文件。用 `-Area` 可以核对指定层的文件名、行数和内容哈希。
 
 内部实现可按职责使用分层命名空间，例如 `Game.Gameplay` 中的玩家交互和射线查询。公开给模组使用的类型保留完整类型名。移动内部类型前检查 YAML、存档和反射入口中的类型名引用。
 
@@ -190,34 +233,22 @@ sequenceDiagram
 3. `Project` 调用 `BindDependencies()`，按依赖顺序加载子系统状态，然后加载实体状态。
 4. `Project` 调用 `OnProjectReady()`，再通知现有的项目加载钩子。`SubsystemUpdate` 逐帧调度 `IUpdateable` 实例。
 
+`SubsystemTime.GameTime` 推进世界模拟，受暂停和睡眠加速影响。`SubsystemUpdate.ElapsedUpdateTime` 每个画面帧只累计一次帧间隔，用于玩家加载和重生等待。手动步进时，会话时间累计传入的时长。调度器在更新开始时取出待处理的注册变更，回调产生的新变更留给下一次更新。
+
 ## 6. 跨平台策略
 
 ### 共享代码 + 平台项目
 
 ```
-Engine/Engine/              # 99% 共享代码
-Engine/Engine.Android/      # Android 专属
-Engine/Engine.Browser/      # 浏览器 专属
-……
+Engine/Runtime/             # 共享引擎代码
+Platforms/Shared/Engine/    # 多个宿主共用的原生适配
+Platforms/Android/Engine/   # Android 窗口、输入和文件适配
+Platforms/Browser/Engine/   # 浏览器窗口、输入和文件适配
 ```
 
 ### 条件编译
 
-使用 `#if` 预处理指令处理平台差异，像这样：
-
-```cs
-#if ANDROID
-using Android.Views;
-#elif BROWSER
-using Engine.Browser;
-#elif WINDOWS
-using NativeFileDialogCore;
-#endif
-
-#if WINDOWS
-    // 仅 Windows 平台执行的代码
-#endif
-```
+各平台工程选入对应的适配源码。共享运行时声明窗口、输入、存储和图形上下文所需的接口或局部方法，宿主使用原生库实现。现有共享源码仍使用部分平台编译符号。
 
 **常用编译符号**：
 

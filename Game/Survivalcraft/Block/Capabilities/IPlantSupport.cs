@@ -1,5 +1,5 @@
 namespace Game {
     public interface IPlantSupport {
-        bool IsSuitableForPlants(int value, int plantValue);
+        bool IsSuitableForPlants(long value, long plantValue);
     }
 }

@@ -238,7 +238,7 @@ namespace Game {
             base.Initialize();
         }
 
-        public override IEnumerable<int> GetCreativeValues() {
+        public override IEnumerable<long> GetCreativeValues() {
             yield return Terrain.MakeBlockValue(BlockIndex, 0, SetColor(0, null));
             int i = 0;
             while (i < 16) {
@@ -248,7 +248,7 @@ namespace Game {
             }
         }
 
-        public override bool IsFaceTransparent(SubsystemTerrain subsystemTerrain, int face, int value) {
+        public override bool IsFaceTransparent(SubsystemTerrain subsystemTerrain, int face, long value) {
             int data = Terrain.ExtractData(value);
             bool isUpsideDown = GetIsUpsideDown(data);
             switch (face) {
@@ -272,7 +272,7 @@ namespace Game {
             }
         }
 
-        public override void GenerateTerrainVertices(BlockGeometryGenerator generator, TerrainGeometry geometry, int value, int x, int y, int z) {
+        public override void GenerateTerrainVertices(BlockGeometryGenerator generator, TerrainGeometry geometry, long value, int x, int y, int z) {
             int data = Terrain.ExtractData(value);
             int? color = GetColor(data);
             Texture2D texture = GetDefaultTexture(value);
@@ -307,7 +307,7 @@ namespace Game {
 
         public override BlockPlacementData GetPlacementValue(SubsystemTerrain subsystemTerrain,
             ComponentMiner componentMiner,
-            int value,
+            long value,
             TerrainRaycastResult raycastResult) {
             Vector3 forward = Matrix.CreateFromQuaternion(componentMiner.ComponentCreature.ComponentCreatureModel.EyeRotation).Forward;
             float num = Vector3.Dot(forward, Vector3.UnitZ);
@@ -335,16 +335,16 @@ namespace Game {
             return result;
         }
 
-        public override BoundingBox[] GetCustomCollisionBoxes(SubsystemTerrain terrain, int value) {
+        public override BoundingBox[] GetCustomCollisionBoxes(SubsystemTerrain terrain, long value) {
             int data = Terrain.ExtractData(value);
             return m_collisionBoxes[GetVariant(data)];
         }
 
-        public override BlockDrawDemand GetDrawDemand(int value, SubsystemTerrain subsystemTerrain) =>
+        public override BlockDrawDemand GetDrawDemand(long value, SubsystemTerrain subsystemTerrain) =>
             BlockDrawDemand.FromBlockMesh(TexturedBatchKey.MeshAlphaTest, GetColor(Terrain.ExtractData(value)).HasValue ? m_standaloneColoredBlockMesh : m_standaloneUncoloredBlockMesh);
 
         public override void DrawBlock(PrimitivesRenderer3D primitivesRenderer,
-            int value,
+            long value,
             Color color,
             float size,
             ref Matrix matrix,
@@ -384,12 +384,12 @@ namespace Game {
             }
         }
 
-        public override string GetDisplayName(SubsystemTerrain subsystemTerrain, int value) {
+        public override string GetDisplayName(SubsystemTerrain subsystemTerrain, long value) {
             int? color = GetColor(Terrain.ExtractData(value));
             return SubsystemPalette.GetName(subsystemTerrain, color, base.GetDisplayName(subsystemTerrain, value));
         }
 
-        public override string GetCategory(int value) {
+        public override string GetCategory(long value) {
             if (!GetColor(Terrain.ExtractData(value)).HasValue) {
                 return base.GetCategory(value);
             }
@@ -397,8 +397,8 @@ namespace Game {
         }
 
         public override void GetDropValues(SubsystemTerrain subsystemTerrain,
-            int oldValue,
-            int newValue,
+            long oldValue,
+            long newValue,
             int toolLevel,
             List<BlockDropValue> dropValues,
             out bool showDebris) {
@@ -409,7 +409,7 @@ namespace Game {
 
         public override BlockDebrisParticleSystem CreateDebrisParticleSystem(SubsystemTerrain subsystemTerrain,
             Vector3 position,
-            int value,
+            long value,
             float strength) {
             int? color = GetColor(Terrain.ExtractData(value));
             if (color.HasValue) {
@@ -432,9 +432,9 @@ namespace Game {
             );
         }
 
-        public virtual int? GetPaintColor(int value) => GetColor(Terrain.ExtractData(value));
+        public virtual int? GetPaintColor(long value) => GetColor(Terrain.ExtractData(value));
 
-        public virtual int Paint(SubsystemTerrain terrain, int value, int? color) =>
+        public virtual long Paint(SubsystemTerrain terrain, long value, int? color) =>
             Terrain.MakeBlockValue(BlockIndex, 0, SetColor(Terrain.ExtractData(value), color));
 
         public static Point3 RotationToDirection(int rotation) => CellFace.FaceToPoint3((rotation + 2) % 4);

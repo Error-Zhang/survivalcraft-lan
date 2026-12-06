@@ -17,7 +17,7 @@ namespace Game {
 
         public UpdateOrder UpdateOrder => UpdateOrder.Default;
 
-        public override void OnBlockRemoved(int value, int newValue, int x, int y, int z) {
+        public override void OnBlockRemoved(long value, long newValue, int x, int y, int z) {
             if (m_subsystemGameInfo.WorldSettings.EnvironmentBehaviorMode != EnvironmentBehaviorMode.Living
                 || m_leavesToCheck.Count >= 5000
                 || Registry.Blocks[Terrain.ExtractContents(value)] is not WoodBlock) {
@@ -31,11 +31,11 @@ namespace Game {
             int num6 = z + 3;
             for (int i = num; i <= num4; i++) {
                 for (int j = num3; j <= num6; j++) {
-                    TerrainChunk chunkAtCell = SubsystemTerrain.Terrain.GetChunkAtCell(i, j);
+                    TerrainColumn chunkAtCell = SubsystemTerrain.Terrain.GetColumnAtCell(i, j);
                     if (chunkAtCell == null) {
                         continue;
                     }
-                    int num7 = TerrainChunk.CalculateCellIndex(i & 0xF, 0, j & 0xF);
+                    int num7 = TerrainColumn.CalculateCellIndex(i & 0xF, 0, j & 0xF);
                     for (int k = num2; k <= num5; k++) {
                         int num8 = Terrain.ExtractContents(chunkAtCell.GetCellValueFast(num7 + k));
                         if (num8 != BuiltInBlocks.Air
@@ -47,7 +47,7 @@ namespace Game {
             }
         }
 
-        public override void OnChunkDiscarding(TerrainChunk chunk) {
+        public override void OnChunkDiscarding(TerrainColumn chunk) {
             int num = chunk.Origin.X - 16;
             int num2 = chunk.Origin.Y - 16;
             int num3 = chunk.Origin.X + 32;
@@ -111,11 +111,11 @@ namespace Game {
             int num6 = p.Z + 3;
             for (int i = num; i <= num4; i++) {
                 for (int j = num3; j <= num6; j++) {
-                    TerrainChunk chunkAtCell = SubsystemTerrain.Terrain.GetChunkAtCell(i, j);
+                    TerrainColumn chunkAtCell = SubsystemTerrain.Terrain.GetColumnAtCell(i, j);
                     if (chunkAtCell == null) {
                         continue;
                     }
-                    int num7 = TerrainChunk.CalculateCellIndex(i & 0xF, 0, j & 0xF);
+                    int num7 = TerrainColumn.CalculateCellIndex(i & 0xF, 0, j & 0xF);
                     int num8 = num2;
                     while (num8 <= num5) {
                         int num9 = Terrain.ExtractContents(chunkAtCell.GetCellValueFast(num7 + num8));

@@ -60,9 +60,9 @@ namespace Game {
 
         public int m_yLimit;
 
-        public int m_topmostValue;
+        public long m_topmostValue;
 
-        public int m_topmostBelowValue;
+        public long m_topmostBelowValue;
 
         public double m_lastUpdateTime = -1.7976931348623157E+308;
 

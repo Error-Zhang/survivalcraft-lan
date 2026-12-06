@@ -16,7 +16,7 @@ namespace Game {
             BulletBlock.BulletType bulletType = BulletBlock.GetBulletType(Terrain.ExtractData(worldItem.Value));
             bool result = true;
             if (cellFace.HasValue) {
-                int cellValue = m_subsystemTerrain.Terrain.GetCellValue(cellFace.Value.X, cellFace.Value.Y, cellFace.Value.Z);
+                long cellValue = m_subsystemTerrain.Terrain.GetCellValue(cellFace.Value.X, cellFace.Value.Y, cellFace.Value.Z);
                 int num = Terrain.ExtractContents(cellValue);
                 Block obj = Registry.Blocks[num];
                 if (worldItem.Velocity.Length() > 30f) {

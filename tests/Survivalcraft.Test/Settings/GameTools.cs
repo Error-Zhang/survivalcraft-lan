@@ -44,14 +44,20 @@ public static class GameTools {
         await client.PushCommandAsync("EXEC " + ReadScript("GameStartup/SwitchToGameLoadingCode.cs").Replace("{0}", serverPort.ToString()));
 
         bool connected = await client.WaitLogAsync($"Connected: 127.0.0.1:{serverPort}");
-        Assert.True(connected, "Client failed to connect to the server.");
+        if (!connected) {
+            Assert.Fail($"Client failed to connect to the server.{Environment.NewLine}{client.GetRecentLogText()}");
+        }
 
         bool playerScreen = await client.WaitLogAsync("Entered screen \"Player\"");
-        Assert.True(playerScreen, "Failed to load the Player screen");
+        if (!playerScreen) {
+            Assert.Fail($"Failed to load the Player screen{Environment.NewLine}{client.GetRecentLogText()}");
+        }
 
         await client.PushCommandAsync("CLICK_WIDGET PlayButton");
         bool intoPlaying = await client.WaitLogAsync("Player into playing.");
-        Assert.True(intoPlaying, "Failed into playing state");
+        if (!intoPlaying) {
+            Assert.Fail($"Failed into playing state{Environment.NewLine}{client.GetRecentLogText()}");
+        }
     }
 
     public static string ReadScript(string path) {

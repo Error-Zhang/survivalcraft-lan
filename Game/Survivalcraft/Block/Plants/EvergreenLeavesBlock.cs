@@ -3,8 +3,8 @@ namespace Game {
         public Random m_random1 = new();
 
         public override void GetDropValues(SubsystemTerrain subsystemTerrain,
-            int oldValue,
-            int newValue,
+            long oldValue,
+            long newValue,
             int toolLevel,
             List<BlockDropValue> dropValues,
             out bool showDebris) {
@@ -17,7 +17,7 @@ namespace Game {
             }
         }
 
-        public override IEnumerable<int> GetCreativeValues() {
+        public override IEnumerable<long> GetCreativeValues() {
             yield return Terrain.MakeBlockValue(BlockIndex);
         }
     }

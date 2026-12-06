@@ -188,9 +188,9 @@ namespace Game {
                     for (int j = point.Y; j <= point2.Y; j++) {
                         Vector2 v2 = new((i + 0.5f) * 16f, (j + 0.5f) * 16f);
                         if (Vector2.DistanceSquared(v, v2) < SpawnRadius * SpawnRadius) {
-                            TerrainChunk chunkAtCell = m_subsystemTerrain.Terrain.GetChunkAtCell(Terrain.ToCell(v2.X), Terrain.ToCell(v2.Y));
+                            TerrainColumn chunkAtCell = m_subsystemTerrain.Terrain.GetColumnAtCell(Terrain.ToCell(v2.X), Terrain.ToCell(v2.Y));
                             if (chunkAtCell != null
-                                && chunkAtCell.State > TerrainChunkState.InvalidPropagatedLight) {
+                                && chunkAtCell.State > TerrainColumnState.InvalidPropagatedLight) {
                                 Point2 point3 = new(i, j);
                                 SpawnChunk orCreateSpawnChunk = GetOrCreateSpawnChunk(point3);
                                 foreach (SpawnEntityData spawnsDatum in orCreateSpawnChunk.SpawnsData) {

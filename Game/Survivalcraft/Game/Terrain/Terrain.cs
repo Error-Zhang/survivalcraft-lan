@@ -1,75 +1,19 @@
-using System.Runtime.CompilerServices;
 using Engine;
+using Engine.Voxels;
 
 namespace Game {
     public class Terrain : IDisposable {
-        public class ChunksStorage {
-            public const int Shift = 8;
+        public static VoxelWorldHeight WorldHeight { get; } = new(0, TerrainColumn.HeightMinusOne);
 
-            public const int Capacity = 65536;
+        public const int ContentsMask = VoxelValue.MaximumBlockId;
 
-            public const int CapacityMinusOne = 65535;
+        public const long LightMask = (long)VoxelValue.MaximumLight << LightShift;
 
-            public TerrainChunk[] m_array = new TerrainChunk[Capacity];
+        public const int LightShift = VoxelValue.LightShift;
 
-            [MethodImpl(MethodImplOptions.AggressiveInlining)]
-            public virtual TerrainChunk Get(int x, int y) {
-                int num = (x + (y << Shift)) & CapacityMinusOne;
-                TerrainChunk terrainChunk;
-                while (true) {
-                    terrainChunk = m_array[num];
-                    if (terrainChunk == null) {
-                        return null;
-                    }
-                    if (terrainChunk.Coords.X == x
-                        && terrainChunk.Coords.Y == y) {
-                        break;
-                    }
-                    num = (num + 1) & CapacityMinusOne;
-                }
-                return terrainChunk;
-            }
+        public const long DataMask = (long)VoxelValue.MaximumData << DataShift;
 
-            [MethodImpl(MethodImplOptions.AggressiveInlining)]
-            public virtual TerrainChunk Get(Point2 p) => Get(p.X, p.Y);
-
-            [MethodImpl(MethodImplOptions.AggressiveInlining)]
-            public virtual TerrainChunk Get(Point3 p) => Get(p.X, p.Z);
-
-            public virtual void Add(int x, int y, TerrainChunk chunk) {
-                int num = (x + (y << Shift)) & CapacityMinusOne;
-                while (m_array[num] != null) {
-                    num = (num + 1) & CapacityMinusOne;
-                }
-                m_array[num] = chunk;
-            }
-
-            public virtual void Remove(int x, int y) {
-                int num = (x + (y << Shift)) & CapacityMinusOne;
-                while (true) {
-                    TerrainChunk terrainChunk = m_array[num];
-                    if (terrainChunk == null) {
-                        return;
-                    }
-                    if (terrainChunk.Coords.X == x
-                        && terrainChunk.Coords.Y == y) {
-                        break;
-                    }
-                    num = (num + 1) & CapacityMinusOne;
-                }
-                m_array[num] = null;
-            }
-        }
-
-        public const int ContentsMask = 1023;
-
-        public const int LightMask = 15360;
-
-        public const int LightShift = 10;
-
-        public const int DataMask = -16384;
-
-        public const int DataShift = 14;
+        public const int DataShift = VoxelValue.DataShift;
 
         public const int TopHeightMask = 255;
 
@@ -91,129 +35,149 @@ namespace Game {
 
         public const int SunlightHeightShift = 24;
 
-        public ChunksStorage m_allChunks;
+        readonly VoxelColumnIndex<TerrainColumn> m_chunksByCoordinates = new();
 
-        public HashSet<TerrainChunk> m_allocatedChunks;
+        readonly object m_chunksLock = new();
 
-        public TerrainChunk[] m_allocatedChunksArray;
+        readonly HashSet<TerrainColumn> m_allocatedChunks = new(ReferenceEqualityComparer.Instance);
+
+        volatile TerrainColumn[] m_allocatedChunksArray;
+        volatile TerrainColumn[] m_orderedColumns;
 
         public int SeasonTemperature;
 
         public int SeasonHumidity;
 
-        public virtual TerrainChunk[] AllocatedChunks {
+        public virtual TerrainColumn[] AllocatedColumns {
             get {
-                if (m_allocatedChunksArray == null) {
-                    m_allocatedChunksArray = m_allocatedChunks.ToArray();
+                TerrainColumn[] snapshot = m_allocatedChunksArray;
+                if (snapshot != null) {
+                    return snapshot;
                 }
-                return m_allocatedChunksArray;
+                lock (m_chunksLock) {
+                    return m_allocatedChunksArray ??= m_allocatedChunks.ToArray();
+                }
             }
         }
 
-        public Terrain() {
-            m_allChunks = new ChunksStorage();
-            m_allocatedChunks = [];
-        }
-
         public virtual void Dispose() {
-            foreach (TerrainChunk allocatedChunk in m_allocatedChunks) {
+            foreach (TerrainColumn allocatedChunk in m_allocatedChunks) {
                 allocatedChunk.Dispose();
             }
         }
 
-        public virtual TerrainChunk LoopChunks(int startChunkX, int startChunkZ, bool skipStartChunk, out bool hasLooped) {
+        public virtual TerrainColumn LoopColumns(int startChunkX, int startChunkZ, bool skipStartChunk, out bool hasLooped) {
             hasLooped = false;
-            TerrainChunk terrainChunk = null;
-            if (!skipStartChunk) {
-                terrainChunk = GetChunkAtCoords(startChunkX, startChunkZ);
-                if (terrainChunk != null) {
-                    return terrainChunk;
+            TerrainColumn[] columns = GetOrderedColumns();
+            if (columns.Length == 0) {
+                return null;
+            }
+
+            Point2 start = new(startChunkX, startChunkZ);
+            int first = 0;
+            int end = columns.Length;
+            while (first < end) {
+                int middle = first + (end - first) / 2;
+                int comparison = ComparePoints(columns[middle].Coords, start);
+                if (comparison < 0 || (comparison == 0 && skipStartChunk)) {
+                    first = middle + 1;
+                }
+                else {
+                    end = middle;
                 }
             }
-            TerrainChunk[] allocatedChunks = AllocatedChunks;
-            for (int i = 0; i < allocatedChunks.Length; i++) {
-                if (ComparePoints(allocatedChunks[i].Coords, new Point2(startChunkX, startChunkZ)) > 0
-                    && (terrainChunk == null || ComparePoints(allocatedChunks[i].Coords, terrainChunk.Coords) < 0)) {
-                    terrainChunk = allocatedChunks[i];
-                }
+            hasLooped = first == columns.Length;
+            return columns[hasLooped ? 0 : first];
+        }
+
+        TerrainColumn[] GetOrderedColumns() {
+            TerrainColumn[] ordered = m_orderedColumns;
+            if (ordered != null) {
+                return ordered;
             }
-            if (terrainChunk == null) {
-                for (int j = 0; j < allocatedChunks.Length; j++) {
-                    if (terrainChunk == null
-                        || ComparePoints(allocatedChunks[j].Coords, terrainChunk.Coords) < 0) {
-                        terrainChunk = allocatedChunks[j];
-                        hasLooped = true;
+            lock (m_chunksLock) {
+                ordered = m_orderedColumns;
+                if (ordered == null) {
+                    ordered = m_allocatedChunks.ToArray();
+                    Array.Sort(ordered, static (first, second) => ComparePoints(first.Coords, second.Coords));
+                    m_orderedColumns = ordered;
+                }
+                return ordered;
+            }
+        }
+
+        public virtual TerrainColumn LoopColumns(int startChunkX, int startChunkZ, bool skipStartChunk) =>
+            LoopColumns(startChunkX, startChunkZ, skipStartChunk, out bool _);
+
+        public virtual TerrainColumn GetColumnAtCoords(int chunkX, int chunkZ) => m_chunksByCoordinates.Find(new Point2(chunkX, chunkZ));
+
+        public virtual TerrainColumn GetColumnAtCoords(Point2 p) => m_chunksByCoordinates.Find(p);
+
+        public virtual TerrainColumn GetColumnAtCell(int x, int z) => GetColumnAtCoords(x >> TerrainColumn.SizeBits, z >> TerrainColumn.SizeBits);
+
+        public virtual TerrainColumn GetColumnAtCell(Point2 p) => GetColumnAtCoords(p.X >> TerrainColumn.SizeBits, p.Y >> TerrainColumn.SizeBits);
+
+        // 返回当前已分配的体素存储。缺列、越界和未分配的空气分段均返回 null。
+        // 分段重建或卸载后，先前查询到的引用可能已从地形移除。
+        public virtual VoxelChunk GetVoxelChunkAtCoords(int chunkX, int chunkY, int chunkZ) =>
+            WorldHeight.IntersectsChunk(chunkY) ? GetColumnAtCoords(chunkX, chunkZ)?.GetStoredVoxelChunk(chunkY) : null;
+
+        public virtual VoxelChunk GetVoxelChunkAtCoords(Point3 coordinates) =>
+            GetVoxelChunkAtCoords(coordinates.X, coordinates.Y, coordinates.Z);
+
+        public virtual VoxelChunk GetVoxelChunkAtCell(int x, int y, int z) =>
+            WorldHeight.ContainsCell(y) ? GetColumnAtCell(x, z)?.GetStoredVoxelChunk(y >> VoxelChunk.SizeBits) : null;
+
+        public virtual VoxelChunk GetVoxelChunkAtCell(Point3 point) =>
+            GetVoxelChunkAtCell(point.X, point.Y, point.Z);
+
+        public virtual TerrainColumn AllocateColumn(int chunkX, int chunkZ) {
+            lock (m_chunksLock) {
+                if (GetColumnAtCoords(chunkX, chunkZ) != null) {
+                    throw new InvalidOperationException("Chunk already allocated.");
+                }
+                TerrainColumn chunk = null;
+                ModsManager.HookAction(
+                    "OnTerrainColumnCreated",
+                    loader => {
+                        loader.OnTerrainColumnCreated(this, chunkX, chunkZ, ref chunk);
+                        return false;
                     }
+                );
+                chunk ??= new(this, chunkX, chunkZ);
+                if (chunk.Terrain != this || chunk.Coords != new Point2(chunkX, chunkZ)) {
+                    throw new InvalidOperationException("Chunk does not belong to the requested terrain and coordinates.");
                 }
+                if (!m_chunksByCoordinates.TryAdd(chunk.Coords, chunk)) {
+                    throw new InvalidOperationException("Chunk already allocated.");
+                }
+                m_allocatedChunks.Add(chunk);
+                m_allocatedChunksArray = null;
+                m_orderedColumns = null;
+                return chunk;
             }
-            return terrainChunk;
         }
 
-        public virtual TerrainChunk LoopChunks(int startChunkX, int startChunkZ, bool skipStartChunk) =>
-            LoopChunks(startChunkX, startChunkZ, skipStartChunk, out bool _);
-
-        public virtual TerrainChunk GetChunkAtCoords(int chunkX, int chunkZ) => m_allChunks.Get(chunkX, chunkZ);
-
-        public virtual TerrainChunk GetChunkAtCoords(Point2 p) => m_allChunks.Get(p.X, p.Y);
-
-        public virtual TerrainChunk GetChunkAtCoords(int chunkX, int chunkY, int chunkZ) =>
-            chunkY is >= 0 and < TerrainChunk.Height / TerrainChunk.Size ? m_allChunks.Get(chunkX, chunkZ) : null;
-
-        public virtual TerrainChunk GetChunkAtCoords(Point3 chunkP) => chunkP.Y is >= 0 and < TerrainChunk.Height / TerrainChunk.Size ? m_allChunks.Get(chunkP.X, chunkP.Z) : null;
-
-        public virtual TerrainChunk GetChunkAtCell(int x, int z) => GetChunkAtCoords(x >> TerrainChunk.SizeBits, z >> TerrainChunk.SizeBits);
-
-        public virtual TerrainChunk GetChunkAtCell(Point2 p) => GetChunkAtCoords(p.X >> TerrainChunk.SizeBits, p.Y >> TerrainChunk.SizeBits);
-
-        public virtual TerrainChunk GetChunkAtCell(int x, int y, int z) => y is >= 0 and < TerrainChunk.Height
-            ? m_allChunks.Get(x >> TerrainChunk.SizeBits, z >> TerrainChunk.SizeBits)
-            : null;
-
-        public virtual TerrainChunk GetChunkAtCell(Point3 p) => p.Y is >= 0 and < TerrainChunk.Height
-            ? m_allChunks.Get(p.X >> TerrainChunk.SizeBits, p.Z >> TerrainChunk.SizeBits)
-            : null;
-
-        public virtual TerrainChunk AllocateChunk(int chunkX, int chunkZ) {
-            if (GetChunkAtCoords(chunkX, chunkZ) != null) {
-                throw new InvalidOperationException("Chunk already allocated.");
-            }
-            TerrainChunk terrainChunk = null;
-            ModsManager.HookAction(
-                "OnTerrainChunkCreated",
-                loader => {
-                    loader.OnTerrainChunkCreated(this, chunkX, chunkZ, ref terrainChunk);
-                    return false;
+        public virtual void FreeColumn(TerrainColumn chunk) {
+            lock (m_chunksLock) {
+                if (!m_chunksByCoordinates.TryRemove(chunk.Coords, chunk)) {
+                    throw new InvalidOperationException("Chunk not allocated.");
                 }
-            );
-            terrainChunk ??= new(this, chunkX, chunkZ);
-            m_allocatedChunks.Add(terrainChunk);
-            m_allChunks.Add(chunkX, chunkZ, terrainChunk);
-            m_allocatedChunksArray = null;
-            return terrainChunk;
-        }
-
-        public virtual void FreeChunk(TerrainChunk chunk) {
-            if (!m_allocatedChunks.Remove(chunk)) {
-                throw new InvalidOperationException("Chunk not allocated.");
+                m_allocatedChunks.Remove(chunk);
+                m_allocatedChunksArray = null;
+                m_orderedColumns = null;
             }
-            m_allChunks.Remove(chunk.Coords.X, chunk.Coords.Y);
-            m_allocatedChunksArray = null;
             chunk.Dispose();
         }
 
         public static int ComparePoints(Point2 c1, Point2 c2) {
-            if (c1.Y != c2.Y) {
-                return c1.Y <= c2.Y ? -1 : 1;
-            }
-            if (c1.X != c2.X) {
-                return c1.X <= c2.X ? -1 : 1;
-            }
-            return 0;
+            int z = c1.Y.CompareTo(c2.Y);
+            return z != 0 ? z : c1.X.CompareTo(c2.X);
         }
 
         public static Point2 ToChunk(Vector2 p) => ToChunk(ToCell(p.X), ToCell(p.Y));
 
-        public static Point2 ToChunk(int x, int z) => new(x >> TerrainChunk.SizeBits, z >> TerrainChunk.SizeBits);
+        public static Point2 ToChunk(int x, int z) => new(x >> TerrainColumn.SizeBits, z >> TerrainColumn.SizeBits);
 
         public static int ToCell(float x) => (int)MathF.Floor(x);
 
@@ -225,13 +189,13 @@ namespace Game {
 
         public static Point3 ToCell(Vector3 p) => new((int)MathF.Floor(p.X), (int)MathF.Floor(p.Y), (int)MathF.Floor(p.Z));
 
-        public virtual bool IsCellValid(int x, int y, int z) => y is >= 0 and < TerrainChunk.Height;
+        public virtual bool IsCellValid(int x, int y, int z) => WorldHeight.ContainsCell(y);
 
-        public virtual bool IsCellValid(Point3 p) => p.Y is >= 0 and < TerrainChunk.Height;
+        public virtual bool IsCellValid(Point3 p) => WorldHeight.ContainsCell(p.Y);
 
-        public virtual int GetCellValue(int x, int y, int z) => !IsCellValid(x, y, z) ? 0 : GetCellValueFast(x, y, z);
+        public virtual long GetCellValue(int x, int y, int z) => !IsCellValid(x, y, z) ? 0 : GetCellValueFast(x, y, z);
 
-        public virtual int GetCellValue(Point3 p) => !IsCellValid(p) ? 0 : GetCellValueFast(p);
+        public virtual long GetCellValue(Point3 p) => !IsCellValid(p) ? 0 : GetCellValueFast(p);
 
         public virtual int GetCellContents(int x, int y, int z) => !IsCellValid(x, y, z) ? 0 : GetCellContentsFast(x, y, z);
 
@@ -241,37 +205,47 @@ namespace Game {
 
         public virtual int GetCellLight(Point3 p) => !IsCellValid(p) ? 0 : GetCellLightFast(p);
 
-        public virtual int GetCellValueFast(int x, int y, int z) => GetChunkAtCell(x, z)?.GetCellValueFast(x & 0xF, y, z & 0xF) ?? 0;
+        public virtual long GetCellValueFast(int x, int y, int z) => GetColumnAtCell(x, z)?.GetCellValueFast(x & 0xF, y, z & 0xF) ?? 0;
 
-        public virtual int GetCellValueFast(Point3 p) => GetChunkAtCell(p)?.GetCellValueFast(p.X & 0xF, p.Y, p.Z & 0xF) ?? 0;
+        public virtual long GetCellValueFast(Point3 p) => WorldHeight.ContainsCell(p.Y) ? GetCellValueFast(p.X, p.Y, p.Z) : 0;
 
-        public virtual int GetCellValueFastChunkExists(int x, int y, int z) => GetChunkAtCell(x, z).GetCellValueFast(x & 0xF, y, z & 0xF);
+        public virtual long GetCellValueFastChunkExists(int x, int y, int z) => GetColumnAtCell(x, z).GetCellValueFast(x & 0xF, y, z & 0xF);
 
-        public virtual int GetCellValueFastChunkExists(Point3 p) => GetChunkAtCell(p).GetCellValueFast(p.X & 0xF, p.Y, p.Z & 0xF);
+        public virtual long GetCellValueFastChunkExists(Point3 p) {
+            if (!WorldHeight.ContainsCell(p.Y)) {
+                throw new ArgumentOutOfRangeException(nameof(p));
+            }
+            return GetCellValueFastChunkExists(p.X, p.Y, p.Z);
+        }
 
         public virtual int GetCellContentsFast(int x, int y, int z) => ExtractContents(GetCellValueFast(x, y, z));
 
         public virtual int GetCellContentsFast(Point3 p) => ExtractContents(GetCellValueFast(p));
 
+        internal int GetGenerationBlock(int x, int y, int z) =>
+            WorldHeight.ContainsCell(y)
+                ? GetColumnAtCell(x, z)?.GetGenerationBlock(x & TerrainColumn.SizeMinusOne, y, z & TerrainColumn.SizeMinusOne) ?? 0
+                : 0;
+
         public virtual int GetCellLightFast(int x, int y, int z) => ExtractLight(GetCellValueFast(x, y, z));
 
         public virtual int GetCellLightFast(Point3 p) => ExtractLight(GetCellValueFast(p));
 
-        public virtual void SetCellValueFast(int x, int y, int z, int value) => GetChunkAtCell(x, z)?.SetCellValueFast(x & 0xF, y, z & 0xF, value);
+        public virtual void SetCellValueFast(int x, int y, int z, long value) => GetColumnAtCell(x, z)?.SetCellValueFast(x & 0xF, y, z & 0xF, value);
 
-        public virtual void SetCellValueFast(Point3 p, int value) => GetChunkAtCell(p.X, p.Z)?.SetCellValueFast(p.X & 0xF, p.Y, p.Z & 0xF, value);
+        public virtual void SetCellValueFast(Point3 p, long value) => GetColumnAtCell(p.X, p.Z)?.SetCellValueFast(p.X & 0xF, p.Y, p.Z & 0xF, value);
 
-        public virtual int CalculateTopmostCellHeight(int x, int z) => GetChunkAtCell(x, z)?.CalculateTopmostCellHeight(x & 0xF, z & 0xF) ?? 0;
+        public virtual int CalculateTopmostCellHeight(int x, int z) => GetColumnAtCell(x, z)?.CalculateTopmostCellHeight(x & 0xF, z & 0xF) ?? 0;
 
-        public virtual int CalculateTopmostCellHeight(Point2 p) => GetChunkAtCell(p.X, p.Y)?.CalculateTopmostCellHeight(p.X & 0xF, p.Y & 0xF) ?? 0;
+        public virtual int CalculateTopmostCellHeight(Point2 p) => GetColumnAtCell(p.X, p.Y)?.CalculateTopmostCellHeight(p.X & 0xF, p.Y & 0xF) ?? 0;
 
-        public virtual int GetShaftValue(int x, int z) => GetChunkAtCell(x, z)?.GetShaftValueFast(x & 0xF, z & 0xF) ?? 0;
+        public virtual int GetShaftValue(int x, int z) => GetColumnAtCell(x, z)?.GetShaftValueFast(x & 0xF, z & 0xF) ?? 0;
 
-        public virtual int GetShaftValue(Point2 p) => GetChunkAtCell(p.X, p.Y)?.GetShaftValueFast(p.X & 0xF, p.Y & 0xF) ?? 0;
+        public virtual int GetShaftValue(Point2 p) => GetColumnAtCell(p.X, p.Y)?.GetShaftValueFast(p.X & 0xF, p.Y & 0xF) ?? 0;
 
-        public virtual void SetShaftValue(int x, int z, int value) => GetChunkAtCell(x, z)?.SetShaftValueFast(x & 0xF, z & 0xF, value);
+        public virtual void SetShaftValue(int x, int z, int value) => GetColumnAtCell(x, z)?.SetShaftValueFast(x & 0xF, z & 0xF, value);
 
-        public virtual void SetShaftValue(Point2 p, int value) => GetChunkAtCell(p.X, p.Y)?.SetShaftValueFast(p.X & 0xF, p.Y & 0xF, value);
+        public virtual void SetShaftValue(Point2 p, int value) => GetColumnAtCell(p.X, p.Y)?.SetShaftValueFast(p.X & 0xF, p.Y & 0xF, value);
 
         public virtual int GetTemperature(int x, int z) => ExtractTemperature(GetShaftValue(x, z));
 
@@ -303,16 +277,16 @@ namespace Game {
 
         public virtual void SetSunlightHeight(Point2 p, int sunlightHeight) => SetShaftValue(p, ReplaceSunlightHeight(GetShaftValue(p), sunlightHeight));
 
-        public static int MakeBlockValue(int contents) => contents & ContentsMask;
+        public static long MakeBlockValue(int contents) => contents & ContentsMask;
 
-        public static int MakeBlockValue(int contents, int light, int data) =>
-            (contents & ContentsMask) | ((light << LightShift) & LightMask) | ((data << DataShift) & DataMask);
+        public static long MakeBlockValue(int contents, int light, int data) =>
+            (uint)(contents & ContentsMask) | (((long)light << LightShift) & LightMask) | (((long)data << DataShift) & DataMask);
 
-        public static int ExtractContents(int value) => value & ContentsMask;
+        public static int ExtractContents(long value) => (int)(value & ContentsMask);
 
-        public static int ExtractLight(int value) => (value & LightMask) >> LightShift;
+        public static int ExtractLight(long value) => (int)((value & LightMask) >> LightShift);
 
-        public static int ExtractData(int value) => (value & DataMask) >> DataShift;
+        public static int ExtractData(long value) => (int)((value & DataMask) >> DataShift);
 
         public static int ExtractTopHeight(int value) => value & TopHeightMask;
 
@@ -324,19 +298,13 @@ namespace Game {
 
         public static int ExtractTemperature(int value) => (value & TemperatureMask) >> TemperatureShift;
 
-        /// <summary>
-        ///     方块值的最低10位，替换为目标Content
-        /// </summary>
-        public static int ReplaceContents(int value, int contents) => value ^ ((value ^ contents) & ContentsMask);
+        public static long ReplaceContents(long value, int contents) => value ^ ((value ^ contents) & ContentsMask);
 
-        /// <summary>
-        ///     方块值的最低10位，替换为目标Content(value始终为0时)
-        /// </summary>
-        public static int ReplaceContents(int contents) => contents & ContentsMask;
+        public static long ReplaceContents(int contents) => contents & ContentsMask;
 
-        public static int ReplaceLight(int value, int light) => value ^ ((value ^ (light << LightShift)) & LightMask);
+        public static long ReplaceLight(long value, int light) => value ^ ((value ^ ((long)light << LightShift)) & LightMask);
 
-        public static int ReplaceData(int value, int data) => value ^ ((value ^ (data << DataShift)) & DataMask);
+        public static long ReplaceData(long value, int data) => value ^ ((value ^ ((long)data << DataShift)) & DataMask);
 
         public static int ReplaceTopHeight(int value, int topHeight) => value ^ ((value ^ topHeight) & TopHeightMask);
 

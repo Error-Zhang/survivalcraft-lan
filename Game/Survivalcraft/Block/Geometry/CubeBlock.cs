@@ -5,12 +5,12 @@ namespace Game {
     public class CubeBlock : Block {
         internal CubePaint Painting { get; init; }
 
-        public override int GetFaceTextureSlot(int face, int value) =>
+        public override int GetFaceTextureSlot(int face, long value) =>
             Painting?.GetPaintColor(value) != null
                 ? Textures.GetVariantSlot("Painted", Painting.FallbackTextureSlot)
                 : base.GetFaceTextureSlot(face, value);
 
-        public override void GenerateTerrainVertices(BlockGeometryGenerator generator, TerrainGeometry geometry, int value, int x, int y, int z) {
+        public override void GenerateTerrainVertices(BlockGeometryGenerator generator, TerrainGeometry geometry, long value, int x, int y, int z) {
             Texture2D texture = GetDefaultTexture(value);
             generator.GenerateCubeVertices(
                 this,
@@ -24,7 +24,7 @@ namespace Game {
         }
 
         public override void DrawBlock(PrimitivesRenderer3D primitivesRenderer,
-            int value,
+            long value,
             Color color,
             float size,
             ref Matrix matrix,
@@ -58,13 +58,13 @@ namespace Game {
             }
         }
 
-        public override IEnumerable<int> GetCreativeValues() =>
+        public override IEnumerable<long> GetCreativeValues() =>
             Painting?.GetCreativeValues(BlockIndex) ?? base.GetCreativeValues();
 
-        internal override double GetExpectedDropExperience(int value) =>
+        internal override double GetExpectedDropExperience(long value) =>
             Painting?.GetPaintColor(value) != null ? 0d : base.GetExpectedDropExperience(value);
 
-        public override void GetDropValues(SubsystemTerrain terrain, int oldValue, int newValue, int toolLevel,
+        public override void GetDropValues(SubsystemTerrain terrain, long oldValue, long newValue, int toolLevel,
             List<BlockDropValue> dropValues, out bool showDebris) {
             if (Painting?.GetPaintColor(oldValue) is int color) {
                 showDebris = !(toolLevel >= Properties.Mining.RequiredToolLevel) || Painting.AddDrops(terrain.RuntimeServices.BlockRegistry, Drops, Random, oldValue, color, dropValues);
@@ -73,7 +73,7 @@ namespace Game {
             base.GetDropValues(terrain, oldValue, newValue, toolLevel, dropValues, out showDebris);
         }
 
-        public override BlockDebrisParticleSystem CreateDebrisParticleSystem(SubsystemTerrain terrain, Vector3 position, int value, float strength) {
+        public override BlockDebrisParticleSystem CreateDebrisParticleSystem(SubsystemTerrain terrain, Vector3 position, long value, float strength) {
             if (Painting == null) {
                 return base.CreateDebrisParticleSystem(terrain, position, value, strength);
             }
@@ -81,12 +81,12 @@ namespace Game {
             return new(terrain, position, strength, Properties.Appearance.DestructionDebrisScale, color, GetFaceTextureSlot(0, value));
         }
 
-        public override string GetDisplayName(SubsystemTerrain terrain, int value) {
+        public override string GetDisplayName(SubsystemTerrain terrain, long value) {
             string name = base.GetDisplayName(terrain, value);
             return Painting == null ? name : SubsystemPalette.GetName(terrain, Painting.GetPaintColor(value), name);
         }
 
-        public override string GetCategory(int value) =>
+        public override string GetCategory(long value) =>
             Painting?.GetPaintColor(value) != null ? "Painted" : base.GetCategory(value);
     }
 }

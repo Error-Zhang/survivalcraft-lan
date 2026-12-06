@@ -7,11 +7,12 @@ if (player == null) {
 
 int chunkX = __CHUNK_X__;
 int chunkZ = __CHUNK_Z__;
+int sampleY = __SAMPLE_Y__;
 
 var position = new Engine.Vector3(
-    (chunkX << Game.TerrainChunk.SizeBits) + 8f,
-    Game.TerrainChunk.Height - 10f,
-    (chunkZ << Game.TerrainChunk.SizeBits) + 8f);
+    (chunkX << Game.TerrainColumn.SizeBits) + 8f,
+    System.Math.Clamp(sampleY + 8f, 2f, Game.TerrainColumn.Height - 3f),
+    (chunkZ << Game.TerrainColumn.SizeBits) + 8f);
 
 var body = player.ComponentBody;
 if (Engine.Vector3.DistanceSquared(body.Position, position) > 1f) {

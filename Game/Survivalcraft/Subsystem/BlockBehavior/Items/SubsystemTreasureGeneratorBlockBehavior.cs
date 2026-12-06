@@ -6,7 +6,7 @@ namespace Game {
     public class SubsystemTreasureGeneratorBlockBehavior : SubsystemBlockBehavior {
         public struct TreasureData {
             public TreasureData() { }
-            public int Value;
+            public long Value;
 
             public float Probability;
 
@@ -34,7 +34,7 @@ namespace Game {
             if (!m_random.Bool(0.25f)) {
                 return;
             }
-            int num = 0;
+            long num = 0;
             int num2 = 0;
             float max = m_treasureData.Sum(t => t.Probability);
             float num3 = m_random.Float(0f, max);

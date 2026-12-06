@@ -24,11 +24,11 @@ namespace Game {
     public class BlockInjury : Injury {
         public CellFace? CellFace;
 
-        protected int m_blockValue;
+        protected long m_blockValue;
 
         public SubsystemTerrain SubsystemTerrain;
 
-        public int BlockValue {
+        public long BlockValue {
             get {
                 if (m_blockValue > 0) {
                     return m_blockValue;

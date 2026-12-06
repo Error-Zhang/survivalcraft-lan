@@ -11,13 +11,13 @@ namespace Game {
             m_texture = ContentManager.Get<Texture2D>("Textures/Experience");
         }
 
-        public override void GenerateTerrainVertices(BlockGeometryGenerator generator, TerrainGeometry geometry, int value, int x, int y, int z) { }
-        public override int GetTextureSlotCount(int value) => 1;
+        public override void GenerateTerrainVertices(BlockGeometryGenerator generator, TerrainGeometry geometry, long value, int x, int y, int z) { }
+        public override int GetTextureSlotCount(long value) => 1;
 
-        public override int GetFaceTextureSlot(int face, int value) => 0;
+        public override int GetFaceTextureSlot(int face, long value) => 0;
 
         public override void DrawBlock(PrimitivesRenderer3D primitivesRenderer,
-            int value,
+            long value,
             Color color,
             float size,
             ref Matrix matrix,

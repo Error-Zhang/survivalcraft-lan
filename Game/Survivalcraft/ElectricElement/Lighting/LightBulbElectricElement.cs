@@ -6,7 +6,7 @@ namespace Game {
 
         public int m_lastChangeCircuitStep;
 
-        public LightBulbElectricElement(SubsystemElectricity subsystemElectricity, CellFace cellFace, int value) : base(
+        public LightBulbElectricElement(SubsystemElectricity subsystemElectricity, CellFace cellFace, long value) : base(
             subsystemElectricity,
             cellFace
         ) {
@@ -31,9 +31,9 @@ namespace Game {
             }
             if (num >= 10) {
                 CellFace cellFace = CellFaces[0];
-                int cellValue = SubsystemElectricity.SubsystemTerrain.Terrain.GetCellValue(cellFace.X, cellFace.Y, cellFace.Z);
+                long cellValue = SubsystemElectricity.SubsystemTerrain.Terrain.GetCellValue(cellFace.X, cellFace.Y, cellFace.Z);
                 int data = LightbulbBlock.SetLightIntensity(Terrain.ExtractData(cellValue), m_intensity);
-                int value = Terrain.ReplaceData(cellValue, data);
+                long value = Terrain.ReplaceData(cellValue, data);
                 SubsystemElectricity.SubsystemTerrain.ChangeCell(cellFace.X, cellFace.Y, cellFace.Z, value);
             }
             else {

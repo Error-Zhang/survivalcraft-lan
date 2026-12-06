@@ -99,8 +99,9 @@ namespace Game {
 
         public override void Update() {
             if (m_resolutionButton.IsClicked) {
-                IList<int> enumValues = EnumUtils.GetEnumValues<ResolutionMode>();
-                SettingsManager.ResolutionMode = (ResolutionMode)((enumValues.IndexOf((int)SettingsManager.ResolutionMode) + 1) % enumValues.Count);
+                ResolutionMode[] modes = Enum.GetValues<ResolutionMode>();
+                int index = Array.IndexOf(modes, SettingsManager.ResolutionMode);
+                SettingsManager.ResolutionMode = modes[(index + 1) % modes.Length];
             }
             if (m_visibilityRangeSlider.IsSliding) {
                 SettingsManager.VisibilityRange = m_visibilityRanges[Math.Clamp((int)m_visibilityRangeSlider.Value, 0, m_visibilityRanges.Count - 1)];
@@ -109,9 +110,9 @@ namespace Game {
                 SettingsManager.TerrainMipmapsEnabled = !SettingsManager.TerrainMipmapsEnabled;
             }
             if (m_skyRenderingModeButton.IsClicked) {
-                IList<int> enumValues3 = EnumUtils.GetEnumValues<SkyRenderingMode>();
-                SettingsManager.SkyRenderingMode = (SkyRenderingMode)((enumValues3.IndexOf((int)SettingsManager.SkyRenderingMode) + 1)
-                    % enumValues3.Count);
+                SkyRenderingMode[] modes = Enum.GetValues<SkyRenderingMode>();
+                int index = Array.IndexOf(modes, SettingsManager.SkyRenderingMode);
+                SettingsManager.SkyRenderingMode = modes[(index + 1) % modes.Length];
             }
             if (m_objectShadowsButton.IsClicked) {
                 SettingsManager.ObjectsShadowsEnabled = !SettingsManager.ObjectsShadowsEnabled;

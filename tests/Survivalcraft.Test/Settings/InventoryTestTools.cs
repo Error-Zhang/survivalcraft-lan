@@ -143,7 +143,7 @@ public static class InventoryTestTools {
             var inventory = player?.ComponentMiner?.Inventory;
             if (player == null || inventory == null) return 0;
             int slotIndex = inventory.ActiveSlotIndex;
-            int slotValue = inventory.GetSlotValue(slotIndex);
+            long slotValue = inventory.GetSlotValue(slotIndex);
             int removedCount = inventory.RemoveSlotItems(slotIndex, Math.Min(inventory.GetSlotCount(slotIndex), {{count}}));
             if (slotValue == 0 || removedCount <= 0) return 0;
             Engine.Vector3 position = player.ComponentBody.Position + new Engine.Vector3(4f, player.ComponentBody.StanceBoxSize.Y * 0.66f, 4f);
@@ -190,7 +190,7 @@ public static class InventoryTestTools {
         var parts = new List<string>();
         parts.Add("active=" + inventory.ActiveSlotIndex.ToString(System.Globalization.CultureInfo.InvariantCulture));
         for (int i = 0; i < Math.Min(inventory.SlotsCount, 10); i++) {
-            int value = inventory.GetSlotValue(i);
+            long value = inventory.GetSlotValue(i);
             int contents = inventory.GetSlotCount(i) > 0 ? Game.Terrain.ExtractContents(value) : 0;
             int count = inventory.GetSlotCount(i);
             parts.Add(string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0}:{1}:{2}", i, contents, count));

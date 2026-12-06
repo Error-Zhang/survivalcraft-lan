@@ -52,33 +52,32 @@ if (hasUpdateLocation) {
     Add("locationLastCenter", location.LastChunksUpdateCenter.HasValue);
 }
 
-var chunk = terrain.Terrain.GetChunkAtCoords(chunkX, chunkZ);
+var chunk = terrain.Terrain.GetColumnAtCoords(chunkX, chunkZ);
+var coordinates = new Engine.Point3(chunkX, sampleY >> Game.TerrainColumn.SizeBits, chunkZ);
 Add("chunkX", chunkX);
 Add("chunkZ", chunkZ);
 Add("sampleY", sampleY);
 Add("targetLoaded", chunk != null);
+Add("targetSectionLoaded", updater.IsNetworkSectionLoaded(coordinates));
 Add("targetThreadState", chunk?.ThreadState.ToString() ?? "null");
 Add("targetState", chunk?.State.ToString() ?? "null");
 Add("targetIsLoaded", chunk?.IsLoaded ?? false);
 Add("targetWasUpgraded", chunk?.WasUpgraded ?? false);
 Add("targetWasDowngraded", chunk?.WasDowngraded ?? false);
 
-var targetCenter = new Engine.Vector2(
-    (chunkX + 0.5f) * Game.TerrainChunk.Size,
-    (chunkZ + 0.5f) * Game.TerrainChunk.Size);
-Add("targetInRange", hasUpdateLocation && Game.TerrainUpdater.IsChunkInRange(targetCenter, ref location));
+Add("targetInRange", hasUpdateLocation && Game.TerrainUpdater.IsChunkInRange(new Engine.Point2(chunkX, chunkZ), in location));
 
-Game.TerrainChunk[] allocatedChunks = terrain.Terrain.AllocatedChunks;
+Game.TerrainColumn[] allocatedChunks = terrain.Terrain.AllocatedColumns;
 int allocatedInRange = 0;
 int readyInRange = 0;
 int notReadyInRange = 0;
 if (hasUpdateLocation) {
-    foreach (Game.TerrainChunk allocatedChunk in allocatedChunks) {
-        if (!Game.TerrainUpdater.IsChunkInRange(allocatedChunk.Center, ref location)) {
+    foreach (Game.TerrainColumn allocatedChunk in allocatedChunks) {
+        if (!Game.TerrainUpdater.IsChunkInRange(allocatedChunk.Coords, in location)) {
             continue;
         }
         allocatedInRange++;
-        if (allocatedChunk.ThreadState > Game.TerrainChunkState.InvalidContents4) {
+        if (allocatedChunk.ThreadState > Game.TerrainColumnState.InvalidContents4) {
             readyInRange++;
         }
         else {
@@ -91,18 +90,13 @@ Add("allocatedInRange", allocatedInRange);
 Add("readyInRange", readyInRange);
 Add("notReadyInRange", notReadyInRange);
 
-bool hasPendingQueue = updater.waitChunkSetList.TryGetValue(playerIndex, out System.Collections.Generic.HashSet<Engine.Point2> pendingChunks);
-bool hasSentSet = updater.sentChunkSetList.TryGetValue(playerIndex, out System.Collections.Generic.HashSet<Engine.Point2> sentChunks);
-Add("hasPendingQueue", hasPendingQueue);
-Add("pendingCount", pendingChunks?.Count ?? 0);
-Add("targetPending", pendingChunks?.Contains(new Engine.Point2(chunkX, chunkZ)) ?? false);
-Add("hasSentSet", hasSentSet);
-Add("sentCount", sentChunks?.Count ?? 0);
-Add("targetSent", sentChunks?.Contains(new Engine.Point2(chunkX, chunkZ)) ?? false);
+var sectionStatus = updater.GetPlayerSectionSyncStatus(playerIndex, coordinates);
+Add("targetPending", sectionStatus.Pending);
+Add("targetSent", sectionStatus.Sent);
 
-int cellX = (chunkX << Game.TerrainChunk.SizeBits) + 1;
-int cellZ = (chunkZ << Game.TerrainChunk.SizeBits) + 1;
-int value = terrain.Terrain.GetCellValue(cellX, sampleY, cellZ);
+int cellX = (chunkX << Game.TerrainColumn.SizeBits) + 1;
+int cellZ = (chunkZ << Game.TerrainColumn.SizeBits) + 1;
+long value = terrain.Terrain.GetCellValue(cellX, sampleY, cellZ);
 Add("sampleValue", Game.Terrain.ReplaceLight(value, 0));
 Add("sampleContents", Game.Terrain.ExtractContents(value));
 Add("sampleData", Game.Terrain.ExtractData(value));

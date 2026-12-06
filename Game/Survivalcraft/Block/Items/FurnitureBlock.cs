@@ -18,7 +18,7 @@ namespace Game {
             base.Initialize();
         }
 
-        public override void GenerateTerrainVertices(BlockGeometryGenerator generator, TerrainGeometry geometry, int value, int x, int y, int z) {
+        public override void GenerateTerrainVertices(BlockGeometryGenerator generator, TerrainGeometry geometry, long value, int x, int y, int z) {
             if (generator.SubsystemFurnitureBlockBehavior == null) {
                 return;
             }
@@ -145,7 +145,7 @@ namespace Game {
         ///     子纹理几何实际按纹理分键入批次，此处统一记到变体键（atlas 批次多备、
         ///     子纹理批次走原生扩容）。
         /// </summary>
-        public override BlockDrawDemand GetDrawDemand(int value, SubsystemTerrain subsystemTerrain) {
+        public override BlockDrawDemand GetDrawDemand(long value, SubsystemTerrain subsystemTerrain) {
             // SubsystemFurnitureBlockBehavior 在 Terrain.Load 内才挂到 subsystemTerrain 上，
             // 而 Pickables/Projectiles 的 Load 记账先于此发生：behavior 为 null 时自报 null
             // （Book 跳过，与移除侧对称，仅损失该值的预扩容收益，无正确性问题）。
@@ -189,7 +189,7 @@ namespace Game {
         }
 
         public override void DrawBlock(PrimitivesRenderer3D primitivesRenderer,
-            int value,
+            long value,
             Color color,
             float size,
             ref Matrix matrix,
@@ -242,7 +242,7 @@ namespace Game {
             }
         }
 
-        public override bool IsFaceTransparent(SubsystemTerrain subsystemTerrain, int face, int value) {
+        public override bool IsFaceTransparent(SubsystemTerrain subsystemTerrain, int face, long value) {
             if (subsystemTerrain != null) {
                 int data = Terrain.ExtractData(value);
                 int rotation = GetRotation(data);
@@ -255,7 +255,7 @@ namespace Game {
             return false;
         }
 
-        public override int GetShadowStrength(int value) {
+        public override int GetShadowStrength(long value) {
             int data = Terrain.ExtractData(value);
             if (GetIsLightEmitter(data)) {
                 return -99;
@@ -263,14 +263,14 @@ namespace Game {
             return GetShadowStrengthFactor(data) * 3 + 1;
         }
 
-        public override int GetEmittedLightAmount(int value) {
+        public override int GetEmittedLightAmount(long value) {
             if (!GetIsLightEmitter(Terrain.ExtractData(value))) {
                 return 0;
             }
             return 15;
         }
 
-        public override string GetDisplayName(SubsystemTerrain subsystemTerrain, int value) {
+        public override string GetDisplayName(SubsystemTerrain subsystemTerrain, long value) {
             if (subsystemTerrain != null) {
                 int designIndex = GetDesignIndex(Terrain.ExtractData(value));
                 FurnitureDesign design = subsystemTerrain.SubsystemFurnitureBlockBehavior.GetDesign(designIndex);
@@ -284,7 +284,7 @@ namespace Game {
             return "Furniture";
         }
 
-        public override bool IsInteractive(SubsystemTerrain subsystemTerrain, int value) {
+        public override bool IsInteractive(SubsystemTerrain subsystemTerrain, long value) {
             if (subsystemTerrain != null) {
                 int designIndex = GetDesignIndex(Terrain.ExtractData(value));
                 FurnitureDesign design = subsystemTerrain.SubsystemFurnitureBlockBehavior.GetDesign(designIndex);
@@ -300,12 +300,12 @@ namespace Game {
             return base.IsInteractive(subsystemTerrain, value);
         }
 
-        public override string GetSoundMaterialName(SubsystemTerrain subsystemTerrain, int value) {
+        public override string GetSoundMaterialName(SubsystemTerrain subsystemTerrain, long value) {
             if (subsystemTerrain != null) {
                 int designIndex = GetDesignIndex(Terrain.ExtractData(value));
                 FurnitureDesign design = subsystemTerrain.SubsystemFurnitureBlockBehavior.GetDesign(designIndex);
                 if (design != null) {
-                    int mainValue = design.MainValue;
+                    long mainValue = design.MainValue;
                     int num = Terrain.ExtractContents(mainValue);
                     return BlockRegistry.Current.Blocks[num].GetSoundMaterialName(subsystemTerrain, mainValue);
                 }
@@ -313,7 +313,7 @@ namespace Game {
             return base.GetSoundMaterialName(subsystemTerrain, value);
         }
 
-        public override BoundingBox[] GetCustomCollisionBoxes(SubsystemTerrain subsystemTerrain, int value) {
+        public override BoundingBox[] GetCustomCollisionBoxes(SubsystemTerrain subsystemTerrain, long value) {
             if (subsystemTerrain != null) {
                 int data = Terrain.ExtractData(value);
                 int designIndex = GetDesignIndex(data);
@@ -326,7 +326,7 @@ namespace Game {
             return base.GetCustomCollisionBoxes(subsystemTerrain, value);
         }
 
-        public override BoundingBox[] GetCustomInteractionBoxes(SubsystemTerrain subsystemTerrain, int value) {
+        public override BoundingBox[] GetCustomInteractionBoxes(SubsystemTerrain subsystemTerrain, long value) {
             if (subsystemTerrain != null) {
                 int data = Terrain.ExtractData(value);
                 int designIndex = GetDesignIndex(data);
@@ -341,13 +341,13 @@ namespace Game {
 
         public override BlockDebrisParticleSystem CreateDebrisParticleSystem(SubsystemTerrain subsystemTerrain,
             Vector3 position,
-            int value,
+            long value,
             float strength) {
             int faceTextureSlot = GetFaceTextureSlot(4, value);
             int designIndex = GetDesignIndex(Terrain.ExtractData(value));
             FurnitureDesign design = subsystemTerrain.SubsystemFurnitureBlockBehavior.GetDesign(designIndex);
             if (design != null) {
-                int mainValue = design.MainValue;
+                long mainValue = design.MainValue;
                 int num = Terrain.ExtractContents(mainValue);
                 return BlockRegistry.Current.Blocks[num].CreateDebrisParticleSystem(subsystemTerrain, position, mainValue, strength);
             }
@@ -356,7 +356,7 @@ namespace Game {
 
         public override BlockPlacementData GetPlacementValue(SubsystemTerrain subsystemTerrain,
             ComponentMiner componentMiner,
-            int value,
+            long value,
             TerrainRaycastResult raycastResult) {
             int rotation = 0;
             if (raycastResult.CellFace.Face < 4) {
@@ -389,8 +389,8 @@ namespace Game {
         }
 
         public override void GetDropValues(SubsystemTerrain subsystemTerrain,
-            int oldValue,
-            int newValue,
+            long oldValue,
+            long newValue,
             int toolLevel,
             List<BlockDropValue> dropValues,
             out bool showDebris) {
@@ -398,7 +398,7 @@ namespace Game {
             showDebris = Drops.AddStateDrops(subsystemTerrain.RuntimeServices.BlockRegistry, Random, dropValues, data, BlockIndex);
         }
 
-        public override float GetIconViewScale(int value, DrawBlockEnvironmentData environmentData) {
+        public override float GetIconViewScale(long value, DrawBlockEnvironmentData environmentData) {
             if (environmentData.SubsystemTerrain != null) {
                 int designIndex = GetDesignIndex(Terrain.ExtractData(value));
                 FurnitureDesign design = environmentData.SubsystemTerrain.SubsystemFurnitureBlockBehavior.GetDesign(designIndex);
@@ -410,9 +410,9 @@ namespace Game {
             return base.GetIconViewScale(value, environmentData);
         }
 
-        public int? GetPaintColor(int value) => null;
+        public int? GetPaintColor(long value) => null;
 
-        public int Paint(SubsystemTerrain terrain, int value, int? color) {
+        public long Paint(SubsystemTerrain terrain, long value, int? color) {
             int data = Terrain.ExtractData(value);
             int designIndex = GetDesignIndex(data);
             FurnitureDesign design = terrain.SubsystemFurnitureBlockBehavior.GetDesign(designIndex);
@@ -539,7 +539,7 @@ namespace Game {
             return null;
         }
 
-        public ElectricElement CreateElectricElement(SubsystemElectricity subsystemElectricity, int value, int x, int y, int z) {
+        public ElectricElement CreateElectricElement(SubsystemElectricity subsystemElectricity, long value, int x, int y, int z) {
             int designIndex = GetDesignIndex(Terrain.ExtractData(value));
             FurnitureDesign design = subsystemElectricity.SubsystemTerrain.SubsystemFurnitureBlockBehavior.GetDesign(designIndex);
             if (design != null) {
@@ -558,7 +558,7 @@ namespace Game {
         }
 
         public ElectricConnectorType? GetConnectorType(SubsystemTerrain terrain,
-            int value,
+            long value,
             int face,
             int connectorFace,
             int x,
@@ -573,7 +573,7 @@ namespace Game {
                 if ((design.MountingFacesMask & (1 << num)) != 0
                     && SubsystemElectricity.GetConnectorDirection(face, 0, connectorFace).HasValue) {
                     Point3 point = CellFace.FaceToPoint3(face);
-                    int cellValue = terrain.Terrain.GetCellValue(x - point.X, y - point.Y, z - point.Z);
+                    long cellValue = terrain.Terrain.GetCellValue(x - point.X, y - point.Y, z - point.Z);
                     if (!BlockRegistry.Current.Blocks[Terrain.ExtractContents(cellValue)]
                         .IsFaceNonAttachable(terrain, CellFace.OppositeFace(num), cellValue, value)) {
                         if (design.InteractionMode == FurnitureInteractionMode.Multistate
@@ -590,7 +590,7 @@ namespace Game {
             return null;
         }
 
-        public int GetConnectionMask(int value) => int.MaxValue;
+        public int GetConnectionMask(long value) => int.MaxValue;
 
         public void DisplayError() {
             DialogsManager.ShowDialog(
@@ -615,7 +615,7 @@ namespace Game {
             return data;
         }
 
-        public static FurnitureDesign GetDesign(SubsystemFurnitureBlockBehavior subsystemFurnitureBlockBehavior, int value) {
+        public static FurnitureDesign GetDesign(SubsystemFurnitureBlockBehavior subsystemFurnitureBlockBehavior, long value) {
             int designIndex = GetDesignIndex(Terrain.ExtractData(value));
             return subsystemFurnitureBlockBehavior.GetDesign(designIndex);
         }
@@ -624,7 +624,7 @@ namespace Game {
 
         public static bool GetIsLightEmitter(int data) => ((data >> 14) & 1) != 0;
 
-        public virtual bool IsMovableByPiston(int value, int pistonFace, int y, out bool isEnd) {
+        public virtual bool IsMovableByPiston(long value, int pistonFace, int y, out bool isEnd) {
             isEnd = false;
             return true;
         }

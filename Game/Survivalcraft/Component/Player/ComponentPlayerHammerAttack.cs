@@ -78,7 +78,7 @@ namespace Game {
         internal void UpdateInput(ref PlayerInput input) {
             double now = m_subsystemTime.GameTime;
             int slot = m_miner.Inventory?.ActiveSlotIndex ?? -1;
-            int value = m_miner.ActiveBlockValue;
+            long value = m_miner.ActiveBlockValue;
             bool holdingHammer = m_miner.IsHoldingIronHammer;
             if (m_player.PlayerData.IsMainPlayer) {
                 bool hasInput = input.HeldAttackViewRay.HasValue && m_input.AllowHandleInput && !m_input.GameplayInputBlocked
@@ -146,7 +146,7 @@ namespace Game {
         public bool ApplyNetworkCharge(HammerChargeAction action, Vector3 direction, ref float charge, bool authoritative) {
             double now = m_subsystemTime.GameTime;
             int slot = m_miner.Inventory?.ActiveSlotIndex ?? -1;
-            int value = m_miner.ActiveBlockValue;
+            long value = m_miner.ActiveBlockValue;
             switch (action) {
                 case HammerChargeAction.Begin:
                     if (authoritative) {

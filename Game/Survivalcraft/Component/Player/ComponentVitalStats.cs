@@ -71,7 +71,7 @@ namespace Game {
 
         private const float SprintFoodLossPerSecond = 0.008f;
 
-        public Action<int> FoodEaten { get; set; }
+        public Action<long> FoodEaten { get; set; }
 
         /// <summary>
         ///     1.8.1.2添加：
@@ -109,7 +109,7 @@ namespace Game {
 
         private bool m_eatSoundSuppressed;
 
-        internal bool EatWithoutSound(int value) {
+        internal bool EatWithoutSound(long value) {
             bool wasSuppressed = m_eatSoundSuppressed;
             m_eatSoundSuppressed = true;
             try {
@@ -120,10 +120,10 @@ namespace Game {
             }
         }
 
-        public virtual bool Eat(int value) {
+        public virtual bool Eat(long value) {
             bool skipVanilla = false;
             bool eatSuccess = false;
-            int modifiedValue = value;
+            long modifiedValue = value;
 
             ModsManager.HookAction(
                 "OnVitalStatsEat",

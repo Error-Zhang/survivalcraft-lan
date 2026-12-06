@@ -38,7 +38,7 @@ namespace Game {
             if (inventory != null) {
                 int activeSlotIndex = inventory.ActiveSlotIndex;
                 if (activeSlotIndex >= 0) {
-                    int slotValue = inventory.GetSlotValue(activeSlotIndex);
+                    long slotValue = inventory.GetSlotValue(activeSlotIndex);
                     int slotCount = inventory.GetSlotCount(activeSlotIndex);
                     int num = Terrain.ExtractContents(slotValue);
                     int data = Terrain.ExtractData(slotValue);
@@ -105,7 +105,7 @@ namespace Game {
                                         if (arrowType == ArrowBlock.ArrowType.StoneArrow) {
                                             vector3 = new Vector3(0.01f, 0.01f, 0.01f);
                                         }
-                                        int value2 = Terrain.MakeBlockValue(m_arrowBlockIndex, 0, ArrowBlock.SetArrowType(0, arrowType.Value));
+                                        long value2 = Terrain.MakeBlockValue(m_arrowBlockIndex, 0, ArrowBlock.SetArrowType(0, arrowType.Value));
                                         Vector3 vector4 = Vector3.Normalize(Vector3.Cross(vector2, Vector3.UnitY));
                                         Vector3 v2 = Vector3.Normalize(Vector3.Cross(vector2, vector4));
                                         Vector3 v3 = m_random.Float(0f - vector3.X, vector3.X) * vector4
@@ -133,7 +133,7 @@ namespace Game {
                                         );
                                     }
                                     inventory.RemoveSlotItems(activeSlotIndex, 1);
-                                    int value3 = Terrain.MakeBlockValue(num, 0, BowBlock.SetDraw(data, 0));
+                                    long value3 = Terrain.MakeBlockValue(num, 0, BowBlock.SetDraw(data, 0));
                                     inventory.AddSlotItems(activeSlotIndex, value3, 1);
                                     int damageCount = 0;
                                     if (draw >= 15) {
@@ -153,7 +153,7 @@ namespace Game {
             return false;
         }
 
-        public override int GetProcessInventoryItemCapacity(IInventory inventory, int slotIndex, int value) {
+        public override int GetProcessInventoryItemCapacity(IInventory inventory, int slotIndex, long value) {
             int num = Terrain.ExtractContents(value);
             ArrowBlock.ArrowType arrowType = ArrowBlock.GetArrowType(Terrain.ExtractData(value));
             if (num == m_arrowBlockIndex
@@ -167,10 +167,10 @@ namespace Game {
 
         public override void ProcessInventoryItem(IInventory inventory,
             int slotIndex,
-            int value,
+            long value,
             int count,
             int processCount,
-            out int processedValue,
+            out long processedValue,
             out int processedCount) {
             if (processCount == 1) {
                 ArrowBlock.ArrowType arrowType = ArrowBlock.GetArrowType(Terrain.ExtractData(value));

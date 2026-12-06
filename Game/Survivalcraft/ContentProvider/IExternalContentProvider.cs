@@ -1,3 +1,5 @@
+using Engine;
+
 namespace Game {
     public interface IExternalContentProvider : IDisposable {
         string DisplayName { get; }

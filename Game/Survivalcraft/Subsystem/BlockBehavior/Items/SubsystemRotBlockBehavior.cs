@@ -34,7 +34,7 @@ namespace Game {
             valuesDictionary.SetValue("RotStep", m_rotStep);
         }
 
-        public override void OnPoll(int value, int x, int y, int z, int pollPass) {
+        public override void OnPoll(long value, int x, int y, int z, int pollPass) {
             if (m_isRotEnabled) {
                 int num = Terrain.ExtractContents(value);
                 Block block = Registry.Blocks[num];

@@ -4,7 +4,7 @@ using Engine.Graphics;
 namespace Game {
     [BlockId("rye")]
     public class RyeBlock : CrossBlock {
-        public override IEnumerable<int> GetCreativeValues() {
+        public override IEnumerable<long> GetCreativeValues() {
             yield return Terrain.MakeBlockValue(BuiltInBlocks.Rye, 0, SetIsWild(SetSize(0, 7), true));
             yield return Terrain.MakeBlockValue(BuiltInBlocks.Rye, 0, SetIsWild(SetSize(0, 1), false));
             yield return Terrain.MakeBlockValue(BuiltInBlocks.Rye, 0, SetIsWild(SetSize(0, 3), false));
@@ -13,7 +13,7 @@ namespace Game {
         }
 
         public override void DrawBlock(PrimitivesRenderer3D primitivesRenderer,
-            int value,
+            long value,
             Color color,
             float size,
             ref Matrix matrix,
@@ -45,7 +45,7 @@ namespace Game {
             }
         }
 
-        public override void GenerateTerrainVertices(BlockGeometryGenerator generator, TerrainGeometry geometry, int value, int x, int y, int z) {
+        public override void GenerateTerrainVertices(BlockGeometryGenerator generator, TerrainGeometry geometry, long value, int x, int y, int z) {
             Texture2D texture = GetDefaultTexture(value);
             TerrainGeometrySubset subsetAlphaTest = texture == null ? geometry.SubsetAlphaTest : geometry.GetGeometry(texture).SubsetAlphaTest;
             if (GetIsWild(Terrain.ExtractData(value))) {
@@ -75,11 +75,11 @@ namespace Game {
             }
         }
 
-        public override int GetShadowStrength(int value) => GetSize(Terrain.ExtractData(value)) + 1;
+        public override int GetShadowStrength(long value) => GetSize(Terrain.ExtractData(value)) + 1;
 
         public override BlockDebrisParticleSystem CreateDebrisParticleSystem(SubsystemTerrain subsystemTerrain,
             Vector3 position,
-            int value,
+            long value,
             float strength) {
             if (GetIsWild(Terrain.ExtractData(value))) {
                 Color color = BlockColorsMap.Grass.Lookup(
@@ -109,7 +109,7 @@ namespace Game {
 
         static readonly string[] m_growthTextures = ["Seedling", "StageOne", "StageTwo", "StageThree", "StageFour", "StageFive", "StageSix", "Mature"];
 
-        public override int GetFaceTextureSlot(int face, int value) {
+        public override int GetFaceTextureSlot(int face, long value) {
             int data = Terrain.ExtractData(value);
             int size = GetSize(data);
             if (GetIsWild(data)) {
@@ -122,8 +122,8 @@ namespace Game {
         }
 
         public override void GetDropValues(SubsystemTerrain subsystemTerrain,
-            int oldValue,
-            int newValue,
+            long oldValue,
+            long newValue,
             int toolLevel,
             List<BlockDropValue> dropValues,
             out bool showDebris) {

@@ -46,7 +46,7 @@ namespace Game {
             valuesDictionary.SetValue("ActiveSlotIndex", ActiveSlotIndex);
         }
 
-        public override int GetSlotCapacity(int slotIndex, int value) {
+        public override int GetSlotCapacity(int slotIndex, long value) {
             if (slotIndex >= VisibleSlotsCount
                 && slotIndex < 10) {
                 return 0;

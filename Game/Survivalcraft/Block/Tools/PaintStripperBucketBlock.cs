@@ -32,11 +32,11 @@ namespace Game {
             base.Initialize();
         }
 
-        public override BlockDrawDemand GetDrawDemand(int value, SubsystemTerrain subsystemTerrain) =>
+        public override BlockDrawDemand GetDrawDemand(long value, SubsystemTerrain subsystemTerrain) =>
             BlockDrawDemand.FromBlockMesh(TexturedBatchKey.MeshAlphaTest, m_standaloneBlockMesh);
 
         public override void DrawBlock(PrimitivesRenderer3D primitivesRenderer,
-            int value,
+            long value,
             Color color,
             float size,
             ref Matrix matrix,
@@ -49,6 +49,6 @@ namespace Game {
             }
         }
 
-        public override int GetDamageDestructionValue(int value) => Terrain.MakeBlockValue(BuiltInBlocks.EmptyBucket);
+        public override long GetDamageDestructionValue(long value) => Terrain.MakeBlockValue(BuiltInBlocks.EmptyBucket);
     }
 }

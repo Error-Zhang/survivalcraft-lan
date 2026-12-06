@@ -3,12 +3,12 @@ namespace Game {
     public class GlassBlock : AlphaTestCubeBlock, IFurnitureAppearance {
         public bool IsCollapseSupportBlock_ = false;
 
-        public GeometrySubsetType GetFurnitureSubsetType(int value) => GeometrySubsetType.AlphaTest;
+        public GeometrySubsetType GetFurnitureSubsetType(long value) => GeometrySubsetType.AlphaTest;
 
         public override bool ShouldGenerateFace(SubsystemTerrain subsystemTerrain,
             int face,
-            int value,
-            int neighborValue,
+            long value,
+            long neighborValue,
             int x,
             int y,
             int z) {
@@ -26,8 +26,8 @@ namespace Game {
             );
         }
 
-        public override bool IsNonAttachable(int value) => false;
+        public override bool IsNonAttachable(long value) => false;
 
-        public override bool IsCollapseSupportBlock(SubsystemTerrain subsystemTerrain, int value) => IsCollapseSupportBlock_;
+        public override bool IsCollapseSupportBlock(SubsystemTerrain subsystemTerrain, long value) => IsCollapseSupportBlock_;
     }
 }

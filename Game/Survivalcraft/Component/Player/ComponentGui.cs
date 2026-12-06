@@ -612,7 +612,7 @@ namespace Game {
             if ((m_editItemButton.IsClicked || playerInput.EditItem)
                 && m_componentPlayer.ComponentBlockHighlight.NearbyEditableCell.HasValue) {
                 Point3 value = m_componentPlayer.ComponentBlockHighlight.NearbyEditableCell.Value;
-                int cellValue = m_subsystemTerrain.Terrain.GetCellValue(value.X, value.Y, value.Z);
+                long cellValue = m_subsystemTerrain.Terrain.GetCellValue(value.X, value.Y, value.Z);
                 SubsystemBlockBehavior[] blockBehaviors = m_subsystemBlockBehaviors.GetBlockBehaviors(Terrain.ExtractContents(cellValue));
                 for (int i = 0;
                     i < blockBehaviors.Length && !blockBehaviors[i].OnEditBlock(value.X, value.Y, value.Z, cellValue, m_componentPlayer);
@@ -623,7 +623,7 @@ namespace Game {
                 IInventory inventory = m_componentPlayer.ComponentMiner.Inventory;
                 if (inventory != null) {
                     int activeSlotIndex = inventory.ActiveSlotIndex;
-                    int value = inventory.GetSlotValue(activeSlotIndex);
+                    long value = inventory.GetSlotValue(activeSlotIndex);
                     int num = Terrain.ExtractContents(value);
                     if (m_subsystemTerrain.RuntimeServices.BlockRegistry.Blocks[num].IsEditable_(value)) {
                         SubsystemBlockBehavior[] blockBehaviors = m_subsystemBlockBehaviors.GetBlockBehaviors(Terrain.ExtractContents(num));
@@ -706,10 +706,10 @@ namespace Game {
             }
             if (m_timeOfDayButtonWidget.IsVisible
                 && (m_timeOfDayButtonWidget.IsClicked || playerInput.TimeOfDay)) {
-                float num2 = IntervalUtils.Interval(m_subsystemTimeOfDay.TimeOfDay, m_subsystemTimeOfDay.Middawn);
-                float num3 = IntervalUtils.Interval(m_subsystemTimeOfDay.TimeOfDay, m_subsystemTimeOfDay.Midday);
-                float num4 = IntervalUtils.Interval(m_subsystemTimeOfDay.TimeOfDay, m_subsystemTimeOfDay.Middusk);
-                float num5 = IntervalUtils.Interval(m_subsystemTimeOfDay.TimeOfDay, m_subsystemTimeOfDay.Midnight);
+                float num2 = UnitCycle.ForwardDistance(m_subsystemTimeOfDay.TimeOfDay, m_subsystemTimeOfDay.Middawn);
+                float num3 = UnitCycle.ForwardDistance(m_subsystemTimeOfDay.TimeOfDay, m_subsystemTimeOfDay.Midday);
+                float num4 = UnitCycle.ForwardDistance(m_subsystemTimeOfDay.TimeOfDay, m_subsystemTimeOfDay.Middusk);
+                float num5 = UnitCycle.ForwardDistance(m_subsystemTimeOfDay.TimeOfDay, m_subsystemTimeOfDay.Midnight);
                 float num6 = MathUtils.Min(num2, num3, num4, num5);
                 byte? type1 = null;
                 if (num2 == num6) {
@@ -762,7 +762,7 @@ namespace Game {
             IInventory inventory = m_componentPlayer.ComponentMiner.Inventory;
             if (inventory != null) {
                 int activeSlotIndex = inventory.ActiveSlotIndex;
-                int value = inventory.GetSlotValue(activeSlotIndex);
+                long value = inventory.GetSlotValue(activeSlotIndex);
                 int num = Terrain.ExtractContents(value);
                 if (m_subsystemTerrain.RuntimeServices.BlockRegistry.Blocks[num].IsEditable_(value)) {
                     return true;

@@ -39,7 +39,7 @@ namespace Game {
             base.Initialize();
         }
 
-        public override BoundingBox[] GetCustomCollisionBoxes(SubsystemTerrain terrain, int value) {
+        public override BoundingBox[] GetCustomCollisionBoxes(SubsystemTerrain terrain, long value) {
             int num = Terrain.ExtractData(value);
             if (num < m_collisionBoxesByData.Length) {
                 return m_collisionBoxesByData[num];
@@ -47,7 +47,7 @@ namespace Game {
             return null;
         }
 
-        public override void GenerateTerrainVertices(BlockGeometryGenerator generator, TerrainGeometry geometry, int value, int x, int y, int z) {
+        public override void GenerateTerrainVertices(BlockGeometryGenerator generator, TerrainGeometry geometry, long value, int x, int y, int z) {
             int num = Terrain.ExtractData(value);
             if (num < m_collisionBoxesByData.Length) {
                 Texture2D texture = GetDefaultTexture(value);
@@ -64,11 +64,11 @@ namespace Game {
             }
         }
 
-        public override BlockDrawDemand GetDrawDemand(int value, SubsystemTerrain subsystemTerrain) =>
+        public override BlockDrawDemand GetDrawDemand(long value, SubsystemTerrain subsystemTerrain) =>
             BlockDrawDemand.FromBlockMesh(TexturedBatchKey.MeshAlphaTest, m_standaloneMesh);
 
         public override void DrawBlock(PrimitivesRenderer3D primitivesRenderer,
-            int value,
+            long value,
             Color color,
             float size,
             ref Matrix matrix,
@@ -84,7 +84,7 @@ namespace Game {
 
         public override BlockPlacementData GetPlacementValue(SubsystemTerrain subsystemTerrain,
             ComponentMiner componentMiner,
-            int value,
+            long value,
             TerrainRaycastResult raycastResult) {
             BlockPlacementData result;
             if (componentMiner.Project.FindSubsystem<SubsystemMagnetBlockBehavior>(true).MagnetsCount < 8) {

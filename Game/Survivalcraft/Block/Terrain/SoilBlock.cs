@@ -8,7 +8,7 @@ namespace Game {
 
         public static BoundingBox[] m_collisionBoxes = [new(new Vector3(0f, 0f, 0f), new Vector3(1f, 0.9375f, 1f))];
 
-        public override bool IsFaceNonAttachable(SubsystemTerrain subsystemTerrain, int face, int value, int attachBlockValue) {
+        public override bool IsFaceNonAttachable(SubsystemTerrain subsystemTerrain, int face, long value, long attachBlockValue) {
             Block block = BlockRegistry.Current.Blocks[Terrain.ExtractContents(attachBlockValue)];
             if (block is BasePumpkinBlock) {
                 return false;
@@ -16,7 +16,7 @@ namespace Game {
             return base.IsFaceNonAttachable(subsystemTerrain, face, value, attachBlockValue);
         }
 
-        public override int GetFaceTextureSlot(int face, int value) {
+        public override int GetFaceTextureSlot(int face, long value) {
             int nitrogen = GetNitrogen(Terrain.ExtractData(value));
             if (face != 4) {
                 return Textures.GetNamedFaceSlot("Side");
@@ -43,13 +43,13 @@ namespace Game {
             return (data & -7) | ((nitrogen & 3) << 1);
         }
 
-        public override IEnumerable<int> GetCreativeValues() {
+        public override IEnumerable<long> GetCreativeValues() {
             yield return Terrain.MakeBlockValue(BlockIndex, 0, SetHydration(0, false));
             yield return Terrain.MakeBlockValue(BlockIndex, 0, SetHydration(0, true));
             yield return Terrain.MakeBlockValue(BlockIndex, 0, SetHydration(SetNitrogen(0, 3), true));
         }
 
-        public override string GetDisplayName(SubsystemTerrain subsystemTerrain, int value) {
+        public override string GetDisplayName(SubsystemTerrain subsystemTerrain, long value) {
             int data = Terrain.ExtractData(value);
             int nitrogen = GetNitrogen(data);
             bool hydration = GetHydration(data);
@@ -65,7 +65,7 @@ namespace Game {
             return LanguageControl.Get(fName, 4);
         }
 
-        public override void GenerateTerrainVertices(BlockGeometryGenerator generator, TerrainGeometry geometry, int value, int x, int y, int z) {
+        public override void GenerateTerrainVertices(BlockGeometryGenerator generator, TerrainGeometry geometry, long value, int x, int y, int z) {
             Texture2D texture = GetDefaultTexture(value);
             Color color = GetHydration(Terrain.ExtractData(value)) ? new Color(180, 170, 150) : Color.White;
             generator.GenerateCubeVertices(
@@ -89,7 +89,7 @@ namespace Game {
         }
 
         public override void DrawBlock(PrimitivesRenderer3D primitivesRenderer,
-            int value,
+            long value,
             Color color,
             float size,
             ref Matrix matrix,
@@ -98,13 +98,13 @@ namespace Game {
             base.DrawBlock(primitivesRenderer, value, color * c, size, ref matrix, environmentData);
         }
 
-        public override BoundingBox[] GetCustomCollisionBoxes(SubsystemTerrain terrain, int value) => m_collisionBoxes;
+        public override BoundingBox[] GetCustomCollisionBoxes(SubsystemTerrain terrain, long value) => m_collisionBoxes;
 
-        public override bool IsFaceTransparent(SubsystemTerrain subsystemTerrain, int face, int value) => face != 5;
+        public override bool IsFaceTransparent(SubsystemTerrain subsystemTerrain, int face, long value) => face != 5;
 
-        public override bool IsCollapseSupportBlock(SubsystemTerrain subsystemTerrain, int value) => true;
+        public override bool IsCollapseSupportBlock(SubsystemTerrain subsystemTerrain, long value) => true;
 
-        public bool IsSuitableForPlants(int value, int plantValue) {
+        public bool IsSuitableForPlants(long value, long plantValue) {
             int plantContent = Terrain.ExtractContents(plantValue);
             Block plantBlock = BlockRegistry.Current.Blocks[plantContent];
             if (plantBlock is SaplingBlock) {

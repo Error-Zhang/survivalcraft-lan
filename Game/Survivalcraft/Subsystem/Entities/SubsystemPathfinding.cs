@@ -1,4 +1,5 @@
 using Engine;
+using Engine.Algorithms;
 using GameEntitySystem;
 using TemplatesDatabase;
 
@@ -19,23 +20,6 @@ namespace Game {
             public int MaxPositionsToCheck;
 
             public PathfindingResult PathfindingResult;
-        }
-
-        public class Storage : IAStarStorage<Vector3> {
-            public Dictionary<Vector3, object> Dictionary = [];
-
-            public void Clear() {
-                Dictionary.Clear();
-            }
-
-            public object Get(Vector3 p) {
-                Dictionary.TryGetValue(p, out object value);
-                return value;
-            }
-
-            public void Set(Vector3 p, object data) {
-                Dictionary[p] = data;
-            }
         }
 
         public class World : IAStarWorld<Vector3> {
@@ -74,7 +58,7 @@ namespace Game {
                 int num2 = Terrain.ToCell(p.X) + dx;
                 int num3 = Terrain.ToCell(p.Y);
                 int num4 = Terrain.ToCell(p.Z) + dz;
-                int cellValue = SubsystemTerrain.Terrain.GetCellValue(num2, num3, num4);
+                long cellValue = SubsystemTerrain.Terrain.GetCellValue(num2, num3, num4);
                 int num5 = Terrain.ExtractContents(cellValue);
                 var blocks = SubsystemTerrain.RuntimeServices.BlockRegistry.Blocks;
                 Block block = blocks[num5];
@@ -94,7 +78,7 @@ namespace Game {
                 else {
                     bool flag = false;
                     for (int num6 = -1; num6 >= -4; num6--) {
-                        int cellValue2 = SubsystemTerrain.Terrain.GetCellValue(num2, num3 + num6, num4);
+                        long cellValue2 = SubsystemTerrain.Terrain.GetCellValue(num2, num3 + num6, num4);
                         int num7 = Terrain.ExtractContents(cellValue2);
                         Block block2 = blocks[num7];
                         if (block2.ShouldAvoid(cellValue2)) {
@@ -127,7 +111,7 @@ namespace Game {
                 neighbors.Add(new Vector3(num2 + 0.5f, y, num4 + 0.5f));
             }
 
-            public float GetBlockWalkingHeight(Block block, int value) {
+            public float GetBlockWalkingHeight(Block block, long value) {
                 if (block is DoorBlock
                     || block is FenceGateBlock) {
                     return 0f;
@@ -150,14 +134,14 @@ namespace Game {
                 int num6 = Terrain.ToCell(box.Max.Z);
                 for (int i = num; i <= num4; i++) {
                     for (int j = num3; j <= num6; j++) {
-                        TerrainChunk chunkAtCell = SubsystemTerrain.Terrain.GetChunkAtCell(i, j);
+                        TerrainColumn chunkAtCell = SubsystemTerrain.Terrain.GetColumnAtCell(i, j);
                         if (chunkAtCell == null) {
                             continue;
                         }
-                        int num7 = TerrainChunk.CalculateCellIndex(i & 0xF, num2, j & 0xF);
+                        int num7 = TerrainColumn.CalculateCellIndex(i & 0xF, num2, j & 0xF);
                         int num8 = num2;
                         while (num8 <= num5) {
-                            int cellValueFast = chunkAtCell.GetCellValueFast(num7);
+                            long cellValueFast = chunkAtCell.GetCellValueFast(num7);
                             int num9 = Terrain.ExtractContents(cellValueFast);
                             if (num9 != BuiltInBlocks.Air) {
                                 Block block = SubsystemTerrain.RuntimeServices.BlockRegistry.Blocks[num9];
@@ -188,7 +172,8 @@ namespace Game {
 
         public Queue<Request> m_requests = new();
 
-        public AStar<Vector3> m_astar = new();
+        World m_searchWorld;
+        AStar<Vector3> m_search;
 
         public void QueuePathSearch(Vector3 start,
             Vector3 end,
@@ -226,10 +211,8 @@ namespace Game {
 
         public override void Load(ValuesDictionary valuesDictionary) {
             m_subsystemTerrain = Project.FindSubsystem<SubsystemTerrain>(true);
-            World world = new() { SubsystemTerrain = Project.FindSubsystem<SubsystemTerrain>(true) };
-            m_astar.OpenStorage = new Storage();
-            m_astar.ClosedStorage = new Storage();
-            m_astar.World = world;
+            m_searchWorld = new World { SubsystemTerrain = m_subsystemTerrain };
+            m_search = new AStar<Vector3>(m_searchWorld);
             Task.Run(ThreadFunction);
         }
 
@@ -261,17 +244,14 @@ namespace Game {
 
 
         public void ProcessRequest(Request request) {
-            ((World)m_astar.World).Request = request;
-            m_astar.Path = request.PathfindingResult.Path;
-            _ = Time.RealTime;
-            m_astar.FindPath(request.Start, request.End, request.MinDistance, request.MaxPositionsToCheck);
-            _ = Time.RealTime;
-            SmoothPath(m_astar.Path, request.BoxSize);
-            _ = Time.RealTime;
-            request.PathfindingResult.PathCost = m_astar.PathCost;
-            request.PathfindingResult.PositionsChecked = ((Storage)m_astar.ClosedStorage).Dictionary.Count;
-            request.PathfindingResult.IsInProgress = false;
-            request.PathfindingResult.IsCompleted = true;
+            m_searchWorld.Request = request;
+            PathfindingResult result = request.PathfindingResult;
+            m_search.FindPath(request.Start, request.End, request.MaxPositionsToCheck, result.Path);
+            SmoothPath(result.Path, request.BoxSize);
+            result.PathCost = m_search.PathCost;
+            result.PositionsChecked = m_search.PositionsChecked;
+            result.IsInProgress = false;
+            result.IsCompleted = true;
         }
 
         public void SmoothPath(DynamicArray<Vector3> path, Vector3 boxSize) {
@@ -328,12 +308,12 @@ namespace Game {
             return true;
         }
 
-        bool IsSmoothingObstacle(int value, float _) {
+        bool IsSmoothingObstacle(long value, float _) {
             Block block = m_subsystemTerrain.RuntimeServices.BlockRegistry.Blocks[Terrain.ExtractContents(value)];
             return block.ShouldAvoid(value) || block.IsCollidable_(value);
         }
 
-        bool IsSmoothingUnsupported(int value, float _) {
+        bool IsSmoothingUnsupported(long value, float _) {
             Block block = m_subsystemTerrain.RuntimeServices.BlockRegistry.Blocks[Terrain.ExtractContents(value)];
             return block.ShouldAvoid(value) || !block.IsCollidable_(value);
         }

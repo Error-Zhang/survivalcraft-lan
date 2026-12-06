@@ -8,7 +8,7 @@ namespace Game {
             Shoot = 1
         }
 
-        public override int GetFaceTextureSlot(int face, int value) {
+        public override int GetFaceTextureSlot(int face, long value) {
             int direction = GetDirection(Terrain.ExtractData(value));
             if (face != direction) {
                 return Textures.GetNamedFaceSlot("Side");
@@ -18,7 +18,7 @@ namespace Game {
 
         public override BlockPlacementData GetPlacementValue(SubsystemTerrain subsystemTerrain,
             ComponentMiner componentMiner,
-            int value,
+            long value,
             TerrainRaycastResult raycastResult) {
             Vector3 forward = Matrix.CreateFromQuaternion(componentMiner.ComponentCreature.ComponentCreatureModel.EyeRotation).Forward;
             float num = Vector3.Dot(forward, Vector3.UnitZ);
@@ -70,17 +70,17 @@ namespace Game {
 
         public static int SetAcceptsDrops(int data, bool acceptsDrops) => (data & -17) | (acceptsDrops ? 16 : 0);
 
-        public ElectricElement CreateElectricElement(SubsystemElectricity subsystemElectricity, int value, int x, int y, int z) =>
+        public ElectricElement CreateElectricElement(SubsystemElectricity subsystemElectricity, long value, int x, int y, int z) =>
             new DispenserElectricElement(subsystemElectricity, new Point3(x, y, z));
 
         public ElectricConnectorType? GetConnectorType(SubsystemTerrain terrain,
-            int value,
+            long value,
             int face,
             int connectorFace,
             int x,
             int y,
             int z) => ElectricConnectorType.Input;
 
-        public int GetConnectionMask(int value) => int.MaxValue;
+        public int GetConnectionMask(long value) => int.MaxValue;
     }
 }

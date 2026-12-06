@@ -2,7 +2,7 @@ var terrain = Game.GameManager.Project.FindSubsystem<Game.SubsystemTerrain>();
 int x = __X__;
 int y = __Y__;
 int z = __Z__;
-int value = terrain.Terrain.GetCellValue(x, y, z);
+long value = terrain.Terrain.GetCellValue(x, y, z);
 
 return string.Format(
     System.Globalization.CultureInfo.InvariantCulture,

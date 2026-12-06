@@ -1,5 +1,6 @@
 using System.Globalization;
 using Engine.Serialization;
+using Engine.Voxels;
 using TemplatesDatabase;
 using YamlDotNet.RepresentationModel;
 
@@ -131,7 +132,7 @@ namespace Game {
                     }
                 );
             }
-            loot.Sort((left, right) => left.Value - right.Value);
+            loot.Sort((left, right) => left.Value.CompareTo(right.Value));
             return true;
         }
 
@@ -269,6 +270,11 @@ namespace Game {
                 };
                 if (entry.MinCount < 0 || entry.MaxCount < entry.MinCount || entry.Probability < 0f || entry.Probability > 1f) {
                     throw new InvalidDataException($"Entity '{entityName}' field '{field}' in '{source}' contains an invalid loot range.");
+                }
+                if (unchecked((uint)entry.Data) > VoxelValue.MaximumData) {
+                    throw new InvalidDataException(
+                        $"Entity '{entityName}' field '{field}' in '{source}' must use loot Data between 0 and {VoxelValue.MaximumData}."
+                    );
                 }
                 result.Add(entry);
             }

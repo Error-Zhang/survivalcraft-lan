@@ -3,7 +3,7 @@ using TemplatesDatabase;
 
 namespace Game {
     public class WorldItem {
-        public int Value;
+        public long Value;
 
         public Vector3 Position;
 
@@ -34,7 +34,7 @@ namespace Game {
             unchecked {
                 int hash = (int)2166136261;
                 hash = (hash ^ salt) * 16777619;
-                hash = (hash ^ Value) * 16777619;
+                hash = (hash ^ Value.GetHashCode()) * 16777619;
                 hash = (hash ^ (int)MathUtils.Remainder(CreationTime * 1000.0, int.MaxValue)) * 16777619;
                 hash = (hash ^ Terrain.ToCell(Position.X)) * 16777619;
                 hash = (hash ^ Terrain.ToCell(Position.Y)) * 16777619;

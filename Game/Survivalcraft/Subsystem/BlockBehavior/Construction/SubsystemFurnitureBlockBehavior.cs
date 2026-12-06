@@ -15,7 +15,7 @@ namespace Game {
         private const int GroundProbeRadius = 4;
         private const double HammerConfirmationSeconds = 3.0;
 
-        private sealed record HammerConfirmation(CellFace Target, int Value, double Time);
+        private sealed record HammerConfirmation(CellFace Target, long Value, double Time);
 
         private readonly ConditionalWeakTable<ComponentMiner, HammerConfirmation> m_hammerConfirmations = new();
 
@@ -126,8 +126,8 @@ namespace Game {
             }
             FurnitureDesign design;
             FurnitureDesign furnitureDesign = null;
-            Dictionary<Point3, int> valuesDictionary = new();
-            int startValue = SubsystemTerrain.Terrain.GetCellValue(start.Point.X, start.Point.Y, start.Point.Z);
+            Dictionary<Point3, long> valuesDictionary = new();
+            long startValue = SubsystemTerrain.Terrain.GetCellValue(start.Point.X, start.Point.Y, start.Point.Z);
             int num = Terrain.ExtractContents(startValue);
             double now = Time.RealTime;
             bool confirmed = ConsumeHammerConfirmation(componentMiner, start, startValue, now);
@@ -157,8 +157,8 @@ namespace Game {
                 design = new FurnitureDesign(SubsystemTerrain);
                 Point3 point3 = point2 - point;
                 int num2 = MathUtils.Max(MathUtils.Max(point3.X, point3.Y, point3.Z) + 1, 2);
-                int[] array = new int[num2 * num2 * num2];
-                foreach (KeyValuePair<Point3, int> item in valuesDictionary) {
+                long[] array = new long[num2 * num2 * num2];
+                foreach (KeyValuePair<Point3, long> item in valuesDictionary) {
                     Point3 point4 = item.Key - point;
                     array[point4.X + point4.Y * num2 + point4.Z * num2 * num2] = item.Value;
                 }
@@ -217,7 +217,7 @@ namespace Game {
                 if (!hashSet.Add(item)) {
                     continue;
                 }
-                int cellValue = SubsystemTerrain.Terrain.GetCellValue(item.X, item.Y, item.Z);
+                long cellValue = SubsystemTerrain.Terrain.GetCellValue(item.X, item.Y, item.Z);
                 if (Terrain.ExtractContents(cellValue) != Registry.BuiltIn.Furniture) {
                     continue;
                 }
@@ -234,7 +234,7 @@ namespace Game {
                         design.LinkedDesign.ShadowStrengthFactor,
                         design.LinkedDesign.IsLightEmitter
                     );
-                    int value = Terrain.ReplaceData(cellValue, data2);
+                    long value = Terrain.ReplaceData(cellValue, data2);
                     SubsystemTerrain.ChangeCell(item.X, item.Y, item.Z, value);
                     if (design.InteractionMode == FurnitureInteractionMode.ConnectedMultistate) {
                         list.Add(new Point3(item.X - 1, item.Y, item.Z));
@@ -338,7 +338,8 @@ namespace Game {
                     string[] parts = run.Split(['*'], StringSplitOptions.None);
                     if (parts.Length != 2
                         || !int.TryParse(parts[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out int runLength)
-                        || !int.TryParse(parts[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out int value)
+                        || !long.TryParse(parts[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out long value)
+                        || (value & ~(Terrain.ContentsMask | Terrain.LightMask | Terrain.DataMask)) != 0
                         || runLength <= 0) {
                         error = "家具设计数据格式无效";
                         return false;
@@ -386,8 +387,8 @@ namespace Game {
             FurnitureDesign requestedDesign,
             CellFace start,
             out FurnitureDesign design,
-            out Dictionary<Point3, int> valuesDictionary,
-            out int startValue,
+            out Dictionary<Point3, long> valuesDictionary,
+            out long startValue,
             out string error
         ) {
             design = null;
@@ -406,7 +407,7 @@ namespace Game {
                 error = "家具锤目标无效";
                 return false;
             }
-            int activeBlockValue = player.ComponentMiner.ActiveBlockValue;
+            long activeBlockValue = player.ComponentMiner.ActiveBlockValue;
             int activeContents = Terrain.ExtractContents(activeBlockValue);
             if (activeContents < 0
                 || activeContents >= Registry.Blocks.Length
@@ -463,7 +464,7 @@ namespace Game {
             return true;
         }
 
-        private bool ShouldConfirmHammerScan(ComponentMiner miner, CellFace target, int value, double now, bool confirmed) {
+        private bool ShouldConfirmHammerScan(ComponentMiner miner, CellFace target, long value, double now, bool confirmed) {
             if (confirmed || !IsLikelyGround(target)) {
                 return false;
             }
@@ -471,7 +472,7 @@ namespace Game {
             return true;
         }
 
-        private bool ConsumeHammerConfirmation(ComponentMiner miner, CellFace target, int value, double now) {
+        private bool ConsumeHammerConfirmation(ComponentMiner miner, CellFace target, long value, double now) {
             if (!m_hammerConfirmations.TryGetValue(miner, out HammerConfirmation pending)) {
                 return false;
             }
@@ -495,14 +496,14 @@ namespace Game {
             int edges = 0;
             // Inspect only the connected top layer within the 9×9 probe. Disconnected floor tiles do not count.
             while (pending.TryDequeue(out Point3 point)) {
-                int value = terrain.GetCellValueFast(point.X, point.Y, point.Z);
+                long value = terrain.GetCellValueFast(point.X, point.Y, point.Z);
                 Block block = Registry.Blocks[Terrain.ExtractContents(value)];
                 if (block == null || !block.IsCollidable_(value) || IsValueDisallowed(Registry, value) || !block.CanBlockBeBuiltIntoFurniture(value)) {
                     continue;
                 }
                 occupied++;
                 if (terrain.IsCellValid(point.X, point.Y - 1, point.Z)) {
-                    int below = terrain.GetCellValueFast(point.X, point.Y - 1, point.Z);
+                    long below = terrain.GetCellValueFast(point.X, point.Y - 1, point.Z);
                     if (Registry.Blocks[Terrain.ExtractContents(below)]?.IsCollidable_(below) == true) {
                         supported++;
                     }
@@ -527,7 +528,7 @@ namespace Game {
 
         private bool TryCollectFurnitureBlocks(
             Point3 start,
-            Dictionary<Point3, int> valuesDictionary,
+            Dictionary<Point3, long> valuesDictionary,
             out Point3 min,
             out Point3 max,
             out string error
@@ -542,7 +543,7 @@ namespace Game {
                 if (!terrain.IsCellValid(point.X, point.Y, point.Z)) {
                     continue;
                 }
-                int value = terrain.GetCellValueFast(point.X, point.Y, point.Z);
+                long value = terrain.GetCellValueFast(point.X, point.Y, point.Z);
                 if (IsValueDisallowed(Registry, value)) {
                     error = LanguageControl.Get(fName, 1);
                     return false;
@@ -558,9 +559,9 @@ namespace Game {
                 if (!allowed) {
                     continue;
                 }
-                TerrainChunk chunk = terrain.GetChunkAtCell(point.X, point.Z);
+                TerrainColumn chunk = terrain.GetColumnAtCell(point.X, point.Z);
                 if (chunk == null
-                    || chunk.State <= TerrainChunkState.InvalidContents4
+                    || chunk.State <= TerrainColumnState.InvalidContents4
                     || (!chunk.IsLoaded && chunk.ModificationCounter == 0)) {
                     error = LanguageControl.Get(fName, 4);
                     return false;
@@ -600,16 +601,16 @@ namespace Game {
         public bool CommitFurnitureHammer(
             ComponentMiner componentMiner,
             FurnitureDesign design,
-            Dictionary<Point3, int> valuesDictionary,
+            Dictionary<Point3, long> valuesDictionary,
             CellFace start,
-            int startValue,
+            long startValue,
             bool designedFromExistingFurniture
         ) {
             if (!CanCraftFurnitureWithHammer) {
                 return false;
             }
             bool destroyDesignBlocks = false;
-            int value = Terrain.MakeBlockValue(
+            long value = Terrain.MakeBlockValue(
                 Registry.BuiltIn.Furniture,
                 0,
                 FurnitureBlock.SetDesignIndex(0, design.Index, design.ShadowStrengthFactor, design.IsLightEmitter)
@@ -630,7 +631,7 @@ namespace Game {
                 }
             );
             toolDamageCount = Math.Max(toolDamageCount, 0);
-            int activeBlockValue = componentMiner.ActiveBlockValue;
+            long activeBlockValue = componentMiner.ActiveBlockValue;
             int activeContents = Terrain.ExtractContents(activeBlockValue);
             Block block = activeContents >= 0 && activeContents < Registry.Blocks.Length
                 ? Registry.Blocks[activeContents]
@@ -649,7 +650,7 @@ namespace Game {
             }
             componentMiner.DamageActiveTool(toolDamageCount);
             if (destroyDesignBlocks) {
-                foreach (KeyValuePair<Point3, int> item in valuesDictionary) {
+                foreach (KeyValuePair<Point3, long> item in valuesDictionary) {
                     SubsystemTerrain.DestroyCell(0, item.Key.X, item.Key.Y, item.Key.Z, 0, true, true);
                 }
             }
@@ -675,7 +676,7 @@ namespace Game {
             CreateDesign(componentMiner, design, valuesDictionary, start, startValue, false);
             return true;
         }
-        public FurnitureDesign CreateDesign(ComponentMiner componentMiner, FurnitureDesign design, Dictionary<Point3, int> valuesDictionary, CellFace start, int startValue, bool tryAdd = true) {
+        public FurnitureDesign CreateDesign(ComponentMiner componentMiner, FurnitureDesign design, Dictionary<Point3, long> valuesDictionary, CellFace start, long startValue, bool tryAdd = true) {
             if (tryAdd) {
                 FurnitureDesign existingDesign = TryAddDesignChain(design, true);
                 if (existingDesign == design) {
@@ -693,12 +694,12 @@ namespace Game {
             }
 
             // 应用设计到地形
-            foreach (KeyValuePair<Point3, int> pair in valuesDictionary) {
-                int value = pair.Value;
+            foreach (KeyValuePair<Point3, long> pair in valuesDictionary) {
+                long value = pair.Value;
                 int contents = Terrain.ExtractContents(value);
                 if (contents == Registry.BuiltIn.Furniture) // FurnitureBlock
                 {
-                    int newData = Terrain.ReplaceData(value, FurnitureBlock.SetDesignIndex(Terrain.ExtractData(value), design.Index, 0, true));
+                    long newData = Terrain.ReplaceData(value, FurnitureBlock.SetDesignIndex(Terrain.ExtractData(value), design.Index, 0, true));
                     SubsystemTerrain.ChangeCell(pair.Key.X, pair.Key.Y, pair.Key.Z, newData);
                 }
             }
@@ -714,7 +715,7 @@ namespace Game {
             LoadFurnitureDesigns(subsystemTerrain, valuesDictionary, null);
 
         internal static List<FurnitureDesign> LoadFurnitureDesigns(SubsystemTerrain subsystemTerrain, ValuesDictionary valuesDictionary,
-            Func<int, int> remapValue) {
+            Func<long, long> remapValue) {
             List<FurnitureDesign> list = [];
             foreach (KeyValuePair<string, object> item2 in valuesDictionary) {
                 int index = int.Parse(item2.Key, CultureInfo.InvariantCulture);
@@ -733,37 +734,37 @@ namespace Game {
         public static void SaveFurnitureDesigns(ValuesDictionary valuesDictionary, ICollection<FurnitureDesign> designs) =>
             SaveFurnitureDesigns(valuesDictionary, designs, null);
 
-        internal static void SaveFurnitureDesigns(ValuesDictionary valuesDictionary, ICollection<FurnitureDesign> designs, Func<int, int> remapValue) {
+        internal static void SaveFurnitureDesigns(ValuesDictionary valuesDictionary, ICollection<FurnitureDesign> designs, Func<long, long> remapValue) {
             foreach (FurnitureDesign design in designs) {
                 valuesDictionary.SetValue(design.Index.ToString(CultureInfo.InvariantCulture), design.Save(remapValue));
             }
         }
 
-        public override void OnBlockAdded(int value, int oldValue, int x, int y, int z) {
+        public override void OnBlockAdded(long value, long oldValue, int x, int y, int z) {
             AddTerrainFurniture(value);
             AddParticleSystems(value, x, y, z);
         }
 
-        public override void OnBlockRemoved(int value, int newValue, int x, int y, int z) {
+        public override void OnBlockRemoved(long value, long newValue, int x, int y, int z) {
             RemoveTerrainFurniture(value);
             RemoveParticleSystems(x, y, z);
         }
 
-        public override void OnBlockModified(int value, int oldValue, int x, int y, int z) {
+        public override void OnBlockModified(long value, long oldValue, int x, int y, int z) {
             RemoveTerrainFurniture(oldValue);
             RemoveParticleSystems(x, y, z);
             AddTerrainFurniture(value);
             AddParticleSystems(value, x, y, z);
         }
 
-        public override void OnBlockGenerated(int value, int x, int y, int z, bool isLoaded) {
+        public override void OnBlockGenerated(long value, int x, int y, int z, bool isLoaded) {
             if (!isLoaded) {
                 AddTerrainFurniture(value);
             }
             AddParticleSystems(value, x, y, z);
         }
 
-        public override void OnChunkDiscarding(TerrainChunk chunk) {
+        public override void OnChunkDiscarding(TerrainColumn chunk) {
             List<Point3> list = [];
             foreach (Point3 key in m_particleSystemsByCell.Keys) {
                 if (key.X >= chunk.Origin.X
@@ -779,7 +780,7 @@ namespace Game {
         }
 
         public override bool OnInteract(TerrainRaycastResult raycastResult, ComponentMiner componentMiner) {
-            int cellValue = SubsystemTerrain.Terrain.GetCellValue(raycastResult.CellFace.X, raycastResult.CellFace.Y, raycastResult.CellFace.Z);
+            long cellValue = SubsystemTerrain.Terrain.GetCellValue(raycastResult.CellFace.X, raycastResult.CellFace.Y, raycastResult.CellFace.Z);
             if (Terrain.ExtractContents(cellValue) == Registry.BuiltIn.Furniture) {
                 int designIndex = FurnitureBlock.GetDesignIndex(Terrain.ExtractData(cellValue));
                 FurnitureDesign design = GetDesign(designIndex);
@@ -856,7 +857,7 @@ namespace Game {
             design.m_terrainUseCount = 0;
         }
 
-        public void AddTerrainFurniture(int value) {
+        public void AddTerrainFurniture(long value) {
             if (Terrain.ExtractContents(value) == Registry.BuiltIn.Furniture) {
                 int designIndex = FurnitureBlock.GetDesignIndex(Terrain.ExtractData(value));
                 if (designIndex < m_furnitureDesigns.Length) {
@@ -865,7 +866,7 @@ namespace Game {
             }
         }
 
-        public void RemoveTerrainFurniture(int value) {
+        public void RemoveTerrainFurniture(long value) {
             if (Terrain.ExtractContents(value) == Registry.BuiltIn.Furniture) {
                 int designIndex = FurnitureBlock.GetDesignIndex(Terrain.ExtractData(value));
                 if (designIndex < m_furnitureDesigns.Length) {
@@ -913,13 +914,13 @@ namespace Game {
             }
         }
 
-        public static bool IsValueAllowed(BlockRegistrySnapshot registry, int value) {
+        public static bool IsValueAllowed(BlockRegistrySnapshot registry, long value) {
             int contents = Terrain.ExtractContents(value);
             Block block = registry.Blocks[contents];
             return block.CanBlockBeBuiltIntoFurniture(value);
         }
 
-        public static bool IsValueDisallowed(BlockRegistrySnapshot registry, int value) {
+        public static bool IsValueDisallowed(BlockRegistrySnapshot registry, long value) {
             int num = Terrain.ExtractContents(value);
             int data = Terrain.ExtractData(value);
             if ((num == registry.BuiltIn.Water || num == registry.BuiltIn.Magma)
@@ -930,7 +931,7 @@ namespace Game {
             return false;
         }
 
-        public void AddParticleSystems(int value, int x, int y, int z) {
+        public void AddParticleSystems(long value, int x, int y, int z) {
             if (Terrain.ExtractContents(value) != Registry.BuiltIn.Furniture) {
                 return;
             }

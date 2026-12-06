@@ -48,11 +48,11 @@ namespace Game {
             );
         }
 
-        public override int GetFace(int value) => Terrain.ExtractData(value) & 7;
+        public override int GetFace(long value) => Terrain.ExtractData(value) & 7;
 
         public override BlockPlacementData GetPlacementValue(SubsystemTerrain subsystemTerrain,
             ComponentMiner componentMiner,
-            int value,
+            long value,
             TerrainRaycastResult raycastResult) {
             BlockPlacementData result = default;
             result.Value = Terrain.ReplaceData(value, raycastResult.CellFace.Face);
@@ -60,7 +60,7 @@ namespace Game {
             return result;
         }
 
-        public override BoundingBox[] GetCustomCollisionBoxes(SubsystemTerrain terrain, int value) {
+        public override BoundingBox[] GetCustomCollisionBoxes(SubsystemTerrain terrain, long value) {
             int num = Terrain.ExtractData(value);
             if (num >= m_collisionBoxesByData.Length) {
                 return null;
@@ -68,7 +68,7 @@ namespace Game {
             return m_collisionBoxesByData[num];
         }
 
-        public override void GenerateTerrainVertices(BlockGeometryGenerator generator, TerrainGeometry geometry, int value, int x, int y, int z) {
+        public override void GenerateTerrainVertices(BlockGeometryGenerator generator, TerrainGeometry geometry, long value, int x, int y, int z) {
             int num = Terrain.ExtractData(value);
             if (num < m_blockMeshesByData.Length) {
                 Texture2D texture = GetDefaultTexture(value);
@@ -96,11 +96,11 @@ namespace Game {
             }
         }
 
-        public override BlockDrawDemand GetDrawDemand(int value, SubsystemTerrain subsystemTerrain) =>
+        public override BlockDrawDemand GetDrawDemand(long value, SubsystemTerrain subsystemTerrain) =>
             BlockDrawDemand.FromBlockMesh(TexturedBatchKey.MeshAlphaTest, m_standaloneBlockMesh);
 
         public override void DrawBlock(PrimitivesRenderer3D primitivesRenderer,
-            int value,
+            long value,
             Color color,
             float size,
             ref Matrix matrix,
@@ -114,11 +114,11 @@ namespace Game {
             }
         }
 
-        public override ElectricElement CreateElectricElement(SubsystemElectricity subsystemElectricity, int value, int x, int y, int z) =>
+        public override ElectricElement CreateElectricElement(SubsystemElectricity subsystemElectricity, long value, int x, int y, int z) =>
             new MotionDetectorElectricElement(subsystemElectricity, new CellFace(x, y, z, GetFace(value)));
 
         public override ElectricConnectorType? GetConnectorType(SubsystemTerrain terrain,
-            int value,
+            long value,
             int face,
             int connectorFace,
             int x,

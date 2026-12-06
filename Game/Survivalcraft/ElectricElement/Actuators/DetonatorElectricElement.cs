@@ -4,7 +4,7 @@ namespace Game {
 
         public void Detonate() {
             CellFace cellFace = CellFaces[0];
-            int value = Terrain.MakeBlockValue(BuiltInBlocks.Detonator);
+            long value = Terrain.MakeBlockValue(BuiltInBlocks.Detonator);
             SubsystemElectricity.Project.FindSubsystem<SubsystemExplosions>(true).TryExplodeBlock(cellFace.X, cellFace.Y, cellFace.Z, value);
         }
 

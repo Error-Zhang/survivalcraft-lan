@@ -4,7 +4,7 @@ namespace Game {
     [SubsystemTemplate("AdjustableDelayGateBlockBehavior")]
     public class SubsystemAdjustableDelayGateBlockBehavior : SubsystemBlockBehavior {
         public override bool OnEditInventoryItem(IInventory inventory, int slotIndex, ComponentPlayer componentPlayer) {
-            int value = inventory.GetSlotValue(slotIndex);
+            long value = inventory.GetSlotValue(slotIndex);
             int count = inventory.GetSlotCount(slotIndex);
             int data = Terrain.ExtractData(value);
             int delay = AdjustableDelayGateBlock.GetDelay(data);
@@ -14,7 +14,7 @@ namespace Game {
                     delay,
                     delegate (int newDelay) {
                         int data2 = AdjustableDelayGateBlock.SetDelay(data, newDelay);
-                        int num = Terrain.ReplaceData(value, data2);
+                        long num = Terrain.ReplaceData(value, data2);
                         if (!NetworkManager.IsClientRunning) {
                             inventory.RemoveSlotItems(slotIndex, count);
                             inventory.AddSlotItems(slotIndex, num, count);
@@ -26,7 +26,7 @@ namespace Game {
             return true;
         }
 
-        public override bool OnEditBlock(int x, int y, int z, int value, ComponentPlayer componentPlayer) {
+        public override bool OnEditBlock(int x, int y, int z, long value, ComponentPlayer componentPlayer) {
             int data = Terrain.ExtractData(value);
             int delay = AdjustableDelayGateBlock.GetDelay(data);
             DialogsManager.ShowDialog(
@@ -39,7 +39,7 @@ namespace Game {
                             int face = ((AdjustableDelayGateBlock)Registry.Blocks[Registry.BuiltIn.AdjustableDelayGate]).GetFace(value);
                             var cell = new CellFace(x, y, z, face);
                             if (!NetworkManager.IsClientRunning) {
-                                int newValue = Terrain.ReplaceData(value, num);
+                                long newValue = Terrain.ReplaceData(value, num);
                                 SubsystemTerrain.ChangeCell(x, y, z, newValue);
                             }
                             ModsManager.HookAction("OnNetworkAdjustableDelayGateBlockEdited", loader => loader.OnNetworkAdjustableDelayGateBlockEdited(this, cell, newDelay));

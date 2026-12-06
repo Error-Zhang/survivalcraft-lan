@@ -53,16 +53,16 @@ namespace Game {
             valuesDictionary.SetValue("Magnets", value);
         }
 
-        public override void OnBlockAdded(int value, int oldValue, int x, int y, int z) {
+        public override void OnBlockAdded(long value, long oldValue, int x, int y, int z) {
             m_magnets.Add(new Vector3(x, y, z));
         }
 
-        public override void OnBlockRemoved(int value, int newValue, int x, int y, int z) {
+        public override void OnBlockRemoved(long value, long newValue, int x, int y, int z) {
             m_magnets.Remove(new Vector3(x, y, z));
         }
 
         public override void OnNeighborBlockChanged(int x, int y, int z, int neighborX, int neighborY, int neighborZ) {
-            int cellValue = SubsystemTerrain.Terrain.GetCellValue(x, y - 1, z);
+            long cellValue = SubsystemTerrain.Terrain.GetCellValue(x, y - 1, z);
             if (Registry.Blocks[Terrain.ExtractContents(cellValue)].IsNonAttachable(cellValue)) {
                 SubsystemTerrain.DestroyCell(
                     0,

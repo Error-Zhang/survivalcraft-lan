@@ -18,8 +18,16 @@ jobs:
           dotnet-version: '10.0.x'
       - name: Check shared game dependencies
         shell: pwsh
-        run: ./build/Check-GameDependencies.ps1
+        run: |
+          ./build/Check-LayerDependencies.ps1
+          ./build/Check-GameDependencies.ps1
       - name: Build the game and validate the packaged resources
-        run: dotnet build Game/Survivalcraft.Windows/Survivalcraft.Windows.csproj -c Release -t:ValidateResources
+        run: dotnet build Platforms/Windows/Game/Survivalcraft.Windows.csproj -c Release -t:ValidateResources -p:PackageInternalMods=true
       - name: Run tests without starting the game
-        run: dotnet test tests/Survivalcraft.UnitTests/Survivalcraft.UnitTests.csproj -c Release
+        shell: pwsh
+        run: |
+          dotnet test tests/Engine.Voxels.Tests/Engine.Voxels.Tests.csproj -c Release
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          dotnet run --project tests/Survivalcraft.Transport.Verify/Survivalcraft.Transport.Verify.csproj -c Release
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          dotnet test tests/Survivalcraft.UnitTests/Survivalcraft.UnitTests.csproj -c Release

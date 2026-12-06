@@ -7,7 +7,7 @@ int y = (int)System.MathF.Floor(position.Y);
 int z = (int)System.MathF.Floor(position.Z);
 
 int counterData = 4 << 2;
-int counterValue = Game.Terrain.MakeBlockValue(Game.BuiltInBlocks.Counter, 0, counterData);
+long counterValue = Game.Terrain.MakeBlockValue(Game.BuiltInBlocks.Counter, 0, counterData);
 
 terrain.ChangeCell(x, y - 1, z, Game.Terrain.MakeBlockValue(Game.BuiltInBlocks.Granite));
 terrain.ChangeCell(x + 1, y - 1, z, Game.Terrain.MakeBlockValue(Game.BuiltInBlocks.Granite));
@@ -20,8 +20,8 @@ var electricity = project.FindSubsystem<Game.SubsystemElectricity>();
 float? persistent = electricity.ReadPersistentVoltage(new Engine.Point3(x, y, z));
 var counter = electricity.GetElectricElement(x, y, z, 4) as Game.CounterElectricElement;
 int topConnectorFace = Game.SubsystemElectricity.GetConnectorFace(4, Game.ElectricConnectorDirection.Top);
-int value = terrain.Terrain.GetCellValue(x, y, z);
-int sourceValue = terrain.Terrain.GetCellValue(x + 1, y, z);
+long value = terrain.Terrain.GetCellValue(x, y, z);
+long sourceValue = terrain.Terrain.GetCellValue(x + 1, y, z);
 
 return string.Format(
     System.Globalization.CultureInfo.InvariantCulture,

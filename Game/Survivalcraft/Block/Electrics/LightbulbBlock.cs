@@ -92,7 +92,7 @@ namespace Game {
             m_standaloneSidesBlockMesh.BindTextureTile(Textures.GetPartSlot("Base"));
         }
 
-        public override IEnumerable<int> GetCreativeValues() {
+        public override IEnumerable<long> GetCreativeValues() {
             yield return Terrain.MakeBlockValue(BuiltInBlocks.Lightbulb);
             int i = 0;
             while (i < 16) {
@@ -102,30 +102,30 @@ namespace Game {
             }
         }
 
-        public override string GetDisplayName(SubsystemTerrain subsystemTerrain, int value) {
+        public override string GetDisplayName(SubsystemTerrain subsystemTerrain, long value) {
             int? color = GetColor(Terrain.ExtractData(value));
             return SubsystemPalette.GetName(subsystemTerrain, color, LanguageControl.Get(fName, 1));
         }
 
-        public override string GetCategory(int value) {
+        public override string GetCategory(long value) {
             if (!GetColor(Terrain.ExtractData(value)).HasValue) {
                 return base.GetCategory(value);
             }
             return "Painted";
         }
 
-        public override int GetFace(int value) => GetMountingFace(Terrain.ExtractData(value));
+        public override int GetFace(long value) => GetMountingFace(Terrain.ExtractData(value));
 
-        public override int GetEmittedLightAmount(int value) => GetLightIntensity(Terrain.ExtractData(value));
+        public override int GetEmittedLightAmount(long value) => GetLightIntensity(Terrain.ExtractData(value));
 
-        public override int GetShadowStrength(int value) {
+        public override int GetShadowStrength(long value) {
             int lightIntensity = GetLightIntensity(Terrain.ExtractData(value));
             return Properties.Lighting.DefaultShadowStrength - 10 * lightIntensity;
         }
 
         public override BlockPlacementData GetPlacementValue(SubsystemTerrain subsystemTerrain,
             ComponentMiner componentMiner,
-            int value,
+            long value,
             TerrainRaycastResult raycastResult) {
             BlockPlacementData result = default;
             result.Value = Terrain.MakeBlockValue(BuiltInBlocks.Lightbulb, 0, SetMountingFace(Terrain.ExtractData(value), raycastResult.CellFace.Face));
@@ -134,8 +134,8 @@ namespace Game {
         }
 
         public override void GetDropValues(SubsystemTerrain subsystemTerrain,
-            int oldValue,
-            int newValue,
+            long oldValue,
+            long newValue,
             int toolLevel,
             List<BlockDropValue> dropValues,
             out bool showDebris) {
@@ -143,7 +143,7 @@ namespace Game {
             showDebris = Drops.AddStateDrops(subsystemTerrain.RuntimeServices.BlockRegistry, Random, dropValues, SetColor(0, color), BlockIndex);
         }
 
-        public override BoundingBox[] GetCustomCollisionBoxes(SubsystemTerrain terrain, int value) {
+        public override BoundingBox[] GetCustomCollisionBoxes(SubsystemTerrain terrain, long value) {
             int mountingFace = GetMountingFace(Terrain.ExtractData(value));
             if (mountingFace >= m_collisionBoxes.Length) {
                 return null;
@@ -151,7 +151,7 @@ namespace Game {
             return m_collisionBoxes[mountingFace];
         }
 
-        public override void GenerateTerrainVertices(BlockGeometryGenerator generator, TerrainGeometry geometry, int value, int x, int y, int z) {
+        public override void GenerateTerrainVertices(BlockGeometryGenerator generator, TerrainGeometry geometry, long value, int x, int y, int z) {
             int data = Terrain.ExtractData(value);
             int mountingFace = GetMountingFace(data);
             int lightIntensity = GetLightIntensity(data);
@@ -211,14 +211,14 @@ namespace Game {
             }
         }
 
-        public override BlockDrawDemand GetDrawDemand(int value, SubsystemTerrain subsystemTerrain) =>
+        public override BlockDrawDemand GetDrawDemand(long value, SubsystemTerrain subsystemTerrain) =>
             BlockDrawDemand.Sum(
                 BlockDrawDemand.FromBlockMesh(TexturedBatchKey.MeshAlphaTest, m_standaloneSidesBlockMesh),
                 BlockDrawDemand.FromBlockMesh(TexturedBatchKey.MeshAlphaTest, m_standaloneBulbBlockMesh)
             );
 
         public override void DrawBlock(PrimitivesRenderer3D primitivesRenderer,
-            int value,
+            long value,
             Color color,
             float size,
             ref Matrix matrix,
@@ -236,18 +236,18 @@ namespace Game {
             }
         }
 
-        public int? GetPaintColor(int value) => GetColor(Terrain.ExtractData(value));
+        public int? GetPaintColor(long value) => GetColor(Terrain.ExtractData(value));
 
-        public int Paint(SubsystemTerrain subsystemTerrain, int value, int? color) {
+        public long Paint(SubsystemTerrain subsystemTerrain, long value, int? color) {
             int data = Terrain.ExtractData(value);
             return Terrain.ReplaceData(value, SetColor(data, color));
         }
 
-        public override ElectricElement CreateElectricElement(SubsystemElectricity subsystemElectricity, int value, int x, int y, int z) =>
+        public override ElectricElement CreateElectricElement(SubsystemElectricity subsystemElectricity, long value, int x, int y, int z) =>
             new LightBulbElectricElement(subsystemElectricity, new CellFace(x, y, z, GetFace(value)), value);
 
         public override ElectricConnectorType? GetConnectorType(SubsystemTerrain terrain,
-            int value,
+            long value,
             int face,
             int connectorFace,
             int x,

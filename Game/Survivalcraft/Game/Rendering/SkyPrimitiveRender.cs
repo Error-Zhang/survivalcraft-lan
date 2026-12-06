@@ -33,28 +33,17 @@ namespace Game {
             }
         }
 
-        public void Flush(PrimitivesRenderer3D primitiveRend, Matrix matrix, bool clearAfterFlush = true, int maxLayer = 2147483647) {
-            if (primitiveRend.m_sortNeeded) {
-                primitiveRend.m_sortNeeded = false;
-                primitiveRend.m_allBatches.Sort(
-                    delegate (BaseBatch b1, BaseBatch b2) {
-                        if (b1.Layer < b2.Layer) {
-                            return -1;
-                        }
-                        if (b1.Layer <= b2.Layer) {
-                            return 0;
-                        }
-                        return 1;
-                    }
-                );
-            }
-            foreach (BaseBatch baseBatch in primitiveRend.m_allBatches) {
+        public void Flush(PrimitivesRenderer3D primitiveRend, Matrix matrix, bool clearAfterFlush = true, int maxLayer = int.MaxValue) {
+            IReadOnlyList<BaseBatch> batches = primitiveRend.GetBatchesInDrawOrder();
+            for (int i = 0; i < batches.Count; i++) {
+                BaseBatch baseBatch = batches[i];
                 if (baseBatch.Layer > maxLayer) {
                     break;
                 }
-                if (!baseBatch.IsEmpty()
-                    && baseBatch is TexturedBatch3D) {
-                    BaseTexturedBatch baseTexturedBatch = (BaseTexturedBatch)baseBatch;
+                if (baseBatch.IsEmpty()) {
+                    continue;
+                }
+                if (baseBatch is TexturedBatch3D baseTexturedBatch) {
                     Display.DepthStencilState = baseTexturedBatch.DepthStencilState;
                     Display.RasterizerState = baseTexturedBatch.RasterizerState;
                     Display.BlendState = baseTexturedBatch.BlendState;
@@ -87,7 +76,7 @@ namespace Game {
                     }
                 }
                 else {
-                    baseBatch.Flush(matrix, Vector4.One);
+                    baseBatch.Flush(matrix, Vector4.One, clearAfterFlush);
                 }
             }
         }

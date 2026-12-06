@@ -13,7 +13,7 @@ var gameInfo = Game.GameManager.Project.FindSubsystem<Game.SubsystemGameInfo>();
             }
             inventory.SetSlotValue(0, new Game.ComponentInventoryBase.Slot { Value = Game.Terrain.MakeBlockValue(Game.BuiltInBlocks.IronPickaxe), Count = 1 });
             player.ComponentMiner.DamageActiveTool(__DAMAGE_COUNT__);
-            int value = inventory.GetSlotValue(0);
+            long value = inventory.GetSlotValue(0);
             int count = inventory.GetSlotCount(0);
             if (count <= 0) value = 0;
             int contents = value != 0 ? Game.Terrain.ExtractContents(value) : 0;

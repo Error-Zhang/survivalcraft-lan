@@ -7,7 +7,7 @@ namespace Game {
 
         public int IndexInContainer;
 
-        public int Value;
+        public long Value;
 
         public int Count;
 

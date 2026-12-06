@@ -223,7 +223,7 @@ public static class InventorySyncTools {
             ParseInt(values, "y"),
             ParseInt(values, "z"),
             ParseInt(values, "inventoryId"),
-            ParseInt(values, "slot0Value"),
+            ParseLong(values, "slot0Value"),
             ParseInt(values, "slot0Count"),
             ParseBool(values, "hasTerrainCell"),
             value);
@@ -239,7 +239,7 @@ public static class InventorySyncTools {
             opened,
             values.TryGetValue("widget", out string? widget) ? widget : string.Empty,
             ParseInt(values, "inventoryId"),
-            ParseInt(values, "slot0Value"),
+            ParseLong(values, "slot0Value"),
             ParseInt(values, "slot0Count"),
             value);
     }
@@ -317,6 +317,12 @@ public static class InventorySyncTools {
             ? result
             : 0;
 
+    private static long ParseLong(Dictionary<string, string> values, string key) =>
+        values.TryGetValue(key, out string? value)
+        && long.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out long result)
+            ? result
+            : 0;
+
     public static bool ParseBool(Dictionary<string, string> values, string key) =>
         values.TryGetValue(key, out string? value)
         && bool.TryParse(value, out bool result)
@@ -328,7 +334,7 @@ public static class InventorySyncTools {
         int Y,
         int Z,
         int InventoryId,
-        int Slot0Value,
+        long Slot0Value,
         int Slot0Count,
         bool HasTerrainCell,
         string Raw);
@@ -337,7 +343,7 @@ public static class InventorySyncTools {
         bool Opened,
         string Widget,
         int InventoryId,
-        int Slot0Value,
+        long Slot0Value,
         int Slot0Count,
         string Raw);
 

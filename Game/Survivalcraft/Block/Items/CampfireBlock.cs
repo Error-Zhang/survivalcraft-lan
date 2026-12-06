@@ -86,7 +86,7 @@ namespace Game {
             base.Initialize();
         }
 
-        public override BoundingBox[] GetCustomCollisionBoxes(SubsystemTerrain terrain, int value) {
+        public override BoundingBox[] GetCustomCollisionBoxes(SubsystemTerrain terrain, long value) {
             int num = Terrain.ExtractData(value);
             if (num < m_collisionBoxesByData.Length) {
                 return m_collisionBoxesByData[num];
@@ -94,7 +94,7 @@ namespace Game {
             return null;
         }
 
-        public override void GenerateTerrainVertices(BlockGeometryGenerator generator, TerrainGeometry geometry, int value, int x, int y, int z) {
+        public override void GenerateTerrainVertices(BlockGeometryGenerator generator, TerrainGeometry geometry, long value, int x, int y, int z) {
             Texture2D texture = GetDefaultTexture(value);
             TerrainGeometrySubset subsetOpaque = texture == null ? geometry.SubsetOpaque : geometry.GetGeometry(texture).SubsetOpaque;
             int num = Terrain.ExtractData(value);
@@ -112,11 +112,11 @@ namespace Game {
             }
         }
 
-        public override BlockDrawDemand GetDrawDemand(int value, SubsystemTerrain subsystemTerrain) =>
+        public override BlockDrawDemand GetDrawDemand(long value, SubsystemTerrain subsystemTerrain) =>
             BlockDrawDemand.FromBlockMesh(TexturedBatchKey.MeshAlphaTest, m_standaloneMesh);
 
         public override void DrawBlock(PrimitivesRenderer3D primitivesRenderer,
-            int value,
+            long value,
             Color color,
             float size,
             ref Matrix matrix,
@@ -132,7 +132,7 @@ namespace Game {
 
         public override BlockPlacementData GetPlacementValue(SubsystemTerrain subsystemTerrain,
             ComponentMiner componentMiner,
-            int value,
+            long value,
             TerrainRaycastResult raycastResult) {
             BlockPlacementData result = default;
             result.CellFace = raycastResult.CellFace;
@@ -140,9 +140,9 @@ namespace Game {
             return result;
         }
 
-        public override bool ShouldAvoid(int value) => Terrain.ExtractData(value) > 0;
+        public override bool ShouldAvoid(long value) => Terrain.ExtractData(value) > 0;
 
-        public override int GetEmittedLightAmount(int value) {
+        public override int GetEmittedLightAmount(long value) {
             int num = Terrain.ExtractData(value);
             if (num > 0) {
                 return MathUtils.Min(8 + num / 2, 15);
@@ -150,7 +150,7 @@ namespace Game {
             return 0;
         }
 
-        public override float GetHeat(int value) {
+        public override float GetHeat(long value) {
             if (Terrain.ExtractData(value) <= 0) {
                 return 0f;
             }

@@ -120,7 +120,7 @@ public static class PickableSyncTools {
         return new PickableState(
             true,
             ParseInt(values, "id"),
-            ParseInt(values, "value"),
+            ParseLong(values, "value"),
             ParseInt(values, "count"),
             ParseVector3(values["pos"]),
             values.TryGetValue("fly", out string? flyValue) && !flyValue.Equals("null", StringComparison.OrdinalIgnoreCase)
@@ -132,6 +132,12 @@ public static class PickableSyncTools {
     public static int ParseInt(Dictionary<string, string> values, string key) =>
         values.TryGetValue(key, out string? value)
         && int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out int result)
+            ? result
+            : 0;
+
+    private static long ParseLong(Dictionary<string, string> values, string key) =>
+        values.TryGetValue(key, out string? value)
+        && long.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out long result)
             ? result
             : 0;
 
@@ -162,7 +168,7 @@ public readonly record struct PickableVector3Dto(float X, float Y, float Z) {
 public readonly record struct PickableState(
     bool Exists,
     int Id,
-    int Value,
+    long Value,
     int Count,
     PickableVector3Dto Position,
     PickableVector3Dto? FlyToPosition,

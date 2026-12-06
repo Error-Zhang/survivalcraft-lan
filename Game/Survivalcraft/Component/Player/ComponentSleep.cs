@@ -104,10 +104,10 @@ namespace Game {
                 m_minWetness = MathUtils.Min(m_minWetness, m_componentPlayer.ComponentVitalStats.Wetness);
                 m_componentPlayer.PlayerStats.TimeSlept += m_subsystemGameInfo.TotalElapsedGameTimeDelta;
                 if ((m_componentPlayer.ComponentVitalStats.Sleep >= 1f || m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Creative)
-                    && IntervalUtils.IsBetween(
-                        m_subsystemTimeOfDay.TimeOfDay,
+                    && UnitCycle.Contains(
                         m_subsystemTimeOfDay.DayStart,
-                        IntervalUtils.Add(m_subsystemTimeOfDay.DuskStart, -0.1f)
+                        UnitCycle.Add(m_subsystemTimeOfDay.DuskStart, -0.1f),
+                        m_subsystemTimeOfDay.TimeOfDay
                     )
                     && m_sleepStartTime.HasValue
                     && m_subsystemGameInfo.TotalElapsedGameTime > m_sleepStartTime + m_minAutoSleepTime) {

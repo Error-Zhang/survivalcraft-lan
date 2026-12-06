@@ -13,23 +13,23 @@ namespace Game {
 
         public Func<ComponentPlayer, bool> IsMainPlayer;
 
-        public virtual void OnChunkInitialized(TerrainChunk chunk) { }
+        public virtual void OnChunkInitialized(TerrainColumn chunk) { }
 
-        public virtual void OnChunkDiscarding(TerrainChunk chunk) { }
+        public virtual void OnChunkDiscarding(TerrainColumn chunk) { }
 
-        public virtual void OnBlockGenerated(int value, int x, int y, int z, bool isLoaded) { }
+        public virtual void OnBlockGenerated(long value, int x, int y, int z, bool isLoaded) { }
 
-        public virtual void OnBlockAdded(int value, int oldValue, int x, int y, int z) { }
+        public virtual void OnBlockAdded(long value, long oldValue, int x, int y, int z) { }
 
-        public virtual void OnBlockRemoved(int value, int newValue, int x, int y, int z) { }
+        public virtual void OnBlockRemoved(long value, long newValue, int x, int y, int z) { }
 
-        public virtual void OnBlockModified(int value, int oldValue, int x, int y, int z) { }
+        public virtual void OnBlockModified(long value, long oldValue, int x, int y, int z) { }
 
-        public virtual void OnBlockStartMoving(int value, int newValue, int x, int y, int z, MovingBlock movingBlock) {
+        public virtual void OnBlockStartMoving(long value, long newValue, int x, int y, int z, MovingBlock movingBlock) {
             OnBlockRemoved(value, newValue, x, y, z);
         }
 
-        public virtual void OnBlockStopMoving(int value, int oldValue, int x, int y, int z, MovingBlock movingBlock) {
+        public virtual void OnBlockStopMoving(long value, long oldValue, int x, int y, int z, MovingBlock movingBlock) {
             OnBlockAdded(value, oldValue, x, y, z);
         }
 
@@ -45,17 +45,17 @@ namespace Game {
 
         public virtual bool OnAim(Ray3 aim, ComponentMiner componentMiner, AimState state) => false;
 
-        public virtual bool OnEditBlock(int x, int y, int z, int value, ComponentPlayer componentPlayer) => false;
+        public virtual bool OnEditBlock(int x, int y, int z, long value, ComponentPlayer componentPlayer) => false;
 
         public virtual bool OnEditInventoryItem(IInventory inventory, int slotIndex, ComponentPlayer componentPlayer) => false;
 
-        public virtual void OnItemPlaced(int x, int y, int z, ref BlockPlacementData placementData, int itemValue) { }
+        public virtual void OnItemPlaced(int x, int y, int z, ref BlockPlacementData placementData, long itemValue) { }
 
-        public virtual void OnItemHarvested(int x, int y, int z, int blockValue, ref BlockDropValue dropValue, ref int newBlockValue) { }
+        public virtual void OnItemHarvested(int x, int y, int z, long blockValue, ref BlockDropValue dropValue, ref long newBlockValue) { }
 
         public virtual void OnCollide(CellFace cellFace, float velocity, ComponentBody componentBody) { }
 
-        public virtual void OnExplosion(int value, int x, int y, int z, float damage) { }
+        public virtual void OnExplosion(long value, int x, int y, int z, float damage) { }
 
         public virtual void OnFiredAsProjectile(Projectile projectile) { }
 
@@ -64,14 +64,14 @@ namespace Game {
         public virtual void OnHitByProjectile(CellFace cellFace, WorldItem worldItem) { }
         public virtual void OnHitByProjectile(MovingBlock movingBlock, WorldItem worldItem) { }
 
-        public virtual int GetProcessInventoryItemCapacity(IInventory inventory, int slotIndex, int value) => 0;
+        public virtual int GetProcessInventoryItemCapacity(IInventory inventory, int slotIndex, long value) => 0;
 
         public virtual void ProcessInventoryItem(IInventory inventory,
             int slotIndex,
-            int value,
+            long value,
             int count,
             int processCount,
-            out int processedValue,
+            out long processedValue,
             out int processedCount) {
             throw new InvalidOperationException("Cannot process items.");
         }

@@ -263,20 +263,6 @@ namespace Game {
                     new(ReferenceEqualityComparer.Instance);
                 List<ModAssemblyImage> ordinaryImages = [];
 
-                void RegisterAssembly(Assembly assembly) {
-                    AssemblyName assemblyName = assembly.GetName();
-                    string fullName = assemblyName.FullName;
-                    if (ModsManager.Dlls.TryGetValue(fullName, out Assembly existingAssembly)) {
-                        Version existingVersion = existingAssembly.GetName().Version;
-                        if (existingVersion == null || assemblyName.Version > existingVersion) {
-                            ModsManager.Dlls[fullName] = assembly;
-                        }
-                    }
-                    else {
-                        ModsManager.Dlls.Add(fullName, assembly);
-                    }
-                }
-
                 void FailAssembly(Exception e, ModEntity owner, ModAssemblyImage image, Assembly assembly) {
                     exception = e;
                     string separator = new('-', 10);
@@ -305,7 +291,7 @@ namespace Game {
 #pragma warning disable IL2026
                         image.LoadedAssembly = Assembly.Load(image.Bytes);
 #pragma warning restore IL2026
-                        RegisterAssembly(image.LoadedAssembly);
+                        ModsManager.RegisterModAssembly(image.LoadedAssembly);
                     }
                     catch (Exception e) {
                         FailAssembly(e, owner, image, null);
@@ -348,7 +334,7 @@ namespace Game {
                 ModsManager.ModListAllDo(modEntity => {
                     if (isLoadSucceed && modEntity is SurvivalCraftModEntity) {
                         Assembly systemAssembly = typeof(BlockRegistry).Assembly;
-                        RegisterAssembly(systemAssembly);
+                        ModsManager.RegisterModAssembly(systemAssembly);
                         try {
                             modEntity.HandleAssembly(systemAssembly);
                         }

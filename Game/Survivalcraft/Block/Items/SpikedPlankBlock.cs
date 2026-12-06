@@ -52,12 +52,12 @@ namespace Game {
             }
         }
 
-        public override bool IsFaceTransparent(SubsystemTerrain subsystemTerrain, int face, int value) {
+        public override bool IsFaceTransparent(SubsystemTerrain subsystemTerrain, int face, long value) {
             int mountingFace = GetMountingFace(Terrain.ExtractData(value));
             return face != CellFace.OppositeFace(mountingFace);
         }
 
-        public override bool ShouldAvoid(int value) => GetSpikesState(Terrain.ExtractData(value));
+        public override bool ShouldAvoid(long value) => GetSpikesState(Terrain.ExtractData(value));
 
         public static bool GetSpikesState(int data) => (data & 1) == 0;
 
@@ -76,11 +76,11 @@ namespace Game {
             return data;
         }
 
-        public override int GetFace(int value) => GetMountingFace(Terrain.ExtractData(value));
+        public override int GetFace(long value) => GetMountingFace(Terrain.ExtractData(value));
 
         public override BlockPlacementData GetPlacementValue(SubsystemTerrain subsystemTerrain,
             ComponentMiner componentMiner,
-            int value,
+            long value,
             TerrainRaycastResult raycastResult) {
             int data = SetMountingFace(SetSpikesState(Terrain.ExtractData(value), true), raycastResult.CellFace.Face);
             BlockPlacementData result = default;
@@ -89,7 +89,7 @@ namespace Game {
             return result;
         }
 
-        public override BoundingBox[] GetCustomCollisionBoxes(SubsystemTerrain terrain, int value) {
+        public override BoundingBox[] GetCustomCollisionBoxes(SubsystemTerrain terrain, long value) {
             int num = Terrain.ExtractData(value);
             if (num >= m_collisionBoxesByData.Length) {
                 return base.GetCustomCollisionBoxes(terrain, value);
@@ -97,7 +97,7 @@ namespace Game {
             return m_collisionBoxesByData[num];
         }
 
-        public override void GenerateTerrainVertices(BlockGeometryGenerator generator, TerrainGeometry geometry, int value, int x, int y, int z) {
+        public override void GenerateTerrainVertices(BlockGeometryGenerator generator, TerrainGeometry geometry, long value, int x, int y, int z) {
             int num = Terrain.ExtractData(value);
             if (num < m_blockMeshesByData.Length
                 && m_blockMeshesByData[num] != null) {
@@ -127,11 +127,11 @@ namespace Game {
             }
         }
 
-        public override BlockDrawDemand GetDrawDemand(int value, SubsystemTerrain subsystemTerrain) =>
+        public override BlockDrawDemand GetDrawDemand(long value, SubsystemTerrain subsystemTerrain) =>
             BlockDrawDemand.FromBlockMesh(TexturedBatchKey.MeshAlphaTest, m_standaloneBlockMesh);
 
         public override void DrawBlock(PrimitivesRenderer3D primitivesRenderer,
-            int value,
+            long value,
             Color color,
             float size,
             ref Matrix matrix,
@@ -145,11 +145,11 @@ namespace Game {
             }
         }
 
-        public override ElectricElement CreateElectricElement(SubsystemElectricity subsystemElectricity, int value, int x, int y, int z) =>
+        public override ElectricElement CreateElectricElement(SubsystemElectricity subsystemElectricity, long value, int x, int y, int z) =>
             new SpikedPlankElectricElement(subsystemElectricity, new CellFace(x, y, z, GetFace(value)));
 
         public override ElectricConnectorType? GetConnectorType(SubsystemTerrain terrain,
-            int value,
+            long value,
             int face,
             int connectorFace,
             int x,

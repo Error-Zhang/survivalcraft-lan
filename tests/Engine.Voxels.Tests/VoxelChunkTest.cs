@@ -1,0 +1,149 @@
+using Engine;
+using Engine.Voxels;
+using Xunit;
+
+namespace Engine.Voxels.Tests {
+    public class VoxelChunkTest {
+        [Theory]
+        [InlineData(-17, -2, 15)]
+        [InlineData(-16, -1, 0)]
+        [InlineData(-1, -1, 15)]
+        [InlineData(0, 0, 0)]
+        [InlineData(15, 0, 15)]
+        [InlineData(16, 1, 0)]
+        [InlineData(int.MinValue, -134217728, 0)]
+        [InlineData(int.MaxValue, 134217727, 15)]
+        public void MapsSignedWorldCellCoordinates(int world, int chunk, int local) {
+            Point3 worldCell = new(world, world, world);
+
+            Assert.Equal(new Point3(chunk), VoxelChunk.GetChunkCoordinates(worldCell));
+            Assert.Equal(new Point3(local), VoxelChunk.GetLocalCoordinates(worldCell));
+        }
+
+        [Fact]
+        public void MapsEachAxisIndependently() {
+            Point3 worldCell = new(-17, 38, -11);
+
+            Assert.Equal(new Point3(-2, 2, -1), VoxelChunk.GetChunkCoordinates(worldCell));
+            Assert.Equal(new Point3(15, 6, 5), VoxelChunk.GetLocalCoordinates(worldCell));
+        }
+
+        [Fact]
+        public void StoresTheEntireChunkWithYContiguous() {
+            VoxelChunk chunk = new(new Point3(-3, 2, 5));
+            Assert.Equal(new Point3(-3, 2, 5), chunk.Coordinates);
+            Assert.Equal(4096, chunk.Cells.Length);
+
+            foreach (VoxelValue value in chunk.Cells) {
+                Assert.Equal(default, value);
+            }
+
+            int index = 0;
+            for (int z = 0; z < 16; z++) {
+                for (int x = 0; x < 16; x++) {
+                    for (int y = 0; y < 16; y++) {
+                        VoxelValue value = new(index, y, 0x3FFFF);
+                        chunk.SetCell(x, y, z, value);
+                        index++;
+                    }
+                }
+            }
+
+            index = 0;
+            for (int z = 0; z < 16; z++) {
+                for (int x = 0; x < 16; x++) {
+                    for (int y = 0; y < 16; y++) {
+                        VoxelValue value = new(index, y, 0x3FFFF);
+                        Assert.Equal(value, chunk.GetCell(x, y, z));
+                        Assert.Equal(value, chunk.Cells[index]);
+                        index++;
+                    }
+                }
+            }
+        }
+
+        [Fact]
+        public void ExpandsAndRecompactsWithoutLosingPackedBits() {
+            VoxelValue uniform = new(VoxelValue.MaximumBlockId, VoxelValue.MaximumLight, VoxelValue.MaximumData);
+            VoxelChunk chunk = new(Point3.Zero, uniform);
+            Assert.True(chunk.TryGetUniformValue(out VoxelValue initial));
+            Assert.Equal(uniform.Packed, initial.Packed);
+
+            chunk.SetCell(23, default);
+            Assert.False(chunk.TryCompactUniform(out _));
+            Assert.Equal(default, chunk.GetCell(23));
+            Assert.Equal(uniform, chunk.GetCell(22));
+            Assert.Equal(uniform, chunk.GetCell(VoxelChunk.CellCount - 1));
+
+            chunk.SetCell(23, uniform);
+            Assert.True(chunk.TryCompactUniform(out VoxelValue compacted));
+            Assert.Equal(uniform.Packed, compacted.Packed);
+            Assert.True(chunk.TryGetUniformValue(out _));
+            Assert.Equal(uniform, chunk.GetCell(23));
+        }
+
+        [Fact]
+        public void ReplacesOnlyTheExpectedUniformValue() {
+            VoxelValue original = new(0, 3);
+            VoxelValue replacement = new(0, 15);
+            VoxelChunk chunk = new(Point3.Zero, original);
+            Assert.False(chunk.TryReplaceUniform(default, replacement));
+            Assert.True(chunk.TryReplaceUniform(original, replacement));
+            Assert.Equal(replacement, chunk.GetCell(0));
+
+            chunk.SetCell(23, new VoxelValue(4095, 2, 17));
+            Assert.False(chunk.TryReplaceUniform(replacement, default));
+            Assert.Equal(new VoxelValue(4095, 2, 17), chunk.GetCell(23));
+            Assert.Equal(replacement, chunk.GetCell(24));
+        }
+
+        [Theory]
+        [InlineData(-1, 0, 0, "localX")]
+        [InlineData(16, 0, 0, "localX")]
+        [InlineData(0, -1, 0, "localY")]
+        [InlineData(0, 16, 0, "localY")]
+        [InlineData(0, 0, -1, "localZ")]
+        [InlineData(0, 0, 16, "localZ")]
+        public void RejectsOutOfRangeLocalCoordinates(int x, int y, int z, string parameter) {
+            VoxelChunk chunk = new(default);
+
+            Assert.Throws<ArgumentOutOfRangeException>(parameter, () => chunk.GetCell(x, y, z));
+            Assert.Throws<ArgumentOutOfRangeException>(parameter, () => chunk.SetCell(x, y, z, new VoxelValue(1)));
+        }
+
+        [Fact]
+        public void ChecksInclusiveHeightAndPartialBoundaryChunks() {
+            VoxelWorldHeight height = new(-17, 16);
+
+            Assert.Equal(-17, height.MinY);
+            Assert.Equal(16, height.MaxY);
+            Assert.True(height.ContainsCell(-17));
+            Assert.True(height.ContainsCell(16));
+            Assert.False(height.ContainsCell(-18));
+            Assert.False(height.ContainsCell(17));
+            Assert.True(height.IntersectsChunk(-2));
+            Assert.True(height.IntersectsChunk(1));
+            Assert.False(height.IntersectsChunk(-3));
+            Assert.False(height.IntersectsChunk(2));
+        }
+
+        [Fact]
+        public void SupportsASingleCellHeightAndFullIntegerRange() {
+            VoxelWorldHeight oneLevel = new(-1, -1);
+            Assert.True(oneLevel.ContainsCell(-1));
+            Assert.True(oneLevel.IntersectsChunk(-1));
+            Assert.False(oneLevel.IntersectsChunk(0));
+
+            VoxelWorldHeight fullRange = new(int.MinValue, int.MaxValue);
+            Assert.True(fullRange.ContainsCell(int.MinValue));
+            Assert.True(fullRange.ContainsCell(int.MaxValue));
+            Assert.True(fullRange.IntersectsChunk(-134217728));
+            Assert.True(fullRange.IntersectsChunk(134217727));
+        }
+
+        [Fact]
+        public void RejectsReversedHeightBounds() {
+            Assert.Throws<ArgumentOutOfRangeException>("maxY", () => new VoxelWorldHeight(16, -17));
+        }
+    }
+}

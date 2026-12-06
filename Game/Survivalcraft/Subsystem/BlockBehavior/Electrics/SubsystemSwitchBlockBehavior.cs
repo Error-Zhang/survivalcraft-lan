@@ -7,7 +7,7 @@ namespace Game {
             if (componentPlayer.DragHostWidget.IsDragInProgress) {
                 return false;
             }
-            int value = inventory.GetSlotValue(slotIndex);
+            long value = inventory.GetSlotValue(slotIndex);
             int count = inventory.GetSlotCount(slotIndex);
             int data = Terrain.ExtractData(value);
             int voltageLevel = SwitchBlock.GetVoltageLevel(data);
@@ -17,7 +17,7 @@ namespace Game {
                     voltageLevel,
                     delegate (int newVoltageLevel) {
                         int data2 = SwitchBlock.SetVoltageLevel(data, newVoltageLevel);
-                        int num = Terrain.ReplaceData(value, data2);
+                        long num = Terrain.ReplaceData(value, data2);
                         if (num != value) {
                             if (!NetworkManager.IsClientRunning) {
                                 inventory.RemoveSlotItems(slotIndex, count);
@@ -31,7 +31,7 @@ namespace Game {
             return true;
         }
 
-        public override bool OnEditBlock(int x, int y, int z, int value, ComponentPlayer componentPlayer) {
+        public override bool OnEditBlock(int x, int y, int z, long value, ComponentPlayer componentPlayer) {
             int data = Terrain.ExtractData(value);
             int voltageLevel = SwitchBlock.GetVoltageLevel(data);
             DialogsManager.ShowDialog(
@@ -44,7 +44,7 @@ namespace Game {
                             int face = 4;
                             var cell = new CellFace(x, y, z, face);
                             if (!NetworkManager.IsClientRunning) {
-                                int newValue = Terrain.ReplaceData(value, num);
+                                long newValue = Terrain.ReplaceData(value, num);
                                 SubsystemTerrain.ChangeCell(x, y, z, newValue);
                             }
                             ModsManager.HookAction("OnNetworkSwitchBlockVoltageEdited", loader => loader.OnNetworkSwitchBlockVoltageEdited(this, cell, newVoltageLevel));

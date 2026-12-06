@@ -51,7 +51,7 @@ namespace Game {
                 ExplosiveData[] array = m_explosiveDataByPoint.Values.ToArray();
                 foreach (ExplosiveData explosiveData in array) {
                     Point3 point = explosiveData.Point;
-                    int cellValue = m_subsystemTerrain.Terrain.GetCellValue(point.X, point.Y, point.Z);
+                    long cellValue = m_subsystemTerrain.Terrain.GetCellValue(point.X, point.Y, point.Z);
                     int num2 = Terrain.ExtractContents(cellValue);
                     Block block = Registry.Blocks[num2];
                     if (explosiveData.FuseParticleSystem == null) {
@@ -87,12 +87,12 @@ namespace Game {
             }
         }
 
-        public override void OnBlockRemoved(int value, int newValue, int x, int y, int z) {
+        public override void OnBlockRemoved(long value, long newValue, int x, int y, int z) {
             Point3 point = new(x, y, z);
             RemoveExplosive(point);
         }
 
-        public override void OnChunkDiscarding(TerrainChunk chunk) {
+        public override void OnChunkDiscarding(TerrainColumn chunk) {
             List<Point3> list = new();
             foreach (Point3 key in m_explosiveDataByPoint.Keys) {
                 if (key.X >= chunk.Origin.X
@@ -107,7 +107,7 @@ namespace Game {
             }
         }
 
-        public override void OnExplosion(int value, int x, int y, int z, float damage) {
+        public override void OnExplosion(long value, int x, int y, int z, float damage) {
             int num = Terrain.ExtractContents(value);
             Block block = Registry.Blocks[num];
             if (block.GetExplosionPressure(value) > 0f

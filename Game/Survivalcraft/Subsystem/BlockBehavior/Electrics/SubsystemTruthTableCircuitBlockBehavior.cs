@@ -10,7 +10,7 @@ namespace Game {
             if (componentPlayer.DragHostWidget.IsDragInProgress) {
                 return false;
             }
-            int value = inventory.GetSlotValue(slotIndex);
+            long value = inventory.GetSlotValue(slotIndex);
             int count = inventory.GetSlotCount(slotIndex);
             int id = Terrain.ExtractData(value);
             TruthTableData truthTableData = GetItemData(id);
@@ -22,7 +22,7 @@ namespace Game {
                     delegate {
                         if (!NetworkManager.IsClientRunning) {
                             int data = StoreItemDataAtUniqueId(truthTableData);
-                            int value2 = Terrain.ReplaceData(value, data);
+                            long value2 = Terrain.ReplaceData(value, data);
                             inventory.RemoveSlotItems(slotIndex, count);
                             inventory.AddSlotItems(slotIndex, value2, count);
                         }
@@ -33,7 +33,7 @@ namespace Game {
             return true;
         }
 
-        public override bool OnEditBlock(int x, int y, int z, int value, ComponentPlayer componentPlayer) {
+        public override bool OnEditBlock(int x, int y, int z, long value, ComponentPlayer componentPlayer) {
             TruthTableData truthTableData = GetBlockData(new Point3(x, y, z)) ?? new TruthTableData();
             DialogsManager.ShowDialog(
                 componentPlayer.GuiWidget,

@@ -9,7 +9,7 @@ namespace Game {
         internal GameRuntimeServices RuntimeServices { get; private set; } = GameRuntimeServices.Application;
 
         public class Slot {
-            public int Value;
+            public long Value;
 
             public int Count;
         }
@@ -34,8 +34,8 @@ namespace Game {
             set { }
         }
 
-        public static int FindAcquireSlotForItem(IInventory inventory, int value) {
-            if (inventory == null) {
+        public static int FindAcquireSlotForItem(IInventory inventory, long value) {
+            if (inventory == null || value == 0 || inventory is ComponentFurnitureInventory) {
                 return -1;
             }
             int slotCount = inventory.SlotsCount;
@@ -43,9 +43,10 @@ namespace Game {
                 slotCount = Math.Min(slotCount, creative.OpenSlotsCount);
             }
             for (int i = 0; i < slotCount; i++) {
-                if (inventory.GetSlotCount(i) > 0
+                int count = inventory.GetSlotCount(i);
+                if (count > 0
                     && inventory.GetSlotValue(i) == value
-                    && inventory.GetSlotCount(i) < inventory.GetSlotCapacity(i, value)) {
+                    && count < inventory.GetSlotCapacity(i, value)) {
                     return i;
                 }
             }
@@ -58,14 +59,36 @@ namespace Game {
             return -1;
         }
 
-        public static int AcquireItems(IInventory inventory, int value, int count) {
+        public static int AcquireItems(IInventory inventory, long value, int count) {
+            Type inventoryType = inventory?.GetType();
+            bool creative = inventory is ComponentCreativeInventory;
             while (count > 0) {
-                int num = FindAcquireSlotForItem(inventory, value);
-                if (num < 0) {
+                int slot = FindAcquireSlotForItem(inventory, value);
+                if (slot < 0) {
                     break;
                 }
-                inventory.AddSlotItems(num, value, 1);
-                count--;
+                int previous = inventory.GetSlotCount(slot);
+                int amount = 1;
+                if (inventoryType == typeof(ComponentInventory)) {
+                    // 普通背包一次填充一个物品堆，减少重复查找和槽位更新通知。
+                    amount = Math.Min(count, inventory.GetSlotCapacity(slot, value) - previous);
+                }
+                else if (inventoryType == typeof(ComponentCreativeInventory)) {
+                    amount = count;
+                }
+                if (amount <= 0) {
+                    break;
+                }
+
+                inventory.AddSlotItems(slot, value, amount);
+                if (inventory.GetSlotValue(slot) != value) {
+                    break;
+                }
+                int added = creative ? amount : Math.Clamp(inventory.GetSlotCount(slot) - previous, 0, amount);
+                if (added == 0) {
+                    break;
+                }
+                count -= added;
             }
             return count;
         }
@@ -85,7 +108,7 @@ namespace Game {
         public static void DropSlotItems(IInventory inventory, int slotIndex, Vector3 position, Vector3 velocity) {
             int slotCount = inventory.GetSlotCount(slotIndex);
             if (slotCount > 0) {
-                int slotValue = inventory.GetSlotValue(slotIndex);
+                long slotValue = inventory.GetSlotValue(slotIndex);
                 int num = inventory.RemoveSlotItems(slotIndex, slotCount);
                 if (num > 0) {
                     Entity entity = null;
@@ -120,7 +143,7 @@ namespace Game {
                 ValuesDictionary value3 = value2.GetValue<ValuesDictionary>($"Slot{j.ToString(CultureInfo.InvariantCulture)}", null);
                 if (value3 != null) {
                     Slot slot = m_slots[j];
-                    slot.Value = value3.GetValue<int>("Contents");
+                    slot.Value = value3.GetValue<long>("Contents");
                     slot.Count = value3.GetValue<int>("Count");
                 }
             }
@@ -141,7 +164,7 @@ namespace Game {
             }
         }
 
-        public virtual int GetSlotValue(int slotIndex) {
+        public virtual long GetSlotValue(int slotIndex) {
             if (slotIndex >= 0
                 && slotIndex < m_slots.Count) {
                 if (m_slots[slotIndex].Count <= 0) {
@@ -160,7 +183,7 @@ namespace Game {
             return 0;
         }
 
-        public virtual int GetSlotCapacity(int slotIndex, int value) {
+        public virtual int GetSlotCapacity(int slotIndex, long value) {
             if (slotIndex >= 0
                 && slotIndex < m_slots.Count) {
                 return RuntimeServices.BlockRegistry.Blocks[Terrain.ExtractContents(value)].GetMaxStacking(value);
@@ -168,9 +191,9 @@ namespace Game {
             return 0;
         }
 
-        public virtual int GetSlotProcessCapacity(int slotIndex, int value) {
+        public virtual int GetSlotProcessCapacity(int slotIndex, long value) {
             int slotCount = GetSlotCount(slotIndex);
-            int slotValue = GetSlotValue(slotIndex);
+            long slotValue = GetSlotValue(slotIndex);
             if (slotCount > 0
                 && slotValue != 0) {
                 SubsystemBlockBehavior[] blockBehaviors = Project.FindSubsystem<SubsystemBlockBehaviors>(true)
@@ -185,17 +208,17 @@ namespace Game {
             return 0;
         }
 
-        public virtual void AddSlotItems(int slotIndex, int value, int count) {
+        public virtual void AddSlotItems(int slotIndex, long value, int count) {
             AddNetSlotItems(slotIndex, value, count);
             OnSlotChange(slotIndex);
         }
 
-        public virtual bool AddNetSlotItems(int slotIndex, int value, int count) {
+        public virtual bool AddNetSlotItems(int slotIndex, long value, int count) {
             if (count > 0
                 && slotIndex >= 0
                 && slotIndex < m_slots.Count) {
                 Slot slot = m_slots[slotIndex];
-                int slotValue = GetSlotValue(slotIndex);
+                long slotValue = GetSlotValue(slotIndex);
                 int slotCount = GetSlotCount(slotIndex);
                 int slotCapacity = GetSlotCapacity(slotIndex, value);
                 if (slotCount != 0
@@ -212,13 +235,13 @@ namespace Game {
             return false;
         }
 
-        public virtual void ProcessSlotItems(IInventory sourceInventory, int sourceSlotIndex, int slotIndex, int value, int count, int processCount, out int processedValue, out int processedCount) {
+        public virtual void ProcessSlotItems(IInventory sourceInventory, int sourceSlotIndex, int slotIndex, long value, int count, int processCount, out long processedValue, out int processedCount) {
             ProcessSlotItems(slotIndex, value, count, processCount, out processedValue, out processedCount);
         }
 
-        public virtual void ProcessSlotItems(int slotIndex, int value, int count, int processCount, out int processedValue, out int processedCount) {
+        public virtual void ProcessSlotItems(int slotIndex, long value, int count, int processCount, out long processedValue, out int processedCount) {
             int slotCount = GetSlotCount(slotIndex);
-            int slotValue = GetSlotValue(slotIndex);
+            long slotValue = GetSlotValue(slotIndex);
             if (slotCount > 0
                 && slotValue != 0) {
                 SubsystemBlockBehavior[] blockBehaviors = Project.FindSubsystem<SubsystemBlockBehaviors>(true)

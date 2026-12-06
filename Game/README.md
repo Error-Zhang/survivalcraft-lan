@@ -9,9 +9,9 @@
 
 ## 子目录
 
-- [`Survivalcraft.Android/`](Survivalcraft.Android/README.md) · Android 游戏项目
-- [`Survivalcraft.Browser/`](Survivalcraft.Browser/README.md) · 浏览器游戏项目
-- [`Survivalcraft.IOS/`](Survivalcraft.IOS/README.md) · iOS 游戏项目
-- [`Survivalcraft.Linux/`](Survivalcraft.Linux/README.md) · Linux 游戏项目
-- [`Survivalcraft.Windows/`](Survivalcraft.Windows/README.md) · Windows 游戏项目
+- [Android 游戏项目](../Platforms/Android/Game/README.md)
+- [浏览器游戏项目](../Platforms/Browser/Game/README.md)
+- [iOS 游戏项目](../Platforms/iOS/Game/README.md)
+- [Linux 游戏项目](../Platforms/Linux/Game/README.md)
+- [Windows 游戏项目](../Platforms/Windows/Game/README.md)
 - [`Survivalcraft/`](Survivalcraft/README.md) · 共享游戏本体

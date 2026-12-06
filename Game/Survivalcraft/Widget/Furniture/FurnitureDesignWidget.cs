@@ -51,9 +51,9 @@ namespace Game {
                 Vector3 vector = new(0.5f, 0.5f, 0.5f);
                 Matrix m = Matrix.CreateLookAt(2.65f * m_direction + vector, vector, Vector3.UnitY);
                 Matrix m2 = Matrix.CreatePerspectiveFieldOfView(1.2f, ActualSize.X / ActualSize.Y, 0.4f, 4f);
-                Matrix m3 = MatrixUtils.CreateScaleTranslation(ActualSize.X, 0f - ActualSize.Y, ActualSize.X / 2f, ActualSize.Y / 2f)
+                Matrix m3 = Matrix.CreateScaleTranslation(ActualSize.X, 0f - ActualSize.Y, ActualSize.X / 2f, ActualSize.Y / 2f)
                     * GlobalTransform
-                    * MatrixUtils.CreateScaleTranslation(2f / viewport.Width, -2f / viewport.Height, -1f, 1f);
+                    * Matrix.CreateScaleTranslation(2f / viewport.Width, -2f / viewport.Height, -1f, 1f);
                 matrix = m * m2 * m3;
                 FlatBatch3D flatBatch3D = m_primitivesRenderer3d.FlatBatch(1, DepthStencilState.DepthRead);
                 for (int i = 0; i <= Design.Resolution; i++) {
@@ -143,9 +143,9 @@ namespace Game {
                 float num2 = MathUtils.Min(ActualSize.X, ActualSize.Y);
                 Matrix m4 = Matrix.CreateLookAt(position, new Vector3(0f, 0f, 0f), up);
                 Matrix m5 = Matrix.CreateOrthographic(2f, 2f, -10f, 10f);
-                Matrix m6 = MatrixUtils.CreateScaleTranslation(num2, 0f - num2, ActualSize.X / 2f, ActualSize.Y / 2f)
+                Matrix m6 = Matrix.CreateScaleTranslation(num2, 0f - num2, ActualSize.X / 2f, ActualSize.Y / 2f)
                     * GlobalTransform
-                    * MatrixUtils.CreateScaleTranslation(2f / viewport2.Width, -2f / viewport2.Height, -1f, 1f);
+                    * Matrix.CreateScaleTranslation(2f / viewport2.Width, -2f / viewport2.Height, -1f, 1f);
                 matrix = Matrix.CreateTranslation(-0.5f, -0.5f, -0.5f) * m4 * m5 * m6;
                 FlatBatch2D flatBatch2D = m_primitivesRenderer2d.FlatBatch();
                 Matrix m7 = GlobalTransform;

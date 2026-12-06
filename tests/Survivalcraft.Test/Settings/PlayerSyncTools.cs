@@ -684,7 +684,7 @@ public static class PlayerSyncTools {
             ParseInt(values, "data"),
             ParseInt(values, "expectedContents"),
             ParseInt(values, "expectedData"),
-            ParseInt(values, "activeValue"),
+            ParseLong(values, "activeValue"),
             ParseInt(values, "activeCount"),
             ParseInt(values, "entityId"),
             value);
@@ -722,6 +722,12 @@ public static class PlayerSyncTools {
     private static int ParseInt(Dictionary<string, string> values, string key) =>
         values.TryGetValue(key, out string? value)
         && int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out int result)
+            ? result
+            : -1;
+
+    private static long ParseLong(Dictionary<string, string> values, string key) =>
+        values.TryGetValue(key, out string? value)
+        && long.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out long result)
             ? result
             : -1;
 
@@ -845,7 +851,7 @@ public readonly record struct InteractionTarget(
     int Data,
     int ExpectedContents,
     int ExpectedData,
-    int ActiveValue,
+    long ActiveValue,
     int ActiveCount,
     int EntityId,
     string Raw);

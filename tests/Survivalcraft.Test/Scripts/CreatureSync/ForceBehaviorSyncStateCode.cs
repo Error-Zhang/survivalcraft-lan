@@ -20,7 +20,7 @@ void SetImportance(ComponentBehavior behavior, float value) {
     }
 }
 
-void EnsureStanding(ComponentBody body, int? standingValue = null) {
+void EnsureStanding(ComponentBody body, long? standingValue = null) {
     if (body == null) {
         return;
     }
@@ -78,7 +78,7 @@ if (digInMudEntity != null) {
     var creature = digInMudEntity.FindComponent<ComponentCreature>();
     if (behavior != null && creature != null) {
         ActivateOnly(behavior);
-        int digInValue = Terrain.MakeBlockValue(behavior.m_digInBlockIndex);
+        long digInValue = Terrain.MakeBlockValue(behavior.m_digInBlockIndex, 15);
         int x = Terrain.ToCell(creature.ComponentBody.Position.X);
         int y = Terrain.ToCell(creature.ComponentBody.Position.Y - 0.9f);
         int z = Terrain.ToCell(creature.ComponentBody.Position.Z);

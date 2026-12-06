@@ -17,12 +17,12 @@ int chunkX = chunkCoords.X;
 int chunkZ = chunkCoords.Y;
 
 // 获取或分配区块，并将其 State 与 ThreadState 均置为 NotLoaded（模拟地形在客户端未就绪）
-var chunk = terrain.Terrain.GetChunkAtCoords(chunkX, chunkZ);
+var chunk = terrain.Terrain.GetColumnAtCoords(chunkX, chunkZ);
 if (chunk == null) {
-    chunk = terrain.Terrain.AllocateChunk(chunkX, chunkZ);
+    chunk = terrain.Terrain.AllocateColumn(chunkX, chunkZ);
 }
-chunk.State = Game.TerrainChunkState.NotLoaded;
-chunk.ThreadState = Game.TerrainChunkState.NotLoaded;
+chunk.State = Game.TerrainColumnState.NotLoaded;
+chunk.ThreadState = Game.TerrainColumnState.NotLoaded;
 
 // 模拟玩家挖掘/交互动作触发的 RequestSynchronousUpdate()
 terrain.TerrainUpdater.RequestSynchronousUpdate();

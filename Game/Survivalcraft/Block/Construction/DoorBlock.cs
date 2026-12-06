@@ -62,7 +62,7 @@ namespace Game {
             base.Initialize();
         }
 
-        public override void GenerateTerrainVertices(BlockGeometryGenerator generator, TerrainGeometry geometry, int value, int x, int y, int z) {
+        public override void GenerateTerrainVertices(BlockGeometryGenerator generator, TerrainGeometry geometry, long value, int x, int y, int z) {
             Texture2D texture = GetDefaultTexture(value);
             TerrainGeometrySubset subsetAlphaTest = texture == null ? geometry.SubsetAlphaTest : geometry.GetGeometry(texture).SubsetAlphaTest;
             TerrainGeometrySubset subsetOpaque = texture == null ? geometry.SubsetOpaque : geometry.GetGeometry(texture).SubsetOpaque;
@@ -93,11 +93,11 @@ namespace Game {
             );
         }
 
-        public override BlockDrawDemand GetDrawDemand(int value, SubsystemTerrain subsystemTerrain) =>
+        public override BlockDrawDemand GetDrawDemand(long value, SubsystemTerrain subsystemTerrain) =>
             BlockDrawDemand.FromBlockMesh(TexturedBatchKey.MeshAlphaTest, m_standaloneBlockMesh);
 
         public override void DrawBlock(PrimitivesRenderer3D primitivesRenderer,
-            int value,
+            long value,
             Color color,
             float size,
             ref Matrix matrix,
@@ -111,7 +111,7 @@ namespace Game {
             }
         }
 
-        public override int GetShadowStrength(int value) {
+        public override int GetShadowStrength(long value) {
             if (!GetOpen(Terrain.ExtractData(value))) {
                 return Properties.Lighting.DefaultShadowStrength;
             }
@@ -120,7 +120,7 @@ namespace Game {
 
         public override BlockPlacementData GetPlacementValue(SubsystemTerrain subsystemTerrain,
             ComponentMiner componentMiner,
-            int value,
+            long value,
             TerrainRaycastResult raycastResult) {
             Vector3 forward = Matrix.CreateFromQuaternion(componentMiner.ComponentCreature.ComponentCreatureModel.EyeRotation).Forward;
             float num = Vector3.Dot(forward, Vector3.UnitZ);
@@ -147,7 +147,7 @@ namespace Game {
             bool rightHanded = true;
             switch (num5) {
                 case 0:
-                    int cellValue = subsystemTerrain.Terrain.GetCellValue(num6 - 1, y, num7);
+                    long cellValue = subsystemTerrain.Terrain.GetCellValue(num6 - 1, y, num7);
                     rightHanded = BlockRegistry.Current.Blocks[Terrain.ExtractContents(cellValue)].IsNonAttachable(cellValue);
                     break;
                 case 1:
@@ -170,7 +170,7 @@ namespace Game {
             return result;
         }
 
-        public override BoundingBox[] GetCustomCollisionBoxes(SubsystemTerrain terrain, int value) {
+        public override BoundingBox[] GetCustomCollisionBoxes(SubsystemTerrain terrain, long value) {
             int num = Terrain.ExtractData(value);
             if (num < m_collisionBoxesByData.Length) {
                 return m_collisionBoxesByData[num];
@@ -178,15 +178,15 @@ namespace Game {
             return null;
         }
 
-        public override bool IsHeatBlocker(int value) => !GetOpen(Terrain.ExtractData(value));
+        public override bool IsHeatBlocker(long value) => !GetOpen(Terrain.ExtractData(value));
 
-        public ElectricElement CreateElectricElement(SubsystemElectricity subsystemElectricity, int value, int x, int y, int z) {
+        public ElectricElement CreateElectricElement(SubsystemElectricity subsystemElectricity, long value, int x, int y, int z) {
             int data = Terrain.ExtractData(value);
             return new DoorElectricElement(subsystemElectricity, new CellFace(x, y, z, GetHingeFace(data)));
         }
 
         public ElectricConnectorType? GetConnectorType(SubsystemTerrain terrain,
-            int value,
+            long value,
             int face,
             int connectorFace,
             int x,
@@ -204,7 +204,7 @@ namespace Game {
             return null;
         }
 
-        public int GetConnectionMask(int value) => int.MaxValue;
+        public int GetConnectionMask(long value) => int.MaxValue;
 
         public static int GetRotation(int data) => DoorState.Read(data).Rotation;
 
@@ -225,7 +225,7 @@ namespace Game {
 
         public static int GetHingeFace(int data) => DoorState.Read(data).HingeFace;
 
-        public virtual bool IsMovableByPiston(int value, int pistonFace, int y, out bool isEnd) {
+        public virtual bool IsMovableByPiston(long value, int pistonFace, int y, out bool isEnd) {
             isEnd = false;
             return false;
         }

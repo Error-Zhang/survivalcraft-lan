@@ -1,5 +1,5 @@
 namespace Game {
     public interface IClothingBlock {
-        ClothingData GetClothingData(int value);
+        ClothingData GetClothingData(long value);
     }
 }

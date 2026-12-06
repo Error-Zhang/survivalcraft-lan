@@ -1,3 +1,4 @@
+using System.IO.Compression;
 using System.Reflection;
 using System.Xml.Linq;
 using Game.IContentReader;
@@ -47,7 +48,7 @@ namespace Game {
             }
             UnmanagedMemoryStream memoryStream = ContentFileBridge.GetStream();
             Size = memoryStream.Length;
-            ModArchive = ZipArchive.Open(memoryStream);
+            ModArchive = new ZipArchive(memoryStream, ZipArchiveMode.Read);
 #else
             if (content == null) {
                 const string contentPath = "app:/Content.zip";
@@ -61,7 +62,7 @@ namespace Game {
                 content = buffer;
             }
             Size = content.Length;
-            ModArchive = ZipArchive.Open(content);
+            ModArchive = new ZipArchive(content, ZipArchiveMode.Read);
 #endif
             InitResources();
             if (modInfo != null) {

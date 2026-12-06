@@ -5,8 +5,8 @@ int x = __X__;
 int y = __Y__;
 int z = __Z__;
 
-int value = terrain.Terrain.GetCellValue(x, y, z);
-int sourceValue = terrain.Terrain.GetCellValue(x + 1, y, z);
+long value = terrain.Terrain.GetCellValue(x, y, z);
+long sourceValue = terrain.Terrain.GetCellValue(x + 1, y, z);
 float? persistent = electricity.ReadPersistentVoltage(new Engine.Point3(x, y, z));
 var counter = electricity.GetElectricElement(x, y, z, 4) as Game.CounterElectricElement;
 int topConnectorFace = Game.SubsystemElectricity.GetConnectorFace(4, Game.ElectricConnectorDirection.Top);

@@ -44,22 +44,22 @@ namespace Game {
             }
         }
 
-        public override bool IsFaceTransparent(SubsystemTerrain subsystemTerrain, int face, int value) {
+        public override bool IsFaceTransparent(SubsystemTerrain subsystemTerrain, int face, long value) {
             int data = Terrain.ExtractData(value);
             return face != GetFace(data);
         }
 
-        public override bool IsFaceNonAttachable(SubsystemTerrain subsystemTerrain, int face, int value, int attachBlockValue) =>
+        public override bool IsFaceNonAttachable(SubsystemTerrain subsystemTerrain, int face, long value, long attachBlockValue) =>
             IsFaceTransparent(subsystemTerrain, face, value);
 
-        public override int GetShadowStrength(int value) {
+        public override int GetShadowStrength(long value) {
             if (!GetIsShaft(Terrain.ExtractData(value))) {
                 return base.GetShadowStrength(value);
             }
             return 0;
         }
 
-        public override void GenerateTerrainVertices(BlockGeometryGenerator generator, TerrainGeometry geometry, int value, int x, int y, int z) {
+        public override void GenerateTerrainVertices(BlockGeometryGenerator generator, TerrainGeometry geometry, long value, int x, int y, int z) {
             int num = Terrain.ExtractData(value);
             if (num < m_blockMeshesByData.Length
                 && m_blockMeshesByData[num] != null) {
@@ -79,7 +79,7 @@ namespace Game {
         }
 
         public override void DrawBlock(PrimitivesRenderer3D primitivesRenderer,
-            int value,
+            long value,
             Color color,
             float size,
             ref Matrix matrix,
@@ -97,9 +97,9 @@ namespace Game {
 
         public static int SetFace(int data, int face) => (data & -57) | ((face & 7) << 3);
 
-        public override bool IsCollapseSupportBlock(SubsystemTerrain subsystemTerrain, int value) => true;
+        public override bool IsCollapseSupportBlock(SubsystemTerrain subsystemTerrain, long value) => true;
 
-        public virtual bool IsMovableByPiston(int value, int pistonFace, int y, out bool isEnd) {
+        public virtual bool IsMovableByPiston(long value, int pistonFace, int y, out bool isEnd) {
             isEnd = false;
             return false;
         }

@@ -3,11 +3,11 @@ namespace Game {
     public class SoundGeneratorBlock : RotateableMountedElectricElementBlock {
         public SoundGeneratorBlock() : base("Models/Gates", "SoundGenerator", 0.5f) { }
 
-        public override ElectricElement CreateElectricElement(SubsystemElectricity subsystemElectricity, int value, int x, int y, int z) =>
+        public override ElectricElement CreateElectricElement(SubsystemElectricity subsystemElectricity, long value, int x, int y, int z) =>
             new SoundGeneratorElectricElement(subsystemElectricity, new CellFace(x, y, z, GetFace(value)));
 
         public override ElectricConnectorType? GetConnectorType(SubsystemTerrain terrain,
-            int value,
+            long value,
             int face,
             int connectorFace,
             int x,

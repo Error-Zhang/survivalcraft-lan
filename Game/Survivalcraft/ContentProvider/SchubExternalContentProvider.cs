@@ -20,13 +20,15 @@ namespace Game {
 
             public CancellableProgress Progress;
 
+            public CancellationTokenRegistration CancellationRegistration;
+
             public void Succeed(SchubExternalContentProvider provider) {
-                provider.m_loginProcessData = null;
+                provider.ReleaseLogin(this);
                 Success?.Invoke();
             }
 
             public void Fail(SchubExternalContentProvider provider, Exception error) {
-                provider.m_loginProcessData = null;
+                provider.ReleaseLogin(this);
                 Failure?.Invoke(error);
             }
         }
@@ -66,6 +68,7 @@ namespace Game {
         public void Dispose() {
             Program.HandleUri -= HandleUri;
             Window.Activated -= WindowActivated;
+            ReleaseLogin(m_loginProcessData);
         }
 
         public void Login(CancellableProgress progress, Action success, Action<Exception> failure) {
@@ -77,14 +80,17 @@ namespace Game {
                     throw new InvalidOperationException("网络连接错误");
                 }
                 Logout();
-                progress.Cancelled += delegate {
-                    if (m_loginProcessData != null) {
-                        LoginProcessData loginProcessData = m_loginProcessData;
-                        m_loginProcessData = null;
-                        loginProcessData.Fail(this, null);
+                LoginProcessData login = new() { Progress = progress, Success = success, Failure = failure };
+                m_loginProcessData = login;
+                login.CancellationRegistration = progress?.CancellationToken.Register(() => Dispatcher.Dispatch(() => {
+                    if (ReferenceEquals(m_loginProcessData, login)) {
+                        login.Fail(this, null);
                     }
-                };
-                m_loginProcessData = new LoginProcessData { Progress = progress, Success = success, Failure = failure };
+                })) ?? default;
+                if (!ReferenceEquals(m_loginProcessData, login)) {
+                    login.CancellationRegistration.Dispose();
+                    return;
+                }
                 LoginLaunchBrowser();
             }
             catch (Exception obj) {
@@ -93,9 +99,16 @@ namespace Game {
         }
 
         public void Logout() {
-            m_loginProcessData = null;
+            ReleaseLogin(m_loginProcessData);
             SettingsManager.ScpboxAccessToken = string.Empty;
             SettingsManager.ScpboxUserInfo = string.Empty;
+        }
+
+        void ReleaseLogin(LoginProcessData login) {
+            if (ReferenceEquals(m_loginProcessData, login)) {
+                m_loginProcessData = null;
+            }
+            login?.CancellationRegistration.Dispose();
         }
 
         public void List(string path, CancellableProgress progress, Action<ExternalContentEntry> success, Action<Exception> failure) {
@@ -210,6 +223,7 @@ namespace Game {
         }
 
         public void LoginLaunchBrowser() {
+            LoginProcessData loginProcess = m_loginProcessData;
             try {
                 LoginDialog login = new();
                 login.succ = delegate (byte[] a) {
@@ -242,7 +256,7 @@ namespace Game {
                                 LanguageControl.Ok,
                                 null,
                                 delegate {
-                                    m_loginProcessData = null;
+                                    ReleaseLogin(loginProcess);
                                     DialogsManager.HideAllDialogs();
                                 }
                             )
@@ -258,7 +272,7 @@ namespace Game {
                                 LanguageControl.Ok,
                                 null,
                                 delegate {
-                                    m_loginProcessData = null;
+                                    ReleaseLogin(loginProcess);
                                     DialogsManager.HideAllDialogs();
                                 }
                             )
@@ -275,20 +289,20 @@ namespace Game {
                             LanguageControl.Ok,
                             null,
                             delegate {
-                                m_loginProcessData = null;
+                                ReleaseLogin(loginProcess);
                                 DialogsManager.HideAllDialogs();
                             }
                         )
                     );
                 };
                 login.cancel = delegate {
-                    m_loginProcessData = null;
+                    ReleaseLogin(loginProcess);
                     DialogsManager.HideAllDialogs();
                 };
                 DialogsManager.ShowDialog(null, login);
             }
             catch (Exception error) {
-                m_loginProcessData.Fail(this, error);
+                loginProcess?.Fail(this, error);
             }
         }
 
@@ -352,7 +366,7 @@ namespace Game {
                 m_loginProcessData = new LoginProcessData { IsTokenFlow = true };
             }
             LoginProcessData loginProcessData = m_loginProcessData;
-            m_loginProcessData = null;
+            ReleaseLogin(loginProcessData);
             if (loginProcessData.IsTokenFlow) {
                 try {
                     if (!(uri != null)

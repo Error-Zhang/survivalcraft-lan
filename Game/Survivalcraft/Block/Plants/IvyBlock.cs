@@ -13,7 +13,7 @@ namespace Game {
                     ], [new BoundingBox(new Vector3(0f, 0f, 0f), new Vector3(0.0625f, 1f, 1f))]
                 };
 
-        public override BoundingBox[] GetCustomCollisionBoxes(SubsystemTerrain terrain, int value) {
+        public override BoundingBox[] GetCustomCollisionBoxes(SubsystemTerrain terrain, long value) {
             int face = GetFace(Terrain.ExtractData(value));
             if (face >= 0
                 && face < 4) {
@@ -24,7 +24,7 @@ namespace Game {
 
         public override BlockPlacementData GetPlacementValue(SubsystemTerrain subsystemTerrain,
             ComponentMiner componentMiner,
-            int value,
+            long value,
             TerrainRaycastResult raycastResult) {
             BlockPlacementData result = default;
             if (raycastResult.CellFace.Face < 4) {
@@ -34,12 +34,12 @@ namespace Game {
             return result;
         }
 
-        public override void GenerateTerrainVertices(BlockGeometryGenerator generator, TerrainGeometry geometry, int value, int x, int y, int z) {
+        public override void GenerateTerrainVertices(BlockGeometryGenerator generator, TerrainGeometry geometry, long value, int x, int y, int z) {
             Texture2D texture = GetDefaultTexture(value);
             TerrainGeometrySubset subsetAlphaTest = texture == null ? geometry.SubsetAlphaTest : geometry.GetGeometry(texture).SubsetAlphaTest;
             int textureSlotCount = subsetAlphaTest.UsesBlockAtlas ? 0 : GetTextureSlotCount(value);
             DynamicArray<TerrainVertex> vertices = subsetAlphaTest.Vertices;
-            TerrainGeometryDynamicArray<int> indices = subsetAlphaTest.Indices;
+            PooledDynamicArray<int> indices = subsetAlphaTest.Indices;
             int count = vertices.Count;
             int data = Terrain.ExtractData(value);
             int num = Terrain.ExtractLight(value);
@@ -272,7 +272,7 @@ namespace Game {
         }
 
         public override void DrawBlock(PrimitivesRenderer3D primitivesRenderer,
-            int value,
+            long value,
             Color color,
             float size,
             ref Matrix matrix,
@@ -292,7 +292,7 @@ namespace Game {
 
         public override BlockDebrisParticleSystem CreateDebrisParticleSystem(SubsystemTerrain subsystemTerrain,
             Vector3 position,
-            int value,
+            long value,
             float strength) {
             Color color = BlockColorsMap.Ivy.Lookup(
                 subsystemTerrain.Terrain,

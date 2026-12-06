@@ -9,11 +9,11 @@ namespace Game {
         public static Random m_random = new();
 
         public bool OpenCloseGate(int x, int y, int z, bool open) {
-            int cellValue = SubsystemTerrain.Terrain.GetCellValue(x, y, z);
+            long cellValue = SubsystemTerrain.Terrain.GetCellValue(x, y, z);
             int num = Terrain.ExtractContents(cellValue);
             if (Registry.Blocks[num] is FenceGateBlock) {
                 int data = FenceGateBlock.SetOpen(Terrain.ExtractData(cellValue), open);
-                int value = Terrain.ReplaceData(cellValue, data);
+                long value = Terrain.ReplaceData(cellValue, data);
                 SubsystemTerrain.ChangeCell(x, y, z, value);
                 string name = open ? "Audio/Doors/DoorOpen" : "Audio/Doors/DoorClose";
                 SubsystemTerrain.Project.FindSubsystem<SubsystemAudio>(true)
@@ -24,7 +24,7 @@ namespace Game {
         }
 
         public bool IsGateElectricallyConnected(int x, int y, int z) {
-            int cellValue = SubsystemTerrain.Terrain.GetCellValue(x, y, z);
+            long cellValue = SubsystemTerrain.Terrain.GetCellValue(x, y, z);
             int num = Terrain.ExtractContents(cellValue);
             int data = Terrain.ExtractData(cellValue);
             if (Registry.Blocks[num] is FenceGateBlock) {
@@ -39,7 +39,7 @@ namespace Game {
 
         public override bool OnInteract(TerrainRaycastResult raycastResult, ComponentMiner componentMiner) {
             CellFace cellFace = raycastResult.CellFace;
-            int cellValue = SubsystemTerrain.Terrain.GetCellValue(cellFace.X, cellFace.Y, cellFace.Z);
+            long cellValue = SubsystemTerrain.Terrain.GetCellValue(cellFace.X, cellFace.Y, cellFace.Z);
             int num = Terrain.ExtractContents(cellValue);
             int data = Terrain.ExtractData(cellValue);
             if (num == Registry.BuiltIn.WoodenFenceGate

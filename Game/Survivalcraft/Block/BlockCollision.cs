@@ -5,7 +5,7 @@ namespace Game {
         public static float? Raycast(Block block,
             Ray3 ray,
             SubsystemTerrain terrain,
-            int value,
+            long value,
             bool useInteractionBoxes,
             out int nearestBoxIndex,
             out BoundingBox nearestBox) {

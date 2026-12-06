@@ -2,8 +2,8 @@ using Engine;
 
 namespace Game {
     public interface IFurnitureAppearance {
-        GeometrySubsetType GetFurnitureSubsetType(int value) => GeometrySubsetType.Opaque;
-        Color? GetFurnitureColor(int value, SubsystemPalette palette) => null;
-        bool IsFurnitureEmissive(int value) => false;
+        GeometrySubsetType GetFurnitureSubsetType(long value) => GeometrySubsetType.Opaque;
+        Color? GetFurnitureColor(long value, SubsystemPalette palette) => null;
+        bool IsFurnitureEmissive(long value) => false;
     }
 }

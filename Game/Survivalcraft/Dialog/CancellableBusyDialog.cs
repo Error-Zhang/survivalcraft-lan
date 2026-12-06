@@ -68,7 +68,9 @@ namespace Game {
 
         public override void Update() {
             if (ShowProgressMessage) {
-                SmallMessage = Progress.Completed > 0f && Progress.Total > 0f ? $"{Progress.Completed / Progress.Total * 100f:0}%" : string.Empty;
+                float total = Progress.Total;
+                float completed = Progress.Completed;
+                SmallMessage = completed > 0f && total > 0f ? $"{completed / total * 100f:0}%" : string.Empty;
             }
             if (m_cancelButtonWidget.IsClicked) {
                 Progress.Cancel();

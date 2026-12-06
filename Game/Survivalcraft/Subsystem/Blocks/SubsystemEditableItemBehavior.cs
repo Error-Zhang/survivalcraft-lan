@@ -56,7 +56,7 @@ namespace Game {
             return num;
         }
 
-        public override void OnItemPlaced(int x, int y, int z, ref BlockPlacementData placementData, int itemValue) {
+        public override void OnItemPlaced(int x, int y, int z, ref BlockPlacementData placementData, long itemValue) {
             int id = Terrain.ExtractData(itemValue);
             T itemData = GetItemData(id);
             if (itemData != null) {
@@ -64,7 +64,7 @@ namespace Game {
             }
         }
 
-        public override void OnItemHarvested(int x, int y, int z, int blockValue, ref BlockDropValue dropValue, ref int newBlockValue) {
+        public override void OnItemHarvested(int x, int y, int z, long blockValue, ref BlockDropValue dropValue, ref long newBlockValue) {
             T blockData = GetBlockData(new Point3(x, y, z));
             if (blockData != null) {
                 int num = FindFreeItemId();
@@ -74,18 +74,18 @@ namespace Game {
             }
         }
 
-        public override void OnBlockRemoved(int value, int newValue, int x, int y, int z) {
+        public override void OnBlockRemoved(long value, long newValue, int x, int y, int z) {
             m_blocksData.Remove(new Point3(x, y, z));
         }
 
-        public override void OnBlockStartMoving(int value, int newValue, int x, int y, int z, MovingBlock movingBlock) {
+        public override void OnBlockStartMoving(long value, long newValue, int x, int y, int z, MovingBlock movingBlock) {
             Point3 point = new(x, y, z);
             T blockData = m_blocksData[point];
             m_blocksData.Remove(point);
             m_movingBlocksData[movingBlock] = blockData;
         }
 
-        public override void OnBlockStopMoving(int value, int oldValue, int x, int y, int z, MovingBlock movingBlock) {
+        public override void OnBlockStopMoving(long value, long oldValue, int x, int y, int z, MovingBlock movingBlock) {
             Point3 point = new(x, y, z);
             T blockData = m_movingBlocksData[movingBlock];
             m_movingBlocksData.Remove(movingBlock);

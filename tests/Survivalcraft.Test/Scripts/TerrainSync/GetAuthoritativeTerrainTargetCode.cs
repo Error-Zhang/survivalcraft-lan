@@ -14,22 +14,22 @@ int sampleY = 8;
 if (playerData?.ComponentPlayer?.ComponentBody != null) {
     var position = playerData.ComponentPlayer.ComponentBody.Position;
     center = position.XZ;
-    sampleY = System.Math.Clamp(Game.Terrain.ToCell(position.Y) + 3, 4, Game.TerrainChunk.Height - 4);
+    sampleY = System.Math.Clamp(Game.Terrain.ToCell(position.Y) + 3, 4, Game.TerrainColumn.Height - 4);
 }
 else if (terrain.TerrainUpdater.UpdateLocations.TryGetValue(playerIndex, out Game.TerrainUpdater.UpdateLocation location)) {
     center = location.Center;
 }
 else if (playerData != null) {
     center = playerData.SpawnPosition.XZ;
-    sampleY = System.Math.Clamp(Game.Terrain.ToCell(playerData.SpawnPosition.Y) + 3, 4, Game.TerrainChunk.Height - 4);
+    sampleY = System.Math.Clamp(Game.Terrain.ToCell(playerData.SpawnPosition.Y) + 3, 4, Game.TerrainColumn.Height - 4);
 }
 else {
     center = players.GlobalSpawnPosition.XZ;
-    sampleY = System.Math.Clamp(Game.Terrain.ToCell(players.GlobalSpawnPosition.Y) + 3, 4, Game.TerrainChunk.Height - 4);
+    sampleY = System.Math.Clamp(Game.Terrain.ToCell(players.GlobalSpawnPosition.Y) + 3, 4, Game.TerrainColumn.Height - 4);
 }
 
-int chunkX = Game.Terrain.ToCell(center.X) >> Game.TerrainChunk.SizeBits;
-int chunkZ = Game.Terrain.ToCell(center.Y) >> Game.TerrainChunk.SizeBits;
+int chunkX = Game.Terrain.ToCell(center.X) >> Game.TerrainColumn.SizeBits;
+int chunkZ = Game.Terrain.ToCell(center.Y) >> Game.TerrainColumn.SizeBits;
 
 return string.Format(
     System.Globalization.CultureInfo.InvariantCulture,

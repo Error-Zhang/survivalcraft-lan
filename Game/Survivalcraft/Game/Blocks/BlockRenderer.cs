@@ -48,7 +48,7 @@ namespace Game {
         }
 
         public static void DrawCubeBlock(PrimitivesRenderer3D primitivesRenderer,
-            int value,
+            long value,
             Vector3 size,
             ref Matrix matrix,
             Color color,
@@ -81,7 +81,7 @@ namespace Game {
                 batchKey.SamplerState
             );
 
-        static readonly ConditionalWeakTable<BlockRegistrySnapshot, Dictionary<int, BlockDrawDemand>> m_blockDrawDemandCache = new();
+        static readonly ConditionalWeakTable<BlockRegistrySnapshot, Dictionary<long, BlockDrawDemand>> m_blockDrawDemandCache = new();
 
         static BlockRegistrySnapshot GetRegistry(DrawBlockEnvironmentData environmentData) =>
             GetRegistry(environmentData?.SubsystemTerrain);
@@ -89,9 +89,9 @@ namespace Game {
         static BlockRegistrySnapshot GetRegistry(SubsystemTerrain terrain) =>
             (terrain == null ? GameRuntimeServices.Application : terrain.RuntimeServices).BlockRegistry;
 
-        public static BlockDrawDemand GetBlockDrawDemand(int value, SubsystemTerrain subsystemTerrain) {
+        public static BlockDrawDemand GetBlockDrawDemand(long value, SubsystemTerrain subsystemTerrain) {
             BlockRegistrySnapshot registry = GetRegistry(subsystemTerrain);
-            Dictionary<int, BlockDrawDemand> cache = m_blockDrawDemandCache.GetOrCreateValue(registry);
+            Dictionary<long, BlockDrawDemand> cache = m_blockDrawDemandCache.GetOrCreateValue(registry);
             if (!cache.TryGetValue(value, out BlockDrawDemand demand)) {
                 Block block = registry.Blocks[Terrain.ExtractContents(value)];
                 demand = block?.GetDrawDemand(value, subsystemTerrain);
@@ -101,7 +101,7 @@ namespace Game {
         }
 
         public static void DrawCubeBlock(PrimitivesRenderer3D primitivesRenderer,
-            int value,
+            long value,
             Vector3 size,
             float height,
             ref Matrix matrix,
@@ -124,7 +124,7 @@ namespace Game {
         }
 
         public static void DrawCubeBlock(PrimitivesRenderer3D primitivesRenderer,
-            int value,
+            long value,
             Vector3 size,
             float height,
             ref Matrix matrix,
@@ -249,7 +249,7 @@ namespace Game {
         }
 
         public static void DrawCubeBlock(PrimitivesRenderer3D primitivesRenderer,
-            int value,
+            long value,
             Vector3 size,
             ref Matrix matrix,
             Color color,
@@ -270,7 +270,7 @@ namespace Game {
         }
 
         public static void DrawFlatOrImageExtrusionBlock(PrimitivesRenderer3D primitivesRenderer,
-            int value,
+            long value,
             float size,
             ref Matrix matrix,
             Texture2D texture,
@@ -299,7 +299,7 @@ namespace Game {
         }
 
         public static void DrawFlatBlock(PrimitivesRenderer3D primitivesRenderer,
-            int value,
+            long value,
             float size,
             ref Matrix matrix,
             Texture2D texture,
@@ -372,7 +372,7 @@ namespace Game {
         }
 
         public static void DrawImageExtrusionBlock(PrimitivesRenderer3D primitivesRenderer,
-            int value,
+            long value,
             float size,
             ref Matrix matrix,
             Color color,

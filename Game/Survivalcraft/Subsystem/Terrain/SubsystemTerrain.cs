@@ -1,4 +1,5 @@
 using Engine;
+using Engine.Voxels;
 using GameEntitySystem;
 using TemplatesDatabase;
 
@@ -56,9 +57,9 @@ namespace Game {
 
         public virtual TerrainRenderer TerrainRenderer { get; set; }
 
-        public virtual TerrainSerializer23 TerrainSerializer { get; set; }
+        public virtual TerrainStore TerrainSerializer { get; set; }
 
-        public virtual ITerrainContentsGenerator TerrainContentsGenerator { get; set; }
+        public ITerrainContentsGenerator TerrainContentsGenerator { get; private set; }
 
         public virtual BlockGeometryGenerator BlockGeometryGenerator { get; set; }
 
@@ -76,7 +77,7 @@ namespace Game {
                 Point3 point = m_modifiedList.Array[i];
                 for (int j = 0; j < m_neighborOffsets.Length; j++) {
                     Point3 point2 = m_neighborOffsets[j];
-                    int cellValue = Terrain.GetCellValue(point.X + point2.X, point.Y + point2.Y, point.Z + point2.Z);
+                    long cellValue = Terrain.GetCellValue(point.X + point2.X, point.Y + point2.Y, point.Z + point2.Z);
                     SubsystemBlockBehavior[] blockBehaviors = m_subsystemBlockBehaviors.GetBlockBehaviors(Terrain.ExtractContents(cellValue));
                     for (int k = 0; k < blockBehaviors.Length; k++) {
                         blockBehaviors[k]
@@ -90,276 +91,90 @@ namespace Game {
             Vector3 end,
             bool useInteractionBoxes,
             bool skipAirBlocks,
-            Func<int, float, bool> action) {
-            float num = Vector3.Distance(start, end);
-            if (num > 1000f) {
-                end = start + 1000f * Vector3.Normalize(end - start);
-            }
-            Ray3 ray = new(start, Vector3.Normalize(end - start));
-            float x = start.X;
-            float y = start.Y;
-            float z = start.Z;
-            float x2 = end.X;
-            float y2 = end.Y;
-            float z2 = end.Z;
-            int num2 = Terrain.ToCell(x);
-            int num3 = Terrain.ToCell(y);
-            int num4 = Terrain.ToCell(z);
-            int num5 = Terrain.ToCell(x2);
-            int num6 = Terrain.ToCell(y2);
-            int num7 = Terrain.ToCell(z2);
-            int num8 = x < x2 ? 1 :
-                x > x2 ? -1 : 0;
-            int num9 = y < y2 ? 1 :
-                y > y2 ? -1 : 0;
-            int num10 = z < z2 ? 1 :
-                z > z2 ? -1 : 0;
-            float num11 = MathF.Floor(x);
-            float num12 = num11 + 1f;
-            float num13 = (x > x2 ? x - num11 : num12 - x) / Math.Abs(x2 - x);
-            float num14 = MathF.Floor(y);
-            float num15 = num14 + 1f;
-            float num16 = (y > y2 ? y - num14 : num15 - y) / Math.Abs(y2 - y);
-            float num17 = MathF.Floor(z);
-            float num18 = num17 + 1f;
-            float num19 = (z > z2 ? z - num17 : num18 - z) / Math.Abs(z2 - z);
-            float num20 = 1f / Math.Abs(x2 - x);
-            float num21 = 1f / Math.Abs(y2 - y);
-            float num22 = 1f / Math.Abs(z2 - z);
-            while (true) {
-                BoundingBox boundingBox = default;
-                int collisionBoxIndex = 0;
-                float? num23 = null;
-                int cellValue = Terrain.GetCellValue(num2, num3, num4);
-                int num24 = Terrain.ExtractContents(cellValue);
-                if (num24 != BuiltInBlocks.Air
-                    || !skipAirBlocks) {
-                    Ray3 ray2 = new(ray.Position - new Vector3(num2, num3, num4), ray.Direction);
-                    float? num25 = BlockCollision.Raycast(RuntimeServices.BlockRegistry.Blocks[num24], ray2, this, cellValue,
-                        useInteractionBoxes, out int nearestBoxIndex, out BoundingBox nearestBox);
-                    if (num25.HasValue /* && (!num23.HasValue || num25.Value < num23.Value)*/) {
-                        num23 = num25;
-                        collisionBoxIndex = nearestBoxIndex;
-                        boundingBox = nearestBox;
-                    }
-                }
-                if (num23.HasValue
-                    && num23.Value <= num
-                    && (action == null || action(cellValue, num23.Value))) {
-                    int face = 0;
-                    Vector3 vector = start - new Vector3(num2, num3, num4) + num23.Value * ray.Direction;
-                    float num26 = float.MaxValue;
-                    float num27 = MathF.Abs(vector.X - boundingBox.Min.X);
-                    if (num27 < num26) {
-                        num26 = num27;
-                        face = 3;
-                    }
-                    num27 = MathF.Abs(vector.X - boundingBox.Max.X);
-                    if (num27 < num26) {
-                        num26 = num27;
-                        face = 1;
-                    }
-                    num27 = MathF.Abs(vector.Y - boundingBox.Min.Y);
-                    if (num27 < num26) {
-                        num26 = num27;
-                        face = 5;
-                    }
-                    num27 = MathF.Abs(vector.Y - boundingBox.Max.Y);
-                    if (num27 < num26) {
-                        num26 = num27;
-                        face = 4;
-                    }
-                    num27 = MathF.Abs(vector.Z - boundingBox.Min.Z);
-                    if (num27 < num26) {
-                        num26 = num27;
-                        face = 2;
-                    }
-                    num27 = MathF.Abs(vector.Z - boundingBox.Max.Z);
-                    if (num27 < num26) {
-                        //num26 = num27;
-                        face = 0;
-                    }
-                    TerrainRaycastResult value = default;
-                    value.Ray = ray;
-                    value.Value = cellValue;
-                    value.CellFace = new CellFace { X = num2, Y = num3, Z = num4, Face = face };
-                    value.CollisionBoxIndex = collisionBoxIndex;
-                    value.Distance = num23.Value;
-                    return value;
-                }
-                if (num13 <= num16
-                    && num13 <= num19) {
-                    if (num2 == num5) {
-                        break;
-                    }
-                    num13 += num20;
-                    num2 += num8;
-                }
-                else if (num16 <= num13
-                    && num16 <= num19) {
-                    if (num3 == num6) {
-                        break;
-                    }
-                    num16 += num21;
-                    num3 += num9;
-                }
-                else {
-                    if (num4 == num7) {
-                        break;
-                    }
-                    num19 += num22;
-                    num4 += num10;
-                }
-            }
-            return null;
-        }
+            Func<long, float, bool> action) =>
+            RaycastCore(Terrain, RuntimeServices.BlockRegistry, this, start, end, useInteractionBoxes, skipAirBlocks, action);
 
-        /// <summary>
-        ///     一个不依赖于SubsystemTerrain的射线检测方法
-        ///     注意！由于此方法不依赖于SubsystemTerrain，故射线检测某些方块（如家具等）会异常或报错
-        ///     请谨慎使用
-        /// </summary>
-        /// <param name="terrain"></param>
-        /// <param name="start"></param>
-        /// <param name="end"></param>
-        /// <param name="useInteractionBoxes"></param>
-        /// <param name="skipAirBlocks"></param>
-        /// <param name="action"></param>
-        /// <returns></returns>
+        // 用于脱离项目的射线查询。依赖游戏子系统的方块需要实例入口。
         public static TerrainRaycastResult? Raycast(Terrain terrain,
             Vector3 start,
             Vector3 end,
             bool useInteractionBoxes,
             bool skipAirBlocks,
-            Func<int, float, bool> action) {
-            float num = Vector3.Distance(start, end);
-            if (num > 1000f) {
-                end = start + 1000f * Vector3.Normalize(end - start);
-            }
-            Ray3 ray = new(start, Vector3.Normalize(end - start));
-            float x = start.X;
-            float y = start.Y;
-            float z = start.Z;
-            float x2 = end.X;
-            float y2 = end.Y;
-            float z2 = end.Z;
-            int num2 = Terrain.ToCell(x);
-            int num3 = Terrain.ToCell(y);
-            int num4 = Terrain.ToCell(z);
-            int num5 = Terrain.ToCell(x2);
-            int num6 = Terrain.ToCell(y2);
-            int num7 = Terrain.ToCell(z2);
-            int num8 = x < x2 ? 1 :
-                x > x2 ? -1 : 0;
-            int num9 = y < y2 ? 1 :
-                y > y2 ? -1 : 0;
-            int num10 = z < z2 ? 1 :
-                z > z2 ? -1 : 0;
-            float num11 = MathF.Floor(x);
-            float num12 = num11 + 1f;
-            float num13 = (x > x2 ? x - num11 : num12 - x) / Math.Abs(x2 - x);
-            float num14 = MathF.Floor(y);
-            float num15 = num14 + 1f;
-            float num16 = (y > y2 ? y - num14 : num15 - y) / Math.Abs(y2 - y);
-            float num17 = MathF.Floor(z);
-            float num18 = num17 + 1f;
-            float num19 = (z > z2 ? z - num17 : num18 - z) / Math.Abs(z2 - z);
-            float num20 = 1f / Math.Abs(x2 - x);
-            float num21 = 1f / Math.Abs(y2 - y);
-            float num22 = 1f / Math.Abs(z2 - z);
-            while (true) {
-                BoundingBox boundingBox = default;
-                int collisionBoxIndex = 0;
-                float? num23 = null;
-                int cellValue = terrain.GetCellValue(num2, num3, num4);
-                int num24 = Terrain.ExtractContents(cellValue);
-                if (num24 != BuiltInBlocks.Air
-                    || !skipAirBlocks) {
-                    Ray3 ray2 = new(ray.Position - new Vector3(num2, num3, num4), ray.Direction);
-                    float? num25 = BlockCollision.Raycast(GameRuntimeServices.Application.BlockRegistry.Blocks[num24], ray2, null, cellValue,
-                        useInteractionBoxes, out int nearestBoxIndex, out BoundingBox nearestBox);
-                    if (num25.HasValue /* && (!num23.HasValue || num25.Value < num23.Value)*/) {
-                        num23 = num25;
-                        collisionBoxIndex = nearestBoxIndex;
-                        boundingBox = nearestBox;
+            Func<long, float, bool> action) =>
+            RaycastCore(terrain, GameRuntimeServices.Application.BlockRegistry, null, start, end, useInteractionBoxes, skipAirBlocks, action);
+
+        static TerrainRaycastResult? RaycastCore(Terrain terrain,
+            BlockRegistrySnapshot registry,
+            SubsystemTerrain subsystem,
+            Vector3 start,
+            Vector3 end,
+            bool useInteractionBoxes,
+            bool skipAirBlocks,
+            Func<long, float, bool> action) {
+            VoxelRayTraversal traversal = new(start, end, maximumDistance: 1000f);
+            Ray3 ray = traversal.Ray;
+            TerrainUpdater updater = subsystem?.TerrainUpdater;
+            Point3? lastSection = null;
+            while (traversal.MoveNext()) {
+                Point3 cell = traversal.Cell;
+                if (updater != null && Terrain.WorldHeight.ContainsCell(cell.Y)) {
+                    Point3 section = VoxelChunk.GetChunkCoordinates(cell);
+                    if (section != lastSection) {
+                        if (!updater.IsLocalSectionLoaded(section)) {
+                            return null;
+                        }
+                        lastSection = section;
                     }
                 }
-                if (num23.HasValue
-                    && num23.Value <= num
-                    && (action == null || action(cellValue, num23.Value))) {
-                    int face = 0;
-                    Vector3 vector = start - new Vector3(num2, num3, num4) + num23.Value * ray.Direction;
-                    float num26 = float.MaxValue;
-                    float num27 = MathF.Abs(vector.X - boundingBox.Min.X);
-                    if (num27 < num26) {
-                        num26 = num27;
-                        face = 3;
-                    }
-                    num27 = MathF.Abs(vector.X - boundingBox.Max.X);
-                    if (num27 < num26) {
-                        num26 = num27;
-                        face = 1;
-                    }
-                    num27 = MathF.Abs(vector.Y - boundingBox.Min.Y);
-                    if (num27 < num26) {
-                        num26 = num27;
-                        face = 5;
-                    }
-                    num27 = MathF.Abs(vector.Y - boundingBox.Max.Y);
-                    if (num27 < num26) {
-                        num26 = num27;
-                        face = 4;
-                    }
-                    num27 = MathF.Abs(vector.Z - boundingBox.Min.Z);
-                    if (num27 < num26) {
-                        num26 = num27;
-                        face = 2;
-                    }
-                    num27 = MathF.Abs(vector.Z - boundingBox.Max.Z);
-                    if (num27 < num26) {
-                        //num26 = num27;
-                        face = 0;
-                    }
-                    TerrainRaycastResult value = default;
-                    value.Ray = ray;
-                    value.Value = cellValue;
-                    value.CellFace = new CellFace { X = num2, Y = num3, Z = num4, Face = face };
-                    value.CollisionBoxIndex = collisionBoxIndex;
-                    value.Distance = num23.Value;
-                    return value;
+                long value = terrain.GetCellValue(cell.X, cell.Y, cell.Z);
+                int contents = Terrain.ExtractContents(value);
+                if (skipAirBlocks && contents == BuiltInBlocks.Air) {
+                    continue;
                 }
-                if (num13 <= num16
-                    && num13 <= num19) {
-                    if (num2 == num5) {
-                        break;
-                    }
-                    num13 += num20;
-                    num2 += num8;
+
+                Ray3 localRay = new(ray.Position - (Vector3)cell, ray.Direction);
+                float? distance = BlockCollision.Raycast(registry.Blocks[contents], localRay, subsystem, value,
+                    useInteractionBoxes, out int boxIndex, out BoundingBox box);
+                if (distance is not float hitDistance || !(hitDistance <= traversal.Length) || (action != null && !action(value, hitDistance))) {
+                    continue;
                 }
-                else if (num16 <= num13
-                    && num16 <= num19) {
-                    if (num3 == num6) {
-                        break;
-                    }
-                    num16 += num21;
-                    num3 += num9;
-                }
-                else {
-                    if (num4 == num7) {
-                        break;
-                    }
-                    num19 += num22;
-                    num4 += num10;
-                }
+
+                Vector3 localHit = localRay.Position + ray.Direction * hitDistance;
+                TerrainRaycastResult hit = default;
+                hit.Ray = ray;
+                hit.Value = value;
+                hit.CellFace = new CellFace(cell, GetHitFace(localHit, box));
+                hit.CollisionBoxIndex = boxIndex;
+                hit.Distance = hitDistance;
+                return hit;
             }
             return null;
         }
 
-        public virtual void ChangeCell(int x, int y, int z, int value, bool updateModificationCounter = true, MovingBlock movingBlock = null) {
+        static int GetHitFace(Vector3 point, BoundingBox box) {
+            float nearest = MathF.Abs(point.X - box.Min.X);
+            int face = 3;
+            CheckFace(point.X - box.Max.X, 1);
+            CheckFace(point.Y - box.Min.Y, 5);
+            CheckFace(point.Y - box.Max.Y, 4);
+            CheckFace(point.Z - box.Min.Z, 2);
+            CheckFace(point.Z - box.Max.Z, 0);
+            return face;
+
+            void CheckFace(float offset, int candidate) {
+                float distance = MathF.Abs(offset);
+                if (distance < nearest) {
+                    nearest = distance;
+                    face = candidate;
+                }
+            }
+        }
+
+        public virtual void ChangeCell(int x, int y, int z, long value, bool updateModificationCounter = true, MovingBlock movingBlock = null) {
             ChangeCell(x, y, z, value, updateModificationCounter, movingBlock, false);
         }
 
-        public virtual void ChangeCell(int x, int y, int z, int value, bool updateModificationCounter, MovingBlock movingBlock, bool fromNetwork) {
+        public virtual void ChangeCell(int x, int y, int z, long value, bool updateModificationCounter, MovingBlock movingBlock, bool fromNetwork) {
             bool pass = false;
             ModsManager.HookAction(
                 "TerrainChangeCell",
@@ -377,20 +192,33 @@ namespace Game {
             if (!Terrain.IsCellValid(x, y, z)) {
                 return;
             }
-            int cellValueFast = Terrain.GetCellValueFast(x, y, z);
-            value = Terrain.ReplaceLight(value, 0);
-            cellValueFast = Terrain.ReplaceLight(cellValueFast, 0);
-            if (value == cellValueFast) {
+            TerrainColumn chunkAtCell = Terrain.GetColumnAtCell(x, z);
+            if (chunkAtCell == null) {
                 return;
             }
-            Terrain.SetCellValueFast(x, y, z, value);
-            TerrainChunk chunkAtCell = Terrain.GetChunkAtCell(x, z);
-            if (chunkAtCell != null) {
-                if (updateModificationCounter) {
-                    chunkAtCell.ModificationCounter++;
+            long cellValueFast;
+            lock (chunkAtCell.SectionMutationLock) {
+                uint section = 1u << (y >> VoxelChunk.SizeBits);
+                if ((chunkAtCell.UsesLocalSectionStreaming && (chunkAtCell.ResidentSectionMask & section) == 0)
+                    || (NetworkManager.IsClientRunning && (chunkAtCell.NetworkSectionMask & section) == 0)) {
+                    return;
                 }
-                TerrainUpdater.DowngradeChunkNeighborhoodState(chunkAtCell.Coords, 1, TerrainChunkState.InvalidLight, false);
+                int localX = x & TerrainColumn.SizeMinusOne;
+                int localZ = z & TerrainColumn.SizeMinusOne;
+                cellValueFast = Terrain.ReplaceLight(chunkAtCell.GetCellValueFast(localX, y, localZ), 0);
+                value = Terrain.ReplaceLight(value, 0);
+                if (value == cellValueFast) {
+                    return;
+                }
+                chunkAtCell.SetCellValueFast(localX, y, localZ, value);
+                if (updateModificationCounter) {
+                    chunkAtCell.DirtySectionMask |= section;
+                    if (!chunkAtCell.UsesLocalSectionStreaming) {
+                        chunkAtCell.ModificationCounter++;
+                    }
+                }
             }
+            TerrainUpdater.DowngradeChunkNeighborhoodState(chunkAtCell.Coords, 1, TerrainColumnState.InvalidLight, false);
             m_modifiedCells[new Point3(x, y, z)] = true;
             try {
                 ChangeCellToBehavior(x, y, z, cellValueFast, value, movingBlock);
@@ -401,7 +229,7 @@ namespace Game {
             if (!fromNetwork) ModsManager.HookAction("OnNetworkTerrainCellChanged", loader => loader.OnNetworkTerrainCellChanged(this, x, y, z, value));
         }
 
-        public virtual void ChangeCellToBehavior(int x, int y, int z, int oldValue, int newValue, MovingBlock movingBlock) {
+        public virtual void ChangeCellToBehavior(int x, int y, int z, long oldValue, long newValue, MovingBlock movingBlock) {
             int num = Terrain.ExtractContents(oldValue);
             int num2 = Terrain.ExtractContents(newValue);
             SubsystemBlockBehavior[] blockBehaviors = m_subsystemBlockBehaviors.GetBlockBehaviors(Terrain.ExtractContents(oldValue));
@@ -438,11 +266,11 @@ namespace Game {
             int x,
             int y,
             int z,
-            int newValue,
+            long newValue,
             bool noDrop,
             bool noParticleSystem,
             MovingBlock movingBlock = null) {
-            int cellValue = Terrain.GetCellValue(x, y, z);
+            long cellValue = Terrain.GetCellValue(x, y, z);
             int num = Terrain.ExtractContents(cellValue);
             Block block = RuntimeServices.BlockRegistry.Blocks[num];
             if (num != BuiltInBlocks.Air) {
@@ -531,11 +359,12 @@ namespace Game {
             TerrainRenderer = new TerrainRenderer(this);
             TerrainUpdater = new TerrainUpdater(this);
             if (!NetworkManager.IsClientRunning) {
-                TerrainSerializer = new TerrainSerializer23(SubsystemGameInfo.DirectoryName);
+                TerrainSerializer = new TerrainStore(SubsystemGameInfo.DirectoryName);
             }
             else {
-                TerrainSerializer = NetworkManager.CreateTerrainSerializerNet() ?? new TerrainSerializer23(SubsystemGameInfo.DirectoryName);
+                TerrainSerializer = NetworkManager.CreateTerrainSerializerNet() ?? new TerrainStore(SubsystemGameInfo.DirectoryName);
             }
+            TerrainSerializer.LoadFailed += GameManager.OnTerrainLoadFailed;
             SubsystemElectricity subsystemElectricity = Project.FindSubsystem<SubsystemElectricity>(true);
             SubsystemMetersBlockBehavior subsystemMetersBlockBehavior = Project.FindSubsystem<SubsystemMetersBlockBehavior>(true);
             BlockGeometryGenerator blockGeometryGenerator = null;
@@ -563,9 +392,22 @@ namespace Game {
                 SubsystemPalette
             );
             TerrainGenerationMode terrainGenerationMode = SubsystemGameInfo.WorldSettings.TerrainGenerationMode;
-            TerrainContentsGenerator = terrainGenerationMode is TerrainGenerationMode.FlatContinent or TerrainGenerationMode.FlatIsland
-                ? new TerrainContentsGeneratorFlat(this)
-                : new TerrainContentsGenerator24(this);
+            ITerrainContentsGenerator customTerrainGenerator = null;
+            ModsManager.HookAction(nameof(ModLoader.CreateTerrainContentsGenerator), loader => {
+                ITerrainContentsGenerator candidate = loader.CreateTerrainContentsGenerator(this, terrainGenerationMode);
+                if (candidate == null) {
+                    return false;
+                }
+                if (candidate is not (ISectionTerrainContentsGenerator or IColumnTerrainContentsGenerator)) {
+                    throw new InvalidOperationException("地形生成器必须声明按分段或整列生成。");
+                }
+                customTerrainGenerator = candidate;
+                return true;
+            });
+            TerrainContentsGenerator = customTerrainGenerator
+                ?? (terrainGenerationMode is TerrainGenerationMode.FlatContinent or TerrainGenerationMode.FlatIsland
+                    ? new FlatTerrainGenerator(this)
+                    : new StandardTerrainGenerator(this));
         }
 
         public override void Save(ValuesDictionary valuesDictionary) {
@@ -576,39 +418,46 @@ namespace Game {
                     return false;
                 }
             );
-            AddDeterministicSaveUpdateLocations();
-            TerrainUpdater.UpdateFullySynchronously();
-            TerrainUpdater.UpdateEvent.WaitOne();
+            const int firstSaveLocation = -1000000;
+            int nextSaveLocation = firstSaveLocation;
             try {
-                TerrainChunk[] allocatedChunks = Terrain.AllocatedChunks;
-                foreach (TerrainChunk chunk in allocatedChunks) {
-                    TerrainSerializer.SaveChunk(chunk);
+                AddDeterministicSaveUpdateLocations(ref nextSaveLocation);
+                TerrainUpdater.UpdateFullySynchronously();
+                TerrainUpdater.UpdateEvent.WaitOne();
+                try {
+                    foreach (TerrainColumn chunk in Terrain.AllocatedColumns) {
+                        TerrainSerializer.SaveChunk(chunk);
+                    }
+                }
+                finally {
+                    TerrainUpdater.UpdateEvent.Set();
                 }
             }
             finally {
-                TerrainUpdater.UpdateEvent.Set();
+                // 用于存档的更新位置只在本次保存期间保留，避免远处区块常驻。
+                for (int locationIndex = firstSaveLocation; locationIndex < nextSaveLocation; locationIndex++) {
+                    TerrainUpdater.RemoveUpdateLocation(locationIndex);
+                }
             }
         }
 
-        void AddDeterministicSaveUpdateLocations() {
+        void AddDeterministicSaveUpdateLocations(ref int locationIndex) {
             SubsystemPlayers subsystemPlayers = Project.FindSubsystem<SubsystemPlayers>();
             if (subsystemPlayers == null) {
                 return;
             }
-            int locationIndex = -1000000;
-            TerrainUpdater.SetUpdateLocation(locationIndex++, subsystemPlayers.GlobalSpawnPosition.XZ, 0f, 96f);
+            TerrainUpdater.SetUpdateLocation(locationIndex++, subsystemPlayers.GlobalSpawnPosition, 0f, 96f);
             foreach (PlayerData playerData in subsystemPlayers.PlayersData.OrderBy(playerData => playerData.PlayerIndex)) {
-                TerrainUpdater.SetUpdateLocation(locationIndex++, playerData.SpawnPosition.XZ, 0f, 96f);
-                Vector2 center = playerData.ComponentPlayer != null
-                    ? playerData.ComponentPlayer.ComponentBody.Position.XZ
-                    : playerData.SpawnPosition.XZ;
-                TerrainUpdater.SetUpdateLocation(locationIndex++, center, 0f, 96f);
+                TerrainUpdater.SetUpdateLocation(locationIndex++, playerData.SpawnPosition, 0f, 96f);
+                Vector3 position = playerData.ComponentPlayer?.ComponentBody.Position ?? playerData.SpawnPosition;
+                TerrainUpdater.SetUpdateLocation(locationIndex++, position, 0f, 96f);
             }
         }
 
         public override void Dispose() {
             TerrainRenderer.Dispose();
             TerrainUpdater.Dispose();
+            TerrainSerializer.LoadFailed -= GameManager.OnTerrainLoadFailed;
             TerrainSerializer.Dispose();
             Terrain.Dispose();
         }

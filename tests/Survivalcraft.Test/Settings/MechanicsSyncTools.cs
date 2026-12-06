@@ -246,12 +246,12 @@ public static class MechanicsSyncTools {
             "FUNC " + GameTools.ReadScript("MechanicsSync/AddProjectileCode.cs")
                 .Replace("__PLAYER_INDEX__", playerIndex.ToString(CultureInfo.InvariantCulture))) ?? "missing");
 
-    public static async Task<ProjectileState> GetProjectileStateAsync(GameContext context, int value) =>
+    public static async Task<ProjectileState> GetProjectileStateAsync(GameContext context, long value) =>
         ParseProjectileState((string?)await context.PushCommandAsync(
             "FUNC " + GameTools.ReadScript("MechanicsSync/GetProjectileStateCode.cs")
                 .Replace("__VALUE__", value.ToString(CultureInfo.InvariantCulture))) ?? "missing");
 
-    public static async Task<ProjectileState> WaitForProjectileAsync(GameContext context, int value) {
+    public static async Task<ProjectileState> WaitForProjectileAsync(GameContext context, long value) {
         ProjectileState state = default;
         for (int i = 0; i < 50; i++) {
             state = await GetProjectileStateAsync(context, value);
@@ -348,6 +348,9 @@ public static class MechanicsSyncTools {
     private static int Int(Dictionary<string, string> map, string key) =>
         map.TryGetValue(key, out string? value) && int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out int result) ? result : 0;
 
+    private static long Long(Dictionary<string, string> map, string key) =>
+        map.TryGetValue(key, out string? value) && long.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out long result) ? result : 0;
+
     private static float Float(Dictionary<string, string> map, string key) =>
         map.TryGetValue(key, out string? value) && float.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out float result) ? result : 0f;
 
@@ -385,13 +388,13 @@ public static class MechanicsSyncTools {
 
     public static ProjectileState ParseProjectileState(string raw) {
         Dictionary<string, string> map = ParseMap(raw);
-        return new(Int(map, "count"), Int(map, "value"), raw);
+        return new(Int(map, "count"), Long(map, "value"), raw);
     }
 
     public static CrossbowState ParseCrossbowState(string raw) {
         if (raw.Equals("missing", StringComparison.OrdinalIgnoreCase)) return new(false, 0, 0, raw);
         Dictionary<string, string> map = ParseMap(raw);
-        return new(true, Int(map, "value"), Int(map, "draw"), raw);
+        return new(true, Long(map, "value"), Int(map, "draw"), raw);
     }
 
     public static ExplosionState ParseExplosionState(string raw) {
@@ -411,8 +414,8 @@ public static class MechanicsSyncTools {
     public readonly record struct EntityFireState(bool Exists, bool IsOnFire, float Duration, string Raw);
     public readonly record struct FireBlockState(int X, int Y, int Z, bool OnFire, string Raw);
     public readonly record struct SicknessState(bool Exists, bool IsSick, bool HasNausea, float Duration, string Raw);
-    public readonly record struct ProjectileState(int Count, int Value, string Raw);
-    public readonly record struct CrossbowState(bool Exists, int Value, int Draw, string Raw);
+    public readonly record struct ProjectileState(int Count, long Value, string Raw);
+    public readonly record struct CrossbowState(bool Exists, long Value, int Draw, string Raw);
     public readonly record struct ExplosionState(int X, int Y, int Z, int Cells, string Raw);
     public readonly record struct HitValueState(bool Exists, string Text, string Raw);
 }

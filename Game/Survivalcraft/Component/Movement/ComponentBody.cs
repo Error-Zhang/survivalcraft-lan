@@ -22,11 +22,13 @@ namespace Game {
     }
 
     [ComponentTemplate("Body")]
-    public class ComponentBody : ComponentFrame, IUpdateable {
+    public class ComponentBody : ComponentFrame, IUpdateable, IFixedUpdateable {
+        long m_fixedPhysicsTick;
+        double m_fixedPhysicsTime;
         public struct CollisionBox {
             public CollisionBox() { }
 
-            public int BlockValue;
+            public long BlockValue;
 
             public Vector3 BlockVelocity;
 
@@ -162,7 +164,7 @@ namespace Game {
 
         public bool IsEmbeddedInIce => m_embeddedInIceCounter >= 2;
 
-        public virtual int? StandingOnValue { get; set; }
+        public virtual long? StandingOnValue { get; set; }
 
         public virtual ComponentBody StandingOnBody { get; set; }
 
@@ -272,6 +274,8 @@ namespace Game {
 
         public virtual Action<IMovingBlockSet> CollidedWithMovingBlock { get; set; }
         public virtual Action<Attackment> Attacked { get; set; }
+
+        float IFixedUpdateable.FixedUpdateOrder => FloatUpdateOrder;
 
         static ComponentBody() {
             List<Vector3> list = [];
@@ -422,6 +426,19 @@ namespace Game {
             }
         }
 
+        void IFixedUpdateable.UpdateFixed(float dt) => Update(dt);
+
+        internal void UpdateFixedPhysics(float dt, long tick, double simulationTime) {
+            m_fixedPhysicsTick = tick;
+            m_fixedPhysicsTime = simulationTime;
+            try {
+                Update(dt);
+            }
+            finally {
+                m_fixedPhysicsTick = 0;
+            }
+        }
+
         public virtual void Update(float dt) {
             bool skipVanilla_ = false;
             ModsManager.HookAction(
@@ -442,12 +459,13 @@ namespace Game {
                 ModsManager.HookAction("OnNetworkBodyUpdate", loader => loader.OnNetworkBodyUpdate(this, dt));
                 return;
             }
+            double physicsTime = m_fixedPhysicsTick != 0 ? m_fixedPhysicsTime : m_subsystemTime.GameTime;
             CollisionVelocityChange = Vector3.Zero;
             if (m_shakingStrength > 1f) {
                 Vector3 vector = default;
-                vector.X = m_shakingStrength * MathF.Sin((float)MathUtils.Remainder(31.0 * m_subsystemTime.GameTime, Math.PI * 2));
-                vector.Y = 0.3f * m_shakingStrength * MathF.Sin((float)MathUtils.Remainder(23.3 * m_subsystemTime.GameTime, Math.PI * 2));
-                vector.Z = m_shakingStrength * MathF.Sin((float)MathUtils.Remainder(27.6 * m_subsystemTime.GameTime, Math.PI * 2));
+                vector.X = m_shakingStrength * MathF.Sin((float)MathUtils.Remainder(31.0 * physicsTime, Math.PI * 2));
+                vector.Y = 0.3f * m_shakingStrength * MathF.Sin((float)MathUtils.Remainder(23.3 * physicsTime, Math.PI * 2));
+                vector.Z = m_shakingStrength * MathF.Sin((float)MathUtils.Remainder(27.6 * physicsTime, Math.PI * 2));
                 Velocity += vector * dt;
                 m_shakingStrength *= MathUtils.Saturate(1f - 3.5f * dt);
             }
@@ -464,16 +482,19 @@ namespace Game {
             }
             else {
                 m_stoppedTime += dt;
-                if (m_stoppedTime > 0.5f
-                    && !m_subsystemTime.PeriodicGameTimeEvent(0.25, 0.0)) {
+                if (m_stoppedTime > 0.5f && !(m_fixedPhysicsTick != 0
+                    ? m_fixedPhysicsTick % (FixedUpdateScheduler.StepsPerSecond / 4) == 0
+                    : m_subsystemTime.PeriodicGameTimeEvent(0.25, 0.0))) {
                     return;
                 }
             }
             UpdateCrouchFactor(dt);
             Vector3 position = Position;
-            TerrainChunk chunkAtCell = m_subsystemTerrain.Terrain.GetChunkAtCell(Terrain.ToCell(position.X), Terrain.ToCell(position.Z));
+            TerrainColumn chunkAtCell = m_subsystemTerrain.Terrain.GetColumnAtCell(Terrain.ToCell(position.X), Terrain.ToCell(position.Z));
             if (chunkAtCell == null
-                || chunkAtCell.State <= TerrainChunkState.InvalidContents4) {
+                || chunkAtCell.State <= TerrainColumnState.InvalidContents4
+                || ((NetworkManager.IsClientRunning || chunkAtCell.UsesLocalSectionStreaming)
+                    && !m_subsystemTerrain.TerrainUpdater.AreCollisionSectionsLoaded(BoundingBox))) {
                 Velocity = Vector3.Zero;
                 return;
             }
@@ -505,7 +526,7 @@ namespace Game {
                 m_velocity.Y -= 10f * dt;
                 if (ImmersionFactor > 0f && FluidCollidable) {
                     float num = ImmersionFactor
-                        * (1f + 0.03f * MathF.Sin((float)MathUtils.Remainder(2.0 * m_subsystemTime.GameTime, 6.2831854820251465)));
+                        * (1f + 0.03f * MathF.Sin((float)MathUtils.Remainder(2.0 * physicsTime, 6.2831854820251465)));
                     m_velocity.Y += 10f * (1f / Density * num) * dt;
                 }
             }
@@ -529,7 +550,7 @@ namespace Game {
                 Vector3 vector2 = vector.HasValue ? new Vector3(vector.Value.X, 0f, vector.Value.Y) : Vector3.Zero;
                 float num4 = 1f;
                 if (ImmersionFluidBlock.Properties.Physics.FrictionFactor != 1f) {
-                    num4 = SimplexNoise.Noise((float)MathUtils.Remainder(6.0 * m_subsystemTime.GameTime + StableHash() % 1000, 1000.0)) > 0.5f
+                    num4 = SimplexNoise.Noise((float)MathUtils.Remainder(6.0 * physicsTime + StableHash() % 1000, 1000.0)) > 0.5f
                         ? ImmersionFluidBlock.Properties.Physics.FrictionFactor
                         : 1f;
                 }
@@ -549,7 +570,7 @@ namespace Game {
                     if (WaterSwayAngle > 0f) {
                         Rotation *= Quaternion.CreateFromAxisAngle(
                             WaterSwayAxis,
-                            WaterSwayAngle * (float)Math.Sin(200f / Mass * m_subsystemTime.GameTime)
+                            WaterSwayAngle * (float)Math.Sin(200f / Mass * physicsTime)
                         );
                     }
                 }
@@ -564,18 +585,21 @@ namespace Game {
             StandingOnVelocity = Vector3.Zero;
             Vector3 velocity = m_velocity;
             float num6 = m_velocity.Length();
-            if ((num6 > 0f || m_directMove != Vector3.Zero)
-                && CrushedTime == 0f) {
+            if (dt > 0f && (num6 > 0f || m_directMove != Vector3.Zero) && CrushedTime == 0f) {
+                Vector3 directVelocity = m_directMove / dt;
+                m_directMove = Vector3.Zero;
                 Vector3 stanceBoxSize = StanceBoxSize;
-                float x = num6 > 0f
-                    ? 0.45f * MathUtils.Min(stanceBoxSize.X, stanceBoxSize.Y, stanceBoxSize.Z) / num6
-                    : dt;
-                float num7 = dt;
-                while (num7 > 0f) {
-                    float num8 = MathUtils.Min(num7, x);
-                    MoveWithCollision(num8, m_velocity * num8 + m_directMove);
-                    m_directMove = Vector3.Zero;
-                    num7 -= num8;
+                // 从多个渲染帧累积的直接位移也要经过碰撞子步，否则可能跳过薄碰撞体。
+                float maxMovement = 0.45f * MathUtils.Min(stanceBoxSize.X, stanceBoxSize.Y, stanceBoxSize.Z);
+                float collisionStep = maxMovement / (num6 + directVelocity.Length());
+                if (!(collisionStep > 0f)) {
+                    collisionStep = dt;
+                }
+                float remaining = dt;
+                while (remaining > 0f) {
+                    float step = MathUtils.Min(remaining, collisionStep);
+                    MoveWithCollision(step, (m_velocity + directVelocity) * step);
+                    remaining -= step;
                 }
             }
             if (ParentBody != null && FixCollisionOnRidingBug) {
@@ -621,7 +645,7 @@ namespace Game {
             int z = Terrain.ToCell(position.Z);
             float? surfaceHeight = m_subsystemFluidBlockBehavior.GetSurfaceHeight(x, y, z, out _);
             if (surfaceHeight.HasValue) {
-                int cellValue = m_subsystemTerrain.Terrain.GetCellValue(x, y, z);
+                long cellValue = m_subsystemTerrain.Terrain.GetCellValue(x, y, z);
                 ImmersionDepth = MathUtils.Max(surfaceHeight.Value - position.Y, 0f);
                 ImmersionFactor = MathUtils.Saturate(MathF.Pow(ImmersionDepth / StanceBoxSize.Y, 0.7f));
                 ImmersionFluidBlock = Registry.FluidBlocks[Terrain.ExtractContents(cellValue)];
@@ -798,6 +822,13 @@ namespace Game {
 
         public virtual void MoveWithCollision(float dt, Vector3 move) {
             Vector3 position = Position;
+            if (m_subsystemTerrain.TerrainUpdater is TerrainUpdater updater) {
+                BoundingBox sweptBounds = BoundingBox.Sweep(move);
+                if (!updater.AreCollisionSectionsLoaded(sweptBounds)) {
+                    m_velocity = Vector3.Zero;
+                    return;
+                }
+            }
             bool isSmoothRising = IsSmoothRiseEnabled && MaxSmoothRiseHeight > 0f && HandleSmoothRise(ref move, position, dt);
             HandleAxisCollision(1, move.Y, ref position, isSmoothRising);
             HandleAxisCollision(0, move.X, ref position, isSmoothRising);
@@ -1042,14 +1073,14 @@ namespace Game {
             }
             for (int i = point.X; i <= point2.X; i++) {
                 for (int j = point.Z; j <= point2.Z; j++) {
-                    TerrainChunk chunkAtCell = m_subsystemTerrain.Terrain.GetChunkAtCell(i, j);
+                    TerrainColumn chunkAtCell = m_subsystemTerrain.Terrain.GetColumnAtCell(i, j);
                     if (chunkAtCell == null) {
                         continue;
                     }
-                    int num = TerrainChunk.CalculateCellIndex(i & 0xF, point.Y, j & 0xF);
+                    int num = TerrainColumn.CalculateCellIndex(i & 0xF, point.Y, j & 0xF);
                     int num2 = point.Y;
                     while (num2 <= point2.Y) {
-                        int cellValueFast = chunkAtCell.GetCellValueFast(num);
+                        long cellValueFast = chunkAtCell.GetCellValueFast(num);
                         int num3 = Terrain.ExtractContents(cellValueFast);
                         if (num3 != BuiltInBlocks.Air) {
                             Block block = Registry.Blocks[num3];
@@ -1239,7 +1270,7 @@ namespace Game {
             pushingCollisionBox = default;
             float num = 0f;
             for (int i = 0; i < collisionBoxes.Count; i++) {
-                float num2 = CalculateBoxBoxOverlap(ref box, ref collisionBoxes.Array[i].Box, axis);
+                float num2 = box.GetSeparationOnAxis(in collisionBoxes.Array[i].Box, axis);
                 if (MathF.Abs(num2) > MathF.Abs(num)) {
                     num = num2;
                     pushingCollisionBox = collisionBoxes.Array[i];
@@ -1257,54 +1288,14 @@ namespace Game {
             float num = 0f;
             for (int i = 0; i < collisionBoxes.Count; i++) {
                 float num2 = !Registry.Blocks[Terrain.ExtractContents(collisionBoxes.Array[i].BlockValue)].Properties.Physics.NoSmoothRise
-                    ? CalculateBoxBoxOverlap(ref smoothRiseBox, ref collisionBoxes.Array[i].Box, axis)
-                    : CalculateBoxBoxOverlap(ref normalBox, ref collisionBoxes.Array[i].Box, axis);
+                    ? smoothRiseBox.GetSeparationOnAxis(in collisionBoxes.Array[i].Box, axis)
+                    : normalBox.GetSeparationOnAxis(in collisionBoxes.Array[i].Box, axis);
                 if (MathF.Abs(num2) > MathF.Abs(num)) {
                     num = num2;
                     pushingCollisionBox = collisionBoxes.Array[i];
                 }
             }
             return num;
-        }
-
-        public static float CalculateBoxBoxOverlap(ref BoundingBox b1, ref BoundingBox b2, int axis) {
-            if (b1.Max.X <= b2.Min.X
-                || b1.Min.X >= b2.Max.X
-                || b1.Max.Y <= b2.Min.Y
-                || b1.Min.Y >= b2.Max.Y
-                || b1.Max.Z <= b2.Min.Z
-                || b1.Min.Z >= b2.Max.Z) {
-                return 0f;
-            }
-            switch (axis) {
-                case 0: {
-                        float num13 = b1.Min.X + b1.Max.X;
-                        float num14 = b2.Min.X + b2.Max.X;
-                        float num15 = b1.Max.X - b1.Min.X;
-                        float num16 = b2.Max.X - b2.Min.X;
-                        float num17 = num14 - num13;
-                        float num18 = num15 + num16;
-                        return 0.5f * (num17 > 0f ? num17 - num18 : num17 + num18);
-                    }
-                case 1: {
-                        float num7 = b1.Min.Y + b1.Max.Y;
-                        float num8 = b2.Min.Y + b2.Max.Y;
-                        float num9 = b1.Max.Y - b1.Min.Y;
-                        float num10 = b2.Max.Y - b2.Min.Y;
-                        float num11 = num8 - num7;
-                        float num12 = num9 + num10;
-                        return 0.5f * (num11 > 0f ? num11 - num12 : num11 + num12);
-                    }
-                default: {
-                        float num = b1.Min.Z + b1.Max.Z;
-                        float num2 = b2.Min.Z + b2.Max.Z;
-                        float num3 = b1.Max.Z - b1.Min.Z;
-                        float num4 = b2.Max.Z - b2.Min.Z;
-                        float num5 = num2 - num;
-                        float num6 = num3 + num4;
-                        return 0.5f * (num5 > 0f ? num5 - num6 : num5 + num6);
-                    }
-            }
         }
 
         public static float GetVectorComponent(Vector3 v, int axis) {
@@ -1422,7 +1413,7 @@ namespace Game {
             int num = Terrain.ToCell(position.X);
             int num2 = Terrain.ToCell(position.Y);
             int num3 = Terrain.ToCell(position.Z);
-            int value = m_subsystemTerrain.Terrain.GetCellValue(num, num2 - 1, num3);
+            long value = m_subsystemTerrain.Terrain.GetCellValue(num, num2 - 1, num3);
             if (Registry.Blocks[Terrain.ExtractContents(value)].GetIsCollidable(this, value)) {
                 return;
             }
@@ -1431,9 +1422,9 @@ namespace Game {
             CollisionBox item;
             if (num4) {
                 if (flag) {
-                    int value1 = m_subsystemTerrain.Terrain.GetCellValue(num, num2 - 1, num3 - 1);
-                    int value2 = m_subsystemTerrain.Terrain.GetCellValue(num - 1, num2 - 1, num3);
-                    int value3 = m_subsystemTerrain.Terrain.GetCellValue(num - 1, num2 - 1, num3 - 1);
+                    long value1 = m_subsystemTerrain.Terrain.GetCellValue(num, num2 - 1, num3 - 1);
+                    long value2 = m_subsystemTerrain.Terrain.GetCellValue(num - 1, num2 - 1, num3);
+                    long value3 = m_subsystemTerrain.Terrain.GetCellValue(num - 1, num2 - 1, num3 - 1);
                     bool isCollidable = Registry.Blocks[Terrain.ExtractContents(value1)].GetIsCollidable(this, value1);
                     bool isCollidable2 = Registry.Blocks[Terrain.ExtractContents(value2)].GetIsCollidable(this, value2);
                     bool isCollidable3 = Registry.Blocks[Terrain.ExtractContents(value3)].GetIsCollidable(this, value3);
@@ -1462,9 +1453,9 @@ namespace Game {
                     }
                 }
                 else {
-                    int value4 = m_subsystemTerrain.Terrain.GetCellValue(num, num2 - 1, num3 + 1);
-                    int value5 = m_subsystemTerrain.Terrain.GetCellValue(num - 1, num2 - 1, num3);
-                    int value6 = m_subsystemTerrain.Terrain.GetCellValue(num - 1, num2 - 1, num3 + 1);
+                    long value4 = m_subsystemTerrain.Terrain.GetCellValue(num, num2 - 1, num3 + 1);
+                    long value5 = m_subsystemTerrain.Terrain.GetCellValue(num - 1, num2 - 1, num3);
+                    long value6 = m_subsystemTerrain.Terrain.GetCellValue(num - 1, num2 - 1, num3 + 1);
                     bool isCollidable4 = Registry.Blocks[Terrain.ExtractContents(value4)].GetIsCollidable(this, value4);
                     bool isCollidable5 = Registry.Blocks[Terrain.ExtractContents(value5)].GetIsCollidable(this, value5);
                     bool isCollidable6 = Registry.Blocks[Terrain.ExtractContents(value6)].GetIsCollidable(this, value6);
@@ -1494,9 +1485,9 @@ namespace Game {
                 }
             }
             else if (flag) {
-                int value7 = m_subsystemTerrain.Terrain.GetCellValue(num, num2 - 1, num3 - 1);
-                int value8 = m_subsystemTerrain.Terrain.GetCellValue(num + 1, num2 - 1, num3);
-                int value9 = m_subsystemTerrain.Terrain.GetCellValue(num + 1, num2 - 1, num3 - 1);
+                long value7 = m_subsystemTerrain.Terrain.GetCellValue(num, num2 - 1, num3 - 1);
+                long value8 = m_subsystemTerrain.Terrain.GetCellValue(num + 1, num2 - 1, num3);
+                long value9 = m_subsystemTerrain.Terrain.GetCellValue(num + 1, num2 - 1, num3 - 1);
                 bool isCollidable7 = Registry.Blocks[Terrain.ExtractContents(value7)].GetIsCollidable(this, value7);
                 bool isCollidable8 = Registry.Blocks[Terrain.ExtractContents(value8)].GetIsCollidable(this, value8);
                 bool isCollidable9 = Registry.Blocks[Terrain.ExtractContents(value9)].GetIsCollidable(this, value9);
@@ -1525,9 +1516,9 @@ namespace Game {
                 }
             }
             else {
-                int value10 = m_subsystemTerrain.Terrain.GetCellValue(num, num2 - 1, num3 + 1);
-                int value11 = m_subsystemTerrain.Terrain.GetCellValue(num + 1, num2 - 1, num3);
-                int value12 = m_subsystemTerrain.Terrain.GetCellValue(num + 1, num2 - 1, num3 + 1);
+                long value10 = m_subsystemTerrain.Terrain.GetCellValue(num, num2 - 1, num3 + 1);
+                long value11 = m_subsystemTerrain.Terrain.GetCellValue(num + 1, num2 - 1, num3);
+                long value12 = m_subsystemTerrain.Terrain.GetCellValue(num + 1, num2 - 1, num3 + 1);
                 bool isCollidable10 = Registry.Blocks[Terrain.ExtractContents(value10)].GetIsCollidable(this, value10);
                 bool isCollidable11 = Registry.Blocks[Terrain.ExtractContents(value11)].GetIsCollidable(this, value11);
                 bool isCollidable12 = Registry.Blocks[Terrain.ExtractContents(value12)].GetIsCollidable(this, value12);

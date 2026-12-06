@@ -124,16 +124,16 @@ namespace Game {
                 WebBrowserManager.LaunchBrowser(m_urlTextBox.Text);
             }
             if (m_colorButton1.IsClicked) {
-                m_colorButton1.Color = m_colors[(m_colors.FirstIndex(m_colorButton1.Color) + 1) % m_colors.Length];
+                m_colorButton1.Color = m_colors[(Array.IndexOf(m_colors, m_colorButton1.Color) + 1) % m_colors.Length];
             }
             if (m_colorButton2.IsClicked) {
-                m_colorButton2.Color = m_colors[(m_colors.FirstIndex(m_colorButton2.Color) + 1) % m_colors.Length];
+                m_colorButton2.Color = m_colors[(Array.IndexOf(m_colors, m_colorButton2.Color) + 1) % m_colors.Length];
             }
             if (m_colorButton3.IsClicked) {
-                m_colorButton3.Color = m_colors[(m_colors.FirstIndex(m_colorButton3.Color) + 1) % m_colors.Length];
+                m_colorButton3.Color = m_colors[(Array.IndexOf(m_colors, m_colorButton3.Color) + 1) % m_colors.Length];
             }
             if (m_colorButton4.IsClicked) {
-                m_colorButton4.Color = m_colors[(m_colors.FirstIndex(m_colorButton4.Color) + 1) % m_colors.Length];
+                m_colorButton4.Color = m_colors[(Array.IndexOf(m_colors, m_colorButton4.Color) + 1) % m_colors.Length];
             }
             if (Input.Cancel
                 || m_cancelButton.IsClicked) {

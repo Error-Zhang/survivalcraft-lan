@@ -14,13 +14,25 @@ namespace Game.Gameplay {
     }
 
     internal static class PlayerBlockInteraction {
+        internal static TerrainRaycastResult? RefreshTerrainHit(Terrain terrain, TerrainRaycastResult hit) {
+            CellFace cell = hit.CellFace;
+            long currentValue = terrain.GetCellValue(cell.X, cell.Y, cell.Z);
+            // 等待动作期间光照可以重新计算，方块编号和状态必须一致。
+            if (Terrain.ReplaceLight(currentValue, 0) != Terrain.ReplaceLight(hit.Value, 0)) {
+                return null;
+            }
+
+            hit.Value = currentValue;
+            return hit;
+        }
+
         public static (int Use, int Place, int Interact, TerrainRaycastResult? Terrain, MovingBlocksRaycastResult? Moving) Detect(
             ComponentMiner miner, Block heldBlock, Ray3 ray) {
             object hit = miner.Raycast(ray, RaycastMode.Interaction);
-            int heldValue = miner.ActiveBlockValue;
+            long heldValue = miner.ActiveBlockValue;
             int use = miner.m_subsystemBlockBehaviors.GetUsePriority(heldValue, miner);
             if (hit is MovingBlocksRaycastResult movingHit) {
-                int value = movingHit.MovingBlock?.Value ?? BuiltInBlocks.Air;
+                long value = movingHit.MovingBlock?.Value ?? BuiltInBlocks.Air;
                 int interact = value == BuiltInBlocks.Air ? 0 : GetInteractionPriority(miner.RuntimeServices.BlockRegistry, miner.m_subsystemTerrain, value);
                 return (use, 0, interact, null, movingHit);
             }
@@ -35,7 +47,7 @@ namespace Game.Gameplay {
         public static InteractAction Execute(ComponentMiner miner, int usePriority, int placePriority, int interactPriority,
             Ray3? ray, TerrainRaycastResult? terrainHit, MovingBlocksRaycastResult? movingHit) {
             BlockInteractionTarget target = new(ray, terrainHit, movingHit);
-            // Equal priorities preserve the existing Use, Interact, Place order.
+            // 同优先级时，依次尝试使用手持物品、交互、放置方块。
             while (usePriority > 0 || interactPriority > 0 || placePriority > 0) {
                 if (usePriority >= interactPriority && usePriority >= placePriority) {
                     usePriority = 0;
@@ -59,7 +71,7 @@ namespace Game.Gameplay {
             return InteractAction.None;
         }
 
-        static int GetInteractionPriority(BlockRegistrySnapshot blockRegistry, SubsystemTerrain terrain, int value) {
+        static int GetInteractionPriority(BlockRegistrySnapshot blockRegistry, SubsystemTerrain terrain, long value) {
             Block block = blockRegistry.Blocks[Terrain.ExtractContents(value)];
             return terrain != null && block.IsInteractive(terrain, value) ? block.Properties.Interaction.PriorityInteract : 0;
         }

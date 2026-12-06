@@ -4,10 +4,10 @@ namespace Game {
     public abstract class BottomSuckerBlock : WaterBlock, IPistonMovable {
         public override BlockPlacementData GetPlacementValue(SubsystemTerrain subsystemTerrain,
             ComponentMiner componentMiner,
-            int value,
+            long value,
             TerrainRaycastResult raycastResult) {
             Point3 point = raycastResult.CellFace.Point + CellFace.FaceToPoint3(raycastResult.CellFace.Face);
-            int cellValue = subsystemTerrain.Terrain.GetCellValue(point.X, point.Y, point.Z);
+            long cellValue = subsystemTerrain.Terrain.GetCellValue(point.X, point.Y, point.Z);
             int num = Terrain.ExtractContents(cellValue);
             int data = Terrain.ExtractData(cellValue);
             Block obj = BlockRegistry.Current.Blocks[num];
@@ -31,7 +31,7 @@ namespace Game {
 
         public static int SetSubvariant(int data, int face) => (data & -6145) | ((face & 3) << 11);
 
-        public virtual bool IsMovableByPiston(int value, int pistonFace, int y, out bool isEnd) {
+        public virtual bool IsMovableByPiston(long value, int pistonFace, int y, out bool isEnd) {
             isEnd = false;
             return false;
         }

@@ -41,7 +41,7 @@ if (spawn != null) {
 }
 project.AddEntity(entity);
 
-int activeValue = Game.Terrain.MakeBlockValue(Game.BuiltInBlocks.WoodenClub);
+long activeValue = Game.Terrain.MakeBlockValue(Game.BuiltInBlocks.WoodenClub);
 Survivalcraft.TestAutomation.TestAutomationModLoader.GuaranteeMeleeHits(player.ComponentMiner);
 player.ComponentMiner.AttackPower = 10f;
 var inventory = player.ComponentMiner.Inventory;

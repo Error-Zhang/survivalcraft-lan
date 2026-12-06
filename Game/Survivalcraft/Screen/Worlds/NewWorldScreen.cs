@@ -94,9 +94,9 @@ namespace Game {
                 );
             }
             if (m_startingPositionButton.IsClicked) {
-                IList<int> enumValues2 = EnumUtils.GetEnumValues<StartingPositionMode>();
-                m_worldSettings.StartingPositionMode = (StartingPositionMode)((enumValues2.IndexOf((int)m_worldSettings.StartingPositionMode) + 1)
-                    % enumValues2.Count);
+                StartingPositionMode[] modes = Enum.GetValues<StartingPositionMode>();
+                int index = Array.IndexOf(modes, m_worldSettings.StartingPositionMode);
+                m_worldSettings.StartingPositionMode = modes[(index + 1) % modes.Length];
             }
             bool flag = WorldsManager.ValidateWorldName(m_worldSettings.Name);
             m_nameTextBox.Text = m_worldSettings.Name;

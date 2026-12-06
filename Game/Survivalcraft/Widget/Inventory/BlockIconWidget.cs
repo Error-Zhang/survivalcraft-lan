@@ -5,7 +5,7 @@ namespace Game {
     public class BlockIconWidget : Widget {
         public Matrix m_viewMatrix;
 
-        public int m_value;
+        public long m_value;
 
         public DrawBlockEnvironmentData DrawBlockEnvironmentData { get; set; }
 
@@ -17,7 +17,7 @@ namespace Game {
 
         public Matrix? CustomViewMatrix { get; set; }
 
-        public int Value {
+        public long Value {
             get => m_value;
             set {
                 if (m_value == 0
@@ -65,9 +65,9 @@ namespace Game {
             Viewport viewport = Display.Viewport;
             float num = MathUtils.Min(ActualSize.X, ActualSize.Y) * Scale;
             Matrix m = Matrix.CreateOrthographic(3.6f, 3.6f, -10f - 1f * Depth, 10f - 1f * Depth);
-            Matrix m2 = MatrixUtils.CreateScaleTranslation(num, 0f - num, ActualSize.X / 2f, ActualSize.Y / 2f)
+            Matrix m2 = Matrix.CreateScaleTranslation(num, 0f - num, ActualSize.X / 2f, ActualSize.Y / 2f)
                 * GlobalTransform
-                * MatrixUtils.CreateScaleTranslation(2f / viewport.Width, -2f / viewport.Height, -1f, 1f);
+                * Matrix.CreateScaleTranslation(2f / viewport.Width, -2f / viewport.Height, -1f, 1f);
             DrawBlockEnvironmentData.DrawBlockMode = DrawBlockMode.UI;
             DrawBlockEnvironmentData.ViewProjectionMatrix = (CustomViewMatrix ?? m_viewMatrix) * m * m2;
             float iconViewScale = BlockRegistry.Current.Blocks[Contents].GetIconViewScale(Value, DrawBlockEnvironmentData);

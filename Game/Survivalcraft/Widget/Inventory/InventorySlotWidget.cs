@@ -213,7 +213,7 @@ namespace Game {
             }
             WidgetInput input = Input;
             ComponentPlayer viewPlayer = GetViewPlayer();
-            int slotValue = m_inventory.GetSlotValue(m_slotIndex);
+            long slotValue = m_inventory.GetSlotValue(m_slotIndex);
             int num = Terrain.ExtractContents(slotValue);
             Block block = BlockRegistry.Current.Blocks[num];
             UpdateEnvironmentData(m_blockIconWidget.DrawBlockEnvironmentData);
@@ -350,13 +350,13 @@ namespace Game {
                     num = m_dragMode.Value switch {
                         DragMode.AllItems => 0,
                         DragMode.SingleItem => num - 1,
-                        DragMode.HalfItems => num - (num + 1) / 2,
+                        DragMode.HalfItems => num / 2,
                         _ => 0
                     };
                 }
                 m_rectangleWidget.IsVisible = true;
                 if (num > 0) {
-                    int slotValue = m_inventory.GetSlotValue(m_slotIndex);
+                    long slotValue = m_inventory.GetSlotValue(m_slotIndex);
                     int num2 = Terrain.ExtractContents(slotValue);
                     Block block = BlockRegistry.Current.Blocks[num2];
                     bool isPerishable = BlockFood.Get(block, slotValue).RotPeriod > 0;
@@ -432,7 +432,7 @@ namespace Game {
         public override void Draw(DrawContext dc) {
             if (m_inventory != null
                 && m_inventoryDragData != null) {
-                int slotValue = m_inventoryDragData.Inventory.GetSlotValue(m_inventoryDragData.SlotIndex);
+                long slotValue = m_inventoryDragData.Inventory.GetSlotValue(m_inventoryDragData.SlotIndex);
                 if (m_inventory.GetSlotProcessCapacity(m_slotIndex, slotValue) >= 0
                     || m_inventory.GetSlotCapacity(m_slotIndex, slotValue) > 0) {
                     float num = 80f * GlobalTransform.Right.Length();
@@ -511,6 +511,9 @@ namespace Game {
         /// <param name="dragMode"></param>
         /// <returns>数量</returns>
         private int CalculateSplitCount(int totalCount, DragMode dragMode) {
+            if (totalCount <= 0) {
+                return 0;
+            }
             int splitCount = totalCount; // 默认是全部数量
 
             switch (dragMode) {
@@ -521,7 +524,7 @@ namespace Game {
                     splitCount = MathUtils.Min(totalCount, 1);
                     break;
                 case DragMode.HalfItems://均分
-                    splitCount = (totalCount + 1) / 2;
+                    splitCount = totalCount / 2 + totalCount % 2;
                     break;
             }
 
@@ -565,18 +568,10 @@ namespace Game {
                     return false;
                 }
             );
-            if (count <= 0
-                || sourceSlotIndex < 0
-                || sourceSlotIndex >= sourceInventory.SlotsCount
-                || targetSlotIndex < 0
-                || targetSlotIndex >= targetInventory.SlotsCount) {
+            if (count <= 0 || !CanTransfer(sourceInventory, sourceSlotIndex, targetInventory, targetSlotIndex)
+                || sourceInventory.GetSlotCount(sourceSlotIndex) <= 0) {
                 return moved_;
             }
-
-            int slotValue = sourceInventory.GetSlotValue(sourceSlotIndex);
-            int slotValue2 = targetInventory.GetSlotValue(targetSlotIndex);
-            int slotCount = sourceInventory.GetSlotCount(sourceSlotIndex);
-            int slotCount2 = targetInventory.GetSlotCount(targetSlotIndex);
 
             if (notifyNetwork && NetworkManager.IsClientRunning) {
                 ModsManager.HookAction("OnNetworkMoveItem", loader => loader.OnNetworkMoveItem(sourceInventory, sourceSlotIndex, targetInventory, targetSlotIndex, count));
@@ -584,18 +579,7 @@ namespace Game {
                     return true;
                 }
             }
-            if (slotCount2 == 0
-                || slotValue == slotValue2) {
-                int num = MathUtils.Min(targetInventory.GetSlotCapacity(targetSlotIndex, slotValue) - slotCount2, slotCount, count);
-                if (num > 0) {
-                    int count2 = sourceInventory.RemoveSlotItems(sourceSlotIndex, num);
-                    if (count2 > 0) {
-                        targetInventory.AddSlotItems(targetSlotIndex, slotValue, count2);
-                        return true;
-                    }
-                }
-            }
-            return moved_;
+            return InventoryTransfer.Move(sourceInventory, sourceSlotIndex, targetInventory, targetSlotIndex, count) || moved_;
         }
 
         public virtual bool HandleDragDrop(IInventory sourceInventory,
@@ -605,14 +589,19 @@ namespace Game {
             int targetSlotIndex,
             bool processingOnly = false,
             ComponentPlayer componentPlayer = null) {
-            int sourceSlotValue = sourceInventory.GetSlotValue(sourceSlotIndex);
-            int targetSlotValue = targetInventory.GetSlotValue(targetSlotIndex);
-            int dragCount = sourceInventory.GetSlotCount(sourceSlotIndex);
+            if (!CanTransfer(sourceInventory, sourceSlotIndex, targetInventory, targetSlotIndex)) {
+                return false;
+            }
+            int sourceSlotCount = sourceInventory.GetSlotCount(sourceSlotIndex);
+            if (sourceSlotCount <= 0) {
+                return false;
+            }
+            long sourceSlotValue = sourceInventory.GetSlotValue(sourceSlotIndex);
+            long targetSlotValue = targetInventory.GetSlotValue(targetSlotIndex);
             int targetSlotCount = targetInventory.GetSlotCount(targetSlotIndex);
             int targetSlotCapacity = targetInventory.GetSlotCapacity(targetSlotIndex, sourceSlotValue);
             int targetSlotProcessCapacity = targetInventory.GetSlotProcessCapacity(targetSlotIndex, sourceSlotValue);
-
-            dragCount = CalculateSplitCount(dragCount, dragMode);
+            int dragCount = CalculateSplitCount(sourceSlotCount, dragMode);
 
             if (NetworkManager.IsClientRunning) {
                 ModsManager.HookAction("OnNetworkDragDropItem", loader => loader.OnNetworkDragDropItem(sourceInventory, sourceSlotIndex, dragMode, targetInventory, targetSlotIndex, processingOnly, dragCount));
@@ -638,36 +627,7 @@ namespace Game {
                 }
             );
             if (targetSlotProcessCapacity > 0) {
-                int processCount = sourceInventory.RemoveSlotItems(sourceSlotIndex, MathUtils.Min(dragCount, targetSlotProcessCapacity));
-                targetInventory.ProcessSlotItems(
-                    targetSlotIndex,
-                    sourceSlotValue,
-                    dragCount,
-                    processCount,
-                    out int processedValue,
-                    out int processedCount
-                );
-                if (processedValue != 0
-                    && processedCount != 0) {
-                    //TODO:ProcessItem允许突破格子物品上限限制
-                    int count = MathUtils.Min(sourceInventory.GetSlotCapacity(sourceSlotIndex, processedValue), processedCount);
-                    // 归还未被消费的处理结果。上方 RemoveSlotItems 已把参与处理的物品移出源格，
-                    // 同值归还只需 AddSlotItems 合并回原格（原版行为）；再先 Remove 一次会把
-                    // 移除量双重扣减（吃饱继续进食时食物凭空消失，caa9ecb8 引入）。
-                    // 仅当源格残留物品与结果不同值、AddSlotItems 无法合并时跳过归还并记录，
-                    // 避免 AddSlotItems 抛 InvalidOperationException。
-                    if (sourceInventory.GetSlotCount(sourceSlotIndex) == 0
-                        || sourceInventory.GetSlotValue(sourceSlotIndex) == processedValue) {
-                        sourceInventory.AddSlotItems(sourceSlotIndex, processedValue, count);
-                    }
-                    else {
-                        Log.Warning(
-                            $"Skip returning processed items: slot {sourceSlotIndex} holds a different value "
-                            + $"({sourceInventory.GetSlotValue(sourceSlotIndex)}) than processed result ({processedValue})."
-                        );
-                    }
-                }
-                flag = true;
+                flag = InventoryTransfer.Process(sourceInventory, sourceSlotIndex, targetInventory, targetSlotIndex, dragCount, targetSlotProcessCapacity);
             }
             else if (!processingOnly) {
                 bool movedByMods = false;
@@ -698,14 +658,8 @@ namespace Game {
                         }
                     }
                     //交换两个物品栏之间的物品
-                    else if (targetInventory.GetSlotCapacity(targetSlotIndex, sourceSlotValue) >= dragCount
-                        && sourceInventory.GetSlotCapacity(sourceSlotIndex, targetSlotValue) >= targetSlotCount
-                        && sourceInventory.GetSlotCount(sourceSlotIndex) == dragCount) {
-                        int count3 = targetInventory.RemoveSlotItems(targetSlotIndex, targetSlotCount);
-                        int count4 = sourceInventory.RemoveSlotItems(sourceSlotIndex, dragCount);
-                        targetInventory.AddSlotItems(targetSlotIndex, sourceSlotValue, count4);
-                        sourceInventory.AddSlotItems(sourceSlotIndex, targetSlotValue, count3);
-                        flag = true;
+                    else {
+                        flag = InventoryTransfer.Swap(sourceInventory, sourceSlotIndex, targetInventory, targetSlotIndex, dragCount);
                     }
                 }
             }
@@ -716,6 +670,12 @@ namespace Game {
             }
             return flag;
         }
+
+        static bool CanTransfer(IInventory source, int sourceSlot, IInventory target, int targetSlot) =>
+            source != null && target != null
+            && (uint)sourceSlot < (uint)source.SlotsCount
+            && (uint)targetSlot < (uint)target.SlotsCount
+            && (!ReferenceEquals(source, target) || sourceSlot != targetSlot);
     }
 }
 

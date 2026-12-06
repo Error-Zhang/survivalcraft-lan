@@ -18,14 +18,14 @@ namespace Game {
 
         public bool m_resetWhenSlotItemsRemoved;
 
-        public override int GetSlotCapacity(int slotIndex, int value) {
+        public override int GetSlotCapacity(int slotIndex, long value) {
             if (slotIndex < SlotsCount - 2) {
                 return base.GetSlotCapacity(slotIndex, value);
             }
             return 0;
         }
 
-        public override void AddSlotItems(int slotIndex, int value, int count) {
+        public override void AddSlotItems(int slotIndex, long value, int count) {
             int oldCount = GetSlotCount(slotIndex);
             base.AddSlotItems(slotIndex, value, count);
             if (oldCount == 0) {
@@ -38,9 +38,12 @@ namespace Game {
 
         public override int RemoveSlotItems(int slotIndex, int count) {
             int num = 0;
-            int[] originalCount = new int[SlotsCount - 2];
-            for (int i = 0; i < originalCount.Length; i++) {
-                originalCount[i] = GetSlotCount(i);
+            int ingredientSlotCount = SlotsCount - 2;
+            Span<bool> hadIngredient = ingredientSlotCount <= CraftingRecipe.MaxSize * CraftingRecipe.MaxSize
+                ? stackalloc bool[ingredientSlotCount]
+                : new bool[ingredientSlotCount];
+            for (int i = 0; i < hadIngredient.Length; i++) {
+                hadIngredient[i] = GetSlotCount(i) > 0;
             }
             if (slotIndex == ResultSlotIndex) {
                 if (m_matchedRecipe != null) {
@@ -85,8 +88,8 @@ namespace Game {
             if (m_resetWhenSlotItemsRemoved) {
                 m_slots[ResultSlotIndex].Count = 0;
             }
-            for (int i = 0; i < originalCount.Length; i++) {
-                if (originalCount[i] > 0
+            for (int i = 0; i < hadIngredient.Length; i++) {
+                if (hadIngredient[i]
                     && GetSlotCount(i) == 0) {
                     m_recipeRefindNeeded = true;
                 }
@@ -123,7 +126,7 @@ namespace Game {
                 for (int j = 0; j < m_craftingGridSize; j++) {
                     int num2 = i + j * 3;
                     int slotIndex = i + j * m_craftingGridSize;
-                    int slotValue = GetSlotValue(slotIndex);
+                    long slotValue = GetSlotValue(slotIndex);
                     int num3 = Terrain.ExtractContents(slotValue);
                     int num4 = Terrain.ExtractData(slotValue);
                     int slotCount = GetSlotCount(slotIndex);

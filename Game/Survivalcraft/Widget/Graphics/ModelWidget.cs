@@ -255,9 +255,9 @@ namespace Game {
             Matrix projectionMatrix;
             if (IsPerspective) {
                 projectionMatrix = Matrix.CreatePerspectiveFieldOfView(ViewFov, aspectRatio, 0.1f, 100f)
-                    * MatrixUtils.CreateScaleTranslation(0.5f * ActualSize.X, -0.5f * ActualSize.Y, ActualSize.X / 2f, ActualSize.Y / 2f)
+                    * Matrix.CreateScaleTranslation(0.5f * ActualSize.X, -0.5f * ActualSize.Y, ActualSize.X / 2f, ActualSize.Y / 2f)
                     * GlobalTransform
-                    * MatrixUtils.CreateScaleTranslation(2f / viewport.Width, -2f / viewport.Height, -1f, 1f);
+                    * Matrix.CreateScaleTranslation(2f / viewport.Width, -2f / viewport.Height, -1f, 1f);
             }
             else {
                 Vector3 orthographicFrustumSize = OrthographicFrustumSize;
@@ -269,9 +269,9 @@ namespace Game {
                 }
                 projectionMatrix =
                     Matrix.CreateOrthographic(orthographicFrustumSize.X, orthographicFrustumSize.Y, 0f, OrthographicFrustumSize.Z)
-                    * MatrixUtils.CreateScaleTranslation(0.5f * ActualSize.X, -0.5f * ActualSize.Y, ActualSize.X / 2f, ActualSize.Y / 2f)
+                    * Matrix.CreateScaleTranslation(0.5f * ActualSize.X, -0.5f * ActualSize.Y, ActualSize.X / 2f, ActualSize.Y / 2f)
                     * GlobalTransform
-                    * MatrixUtils.CreateScaleTranslation(2f / viewport.Width, -2f / viewport.Height, -1f, 1f);
+                    * Matrix.CreateScaleTranslation(2f / viewport.Width, -2f / viewport.Height, -1f, 1f);
             }
 
             Display.DepthStencilState = DepthStencilState.Default;

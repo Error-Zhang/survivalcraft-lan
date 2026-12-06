@@ -22,7 +22,7 @@ namespace Game {
             }
         }
 
-        internal static void AddItems(List<BlockDropValue> drops, int value, int count, bool stackItems) {
+        internal static void AddItems(List<BlockDropValue> drops, long value, int count, bool stackItems) {
             if (stackItems) {
                 if (count > 0) {
                     drops.Add(new BlockDropValue { Value = value, Count = count });

@@ -7,6 +7,8 @@ using System.Net.Sockets;
 using Game.Network;
 using LiteNetLib;
 using LiteNetLib.Utils;
+using Survivalcraft.Transport;
+using Survivalcraft.Transport.LiteNetLib;
 using Xunit;
 
 namespace Survivalcraft.Test;
@@ -31,18 +33,23 @@ public sealed class RelayStartupTest : IClassFixture<GameFixture> {
             await StartRelayHostAsync(server, relayPort, "relay-e2e");
             int playerIndex = await ConnectRelayClientAsync(client, relayPort, await WaitForRoomCodeAsync(server));
 
-            TerrainSyncTools.TerrainChunkTarget target = await TerrainSyncTools.PaintChunkPatternAsync(server);
-            (TerrainSyncTools.TerrainChunkFingerprint expected, TerrainSyncTools.TerrainChunkFingerprint actual) =
+            TerrainSyncTools.TerrainColumnTarget target = await TerrainSyncTools.PaintChunkPatternAsync(server);
+            (TerrainSyncTools.TerrainColumnFingerprint expected, TerrainSyncTools.TerrainColumnFingerprint actual) =
                 await TerrainSyncTools.WaitForMatchingChunkFingerprintAsync(server, client, target);
             Assert.True(TerrainSyncTools.FingerprintsMatch(expected, actual),
                 $"Terrain data did not cross the relay. Server={expected.Raw}, Client={actual.Raw}");
 
-            TerrainSyncTools.TerrainCellState changed = await TerrainSyncTools.ChangePatternCellAsync(client, target);
-            TerrainSyncTools.TerrainChunkFingerprint clientAfter = await TerrainSyncTools.GetChunkFingerprintAsync(client, target);
-            TerrainSyncTools.TerrainChunkFingerprint serverAfter =
-                await TerrainSyncTools.WaitForChunkCellSamplesAsync(server, target, clientAfter);
-            Assert.True(TerrainSyncTools.CellSamplesMatch(clientAfter, serverAfter),
-                $"Client terrain mutation did not return through relay. Changed={changed.Raw}, Client={clientAfter.Raw}, Server={serverAfter.Raw}");
+            InteractionTarget digTarget = await PlayerSyncTools.PrepareDigTargetAsync(server, playerIndex);
+            Assert.NotEqual(digTarget.ExpectedContents, digTarget.Contents);
+            await PlayerSyncTools.PrepareClientPlayerForActionAsync(client, digTarget);
+            CellState before = await PlayerSyncTools.WaitForCellStateAsync(client, digTarget, digTarget.Contents, digTarget.Data);
+            Assert.True(before.Contents == digTarget.Contents && before.Data == digTarget.Data,
+                $"Client did not receive the dig target through relay. Target={digTarget.Raw}, Client={before.Raw}");
+
+            await PlayerSyncTools.InjectDigInputAsync(client, digTarget);
+            CellState serverAfter = await PlayerSyncTools.WaitForCellStateAsync(server, digTarget, digTarget.ExpectedContents, digTarget.ExpectedData);
+            Assert.True(serverAfter.Contents == digTarget.ExpectedContents && serverAfter.Data == digTarget.ExpectedData,
+                $"Client dig did not update the authoritative terrain through relay. Target={digTarget.Raw}, Server={serverAfter.Raw}");
 
             fixture.ThrowIfAnyContextHasError();
         }
@@ -126,10 +133,10 @@ public sealed class RelayStartupTest : IClassFixture<GameFixture> {
             Assert.True(await WaitForRelaySessionCountAsync(server, 2),
                 "Host did not retain two relay client sessions.");
 
-            TerrainSyncTools.TerrainChunkTarget target = await TerrainSyncTools.PaintChunkPatternAsync(server);
-            (TerrainSyncTools.TerrainChunkFingerprint expected, TerrainSyncTools.TerrainChunkFingerprint clientActual) =
+            TerrainSyncTools.TerrainColumnTarget target = await TerrainSyncTools.PaintChunkPatternAsync(server);
+            (TerrainSyncTools.TerrainColumnFingerprint expected, TerrainSyncTools.TerrainColumnFingerprint clientActual) =
                 await TerrainSyncTools.WaitForMatchingChunkFingerprintAsync(server, client, target);
-            TerrainSyncTools.TerrainChunkFingerprint spectatorActual =
+            TerrainSyncTools.TerrainColumnFingerprint spectatorActual =
                 await TerrainSyncTools.WaitForChunkCellSamplesAsync(spectator, target, expected);
 
             Assert.True(TerrainSyncTools.FingerprintsMatch(expected, clientActual),
@@ -258,8 +265,8 @@ public sealed class RelayStartupTest : IClassFixture<GameFixture> {
     }
 
     [Fact, TestOrder(Priority = 8)]
-    public async Task PlayWithFriendsCreatesCenterRelayRoomShowsHostCodeAndAcceptsRelayPeer() {
-        GameContext server = fixture.Server;
+    public async Task LanRoomShareCodeCreatesCenterRelayRoomAndAcceptsRelayPeer() {
+        using GameContext server = StartExtraContext("RelayShareCode");
         int centerPort = GetAvailableTcpPort();
         int relayPort = GetAvailableUdpPort();
         string centerUrl = $"http://127.0.0.1:{centerPort.ToString(CultureInfo.InvariantCulture)}";
@@ -271,9 +278,16 @@ public sealed class RelayStartupTest : IClassFixture<GameFixture> {
             Assert.True(await WaitForRelayCandidateAsync(centerUrl, relayId),
                 $"Center server did not expose the relay candidate. Center={centerUrl}, RelayId={relayId}");
 
-            await ConfigurePlayWithFriendsAsync(server, centerUrl, askBeforeEntering: true, enabled: false);
-            await CreateWorldThroughPlayWithFriendsDialogAsync(server, "center-relay-ui");
-            await ClickPlayerPlayButtonIfShownAsync(server);
+            await GameTools.CreateTestWorld(server, "center-relay-ui");
+            await server.PushCommandAsync(
+                $"EXEC SettingsManager.CenterServerUrl = \"{centerUrl}\"; DialogsManager.ShowDialog(null, new LanRoomDialog());");
+            await TestWaiter.UntilAsync(
+                () => server.PushCommandAsync(
+                    "FUNC return DialogsManager.Dialogs.OfType<LanRoomDialog>().FirstOrDefault()?.Children.Find<ButtonWidget>(\"ShareCode\", false)?.IsEnabledGlobal == true;"),
+                enabled => enabled is true,
+                TestTimeouts.LongEventually,
+                "ShareCode button did not become available.");
+            await server.PushCommandAsync("CLICK_WIDGET ShareCode");
 
             RelayDisplayState hostDisplay = await WaitForRelayDisplayStateAsync(server, s =>
                 !string.IsNullOrWhiteSpace(s.DisplayCode)
@@ -310,63 +324,6 @@ public sealed class RelayStartupTest : IClassFixture<GameFixture> {
         string roomCode = await WaitForRoomCodeAsync(server);
         Assert.False(string.IsNullOrWhiteSpace(roomCode), "Relay did not allocate a room code.");
         return roomCode;
-    }
-
-    private static async Task ConfigurePlayWithFriendsAsync(GameContext context, string centerUrl, bool askBeforeEntering, bool enabled) {
-        await context.PushCommandAsync(
-            "EXEC " +
-            $"SettingsManager.CenterServerUrl = \"{EscapeScriptString(centerUrl)}\";" +
-            $"SettingsManager.ShowPlayWithFriendsDialog = {FormatBool(askBeforeEntering)};" +
-            $"SettingsManager.PlayWithFriendsEnabled = {FormatBool(enabled)};" +
-            "SettingsManager.SaveSettings();");
-    }
-
-    private static async Task CreateWorldThroughPlayWithFriendsDialogAsync(GameContext server, string seed) {
-        await server.PushCommandAsync("CLICK_WIDGET Play");
-        Assert.True(await server.WaitLogAsync("Entered screen \"Play\""),
-            $"Failed to enter Play screen. Logs:{server.GetRecentLogText()}");
-
-        await server.PushCommandAsync("CLICK_WIDGET NewWorld");
-        Assert.True(await server.WaitLogAsync("Entered screen \"NewWorld\""),
-            $"Failed to enter NewWorld screen. Logs:{server.GetRecentLogText()}");
-
-        await WaitForNewWorldSettingsAsync(server);
-        await server.PushCommandAsync($"EXEC (ScreensManager.CurrentScreen as NewWorldScreen).m_seedTextBox.Text = \"{EscapeScriptString(seed)}\";");
-        await server.PushCommandAsync("CLICK_WIDGET OpenToLan");
-        await server.PushCommandAsync("CLICK_WIDGET Play");
-
-        Assert.True(await WaitForPlayWithFriendsDialogAsync(server),
-            $"Play-with-friends dialog did not appear. Logs:{server.GetRecentLogText()}");
-        await server.PushCommandAsync("CLICK_WIDGET PlayWithFriendsDialog.Yes");
-        Assert.True(await WaitForGameScreenAsync(server),
-            $"Host did not enter Game after choosing play-with-friends. Logs:{server.GetRecentLogText()}");
-    }
-
-    private static async Task WaitForNewWorldSettingsAsync(GameContext context) {
-        await TestWaiter.UntilAsync(
-            () => context.PushCommandAsync("FUNC return (ScreensManager.CurrentScreen as NewWorldScreen)?.m_worldSettings != null;"),
-            ready => ready is true,
-            TestTimeouts.LongEventually,
-            $"NewWorld settings were not ready. Logs:{context.GetRecentLogText()}",
-            TestTimeouts.PollInterval);
-    }
-
-    private static async Task<bool> WaitForPlayWithFriendsDialogAsync(GameContext context) {
-        WaitResult<object?> result = await TestWaiter.TryUntilAsync(
-            () => context.PushCommandAsync("FUNC return DialogsManager.Dialogs.Any(d => d is PlayWithFriendsDialog);"),
-            shown => shown is true,
-            TestTimeouts.LongEventually,
-            TestTimeouts.PollInterval);
-        return result.Matched;
-    }
-
-    private static async Task<bool> WaitForGameScreenAsync(GameContext context) {
-        WaitResult<object?> result = await TestWaiter.TryUntilAsync(
-            () => context.PushCommandAsync("FUNC return ScreensManager.CurrentScreen is GameScreen && GameManager.Project != null;"),
-            ready => ready is true,
-            TestTimeouts.LongEventually,
-            TestTimeouts.PollInterval);
-        return result.Matched;
     }
 
     private GameContext StartExtraContext(string roleName) {
@@ -524,29 +481,6 @@ public sealed class RelayStartupTest : IClassFixture<GameFixture> {
         }
     }
 
-    private static async Task ClickPlayerPlayButtonIfShownAsync(GameContext context) {
-        WaitResult<string> result = await TestWaiter.TryUntilAsync(
-            async () => (string?)await context.PushCommandAsync(
-                "FUNC if (ScreensManager.CurrentScreen is GameScreen) return \"game\";" +
-                "var screen = ScreensManager.CurrentScreen as PlayerScreen;" +
-                "if (screen == null) return ScreensManager.CurrentScreen?.GetType().Name ?? \"null\";" +
-                "return screen.m_playerData != null && screen.m_playButton.IsVisible && screen.m_playButton.IsEnabled ? \"ready\" : \"player\";")
-                ?? "null",
-            state => string.Equals(state, "ready", StringComparison.Ordinal) || string.Equals(state, "game", StringComparison.Ordinal),
-            TimeSpan.FromSeconds(20),
-            RelayPollInterval);
-
-        if (string.Equals(result.Last, "ready", StringComparison.Ordinal)) {
-            await ClickPlayerPlayButtonAsync(context);
-            await WaitForGameScreenAsync(context);
-            return;
-        }
-
-        if (!string.Equals(result.Last, "game", StringComparison.Ordinal)) {
-            throw new TimeoutException($"Player screen did not become ready. Logs:{context.GetRecentLogText()}");
-        }
-    }
-
     private static async Task<bool> WaitForClientPlayingAsync(GameContext context) {
         WaitResult<object?> result = await TestWaiter.TryUntilAsync(
             () => context.PushCommandAsync(
@@ -569,13 +503,13 @@ public sealed class RelayStartupTest : IClassFixture<GameFixture> {
     private static async Task<RelayDisplayState> GetRelayDisplayStateAsync(GameContext context) {
         string raw = (string?)await context.PushCommandAsync(
             "FUNC " +
-            "var game = ScreensManager.FindScreen<GameScreen>(\"Game\");" +
-            "var label = game?.Children.Find<LabelWidget>(\"RelayCodeLabel\", false);" +
+            "var dialog = DialogsManager.Dialogs.OfType<LanRoomDialog>().FirstOrDefault();" +
+            "var label = dialog?.Children.Find<LabelWidget>(\"PublicStatus\", false);" +
             "return string.Format(System.Globalization.CultureInfo.InvariantCulture, \"screen={0};room={1};display={2};labelVisible={3};labelText={4}\"," +
             "ScreensManager.CurrentScreen?.GetType().Name ?? \"null\"," +
             "Game.NetworkManager.RelayRoomCode ?? string.Empty," +
             "Game.NetworkManager.RelayGlobalCode ?? string.Empty," +
-            "label?.IsVisible ?? false," +
+            "label?.IsVisibleGlobal ?? false," +
             "(label?.Text ?? string.Empty).Replace(\";\", \",\"));")
             ?? string.Empty;
 
@@ -774,11 +708,6 @@ public sealed class RelayStartupTest : IClassFixture<GameFixture> {
         return port;
     }
 
-    private static string EscapeScriptString(string value) =>
-        value.Replace("\\", "\\\\", StringComparison.Ordinal).Replace("\"", "\\\"", StringComparison.Ordinal);
-
-    private static string FormatBool(bool value) => value ? "true" : "false";
-
     private sealed class RelayProbe : INetEventListener, IDisposable {
         private readonly NetManager manager;
         private readonly ConcurrentQueue<string> roomCodes = new();
@@ -792,14 +721,14 @@ public sealed class RelayStartupTest : IClassFixture<GameFixture> {
         public static async Task<RelayProbe> ConnectAsync(int port) {
             RelayProbe probe = new();
             probe.manager.Start();
-            probe.manager.Connect(new IPEndPoint(IPAddress.Loopback, port), RelayProtocol.ConnectionKey);
+            probe.manager.Connect(new IPEndPoint(IPAddress.Loopback, port), RelayFrameCodec.ConnectionKey);
             bool connected = await probe.WaitUntilAsync(() => probe.peer != null);
             Assert.True(connected, "Probe failed to connect to relay server.");
             return probe;
         }
 
         public void Send(RelayMessageType type, Action<NetDataWriter>? writeBody = null) {
-            NetDataWriter writer = RelayProtocol.Begin(type);
+            NetDataWriter writer = RelayFrameAdapter.Begin(type);
             writeBody?.Invoke(writer);
             peer?.Send(writer, DeliveryMethod.ReliableOrdered);
         }
@@ -807,19 +736,19 @@ public sealed class RelayStartupTest : IClassFixture<GameFixture> {
         public void SendInvalidHeader() {
             NetDataWriter writer = new();
             writer.Put(0x12345678u);
-            writer.Put(RelayProtocol.Version);
+            writer.Put(RelayFrameCodec.Version);
             writer.Put((byte)RelayMessageType.DataToHost);
             peer?.Send(writer, DeliveryMethod.ReliableOrdered);
         }
 
         public void SendOversizedDataToHost() {
-            NetDataWriter writer = RelayProtocol.Begin(RelayMessageType.DataToHost);
-            writer.PutBytesWithLength(new byte[RelayProtocol.MaxPayloadLength + 1]);
+            NetDataWriter writer = RelayFrameAdapter.Begin(RelayMessageType.DataToHost);
+            writer.PutBytesWithLength(new byte[RelayFrameCodec.MaxPayloadLength + 1]);
             peer?.Send(writer, DeliveryMethod.ReliableOrdered);
         }
 
         public void SendDataToHostPayload(byte[] payload) {
-            NetDataWriter writer = RelayProtocol.Begin(RelayMessageType.DataToHost);
+            NetDataWriter writer = RelayFrameAdapter.Begin(RelayMessageType.DataToHost);
             writer.PutBytesWithLength(payload);
             peer?.Send(writer, DeliveryMethod.ReliableOrdered);
         }
@@ -845,7 +774,7 @@ public sealed class RelayStartupTest : IClassFixture<GameFixture> {
         public void OnNetworkReceiveUnconnected(IPEndPoint remoteEndPoint, NetPacketReader reader, UnconnectedMessageType messageType) { }
 
         public void OnNetworkReceive(NetPeer peer, NetPacketReader reader, byte channelNumber, DeliveryMethod deliveryMethod) {
-            if (!RelayProtocol.TryReadHeader(reader, out RelayMessageType type)) return;
+            if (!RelayFrameAdapter.TryReadHeader(reader, out RelayMessageType type)) return;
             if (type == RelayMessageType.RoomCreated) roomCodes.Enqueue(reader.GetString());
             else if (type == RelayMessageType.JoinAccepted) joinAccepted = true;
         }

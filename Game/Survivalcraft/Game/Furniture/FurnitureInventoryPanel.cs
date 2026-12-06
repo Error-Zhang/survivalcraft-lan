@@ -196,7 +196,7 @@ namespace Game {
         public void AssignInventorySlots() {
             List<int> list = [];
             for (int i = 0; i < ComponentFurnitureInventory.SlotsCount; i++) {
-                int slotValue = ComponentFurnitureInventory.GetSlotValue(i);
+                long slotValue = ComponentFurnitureInventory.GetSlotValue(i);
                 int slotCount = ComponentFurnitureInventory.GetSlotCount(i);
                 if (slotValue != 0
                     && slotCount > 0

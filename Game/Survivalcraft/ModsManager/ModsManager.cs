@@ -13,7 +13,6 @@ using Game;
 using Game.IContentReader;
 using NuGet.Versioning;
 using XmlUtilities;
-using ZipArchive = Game.ZipArchive;
 public static class ModsManager {
     public static string ModSuffix = ".scmod";
     public static string APIVersionString = "1.9.5.1";
@@ -513,7 +512,6 @@ public static class ModsManager {
         if (!Storage.DirectoryExists(ModsPath)) {
             Storage.CreateDirectory(ModsPath);
         }
-        ShaderCache.CacheDirectory = Storage.CombinePaths(DocPath, "ShaderCaches");
         ModHooks.Clear();
         ModListAll.Clear();
         ModList.Clear();
@@ -560,21 +558,43 @@ public static class ModsManager {
             }
         }
         SortModListAll();
-        AppDomain.CurrentDomain.AssemblyResolve += (_, args) => {
-            try {
-#nullable enable
-                Assembly? assembly = Dlls.GetValueOrDefault(args.Name)
-                    ?? TypeCache.LoadedAssemblies.FirstOrDefault(asm => asm.GetName().FullName == args.Name);
-                return assembly;
-#nullable disable
-            }
-            catch (Exception e) {
-                Log.Error($"Load assembly [{args.Name}] failed:{e}");
-                Log.Debug(e);
-                throw;
-            }
-        };
+        EnsureAssemblyResolver();
 #endif
+    }
+
+    private static readonly Lock s_assemblyResolverLock = new();
+    private static bool s_assemblyResolverInstalled;
+
+    internal static void EnsureAssemblyResolver() {
+        lock (s_assemblyResolverLock) {
+            if (s_assemblyResolverInstalled) {
+                return;
+            }
+            AppDomain.CurrentDomain.AssemblyResolve += ResolveModAssembly;
+            s_assemblyResolverInstalled = true;
+        }
+    }
+
+    private static Assembly ResolveModAssembly(object sender, ResolveEventArgs args) {
+        try {
+            return Dlls.GetValueOrDefault(args.Name)
+                ?? TypeCache.LoadedAssemblies.FirstOrDefault(asm => asm.GetName().FullName == args.Name);
+        }
+        catch (Exception e) {
+            Log.Error($"Load assembly [{args.Name}] failed:{e}");
+            Log.Debug(e);
+            throw;
+        }
+    }
+
+    internal static void RegisterModAssembly(Assembly assembly) {
+        AssemblyName name = assembly.GetName();
+        string fullName = name.FullName;
+        if (!Dlls.TryGetValue(fullName, out Assembly existing)
+            || existing.GetName().Version is not Version existingVersion
+            || name.Version > existingVersion) {
+            Dlls[fullName] = assembly;
+        }
     }
 
     // By Gemini
@@ -658,7 +678,8 @@ public static class ModsManager {
             }
         }
         foreach (ModEntity entity in notEnabled) {
-            entity.ModArchive?.ZipFileStream.Dispose();
+            entity.ModArchive?.Dispose();
+            entity.ModArchive = null;
             entity.ModFiles.Clear();
         }
     }
@@ -848,10 +869,13 @@ public static class ModsManager {
     // GetDecipherStream 返回独立内存流并自行关闭传入流，磁盘文件流 using 关闭不影响 ModArchive 存活。
     private static bool TryCreateModEntity(string filePath, bool isSystemMod, bool constructAsPending, out ModEntity modEntity) {
         modEntity = null;
+        Stream decoded = null;
+        ZipArchive archive = null;
         try {
             using Stream stream = Storage.OpenFile(filePath, OpenFileMode.Read);
-            Stream keepOpenStream = GetDecipherStream(stream);
-            modEntity = new ModEntity(filePath, ZipArchive.Open(keepOpenStream, true), isSystemMod, constructAsPending);
+            decoded = GetDecipherStream(stream);
+            archive = new ZipArchive(decoded, ZipArchiveMode.Read, leaveOpen: false);
+            modEntity = new ModEntity(filePath, archive, isSystemMod, constructAsPending);
             // rescan 构造即待重启：磁盘有文件而本进程未加载，重启后生效（启动期构造恒为 false）。
             // 已被判定禁用的实体（破损包 modInfo==null/包名非法/重复等）不置待重启——
             // 否则管理屏"待重启"分支先于禁用分支，永不生效的坏包会显示成绿色待重启误导用户。
@@ -880,6 +904,16 @@ public static class ModsManager {
             AddException(new Exception($"Failed to load mod [{Storage.GetFileName(filePath)}]: {e}"));
             modEntity = null;
             return false;
+        }
+        finally {
+            if (modEntity == null) {
+                if (archive != null) {
+                    archive.Dispose();
+                }
+                else {
+                    decoded?.Dispose();
+                }
+            }
         }
     }
 

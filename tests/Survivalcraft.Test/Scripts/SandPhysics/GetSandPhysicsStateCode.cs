@@ -10,8 +10,8 @@ var collapsingSets = allSets.Where(s => s.Id == Game.SubsystemCollapsingBlockBeh
 int activeCount = collapsingSets.Count(s => !s.Stopped);
 int stoppedCount = collapsingSets.Count(s => s.Stopped);
 
-int sandLandCell = terrain.Terrain.GetCellValue(x, y - 1, z);
-int sandOrigCell = terrain.Terrain.GetCellValue(x, y, z);
+long sandLandCell = terrain.Terrain.GetCellValue(x, y - 1, z);
+long sandOrigCell = terrain.Terrain.GetCellValue(x, y, z);
 int sandIndex = Game.BlockRegistry.Current.GetBlockIndex<Game.SandBlock>();
 
 return string.Format(

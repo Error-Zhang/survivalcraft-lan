@@ -62,9 +62,9 @@ namespace Game {
 
         public int Id { get; private set; }
 
-        public List<int> m_clothesList = [];
+        public List<long> m_clothesList = [];
 
-        public Dictionary<ClothingSlot, List<int>> m_clothes = [];
+        public Dictionary<ClothingSlot, List<long>> m_clothes = [];
         public static ClothingSlot[] m_innerSlotsOrder => m_innerSlotsOrderList.ToArray();
         public static ClothingSlot[] m_outerSlotsOrder => m_outerSlotsOrderList.ToArray();
 
@@ -116,18 +116,18 @@ namespace Game {
         }
 
         public virtual void SetSlotValue(int slotIndex, object obj) {
-            List<int> list = (List<int>)obj;
+            List<long> list = (List<long>)obj;
             ClothingSlot slot = (ClothingSlot)slotIndex;
             SetClothes(slot, list);
         }
 
-        public virtual bool AddNetSlotItems(int slotIndex, int value, int count) {
+        public virtual bool AddNetSlotItems(int slotIndex, long value, int count) {
             return false;
         }
 
         public virtual int RemoveNetSlotItems(int slotIndex, int count) {
             if (count == 1) {
-                List<int> list = new(GetClothes(slotIndex));
+                List<long> list = new(GetClothes(slotIndex));
                 if (list.Count > 0) {
                     list.RemoveAt(list.Count - 1);
                     SetClothes(slotIndex, list);
@@ -140,7 +140,7 @@ namespace Game {
         public virtual void DropSlotItems(int slotIndex, Vector3 position, Vector3 velocity) {
         }
 
-        public virtual ReadOnlyList<int> GetClothes(ClothingSlot slot) => new(m_clothes[slot]);
+        public virtual ReadOnlyList<long> GetClothes(ClothingSlot slot) => new(m_clothes[slot]);
 
         public float CalculateInsulationFromSlots() {
             float x = 0f;
@@ -158,8 +158,8 @@ namespace Game {
             return Insulation;
         }
 
-        public virtual void SetClothes(ClothingSlot slot, IEnumerable<int> clothes) {
-            IEnumerable<int> enumerable = clothes as List<int> ?? clothes.ToList();
+        public virtual void SetClothes(ClothingSlot slot, IEnumerable<long> clothes) {
+            IEnumerable<long> enumerable = clothes as List<long> ?? clothes.ToList();
             bool changed = false;
             if (!m_clothes[slot].SequenceEqual(enumerable)) {
                 m_clothes[slot].Clear();
@@ -172,8 +172,8 @@ namespace Game {
                 foreach (ClothingSlot clothingSlot in ClothingSlot.ClothingSlots.Values) {
                     InsulationBySlots[clothingSlot] = clothingSlot.BasicInsulation;
                 }
-                foreach (KeyValuePair<ClothingSlot, List<int>> clothe in m_clothes) {
-                    foreach (int item in clothe.Value) {
+                foreach (KeyValuePair<ClothingSlot, List<long>> clothe in m_clothes) {
+                    foreach (long item in clothe.Value) {
                         ClothingData clothingData = ClothingData.FromBlockValue(item);
                         clothingData?.OnClotheSet(this);
                     }
@@ -222,7 +222,7 @@ namespace Game {
                 ClothingSlot slot = num < 0.1f ? ClothingSlot.Feet :
                     num < 0.3f ? ClothingSlot.Legs :
                     num < 0.9f ? ClothingSlot.Torso : ClothingSlot.Head;
-                List<int> listBeforeProtection = new(GetClothes(slot));
+                List<long> listBeforeProtection = new(GetClothes(slot));
                 ModsManager.HookAction(
                     "ApplyProtectionBeforeClothes",
                     loader => {
@@ -239,10 +239,10 @@ namespace Game {
                         return false;
                     }
                 );
-                List<int> listAfterProtection = new(listBeforeProtection);
+                List<long> listAfterProtection = new(listBeforeProtection);
                 //对每件衣物，结算护甲
                 for (int i = 0; i < listBeforeProtection.Count; i++) {
-                    int value = listBeforeProtection[i];
+                    long value = listBeforeProtection[i];
                     ClothingData clothingData = ClothingData.FromBlockValue(value);
                     if (clothingData == null) {
                         continue;
@@ -350,7 +350,7 @@ namespace Game {
             ValuesDictionary clothesValues = valuesDictionary.GetValue("Clothes", new ValuesDictionary());
             foreach (ClothingSlot slot in ClothingSlot.ClothingSlots.Values) {
                 string raw = clothesValues.GetValue<string>(slot.Name, string.Empty);
-                SetClothes(slot, HumanReadableConverter.ValuesListFromString<int>(';', raw));
+                SetClothes(slot, HumanReadableConverter.ValuesListFromString<long>(';', raw));
             }
 
             Id = valuesDictionary.GetValue("Id", -1);
@@ -387,13 +387,13 @@ namespace Game {
         public virtual void Update(float dt) {
             //触发ClothingData.Update
             foreach (ClothingSlot slot in m_innerSlotsOrder) {
-                foreach (int clothe in GetClothes(slot)) {
+                foreach (long clothe in GetClothes(slot)) {
                     ClothingData clothingData = ClothingData.FromBlockValue(clothe);
                     clothingData?.Update?.Invoke(clothe, this);
                 }
             }
             foreach (ClothingSlot slot in m_outerSlotsOrder) {
-                foreach (int clothe in GetClothes(slot)) {
+                foreach (long clothe in GetClothes(slot)) {
                     ClothingData clothingData = ClothingData.FromBlockValue(clothe);
                     clothingData?.Update?.Invoke(clothe, this);
                 }
@@ -406,7 +406,7 @@ namespace Game {
                     m_clothesList.AddRange(GetClothes(clothingSlot));
                     int num = 0;
                     while (num < m_clothesList.Count) {
-                        int value = m_clothesList[num];
+                        long value = m_clothesList[num];
                         ClothingData clothingData = ClothingData.FromBlockValue(value);
                         if (clothingData == null) {
                             m_clothesList.RemoveAt(num);
@@ -443,7 +443,7 @@ namespace Game {
                         m_clothesList.Clear();
                         m_clothesList.AddRange(GetClothes(clothingSlot));
                         for (int i = 0; i < m_clothesList.Count; i++) {
-                            int value2 = m_clothesList[i];
+                            long value2 = m_clothesList[i];
                             ClothingData clothingData2 = ClothingData.FromBlockValue(value2);
                             if (clothingData2 == null) {
                                 continue;
@@ -464,7 +464,7 @@ namespace Game {
             UpdateRenderTargets();
         }
 
-        public virtual int GetSlotValue(int slotIndex) => GetClothes(slotIndex).LastOrDefault();
+        public virtual long GetSlotValue(int slotIndex) => GetClothes(slotIndex).LastOrDefault();
 
         public virtual int GetSlotCount(int slotIndex) {
             if (GetClothes(slotIndex).Count <= 0) {
@@ -473,9 +473,9 @@ namespace Game {
             return 1;
         }
 
-        public virtual int GetSlotCapacity(int slotIndex, int value) => 0;
+        public virtual int GetSlotCapacity(int slotIndex, long value) => 0;
 
-        public virtual int GetSlotProcessCapacity(int slotIndex, int value) {
+        public virtual int GetSlotProcessCapacity(int slotIndex, long value) {
             Block block = Registry.Blocks[Terrain.ExtractContents(value)];
             bool notToProcessVanilla = false;
             int maxCapacity = 0;
@@ -499,10 +499,10 @@ namespace Game {
             return maxCapacity;
         }
 
-        public virtual void AddSlotItems(int slotIndex, int value, int count) { }
+        public virtual void AddSlotItems(int slotIndex, long value, int count) { }
 
-        public virtual void ProcessSlotItems(int slotIndex, int value, int count, int processCount, out int processedValue, out int processedCount) {
-            int pValue = 0;
+        public virtual void ProcessSlotItems(int slotIndex, long value, int count, int processCount, out long processedValue, out int processedCount) {
+            long pValue = 0;
             int pCount = 0;
             bool skippedByMods = false;
             ModsManager.HookAction(
@@ -524,10 +524,10 @@ namespace Game {
                         slotIndex,
                         ref value,
                         ref count,
-                        ref pCount,
                         ref pValue,
+                        ref pCount,
                         skippedByMods,
-                        out bool glitchedLoaderResult
+                        out bool playerLoaderResult
                     );
                     bool oldLoaderResult = modLoader.ClothingProcessSlotItems(
                         m_componentPlayer,
@@ -539,7 +539,7 @@ namespace Game {
 #pragma warning restore CS0618
                     skippedByMods |= oldLoaderResult;
                     skippedByMods |= skipVanilla;
-                    skippedByMods |= glitchedLoaderResult;
+                    skippedByMods |= playerLoaderResult;
                     return false;
                 }
             );
@@ -571,12 +571,12 @@ namespace Game {
             }
             if (block is IClothingBlock clothing && clothing.GetClothingData(value) is ClothingData clothingData) {
                 clothingData.Mount?.Invoke(value, this);
-                List<int> list = [.. GetClothes(clothingData.Slot), value];
+                List<long> list = [.. GetClothes(clothingData.Slot), value];
                 SetClothes(clothingData.Slot, list);
             }
         }
 
-        public virtual void ProcessSlotItems(IInventory sourceInventory, int sourceSlotIndex, int slotIndex, int value, int count, int processCount, out int processedValue, out int processedCount) {
+        public virtual void ProcessSlotItems(IInventory sourceInventory, int sourceSlotIndex, int slotIndex, long value, int count, int processCount, out long processedValue, out int processedCount) {
             ProcessSlotItems(slotIndex, value, count, processCount, out processedValue, out processedCount);
         }
 
@@ -591,7 +591,7 @@ namespace Game {
             for (int i = 0; i < SlotsCount; i++) {
                 int slotCount = GetSlotCount(i);
                 if (slotCount > 0) {
-                    int slotValue = GetSlotValue(i);
+                    long slotValue = GetSlotValue(i);
                     int count = RemoveSlotItems(i, slotCount);
                     Vector3 value = random.Float(5f, 10f)
                         * Vector3.Normalize(new Vector3(random.Float(-1f, 1f), random.Float(1f, 2f), random.Float(-1f, 1f)));
@@ -604,16 +604,16 @@ namespace Game {
             m_clothedTexturesValid = false;
         }
 
-        public virtual bool CanWearClothing(int value) {
+        public virtual bool CanWearClothing(long value) {
             ClothingData clothingData = ClothingData.FromBlockValue(value);
             if (clothingData == null) {
                 return false;
             }
-            IList<int> list = GetClothes(clothingData.Slot);
+            IList<long> list = GetClothes(clothingData.Slot);
             if (list.Count == 0) {
                 return true;
             }
-            int value2 = list[list.Count - 1];
+            long value2 = list[list.Count - 1];
             ClothingData clothingData2 = ClothingData.FromBlockValue(value2);
             if (clothingData2 == null) {
                 return false;
@@ -681,7 +681,7 @@ namespace Game {
                     );
                     ClothingSlot[] innerSlotsOrder = m_innerSlotsOrder;
                     foreach (ClothingSlot slot in innerSlotsOrder) {
-                        foreach (int clothe in GetClothes(slot)) {
+                        foreach (long clothe in GetClothes(slot)) {
                             ClothingData clothingData = ClothingData.FromBlockValue(clothe);
                             if (clothingData == null) {
                                 continue;
@@ -715,7 +715,7 @@ namespace Game {
                     num = 0;
                     innerSlotsOrder = m_outerSlotsOrder;
                     foreach (ClothingSlot slot2 in innerSlotsOrder) {
-                        foreach (int clothe2 in GetClothes(slot2)) {
+                        foreach (long clothe2 in GetClothes(slot2)) {
                             ClothingData clothingData2 = ClothingData.FromBlockValue(clothe2);
                             if (clothingData2 == null) {
                                 continue;

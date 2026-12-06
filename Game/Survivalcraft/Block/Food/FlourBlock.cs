@@ -5,7 +5,7 @@ namespace Game {
     [BlockId("flour")]
     public class FlourBlock : FlatBlock {
         public override void DrawBlock(PrimitivesRenderer3D primitivesRenderer,
-            int value,
+            long value,
             Color color,
             float size,
             ref Matrix matrix,

@@ -39,7 +39,7 @@ namespace Game {
             SubsystemAmbientSounds.MagmaSoundVolume = MathUtils.Max(SubsystemAmbientSounds.MagmaSoundVolume, m_soundVolume);
         }
 
-        public override void OnBlockAdded(int value, int oldValue, int x, int y, int z) {
+        public override void OnBlockAdded(long value, long oldValue, int x, int y, int z) {
             base.OnBlockAdded(value, oldValue, x, y, z);
             for (int i = -1; i <= 1; i++) {
                 for (int j = -1; j <= 1; j++) {
@@ -55,7 +55,7 @@ namespace Game {
             ApplyMagmaNeighborhoodEffect(neighborX, neighborY, neighborZ);
         }
 
-        public override bool OnFluidInteract(int interactValue, int x, int y, int z, int fluidValue) {
+        public override bool OnFluidInteract(long interactValue, int x, int y, int z, long fluidValue) {
             if (Registry.Blocks[Terrain.ExtractContents(interactValue)] is WaterBlock) {
                 SubsystemAudio.PlayRandomSound("Audio/Sizzles", 1f, m_random.Float(-0.1f, 0.1f), new Vector3(x, y, z), 5f, true);
                 SubsystemTerrain.DestroyCell(

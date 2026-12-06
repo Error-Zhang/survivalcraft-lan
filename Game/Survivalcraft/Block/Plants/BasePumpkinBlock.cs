@@ -74,12 +74,12 @@ namespace Game {
             base.Initialize();
         }
 
-        public override BoundingBox[] GetCustomCollisionBoxes(SubsystemTerrain terrain, int value) {
+        public override BoundingBox[] GetCustomCollisionBoxes(SubsystemTerrain terrain, long value) {
             int size = GetSize(Terrain.ExtractData(value));
             return m_collisionBoxesBySize[size];
         }
 
-        public override void GenerateTerrainVertices(BlockGeometryGenerator generator, TerrainGeometry geometry, int value, int x, int y, int z) {
+        public override void GenerateTerrainVertices(BlockGeometryGenerator generator, TerrainGeometry geometry, long value, int x, int y, int z) {
             Texture2D texture = GetDefaultTexture(value);
             TerrainGeometrySubset subsetOpaque = texture == null ? geometry.SubsetOpaque : geometry.GetGeometry(texture).SubsetOpaque;
             TerrainGeometrySubset subsetAlphaTest = texture == null ? geometry.SubsetAlphaTest : geometry.GetGeometry(texture).SubsetAlphaTest;
@@ -125,11 +125,11 @@ namespace Game {
             }
         }
 
-        public override BlockDrawDemand GetDrawDemand(int value, SubsystemTerrain subsystemTerrain) =>
+        public override BlockDrawDemand GetDrawDemand(long value, SubsystemTerrain subsystemTerrain) =>
             BlockDrawDemand.FromBlockMesh(TexturedBatchKey.MeshAlphaTest, m_standaloneBlockMeshesBySize[GetSize(Terrain.ExtractData(value))]);
 
         public override void DrawBlock(PrimitivesRenderer3D primitivesRenderer,
-            int value,
+            long value,
             Color color,
             float size,
             ref Matrix matrix,
@@ -144,9 +144,9 @@ namespace Game {
             }
         }
 
-        public override int GetShadowStrength(int value) => GetSize(Terrain.ExtractData(value));
+        public override int GetShadowStrength(long value) => GetSize(Terrain.ExtractData(value));
 
-        public BlockFood GetFood(int value) {
+        public BlockFood GetFood(long value) {
             int data = Terrain.ExtractData(value);
             BlockFood food = BlockFood.FromSettings(Properties.Food);
             return food with {
@@ -156,22 +156,22 @@ namespace Game {
         }
 
         public override void GetDropValues(SubsystemTerrain subsystemTerrain,
-            int oldValue,
-            int newValue,
+            long oldValue,
+            long newValue,
             int toolLevel,
             List<BlockDropValue> dropValues,
             out bool showDebris) {
             showDebris = true;
             int size = GetSize(Terrain.ExtractData(oldValue));
             if (size >= 1) {
-                int value = SetDamage(Terrain.MakeBlockValue(BlockIndex, 0, SetSize(SetIsDead(0, true), size)), GetDamage(oldValue));
+                long value = SetDamage(Terrain.MakeBlockValue(BlockIndex, 0, SetSize(SetIsDead(0, true), size)), GetDamage(oldValue));
                 showDebris = Drops.AddStateDrops(subsystemTerrain.RuntimeServices.BlockRegistry, Random, dropValues, Terrain.ExtractData(value), BlockIndex);
             }
         }
 
         public override BlockDebrisParticleSystem CreateDebrisParticleSystem(SubsystemTerrain subsystemTerrain,
             Vector3 position,
-            int value,
+            long value,
             float strength) {
             int size = GetSize(Terrain.ExtractData(value));
             float num = MathUtils.Lerp(0.2f, 1f, size / 7f);
@@ -186,7 +186,7 @@ namespace Game {
             );
         }
 
-        public override string GetDisplayName(SubsystemTerrain subsystemTerrain, int value) {
+        public override string GetDisplayName(SubsystemTerrain subsystemTerrain, long value) {
             string str = "BasePumpkinBlock";
             int size = GetSize(Terrain.ExtractData(value));
             if (m_isRotten) {
@@ -201,7 +201,7 @@ namespace Game {
             return string.Format(LanguageControl.Get(str, "2"), LanguageControl.Get(str, "5"));
         }
 
-        public override IEnumerable<int> GetCreativeValues() {
+        public override IEnumerable<long> GetCreativeValues() {
             yield return Terrain.MakeBlockValue(BlockIndex, 0, SetSize(SetIsDead(0, true), 1));
             yield return Terrain.MakeBlockValue(BlockIndex, 0, SetSize(SetIsDead(0, true), 3));
             yield return Terrain.MakeBlockValue(BlockIndex, 0, SetSize(SetIsDead(0, true), 5));
@@ -223,7 +223,7 @@ namespace Game {
 
         protected override BlockDamageLayout DamageLayout => new(4, 1);
 
-        public override int GetDamageDestructionValue(int value) {
+        public override long GetDamageDestructionValue(long value) {
             if (m_isRotten) {
                 return 0;
             }

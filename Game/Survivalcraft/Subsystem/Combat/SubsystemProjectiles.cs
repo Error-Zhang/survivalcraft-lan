@@ -92,11 +92,11 @@ namespace Game {
             return projectile;
         }
 
-        public virtual Projectile AddProjectile(int value, Vector3 position, Vector3 velocity, Vector3 angularVelocity, ComponentCreature owner) {
+        public virtual Projectile AddProjectile(long value, Vector3 position, Vector3 velocity, Vector3 angularVelocity, ComponentCreature owner) {
             return AddProjectile(value, position, velocity, angularVelocity, owner, false);
         }
 
-        public virtual Projectile AddProjectile(int value, Vector3 position, Vector3 velocity, Vector3 angularVelocity, ComponentCreature owner, bool fromNetwork) {
+        public virtual Projectile AddProjectile(long value, Vector3 position, Vector3 velocity, Vector3 angularVelocity, ComponentCreature owner, bool fromNetwork) {
             if (NetworkManager.IsClientRunning && !fromNetwork) {
                 return null;
             }
@@ -107,10 +107,10 @@ namespace Game {
             return projectile;
         }
 
-        public virtual Projectile CreateProjectile(int value, Vector3 position, Vector3 velocity, Vector3 angularVelocity, ComponentCreature owner) =>
+        public virtual Projectile CreateProjectile(long value, Vector3 position, Vector3 velocity, Vector3 angularVelocity, ComponentCreature owner) =>
             CreateProjectile<Projectile>(value, position, velocity, angularVelocity, owner);
 
-        public virtual T CreateProjectile<T>(int value, Vector3 position, Vector3 velocity, Vector3 angularVelocity, ComponentCreature owner)
+        public virtual T CreateProjectile<T>(long value, Vector3 position, Vector3 velocity, Vector3 angularVelocity, ComponentCreature owner)
             where T : Projectile, new() {
             try {
                 T projectile = new();
@@ -130,7 +130,7 @@ namespace Game {
             }
         }
 
-        public virtual T AddProjectile<T>(int value, Vector3 position, Vector3 velocity, Vector3 angularVelocity, ComponentCreature owner)
+        public virtual T AddProjectile<T>(long value, Vector3 position, Vector3 velocity, Vector3 angularVelocity, ComponentCreature owner)
             where T : Projectile, new() {
             try {
                 T projectile = CreateProjectile<T>(value, position, velocity, angularVelocity, owner);
@@ -143,11 +143,11 @@ namespace Game {
             }
         }
 
-        public virtual Projectile FireProjectile(int value, Vector3 position, Vector3 velocity, Vector3 angularVelocity, ComponentCreature owner) {
+        public virtual Projectile FireProjectile(long value, Vector3 position, Vector3 velocity, Vector3 angularVelocity, ComponentCreature owner) {
             return FireProjectile(value, position, velocity, angularVelocity, owner, false);
         }
 
-        public virtual Projectile FireProjectile(int value, Vector3 position, Vector3 velocity, Vector3 angularVelocity, ComponentCreature owner, bool fromNetwork) {
+        public virtual Projectile FireProjectile(long value, Vector3 position, Vector3 velocity, Vector3 angularVelocity, ComponentCreature owner, bool fromNetwork) {
             if (NetworkManager.IsClientRunning && !fromNetwork) {
                 return null;
             }
@@ -158,7 +158,7 @@ namespace Game {
             return projectile;
         }
 
-        public virtual bool CanFireProjectile(int value, Vector3 position, Vector3 velocity, ComponentCreature owner, out Vector3 firePosition) {
+        public virtual bool CanFireProjectile(long value, Vector3 position, Vector3 velocity, ComponentCreature owner, out Vector3 firePosition) {
             int num = Terrain.ExtractContents(value);
             BlockRegistrySnapshot blockRegistry = m_subsystemTerrain.RuntimeServices.BlockRegistry;
             Block block = blockRegistry.Blocks[num];
@@ -189,7 +189,7 @@ namespace Game {
                 .HasValue;
         }
 
-        public virtual T FireProjectile<T>(int value, Vector3 position, Vector3 velocity, Vector3 angularVelocity, ComponentCreature owner)
+        public virtual T FireProjectile<T>(long value, Vector3 position, Vector3 velocity, Vector3 angularVelocity, ComponentCreature owner)
             where T : Projectile, new() {
             if (CanFireProjectile(value, position, velocity, owner, out Vector3 firePosition)) {
                 T projectile = CreateProjectile<T>(value, firePosition, velocity, angularVelocity, owner);

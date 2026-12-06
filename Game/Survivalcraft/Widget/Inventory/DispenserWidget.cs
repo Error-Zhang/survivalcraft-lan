@@ -52,7 +52,7 @@ namespace Game {
         }
 
         public override void Update() {
-            int value = m_componentBlockEntity.BlockValue;
+            long value = m_componentBlockEntity.BlockValue;
             int data = Terrain.ExtractData(value);
             bool flag = false;
             if (m_dispenseButton.IsClicked) {

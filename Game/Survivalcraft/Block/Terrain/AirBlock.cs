@@ -7,7 +7,7 @@ namespace Game {
         public const string fName = "AirBlock";
 
         public override void DrawBlock(PrimitivesRenderer3D primitivesRenderer,
-            int value,
+            long value,
             Color color,
             float size,
             ref Matrix matrix,
@@ -26,7 +26,7 @@ namespace Game {
             }
         }
 
-        public override void GenerateTerrainVertices(BlockGeometryGenerator generator, TerrainGeometry geometry, int value, int x, int y, int z) {
+        public override void GenerateTerrainVertices(BlockGeometryGenerator generator, TerrainGeometry geometry, long value, int x, int y, int z) {
             if (Terrain.ExtractContents(value) != BuiltInBlocks.Air) {
                 Texture2D texture = GetDefaultTexture(value);
                 generator.GenerateCubeVertices(
@@ -41,11 +41,11 @@ namespace Game {
             }
         }
 
-        public override IEnumerable<int> GetCreativeValues() {
+        public override IEnumerable<long> GetCreativeValues() {
             yield break;
         }
 
-        public override string GetDisplayName(SubsystemTerrain subsystemTerrain, int value) {
+        public override string GetDisplayName(SubsystemTerrain subsystemTerrain, long value) {
             int content = Terrain.ExtractContents(value);
             if (content == BuiltInBlocks.Air) {
                 return base.GetDisplayName(subsystemTerrain, value);

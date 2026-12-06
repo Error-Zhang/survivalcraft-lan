@@ -60,12 +60,18 @@ namespace Game {
         }
 
         public virtual float GetSpawnSuitability(SubsystemCreatureSpawn.CreatureType _, Point3 position) {
-            TerrainChunk chunk = null;
-            if (!m_ignoreShaftValue) {
-                chunk = m_subsystem.m_subsystemTerrain.Terrain.GetChunkAtCell(position);
+            Terrain terrain = m_subsystem.m_subsystemTerrain.Terrain;
+            TerrainColumn chunk = null;
+            if (!m_ignoreShaftValue || BlockTypes.Count > 0) {
+                if (!terrain.IsCellValid(position)) {
+                    return 0f;
+                }
+                chunk = terrain.GetColumnAtCell(position.X, position.Z);
                 if (chunk == null) {
                     return 0f;
                 }
+            }
+            if (!m_ignoreShaftValue) {
                 int shaft = chunk.GetShaftValueFast(position.X & 15, position.Z & 15);
                 int temperature = Terrain.ExtractTemperature(shaft);
                 if (temperature < MinTemperature
@@ -83,8 +89,7 @@ namespace Game {
                 }
             }
             if (BlockTypes.Count > 0) {
-                chunk ??= m_subsystem.m_subsystemTerrain.Terrain.GetChunkAtCell(position);
-                if (chunk == null) {
+                if (!terrain.IsCellValid(position.X, position.Y - 1, position.Z)) {
                     return 0f;
                 }
                 Type blockType = BlockRegistry.Current.Blocks[chunk.GetCellContentsFast(position.X & 15, position.Y - 1, position.Z & 15)].GetType();

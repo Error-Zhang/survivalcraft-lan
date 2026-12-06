@@ -86,7 +86,7 @@ namespace Game {
             base.Initialize();
         }
 
-        public override void GenerateTerrainVertices(BlockGeometryGenerator generator, TerrainGeometry geometry, int value, int x, int y, int z) {
+        public override void GenerateTerrainVertices(BlockGeometryGenerator generator, TerrainGeometry geometry, long value, int x, int y, int z) {
             Texture2D texture = GetDefaultTexture(value);
             TerrainGeometrySubset subsetOpaque = texture == null ? geometry.SubsetOpaque : geometry.GetGeometry(texture).SubsetOpaque;
             TerrainGeometrySubset subsetAlphaTest = texture == null ? geometry.SubsetAlphaTest : geometry.GetGeometry(texture).SubsetAlphaTest;
@@ -167,11 +167,11 @@ namespace Game {
             );
         }
 
-        public override BlockDrawDemand GetDrawDemand(int value, SubsystemTerrain subsystemTerrain) =>
+        public override BlockDrawDemand GetDrawDemand(long value, SubsystemTerrain subsystemTerrain) =>
             BlockDrawDemand.FromBlockMesh(TexturedBatchKey.MeshAlphaTest, m_standaloneBlockMesh);
 
         public override void DrawBlock(PrimitivesRenderer3D primitivesRenderer,
-            int value,
+            long value,
             Color color,
             float size,
             ref Matrix matrix,
@@ -187,7 +187,7 @@ namespace Game {
 
         public override BlockDebrisParticleSystem CreateDebrisParticleSystem(SubsystemTerrain subsystemTerrain,
             Vector3 position,
-            int value,
+            long value,
             float strength) {
             Color color = BlockColorsMap.SpruceLeaves.Lookup(
                 subsystemTerrain.Terrain,
@@ -198,14 +198,14 @@ namespace Game {
             return new BlockDebrisParticleSystem(subsystemTerrain, position, strength, Properties.Appearance.DestructionDebrisScale, color, Textures.DefaultSlot);
         }
 
-        public override int GetEmittedLightAmount(int value) {
+        public override int GetEmittedLightAmount(long value) {
             if (!GetLightState(Terrain.ExtractData(value))) {
                 return 0;
             }
             return Properties.Lighting.DefaultEmittedLightAmount;
         }
 
-        public override int GetShadowStrength(int value) {
+        public override int GetShadowStrength(long value) {
             if (!GetLightState(Terrain.ExtractData(value))) {
                 return Properties.Lighting.DefaultShadowStrength;
             }
@@ -221,11 +221,11 @@ namespace Game {
             return data | 1;
         }
 
-        public ElectricElement CreateElectricElement(SubsystemElectricity subsystemElectricity, int value, int x, int y, int z) =>
+        public ElectricElement CreateElectricElement(SubsystemElectricity subsystemElectricity, long value, int x, int y, int z) =>
             new ChristmasTreeElectricElement(subsystemElectricity, new CellFace(x, y, z, 4), value);
 
         public ElectricConnectorType? GetConnectorType(SubsystemTerrain terrain,
-            int value,
+            long value,
             int face,
             int connectorFace,
             int x,
@@ -238,6 +238,6 @@ namespace Game {
             return null;
         }
 
-        public int GetConnectionMask(int value) => int.MaxValue;
+        public int GetConnectionMask(long value) => int.MaxValue;
     }
 }

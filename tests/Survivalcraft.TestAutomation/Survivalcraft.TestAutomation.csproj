@@ -13,13 +13,13 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\Engine\Engine\Engine.csproj">
+    <ProjectReference Include="..\..\Engine\Runtime\Engine.csproj">
       <Private>false</Private>
     </ProjectReference>
     <ProjectReference Include="..\..\EntitySystem\EntitySystem\EntitySystem.csproj">
       <Private>false</Private>
     </ProjectReference>
-    <ProjectReference Include="..\..\Game\Survivalcraft.Windows\Survivalcraft.Windows.csproj" AdditionalProperties="PrepareProjectDebugMods=false" GlobalPropertiesToRemove="PackageInternalMods;GenerateModPackage;ModOutputPath">
+    <ProjectReference Include="..\..\Platforms\Windows\Game\Survivalcraft.Windows.csproj" AdditionalProperties="PrepareProjectDebugMods=false" GlobalPropertiesToRemove="PackageInternalMods;GenerateModPackage;ModOutputPath">
       <Private>false</Private>
     </ProjectReference>
   </ItemGroup>

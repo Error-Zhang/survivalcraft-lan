@@ -1,11 +1,11 @@
 var terrain = Game.GameManager.Project.FindSubsystem<Game.SubsystemTerrain>();
 var origin = new Engine.Point3(@@0@@, @@1@@, @@2@@);
-int support = Game.Terrain.MakeBlockValue(Game.BuiltInBlocks.Granite, 0, 0);
-int generator = SCIENEW.DevicesBlockManager.GetDeviceValueByType<SCIENEW.CreativeGeneratorDevice>();
-int wire = SCIENEW.DevicesBlockManager.GetDeviceValueByType<SCIENEW.CopperWireDevice>();
-int furnace = SCIENEW.DevicesBlockManager.GetDeviceValueByType<SCIENEW.ElectricFurnaceDevice>();
-int cell = SCIENEW.DevicesBlockManager.GetDeviceValueByType<SCIENEW.GalvanicCellDevice>();
-int tank = SCIENEW.DevicesBlockManager.GetDeviceValueByType<SCIENEW.FluidTankDevice>();
+long support = Game.Terrain.MakeBlockValue(Game.BuiltInBlocks.Granite, 0, 0);
+long generator = SCIENEW.DevicesBlockManager.GetDeviceValueByType<SCIENEW.CreativeGeneratorDevice>();
+long wire = SCIENEW.DevicesBlockManager.GetDeviceValueByType<SCIENEW.CopperWireDevice>();
+long furnace = SCIENEW.DevicesBlockManager.GetDeviceValueByType<SCIENEW.ElectricFurnaceDevice>();
+long cell = SCIENEW.DevicesBlockManager.GetDeviceValueByType<SCIENEW.GalvanicCellDevice>();
+long tank = SCIENEW.DevicesBlockManager.GetDeviceValueByType<SCIENEW.FluidTankDevice>();
 for (int i = 0; i < 5; i++)
 {
     terrain.ChangeCell(origin.X + i, origin.Y - 1, origin.Z, support);

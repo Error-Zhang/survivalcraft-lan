@@ -129,7 +129,7 @@ namespace Game {
                 DialogsManager.HideDialog(m_busyDialog);
             }
             if (m_changeOrderButton.IsClicked) {
-                List<Order> items = EnumUtils.GetEnumValues<Order>().Cast<Order>().ToList();
+                Order[] items = Enum.GetValues<Order>();
                 DialogsManager.ShowDialog(
                     null,
                     new ListSelectionDialog(
@@ -146,11 +146,10 @@ namespace Game {
             }
             if (m_changeFilterButton.IsClicked) {
                 List<object> list = [string.Empty];
-                foreach (OriginalExternalContentType item in from OriginalExternalContentType t in EnumUtils
-                        .GetEnumValues<OriginalExternalContentType>()
-                                                             where IsEntryTypeDownloadSupported(t)
-                                                             select t) {
-                    list.Add(item);
+                foreach (OriginalExternalContentType type in Enum.GetValues<OriginalExternalContentType>()) {
+                    if (IsEntryTypeDownloadSupported(type)) {
+                        list.Add(type);
+                    }
                 }
                 if (UserManager.ActiveUser != null) {
                     list.Add(UserManager.ActiveUser.UniqueId);
@@ -236,7 +235,21 @@ namespace Game {
                 return;
             }
             object[] prefixItems = !string.IsNullOrEmpty(cursor) ? m_listPanel.Items.Where(i => i is OriginalCommunityContentEntry).ToArray() : [];
+            if (m_populatingListCount == 0) {
+                m_busyDialog.Progress.Dispose();
+                m_busyDialog.Progress = new CancellableProgress();
+            }
             m_populatingListCount++;
+            bool completed = false;
+            void CompleteListRequest() {
+                if (completed) {
+                    return;
+                }
+                completed = true;
+                if (--m_populatingListCount == 0) {
+                    m_busyDialog.Progress.Dispose();
+                }
+            }
             OriginalCommunityContentManager.List(
                 cursor,
                 text,
@@ -247,7 +260,7 @@ namespace Game {
                 text6,
                 m_busyDialog.Progress,
                 delegate (List<OriginalCommunityContentEntry> list, string nextCursor) {
-                    m_populatingListCount--;
+                    CompleteListRequest();
                     m_listPanel.ClearItems();
                     m_listPanel.AddItems(prefixItems);
                     m_listPanel.AddItems(list);
@@ -262,7 +275,7 @@ namespace Game {
                     m_itemsCacheExpiryTime = Time.RealTime + 120.0;
                 },
                 delegate (Exception error) {
-                    m_populatingListCount--;
+                    CompleteListRequest();
                     DialogsManager.ShowDialog(null, new MessageDialog(LanguageControl.Error, error.Message, LanguageControl.Ok, null, null));
                 }
             );

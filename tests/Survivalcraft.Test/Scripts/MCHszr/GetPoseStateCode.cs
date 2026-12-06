@@ -4,7 +4,7 @@ var pd = players.PlayersData.FirstOrDefault(p => p.PlayerIndex == __PLAYER_INDEX
 var player = pd?.ComponentPlayer;
 if (player?.ComponentMiner?.Inventory == null) return "missing";
 var inventory = player.ComponentMiner.Inventory;
-int value = inventory.GetSlotValue(inventory.ActiveSlotIndex);
+long value = inventory.GetSlotValue(inventory.ActiveSlotIndex);
 if (value == 0) return "no-item";
 var block = Game.BlockRegistry.Current.Blocks[Game.Terrain.ExtractContents(value)];
 var behavior = project.FindSubsystem<MCHszr.SubsystemSpearEditBehavior>();

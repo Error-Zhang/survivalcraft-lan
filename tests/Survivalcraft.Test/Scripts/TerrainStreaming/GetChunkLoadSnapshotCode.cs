@@ -22,7 +22,7 @@ if (terrain == null || updater == null || player == null || body == null) {
 bool hasLocation = updater.UpdateLocations.TryGetValue(playerIndex, out Game.TerrainUpdater.UpdateLocation location);
 float radius = __RADIUS__f;
 Engine.Vector2 center = hasLocation ? location.Center : body.Position.XZ;
-Game.TerrainChunk[] chunks = terrain.Terrain.AllocatedChunks;
+Game.TerrainColumn[] chunks = terrain.Terrain.AllocatedColumns;
 
 var chunksInRadius = chunks
     .Where(chunk => Engine.Vector2.DistanceSquared(chunk.Center, center) <= radius * radius)
@@ -31,11 +31,11 @@ var chunksInRadius = chunks
     .ToList();
 var loadedChunksInRadius = chunksInRadius
     // 服务端新生成区块没有设置 IsLoaded；客户端则必须已收到服务端同步数据。
-    .Where(chunk => chunk.ThreadState > Game.TerrainChunkState.InvalidContents4
+    .Where(chunk => chunk.ThreadState > Game.TerrainColumnState.InvalidContents4
         && (!Game.NetworkManager.IsClientRunning || chunk.IsLoaded))
     .ToList();
 var loadedChunks = chunks
-    .Where(chunk => chunk.ThreadState > Game.TerrainChunkState.InvalidContents4
+    .Where(chunk => chunk.ThreadState > Game.TerrainColumnState.InvalidContents4
         && (!Game.NetworkManager.IsClientRunning || chunk.IsLoaded))
     .ToList();
 

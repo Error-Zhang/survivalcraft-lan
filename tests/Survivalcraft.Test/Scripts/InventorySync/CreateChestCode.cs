@@ -17,7 +17,7 @@ var project = Game.GameManager.Project;
                 chest.RemoveSlotItems(i, chest.GetSlotCount(i));
             }
 
-            int value = Game.Terrain.MakeBlockValue(Game.BuiltInBlocks.CoalChunk);
+            long value = Game.Terrain.MakeBlockValue(Game.BuiltInBlocks.CoalChunk);
             chest.AddSlotItems(0, value, 7);
 
             return string.Format(

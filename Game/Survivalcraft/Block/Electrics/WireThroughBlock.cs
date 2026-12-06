@@ -13,10 +13,10 @@ namespace Game {
             m_unwiredTextureSlot = unwiredTextureSlot;
         }
 
-        public ElectricElement CreateElectricElement(SubsystemElectricity subsystemElectricity, int value, int x, int y, int z) => null;
+        public ElectricElement CreateElectricElement(SubsystemElectricity subsystemElectricity, long value, int x, int y, int z) => null;
 
         public ElectricConnectorType? GetConnectorType(SubsystemTerrain terrain,
-            int value,
+            long value,
             int face,
             int connectorFace,
             int x,
@@ -30,9 +30,9 @@ namespace Game {
             return null;
         }
 
-        public int GetConnectionMask(int value) => int.MaxValue;
+        public int GetConnectionMask(long value) => int.MaxValue;
 
-        public int GetConnectedWireFacesMask(int value, int face) {
+        public int GetConnectedWireFacesMask(long value, int face) {
             int wiredFace = GetWiredFace(Terrain.ExtractData(value));
             if (wiredFace == face
                 || CellFace.OppositeFace(wiredFace) == face) {
@@ -41,7 +41,7 @@ namespace Game {
             return 0;
         }
 
-        public override int GetFaceTextureSlot(int face, int value) {
+        public override int GetFaceTextureSlot(int face, long value) {
             int wiredFace = GetWiredFace(Terrain.ExtractData(value));
             if (wiredFace == face
                 || CellFace.OppositeFace(wiredFace) == face) {
@@ -52,7 +52,7 @@ namespace Game {
 
         public override BlockPlacementData GetPlacementValue(SubsystemTerrain subsystemTerrain,
             ComponentMiner componentMiner,
-            int value,
+            long value,
             TerrainRaycastResult raycastResult) {
             Vector3 forward = Matrix.CreateFromQuaternion(componentMiner.ComponentCreature.ComponentCreatureModel.EyeRotation).Forward;
             float num = float.NegativeInfinity;

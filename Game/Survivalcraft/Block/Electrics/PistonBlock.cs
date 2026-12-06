@@ -59,9 +59,9 @@ namespace Game {
             }
         }
 
-        public override bool IsCollapseSupportBlock(SubsystemTerrain subsystemTerrain, int value) => !IsFaceTransparent(subsystemTerrain, 4, value);
+        public override bool IsCollapseSupportBlock(SubsystemTerrain subsystemTerrain, long value) => !IsFaceTransparent(subsystemTerrain, 4, value);
 
-        public override bool IsFaceTransparent(SubsystemTerrain subsystemTerrain, int face, int value) {
+        public override bool IsFaceTransparent(SubsystemTerrain subsystemTerrain, int face, long value) {
             int data = Terrain.ExtractData(value);
             int face2 = GetFace(data);
             if (GetIsExtended(data)) {
@@ -72,10 +72,10 @@ namespace Game {
             return false;
         }
 
-        public override bool IsFaceNonAttachable(SubsystemTerrain subsystemTerrain, int face, int value, int attachBlockValue) =>
+        public override bool IsFaceNonAttachable(SubsystemTerrain subsystemTerrain, int face, long value, long attachBlockValue) =>
             IsFaceTransparent(subsystemTerrain, face, value);
 
-        public override void GenerateTerrainVertices(BlockGeometryGenerator generator, TerrainGeometry geometry, int value, int x, int y, int z) {
+        public override void GenerateTerrainVertices(BlockGeometryGenerator generator, TerrainGeometry geometry, long value, int x, int y, int z) {
             int num = Terrain.ExtractData(value) & 0x3F;
             if (num < m_blockMeshesByData.Length
                 && m_blockMeshesByData[num] != null) {
@@ -94,7 +94,7 @@ namespace Game {
             }
         }
 
-        public override BlockDrawDemand GetDrawDemand(int value, SubsystemTerrain subsystemTerrain) {
+        public override BlockDrawDemand GetDrawDemand(long value, SubsystemTerrain subsystemTerrain) {
             int mode = (int)GetMode(Terrain.ExtractData(value));
             if (mode >= m_standaloneBlockMeshes.Length
                 || m_standaloneBlockMeshes[mode] == null) {
@@ -104,7 +104,7 @@ namespace Game {
         }
 
         public override void DrawBlock(PrimitivesRenderer3D primitivesRenderer,
-            int value,
+            long value,
             Color color,
             float size,
             ref Matrix matrix,
@@ -122,31 +122,31 @@ namespace Game {
             }
         }
 
-        public ElectricElement CreateElectricElement(SubsystemElectricity subsystemElectricity, int value, int x, int y, int z) =>
+        public ElectricElement CreateElectricElement(SubsystemElectricity subsystemElectricity, long value, int x, int y, int z) =>
             new PistonElectricElement(subsystemElectricity, new Point3(x, y, z));
 
         public ElectricConnectorType? GetConnectorType(SubsystemTerrain terrain,
-            int value,
+            long value,
             int face,
             int connectorFace,
             int x,
             int y,
             int z) => ElectricConnectorType.Input;
 
-        public int GetConnectionMask(int value) => int.MaxValue;
+        public int GetConnectionMask(long value) => int.MaxValue;
 
-        public override IEnumerable<int> GetCreativeValues() {
+        public override IEnumerable<long> GetCreativeValues() {
             yield return Terrain.MakeBlockValue(BuiltInBlocks.Piston, 0, SetMode(SetMaxExtension(0, 7), PistonMode.Pushing));
             yield return Terrain.MakeBlockValue(BuiltInBlocks.Piston, 0, SetMode(SetMaxExtension(0, 7), PistonMode.Pulling));
             yield return Terrain.MakeBlockValue(BuiltInBlocks.Piston, 0, SetMode(SetMaxExtension(0, 7), PistonMode.StrictPulling));
         }
 
-        public override string GetDisplayName(SubsystemTerrain subsystemTerrain, int value) =>
+        public override string GetDisplayName(SubsystemTerrain subsystemTerrain, long value) =>
             LanguageControl.Get("PistonBlock", (int)GetMode(Terrain.ExtractData(value)));
 
         public override BlockPlacementData GetPlacementValue(SubsystemTerrain subsystemTerrain,
             ComponentMiner componentMiner,
-            int value,
+            long value,
             TerrainRaycastResult raycastResult) {
             Vector3 forward = Matrix.CreateFromQuaternion(componentMiner.ComponentCreature.ComponentCreatureModel.EyeRotation).Forward;
             float num = float.PositiveInfinity;
@@ -166,8 +166,8 @@ namespace Game {
         }
 
         public override void GetDropValues(SubsystemTerrain subsystemTerrain,
-            int oldValue,
-            int newValue,
+            long oldValue,
+            long newValue,
             int toolLevel,
             List<BlockDropValue> dropValues,
             out bool showDebris) {
@@ -199,7 +199,7 @@ namespace Game {
 
         public static int SetSpeed(int data, int speed) => (data & -12289) | ((speed & 3) << 12);
 
-        public virtual bool IsMovableByPiston(int value, int pistonFace, int y, out bool isEnd) {
+        public virtual bool IsMovableByPiston(long value, int pistonFace, int y, out bool isEnd) {
             int data = Terrain.ExtractData(value);
             isEnd = false;
             return !GetIsExtended(data);

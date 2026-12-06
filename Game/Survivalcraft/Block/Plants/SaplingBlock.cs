@@ -1,7 +1,7 @@
 namespace Game {
     [BlockId("sapling")]
     public class SaplingBlock : CrossBlock {
-        public override int GetFaceTextureSlot(int face, int value) {
+        public override int GetFaceTextureSlot(int face, long value) {
             string variant = Terrain.ExtractData(value) switch {
                 1 => "Birch",
                 2 => "Spruce",
@@ -13,7 +13,7 @@ namespace Game {
             return Textures.GetVariantSlot(variant);
         }
 
-        public override IEnumerable<int> GetCreativeValues() {
+        public override IEnumerable<long> GetCreativeValues() {
             yield return Terrain.MakeBlockValue(BuiltInBlocks.Sapling, 0, 0);
             yield return Terrain.MakeBlockValue(BuiltInBlocks.Sapling, 0, 1);
             yield return Terrain.MakeBlockValue(BuiltInBlocks.Sapling, 0, 2);

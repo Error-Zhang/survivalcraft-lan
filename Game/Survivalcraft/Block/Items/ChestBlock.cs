@@ -3,7 +3,7 @@ using Engine;
 namespace Game {
     [BlockId("chest")]
     public class ChestBlock : CubeBlock {
-        public override int GetFaceTextureSlot(int face, int value) {
+        public override int GetFaceTextureSlot(int face, long value) {
             if (face is 4 or 5) {
                 return base.GetFaceTextureSlot(face, value);
             }
@@ -17,7 +17,7 @@ namespace Game {
 
         public override BlockPlacementData GetPlacementValue(SubsystemTerrain subsystemTerrain,
             ComponentMiner componentMiner,
-            int value,
+            long value,
             TerrainRaycastResult raycastResult) {
             Vector3 forward = Matrix.CreateFromQuaternion(componentMiner.ComponentCreature.ComponentCreatureModel.EyeRotation).Forward;
             float num = Vector3.Dot(forward, Vector3.UnitZ);

@@ -3,119 +3,8 @@ using Engine.Graphics;
 using Engine.Media;
 using Game.IContentReader;
 using SharpAstro.Fonts;
-#if BROWSER
-using Engine.Browser;
-#endif
 
 namespace Game {
-    /// <summary>
-    /// 系统字体发现结果：一个可用的系统字体面（ttc 容器内按 <see cref="FaceIndex"/> 定位）。<br/>
-    /// 平台枚举见 <see cref="FontLocator"/>（Windows=注册表、Android=系统字体目录、
-    /// Linux=fontconfig、BROWSER=Local Font Access API、其余平台空）。
-    /// </summary>
-    public class SystemFontFace {
-        public string FilePath;
-
-        public string Family;
-
-        public VectorFontStyle Style;
-
-        public int FaceIndex;
-
-        /// <summary>true=等宽字体（进 Mono 链），false=正文字体（进 Default 链）。brief 四字段外的分类附加位，链条组装分流必需。</summary>
-        public bool IsMono;
-
-        /// <summary>浏览器 Local Font Access 路线的字体字节（内存持有不落盘——用户裁定系统字体
-        /// 唯一落盘路径=手动导入字体到 FontsPath）；FilePath 为 "localfont://" 展示串不落盘。
-        /// 其余平台恒 null 走 FilePath 读盘。</summary>
-        public byte[] Data;
-    }
-
-    /// <summary>
-    /// 平台系统字体发现（各平台恰好一个 Discover 实现）：Windows=FontLocator.Windows.cs（注册表）、
-    /// Android=FontLocator.Android.cs（系统字体目录）、Linux=FontLocator.Linux.cs（fontconfig+
-    /// 目录扫描兜底）、BROWSER=FontLocator.Browser.cs（Local Font Access API，手势扫描+内存字节）、
-    /// 其余平台（IOS/裸 API 构建）=FontLocator.None.cs 空实现（平台级位图回退，spec §1）。
-    /// 共享面探测助手亦置于本 partial（无平台条件）。
-    /// </summary>
-    static partial class FontLocator {
-        /// <summary>
-        /// OS/2 fsSelection 样式位映射（bit5=Bold、bit0=Italic）。与
-        /// Game.IContentReader.VectorFontReader.BuildStyleFaces 同口径
-        /// （该处为私有实现且不在本任务改动边界内，故此处按同规格另写；缺 OS/2 表或全 0 位归 Regular）。
-        /// </summary>
-        internal static VectorFontStyle MapFaceStyle(OpenTypeFont face) {
-            ushort fsSelection = face.Os2?.FsSelection ?? 0;
-            bool bold = (fsSelection & 0x20) != 0;
-            bool italic = (fsSelection & 0x01) != 0;
-            return bold && italic ? VectorFontStyle.BoldItalic
-                : bold ? VectorFontStyle.Bold
-                : italic ? VectorFontStyle.Italic
-                : VectorFontStyle.Regular;
-        }
-
-        /// <summary>面轮廓可渲染性：SharpAstro 不实现 CFF2（CFF 变量字体，Android 16 起
-        /// NotoSansCJK-Regular.ttc 即此格式），Cff/Glyf 双 null 的面构造成功但渲染必炸，
-        /// 发现期一律拒收（候选表/匹配面跳过，落下一候选或位图兜底）。与引擎侧
-        /// EngineSharpAstroSource 构造器的内联末道防线探针同判，SharpAstro 支持 CFF2 时两处同撤。</summary>
-        internal static bool HasRenderableOutlines(OpenTypeFont font)
-            => font.Glyf != null || font.HasCffOutlines;
-
-        /// <summary>匹配面轮廓探针（发现路线共用）：读盘 → Load(faceIndex) → HasRenderableOutlines。
-        /// cache 传则跨调用共享读盘字节（同一 ttc 常被多个匹配请求命中）。拒收/读盘/解析异常一律
-        /// Warning+false（调用方跳过该面），防坏面进链在 BuildChain 整链退位图。</summary>
-        internal static bool ProbeFaceOutlines(string path, int faceIndex, Dictionary<string, byte[]> cache = null) {
-            try {
-                if (cache == null
-                    || !cache.TryGetValue(path, out byte[] data)) {
-                    data = File.ReadAllBytes(path);
-                    cache?.Add(path, data);
-                }
-                OpenTypeFont font = OpenTypeFont.Load(data, faceIndex);
-                if (HasRenderableOutlines(font)) {
-                    return true;
-                }
-                Log.Warning($"[FontLocator] matched face rejected: no renderable outlines (CFF2-only variable font?) file={path} face={faceIndex}.");
-                return false;
-            }
-            catch (Exception ex) {
-                Log.Warning($"[FontLocator] matched face probe failed: file={path} face={faceIndex}: {ex.Message}");
-                return false;
-            }
-        }
-
-        /// <summary>
-        /// 候选文件探测：读盘 → SharpAstro LoadAll → 取第一个样式匹配且轮廓可渲染的面（面序=ttc 容器序）。<br/>
-        /// IO/解析失败或无样式匹配面均返回 null（候选缺席，调用方继续下一候选），失败记 Warning。
-        /// </summary>
-        internal static SystemFontFace ProbeFontFile(string filePath, string family, VectorFontStyle style, bool isMono) {
-            try {
-                byte[] data = File.ReadAllBytes(filePath);
-                OpenTypeFont[] faces = OpenTypeFont.LoadAll(data);
-                for (int i = 0; i < faces.Length; i++) {
-                    if (MapFaceStyle(faces[i]) == style) {
-                        if (!HasRenderableOutlines(faces[i])) {
-                            Log.Warning($"[FontLocator] probe \"{filePath}\" face {i}: no renderable outlines (CFF2-only variable font?), candidate skipped.");
-                            return null;
-                        }
-                        return new SystemFontFace {
-                            FilePath = filePath,
-                            Family = family,
-                            Style = style,
-                            FaceIndex = i,
-                            IsMono = isMono
-                        };
-                    }
-                }
-                return null;
-            }
-            catch (Exception ex) {
-                Log.Warning($"[FontLocator] probe \"{filePath}\" failed: {ex.Message}");
-                return null;
-            }
-        }
-    }
-
     /// <summary>字体槽位种类（设置字符串 "builtin"|"system"|"ref:body"|"ref:mono"|"user:&lt;file&gt;" 的解析产物）。</summary>
     public enum FontSlotKind {
         /// <summary>"builtin"：游戏内置字体（Content Fonts/PericlesPro 四样式面，全平台可用，不依赖系统发现）。</summary>
@@ -195,25 +84,7 @@ namespace Game {
         /// false：设置屏隐藏"系统默认"选项、加载设置时 "system" 槽位迁移为内置字体
         /// （<see cref="MigrateSystemSlotsToBuiltin"/>），矢量链由内置头/槽位/模组/用户字体构成。
         /// </summary>
-        public static bool SystemFontsSupported {
-            get {
-#if BROWSER
-                if (!m_browserSystemFontsSupported.HasValue) {
-                    m_browserSystemFontsSupported = BrowserInterop.IsLocalFontsSupported();
-                }
-                return m_browserSystemFontsSupported.Value;
-#elif WINDOWS || ANDROID || LINUX
-                return true;
-#else
-                return false;
-#endif
-            }
-        }
-
-#if BROWSER
-        /// <summary>运行时探测缓存（同步 JS interop 便宜，仍缓存免重复跨界）。</summary>
-        static bool? m_browserSystemFontsSupported;
-#endif
+        public static bool SystemFontsSupported => FontLocator.IsSupported;
 
         /// <summary>接受的字体文件后缀（导入过滤 + 用户字体列表过滤 + 外部内容 Font 类型扩展名表单一来源）。SharpAstro 亦支持 WOFF/WOFF2。</summary>
         public static readonly string[] FontFileSuffixes = [".ttf", ".otf", ".ttc", ".woff", ".woff2"];
@@ -359,7 +230,7 @@ namespace Game {
                 // 已把空集落进缓存（cacheable），不清则 ApplyBaseSlot 的联动锁定与设置屏
                 // UpdateLinkedDisableStates 永远读到扫描前空集（同 ValidateAndImportFont 失效 "user:" 先例）
                 lock (m_rebuildLock) {
-                    m_lastSystemFaces = FontLocator.Discover();
+                    m_lastSystemFaces = FontLocator.Discover(LanguageControl.CurrentLanguageName);
                 }
                 lock (m_probeLock) {
                     _ = m_sourceStylesCache.Remove("system:body");
@@ -631,7 +502,7 @@ namespace Game {
         /// 恒空：系统尾部无条目、"system" 槽位解析 null（该平台加载期已迁移为内置字体，见
         /// MigrateSystemSlotsToBuiltin），链由内置头/槽位/模组/用户字体构成，全空时才退位图路径。</summary>
         static List<VectorFont> RebuildChainsCore() {
-            List<SystemFontFace> systemFaces = FontLocator.Discover() ?? [];
+            List<SystemFontFace> systemFaces = FontLocator.Discover(LanguageControl.CurrentLanguageName) ?? [];
             m_lastSystemFaces = systemFaces;
             // 系统槽位回退在链构建前：本次重建直接按回退后的槽位语义出链，无需二次重建
             RevertSystemSlotsIfUnavailable(systemFaces);

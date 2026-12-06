@@ -1,4 +1,6 @@
 #if WINDOWS
+using System.IO.Compression;
+using System.Reflection;
 using Engine;
 using Engine.Media;
 using Game.Animation;
@@ -10,21 +12,23 @@ namespace Game {
         public static void Validate(string packagePath, IEnumerable<string> modPaths) {
             Dispatcher.Initialize();
             ContentManager.Initialize();
+            ModsManager.EnsureAssemblyResolver();
             using FileStream package = File.OpenRead(packagePath);
             SurvivalCraftModEntity builtIn = new(package);
+            using ZipArchive builtInArchive = builtIn.ModArchive;
             if (builtIn.IsDisabled) {
                 throw new InvalidDataException($"{packagePath}: invalid built-in resource package metadata.");
             }
             ModsManager.SurvivalCraftModEntity = builtIn;
             ModsManager.ModList.Add(builtIn);
             builtIn.CombineContent();
-            List<Stream> archives = [];
+            List<ZipArchive> archives = [];
             try {
                 LoadModResources(modPaths, archives);
                 ValidateLoadedResources(builtIn, packagePath);
             }
             finally {
-                foreach (Stream archive in archives) {
+                foreach (ZipArchive archive in archives) {
                     archive.Dispose();
                 }
             }
@@ -57,16 +61,25 @@ namespace Game {
             YamlCreatureSpawnRules.Load(null);
         }
 
-        static void LoadModResources(IEnumerable<string> paths, List<Stream> archives) {
+        static void LoadModResources(IEnumerable<string> paths, List<ZipArchive> archives) {
             HashSet<string> packages = new(StringComparer.Ordinal) { ModsManager.SurvivalCraftModEntity.modInfo.PackageName };
+            List<(ModEntity Mod, Assembly[] Assemblies)> mods = [];
             foreach (string path in paths) {
-                FileStream stream = File.OpenRead(path);
-                archives.Add(stream);
-                ModEntity mod = new(ZipArchive.Open(stream, true));
+                ZipArchive archive = ZipFile.OpenRead(path);
+                archives.Add(archive);
+                ModEntity mod = new(archive);
                 if (mod.IsDisabled || !packages.Add(mod.modInfo.PackageName)) {
                     throw new InvalidDataException($"{path}: invalid or duplicate mod package.");
                 }
-                foreach (var assembly in mod.GetAssemblies()) {
+                Assembly[] assemblies = mod.GetAssemblies();
+                foreach (Assembly assembly in assemblies) {
+                    ModsManager.RegisterModAssembly(assembly);
+                }
+                mods.Add((mod, assemblies));
+            }
+
+            foreach ((ModEntity mod, Assembly[] assemblies) in mods) {
+                foreach (Assembly assembly in assemblies) {
                     mod.HandleAssembly(assembly);
                 }
                 mod.CombineContent();

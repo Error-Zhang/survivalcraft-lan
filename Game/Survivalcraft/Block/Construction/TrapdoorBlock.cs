@@ -56,7 +56,7 @@ namespace Game {
             base.Initialize();
         }
 
-        public override void GenerateTerrainVertices(BlockGeometryGenerator generator, TerrainGeometry geometry, int value, int x, int y, int z) {
+        public override void GenerateTerrainVertices(BlockGeometryGenerator generator, TerrainGeometry geometry, long value, int x, int y, int z) {
             int num = Terrain.ExtractData(value);
             if (num < m_blockMeshesByData.Length) {
                 Texture2D texture = GetDefaultTexture(value);
@@ -74,11 +74,11 @@ namespace Game {
             }
         }
 
-        public override BlockDrawDemand GetDrawDemand(int value, SubsystemTerrain subsystemTerrain) =>
+        public override BlockDrawDemand GetDrawDemand(long value, SubsystemTerrain subsystemTerrain) =>
             BlockDrawDemand.FromBlockMesh(TexturedBatchKey.MeshAlphaTest, m_standaloneBlockMesh);
 
         public override void DrawBlock(PrimitivesRenderer3D primitivesRenderer,
-            int value,
+            long value,
             Color color,
             float size,
             ref Matrix matrix,
@@ -94,7 +94,7 @@ namespace Game {
 
         public override BlockPlacementData GetPlacementValue(SubsystemTerrain subsystemTerrain,
             ComponentMiner componentMiner,
-            int value,
+            long value,
             TerrainRaycastResult raycastResult) {
             int rotation;
             bool upsideDown;
@@ -120,7 +120,7 @@ namespace Game {
             return result;
         }
 
-        public override BoundingBox[] GetCustomCollisionBoxes(SubsystemTerrain terrain, int value) {
+        public override BoundingBox[] GetCustomCollisionBoxes(SubsystemTerrain terrain, long value) {
             int num = Terrain.ExtractData(value);
             if (num < m_collisionBoxesByData.Length) {
                 return m_collisionBoxesByData[num];
@@ -128,13 +128,13 @@ namespace Game {
             return base.GetCustomCollisionBoxes(terrain, value);
         }
 
-        public ElectricElement CreateElectricElement(SubsystemElectricity subsystemElectricity, int value, int x, int y, int z) {
+        public ElectricElement CreateElectricElement(SubsystemElectricity subsystemElectricity, long value, int x, int y, int z) {
             int data = Terrain.ExtractData(value);
             return new TrapDoorElectricElement(subsystemElectricity, new CellFace(x, y, z, GetMountingFace(data)));
         }
 
         public ElectricConnectorType? GetConnectorType(SubsystemTerrain terrain,
-            int value,
+            long value,
             int face,
             int connectorFace,
             int x,
@@ -150,7 +150,7 @@ namespace Game {
             return null;
         }
 
-        public int GetConnectionMask(int value) => int.MaxValue;
+        public int GetConnectionMask(long value) => int.MaxValue;
 
         public static int GetRotation(int data) => data & 3;
 
@@ -181,7 +181,7 @@ namespace Game {
             return 5;
         }
 
-        public override bool IsCollapseSupportBlock(SubsystemTerrain subsystemTerrain, int value) {
+        public override bool IsCollapseSupportBlock(SubsystemTerrain subsystemTerrain, long value) {
             int data = Terrain.ExtractData(value);
             if (GetUpsideDown(data)) {
                 return !GetOpen(data);
@@ -189,7 +189,7 @@ namespace Game {
             return false;
         }
 
-        public override bool IsCollapseDestructibleBlock(int value) {
+        public override bool IsCollapseDestructibleBlock(long value) {
             int data = Terrain.ExtractData(value);
             if (GetUpsideDown(data)
                 && GetOpen(data)) {
@@ -198,7 +198,7 @@ namespace Game {
             return true;
         }
 
-        public virtual bool IsMovableByPiston(int value, int pistonFace, int y, out bool isEnd) {
+        public virtual bool IsMovableByPiston(long value, int pistonFace, int y, out bool isEnd) {
             isEnd = false;
             return false;
         }

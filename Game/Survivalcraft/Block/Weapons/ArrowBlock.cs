@@ -116,8 +116,9 @@ namespace Game {
 
         public override void Initialize() {
             Model model = ContentManager.Get<Model>("Models/Arrows");
-            foreach (int enumValue in EnumUtils.GetEnumValues<ArrowType>()) {
-                string variant = ((ArrowType)enumValue).ToString();
+            foreach (ArrowType arrowType in Enum.GetValues<ArrowType>()) {
+                int enumValue = (int)arrowType;
+                string variant = arrowType.ToString();
                 if (enumValue > 15) {
                     throw new InvalidOperationException("Too many arrow types.");
                 }
@@ -166,9 +167,9 @@ namespace Game {
             base.Initialize();
         }
 
-        public override void GenerateTerrainVertices(BlockGeometryGenerator generator, TerrainGeometry geometry, int value, int x, int y, int z) { }
+        public override void GenerateTerrainVertices(BlockGeometryGenerator generator, TerrainGeometry geometry, long value, int x, int y, int z) { }
 
-        public override BlockDrawDemand GetDrawDemand(int value, SubsystemTerrain subsystemTerrain) {
+        public override BlockDrawDemand GetDrawDemand(long value, SubsystemTerrain subsystemTerrain) {
             int arrowType = (int)GetArrowType(Terrain.ExtractData(value));
             if (arrowType < 0
                 || arrowType >= m_standaloneBlockMeshes.Count) {
@@ -178,7 +179,7 @@ namespace Game {
         }
 
         public override void DrawBlock(PrimitivesRenderer3D primitivesRenderer,
-            int value,
+            long value,
             Color color,
             float size,
             ref Matrix matrix,
@@ -195,7 +196,7 @@ namespace Game {
             }
         }
 
-        public override float GetProjectilePower(int value) {
+        public override float GetProjectilePower(long value) {
             int arrowType = (int)GetArrowType(Terrain.ExtractData(value));
             if (arrowType < 0
                 || arrowType >= m_weaponPowers.Length) {
@@ -204,7 +205,7 @@ namespace Game {
             return m_weaponPowers[arrowType];
         }
 
-        public override float GetExplosionPressure(int value) {
+        public override float GetExplosionPressure(long value) {
             int arrowType = (int)GetArrowType(Terrain.ExtractData(value));
             if (arrowType < 0
                 || arrowType >= m_explosionPressures.Length) {
@@ -213,7 +214,7 @@ namespace Game {
             return m_explosionPressures[arrowType];
         }
 
-        public override float GetIconViewScale(int value, DrawBlockEnvironmentData environmentData) {
+        public override float GetIconViewScale(long value, DrawBlockEnvironmentData environmentData) {
             int arrowType = (int)GetArrowType(Terrain.ExtractData(value));
             if (arrowType < 0
                 || arrowType >= m_iconViewScales.Length) {
@@ -222,7 +223,7 @@ namespace Game {
             return m_iconViewScales[arrowType];
         }
 
-        public override IEnumerable<int> GetCreativeValues() {
+        public override IEnumerable<long> GetCreativeValues() {
             int i = 0;
             while (i < m_order.Length) {
                 yield return Terrain.MakeBlockValue(BlockIndex, 0, SetArrowType(0, (ArrowType)m_order[i]));
@@ -231,7 +232,7 @@ namespace Game {
             }
         }
 
-        public override string GetDisplayName(SubsystemTerrain subsystemTerrain, int value) {
+        public override string GetDisplayName(SubsystemTerrain subsystemTerrain, long value) {
             int arrowType = (int)GetArrowType(Terrain.ExtractData(value));
             if (arrowType < 0
                 || arrowType >= Enum.GetValues<ArrowType>().Length) {

@@ -45,7 +45,7 @@ namespace Game {
             }
         }
 
-        public override BoundingBox[] GetCustomCollisionBoxes(SubsystemTerrain terrain, int value) =>
+        public override BoundingBox[] GetCustomCollisionBoxes(SubsystemTerrain terrain, long value) =>
             m_boundingBoxesByLevel[GetLevel(Terrain.ExtractData(value))];
 
         public bool IsTheSameFluid(int contents) => m_theSameFluidsByIndex[contents];
@@ -53,7 +53,7 @@ namespace Game {
         public float GetLevelHeight(int level) => m_heightByLevel[level];
 
         public void GenerateFluidTerrainVertices(BlockGeometryGenerator generator,
-            int value,
+            long value,
             int x,
             int y,
             int z,
@@ -63,14 +63,14 @@ namespace Game {
             int data = Terrain.ExtractData(value);
             if (GetIsTop(data)) {
                 Terrain terrain = generator.Terrain;
-                int cellValueFast = terrain.GetCellValueFast(x - 1, y, z - 1);
-                int cellValueFast2 = terrain.GetCellValueFast(x, y, z - 1);
-                int cellValueFast3 = terrain.GetCellValueFast(x + 1, y, z - 1);
-                int cellValueFast4 = terrain.GetCellValueFast(x - 1, y, z);
-                int cellValueFast5 = terrain.GetCellValueFast(x + 1, y, z);
-                int cellValueFast6 = terrain.GetCellValueFast(x - 1, y, z + 1);
-                int cellValueFast7 = terrain.GetCellValueFast(x, y, z + 1);
-                int cellValueFast8 = terrain.GetCellValueFast(x + 1, y, z + 1);
+                long cellValueFast = terrain.GetCellValueFast(x - 1, y, z - 1);
+                long cellValueFast2 = terrain.GetCellValueFast(x, y, z - 1);
+                long cellValueFast3 = terrain.GetCellValueFast(x + 1, y, z - 1);
+                long cellValueFast4 = terrain.GetCellValueFast(x - 1, y, z);
+                long cellValueFast5 = terrain.GetCellValueFast(x + 1, y, z);
+                long cellValueFast6 = terrain.GetCellValueFast(x - 1, y, z + 1);
+                long cellValueFast7 = terrain.GetCellValueFast(x, y, z + 1);
+                long cellValueFast8 = terrain.GetCellValueFast(x + 1, y, z + 1);
                 float h = CalculateNeighborHeight(cellValueFast);
                 float num = CalculateNeighborHeight(cellValueFast2);
                 float h2 = CalculateNeighborHeight(cellValueFast3);
@@ -144,7 +144,7 @@ namespace Game {
 
         public override BlockPlacementData GetPlacementValue(SubsystemTerrain subsystemTerrain,
             ComponentMiner componentMiner,
-            int value,
+            long value,
             TerrainRaycastResult raycastResult) {
             BlockPlacementData result = default;
             result.Value = Terrain.ReplaceData(Terrain.ReplaceContents(BlockIndex), 0);
@@ -152,7 +152,7 @@ namespace Game {
             return result;
         }
 
-        public override int GetFaceTextureSlot(int face, int value) {
+        public override int GetFaceTextureSlot(int face, long value) {
             if (face >= 4) {
                 return Textures.DefaultSlot;
             }
@@ -161,8 +161,8 @@ namespace Game {
 
         public override bool ShouldGenerateFace(SubsystemTerrain subsystemTerrain,
             int face,
-            int value,
-            int neighborValue,
+            long value,
+            long neighborValue,
             int x,
             int y,
             int z) {
@@ -181,7 +181,7 @@ namespace Game {
             );
         }
 
-        public float CalculateNeighborHeight(int value) {
+        public float CalculateNeighborHeight(long value) {
             int num = Terrain.ExtractContents(value);
             if (IsTheSameFluid(num)) {
                 int data = Terrain.ExtractData(value);
@@ -196,7 +196,7 @@ namespace Game {
             return 0f;
         }
 
-        public override bool IsHeatBlocker(int value) => true;
+        public override bool IsHeatBlocker(long value) => true;
 
         public static int GetLevel(int data) => data & 0xF;
 
@@ -211,6 +211,6 @@ namespace Game {
             return data | 0x10;
         }
 
-        public override bool IsCollapseDestructibleBlock(int value) => false;
+        public override bool IsCollapseDestructibleBlock(long value) => false;
     }
 }

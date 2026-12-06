@@ -49,7 +49,6 @@ public static class OriginalCommunityContentManager {
         CancellableProgress progress,
         Action<List<OriginalCommunityContentEntry>, string> success,
         Action<Exception> failure) {
-        progress = progress ?? new CancellableProgress();
         if (!WebManager.IsInternetConnectionAvailable()) {
             failure(new InvalidOperationException(LanguageControl.Get(fName1, "1")));
             return;
@@ -112,7 +111,6 @@ public static class OriginalCommunityContentManager {
         CancellableProgress progress,
         Action success,
         Action<Exception> failure) {
-        progress = progress ?? new CancellableProgress();
         if (!WebManager.IsInternetConnectionAvailable()) {
             failure(new InvalidOperationException(LanguageControl.Get(fName1, "1")));
             return;
@@ -211,7 +209,6 @@ public static class OriginalCommunityContentManager {
         CancellableProgress progress,
         Action success,
         Action<Exception> failure) {
-        progress = progress ?? new CancellableProgress();
         if (MarketplaceManager.IsTrialMode) {
             failure(new InvalidOperationException(LanguageControl.Get(fName1, "2")));
             return;
@@ -260,7 +257,6 @@ public static class OriginalCommunityContentManager {
     }
 
     public static void Delete(string address, string userId, CancellableProgress progress, Action success, Action<Exception> failure) {
-        progress = progress ?? new CancellableProgress();
         if (!WebManager.IsInternetConnectionAvailable()) {
             failure(new InvalidOperationException(LanguageControl.Get(fName1, "1")));
             return;
@@ -345,7 +341,6 @@ public static class OriginalCommunityContentManager {
             Action<Exception> failure)
         // ReSharper restore UnusedParameter.Local
     {
-        progress = progress ?? new CancellableProgress();
         WebManager.Get(
             address,
             null,
@@ -376,7 +371,6 @@ public static class OriginalCommunityContentManager {
         CancellableProgress progress,
         Action success,
         Action<Exception> failure) {
-        progress = progress ?? new CancellableProgress();
         if (!WebManager.IsInternetConnectionAvailable()) {
             failure(new InvalidOperationException(LanguageControl.Get(fName1, "1")));
             return;

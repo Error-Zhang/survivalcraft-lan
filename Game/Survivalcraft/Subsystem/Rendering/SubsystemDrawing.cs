@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Runtime.InteropServices;
 using System.Text;
 using Engine;
 using GameEntitySystem;
@@ -9,7 +10,14 @@ namespace Game {
     public class SubsystemDrawing : Subsystem {
         public Dictionary<IDrawable, bool> m_drawables = [];
 
-        public SortedMultiCollection<int, IDrawable> m_sortedDrawables = [];
+        readonly record struct DrawCommand(int Order, int Sequence, IDrawable Drawable) : IComparable<DrawCommand> {
+            public int CompareTo(DrawCommand other) {
+                int orderComparison = Order.CompareTo(other.Order);
+                return orderComparison != 0 ? orderComparison : Sequence.CompareTo(other.Sequence);
+            }
+        }
+
+        readonly List<DrawCommand> m_drawCommands = [];
 
         public Dictionary<Type, DebugInfo> m_debugInfos = [];
         public Stopwatch m_debugStopwatch = new();
@@ -38,29 +46,21 @@ namespace Game {
         }
 
         public virtual void Draw(Camera camera) {
-            m_sortedDrawables.Clear();
-            lock (m_drawables) {
-                foreach (IDrawable key2 in m_drawables.Keys) {
-                    int[] drawOrders = key2.DrawOrders;
-                    foreach (int key in drawOrders) {
-                        m_sortedDrawables.Add(key, key2);
-                    }
-                }
-            }
+            PrepareDrawCommands();
             if (UpdateTimeDebug) {
                 m_debugStopwatch.Start();
             }
-            foreach ((int drawOrder, IDrawable sortedDrawable) in m_sortedDrawables) {
+            foreach (DrawCommand command in m_drawCommands) {
                 long ticks = UpdateTimeDebug ? m_debugStopwatch.ElapsedTicks : 0;
                 try {
-                    sortedDrawable.Draw(camera, drawOrder);
+                    command.Drawable.Draw(camera, command.Order);
                 }
                 catch (Exception e) {
-                    Log.Error($"SubsystemDrawing: Drawable [{sortedDrawable.GetType().ToString()}] Draw failed. {e}");
+                    Log.Error($"SubsystemDrawing: Drawable [{command.Drawable.GetType().ToString()}] Draw failed. {e}");
                 }
                 finally {
                     if (UpdateTimeDebug) {
-                        Type type = sortedDrawable.GetType();
+                        Type type = command.Drawable.GetType();
                         long ticksCosted = m_debugStopwatch.ElapsedTicks - ticks;
                         if (!m_debugInfos.TryGetValue(type, out DebugInfo info)) {
                             info = new DebugInfo();
@@ -80,6 +80,33 @@ namespace Game {
             m_debugStopwatch.Reset();
         }
 
+        void PrepareDrawCommands() {
+            m_drawCommands.Clear();
+            lock (m_drawables) {
+                foreach (IDrawable drawable in m_drawables.Keys) {
+                    foreach (int order in drawable.DrawOrders) {
+                        m_drawCommands.Add(new DrawCommand(order, m_drawCommands.Count, drawable));
+                    }
+                }
+            }
+            m_drawCommands.Sort();
+
+            // 延续同序号命令的绘制顺序，第一次收集到的命令绘制在这一组的最后。
+            Span<DrawCommand> commands = CollectionsMarshal.AsSpan(m_drawCommands);
+            int first = 0;
+            while (first < commands.Length) {
+                int next = first + 1;
+                while (next < commands.Length && commands[next].Order == commands[first].Order) {
+                    next++;
+                }
+                if (next > first + 1) {
+                    DrawCommand firstCommand = commands[first];
+                    commands[(first + 1)..next].CopyTo(commands[first..next]);
+                    commands[next - 1] = firstCommand;
+                }
+                first = next;
+            }
+        }
         public override void Load(ValuesDictionary valuesDictionary) {
             foreach (IDrawable item in Project.FindSubsystems<IDrawable>()) {
                 AddDrawable(item);

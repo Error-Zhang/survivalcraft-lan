@@ -50,7 +50,7 @@ public static class NetworkManager {
     public static Func<string> RelayGlobalCodeFunc { get; set; }
     public static Func<string> RelayRoomCodeFunc { get; set; }
     public static Func<string, Task<RelayJoinInfo>> ResolveRelayJoinInfoAsyncFunc { get; set; }
-    public static Func<TerrainSerializer23> CreateTerrainSerializerNetFunc { get; set; }
+    public static Func<TerrainStore> CreateTerrainSerializerNetFunc { get; set; }
 
     public static Action InitializeAction { get; set; }
     public static Action UpdateAction { get; set; }
@@ -176,7 +176,7 @@ public static class NetworkManager {
         SavePlayerEntityAction?.Invoke(player, networkGuid);
     }
 
-    public static TerrainSerializer23 CreateTerrainSerializerNet() {
+    public static TerrainStore CreateTerrainSerializerNet() {
         return CreateTerrainSerializerNetFunc?.Invoke();
     }
 

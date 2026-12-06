@@ -5,6 +5,9 @@ using Engine.Serialization;
 
 namespace Game {
     public class KeyboardMappingScreen : Screen {
+        static readonly Key[] m_keys = Enum.GetValues<Key>();
+        static readonly MouseButton[] m_mouseButtons = Enum.GetValues<MouseButton>();
+
         public Widget KeyInfoWidget(object item) {
             XElement node = ContentManager.Get<XElement>("Widgets/KeyboardMappingItem");
             node.SetAttributeValue("Name", $"KeyboardMappingItem_{item}");
@@ -99,7 +102,7 @@ namespace Game {
                     IsWaitingForKeyInput = false;
                     return;
                 }
-                foreach (Key key in EnumUtils.GetEnumValues<Key>()) {
+                foreach (Key key in m_keys) {
                     if (key != Key.Null
                         && Input.IsKeyDown(key)) {
                         SetKeyboardMapping(selectedKeyName, key);
@@ -107,7 +110,7 @@ namespace Game {
                         return;
                     }
                 }
-                foreach (MouseButton mouseButton in EnumUtils.GetEnumValues<MouseButton>()) {
+                foreach (MouseButton mouseButton in m_mouseButtons) {
                     if (Input.IsMouseButtonDown(mouseButton)) {
                         SetKeyboardMapping(selectedKeyName, mouseButton);
                         IsWaitingForKeyInput = false;

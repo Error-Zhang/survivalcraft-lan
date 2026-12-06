@@ -12,7 +12,7 @@ namespace Game {
 
         public UpdateOrder UpdateOrder => UpdateOrder.Default;
 
-        public override void OnBlockAdded(int value, int oldValue, int x, int y, int z) {
+        public override void OnBlockAdded(long value, long oldValue, int x, int y, int z) {
             if (Terrain.ExtractContents(oldValue) != Registry.BuiltIn.Furnace
                 && Terrain.ExtractContents(oldValue) != Registry.BuiltIn.LitFurnace) {
                 base.OnBlockAdded(value, oldValue, x, y, z);
@@ -22,7 +22,7 @@ namespace Game {
             }
         }
 
-        public override void OnBlockRemoved(int value, int newValue, int x, int y, int z) {
+        public override void OnBlockRemoved(long value, long newValue, int x, int y, int z) {
             if (Terrain.ExtractContents(newValue) != Registry.BuiltIn.Furnace
                 && Terrain.ExtractContents(newValue) != Registry.BuiltIn.LitFurnace) {
                 base.OnBlockRemoved(value, newValue, x, y, z);
@@ -32,13 +32,13 @@ namespace Game {
             }
         }
 
-        public override void OnBlockGenerated(int value, int x, int y, int z, bool isLoaded) {
+        public override void OnBlockGenerated(long value, int x, int y, int z, bool isLoaded) {
             if (Terrain.ExtractContents(value) == Registry.BuiltIn.LitFurnace) {
                 AddFire(value, x, y, z);
             }
         }
 
-        public override void OnChunkDiscarding(TerrainChunk chunk) {
+        public override void OnChunkDiscarding(TerrainColumn chunk) {
             List<Point3> list = new();
             foreach (Point3 key in m_particleSystemsByCell.Keys) {
                 if (key.X >= chunk.Origin.X
@@ -79,7 +79,7 @@ namespace Game {
             m_databaseObject = Project.GameDatabase.Database.FindDatabaseObject("Furnace", Project.GameDatabase.EntityTemplateType, true);
         }
 
-        public void AddFire(int value, int x, int y, int z) {
+        public void AddFire(long value, int x, int y, int z) {
             /*
             var v = new Vector3(0.5f, 0.2f, 0.5f);
             float size = 0.15f;

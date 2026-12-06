@@ -2,9 +2,9 @@ namespace Game {
     public readonly record struct BlockDamageLayout(int Shift, int Mask) {
         public static BlockDamageLayout Default { get; } = new(4, 0xFFF);
 
-        public int Read(int value) => (Terrain.ExtractData(value) >> Shift) & Mask;
+        public int Read(long value) => (Terrain.ExtractData(value) >> Shift) & Mask;
 
-        public int Write(int value, int damage) {
+        public long Write(long value, int damage) {
             int data = Terrain.ExtractData(value);
             data = (data & ~(Mask << Shift)) | (Math.Clamp(damage, 0, Mask) << Shift);
             return Terrain.ReplaceData(value, data);

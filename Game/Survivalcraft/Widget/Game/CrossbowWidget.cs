@@ -43,7 +43,7 @@ namespace Game {
         }
 
         public override void Update() {
-            int slotValue = m_inventory.GetSlotValue(m_slotIndex);
+            long slotValue = m_inventory.GetSlotValue(m_slotIndex);
             int slotCount = m_inventory.GetSlotCount(m_slotIndex);
             int num = Terrain.ExtractContents(slotValue);
             int data = Terrain.ExtractData(slotValue);
@@ -96,7 +96,7 @@ namespace Game {
 
         public void SetDraw(int draw) {
             int data = Terrain.ExtractData(m_inventory.GetSlotValue(m_slotIndex));
-            int value = Terrain.MakeBlockValue(BuiltInBlocks.Crossbow, 0, CrossbowBlock.SetDraw(data, draw));
+            long value = Terrain.MakeBlockValue(BuiltInBlocks.Crossbow, 0, CrossbowBlock.SetDraw(data, draw));
             m_inventory.RemoveSlotItems(m_slotIndex, 1);
             m_inventory.AddSlotItems(m_slotIndex, value, 1);
         }

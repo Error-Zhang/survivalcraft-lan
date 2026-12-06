@@ -23,11 +23,11 @@ namespace Game {
             }
         }
 
-        public override void OnBlockGenerated(int value, int x, int y, int z, bool isLoaded) {
+        public override void OnBlockGenerated(long value, int x, int y, int z, bool isLoaded) {
             UpdateFallenLeaves(x, y, z);
         }
 
-        public override void OnPoll(int value, int x, int y, int z, int pollPass) {
+        public override void OnPoll(long value, int x, int y, int z, int pollPass) {
             if (m_random.Bool(0.5f)) {
                 UpdateFallenLeaves(x, y, z);
             }
@@ -39,17 +39,17 @@ namespace Game {
             m_subsystemSeasons = Project.FindSubsystem<SubsystemSeasons>(true);
         }
 
-        public static bool CanSupportFallenLeaves(BlockRegistrySnapshot registry, int value) {
+        public static bool CanSupportFallenLeaves(BlockRegistrySnapshot registry, long value) {
             int num = Terrain.ExtractContents(value);
             return !registry.Blocks[num].IsTransparent_(value);
         }
 
-        public static bool StopsFallenLeaves(BlockRegistrySnapshot registry, int value) {
+        public static bool StopsFallenLeaves(BlockRegistrySnapshot registry, long value) {
             int num = Terrain.ExtractContents(value);
             return registry.Blocks[num] is not (AirBlock or LeavesBlock);
         }
 
-        public static bool CanBeReplacedByFallenLeaves(int value) => Terrain.ExtractContents(value) == BuiltInBlocks.Air;
+        public static bool CanBeReplacedByFallenLeaves(long value) => Terrain.ExtractContents(value) == BuiltInBlocks.Air;
 
         void UpdateFallenLeaves(int x, int y, int z) {
             if (m_subsystemSeasons.Season == Season.Spring

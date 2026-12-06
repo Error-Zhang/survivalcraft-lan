@@ -132,7 +132,7 @@ namespace Game.Gameplay {
             }
             else if (request.digEvent == DigEvent.Start && !NetworkManager.IsServerRunning && request.HasDigTarget) {
                 CellFace target = request.DigTarget;
-                int cellValue = player.m_subsystemTerrain.Terrain.GetCellValue(target.X, target.Y, target.Z);
+                long cellValue = player.m_subsystemTerrain.Terrain.GetCellValue(target.X, target.Y, target.Z);
                 if (Terrain.ExtractContents(cellValue) == BuiltInBlocks.Air) {
                     cellValue = request.DigOldValue;
                 }
@@ -207,8 +207,8 @@ namespace Game.Gameplay {
             Ray3? requestedRay,
             TerrainRaycastResult? requestedRaycast,
             CellFace target,
-            int expectedOldValue,
-            int expectedNewValue = -1
+            long expectedOldValue,
+            long expectedNewValue = -1
         ) {
             Vector3 eyePosition = player.ComponentCreatureModel.EyePosition;
             PlayerInteractionSettings settings = Miner.RuntimeServices.InteractionSettings;
@@ -223,7 +223,7 @@ namespace Game.Gameplay {
                 return null;
             }
 
-            int value = player.m_subsystemTerrain.Terrain.GetCellValue(target.X, target.Y, target.Z);
+            long value = player.m_subsystemTerrain.Terrain.GetCellValue(target.X, target.Y, target.Z);
             if (Terrain.ExtractContents(value) == BuiltInBlocks.Air
                 || expectedOldValue != 0
                 && Terrain.ExtractContents(value) != Terrain.ExtractContents(expectedOldValue)) {

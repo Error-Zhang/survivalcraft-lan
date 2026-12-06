@@ -4,7 +4,7 @@ namespace Game {
 
         public float m_voltage;
 
-        public ChristmasTreeElectricElement(SubsystemElectricity subsystemElectricity, CellFace cellFace, int value) : base(
+        public ChristmasTreeElectricElement(SubsystemElectricity subsystemElectricity, CellFace cellFace, long value) : base(
             subsystemElectricity,
             cellFace
         ) {
@@ -21,9 +21,9 @@ namespace Game {
             m_voltage = voltage;
             if (num >= 10) {
                 CellFace cellFace = CellFaces[0];
-                int cellValue = SubsystemElectricity.SubsystemTerrain.Terrain.GetCellValue(cellFace.X, cellFace.Y, cellFace.Z);
+                long cellValue = SubsystemElectricity.SubsystemTerrain.Terrain.GetCellValue(cellFace.X, cellFace.Y, cellFace.Z);
                 int data = ChristmasTreeBlock.SetLightState(Terrain.ExtractData(cellValue), IsSignalHigh(m_voltage));
-                int value = Terrain.ReplaceData(cellValue, data);
+                long value = Terrain.ReplaceData(cellValue, data);
                 SubsystemElectricity.SubsystemTerrain.ChangeCell(cellFace.X, cellFace.Y, cellFace.Z, value);
             }
             else {

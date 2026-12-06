@@ -7,8 +7,8 @@ int z = __Z__;
 terrain.DestroyCell(0, x, y - 1, z, 0, false, false);
 terrain.TerrainUpdater.UpdateFullySynchronously();
 
-int supportVal = terrain.Terrain.GetCellValue(x, y - 1, z);
-int sandVal = terrain.Terrain.GetCellValue(x, y, z);
+long supportVal = terrain.Terrain.GetCellValue(x, y - 1, z);
+long sandVal = terrain.Terrain.GetCellValue(x, y, z);
 
 return string.Format(
     System.Globalization.CultureInfo.InvariantCulture,

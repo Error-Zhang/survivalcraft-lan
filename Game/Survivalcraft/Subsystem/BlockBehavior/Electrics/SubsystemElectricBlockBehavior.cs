@@ -6,31 +6,31 @@ namespace Game {
     public class SubsystemElectricBlockBehavior : SubsystemBlockBehavior {
         public SubsystemElectricity m_subsystemElectricity;
 
-        public override void OnBlockGenerated(int value, int x, int y, int z, bool isLoaded) {
+        public override void OnBlockGenerated(long value, int x, int y, int z, bool isLoaded) {
             m_subsystemElectricity.OnElectricElementBlockGenerated(x, y, z);
         }
 
-        public override void OnBlockAdded(int value, int oldValue, int x, int y, int z) {
+        public override void OnBlockAdded(long value, long oldValue, int x, int y, int z) {
             m_subsystemElectricity.OnElectricElementBlockAdded(x, y, z);
         }
 
-        public override void OnBlockRemoved(int value, int newValue, int x, int y, int z) {
+        public override void OnBlockRemoved(long value, long newValue, int x, int y, int z) {
             m_subsystemElectricity.OnElectricElementBlockRemoved(x, y, z);
         }
 
-        public override void OnBlockModified(int value, int oldValue, int x, int y, int z) {
+        public override void OnBlockModified(long value, long oldValue, int x, int y, int z) {
             m_subsystemElectricity.OnElectricElementBlockModified(x, y, z);
         }
 
-        public override void OnBlockStartMoving(int value, int newValue, int x, int y, int z, MovingBlock movingBlock) {
+        public override void OnBlockStartMoving(long value, long newValue, int x, int y, int z, MovingBlock movingBlock) {
             m_subsystemElectricity.m_pointsToUpdate[new Point3(x, y, z)] = true;
         }
 
-        public override void OnBlockStopMoving(int value, int oldValue, int x, int y, int z, MovingBlock movingBlock) {
+        public override void OnBlockStopMoving(long value, long oldValue, int x, int y, int z, MovingBlock movingBlock) {
             m_subsystemElectricity.m_pointsToUpdate[new Point3(x, y, z)] = true;
         }
 
-        public override void OnChunkDiscarding(TerrainChunk chunk) {
+        public override void OnChunkDiscarding(TerrainColumn chunk) {
             m_subsystemElectricity.OnChunkDiscarding(chunk);
         }
 

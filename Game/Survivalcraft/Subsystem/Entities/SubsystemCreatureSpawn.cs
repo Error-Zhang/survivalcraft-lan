@@ -51,7 +51,7 @@ namespace Game {
         public List<SpawnChunk> m_newSpawnChunks = [];
         public List<SpawnChunk> m_spawnChunks = [];
 
-        public static SpawnLocationType[] m_spawnLocations = EnumUtils.GetEnumValues<SpawnLocationType>().Cast<SpawnLocationType>().ToArray();
+        public static SpawnLocationType[] m_spawnLocations = Enum.GetValues<SpawnLocationType>();
         public static int m_totalLimit = 26;
         public static int m_areaLimit = 3;
         public static int m_areaRadius = 16;
@@ -307,9 +307,9 @@ namespace Game {
             int x = spawnPoint.X;
             int num = Math.Clamp(spawnPoint.Y, 1, 254);
             int z = spawnPoint.Z;
-            TerrainChunk chunkAtCell = m_subsystemTerrain.Terrain.GetChunkAtCell(x, z);
+            TerrainColumn chunkAtCell = m_subsystemTerrain.Terrain.GetColumnAtCell(x, z);
             if (chunkAtCell != null
-                && chunkAtCell.State > TerrainChunkState.InvalidPropagatedLight) {
+                && chunkAtCell.State > TerrainColumnState.InvalidPropagatedLight) {
                 for (int i = 0; i < 30; i++) {
                     Point3 point = new(x, num + i, z);
                     if (TestSpawnPoint(point, spawnLocationType)) {
@@ -329,7 +329,7 @@ namespace Game {
             int y = spawnPoint.Y;
             int z = spawnPoint.Z;
             if (y <= 3
-                || y >= TerrainChunk.Height - 3) {
+                || y >= TerrainColumn.Height - 3) {
                 return false;
             }
             var blocks = m_subsystemTerrain.RuntimeServices.BlockRegistry.Blocks;
@@ -339,9 +339,9 @@ namespace Game {
                         if (m_subsystemSky.SkyLightValue - cellLightFast2 > 3) {
                             return false;
                         }
-                        int cellValueFast7 = m_subsystemTerrain.Terrain.GetCellValueFast(x, y - 1, z);
-                        int cellValueFast8 = m_subsystemTerrain.Terrain.GetCellValueFast(x, y, z);
-                        int cellValueFast9 = m_subsystemTerrain.Terrain.GetCellValueFast(x, y + 1, z);
+                        long cellValueFast7 = m_subsystemTerrain.Terrain.GetCellValueFast(x, y - 1, z);
+                        long cellValueFast8 = m_subsystemTerrain.Terrain.GetCellValueFast(x, y, z);
+                        long cellValueFast9 = m_subsystemTerrain.Terrain.GetCellValueFast(x, y + 1, z);
                         Block block6 = blocks[Terrain.ExtractContents(cellValueFast7)];
                         Block block7 = blocks[Terrain.ExtractContents(cellValueFast8)];
                         Block block8 = blocks[Terrain.ExtractContents(cellValueFast9)];
@@ -358,9 +358,9 @@ namespace Game {
                         if (m_subsystemSky.SkyLightValue - cellLightFast < 5) {
                             return false;
                         }
-                        int cellValueFast4 = m_subsystemTerrain.Terrain.GetCellValueFast(x, y - 1, z);
-                        int cellValueFast5 = m_subsystemTerrain.Terrain.GetCellValueFast(x, y, z);
-                        int cellValueFast6 = m_subsystemTerrain.Terrain.GetCellValueFast(x, y + 1, z);
+                        long cellValueFast4 = m_subsystemTerrain.Terrain.GetCellValueFast(x, y - 1, z);
+                        long cellValueFast5 = m_subsystemTerrain.Terrain.GetCellValueFast(x, y, z);
+                        long cellValueFast6 = m_subsystemTerrain.Terrain.GetCellValueFast(x, y + 1, z);
                         Block block3 = blocks[Terrain.ExtractContents(cellValueFast4)];
                         Block block4 = blocks[Terrain.ExtractContents(cellValueFast5)];
                         Block block5 = blocks[Terrain.ExtractContents(cellValueFast6)];
@@ -374,8 +374,8 @@ namespace Game {
                     }
                 case SpawnLocationType.Water: {
                         int cellContentsFast = m_subsystemTerrain.Terrain.GetCellContentsFast(x, y, z);
-                        int cellValueFast2 = m_subsystemTerrain.Terrain.GetCellValueFast(x, y + 1, z);
-                        int cellValueFast3 = m_subsystemTerrain.Terrain.GetCellValueFast(x, y + 2, z);
+                        long cellValueFast2 = m_subsystemTerrain.Terrain.GetCellValueFast(x, y + 1, z);
+                        long cellValueFast3 = m_subsystemTerrain.Terrain.GetCellValueFast(x, y + 2, z);
                         Block obj = blocks[cellContentsFast];
                         Block block = blocks[Terrain.ExtractContents(cellValueFast2)];
                         Block block2 = blocks[Terrain.ExtractContents(cellValueFast3)];

@@ -1,0 +1,118 @@
+using System.Reflection;
+using Engine;
+using Engine.Voxels;
+using Game;
+using Game.Network;
+using Xunit;
+
+namespace Survivalcraft.UnitTests;
+
+[Collection("World block table")]
+public class PackedBlockPacketTest {
+    static readonly long s_packedValue = Terrain.MakeBlockValue(VoxelValue.MaximumBlockId, VoxelValue.MaximumLight, VoxelValue.MaximumData);
+
+    [Fact]
+    public void TerrainChangeBatchPreservesHighBitsAndCoordinates() {
+        TerrainChangeCellListPacket sent = new([new CellChange { X = -128, Y = 240, Z = 65536, Value = s_packedValue }]);
+
+        CellChange received = Assert.Single(RoundTrip(sent).cellChanges);
+
+        Assert.Equal(new Point3(-128, 240, 65536), new Point3(received.X, received.Y, received.Z));
+        Assert.Equal(s_packedValue, received.Value);
+    }
+
+    [Fact]
+    public void InventorySlotPreservesHighBitsAndCount() {
+        SetSlotItemPacket sent = new() { m_inventoryId = 39, m_slotIndex = 8, m_value = s_packedValue, m_count = 17 };
+
+        SetSlotItemPacket received = RoundTrip(sent);
+
+        Assert.Equal(39, received.m_inventoryId);
+        Assert.Equal(8, received.m_slotIndex);
+        Assert.Equal(s_packedValue, received.m_value);
+        Assert.Equal(17, received.m_count);
+    }
+
+    [Fact]
+    public void RemovingSyncedDropReleasesItsOriginalDrawDemandAndId() {
+        using BlockRegistryFixture registry = BlockRegistryFixture.Install((4095, new DrawDemandBlock()));
+        SubsystemPickables pickables = new();
+        Pickable pickable = new() { Id = 1, Count = 1, Value = s_packedValue, CreationTime = 1 };
+        pickables.AddPickable(pickable);
+        var ledgerField = typeof(SubsystemPickables).GetField("m_blockDemandLedger", BindingFlags.Instance | BindingFlags.NonPublic);
+        BlockDrawDemandLedger ledger = Assert.IsType<BlockDrawDemandLedger>(ledgerField!.GetValue(pickables));
+        Assert.NotEmpty(ledger.Demand);
+
+        int notifications = 0;
+        pickables.PickableRemoved += _ => notifications++;
+        pickable.Value = Terrain.MakeBlockValue(4094);
+        PickablePacketHelpers.RemovePickable(pickables, 1, playSound: false);
+        PickablePacketHelpers.RemovePickable(pickables, 1, playSound: false);
+
+        Assert.Empty(ledger.Demand);
+        Assert.Empty(pickables.Pickables);
+        Assert.Equal(1, pickables.FindAvailableId());
+        Assert.Equal(1, notifications);
+    }
+
+    [Fact]
+    public void SectionSnapshotPreservesHeightLightAndExplicitAir() {
+        Point3 firstPosition = new(-3, 10, 7);
+        Point3 secondPosition = new(-3, 11, 7);
+        VoxelChunk contents = new(firstPosition);
+        VoxelChunk air = new(secondPosition);
+        VoxelValue value = VoxelValue.FromPacked((ulong)s_packedValue);
+        contents.SetCell(0, value);
+        contents.SetCell(VoxelChunk.CellCount - 1, value);
+        int[] shafts = new int[TerrainSyncSectionListPacket.ShaftCount];
+        shafts[0] = 0x12345678;
+        shafts[^1] = unchecked((int)0x87654321);
+        TerrainSyncSectionListPacket sent = new([new(contents, shafts), new(air, shafts)]);
+
+        TerrainSyncSectionListPacket decoded = RoundTrip(sent);
+
+        Assert.Collection(
+            decoded.Sections,
+            snapshot => {
+                Assert.Equal(firstPosition, snapshot.Voxels.Coordinates);
+                Assert.Equal(value, snapshot.Voxels.GetCell(0));
+                Assert.Equal(value, snapshot.Voxels.GetCell(VoxelChunk.CellCount - 1));
+                Assert.Equal(shafts, snapshot.Shafts);
+            },
+            snapshot => {
+                Assert.Equal(secondPosition, snapshot.Voxels.Coordinates);
+                Assert.True(snapshot.Voxels.TryGetUniformValue(out VoxelValue uniform));
+                Assert.Equal(default, uniform);
+                Assert.Equal(shafts, snapshot.Shafts);
+            });
+    }
+
+    [Fact]
+    public void TerrainViewDistanceCarriesAllThreeCoordinatesOnTheTerrainChannel() {
+        TerrainViewDistancePacket sent = new() {
+            Center = new Vector3(-32.5f, 143.25f, 192.75f),
+            VisibilityDistance = 65,
+            ContentDistance = 70
+        };
+
+        TerrainViewDistancePacket decoded = RoundTrip(sent);
+
+        Assert.Equal(sent.Center, decoded.Center);
+        Assert.Equal(sent.VisibilityDistance, decoded.VisibilityDistance);
+        Assert.Equal(sent.ContentDistance, decoded.ContentDistance);
+        Assert.Equal(NetworkChannels.Terrain, decoded.Channel);
+    }
+
+    static T RoundTrip<T>(T sent) where T : Packet, new() {
+        using PacketStreamWriter writer = new();
+        sent.Serialize(new PacketSerializer(writer));
+        using PacketStreamReader reader = new(writer.Data());
+        T decoded = new();
+        decoded.Serialize(new PacketSerializer(reader));
+        return decoded;
+    }
+
+    sealed class DrawDemandBlock : CubeBlock {
+        public override BlockDrawDemand GetDrawDemand(long value, SubsystemTerrain subsystemTerrain) => BlockDrawDemand.Cube;
+    }
+}

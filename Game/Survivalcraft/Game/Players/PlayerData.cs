@@ -34,11 +34,10 @@ namespace Game {
 
         public SpawnMode m_spawnMode;
 
-        public long? m_playerDeathTick;
+        private double? m_playerDeathTime;
 
-        public long m_loadingWaitStartTick;
-        public long m_loadingLastPollTick;
-        public long m_lastPlayerEntityRequestTick;
+        private double m_loadingWaitStartTime;
+        private long m_loadingLastPollTick;
 
         public double TerrainMaxWaitTime { get; set; } = 15;
 
@@ -181,7 +180,7 @@ namespace Game {
                 }
                 // 客户端只为自身玩家更新地形加载位置，避免为其他远端玩家重复设置 updateLocation。
                 if (!(NetworkManager.IsClientRunning && !IsMainPlayer)) {
-                    m_subsystemTerrain.TerrainUpdater.SetUpdateLocation(PlayerIndex, SpawnPosition.XZ, 0f, 64f);
+                    m_subsystemTerrain.TerrainUpdater.SetUpdateLocation(PlayerIndex, SpawnPosition, 0f, 64f);
                 }
                 BeginLoadingWait();
             }, delegate {
@@ -208,7 +207,7 @@ namespace Game {
             }, null);
             m_stateMachine.AddState("WaitForTerrain", delegate {
                 BeginLoadingWait();
-                Vector2 center = (ComponentPlayer != null) ? ComponentPlayer.ComponentBody.Position.XZ : SpawnPosition.XZ;
+                Vector3 center = ComponentPlayer?.ComponentBody.Position ?? SpawnPosition;
                 // 根据当前中心点刷新地形可见范围，客户端的非主玩家不需要提交 updateLocation。
                 if (!(NetworkManager.IsClientRunning && !IsMainPlayer)) m_subsystemTerrain.TerrainUpdater.SetUpdateLocation(PlayerIndex, center, MathUtils.Min(SettingsManager.VisibilityRange, 32f), 0f);
             }, delegate {
@@ -233,7 +232,6 @@ namespace Game {
             // 客户端等待服务端同步玩家实体，收到后再进入 Playing。
             m_stateMachine.AddState("WaitForPlayerEntity", delegate {
                 BeginLoadingWait();
-                m_lastPlayerEntityRequestTick = m_subsystemUpdate.UpdateTick - GetTicksForSeconds(1.0);
             }, delegate {
                 UpdateSpawnDialog("Waiting for player entity from server", null, 0f, false);
                 if (ShouldPollPeriodicState()) {
@@ -255,11 +253,11 @@ namespace Game {
                     }
                     m_stateMachine.TransitionTo("PrepareSpawn");
                 }
-                else if (m_playerDeathTick.HasValue) {
+                else if (m_playerDeathTime.HasValue) {
                     m_stateMachine.TransitionTo("PlayerDead");
                 }
                 else if (ComponentPlayer.ComponentHealth.Health <= 0f) {
-                    m_playerDeathTick = m_subsystemUpdate.UpdateTick;
+                    m_playerDeathTime = m_subsystemUpdate.ElapsedUpdateTime;
                 }
 
             }, null);
@@ -276,7 +274,7 @@ namespace Game {
                 }
                 if (NetworkManager.IsClientRunning && !IsMainPlayer) {
                     if (ComponentPlayer != null && ComponentPlayer.ComponentHealth.Health > 0f) {
-                        m_playerDeathTick = null;
+                        m_playerDeathTime = null;
                         IsDead = false;
                         readyToRestart = false;
                         m_stateMachine.TransitionTo("Playing");
@@ -290,7 +288,9 @@ namespace Game {
                         m_stateMachine.TransitionTo("PrepareSpawn");
                     }
                 }
-                else if ((IsMainPlayer && m_playerDeathTick.HasValue && m_subsystemUpdate.UpdateTick - m_playerDeathTick.Value >= GetTicksForSeconds(1.5) && !DialogsManager.HasDialogs(ComponentPlayer.GuiWidget) && ComponentPlayer.GameWidget.Input.Any) || readyToRestart) {
+                else if ((IsMainPlayer && HasDeathWaitReached && !DialogsManager.HasDialogs(ComponentPlayer.GuiWidget)
+                        && ComponentPlayer.GameWidget.Input.Any)
+                    || readyToRestart) {
                     if (NetworkManager.IsClientRunning && IsMainPlayer) {
                         ModsManager.HookAction("OnNetworkPlayerRestart", loader => loader.OnNetworkPlayerRestart(this));
                     }
@@ -355,8 +355,8 @@ namespace Game {
         }
 
         public void BeginLoadingWait() {
-            m_loadingWaitStartTick = m_subsystemUpdate.UpdateTick;
-            m_loadingLastPollTick = m_loadingWaitStartTick - 1;
+            m_loadingWaitStartTime = m_subsystemUpdate.ElapsedUpdateTime;
+            m_loadingLastPollTick = m_subsystemUpdate.UpdateTick - 1;
         }
 
         public bool ShouldPollPeriodicState() {
@@ -367,17 +367,11 @@ namespace Game {
             return true;
         }
 
-        public bool HasLoadingWaitReached(double seconds) {
-            if (seconds <= 0.0) {
-                return true;
-            }
-            long requiredTicks = GetTicksForSeconds(seconds);
-            return m_subsystemUpdate.UpdateTick - m_loadingWaitStartTick >= requiredTicks;
-        }
+        public bool HasLoadingWaitReached(double seconds) =>
+            seconds <= 0.0 || m_subsystemUpdate.ElapsedUpdateTime - m_loadingWaitStartTime >= seconds;
 
-        public long GetTicksForSeconds(double seconds) {
-            return (long)Math.Ceiling(seconds / Math.Max(m_subsystemUpdate.DefaultFixedTimeStep, 0.001f));
-        }
+        internal bool HasDeathWaitReached => m_playerDeathTime is double deathTime
+            && m_subsystemUpdate.ElapsedUpdateTime - deathTime >= 1.5;
 
         public virtual void Load(ValuesDictionary valuesDictionary) {
             SpawnPosition = valuesDictionary.GetValue("SpawnPosition", Vector3.Zero);
@@ -435,7 +429,7 @@ namespace Game {
         public virtual void OnEntityRemoved(Entity entity) {
             if (ComponentPlayer != null && entity == ComponentPlayer.Entity) {
                 ComponentPlayer = null;
-                m_playerDeathTick = null;
+                m_playerDeathTime = null;
             }
         }
 
@@ -487,7 +481,7 @@ namespace Game {
             if (m_subsystemTerrain.Terrain.GetSeasonalTemperature(x, z) < 8) {
                 num -= 5f;
             }
-            int cellValue = m_subsystemTerrain.Terrain.GetCellValue(x, num2, z);
+            long cellValue = m_subsystemTerrain.Terrain.GetCellValue(x, num2, z);
             if (m_subsystemTerrain.RuntimeServices.BlockRegistry.Blocks[Terrain.ExtractContents(cellValue)].IsTransparent_(cellValue)) {
                 num -= 5f;
             }
@@ -527,9 +521,9 @@ namespace Game {
                 || y >= 255) {
                 num -= 100f;
             }
-            int objvalue = m_subsystemTerrain.Terrain.GetCellValue(x, y - 1, z);
-            int blockvalue = m_subsystemTerrain.Terrain.GetCellValue(x, y, z);
-            int block2value = m_subsystemTerrain.Terrain.GetCellValue(x, y + 1, z);
+            long objvalue = m_subsystemTerrain.Terrain.GetCellValue(x, y - 1, z);
+            long blockvalue = m_subsystemTerrain.Terrain.GetCellValue(x, y, z);
+            long block2value = m_subsystemTerrain.Terrain.GetCellValue(x, y + 1, z);
             Block obj = m_subsystemTerrain.RuntimeServices.BlockRegistry.Blocks[Terrain.ExtractContents(objvalue)];
             Block block = m_subsystemTerrain.RuntimeServices.BlockRegistry.Blocks[Terrain.ExtractContents(blockvalue)];
             Block block2 = m_subsystemTerrain.RuntimeServices.BlockRegistry.Blocks[Terrain.ExtractContents(block2value)];
@@ -558,7 +552,7 @@ namespace Game {
             for (int i = p.X - 1; i < p.X + 1; i++) {
                 for (int j = p.Z - 1; j < p.Z + 1; j++) {
                     for (int num = p.Y; num > 0; num--) {
-                        int cellValue = m_subsystemTerrain.Terrain.GetCellValue(p.X, num, p.Z);
+                        long cellValue = m_subsystemTerrain.Terrain.GetCellValue(p.X, num, p.Z);
                         Block block = m_subsystemTerrain.RuntimeServices.BlockRegistry.Blocks[Terrain.ExtractContents(cellValue)];
                         if (block.IsCollidable_(cellValue)) {
                             return false;
@@ -580,7 +574,7 @@ namespace Game {
             if (LastDeadPlayer != null) {
                 m_project.RemoveEntity(LastDeadPlayer, false);
             }
-            m_playerDeathTick = null;
+            m_playerDeathTime = null;
             ComponentMount componentMount = null;
             if (!respawn
                 && CheckIsPointInWater(Terrain.ToCell(position))) {

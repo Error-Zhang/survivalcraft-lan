@@ -101,8 +101,8 @@ namespace Game {
             if (m_fileAssociationEnabledButton.IsClicked) {
                 m_descriptionLabel.Text = LanguageControl.Get(fName, "2");
                 if (SettingsManager.FileAssociationEnabled) {
-                    FileAssociationManager.Unregister();
                     SettingsManager.FileAssociationEnabled = false;
+                    FileAssociationManager.Unregister();
                 }
                 else {
                     SettingsManager.FileAssociationEnabled = FileAssociationManager.Register();

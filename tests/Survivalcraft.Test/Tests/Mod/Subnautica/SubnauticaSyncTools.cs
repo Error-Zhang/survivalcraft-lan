@@ -193,8 +193,8 @@ internal static class SubnauticaSyncTools {
     }
 
     private static async Task RequestChunkSyncForCellAsync(GameContext context, Point3 cell) {
-        int chunkX = cell.X >> Game.TerrainChunk.SizeBits;
-        int chunkZ = cell.Z >> Game.TerrainChunk.SizeBits;
+        int chunkX = cell.X >> Game.TerrainColumn.SizeBits;
+        int chunkZ = cell.Z >> Game.TerrainColumn.SizeBits;
         string script = GameTools.ReadScript("TerrainSync/RequestChunkSyncCode.cs")
             .Replace("__CHUNK_X__", chunkX.ToString(CultureInfo.InvariantCulture))
             .Replace("__CHUNK_Z__", chunkZ.ToString(CultureInfo.InvariantCulture));

@@ -21,21 +21,21 @@ namespace Game {
 
         public float NightStart { get; set; }
 
-        public float DayInterval => IntervalUtils.Interval(DayStart, DuskStart);
+        public float DayInterval => UnitCycle.ForwardDistance(DayStart, DuskStart);
 
-        public float DuskInterval => IntervalUtils.Interval(DuskStart, NightStart);
+        public float DuskInterval => UnitCycle.ForwardDistance(DuskStart, NightStart);
 
-        public float NightInterval => IntervalUtils.Interval(NightStart, DawnStart);
+        public float NightInterval => UnitCycle.ForwardDistance(NightStart, DawnStart);
 
-        public float DawnInterval => IntervalUtils.Interval(DawnStart, DayStart);
+        public float DawnInterval => UnitCycle.ForwardDistance(DawnStart, DayStart);
 
-        public float Midday => IntervalUtils.Midpoint(DayStart, DuskStart);
+        public float Midday => UnitCycle.Interpolate(DayStart, DuskStart);
 
-        public float Middusk => IntervalUtils.Midpoint(DuskStart, NightStart);
+        public float Middusk => UnitCycle.Interpolate(DuskStart, NightStart);
 
-        public float Midnight => IntervalUtils.Midpoint(NightStart, DawnStart);
+        public float Midnight => UnitCycle.Interpolate(NightStart, DawnStart);
 
-        public float Middawn => IntervalUtils.Midpoint(DawnStart, DayStart);
+        public float Middawn => UnitCycle.Interpolate(DawnStart, DayStart);
 
         public float TimeOfDay {
             get {
@@ -87,15 +87,15 @@ namespace Game {
         }
 
         public virtual void UpdateStarts() {
-            float num = IntervalUtils.Midpoint(SubsystemSeasons.SummerStart, SubsystemSeasons.AutumnStart);
+            float num = UnitCycle.Interpolate(SubsystemSeasons.SummerStart, SubsystemSeasons.AutumnStart);
             float num2 = MathUtils.Remainder(m_subsystemGameInfo.WorldSettings.TimeOfYear - num, 1f);
             float num3 = MathUtils.Lerp(0.2f, 0.4f, 0.5f + 0.5f * MathF.Cos((float)Math.PI * 2f * num2));
             float num4 = 0.4f;
             float num5 = (1f - (num3 + num4)) / 2f;
             DayStart = 0.3f;
-            DawnStart = IntervalUtils.Add(DayStart, 0f - num5);
-            DuskStart = IntervalUtils.Add(DayStart, num3);
-            NightStart = IntervalUtils.Add(DuskStart, num5);
+            DawnStart = UnitCycle.Add(DayStart, 0f - num5);
+            DuskStart = UnitCycle.Add(DayStart, num3);
+            NightStart = UnitCycle.Add(DuskStart, num5);
         }
     }
 }

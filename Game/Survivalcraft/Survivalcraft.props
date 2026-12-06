@@ -10,6 +10,7 @@
         <AssemblyVersion>2.4.0.0</AssemblyVersion>
         <FileVersion>2.4.0.0</FileVersion>
         <OutputType>Exe</OutputType>
+        <JsonSerializerIsReflectionEnabledByDefault>true</JsonSerializerIsReflectionEnabledByDefault>
     </PropertyGroup>
     <ItemGroup>
         <PackageReference Include="NuGet.Versioning" Version="7.9.0" />
@@ -22,11 +23,14 @@
     </ItemGroup>
     <ItemGroup>
         <Compile Include="$(MSBuildThisFileDirectory)**\*.cs" Exclude="$(MSBuildThisFileDirectory)obj\**\*.cs"/>
+        <ProjectReference Include="$(MSBuildThisFileDirectory)..\..\EntitySystem\EntitySystem\EntitySystem.csproj;$(MSBuildThisFileDirectory)..\..\Engine\Voxels\Engine.Voxels.csproj"
+                          GlobalPropertiesToRemove="TargetFramework;RuntimeIdentifier;SelfContained;WindowsRuntimeIdentifier;PublishTrimmed;RunAOTCompilation;IsAotCompatible" />
         <ProjectReference Include="$(MSBuildThisFileDirectory)..\..\build\ResourceBindingGenerator\ResourceBindingGenerator.csproj"
                           OutputItemType="Analyzer" ReferenceOutputAssembly="false"
                           GlobalPropertiesToRemove="TargetFramework;RuntimeIdentifier;SelfContained;PublishTrimmed;RunAOTCompilation;IsAotCompatible" />
     </ItemGroup>
     <ItemGroup>
-        <PackageReference Include="LiteNetLib" Version="2.0.1" />
+        <!-- YAML 模板、界面定义与模组按名称发现这些程序集中的运行时类型。 -->
+        <TrimmerRootAssembly Include="Survivalcraft;Engine;Engine.Core;Engine.Mathematics;Engine.Voxels;EntitySystem" />
     </ItemGroup>
 </Project>

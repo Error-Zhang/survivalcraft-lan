@@ -44,7 +44,7 @@ namespace Game {
         private const float BiteInterval = 0.29f;
         private const string ChewingSound = "Audio/Creatures/HumanEat/HumanEat1";
         private int m_foodSlot = -1;
-        private int m_heldFood;
+        private long m_heldFood;
         private float m_eatingTime;
         private float m_nextBiteTime;
         private double m_nextNetworkEatTime;
@@ -61,7 +61,7 @@ namespace Game {
             }
 
             int slot = inventory.ActiveSlotIndex;
-            int value = m_miner.ActiveBlockValue;
+            long value = m_miner.ActiveBlockValue;
             Block block = m_miner.RuntimeServices.BlockRegistry.Blocks[Terrain.ExtractContents(value)];
             if (slot < 0 || !CanEatHeldFood(block, value)
                 || m_miner.Raycast(useRay.Value, RaycastMode.Interaction) is not Ray3) {
@@ -114,7 +114,7 @@ namespace Game {
             return true;
         }
 
-        private bool CanEatHeldFood(Block block, int value) {
+        private bool CanEatHeldFood(Block block, long value) {
             if (value == 0 || block.IsAimable_(value)) {
                 return false;
             }
@@ -132,7 +132,7 @@ namespace Game {
             m_eatingTime = 0f;
         }
 
-        public bool TryEatNetworkFood(int slot, int value, Vector3 direction) {
+        public bool TryEatNetworkFood(int slot, long value, Vector3 direction) {
             float directionLength = direction.LengthSquared();
             if (!m_player.PlayerData.IsReadyForPlaying || m_health.Health <= 0f || m_sleep.SleepFactor > 0f
                 || m_subsystemTime.GameTime < m_nextNetworkEatTime || !float.IsFinite(directionLength) || directionLength < 1E-06f
@@ -146,7 +146,7 @@ namespace Game {
             return true;
         }
 
-        private bool TryEatHeldFood(int slot, int value) {
+        private bool TryEatHeldFood(int slot, long value) {
             IInventory inventory = m_miner.Inventory;
             if (inventory == null || slot != inventory.ActiveSlotIndex || slot < 0 || slot >= inventory.SlotsCount
                 || inventory.GetSlotValue(slot) != value || inventory.GetSlotCount(slot) < 1) {
@@ -177,12 +177,12 @@ namespace Game {
             return true;
         }
 
-        public void ShowNetworkEating(int value) {
+        public void ShowNetworkEating(long value) {
             m_subsystemAudio.PlaySound(ChewingSound, 0.7f, 0.89f, m_body.Position, 2f, 0f);
             ShowFoodCrumbs(value);
         }
 
-        private void ShowFoodCrumbs(int value) {
+        private void ShowFoodCrumbs(long value) {
             Block block = m_miner.RuntimeServices.BlockRegistry.Blocks[Terrain.ExtractContents(value)];
             if (block is BucketBlock) {
                 return;

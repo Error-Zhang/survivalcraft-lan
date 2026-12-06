@@ -30,7 +30,7 @@ namespace Game {
             TextureSlotsCount = 1;
         }
 
-        public void AddSplash(int value, Vector3 position, Color color) {
+        public void AddSplash(long value, Vector3 position, Color color) {
             for (int i = 0; i < Particles.Length; i++) {
                 Particle particle = Particles[i];
                 if (!particle.IsActive) {

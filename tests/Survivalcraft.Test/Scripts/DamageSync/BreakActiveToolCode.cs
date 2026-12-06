@@ -7,7 +7,7 @@ var gameInfo = Game.GameManager.Project.FindSubsystem<Game.SubsystemGameInfo>();
             if (player == null || player.ComponentMiner?.Inventory == null) return "missing";
             var inventory = player.ComponentMiner.Inventory;
             inventory.ActiveSlotIndex = 0;
-            int value = inventory.GetSlotValue(0);
+            long value = inventory.GetSlotValue(0);
             int count = inventory.GetSlotCount(0);
             if (value == 0 || count <= 0) return "missing";
             int contents = Game.Terrain.ExtractContents(value);

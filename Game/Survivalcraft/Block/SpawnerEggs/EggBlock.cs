@@ -80,7 +80,7 @@ namespace Game {
             base.Initialize();
         }
 
-        public override string GetDisplayName(SubsystemTerrain subsystemTerrain, int value) {
+        public override string GetDisplayName(SubsystemTerrain subsystemTerrain, long value) {
             EggType eggType = GetEggType(Terrain.ExtractData(value));
             int data = Terrain.ExtractData(value);
             bool isCooked = GetIsCooked(data);
@@ -94,7 +94,7 @@ namespace Game {
             return string.Format(LanguageControl.Get(fName, 6), eggType.DisplayName);
         }
 
-        public BlockFood GetFood(int value) {
+        public BlockFood GetFood(long value) {
             int data = Terrain.ExtractData(value);
             bool cooked = GetIsCooked(data);
             float nutrition = GetEggType(data).NutritionalValue * (cooked ? 1.5f : 1f);
@@ -105,9 +105,9 @@ namespace Game {
 
         protected override BlockDamageLayout DamageLayout => new(16, 1);
 
-        public override int GetDamageDestructionValue(int value) => BuiltInBlocks.RottenEgg;
+        public override long GetDamageDestructionValue(long value) => BuiltInBlocks.RottenEgg;
 
-        public override IEnumerable<int> GetCreativeValues() {
+        public override IEnumerable<long> GetCreativeValues() {
             EggType[] eggs = m_eggTypes.OrderBy(pair => pair.Key).Select(pair => pair.Value).ToArray();
             foreach (EggType eggType in eggs) {
                 if (eggType == null) {
@@ -140,7 +140,7 @@ namespace Game {
                             Description = description
                         };
                         int data = SetEggType(SetIsLaid(0, true), eggType.EggTypeIndex);
-                        int value = SetDamage(Terrain.MakeBlockValue(BuiltInBlocks.Egg, 0, data), rot);
+                        long value = SetDamage(Terrain.MakeBlockValue(BuiltInBlocks.Egg, 0, data), rot);
                         craftingRecipe.Ingredients[0] = $"egg:{Terrain.ExtractData(value).ToString(CultureInfo.InvariantCulture)}";
                         craftingRecipe.Ingredients[1] = "waterbucket";
                         yield return craftingRecipe;
@@ -150,9 +150,9 @@ namespace Game {
             }
         }
 
-        public override void GenerateTerrainVertices(BlockGeometryGenerator generator, TerrainGeometry geometry, int value, int x, int y, int z) { }
+        public override void GenerateTerrainVertices(BlockGeometryGenerator generator, TerrainGeometry geometry, long value, int x, int y, int z) { }
 
-        public override BlockDrawDemand GetDrawDemand(int value, SubsystemTerrain subsystemTerrain) {
+        public override BlockDrawDemand GetDrawDemand(long value, SubsystemTerrain subsystemTerrain) {
             // 蛋类型表为空（mod 子类覆写 Initialize 不调 base）时 GetEggType 的兜底索引会抛，
             // 记账先于 Draw 且 AddPickable 直调路径无 try，这里提前静默退出。
             if (m_eggTypes.Count == 0) {
@@ -162,7 +162,7 @@ namespace Game {
         }
 
         public override void DrawBlock(PrimitivesRenderer3D primitivesRenderer,
-            int value,
+            long value,
             Color color,
             float size,
             ref Matrix matrix,

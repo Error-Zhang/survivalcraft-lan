@@ -15,7 +15,7 @@ namespace Game {
             if (terrainRaycastResult.HasValue) {
                 bool raked = false;
                 if (terrainRaycastResult.Value.CellFace.Face == 4) {
-                    int cellValue = m_subsystemTerrain.Terrain.GetCellValue(
+                    long cellValue = m_subsystemTerrain.Terrain.GetCellValue(
                         terrainRaycastResult.Value.CellFace.X,
                         terrainRaycastResult.Value.CellFace.Y,
                         terrainRaycastResult.Value.CellFace.Z
@@ -25,7 +25,7 @@ namespace Game {
                     Block block = registry.Blocks[num];
                     switch (num) {
                         case int blockIndex when blockIndex == registry.BuiltIn.Dirt: {
-                                int value2 = Terrain.ReplaceContents(cellValue, registry.BuiltIn.Soil);
+                                long value2 = Terrain.ReplaceContents(cellValue, registry.BuiltIn.Soil);
                                 m_subsystemTerrain.ChangeCell(
                                     terrainRaycastResult.Value.CellFace.X,
                                     terrainRaycastResult.Value.CellFace.Y,
@@ -54,7 +54,7 @@ namespace Game {
                                 break;
                             }
                         case int blockIndex when blockIndex == registry.BuiltIn.Grass: {
-                                int value = Terrain.ReplaceContents(cellValue, registry.BuiltIn.Dirt);
+                                long value = Terrain.ReplaceContents(cellValue, registry.BuiltIn.Dirt);
                                 m_subsystemTerrain.ChangeCell(
                                     terrainRaycastResult.Value.CellFace.X,
                                     terrainRaycastResult.Value.CellFace.Y,

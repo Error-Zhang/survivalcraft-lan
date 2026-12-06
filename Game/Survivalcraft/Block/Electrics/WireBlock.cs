@@ -46,10 +46,10 @@ namespace Game {
             }
         }
 
-        public ElectricElement CreateElectricElement(SubsystemElectricity subsystemElectricity, int value, int x, int y, int z) => null;
+        public ElectricElement CreateElectricElement(SubsystemElectricity subsystemElectricity, long value, int x, int y, int z) => null;
 
         public ElectricConnectorType? GetConnectorType(SubsystemTerrain terrain,
-            int value,
+            long value,
             int face,
             int connectorFace,
             int x,
@@ -61,7 +61,7 @@ namespace Game {
             return ElectricConnectorType.InputOutput;
         }
 
-        public int GetConnectionMask(int value) {
+        public int GetConnectionMask(long value) {
             int? color = GetColor(Terrain.ExtractData(value));
             if (!color.HasValue) {
                 return int.MaxValue;
@@ -69,7 +69,7 @@ namespace Game {
             return 1 << color.Value;
         }
 
-        public int GetConnectedWireFacesMask(int value, int face) {
+        public int GetConnectedWireFacesMask(long value, int face) {
             int num = 0;
             if (WireExistsOnFace(value, face)) {
                 int num2 = CellFace.OppositeFace(face);
@@ -91,7 +91,7 @@ namespace Game {
             return num;
         }
 
-        public override BoundingBox[] GetCustomCollisionBoxes(SubsystemTerrain terrain, int value) {
+        public override BoundingBox[] GetCustomCollisionBoxes(SubsystemTerrain terrain, long value) {
             BoundingBox[] array = new BoundingBox[6];
             for (int i = 0; i < 6; i++) {
                 array[i] = WireExistsOnFace(value, i) ? m_collisionBoxesByFace[i] : default;
@@ -99,7 +99,7 @@ namespace Game {
             return array;
         }
 
-        public override void GenerateTerrainVertices(BlockGeometryGenerator generator, TerrainGeometry geometry, int value, int x, int y, int z) {
+        public override void GenerateTerrainVertices(BlockGeometryGenerator generator, TerrainGeometry geometry, long value, int x, int y, int z) {
             Texture2D texture = GetDefaultTexture(value);
             TerrainGeometrySubset subsetOpaque = texture == null ? geometry.SubsetOpaque : geometry.GetGeometry(texture).SubsetOpaque;
             for (int i = 0; i < 6; i++) {
@@ -118,11 +118,11 @@ namespace Game {
             }
         }
 
-        public override BlockDrawDemand GetDrawDemand(int value, SubsystemTerrain subsystemTerrain) =>
+        public override BlockDrawDemand GetDrawDemand(long value, SubsystemTerrain subsystemTerrain) =>
             BlockDrawDemand.FromBlockMesh(TexturedBatchKey.MeshAlphaTest, m_standaloneBlockMesh);
 
         public override void DrawBlock(PrimitivesRenderer3D primitivesRenderer,
-            int value,
+            long value,
             Color color,
             float size,
             ref Matrix matrix,
@@ -140,10 +140,10 @@ namespace Game {
 
         public override BlockPlacementData GetPlacementValue(SubsystemTerrain subsystemTerrain,
             ComponentMiner componentMiner,
-            int value,
+            long value,
             TerrainRaycastResult raycastResult) {
             Point3 point = CellFace.FaceToPoint3(raycastResult.CellFace.Face);
-            int cellValue = subsystemTerrain.Terrain.GetCellValue(
+            long cellValue = subsystemTerrain.Terrain.GetCellValue(
                 raycastResult.CellFace.X + point.X,
                 raycastResult.CellFace.Y + point.Y,
                 raycastResult.CellFace.Z + point.Z
@@ -166,8 +166,8 @@ namespace Game {
 
         public override BlockPlacementData GetDigValue(SubsystemTerrain subsystemTerrain,
             ComponentMiner componentMiner,
-            int value,
-            int toolValue,
+            long value,
+            long toolValue,
             TerrainRaycastResult raycastResult) {
             int wireFacesBitmask = GetWireFacesBitmask(value);
             wireFacesBitmask &= ~(1 << raycastResult.CollisionBoxIndex);
@@ -178,8 +178,8 @@ namespace Game {
         }
 
         public override void GetDropValues(SubsystemTerrain subsystemTerrain,
-            int oldValue,
-            int newValue,
+            long oldValue,
+            long newValue,
             int toolLevel,
             List<BlockDropValue> dropValues,
             out bool showDebris) {
@@ -193,7 +193,7 @@ namespace Game {
             showDebris = dropValues.Count > 0;
         }
 
-        public override IEnumerable<int> GetCreativeValues() {
+        public override IEnumerable<long> GetCreativeValues() {
             yield return Terrain.MakeBlockValue(BuiltInBlocks.Wire);
             yield return Terrain.MakeBlockValue(BuiltInBlocks.Wire, 0, SetColor(0, 0));
             yield return Terrain.MakeBlockValue(BuiltInBlocks.Wire, 0, SetColor(0, 8));
@@ -204,28 +204,28 @@ namespace Game {
             yield return Terrain.MakeBlockValue(BuiltInBlocks.Wire, 0, SetColor(0, 14));
         }
 
-        public override string GetDisplayName(SubsystemTerrain subsystemTerrain, int value) {
+        public override string GetDisplayName(SubsystemTerrain subsystemTerrain, long value) {
             int? paintColor = GetPaintColor(value);
             return SubsystemPalette.GetName(subsystemTerrain, paintColor, base.GetDisplayName(subsystemTerrain, value));
         }
 
-        public int? GetPaintColor(int value) => GetColor(Terrain.ExtractData(value));
+        public int? GetPaintColor(long value) => GetColor(Terrain.ExtractData(value));
 
-        public int Paint(SubsystemTerrain subsystemTerrain, int value, int? color) {
+        public long Paint(SubsystemTerrain subsystemTerrain, long value, int? color) {
             int data = Terrain.ExtractData(value);
             return Terrain.ReplaceData(value, SetColor(data, color));
         }
 
-        public static bool WireExistsOnFace(int value, int face) => (GetWireFacesBitmask(value) & (1 << face)) != 0;
+        public static bool WireExistsOnFace(long value, int face) => (GetWireFacesBitmask(value) & (1 << face)) != 0;
 
-        public static int GetWireFacesBitmask(int value) {
+        public static int GetWireFacesBitmask(long value) {
             if (Terrain.ExtractContents(value) == BuiltInBlocks.Wire) {
                 return Terrain.ExtractData(value) & 0x3F;
             }
             return 0;
         }
 
-        public static int SetWireFacesBitmask(int value, int bitmask) {
+        public static long SetWireFacesBitmask(long value, int bitmask) {
             int num = Terrain.ExtractData(value);
             num &= -64;
             num |= bitmask & 0x3F;

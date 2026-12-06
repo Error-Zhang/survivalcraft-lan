@@ -10,7 +10,7 @@ if (player == null) return "missing-player";
 int x = __X__;
 int y = __Y__;
 int z = __Z__;
-int value = terrain.Terrain.GetCellValue(x, y, z);
+long value = terrain.Terrain.GetCellValue(x, y, z);
 int contents = Game.Terrain.ExtractContents(value);
 string kind = "__KIND__";
 

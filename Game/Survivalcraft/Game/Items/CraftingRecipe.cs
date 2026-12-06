@@ -2,11 +2,11 @@ namespace Game {
     public class CraftingRecipe {
         public const int MaxSize = 3;
 
-        public int ResultValue;
+        public long ResultValue;
 
         public int ResultCount;
 
-        public int RemainsValue;
+        public long RemainsValue;
 
         public int RemainsCount;
 

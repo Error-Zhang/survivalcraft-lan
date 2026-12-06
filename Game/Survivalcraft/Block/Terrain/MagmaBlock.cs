@@ -8,14 +8,14 @@ namespace Game {
 
         public MagmaBlock() : base(MaxLevel) { }
 
-        public override bool IsFaceTransparent(SubsystemTerrain subsystemTerrain, int face, int value) {
+        public override bool IsFaceTransparent(SubsystemTerrain subsystemTerrain, int face, long value) {
             if (GetIsTop(Terrain.ExtractData(value))) {
                 return face != 5;
             }
             return false;
         }
 
-        public override void GenerateTerrainVertices(BlockGeometryGenerator generator, TerrainGeometry geometry, int value, int x, int y, int z) {
+        public override void GenerateTerrainVertices(BlockGeometryGenerator generator, TerrainGeometry geometry, long value, int x, int y, int z) {
             Texture2D texture = GetDefaultTexture(value);
             GenerateFluidTerrainVertices(
                 generator,
@@ -29,9 +29,9 @@ namespace Game {
             );
         }
 
-        public override bool ShouldAvoid(int value) => true;
+        public override bool ShouldAvoid(long value) => true;
 
-        public override bool ShouldAvoid(int value, ComponentPilot componentPilot) {
+        public override bool ShouldAvoid(long value, ComponentPilot componentPilot) {
             ComponentHealth componentHealth = componentPilot.m_componentCreature.ComponentHealth;
             if (componentHealth.MagmaResilience == float.PositiveInfinity) {
                 return false;

@@ -12,7 +12,7 @@ int z = (int)System.MathF.Floor(position.Z);
 terrain.ChangeCell(x, y, z, Game.Terrain.MakeBlockValue(Game.BuiltInBlocks.Dirt));
 terrain.ChangeCell(x, y + 1, z, 0);
 
-int toolValue = Game.Terrain.MakeBlockValue(Game.BuiltInBlocks.DiamondShovel);
+long toolValue = Game.Terrain.MakeBlockValue(Game.BuiltInBlocks.DiamondShovel);
 var inventory = player.ComponentMiner.Inventory;
 inventory.ActiveSlotIndex = 0;
 var emptySlot = new Game.ComponentInventoryBase.Slot { Value = 0, Count = 0 };
@@ -32,7 +32,7 @@ player.m_lastActionTime = -1000.0;
 player.Update(0f);
 player.ComponentCreatureModel.Update(0f);
 
-int value = terrain.Terrain.GetCellValue(x, y, z);
+long value = terrain.Terrain.GetCellValue(x, y, z);
 return string.Format(
     System.Globalization.CultureInfo.InvariantCulture,
     "x={0};y={1};z={2};expectedX={0};expectedY={1};expectedZ={2};contents={3};data={4};expectedContents=0;expectedData=0;activeValue={5};activeCount=1",

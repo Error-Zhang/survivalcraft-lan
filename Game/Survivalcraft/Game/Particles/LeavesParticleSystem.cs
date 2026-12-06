@@ -33,7 +33,7 @@ namespace Game {
 
         bool m_createFallenLeaves;
 
-        public LeavesParticleSystem(SubsystemTerrain subsystemTerrain, Point3 point, int leavesCount, bool fadeIn, bool createFallenLeaves, int value)
+        public LeavesParticleSystem(SubsystemTerrain subsystemTerrain, Point3 point, int leavesCount, bool fadeIn, bool createFallenLeaves, long value)
             : base(leavesCount) {
             m_subsystemTerrain = subsystemTerrain;
             m_point = point;
@@ -93,9 +93,9 @@ namespace Game {
                 int num2 = Terrain.ToCell(particle.Position.X);
                 int num3 = Terrain.ToCell(particle.Position.Y);
                 int num4 = Terrain.ToCell(particle.Position.Z);
-                TerrainChunk chunkAtCell = terrain.GetChunkAtCell(num2, num4);
+                TerrainColumn chunkAtCell = terrain.GetColumnAtCell(num2, num4);
                 if (chunkAtCell != null
-                    && chunkAtCell.State >= TerrainChunkState.InvalidVertices1) {
+                    && chunkAtCell.State >= TerrainColumnState.InvalidVertices1) {
                     particle.Light = terrain.GetCellLight(num2, num3, num4);
                 }
                 particle.Color = Color.MultiplyColorOnlyNotSaturated(particle.BaseColor, LightingManager.LightIntensityByLightValue[particle.Light]);
@@ -105,7 +105,7 @@ namespace Game {
                 }
                 particle.Color *= num5;
                 if (particle.BillboardingMode == ParticleBillboardingMode.None) {
-                    int cellValue = terrain.GetCellValue(num2, num3, num4);
+                    long cellValue = terrain.GetCellValue(num2, num3, num4);
                     int num6 = Terrain.ExtractContents(cellValue);
                     Block block = BlockRegistry.Current.Blocks[num6];
                     if (block is WaterBlock) {

@@ -27,7 +27,7 @@ namespace Game {
             m_subsystemAudio = Project.FindSubsystem<SubsystemAudio>(true);
         }
 
-        public override void OnBlockAdded(int value, int oldValue, int x, int y, int z) {
+        public override void OnBlockAdded(long value, long oldValue, int x, int y, int z) {
             if (m_subsystemBlockEntities.GetBlockEntity(x, y, z) != null) {
                 if (NetworkManager.IsClientRunning) {
                     return;
@@ -41,7 +41,7 @@ namespace Game {
             Project.AddEntity(entity);
         }
 
-        public override void OnBlockRemoved(int value, int newValue, int x, int y, int z) {
+        public override void OnBlockRemoved(long value, long newValue, int x, int y, int z) {
             ComponentBlockEntity blockEntity = m_subsystemBlockEntities.GetBlockEntity(x, y, z);
             if (blockEntity != null) {
                 Vector3 position = new Vector3(x, y, z) + new Vector3(0.5f);
@@ -84,7 +84,7 @@ namespace Game {
 
         public virtual bool InteractBlockEntity(ComponentBlockEntity blockEntity, ComponentMiner componentMiner) => false;
 
-        public override void OnBlockStartMoving(int value, int newValue, int x, int y, int z, MovingBlock movingBlock) {
+        public override void OnBlockStartMoving(long value, long newValue, int x, int y, int z, MovingBlock movingBlock) {
             ComponentBlockEntity blockEntity = m_subsystemBlockEntities.GetBlockEntity(x, y, z);
             if (blockEntity != null) {
                 m_subsystemBlockEntities.m_blockEntities.Remove(blockEntity.Coordinates);
@@ -93,7 +93,7 @@ namespace Game {
             }
         }
 
-        public override void OnBlockStopMoving(int value, int oldValue, int x, int y, int z, MovingBlock movingBlock) {
+        public override void OnBlockStopMoving(long value, long oldValue, int x, int y, int z, MovingBlock movingBlock) {
             ComponentBlockEntity blockEntity = m_subsystemBlockEntities.GetBlockEntity(movingBlock);
             if (blockEntity != null) {
                 m_subsystemBlockEntities.m_movingBlockEntities.Remove(movingBlock);

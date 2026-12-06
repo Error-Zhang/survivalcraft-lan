@@ -32,21 +32,21 @@ namespace Game {
 
         public UpdateOrder UpdateOrder => UpdateOrder.BlocksScanner;
 
-        public virtual Action<TerrainChunk> ScanningChunkCompleted { get; set; }
+        public virtual Action<TerrainColumn> ScanningChunkCompleted { get; set; }
 
         public virtual void Update(float dt) {
             if (NetworkManager.IsClientRunning) {
                 return;
             }
             Terrain terrain = m_subsystemTerrain.Terrain;
-            m_pollShaftsCount += terrain.AllocatedChunks.Length * 16 * 16 * dt / ScanPeriod;
+            m_pollShaftsCount += terrain.AllocatedColumns.Length * 16 * 16 * dt / ScanPeriod;
             m_pollShaftsCount = Math.Clamp(m_pollShaftsCount, 0f, MaxShaftsToPollPerFrame);
-            TerrainChunk terrainChunk = terrain.LoopChunks(m_pollChunkCoordinates.X, m_pollChunkCoordinates.Y, false);
+            TerrainColumn terrainChunk = terrain.LoopColumns(m_pollChunkCoordinates.X, m_pollChunkCoordinates.Y, false);
             if (terrainChunk == null) {
                 return;
             }
             while (m_pollShaftsCount >= 1f) {
-                if (terrainChunk.State <= TerrainChunkState.InvalidContents4) {
+                if (terrainChunk.State <= TerrainColumnState.InvalidContents4) {
                     m_pollShaftsCount -= 256f;
                 }
                 else {
@@ -57,10 +57,10 @@ namespace Game {
                             }
                             m_pollShaftsCount -= 1f;
                             int topHeightFast = terrainChunk.GetTopHeightFast(m_pollX, m_pollZ);
-                            int num = TerrainChunk.CalculateCellIndex(m_pollX, 0, m_pollZ);
+                            int num = TerrainColumn.CalculateCellIndex(m_pollX, 0, m_pollZ);
                             int num2 = 0;
                             while (num2 <= topHeightFast) {
-                                int cellValueFast = terrainChunk.GetCellValueFast(num);
+                                long cellValueFast = terrainChunk.GetCellValueFast(num);
                                 int num3 = Terrain.ExtractContents(cellValueFast);
                                 if (num3 != BuiltInBlocks.Air) {
                                     SubsystemPollableBlockBehavior[] array = m_pollableBehaviorsByContents[num3];
@@ -89,7 +89,7 @@ namespace Game {
                     m_pollX = 0;
                 }
                 ScanningChunkCompleted?.Invoke(terrainChunk);
-                terrainChunk = terrain.LoopChunks(terrainChunk.Coords.X, terrainChunk.Coords.Y, true, out bool hasLooped);
+                terrainChunk = terrain.LoopColumns(terrainChunk.Coords.X, terrainChunk.Coords.Y, true, out bool hasLooped);
                 if (terrainChunk == null) {
                     break;
                 }

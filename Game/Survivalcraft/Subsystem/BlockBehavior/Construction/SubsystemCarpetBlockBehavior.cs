@@ -13,7 +13,7 @@ namespace Game {
         }
 
         public override void OnNeighborBlockChanged(int x, int y, int z, int neighborX, int neighborY, int neighborZ) {
-            int cellValue = SubsystemTerrain.Terrain.GetCellValue(x, y - 1, z);
+            long cellValue = SubsystemTerrain.Terrain.GetCellValue(x, y - 1, z);
             if (Registry.Blocks[Terrain.ExtractContents(cellValue)].IsNonAttachable(cellValue)) {
                 SubsystemTerrain.DestroyCell(
                     0,
@@ -27,7 +27,7 @@ namespace Game {
             }
         }
 
-        public override void OnPoll(int value, int x, int y, int z, int pollPass) {
+        public override void OnPoll(long value, int x, int y, int z, int pollPass) {
             if (m_random.Float(0f, 1f) < 0.25f) {
                 PrecipitationShaftInfo precipitationShaftInfo = m_subsystemWeather.GetPrecipitationShaftInfo(x, z);
                 if (precipitationShaftInfo.Intensity > 0f

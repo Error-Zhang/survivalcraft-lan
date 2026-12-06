@@ -7,7 +7,7 @@ namespace Game {
     public class ComponentLoot : Component, IUpdateable {
         public struct Loot {
             public Loot() { }
-            public int Value;
+            public long Value;
 
             public int MinCount;
 
@@ -45,7 +45,7 @@ namespace Game {
             foreach (string value in lootVd.Values) {
                 list.Add(ParseLoot(value));
             }
-            list.Sort((l1, l2) => l1.Value - l2.Value);
+            list.Sort((l1, l2) => l1.Value.CompareTo(l2.Value));
             return list;
         }
 
@@ -101,7 +101,7 @@ namespace Game {
             string[] array = lootString.Split([";"], StringSplitOptions.None);
             if (array.Length >= 3) {
                 try {
-                    int v = CraftingRecipesManager.DecodeResult(array[0]);
+                    long v = CraftingRecipesManager.DecodeResult(array[0]);
                     Loot result = default;
                     result.Value = v;
                     result.MinCount = int.Parse(array[1]);

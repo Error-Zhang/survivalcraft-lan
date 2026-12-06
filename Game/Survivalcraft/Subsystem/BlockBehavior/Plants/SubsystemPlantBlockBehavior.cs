@@ -17,9 +17,9 @@ namespace Game {
         /// <summary>由下方方块的种植能力决定植物能否留在地形上。</summary>
         public sealed override void OnNeighborBlockChanged(int x, int y, int z, int neighborX, int neighborY, int neighborZ) {
             bool destroyCell = false;
-            int plantValue = SubsystemTerrain.Terrain.GetCellValue(x, y, z);
+            long plantValue = SubsystemTerrain.Terrain.GetCellValue(x, y, z);
             int plantContents = Terrain.ExtractContents(plantValue);
-            int cellValue = SubsystemTerrain.Terrain.GetCellValue(x, y - 1, z);
+            long cellValue = SubsystemTerrain.Terrain.GetCellValue(x, y - 1, z);
             Block blockUnder = Registry.Blocks[Terrain.ExtractContents(cellValue)];
             if (plantContents == Registry.BuiltIn.JackOLantern) {
                 if (blockUnder.IsFaceTransparent(SubsystemTerrain, 4, cellValue)
@@ -43,18 +43,18 @@ namespace Game {
             }
         }
 
-        public override void OnBlockGenerated(int value, int x, int y, int z, bool isLoaded) {
+        public override void OnBlockGenerated(long value, int x, int y, int z, bool isLoaded) {
             Lifecycle(value, x, y, z, true);
         }
 
-        public override void OnPoll(int value, int x, int y, int z, int pollPass) {
+        public override void OnPoll(long value, int x, int y, int z, int pollPass) {
             if (m_subsystemGameInfo.WorldSettings.EnvironmentBehaviorMode == EnvironmentBehaviorMode.Living) {
                 Grow(value, x, y, z, pollPass);
                 Lifecycle(value, x, y, z, false);
             }
         }
 
-        public virtual void Grow(int value, int x, int y, int z, int pollPass) {
+        public virtual void Grow(long value, int x, int y, int z, int pollPass) {
             if (y <= 0
                 || y >= 255) {
                 return;
@@ -95,27 +95,27 @@ namespace Game {
             m_subsystemSeasons = Project.FindSubsystem<SubsystemSeasons>(true);
         }
 
-        public void GrowTallGrass(int value, int x, int y, int z, int pollPass) {
+        public void GrowTallGrass(long value, int x, int y, int z, int pollPass) {
             int data = Terrain.ExtractData(value);
             if (TallGrassBlock.GetIsSmall(data)
                 && Terrain.ExtractLight(SubsystemTerrain.Terrain.GetCellValueFast(x, y + 1, z)) >= 9) {
                 int data2 = TallGrassBlock.SetIsSmall(data, false);
-                int value2 = Terrain.ReplaceData(value, data2);
+                long value2 = Terrain.ReplaceData(value, data2);
                 m_subsystemCellChangeQueue.QueueCellChange(x, y, z, value2);
             }
         }
 
-        public void GrowFlower(int value, int x, int y, int z, int pollPass) {
+        public void GrowFlower(long value, int x, int y, int z, int pollPass) {
             int data = Terrain.ExtractData(value);
             if (FlowerBlock.GetIsSmall(data)
                 && Terrain.ExtractLight(SubsystemTerrain.Terrain.GetCellValueFast(x, y + 1, z)) >= 9) {
                 int data2 = FlowerBlock.SetIsSmall(data, false);
-                int value2 = Terrain.ReplaceData(value, data2);
+                long value2 = Terrain.ReplaceData(value, data2);
                 m_subsystemCellChangeQueue.QueueCellChange(x, y, z, value2);
             }
         }
 
-        public void GrowRye(int value, int x, int y, int z, int pollPass) {
+        public void GrowRye(long value, int x, int y, int z, int pollPass) {
             if (Terrain.ExtractLight(SubsystemTerrain.Terrain.GetCellValueFast(x, y + 1, z)) < 9) {
                 return;
             }
@@ -127,12 +127,12 @@ namespace Game {
             if (RyeBlock.GetIsWild(data)) {
                 if (size < 7) {
                     int data2 = RyeBlock.SetSize(RyeBlock.SetIsWild(data, true), size + 1);
-                    int value2 = Terrain.ReplaceData(value, data2);
+                    long value2 = Terrain.ReplaceData(value, data2);
                     m_subsystemCellChangeQueue.QueueCellChange(x, y, z, value2);
                 }
                 return;
             }
-            int cellValueFast = SubsystemTerrain.Terrain.GetCellValueFast(x, y - 1, z);
+            long cellValueFast = SubsystemTerrain.Terrain.GetCellValueFast(x, y - 1, z);
             if (Terrain.ExtractContents(cellValueFast) == Registry.BuiltIn.Soil) {
                 int data3 = Terrain.ExtractData(cellValueFast);
                 bool hydration = SoilBlock.GetHydration(data3);
@@ -158,22 +158,22 @@ namespace Game {
                         && size == 3) {
                         data4 = RyeBlock.SetIsWild(data4, true);
                     }
-                    int value3 = Terrain.ReplaceData(value, data4);
+                    long value3 = Terrain.ReplaceData(value, data4);
                     m_subsystemCellChangeQueue.QueueCellChange(x, y, z, value3);
                     if (size + 1 == 7) {
                         int data5 = SoilBlock.SetNitrogen(data3, MathUtils.Max(nitrogen - 1, 0));
-                        int value4 = Terrain.ReplaceData(cellValueFast, data5);
+                        long value4 = Terrain.ReplaceData(cellValueFast, data5);
                         m_subsystemCellChangeQueue.QueueCellChange(x, y - 1, z, value4);
                     }
                 }
             }
             else {
-                int value5 = Terrain.ReplaceData(value, RyeBlock.SetIsWild(data, true));
+                long value5 = Terrain.ReplaceData(value, RyeBlock.SetIsWild(data, true));
                 m_subsystemCellChangeQueue.QueueCellChange(x, y, z, value5);
             }
         }
 
-        public void GrowCotton(int value, int x, int y, int z, int pollPass) {
+        public void GrowCotton(long value, int x, int y, int z, int pollPass) {
             if (Terrain.ExtractLight(SubsystemTerrain.Terrain.GetCellValueFast(x, y + 1, z)) < 9) {
                 return;
             }
@@ -184,11 +184,11 @@ namespace Game {
             }
             if (CottonBlock.GetIsWild(data)) {
                 int data2 = CottonBlock.SetSize(CottonBlock.SetIsWild(data, true), size + 1);
-                int value2 = Terrain.ReplaceData(value, data2);
+                long value2 = Terrain.ReplaceData(value, data2);
                 m_subsystemCellChangeQueue.QueueCellChange(x, y, z, value2);
                 return;
             }
-            int cellValueFast = SubsystemTerrain.Terrain.GetCellValueFast(x, y - 1, z);
+            long cellValueFast = SubsystemTerrain.Terrain.GetCellValueFast(x, y - 1, z);
             if (Terrain.ExtractContents(cellValueFast) == Registry.BuiltIn.Soil) {
                 int data3 = Terrain.ExtractData(cellValueFast);
                 bool hydration = SoilBlock.GetHydration(data3);
@@ -214,22 +214,22 @@ namespace Game {
                         && size == 1) {
                         data4 = CottonBlock.SetIsWild(data4, true);
                     }
-                    int value3 = Terrain.ReplaceData(value, data4);
+                    long value3 = Terrain.ReplaceData(value, data4);
                     m_subsystemCellChangeQueue.QueueCellChange(x, y, z, value3);
                     if (size + 1 == 2) {
                         int data5 = SoilBlock.SetNitrogen(data3, MathUtils.Max(nitrogen - 1, 0));
-                        int value4 = Terrain.ReplaceData(cellValueFast, data5);
+                        long value4 = Terrain.ReplaceData(cellValueFast, data5);
                         m_subsystemCellChangeQueue.QueueCellChange(x, y - 1, z, value4);
                     }
                 }
             }
             else {
-                int value5 = Terrain.ReplaceData(value, CottonBlock.SetIsWild(data, true));
+                long value5 = Terrain.ReplaceData(value, CottonBlock.SetIsWild(data, true));
                 m_subsystemCellChangeQueue.QueueCellChange(x, y, z, value5);
             }
         }
 
-        public void GrowPumpkin(int value, int x, int y, int z, int pollPass) {
+        public void GrowPumpkin(long value, int x, int y, int z, int pollPass) {
             if (Terrain.ExtractLight(SubsystemTerrain.Terrain.GetCellValueFast(x, y + 1, z)) < 9) {
                 return;
             }
@@ -239,7 +239,7 @@ namespace Game {
                 || size >= 7) {
                 return;
             }
-            int cellValueFast = SubsystemTerrain.Terrain.GetCellValueFast(x, y - 1, z);
+            long cellValueFast = SubsystemTerrain.Terrain.GetCellValueFast(x, y - 1, z);
             int num = Terrain.ExtractContents(cellValueFast);
             int data2 = Terrain.ExtractData(cellValueFast);
             bool flag = num == Registry.BuiltIn.Soil && SoilBlock.GetHydration(data2);
@@ -268,17 +268,17 @@ namespace Game {
                 if (m_random.Float(0f, 1f) < num5) {
                     data3 = BasePumpkinBlock.SetIsDead(data3, true);
                 }
-                int value2 = Terrain.ReplaceData(value, data3);
+                long value2 = Terrain.ReplaceData(value, data3);
                 m_subsystemCellChangeQueue.QueueCellChange(x, y, z, value2);
                 if (num == Registry.BuiltIn.Soil
                     && size + 1 == 7) {
                     int data4 = SoilBlock.SetNitrogen(data2, MathUtils.Max(num2 - 3, 0));
-                    int value3 = Terrain.ReplaceData(cellValueFast, data4);
+                    long value3 = Terrain.ReplaceData(cellValueFast, data4);
                     m_subsystemCellChangeQueue.QueueCellChange(x, y - 1, z, value3);
                 }
             }
         }
 
-        public virtual void Lifecycle(int value, int x, int y, int z, bool applyImmediately) { }
+        public virtual void Lifecycle(long value, int x, int y, int z, bool applyImmediately) { }
     }
 }

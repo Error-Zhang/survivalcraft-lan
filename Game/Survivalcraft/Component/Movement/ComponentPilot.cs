@@ -252,7 +252,7 @@ namespace Game {
             m_componentCreature = Entity.FindComponent<ComponentCreature>(true);
         }
 
-        public virtual bool ShouldAvoidBlock(Block block, int cellValue) => block.ShouldAvoid(cellValue, this);
+        public virtual bool ShouldAvoidBlock(Block block, long cellValue) => block.ShouldAvoid(cellValue, this);
 
         /// <summary>
         ///     地形是否安全可通行
@@ -290,7 +290,7 @@ namespace Game {
                     //检查器位置的方块、下面一格的方块、下面两格的方块。
                     //碰到危险方块则返回不是安全方向；碰到非危险的可碰撞方块则是安全方向
                     for (int num = 0; num >= -2; num--) {
-                        int cellValue = m_subsystemTerrain.Terrain.GetCellValue(
+                        long cellValue = m_subsystemTerrain.Terrain.GetCellValue(
                             Terrain.ToCell(vector.X) + i,
                             Terrain.ToCell(vector.Y) + num,
                             Terrain.ToCell(vector.Z) + j
@@ -309,7 +309,7 @@ namespace Game {
             //num2是计算的摔落高度
             int num2 = TakeRisks ? m_maxFallHeightRisk : m_maxFallHeight;
             for (int num3 = 0; num3 >= -num2 && vector2.Y + num3 >= 0; num3--) {
-                int cellValue2 = m_subsystemTerrain.Terrain.GetCellValue(
+                long cellValue2 = m_subsystemTerrain.Terrain.GetCellValue(
                     Terrain.ToCell(vector2.X),
                     Terrain.ToCell(vector2.Y) + num3,
                     Terrain.ToCell(vector2.Z)

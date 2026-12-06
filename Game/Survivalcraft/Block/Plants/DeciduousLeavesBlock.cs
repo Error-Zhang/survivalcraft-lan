@@ -54,10 +54,10 @@ namespace Game {
             AutumnStart = autumnStart;
             WinterStart = winterStart;
             SpringStart = springStart;
-            SummerInterval = IntervalUtils.Interval(summerStart, autumnStart);
-            AutumnInterval = IntervalUtils.Interval(autumnStart, winterStart);
-            WinterInterval = IntervalUtils.Interval(winterStart, springStart);
-            SpringInterval = IntervalUtils.Interval(springStart, summerStart);
+            SummerInterval = UnitCycle.ForwardDistance(summerStart, autumnStart);
+            AutumnInterval = UnitCycle.ForwardDistance(autumnStart, winterStart);
+            WinterInterval = UnitCycle.ForwardDistance(winterStart, springStart);
+            SpringInterval = UnitCycle.ForwardDistance(springStart, summerStart);
             SummerIntervalInv = 1f / SummerInterval;
             AutumnIntervalInv = 1f / AutumnInterval;
             WinterIntervalInv = 1f / WinterInterval;
@@ -70,7 +70,7 @@ namespace Game {
             SpringColor = new Color(160, 255, 90);
         }
 
-        public override Color GetLeavesBlockColor(int value, Terrain terrain, int x, int y, int z) {
+        public override Color GetLeavesBlockColor(long value, Terrain terrain, int x, int y, int z) {
             int data = Terrain.ExtractData(value);
             switch (GetSeason(data)) {
                 case Season.Spring: {
@@ -94,7 +94,7 @@ namespace Game {
             }
         }
 
-        public override Color GetLeavesItemColor(int value, DrawBlockEnvironmentData environmentData) {
+        public override Color GetLeavesItemColor(long value, DrawBlockEnvironmentData environmentData) {
             int data = Terrain.ExtractData(value);
             switch (GetSeason(data)) {
                 case Season.Spring: {
@@ -116,8 +116,8 @@ namespace Game {
 
         public override bool ShouldGenerateFace(SubsystemTerrain subsystemTerrain,
             int face,
-            int value,
-            int neighborValue,
+            long value,
+            long neighborValue,
             int x,
             int y,
             int z) {
@@ -147,8 +147,8 @@ namespace Game {
 
         public override BlockPlacementData GetDigValue(SubsystemTerrain subsystemTerrain,
             ComponentMiner componentMiner,
-            int value,
-            int toolValue,
+            long value,
+            long toolValue,
             TerrainRaycastResult raycastResult) {
             int data = Terrain.ExtractData(value);
             if (GetSeason(data) == Season.Autumn
@@ -164,8 +164,8 @@ namespace Game {
         }
 
         public override void GetDropValues(SubsystemTerrain subsystemTerrain,
-            int oldValue,
-            int newValue,
+            long oldValue,
+            long newValue,
             int toolLevel,
             List<BlockDropValue> dropValues,
             out bool showDebris) {
@@ -183,17 +183,17 @@ namespace Game {
             }
         }
 
-        public override string GetDisplayName(SubsystemTerrain subsystemTerrain, int value) =>
+        public override string GetDisplayName(SubsystemTerrain subsystemTerrain, long value) =>
             string.Format(LanguageControl.Get(fName, (int)GetSeason(Terrain.ExtractData(value))), base.GetDisplayName(subsystemTerrain, value));
 
-        public override IEnumerable<int> GetCreativeValues() {
+        public override IEnumerable<long> GetCreativeValues() {
             yield return Terrain.MakeBlockValue(BlockIndex, 0, SetSeason(SetTimeOfSeason(0, 0f), Season.Spring));
             yield return Terrain.MakeBlockValue(BlockIndex, 0, SetSeason(SetTimeOfSeason(0, 0f), Season.Summer));
             yield return Terrain.MakeBlockValue(BlockIndex, 0, SetSeason(SetTimeOfSeason(0, 0.999f), Season.Autumn));
             yield return Terrain.MakeBlockValue(BlockIndex, 0, SetSeason(SetTimeOfSeason(0, 0f), Season.Winter));
         }
 
-        public override int GetShadowStrength(int value) {
+        public override int GetShadowStrength(long value) {
             return GetSeason(Terrain.ExtractData(value)) switch {
                 Season.Winter => base.GetShadowStrength(value) / 3,
                 Season.Spring => base.GetShadowStrength(value) / 2,
@@ -201,7 +201,7 @@ namespace Game {
             };
         }
 
-        public virtual float GetLeafDropProbability(int value) {
+        public virtual float GetLeafDropProbability(long value) {
             int data = Terrain.ExtractData(value);
             return GetSeason(data) switch {
                 Season.Summer => 0.015f,
@@ -211,23 +211,23 @@ namespace Game {
         }
 
         public virtual int SetTimeOfYear(int data, float timeOfYear) {
-            float num = IntervalUtils.Interval(SummerStart, timeOfYear);
+            float num = UnitCycle.ForwardDistance(SummerStart, timeOfYear);
             int num2;
             if (num < SummerInterval) {
                 num2 = SetSeason(SetTimeOfSeason(data, num * SummerIntervalInv), Season.Summer);
             }
             else {
-                float num3 = IntervalUtils.Interval(AutumnStart, timeOfYear);
+                float num3 = UnitCycle.ForwardDistance(AutumnStart, timeOfYear);
                 if (num3 < AutumnInterval) {
                     num2 = SetSeason(SetTimeOfSeason(data, num3 * AutumnIntervalInv), Season.Autumn);
                 }
                 else {
-                    float num4 = IntervalUtils.Interval(WinterStart, timeOfYear);
+                    float num4 = UnitCycle.ForwardDistance(WinterStart, timeOfYear);
                     if (num4 < WinterInterval) {
                         num2 = SetSeason(SetTimeOfSeason(data, num4 * WinterIntervalInv), Season.Winter);
                     }
                     else {
-                        float num5 = IntervalUtils.Interval(SpringStart, timeOfYear);
+                        float num5 = UnitCycle.ForwardDistance(SpringStart, timeOfYear);
                         num2 = SetSeason(SetTimeOfSeason(data, num5 * SpringIntervalInv), Season.Spring);
                     }
                 }

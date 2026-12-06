@@ -5,7 +5,7 @@ if (body == null) return "no-body";
 var vehicle = entity.FindComponent<WonderfulEra.ComponentVehicle>();
 var inventory = entity.FindComponent<WonderfulEra.ComponentVehicleInventory>();
 var blockEntity = entity.FindComponent<WonderfulEra.ComponentNewBlockEntity>();
-int blockValue = blockEntity?.BlockValue ?? 0;
+long blockValue = blockEntity?.BlockValue ?? 0;
 bool running = WonderfulEra.KeyBlock.GetRunning(Game.Terrain.ExtractData(blockValue));
 bool standing = body.StandingOnValue.HasValue || body.StandingOnBody != null;
 int fuelCount = inventory != null ? inventory.GetSlotCount(inventory.FuelSlotIndex) : -1;

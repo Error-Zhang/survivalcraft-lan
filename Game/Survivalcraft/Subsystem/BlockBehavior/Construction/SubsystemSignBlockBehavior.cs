@@ -115,7 +115,7 @@ namespace Game {
         }
 
         public override void OnNeighborBlockChanged(int x, int y, int z, int neighborX, int neighborY, int neighborZ) {
-            int cellValueFast = SubsystemTerrain.Terrain.GetCellValueFast(x, y, z);
+            long cellValueFast = SubsystemTerrain.Terrain.GetCellValueFast(x, y, z);
             int num = Terrain.ExtractContents(cellValueFast);
             int data = Terrain.ExtractData(cellValueFast);
             Block block = Registry.Blocks[num];
@@ -124,7 +124,7 @@ namespace Game {
                 int x2 = x - point.X;
                 int y2 = y - point.Y;
                 int z2 = z - point.Z;
-                int cellValue = SubsystemTerrain.Terrain.GetCellValue(x2, y2, z2);
+                long cellValue = SubsystemTerrain.Terrain.GetCellValue(x2, y2, z2);
                 int cellContents = Terrain.ExtractContents(cellValue);
                 if (!Registry.Blocks[cellContents].IsCollidable_(cellValue)) {
                     SubsystemTerrain.DestroyCell(
@@ -139,7 +139,7 @@ namespace Game {
                 }
             }
             else if (block is PostedSignBlock) {
-                int num2 = PostedSignBlock.GetHanging(data)
+                long num2 = PostedSignBlock.GetHanging(data)
                     ? SubsystemTerrain.Terrain.GetCellValue(x, y + 1, z)
                     : SubsystemTerrain.Terrain.GetCellValue(x, y - 1, z);
                 if (!Registry.Blocks[Terrain.ExtractContents(num2)].IsCollidable_(num2)) {
@@ -178,7 +178,7 @@ namespace Game {
             return true;
         }
 
-        public override void OnBlockStartMoving(int value, int newValue, int x, int y, int z, MovingBlock movingBlock) {
+        public override void OnBlockStartMoving(long value, long newValue, int x, int y, int z, MovingBlock movingBlock) {
             Point3 key = new(x, y, z);
             bool valueGotten = m_textsByPoint.TryGetValue(key, out TextData textData);
             m_textsByPoint.Remove(key);
@@ -189,7 +189,7 @@ namespace Game {
             m_lastUpdatePositions.Clear();
         }
 
-        public override void OnBlockStopMoving(int value, int oldValue, int x, int y, int z, MovingBlock movingBlock) {
+        public override void OnBlockStopMoving(long value, long oldValue, int x, int y, int z, MovingBlock movingBlock) {
             bool valueGotten = m_textsByMovingBlock.TryGetValue(movingBlock, out TextData textData);
             m_textsByMovingBlock.Remove(movingBlock);
             if (valueGotten) {
@@ -200,7 +200,7 @@ namespace Game {
             m_lastUpdatePositions.Clear();
         }
 
-        public override void OnBlockRemoved(int value, int newValue, int x, int y, int z) {
+        public override void OnBlockRemoved(long value, long newValue, int x, int y, int z) {
             Point3 key = new(x, y, z);
             m_textsByPoint.Remove(key);
             m_lastUpdatePositions.Clear();
@@ -472,10 +472,10 @@ namespace Game {
                 if (textData.TextureLocation.HasValue) {
                     continue;
                 }
-                int num2 = m_textureLocations.FirstIndex(d => d == null);
+                int num2 = Array.IndexOf(m_textureLocations, null);
                 if (num2 < 0
                     || num2 >= m_maxTexts) {
-                    num2 = m_textureLocations.FirstIndex(d => d.ToBeRenderedFrame != Time.FrameIndex);
+                    num2 = Array.FindIndex(m_textureLocations, d => d.ToBeRenderedFrame != Time.FrameIndex);
                 }
                 if (num2 >= 0) {
                     TextData textData2 = m_textureLocations[num2];
@@ -534,7 +534,7 @@ namespace Game {
                 if (!nearText.TextureLocation.HasValue) {
                     continue;
                 }
-                int cellValue = m_subsystemTerrain.Terrain.GetCellValue(nearText.Point.X, nearText.Point.Y, nearText.Point.Z);
+                long cellValue = m_subsystemTerrain.Terrain.GetCellValue(nearText.Point.X, nearText.Point.Y, nearText.Point.Z);
                 if (!MovingBlock.IsNullOrStopped(nearText.MovingBlock)) {
                     cellValue = nearText.MovingBlock.Value;
                 }
@@ -545,9 +545,9 @@ namespace Game {
                 int data = Terrain.ExtractData(cellValue);
                 BlockMesh signSurfaceBlockMesh = signBlock.GetSignSurfaceBlockMesh(data);
                 if (signSurfaceBlockMesh != null) {
-                    TerrainChunk chunkAtCell = m_subsystemTerrain.Terrain.GetChunkAtCell(nearText.Point.X, nearText.Point.Z);
+                    TerrainColumn chunkAtCell = m_subsystemTerrain.Terrain.GetColumnAtCell(nearText.Point.X, nearText.Point.Z);
                     if (chunkAtCell != null
-                        && chunkAtCell.State >= TerrainChunkState.InvalidVertices1) {
+                        && chunkAtCell.State >= TerrainColumnState.InvalidVertices1) {
                         nearText.Light = Terrain.ExtractLight(cellValue);
                     }
                     float num2 = LightingManager.LightIntensityByLightValue[nearText.Light];

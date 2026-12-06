@@ -5,11 +5,11 @@ namespace Game {
     public abstract class LeavesBlock : AlphaTestCubeBlock {
         public Random m_random = new();
 
-        public abstract Color GetLeavesBlockColor(int value, Terrain terrain, int x, int y, int z);
+        public abstract Color GetLeavesBlockColor(long value, Terrain terrain, int x, int y, int z);
 
-        public abstract Color GetLeavesItemColor(int value, DrawBlockEnvironmentData environmentData);
+        public abstract Color GetLeavesItemColor(long value, DrawBlockEnvironmentData environmentData);
 
-        public override void GenerateTerrainVertices(BlockGeometryGenerator generator, TerrainGeometry geometry, int value, int x, int y, int z) {
+        public override void GenerateTerrainVertices(BlockGeometryGenerator generator, TerrainGeometry geometry, long value, int x, int y, int z) {
             Texture2D texture = GetDefaultTexture(value);
             Color leavesBlockColor = GetLeavesBlockColor(value, generator.Terrain, x, y, z);
             generator.GenerateCubeVertices(
@@ -24,7 +24,7 @@ namespace Game {
         }
 
         public override void DrawBlock(PrimitivesRenderer3D primitivesRenderer,
-            int value,
+            long value,
             Color color,
             float size,
             ref Matrix matrix,
@@ -58,7 +58,7 @@ namespace Game {
 
         public override BlockDebrisParticleSystem CreateDebrisParticleSystem(SubsystemTerrain subsystemTerrain,
             Vector3 position,
-            int value,
+            long value,
             float strength) {
             Color leavesBlockColor = GetLeavesBlockColor(
                 value,

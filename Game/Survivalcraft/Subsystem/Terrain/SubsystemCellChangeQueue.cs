@@ -6,9 +6,9 @@ namespace Game {
     [SubsystemTemplate("CellChangeQueue")]
     public class SubsystemCellChangeQueue : Subsystem, IUpdateable {
         struct CellChange {
-            public int RequiredValue;
+            public long RequiredValue;
 
-            public int Value;
+            public long Value;
         }
 
         public SubsystemTime m_subsystemTime;
@@ -24,7 +24,7 @@ namespace Game {
             m_subsystemTerrain = Project.FindSubsystem<SubsystemTerrain>(true);
         }
 
-        public void QueueCellChange(int x, int y, int z, int value, bool applyImmediately = false) {
+        public void QueueCellChange(int x, int y, int z, long value, bool applyImmediately = false) {
             if (applyImmediately) {
                 m_subsystemTerrain.ChangeCell(x, y, z, value);
             }

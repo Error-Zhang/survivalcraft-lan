@@ -18,8 +18,8 @@ public static class SandPhysicsTools {
             ParseInt(values, "x"),
             ParseInt(values, "y"),
             ParseInt(values, "z"),
-            ParseInt(values, "supportValue"),
-            ParseInt(values, "sandValue"),
+            ParseLong(values, "supportValue"),
+            ParseLong(values, "sandValue"),
             raw);
     }
 
@@ -32,8 +32,8 @@ public static class SandPhysicsTools {
             ParseInt(values, "x"),
             ParseInt(values, "y"),
             ParseInt(values, "z"),
-            ParseInt(values, "supportValue"),
-            ParseInt(values, "sandValue"),
+            ParseLong(values, "supportValue"),
+            ParseLong(values, "sandValue"),
             raw);
     }
 
@@ -125,7 +125,13 @@ public static class SandPhysicsTools {
             ? result
             : 0;
 
-    public readonly record struct SandTarget(int X, int Y, int Z, int SupportValue, int SandValue, string Raw);
+    private static long ParseLong(Dictionary<string, string> values, string key) =>
+        values.TryGetValue(key, out string? value)
+        && long.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out long result)
+            ? result
+            : 0;
+
+    public readonly record struct SandTarget(int X, int Y, int Z, long SupportValue, long SandValue, string Raw);
 
     public readonly record struct SandPhysicsState(
         int X,

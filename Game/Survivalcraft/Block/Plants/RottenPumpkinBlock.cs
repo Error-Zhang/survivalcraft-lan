@@ -3,7 +3,7 @@ namespace Game {
     public class RottenPumpkinBlock : BasePumpkinBlock, IPistonMovable {
         public RottenPumpkinBlock() : base(true) { }
 
-        public virtual bool IsMovableByPiston(int value, int pistonFace, int y, out bool isEnd) {
+        public virtual bool IsMovableByPiston(long value, int pistonFace, int y, out bool isEnd) {
             isEnd = false;
             return false;
         }

@@ -78,7 +78,7 @@ namespace Game {
             }
         }
 
-        public int? LadderValue { get; set; }
+        public long? LadderValue { get; set; }
 
         public Vector2? WalkOrder {
             get => m_walkOrder;
@@ -298,7 +298,7 @@ namespace Game {
                 int x2 = Terrain.ToCell(position.X);
                 int y = Terrain.ToCell(position.Y + 0.2f);
                 int z = Terrain.ToCell(position.Z);
-                int cellValue = m_subsystemTerrain.Terrain.GetCellValue(x2, y, z);
+                long cellValue = m_subsystemTerrain.Terrain.GetCellValue(x2, y, z);
                 int num = Terrain.ExtractContents(cellValue);
                 Block block = Registry.Blocks[num];
                 LookAngles += LookSpeed * LookOrder * dt;
@@ -542,7 +542,7 @@ namespace Game {
                         && m_componentCreature.ComponentBody.StandingOnValue.HasValue
                         && m_componentCreature.ComponentBody.ImmersionFactor < 0.1f) {
                         bool flag = false;
-                        int value2 = m_componentPlayer.ComponentClothing.GetClothes(ClothingSlot.Feet).LastOrDefault();
+                        long value2 = m_componentPlayer.ComponentClothing.GetClothes(ClothingSlot.Feet).LastOrDefault();
                         ClothingData clothingData = ClothingData.FromBlockValue(value2);
                         if (clothingData != null) {
                             flag = clothingData.MovementSpeedFactor > 1f;
@@ -600,7 +600,7 @@ namespace Game {
             m_componentCreature.ComponentBody.Velocity = velocity;
         }
 
-        public virtual void LadderMovement(float dt, int value) {
+        public virtual void LadderMovement(float dt, long value) {
             m_componentCreature.ComponentBody.IsGravityEnabled = false;
             Vector3 position = m_componentCreature.ComponentBody.Position;
             Vector3 velocity = m_componentCreature.ComponentBody.Velocity;

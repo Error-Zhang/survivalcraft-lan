@@ -7,7 +7,7 @@ using TemplatesDatabase;
 namespace Game {
     public class FurnitureDesign {
         public struct Cell {
-            public int Value;
+            public long Value;
         }
 
         public static string fName = "FurnitureDesign";
@@ -46,7 +46,7 @@ namespace Game {
 
         public int m_resolution;
 
-        public int[] m_values;
+        public long[] m_values;
 
         public int? m_hash;
 
@@ -62,7 +62,7 @@ namespace Game {
 
         public BoundingBox[][] m_torchPointsByRotation;
 
-        public int m_mainValue;
+        public long m_mainValue;
 
         public int m_mountingFacesMask = -1;
 
@@ -79,7 +79,7 @@ namespace Game {
                 if (!m_hash.HasValue) {
                     m_hash = m_resolution + ((int)m_interactionMode << 4);
                     for (int i = 0; i < m_values.Length; i++) {
-                        m_hash += m_values[i] * (1 + 113 * i);
+                        m_hash += m_values[i].GetHashCode() * (1 + 113 * i);
                     }
                 }
                 return m_hash.Value;
@@ -106,7 +106,7 @@ namespace Game {
 
         public bool IsLightEmitter => GetTorchPoints(0).Length != 0;
 
-        public int MainValue {
+        public long MainValue {
             get {
                 if (m_mainValue == 0) {
                     CalculateMainValue();
@@ -201,7 +201,7 @@ namespace Game {
         public FurnitureDesign(int index, SubsystemTerrain subsystemTerrain, ValuesDictionary valuesDictionary)
             : this(index, subsystemTerrain, valuesDictionary, null) { }
 
-        internal FurnitureDesign(int index, SubsystemTerrain subsystemTerrain, ValuesDictionary valuesDictionary, Func<int, int> remapValue) {
+        internal FurnitureDesign(int index, SubsystemTerrain subsystemTerrain, ValuesDictionary valuesDictionary, Func<long, long> remapValue) {
             m_subsystemTerrain = subsystemTerrain;
             m_index = index;
             Name = valuesDictionary.GetValue("Name", string.Empty);
@@ -214,7 +214,8 @@ namespace Game {
             m_loadTimeLinkedDesignIndex = valuesDictionary.GetValue("LinkedDesign", -1);
             string value2 = valuesDictionary.GetValue<string>("Values");
             int num = 0;
-            int[] array = new int[value * value * value];
+            long[] array = new long[value * value * value];
+            const long validCellBits = Terrain.ContentsMask | Terrain.LightMask | Terrain.DataMask;
             string[] array2 = value2.Split([','], StringSplitOptions.RemoveEmptyEntries);
             for (int i = 0; i < array2.Length; i++) {
                 string[] array3 = array2[i].Split(['*'], StringSplitOptions.None);
@@ -223,7 +224,8 @@ namespace Game {
                 }
                 if (!int.TryParse(array3[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out int length)
                     || length <= 0 || length > array.Length - num
-                    || !int.TryParse(array3[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out int cellValue)) {
+                    || !long.TryParse(array3[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out long cellValue)
+                    || (cellValue & ~validCellBits) != 0) {
                     throw new InvalidDataException($"Invalid furniture cell data in design {index}.");
                 }
                 Array.Fill(array, remapValue?.Invoke(cellValue) ?? cellValue, num, length);
@@ -235,9 +237,9 @@ namespace Game {
             SetValues(value, array);
         }
 
-        public int GetValue(int index) => m_values[index];
+        public long GetValue(int index) => m_values[index];
 
-        public void SetValues(int resolution, int[] values) {
+        public void SetValues(int resolution, long[] values) {
             if (resolution < MinResolution
                 || resolution > MaxResolution) {
                 throw new ArgumentException(LanguageControl.Get(fName, 3));
@@ -248,7 +250,7 @@ namespace Game {
             m_resolution = resolution;
             if (m_values == null
                 || m_values.Length != resolution * resolution * resolution) {
-                m_values = new int[resolution * resolution * resolution];
+                m_values = new long[resolution * resolution * resolution];
             }
             values.CopyTo(m_values, 0);
             m_hash = null;
@@ -308,9 +310,9 @@ namespace Game {
         }
 
         public void Paint(int? color) {
-            int[] array = new int[m_values.Length];
+            long[] array = new long[m_values.Length];
             for (int i = 0; i < m_values.Length; i++) {
-                int num = m_values[i];
+                long num = m_values[i];
                 int num2 = Terrain.ExtractContents(num);
                 IPaintableBlock paintableBlock = IPaintableBlock.Find(BlockRegistry.Current.Blocks[num2]);
                 array[i] = paintableBlock?.Paint(null, num, color) ?? num;
@@ -326,7 +328,7 @@ namespace Game {
             if (resolution == m_resolution) {
                 return;
             }
-            int[] array = new int[resolution * resolution * resolution];
+            long[] array = new long[resolution * resolution * resolution];
             for (int i = 0; i < resolution; i++) {
                 for (int j = 0; j < resolution; j++) {
                     for (int k = 0; k < resolution; k++) {
@@ -349,7 +351,7 @@ namespace Game {
             if (!(delta != Point3.Zero)) {
                 return;
             }
-            int[] array = new int[m_resolution * m_resolution * m_resolution];
+            long[] array = new long[m_resolution * m_resolution * m_resolution];
             for (int i = 0; i < m_resolution; i++) {
                 for (int j = 0; j < m_resolution; j++) {
                     for (int k = 0; k < m_resolution; k++) {
@@ -379,7 +381,7 @@ namespace Game {
             if (steps <= 0) {
                 return;
             }
-            int[] array = new int[m_resolution * m_resolution * m_resolution];
+            long[] array = new long[m_resolution * m_resolution * m_resolution];
             for (int i = 0; i < m_resolution; i++) {
                 for (int j = 0; j < m_resolution; j++) {
                     for (int k = 0; k < m_resolution; k++) {
@@ -402,7 +404,7 @@ namespace Game {
         }
 
         public void Mirror(int axis) {
-            int[] array = new int[m_resolution * m_resolution * m_resolution];
+            long[] array = new long[m_resolution * m_resolution * m_resolution];
             for (int i = 0; i < m_resolution; i++) {
                 for (int j = 0; j < m_resolution; j++) {
                     for (int k = 0; k < m_resolution; k++) {
@@ -426,9 +428,9 @@ namespace Game {
 
         public ValuesDictionary Save() => Save(null);
 
-        internal ValuesDictionary Save(Func<int, int> remapValue) {
+        internal ValuesDictionary Save(Func<long, long> remapValue) {
             StringBuilder stringBuilder = new();
-            int num = m_values[0];
+            long num = m_values[0];
             int num2 = 1;
             for (int i = 1; i < m_values.Length; i++) {
                 if (m_values[i] != num) {
@@ -687,14 +689,14 @@ namespace Game {
                             int num3 = j * point.Y + k * point3.Y + l * point2.Y + point5.Y;
                             int num4 = j * point.Z + k * point3.Z + l * point2.Z + point5.Z;
                             int num5 = num2 + num3 * m_resolution + num4 * m_resolution * m_resolution;
-                            int num6 = m_values[num5];
+                            long num6 = m_values[num5];
                             Cell cell = default;
                             cell.Value = num6;
                             Cell cell2 = cell;
                             if (j > 0
                                 && num6 != 0) {
                                 int num7 = num2 - point.X + (num3 - point.Y) * m_resolution + (num4 - point.Z) * m_resolution * m_resolution;
-                                int value = m_values[num7];
+                                long value = m_values[num7];
                                 if (!IsValueTransparent(value)
                                     || Terrain.ExtractContents(num6) == Terrain.ExtractContents(value)) {
                                     cell2.Value = 0;
@@ -705,7 +707,7 @@ namespace Game {
                     }
                     for (int m = 0; m < m_resolution; m++) {
                         for (int n = 0; n < m_resolution; n++) {
-                            int value2 = array[n + m * m_resolution].Value;
+                            long value2 = array[n + m * m_resolution].Value;
                             if (value2 == 0) {
                                 continue;
                             }
@@ -996,11 +998,11 @@ namespace Game {
         }
 
         public void CalculateMainValue() {
-            Dictionary<int, int> dictionary = new();
+            Dictionary<long, int> dictionary = new();
             for (int i = 0; i < Resolution; i++) {
                 for (int j = 0; j < Resolution; j++) {
                     for (int num = Resolution - 1; num >= 0; num--) {
-                        int num2 = m_values[j + num * Resolution + i * Resolution * Resolution];
+                        long num2 = m_values[j + num * Resolution + i * Resolution * Resolution];
                         if (num2 != 0) {
                             dictionary.TryGetValue(num2, out int value);
                             dictionary[num2] = value + 1;
@@ -1010,7 +1012,7 @@ namespace Game {
                 }
             }
             int num3 = 0;
-            foreach (KeyValuePair<int, int> item in dictionary) {
+            foreach (KeyValuePair<long, int> item in dictionary) {
                 if (item.Value > num3) {
                     m_mainValue = item.Key;
                     num3 = item.Value;
@@ -1023,11 +1025,11 @@ namespace Game {
             m_transparentFacesMask = 0;
             for (int i = 0; i < Resolution; i++) {
                 for (int j = 0; j < Resolution; j++) {
-                    int[] values = m_values;
+                    long[] values = m_values;
                     int num = i + j * Resolution;
                     _ = Resolution;
-                    int value = values[num + 0 * Resolution];
-                    int value2 = m_values[i + j * Resolution + (Resolution - 1) * Resolution * Resolution];
+                    long value = values[num + 0 * Resolution];
+                    long value2 = m_values[i + j * Resolution + (Resolution - 1) * Resolution * Resolution];
                     if (IsValueTransparent(value)) {
                         m_transparentFacesMask |= 4;
                     }
@@ -1044,8 +1046,8 @@ namespace Game {
             }
             for (int k = 0; k < Resolution; k++) {
                 for (int l = 0; l < Resolution; l++) {
-                    int value3 = m_values[k * Resolution + l * Resolution * Resolution];
-                    int value4 = m_values[Resolution - 1 + k * Resolution + l * Resolution * Resolution];
+                    long value3 = m_values[k * Resolution + l * Resolution * Resolution];
+                    long value4 = m_values[Resolution - 1 + k * Resolution + l * Resolution * Resolution];
                     if (IsValueTransparent(value3)) {
                         m_transparentFacesMask |= 8;
                     }
@@ -1062,11 +1064,11 @@ namespace Game {
             }
             for (int m = 0; m < Resolution; m++) {
                 for (int n = 0; n < Resolution; n++) {
-                    int[] values2 = m_values;
+                    long[] values2 = m_values;
                     int num2 = m;
                     _ = Resolution;
-                    int value5 = values2[num2 + 0 + n * Resolution * Resolution];
-                    int value6 = m_values[m + (Resolution - 1) * Resolution + n * Resolution * Resolution];
+                    long value5 = values2[num2 + 0 + n * Resolution * Resolution];
+                    long value6 = m_values[m + (Resolution - 1) * Resolution + n * Resolution * Resolution];
                     if (IsValueTransparent(value5)) {
                         m_transparentFacesMask |= 32;
                     }
@@ -1145,7 +1147,7 @@ namespace Game {
             return result;
         }
 
-        public Point2 FindLargestSize(Cell[] surface, Point2 start, int value) {
+        public Point2 FindLargestSize(Cell[] surface, Point2 start, long value) {
             Point2 result = Point2.Zero;
             int num = m_resolution;
             for (int i = start.Y; i < m_resolution; i++) {
@@ -1208,7 +1210,7 @@ namespace Game {
             }
         }
 
-        public static bool IsValueTransparent(int value) {
+        public static bool IsValueTransparent(long value) {
             if (value != 0) {
                 return Terrain.ExtractContents(value) == BuiltInBlocks.Glass;
             }

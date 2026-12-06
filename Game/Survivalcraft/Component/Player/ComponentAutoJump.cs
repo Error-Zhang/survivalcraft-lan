@@ -79,13 +79,13 @@ namespace Game {
 
                             bool CanJumpOver(Vector3 position) {
                                 Point3 cell = Terrain.ToCell(position);
-                                int obstacleValue = m_subsystemTerrain.Terrain.GetCellValue(cell.X, cell.Y, cell.Z);
+                                long obstacleValue = m_subsystemTerrain.Terrain.GetCellValue(cell.X, cell.Y, cell.Z);
                                 Block obstacle = blocks[Terrain.ExtractContents(obstacleValue)];
                                 if (obstacle.Properties.Physics.NoAutoJump
                                     || !obstacle.GetIsCollidable(m_componentCreature.ComponentBody, obstacleValue)) {
                                     return false;
                                 }
-                                int aboveValue = m_subsystemTerrain.Terrain.GetCellValue(cell.X, cell.Y + 1, cell.Z);
+                                long aboveValue = m_subsystemTerrain.Terrain.GetCellValue(cell.X, cell.Y + 1, cell.Z);
                                 Block above = blocks[Terrain.ExtractContents(aboveValue)];
                                 return !above.GetIsCollidable(m_componentCreature.ComponentBody, aboveValue);
                             }

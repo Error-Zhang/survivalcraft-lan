@@ -15,7 +15,7 @@ namespace Game {
 
         public ValuesDictionary m_footstepSoundsValuesDictionary;
 
-        public void PlayImpactSound(int value, Vector3 position, float loudnessMultiplier) {
+        public void PlayImpactSound(long value, Vector3 position, float loudnessMultiplier) {
             int num = Terrain.ExtractContents(value);
             string soundMaterialName = m_subsystemTerrain.RuntimeServices.BlockRegistry.Blocks[num].GetSoundMaterialName(m_subsystemTerrain, value);
             if (!string.IsNullOrEmpty(soundMaterialName)) {
@@ -79,7 +79,7 @@ namespace Game {
                 }
                 return "MetalLadder";
             }
-            int cellValue = m_subsystemTerrain.Terrain.GetCellValue(
+            long cellValue = m_subsystemTerrain.Terrain.GetCellValue(
                 Terrain.ToCell(position.X),
                 Terrain.ToCell(position.Y + 0.1f),
                 Terrain.ToCell(position.Z)

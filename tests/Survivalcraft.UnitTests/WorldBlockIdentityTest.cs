@@ -15,6 +15,7 @@ public class WorldBlockTableCollection { }
 public class WorldBlockIdentityTest : IDisposable {
     readonly List<Action> m_restore = [];
     readonly IDisposable m_registry;
+    DirectoryInfo? m_sectionWorld;
 
     public WorldBlockIdentityTest() {
         ReplaceField(typeof(ModsManager), nameof(ModsManager.ModList), new List<ModEntity>());
@@ -29,11 +30,14 @@ public class WorldBlockIdentityTest : IDisposable {
         Assert.Equal(341, BlockRegistry.Current.GetBlockIndexById("example_block"));
         Assert.Equal("example_block", BlockRegistry.Current.GetBlockId(341));
         Assert.Null(BlockRegistry.Current.GetBlockId(1023));
-        using TerrainChunk chunk = new(null, 3, -4);
-        using TerrainSerializer23 codec = new();
+        using TerrainColumn chunk = new(null, 3, -4);
+        m_sectionWorld = Directory.CreateTempSubdirectory("scdev-world-block-identity-");
         chunk.SetCellValueFast(0, 70, 0, Terrain.MakeBlockValue(341, 0, 37));
-        byte[] before = new byte[1 << 20];
-        int length = codec.CompressChunkData(chunk, before);
+        using (TerrainStore writer = new(m_sectionWorld.FullName)) {
+            writer.SaveChunkData(chunk);
+        }
+        string fileName = Path.Combine(m_sectionWorld.FullName, "Regions3D", "Region 0,4,-1.dat");
+        byte[] before = File.ReadAllBytes(fileName);
 
         ValuesDictionary saved = new();
         world.Save(saved);
@@ -45,24 +49,27 @@ public class WorldBlockIdentityTest : IDisposable {
         LoadWorld(reopened);
         Assert.Equal(341, BlockRegistry.Current.GetBlockIndexById("example_block"));
         Assert.IsType<RenamedBlock>(BlockRegistry.Current.Blocks[341]);
-        using TerrainChunk restored = new(null, 3, -4);
-        codec.DecompressChunkData(restored, before, length);
-        Assert.Equal(Terrain.MakeBlockValue(341, 0, 37), restored.GetCellValueFast(0, 70, 0));
-        byte[] after = new byte[1 << 20];
-        int reopenedLength = codec.CompressChunkData(restored, after);
-        Assert.Equal(before[..length], after[..reopenedLength]);
+        using TerrainColumn restored = new(null, 3, -4);
+        using (TerrainStore reader = new(m_sectionWorld.FullName)) {
+            Assert.True(reader.LoadChunkData(restored));
+            Assert.Equal(Terrain.MakeBlockValue(341, 0, 37), restored.GetCellValueFast(0, 70, 0));
+            reader.SaveChunkData(restored);
+        }
+        Assert.Equal(before, File.ReadAllBytes(fileName));
     }
 
     [Fact]
     public void FurniturePackResolvesMaterialsInTheDestinationWorldAndKeepsCellState() {
-        const int sourceIndex = 341;
-        const int targetIndex = 462;
+        const int sourceIndex = 1341;
+        const int targetIndex = 3462;
+        const int paintedData = 0x3FF25;
+        const int rotatedData = 0x2FF0F;
         string id = "example_block";
         Install(typeof(OriginalBlock), typeof(OtherBlock));
         LoadWorld(new ValuesDictionary { { "BlockIds", new ValuesDictionary { { sourceIndex.ToString(), id } } } });
 
-        int paintedValue = Terrain.MakeBlockValue(sourceIndex, 7, 37);
-        int rotatedValue = Terrain.MakeBlockValue(sourceIndex, 0, 15);
+        long paintedValue = Terrain.MakeBlockValue(sourceIndex, 7, paintedData);
+        long rotatedValue = Terrain.MakeBlockValue(sourceIndex, 0, rotatedData);
         FurnitureDesign first = new(null) { Index = 4, Name = "First" };
         FurnitureDesign second = new(null) { Index = 5, Name = "Second" };
         first.LinkedDesign = second;
@@ -80,13 +87,13 @@ public class WorldBlockIdentityTest : IDisposable {
         List<FurnitureDesign> loaded = FurniturePacksManager.LoadFurniturePack(null, pack);
         Assert.Collection(loaded, design => {
             Assert.Equal("First", design.Name);
-            Assert.Equal(Terrain.MakeBlockValue(targetIndex, 7, 37), design.GetValue(0));
+            Assert.Equal(Terrain.MakeBlockValue(targetIndex, 7, paintedData), design.GetValue(0));
             Assert.Equal(design.GetValue(0), design.GetValue(1));
             Assert.Equal(0, design.GetValue(2));
             Assert.Same(loaded[1], design.LinkedDesign);
         }, design => {
             Assert.Equal("Second", design.Name);
-            Assert.Equal(Terrain.MakeBlockValue(targetIndex, 0, 15), design.GetValue(0));
+            Assert.Equal(Terrain.MakeBlockValue(targetIndex, 0, rotatedData), design.GetValue(0));
         });
 
         Install(typeof(OtherBlock), null);
@@ -163,7 +170,7 @@ public class WorldBlockIdentityTest : IDisposable {
     [Fact]
     public void ReloadInvalidatesDrawDemandWhenAWorldReusesAnIndex() {
         const int index = 341;
-        int value = Terrain.MakeBlockValue(index);
+        long value = Terrain.MakeBlockValue(index);
         Install(typeof(OriginalBlock), null);
         LoadWorld(new ValuesDictionary { { "BlockIds", new ValuesDictionary { { "341", "example_block" } } } });
         Assert.Same(BlockDrawDemand.Cube, BlockRenderer.GetBlockDrawDemand(value, null));
@@ -185,13 +192,16 @@ public class WorldBlockIdentityTest : IDisposable {
         Install(typeof(RenamedBlock), typeof(OtherBlock), reverse: true);
         LoadWorld(received);
 
-        TerrainChangeCellPacket sent = new(47, 70, -3, Terrain.MakeBlockValue(341, 0, 37));
-        PacketStreamWriter writer = new();
+        long value = Terrain.MakeBlockValue(341, 0, 37);
+        TerrainChangeCellListPacket sent = new([new CellChange { X = 47, Y = 70, Z = -3, Value = value }]);
+        using PacketStreamWriter writer = new();
         sent.Serialize(new PacketSerializer(writer));
-        TerrainChangeCellPacket packet = new();
-        packet.Serialize(new PacketSerializer(new PacketStreamReader(writer.Data())));
-        Assert.Equal(sent.m_value, packet.m_value);
-        Assert.Equal("example_block", BlockRegistry.Current.GetBlockId(Terrain.ExtractContents(packet.m_value)));
+        TerrainChangeCellListPacket packet = new();
+        using PacketStreamReader reader = new(writer.Data());
+        packet.Serialize(new PacketSerializer(reader));
+        long decoded = Assert.Single(packet.cellChanges).Value;
+        Assert.Equal(value, decoded);
+        Assert.Equal("example_block", BlockRegistry.Current.GetBlockId(Terrain.ExtractContents(decoded)));
 
         Install(typeof(RenamedBlock), typeof(OtherBlock), extra: typeof(ExtraBlock));
         Assert.Contains("extra_block", Assert.Throws<InvalidDataException>(() => LoadWorld(received)).Message);
@@ -242,6 +252,7 @@ public class WorldBlockIdentityTest : IDisposable {
     }
 
     public void Dispose() {
+        m_sectionWorld?.Delete(recursive: true);
         m_registry.Dispose();
         foreach (Action action in m_restore.AsEnumerable().Reverse()) {
             action();
@@ -272,7 +283,7 @@ public class WorldBlockIdentityTest : IDisposable {
     public class FlatDemandBlock : CubeBlock {
         public override string ResourceId => "flat_block";
 
-        public override BlockDrawDemand GetDrawDemand(int value, SubsystemTerrain terrain) => BlockDrawDemand.Flat;
+        public override BlockDrawDemand GetDrawDemand(long value, SubsystemTerrain terrain) => BlockDrawDemand.Flat;
     }
 
     sealed class YamlFixtureMod(string yaml) : ModEntity {

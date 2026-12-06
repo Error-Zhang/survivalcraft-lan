@@ -6,7 +6,7 @@ var project = Game.GameManager.Project;
             if (player?.ComponentMiner == null) return false;
 
             var terrain = project.FindSubsystem<Game.SubsystemTerrain>();
-            int value = terrain.Terrain.GetCellValue({0}, {1}, {2});
+            long value = terrain.Terrain.GetCellValue({0}, {1}, {2});
             if (Game.Terrain.ExtractContents(value) != Game.BuiltInBlocks.Chest) return false;
 
             var raycast = new Game.TerrainRaycastResult {

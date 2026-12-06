@@ -12,6 +12,8 @@ internal sealed class BlockRegistryFixture : IDisposable {
 
     BlockRegistryFixture(BlockRegistrySnapshot snapshot) => s_current.SetValue(null, snapshot);
 
+    public static BlockRegistryFixture Install(BlockRegistrySnapshot snapshot) => new(snapshot);
+
     public static BlockRegistryFixture Install(params (int Index, Block Block)[] entries) {
         BlockRegistrySnapshot empty = BlockRegistrySnapshot.Empty;
         if (entries.Length == 0) {

@@ -73,7 +73,7 @@ namespace Game {
 
         public UpdateOrder UpdateOrder => UpdateOrder.Default;
 
-        public override int GetSlotCapacity(int slotIndex, int value) {
+        public override int GetSlotCapacity(int slotIndex, long value) {
             if (slotIndex == FuelSlotIndex) {
                 if (RuntimeServices.BlockRegistry.Blocks[Terrain.ExtractContents(value)].GetFuelHeatLevel(value) > 0f) {
                     return base.GetSlotCapacity(slotIndex, value);
@@ -83,7 +83,7 @@ namespace Game {
             return base.GetSlotCapacity(slotIndex, value);
         }
 
-        public override void AddSlotItems(int slotIndex, int value, int count) {
+        public override void AddSlotItems(int slotIndex, long value, int count) {
             m_updateSmeltingRecipe = true;
             base.AddSlotItems(slotIndex, value, count);
         }
@@ -146,7 +146,7 @@ namespace Game {
                 }
             }
             //根据熔炉燃烧状态调整方块值
-            int cellValue = m_componentBlockEntity.BlockValue;
+            long cellValue = m_componentBlockEntity.BlockValue;
             if (m_heatLevel > 0f) {
                 m_fireParticleSystem.m_position = m_componentBlockEntity.Position + new Vector3(0.5f, 0.2f, 0.5f);
                 if (Terrain.ExtractContents(cellValue) == RuntimeServices.BlockRegistry.BuiltIn.Furnace) {
@@ -178,11 +178,24 @@ namespace Game {
                     heatLevel = RuntimeServices.BlockRegistry.Blocks[num].GetFuelHeatLevel(slot.Value);
                 }
             }
-            CraftingRecipe craftingRecipe = FindSmeltingRecipe(heatLevel);
-            if (craftingRecipe != m_smeltingRecipe) {
-                m_smeltingRecipe = craftingRecipe != null && craftingRecipe.ResultValue != 0 ? craftingRecipe : null;
+            CraftingRecipe recipe = FindSmeltingRecipe(heatLevel);
+            if (!HasSameSmeltingRecipe(m_smeltingRecipe, recipe)) {
                 m_smeltingProgress = 0f;
             }
+            m_smeltingRecipe = recipe is { ResultValue: not 0 } ? recipe : null;
+        }
+
+        static bool HasSameSmeltingRecipe(CraftingRecipe current, CraftingRecipe next) {
+            // 配方目录返回独立副本，给相同配方补料时按配方内容保留进度。
+            return ReferenceEquals(current, next)
+                || (current != null && next != null
+                    && current.ResultValue == next.ResultValue
+                    && current.ResultCount == next.ResultCount
+                    && current.RemainsValue == next.RemainsValue
+                    && current.RemainsCount == next.RemainsCount
+                    && current.RequiredHeatLevel == next.RequiredHeatLevel
+                    && current.RequiredPlayerLevel == next.RequiredPlayerLevel
+                    && current.Ingredients.AsSpan().SequenceEqual(next.Ingredients));
         }
 
         /// <summary>
@@ -193,7 +206,7 @@ namespace Game {
             Point3 coordinates = m_componentBlockEntity.Coordinates;
             Slot slot2 = m_slots[FuelSlotIndex];
             if (slot2.Count > 0) {
-                int fuelValue = slot2.Value;
+                long fuelValue = slot2.Value;
                 int num2 = Terrain.ExtractContents(fuelValue);
                 Block block = RuntimeServices.BlockRegistry.Blocks[num2];
                 if (block.GetExplosionPressure(fuelValue) > 0f) {
@@ -242,7 +255,7 @@ namespace Game {
         public virtual CraftingRecipe FindSmeltingRecipe(float heatLevel) {
             if (heatLevel > 0f) {
                 for (int i = 0; i < m_furnaceSize; i++) {
-                    int slotValue = GetSlotValue(i);
+                    long slotValue = GetSlotValue(i);
                     int num = Terrain.ExtractContents(slotValue);
                     int num2 = Terrain.ExtractData(slotValue);
                     if (GetSlotCount(i) > 0) {
@@ -264,10 +277,10 @@ namespace Game {
                     }
                     if (craftingRecipe != null) {
                         Slot slot = m_slots[ResultSlotIndex];
-                        int num3 = Terrain.ExtractContents(craftingRecipe.ResultValue);
-                        if (slot.Count != 0
-                            && (craftingRecipe.ResultValue != slot.Value
-                                || craftingRecipe.ResultCount + slot.Count > RuntimeServices.BlockRegistry.Blocks[num3].GetMaxStacking(craftingRecipe.ResultValue))) {
+                        int resultBlock = Terrain.ExtractContents(craftingRecipe.ResultValue);
+                        int resultCapacity = RuntimeServices.BlockRegistry.Blocks[resultBlock].GetMaxStacking(craftingRecipe.ResultValue);
+                        if ((slot.Count != 0 && craftingRecipe.ResultValue != slot.Value)
+                            || craftingRecipe.ResultCount > resultCapacity - slot.Count) {
                             craftingRecipe = null;
                         }
                     }

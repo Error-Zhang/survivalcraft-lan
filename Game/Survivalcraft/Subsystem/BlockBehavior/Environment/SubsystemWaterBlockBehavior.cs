@@ -34,7 +34,7 @@ namespace Game {
             SubsystemAmbientSounds.WaterSoundVolume = MathUtils.Max(SubsystemAmbientSounds.WaterSoundVolume, m_soundVolume);
         }
 
-        public override bool OnFluidInteract(int interactValue, int x, int y, int z, int fluidValue) {
+        public override bool OnFluidInteract(long interactValue, int x, int y, int z, long fluidValue) {
             if (Registry.Blocks[Terrain.ExtractContents(interactValue)] is MagmaBlock) {
                 SubsystemAudio.PlayRandomSound("Audio/Sizzles", 1f, m_random.Float(-0.1f, 0.1f), new Vector3(x, y, z), 5f, true);
                 SubsystemTerrain.DestroyCell(
@@ -52,7 +52,7 @@ namespace Game {
             return base.OnFluidInteract(interactValue, x, y, z, fluidValue);
         }
 
-        public override void OnItemHarvested(int x, int y, int z, int blockValue, ref BlockDropValue dropValue, ref int newBlockValue) {
+        public override void OnItemHarvested(int x, int y, int z, long blockValue, ref BlockDropValue dropValue, ref long newBlockValue) {
             if (y > 80
                 && SubsystemWeather.IsPlaceFrozen(SubsystemTerrain.Terrain.GetSeasonalTemperature(x, z), y)) {
                 dropValue.Value = Terrain.MakeBlockValue(Registry.BuiltIn.Ice);

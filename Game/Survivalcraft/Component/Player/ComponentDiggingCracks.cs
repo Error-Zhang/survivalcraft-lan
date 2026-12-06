@@ -23,7 +23,7 @@ namespace Game {
 
         public Point3 m_point;
 
-        public int m_value;
+        public long m_value;
 
         public static int[] m_drawOrders = [1];
 
@@ -36,7 +36,7 @@ namespace Game {
                 return;
             }
             Point3 point = m_componentMiner.DigCellFace.Value.Point;
-            int cellValue = m_subsystemTerrain.Terrain.GetCellValue(point.X, point.Y, point.Z);
+            long cellValue = m_subsystemTerrain.Terrain.GetCellValue(point.X, point.Y, point.Z);
             Block block = m_subsystemTerrain.RuntimeServices.BlockRegistry.Blocks[Terrain.ExtractContents(cellValue)];
             if (m_geometry == null
                 || cellValue != m_value

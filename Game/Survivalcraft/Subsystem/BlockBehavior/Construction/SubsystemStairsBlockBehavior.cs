@@ -12,19 +12,19 @@ namespace Game {
         }
 
         public override void OnNeighborBlockChanged(int x, int y, int z, int neighborX, int neighborY, int neighborZ) {
-            int cellValue = SubsystemTerrain.Terrain.GetCellValue(x, y, z);
+            long cellValue = SubsystemTerrain.Terrain.GetCellValue(x, y, z);
             UpdateIsCorner(cellValue, x, y, z, true);
         }
 
-        public override void OnBlockGenerated(int value, int x, int y, int z, bool isLoaded) {
+        public override void OnBlockGenerated(long value, int x, int y, int z, bool isLoaded) {
             UpdateIsCorner(value, x, y, z, false);
         }
 
-        public override void OnBlockAdded(int value, int oldValue, int x, int y, int z) {
+        public override void OnBlockAdded(long value, long oldValue, int x, int y, int z) {
             UpdateIsCorner(value, x, y, z, true);
         }
 
-        public virtual void UpdateIsCorner(int value, int x, int y, int z, bool updateModificationCounter) {
+        public virtual void UpdateIsCorner(long value, int x, int y, int z, bool updateModificationCounter) {
             int value2 = Terrain.ExtractContents(value);
             if (!HandledBlocks.Contains(value2)) {
                 return;
@@ -36,7 +36,7 @@ namespace Game {
             int rotation = StairsBlock.GetRotation(data);
             bool isUpsideDown = StairsBlock.GetIsUpsideDown(data);
             Point3 point = StairsBlock.RotationToDirection(rotation);
-            int cellValue = SubsystemTerrain.Terrain.GetCellValue(x + point.X, y + point.Y, z + point.Z);
+            long cellValue = SubsystemTerrain.Terrain.GetCellValue(x + point.X, y + point.Y, z + point.Z);
             int num = Terrain.ExtractContents(cellValue);
             if (Registry.Blocks[num] is StairsBlock) {
                 int data2 = Terrain.ExtractData(cellValue);
@@ -88,7 +88,7 @@ namespace Game {
                 }
                 if (num2 >= 0) {
                     int data3 = StairsBlock.SetRotation(StairsBlock.SetCornerType(data, StairsBlock.CornerType.OneQuarter), num2);
-                    int value3 = Terrain.ReplaceData(value, data3);
+                    long value3 = Terrain.ReplaceData(value, data3);
                     SubsystemTerrain.ChangeCell(x, y, z, value3, updateModificationCounter);
                 }
                 return;
@@ -187,7 +187,7 @@ namespace Game {
             }
             if (num3 >= 0) {
                 int data5 = StairsBlock.SetRotation(StairsBlock.SetCornerType(data, StairsBlock.CornerType.ThreeQuarters), num3);
-                int value4 = Terrain.ReplaceData(value, data5);
+                long value4 = Terrain.ReplaceData(value, data5);
                 SubsystemTerrain.ChangeCell(x, y, z, value4, updateModificationCounter);
             }
         }

@@ -98,9 +98,9 @@ namespace Game {
             base.Initialize();
         }
 
-        public override void GenerateTerrainVertices(BlockGeometryGenerator generator, TerrainGeometry geometry, int value, int x, int y, int z) { }
+        public override void GenerateTerrainVertices(BlockGeometryGenerator generator, TerrainGeometry geometry, long value, int x, int y, int z) { }
 
-        public override BlockDrawDemand GetDrawDemand(int value, SubsystemTerrain subsystemTerrain) {
+        public override BlockDrawDemand GetDrawDemand(long value, SubsystemTerrain subsystemTerrain) {
             int data = Terrain.ExtractData(value);
             return BlockDrawDemand.Sum(
                 BlockDrawDemand.FromBlockMesh(TexturedBatchKey.MeshAlphaTest, m_headBlockMeshes[(int)GetShape(data) * 8 + GetColor(data)]),
@@ -110,7 +110,7 @@ namespace Game {
         }
 
         public override void DrawBlock(PrimitivesRenderer3D primitivesRenderer,
-            int value,
+            long value,
             Color color,
             float size,
             ref Matrix matrix,
@@ -153,7 +153,7 @@ namespace Game {
             }
         }
 
-        public override string GetDisplayName(SubsystemTerrain subsystemTerrain, int value) {
+        public override string GetDisplayName(SubsystemTerrain subsystemTerrain, long value) {
             int data = Terrain.ExtractData(value);
             int color = GetColor(data);
             Shape shape = GetShape(data);
@@ -168,7 +168,7 @@ namespace Game {
             );
         }
 
-        public override IEnumerable<int> GetCreativeValues() {
+        public override IEnumerable<long> GetCreativeValues() {
             int color = 0;
             while (color < 8) {
                 int num;

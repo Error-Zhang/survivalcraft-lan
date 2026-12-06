@@ -53,7 +53,7 @@ namespace Game {
         }
 
         public override void OnNeighborBlockChanged(int x, int y, int z, int neighborX, int neighborY, int neighborZ) {
-            int cellValue = SubsystemTerrain.Terrain.GetCellValue(x, y - 1, z);
+            long cellValue = SubsystemTerrain.Terrain.GetCellValue(x, y - 1, z);
             if (Registry.Blocks[Terrain.ExtractContents(cellValue)].IsNonAttachable(cellValue)) {
                 SubsystemTerrain.DestroyCell(
                     0,
@@ -67,24 +67,24 @@ namespace Game {
             }
         }
 
-        public override void OnBlockAdded(int value, int oldValue, int x, int y, int z) {
+        public override void OnBlockAdded(long value, long oldValue, int x, int y, int z) {
             AddCampfireParticleSystem(value, x, y, z);
         }
 
-        public override void OnBlockRemoved(int value, int newValue, int x, int y, int z) {
+        public override void OnBlockRemoved(long value, long newValue, int x, int y, int z) {
             RemoveCampfireParticleSystem(x, y, z);
         }
 
-        public override void OnBlockModified(int value, int oldValue, int x, int y, int z) {
+        public override void OnBlockModified(long value, long oldValue, int x, int y, int z) {
             RemoveCampfireParticleSystem(x, y, z);
             AddCampfireParticleSystem(value, x, y, z);
         }
 
-        public override void OnBlockGenerated(int value, int x, int y, int z, bool isLoaded) {
+        public override void OnBlockGenerated(long value, int x, int y, int z, bool isLoaded) {
             AddCampfireParticleSystem(value, x, y, z);
         }
 
-        public override void OnChunkDiscarding(TerrainChunk chunk) {
+        public override void OnChunkDiscarding(TerrainColumn chunk) {
             List<Point3> list = new();
             foreach (Point3 key in m_particleSystemsByCell.Keys) {
                 if (key.X >= chunk.Origin.X
@@ -122,7 +122,7 @@ namespace Game {
             m_subsystemAmbientSounds = Project.FindSubsystem<SubsystemAmbientSounds>(true);
         }
 
-        public void AddCampfireParticleSystem(int value, int x, int y, int z) {
+        public void AddCampfireParticleSystem(long value, int x, int y, int z) {
             int num = Terrain.ExtractData(value);
             if (num > 0) {
                 Vector3 v = new(0.5f, 0.15f, 0.5f);
@@ -141,7 +141,7 @@ namespace Game {
             }
         }
 
-        public bool AddFuel(int x, int y, int z, int value, int count) {
+        public bool AddFuel(int x, int y, int z, long value, int count) {
             if (Terrain.ExtractData(SubsystemTerrain.Terrain.GetCellValue(x, y, z)) > 0) {
                 int num = Terrain.ExtractContents(value);
                 Block block = Registry.Blocks[num];
@@ -170,12 +170,12 @@ namespace Game {
         }
 
         public bool ResizeCampfire(int x, int y, int z, int steps, bool playSound) {
-            int cellValue = SubsystemTerrain.Terrain.GetCellValue(x, y, z);
+            long cellValue = SubsystemTerrain.Terrain.GetCellValue(x, y, z);
             int num = Terrain.ExtractData(cellValue);
             if (num > 0) {
                 int num2 = Math.Clamp(num + steps, 0, 15);
                 if (num2 != num) {
-                    int value = Terrain.ReplaceData(cellValue, num2);
+                    long value = Terrain.ReplaceData(cellValue, num2);
                     SubsystemTerrain.ChangeCell(x, y, z, value);
                     if (playSound) {
                         if (steps >= 0) {

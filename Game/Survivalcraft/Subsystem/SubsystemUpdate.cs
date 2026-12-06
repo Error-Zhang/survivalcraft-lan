@@ -26,65 +26,83 @@ namespace Game {
         public Dictionary<Type, DebugInfo> m_debugInfos = [];
         public Stopwatch m_debugStopwatch = new();
         public bool UpdateTimeDebug = false;
+        readonly List<KeyValuePair<IUpdateable, bool>> m_pendingUpdateableChanges = [];
+        readonly FixedUpdateScheduler m_fixedUpdates;
         int m_nextUpdateableSequence;
+        int m_fixedUpdatePhase;
+        bool? m_useFixedBodyPhysics;
+
+        public SubsystemUpdate() {
+            m_fixedUpdates = new(UpdateFixedParticipant);
+        }
 
         public int UpdateablesCount => m_updateables.Count;
         public int UpdatesPerFrame { get; set; }
         public long UpdateTick { get; private set; }
+        public long FixedUpdateTick => m_fixedUpdates.Tick;
+        public double FixedUpdateInterpolationAlpha => m_fixedUpdates.InterpolationAlpha;
+        public TimeSpan DroppedFixedUpdateTime => m_fixedUpdates.DroppedTime;
+        // 会话时间独立于暂停和睡眠加速，每个真实帧只累计一次。
+        public double ElapsedUpdateTime { get; private set; }
 
-        public virtual void Update() {
+        public virtual void Update() => Update(
+            Time.FrameDuration,
+            TimeSpan.FromSeconds(Time.FrameStartTime) - TimeSpan.FromSeconds(Time.PreviousFrameStartTime)
+        );
+
+        internal void Update(float frameDuration) => Update(frameDuration, TimeSpan.FromSeconds(frameDuration));
+
+        internal void Update(float frameDuration, TimeSpan fixedElapsed) {
+            ElapsedUpdateTime += frameDuration;
+            if (UpdatesPerFrame <= 0) {
+                m_fixedUpdates.Suspend();
+                return;
+            }
+            bool useFixedBodyPhysics = false;
             for (int i = 0; i < UpdatesPerFrame; i++) {
                 m_subsystemTime.NextFrame();
-                UpdateInternal();
+                TimeSpan? fixedTime = null;
+                if (i == 0) {
+                    // 固定时序只使用一次真实帧时长，睡眠继续执行原有加速更新。
+                    bool sleeping = m_subsystemTime.AreAllLivingPlayersSleeping;
+                    float factor = m_subsystemTime.GameTimeFactor;
+                    useFixedBodyPhysics = !sleeping && IsLocalBodySimulation();
+                    if (factor > 0f && !sleeping) {
+                        fixedTime = fixedElapsed * factor;
+                    }
+                    else {
+                        m_fixedUpdates.Suspend();
+                    }
+                }
+                UpdateInternal(fixedTime, useFixedBodyPhysics);
             }
         }
 
         public virtual void UpdateFixedStep(float dt) {
-            m_subsystemTime.NextFixedFrame(dt);
-            UpdateInternal();
+            float elapsed = Math.Max(dt, 0f);
+            ElapsedUpdateTime += elapsed;
+            m_subsystemTime.NextFixedFrame(elapsed);
+            UpdateInternal(TimeSpan.FromSeconds(elapsed), IsLocalBodySimulation());
         }
 
-        private void UpdateInternal() {
+        static bool IsLocalBodySimulation() => !GameManager.IsNetworkProject
+            && !NetworkManager.IsClientRunning && !NetworkManager.IsServerRunning;
+
+        private void UpdateInternal(TimeSpan? fixedElapsed, bool useFixedBodyPhysics) {
             UpdateTick++;
-            bool flag = false;
-            lock (m_toAddOrRemove) {
-                foreach (KeyValuePair<IUpdateable, bool> item in m_toAddOrRemove) {
-                    bool skipVanilla = false;
-                    ModsManager.HookAction(
-                        "OnIUpdateableAddOrRemove",
-                        loader => {
-                            loader.OnIUpdateableAddOrRemove(this, item.Key, item.Value, skipVanilla, out bool skip);
-                            skipVanilla |= skip;
-                            return false;
-                        }
-                    );
-                    if (!skipVanilla) {
-                        if (item.Value) {
-                            m_updateables.Add(
-                                item.Key,
-                                new UpdateableInfo {
-                                    FloatUpdateOrder = item.Key.FloatUpdateOrder,
-                                    Sequence = m_nextUpdateableSequence++
-                                }
-                            );
-                            flag = true;
-                        }
-                        else {
-                            m_updateables.Remove(item.Key);
-                            flag = true;
-                        }
-                    }
-                }
-                m_toAddOrRemove.Clear();
+            if (m_useFixedBodyPhysics.HasValue && m_useFixedBodyPhysics.Value != useFixedBodyPhysics) {
+                m_fixedUpdates.Suspend();
             }
+            m_useFixedBodyPhysics = useFixedBodyPhysics;
+            bool orderChanged = ApplyPendingUpdateableChanges();
             foreach (KeyValuePair<IUpdateable, UpdateableInfo> updateable in m_updateables) {
                 float updateOrder = updateable.Key.FloatUpdateOrder;
-                if (updateOrder != updateable.Value.FloatUpdateOrder) {
-                    flag = true;
+                if (!updateOrder.Equals(updateable.Value.FloatUpdateOrder)) {
+                    orderChanged = true;
                     updateable.Value.FloatUpdateOrder = updateOrder;
                 }
             }
-            if (flag) {
+            if (orderChanged) {
                 m_sortedUpdateables.Clear();
                 foreach (IUpdateable key in m_updateables.Keys) {
                     m_sortedUpdateables.Add(key);
@@ -92,9 +110,9 @@ namespace Game {
                 m_sortedUpdateables.Sort((u1, u2) => {
                     UpdateableInfo i1 = m_updateables[u1];
                     UpdateableInfo i2 = m_updateables[u2];
-                    float num = i1.FloatUpdateOrder - i2.FloatUpdateOrder;
-                    if (num != 0f) {
-                        return Math.Sign(num);
+                    int order = i1.FloatUpdateOrder.CompareTo(i2.FloatUpdateOrder);
+                    if (order != 0) {
+                        return order;
                     }
                     int num2 = string.Compare(u1.GetType().Name, u2.GetType().Name, StringComparison.Ordinal);
                     if (num2 != 0) {
@@ -102,22 +120,24 @@ namespace Game {
                     }
                     return i1.Sequence.CompareTo(i2.Sequence);
                 });
+                m_fixedUpdatePhase = m_sortedUpdateables.FindIndex(updateable =>
+                    m_updateables[updateable].FloatUpdateOrder >= (float)UpdateOrder.CreatureModels);
+                if (m_fixedUpdatePhase < 0) {
+                    m_fixedUpdatePhase = m_sortedUpdateables.Count;
+                }
             }
             float dt = m_subsystemTime.GameTimeDelta;
             if (UpdateTimeDebug) {
                 m_debugStopwatch.Start();
             }
-            foreach (IUpdateable sortedUpdateable in m_sortedUpdateables) {
-                bool skipVanilla = false;
-                ModsManager.HookAction(
-                    "OnIUpdateableUpdate",
-                    loader => {
-                        loader.OnIUpdateableUpdate(this, sortedUpdateable, dt, out bool skip);
-                        skipVanilla |= skip;
-                        return false;
-                    }
-                );
-                if (skipVanilla) {
+            for (int index = 0; index < m_sortedUpdateables.Count; index++) {
+                if (fixedElapsed.HasValue && index == m_fixedUpdatePhase) {
+                    // 先让行为和移动组件发布指令，再推进身体，最后更新模型和相机。
+                    m_fixedUpdates.Update(fixedElapsed.Value);
+                    fixedElapsed = null;
+                }
+                IUpdateable sortedUpdateable = m_sortedUpdateables[index];
+                if ((useFixedBodyPhysics && sortedUpdateable is ComponentBody) || ShouldSkipUpdate(sortedUpdateable, dt)) {
                     continue;
                 }
                 long ticks = UpdateTimeDebug ? m_debugStopwatch.ElapsedTicks : 0;
@@ -148,6 +168,9 @@ namespace Game {
                     }
                 }
             }
+            if (fixedElapsed.HasValue) {
+                m_fixedUpdates.Update(fixedElapsed.Value);
+            }
             if (UpdateTimeDebug) {
                 m_debugStopwatch.Reset();
             }
@@ -163,6 +186,74 @@ namespace Game {
             );
         }
 
+        void UpdateFixedParticipant(IFixedUpdateable updateable, float dt) {
+            if (updateable is ComponentBody body) {
+                if (m_useFixedBodyPhysics == true && !ShouldSkipUpdate(body, dt)) {
+                    lock (body) {
+                        body.UpdateFixedPhysics(dt, m_fixedUpdates.Tick, m_fixedUpdates.SimulationSeconds);
+                    }
+                }
+            }
+            else {
+                updateable.UpdateFixed(dt);
+            }
+        }
+
+        bool ShouldSkipUpdate(IUpdateable updateable, float dt) {
+            bool skipVanilla = false;
+            ModsManager.HookAction(
+                "OnIUpdateableUpdate",
+                loader => {
+                    loader.OnIUpdateableUpdate(this, updateable, dt, out bool skip);
+                    skipVanilla |= skip;
+                    return false;
+                }
+            );
+            return skipVanilla;
+        }
+
+        bool ApplyPendingUpdateableChanges() {
+            lock (m_toAddOrRemove) {
+                if (m_toAddOrRemove.Count == 0) {
+                    return false;
+                }
+                m_pendingUpdateableChanges.AddRange(m_toAddOrRemove);
+                m_toAddOrRemove.Clear();
+            }
+
+            bool orderChanged = false;
+            try {
+                // 回调产生的新变更留到下一次更新，避免修改正在遍历的队列。
+                foreach ((IUpdateable updateable, bool add) in m_pendingUpdateableChanges) {
+                    bool skipVanilla = false;
+                    ModsManager.HookAction("OnIUpdateableAddOrRemove", loader => {
+                        loader.OnIUpdateableAddOrRemove(this, updateable, add, skipVanilla, out bool skip);
+                        skipVanilla |= skip;
+                        return false;
+                    });
+                    if (skipVanilla) {
+                        continue;
+                    }
+                    if (add) {
+                        if (!m_updateables.ContainsKey(updateable)) {
+                            m_updateables.Add(updateable, new UpdateableInfo {
+                                FloatUpdateOrder = updateable.FloatUpdateOrder,
+                                Sequence = m_nextUpdateableSequence++
+                            });
+                            orderChanged = true;
+                        }
+                    }
+                    else {
+                        orderChanged |= m_updateables.Remove(updateable);
+                    }
+                }
+            }
+            finally {
+                m_pendingUpdateableChanges.Clear();
+            }
+            return orderChanged;
+        }
+
         public void AddUpdateable(IUpdateable updateable) {
             lock (m_toAddOrRemove) {
                 m_toAddOrRemove[updateable] = true;
@@ -175,11 +266,18 @@ namespace Game {
             }
         }
 
+        public void AddFixedUpdateable(IFixedUpdateable updateable) => m_fixedUpdates.QueueChange(updateable, true);
+
+        public void RemoveFixedUpdateable(IFixedUpdateable updateable) => m_fixedUpdates.QueueChange(updateable, false);
+
         public override void BindDependencies() => m_subsystemTime = Project.FindSubsystem<SubsystemTime>(true);
 
         public override void Load(ValuesDictionary valuesDictionary) {
             foreach (IUpdateable item in Project.FindSubsystems<IUpdateable>()) {
                 AddUpdateable(item);
+            }
+            foreach (IFixedUpdateable item in Project.FindSubsystems<IFixedUpdateable>()) {
+                AddFixedUpdateable(item);
             }
             UpdatesPerFrame = 1;
         }
@@ -212,11 +310,17 @@ namespace Game {
             foreach (IUpdateable item in entity.FindComponents<IUpdateable>()) {
                 AddUpdateable(item);
             }
+            foreach (IFixedUpdateable item in entity.FindComponents<IFixedUpdateable>()) {
+                AddFixedUpdateable(item);
+            }
         }
 
         public override void OnEntityRemoved(Entity entity) {
             foreach (IUpdateable item in entity.FindComponents<IUpdateable>()) {
                 RemoveUpdateable(item);
+            }
+            foreach (IFixedUpdateable item in entity.FindComponents<IFixedUpdateable>()) {
+                RemoveFixedUpdateable(item);
             }
         }
     }

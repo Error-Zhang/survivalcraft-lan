@@ -120,9 +120,10 @@ namespace Game {
                     if (!Storage.DirectoryExists(ScreenshotDir)) {
                         Storage.CreateDirectory(ScreenshotDir);
                     }
-                    using (Stream stream = Storage.OpenFile(Storage.CombinePaths(ScreenshotDir, filename), OpenFileMode.CreateOrOpen)) {
+                    using (Stream stream = Storage.OpenFile(Storage.CombinePaths(ScreenshotDir, filename), OpenFileMode.Create)) {
+                        using Image image = renderTarget2D.GetData(new Rectangle(0, 0, renderTarget2D.Width, renderTarget2D.Height));
                         Image.Save(
-                            renderTarget2D.GetData(new Rectangle(0, 0, renderTarget2D.Width, renderTarget2D.Height)),
+                            image,
                             stream,
                             renderTarget2D.Width * renderTarget2D.Height <= 8294400 ? ImageFileFormat.Png : ImageFileFormat.Bmp,
                             false
@@ -133,9 +134,10 @@ namespace Game {
                     if (!Storage.DirectoryExists(ModsManager.ScreenCapturePath)) {
                         Storage.CreateDirectory(ModsManager.ScreenCapturePath);
                     }
-                    using (Stream stream = Storage.OpenFile(path, OpenFileMode.CreateOrOpen)) {
+                    using (Stream stream = Storage.OpenFile(path, OpenFileMode.Create)) {
+                        using Image image = renderTarget2D.GetData(new Rectangle(0, 0, renderTarget2D.Width, renderTarget2D.Height));
                         Image.Save(
-                            renderTarget2D.GetData(new Rectangle(0, 0, renderTarget2D.Width, renderTarget2D.Height)),
+                            image,
                             stream,
                             renderTarget2D.Width * renderTarget2D.Height <= 8294400 ? ImageFileFormat.Png : ImageFileFormat.Bmp,
                             false

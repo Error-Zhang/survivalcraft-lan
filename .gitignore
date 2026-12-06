@@ -344,9 +344,9 @@ healthchecksdb
 # Local Netlify folder
 .netlify
 
-Game/Survivalcraft.Browser/ContentFileInfo.g.cs
-/Engine/Engine.Browser/Properties/launchSettings.json
-/EntitySystem/EntitySystem.Browser/Properties/launchSettings.json
+Platforms/Browser/Game/ContentFileInfo.g.cs
+/Platforms/Browser/Engine/Properties/launchSettings.json
+/Platforms/Browser/EntitySystem/Properties/launchSettings.json
 
 .claude/
 CLAUDE.md

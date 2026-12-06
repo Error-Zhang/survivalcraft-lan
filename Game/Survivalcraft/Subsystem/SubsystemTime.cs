@@ -5,10 +5,19 @@ using TemplatesDatabase;
 namespace Game {
     [SubsystemTemplate("Time")]
     public class SubsystemTime : Subsystem {
-        public struct DelayedExecutionRequest {
+        public struct DelayedExecutionRequest : IEquatable<DelayedExecutionRequest> {
             public double GameTime;
 
             public Action Action;
+
+            internal long Sequence;
+
+            public readonly bool Equals(DelayedExecutionRequest other) =>
+                Sequence == other.Sequence && GameTime.Equals(other.GameTime) && Action == other.Action;
+
+            public override readonly bool Equals(object obj) => obj is DelayedExecutionRequest other && Equals(other);
+
+            public override readonly int GetHashCode() => HashCode.Combine(Sequence, GameTime, Action);
         }
 
         public float? m_maxGameTimeDelta;
@@ -42,6 +51,8 @@ namespace Game {
         public float? m_gameTimeFactorSleep = 60f;
 
         public HashSet<DelayedExecutionRequest> m_delayedExecutionsRequests = [];
+        readonly List<DelayedExecutionRequest> m_dueExecutions = [];
+        long m_nextDelayedExecutionSequence;
 
         public SubsystemPlayers m_subsystemPlayers;
 
@@ -59,6 +70,8 @@ namespace Game {
         }
 
         public float? FixedTimeStep { get; private set; }
+
+        internal bool AreAllLivingPlayersSleeping { get; private set; }
 
         public virtual float CalculateGameTimeDalta() {
             if (FixedTimeStep.HasValue) {
@@ -105,21 +118,12 @@ namespace Game {
                 }
             );
             m_gameTime += m_gameTimeDelta;
-            HashSet<DelayedExecutionRequest> toRemove = [];
-            foreach (DelayedExecutionRequest delayedExecutionRequest in m_delayedExecutionsRequests) {
-                if (delayedExecutionRequest.GameTime >= 0
-                    && GameTime >= delayedExecutionRequest.GameTime) {
-                    toRemove.Add(delayedExecutionRequest);
-                    delayedExecutionRequest.Action();
-                }
-            }
-            foreach (DelayedExecutionRequest delayedExecutionRequest in toRemove) {
-                m_delayedExecutionsRequests.Remove(delayedExecutionRequest);
-            }
+            RunDueExecutions();
             if (!applyFrameRules) {
                 return;
             }
-            if (IsAllPlayerLivingSleeping()) {
+            AreAllLivingPlayersSleeping = IsAllPlayerLivingSleeping();
+            if (AreAllLivingPlayersSleeping) {
                 if (SettingsManager.UseAPISleepTimeAcceleration) {
                     if (m_gameTimeFactorSleep != null) {
                         m_gameTimeFactor = m_gameTimeFactorSleep.Value;
@@ -153,7 +157,31 @@ namespace Game {
         }
 
         public void QueueGameTimeDelayedExecution(double gameTime, Action action) {
-            m_delayedExecutionsRequests.Add(new DelayedExecutionRequest { GameTime = gameTime, Action = action });
+            // 每次排程分配独立序号，同一委托可以在同一时刻执行多次。
+            m_delayedExecutionsRequests.Add(new DelayedExecutionRequest {
+                GameTime = gameTime,
+                Action = action,
+                Sequence = ++m_nextDelayedExecutionSequence
+            });
+        }
+
+        void RunDueExecutions() {
+            foreach (DelayedExecutionRequest request in m_delayedExecutionsRequests) {
+                if (request.GameTime >= 0 && GameTime >= request.GameTime) {
+                    m_dueExecutions.Add(request);
+                }
+            }
+            try {
+                // 动作可以预约下一次执行。新请求留到下一次更新。
+                foreach (DelayedExecutionRequest request in m_dueExecutions) {
+                    if (m_delayedExecutionsRequests.Remove(request)) {
+                        request.Action();
+                    }
+                }
+            }
+            finally {
+                m_dueExecutions.Clear();
+            }
         }
 
         public bool PeriodicGameTimeEvent(double period, double offset) {

@@ -4,12 +4,12 @@ namespace Game {
     public static class PlantsManager {
         public static List<TerrainBrush>[] m_treeBrushesByType;
 
-        public static int[] m_treeTrunksByType;
+        public static long[] m_treeTrunksByType;
 
-        public static int[] m_treeLeavesByType;
+        public static long[] m_treeLeavesByType;
 
         internal static void Initialize() {
-            m_treeBrushesByType = new List<TerrainBrush>[EnumUtils.GetEnumValues<TreeType>().Max() + 1];
+            m_treeBrushesByType = new List<TerrainBrush>[(int)Enum.GetValues<TreeType>().Max() + 1];
             m_treeTrunksByType = [BuiltInBlocks.OakWood, BuiltInBlocks.BirchWood, BuiltInBlocks.SpruceWood, BuiltInBlocks.SpruceWood,
                 BuiltInBlocks.MimosaWood, BuiltInBlocks.PoplarWood];
             m_treeLeavesByType = [
@@ -274,20 +274,20 @@ namespace Game {
             }
         }
 
-        public static int GetTreeTrunkValue(TreeType treeType) => m_treeTrunksByType[(int)treeType];
+        public static long GetTreeTrunkValue(TreeType treeType) => m_treeTrunksByType[(int)treeType];
 
-        public static int GetTreeLeavesValue(TreeType treeType) => m_treeLeavesByType[(int)treeType];
+        public static long GetTreeLeavesValue(TreeType treeType) => m_treeLeavesByType[(int)treeType];
 
         public static ReadOnlyList<TerrainBrush> GetTreeBrushes(TreeType treeType) => new(m_treeBrushesByType[(int)treeType]);
 
-        public static int GenerateRandomPlantValue(Random random, int groundValue, int temperature, int humidity, int y) {
+        public static long GenerateRandomPlantValue(Random random, long groundValue, int temperature, int humidity, int y) {
             switch (Terrain.ExtractContents(groundValue)) {
                 case int blockIndex when blockIndex == BuiltInBlocks.Dirt || blockIndex == BuiltInBlocks.Grass:
                     if (humidity >= 6) {
                         if (!(random.Float(0f, 1f) < humidity / 60f)) {
                             break;
                         }
-                        int result = Terrain.MakeBlockValue(BuiltInBlocks.TallGrass, 0, TallGrassBlock.SetIsSmall(0, false));
+                        long result = Terrain.MakeBlockValue(BuiltInBlocks.TallGrass, 0, TallGrassBlock.SetIsSmall(0, false));
                         if (!SubsystemWeather.IsPlaceFrozen(temperature, y)) {
                             float num = random.Float(0f, 1f);
                             if (num < 0.04f) {
@@ -421,13 +421,14 @@ namespace Game {
         }
 
         public static TerrainBrush CreateTreeBrush(Random random,
-            int woodIndex,
-            int leavesIndex,
+            long woodValue,
+            long leavesValue,
             int height,
             int branchesCount,
             int leavesRounds,
             Func<int, int, float> leavesProbability,
             Func<int, float> branchesLength) {
+            int woodBlockId = Terrain.ExtractContents(woodValue);
             TerrainBrush terrainBrush = new();
             terrainBrush.AddRay(
                 0,
@@ -439,7 +440,7 @@ namespace Game {
                 1,
                 1,
                 1,
-                woodIndex
+                woodValue
             );
             for (int i = 0; i < branchesCount; i++) {
                 int x = 0;
@@ -467,7 +468,7 @@ namespace Game {
                     1,
                     1,
                     1,
-                    (Func<int?, int?>)(v => v.HasValue ? null : new int?(Terrain.MakeBlockValue(woodIndex, 0, WoodBlock.SetCutFace(0, cutFace))))
+                    (Func<long?, long?>)(v => v.HasValue ? null : Terrain.MakeBlockValue(woodBlockId, 0, WoodBlock.SetCutFace(0, cutFace)))
                 );
             }
             for (int j = 0; j < leavesRounds; j++) {
@@ -478,12 +479,12 @@ namespace Game {
                             float num2 = leavesProbability(m, j);
                             if (random.Float(0f, 1f) < num2
                                 && !terrainBrush.GetValue(k, m, l).HasValue
-                                && (terrainBrush.CountNonDiagonalNeighbors(k, m, l, leavesIndex) != 0
+                                && (terrainBrush.CountNonDiagonalNeighbors(k, m, l, leavesValue) != 0
                                     || terrainBrush.CountNonDiagonalNeighbors(
                                         k,
                                         m,
                                         l,
-                                        (Func<int?, int>)(v => v.HasValue && Terrain.ExtractContents(v.Value) == woodIndex ? 1 : 0)
+                                        (Func<long?, int>)(v => v.HasValue && Terrain.ExtractContents(v.Value) == woodBlockId ? 1 : 0)
                                     )
                                     != 0)) {
                                 terrainBrush.AddCell(k, m, l, 0);
@@ -491,17 +492,17 @@ namespace Game {
                         }
                     }
                 }
-                terrainBrush.Replace(0, leavesIndex);
+                terrainBrush.Replace(0, leavesValue);
             }
-            terrainBrush.AddCell(0, height, 0, leavesIndex);
+            terrainBrush.AddCell(0, height, 0, leavesValue);
             terrainBrush.Compile();
             return terrainBrush;
         }
 
         public static TerrainBrush CreateMimosaBrush(Random random, float size) {
             TerrainBrush terrainBrush = new();
-            int value = m_treeTrunksByType[4];
-            int value2 = m_treeLeavesByType[4];
+            long value = m_treeTrunksByType[4];
+            long value2 = m_treeLeavesByType[4];
             terrainBrush.AddRay(
                 0,
                 -1,

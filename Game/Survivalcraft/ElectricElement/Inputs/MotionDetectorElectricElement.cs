@@ -100,7 +100,7 @@ namespace Game {
                         p,
                         false,
                         true,
-                        delegate (int value, float _) {
+                        delegate (long value, float _) {
                             Block block = BlockRegistry.Current.Blocks[Terrain.ExtractContents(value)];
                             return block.IsCollidable_(value)
                                 && block.BlockIndex != BuiltInBlocks.Glass

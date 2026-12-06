@@ -4,7 +4,7 @@ using Engine.Graphics;
 namespace Game {
     [BlockId("seagrass")]
     public class SeagrassBlock : WaterPlantBlock {
-        public override int GetFaceTextureSlot(int face, int value) {
+        public override int GetFaceTextureSlot(int face, long value) {
             if (face < 0) {
                 return Textures.GetNamedFaceSlot("Inventory");
             }
@@ -12,7 +12,7 @@ namespace Game {
         }
 
         public override void DrawBlock(PrimitivesRenderer3D primitivesRenderer,
-            int value,
+            long value,
             Color color,
             float size,
             ref Matrix matrix,
@@ -29,7 +29,7 @@ namespace Game {
             );
         }
 
-        public override void GenerateTerrainVertices(BlockGeometryGenerator generator, TerrainGeometry geometry, int value, int x, int y, int z) {
+        public override void GenerateTerrainVertices(BlockGeometryGenerator generator, TerrainGeometry geometry, long value, int x, int y, int z) {
             Texture2D texture = GetDefaultTexture(value);
             Color color = BlockColorsMap.Seagrass.Lookup(generator.Terrain, x, y, z);
             generator.GenerateCrossfaceVertices(
@@ -46,7 +46,7 @@ namespace Game {
         }
 
         public override BlockDebrisParticleSystem
-            CreateDebrisParticleSystem(SubsystemTerrain subsystemTerrain, Vector3 position, int value, float strength) => new(
+            CreateDebrisParticleSystem(SubsystemTerrain subsystemTerrain, Vector3 position, long value, float strength) => new(
             subsystemTerrain,
             position,
             0.75f * strength,

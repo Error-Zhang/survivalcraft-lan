@@ -6,7 +6,7 @@ int x = __X__;
 int y = __Y__;
 int z = __Z__;
 var point = new Engine.Point3(x, y, z);
-int value = terrain.Terrain.GetCellValue(x, y, z);
+long value = terrain.Terrain.GetCellValue(x, y, z);
 
 var pistonSets = movingBlocks
     .MovingBlockSetEnumerable

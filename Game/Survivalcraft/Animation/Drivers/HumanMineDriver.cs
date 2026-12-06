@@ -15,21 +15,21 @@ namespace Game.Animation.Drivers {
 
         // 参数名称
         public string PokingPhaseParam { get; set; } = "PokingPhase";
-        public string ActiveBlockValueParam { get; set; } = "ActiveBlockValue";
+        public string HasActiveBlockParam { get; set; } = "HasActiveBlock";
         public string GameTimeDeltaParam { get; set; } = "GameTimeDelta";
 
         // 可配置属性
         public float SmoothSpeed { get; set; } = 12f;
 
         float _pokingPhase;
-        int _activeBlockValue;
+        bool _hasActiveBlock;
         float _gameTimeDelta;
 
         float _currentMineAngle;
 
         public void Update(float deltaTime, AnimationParameters parameters) {
             _pokingPhase = parameters.GetFloat(PokingPhaseParam);
-            _activeBlockValue = (int)parameters.GetFloat(ActiveBlockValueParam);
+            _hasActiveBlock = parameters.GetFloat(HasActiveBlockParam) != 0f;
             _gameTimeDelta = parameters.GetFloat(GameTimeDeltaParam);
         }
 
@@ -38,10 +38,8 @@ namespace Game.Animation.Drivers {
                 return;
             }
 
-            // 原始代码：
-            // num9 = ActiveBlockValue == 0 ? 1 * sin(sqrt(PokingPhase) * PI) : 0.3 + 1 * sin(sqrt(PokingPhase) * PI)
             float sinValue = MathF.Sin(MathF.Sqrt(_pokingPhase) * (float)Math.PI);
-            float mineAngle = _activeBlockValue == 0 ? 1f * sinValue : 0.3f + 1f * sinValue;
+            float mineAngle = _hasActiveBlock ? 0.3f + sinValue : sinValue;
 
             // 平滑过渡（使用实际的 GameTimeDelta）
             float smoothFactor = MathUtils.Min(SmoothSpeed * _gameTimeDelta, 1f);

@@ -3,7 +3,7 @@ using Engine;
 namespace Game.Gameplay {
     internal sealed class MinerBlockActions(ComponentMiner miner) {
         internal bool Aim(Ray3 ray, AimState state) {
-            int value = miner.ActiveBlockValue;
+            long value = miner.ActiveBlockValue;
             int contents = Terrain.ExtractContents(value);
             Block block = miner.RuntimeServices.BlockRegistry.Blocks[contents];
             if (!block.IsAimable_(value)) {
@@ -31,15 +31,15 @@ namespace Game.Gameplay {
             return false;
         }
 
-        internal bool DigAtCell(CellFace cellFace, int newValue) {
+        internal bool DigAtCell(CellFace cellFace, long newValue) {
             miner.m_lastDigFrameIndex = Time.FrameIndex;
-            int cellValue = miner.m_subsystemTerrain.Terrain.GetCellValue(cellFace.X, cellFace.Y, cellFace.Z);
+            long cellValue = miner.m_subsystemTerrain.Terrain.GetCellValue(cellFace.X, cellFace.Y, cellFace.Z);
             int cellContents = Terrain.ExtractContents(cellValue);
             if (cellContents == BuiltInBlocks.Air) {
                 return false;
             }
 
-            int activeBlockValue = miner.ActiveBlockValue;
+            long activeBlockValue = miner.ActiveBlockValue;
             Block activeBlock = miner.RuntimeServices.BlockRegistry.Blocks[Terrain.ExtractContents(activeBlockValue)];
             if (!miner.IsLevelSufficientForTool(activeBlockValue)) {
                 return false;
@@ -54,7 +54,7 @@ namespace Game.Gameplay {
             return true;
         }
 
-        internal void CompleteDig(CellFace hitFace, int cellValue, BlockPlacementData digValue, int toolLevel) {
+        internal void CompleteDig(CellFace hitFace, long cellValue, BlockPlacementData digValue, int toolLevel) {
             miner.m_subsystemTerrain.DestroyCell(
                 toolLevel,
                 digValue.CellFace.X,
@@ -86,7 +86,7 @@ namespace Game.Gameplay {
             }
         }
 
-        internal bool Place(TerrainRaycastResult raycastResult, int value) {
+        internal bool Place(TerrainRaycastResult raycastResult, long value) {
             int contents = Terrain.ExtractContents(value);
             Block block = miner.RuntimeServices.BlockRegistry.Blocks[contents];
             if (block.IsPlaceable_(value)) {
@@ -163,7 +163,7 @@ namespace Game.Gameplay {
                         }
                     }
                     if (y > 0
-                        && y < TerrainChunk.HeightMinusOne
+                        && y < TerrainColumn.HeightMinusOne
                         && (miner.m_canJumpToPlace
                             || ComponentMiner.IsBlockPlacingAllowed(miner.ComponentCreature.ComponentBody)
                             || miner.m_subsystemGameInfo.WorldSettings.GameMode <= GameMode.Survival)) {
@@ -189,7 +189,7 @@ namespace Game.Gameplay {
                             for (int i = 0; i < blockBehaviors.Length; i++) {
                                 blockBehaviors[i].OnItemPlaced(x, y, z, ref placementData, value);
                             }
-                            int oldValue = miner.m_subsystemTerrain.Terrain.GetCellValue(x, y, z);
+                            long oldValue = miner.m_subsystemTerrain.Terrain.GetCellValue(x, y, z);
                             bool isClientPredictedPlace = NetworkManager.IsClientRunning
                                 && !NetworkManager.IsServerRunning
                                 && miner.ComponentPlayer?.PlayerData?.IsMainPlayer == true;

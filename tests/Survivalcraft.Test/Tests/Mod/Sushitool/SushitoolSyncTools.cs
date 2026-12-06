@@ -193,7 +193,7 @@ internal static class SushitoolSyncTools
 	{
 		IFormatProvider invariantCulture = CultureInfo.InvariantCulture;
 		DefaultInterpolatedStringHandler handler = new DefaultInterpolatedStringHandler(160, 2, invariantCulture);
-		handler.AppendLiteral("FUNC var st = Game.GameManager.Project.FindSubsystem<Game.SubsystemTerrain>(); var c = st.Terrain.GetChunkAtCell(");
+		handler.AppendLiteral("FUNC var st = Game.GameManager.Project.FindSubsystem<Game.SubsystemTerrain>(); var c = st.Terrain.GetColumnAtCell(");
 		handler.AppendFormatted(point.X);
 		handler.AppendLiteral(", ");
 		handler.AppendFormatted(point.Z);

@@ -25,11 +25,11 @@ namespace Game {
         private double m_startTime;
         private double m_recoverUntil;
         private int m_slot;
-        private int m_value;
+        private long m_value;
 
         public bool IsCharging { get; private set; }
 
-        public bool TryStart(double now, int slot, int value) {
+        public bool TryStart(double now, int slot, long value) {
             if (IsCharging || now < m_recoverUntil) {
                 return false;
             }
@@ -40,11 +40,11 @@ namespace Game {
             return true;
         }
 
-        public bool Matches(int slot, int value) => IsCharging && slot == m_slot && value == m_value;
+        public bool Matches(int slot, long value) => IsCharging && slot == m_slot && value == m_value;
 
         public float Elapsed(double now) => IsCharging ? (float)Math.Clamp(now - m_startTime, 0, MaxSeconds) : 0f;
 
-        public bool TryRelease(double now, int slot, int value, out float charge) {
+        public bool TryRelease(double now, int slot, long value, out float charge) {
             charge = Matches(slot, value) ? GetCharge(Elapsed(now)) : 0f;
             bool released = Matches(slot, value);
             Cancel();

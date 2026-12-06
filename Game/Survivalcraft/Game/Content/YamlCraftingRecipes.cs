@@ -46,7 +46,7 @@ namespace Game {
             Dictionary<string, YamlNode> fields = GetFields(node, location);
             string resultData = TakeScalar(fields, "ResultData", location);
             int data = resultData == null ? 0 : ReadInteger(resultData, 0, 0x3FFFF, location, "ResultData");
-            int resultValue = Terrain.MakeBlockValue(resultBlock.BlockIndex, 0, data);
+            long resultValue = Terrain.MakeBlockValue(resultBlock.BlockIndex, 0, data);
             if (TakeScalar(fields, "ResultPaint", location) is string paint) {
                 if (resultData != null || resultBlock is not CubeBlock { Painting: { } painting }) {
                     throw new InvalidDataException($"{location}: ResultPaint requires a cube with a paint state layout and cannot be combined with ResultData.");

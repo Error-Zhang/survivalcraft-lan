@@ -89,6 +89,9 @@ namespace Game {
                     Console.Error.WriteLine(exception);
                     Environment.ExitCode = 1;
                 }
+                finally {
+                    Dispatcher.Shutdown();
+                }
                 return;
             }
             if (args != null

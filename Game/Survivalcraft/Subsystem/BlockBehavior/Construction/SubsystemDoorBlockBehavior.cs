@@ -9,12 +9,12 @@ namespace Game {
         public static Random m_random = new();
 
         public bool OpenCloseDoor(int x, int y, int z, bool open) {
-            int cellValue = SubsystemTerrain.Terrain.GetCellValue(x, y, z);
+            long cellValue = SubsystemTerrain.Terrain.GetCellValue(x, y, z);
             int num = Terrain.ExtractContents(cellValue);
             if (Registry.Blocks[num] is DoorBlock) {
                 int data = Terrain.ExtractData(cellValue);
                 DoorState state = DoorState.Read(data) with { IsOpen = open };
-                int value = Terrain.ReplaceData(cellValue, state.Write(data));
+                long value = Terrain.ReplaceData(cellValue, state.Write(data));
                 SubsystemTerrain.ChangeCell(x, y, z, value);
                 string name = open ? "Audio/Doors/DoorOpen" : "Audio/Doors/DoorClose";
                 SubsystemTerrain.Project.FindSubsystem<SubsystemAudio>(true)
@@ -25,7 +25,7 @@ namespace Game {
         }
 
         public bool IsDoorElectricallyConnected(int x, int y, int z) {
-            int cellValue = SubsystemTerrain.Terrain.GetCellValue(x, y, z);
+            long cellValue = SubsystemTerrain.Terrain.GetCellValue(x, y, z);
             int num = Terrain.ExtractContents(cellValue);
             int data = Terrain.ExtractData(cellValue);
             if (Registry.Blocks[num] is DoorBlock) {
@@ -44,7 +44,7 @@ namespace Game {
 
         public override bool OnInteract(TerrainRaycastResult raycastResult, ComponentMiner componentMiner) {
             CellFace cellFace = raycastResult.CellFace;
-            int cellValue = SubsystemTerrain.Terrain.GetCellValue(cellFace.X, cellFace.Y, cellFace.Z);
+            long cellValue = SubsystemTerrain.Terrain.GetCellValue(cellFace.X, cellFace.Y, cellFace.Z);
             int num = Terrain.ExtractContents(cellValue);
             int data = Terrain.ExtractData(cellValue);
             if (num == Registry.BuiltIn.WoodenDoor
@@ -54,16 +54,16 @@ namespace Game {
             return true;
         }
 
-        public override void OnBlockAdded(int value, int oldValue, int x, int y, int z) {
-            int cellValue = SubsystemTerrain.Terrain.GetCellValue(x, y - 1, z);
-            int cellValue2 = SubsystemTerrain.Terrain.GetCellValue(x, y + 1, z);
+        public override void OnBlockAdded(long value, long oldValue, int x, int y, int z) {
+            long cellValue = SubsystemTerrain.Terrain.GetCellValue(x, y - 1, z);
+            long cellValue2 = SubsystemTerrain.Terrain.GetCellValue(x, y + 1, z);
             if (!Registry.Blocks[Terrain.ExtractContents(cellValue)].IsNonAttachable(cellValue)
                 && Terrain.ExtractContents(cellValue2) == BuiltInBlocks.Air) {
                 SubsystemTerrain.ChangeCell(x, y + 1, z, value);
             }
         }
 
-        public override void OnBlockRemoved(int value, int newValue, int x, int y, int z) {
+        public override void OnBlockRemoved(long value, long newValue, int x, int y, int z) {
             if (DoorBlock.IsTopPart(SubsystemTerrain.Terrain, x, y, z)) {
                 SubsystemTerrain.ChangeCell(x, y - 1, z, BuiltInBlocks.Air);
             }
@@ -73,7 +73,7 @@ namespace Game {
         }
 
         public override void OnNeighborBlockChanged(int x, int y, int z, int neighborX, int neighborY, int neighborZ) {
-            int cellValue = SubsystemTerrain.Terrain.GetCellValue(x, y, z);
+            long cellValue = SubsystemTerrain.Terrain.GetCellValue(x, y, z);
             int num = Terrain.ExtractContents(cellValue);
             Block obj = Registry.Blocks[num];
             int data = Terrain.ExtractData(cellValue);
@@ -84,16 +84,16 @@ namespace Game {
                 && neighborY == y
                 && neighborZ == z) {
                 if (DoorBlock.IsBottomPart(SubsystemTerrain.Terrain, x, y, z)) {
-                    int value = Terrain.ReplaceData(SubsystemTerrain.Terrain.GetCellValue(x, y + 1, z), data);
+                    long value = Terrain.ReplaceData(SubsystemTerrain.Terrain.GetCellValue(x, y + 1, z), data);
                     SubsystemTerrain.ChangeCell(x, y + 1, z, value);
                 }
                 if (DoorBlock.IsTopPart(SubsystemTerrain.Terrain, x, y, z)) {
-                    int value2 = Terrain.ReplaceData(SubsystemTerrain.Terrain.GetCellValue(x, y - 1, z), data);
+                    long value2 = Terrain.ReplaceData(SubsystemTerrain.Terrain.GetCellValue(x, y - 1, z), data);
                     SubsystemTerrain.ChangeCell(x, y - 1, z, value2);
                 }
             }
             if (DoorBlock.IsBottomPart(SubsystemTerrain.Terrain, x, y, z)) {
-                int cellValue2 = SubsystemTerrain.Terrain.GetCellValue(x, y - 1, z);
+                long cellValue2 = SubsystemTerrain.Terrain.GetCellValue(x, y - 1, z);
                 if (Registry.Blocks[Terrain.ExtractContents(cellValue2)].IsNonAttachable(cellValue2)) {
                     SubsystemTerrain.DestroyCell(
                         0,

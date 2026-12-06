@@ -14,7 +14,7 @@ namespace Game {
 
         public Model m_vrHandModel;
 
-        public int m_value;
+        public long m_value;
 
         public float m_swapAnimationTime;
 
@@ -69,9 +69,9 @@ namespace Game {
             if (m_value != 0 && !ForceDrawHandOnly) {
                 if (num >= 0
                     && num <= 255) {
-                    TerrainChunk chunkAtCell = m_subsystemTerrain.Terrain.GetChunkAtCell(x, z);
+                    TerrainColumn chunkAtCell = m_subsystemTerrain.Terrain.GetColumnAtCell(x, z);
                     if (chunkAtCell != null
-                        && chunkAtCell.State >= TerrainChunkState.InvalidVertices1) {
+                        && chunkAtCell.State >= TerrainColumnState.InvalidVertices1) {
                         m_itemLight = m_subsystemTerrain.Terrain.GetCellLightFast(x, num, z);
                     }
                 }
@@ -160,7 +160,7 @@ namespace Game {
         }
 
         public virtual void Update(float dt) {
-            int activeBlockValue = m_componentMiner.ActiveBlockValue;
+            long activeBlockValue = m_componentMiner.ActiveBlockValue;
             if (m_swapAnimationTime == 0f
                 && activeBlockValue != m_value) {
                 if (BlockRegistry.Current.Blocks[Terrain.ExtractContents(activeBlockValue)].IsSwapAnimationNeeded(m_value, activeBlockValue)) {

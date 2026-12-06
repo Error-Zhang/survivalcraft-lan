@@ -1,11 +1,12 @@
 using System.Globalization;
+using System.IO.Compression;
 using System.Xml.Linq;
 using Engine;
 using TemplatesDatabase;
 
 namespace Game {
     public static class FurniturePacksManager {
-        const int PackFormatVersion = 1;
+        const int PackFormatVersion = 2;
         const string DesignsFileName = "FurnitureDesigns.xml";
         const string BlockIdsKey = "BlockIds";
 
@@ -86,10 +87,11 @@ namespace Game {
             using MemoryStream xml = new();
             root.Save(xml);
             xml.Position = 0;
-            using ZipArchive archive = ZipArchive.Create(stream, true);
-            archive.AddStream(DesignsFileName, xml);
+            using ZipArchive archive = new(stream, ZipArchiveMode.Create, leaveOpen: true);
+            using Stream destination = archive.CreateEntry(DesignsFileName).Open();
+            xml.CopyTo(destination);
 
-            int ToPackValue(int value) {
+            long ToPackValue(long value) {
                 int index = Terrain.ExtractContents(value);
                 if (!packIndices.TryGetValue(index, out int packIndex)) {
                     string id = registry.GetBlockId(index)
@@ -134,17 +136,14 @@ namespace Game {
         public static List<FurnitureDesign> LoadFurniturePack(SubsystemTerrain subsystemTerrain, Stream stream) {
             BlockRegistrySnapshot registry = subsystemTerrain?.RuntimeServices.BlockRegistry
                 ?? GameRuntimeServices.Application.BlockRegistry;
-            using (ZipArchive zipArchive = ZipArchive.Open(stream, true)) {
-                List<ZipArchiveEntry> list = zipArchive.ReadCentralDir();
-                if (list.Count != 1 || list[0].FilenameInZip != DesignsFileName) {
+            using (ZipArchive zipArchive = new(stream, ZipArchiveMode.Read, leaveOpen: true)) {
+                if (zipArchive.Entries.Count != 1 || zipArchive.Entries[0].FullName != DesignsFileName) {
                     throw new InvalidOperationException("Invalid furniture pack.");
                 }
-                using MemoryStream memoryStream = new();
-                zipArchive.ExtractFile(list[0], memoryStream);
-                memoryStream.Position = 0L;
-                XElement root = XElement.Load(memoryStream);
+                using Stream designs = zipArchive.Entries[0].Open();
+                XElement root = XElement.Load(designs);
                 if (root.Name != "FurnitureDesigns" || (int?)root.Attribute("Version") != PackFormatVersion) {
-                    throw new InvalidDataException("Unsupported furniture pack version. A block resource ID table is required.");
+                    throw new InvalidDataException("Unsupported furniture pack version. Expected a block resource ID table and 64-bit block values.");
                 }
                 ValuesDictionary data = new();
                 data.ApplyOverrides(root);
@@ -166,7 +165,7 @@ namespace Game {
                 data.Remove(BlockIdsKey);
                 return SubsystemFurnitureBlockBehavior.LoadFurnitureDesigns(subsystemTerrain, data, ToWorldValue);
 
-                int ToWorldValue(int value) {
+                long ToWorldValue(long value) {
                     int packIndex = Terrain.ExtractContents(value);
                     if (!worldIndices.TryGetValue(packIndex, out int worldIndex)) {
                         throw new InvalidDataException($"Furniture uses unmapped pack block index {packIndex}.");

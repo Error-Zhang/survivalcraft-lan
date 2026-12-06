@@ -1,3 +1,5 @@
+using Engine;
+
 namespace Game {
     public static class MarketplaceManager {
         public static bool m_isInitialized;

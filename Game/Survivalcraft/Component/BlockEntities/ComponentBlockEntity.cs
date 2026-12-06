@@ -14,18 +14,18 @@ namespace Game {
 
         public IInventory m_inventoryToGatherPickable;
 
-        public int m_blockValue;
+        public long m_blockValue;
 
-        public virtual int BlockValue {
+        public virtual long BlockValue {
             get {
                 if (!MovingBlock.IsNullOrStopped(MovingBlock)) {
                     m_blockValue = MovingBlock.Value;
                     return m_blockValue;
                 }
-                TerrainChunk chunkAtCell = m_subsystemTerrain.Terrain.GetChunkAtCell(Coordinates.X, Coordinates.Z);
+                TerrainColumn chunkAtCell = m_subsystemTerrain.Terrain.GetColumnAtCell(Coordinates.X, Coordinates.Z);
                 if (chunkAtCell != null
-                    && chunkAtCell.State == TerrainChunkState.Valid) {
-                    int value = m_subsystemTerrain.Terrain.GetCellValue(Coordinates.X, Coordinates.Y, Coordinates.Z);
+                    && chunkAtCell.State == TerrainColumnState.Valid) {
+                    long value = m_subsystemTerrain.Terrain.GetCellValue(Coordinates.X, Coordinates.Y, Coordinates.Z);
                     if (value != 0) {
                         m_blockValue = value;
                     }
@@ -38,9 +38,9 @@ namespace Game {
                     MovingBlock.Value = value;
                     return;
                 }
-                TerrainChunk chunkAtCell = m_subsystemTerrain.Terrain.GetChunkAtCell(Coordinates.X, Coordinates.Z);
+                TerrainColumn chunkAtCell = m_subsystemTerrain.Terrain.GetColumnAtCell(Coordinates.X, Coordinates.Z);
                 if (chunkAtCell != null
-                    && chunkAtCell.State == TerrainChunkState.Valid) {
+                    && chunkAtCell.State == TerrainColumnState.Valid) {
                     m_subsystemTerrain.ChangeCell(Coordinates.X, Coordinates.Y, Coordinates.Z, value);
                 }
             }

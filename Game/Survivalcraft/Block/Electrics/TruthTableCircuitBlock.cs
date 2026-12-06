@@ -3,11 +3,11 @@ namespace Game {
     public class TruthTableCircuitBlock : RotateableMountedElectricElementBlock {
         public TruthTableCircuitBlock() : base("Models/Gates", "TruthTableCircuit", 0.5f) { }
 
-        public override ElectricElement CreateElectricElement(SubsystemElectricity subsystemElectricity, int value, int x, int y, int z) =>
+        public override ElectricElement CreateElectricElement(SubsystemElectricity subsystemElectricity, long value, int x, int y, int z) =>
             new TruthTableCircuitElectricElement(subsystemElectricity, new CellFace(x, y, z, GetFace(value)));
 
         public override ElectricConnectorType? GetConnectorType(SubsystemTerrain terrain,
-            int value,
+            long value,
             int face,
             int connectorFace,
             int x,

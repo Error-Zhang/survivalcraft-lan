@@ -77,7 +77,7 @@ namespace Game {
                 && GameManager.Project != null) {
                 SubsystemPickables subsystemPickables = GameManager.Project.FindSubsystem<SubsystemPickables>(true);
                 ComponentPlayer componentPlayer = GameWidget.PlayerData.ComponentPlayer;
-                int slotValue = inventoryDragData.Inventory.GetSlotValue(inventoryDragData.SlotIndex);
+                long slotValue = inventoryDragData.Inventory.GetSlotValue(inventoryDragData.SlotIndex);
                 int count = inventoryDragData.Count;
                 if (count <= 0) {
                     // Keep compatibility with drag data created by mods before

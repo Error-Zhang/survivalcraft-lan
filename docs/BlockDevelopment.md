@@ -79,8 +79,8 @@ YAML 中的方块属性只写需要覆盖的值。省略字段使用 `BlockPrope
 先构建 Windows 包并检查本体资源。检查模组时，把待验证的 `.scmod` 和所依赖的包按加载顺序传给同一个验证入口。
 
 ```powershell
-dotnet build Game/Survivalcraft.Windows/Survivalcraft.Windows.csproj -c Release -t:ValidateResources
-dotnet Game/Survivalcraft.Windows/bin/Release/net10.0-windows/win-x64/Survivalcraft.dll --validate-resources .\example.blocks.scmod
+dotnet build Platforms/Windows/Game/Survivalcraft.Windows.csproj -c Release -t:ValidateResources
+dotnet Platforms/Windows/Game/bin/Release/net10.0-windows/win-x64/Survivalcraft.dll --validate-resources .\example.blocks.scmod
 dotnet test tests/Survivalcraft.Test/Survivalcraft.Test.csproj -c Release --filter 'FullyQualifiedName~BlockDevelopmentTest'
 ```
 

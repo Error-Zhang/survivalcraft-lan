@@ -75,14 +75,14 @@ namespace Game {
             base.Initialize();
         }
 
-        public override BoundingBox[] GetCustomCollisionBoxes(SubsystemTerrain terrain, int value) {
+        public override BoundingBox[] GetCustomCollisionBoxes(SubsystemTerrain terrain, long value) {
             int data = Terrain.ExtractData(value);
             int face = GetFace(data);
             int subvariant = GetSubvariant(data);
             return m_collisionBoxes[4 * face + subvariant];
         }
 
-        public override void GenerateTerrainVertices(BlockGeometryGenerator generator, TerrainGeometry geometry, int value, int x, int y, int z) {
+        public override void GenerateTerrainVertices(BlockGeometryGenerator generator, TerrainGeometry geometry, long value, int x, int y, int z) {
             Texture2D texture = GetDefaultTexture(value);
             int data = Terrain.ExtractData(value);
             int face = GetFace(data);
@@ -101,11 +101,11 @@ namespace Game {
             base.GenerateTerrainVertices(generator, geometry, value, x, y, z);
         }
 
-        public override BlockDrawDemand GetDrawDemand(int value, SubsystemTerrain subsystemTerrain) =>
+        public override BlockDrawDemand GetDrawDemand(long value, SubsystemTerrain subsystemTerrain) =>
             BlockDrawDemand.FromBlockMesh(TexturedBatchKey.MeshAlphaTest, m_standaloneBlockMesh);
 
         public override void DrawBlock(PrimitivesRenderer3D primitivesRenderer,
-            int value,
+            long value,
             Color color,
             float size,
             ref Matrix matrix,
@@ -121,7 +121,7 @@ namespace Game {
 
         public override BlockDebrisParticleSystem CreateDebrisParticleSystem(SubsystemTerrain subsystemTerrain,
             Vector3 position,
-            int value,
+            long value,
             float strength) => new(subsystemTerrain, position, 0.75f * strength, Properties.Appearance.DestructionDebrisScale, new Color(64, 64, 64), Textures.DefaultSlot);
     }
 }

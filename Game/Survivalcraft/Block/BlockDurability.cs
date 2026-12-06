@@ -2,9 +2,9 @@ using GameEntitySystem;
 
 namespace Game {
     public static class BlockDurability {
-        public static int DamageItem(int value, int damageCount, Entity owner = null) {
+        public static long DamageItem(long value, int damageCount, Entity owner = null) {
             Block block = BlockRegistry.Current.Blocks[Terrain.ExtractContents(value)];
-            int result = 0;
+            long result = 0;
             bool skipVanilla = false;
             ModsManager.HookAction(
                 "DamageItem",
@@ -19,7 +19,7 @@ namespace Game {
             return ApplyDamage(block, value, damageCount);
         }
 
-        internal static int ApplyDamage(Block block, int value, int damageCount) {
+        internal static long ApplyDamage(Block block, long value, int damageCount) {
             int durability = block.GetDurability(value);
             if (durability < 0) {
                 return value;

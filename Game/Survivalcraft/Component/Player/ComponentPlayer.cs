@@ -25,6 +25,8 @@ namespace Game {
 
         public double m_lastActionTime;
 
+        double m_lastInteractionTime;
+
         public bool m_speedOrderBlocked;
 
         public Ray3? m_aim;
@@ -116,8 +118,8 @@ namespace Game {
             public TerrainRaycastResult? NetDigRaycast;
             public bool HasDigTarget;
             public CellFace DigTarget;
-            public int DigOldValue;
-            public int DigExpectedValue;
+            public long DigOldValue;
+            public long DigExpectedValue;
         }
 
         public struct AimEventItem : INetworkAction {
@@ -127,7 +129,7 @@ namespace Game {
 
         public readonly record struct HitEventItem(int BodyId, Vector3 HitPosition, Vector3 HitDirection) : INetworkAction;
 
-        public readonly record struct EatRequest(int Slot, int Food, Vector3 Direction, Action<IInventory> OnAccepted) : INetworkAction;
+        public readonly record struct EatRequest(int Slot, long Food, Vector3 Direction, Action<IInventory> OnAccepted) : INetworkAction;
 
         public readonly record struct HammerRequest(
             HammerChargeAction Action,
@@ -150,8 +152,8 @@ namespace Game {
             public bool HasPlacePrediction;
             public int PlaceActionId;
             public CellFace PlaceCellFace;
-            public int PlaceOldValue;
-            public int PlaceExpectedValue;
+            public long PlaceOldValue;
+            public long PlaceExpectedValue;
         }
 
         public InteractEventItem interactEvent;
@@ -198,9 +200,9 @@ namespace Game {
         internal bool ApplyNetworkHammerCharge(HammerChargeAction action, Vector3 direction, ref float charge, bool authoritative) =>
             m_hammerAttack != null && m_hammerAttack.ApplyNetworkCharge(action, direction, ref charge, authoritative);
 
-        internal bool TryEatNetworkFood(int slot, int value, Vector3 direction) => m_eating?.TryEatNetworkFood(slot, value, direction) == true;
+        internal bool TryEatNetworkFood(int slot, long value, Vector3 direction) => m_eating?.TryEatNetworkFood(slot, value, direction) == true;
 
-        internal void ShowNetworkEating(int value) => m_eating?.ShowNetworkEating(value);
+        internal void ShowNetworkEating(long value) => m_eating?.ShowNetworkEating(value);
 
         public ComponentRider ComponentRider { get; set; }
 
@@ -243,7 +245,7 @@ namespace Game {
             if (inventory == null) {
                 return 0;
             }
-            int slotValue = inventory.GetSlotValue(slotIndex);
+            long slotValue = inventory.GetSlotValue(slotIndex);
             int removeCount = MathUtils.Min(inventory.GetSlotCount(slotIndex), count);
             int num = inventory.RemoveSlotItems(slotIndex, removeCount);
             if (slotValue != 0 && num > 0) {
@@ -290,6 +292,17 @@ namespace Game {
                 m_subsystemTerrain.TerrainUpdater.RequestSynchronousUpdate();
                 m_isAimBlocked = true;
             }
+        }
+
+        internal bool CanInteractNow(double interval) => m_subsystemTime.GameTime - m_lastInteractionTime > interval;
+
+        internal bool ExecutePlayerInteraction(int usePriority, int placePriority, int interactionPriority, PlayerInput input,
+            TerrainRaycastResult? terrainHit, MovingBlocksRaycastResult? movingHit, out InteractAction action) {
+            DealWithPlayerInteract(usePriority, placePriority, interactionPriority, input, terrainHit, movingHit, out bool handled, out action);
+            if (handled) {
+                m_lastInteractionTime = m_subsystemTime.GameTime;
+            }
+            return handled;
         }
 
         static bool IsAimRayChanged(Ray3? previous, Ray3? current) {
@@ -486,27 +499,24 @@ namespace Game {
                         return false;
                     }
                 );
-                if (!flag
-                    && m_subsystemTime.GameTime - m_lastActionTime > timeIntervalLastActionTime) {
+                if (!flag && CanInteractNow(timeIntervalLastActionTime)) {
                     if (shouldSyncPlayerEvents) {
                         interactEvent.interactEvent = InteractEvent.Start;
                         interactEvent.NetInteractRay = playerInput.Interact.Value;
                         interactEvent.NetPlaceRaycast = terrainRaycastResult;
                     }
-                    DealWithPlayerInteract(
+                    flag = ExecutePlayerInteraction(
                         priorityUse,
                         priorityPlace,
                         priorityInteract,
                         playerInput,
                         terrainRaycastResult,
                         movingBlocksRaycastResult,
-                        out flag,
                         out InteractAction action
                     );
                     if (shouldSyncPlayerEvents) {
                         interactEvent.action = action;
                     }
-                    m_lastActionTime = timeIntervalLastActionTime;
                 }
             }
             if (shouldSyncPlayerEvents && m_eating?.UpdateInput(playerInput, dt, flag) == true) {
@@ -674,7 +684,7 @@ namespace Game {
                             && ComponentMiner.TryGetDigOperation(
                                 terrainRaycastResult2.Value,
                                 out BlockPlacementData digValue,
-                                out int oldValue
+                                out long oldValue
                             )) {
                             digEvent.HasDigTarget = true;
                             digEvent.DigTarget = digValue.CellFace;
@@ -781,11 +791,11 @@ namespace Game {
             if (!terrainRaycastResult.HasValue) {
                 return false;
             }
-            int value = Terrain.ReplaceLight(terrainRaycastResult.Value.Value, 0);
+            long value = Terrain.ReplaceLight(terrainRaycastResult.Value.Value, 0);
             int contents = Terrain.ExtractContents(value);
             Block block = ComponentMiner.RuntimeServices.BlockRegistry.Blocks[contents];
-            int pickedValue = 0;
-            IEnumerable<int> creativeValues = block.GetCreativeValues();
+            long pickedValue = 0;
+            IEnumerable<long> creativeValues = block.GetCreativeValues();
             if (creativeValues.Contains(value)) {
                 pickedValue = value;
             }

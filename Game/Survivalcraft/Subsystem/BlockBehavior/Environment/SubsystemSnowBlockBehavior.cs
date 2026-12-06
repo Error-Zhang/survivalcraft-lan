@@ -15,7 +15,7 @@ namespace Game {
             }
         }
 
-        public static bool CanSupportSnow(BlockRegistrySnapshot registry, int value) {
+        public static bool CanSupportSnow(BlockRegistrySnapshot registry, long value) {
             Block block = registry.Blocks[Terrain.ExtractContents(value)];
             if (block.IsNonAttachable(value)) {
                 return block is LeavesBlock;
@@ -23,7 +23,7 @@ namespace Game {
             return true;
         }
 
-        public static bool CanBeReplacedBySnow(BlockRegistrySnapshot registry, int value) =>
+        public static bool CanBeReplacedBySnow(BlockRegistrySnapshot registry, long value) =>
             registry.Blocks[Terrain.ExtractContents(value)] is FallenLeavesBlock;
     }
 }

@@ -28,6 +28,8 @@ public sealed class NewWorldAfterServerShutdownTest : IClassFixture<GameFixture>
         await GameTools.CreateTestWorld(server, "entity-wait-first-world");
         string firstWorldDirectory = await GetCurrentWorldDirectoryAsync(server);
         await ConnectAndAssertClientPlayingAsync("first world");
+        await AssertProjectHookCountsAsync(server, 1);
+        await AssertProjectHookCountsAsync(client, 1);
 
         await server.PushCommandAsync("EXEC " + GameTools.ReadScript("GameStartup/DisconnectCode.cs"));
         Assert.True(
@@ -47,6 +49,8 @@ public sealed class NewWorldAfterServerShutdownTest : IClassFixture<GameFixture>
 
         ClientEntryState secondJoin = await ConnectAndAssertClientPlayingAsync("new world after server shutdown");
         Assert.NotEqual("WaitForPlayerEntity", secondJoin.PlayerState);
+        await AssertProjectHookCountsAsync(server, 2);
+        await AssertProjectHookCountsAsync(client, 2);
     }
 
     public void Dispose() {
@@ -79,6 +83,13 @@ public sealed class NewWorldAfterServerShutdownTest : IClassFixture<GameFixture>
         return (string?)await context.PushCommandAsync(
             "FUNC return GameManager.WorldInfo?.DirectoryName ?? string.Empty;")
             ?? string.Empty;
+    }
+
+    private static async Task AssertProjectHookCountsAsync(GameContext context, int expectedCount) {
+        string counts = Assert.IsType<string>(await context.PushCommandAsync("FUNC " + """
+            return $"{Survivalcraft.TestAutomation.TestAutomationModLoader.ProjectLoadingCount},{Survivalcraft.TestAutomation.TestAutomationModLoader.ProjectLoadedCount}";
+            """));
+        Assert.Equal($"{expectedCount},{expectedCount}", counts);
     }
 
     private async Task<ClientEntryState> GetClientEntryStateAsync() {

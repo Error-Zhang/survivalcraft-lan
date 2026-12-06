@@ -4,7 +4,7 @@ namespace Game {
     public class SwitchFurnitureElectricElement : FurnitureElectricElement {
         public float m_voltage;
 
-        public SwitchFurnitureElectricElement(SubsystemElectricity subsystemElectricity, Point3 point, int value) :
+        public SwitchFurnitureElectricElement(SubsystemElectricity subsystemElectricity, Point3 point, long value) :
             base(subsystemElectricity, point) {
             FurnitureDesign design = FurnitureBlock.GetDesign(subsystemElectricity.SubsystemTerrain.SubsystemFurnitureBlockBehavior, value);
             if (design != null

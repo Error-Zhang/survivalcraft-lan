@@ -31,7 +31,7 @@ player.m_lastActionTime = -1000.0;
 player.Update(0f);
 player.ComponentCreatureModel.Update(0f);
 
-int value = terrain.Terrain.GetCellValue(x, y, z);
+long value = terrain.Terrain.GetCellValue(x, y, z);
 int expectedData = Game.DoorBlock.SetOpen(Game.Terrain.ExtractData(value), true);
 return string.Format(
     System.Globalization.CultureInfo.InvariantCulture,

@@ -2,9 +2,14 @@ var project = Game.GameManager.Project;
 var terrain = project.FindSubsystem<Game.SubsystemTerrain>();
 int chunkX = __CHUNK_X__;
 int chunkZ = __CHUNK_Z__;
-var chunk = terrain.Terrain.GetChunkAtCoords(chunkX, chunkZ);
+int sampleY = __SAMPLE_Y__;
+int firstSection = sampleY >> Game.TerrainColumn.SizeBits;
+int lastSection = (sampleY + 2) >> Game.TerrainColumn.SizeBits;
+var chunk = terrain.Terrain.GetColumnAtCoords(chunkX, chunkZ);
 
-if (chunk == null) {
+if (chunk == null || (Game.GameManager.IsNetworkProject
+    && (!terrain.TerrainUpdater.IsNetworkSectionLoaded(new Engine.Point3(chunkX, firstSection, chunkZ))
+    || !terrain.TerrainUpdater.IsNetworkSectionLoaded(new Engine.Point3(chunkX, lastSection, chunkZ))))) {
     return string.Format(
         System.Globalization.CultureInfo.InvariantCulture,
         "chunkX={0};chunkZ={1};loaded=False",
@@ -12,31 +17,40 @@ if (chunk == null) {
         chunkZ);
 }
 
-static int HashNormalizedCells(int[] values) {
+static long HashNormalizedCells(Game.TerrainColumn chunk, int firstSection, int lastSection) {
     unchecked {
-        int hash = (int)2166136261;
-        for (int i = 0; i < values.Length; i++) {
-            hash = (hash ^ Game.Terrain.ReplaceLight(values[i], 0)) * 16777619;
+        const ulong prime = 1099511628211;
+        ulong hash = 14695981039346656037;
+        int firstY = firstSection * Game.TerrainColumn.Size;
+        int endY = (lastSection + 1) * Game.TerrainColumn.Size;
+        for (int z = 0; z < Game.TerrainColumn.Size; z++) {
+            for (int x = 0; x < Game.TerrainColumn.Size; x++) {
+                for (int y = firstY; y < endY; y++) {
+                    ulong value = (ulong)Game.Terrain.ReplaceLight(chunk.GetCellValueFast(x, y, z), 0);
+                    for (int shift = 0; shift < 64; shift += 8) {
+                        hash = (hash ^ (byte)(value >> shift)) * prime;
+                    }
+                }
+            }
         }
-        return hash;
+        return (long)hash;
     }
 }
 
 static int HashValues(int[] values) {
     unchecked {
         int hash = (int)2166136261;
-        for (int i = 0; i < values.Length; i++) {
+        for (int i = 0; i < Game.TerrainColumn.Size * Game.TerrainColumn.Size; i++) {
             hash = (hash ^ values[i]) * 16777619;
         }
         return hash;
     }
 }
 
-int sampleY = __SAMPLE_Y__;
-int v1 = chunk.GetCellValueFast(1, sampleY, 1);
-int v2 = chunk.GetCellValueFast(6, sampleY, 2);
-int v3 = chunk.GetCellValueFast(10, sampleY + 1, 9);
-int v4 = chunk.GetCellValueFast(14, sampleY + 2, 14);
+long v1 = chunk.GetCellValueFast(1, sampleY, 1);
+long v2 = chunk.GetCellValueFast(6, sampleY, 2);
+long v3 = chunk.GetCellValueFast(10, sampleY + 1, 9);
+long v4 = chunk.GetCellValueFast(14, sampleY + 2, 14);
 
 return string.Format(
     System.Globalization.CultureInfo.InvariantCulture,
@@ -46,7 +60,7 @@ return string.Format(
     chunk.ThreadState,
     chunk.State,
     sampleY,
-    HashNormalizedCells(chunk.Cells),
+    HashNormalizedCells(chunk, firstSection, lastSection),
     HashValues(chunk.Shafts),
     Game.Terrain.ReplaceLight(v1, 0),
     Game.Terrain.ReplaceLight(v2, 0),

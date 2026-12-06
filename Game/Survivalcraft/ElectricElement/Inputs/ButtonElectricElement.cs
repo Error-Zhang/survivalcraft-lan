@@ -8,7 +8,7 @@ namespace Game {
 
         public bool m_wasPressed;
 
-        public ButtonElectricElement(SubsystemElectricity subsystemElectricity, CellFace cellFace, int value) : base(subsystemElectricity, cellFace) {
+        public ButtonElectricElement(SubsystemElectricity subsystemElectricity, CellFace cellFace, long value) : base(subsystemElectricity, cellFace) {
             int voltageLevel = ButtonBlock.GetVoltageLevel(Terrain.ExtractData(value));
             m_pressedVoltage = voltageLevel / 15f;
         }

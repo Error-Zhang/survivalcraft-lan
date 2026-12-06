@@ -12,11 +12,11 @@ namespace Game {
         }
 
         public override void OnNeighborBlockChanged(int x, int y, int z, int neighborX, int neighborY, int neighborZ) {
-            int bottomSuckerBlockValue = SubsystemTerrain.Terrain.GetCellValue(x, y, z);
+            long bottomSuckerBlockValue = SubsystemTerrain.Terrain.GetCellValue(x, y, z);
             base.OnNeighborBlockChanged(x, y, z, neighborX, neighborY, neighborZ);
             int face = BottomSuckerBlock.GetFace(Terrain.ExtractData(bottomSuckerBlockValue));
             Point3 point = CellFace.FaceToPoint3(CellFace.OppositeFace(face));
-            int cellValue = SubsystemTerrain.Terrain.GetCellValue(x + point.X, y + point.Y, z + point.Z);
+            long cellValue = SubsystemTerrain.Terrain.GetCellValue(x + point.X, y + point.Y, z + point.Z);
             if (!IsSupport(cellValue, face, bottomSuckerBlockValue)) {
                 SubsystemTerrain.DestroyCell(
                     0,
@@ -46,9 +46,9 @@ namespace Game {
             }
         }
 
-        public bool IsSupport(int value, int face) => IsSupport(value, face, Registry.BuiltIn.SeaUrchin);
+        public bool IsSupport(long value, int face) => IsSupport(value, face, Registry.BuiltIn.SeaUrchin);
 
-        public virtual bool IsSupport(int value, int face, int bottomSuckerBlockValue) {
+        public virtual bool IsSupport(long value, int face, long bottomSuckerBlockValue) {
             Block block = Registry.Blocks[Terrain.ExtractContents(value)];
             if (block.IsCollidable_(value)) {
                 return !block.IsFaceNonAttachable(SubsystemTerrain, CellFace.OppositeFace(face), value, bottomSuckerBlockValue);

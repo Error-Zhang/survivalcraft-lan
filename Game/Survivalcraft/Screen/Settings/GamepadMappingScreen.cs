@@ -6,6 +6,9 @@ using TemplatesDatabase;
 
 namespace Game {
     public class GamepadMappingScreen : Screen {
+        static readonly GamePadButton[] m_buttons = Enum.GetValues<GamePadButton>();
+        static readonly GamePadTrigger[] m_triggers = Enum.GetValues<GamePadTrigger>();
+
         public Widget GamepadKeyInfoWidget(object item) {
             XElement node = ContentManager.Get<XElement>("Widgets/KeyboardMappingItem");
             node.SetAttributeValue("Name", $"GamepadMappingItem_{item}");
@@ -139,7 +142,7 @@ namespace Game {
                 else if (Input.IsPadTriggerDown(GamePadTrigger.Right, 0f, SettingsManager.GamepadTriggerThreshold)) {
                     holdingModifierKey = GamePadTrigger.Right;
                 }
-                foreach (GamePadButton button in EnumUtils.GetEnumValues<GamePadButton>().Select(v => (GamePadButton)v)) {
+                foreach (GamePadButton button in m_buttons) {
                     if (button != GamePadButton.Null
                         && Input.IsPadButtonDownOnce(button)) {
                         if (holdingModifierKey != null
@@ -156,7 +159,7 @@ namespace Game {
                         return;
                     }
                 }
-                foreach (GamePadTrigger trigger in EnumUtils.GetEnumValues<GamePadTrigger>().Select(v => (GamePadTrigger)v)) {
+                foreach (GamePadTrigger trigger in m_triggers) {
                     if (Input.IsTriggerDownOnce(trigger)) {
                         SetGamepadMapping(selectedKeyName, trigger);
                         IsWaitingForKeyInput = false;

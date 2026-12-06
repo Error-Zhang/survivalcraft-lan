@@ -419,7 +419,7 @@ namespace Game {
             float threshold = SettingsManager.GamepadTriggerThreshold;
             object key = SettingsManager.GetGamepadMapping(mappingName, false);
             if (key is GamePadTrigger trigger) {
-                return IsTriggerDownOnce(trigger, threshold);
+                return IsTriggerDownOnce(trigger, threshold: threshold);
             }
             if (key is GamePadButton button
                 && button != GamePadButton.Null

@@ -35,11 +35,11 @@ namespace Game {
             if (inventory != null) {
                 int activeSlotIndex = inventory.ActiveSlotIndex;
                 if (activeSlotIndex >= 0) {
-                    int slotValue = inventory.GetSlotValue(activeSlotIndex);
+                    long slotValue = inventory.GetSlotValue(activeSlotIndex);
                     int slotCount = inventory.GetSlotCount(activeSlotIndex);
                     int num = Terrain.ExtractContents(slotValue);
                     int data = Terrain.ExtractData(slotValue);
-                    int num2 = slotValue;
+                    long num2 = slotValue;
                     int num3 = 0;
                     if (num == m_MusketBlockIndex
                         && slotCount > 0) {
@@ -90,7 +90,7 @@ namespace Game {
                                 break;
                             case AimState.Completed: {
                                     bool flag = false;
-                                    int value2 = 0;
+                                    long value2 = 0;
                                     int num6 = 0;
                                     float s = 0f;
                                     Vector3 vector = Vector3.Zero;
@@ -229,7 +229,7 @@ namespace Game {
             return false;
         }
 
-        public override int GetProcessInventoryItemCapacity(IInventory inventory, int slotIndex, int value) {
+        public override int GetProcessInventoryItemCapacity(IInventory inventory, int slotIndex, long value) {
             int num = Terrain.ExtractContents(value);
             BuiltInBlocks.Indices indices = m_subsystemTerrain.RuntimeServices.BlockRegistry.BuiltIn;
             MusketBlock.LoadState loadState = MusketBlock.GetLoadState(Terrain.ExtractData(inventory.GetSlotValue(slotIndex)));
@@ -250,10 +250,10 @@ namespace Game {
 
         public override void ProcessInventoryItem(IInventory inventory,
             int slotIndex,
-            int value,
+            long value,
             int count,
             int processCount,
-            out int processedValue,
+            out long processedValue,
             out int processedCount) {
             processedValue = value;
             processedCount = count;

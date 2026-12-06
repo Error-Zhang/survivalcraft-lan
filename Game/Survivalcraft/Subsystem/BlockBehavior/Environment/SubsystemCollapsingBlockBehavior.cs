@@ -29,7 +29,7 @@ namespace Game {
 
         public void MovingBlocksCollidedWithTerrain(IMovingBlockSet movingBlockSet, Point3 p) {
             if (movingBlockSet.Id == "CollapsingBlock") {
-                int cellValue = SubsystemTerrain.Terrain.GetCellValue(p.X, p.Y, p.Z);
+                long cellValue = SubsystemTerrain.Terrain.GetCellValue(p.X, p.Y, p.Z);
                 if (IsCollapseSupportBlock(cellValue)) {
                     movingBlockSet.Stop();
                 }
@@ -69,13 +69,13 @@ namespace Game {
             if (p.Y <= 0) {
                 return;
             }
-            int cellValue = SubsystemTerrain.Terrain.GetCellValue(p.X, p.Y - 1, p.Z);
+            long cellValue = SubsystemTerrain.Terrain.GetCellValue(p.X, p.Y - 1, p.Z);
             if (IsCollapseSupportBlock(cellValue)) {
                 return;
             }
             List<MovingBlock> list = new();
             for (int i = p.Y; i < 256; i++) {
-                int cellValue2 = SubsystemTerrain.Terrain.GetCellValue(p.X, i, p.Z);
+                long cellValue2 = SubsystemTerrain.Terrain.GetCellValue(p.X, i, p.Z);
                 Block block = Registry.Blocks[Terrain.ExtractContents(cellValue2)];
                 if (!block.GetIsCollapsable(cellValue2)) {
                     break;
@@ -104,13 +104,13 @@ namespace Game {
             }
         }
 
-        public bool IsCollapseSupportBlock(int value) {
+        public bool IsCollapseSupportBlock(long value) {
             int num = Terrain.ExtractContents(value);
             Block block = Registry.Blocks[num];
             return block.IsCollapseSupportBlock(SubsystemTerrain, value);
         }
 
-        public static bool IsCollapseDestructibleBlock(BlockRegistrySnapshot registry, int value) =>
+        public static bool IsCollapseDestructibleBlock(BlockRegistrySnapshot registry, long value) =>
             registry.Blocks[Terrain.ExtractContents(value)].IsCollapseDestructibleBlock(value);
     }
 }

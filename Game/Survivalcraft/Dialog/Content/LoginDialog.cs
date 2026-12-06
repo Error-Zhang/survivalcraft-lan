@@ -103,7 +103,7 @@ namespace Game {
                     par,
                     null,
                     new MemoryStream(),
-                    new CancellableProgress(),
+                    null,
                     succ,
                     fail
                 );

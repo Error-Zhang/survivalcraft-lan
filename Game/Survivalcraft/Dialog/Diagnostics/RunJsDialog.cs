@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Xml.Linq;
+using Engine;
 
 namespace Game {
     public class RunJsDialog : Dialog {

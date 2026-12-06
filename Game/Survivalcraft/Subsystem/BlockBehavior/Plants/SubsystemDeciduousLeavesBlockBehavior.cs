@@ -34,10 +34,10 @@ namespace Game {
 
         public void CreateFallenLeaves(Point3 p, bool applyImmediately) {
             BlockRegistrySnapshot registry = Registry;
-            int? num = null;
+            long? num = null;
             while (p.Y >= 1
                 && p.Y < 256) {
-                int cellValue = m_subsystemTerrain.Terrain.GetCellValue(p.X, p.Y, p.Z);
+                long cellValue = m_subsystemTerrain.Terrain.GetCellValue(p.X, p.Y, p.Z);
                 if (num.HasValue) {
                     if (SubsystemFallenLeavesBlockBehavior.CanSupportFallenLeaves(registry, cellValue)
                         && SubsystemFallenLeavesBlockBehavior.CanBeReplacedByFallenLeaves(num.Value)) {
@@ -53,12 +53,12 @@ namespace Game {
             }
         }
 
-        public override void OnBlockGenerated(int value, int x, int y, int z, bool isLoaded) {
+        public override void OnBlockGenerated(long value, int x, int y, int z, bool isLoaded) {
             UpdateTimeOfYear(value, x, y, z, true);
             QueueLeafParticles(value, x, y, z);
         }
 
-        public override void OnPoll(int value, int x, int y, int z, int pollPass) {
+        public override void OnPoll(long value, int x, int y, int z, int pollPass) {
             UpdateTimeOfYear(value, x, y, z, false);
             QueueLeafParticles(value, x, y, z);
         }
@@ -81,7 +81,7 @@ namespace Game {
             foreach (LeafParticles leafParticle in m_leafParticles) {
                 if (m_subsystemTime.GameTime >= leafParticle.Time) {
                     if (m_subsystemGameWidgets.CalculateDistanceFromNearestView(new Vector3(leafParticle.Position)) < 32f) {
-                        int cellValue = m_subsystemTerrain.Terrain.GetCellValue(
+                        long cellValue = m_subsystemTerrain.Terrain.GetCellValue(
                             leafParticle.Position.X,
                             leafParticle.Position.Y,
                             leafParticle.Position.Z
@@ -103,16 +103,16 @@ namespace Game {
             m_tmpLeafParticles.Clear();
         }
 
-        void UpdateTimeOfYear(int value, int x, int y, int z, bool applyImmediately) {
+        void UpdateTimeOfYear(long value, int x, int y, int z, bool applyImmediately) {
             float num = 0.03f * MathUtils.Hash((uint)(x + y * 59 + z * 3319)) / 4.2949673E+09f;
-            float timeOfYear = IntervalUtils.Normalize(m_subsystemGameInfo.WorldSettings.TimeOfYear + num);
+            float timeOfYear = UnitCycle.Normalize(m_subsystemGameInfo.WorldSettings.TimeOfYear + num);
             if (Registry.Blocks[Terrain.ExtractContents(value)] is not DeciduousLeavesBlock obj) {
                 return;
             }
             int num2 = Terrain.ExtractData(value);
             int num3 = obj.SetTimeOfYear(num2, timeOfYear);
             if (num3 != num2) {
-                int value2 = Terrain.ReplaceData(value, num3);
+                long value2 = Terrain.ReplaceData(value, num3);
                 m_subsystemCellChangeQueue.QueueCellChange(x, y, z, value2, applyImmediately);
                 Season season = DeciduousLeavesBlock.GetSeason(num2);
                 if (DeciduousLeavesBlock.GetSeason(num3) == Season.Winter
@@ -122,7 +122,7 @@ namespace Game {
             }
         }
 
-        void QueueLeafParticles(int value, int x, int y, int z) {
+        void QueueLeafParticles(long value, int x, int y, int z) {
             if (Registry.Blocks[Terrain.ExtractContents(value)] is not DeciduousLeavesBlock deciduousLeavesBlock) {
                 return;
             }

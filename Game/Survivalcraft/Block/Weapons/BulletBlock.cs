@@ -16,10 +16,10 @@ namespace Game {
 
         public static float[] m_explosionPressures = new float[3];
 
-        public override void GenerateTerrainVertices(BlockGeometryGenerator generator, TerrainGeometry geometry, int value, int x, int y, int z) { }
+        public override void GenerateTerrainVertices(BlockGeometryGenerator generator, TerrainGeometry geometry, long value, int x, int y, int z) { }
 
         public override void DrawBlock(PrimitivesRenderer3D primitivesRenderer,
-            int value,
+            long value,
             Color color,
             float size,
             ref Matrix matrix,
@@ -38,7 +38,7 @@ namespace Game {
             );
         }
 
-        public override float GetProjectilePower(int value) {
+        public override float GetProjectilePower(long value) {
             int bulletType = (int)GetBulletType(Terrain.ExtractData(value));
             if (bulletType < 0
                 || bulletType >= m_weaponPowers.Length) {
@@ -47,7 +47,7 @@ namespace Game {
             return m_weaponPowers[bulletType];
         }
 
-        public override float GetExplosionPressure(int value) {
+        public override float GetExplosionPressure(long value) {
             int bulletType = (int)GetBulletType(Terrain.ExtractData(value));
             if (bulletType < 0
                 || bulletType >= m_explosionPressures.Length) {
@@ -56,13 +56,13 @@ namespace Game {
             return m_explosionPressures[bulletType];
         }
 
-        public override IEnumerable<int> GetCreativeValues() {
-            foreach (int enumValue in EnumUtils.GetEnumValues<BulletType>()) {
-                yield return Terrain.MakeBlockValue(BlockIndex, 0, SetBulletType(0, (BulletType)enumValue));
+        public override IEnumerable<long> GetCreativeValues() {
+            foreach (BulletType bulletType in Enum.GetValues<BulletType>()) {
+                yield return Terrain.MakeBlockValue(BlockIndex, 0, SetBulletType(0, bulletType));
             }
         }
 
-        public override string GetDisplayName(SubsystemTerrain subsystemTerrain, int value) {
+        public override string GetDisplayName(SubsystemTerrain subsystemTerrain, long value) {
             int bulletType = (int)GetBulletType(Terrain.ExtractData(value));
             if (bulletType < 0
                 || bulletType >= Enum.GetValues<BulletType>().Length) {
@@ -71,7 +71,7 @@ namespace Game {
             return LanguageControl.Get("BulletBlock", bulletType);
         }
 
-        public override int GetFaceTextureSlot(int face, int value) {
+        public override int GetFaceTextureSlot(int face, long value) {
             string variant = GetBulletType(Terrain.ExtractData(value)) switch {
                 BulletType.Buckshot => nameof(BulletType.Buckshot),
                 BulletType.BuckshotBall => nameof(BulletType.BuckshotBall),

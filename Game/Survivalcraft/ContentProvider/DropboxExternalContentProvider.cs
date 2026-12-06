@@ -7,21 +7,10 @@ using Game.IContentReader;
 
 namespace Game {
     public class DropboxExternalContentProvider : IExternalContentProvider {
-        public class LoginProcessData {
-            public bool IsTokenFlow;
-            public Action Success;
-            public Action<Exception> Failure;
-            public CancellableProgress Progress;
-
-            public void Succeed(DropboxExternalContentProvider provider) {
-                provider.m_loginProcessData = null;
-                Success?.Invoke();
-            }
-
-            public void Fail(DropboxExternalContentProvider provider, Exception error) {
-                provider.m_loginProcessData = null;
-                Failure?.Invoke(error);
-            }
+        sealed class LoginProcessData(Action success, Action<Exception> failure) {
+            public Action Success { get; } = success;
+            public Action<Exception> Failure { get; } = failure;
+            public CancellationTokenRegistration CancellationRegistration;
         }
 
         public const string m_appKey = "1unnzwkb8igx70k";
@@ -29,7 +18,8 @@ namespace Game {
         public const string m_redirectUri = "com.candyrufusgames.survivalcraft2://redirect";
         public const string fName = "DropboxExternalContentProvider";
 
-        public LoginProcessData m_loginProcessData;
+        static readonly Uri m_loginRedirect = new(m_redirectUri);
+        LoginProcessData m_loginProcessData;
 
         public string DisplayName => "Dropbox";
 
@@ -45,37 +35,53 @@ namespace Game {
 
         public bool IsLoggedIn => !string.IsNullOrEmpty(SettingsManager.DropboxAccessToken);
 
-        public DropboxExternalContentProvider() {
-            Program.HandleUri += HandleUri;
-            Window.Activated += WindowActivated;
-        }
+        public DropboxExternalContentProvider() => Program.HandleUri += HandleUri;
 
         public void Dispose() {
             Program.HandleUri -= HandleUri;
-            Window.Activated -= WindowActivated;
+            LoginProcessData login = m_loginProcessData;
+            m_loginProcessData = null;
+            login?.CancellationRegistration.Dispose();
         }
 
         public void Login(CancellableProgress progress, Action success, Action<Exception> failure) {
+            if (m_loginProcessData != null) {
+                failure?.Invoke(new InvalidOperationException(LanguageControl.Get(fName, "3")));
+                return;
+            }
+            if (!WebManager.IsInternetConnectionAvailable()) {
+                failure?.Invoke(new InvalidOperationException(LanguageControl.Get(fName, "4")));
+                return;
+            }
+
+            LoginProcessData login = new(success, failure);
+            m_loginProcessData = login;
+            login.CancellationRegistration = progress?.CancellationToken.Register(() =>
+                Dispatcher.Dispatch(() => CompleteLogin(login, false, null))) ?? default;
+            if (!ReferenceEquals(m_loginProcessData, login)) {
+                login.CancellationRegistration.Dispose();
+                return;
+            }
             try {
-                if (m_loginProcessData != null) {
-                    throw new InvalidOperationException(LanguageControl.Get(fName, "3"));
-                }
-                if (!WebManager.IsInternetConnectionAvailable()) {
-                    throw new InvalidOperationException(LanguageControl.Get(fName, "4"));
-                }
                 Logout();
-                progress.Cancelled += delegate {
-                    if (m_loginProcessData != null) {
-                        LoginProcessData loginProcessData = m_loginProcessData;
-                        m_loginProcessData = null;
-                        loginProcessData.Fail(this, null);
-                    }
-                };
-                m_loginProcessData = new LoginProcessData { Progress = progress, Success = success, Failure = failure };
                 LoginLaunchBrowser();
             }
-            catch (Exception obj) {
-                failure(obj);
+            catch (Exception error) {
+                CompleteLogin(login, false, error);
+            }
+        }
+
+        void CompleteLogin(LoginProcessData login, bool succeeded, Exception error) {
+            if (!ReferenceEquals(m_loginProcessData, login)) {
+                return;
+            }
+            m_loginProcessData = null;
+            login.CancellationRegistration.Dispose();
+            if (succeeded) {
+                login.Success?.Invoke();
+            }
+            else {
+                login.Failure?.Invoke(error);
             }
         }
 
@@ -194,96 +200,35 @@ namespace Game {
             }
         }
 
-        public void LoginLaunchBrowser() {
-            try {
-                m_loginProcessData.IsTokenFlow = true;
-                Dictionary<string, string> dictionary = new() {
-                    { "response_type", "token" },
-                    { "client_id", m_appKey },
-                    { "redirect_uri", m_redirectUri }
-                };
-                WebBrowserManager.LaunchBrowser($"https://www.dropbox.com/oauth2/authorize?{WebManager.UrlParametersToString(dictionary)}");
-            }
-            catch (Exception error) {
-                m_loginProcessData.Fail(this, error);
-            }
-        }
-
-        public void WindowActivated() {
-            if (m_loginProcessData != null
-                && !m_loginProcessData.IsTokenFlow) {
-                LoginProcessData loginProcessData = m_loginProcessData;
-                m_loginProcessData = null;
-                TextBoxDialog dialog = new(
-                    LanguageControl.Get(fName, "5"),
-                    "",
-                    256,
-                    delegate (string s) {
-                        if (s != null) {
-                            try {
-                                WebManager.Post(
-                                    "https://api.dropboxapi.com/oauth2/token",
-                                    new Dictionary<string, string> {
-                                        { "code", s.Trim() },
-                                        { "client_id", m_appKey },
-                                        { "client_secret", m_appSecret },
-                                        { "grant_type", "authorization_code" }
-                                    },
-                                    null,
-                                    new MemoryStream(),
-                                    loginProcessData.Progress,
-                                    delegate (byte[] result) {
-                                        SettingsManager.DropboxAccessToken = JsonDocument.Parse(result, JsonDocumentReader.DefaultJsonOptions)
-                                            .RootElement.GetProperty("access_token")
-                                            .GetString();
-                                        loginProcessData.Succeed(this);
-                                    },
-                                    delegate (Exception error) { loginProcessData.Fail(this, error); }
-                                );
-                            }
-                            catch (Exception error2) {
-                                loginProcessData.Fail(this, error2);
-                            }
-                        }
-                        else {
-                            loginProcessData.Fail(this, null);
-                        }
-                    }
-                );
-                DialogsManager.ShowDialog(null, dialog);
-            }
+        static void LoginLaunchBrowser() {
+            Dictionary<string, string> parameters = new() {
+                { "response_type", "token" },
+                { "client_id", m_appKey },
+                { "redirect_uri", m_redirectUri }
+            };
+            WebBrowserManager.LaunchBrowser($"https://www.dropbox.com/oauth2/authorize?{WebManager.UrlParametersToString(parameters)}");
         }
 
         public void HandleUri(Uri uri) {
-            if (m_loginProcessData == null) {
-                m_loginProcessData = new LoginProcessData { IsTokenFlow = true };
+            LoginProcessData login = m_loginProcessData;
+            if (login == null || uri == null || !uri.IsAbsoluteUri
+                || Uri.Compare(uri, m_loginRedirect, UriComponents.SchemeAndServer | UriComponents.Path,
+                    UriFormat.SafeUnescaped, StringComparison.OrdinalIgnoreCase) != 0) {
+                return;
             }
-            LoginProcessData loginProcessData = m_loginProcessData;
-            m_loginProcessData = null;
-            if (loginProcessData.IsTokenFlow) {
-                try {
-                    if (!(uri != null)
-                        || string.IsNullOrEmpty(uri.Fragment)) {
-                        goto 标签;
-                    }
-                    Dictionary<string, string> dictionary = WebManager.UrlParametersFromString(uri.Fragment.TrimStart('#'));
-                    if (!dictionary.ContainsKey("access_token")) {
-                        if (dictionary.TryGetValue("error", out string value)) {
-                            throw new Exception(value);
-                        }
-                        goto 标签;
-                    }
-                    SettingsManager.DropboxAccessToken = dictionary["access_token"];
-                    loginProcessData.Succeed(this);
-                    goto end_IL_0038;
-                标签:
-                    throw new Exception(LanguageControl.Get(fName, "6"));
-                end_IL_0038:;
+
+            try {
+                Dictionary<string, string> parameters = WebManager.UrlParametersFromString(uri.Fragment.TrimStart('#'));
+                if (!parameters.TryGetValue("access_token", out string token)) {
+                    throw new InvalidOperationException(parameters.GetValueOrDefault("error") ?? LanguageControl.Get(fName, "6"));
                 }
-                catch (Exception error) {
-                    loginProcessData.Fail(this, error);
-                }
+                SettingsManager.DropboxAccessToken = token;
             }
+            catch (Exception error) {
+                CompleteLogin(login, false, error);
+                return;
+            }
+            CompleteLogin(login, true, null);
         }
 
         public void VerifyLoggedIn() {

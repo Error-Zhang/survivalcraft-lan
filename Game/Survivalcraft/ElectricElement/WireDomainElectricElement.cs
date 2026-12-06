@@ -25,7 +25,7 @@ namespace Game {
         }
 
         public override void OnNeighborBlockChanged(CellFace cellFace, int neighborX, int neighborY, int neighborZ) {
-            int cellValue = SubsystemElectricity.SubsystemTerrain.Terrain.GetCellValue(cellFace.X, cellFace.Y, cellFace.Z);
+            long cellValue = SubsystemElectricity.SubsystemTerrain.Terrain.GetCellValue(cellFace.X, cellFace.Y, cellFace.Z);
             int num = Terrain.ExtractContents(cellValue);
             if (!(BlockRegistry.Current.Blocks[num] is WireBlock)) {
                 return;
@@ -34,7 +34,7 @@ namespace Game {
             int num2 = wireFacesBitmask;
             if (WireBlock.WireExistsOnFace(cellValue, cellFace.Face)) {
                 Point3 point = CellFace.FaceToPoint3(cellFace.Face);
-                int cellValue2 = SubsystemElectricity.SubsystemTerrain.Terrain.GetCellValue(
+                long cellValue2 = SubsystemElectricity.SubsystemTerrain.Terrain.GetCellValue(
                     cellFace.X - point.X,
                     cellFace.Y - point.Y,
                     cellFace.Z - point.Z
@@ -56,7 +56,7 @@ namespace Game {
                 );
             }
             else if (num2 != wireFacesBitmask) {
-                int newValue = WireBlock.SetWireFacesBitmask(cellValue, num2);
+                long newValue = WireBlock.SetWireFacesBitmask(cellValue, num2);
                 SubsystemElectricity.SubsystemTerrain.DestroyCell(
                     0,
                     cellFace.X,

@@ -11,8 +11,8 @@ namespace Game {
             }
             set {
                 CellFace cellFace = CellFaces[0];
-                int cellValue = SubsystemElectricity.SubsystemTerrain.Terrain.GetCellValue(cellFace.X, cellFace.Y, cellFace.Z);
-                int value2 = Terrain.ReplaceData(
+                long cellValue = SubsystemElectricity.SubsystemTerrain.Terrain.GetCellValue(cellFace.X, cellFace.Y, cellFace.Z);
+                long value2 = Terrain.ReplaceData(
                     cellValue,
                     RotateableMountedElectricElementBlock.SetRotation(Terrain.ExtractData(cellValue), value % 4)
                 );

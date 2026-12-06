@@ -6,7 +6,7 @@ using XmlUtilities;
 
 namespace Game {
     public class ClothingData {
-        public static ClothingData FromBlockValue(int value) =>
+        public static ClothingData FromBlockValue(long value) =>
             (BlockRegistry.Current.Blocks[Terrain.ExtractContents(value)] as IClothingBlock)?.GetClothingData(value);
 
         public ClothingData() { }
@@ -96,17 +96,17 @@ namespace Game {
         /// <summary>
         ///     装备
         /// </summary>
-        public Action<int, ComponentClothing> Mount;
+        public Action<long, ComponentClothing> Mount;
 
         /// <summary>
         ///     卸载
         /// </summary>
-        public Action<int, ComponentClothing> Dismount;
+        public Action<long, ComponentClothing> Dismount;
 
         /// <summary>
         ///     ComponentClothing更新时触发。
         /// </summary>
-        public Action<int, ComponentClothing> Update;
+        public Action<long, ComponentClothing> Update;
 
         /// <summary>
         ///     模组可以向Dictionary里面添加特殊数据，另一个模组可以从Dictionary读取数据，以实现模组联动效果
@@ -123,12 +123,12 @@ namespace Game {
         /// <param name="attackment">导致这次ApplyArmorProtection的攻击，注意attackment.AttackPower指的是被任何护甲结算前的原始攻击力</param>
         /// <param name="attackPowerAfterProtection">被该件护甲结算后，剩余的攻击力</param>
         public virtual void ApplyArmorProtection(ComponentClothing componentClothing,
-            List<int> clothesBeforeProtection,
-            List<int> clothesAfterProtection,
+            List<long> clothesBeforeProtection,
+            List<long> clothesAfterProtection,
             int sequence,
             Attackment attackment,
             ref float attackPowerAfterProtection) {
-            int value = clothesBeforeProtection[sequence];
+            long value = clothesBeforeProtection[sequence];
             Block block = BlockRegistry.Current.Blocks[Terrain.ExtractContents(value)];
             float maxDurability = block.GetDurability(value) + 1;
             float remainingSturdiness = (maxDurability - block.GetDamage(value)) / maxDurability * Sturdiness;
@@ -191,7 +191,7 @@ namespace Game {
                             componentClothing.Entity
                         );
                         //检查衣服是否已损坏
-                        int damagedClothingBlockValue = componentClothing.m_clothesList[indexInClothesList];
+                        long damagedClothingBlockValue = componentClothing.m_clothesList[indexInClothesList];
                         if (FromBlockValue(damagedClothingBlockValue) == null) {
                             componentClothing.m_subsystemParticles.AddParticleSystem(
                                 new BlockDebrisParticleSystem(
@@ -232,7 +232,7 @@ namespace Game {
         ///     获取衣物穿着在身上时的颜色附加
         /// </summary>
         /// <returns></returns>
-        public virtual Color GetColor(ComponentClothing componentClothing, int value) {
+        public virtual Color GetColor(ComponentClothing componentClothing, long value) {
             int data = Terrain.ExtractData(value);
             return SubsystemPalette.GetFabricColor(componentClothing.m_subsystemTerrain, ClothingBlock.GetClothingColor(data));
         }

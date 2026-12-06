@@ -4,7 +4,7 @@ using Engine.Graphics;
 namespace Game {
     [BlockId("grass")]
     public class GrassBlock : CubeBlock, IPlantSupport {
-        public override int GetFaceTextureSlot(int face, int value) {
+        public override int GetFaceTextureSlot(int face, long value) {
             switch (face) {
                 case 4: return Textures.TopSlot >= 0 ? Textures.TopSlot : 0;
                 case 5: return Textures.BottomSlot >= 0 ? Textures.BottomSlot : 2;
@@ -17,7 +17,7 @@ namespace Game {
         }
 
         public override void DrawBlock(PrimitivesRenderer3D primitivesRenderer,
-            int value,
+            long value,
             Color color,
             float size,
             ref Matrix matrix,
@@ -49,7 +49,7 @@ namespace Game {
             }
         }
 
-        public override void GenerateTerrainVertices(BlockGeometryGenerator generator, TerrainGeometry geometry, int value, int x, int y, int z) {
+        public override void GenerateTerrainVertices(BlockGeometryGenerator generator, TerrainGeometry geometry, long value, int x, int y, int z) {
             Texture2D texture = GetDefaultTexture(value);
             Color topColor = BlockColorsMap.Grass.Lookup(generator.Terrain, x, y, z);
             Color topColor2 = BlockColorsMap.Grass.Lookup(generator.Terrain, x + 1, y, z);
@@ -77,9 +77,9 @@ namespace Game {
 
         public override BlockDebrisParticleSystem CreateDebrisParticleSystem(SubsystemTerrain subsystemTerrain,
             Vector3 position,
-            int value,
+            long value,
             float strength) => new(subsystemTerrain, position, strength, Properties.Appearance.DestructionDebrisScale, Color.White, 2);
 
-        public bool IsSuitableForPlants(int value, int plantValue) => true;
+        public bool IsSuitableForPlants(long value, long plantValue) => true;
     }
 }

@@ -3,7 +3,7 @@ using TemplatesDatabase;
 namespace Game {
     public struct BlockPlacementData {
         public BlockPlacementData() { }
-        public int Value;
+        public long Value;
 
         public CellFace CellFace;
 

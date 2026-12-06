@@ -115,7 +115,7 @@ public static class DamageSyncTools {
 
         return new ToolSlotState(
             true,
-            ParseInt(values, "value"),
+            ParseLong(values, "value"),
             ParseInt(values, "count"),
             ParseInt(values, "contents"),
             ParseInt(values, "damage"),
@@ -128,9 +128,15 @@ public static class DamageSyncTools {
             ? result
             : 0;
 
+    private static long ParseLong(Dictionary<string, string> values, string key) =>
+        values.TryGetValue(key, out string? value)
+        && long.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out long result)
+            ? result
+            : 0;
+
     public readonly record struct ToolSlotState(
         bool Exists,
-        int Value,
+        long Value,
         int Count,
         int Contents,
         int Damage,

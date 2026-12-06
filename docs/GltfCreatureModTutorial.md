@@ -351,7 +351,7 @@ Components:
 ## 8. 构建与验证
 
 ```powershell
-dotnet build Game/Survivalcraft.Windows/Survivalcraft.Windows.csproj -c Release -t:ValidateResources
+dotnet build Platforms/Windows/Game/Survivalcraft.Windows.csproj -c Release -t:ValidateResources
 ```
 
 命令会生成并校验 `Content.zip`。需要检查模型实际姿态和动画时，在游戏中用对应的刷怪蛋生成该实体。

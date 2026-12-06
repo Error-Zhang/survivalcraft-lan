@@ -82,7 +82,7 @@ namespace Game {
                         vector,
                         false,
                         true,
-                        delegate (int value, float _) {
+                        delegate (long value, float _) {
                             Block block = BlockRegistry.Current.Blocks[Terrain.ExtractContents(value)];
                             return block.Properties.Physics.IsCollidable && !(block is LeavesBlock);
                         }

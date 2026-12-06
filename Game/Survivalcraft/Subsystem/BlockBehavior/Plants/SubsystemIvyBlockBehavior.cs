@@ -8,13 +8,13 @@ namespace Game {
 
         public Random m_random = new();
 
-        public Dictionary<Point3, int> m_toUpdate = [];
+        public Dictionary<Point3, long> m_toUpdate = [];
 
         public UpdateOrder UpdateOrder => UpdateOrder.Default;
 
         public virtual void Update(float dt) {
             if (m_subsystemTime.PeriodicGameTimeEvent(60.0, 0.0)) {
-                foreach (KeyValuePair<Point3, int> item in m_toUpdate) {
+                foreach (KeyValuePair<Point3, long> item in m_toUpdate) {
                     if (SubsystemTerrain.Terrain.GetCellContents(item.Key.X, item.Key.Y, item.Key.Z) == BuiltInBlocks.Air) {
                         SubsystemTerrain.ChangeCell(item.Key.X, item.Key.Y, item.Key.Z, item.Value);
                     }
@@ -26,14 +26,14 @@ namespace Game {
         public override void OnNeighborBlockChanged(int x, int y, int z, int neighborX, int neighborY, int neighborZ) {
             int face = IvyBlock.GetFace(Terrain.ExtractData(SubsystemTerrain.Terrain.GetCellValue(x, y, z)));
             bool flag = false;
-            int cellValue = SubsystemTerrain.Terrain.GetCellValue(x, y + 1, z);
+            long cellValue = SubsystemTerrain.Terrain.GetCellValue(x, y + 1, z);
             if (Terrain.ExtractContents(cellValue) == Registry.BuiltIn.Ivy
                 && IvyBlock.GetFace(Terrain.ExtractData(cellValue)) == face) {
                 flag = true;
             }
             if (!flag) {
                 Point3 point = CellFace.FaceToPoint3(face);
-                int cellValue2 = SubsystemTerrain.Terrain.GetCellValue(x + point.X, y + point.Y, z + point.Z);
+                long cellValue2 = SubsystemTerrain.Terrain.GetCellValue(x + point.X, y + point.Y, z + point.Z);
                 if (!Registry.Blocks[Terrain.ExtractContents(cellValue2)].IsCollidable_(cellValue2)) {
                     SubsystemTerrain.DestroyCell(
                         0,
@@ -48,7 +48,7 @@ namespace Game {
             }
         }
 
-        public override void OnPoll(int value, int x, int y, int z, int pollPass) {
+        public override void OnPoll(long value, int x, int y, int z, int pollPass) {
             if (m_random.Float(0f, 1f) < 0.5f
                 && !IvyBlock.IsGrowthStopCell(x, y, z)
                 && Terrain.ExtractContents(SubsystemTerrain.Terrain.GetCellValue(x, y - 1, z)) == BuiltInBlocks.Air) {

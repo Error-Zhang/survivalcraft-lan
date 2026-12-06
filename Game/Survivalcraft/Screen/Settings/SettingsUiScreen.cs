@@ -96,7 +96,7 @@ namespace Game {
 #if BROWSER
                 Window.WindowMode = Window.WindowMode == WindowMode.Fullscreen ? WindowMode.Fixed : WindowMode.Fullscreen;
 #else
-                SettingsManager.WindowMode = (WindowMode)((int)(SettingsManager.WindowMode + 1) % EnumUtils.GetEnumValues<WindowMode>().Count);
+                SettingsManager.WindowMode = (WindowMode)((int)(SettingsManager.WindowMode + 1) % Enum.GetValues<WindowMode>().Length);
 #endif
             }
             if (m_uiScaleSlider.SlidingCompleted) {
@@ -154,7 +154,7 @@ namespace Game {
             }
             if (m_screenshotSizeButton.IsClicked) {
                 SettingsManager.ScreenshotSize = (ScreenshotSize)((int)(SettingsManager.ScreenshotSize + 1)
-                    % EnumUtils.GetEnumValues<ScreenshotSize>().Count);
+                    % Enum.GetValues<ScreenshotSize>().Length);
                 if (SettingsManager.ScreenshotSize == ScreenshotSize.Custom) {
                     m_screenshotSizeCustomWidthSliderContainer.IsVisible = true;
                     m_screenshotSizeCustomAspectRatioSliderContainer.IsVisible = true;
@@ -175,7 +175,7 @@ namespace Game {
             }
             if (m_originalCommunityContentModeButton.IsClicked) {
                 SettingsManager.OriginalCommunityContentMode = (CommunityContentMode)((int)(SettingsManager.OriginalCommunityContentMode + 1)
-                    % EnumUtils.GetEnumValues<CommunityContentMode>().Count);
+                    % Enum.GetValues<CommunityContentMode>().Length);
             }
 #if BROWSER
             m_windowModeButton.Text = LanguageControl.Get("WindowMode", Window.WindowMode.ToString());

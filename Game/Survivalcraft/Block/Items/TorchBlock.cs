@@ -4,7 +4,7 @@ using Engine.Graphics;
 namespace Game {
     [BlockId("torch")]
     public class TorchBlock : Block, IFurnitureAppearance {
-        public bool IsFurnitureEmissive(int value) => true;
+        public bool IsFurnitureEmissive(long value) => true;
 
         public BlockMesh m_standaloneBlockMesh = new();
 
@@ -139,7 +139,7 @@ namespace Game {
             base.Initialize();
         }
 
-        public override void GenerateTerrainVertices(BlockGeometryGenerator generator, TerrainGeometry geometry, int value, int x, int y, int z) {
+        public override void GenerateTerrainVertices(BlockGeometryGenerator generator, TerrainGeometry geometry, long value, int x, int y, int z) {
             int num = Terrain.ExtractData(value);
             if (num < m_blockMeshesByVariant.Length) {
                 Texture2D texture = GetDefaultTexture(value);
@@ -158,9 +158,9 @@ namespace Game {
 
         public override BlockPlacementData GetPlacementValue(SubsystemTerrain subsystemTerrain,
             ComponentMiner componentMiner,
-            int value,
+            long value,
             TerrainRaycastResult raycastResult) {
-            int value2 = 0;
+            long value2 = 0;
             if (raycastResult.CellFace.Face == 0) {
                 value2 = Terrain.ReplaceData(Terrain.ReplaceContents(BuiltInBlocks.Torch), 0);
             }
@@ -182,7 +182,7 @@ namespace Game {
             return result;
         }
 
-        public override BoundingBox[] GetCustomCollisionBoxes(SubsystemTerrain terrain, int value) {
+        public override BoundingBox[] GetCustomCollisionBoxes(SubsystemTerrain terrain, long value) {
             int num = Terrain.ExtractData(value);
             if (num < m_collisionBoxes.Length) {
                 return m_collisionBoxes[num];
@@ -190,11 +190,11 @@ namespace Game {
             return null;
         }
 
-        public override BlockDrawDemand GetDrawDemand(int value, SubsystemTerrain subsystemTerrain) =>
+        public override BlockDrawDemand GetDrawDemand(long value, SubsystemTerrain subsystemTerrain) =>
             BlockDrawDemand.FromBlockMesh(TexturedBatchKey.MeshAlphaTest, m_standaloneBlockMesh);
 
         public override void DrawBlock(PrimitivesRenderer3D primitivesRenderer,
-            int value,
+            long value,
             Color color,
             float size,
             ref Matrix matrix,

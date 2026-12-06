@@ -95,8 +95,8 @@ namespace Game {
         }
 
         public override void GetDropValues(SubsystemTerrain subsystemTerrain,
-            int oldValue,
-            int newValue,
+            long oldValue,
+            long newValue,
             int toolLevel,
             List<BlockDropValue> dropValues,
             out bool showDebris) {
@@ -107,7 +107,7 @@ namespace Game {
 
         public override BlockDebrisParticleSystem CreateDebrisParticleSystem(SubsystemTerrain subsystemTerrain,
             Vector3 position,
-            int value,
+            long value,
             float strength) {
             int? color = GetColor(Terrain.ExtractData(value));
             if (color.HasValue) {
@@ -123,7 +123,7 @@ namespace Game {
             return new BlockDebrisParticleSystem(subsystemTerrain, position, strength, Properties.Appearance.DestructionDebrisScale, Color.White, Textures.DefaultSlot);
         }
 
-        public override void GenerateTerrainVertices(BlockGeometryGenerator generator, TerrainGeometry geometry, int value, int x, int y, int z) {
+        public override void GenerateTerrainVertices(BlockGeometryGenerator generator, TerrainGeometry geometry, long value, int x, int y, int z) {
             Texture2D texture = GetDefaultTexture(value);
             TerrainGeometrySubset subsetOpaque = texture == null ? geometry.SubsetOpaque : geometry.GetGeometry(texture).SubsetOpaque;
             int data = Terrain.ExtractData(value);
@@ -165,11 +165,11 @@ namespace Game {
             );
         }
 
-        public override BlockDrawDemand GetDrawDemand(int value, SubsystemTerrain subsystemTerrain) =>
+        public override BlockDrawDemand GetDrawDemand(long value, SubsystemTerrain subsystemTerrain) =>
             BlockDrawDemand.FromBlockMesh(TexturedBatchKey.MeshAlphaTest, GetColor(Terrain.ExtractData(value)).HasValue ? m_standaloneColoredBlockMesh : m_standaloneBlockMesh);
 
         public override void DrawBlock(PrimitivesRenderer3D primitivesRenderer,
-            int value,
+            long value,
             Color color,
             float size,
             ref Matrix matrix,
@@ -209,34 +209,34 @@ namespace Game {
             }
         }
 
-        public int? GetPaintColor(int value) => GetColor(Terrain.ExtractData(value));
+        public int? GetPaintColor(long value) => GetColor(Terrain.ExtractData(value));
 
-        public int Paint(SubsystemTerrain terrain, int value, int? color) {
+        public long Paint(SubsystemTerrain terrain, long value, int? color) {
             int data = Terrain.ExtractData(value);
             return Terrain.ReplaceData(value, SetColor(data, color));
         }
 
-        public override BoundingBox[] GetCustomCollisionBoxes(SubsystemTerrain terrain, int value) {
+        public override BoundingBox[] GetCustomCollisionBoxes(SubsystemTerrain terrain, long value) {
             int face = GetFace(Terrain.ExtractData(value));
             return m_collisionBoxes[face];
         }
 
         public override BlockPlacementData GetPlacementValue(SubsystemTerrain subsystemTerrain,
             ComponentMiner componentMiner,
-            int value,
+            long value,
             TerrainRaycastResult raycastResult) => default;
 
         public override BlockMesh GetSignSurfaceBlockMesh(int data) => m_surfaceMeshes[GetFace(data)];
 
         public override Vector3 GetSignSurfaceNormal(int data) => m_surfaceNormals[GetFace(data)];
 
-        public ElectricElement CreateElectricElement(SubsystemElectricity subsystemElectricity, int value, int x, int y, int z) {
+        public ElectricElement CreateElectricElement(SubsystemElectricity subsystemElectricity, long value, int x, int y, int z) {
             int data = Terrain.ExtractData(value);
             return new SignElectricElement(subsystemElectricity, new CellFace(x, y, z, GetFace(data)));
         }
 
         public ElectricConnectorType? GetConnectorType(SubsystemTerrain terrain,
-            int value,
+            long value,
             int face,
             int connectorFace,
             int x,
@@ -250,7 +250,7 @@ namespace Game {
             return ElectricConnectorType.Input;
         }
 
-        public int GetConnectionMask(int value) => int.MaxValue;
+        public int GetConnectionMask(long value) => int.MaxValue;
 
         public static int GetFace(int data) => data & 3;
 
@@ -270,7 +270,7 @@ namespace Game {
             return data & -125;
         }
 
-        public virtual bool IsMovableByPiston(int value, int pistonFace, int y, out bool isEnd) {
+        public virtual bool IsMovableByPiston(long value, int pistonFace, int y, out bool isEnd) {
             isEnd = true;
             int data = Terrain.ExtractData(value);
             return pistonFace == GetFace(data);

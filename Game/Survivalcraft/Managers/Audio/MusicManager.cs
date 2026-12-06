@@ -42,7 +42,7 @@ namespace Game {
         public static bool IsPlaying {
             get {
                 if (m_sound != null) {
-                    return m_sound.State != SoundState.Stopped;
+                    return m_sound.State is SoundState.Playing or SoundState.Paused;
                 }
                 return false;
             }

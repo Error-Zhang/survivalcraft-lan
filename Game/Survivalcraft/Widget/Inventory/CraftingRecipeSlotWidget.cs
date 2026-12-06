@@ -9,7 +9,7 @@ namespace Game {
 
         public string m_ingredient;
 
-        public int m_resultValue;
+        public long m_resultValue;
 
         public int m_resultCount;
 
@@ -26,7 +26,7 @@ namespace Game {
             m_resultCount = 0;
         }
 
-        public void SetResult(int value, int count) {
+        public void SetResult(long value, int count) {
             m_resultValue = value;
             m_resultCount = count;
             m_ingredient = null;

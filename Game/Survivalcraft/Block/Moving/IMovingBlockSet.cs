@@ -16,7 +16,7 @@ namespace Game {
 
         BoundingBox BoundingBox(bool extendToFillCells);
 
-        void SetBlock(Point3 offset, int value);
+        void SetBlock(Point3 offset, long value);
 
         void Stop();
     }

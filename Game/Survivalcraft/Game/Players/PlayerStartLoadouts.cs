@@ -126,7 +126,7 @@ namespace Game {
             foreach ((int index, Item item) in m_inventory) {
                 int count = !respawn && (item.GameModes == null || item.GameModes.Contains(mode)) ? item.Count : 0;
                 slots.Add($"Slot{index.ToString(CultureInfo.InvariantCulture)}",
-                    new ValuesDictionary { { "Contents", item.Contents }, { "Count", count } });
+                    new ValuesDictionary { { "Contents", Terrain.MakeBlockValue(item.Contents) }, { "Count", count } });
             }
             return slots;
         }

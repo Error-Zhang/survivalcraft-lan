@@ -61,7 +61,7 @@ namespace Game {
         public bool IsCellOnFire(int x, int y, int z) {
             for (int i = 0; i < 4; i++) {
                 Point3 point = CellFace.FaceToPoint3(i);
-                int cellValue = SubsystemTerrain.Terrain.GetCellValue(x + point.X, y + point.Y, z + point.Z);
+                long cellValue = SubsystemTerrain.Terrain.GetCellValue(x + point.X, y + point.Y, z + point.Z);
                 if (Terrain.ExtractContents(cellValue) == Registry.BuiltIn.Fire) {
                     int num = Terrain.ExtractData(cellValue);
                     int num2 = CellFace.OppositeFace(i);
@@ -70,7 +70,7 @@ namespace Game {
                     }
                 }
             }
-            int cellValue2 = SubsystemTerrain.Terrain.GetCellValue(x, y + 1, z);
+            long cellValue2 = SubsystemTerrain.Terrain.GetCellValue(x, y + 1, z);
             if (Terrain.ExtractContents(cellValue2) == Registry.BuiltIn.Fire
                 && Terrain.ExtractData(cellValue2) == 0) {
                 return true;
@@ -79,7 +79,7 @@ namespace Game {
         }
 
         public bool SetCellOnFire(int x, int y, int z, float fireExpandability) {
-            int cellValue = SubsystemTerrain.Terrain.GetCellValue(x, y, z);
+            long cellValue = SubsystemTerrain.Terrain.GetCellValue(x, y, z);
             int num = Terrain.ExtractContents(cellValue);
             if (Registry.Blocks[num].GetFireDuration(cellValue) == 0f) {
                 return false;
@@ -87,7 +87,7 @@ namespace Game {
             bool result = false;
             for (int i = 0; i < 5; i++) {
                 Point3 point = CellFace.FaceToPoint3(i);
-                int cellValue2 = SubsystemTerrain.Terrain.GetCellValue(x + point.X, y + point.Y, z + point.Z);
+                long cellValue2 = SubsystemTerrain.Terrain.GetCellValue(x + point.X, y + point.Y, z + point.Z);
                 int num2 = Terrain.ExtractContents(cellValue2);
                 if (num2 == BuiltInBlocks.Air
                     || num2 == Registry.BuiltIn.Fire
@@ -246,12 +246,12 @@ namespace Game {
 
         public override void OnNeighborBlockChanged(int x, int y, int z, int neighborX, int neighborY, int neighborZ) {
             int num = Terrain.ExtractData(SubsystemTerrain.Terrain.GetCellValue(x, y, z));
-            int cellValue_px = SubsystemTerrain.Terrain.GetCellValue(x + 1, y, z);
-            int cellValue_nx = SubsystemTerrain.Terrain.GetCellValue(x - 1, y, z);
-            int cellValue_py = SubsystemTerrain.Terrain.GetCellValue(x, y + 1, z);
-            int cellValue_ny = SubsystemTerrain.Terrain.GetCellValue(x, y - 1, z);
-            int cellValue_pz = SubsystemTerrain.Terrain.GetCellValue(x, y, z + 1);
-            int cellValue_nz = SubsystemTerrain.Terrain.GetCellValue(x, y, z - 1);
+            long cellValue_px = SubsystemTerrain.Terrain.GetCellValue(x + 1, y, z);
+            long cellValue_nx = SubsystemTerrain.Terrain.GetCellValue(x - 1, y, z);
+            long cellValue_py = SubsystemTerrain.Terrain.GetCellValue(x, y + 1, z);
+            long cellValue_ny = SubsystemTerrain.Terrain.GetCellValue(x, y - 1, z);
+            long cellValue_pz = SubsystemTerrain.Terrain.GetCellValue(x, y, z + 1);
+            long cellValue_nz = SubsystemTerrain.Terrain.GetCellValue(x, y, z - 1);
             if ((num & 1) != 0
                 && Registry.Blocks[Terrain.ExtractContents(cellValue_pz)].GetFireDuration(cellValue_pz) == 0f) {
                 num &= -2;
@@ -305,23 +305,23 @@ namespace Game {
                 && Registry.Blocks[Terrain.ExtractContents(cellValue_ny)].GetFireDuration(cellValue_ny) == 0f) {
                 contents = BuiltInBlocks.Air;
             }
-            int value2 = Terrain.ReplaceData(Terrain.ReplaceContents(contents), num);
+            long value2 = Terrain.ReplaceData(Terrain.ReplaceContents(contents), num);
             SubsystemTerrain.ChangeCell(x, y, z, value2);
         }
 
-        public override void OnBlockAdded(int value, int oldValue, int x, int y, int z) {
+        public override void OnBlockAdded(long value, long oldValue, int x, int y, int z) {
             AddFire(x, y, z, 1f);
         }
 
-        public override void OnBlockRemoved(int value, int newValue, int x, int y, int z) {
+        public override void OnBlockRemoved(long value, long newValue, int x, int y, int z) {
             RemoveFire(x, y, z);
         }
 
-        public override void OnBlockGenerated(int value, int x, int y, int z, bool isLoaded) {
+        public override void OnBlockGenerated(long value, int x, int y, int z, bool isLoaded) {
             AddFire(x, y, z, 1f);
         }
 
-        public override void OnChunkDiscarding(TerrainChunk chunk) {
+        public override void OnChunkDiscarding(TerrainColumn chunk) {
             List<Point3> list = new();
             foreach (Point3 key in m_fireData.Keys) {
                 if (key.X >= chunk.Origin.X
@@ -412,7 +412,7 @@ namespace Game {
             int x = fireData.Point.X + point.X;
             int y = fireData.Point.Y + point.Y;
             int z = fireData.Point.Z + point.Z;
-            int cellValue = SubsystemTerrain.Terrain.GetCellValue(x, y, z);
+            long cellValue = SubsystemTerrain.Terrain.GetCellValue(x, y, z);
             Block block = Registry.Blocks[Terrain.ExtractContents(cellValue)];
             switch (face) {
                 case 4: break;

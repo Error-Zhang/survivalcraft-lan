@@ -258,9 +258,9 @@ namespace Game {
 
             // 挖掘参数
             float pokingPhase = m_componentMiner?.PokingPhase ?? 0f;
-            int activeBlockValue = m_componentMiner?.ActiveBlockValue ?? 0;
+            long activeBlockValue = m_componentMiner?.ActiveBlockValue ?? 0;
             ctrl.Parameters.SetFloat("PokingPhase", pokingPhase);
-            ctrl.Parameters.SetFloat("ActiveBlockValue", activeBlockValue);
+            ctrl.Parameters.SetFloat("HasActiveBlock", activeBlockValue == 0 ? 0f : 1f);
 
             // 骑乘参数
             ComponentMount mount = m_componentRider?.Mount;
@@ -612,7 +612,7 @@ namespace Game {
                 AnimationController.Parameters.SetFloat("PunchFactor", 0f);
                 AnimationController.Parameters.SetFloat("AimHandAngle", 0f);
                 AnimationController.Parameters.SetFloat("PokingPhase", 0f);
-                AnimationController.Parameters.SetFloat("ActiveBlockValue", 0);
+                AnimationController.Parameters.SetFloat("HasActiveBlock", 0f);
                 AnimationController.Parameters.SetBool("IsRiding", false);
                 AnimationController.Parameters.SetBool("IsBoat", false);
                 AnimationController.Parameters.SetBool("RowLeft", false);

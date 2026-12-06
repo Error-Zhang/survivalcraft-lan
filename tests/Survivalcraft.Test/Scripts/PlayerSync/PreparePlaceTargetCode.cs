@@ -34,7 +34,7 @@ player.m_lastActionTime = -1000.0;
 player.Update(0f);
 player.ComponentCreatureModel.Update(0f);
 
-int expectedValue = Game.Terrain.MakeBlockValue(Game.BuiltInBlocks.Planks);
+long expectedValue = Game.Terrain.MakeBlockValue(Game.BuiltInBlocks.Planks);
 return string.Format(
     System.Globalization.CultureInfo.InvariantCulture,
     "x={0};y={1};z={2};expectedX={0};expectedY={1};expectedZ={3};contents={4};data={5};expectedContents={6};expectedData={7};activeValue={8};activeCount=1",

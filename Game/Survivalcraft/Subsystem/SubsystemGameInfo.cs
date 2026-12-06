@@ -1,4 +1,4 @@
-
+using Engine;
 using GameEntitySystem;
 using TemplatesDatabase;
 
@@ -105,7 +105,7 @@ namespace Game {
             if (WorldSettings.AreSeasonsChanging
                 && m_subsystemTime.PeriodicGameTimeEvent(10.0, 5.0)) {
                 float num = WorldSettings.YearDays * m_subsystemTimeOfDay.DayDuration;
-                WorldSettings.TimeOfYear = IntervalUtils.Normalize(WorldSettings.TimeOfYear + 10f / num);
+                WorldSettings.TimeOfYear = UnitCycle.Normalize(WorldSettings.TimeOfYear + 10f / num);
             }
             if (m_subsystemTime.GameTime >= 600.0
                 && m_subsystemTime.GameTime - m_subsystemTime.GameTimeDelta < 600.0

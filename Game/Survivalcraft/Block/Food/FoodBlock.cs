@@ -13,11 +13,11 @@ namespace Game {
 
         public Color m_color;
 
-        public int m_rottenValue;
+        public long m_rottenValue;
 
-        protected FoodBlock(string modelName, Color color, int rottenValue) : this(modelName, Matrix.Identity, color, rottenValue) { }
+        protected FoodBlock(string modelName, Color color, long rottenValue) : this(modelName, Matrix.Identity, color, rottenValue) { }
 
-        public FoodBlock(string modelName, Matrix tcTransform, Color color, int rottenValue) {
+        public FoodBlock(string modelName, Matrix tcTransform, Color color, long rottenValue) {
             m_modelName = modelName;
             m_tcTransform = tcTransform;
             m_color = color;
@@ -43,13 +43,13 @@ namespace Game {
             base.Initialize();
         }
 
-        public override void GenerateTerrainVertices(BlockGeometryGenerator generator, TerrainGeometry geometry, int value, int x, int y, int z) { }
+        public override void GenerateTerrainVertices(BlockGeometryGenerator generator, TerrainGeometry geometry, long value, int x, int y, int z) { }
 
-        public override BlockDrawDemand GetDrawDemand(int value, SubsystemTerrain subsystemTerrain) =>
+        public override BlockDrawDemand GetDrawDemand(long value, SubsystemTerrain subsystemTerrain) =>
             BlockDrawDemand.FromBlockMesh(TexturedBatchKey.MeshAlphaTest, m_standaloneBlockMesh);
 
         public override void DrawBlock(PrimitivesRenderer3D primitivesRenderer,
-            int value,
+            long value,
             Color color,
             float size,
             ref Matrix matrix,
@@ -62,6 +62,6 @@ namespace Game {
             }
         }
 
-        public override int GetDamageDestructionValue(int value) => m_rottenValue;
+        public override long GetDamageDestructionValue(long value) => m_rottenValue;
     }
 }

@@ -110,7 +110,7 @@ namespace Game {
                 catch (Exception e) {
                     LoadingScreen.Warning($"Loading Block {block.GetType().Name} error.\n{e}");
                 }
-                foreach (int value in block.GetCreativeValues()) {
+                foreach (long value in block.GetCreativeValues()) {
                     string category = block.GetCategory(value);
                     if (!categories.Contains(category)) {
                         categories.Add(category);

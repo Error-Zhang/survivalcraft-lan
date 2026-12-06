@@ -30,7 +30,7 @@ namespace Game {
         public UpdateOrder UpdateOrder => UpdateOrder.Default;
 
         public override void OnNeighborBlockChanged(int x, int y, int z, int neighborX, int neighborY, int neighborZ) {
-            int cellValue = SubsystemTerrain.Terrain.GetCellValue(x, y - 1, z);
+            long cellValue = SubsystemTerrain.Terrain.GetCellValue(x, y - 1, z);
             if (Registry.Blocks[Terrain.ExtractContents(cellValue)].IsNonAttachable(cellValue)) {
                 SubsystemTerrain.DestroyCell(
                     0,
@@ -44,7 +44,7 @@ namespace Game {
             }
         }
 
-        public override void OnBlockAdded(int value, int oldValue, int x, int y, int z) {
+        public override void OnBlockAdded(long value, long oldValue, int x, int y, int z) {
             float num = m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Creative ? m_random.Float(8f, 12f) : m_random.Float(480f, 600f);
             AddSapling(
                 new SaplingData {
@@ -55,7 +55,7 @@ namespace Game {
             );
         }
 
-        public override void OnBlockRemoved(int value, int newValue, int x, int y, int z) {
+        public override void OnBlockRemoved(long value, long newValue, int x, int y, int z) {
             RemoveSapling(new Point3(x, y, z));
         }
 
@@ -126,20 +126,20 @@ namespace Game {
             int x = saplingData.Point.X;
             int y = saplingData.Point.Y;
             int z = saplingData.Point.Z;
-            TerrainChunk chunkAtCell = SubsystemTerrain.Terrain.GetChunkAtCell(x - 6, z - 6);
-            TerrainChunk chunkAtCell2 = SubsystemTerrain.Terrain.GetChunkAtCell(x - 6, z + 6);
-            TerrainChunk chunkAtCell3 = SubsystemTerrain.Terrain.GetChunkAtCell(x + 6, z - 6);
-            TerrainChunk chunkAtCell4 = SubsystemTerrain.Terrain.GetChunkAtCell(x + 6, z + 6);
+            TerrainColumn chunkAtCell = SubsystemTerrain.Terrain.GetColumnAtCell(x - 6, z - 6);
+            TerrainColumn chunkAtCell2 = SubsystemTerrain.Terrain.GetColumnAtCell(x - 6, z + 6);
+            TerrainColumn chunkAtCell3 = SubsystemTerrain.Terrain.GetColumnAtCell(x + 6, z - 6);
+            TerrainColumn chunkAtCell4 = SubsystemTerrain.Terrain.GetColumnAtCell(x + 6, z + 6);
             if (chunkAtCell != null
-                && chunkAtCell.State == TerrainChunkState.Valid
+                && chunkAtCell.State == TerrainColumnState.Valid
                 && chunkAtCell2 != null
-                && chunkAtCell2.State == TerrainChunkState.Valid
+                && chunkAtCell2.State == TerrainColumnState.Valid
                 && chunkAtCell3 != null
-                && chunkAtCell3.State == TerrainChunkState.Valid
+                && chunkAtCell3.State == TerrainColumnState.Valid
                 && chunkAtCell4 != null
-                && chunkAtCell4.State == TerrainChunkState.Valid) {
-                int cellValue = SubsystemTerrain.Terrain.GetCellValue(x, y - 1, z);
-                int saplingValue = SubsystemTerrain.Terrain.GetCellValue(x, y, z);
+                && chunkAtCell4.State == TerrainColumnState.Valid) {
+                long cellValue = SubsystemTerrain.Terrain.GetCellValue(x, y - 1, z);
+                long saplingValue = SubsystemTerrain.Terrain.GetCellValue(x, y, z);
                 int cellContents = Terrain.ExtractContents(cellValue);
                 Block cellBlock = Registry.Blocks[cellContents];
                 if (cellBlock is IPlantSupport support && support.IsSuitableForPlants(cellValue, saplingValue)) {
@@ -195,7 +195,7 @@ namespace Game {
             for (int i = 0; i < 20; i++) {
                 TerrainBrush terrainBrush = treeBrushes[m_random.Int(0, treeBrushes.Count - 1)];
                 bool flag = true;
-                TerrainBrush.Cell[] cells = terrainBrush.Cells;
+                ReadOnlySpan<TerrainBrush.Cell> cells = terrainBrush.Cells;
                 for (int j = 0; j < cells.Length; j++) {
                     TerrainBrush.Cell cell = cells[j];
                     if (cell.Y >= 0

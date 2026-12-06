@@ -75,7 +75,7 @@ namespace Game {
                     particle.IsActive = false;
                     continue;
                 }
-                int cellValue = m_subsystemTerrain.Terrain.GetCellValue(
+                long cellValue = m_subsystemTerrain.Terrain.GetCellValue(
                     Terrain.ToCell(particle.Position.X),
                     Terrain.ToCell(particle.Position.Y),
                     Terrain.ToCell(particle.Position.Z)

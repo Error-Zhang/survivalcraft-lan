@@ -21,6 +21,9 @@ namespace Survivalcraft.TestAutomation {
         private int lastWidgetClickInjectionFrame = -1;
         private static readonly ConditionalWeakTable<ComponentMiner, object> minersWithGuaranteedHits = new();
 
+        public static int ProjectLoadedCount { get; private set; }
+        public static int ProjectLoadingCount { get; private set; }
+
         public override void __ModInitialize() {
             // Apply Harmony patches to hijack input
             var harmony = new Harmony("com.survivalcraft.testautomation");
@@ -28,6 +31,9 @@ namespace Survivalcraft.TestAutomation {
             ModsManager.RegisterHook("BeforeWidgetUpdate", this);
             ModsManager.RegisterHook("AfterWidgetUpdate", this);
             ModsManager.RegisterHook("OnMinerHit", this);
+            ModsManager.RegisterHook("OnProjectLoaded", this);
+            ModsManager.RegisterHook("ProjectBeforeSubsystemsAndEntitiesLoad", this);
+            ModsManager.RegisterHook(nameof(CreateTerrainContentsGenerator), this);
 
             string[] args = Environment.GetCommandLineArgs();
             for (int i = 0; i < args.Length; i++) {
@@ -47,6 +53,15 @@ namespace Survivalcraft.TestAutomation {
             // Start UDP Server
             StartUdpServer();
         }
+
+        public override void OnProjectLoaded(GameEntitySystem.Project project) => ProjectLoadedCount++;
+
+        public override void ProjectBeforeSubsystemsAndEntitiesLoad(GameEntitySystem.Project project) => ProjectLoadingCount++;
+
+        public override ITerrainContentsGenerator CreateTerrainContentsGenerator(SubsystemTerrain terrain, TerrainGenerationMode mode) =>
+            terrain.SubsystemGameInfo.WorldSettings.Name == "Vertical streaming custom column"
+                ? new TestColumnTerrainGenerator(terrain)
+                : null;
 
         public static void GuaranteeMeleeHits(ComponentMiner miner) =>
             minersWithGuaranteedHits.GetOrCreateValue(miner);

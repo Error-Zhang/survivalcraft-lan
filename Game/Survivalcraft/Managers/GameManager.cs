@@ -32,10 +32,12 @@ namespace Game {
 
         public const string fName = "GameManager";
 
+        static bool s_processProjectHooksBound;
+
         public static void LoadProject(byte[] messagePackData, ContainerWidget gamesWidget, bool useNetProj = true) {
             DisposeProject();
             IsNetworkProject = true;
-            if (SettingsManager.LetRamdomStatic) Random.Counter = 0;
+            if (SettingsManager.LetRamdomStatic) Random.ResetSeedSequence(0);
             var valuesDictionary = new ValuesDictionary();
             var valuesDictionary2 = new ValuesDictionary();
             valuesDictionary.SetValue("GameInfo", valuesDictionary2);
@@ -55,7 +57,7 @@ namespace Game {
         public static void LoadProject(WorldInfo worldInfo, ContainerWidget gamesWidget, bool useNetProj = true) {
             DisposeProject();
             IsNetworkProject = false;
-            if (SettingsManager.LetRamdomStatic) Random.Counter = 0;
+            if (SettingsManager.LetRamdomStatic) Random.ResetSeedSequence(0);
             WorldsManager.RepairWorldIfNeeded(worldInfo.DirectoryName);
             using (Stream stream = Storage.OpenFile(Storage.CombinePaths(worldInfo.DirectoryName, "Project.xml"), OpenFileMode.Read)) {
                 ValuesDictionary valuesDictionary = new();
@@ -225,6 +227,19 @@ namespace Game {
             }
         }
 
+        internal static void OnTerrainLoadFailed(TerrainStore serializer) {
+            Dispatcher.TryDispatch(() => {
+                if (Project?.FindSubsystem<SubsystemTerrain>()?.TerrainSerializer != serializer) {
+                    return;
+                }
+                DisposeProject();
+                ScreensManager.SwitchScreen("Play");
+                ViewGameLogDialog dialog = new();
+                dialog.SetErrorHead(11, 14);
+                DialogsManager.ShowDialog(null, dialog);
+            });
+        }
+
         public static void DisposeProject() {
             if (m_project != null) {
                 if (!IsNetworkProject && NetworkManager.IsServerRunning) {
@@ -248,6 +263,7 @@ namespace Game {
         }
 
         static void BindModProjectHooks() {
+            // Project.Dispose 会清除这三个事件，每次加载都要重新绑定。
             Project.OnProjectLoad += delegate (Project project) {
                 PlayedTimeTracker.StartProject(project);
                 ModsManager.HookAction(
@@ -276,6 +292,10 @@ namespace Game {
                     }
                 );
             };
+            // 这两个事件会跨世界保留，每个进程只绑定一次。
+            if (s_processProjectHooksBound) {
+                return;
+            }
             Entity.EntityComponentsInitialized += (entity, componentList) => {
                 ModsManager.HookAction(
                     "EntityComponentsInitialized",
@@ -294,6 +314,7 @@ namespace Game {
                     }
                 );
             };
+            s_processProjectHooksBound = true;
         }
     }
 }

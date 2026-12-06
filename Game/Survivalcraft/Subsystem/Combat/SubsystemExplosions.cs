@@ -224,7 +224,7 @@ namespace Game {
 
         public UpdateOrder UpdateOrder => UpdateOrder.Default;
 
-        public bool TryExplodeBlock(int x, int y, int z, int value) {
+        public bool TryExplodeBlock(int x, int y, int z, long value) {
             int num = Terrain.ExtractContents(value);
             Block obj = m_subsystemTerrain.RuntimeServices.BlockRegistry.Blocks[num];
             float explosionPressure = obj.GetExplosionPressure(value);
@@ -349,7 +349,7 @@ namespace Game {
         }
 
         public void SimulateExplosion(int x, int y, int z, float pressure, bool isIncendiary) {
-            int explosionPointValue = m_subsystemTerrain.Terrain.GetCellValue(x, y, z);
+            long explosionPointValue = m_subsystemTerrain.Terrain.GetCellValue(x, y, z);
             float num = MathUtils.Max(0.13f * MathF.Pow(pressure, 0.5f), 1f);
             m_subsystemTerrain.ChangeCell(x, y, z, Terrain.MakeBlockValue(BuiltInBlocks.Air));
             SparseSpatialArray<bool> processed = new(x, y, z, true);
@@ -657,7 +657,7 @@ namespace Game {
             if (processed.Get(x, y, z)) {
                 return;
             }
-            int cellValue = m_subsystemTerrain.Terrain.GetCellValue(x, y, z);
+            long cellValue = m_subsystemTerrain.Terrain.GetCellValue(x, y, z);
             int num = Terrain.ExtractContents(cellValue);
             if (num != BuiltInBlocks.Air) {
                 int explosionPower = (int)(MathUtils.Hash((uint)(x + 913 * y + 217546 * z)) % 100u);
@@ -676,7 +676,7 @@ namespace Game {
                 float num5 = MathUtils.Max(block.GetExplosionResilience(cellValue) * num3, 1f);
                 float num6 = num4 / num5;
                 if (num6 > 1f) {
-                    int newValue = Terrain.MakeBlockValue(BuiltInBlocks.Air);
+                    long newValue = Terrain.MakeBlockValue(BuiltInBlocks.Air);
                     m_subsystemTerrain.DestroyCell(
                         0,
                         x,
@@ -808,7 +808,7 @@ namespace Game {
                 }
             );
             foreach (KeyValuePair<Point3, SurroundingPressurePoint> item2 in m_surroundingPressureByPoint.NonDefaultEntries()) {
-                int cellValue = m_subsystemTerrain.Terrain.GetCellValue(item2.Key.X, item2.Key.Y, item2.Key.Z);
+                long cellValue = m_subsystemTerrain.Terrain.GetCellValue(item2.Key.X, item2.Key.Y, item2.Key.Z);
                 int num6 = Terrain.ExtractContents(cellValue);
                 SubsystemBlockBehavior[] blockBehaviors = m_subsystemBlockBehaviors.GetBlockBehaviors(Terrain.ExtractContents(cellValue));
                 if (blockBehaviors.Length != 0) {

@@ -137,7 +137,7 @@ namespace Game {
             string languageType = !ModsManager.Configs.TryGetValue("Language", out string value) ? "zh-CN" : value;
             m_isCNLanguageType = languageType == "zh-CN";
             CommunityContentManager.IsAdmin(
-                new CancellableProgress(),
+                null,
                 delegate (bool isAdmin) { m_isAdmin = isAdmin; },
                 delegate (Exception e) {
                     DialogsManager.ShowDialog(null, new MessageDialog(LanguageControl.Error, e.Message, LanguageControl.Ok, null, null));
@@ -183,7 +183,7 @@ namespace Game {
             m_filterLabel.Text = GetFilterDisplayName(m_filter);
             m_searchTypeButton.Text = GetSearchTypeDisplayName(m_searchType);
             if (m_changeOrderButton.IsClicked) {
-                List<Order> items = EnumUtils.GetEnumValues<Order>().Cast<Order>().ToList();
+                List<Order> items = Enum.GetValues<Order>().ToList();
                 if (!m_isAdmin) {
                     items.Remove(Order.ByHide);
                 }
@@ -206,10 +206,10 @@ namespace Game {
             }
             if (m_changeFilterButton.IsClicked) {
                 List<object> list = [string.Empty];
-                foreach (ExternalContentType item in from ExternalContentType t in EnumUtils.GetEnumValues<ExternalContentType>()
-                                                     where ExternalContentManager.IsEntryTypeDownloadSupported(t)
-                                                     select t) {
-                    list.Add(item);
+                foreach (ExternalContentType type in Enum.GetValues<ExternalContentType>()) {
+                    if (ExternalContentManager.IsEntryTypeDownloadSupported(type)) {
+                        list.Add(type);
+                    }
                 }
                 // ScpboxAccessToken 已废置（getter 恒空），此分支实际永不命中，随旧社区屏一并待清理。
                 if (!string.IsNullOrEmpty(SettingsManager.ScpboxAccessToken)) {
@@ -532,7 +532,7 @@ namespace Game {
                                 item2.IconSrc,
                                 null,
                                 null,
-                                new CancellableProgress(),
+                                null,
                                 delegate (byte[] data) {
                                     Dispatcher.Dispatch(
                                         delegate {

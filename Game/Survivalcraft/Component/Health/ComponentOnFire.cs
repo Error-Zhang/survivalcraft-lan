@@ -151,7 +151,7 @@ namespace Game {
             for (int i = num; i <= num4; i++) {
                 for (int j = num2; j <= num5; j++) {
                     for (int k = num3; k <= num6; k++) {
-                        int cellValue = m_subsystemTerrain.Terrain.GetCellValue(i, j, k);
+                        long cellValue = m_subsystemTerrain.Terrain.GetCellValue(i, j, k);
                         int num7 = Terrain.ExtractContents(cellValue);
                         int num8 = Terrain.ExtractData(cellValue);
                         switch (num7) {

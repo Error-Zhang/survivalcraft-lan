@@ -20,7 +20,7 @@ namespace Game {
 
         public CellFace m_cellFace;
 
-        public int m_value;
+        public long m_value;
 
         public object m_highlightRaycastResult;
 
@@ -51,7 +51,7 @@ namespace Game {
             if (terrainRaycastResult.Distance < 3f) {
                 CellFace cellFace = terrainRaycastResult.CellFace;
                 Point3 point = cellFace.Point;
-                int cellValue = m_subsystemTerrain.Terrain.GetCellValue(point.X, point.Y, point.Z);
+                long cellValue = m_subsystemTerrain.Terrain.GetCellValue(point.X, point.Y, point.Z);
                 Block obj = m_subsystemTerrain.RuntimeServices.BlockRegistry.Blocks[Terrain.ExtractContents(cellValue)];
                 if (obj is CrossBlock) {
                     terrainRaycastResult.Distance = MathUtils.Max(terrainRaycastResult.Distance, 0.1f);
@@ -64,7 +64,7 @@ namespace Game {
 #if DEBUG
             if (m_componentPlayer.GameWidget.GameWidgetIndex == 0) {
                 CellFace cellFace = terrainRaycastResult.CellFace;
-                int cellValue = m_subsystemTerrain.Terrain.GetCellValue(cellFace.X, cellFace.Y, cellFace.Z);
+                long cellValue = m_subsystemTerrain.Terrain.GetCellValue(cellFace.X, cellFace.Y, cellFace.Z);
                 PerformanceManager.AddExtraStat($"Block Value: {cellValue}, CellFace: ({cellFace.X},{cellFace.Y},{cellFace.Z},{cellFace.Face}), Distance: {terrainRaycastResult.Distance:F1}");
             }
 #endif
@@ -184,7 +184,7 @@ namespace Game {
             if (camera.Eye != null
                 && m_highlightRaycastResult is TerrainRaycastResult result) {
                 CellFace cellFace = result.CellFace;
-                int cellValue = m_subsystemTerrain.Terrain.GetCellValue(cellFace.X, cellFace.Y, cellFace.Z);
+                long cellValue = m_subsystemTerrain.Terrain.GetCellValue(cellFace.X, cellFace.Y, cellFace.Z);
                 int num = Terrain.ExtractContents(cellValue);
                 Block block = m_subsystemTerrain.RuntimeServices.BlockRegistry.Blocks[num];
                 if (m_geometry == null
@@ -342,7 +342,7 @@ namespace Game {
         }
 
         public BoundingBox GetCellFaceBoundingBox(Point3 point) {
-            int cellValue = m_subsystemTerrain.Terrain.GetCellValue(point.X, point.Y, point.Z);
+            long cellValue = m_subsystemTerrain.Terrain.GetCellValue(point.X, point.Y, point.Z);
             BoundingBox[] customCollisionBoxes = m_subsystemTerrain.RuntimeServices.BlockRegistry.Blocks[Terrain.ExtractContents(cellValue)]
                 .GetCustomCollisionBoxes(m_subsystemTerrain, cellValue);
             Vector3 vector = new(point.X, point.Y, point.Z);

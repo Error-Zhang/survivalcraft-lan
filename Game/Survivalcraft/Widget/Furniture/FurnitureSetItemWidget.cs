@@ -50,7 +50,7 @@ namespace Game {
 
         public FurnitureDesign GetFurnitureDesign(object dragData) {
             if (dragData is InventoryDragData inventoryDragData) {
-                int slotValue = inventoryDragData.Inventory.GetSlotValue(inventoryDragData.SlotIndex);
+                long slotValue = inventoryDragData.Inventory.GetSlotValue(inventoryDragData.SlotIndex);
                 if (Terrain.ExtractContents(slotValue) == BuiltInBlocks.Furniture) {
                     int designIndex = FurnitureBlock.GetDesignIndex(Terrain.ExtractData(slotValue));
                     return m_furnitureInventoryPanel.SubsystemFurnitureBlockBehavior.GetDesign(designIndex);
@@ -62,7 +62,7 @@ namespace Game {
         public int CountFurnitureDesigns() {
             int num = 0;
             for (int i = 0; i < m_furnitureInventoryPanel.ComponentFurnitureInventory.SlotsCount; i++) {
-                int slotValue = m_furnitureInventoryPanel.ComponentFurnitureInventory.GetSlotValue(i);
+                long slotValue = m_furnitureInventoryPanel.ComponentFurnitureInventory.GetSlotValue(i);
                 if (Terrain.ExtractContents(slotValue) == BuiltInBlocks.Furniture) {
                     int designIndex = FurnitureBlock.GetDesignIndex(Terrain.ExtractData(slotValue));
                     FurnitureDesign design = m_furnitureInventoryPanel.SubsystemFurnitureBlockBehavior.GetDesign(designIndex);

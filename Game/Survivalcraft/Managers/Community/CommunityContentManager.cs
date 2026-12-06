@@ -50,7 +50,6 @@ namespace Game {
             CancellableProgress progress,
             Action<List<CommunityContentEntry>, string> success,
             Action<Exception> failure) {
-            progress ??= new CancellableProgress();
             if (!WebManager.IsInternetConnectionAvailable()) {
                 failure(new InvalidOperationException(LanguageControl.Get(fName, "1")));
                 return;
@@ -123,7 +122,6 @@ namespace Game {
             CancellableProgress progress,
             Action success,
             Action<Exception> failure) {
-            progress ??= new CancellableProgress();
             if (!WebManager.IsInternetConnectionAvailable()) {
                 failure(new InvalidOperationException(LanguageControl.Get(fName, "1")));
             }
@@ -222,7 +220,6 @@ namespace Game {
             CancellableProgress progress,
             Action success,
             Action<Exception> failure) {
-            progress ??= new CancellableProgress();
             if (MarketplaceManager.IsTrialMode) {
                 failure(new InvalidOperationException(LanguageControl.Get(fName, "2")));
             }
@@ -265,7 +262,6 @@ namespace Game {
         }
 
         public static void Delete(string address, string userId, CancellableProgress progress, Action success, Action<Exception> failure) {
-            progress ??= new CancellableProgress();
             if (!WebManager.IsInternetConnectionAvailable()) {
                 failure(new InvalidOperationException(LanguageControl.Get(fName, "1")));
                 return;
@@ -347,7 +343,6 @@ namespace Game {
             CancellableProgress progress,
             Action<byte[]> success,
             Action<Exception> failure) {
-            progress ??= new CancellableProgress();
             WebManager.Get(
                 address,
                 null,
@@ -378,7 +373,6 @@ namespace Game {
             CancellableProgress progress,
             Action success,
             Action<Exception> failure) {
-            progress ??= new CancellableProgress();
             if (!WebManager.IsInternetConnectionAvailable()) {
                 failure(new InvalidOperationException(LanguageControl.Get(fName, "1")));
                 return;
@@ -425,7 +419,6 @@ namespace Game {
 /*
         public static void UserList(string cursor, string searchKey, string searchType, string filter, int order, CancellableProgress progress, Action<List<ComUserInfo>, string> success, Action<Exception> failure)
         {
-            progress ??= new CancellableProgress();
             if (!WebManager.IsInternetConnectionAvailable())
             {
                 failure(new InvalidOperationException(LanguageControl.Get(fName, "1")));
@@ -520,7 +513,6 @@ namespace Game {
             CancellableProgress progress,
             Action<byte[]> success,
             Action<Exception> failure) {
-            progress ??= new CancellableProgress();
             if (!WebManager.IsInternetConnectionAvailable()) {
                 failure(new InvalidOperationException(LanguageControl.Get(fName, "1")));
                 return;
@@ -548,7 +540,6 @@ namespace Game {
         // 旧管理接口（/com/api/zh/userList）已死；仅剩 ManageUserScreen 调用。
         [Obsolete]
         public static void ResetPassword(int id, CancellableProgress progress, Action<byte[]> success, Action<Exception> failure) {
-            progress ??= new CancellableProgress();
             if (!WebManager.IsInternetConnectionAvailable()) {
                 failure(new InvalidOperationException(LanguageControl.Get(fName, "1")));
                 return;
@@ -576,7 +567,6 @@ namespace Game {
             CancellableProgress progress,
             Action<byte[]> success,
             Action<Exception> failure) {
-            progress ??= new CancellableProgress();
             if (!WebManager.IsInternetConnectionAvailable()) {
                 failure(new InvalidOperationException(LanguageControl.Get(fName, "1")));
                 return;
@@ -599,7 +589,6 @@ namespace Game {
         // 旧管理接口 /com/api/zh/hide 已死，无调用。
         [Obsolete]
         public static void UpdateHidePara(int id, int isShow, CancellableProgress progress, Action<byte[]> success, Action<Exception> failure) {
-            progress ??= new CancellableProgress();
             if (!WebManager.IsInternetConnectionAvailable()) {
                 failure(new InvalidOperationException(LanguageControl.Get(fName, "1")));
                 return;
@@ -622,7 +611,6 @@ namespace Game {
         // 旧管理接口 /com/api/zh/deleteFile 已死，无调用。
         [Obsolete]
         public static void DeleteFile(int id, CancellableProgress progress, Action<byte[]> success, Action<Exception> failure) {
-            progress ??= new CancellableProgress();
             if (!WebManager.IsInternetConnectionAvailable()) {
                 failure(new InvalidOperationException(LanguageControl.Get(fName, "1")));
                 return;

@@ -38,7 +38,7 @@ namespace Game {
         }
 
         public override void Update() {
-            int slotValue = m_inventory.GetSlotValue(m_slotIndex);
+            long slotValue = m_inventory.GetSlotValue(m_slotIndex);
             int slotCount = m_inventory.GetSlotCount(m_slotIndex);
             int num = Terrain.ExtractContents(slotValue);
             m_instructionsLabel.Text = !BowBlock.GetArrowType(Terrain.ExtractData(slotValue)).HasValue

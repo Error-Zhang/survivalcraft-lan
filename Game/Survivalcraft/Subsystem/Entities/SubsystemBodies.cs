@@ -9,6 +9,11 @@ namespace Game {
 
         public const float m_areaSize = 8f;
 
+        static readonly Comparison<ComponentBody> s_bodyOrder =
+            (first, second) => (first?.Entity?.Id ?? 0).CompareTo(second?.Entity?.Id ?? 0);
+
+        readonly Stack<DynamicArray<ComponentBody>> m_raycastCandidates = new();
+
         public DynamicArray<ComponentBody> m_componentBodies = [];
 
         public Dictionary<ComponentBody, Point2> m_areaByComponentBody = [];
@@ -20,34 +25,31 @@ namespace Game {
         public UpdateOrder UpdateOrder => UpdateOrder.Default;
 
         public void FindBodiesAroundPoint(Vector2 point, float radius, DynamicArray<ComponentBody> result) {
-            int num = (int)MathF.Floor((point.X - radius) / 8f);
-            int num2 = (int)MathF.Floor((point.Y - radius) / 8f);
-            int num3 = (int)MathF.Floor((point.X + radius) / 8f);
-            int num4 = (int)MathF.Floor((point.Y + radius) / 8f);
-            for (int i = num; i <= num3; i++) {
-                for (int j = num2; j <= num4; j++) {
-                    if (m_componentBodiesByArea.TryGetValue(new Point2(i, j), out DynamicArray<ComponentBody> value)) {
-                        for (int k = 0; k < value.Count; k++) {
-                            result.Add(value.Array[k]);
-                        }
-                    }
-                }
-            }
-            SortBodies(result);
+            Vector2 extent = new(radius);
+            Point2 min = GetArea(point - extent);
+            Point2 max = GetArea(point + extent);
+            AddBodiesInAreas(min.X, min.Y, max.X, max.Y, result);
         }
 
         public void FindBodiesInArea(Vector2 corner1, Vector2 corner2, DynamicArray<ComponentBody> result) {
-            Point2 point = new((int)MathF.Floor(corner1.X / 8f), (int)MathF.Floor(corner1.Y / 8f));
-            Point2 point2 = new((int)MathF.Floor(corner2.X / 8f), (int)MathF.Floor(corner2.Y / 8f));
-            int num = MathUtils.Min(point.X, point2.X) - 1;
-            int num2 = MathUtils.Min(point.Y, point2.Y) - 1;
-            int num3 = MathUtils.Max(point.X, point2.X) + 1;
-            int num4 = MathUtils.Max(point.Y, point2.Y) + 1;
-            for (int i = num; i <= num3; i++) {
-                for (int j = num2; j <= num4; j++) {
-                    if (m_componentBodiesByArea.TryGetValue(new Point2(i, j), out DynamicArray<ComponentBody> value)) {
-                        for (int k = 0; k < value.Count; k++) {
-                            result.Add(value.Array[k]);
+            // 身体按中心登记，查询只向外扩一桶。跨越更多桶的包围盒可能漏检。
+            Point2 first = GetArea(corner1);
+            Point2 second = GetArea(corner2);
+            AddBodiesInAreas(
+                Math.Min(first.X, second.X) - 1,
+                Math.Min(first.Y, second.Y) - 1,
+                Math.Max(first.X, second.X) + 1,
+                Math.Max(first.Y, second.Y) + 1,
+                result
+            );
+        }
+
+        void AddBodiesInAreas(int minX, int minZ, int maxX, int maxZ, DynamicArray<ComponentBody> result) {
+            for (int x = minX; x <= maxX; x++) {
+                for (int z = minZ; z <= maxZ; z++) {
+                    if (m_componentBodiesByArea.TryGetValue(new Point2(x, z), out DynamicArray<ComponentBody> areaBodies)) {
+                        for (int index = 0; index < areaBodies.Count; index++) {
+                            result.Add(areaBodies.Array[index]);
                         }
                     }
                 }
@@ -60,54 +62,58 @@ namespace Game {
         }
 
         public BodyRaycastResult? Raycast(Vector3 start, Vector3 end, float inflateAmount, Func<ComponentBody, BoundingBox> boundingBoxProvider, Func<ComponentBody, float, bool> action) {
-            float num = Vector3.Distance(start, end);
-            Ray3 ray = new(start, num > 0f ? (end - start) / num : Vector3.UnitX);
-            Vector2 corner = new(start.X, start.Z);
-            Vector2 corner2 = new(end.X, end.Z);
-            BodyRaycastResult bodyRaycastResult = default;
-            bodyRaycastResult.Ray = ray;
-            bodyRaycastResult.Distance = float.MaxValue;
-            BodyRaycastResult value = bodyRaycastResult;
-            m_componentBodies.Clear();
-            FindBodiesInArea(corner, corner2, m_componentBodies);
-            for (int i = 0; i < m_componentBodies.Count; i++) {
-                ComponentBody componentBody = m_componentBodies.Array[i];
-                if (componentBody == null) {
-                    continue;
-                }
-                if (componentBody.IsRaycastTransparent) {
-                    continue;
-                }
-                float? num2 = null;
-                bool skipVanilla_ = false;
-                ModsManager.HookAction(
-                    "BodyCountInRaycast",
-                    loader => {
-                        num2 = loader.BodyCountInRaycast(componentBody, ray, out bool skip);
-                        skipVanilla_ |= skip;
-                        return false;
-                    }
-                );
-                if (!skipVanilla_) {
-                    BoundingBox boundingBox = boundingBoxProvider?.Invoke(componentBody) ?? componentBody.BoundingBox;
-                    if (inflateAmount > 0f) {
-                        boundingBox.Min -= new Vector3(inflateAmount);
-                        boundingBox.Max += new Vector3(inflateAmount);
-                    }
-                    num2 = ray.Intersection(boundingBox);
-                }
-                if (num2.HasValue
-                    && num2.Value <= num
-                    && num2.Value < value.Distance
-                    && action(componentBody, num2.Value)) {
-                    value.Distance = num2.Value;
-                    value.ComponentBody = componentBody;
-                }
+            float length = Vector3.Distance(start, end);
+            Ray3 ray = new(start, length > 0f ? (end - start) / length : Vector3.UnitX);
+            ComponentBody closestBody = null;
+            float closestDistance = float.MaxValue;
+
+            // 每次射线查询独占候选缓冲区，允许筛选回调发起新的射线查询。
+            if (!m_raycastCandidates.TryPop(out DynamicArray<ComponentBody> candidates)) {
+                candidates = [];
             }
-            if (value.ComponentBody == null) {
-                return null;
+            try {
+                // 长对角线会扫描整个端点矩形，候选范围也取决于身体中心所在的桶。
+                FindBodiesInArea(start.XZ, end.XZ, candidates);
+                for (int index = 0; index < candidates.Count; index++) {
+                    ComponentBody body = candidates.Array[index];
+                    if (body == null || body.IsRaycastTransparent) {
+                        continue;
+                    }
+                    float? distance = null;
+                    bool skipVanilla = false;
+                    ModsManager.HookAction(
+                        "BodyCountInRaycast",
+                        loader => {
+                            distance = loader.BodyCountInRaycast(body, ray, out bool skip);
+                            skipVanilla |= skip;
+                            return false;
+                        }
+                    );
+                    if (!skipVanilla) {
+                        BoundingBox boundingBox = boundingBoxProvider?.Invoke(body) ?? body.BoundingBox;
+                        if (inflateAmount > 0f) {
+                            boundingBox.Min -= new Vector3(inflateAmount);
+                            boundingBox.Max += new Vector3(inflateAmount);
+                        }
+                        distance = ray.Intersection(boundingBox);
+                    }
+                    if (distance.HasValue
+                        && distance.Value <= length
+                        && distance.Value < closestDistance
+                        && action(body, distance.Value)) {
+                        closestDistance = distance.Value;
+                        closestBody = body;
+                    }
+                }
+                // 命中时再构造带模组数据字典的结果。
+                return closestBody != null
+                    ? new BodyRaycastResult { Ray = ray, Distance = closestDistance, ComponentBody = closestBody }
+                    : null;
             }
-            return value;
+            finally {
+                candidates.Clear();
+                m_raycastCandidates.Push(candidates);
+            }
         }
 
         public override void OnEntityAdded(Entity entity) {
@@ -153,55 +159,63 @@ namespace Game {
         }
 
         public void AddBody(ComponentBody componentBody) {
-            Vector3 position = componentBody.Position;
-            Point2 point = new((int)MathF.Floor(position.X / 8f), (int)MathF.Floor(position.Z / 8f));
-            m_areaByComponentBody.Add(componentBody, point);
-            if (!m_componentBodiesByArea.TryGetValue(point, out DynamicArray<ComponentBody> value)) {
-                value = [];
-                m_componentBodiesByArea.Add(point, value);
-            }
-            value.Add(componentBody);
+            Point2 area = GetArea(componentBody.Position.XZ);
+            m_areaByComponentBody.Add(componentBody, area);
+            AddToArea(componentBody, area);
             componentBody.PositionChanged += ComponentBody_PositionChanged;
         }
 
         public void RemoveBody(ComponentBody componentBody) {
-            Point2 key = m_areaByComponentBody[componentBody];
+            Point2 area = m_areaByComponentBody[componentBody];
             m_areaByComponentBody.Remove(componentBody);
-            m_componentBodiesByArea[key].Remove(componentBody);
+            RemoveFromArea(componentBody, area);
             componentBody.PositionChanged -= ComponentBody_PositionChanged;
         }
 
         public virtual void UpdateBody(ComponentBody componentBody) {
-            Vector3 position = componentBody.Position;
-            Point2 point = new((int)MathF.Floor(position.X / 8f), (int)MathF.Floor(position.Z / 8f));
-            Point2 point2 = m_areaByComponentBody[componentBody];
-            if (point != point2) {
-                m_areaByComponentBody[componentBody] = point;
-                m_componentBodiesByArea[point2].Remove(componentBody);
-                if (!m_componentBodiesByArea.TryGetValue(point, out DynamicArray<ComponentBody> value)) {
-                    value = [];
-                    m_componentBodiesByArea.Add(point, value);
-                }
-                value.Add(componentBody);
+            // 更新快照或位置通知发出后，回调可能已移除这个身体。
+            if (!m_areaByComponentBody.TryGetValue(componentBody, out Point2 previousArea)) {
+                return;
+            }
+            Point2 area = GetArea(componentBody.Position.XZ);
+            if (area == previousArea) {
+                return;
+            }
+            DynamicArray<ComponentBody> emptied = RemoveFromArea(componentBody, previousArea);
+            AddToArea(componentBody, area, emptied);
+            m_areaByComponentBody[componentBody] = area;
+        }
+
+        void AddToArea(ComponentBody body, Point2 area, DynamicArray<ComponentBody> emptied = null) {
+            if (!m_componentBodiesByArea.TryGetValue(area, out DynamicArray<ComponentBody> areaBodies)) {
+                areaBodies = emptied ?? [];
+                m_componentBodiesByArea.Add(area, areaBodies);
+            }
+            areaBodies.Add(body);
+        }
+
+        DynamicArray<ComponentBody> RemoveFromArea(ComponentBody body, Point2 area) {
+            DynamicArray<ComponentBody> areaBodies = m_componentBodiesByArea[area];
+            areaBodies.Remove(body);
+            if (areaBodies.Count > 0) {
+                return null;
             }
 
+            m_componentBodiesByArea.Remove(area);
+            return areaBodies;
         }
 
         public void ComponentBody_PositionChanged(ComponentFrame componentFrame) {
             UpdateBody((ComponentBody)componentFrame);
         }
 
+        static Point2 GetArea(Vector2 position) =>
+            new((int)MathF.Floor(position.X / m_areaSize), (int)MathF.Floor(position.Y / m_areaSize));
+
         static void SortBodies(DynamicArray<ComponentBody> bodies) {
-            Array.Sort(
-                bodies.Array,
-                0,
-                bodies.Count,
-                Comparer<ComponentBody>.Create((b1, b2) => {
-                    int id1 = b1?.Entity?.Id ?? 0;
-                    int id2 = b2?.Entity?.Id ?? 0;
-                    return id1.CompareTo(id2);
-                })
-            );
+            if (bodies.Count > 1) {
+                bodies.Array.AsSpan(0, bodies.Count).Sort(s_bodyOrder);
+            }
         }
 
         public void FindBodyByCreatureID(int CreatureId, Action<ComponentBody> action, Action fail = null) {

@@ -268,6 +268,25 @@ public class YamlGameDatabaseTest {
         Assert.Contains("GameProject: missing subsystem 'Players'", Assert.IsType<InvalidDataException>(error.InnerException).Message);
     }
 
+    [Theory]
+    [InlineData(-1)]
+    [InlineData(262144)]
+    public void InvalidLootDataReportsItsEntityAndSource(int data) {
+        const string source = "loot.yml";
+        string entities = $"""
+            Creatures:
+              LootBoundFixture:
+                Loot:
+                  - Block: example.mod:sample_block
+                    Data: {data}
+            """;
+
+        InvalidDataException error = Assert.Throws<InvalidDataException>(() => EntityResourceManager.Load(entities, source));
+        Assert.Contains(source, error.Message);
+        Assert.Contains("LootBoundFixture", error.Message);
+        Assert.Contains("loot Data between 0 and 262143", error.Message);
+    }
+
     static string ResourcesPath => Path.Combine(AppContext.BaseDirectory, "CreatureResources");
 
     internal static Database BuildBuiltInDatabase(string removedMount = null) {

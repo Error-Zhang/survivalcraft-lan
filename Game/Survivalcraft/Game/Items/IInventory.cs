@@ -3,8 +3,6 @@ using GameEntitySystem;
 
 namespace Game {
     public interface IInventory {
-        // Keep the original IInventory contract abstract. Legacy assemblies
-        // implement these members and must continue to satisfy the interface.
         Project Project { get; }
 
         int SlotsCount { get; }
@@ -13,25 +11,23 @@ namespace Game {
 
         int ActiveSlotIndex { get; set; }
 
-        int GetSlotValue(int slotIndex);
+        long GetSlotValue(int slotIndex);
 
         int GetSlotCount(int slotIndex);
 
-        int GetSlotCapacity(int slotIndex, int value);
+        int GetSlotCapacity(int slotIndex, long value);
 
-        int GetSlotProcessCapacity(int slotIndex, int value);
+        int GetSlotProcessCapacity(int slotIndex, long value);
 
-        void AddSlotItems(int slotIndex, int value, int count);
+        void AddSlotItems(int slotIndex, long value, int count);
 
-        void ProcessSlotItems(int slotIndex, int value, int count, int processCount, out int processedValue, out int processedCount);
+        void ProcessSlotItems(int slotIndex, long value, int count, int processCount, out long processedValue, out int processedCount);
 
         /// <returns>实际移除的数量</returns>
         int RemoveSlotItems(int slotIndex, int count);
 
         void DropAllItems(Vector3 position);
 
-        // These members were added after the original IInventory contract.
-        // Default implementations keep older mod assemblies loadable.
         int Id => Project?.FindSubsystem<SubsystemInventories>()?.GetOrCreateId(this) ?? 0;
 
         void SetSlotValue(int slotIndex, object obj) {
@@ -40,8 +36,8 @@ namespace Game {
         void OnSlotChange(int slotIndex) {
         }
 
-        bool AddNetSlotItems(int slotIndex, int value, int count) {
-            int oldValue = GetSlotValue(slotIndex);
+        bool AddNetSlotItems(int slotIndex, long value, int count) {
+            long oldValue = GetSlotValue(slotIndex);
             int oldCount = GetSlotCount(slotIndex);
             AddSlotItems(slotIndex, value, count);
             return oldValue != GetSlotValue(slotIndex) || oldCount != GetSlotCount(slotIndex);
@@ -51,10 +47,10 @@ namespace Game {
             IInventory sourceInventory,
             int sourceSlotIndex,
             int slotIndex,
-            int value,
+            long value,
             int count,
             int processCount,
-            out int processedValue,
+            out long processedValue,
             out int processedCount
         ) {
             ProcessSlotItems(slotIndex, value, count, processCount, out processedValue, out processedCount);

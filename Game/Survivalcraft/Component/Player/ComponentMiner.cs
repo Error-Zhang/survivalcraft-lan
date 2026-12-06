@@ -68,7 +68,7 @@ namespace Game {
 
         public IInventory Inventory { get; set; }
 
-        public int ActiveBlockValue {
+        public long ActiveBlockValue {
             get {
                 if (Inventory == null) {
                     return 0;
@@ -145,8 +145,8 @@ namespace Game {
         /// </summary>
         public struct PlacementOperation {
             public CellFace CellFace;
-            public int OldValue;
-            public int Value;
+            public long OldValue;
+            public long Value;
         }
 
         public PlacementOperation? LastPlacementOperation { get; internal set; }
@@ -157,7 +157,7 @@ namespace Game {
         /// </summary>
         public bool NetworkDigVisualActive { get; private set; }
 
-        int m_networkDigVisualValue;
+        long m_networkDigVisualValue;
 
         public float DigTime {
             get {
@@ -192,7 +192,7 @@ namespace Game {
             PokingPhase = forceRestart ? 0.0001f : MathUtils.Max(0.0001f, PokingPhase);
         }
 
-        public void BeginNetworkDigVisual(CellFace cellFace, int cellValue) {
+        public void BeginNetworkDigVisual(CellFace cellFace, long cellValue) {
             if (!NetworkDigVisualActive
                 || !DigCellFace.HasValue
                 || DigCellFace.Value.X != cellFace.X
@@ -223,9 +223,9 @@ namespace Game {
         public virtual bool TryGetDigOperation(
             TerrainRaycastResult raycastResult,
             out BlockPlacementData digValue,
-            out int oldValue
+            out long oldValue
         ) {
-            int hitValue = m_subsystemTerrain.Terrain.GetCellValue(
+            long hitValue = m_subsystemTerrain.Terrain.GetCellValue(
                 raycastResult.CellFace.X,
                 raycastResult.CellFace.Y,
                 raycastResult.CellFace.Z
@@ -260,10 +260,10 @@ namespace Game {
             bool result = false;
             m_lastDigFrameIndex = Time.FrameIndex;
             CellFace cellFace = raycastResult.CellFace;
-            int cellValue = m_subsystemTerrain.Terrain.GetCellValue(cellFace.X, cellFace.Y, cellFace.Z);
+            long cellValue = m_subsystemTerrain.Terrain.GetCellValue(cellFace.X, cellFace.Y, cellFace.Z);
             int cellContents = Terrain.ExtractContents(cellValue);
             Block cellBlock = RuntimeServices.BlockRegistry.Blocks[cellContents];
-            int activeBlockValue = ActiveBlockValue;
+            long activeBlockValue = ActiveBlockValue;
             int activeBlockContents = Terrain.ExtractContents(activeBlockValue);
             Block activeBlock = RuntimeServices.BlockRegistry.Blocks[activeBlockContents];
             if (!DigCellFace.HasValue
@@ -312,7 +312,7 @@ namespace Game {
                 && m_digProgress > 0.5f
                 && (m_lastToolHintTime == 0.0 || Time.FrameStartTime - m_lastToolHintTime > 300.0)) {
                 bool flag = digTimeWithActiveTool == CalculateDigTime(cellValue, 0); //flag:该物品挖掘时间和空手相同
-                int bestInventoryToolValue = FindBestInventoryToolForDigging(cellValue);
+                long bestInventoryToolValue = FindBestInventoryToolForDigging(cellValue);
                 if (bestInventoryToolValue == 0) {
                     if (activeBlockContents != RuntimeServices.BlockRegistry.BuiltIn.Stick && flag) {
                         ComponentPlayer.ComponentGui.DisplaySmallMessage(LanguageControl.Get(fName, "11"), Color.White, true, true);
@@ -360,7 +360,7 @@ namespace Game {
         /// coordinate. This path is used when the client ray no longer matches
         /// the server's interpolated player position.
         /// </summary>
-        public bool DigAtCell(CellFace cellFace, int newValue) => m_blockActions.DigAtCell(cellFace, newValue);
+        public bool DigAtCell(CellFace cellFace, long newValue) => m_blockActions.DigAtCell(cellFace, newValue);
 
         public bool Place(TerrainRaycastResult raycastResult) {
             LastPlacementOperation = null;
@@ -372,16 +372,10 @@ namespace Game {
                 m_pendingActions.DeferPlacement(raycastResult);
                 return false;
             }
-            if (DoPlace(raycastResult, ActiveBlockValue)) {
-                if (Inventory != null) {
-                    Inventory.RemoveSlotItems(Inventory.ActiveSlotIndex, 1);
-                }
-                return true;
-            }
-            return false;
+            return PlaceActiveBlock(raycastResult);
         }
 
-        public bool Place(TerrainRaycastResult raycastResult, int value) {
+        public bool Place(TerrainRaycastResult raycastResult, long value) {
             LastPlacementOperation = null;
             if (AnyIsPending) {
                 return false;
@@ -389,8 +383,15 @@ namespace Game {
             return DoPlace(raycastResult, value);
         }
 
-        /// <summary>放置主体（原双参 Place 体）。由 Place（原版立即）或 ExecutePlace（pending）调用。</summary>
-        bool DoPlace(TerrainRaycastResult raycastResult, int value) => m_blockActions.Place(raycastResult, value);
+        bool DoPlace(TerrainRaycastResult raycastResult, long value) => m_blockActions.Place(raycastResult, value);
+
+        bool PlaceActiveBlock(TerrainRaycastResult raycastResult) {
+            if (!DoPlace(raycastResult, ActiveBlockValue)) {
+                return false;
+            }
+            Inventory?.RemoveSlotItems(Inventory.ActiveSlotIndex, 1);
+            return true;
+        }
 
         public bool Use(Ray3 ray) {
             if (AnyIsPending) {
@@ -627,13 +628,7 @@ namespace Game {
             }
             // 块值/槽位取当时实际选中槽（背包可能在 pending 期被改，不按下时存）。
             ClearIsPending(PendingAction.Place);
-            if (DoPlace(raycast, ActiveBlockValue)) {
-                if (Inventory != null) {
-                    Inventory.RemoveSlotItems(Inventory.ActiveSlotIndex, 1);
-                }
-                return true;
-            }
-            return false;
+            return PlaceActiveBlock(raycast);
         }
 
         /// <summary>
@@ -693,12 +688,9 @@ namespace Game {
             if (target.MovingHit is MovingBlocksRaycastResult movingHit) {
                 return !MovingBlock.IsNullOrStopped(movingHit.MovingBlock) && DoInteractMoving(movingHit);
             }
-            if (target.TerrainHit is not TerrainRaycastResult terrainHit) {
-                return false;
-            }
-            CellFace pendingCell = terrainHit.CellFace;
-            return m_subsystemTerrain.Terrain.GetCellValue(pendingCell.X, pendingCell.Y, pendingCell.Z) == terrainHit.Value
-                && DoInteractTerrain(terrainHit);
+            return target.TerrainHit is TerrainRaycastResult original
+                && PlayerBlockInteraction.RefreshTerrainHit(m_subsystemTerrain.Terrain, original) is TerrainRaycastResult refreshed
+                && DoInteractTerrain(refreshed);
         }
 
         /// <summary>
@@ -706,7 +698,7 @@ namespace Game {
         /// 供使用方在 pending 期分类目标（如区分箱子开启动画）。地形目标返 terrain value；
         /// 移动方块目标（如活塞推的箱子）返 moving block value；无 Interact pending 或目标已失效返 0。
         /// </summary>
-        public int InteractPendingValue {
+        public long InteractPendingValue {
             get {
                 if (!IsPending(PendingAction.Interact)) {
                     return 0;
@@ -785,7 +777,7 @@ namespace Game {
                 || Inventory == null) {
                 return;
             }
-            int num = BlockDurability.DamageItem(ActiveBlockValue, damageCount, Entity);
+            long num = BlockDurability.DamageItem(ActiveBlockValue, damageCount, Entity);
             if (num != 0) {
                 int slotCount = Inventory.GetSlotCount(Inventory.ActiveSlotIndex);
                 Inventory.RemoveSlotItems(Inventory.ActiveSlotIndex, slotCount);
@@ -944,7 +936,7 @@ namespace Game {
             return false;
         }
 
-        public virtual float CalculateDigTime(int digValue, int toolValue) {
+        public virtual float CalculateDigTime(long digValue, long toolValue) {
             Block block = RuntimeServices.BlockRegistry.Blocks[Terrain.ExtractContents(toolValue)];
             Block block2 = RuntimeServices.BlockRegistry.Blocks[Terrain.ExtractContents(digValue)];
             float digResilience = block2.GetDigResilience(digValue);
@@ -997,7 +989,7 @@ namespace Game {
             return MathUtils.Max(digResilience / num2, 0f);
         }
 
-        public virtual bool IsLevelSufficientForTool(int toolValue) {
+        public virtual bool IsLevelSufficientForTool(long toolValue) {
             bool canUse = false;
             bool skip = false;
             ModsManager.HookAction(
@@ -1021,15 +1013,15 @@ namespace Game {
             return true;
         }
 
-        public virtual int FindBestInventoryToolForDigging(int digValue) {
-            int result = 0;
+        public virtual long FindBestInventoryToolForDigging(long digValue) {
+            long result = 0;
             float num = CalculateDigTime(digValue, 0);
             foreach (IInventory item in Entity.FindComponents<IInventory>()) {
                 if (item is ComponentCreativeInventory) {
                     continue;
                 }
                 for (int i = 0; i < item.SlotsCount; i++) {
-                    int slotValue = item.GetSlotValue(i);
+                    long slotValue = item.GetSlotValue(i);
                     if (IsLevelSufficientForTool(slotValue)) {
                         float num2 = CalculateDigTime(digValue, slotValue);
                         if (num2 < num) {

@@ -95,7 +95,7 @@ namespace Game {
                 return new BoundingBox(min, max);
             }
 
-            void IMovingBlockSet.SetBlock(Point3 offset, int value) {
+            void IMovingBlockSet.SetBlock(Point3 offset, long value) {
                 Blocks.RemoveAll(b => b.Offset == offset);
                 if (value != 0) {
                     Blocks.Add(new MovingBlock { Offset = offset, Value = value });
@@ -127,7 +127,7 @@ namespace Game {
 
         public List<MovingBlockSet> m_removing = [];
 
-        public DynamicArray<TerrainChunkGeometry.Buffer> Buffers;
+        public DynamicArray<TerrainColumnGeometry.Buffer> Buffers;
 
         public DynamicArray<IMovingBlockSet> m_result = [];
         public static DynamicArray<int> m_tmpIndices = [];
@@ -285,7 +285,7 @@ namespace Game {
             return null;
         }
 
-        public MovingBlocksRaycastResult? Raycast(Vector3 start, Vector3 end, bool extendToFillCells, Func<int, float, bool> action = null) {
+        public MovingBlocksRaycastResult? Raycast(Vector3 start, Vector3 end, bool extendToFillCells, Func<long, float, bool> action = null) {
             Ray3 ray = new(start, Vector3.Normalize(end - start));
             BoundingBox boundingBox = new(Vector3.Min(start, end), Vector3.Max(start, end));
             m_result.Clear();
@@ -316,7 +316,7 @@ namespace Game {
                 int rightCollisionBoxIndex = -1;
                 BoundingBox? rightNearestBox = null;
                 foreach (MovingBlock movingBlock in movingBlockSet.Blocks) {
-                    int blockValue = movingBlock.Value;
+                    long blockValue = movingBlock.Value;
                     Block block = m_subsystemTerrain.RuntimeServices.BlockRegistry.Blocks[Terrain.ExtractContents(blockValue)];
                     Ray3 equalRay = new(
                         ray.Position - movingBlockSet.Position - new Vector3(movingBlock.Offset.X, movingBlock.Offset.Y, movingBlock.Offset.Z),
@@ -370,12 +370,12 @@ namespace Game {
                 if (pass) {
                     continue;
                 }
-                TerrainChunk chunkAtCell = m_subsystemTerrain.Terrain.GetChunkAtCell(
+                TerrainColumn chunkAtCell = m_subsystemTerrain.Terrain.GetColumnAtCell(
                     Terrain.ToCell(movingBlockSet.Position.X),
                     Terrain.ToCell(movingBlockSet.Position.Z)
                 );
                 if (chunkAtCell == null
-                    || chunkAtCell.State <= TerrainChunkState.InvalidContents4) {
+                    || chunkAtCell.State <= TerrainColumnState.InvalidContents4) {
                     continue;
                 }
                 movingBlockSet.Speed += movingBlockSet.Acceleration * m_subsystemTime.GameTimeDelta;
@@ -440,7 +440,7 @@ namespace Game {
         }
 
         public virtual void Draw(Camera camera, int drawOrder) {
-            foreach (TerrainChunkGeometry.Buffer buffer in Buffers) {
+            foreach (TerrainColumnGeometry.Buffer buffer in Buffers) {
                 buffer.Dispose();
             }
             Buffers.Clear();
@@ -460,7 +460,7 @@ namespace Game {
                 }
             }
             for (int i = 0; i < Buffers.Count; i++) {
-                TerrainChunkGeometry.Buffer buffer = Buffers[i];
+                TerrainColumnGeometry.Buffer buffer = Buffers[i];
                 Vector3 viewPosition = camera.ViewPosition;
                 Vector3 vector = new(MathF.Floor(viewPosition.X), 0f, MathF.Floor(viewPosition.Z));
                 Matrix value = Matrix.CreateTranslation(vector - viewPosition) * camera.ViewMatrix.OrientationMatrix * camera.ProjectionMatrix;
@@ -510,7 +510,7 @@ namespace Game {
                 foreach (string obj2 in array) {
                     MovingBlock item = new();
                     string[] array2 = obj2.Split([','], StringSplitOptions.RemoveEmptyEntries);
-                    item.Value = HumanReadableConverter.ConvertFromString<int>(array2[0]);
+                    item.Value = HumanReadableConverter.ConvertFromString<long>(array2[0]);
                     item.Offset.X = HumanReadableConverter.ConvertFromString<int>(array2[1]);
                     item.Offset.Y = HumanReadableConverter.ConvertFromString<int>(array2[2]);
                     item.Offset.Z = HumanReadableConverter.ConvertFromString<int>(array2[3]);
@@ -657,7 +657,7 @@ namespace Game {
                     ?? new BlockGeometryGenerator(canvasTerrain, m_subsystemTerrain, null, canvasFurniture, null, canvasPalette);
                 for (int i = 0; i < x; i++) {
                     for (int j = 0; j < x; j++) {
-                        m_blockGeometryGenerator.Terrain.AllocateChunk(i, j);
+                        m_blockGeometryGenerator.Terrain.AllocateColumn(i, j);
                     }
                 }
             }
@@ -672,12 +672,12 @@ namespace Game {
                     for (int m = 0; m < point2.Y + 2; m++) {
                         if (m_blockGeometryGenerator.Terrain.IsCellValid(k, m + num, l)) {
                             int y = m + p.Y + point.Y - 1;
-                            int cellValue = terrain.GetCellValue(x2, y, z);
+                            long cellValue = terrain.GetCellValue(x2, y, z);
                             int num2 = Terrain.ExtractContents(cellValue);
                             int light = Terrain.ExtractLight(cellValue);
                         BlockRegistrySnapshot registry = m_subsystemTerrain.RuntimeServices.BlockRegistry;
                         int shadowStrength = registry.Blocks[num2].GetShadowStrength(cellValue);
-                        int value = Terrain.MakeBlockValue(registry.BuiltIn.Shadow, light, ShadowBlock.SetShadowStrength(0, shadowStrength));
+                        long value = Terrain.MakeBlockValue(registry.BuiltIn.Shadow, light, ShadowBlock.SetShadowStrength(0, shadowStrength));
                             m_blockGeometryGenerator.Terrain.SetCellValueFast(k, m + num, l, value);
                         }
                     }
@@ -691,7 +691,7 @@ namespace Game {
                 int z2 = block.Offset.Z - p.Z + 1;
                 if (m_blockGeometryGenerator.Terrain.IsCellValid(x3, num3 + num, z2)) {
                     int cellLightFast = m_blockGeometryGenerator.Terrain.GetCellLightFast(x3, num3 + num, z2);
-                    int value2 = Terrain.ReplaceLight(block.Value, cellLightFast);
+                    long value2 = Terrain.ReplaceLight(block.Value, cellLightFast);
                     m_blockGeometryGenerator.Terrain.SetCellValueFast(x3, num3 + num, z2, value2);
                 }
             }
@@ -701,15 +701,15 @@ namespace Game {
                 for (int num4 = 1; num4 < point2.Y + 1; num4++) {
                     for (int num5 = 1; num5 < point2.Z + 1; num5++) {
                         if (num4 + num > 0
-                            && num4 + num < TerrainChunk.HeightMinusOne) {
-                            int cellValueFast = m_blockGeometryGenerator.Terrain.GetCellValueFast(n, num4 + num, num5);
+                            && num4 + num < TerrainColumn.HeightMinusOne) {
+                            long cellValueFast = m_blockGeometryGenerator.Terrain.GetCellValueFast(n, num4 + num, num5);
                             int num6 = Terrain.ExtractContents(cellValueFast);
                             if (num6 != BuiltInBlocks.Air) {
-                                if (m_blockGeometryGenerator.Terrain.GetChunkAtCell(n + 1, num5) == null) {
-                                    m_blockGeometryGenerator.Terrain.AllocateChunk((n + 1) >> 4, num5 >> 4);
+                                if (m_blockGeometryGenerator.Terrain.GetColumnAtCell(n + 1, num5) == null) {
+                                    m_blockGeometryGenerator.Terrain.AllocateColumn((n + 1) >> 4, num5 >> 4);
                                 }
-                                if (m_blockGeometryGenerator.Terrain.GetChunkAtCell(n, num5 + 1) == null) {
-                                    m_blockGeometryGenerator.Terrain.AllocateChunk(n >> 4, (num5 + 1) >> 4);
+                                if (m_blockGeometryGenerator.Terrain.GetColumnAtCell(n, num5 + 1) == null) {
+                                    m_blockGeometryGenerator.Terrain.AllocateColumn(n >> 4, (num5 + 1) >> 4);
                                 }
                                 m_subsystemTerrain.RuntimeServices.BlockRegistry.Blocks[num6]
                                     .GenerateTerrainVertices(m_blockGeometryGenerator, movingBlockSet.Geometry, cellValueFast, n, num4 + num, num5);
@@ -750,13 +750,13 @@ namespace Game {
             return false;
         }
 
-        public virtual void AddTerrainBlock(int x, int y, int z, int value, MovingBlock movingBlock) {
+        public virtual void AddTerrainBlock(int x, int y, int z, long value, MovingBlock movingBlock) {
             try {
                 if (movingBlock == null) {
                     throw new NullReferenceException("Moving Block Set cannot be null when stop block movement!");
                 }
                 movingBlock?.MovingBlockSet?.Stop();
-                int oldValue = m_subsystemTerrain.Terrain.GetCellValue(x, y, z);
+                long oldValue = m_subsystemTerrain.Terrain.GetCellValue(x, y, z);
                 m_subsystemTerrain.DestroyCell(
                     0,
                     x,

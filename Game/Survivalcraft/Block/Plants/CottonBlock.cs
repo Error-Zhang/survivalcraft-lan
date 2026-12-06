@@ -6,13 +6,13 @@ namespace Game {
     public class CottonBlock : CrossBlock {
         public const string fName = "CottonBlock";
 
-        public override IEnumerable<int> GetCreativeValues() {
+        public override IEnumerable<long> GetCreativeValues() {
             yield return Terrain.MakeBlockValue(BuiltInBlocks.Cotton, 0, SetIsWild(SetSize(0, 2), true));
             yield return Terrain.MakeBlockValue(BuiltInBlocks.Cotton, 0, SetIsWild(SetSize(0, 1), false));
             yield return Terrain.MakeBlockValue(BuiltInBlocks.Cotton, 0, SetIsWild(SetSize(0, 2), false));
         }
 
-        public override string GetDisplayName(SubsystemTerrain subsystemTerrain, int value) {
+        public override string GetDisplayName(SubsystemTerrain subsystemTerrain, long value) {
             if (!GetIsWild(Terrain.ExtractData(value))) {
                 return LanguageControl.Get(fName, 0);
             }
@@ -20,8 +20,8 @@ namespace Game {
         }
 
         public override void GetDropValues(SubsystemTerrain subsystemTerrain,
-            int oldValue,
-            int newValue,
+            long oldValue,
+            long newValue,
             int toolLevel,
             List<BlockDropValue> dropValues,
             out bool showDebris) {
@@ -44,7 +44,7 @@ namespace Game {
             showDebris = true;
         }
 
-        public override int GetFaceTextureSlot(int face, int value) {
+        public override int GetFaceTextureSlot(int face, long value) {
             switch (GetSize(Terrain.ExtractData(value))) {
                 case 0: return Textures.GetVariantSlot("Seedling");
                 case 1: return Textures.GetVariantSlot("Growing");
@@ -53,7 +53,7 @@ namespace Game {
         }
 
         public override void DrawBlock(PrimitivesRenderer3D primitivesRenderer,
-            int value,
+            long value,
             Color color,
             float size,
             ref Matrix matrix,
@@ -85,7 +85,7 @@ namespace Game {
             }
         }
 
-        public override void GenerateTerrainVertices(BlockGeometryGenerator generator, TerrainGeometry geometry, int value, int x, int y, int z) {
+        public override void GenerateTerrainVertices(BlockGeometryGenerator generator, TerrainGeometry geometry, long value, int x, int y, int z) {
             Texture2D texture = GetDefaultTexture(value);
             TerrainGeometrySubset subsetAlphaTest = texture == null ? geometry.SubsetAlphaTest : geometry.GetGeometry(texture).SubsetAlphaTest;
             if (GetIsWild(Terrain.ExtractData(value))) {
@@ -115,14 +115,14 @@ namespace Game {
             }
         }
 
-        public override int GetShadowStrength(int value) {
+        public override int GetShadowStrength(long value) {
             int size = GetSize(Terrain.ExtractData(value));
             return 2 + size * 2;
         }
 
         public override BlockDebrisParticleSystem CreateDebrisParticleSystem(SubsystemTerrain subsystemTerrain,
             Vector3 position,
-            int value,
+            long value,
             float strength) {
             if (GetIsWild(Terrain.ExtractData(value))) {
                 Color color = BlockColorsMap.Grass.Lookup(

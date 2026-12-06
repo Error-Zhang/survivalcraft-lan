@@ -4,9 +4,7 @@ namespace Game {
     public class SelectExternalContentTypeDialog : ListSelectionDialog {
         public SelectExternalContentTypeDialog(string title, Action<ExternalContentType> selectionHandler) : base(
             title,
-            from v in EnumUtils.GetEnumValues<ExternalContentType>()
-            where ExternalContentManager.IsEntryTypeDownloadSupported((ExternalContentType)v)
-            select v,
+            Enum.GetValues<ExternalContentType>().Where(ExternalContentManager.IsEntryTypeDownloadSupported),
             64f,
             delegate (object item) {
                 ExternalContentType type = (ExternalContentType)item;

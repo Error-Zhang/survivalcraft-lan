@@ -257,10 +257,12 @@ namespace Game {
                     provider.Login(
                         busyDialog.Progress,
                         delegate {
+                            busyDialog.Progress.Dispose();
                             DialogsManager.HideDialog(busyDialog);
                             handler?.Invoke();
                         },
                         delegate (Exception error) {
+                            busyDialog.Progress.Dispose();
                             DialogsManager.HideDialog(busyDialog);
                             if (error != null) {
                                 DialogsManager.ShowDialog(

@@ -17,7 +17,7 @@ namespace Game {
 
         public SubsystemBlockBehavior[] GetBlockBehaviors(int contents) => m_blockBehaviorsByContents[contents];
 
-        public int GetUsePriority(int value, ComponentMiner miner) {
+        public int GetUsePriority(long value, ComponentMiner miner) {
             int contents = Terrain.ExtractContents(value);
             foreach (SubsystemBlockBehavior behavior in m_useBehaviorsByContents[contents]) {
                 if (behavior.CanUse(miner)) {

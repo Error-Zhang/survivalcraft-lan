@@ -18,10 +18,10 @@ public class ClothingCapabilityTest {
         ClothingBlock clothing = new() {
             m_clothingData = { [innerId] = inner, [outerId] = outer }
         };
-        int innerValue = ClothingValue(innerId);
-        int outerValue = clothing.SetDamage(ClothingValue(outerId), 3);
-        int missingValue = ClothingValue(missingId);
-        int otherValue = Terrain.ReplaceContents(outerValue, otherIndex);
+        long innerValue = ClothingValue(innerId);
+        long outerValue = clothing.SetDamage(ClothingValue(outerId), 3);
+        long missingValue = ClothingValue(missingId);
+        long otherValue = Terrain.ReplaceContents(outerValue, otherIndex);
         ComponentClothing component = new() {
             m_subsystemTerrain = new SubsystemTerrain(),
             m_clothes = { [slot] = [innerValue] }
@@ -35,6 +35,6 @@ public class ClothingCapabilityTest {
         Assert.False(component.CanWearClothing(missingValue));
         Assert.False(component.CanWearClothing(otherValue));
 
-        static int ClothingValue(int id) => Terrain.MakeBlockValue(clothingIndex, 0, ClothingBlock.SetClothingIndex(0, id));
+        static long ClothingValue(int id) => Terrain.MakeBlockValue(clothingIndex, 0, ClothingBlock.SetClothingIndex(0, id));
     }
 }

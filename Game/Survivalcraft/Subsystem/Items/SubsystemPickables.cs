@@ -67,14 +67,15 @@ namespace Game {
             m_subsystemAudio.PlayRandomSound(directory, volume, pitch, position, minDistance, autoDelay);
         }
 
-        public List<int> useMaps = [];
+        public HashSet<int> useMaps = [];
 
         public bool PickableAction(int id, Action<Pickable> action, bool requestSync = true) {
             lock (m_lock) {
-                Pickable pickable = m_pickables.FirstOrDefault(p => p.Id == id);
-                if (pickable != null) {
-                    action?.Invoke(pickable);
-                    return true;
+                foreach (Pickable pickable in m_pickables) {
+                    if (pickable.Id == id) {
+                        action?.Invoke(pickable);
+                        return true;
+                    }
                 }
             }
             if (requestSync
@@ -107,7 +108,7 @@ namespace Game {
             if (pickable.Id == 0) {
                 pickable.Id = FindAvailableId();
             }
-            else if (!useMaps.Contains(pickable.Id)) {
+            else {
                 useMaps.Add(pickable.Id);
             }
             //如果掉落物创建时间没有初始化，就初始化一下
@@ -122,7 +123,7 @@ namespace Game {
                 }
             );
             lock (m_lock) {
-                m_blockDemandLedger.Book(BlockRenderer.GetBlockDrawDemand(pickable.Value, m_subsystemTerrain), 1);
+                BookDrawDemand(pickable);
                 m_pickables.Add(pickable);
             }
             PickableAdded?.Invoke(pickable);
@@ -132,27 +133,46 @@ namespace Game {
             return pickable;
         }
 
-        public virtual Pickable AddPickable(int value, int count, Vector3 position, Vector3? velocity, Matrix? stuckMatrix) =>
+        public bool RemovePickable(Pickable pickable) {
+            lock (m_lock) {
+                if (!m_pickables.Remove(pickable)) {
+                    return false;
+                }
+                // 用入场时记录的需求冲销，物品值可能在腐烂或同步时变过。
+                m_blockDemandLedger.Book(pickable.BookedDrawDemand, -1);
+                pickable.BookedDrawDemand = null;
+                useMaps.Remove(pickable.Id);
+                PickableRemoved?.Invoke(pickable);
+                return true;
+            }
+        }
+
+        void BookDrawDemand(Pickable pickable) {
+            pickable.BookedDrawDemand = BlockRenderer.GetBlockDrawDemand(pickable.Value, m_subsystemTerrain);
+            m_blockDemandLedger.Book(pickable.BookedDrawDemand, 1);
+        }
+
+        public virtual Pickable AddPickable(long value, int count, Vector3 position, Vector3? velocity, Matrix? stuckMatrix) =>
             AddPickable(value, count, position, velocity, stuckMatrix, null);
 
-        public virtual Pickable AddPickable(int value, int count, Vector3 position, Vector3? velocity, Matrix? stuckMatrix, Entity owner) {
+        public virtual Pickable AddPickable(long value, int count, Vector3 position, Vector3? velocity, Matrix? stuckMatrix, Entity owner) {
             if (NetworkManager.IsClientRunning) {
                 return null;
             }
             return AddPickable<Pickable>(value, count, position, velocity, stuckMatrix, owner);
         }
 
-        public virtual Pickable CreatePickable(int value, int count, Vector3 position, Vector3? velocity, Matrix? stuckMatrix, Entity owner) =>
+        public virtual Pickable CreatePickable(long value, int count, Vector3 position, Vector3? velocity, Matrix? stuckMatrix, Entity owner) =>
             CreatePickable<Pickable>(value, count, position, velocity, stuckMatrix, owner);
 
-        public virtual Pickable CreatePickable(int? id, int value, int count, Vector3 position, Vector3? velocity, Matrix? stuckMatrix, Entity owner) =>
+        public virtual Pickable CreatePickable(int? id, long value, int count, Vector3 position, Vector3? velocity, Matrix? stuckMatrix, Entity owner) =>
             CreatePickable<Pickable>(id, value, count, position, velocity, stuckMatrix, owner);
 
-        public virtual T CreatePickable<T>(int value, int count, Vector3 position, Vector3? velocity, Matrix? stuckMatrix, Entity owner)
+        public virtual T CreatePickable<T>(long value, int count, Vector3 position, Vector3? velocity, Matrix? stuckMatrix, Entity owner)
             where T : Pickable, new() =>
             CreatePickable<T>(null, value, count, position, velocity, stuckMatrix, owner);
 
-        public virtual T CreatePickable<T>(int? id, int value, int count, Vector3 position, Vector3? velocity, Matrix? stuckMatrix, Entity owner)
+        public virtual T CreatePickable<T>(int? id, long value, int count, Vector3 position, Vector3? velocity, Matrix? stuckMatrix, Entity owner)
             where T : Pickable, new() {
             try {
                 T pickable = new();
@@ -167,9 +187,7 @@ namespace Game {
                 pickable.Id = id.HasValue
                     ? id.Value
                     : FindAvailableId();
-                if (!useMaps.Contains(pickable.Id)) {
-                    useMaps.Add(pickable.Id);
-                }
+                useMaps.Add(pickable.Id);
                 pickable.CreationTime = m_subsystemGameInfo.TotalElapsedGameTime;
                 return pickable;
             }
@@ -179,7 +197,7 @@ namespace Game {
             }
         }
 
-        public virtual T AddPickable<T>(int value, int count, Vector3 position, Vector3? velocity, Matrix? stuckMatrix, Entity owner)
+        public virtual T AddPickable<T>(long value, int count, Vector3 position, Vector3? velocity, Matrix? stuckMatrix, Entity owner)
             where T : Pickable, new() {
             try {
                 T pickable = CreatePickable<T>(value, count, position, velocity, stuckMatrix, owner);
@@ -241,11 +259,7 @@ namespace Game {
                     }
                 }
                 foreach (Pickable item in m_pickablesToRemove) {
-                    m_blockDemandLedger.Book(BlockRenderer.GetBlockDrawDemand(item.Value, m_subsystemTerrain), -1);
-                    m_pickables.Remove(item);
-                    useMaps.Remove(item.Id);
-                    PickableRemoved?.Invoke(item);
-                    if (!NetworkManager.IsClientRunning) {
+                    if (RemovePickable(item) && !NetworkManager.IsClientRunning) {
                         ModsManager.HookAction("OnNetworkPickableDeleted", loader => loader.OnNetworkPickableDeleted(item));
                     }
                 }
@@ -299,7 +313,7 @@ namespace Game {
                         if (pickable.Id == 0) {
                             pickable.Id = FindAvailableId();
                         }
-                        else if (!useMaps.Contains(pickable.Id)) {
+                        else {
                             useMaps.Add(pickable.Id);
                         }
                         ModsManager.HookAction(
@@ -312,7 +326,7 @@ namespace Game {
                         lock (m_lock) {
                             // 存档恢复的实体也要入账：否则其移除时 Book(-1) 会抵掉同键已记账实体的容量。
                             // 家具设计若此时未加载会自报 null（Book 跳过），与其后续移除侧的 null 跳过对称，无漂移。
-                            m_blockDemandLedger.Book(BlockRenderer.GetBlockDrawDemand(pickable.Value, m_subsystemTerrain), 1);
+                            BookDrawDemand(pickable);
                             m_pickables.Add(pickable);
                         }
                     }
@@ -353,8 +367,7 @@ namespace Game {
 
         public virtual ushort FindAvailableId() {
             for (ushort i = 1; i < ushort.MaxValue; i++) {
-                if (!useMaps.Contains(i)) {
-                    useMaps.Add(i);
+                if (useMaps.Add(i)) {
                     return i;
                 }
             }

@@ -276,7 +276,7 @@ namespace Game {
                 float pressure = m_random.Bool(0.2f) ? 39 : 19;
                 Project.FindSubsystem<SubsystemExplosions>(true).AddExplosion(num3, num4 + 1, num5, pressure, false, true);
             }
-            int cellValue = m_subsystemTerrain.Terrain.GetCellValue(num3, num4, num5);
+            long cellValue = m_subsystemTerrain.Terrain.GetCellValue(num3, num4, num5);
             int num6 = Terrain.ExtractContents(cellValue);
             if (num6 != BuiltInBlocks.Air) {
                 Block block = blocks[num6];
@@ -956,16 +956,16 @@ namespace Game {
         }
 
         public virtual float CalculateLightIntensitySurvivalcraft(float timeOfDay) {
-            if (IntervalUtils.IsBetween(timeOfDay, m_subsystemTimeOfDay.NightStart, m_subsystemTimeOfDay.DawnStart)) {
+            if (UnitCycle.Contains(m_subsystemTimeOfDay.NightStart, m_subsystemTimeOfDay.DawnStart, timeOfDay)) {
                 return 0f;
             }
-            if (IntervalUtils.IsBetween(timeOfDay, m_subsystemTimeOfDay.DawnStart, m_subsystemTimeOfDay.DayStart)) {
-                return IntervalUtils.Interval(m_subsystemTimeOfDay.DawnStart, timeOfDay) / m_subsystemTimeOfDay.DawnInterval;
+            if (UnitCycle.Contains(m_subsystemTimeOfDay.DawnStart, m_subsystemTimeOfDay.DayStart, timeOfDay)) {
+                return UnitCycle.ForwardDistance(m_subsystemTimeOfDay.DawnStart, timeOfDay) / m_subsystemTimeOfDay.DawnInterval;
             }
-            if (IntervalUtils.IsBetween(timeOfDay, m_subsystemTimeOfDay.DayStart, m_subsystemTimeOfDay.DuskStart)) {
+            if (UnitCycle.Contains(m_subsystemTimeOfDay.DayStart, m_subsystemTimeOfDay.DuskStart, timeOfDay)) {
                 return 1f;
             }
-            return 1f - IntervalUtils.Interval(m_subsystemTimeOfDay.DuskStart, timeOfDay) / m_subsystemTimeOfDay.DuskInterval;
+            return 1f - UnitCycle.ForwardDistance(m_subsystemTimeOfDay.DuskStart, timeOfDay) / m_subsystemTimeOfDay.DuskInterval;
         }
 
         public virtual float CalculateSeasonAngleSurvivalcraft() => -0.4f
@@ -1014,20 +1014,20 @@ namespace Game {
             float num = MathUtils.Lerp(0.1f, 0.75f, MathUtils.LinearStep(-0.05f, 0.15f, CalculateWinterDistance()));
             float middawn = m_subsystemTimeOfDay.Middawn;
             float num2 = 1f * m_subsystemTimeOfDay.DawnInterval;
-            return num * MathUtils.Max(1f - IntervalUtils.Distance(timeOfDay, middawn) / num2 * 2f, 0f);
+            return num * MathUtils.Max(1f - UnitCycle.Distance(timeOfDay, middawn) / num2 * 2f, 0f);
         }
 
         public virtual float CalculateDuskGlowIntensitySurvivalcraft(float timeOfDay) {
             float num = MathUtils.Lerp(0.2f, 1f, MathUtils.LinearStep(-0.05f, 0.15f, CalculateWinterDistance()));
             float middusk = m_subsystemTimeOfDay.Middusk;
             float num2 = 1f * m_subsystemTimeOfDay.DuskInterval;
-            return num * MathUtils.Max(1f - IntervalUtils.Distance(timeOfDay, middusk) / num2 * 2f, 0f);
+            return num * MathUtils.Max(1f - UnitCycle.Distance(timeOfDay, middusk) / num2 * 2f, 0f);
         }
 
         public virtual float CalculateWinterDistanceSurvivalcraft() {
-            float t = IntervalUtils.Midpoint(SubsystemSeasons.WinterStart, SubsystemSeasons.SpringStart);
-            float num = IntervalUtils.Interval(SubsystemSeasons.WinterStart, SubsystemSeasons.SpringStart);
-            return IntervalUtils.Distance(m_subsystemGameInfo.WorldSettings.TimeOfYear, t) - 0.5f * num;
+            float t = UnitCycle.Interpolate(SubsystemSeasons.WinterStart, SubsystemSeasons.SpringStart);
+            float num = UnitCycle.ForwardDistance(SubsystemSeasons.WinterStart, SubsystemSeasons.SpringStart);
+            return UnitCycle.Distance(m_subsystemGameInfo.WorldSettings.TimeOfYear, t) - 0.5f * num;
         }
 
         #endregion

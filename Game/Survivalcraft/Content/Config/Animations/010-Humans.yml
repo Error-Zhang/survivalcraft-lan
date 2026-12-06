@@ -75,7 +75,7 @@ Animations:
       PunchFactor: 0.0
       AimHandAngle: 0.0
       PokingPhase: 0.0
-      ActiveBlockValue: 0
+      HasActiveBlock: 0
       IsRiding: false
       IsBoat: false
       RowLeft: false

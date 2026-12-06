@@ -71,14 +71,14 @@ namespace Game {
                     m_projectionMatrix = CalculateBaseProjectionMatrix();
                     ViewWidget viewWidget = GameWidget.ViewWidget;
                     if (!viewWidget.ScalingRenderTargetSize.HasValue && Eye == null) {
-                        m_projectionMatrix *= MatrixUtils.CreateScaleTranslation(
+                        m_projectionMatrix *= Matrix.CreateScaleTranslation(
                                 0.5f * viewWidget.ActualSize.X,
                                 -0.5f * viewWidget.ActualSize.Y,
                                 viewWidget.ActualSize.X / 2f,
                                 viewWidget.ActualSize.Y / 2f
                             )
                             * viewWidget.GlobalTransform
-                            * MatrixUtils.CreateScaleTranslation(2f / Display.Viewport.Width, -2f / Display.Viewport.Height, -1f, 1f);
+                            * Matrix.CreateScaleTranslation(2f / Display.Viewport.Width, -2f / Display.Viewport.Height, -1f, 1f);
                     }
                 }
                 return m_projectionMatrix.Value;
@@ -92,14 +92,14 @@ namespace Game {
                         Point2 size = Window.Size;
                         ViewWidget viewWidget = GameWidget.ViewWidget;
                         m_screenProjectionMatrix = CalculateBaseProjectionMatrix()
-                            * MatrixUtils.CreateScaleTranslation(
+                            * Matrix.CreateScaleTranslation(
                                 0.5f * viewWidget.ActualSize.X,
                                 -0.5f * viewWidget.ActualSize.Y,
                                 viewWidget.ActualSize.X / 2f,
                                 viewWidget.ActualSize.Y / 2f
                             )
                             * viewWidget.GlobalTransform
-                            * MatrixUtils.CreateScaleTranslation(2f / size.X, -2f / size.Y, -1f, 1f);
+                            * Matrix.CreateScaleTranslation(2f / size.X, -2f / size.Y, -1f, 1f);
                     }
                     else {
                         m_screenProjectionMatrix = CalculateBaseProjectionMatrix();

@@ -25,11 +25,11 @@ namespace Game {
         }
 
         public bool RetractExtendSpikes(int x, int y, int z, bool extend) {
-            int cellValue = SubsystemTerrain.Terrain.GetCellValue(x, y, z);
+            long cellValue = SubsystemTerrain.Terrain.GetCellValue(x, y, z);
             int num = Terrain.ExtractContents(cellValue);
             if (Registry.Blocks[num] is SpikedPlankBlock) {
                 int data = SpikedPlankBlock.SetSpikesState(Terrain.ExtractData(cellValue), extend);
-                int value = Terrain.ReplaceData(cellValue, data);
+                long value = Terrain.ReplaceData(cellValue, data);
                 SubsystemTerrain.ChangeCell(x, y, z, value);
                 Vector3 vector = new(x, y, z);
                 float num2 = m_subsystemAudio.CalculateListenerDistance(vector);

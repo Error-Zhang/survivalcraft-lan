@@ -14,33 +14,46 @@ using Uri = System.Uri;
 
 namespace Game {
     public static class WebManager {
-        public class ProgressHttpContent : HttpContent {
-            public Stream m_sourceStream;
-
-            public CancellableProgress m_progress;
-
-            public ProgressHttpContent(Stream sourceStream, CancellableProgress progress) {
-                m_sourceStream = sourceStream;
-                m_progress = progress ?? new CancellableProgress();
-            }
+        public class ProgressHttpContent(Stream sourceStream, CancellableProgress progress) : HttpContent {
+            readonly long m_startPosition = sourceStream.CanSeek ? sourceStream.Position : 0;
+            bool m_serialized;
 
             protected override bool TryComputeLength(out long length) {
-                length = m_sourceStream.Length;
-                return true;
+                if (sourceStream.CanSeek) {
+                    length = sourceStream.Length - m_startPosition;
+                    return true;
+                }
+                length = 0;
+                return false;
             }
 
-            protected override async Task SerializeToStreamAsync(Stream targetStream, TransportContext context) {
+            protected override Task SerializeToStreamAsync(Stream targetStream, TransportContext context) =>
+                SerializeToStreamAsync(targetStream, context, progress?.CancellationToken ?? CancellationToken.None);
+
+            protected override async Task SerializeToStreamAsync(Stream targetStream, TransportContext context, CancellationToken cancellationToken) {
+                if (m_serialized) {
+                    if (!sourceStream.CanSeek) {
+                        throw new InvalidOperationException("Cannot resend a non-seekable request stream.");
+                    }
+                    sourceStream.Position = m_startPosition;
+                }
+                m_serialized = true;
+                if (progress == null) {
+                    await sourceStream.CopyToAsync(targetStream, cancellationToken);
+                    return;
+                }
+
                 byte[] buffer = new byte[8192];
                 long written = 0L;
-                m_progress.Total = m_sourceStream.Length;
+                progress.Total = TryComputeLength(out long length) ? length : 0f;
                 while (true) {
-                    int read = await m_sourceStream.ReadAsync(buffer, 0, buffer.Length, m_progress.CancellationToken);
-                    if (read <= 0) {
+                    int read = await sourceStream.ReadAsync(buffer, cancellationToken);
+                    if (read == 0) {
                         break;
                     }
-                    await targetStream.WriteAsync(buffer.AsMemory(0, read), m_progress.CancellationToken);
+                    await targetStream.WriteAsync(buffer.AsMemory(0, read), cancellationToken);
                     written += read;
-                    m_progress.Completed = written;
+                    progress.Completed = written;
                 }
             }
         }
@@ -90,71 +103,8 @@ namespace Game {
             Dictionary<string, string> headers,
             CancellableProgress progress,
             Action<byte[]> success,
-            Action<Exception> failure) {
-            MemoryStream targetStream;
-            Exception e = null;
-            Task.Run(
-                async delegate {
-                    Uri requestUri = parameters != null && parameters.Count > 0
-                        ? new Uri($"{address}?{UrlParametersToString(parameters)}")
-                        : new Uri(address);
-                    try {
-                        progress ??= new CancellableProgress();
-                        if (!IsInternetConnectionAvailable()) {
-                            throw new InvalidOperationException("Internet connection is unavailable.");
-                        }
-                        using (HttpClient client = new()) {
-                            client.DefaultRequestHeaders.Referrer = new Uri(address);
-                            if (headers != null) {
-                                foreach (KeyValuePair<string, string> header in headers) {
-                                    client.DefaultRequestHeaders.Add(header.Key, header.Value);
-                                }
-                            }
-                            HttpResponseMessage responseMessage = await client.GetAsync(
-                                requestUri,
-                                HttpCompletionOption.ResponseHeadersRead,
-                                progress.CancellationToken
-                            );
-                            await VerifyResponse(responseMessage);
-                            progress.Total = responseMessage.Content.Headers.ContentLength ?? 0;
-                            await using Stream responseStream = await responseMessage.Content.ReadAsStreamAsync();
-                            targetStream = new MemoryStream();
-                            try {
-                                long written = 0L;
-                                byte[] buffer = new byte[8192];
-                                while (true) {
-                                    int read = await responseStream.ReadAsync(buffer, progress.CancellationToken);
-                                    if (read == 0) {
-                                        break;
-                                    }
-                                    await targetStream.WriteAsync(buffer.AsMemory(0, read), progress.CancellationToken);
-                                    written += read;
-                                    progress.Completed = written;
-                                }
-                                if (success != null) {
-                                    Dispatcher.Dispatch(
-                                        delegate {
-                                            // ReSharper disable AccessToDisposedClosure
-                                            success(targetStream?.ToArray());
-                                            // ReSharper restore AccessToDisposedClosure
-                                        }
-                                    );
-                                }
-                            }
-                            finally {
-                                ((IDisposable)targetStream)?.Dispose();
-                            }
-                        }
-                    }
-                    catch (Exception ex) {
-                        Log.Warning($"{e.Message}:\nThe connection is unavailable. Url: {requestUri}");
-                        if (failure != null) {
-                            Dispatcher.Dispatch(delegate { failure(ex); });
-                        }
-                    }
-                }
-            );
-        }
+            Action<Exception> failure) =>
+            RunRequest(address, () => GetAsync(address, parameters, headers, progress), success, failure);
 
         public static void Put(string address,
             Dictionary<string, string> parameters,
@@ -198,7 +148,7 @@ namespace Game {
             Dictionary<string, string> parameters = null,
             Dictionary<string, string> headers = null,
             CancellableProgress progress = null) {
-            progress ??= new CancellableProgress();
+            CancellationToken cancellationToken = progress?.CancellationToken ?? CancellationToken.None;
             Uri requestUri = parameters != null && parameters.Count > 0
                 ? new Uri($"{address}?{UrlParametersToString(parameters)}")
                 : new Uri(address);
@@ -215,20 +165,24 @@ namespace Game {
             using HttpResponseMessage responseMessage = await client.GetAsync(
                     requestUri,
                     HttpCompletionOption.ResponseHeadersRead,
-                    progress.CancellationToken
+                    cancellationToken
                 );
             await VerifyResponse(responseMessage);
-            progress.Total = responseMessage.Content.Headers.ContentLength ?? 0;
-            await using Stream responseStream = await responseMessage.Content.ReadAsStreamAsync();
+            await using Stream responseStream = await responseMessage.Content.ReadAsStreamAsync(cancellationToken);
             using MemoryStream targetStream = new();
+            if (progress == null) {
+                await responseStream.CopyToAsync(targetStream, cancellationToken);
+                return targetStream.ToArray();
+            }
+            progress.Total = responseMessage.Content.Headers.ContentLength ?? 0;
             long written = 0L;
             byte[] buffer = new byte[8192];
             while (true) {
-                int read = await responseStream.ReadAsync(buffer.AsMemory(0, buffer.Length), progress.CancellationToken);
+                int read = await responseStream.ReadAsync(buffer.AsMemory(0, buffer.Length), cancellationToken);
                 if (read <= 0) {
                     break;
                 }
-                await targetStream.WriteAsync(buffer.AsMemory(0, read), progress.CancellationToken);
+                targetStream.Write(buffer.AsSpan(0, read));
                 written += read;
                 progress.Completed = written;
             }
@@ -307,59 +261,26 @@ namespace Game {
             Stream data,
             CancellableProgress progress,
             Action<byte[]> success,
-            Action<Exception> failure) {
-            Task.Run(
-                async delegate {
-                    Uri requestUri = parameters != null && parameters.Count > 0
-                        ? new Uri($"{address}?{UrlParametersToString(parameters)}")
-                        : new Uri(address);
-                    try {
-                        if (!IsInternetConnectionAvailable()) {
-                            throw new InvalidOperationException("Internet connection is unavailable.");
-                        }
-                        using HttpClient client = new();
-                        Dictionary<string, string> dictionary = new();
-                        if (headers != null) {
-                            foreach (KeyValuePair<string, string> header in headers) {
-                                if (!client.DefaultRequestHeaders.TryAddWithoutValidation(header.Key, header.Value)) {
-                                    dictionary.Add(header.Key, header.Value);
-                                }
-                            }
-                        }
-#if !ANDROID
-                        ProgressHttpContent httpContent = new(data, progress);
-#else
-                        HttpContent httpContent = progress != null ? new ProgressHttpContent(data, progress) : new StreamContent(data);
-#endif
-                        foreach (KeyValuePair<string, string> item in dictionary) {
-                            httpContent.Headers.Add(item.Key, item.Value);
-                        }
-#if !ANDROID
-                        HttpResponseMessage responseMessage = isPost
-                            ? await client.PostAsync(requestUri, httpContent, progress.CancellationToken)
-                            : await client.PutAsync(requestUri, httpContent, progress.CancellationToken);
-#else
-                        HttpResponseMessage responseMessage = isPost ?
-                            progress == null
-                                ? await client.PostAsync(requestUri, httpContent)
-                                : await client.PostAsync(requestUri, httpContent, progress.CancellationToken) :
-                            progress == null ? await client.PutAsync(requestUri, httpContent) :
-                                await client.PutAsync(requestUri, httpContent, progress.CancellationToken);
-#endif
-                        await VerifyResponse(responseMessage);
-                        byte[] responseData = await responseMessage.Content.ReadAsByteArrayAsync();
-                        if (success != null) {
-                            Dispatcher.Dispatch(delegate { success(responseData); });
-                        }
-                    }
-                    catch (Exception e) {
-                        Log.Warning($"{e.Message}:\nThe connection is unavailable. Url: {requestUri}");
-                        if (failure != null) {
-                            Dispatcher.Dispatch(delegate { failure(e); });
-                        }
-                    }
+            Action<Exception> failure) =>
+            RunRequest(address, () => PutOrPostAAsync(isPost, address, parameters, headers, data, progress), success, failure);
+
+        private static void RunRequest(string address, Func<Task<byte[]>> send, Action<byte[]> success, Action<Exception> failure) {
+            _ = Task.Run(async () => {
+                byte[] response;
+                try {
+                    response = await send();
                 }
-            );
+                catch (Exception error) {
+                    Log.Warning($"{error.Message}:\nThe connection is unavailable. Url: {address}");
+                    if (failure != null) {
+                        Dispatcher.Dispatch(() => failure(error));
+                    }
+                    return;
+                }
+                if (success != null) {
+                    Dispatcher.Dispatch(() => success(response));
+                }
+            });
         }
 
         public static async Task<byte[]> PutOrPostAAsync(bool isPost,
@@ -383,29 +304,16 @@ namespace Game {
                     }
                 }
             }
-#if !ANDROID
-            ProgressHttpContent httpContent = new(data, progress);
-#else
-            HttpContent httpContent = progress != null ? new ProgressHttpContent(data, progress) : new StreamContent(data);
-#endif
+            using ProgressHttpContent httpContent = new(data, progress);
             foreach (KeyValuePair<string, string> item in dictionary) {
                 httpContent.Headers.Add(item.Key, item.Value);
             }
-#if !ANDROID
-            HttpResponseMessage responseMessage = isPost
-                ? await client.PostAsync(requestUri, httpContent, progress.CancellationToken)
-                : await client.PutAsync(requestUri, httpContent, progress.CancellationToken);
-#else
-            HttpResponseMessage responseMessage = isPost ?
-                progress == null
-                    ? await client.PostAsync(requestUri, httpContent)
-                    : await client.PostAsync(requestUri, httpContent, progress.CancellationToken) :
-                progress == null ? await client.PutAsync(requestUri, httpContent) :
-                    await client.PutAsync(requestUri, httpContent, progress.CancellationToken);
-#endif
+            CancellationToken cancellationToken = progress?.CancellationToken ?? CancellationToken.None;
+            using HttpResponseMessage responseMessage = isPost
+                ? await client.PostAsync(requestUri, httpContent, cancellationToken)
+                : await client.PutAsync(requestUri, httpContent, cancellationToken);
             await VerifyResponse(responseMessage);
-            byte[] responseData = await responseMessage.Content.ReadAsByteArrayAsync();
-            return responseData;
+            return await responseMessage.Content.ReadAsByteArrayAsync(cancellationToken);
         }
 
         public static async Task VerifyResponse(HttpResponseMessage message) {

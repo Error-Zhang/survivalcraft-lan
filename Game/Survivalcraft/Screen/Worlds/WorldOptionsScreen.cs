@@ -247,7 +247,7 @@ namespace Game {
         public override void Update() {
             if (m_terrainGenerationButton.IsClicked
                 && !m_isExistingWorld) {
-                IList<int> enumValues = EnumUtils.GetEnumValues<TerrainGenerationMode>();
+                TerrainGenerationMode[] enumValues = Enum.GetValues<TerrainGenerationMode>();
                 DialogsManager.ShowDialog(
                     null,
                     new ListSelectionDialog(
@@ -443,9 +443,9 @@ namespace Game {
                 m_descriptionLabel.Text = StringsManager.GetString($"FriendlyFire.{m_worldSettings.IsFriendlyFireEnabled}");
             }
             if (m_environmentBehaviorButton.IsClicked) {
-                IList<int> enumValues2 = EnumUtils.GetEnumValues<EnvironmentBehaviorMode>();
-                m_worldSettings.EnvironmentBehaviorMode =
-                    (EnvironmentBehaviorMode)((enumValues2.IndexOf((int)m_worldSettings.EnvironmentBehaviorMode) + 1) % enumValues2.Count);
+                EnvironmentBehaviorMode[] modes = Enum.GetValues<EnvironmentBehaviorMode>();
+                int index = Array.IndexOf(modes, m_worldSettings.EnvironmentBehaviorMode);
+                m_worldSettings.EnvironmentBehaviorMode = modes[(index + 1) % modes.Length];
                 m_descriptionLabel.Text = StringsManager.GetString($"EnvironmentBehaviorMode.{m_worldSettings.EnvironmentBehaviorMode}.Description");
             }
             if (m_timeOfDayButton.IsClicked) {
@@ -453,7 +453,7 @@ namespace Game {
                     null,
                     new ListSelectionDialog(
                         LanguageControl.Get(fName, "7"),
-                        EnumUtils.GetEnumValues<TimeOfDayMode>(),
+                        Enum.GetValues<TimeOfDayMode>(),
                         56f,
                         e => LanguageControl.Get("TimeOfDayMode", ((TimeOfDayMode)e).ToString()),
                         e => {

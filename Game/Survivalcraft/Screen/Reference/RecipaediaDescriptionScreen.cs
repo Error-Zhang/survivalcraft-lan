@@ -24,7 +24,7 @@ namespace Game {
 
         public int m_index;
 
-        public IList<int> m_valuesList;
+        public IList<long> m_valuesList;
         public static string fName = "RecipaediaDescriptionScreen";
 
         public static RecipaediaDescriptionScreen Default => new();
@@ -44,8 +44,8 @@ namespace Game {
         }
 
         public override void Enter(object[] parameters) {
-            int item = (int)parameters[0];
-            m_valuesList = (IList<int>)parameters[1];
+            long item = (long)parameters[0];
+            m_valuesList = (IList<long>)parameters[1];
             m_index = m_valuesList.IndexOf(item);
             UpdateBlockProperties();
         }
@@ -70,7 +70,7 @@ namespace Game {
             }
         }
 
-        public virtual Dictionary<string, string> GetBlockProperties(int value) {
+        public virtual Dictionary<string, string> GetBlockProperties(long value) {
             Dictionary<string, string> dictionary = new();
             int num = Terrain.ExtractContents(value);
             Block block = BlockRegistry.Current.Blocks[num];
@@ -167,7 +167,7 @@ namespace Game {
         public virtual void UpdateBlockProperties() {
             if (m_index >= 0
                 && m_index < m_valuesList.Count) {
-                int value = m_valuesList[m_index];
+                long value = m_valuesList[m_index];
                 int num = Terrain.ExtractContents(value);
                 Block block = BlockRegistry.Current.Blocks[num];
                 m_blockIconWidget.Value = value;

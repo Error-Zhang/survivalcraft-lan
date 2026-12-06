@@ -133,7 +133,7 @@ namespace Game {
                     vector2,
                     false,
                     false,
-                    delegate (int value, float _) {
+                    delegate (long value, float _) {
                         int num = Terrain.ExtractContents(value);
                         return !(BlockRegistry.Current.Blocks[num] is WaterBlock);
                     }

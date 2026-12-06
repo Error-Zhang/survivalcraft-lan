@@ -15,15 +15,15 @@ namespace Game {
             Pumpkin = 7
         }
 
-        public override IEnumerable<int> GetCreativeValues() {
-            List<int> list = new();
-            foreach (int enumValue in EnumUtils.GetEnumValues<SeedType>()) {
-                list.Add(Terrain.MakeBlockValue(BuiltInBlocks.Seeds, 0, enumValue));
+        public override IEnumerable<long> GetCreativeValues() {
+            List<long> list = new();
+            foreach (SeedType seedType in Enum.GetValues<SeedType>()) {
+                list.Add(Terrain.MakeBlockValue(BuiltInBlocks.Seeds, 0, (int)seedType));
             }
             return list;
         }
 
-        public override int GetFaceTextureSlot(int face, int value) {
+        public override int GetFaceTextureSlot(int face, long value) {
             int num = Terrain.ExtractData(value);
             if (num == 5
                 || num == 4) {
@@ -34,7 +34,7 @@ namespace Game {
 
         public override BlockPlacementData GetPlacementValue(SubsystemTerrain subsystemTerrain,
             ComponentMiner componentMiner,
-            int value,
+            long value,
             TerrainRaycastResult raycastResult) {
             BlockPlacementData result = default;
             result.CellFace = raycastResult.CellFace;
@@ -54,7 +54,7 @@ namespace Game {
         }
 
         public override void DrawBlock(PrimitivesRenderer3D primitivesRenderer,
-            int value,
+            long value,
             Color color,
             float size,
             ref Matrix matrix,

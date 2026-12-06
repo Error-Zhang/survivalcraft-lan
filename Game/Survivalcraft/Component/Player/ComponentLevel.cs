@@ -50,7 +50,7 @@ namespace Game {
         private float m_cachedStaminaPercent = float.NaN;
         private string m_cachedStaminaDescription = string.Empty;
         private string m_cachedPlayerClassEnumName = string.Empty;
-        private static readonly Dictionary<int, string> s_clothingFactorNames = [];
+        private static readonly Dictionary<long, string> s_clothingFactorNames = [];
         /// <summary>
         ///     引擎自有的 Factor 槽位表。Generate 每帧覆写槽位字段后重填进 m_xxxFactors，
         ///     稳态下不分配任何新 Factor。注意引擎槽位对象跨帧复用且身份稳定——模组跨帧持有
@@ -212,7 +212,7 @@ namespace Game {
             SetSlot(slots[1], "Level", num3, GetLevelDescription());
             int index = 2;
             foreach (ClothingSlot clothingSlot in ClothingSlot.ClothingSlots.Values) {
-                foreach (int clothe in m_componentPlayer.ComponentClothing.GetClothes(clothingSlot)) {
+                foreach (long clothe in m_componentPlayer.ComponentClothing.GetClothes(clothingSlot)) {
                     index = GenerateClothingSpeedFactorIntoSlot(clothe, slots, index);
                 }
             }
@@ -356,7 +356,7 @@ namespace Game {
             );
         }
 
-        public void GenerateClothingSpeedFactors(int clothingValue) {
+        public void GenerateClothingSpeedFactors(long clothingValue) {
             ClothingData clothingData = ClothingData.FromBlockValue(clothingValue);
             if (clothingData != null
                 && clothingData.MovementSpeedFactor != 1f) {
@@ -368,7 +368,7 @@ namespace Game {
             }
         }
 
-        private int GenerateClothingSpeedFactorIntoSlot(int clothingValue, List<Factor> slots, int index) {
+        private int GenerateClothingSpeedFactorIntoSlot(long clothingValue, List<Factor> slots, int index) {
             ClothingData clothingData = ClothingData.FromBlockValue(clothingValue);
             if (clothingData != null
                 && clothingData.MovementSpeedFactor != 1f) {
@@ -382,7 +382,7 @@ namespace Game {
         /// <summary>
         ///     衣物 Factor 的 Name 按 clothingValue 缓存，避免每帧插值分配。
         /// </summary>
-        private static string GetClothingFactorName(int clothingValue) {
+        private static string GetClothingFactorName(long clothingValue) {
             if (!s_clothingFactorNames.TryGetValue(clothingValue, out string name)) {
                 name = $"Clothing {clothingValue}";
                 s_clothingFactorNames[clothingValue] = name;
@@ -391,7 +391,7 @@ namespace Game {
         }
 
         [Obsolete("Use GenerateClothingSpeedFactors.")]
-        public static void AddClothingFactor(int clothingValue, ref float clothingFactor, ICollection<Factor> factors) {
+        public static void AddClothingFactor(long clothingValue, ref float clothingFactor, ICollection<Factor> factors) {
             ClothingData clothingData = ClothingData.FromBlockValue(clothingValue);
             if (clothingData != null
                 && clothingData.MovementSpeedFactor != 1f) {

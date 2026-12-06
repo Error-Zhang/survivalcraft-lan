@@ -4,12 +4,12 @@ namespace Game {
     public struct BlockDropValue {
         public BlockDropValue() { }
 
-        public BlockDropValue(int value, int count) {
+        public BlockDropValue(long value, int count) {
             Value = value;
             Count = count;
         }
 
-        public int Value;
+        public long Value;
 
         public int Count;
 

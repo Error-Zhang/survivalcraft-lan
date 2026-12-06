@@ -3,6 +3,7 @@ using System.IO;
 using System.IO.Compression;
 using System.Linq;
 using System.Threading.Tasks;
+using System.Xml.Linq;
 using Xunit;
 
 namespace Survivalcraft.Test;
@@ -30,7 +31,21 @@ public sealed class BlockDevelopmentTest(BlockDevelopmentFixture fixture) : ICla
     [Fact]
     public async Task YamlBlockKeepsItsStateAcrossRegistryReordering() {
         GameContext original = fixture.Server;
-        await GameTools.CreateTestWorld(original, "block-definition-upgrade");
+        await GameTools.DisablePlayWithFriendsPrompt(original);
+        string projectFile = Assert.IsType<string>(await original.PushCommandAsync("FUNC " + """
+            var world = WorldsManager.CreateWorld(new WorldSettings {
+                Name = "Block upgrade", Seed = "block-definition-upgrade", OpenToLan = true
+            });
+            return Storage.GetSystemPath(Storage.CombinePaths(world.DirectoryName, "Project.xml"));
+            """));
+        XElement projectXml = XElement.Load(projectFile);
+        XElement tileMapping = projectXml.Descendants("Value")
+            .Single(value => (string?)value.Attribute("Value") == "example.blocks:painted_tile");
+        tileMapping.SetAttributeValue("Name", "4095");
+        projectXml.Save(projectFile);
+        await original.PushCommandAsync("EXEC WorldsManager.UpdateWorldsList(); ScreensManager.SwitchScreen(\"GameLoading\", WorldsManager.WorldInfos.Single(), null);");
+        Assert.True(await original.WaitLogAsync("Entered screen \"Player\""), original.GetRecentLogText());
+        await original.PushCommandAsync("CLICK_WIDGET PlayButton");
         Assert.True(await original.WaitLogAsync("Player into playing."), original.GetRecentLogText());
         string saved = Assert.IsType<string>(await original.PushCommandAsync("FUNC " + """
             int index = BlockRegistry.Current.GetBlockIndexById("example.blocks:painted_tile", true);
@@ -40,7 +55,7 @@ public sealed class BlockDevelopmentTest(BlockDevelopmentFixture fixture) : ICla
             var point = new Point3(Terrain.ToCell(position.X) + 2, Terrain.ToCell(position.Y), Terrain.ToCell(position.Z));
             var block = BlockRegistry.Current.Blocks[index];
             var paintable = IPaintableBlock.Find(block) ?? throw new InvalidOperationException("Missing paint capability.");
-            int value = paintable.Paint(terrain, Terrain.MakeBlockValue(index), 6);
+            long value = paintable.Paint(terrain, Terrain.MakeBlockValue(index), 6);
             terrain.ChangeCell(point.X, point.Y, point.Z, value);
             var inventory = player.Entity.FindComponent<ComponentInventory>(true);
             int slot = Enumerable.Range(0, inventory.SlotsCount).First(i => inventory.GetSlotCount(i) == 0);
@@ -54,6 +69,7 @@ public sealed class BlockDevelopmentTest(BlockDevelopmentFixture fixture) : ICla
             return string.Join(",", point.X, point.Y, point.Z, slot, index, value, pack);
             """));
         string[] state = saved.Split(',');
+        Assert.Equal("4095", state[4]);
         await original.PushCommandAsync("EXEC " + GameTools.ReadScript("GameStartup/DisconnectCode.cs"));
         Assert.True(await original.WaitLogAsync("Entered screen \"MainMenu\""), original.GetRecentLogText());
 
@@ -74,21 +90,21 @@ public sealed class BlockDevelopmentTest(BlockDevelopmentFixture fixture) : ICla
             int index = BlockRegistry.Current.GetBlockIndexById("example.blocks:painted_tile", true);
             var block = BlockRegistry.Current.Blocks[index];
             var paintable = IPaintableBlock.Find(block) ?? throw new InvalidOperationException("Missing paint capability.");
-            int value = terrain.Terrain.GetCellValue({{state[0]}}, {{state[1]}}, {{state[2]}});
+            long value = terrain.Terrain.GetCellValue({{state[0]}}, {{state[1]}}, {{state[2]}});
             bool identityMatches = index == {{state[4]}} && BlockRegistry.Current.GetBlockId(index) == "example.blocks:painted_tile";
             bool cellMatches = Terrain.ExtractContents(value) == index && paintable.GetPaintColor(value) == 6;
             """;
         object? result = await upgraded.PushCommandAsync("FUNC " + inspect + $$"""
             var player = project.FindSubsystem<SubsystemPlayers>().ComponentPlayers.First();
             var inventory = player.Entity.FindComponent<ComponentInventory>(true);
-            int stored = inventory.GetSlotValue({{state[3]}});
-            int furniture = FurniturePacksManager.LoadFurniturePack(terrain, "{{state[6]}}").Single().GetValue(0);
+            long stored = inventory.GetSlotValue({{state[3]}});
+            long furniture = FurniturePacksManager.LoadFurniturePack(terrain, "{{state[6]}}").Single().GetValue(0);
             var drops = new List<BlockDropValue>();
             block.GetDropValues(terrain, value, BuiltInBlocks.Air, 0, drops, out _);
             var ingredients = new string[9];
             ingredients[0] = "planks:0";
-            int crafted = CraftingRecipesManager.FindMatchingRecipe(terrain, ingredients, 0f, 1f)?.ResultValue ?? 0;
-            bool IsTile(int candidate) => Terrain.ExtractContents(candidate) == index && paintable.GetPaintColor(candidate) == 6;
+            long crafted = CraftingRecipesManager.FindMatchingRecipe(terrain, ingredients, 0f, 1f)?.ResultValue ?? 0;
+            bool IsTile(long candidate) => Terrain.ExtractContents(candidate) == index && paintable.GetPaintColor(candidate) == 6;
             return identityMatches && cellMatches && IsTile(stored) && IsTile(furniture) && IsTile(drops.Single().Value)
                 && IsTile(crafted) && Terrain.ExtractData(crafted) == Terrain.ExtractData({{state[5]}})
                 && Terrain.ExtractData(drops.Single().Value) == Terrain.ExtractData(crafted);

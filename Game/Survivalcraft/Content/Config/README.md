@@ -39,4 +39,4 @@
 
 ## 发布包校验
 
-`dotnet build Game/Survivalcraft.Windows/Survivalcraft.Windows.csproj -c Release -t:ValidateResources` 构建并校验输出目录里的 `Content.zip`。Windows CI 使用同一命令。维护用 README 留在源码目录。
+`dotnet build Platforms/Windows/Game/Survivalcraft.Windows.csproj -c Release -t:ValidateResources` 构建并校验输出目录里的 `Content.zip`。Windows CI 使用同一命令。维护用 README 留在源码目录。

@@ -5,8 +5,8 @@ namespace Game {
     [BlockId("tall_grass")]
     public class TallGrassBlock : CrossBlock {
         public override void GetDropValues(SubsystemTerrain subsystemTerrain,
-            int oldValue,
-            int newValue,
+            long oldValue,
+            long newValue,
             int toolLevel,
             List<BlockDropValue> dropValues,
             out bool showDebris) {
@@ -17,7 +17,7 @@ namespace Game {
             showDebris = true;
         }
 
-        public override int GetFaceTextureSlot(int face, int value) {
+        public override int GetFaceTextureSlot(int face, long value) {
             if (!GetIsSmall(Terrain.ExtractData(value))) {
                 return Textures.GetVariantSlot("Full");
             }
@@ -25,7 +25,7 @@ namespace Game {
         }
 
         public override void DrawBlock(PrimitivesRenderer3D primitivesRenderer,
-            int value,
+            long value,
             Color color,
             float size,
             ref Matrix matrix,
@@ -42,7 +42,7 @@ namespace Game {
             );
         }
 
-        public override void GenerateTerrainVertices(BlockGeometryGenerator generator, TerrainGeometry geometry, int value, int x, int y, int z) {
+        public override void GenerateTerrainVertices(BlockGeometryGenerator generator, TerrainGeometry geometry, long value, int x, int y, int z) {
             Texture2D texture = GetDefaultTexture(value);
             generator.GenerateCrossfaceVertices(
                 this,
@@ -56,7 +56,7 @@ namespace Game {
             );
         }
 
-        public override int GetShadowStrength(int value) {
+        public override int GetShadowStrength(long value) {
             if (!GetIsSmall(Terrain.ExtractData(value))) {
                 return Properties.Lighting.DefaultShadowStrength;
             }
@@ -65,7 +65,7 @@ namespace Game {
 
         public override BlockDebrisParticleSystem CreateDebrisParticleSystem(SubsystemTerrain subsystemTerrain,
             Vector3 position,
-            int value,
+            long value,
             float strength) {
             Color color = BlockColorsMap.Grass.Lookup(
                 subsystemTerrain.Terrain,

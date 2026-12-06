@@ -11,7 +11,7 @@ namespace Game {
 
         public SubsystemFurnitureBlockBehavior m_subsystemFurnitureBlockBehavior;
 
-        public List<int> m_slots = [];
+        public List<long> m_slots = [];
 
         public const int m_largeNumber = 0x1fffffff;
 
@@ -51,7 +51,7 @@ namespace Game {
                     int num = (from f in design.ListChain() select f.Index).Min();
                     if (design.Index == num) {
                         int data = FurnitureBlock.SetDesignIndex(0, i, design.ShadowStrengthFactor, design.IsLightEmitter);
-                        int item = Terrain.MakeBlockValue(Registry.BuiltIn.Furniture, 0, data);
+                        long item = Terrain.MakeBlockValue(Registry.BuiltIn.Furniture, 0, data);
                         m_slots.Add(item);
                     }
                 }
@@ -82,7 +82,7 @@ namespace Game {
             valuesDictionary.SetValue("Id", Id);
         }
 
-        public virtual int GetSlotValue(int slotIndex) {
+        public virtual long GetSlotValue(int slotIndex) {
             if (slotIndex >= 0
                 && slotIndex < m_slots.Count) {
                 return m_slots[slotIndex];
@@ -101,11 +101,11 @@ namespace Game {
             return 0;
         }
 
-        public virtual int GetSlotCapacity(int slotIndex, int value) => m_largeNumber << 1;
+        public virtual int GetSlotCapacity(int slotIndex, long value) => m_largeNumber << 1;
 
-        public virtual int GetSlotProcessCapacity(int slotIndex, int value) {
+        public virtual int GetSlotProcessCapacity(int slotIndex, long value) {
             int slotCount = GetSlotCount(slotIndex);
-            int slotValue = GetSlotValue(slotIndex);
+            long slotValue = GetSlotValue(slotIndex);
             if (slotCount > 0
                 && slotValue != 0) {
                 SubsystemBlockBehavior[] blockBehaviors = Project.FindSubsystem<SubsystemBlockBehaviors>(true)
@@ -120,11 +120,11 @@ namespace Game {
             return m_largeNumber;
         }
 
-        public virtual void AddSlotItems(int slotIndex, int value, int count) { }
+        public virtual void AddSlotItems(int slotIndex, long value, int count) { }
 
-        public virtual void ProcessSlotItems(int slotIndex, int value, int count, int processCount, out int processedValue, out int processedCount) {
+        public virtual void ProcessSlotItems(int slotIndex, long value, int count, int processCount, out long processedValue, out int processedCount) {
             int slotCount = GetSlotCount(slotIndex);
-            int slotValue = GetSlotValue(slotIndex);
+            long slotValue = GetSlotValue(slotIndex);
             if (slotCount > 0
                 && slotValue != 0) {
                 SubsystemBlockBehavior[] blockBehaviors = Project.FindSubsystem<SubsystemBlockBehaviors>(true)
@@ -149,13 +149,13 @@ namespace Game {
             processedCount = 0;
         }
 
-        public virtual void ProcessSlotItems(IInventory sourceInventory, int sourceSlotIndex, int slotIndex, int value, int count, int processCount, out int processedValue, out int processedCount) {
+        public virtual void ProcessSlotItems(IInventory sourceInventory, int sourceSlotIndex, int slotIndex, long value, int count, int processCount, out long processedValue, out int processedCount) {
             ProcessSlotItems(slotIndex, value, count, processCount, out processedValue, out processedCount);
         }
 
         public virtual int RemoveSlotItems(int slotIndex, int count) => 1;
 
-        public virtual bool AddNetSlotItems(int slotIndex, int value, int count) {
+        public virtual bool AddNetSlotItems(int slotIndex, long value, int count) {
             return false;
         }
 

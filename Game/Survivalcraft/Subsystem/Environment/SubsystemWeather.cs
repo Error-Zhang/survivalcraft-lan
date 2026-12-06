@@ -270,12 +270,12 @@ namespace Game {
                     m_rainVolumeFactor += m_subsystemAudio.CalculateVolume(distance, 1f);
                 }
             }
-            m_subsystemBlocksScanner.ScanningChunkCompleted += delegate (TerrainChunk chunk) {
+            m_subsystemBlocksScanner.ScanningChunkCompleted += delegate (TerrainColumn chunk) {
                 if (m_subsystemGameInfo.WorldSettings.EnvironmentBehaviorMode == EnvironmentBehaviorMode.Living) {
                     FreezeThawAndDepositSnow(chunk, 0.66f, 0.66f, false);
                 }
             };
-            SubsystemTerrain.TerrainUpdater.ChunkInitialized += delegate (TerrainChunk chunk) {
+            SubsystemTerrain.TerrainUpdater.ChunkInitialized += delegate (TerrainColumn chunk) {
                 if (m_subsystemGameInfo.WorldSettings.EnvironmentBehaviorMode == EnvironmentBehaviorMode.Living) {
                     FreezeThawAndDepositSnow(chunk, 1f, 1f, m_subsystemGameInfo.WorldSettings.AreWeatherEffectsEnabled);
                     FreezeThawAndDepositSnow(chunk, 0.66f, 0.66f, m_subsystemGameInfo.WorldSettings.AreWeatherEffectsEnabled);
@@ -399,10 +399,10 @@ namespace Game {
                 || !SubsystemTime.PeriodicGameTimeEvent(1.0, 0.0)) {
                 return;
             }
-            TerrainChunk[] allocatedChunks = SubsystemTerrain.Terrain.AllocatedChunks;
+            TerrainColumn[] allocatedChunks = SubsystemTerrain.Terrain.AllocatedColumns;
             for (int i = 0; i < allocatedChunks.Length; i++) {
-                TerrainChunk terrainChunk = allocatedChunks[m_random.Int(0, allocatedChunks.Length - 1)];
-                if (terrainChunk.State < TerrainChunkState.InvalidVertices1
+                TerrainColumn terrainChunk = allocatedChunks[m_random.Int(0, allocatedChunks.Length - 1)];
+                if (terrainChunk.State < TerrainColumnState.InvalidVertices1
                     || !m_random.Bool(m_lightningIntensity * 0.0002f)) {
                     continue;
                 }
@@ -533,7 +533,7 @@ namespace Game {
             return value;
         }
 
-        public virtual void FreezeThawAndDepositSnow(TerrainChunk chunk, float freezeProbability, float thawProbability, bool forceDepositSnow) {
+        public virtual void FreezeThawAndDepositSnow(TerrainColumn chunk, float freezeProbability, float thawProbability, bool forceDepositSnow) {
             if (m_shuffledOrder == null) {
                 m_shuffledOrder = Enumerable.Range(0, 256).ToArray();
             }
@@ -544,7 +544,7 @@ namespace Game {
                 int num = m_shuffledOrder[j] & 0xF;
                 int num2 = m_shuffledOrder[j] >> 4;
                 int num3 = chunk.GetTopHeightFast(num, num2);
-                int cellValueFast = chunk.GetCellValueFast(num, num3, num2);
+                long cellValueFast = chunk.GetCellValueFast(num, num3, num2);
                 int num4 = Terrain.ExtractContents(cellValueFast);
                 int num5 = chunk.Origin.X + num;
                 int num6 = num3;

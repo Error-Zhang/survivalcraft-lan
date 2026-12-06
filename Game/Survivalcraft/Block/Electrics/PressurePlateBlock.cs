@@ -72,19 +72,19 @@ namespace Game {
             }
         }
 
-        public override string GetDisplayName(SubsystemTerrain subsystemTerrain, int value) {
+        public override string GetDisplayName(SubsystemTerrain subsystemTerrain, long value) {
             int material = GetMaterial(Terrain.ExtractData(value));
             return LanguageControl.Get("PressurePlateBlock", material);
         }
 
-        public override IEnumerable<int> GetCreativeValues() {
+        public override IEnumerable<long> GetCreativeValues() {
             yield return Terrain.MakeBlockValue(BlockIndex, 0, 0);
             yield return Terrain.MakeBlockValue(BlockIndex, 0, 1);
         }
 
         public override BlockDebrisParticleSystem CreateDebrisParticleSystem(SubsystemTerrain subsystemTerrain,
             Vector3 position,
-            int value,
+            long value,
             float strength) {
             int material = GetMaterial(Terrain.ExtractData(value));
             return new BlockDebrisParticleSystem(
@@ -99,10 +99,10 @@ namespace Game {
 
         public override BlockPlacementData GetPlacementValue(SubsystemTerrain subsystemTerrain,
             ComponentMiner componentMiner,
-            int value,
+            long value,
             TerrainRaycastResult raycastResult) {
             int data = SetMountingFace(Terrain.ExtractData(value), raycastResult.CellFace.Face);
-            int value2 = Terrain.ReplaceData(value, data);
+            long value2 = Terrain.ReplaceData(value, data);
             BlockPlacementData result = default;
             result.Value = value2;
             result.CellFace = raycastResult.CellFace;
@@ -110,8 +110,8 @@ namespace Game {
         }
 
         public override void GetDropValues(SubsystemTerrain subsystemTerrain,
-            int oldValue,
-            int newValue,
+            long oldValue,
+            long newValue,
             int toolLevel,
             List<BlockDropValue> dropValues,
             out bool showDebris) {
@@ -119,7 +119,7 @@ namespace Game {
             showDebris = Drops.AddStateDrops(subsystemTerrain.RuntimeServices.BlockRegistry, Random, dropValues, SetMaterial(0, material), BlockIndex);
         }
 
-        public override BoundingBox[] GetCustomCollisionBoxes(SubsystemTerrain terrain, int value) {
+        public override BoundingBox[] GetCustomCollisionBoxes(SubsystemTerrain terrain, long value) {
             int num = Terrain.ExtractData(value);
             if (num >= m_collisionBoxesByData.Length) {
                 return null;
@@ -127,10 +127,10 @@ namespace Game {
             return m_collisionBoxesByData[num];
         }
 
-        public override bool IsFaceTransparent(SubsystemTerrain subsystemTerrain, int face, int value) =>
+        public override bool IsFaceTransparent(SubsystemTerrain subsystemTerrain, int face, long value) =>
             face != CellFace.OppositeFace(GetFace(value));
 
-        public override void GenerateTerrainVertices(BlockGeometryGenerator generator, TerrainGeometry geometry, int value, int x, int y, int z) {
+        public override void GenerateTerrainVertices(BlockGeometryGenerator generator, TerrainGeometry geometry, long value, int x, int y, int z) {
             int num = Terrain.ExtractData(value);
             if (num < m_blockMeshesByData.Length
                 && m_blockMeshesByData[num] != null) {
@@ -159,11 +159,11 @@ namespace Game {
             }
         }
 
-        public override BlockDrawDemand GetDrawDemand(int value, SubsystemTerrain subsystemTerrain) =>
+        public override BlockDrawDemand GetDrawDemand(long value, SubsystemTerrain subsystemTerrain) =>
             BlockDrawDemand.FromBlockMesh(TexturedBatchKey.MeshAlphaTest, m_standaloneBlockMeshesByMaterial[GetMaterial(Terrain.ExtractData(value))]);
 
         public override void DrawBlock(PrimitivesRenderer3D primitivesRenderer,
-            int value,
+            long value,
             Color color,
             float size,
             ref Matrix matrix,
@@ -193,11 +193,11 @@ namespace Game {
             }
         }
 
-        public override ElectricElement CreateElectricElement(SubsystemElectricity subsystemElectricity, int value, int x, int y, int z) =>
+        public override ElectricElement CreateElectricElement(SubsystemElectricity subsystemElectricity, long value, int x, int y, int z) =>
             new PressurePlateElectricElement(subsystemElectricity, new CellFace(x, y, z, GetFace(value)));
 
         public override ElectricConnectorType? GetConnectorType(SubsystemTerrain terrain,
-            int value,
+            long value,
             int face,
             int connectorFace,
             int x,
@@ -219,6 +219,6 @@ namespace Game {
 
         public static int SetMountingFace(int data, int face) => (data & -15) | ((face & 7) << 1);
 
-        public override int GetFace(int value) => GetMountingFace(Terrain.ExtractData(value));
+        public override int GetFace(long value) => GetMountingFace(Terrain.ExtractData(value));
     }
 }

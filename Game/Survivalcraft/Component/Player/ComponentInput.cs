@@ -5,7 +5,7 @@ using TemplatesDatabase;
 
 namespace Game {
     [ComponentTemplate("Input")]
-    public class ComponentInput : Component, IUpdateable {
+    public class ComponentInput : Component, IUpdateable, IFixedUpdateable {
         public static volatile float VrFadeAlpha;
         public static float VrSnapBodyRotation;
         public static float VrSnapCameraRotation;
@@ -30,6 +30,8 @@ namespace Game {
         private double? m_lastForwardTapTime;
         private bool m_sprintKeyHeld;
         private bool m_forwardKeyWasHeld;
+        readonly FixedPlayerInputBuffer m_fixedInputBuffer = new();
+        int? m_lastFixedInputFrame;
 
         public Vector2 m_vrSmoothLook;
         public bool m_vrSnapTurning;
@@ -67,6 +69,10 @@ namespace Game {
 
         public UpdateOrder UpdateOrder => UpdateOrder.Input;
 
+        public float FixedUpdateOrder => (float)UpdateOrder.Input;
+
+        internal FixedPlayerInput FixedInput { get; private set; }
+
         public virtual void SetSplitSourceInventoryAndSlot(IInventory inventory, int slotIndex) {
             SplitSourceInventory = inventory;
             SplitSourceSlotIndex = slotIndex;
@@ -83,12 +89,18 @@ namespace Game {
             return null;
         }
 
+        bool HasOpenDialogs => DialogsManager.HasDialogs(m_componentPlayer.GuiWidget);
+
         public virtual void Update(float dt) {
             m_playerInput = default;
-            if (!m_componentPlayer.PlayerData.IsMainPlayer) return;
+            if (!m_componentPlayer.PlayerData.IsMainPlayer) {
+                ClearFixedInput();
+                return;
+            }
             WidgetInput input = m_componentPlayer.GameWidget.Input;
             if (GameplayInputBlocked) {
                 ResetSprintGesture();
+                ClearFixedInput();
                 input.IsMouseCursorVisible = true;
                 return;
             }
@@ -144,7 +156,7 @@ namespace Game {
                 && m_componentPlayer.CanSprint
                 && m_componentPlayer.GameWidget.ActiveCamera.IsEntityControlEnabled
                 && !m_componentPlayer.GameWidget.ActiveCamera.UsesMovementControls
-                && m_componentGui.ModalPanelWidget == null && !DialogsManager.HasDialogs(m_componentPlayer.GuiWidget)) {
+                && m_componentGui.ModalPanelWidget == null && !HasOpenDialogs) {
                 bool forwardHeld = m_playerInput.Move.Z > 0f && input.IsKeyOrMouseDown("MoveFront");
                 m_playerInput.Sprint = UpdateSprintGesture(forwardHeld, forwardHeld && input.IsKeyOrMouseDownOnce("MoveFront"), Time.RealTime);
             }
@@ -155,6 +167,35 @@ namespace Game {
                 && SplitSourceInventory.GetSlotCount(SplitSourceSlotIndex) == 0) {
                 SetSplitSourceInventoryAndSlot(null, -1);
             }
+            PublishFixedInput();
+        }
+
+        public void UpdateFixed(float dt) => FixedInput = m_fixedInputBuffer.Consume();
+
+        void PublishFixedInput() {
+            if (!Window.IsActive
+                || !AllowHandleInput
+                || !m_componentPlayer.PlayerData.IsReadyForPlaying
+                || m_componentPlayer.ComponentHealth.Health <= 0f
+                || m_componentPlayer.ComponentSleep.SleepFactor > 0f
+                || m_subsystemTime.AreAllLivingPlayersSleeping
+                || m_subsystemTime.GameTimeFactor <= 0f
+                || !m_componentPlayer.GameWidget.ActiveCamera.IsEntityControlEnabled
+                || m_componentPlayer.GameWidget.ActiveCamera.UsesMovementControls
+                || m_componentGui.ModalPanelWidget != null
+                || HasOpenDialogs) {
+                ClearFixedInput();
+                return;
+            }
+            if (m_lastFixedInputFrame != Time.FrameIndex) {
+                m_lastFixedInputFrame = Time.FrameIndex;
+                m_fixedInputBuffer.Publish(m_playerInput, Time.FrameDuration);
+            }
+        }
+
+        void ClearFixedInput() {
+            m_fixedInputBuffer.Clear();
+            FixedInput = default;
         }
 
         internal bool UpdateSprintGesture(bool forwardHeld, bool forwardPressed, double now) {
@@ -186,7 +227,7 @@ namespace Game {
             Vector3 viewPosition = m_componentPlayer.GameWidget.ActiveCamera.ViewPosition;
             Vector3 viewDirection = m_componentPlayer.GameWidget.ActiveCamera.ViewDirection;
             if (m_componentGui.ModalPanelWidget != null
-                || DialogsManager.HasDialogs(m_componentPlayer.GuiWidget)) {
+                || HasOpenDialogs) {
                 if (!input.IsMouseCursorVisible) {
                     input.IsMouseCursorVisible = true;
                     ViewWidget viewWidget = m_componentPlayer.ViewWidget;
@@ -241,7 +282,7 @@ namespace Game {
                     ? new Ray3(viewPosition, viewDirection)
                     : m_playerInput.PickBlockType;
             }
-            if (!DialogsManager.HasDialogs(m_componentPlayer.GuiWidget) && AllowHandleInput) {
+            if (!HasOpenDialogs && AllowHandleInput) {
                 m_playerInput.ToggleInventory |= input.IsKeyOrMouseDownOnce("ToggleInventory");
                 m_playerInput.ToggleClothing |= input.IsKeyOrMouseDownOnce("ToggleClothing");
                 m_playerInput.TakeScreenshot |= input.IsKeyOrMouseDownOnce("TakeScreenshot");
@@ -297,7 +338,7 @@ namespace Game {
             Vector3 viewPosition = m_componentPlayer.GameWidget.ActiveCamera.ViewPosition;
             Vector3 viewDirection = m_componentPlayer.GameWidget.ActiveCamera.ViewDirection;
             if (m_componentGui.ModalPanelWidget != null
-                || DialogsManager.HasDialogs(m_componentPlayer.GuiWidget)) {
+                || HasOpenDialogs) {
                 if (!input.IsPadCursorVisible) {
                     ViewWidget viewWidget = m_componentPlayer.ViewWidget;
                     Vector2 padCursorPosition = viewWidget.WidgetToScreen(viewWidget.ActualSize / 2f);
@@ -340,7 +381,7 @@ namespace Game {
                     IsControlledByTouch = false;
                 }
             }
-            if (!DialogsManager.HasDialogs(m_componentPlayer.GuiWidget) && AllowHandleInput) {
+            if (!HasOpenDialogs && AllowHandleInput) {
                 m_playerInput.ToggleInventory |= input.IsGamepadDownOnce("ToggleInventory");
                 m_playerInput.ToggleClothing |= input.IsGamepadDownOnce("ToggleClothing");
                 m_playerInput.TakeScreenshot |= input.IsGamepadDownOnce("TakeScreenshot");
@@ -370,7 +411,7 @@ namespace Game {
                 m_playerInput.VrLook = new Vector2(vector2.X, hmdMatrixYpr.Y);
             }
             if (m_componentGui.ModalPanelWidget != null
-                || DialogsManager.HasDialogs(m_componentPlayer.GuiWidget)) {
+                || HasOpenDialogs) {
                 if (!input.IsVrCursorVisible) {
                     input.IsVrCursorVisible = true;
                 }
@@ -791,7 +832,7 @@ namespace Game {
         int CountClearance(int cellX, int cellY, int cellZ) {
             int clearance = 0;
             for (int y = Math.Max(cellY, 0); y <= cellY + 1 && y < 255; y++) {
-                int value = m_subsystemTerrain.Terrain.GetCellValue(cellX, y, cellZ);
+                long value = m_subsystemTerrain.Terrain.GetCellValue(cellX, y, cellZ);
                 Block block = m_subsystemTerrain.RuntimeServices.BlockRegistry.Blocks[Terrain.ExtractContents(value)];
                 if (block is LadderBlock || !block.IsCollidable_(value))
                     clearance++;
@@ -850,7 +891,7 @@ namespace Game {
             if (m_componentPlayer.ComponentRider.Mount != null) return;
             if (m_componentPlayer.ComponentHealth.Health <= 0f) return;
             if (m_componentGui.ModalPanelWidget != null
-                || DialogsManager.HasDialogs(m_componentPlayer.GuiWidget)) return;
+                || HasOpenDialogs) return;
 
             // Re-validate clearance at target (terrain may have changed)
             int cellX = Terrain.ToCell(target.X);

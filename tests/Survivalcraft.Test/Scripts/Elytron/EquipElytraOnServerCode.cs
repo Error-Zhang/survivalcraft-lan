@@ -9,10 +9,10 @@ if (clothing == null) return "no-clothing";
 
 int blockIndex = Game.BlockRegistry.Current.GetBlockIndex("ElytraClothingBlock", false);
 if (blockIndex < 0) return "no-elytra-block";
-int blockValue = Game.Terrain.MakeBlockValue(blockIndex, 0, 0);
+long blockValue = Game.Terrain.MakeBlockValue(blockIndex, 0, 0);
 
-var torso = new System.Collections.Generic.List<int>();
-foreach (int item in clothing.GetClothes(Game.ClothingSlot.Torso)) {
+var torso = new System.Collections.Generic.List<long>();
+foreach (long item in clothing.GetClothes(Game.ClothingSlot.Torso)) {
     if (item != 0 && !torso.Contains(item)) torso.Add(item);
 }
 if (!torso.Contains(blockValue)) {

@@ -23,8 +23,8 @@ public class FurnitureHammerScanTest {
         using Terrain terrain = new();
         for (int z = 0; z < depth; z += 16) {
             for (int x = 0; x < width; x += 16) {
-                TerrainChunk chunk = terrain.AllocateChunk(x / 16, z / 16);
-                chunk.State = TerrainChunkState.Valid;
+                TerrainColumn chunk = terrain.AllocateColumn(x / 16, z / 16);
+                chunk.State = TerrainColumnState.Valid;
                 chunk.IsLoaded = true;
             }
         }
@@ -36,7 +36,7 @@ public class FurnitureHammerScanTest {
                 }
             }
         }
-        Dictionary<Point3, int> collected = new();
+        Dictionary<Point3, long> collected = new();
         Point3 start = new(width - 1, height, depth - 1);
         object[] args = [start, collected, null, null, null];
         using IDisposable registry = BlockRegistryFixture.Install(
@@ -93,7 +93,7 @@ public class FurnitureHammerScanTest {
             Assert.True(ShouldConfirm(behavior, miner, target, value, 10));
             ComponentMiner nextMiner = differentMiner ? new ComponentMiner() : miner;
             CellFace nextTarget = new(target.X + move, target.Y, target.Z, target.Face);
-            int nextValue = changedBlock ? Terrain.ReplaceData(value, 1) : value;
+            long nextValue = changedBlock ? Terrain.ReplaceData(value, 1) : value;
             if (changedLight) {
                 nextValue = Terrain.ReplaceLight(value, 10);
             }
@@ -104,15 +104,15 @@ public class FurnitureHammerScanTest {
         });
     }
 
-    private static bool ShouldConfirm(SubsystemFurnitureBlockBehavior behavior, ComponentMiner miner, CellFace target, int value, double now) {
+    private static bool ShouldConfirm(SubsystemFurnitureBlockBehavior behavior, ComponentMiner miner, CellFace target, long value, double now) {
         bool confirmed = (bool)s_consume.Invoke(behavior, [miner, target, value, now])!;
         return (bool)s_confirm.Invoke(behavior, [miner, target, value, now, confirmed])!;
     }
 
-    private static void WithPlatform(int width, int depth, bool supported, Action<SubsystemFurnitureBlockBehavior, CellFace, int> check) {
+    private static void WithPlatform(int width, int depth, bool supported, Action<SubsystemFurnitureBlockBehavior, CellFace, long> check) {
         using Terrain terrain = new();
-        TerrainChunk chunk = terrain.AllocateChunk(0, 0);
-        chunk.State = TerrainChunkState.Valid;
+        TerrainColumn chunk = terrain.AllocateColumn(0, 0);
+        chunk.State = TerrainColumnState.Valid;
         chunk.IsLoaded = true;
         const int material = 1;
         for (int z = 0; z < depth; z++) {
@@ -134,10 +134,10 @@ public class FurnitureHammerScanTest {
     }
 
     private sealed class TestFurnitureMaterialBlock : AirBlock {
-        public override bool CanBlockBeBuiltIntoFurniture(int value) => true;
+        public override bool CanBlockBeBuiltIntoFurniture(long value) => true;
     }
 
     private sealed class TestNonCollidableBlock : AirBlock {
-        public override bool IsCollidable_(int value) => false;
+        public override bool IsCollidable_(long value) => false;
     }
 }
