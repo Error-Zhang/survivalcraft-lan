@@ -102,7 +102,19 @@ public static partial class Window {
 #else
             PrepareViewForRun(() => new SilkGraphicsContext(m_view));
 #endif
-            m_view.Run();
+            // 先释放图形和输入，再由外层清理销毁原生窗口。
+            IView view = m_view;
+            view.Initialize();
+            view.Run(() => {
+                view.DoEvents();
+                if (!view.IsClosing) {
+                    view.DoUpdate();
+                }
+                if (!view.IsClosing) {
+                    view.DoRender();
+                }
+            });
+            view.DoEvents();
         }
         catch (GlfwException exception) when (!CanFallbackToAngle(exception)) {
             if (exception.ErrorCode is ErrorCode.VersionUnavailable or ErrorCode.ApiUnavailable) {

@@ -56,6 +56,22 @@ namespace Engine.Graphics {
         [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
         public static extern bool MakeCurrent(IntPtr dpy, IntPtr draw, IntPtr read, IntPtr ctx);
 
+        [DllImport(LibEgl, EntryPoint = "eglGetCurrentContext", CallingConvention = CallingConvention.Cdecl)]
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        public static extern nint GetCurrentContext();
+
+        [DllImport(LibEgl, EntryPoint = "eglDestroyContext", CallingConvention = CallingConvention.Cdecl)]
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        public static extern bool DestroyContext(nint display, nint context);
+
+        [DllImport(LibEgl, EntryPoint = "eglDestroySurface", CallingConvention = CallingConvention.Cdecl)]
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        public static extern bool DestroySurface(nint display, nint surface);
+
+        [DllImport(LibEgl, EntryPoint = "eglTerminate", CallingConvention = CallingConvention.Cdecl)]
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        public static extern bool Terminate(nint display);
+
         [DllImport(LibEgl, EntryPoint = "eglSwapBuffers", CharSet = CharSet.Ansi, CallingConvention = CallingConvention.Cdecl)]
         [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
         public static extern bool SwapBuffers(IntPtr dpy, IntPtr surface);
