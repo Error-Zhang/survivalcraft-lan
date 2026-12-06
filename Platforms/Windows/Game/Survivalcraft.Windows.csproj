@@ -1,0 +1,78 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <Import Project="..\..\..\Game\Survivalcraft\Survivalcraft.props" />
+    <Import Project="..\..\..\build\Windows.props" />
+    <PropertyGroup>
+        <ApplicationIcon>icon.ico</ApplicationIcon>
+        <ApplicationManifest>Properties\app.manifest</ApplicationManifest>
+        <OutputType>WinExe</OutputType>
+        <PackageInternalMods Condition="'$(PackageInternalMods)' == ''">false</PackageInternalMods>
+        <BlockTextureBuilderProject>$(MSBuildProjectDirectory)\..\..\..\build\BlockTextureBuilder\BlockTextureBuilder.csproj</BlockTextureBuilderProject>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(Configuration)' == 'Debug'">
+        <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+        <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
+    </PropertyGroup>
+    <ItemGroup>
+        <ProjectReference Include="..\Engine\Engine.Windows.csproj" />
+        <ProjectReference Include="$(BlockTextureBuilderProject)" ReferenceOutputAssembly="false" Private="false"
+                          GlobalPropertiesToRemove="TargetFramework;RuntimeIdentifier;SelfContained" Condition="'$(SkipContentZip)' != 'true'" />
+    </ItemGroup>
+    <ItemGroup>
+        <PackageReference Include="ImeSharp.ImmOnly" Version="1.0.0" />
+        <!-- Silk 按名称加载窗口和输入提供程序。 -->
+        <TrimmerRootAssembly Include="Silk.NET.Windowing.Glfw;Silk.NET.Input.Glfw" />
+    </ItemGroup>
+    <ItemGroup>
+        <None Include="..\..\..\Game\Survivalcraft\Content.zip" Condition="'$(SkipContentZip)' != 'true'">
+            <Link>Content.zip</Link>
+            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        </None>
+        <None Include="..\..\..\Game\Survivalcraft\init.js">
+            <Link>init.js</Link>
+            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        </None>
+        <!-- 原生 DLL 时间戳旧于输出目录（构建产物），必须 Always 强制覆盖。
+             按 $(WindowsRuntimeIdentifier) 自动选择 win-x64 / win-arm64 对应架构的库，
+             Link 展平到输出根目录。
+             - win-arm64 为 MSYS2 clangarm64 构建，openal32/openxr_loader 需依赖 libc++.dll；
+             - win-x64 为历史官方构建，不依赖 libc++（仅附 wrap_oal.dll）。
+             OpenAL Soft：win-arm64 1.25.2 clangarm64；OpenXR Loader：win-arm64 1.1.62 clangarm64. -->
+        <None Include="runtimes\$(WindowsRuntimeIdentifier)\native\*.dll"
+              Link="%(Filename)%(Extension)">
+            <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+        </None>
+        <None Include="..\..\..\README.md">
+            <Link>Readme 请读我.md</Link>
+            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        </None>
+        <None Update="Launch Game 启动游戏.bat">
+          <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        </None>
+        <None Remove="Content.zip" />
+        <!-- 来自 https://github.com/mmozeiko/build-angle/releases/tag/2026-01-04 -->
+    </ItemGroup>
+    <Target Name="PreBuild" BeforeTargets="PreBuildEvent" Condition="'$(DesignTimeBuild)' != 'true' and '$(SkipContentZip)' != 'true'">
+        <MSBuild Projects="$(BlockTextureBuilderProject)" Targets="Build" RemoveProperties="TargetFramework;RuntimeIdentifier;SelfContained">
+            <Output TaskParameter="TargetOutputs" ItemName="_BlockTextureBuilder" />
+        </MSBuild>
+        <PropertyGroup Condition="'$(BlockTextureSourceDirectories)' != ''">
+            <_BlockTextureSourceArgument>--mod-sources &quot;$(BlockTextureSourceDirectories)&quot;</_BlockTextureSourceArgument>
+        </PropertyGroup>
+        <Exec Command="dotnet &quot;@(_BlockTextureBuilder)&quot; &quot;..\..\..\Game\Survivalcraft\Content&quot; &quot;..\..\..\Game\Survivalcraft\Content\Assets\Textures\Blocks&quot; &quot;..\..\..\Game\Survivalcraft\Content.zip&quot; $(_BlockTextureSourceArgument)" />
+    </Target>
+  <Target Name="ValidateResources" DependsOnTargets="Build">
+      <Exec Command="dotnet &quot;$(TargetPath)&quot; --validate-resources" />
+  </Target>
+  <Import Project="..\..\..\build\NetworkMod.targets" />
+  <Import Project="..\..\..\build\DebugMods.targets" />
+  <!-- Register generated packages at execution time, including on a clean publish. -->
+  <Target Name="IncludeBundledModsInPublish" AfterTargets="ComputeFilesToPublish" DependsOnTargets="PackageAndCopyNetworkMod"
+          Condition="'$(PackageInternalMods)' == 'true' and '$(SkipNetworkModPackage)' != 'true'">
+    <ItemGroup>
+      <ResolvedFileToPublish Include="$(NetworkModDestinationFile)">
+        <RelativePath>Mods/$(NetworkModPackageName)</RelativePath>
+        <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+      </ResolvedFileToPublish>
+    </ItemGroup>
+  </Target>
+</Project>

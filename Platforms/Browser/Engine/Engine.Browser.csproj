@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <Import Project="..\..\..\Engine\Runtime\Engine.props" />
+    <Import Project="..\..\..\build\Browser.props" />
+    <ItemGroup>
+        <Compile Include="Audio\*.cs;Browser\*.cs;Fonts\*.cs;Graphics\*.cs;Input\*.cs;Interop\*.cs;Storage\*.cs;Window\*.cs" />
+        <Compile Include="..\..\Shared\Engine\Graphics\Egl*.cs" Link="Graphics\%(Filename).cs" />
+    </ItemGroup>
+    <ItemGroup>
+        <PackageReference Remove="Silk.NET.Windowing" />
+        <PackageReference Remove="Silk.NET.OpenAL" />
+        <PackageReference Remove="Silk.NET.Input" />
+    </ItemGroup>
+</Project>

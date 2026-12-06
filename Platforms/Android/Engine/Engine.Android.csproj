@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <Import Project="..\..\..\Engine\Runtime\Engine.props" />
+    <Import Project="..\..\..\build\Android.props" />
+    <ItemGroup>
+        <Compile Include="Browser\*.cs;Clipboard\*.cs;Fonts\*.cs;Input\*.cs;Storage\*.cs" />
+        <Compile Include="..\..\Shared\Engine\Graphics\SilkGraphicsContext*.cs" Link="Graphics\%(Filename).cs" />
+    </ItemGroup>
+    <ItemGroup>
+        <PackageReference Include="Xamarin.AndroidX.Core" Version="1.19.0" />
+        <PackageReference Include="Silk.NET.OpenXR" Version="2.23.0" />
+        <PackageReference Include="Silk.NET.OpenXR.Extensions.KHR" Version="2.23.0" />
+        <PackageReference Remove="Silk.NET.Input" />
+    </ItemGroup>
+    <ItemGroup>
+        <Compile Include="Window\*.cs" />
+        <Compile Include="VR\*.cs" Link="VR\%(Filename).cs" />
+    </ItemGroup>
+</Project>

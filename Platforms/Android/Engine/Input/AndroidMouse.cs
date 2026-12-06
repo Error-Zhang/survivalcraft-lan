@@ -1,0 +1,171 @@
+using System.Collections.Concurrent;
+using Android.App;
+using Android.OS;
+using Android.Views;
+#pragma warning disable CA1416
+
+namespace Engine.Input {
+    public static partial class Mouse {
+        private struct MouseButtonInfo {
+            public MouseButton Button;
+            public bool Press;//true：按下，false: 抬起
+            public Point2 Position;
+
+            public MouseButtonInfo(MouseButton button, bool press, Point2 position) {
+                Button = button;
+                Press = press;
+                Position = position;
+            }
+        }
+
+        static readonly ConcurrentQueue<MouseButtonInfo> m_cachedMouseButtonEvents = new();
+        static Vector2 m_queuedMouseMovement;
+        static float m_queuedMouseWheelMovement;
+        static float m_queuedMouseWheelMovementX;
+        static bool m_pointerCaptureRequested;
+        static readonly object m_androidMouseLock = new();
+        static Point2? m_queuedPosition;
+
+        static partial void InitializePlatformMouse() {
+            if (Build.VERSION.SdkInt >= (BuildVersionCodes)26) {
+                Window.m_surface.SetOnCapturedPointerListener(new OnCapturedPointerListener());
+            }
+        }
+
+        static partial void ReadPlatformMouse() {
+            Vector2 movement;
+            Vector2 wheel;
+            Point2? position;
+            lock (m_androidMouseLock) {
+                movement = m_queuedMouseMovement;
+                m_queuedMouseMovement = Vector2.Zero;
+                wheel = new Vector2(m_queuedMouseWheelMovementX, m_queuedMouseWheelMovement);
+                m_queuedMouseWheelMovement = 0f;
+                m_queuedMouseWheelMovementX = 0f;
+                position = m_queuedPosition;
+                m_queuedPosition = null;
+            }
+            if (position.HasValue) {
+                MousePosition = position.Value;
+            }
+            if (IsMouseVisible) {
+                if (m_pointerCaptureRequested) {
+                    m_pointerCaptureRequested = false;
+                    if (Build.VERSION.SdkInt >= (BuildVersionCodes)26) {
+                        Window.m_surface?.ReleasePointerCapture();
+                    }
+                    Clear();
+                }
+                MouseMovement = Point2.Zero;
+                m_lastMousePosition = null;
+            }
+            else {
+                if (!m_pointerCaptureRequested) {
+                    m_pointerCaptureRequested = true;
+                    if (Build.VERSION.SdkInt >= (BuildVersionCodes)26) {
+                        Window.m_surface?.RequestPointerCapture();
+                    }
+                }
+                if (m_lastMousePosition.HasValue) {
+                    MouseMovement = Point2.Round(movement.X, movement.Y);
+                }
+                //安卓端m_lastMousePosition只用来表示是不是鼠标不可见后的第一帧
+                m_lastMousePosition = Point2.Zero;
+            }
+            MouseWheelMovement = (int)MathUtils.Round(wheel.Y) * 120;
+            MouseWheelMovementX = (int)MathUtils.Round(wheel.X) * 120;
+            while (m_cachedMouseButtonEvents.TryDequeue(out MouseButtonInfo buttonInfo)) {
+                if (buttonInfo.Press) {
+                    ProcessMouseDown(buttonInfo.Button, buttonInfo.Position);
+                }
+                else {
+                    ProcessMouseUp(buttonInfo.Button, buttonInfo.Position);
+                }
+            }
+        }
+
+        static void EnqueueMouseButtonEvent(MouseButton button, bool press, Point2 position) => m_cachedMouseButtonEvents.Enqueue(new MouseButtonInfo(button, press, position));
+
+        internal static void HandleMotionEvent(MotionEvent e) {
+            switch (e.Action) {
+                case MotionEventActions.Move: {
+                    // Android 会批量投递历史样本。必须合并当前样本，否则会漏掉低报点率设备的大部分移动。
+                    Vector2 movement = new(e.GetX(), e.GetY());
+                    for (int i = e.HistorySize - 1; i >= 0; i--) {
+                        movement += new Vector2(e.GetHistoricalX(i), e.GetHistoricalY(i));
+                    }
+                    lock (m_androidMouseLock) {
+                        m_queuedMouseMovement += movement;
+                        m_queuedPosition = Point2.Round(e.GetX(), e.GetY());
+                    }
+                    break;
+                }
+                case MotionEventActions.HoverMove:
+                    lock (m_androidMouseLock) {
+                        m_queuedPosition = Point2.Round(e.GetX(), e.GetY());
+                    }
+                    break;
+                case MotionEventActions.ButtonPress:
+                case MotionEventActions.ButtonRelease:
+                    if (TranslateMouseButton(e.ActionButton) is MouseButton button) {
+                        EnqueueMouseButtonEvent(button, e.Action == MotionEventActions.ButtonPress, Point2.Round(e.GetX(), e.GetY()));
+                    }
+                    break;
+                case MotionEventActions.Scroll: {
+                    Vector2 wheel = new(MathUtils.Sign(e.GetAxisValue(Axis.Hscroll)), MathUtils.Sign(e.GetAxisValue(Axis.Vscroll)));
+                    for (int i = e.HistorySize - 1; i >= 0; i--) {
+                        wheel += new Vector2(MathUtils.Sign(e.GetHistoricalAxisValue(Axis.Hscroll, i)), MathUtils.Sign(e.GetHistoricalAxisValue(Axis.Vscroll, i)));
+                    }
+                    lock (m_androidMouseLock) {
+                        m_queuedMouseWheelMovementX += wheel.X;
+                        m_queuedMouseWheelMovement += wheel.Y;
+                    }
+                    break;
+                }
+            }
+        }
+
+        static MouseButton? TranslateMouseButton(MotionEventButtonState state) => state switch {
+            MotionEventButtonState.Primary => MouseButton.Left,
+            MotionEventButtonState.Secondary => MouseButton.Right,
+            MotionEventButtonState.Tertiary => MouseButton.Middle,
+            MotionEventButtonState.Back => MouseButton.Ext1,
+            MotionEventButtonState.Forward => MouseButton.Ext2,
+            _ => null
+        };
+
+        public static PointerIconType TranslateCursorType(CursorType cursorType) => cursorType switch {
+            CursorType.Arrow => PointerIconType.Arrow,
+            CursorType.IBeam => PointerIconType.Text,
+            CursorType.Crosshair => PointerIconType.Crosshair,
+            CursorType.Hand => PointerIconType.Hand,
+            CursorType.HResize => PointerIconType.HorizontalDoubleArrow,
+            CursorType.VResize => PointerIconType.VerticalDoubleArrow,
+            CursorType.NwseResize => PointerIconType.TopLeftDiagonalDoubleArrow,
+            CursorType.NeswResize => PointerIconType.TopRightDiagonalDoubleArrow,
+            CursorType.ResizeAll => PointerIconType.AllScroll,
+            CursorType.NotAllowed => PointerIconType.NoDrop,
+            CursorType.Grab => PointerIconType.Grab,
+            CursorType.Grabbing => PointerIconType.Grabbing,
+            _ => PointerIconType.Default
+        };
+
+        public class OnCapturedPointerListener : Java.Lang.Object, View.IOnCapturedPointerListener {
+            public bool OnCapturedPointer(View view, MotionEvent e) {
+                if (e == null) {
+                    return true;
+                }
+                if ((e.Source & InputSourceType.MouseRelative) == InputSourceType.MouseRelative) {
+                    HandleMotionEvent(e);
+                }
+                return true;
+            }
+        }
+
+        static partial void SetPlatformCursorType(CursorType cursorType) {
+            if (Build.VERSION.SdkInt >= (BuildVersionCodes)24) {
+                Window.m_surface?.PointerIcon = PointerIcon.GetSystemIcon(Application.Context, TranslateCursorType(cursorType));
+            }
+        }
+    }
+}

@@ -7,6 +7,14 @@ using TemplatesDatabase;
 
 namespace GameEntitySystem {
     public class Entity : IDisposable {
+        internal enum ProjectState {
+            Detached,
+            Attaching,
+            Attached,
+            Removing,
+            Disposed
+        }
+
         public struct FilteredComponentsEnumerable<T> : IEnumerable<T> where T : class {
             public Entity m_entity;
 
@@ -61,13 +69,16 @@ namespace GameEntitySystem {
 
         public List<Component> m_components;
 
-        public bool m_isAddedToProject;
+        int m_id;
+
+        internal ProjectState State { get; set; }
+        internal long AttachmentVersion { get; set; }
 
         public Project Project => m_project;
 
         public ValuesDictionary ValuesDictionary => m_valuesDictionary;
 
-        public bool IsAddedToProject => m_isAddedToProject;
+        public bool IsAddedToProject => State == ProjectState.Attached;
 
         public List<Component> Components => m_components;
 
@@ -75,7 +86,15 @@ namespace GameEntitySystem {
 
         public event EventHandler EntityRemoved;
 
-        public int Id;
+        public int Id {
+            get => m_id;
+            set {
+                if (value != m_id && State != ProjectState.Detached) {
+                    throw new InvalidOperationException("实体仅在未挂载时可以变更 ID。");
+                }
+                m_id = value;
+            }
+        }
 
         public Entity() { }
 
@@ -169,6 +188,16 @@ namespace GameEntitySystem {
         public FilteredComponentsEnumerable<T> FindComponents<T>() where T : class => new(this);
 
         public void Dispose() {
+            if (State == ProjectState.Disposed) {
+                return;
+            }
+            if (State != ProjectState.Detached) {
+                throw new InvalidOperationException("请先从项目移除实体再释放。");
+            }
+            State = ProjectState.Disposed;
+            if (m_components == null) {
+                return;
+            }
             foreach (Component component in m_components) {
                 component.DisposeInternal();
             }
@@ -183,8 +212,13 @@ namespace GameEntitySystem {
             List<Entity> list = null;
             foreach (Component component in m_components) {
                 IEnumerable<Entity> ownedEntities = component.GetOwnedEntities();
-                list = list ?? [];
-                list.AddRange(ownedEntities);
+                ArgumentNullException.ThrowIfNull(ownedEntities, "collection");
+                if (ownedEntities.TryGetNonEnumeratedCount(out int count) && count == 0) {
+                    continue;
+                }
+                foreach (Entity ownedEntity in ownedEntities) {
+                    (list ??= []).Add(ownedEntity);
+                }
             }
             return list;
         }

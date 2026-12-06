@@ -5,6 +5,8 @@ using TemplatesDatabase;
 
 namespace GameEntitySystem {
     public abstract class Component : IDisposable {
+        static readonly IEnumerable<Entity> s_noOwnedEntities = ReadOnlyList<Entity>.Empty;
+
         public Entity m_entity;
 
         public ValuesDictionary m_valuesDictionary;
@@ -17,7 +19,7 @@ namespace GameEntitySystem {
 
         public bool IsAddedToProject => m_entity.IsAddedToProject;
 
-        public virtual IEnumerable<Entity> GetOwnedEntities() => ReadOnlyList<Entity>.Empty;
+        public virtual IEnumerable<Entity> GetOwnedEntities() => s_noOwnedEntities;
 
         protected int StableHash(int salt = 0) {
             unchecked {

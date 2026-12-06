@@ -14,6 +14,7 @@ namespace TemplatesDatabase {
         public DatabaseObject Root => m_root;
 
         public Database(DatabaseObject root, IEnumerable<DatabaseObjectType> databaseObjectTypes) {
+            ArgumentNullException.ThrowIfNull(root);
             List<DatabaseObjectType> objectTypes = databaseObjectTypes.ToList();
             if (!objectTypes.Contains(root.Type)) {
                 throw new Exception("Database root has invalid database object type.");
@@ -22,8 +23,9 @@ namespace TemplatesDatabase {
                 throw new Exception("Database root cannot be nested.");
             }
             m_databaseObjectTypes = new ReadOnlyList<DatabaseObjectType>(objectTypes);
+            List<DatabaseObject> subtree = ValidateSubtree(root, null, this);
             m_root = root;
-            m_root.m_database = this;
+            SetSubtreeDatabase(root, subtree, this);
         }
 
         public DatabaseObjectType FindDatabaseObjectType(string name, bool throwIfNotFound) {
@@ -50,26 +52,47 @@ namespace TemplatesDatabase {
             }
         }
 
-        internal void AddDatabaseObject(DatabaseObject databaseObject) {
-            if (databaseObject.m_database != null) {
-                throw new InvalidOperationException("Internal error: database object is already in a database.");
+        internal static List<DatabaseObject> ValidateSubtree(DatabaseObject root, Database source, Database destination) {
+            ValidateObject(root);
+            if (root.m_nestingChildren is not { Count: > 0 }) {
+                return null;
             }
-            if (!m_databaseObjectTypes.Contains(databaseObject.Type)) {
-                throw new InvalidOperationException($"Database object type \"{databaseObject.Type.Name}\" is not supported by the database.");
+
+            // 发布前验证整个子树，确保一个无效节点不会留下局部修改。
+            List<DatabaseObject> nodes = [root];
+            HashSet<DatabaseObject> visited = new(ReferenceEqualityComparer.Instance) { root };
+            for (int i = 0; i < nodes.Count; i++) {
+                DatabaseObject parent = nodes[i];
+                if (parent.m_nestingChildren == null) {
+                    continue;
+                }
+                foreach (DatabaseObject child in parent.m_nestingChildren) {
+                    if (child?.NestingParent != parent || !visited.Add(child)) {
+                        throw new InvalidOperationException($"Database object \"{parent.Name}\" has an invalid nesting child.");
+                    }
+                    ValidateObject(child);
+                    nodes.Add(child);
+                }
             }
-            databaseObject.m_database = this;
-            foreach (DatabaseObject explicitNestingChild2 in databaseObject.GetExplicitNestingChildren(null, true)) {
-                AddDatabaseObject(explicitNestingChild2);
+            return nodes;
+
+            void ValidateObject(DatabaseObject node) {
+                if (!ReferenceEquals(node.Database, source)) {
+                    throw new InvalidOperationException($"Database object \"{node.Name}\" has inconsistent database ownership.");
+                }
+                if (destination != null && !destination.m_databaseObjectTypes.Contains(node.Type)) {
+                    throw new InvalidOperationException($"Database object type \"{node.Type.Name}\" is not supported by the database.");
+                }
             }
         }
 
-        internal void RemoveDatabaseObject(DatabaseObject databaseObject) {
-            if (databaseObject.m_database != this) {
-                throw new InvalidOperationException("Internal error: database object is not in the database.");
+        internal static void SetSubtreeDatabase(DatabaseObject root, List<DatabaseObject> subtree, Database database) {
+            if (subtree == null) {
+                root.m_database = database;
+                return;
             }
-            databaseObject.m_database = null;
-            foreach (DatabaseObject explicitNestingChild in databaseObject.GetExplicitNestingChildren(null, true)) {
-                RemoveDatabaseObject(explicitNestingChild);
+            foreach (DatabaseObject node in subtree) {
+                node.m_database = database;
             }
         }
     }

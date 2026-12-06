@@ -62,10 +62,7 @@ namespace TemplatesDatabase {
                         else if (text == "^^") {
                             context = context.EffectiveInheritanceParent;
                         }
-                        else {
-                            if (!text.StartsWith("^^^")) {
-                                return context.FindEffectiveNestedChild(text, null, true, false);
-                            }
+                        else if (text.StartsWith("^^^", StringComparison.Ordinal)) {
                             string text3 = text.Substring(3);
                             if (string.IsNullOrEmpty(text3)) {
                                 context = context.EffectiveInheritanceRoot;
@@ -76,6 +73,9 @@ namespace TemplatesDatabase {
                                     context = context.EffectiveInheritanceParent;
                                 }
                             }
+                        }
+                        else {
+                            context = context.FindEffectiveNestedChild(text, null, true, false);
                         }
                     }
                     num++;

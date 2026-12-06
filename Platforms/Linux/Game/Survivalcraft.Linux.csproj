@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <Import Project="..\..\..\Game\Survivalcraft\Survivalcraft.props" />
+    <Import Project="..\..\..\build\Linux.props" />
+    <ItemGroup>
+        <ProjectReference Include="..\Engine\Engine.Linux.csproj" />
+        <!-- Silk 按名称加载窗口和输入提供程序。 -->
+        <TrimmerRootAssembly Include="Silk.NET.Windowing.Glfw;Silk.NET.Input.Glfw" />
+    </ItemGroup>
+    <ItemGroup>
+        <None Include="..\..\..\Game\Survivalcraft\Content.zip" Link="Content.zip">
+            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        </None>
+        <None Include="..\..\..\Game\Survivalcraft\init.js" Link="init.js">
+            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        </None>
+        <None Include="..\..\..\README.md">
+            <Link>Readme 请读我.md</Link>
+            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        </None>
+    </ItemGroup>
+    <Import Project="..\..\..\build\NetworkMod.targets" />
+    <Target Name="IncludeBundledModsInPublish" AfterTargets="ComputeFilesToPublish" DependsOnTargets="PackageAndCopyNetworkMod"
+            Condition="'$(SkipNetworkModPackage)' != 'true' and '$(PackageInternalMods)' != 'false'">
+        <ItemGroup>
+            <ResolvedFileToPublish Include="$(NetworkModDestinationFile)">
+                <RelativePath>Mods/$(NetworkModPackageName)</RelativePath>
+                <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+            </ResolvedFileToPublish>
+        </ItemGroup>
+    </Target>
+</Project>

@@ -3,33 +3,6 @@ using System.Collections.Generic;
 
 namespace TemplatesDatabase {
     public class DatabaseObject {
-        public class StringBin {
-            public int m_mask;
-
-            public List<string> m_list = [];
-
-            public bool Contains(string s) {
-                int num = Hash(s) & 0x1F;
-                int num2 = 1 << num;
-                if ((m_mask & num2) != 0) {
-                    return m_list.Contains(s);
-                }
-                return false;
-            }
-
-            public void Add(string s) {
-                int num = Hash(s) & 0x1F;
-                int num2 = 1 << num;
-                m_mask |= num2;
-                m_list.Add(s);
-            }
-
-            static int Hash(string s) {
-                int length = s.Length;
-                return s[0] + s[length >> 1] + s[length - 1];
-            }
-        }
-
         public Database m_database;
 
         public DatabaseObjectType m_databaseObjectType;
@@ -127,31 +100,36 @@ namespace TemplatesDatabase {
                         );
                     }
                 }
-                if (m_nestingParent != null) {
-                    if (!m_nestingParent.InternalNestingChildren.Remove(this)) {
-                        throw new InvalidOperationException("DatabaseObject internal error: nested DatabaseObject not found in container.");
-                    }
-                    m_nestingParent = null;
-                    if (m_database != null) {
-                        m_database.RemoveDatabaseObject(this);
-                    }
+                List<DatabaseObject> sourceChildren = m_nestingParent?.m_nestingChildren;
+                int sourceIndex = sourceChildren?.IndexOf(this) ?? -1;
+                if (m_nestingParent != null && sourceIndex < 0) {
+                    throw new InvalidOperationException("DatabaseObject internal error: nested DatabaseObject not found in container.");
                 }
-                if (value != null) {
-                    if (value.m_database != null) {
-                        value.m_database.AddDatabaseObject(this);
-                    }
-                    m_nestingParent = value;
-                    m_nestingParent.InternalNestingChildren.Add(this);
+
+                Database destinationDatabase = value?.m_database;
+                bool changesDatabase = !ReferenceEquals(m_database, destinationDatabase);
+                List<DatabaseObject> subtree = changesDatabase
+                    ? Database.ValidateSubtree(this, m_database, destinationDatabase)
+                    : null;
+                List<DatabaseObject> destinationChildren = value?.InternalNestingChildren;
+                destinationChildren?.EnsureCapacity(destinationChildren.Count + 1);
+
+                sourceChildren?.RemoveAt(sourceIndex);
+                m_nestingParent = value;
+                destinationChildren?.Add(this);
+                if (changesDatabase) {
+                    Database.SetSubtreeDatabase(this, subtree, destinationDatabase);
                 }
             }
         }
 
         public DatabaseObject NestingRoot {
             get {
-                if (m_nestingParent == null) {
-                    return this;
+                DatabaseObject root = this;
+                while (root.m_nestingParent != null) {
+                    root = root.m_nestingParent;
                 }
-                return m_nestingParent.NestingRoot;
+                return root;
             }
         }
 
@@ -249,17 +227,19 @@ namespace TemplatesDatabase {
         }
 
         public bool IsNestedIn(DatabaseObject databaseObject) {
-            if (NestingParent == null) {
-                return false;
+            for (DatabaseObject parent = NestingParent; parent != null; parent = parent.NestingParent) {
+                if (parent == databaseObject) {
+                    return true;
+                }
             }
-            if (NestingParent != databaseObject) {
-                return NestingParent.IsNestedIn(databaseObject);
-            }
-            return true;
+            return false;
         }
 
         public IEnumerable<DatabaseObject> GetExplicitNestingChildren(DatabaseObjectType type, bool directChildrenOnly) {
-            foreach (DatabaseObject databaseObject in InternalNestingChildren) {
+            if (m_nestingChildren == null) {
+                yield break;
+            }
+            foreach (DatabaseObject databaseObject in m_nestingChildren) {
                 if (type == null
                     || databaseObject.Type == type) {
                     yield return databaseObject;
@@ -319,11 +299,8 @@ namespace TemplatesDatabase {
 
         public IEnumerable<DatabaseObject> GetEffectiveNestingChildren(DatabaseObjectType type, bool directChildrenOnly) {
             if (directChildrenOnly) {
-                foreach (DatabaseObject item in InternalGetEffectiveNestingChildren(new StringBin(), type)) {
-                    if (type == null
-                        || item.Type == type) {
-                        yield return item;
-                    }
+                foreach (DatabaseObject item in EnumerateEffectiveChildren(type)) {
+                    yield return item;
                 }
             }
             else {
@@ -392,18 +369,12 @@ namespace TemplatesDatabase {
             return (T)databaseObject.Value;
         }
 
-        IEnumerable<DatabaseObject> InternalGetEffectiveNestingChildren(StringBin names, DatabaseObjectType type) {
-            if (Type.AllowedNestingChildren.Count != 0) {
-                foreach (DatabaseObject explicitNestingChild in GetExplicitNestingChildren(type, true)) {
-                    if (!names.Contains(explicitNestingChild.Name)) {
-                        names.Add(explicitNestingChild.Name);
+        IEnumerable<DatabaseObject> EnumerateEffectiveChildren(DatabaseObjectType type) {
+            HashSet<string> names = new(StringComparer.Ordinal);
+            for (DatabaseObject node = this; node != null && node.Type.AllowedNestingChildren.Count != 0; node = node.EffectiveInheritanceParent) {
+                foreach (DatabaseObject explicitNestingChild in node.GetExplicitNestingChildren(type, true)) {
+                    if (names.Add(explicitNestingChild.Name)) {
                         yield return explicitNestingChild;
-                    }
-                }
-                DatabaseObject effectiveInheritanceParent = EffectiveInheritanceParent;
-                if (effectiveInheritanceParent != null) {
-                    foreach (DatabaseObject item in effectiveInheritanceParent.InternalGetEffectiveNestingChildren(names, type)) {
-                        yield return item;
                     }
                 }
             }

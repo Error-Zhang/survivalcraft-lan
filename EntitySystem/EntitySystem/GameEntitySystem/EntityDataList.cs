@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Xml.Linq;
 using Engine;
@@ -30,10 +31,13 @@ namespace GameEntitySystem {
         }
 
         public EntityDataList(GameDatabase gameDatabase, ValuesDictionary valuesDictionary, bool ignoreInvalidEntities) {
-            EntitiesData = new List<EntityData>(valuesDictionary.Values.Count());
-            foreach (ValuesDictionary item in valuesDictionary.Values) {
+            EntitiesData = new List<EntityData>(valuesDictionary.Count);
+            foreach ((string key, object item) in valuesDictionary) {
                 try {
-                    EntitiesData.Add(new EntityData(gameDatabase, item));
+                    if (item is not ValuesDictionary entityValues) {
+                        throw new InvalidDataException($"实体 \"{key}\" 缺少值字典。");
+                    }
+                    EntitiesData.Add(new EntityData(gameDatabase, entityValues));
                 }
                 catch (Exception ex) {
                     if (!ignoreInvalidEntities) {

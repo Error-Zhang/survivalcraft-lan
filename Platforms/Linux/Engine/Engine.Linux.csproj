@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <Import Project="..\..\..\Engine\Runtime\Engine.props" />
+    <Import Project="..\..\..\build\Linux.props" />
+    <ItemGroup>
+        <Compile Include="Fonts\*.cs;Storage\*.cs" />
+        <Compile Include="..\..\Shared\Engine\Browser\*.cs" Link="Browser\%(Filename).cs" />
+        <Compile Include="..\..\Shared\Engine\Clipboard\*.cs" Link="Clipboard\%(Filename).cs" />
+        <PackageReference Include="TextCopy" Version="6.2.1" />
+        <Compile Include="..\..\Shared\Engine\Graphics\SilkGraphicsContext*.cs" Link="Graphics\%(Filename).cs" />
+        <Compile Include="..\..\Shared\Engine\Input\*.cs" Link="Input\%(Filename).cs" />
+        <Compile Include="..\..\Shared\Engine\Window\*.cs" Link="Window\%(Filename).cs" />
+        <Compile Include="..\..\Shared\Engine\Storage\DesktopFileDialogs.cs" Link="Storage\DesktopFileDialogs.cs" />
+    </ItemGroup>
+    <ItemGroup>
+        <EmbeddedResource Include="..\..\..\Engine\Runtime\Resources\icon.png" Link="Resources\icon.png" />
+    </ItemGroup>
+    <ItemGroup>
+        <PackageReference Include="NativeFileDialogCore" Version="1.0.3" />
+    </ItemGroup>
+</Project>

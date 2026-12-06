@@ -10,6 +10,8 @@
         <Compile Include="$(MSBuildThisFileDirectory)**\*.cs" Exclude="$(MSBuildThisFileDirectory)obj\**\*.cs"/>
     </ItemGroup>
     <ItemGroup>
+        <ProjectReference Include="$(MSBuildThisFileDirectory)..\..\Engine\Foundations\Core\Engine.Core.csproj"
+                          GlobalPropertiesToRemove="TargetFramework;RuntimeIdentifier;SelfContained;WindowsRuntimeIdentifier;PublishTrimmed;RunAOTCompilation;IsAotCompatible" />
         <PackageReference Include="MessagePack" Version="3.0.3" />
     </ItemGroup>
 </Project>

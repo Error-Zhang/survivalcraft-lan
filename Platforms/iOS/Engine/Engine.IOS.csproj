@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <Import Project="..\..\..\Engine\Runtime\Engine.props" />
+    <Import Project="..\..\..\build\IOS.props" />
+    <ItemGroup>
+        <Compile Include="Browser\*.cs;Graphics\*.cs;Storage\*.cs" />
+    </ItemGroup>
+    <ItemGroup>
+        <PackageReference Remove="NAudio.Flac.Unknown.Mod" />
+    </ItemGroup>
+    <ItemGroup>
+        <Reference Include="Bass.Net" HintPath="Bass.Net.dll" />
+    </ItemGroup>
+</Project>
