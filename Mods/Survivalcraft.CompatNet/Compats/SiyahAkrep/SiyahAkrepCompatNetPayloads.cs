@@ -14,7 +14,7 @@ public enum SiyahAkrepCompatNetOperation : ushort {
 
 public sealed class SiyahAkrepProjectilePayload {
     public bool CustomProjectile;
-    public int Value;
+    public long Value;
     public Vector3 Position;
     public Vector3 Velocity;
     public Vector3 AngularVelocity;
@@ -179,7 +179,7 @@ public sealed class SiyahAkrepStateBatch {
 }
 
 public sealed class SiyahAkrepInventorySlot {
-    public int Value;
+    public long Value;
     public int Count;
 
     public void Serialize(PacketSerializer archive) {

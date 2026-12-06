@@ -10,7 +10,7 @@
 
   <ItemGroup>
     <PackageReference Include="Mono.Cecil" Version="0.11.6" />
-    <ProjectReference Include="..\..\Game\Survivalcraft.Windows\Survivalcraft.Windows.csproj" AdditionalProperties="PrepareProjectDebugMods=false" GlobalPropertiesToRemove="PackageInternalMods;GenerateModPackage;ModOutputPath">
+    <ProjectReference Include="..\..\Platforms\Windows\Game\Survivalcraft.Windows.csproj" AdditionalProperties="PrepareProjectDebugMods=false" GlobalPropertiesToRemove="PackageInternalMods;GenerateModPackage;ModOutputPath">
       <Private>false</Private>
     </ProjectReference>
     <ProjectReference Include="..\Survivalcraft.Multiplayer\Survivalcraft.Multiplayer.csproj" GlobalPropertiesToRemove="GenerateModPackage;ModOutputPath">

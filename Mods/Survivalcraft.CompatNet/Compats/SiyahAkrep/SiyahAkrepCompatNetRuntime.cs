@@ -56,7 +56,7 @@ public static class SiyahAkrepCompatNetRuntime {
 
     public static Projectile FireProjectileBridge(
         SubsystemProjectiles subsystemProjectiles,
-        int value,
+        long value,
         Vector3 position,
         Vector3 velocity,
         Vector3 angularVelocity,
@@ -136,7 +136,7 @@ public static class SiyahAkrepCompatNetRuntime {
         int x,
         int y,
         int z,
-        int newValue,
+        long newValue,
         bool noDrop,
         bool noParticleSystem,
         MovingBlock movingBlock,
@@ -995,7 +995,7 @@ public static class SiyahAkrepCompatNetRuntime {
 
         try {
             for (int i = 0; i < inventory.SlotsCount; i++) {
-                int value = inventory.GetSlotValue(i);
+                long value = inventory.GetSlotValue(i);
                 int count = inventory.GetSlotCount(i);
                 if (value < 0 || count < 0) {
                     return false;

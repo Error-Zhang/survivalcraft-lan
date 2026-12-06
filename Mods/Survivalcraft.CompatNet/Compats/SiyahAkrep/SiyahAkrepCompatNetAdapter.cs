@@ -200,11 +200,9 @@ public sealed class SiyahAkrepCompatNetAdapter : ICompatNetAdapter {
                             && method.Name == "OnHitAsProjectile"
                             && reference.DeclaringType.FullName == typeof(SubsystemTerrain).FullName
                             && reference.Name == nameof(SubsystemTerrain.DestroyCell)
-                            && reference.Parameters.Count == 8) {
-                            // The original call stack already contains the
-                            // terrain and DestroyCell arguments. Append the
-                            // projectile so the bridge can reject client-only
-                            // predictions for this target mod's bullets.
+                            && reference.Parameters.Count == 8
+                            && reference.Parameters[4].ParameterType.MetadataType == MetadataType.Int64) {
+                            // 原调用栈已有地形和销毁参数，追加投射物以便桥接方法区分客户端预测。
                             il.InsertBefore(instruction, Instruction.Create(OpCodes.Ldarg_3));
                             instruction.OpCode = OpCodes.Call;
                             instruction.Operand = destroyProjectileCellBridge;
@@ -215,6 +213,7 @@ public sealed class SiyahAkrepCompatNetAdapter : ICompatNetAdapter {
                         }
                         else if (reference.Name == "FireProjectile"
                             && reference.Parameters.Count == 5
+                            && reference.Parameters[0].ParameterType.MetadataType == MetadataType.Int64
                             && reference is not GenericInstanceMethod) {
                             instruction.OpCode = OpCodes.Call;
                             instruction.Operand = projectileBridge;
