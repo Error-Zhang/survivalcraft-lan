@@ -1,10 +1,3 @@
-#if BROWSER
-using SourceFloat = Engine.Browser.AL.SourceFloat;
-using SourceVector3 = Engine.Browser.AL.SourceVector3;
-#else
-using Silk.NET.OpenAL;
-#endif
-
 namespace Engine.Audio;
 
 public abstract class BaseSound : IDisposable {
@@ -37,7 +30,7 @@ public abstract class BaseSound : IDisposable {
                 float clamped = Math.Clamp(value, 0f, 1f);
                 if (m_volume != clamped) {
                     m_volume = clamped;
-                    SetProperty(SourceFloat.Gain, m_volume);
+                    SetProperty(OpenAlSourceFloat.Gain, m_volume);
                 }
             }
         }
@@ -53,7 +46,7 @@ public abstract class BaseSound : IDisposable {
                 float clamped = Math.Clamp(value, 0.5f, 2f);
                 if (m_pitch != clamped) {
                     m_pitch = clamped;
-                    SetProperty(SourceFloat.Pitch, m_pitch);
+                    SetProperty(OpenAlSourceFloat.Pitch, m_pitch);
                 }
             }
         }
@@ -98,17 +91,19 @@ public abstract class BaseSound : IDisposable {
 
     Vector3 PanPosition => m_pan == 0f ? Vector3.Zero : new Vector3(m_pan, 0f, -0.1f);
 
-    internal void InitializeSource(float volume, float pitch, float pan, bool isLooped, bool disposeOnStop) {
+    internal void InitializeSource(float volume, float pitch, float pan, bool isLooped, bool disposeOnStop, bool createSource) {
         Volume = volume;
         Pitch = pitch;
         Pan = pan;
         m_isLooped = isLooped;
         m_disposeOnStop = disposeOnStop;
-        if (Mixer.CanCreateResources) {
-            Source = Mixer.AL.GenSource();
-            Mixer.CheckALError();
-            SetProperty(SourceFloat.Gain, m_volume);
-            SetProperty(SourceFloat.Pitch, m_pitch);
+        if (createSource && Mixer.CanCreateResources) {
+            Source = Mixer.Device.GenSource();
+            if (Mixer.CheckALError() != OpenAlError.NoError || Source == 0) {
+                throw new InvalidOperationException("Unable to allocate an audio source.");
+            }
+            SetProperty(OpenAlSourceFloat.Gain, m_volume);
+            SetProperty(OpenAlSourceFloat.Pitch, m_pitch);
         }
     }
 
@@ -169,34 +164,38 @@ public abstract class BaseSound : IDisposable {
         }
     }
 
-    void SetProperty(SourceFloat property, float value) {
+    void SetProperty(OpenAlSourceFloat property, float value) {
         if (Source != 0) {
-            Mixer.AL.SetSourceProperty(Source, property, value);
+            Mixer.Device.SetSourceProperty(Source, property, value);
             Mixer.CheckALError();
         }
     }
 
     void SetPosition(Vector3 position) {
         if (Source != 0) {
-            Mixer.AL.SetSourceProperty(Source, SourceVector3.Position, position.X, position.Y, position.Z);
+            Mixer.Device.SetSourcePosition(Source, position.X, position.Y, position.Z);
             Mixer.CheckALError();
         }
     }
 
     internal abstract void InternalPlay();
     internal virtual void InternalPause() {
-        Mixer.AL.SourcePause(Source);
+        Mixer.Device.SourcePause(Source);
         Mixer.CheckALError();
     }
     internal abstract void InternalStop();
 
     internal virtual void InternalDispose() {
         if (Source != 0) {
-            Mixer.AL.SourceStop(Source);
-            Mixer.AL.DeleteSource(Source);
-            Mixer.CheckALError();
+            uint source = Source;
             Source = 0;
+            try {
+                Mixer.Device.SourceStop(source);
+            }
+            finally {
+                Mixer.Device.DeleteSource(source);
+            }
+            Mixer.CheckALError();
         }
     }
 }
-

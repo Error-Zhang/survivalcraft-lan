@@ -2,7 +2,6 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 using Game;
-using Silk.NET.OpenAL;
 using Xunit;
 #pragma warning disable CS8618
 

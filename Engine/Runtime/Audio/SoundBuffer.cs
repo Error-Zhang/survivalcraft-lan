@@ -1,10 +1,5 @@
 using System.Runtime.InteropServices;
 using Engine.Media;
-#if BROWSER
-using BufferFormat = Engine.Browser.AL.BufferFormat;
-#else
-using Silk.NET.OpenAL;
-#endif
 
 namespace Engine.Audio;
 
@@ -70,22 +65,21 @@ public class SoundBuffer : IDisposable {
         }
     }
 
-    unsafe void CreateBuffer(ReadOnlySpan<byte> bytes) {
-        uint buffer = Mixer.AL.GenBuffer();
-        if (Mixer.CheckALError() != 0 || buffer == 0) {
-            throw new InvalidOperationException("Unable to allocate an audio buffer.");
-        }
+    void CreateBuffer(ReadOnlySpan<byte> bytes) {
+        uint buffer = Mixer.Device.GenBuffer();
         try {
-            fixed (byte* data = bytes) {
-                Mixer.AL.BufferData(
-                    buffer, ChannelsCount == 1 ? BufferFormat.Mono16 : BufferFormat.Stereo16, data, bytes.Length, SamplingFrequency);
+            if (Mixer.CheckALError() != OpenAlError.NoError || buffer == 0) {
+                throw new InvalidOperationException("Unable to allocate an audio buffer.");
             }
+            Mixer.Device.SetBufferData(buffer, bytes, ChannelsCount, SamplingFrequency);
             if (Mixer.CheckALError() != 0) {
                 throw new InvalidOperationException("Unable to upload PCM data.");
             }
         }
         catch {
-            Mixer.AL.DeleteBuffer(buffer);
+            if (buffer != 0) {
+                Mixer.Device.DeleteBuffer(buffer);
+            }
             throw;
         }
         Handle = buffer;
@@ -107,13 +101,14 @@ public class SoundBuffer : IDisposable {
             if (m_useCount != 0) {
                 throw new InvalidOperationException("无法释放仍在使用的音频缓冲区。");
             }
-            if (Handle != 0) {
-                Mixer.AL.DeleteBuffer(Handle);
-                Mixer.CheckALError();
-                Mixer.Unregister(this);
-                Handle = 0;
-            }
             m_isDisposed = true;
+            if (Handle != 0) {
+                uint handle = Handle;
+                Handle = 0;
+                Mixer.Unregister(this);
+                Mixer.Device.DeleteBuffer(handle);
+                Mixer.CheckALError();
+            }
         }
     }
 
@@ -130,4 +125,3 @@ public class SoundBuffer : IDisposable {
     public static SoundBuffer Load(Stream stream) => Load(SoundData.Load(stream));
     public static SoundBuffer Load(string fileName) => Load(SoundData.Load(fileName));
 }
-

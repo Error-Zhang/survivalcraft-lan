@@ -2,12 +2,17 @@
     <Import Project="..\..\..\Engine\Runtime\Engine.props" />
     <Import Project="..\..\..\build\Windows.props" />
     <ItemGroup>
+        <Compile Include="..\..\Shared\Engine\Audio\SilkAudioContext.cs" Link="Audio\SilkAudioContext.cs" />
+        <PackageReference Include="Silk.NET.OpenAL" Version="2.23.0" />
+    </ItemGroup>
+    <ItemGroup>
         <Compile Include="Fonts\*.cs;Shell\*.cs;Storage\*.cs" />
         <Compile Include="..\..\Shared\Engine\Browser\*.cs" Link="Browser\%(Filename).cs" />
         <Compile Include="..\..\Shared\Engine\Clipboard\*.cs" Link="Clipboard\%(Filename).cs" />
         <PackageReference Include="TextCopy" Version="6.2.1" />
         <Compile Include="Graphics\*.cs" />
         <Compile Include="..\..\Shared\Engine\Graphics\Egl*.cs" Link="Graphics\%(Filename).cs" />
+        <Compile Include="..\..\Shared\Engine\Graphics\SilkGraphicsContext.cs" Link="Graphics\%(Filename).cs" />
         <Compile Include="..\..\Shared\Engine\Input\*.cs" Link="Input\%(Filename).cs" />
         <Compile Include="..\..\Shared\Engine\Window\*.cs" Link="Window\%(Filename).cs" />
         <Compile Include="Window\*.cs" />

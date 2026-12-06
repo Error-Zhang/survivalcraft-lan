@@ -2,6 +2,10 @@
     <Import Project="..\..\..\Engine\Runtime\Engine.props" />
     <Import Project="..\..\..\build\Android.props" />
     <ItemGroup>
+        <Compile Include="..\..\Shared\Engine\Audio\SilkAudioContext.cs" Link="Audio\SilkAudioContext.cs" />
+        <PackageReference Include="Silk.NET.OpenAL" Version="2.23.0" />
+    </ItemGroup>
+    <ItemGroup>
         <Compile Include="Browser\*.cs;Clipboard\*.cs;Fonts\*.cs;Input\*.cs;Storage\*.cs" />
         <Compile Include="..\..\Shared\Engine\Graphics\SilkGraphicsContext*.cs" Link="Graphics\%(Filename).cs" />
     </ItemGroup>

@@ -1,12 +1,4 @@
 using Engine.Media;
-#if BROWSER
-using SourceInteger = Engine.Browser.AL.SourceInteger;
-using GetSourceInteger = Engine.Browser.AL.GetSourceInteger;
-using BufferFormat = Engine.Browser.AL.BufferFormat;
-using SourceState = Engine.Browser.AL.SourceState;
-#else
-using Silk.NET.OpenAL;
-#endif
 
 namespace Engine.Audio;
 
@@ -41,7 +33,7 @@ public class StreamingSound : BaseSound {
         StreamingSource = streamingSource;
         lock (Mixer.Sync) {
             try {
-                InitializeSource(volume, pitch, pan, isLooped, disposeOnStop);
+                InitializeSource(volume, pitch, pan, isLooped, disposeOnStop, createSource: true);
                 Mixer.Register(this);
             }
             catch {
@@ -53,7 +45,7 @@ public class StreamingSound : BaseSound {
 
     internal override void InternalPlay() {
         if (m_samples != null && m_freeCount < BufferCount) {
-            Mixer.AL.SourcePlay(Source);
+            Mixer.Device.SourcePlay(Source);
             RequireAudioSuccess();
         }
         if (!m_pumpRunning) {
@@ -71,16 +63,28 @@ public class StreamingSound : BaseSound {
     internal override void InternalDispose() {
         try {
             base.InternalDispose();
-            foreach (uint buffer in m_buffers) {
-                if (buffer != 0) {
-                    Mixer.AL.DeleteBuffer(buffer);
-                }
-            }
-            Mixer.CheckALError();
         }
         finally {
-            m_samples = null;
-            StreamingSource.Dispose();
+            try {
+                for (int i = 0; i < m_buffers.Length; i++) {
+                    uint buffer = m_buffers[i];
+                    if (buffer == 0) {
+                        continue;
+                    }
+                    m_buffers[i] = 0;
+                    try {
+                        Mixer.Device.DeleteBuffer(buffer);
+                    }
+                    catch (Exception exception) {
+                        Log.Error(exception);
+                    }
+                }
+                Mixer.CheckALError();
+            }
+            finally {
+                m_samples = null;
+                StreamingSource.Dispose();
+            }
         }
     }
 
@@ -111,22 +115,24 @@ public class StreamingSound : BaseSound {
         while (await timer.WaitForNextTickAsync().ConfigureAwait(false));
     }
 
-    unsafe void Pump() {
+    void Pump() {
         if (m_samples == null) {
             m_samples = new byte[m_blockSize];
             for (int i = 0; i < BufferCount; i++) {
-                uint buffer = Mixer.AL.GenBuffer();
+                uint buffer = Mixer.Device.GenBuffer();
                 m_buffers[i] = buffer;
                 RequireAudioSuccess();
+                if (buffer == 0) {
+                    throw new InvalidOperationException("Unable to allocate a streaming audio buffer.");
+                }
                 m_freeBuffers[m_freeCount++] = buffer;
             }
         }
 
-        Mixer.AL.GetSourceProperty(Source, GetSourceInteger.BuffersProcessed, out int processed);
+        int processed = Mixer.Device.GetProcessedBufferCount(Source);
         RequireAudioSuccess();
         for (int i = 0; i < processed; i++) {
-            uint buffer = 0;
-            Mixer.AL.SourceUnqueueBuffers(Source, 1, &buffer);
+            uint buffer = Mixer.Device.UnqueueBuffer(Source);
             RequireAudioSuccess();
             m_freeBuffers[m_freeCount++] = buffer;
         }
@@ -138,11 +144,9 @@ public class StreamingSound : BaseSound {
                 break;
             }
             uint buffer = m_freeBuffers[--m_freeCount];
-            fixed (byte* samples = m_samples) {
-                Mixer.AL.BufferData(buffer, ChannelsCount == 1 ? BufferFormat.Mono16 : BufferFormat.Stereo16, samples, bytes, SamplingFrequency);
-            }
+            Mixer.Device.SetBufferData(buffer, m_samples.AsSpan(0, bytes), ChannelsCount, SamplingFrequency);
             RequireAudioSuccess();
-            Mixer.AL.SourceQueueBuffers(Source, 1, &buffer);
+            Mixer.Device.QueueBuffer(Source, buffer);
             RequireAudioSuccess();
         }
 
@@ -153,10 +157,10 @@ public class StreamingSound : BaseSound {
             return;
         }
 
-        Mixer.AL.GetSourceProperty(Source, GetSourceInteger.SourceState, out int sourceState);
+        OpenAlSourceState sourceState = Mixer.Device.GetSourceState(Source);
         RequireAudioSuccess();
-        if (sourceState != (int)SourceState.Playing) {
-            Mixer.AL.SourcePlay(Source);
+        if (sourceState != OpenAlSourceState.Playing) {
+            Mixer.Device.SourcePlay(Source);
             RequireAudioSuccess();
         }
     }
@@ -189,8 +193,8 @@ public class StreamingSound : BaseSound {
     }
 
     void ClearQueue() {
-        Mixer.AL.SourceStop(Source);
-        Mixer.AL.SetSourceProperty(Source, SourceInteger.Buffer, 0);
+        Mixer.Device.SourceStop(Source);
+        Mixer.Device.SetSourceBuffer(Source, 0);
         RequireAudioSuccess();
         if (m_samples != null) {
             m_buffers.CopyTo(m_freeBuffers, 0);
@@ -204,4 +208,3 @@ public class StreamingSound : BaseSound {
         }
     }
 }
-

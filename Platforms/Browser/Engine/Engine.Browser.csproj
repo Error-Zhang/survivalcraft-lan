@@ -7,7 +7,6 @@
     </ItemGroup>
     <ItemGroup>
         <PackageReference Remove="Silk.NET.Windowing" />
-        <PackageReference Remove="Silk.NET.OpenAL" />
         <PackageReference Remove="Silk.NET.Input" />
     </ItemGroup>
 </Project>

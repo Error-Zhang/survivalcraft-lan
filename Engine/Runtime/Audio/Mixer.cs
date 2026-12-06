@@ -1,26 +1,29 @@
-#if BROWSER
-using ListenerFloat = Engine.Browser.AL.ListenerFloat;
-using AudioError = Engine.Browser.AL.AudioError;
-using DistanceModel = Engine.Browser.AL.DistanceModelEnum;
-#else
-using Silk.NET.OpenAL;
-#endif
-
 namespace Engine.Audio;
 
-public static partial class Mixer {
+public static class Mixer {
     internal static Lock Sync { get; } = new();
     static readonly HashSet<BaseSound> s_sounds = [];
     static readonly HashSet<SoundBuffer> s_buffers = [];
     static readonly HashSet<Sound> s_playing = [];
     static readonly List<Sound> s_polling = [];
     static bool s_closing;
-    static bool s_initialized;
+    static Func<IOpenAlDevice> s_deviceFactory;
+    static IOpenAlDevice s_device;
     static float s_masterVolume = 1f;
 
-    internal static bool CanCreateResources => s_initialized && !s_closing;
+    internal static IOpenAlDevice Device => s_device;
+    internal static bool CanCreateResources => s_device != null && !s_closing;
     internal static bool IsClosing => s_closing;
 
+    public static void SetDeviceFactory(Func<IOpenAlDevice> factory) {
+        ArgumentNullException.ThrowIfNull(factory);
+        lock (Sync) {
+            if (s_device != null || s_closing) {
+                throw new InvalidOperationException("音频设备正在使用。");
+            }
+            s_deviceFactory = factory;
+        }
+    }
 
     public static float MasterVolume {
         get => s_masterVolume;
@@ -35,7 +38,7 @@ public static partial class Mixer {
                 }
                 s_masterVolume = clamped;
                 if (CanCreateResources) {
-                    AL.SetListenerProperty(ListenerFloat.Gain, s_masterVolume);
+                    s_device.SetListenerGain(s_masterVolume);
                     CheckALError();
                 }
             }
@@ -44,20 +47,27 @@ public static partial class Mixer {
 
     internal static void Initialize() {
         lock (Sync) {
-            if (s_initialized || s_closing) {
+            if (s_device != null || s_closing || s_deviceFactory == null) {
                 return;
             }
+            IOpenAlDevice device = null;
             try {
-                if (InitializePlatformAudio() && !CheckALErrorFull()) {
-                    AL.DistanceModel(DistanceModel.None);
-                    AL.SetListenerProperty(ListenerFloat.Gain, s_masterVolume);
-                    s_initialized = !CheckALErrorFull();
+                device = s_deviceFactory();
+                if (device == null || CheckDeviceError(device) != OpenAlError.NoError) {
+                    return;
+                }
+                device.DisableDistanceModel();
+                device.SetListenerGain(s_masterVolume);
+                if (CheckDeviceError(device) == OpenAlError.NoError) {
+                    s_device = device;
+                    device = null;
                 }
             }
+            catch (Exception exception) {
+                Log.Error($"Unable to load OpenAL: {exception}");
+            }
             finally {
-                if (!s_initialized) {
-                    DisposePlatformAudio();
-                }
+                device?.Dispose();
             }
         }
     }
@@ -65,7 +75,7 @@ public static partial class Mixer {
     internal static void Dispose() {
         BaseSound[] sounds;
         lock (Sync) {
-            if (!s_initialized || s_closing) {
+            if (s_device == null || s_closing) {
                 return;
             }
             s_closing = true;
@@ -84,20 +94,28 @@ public static partial class Mixer {
         lock (Sync) {
             try {
                 foreach (SoundBuffer buffer in s_buffers.ToArray()) {
-                    buffer.Dispose();
+                    try {
+                        buffer.Dispose();
+                    }
+                    catch (Exception exception) {
+                        Log.Error(exception);
+                    }
                 }
             }
             finally {
+                IOpenAlDevice device = s_device;
+                s_device = null;
+                s_buffers.Clear();
                 s_playing.Clear();
-                s_initialized = false;
-                s_closing = false;
-                DisposePlatformAudio();
+                try {
+                    device.Dispose();
+                }
+                finally {
+                    s_closing = false;
+                }
             }
         }
     }
-
-    private static partial bool InitializePlatformAudio();
-    private static partial void DisposePlatformAudio();
 
     internal static void Register(BaseSound sound) {
         if (CanCreateResources) {
@@ -141,29 +159,14 @@ public static partial class Mixer {
 
     internal static void AfterFrame() { }
 
-    public static AudioError CheckALError() {
-        if (!s_initialized) {
-            return AudioError.NoError;
-        }
-        AudioError error = AL.GetError();
-        if (error != AudioError.NoError) {
+    public static OpenAlError CheckALError() =>
+        s_device is { } device ? CheckDeviceError(device) : OpenAlError.NoError;
+
+    static OpenAlError CheckDeviceError(IOpenAlDevice device) {
+        OpenAlError error = device.GetError();
+        if (error != OpenAlError.NoError) {
             Log.Error($"OPENAL ERROR: {error}");
         }
         return error;
     }
-
-    public static bool CheckALErrorFull() {
-        try {
-            AudioError error = AL.GetError();
-            if (error == AudioError.NoError) {
-                return false;
-            }
-            Log.Error($"OPENAL ERROR: {error}");
-        }
-        catch (Exception exception) {
-            Log.Error($"Unable to load OPENAL: {exception}");
-        }
-        return true;
-    }
 }
-
