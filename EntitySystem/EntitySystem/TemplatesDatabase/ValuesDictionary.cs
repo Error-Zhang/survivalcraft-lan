@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.IO;
 using System.Xml.Linq;
 using Engine.Serialization;
 using MessagePack;
@@ -192,14 +193,15 @@ namespace TemplatesDatabase {
         IEnumerator IEnumerable.GetEnumerator() => m_dictionary.GetEnumerator();
 
         public void ApplyOverridesUseMessagePack(byte[] messagePackData) {
-            var dynamicModel = MessagePackSerializer.Deserialize<IDictionary<object, object>>(messagePackData, ContractlessStandardResolver.Options);
-            try {
-                ApplyOverridesUseDictionary(dynamicModel);
-            }
-            catch (Exception ex) {
-                throw new Exception("IDictionary to ValuesDictionary  error :" + ex.Message);
-            }
+            ArgumentNullException.ThrowIfNull(messagePackData);
+            IDictionary<object, object> overrides = MessagePackSerializer.Deserialize<IDictionary<object, object>>(messagePackData, MessagePackReadOptions)
+                ?? throw new InvalidDataException("实体模板数据需要一个键值映射。");
+            ApplyOverridesUseDictionary(overrides);
         }
+
+        // 联机消息和外部存档共用此入口。
+        private static MessagePackSerializerOptions MessagePackReadOptions { get; } =
+            ContractlessStandardResolver.Options.WithSecurity(MessagePackSecurity.UntrustedData);
 
         private void ApplyOverridesUseDictionary(IDictionary<object, object> dictionary) {
             foreach (var keyValue in dictionary) {

@@ -32,5 +32,6 @@
     <ItemGroup>
         <!-- YAML 模板、界面定义与模组按名称发现这些程序集中的运行时类型。 -->
         <TrimmerRootAssembly Include="Survivalcraft;Engine;Engine.Core;Engine.Mathematics;Engine.Voxels;EntitySystem" />
+        <RuntimeHostConfigurationOption Include="MessagePack.Security.UseNonReflectiveObjectComparer" Value="true" Trim="true" />
     </ItemGroup>
 </Project>
