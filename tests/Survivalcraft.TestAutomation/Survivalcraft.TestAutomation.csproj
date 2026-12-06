@@ -24,10 +24,11 @@
     </ProjectReference>
   </ItemGroup>
 
-  <Target Name="PackageMod" AfterTargets="Build">
+  <Target Name="PackageMod" AfterTargets="Build" Returns="@(GeneratedModPackage)">
     <PropertyGroup>
       <ModTempDir>$(IntermediateOutputPath)ModTemp\</ModTempDir>
-      <ModOutputPath>..\Survivalcraft.Test\bin\$(Configuration)\net10.0-windows\$(WindowsRuntimeIdentifier)\Mods\</ModOutputPath>
+      <ModOutputPath Condition="'$(ModOutputPath)' == ''">$(TargetDir)scmod\</ModOutputPath>
+      <ModPackageFile>$([System.IO.Path]::Combine('$(ModOutputPath)', 'Survivalcraft.TestAutomation.scmod'))</ModPackageFile>
     </PropertyGroup>
     <RemoveDir Directories="$(ModTempDir)" />
     <MakeDir Directories="$(ModTempDir)" />
@@ -36,11 +37,12 @@
       <ModDependencyFiles Include="$(TargetDir)Microsoft.CodeAnalysis*.dll" />
       <ModDependencyFiles Include="$(TargetDir)System.Collections.Immutable*.dll" />
       <ModDependencyFiles Include="$(TargetDir)System.Reflection.Metadata*.dll" />
+      <GeneratedModPackage Include="$(ModPackageFile)" />
     </ItemGroup>
     <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(ModTempDir)" />
     <Copy SourceFiles="@(ModDependencyFiles)" DestinationFolder="$(ModTempDir)" />
     <Copy SourceFiles="modinfo.json" DestinationFolder="$(ModTempDir)" />
-    <ZipDirectory SourceDirectory="$(ModTempDir)" DestinationFile="$(ModOutputPath)Survivalcraft.TestAutomation.scmod" Overwrite="true" />
+    <ZipDirectory SourceDirectory="$(ModTempDir)" DestinationFile="$(ModPackageFile)" Overwrite="true" />
   </Target>
 
 </Project>

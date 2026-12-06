@@ -14,6 +14,10 @@ using System.Threading.Tasks;
 namespace Survivalcraft.Test;
 
 public sealed class GameContext : IDisposable {
+    public static string BundledModsDirectory => Path.Combine(HostSourceDirectory, "Mods");
+
+    private static string HostSourceDirectory => Path.Combine(AppContext.BaseDirectory, "GameHost");
+
     private static readonly string[] RuntimeDirectoryNames = [
         "Bugs",
         "doc",
@@ -85,12 +89,11 @@ public sealed class GameContext : IDisposable {
     }
 
     public static GameContext Create(string roleName, string? runRootDirectory = null) {
-        string sourceDirectory = AppContext.BaseDirectory;
         string runId = Guid.NewGuid().ToString("N")[..8];
         string rootDirectory = runRootDirectory
             ?? Path.Combine(Path.GetTempPath(), "Survivalcraft.Test", runId);
         string runDirectory = Path.Combine(rootDirectory, SanitizePathSegment(roleName));
-        return new GameContext(roleName, sourceDirectory, runDirectory);
+        return new GameContext(roleName, HostSourceDirectory, runDirectory);
     }
 
     public void Start(params string[] arguments) {

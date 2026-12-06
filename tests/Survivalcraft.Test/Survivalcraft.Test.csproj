@@ -6,6 +6,10 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <ValidateExecutableReferencesMatchSelfContained>false</ValidateExecutableReferencesMatchSelfContained>
+    <WindowsGameProject>..\..\Platforms\Windows\Game\Survivalcraft.Windows.csproj</WindowsGameProject>
+    <MultiplayerModProject>..\..\Mods\Survivalcraft.Multiplayer\Survivalcraft.Multiplayer.csproj</MultiplayerModProject>
+    <CompatNetModProject>..\..\Mods\Survivalcraft.CompatNet\Survivalcraft.CompatNet.csproj</CompatNetModProject>
+    <AutomationModProject>..\Survivalcraft.TestAutomation\Survivalcraft.TestAutomation.csproj</AutomationModProject>
   </PropertyGroup>
 
   <ItemGroup>
@@ -19,16 +23,11 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\Platforms\Windows\Game\Survivalcraft.Windows.csproj" AdditionalProperties="PrepareProjectDebugMods=false" GlobalPropertiesToRemove="PackageInternalMods;GenerateModPackage;ModOutputPath" />
-    <ProjectReference Include="..\..\Mods\Survivalcraft.Multiplayer\Survivalcraft.Multiplayer.csproj" />
+    <ProjectReference Include="$(WindowsGameProject)" AdditionalProperties="PrepareProjectDebugMods=false" GlobalPropertiesToRemove="PackageInternalMods;GenerateModPackage;ModOutputPath" />
+    <ProjectReference Include="$(MultiplayerModProject)" />
     <ProjectReference Include="..\..\Networking\LiteNetLib\Survivalcraft.Transport.LiteNetLib.csproj"
                       GlobalPropertiesToRemove="TargetFramework;RuntimeIdentifier;SelfContained;WindowsRuntimeIdentifier;PublishTrimmed;RunAOTCompilation;IsAotCompatible" />
-    <ProjectReference Include="..\..\Mods\Survivalcraft.CompatNet\Survivalcraft.CompatNet.csproj">
-      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
-    </ProjectReference>
-    <ProjectReference Include="..\Survivalcraft.TestAutomation\Survivalcraft.TestAutomation.csproj">
-      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
-    </ProjectReference>
+    <ProjectReference Include="$(CompatNetModProject);$(AutomationModProject)" ReferenceOutputAssembly="false" />
     <ProjectReference Include="..\..\Servers\Survivalcraft.RelayServer\Survivalcraft.RelayServer.csproj" ReferenceOutputAssembly="false" />
     <ProjectReference Include="..\..\Servers\Survivalcraft.CenterServer\Survivalcraft.CenterServer.csproj" ReferenceOutputAssembly="false" />
   </ItemGroup>
@@ -68,13 +67,33 @@
     </Content>
   </ItemGroup>
 
-  <!-- The project reference already built Multiplayer; only package its output here. -->
-  <Target Name="PackageIntegrationNetworkMod" AfterTargets="Build"
-          Condition="'$(SkipNetworkModPackage)' != 'true' and '$(PackageInternalMods)' != 'false'">
-    <MSBuild Projects="..\..\Mods\Survivalcraft.Multiplayer\Survivalcraft.Multiplayer.csproj" Targets="PackageMod"
-             RemoveProperties="TargetFramework;RuntimeIdentifier">
-      <Output TaskParameter="TargetOutputs" ItemName="IntegrationNetworkMod" />
+  <!-- 子进程使用 Windows 游戏自身的运行时，独立于测试程序集的引用解析。 -->
+  <Target Name="StageIntegrationGameHost" AfterTargets="Build">
+    <MSBuild Projects="$(WindowsGameProject)" Targets="GetTargetPath" Properties="PrepareProjectDebugMods=false"
+             RemoveProperties="PackageInternalMods;GenerateModPackage;ModOutputPath">
+      <Output TaskParameter="TargetOutputs" ItemName="WindowsGameAssembly" />
     </MSBuild>
-    <Copy SourceFiles="@(IntegrationNetworkMod)" DestinationFolder="$(TargetDir)Mods" SkipUnchangedFiles="true" />
+    <PropertyGroup>
+      <WindowsGameOutput>@(WindowsGameAssembly->'%(RootDir)%(Directory)')</WindowsGameOutput>
+      <IntegrationHostDirectory>$(TargetDir)GameHost\</IntegrationHostDirectory>
+    </PropertyGroup>
+    <Error Condition="'$(WindowsGameOutput)' == '' or !Exists('$(WindowsGameOutput)Survivalcraft.exe')"
+           Text="找不到集成测试的 Windows 游戏：$(WindowsGameOutput)Survivalcraft.exe" />
+    <ItemGroup>
+      <GameHostFile Include="$(WindowsGameOutput)*.exe;$(WindowsGameOutput)*.dll;$(WindowsGameOutput)*.deps.json;$(WindowsGameOutput)*.runtimeconfig.json;$(WindowsGameOutput)init.js;$(WindowsGameOutput)runtimes\**\*" />
+      <GameHostFile Include="..\..\Game\Survivalcraft\Content.zip" Condition="'$(SkipContentZip)' != 'true'" />
+      <IntegrationModProject Include="$(CompatNetModProject)" />
+      <IntegrationModProject Include="$(MultiplayerModProject)" Condition="'$(SkipNetworkModPackage)' != 'true' and '$(PackageInternalMods)' != 'false'" />
+    </ItemGroup>
+    <Copy SourceFiles="@(GameHostFile)" DestinationFiles="@(GameHostFile->'$(IntegrationHostDirectory)%(RecursiveDir)%(Filename)%(Extension)')"
+          SkipUnchangedFiles="true" />
+    <MSBuild Projects="@(IntegrationModProject)" Targets="PackageMod"
+             RemoveProperties="TargetFramework;RuntimeIdentifier;WindowsRuntimeIdentifier;ModOutputPath">
+      <Output TaskParameter="TargetOutputs" ItemName="IntegrationGameMod" />
+    </MSBuild>
+    <MSBuild Projects="$(AutomationModProject)" Targets="PackageMod" RemoveProperties="ModOutputPath">
+      <Output TaskParameter="TargetOutputs" ItemName="IntegrationGameMod" />
+    </MSBuild>
+    <Copy SourceFiles="@(IntegrationGameMod)" DestinationFolder="$(IntegrationHostDirectory)Mods" SkipUnchangedFiles="true" />
   </Target>
 </Project>

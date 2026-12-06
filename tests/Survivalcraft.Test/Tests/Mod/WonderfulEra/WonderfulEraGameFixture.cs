@@ -30,6 +30,6 @@ public sealed class WonderfulEraGameFixture : GameFixture {
     }
 
     private static string FindCompatNetPackage() {
-        return Path.Combine(AppContext.BaseDirectory, "Mods", CompatNetModFileName);
+        return Path.Combine(GameContext.BundledModsDirectory, CompatNetModFileName);
     }
 }

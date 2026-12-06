@@ -142,7 +142,8 @@ public sealed class GameStartupTest : IClassFixture<GameFixture> {
             var terrain = GameManager.Project.FindSubsystem<SubsystemTerrain>();
             int x = Terrain.ToCell(body.Position.X);
             int z = Terrain.ToCell(body.Position.Z);
-            const int y = 200;
+            // 在玩家当前加载范围内布置障碍。
+            int y = Terrain.ToCell(body.Position.Y) + 8;
 
             Vector3 oldPosition = body.Position;
             Quaternion oldRotation = body.Rotation;
@@ -214,7 +215,8 @@ public sealed class GameStartupTest : IClassFixture<GameFixture> {
             int saltpeter = BlockRegistry.Current.GetBlockIndexById("saltpeter_chunk", true);
             var oldPosition = body.Position;
             int x = Terrain.ToCell(oldPosition.X), z = Terrain.ToCell(oldPosition.Z);
-            const int y = 200;
+            // 在玩家当前加载范围内布置耕地。
+            int y = Terrain.ToCell(oldPosition.Y) + 8;
             long oldCell = terrain.Terrain.GetCellValue(x, y, z);
             try {
                 inventory.RemoveSlotItems(slot, oldCount);
