@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
+using System.Text.Json;
 using System.Threading.Tasks;
 using System.Xml.Linq;
 using Xunit;
@@ -47,16 +48,23 @@ public sealed class BlockDevelopmentTest(BlockDevelopmentFixture fixture) : ICla
         Assert.True(await original.WaitLogAsync("Entered screen \"Player\""), original.GetRecentLogText());
         await original.PushCommandAsync("CLICK_WIDGET PlayButton");
         Assert.True(await original.WaitLogAsync("Player into playing."), original.GetRecentLogText());
-        string saved = Assert.IsType<string>(await original.PushCommandAsync("FUNC " + """
+        string placeTile = """
             int index = BlockRegistry.Current.GetBlockIndexById("example.blocks:painted_tile", true);
             var player = GameManager.Project.FindSubsystem<SubsystemPlayers>().ComponentPlayers.First();
             var terrain = GameManager.Project.FindSubsystem<SubsystemTerrain>();
             var position = player.ComponentBody.Position;
             var point = new Point3(Terrain.ToCell(position.X) + 2, Terrain.ToCell(position.Y), Terrain.ToCell(position.Z));
+            if (!terrain.TerrainUpdater.IsLocalSectionLoaded(Engine.Voxels.VoxelChunk.GetChunkCoordinates(point))) {
+                return null;
+            }
             var block = BlockRegistry.Current.Blocks[index];
             var paintable = IPaintableBlock.Find(block) ?? throw new InvalidOperationException("Missing paint capability.");
             long value = paintable.Paint(terrain, Terrain.MakeBlockValue(index), 6);
             terrain.ChangeCell(point.X, point.Y, point.Z, value);
+            long placed = terrain.Terrain.GetCellValue(point);
+            if (Terrain.ExtractContents(placed) != index || paintable.GetPaintColor(placed) != 6) {
+                throw new InvalidOperationException($"Could not place the painted tile at {point}. Expected {value}, read {placed}.");
+            }
             var inventory = player.Entity.FindComponent<ComponentInventory>(true);
             int slot = Enumerable.Range(0, inventory.SlotsCount).First(i => inventory.GetSlotCount(i) == 0);
             inventory.AddSlotItems(slot, value, 1);
@@ -67,7 +75,12 @@ public sealed class BlockDevelopmentTest(BlockDevelopmentFixture fixture) : ICla
             design.SetValues(2, new[] { value, 0, 0, 0, 0, 0, 0, 0 });
             string pack = FurniturePacksManager.CreateFurniturePack("Block Upgrade", new[] { design });
             return string.Join(",", point.X, point.Y, point.Z, slot, index, value, pack);
-            """));
+            """;
+        string saved = Assert.IsType<string>(await TestWaiter.UntilAsync(
+            () => original.PushCommandAsync("FUNC " + placeTile),
+            result => result is string,
+            TestTimeouts.LongEventually,
+            "The original tile section did not become resident."));
         string[] state = saved.Split(',');
         Assert.Equal("4095", state[4]);
         await original.PushCommandAsync("EXEC " + GameTools.ReadScript("GameStartup/DisconnectCode.cs"));
@@ -84,13 +97,22 @@ public sealed class BlockDevelopmentTest(BlockDevelopmentFixture fixture) : ICla
         await upgraded.PushCommandAsync("EXEC WorldsManager.UpdateWorldsList(); ScreensManager.SwitchScreen(\"GameLoading\", WorldsManager.WorldInfos[0], null);");
         Assert.True(await upgraded.WaitLogAsync("Player into playing."), upgraded.GetRecentLogText());
 
-        string inspect = $$"""
+        string target = $$"""
             var project = GameManager.Project;
             var terrain = project.FindSubsystem<SubsystemTerrain>();
+            var point = new Point3({{state[0]}}, {{state[1]}}, {{state[2]}});
+            """;
+        await TestWaiter.UntilAsync(
+            async () => await upgraded.PushCommandAsync("FUNC " + target + "return terrain.TerrainUpdater.IsLocalSectionLoaded(Engine.Voxels.VoxelChunk.GetChunkCoordinates(point));") is true,
+            ready => ready,
+            TestTimeouts.LongEventually,
+            "The saved tile section did not become resident after loading the upgraded world.");
+
+        string inspect = target + $$"""
             int index = BlockRegistry.Current.GetBlockIndexById("example.blocks:painted_tile", true);
             var block = BlockRegistry.Current.Blocks[index];
             var paintable = IPaintableBlock.Find(block) ?? throw new InvalidOperationException("Missing paint capability.");
-            long value = terrain.Terrain.GetCellValue({{state[0]}}, {{state[1]}}, {{state[2]}});
+            long value = terrain.Terrain.GetCellValue(point);
             bool identityMatches = index == {{state[4]}} && BlockRegistry.Current.GetBlockId(index) == "example.blocks:painted_tile";
             bool cellMatches = Terrain.ExtractContents(value) == index && paintable.GetPaintColor(value) == 6;
             """;
@@ -105,11 +127,20 @@ public sealed class BlockDevelopmentTest(BlockDevelopmentFixture fixture) : ICla
             ingredients[0] = "planks:0";
             long crafted = CraftingRecipesManager.FindMatchingRecipe(terrain, ingredients, 0f, 1f)?.ResultValue ?? 0;
             bool IsTile(long candidate) => Terrain.ExtractContents(candidate) == index && paintable.GetPaintColor(candidate) == 6;
-            return identityMatches && cellMatches && IsTile(stored) && IsTile(furniture) && IsTile(drops.Single().Value)
-                && IsTile(crafted) && Terrain.ExtractData(crafted) == Terrain.ExtractData({{state[5]}})
-                && Terrain.ExtractData(drops.Single().Value) == Terrain.ExtractData(crafted);
+            return new {
+                WorldBlockIdentity = identityMatches,
+                WorldCell = cellMatches,
+                InventorySlot = IsTile(stored),
+                FurniturePack = IsTile(furniture),
+                MiningDropCount = drops.Count == 1,
+                MiningDrop = drops.Count == 1 && IsTile(drops[0].Value),
+                RecipeResult = IsTile(crafted),
+                RecipeData = Terrain.ExtractData(crafted) == Terrain.ExtractData({{state[5]}}),
+                MiningDropData = drops.Count == 1 && Terrain.ExtractData(drops[0].Value) == Terrain.ExtractData(crafted)
+            };
             """);
-        Assert.True(Assert.IsType<bool>(result));
+        JsonElement checks = Assert.IsType<JsonElement>(result);
+        Assert.All(checks.EnumerateObject(), check => Assert.True(check.Value.GetBoolean(), $"{check.Name} did not match the original painted tile."));
 
         await GameTools.ConnectTestServer(fixture.Client, upgraded.GamePort);
         await TestWaiter.UntilAsync(async () => await fixture.Client.PushCommandAsync("FUNC " + inspect + "return identityMatches && cellMatches;") is true,
