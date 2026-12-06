@@ -1,4 +1,4 @@
-﻿using System.Runtime.InteropServices;
+using System.Runtime.InteropServices;
 using Engine.Input;
 
 namespace Engine.Browser {
@@ -31,6 +31,7 @@ namespace Engine.Browser {
             ProcessStates();
             // 4. 处理事件流
             ProcessEvents();
+            // 连接状态变化会清空旧状态，先处理事件再写入摇杆和扳机。
             ProcessGamepadStates();
             // 5. 重置事件计数 (状态数据不需要清零，会覆盖)
             _currentReadBuffer->UsedBytes = 0;
@@ -49,15 +50,18 @@ namespace Engine.Browser {
         }
 
         static void ProcessGamepadStates() {
-            for (int gamepadIndex = 0; gamepadIndex < GamePad.m_states.Length; gamepadIndex++) {
-                GamePad.State state = GamePad.m_states[gamepadIndex];
-                if (!state.IsConnected) {
+            GamePad.InputSink input = GamePad.PlatformInput;
+            int gamepadCount = Math.Min(input.SlotCount, InputBuffer.GamepadCount);
+            for (int gamepadIndex = 0; gamepadIndex < gamepadCount; gamepadIndex++) {
+                if (!input.IsConnected(gamepadIndex)) {
                     continue;
                 }
-                state.Sticks[0] = new Vector2(_currentReadBuffer->GamepadAxes[gamepadIndex * 4], -_currentReadBuffer->GamepadAxes[gamepadIndex * 4 + 1]);
-                state.Sticks[1] = new Vector2(_currentReadBuffer->GamepadAxes[gamepadIndex * 4 + 2], -_currentReadBuffer->GamepadAxes[gamepadIndex * 4 + 3]);
-                state.Triggers[0] = _currentReadBuffer->GamepadTriggers[gamepadIndex * 2];
-                state.Triggers[1] = _currentReadBuffer->GamepadTriggers[gamepadIndex * 2 + 1];
+                int axis = gamepadIndex * 4;
+                int trigger = gamepadIndex * 2;
+                input.SetAnalogState(gamepadIndex,
+                    new Vector2(_currentReadBuffer->GamepadAxes[axis], -_currentReadBuffer->GamepadAxes[axis + 1]),
+                    new Vector2(_currentReadBuffer->GamepadAxes[axis + 2], -_currentReadBuffer->GamepadAxes[axis + 3]),
+                    new Vector2(_currentReadBuffer->GamepadTriggers[trigger], _currentReadBuffer->GamepadTriggers[trigger + 1]));
             }
         }
 
@@ -97,16 +101,16 @@ namespace Engine.Browser {
                     Keyboard.ProcessKeyUp((Key)e->Param);
                     break;
                 case InputEventType.GamepadButtonDown:
-                    SetGamepadButton(e->Payload, e->Param, true);
-                    break;
                 case InputEventType.GamepadButtonUp:
-                    SetGamepadButton(e->Payload, e->Param, false);
+                    if (e->Payload < InputBuffer.GamepadCount) {
+                        GamePad.PlatformInput.SetButton(e->Payload, (GamePadButton)e->Param, e->Type == InputEventType.GamepadButtonDown);
+                    }
                     break;
                 case InputEventType.GamepadConnected:
-                    GamePad.SetConnectionState(e->Payload, true);
-                    break;
                 case InputEventType.GamepadDisconnected:
-                    GamePad.SetConnectionState(e->Payload, false);
+                    if (e->Payload < InputBuffer.GamepadCount) {
+                        GamePad.PlatformInput.SetConnectionState(e->Payload, e->Type == InputEventType.GamepadConnected);
+                    }
                     break;
                 case InputEventType.FocusChange:
                     Window.FocusedChangedHandler(e->Param == 1);
@@ -114,16 +118,6 @@ namespace Engine.Browser {
                 case InputEventType.FullscreenChange:
                     IsFullscreen = e->Param == 1;
                     break;
-            }
-        }
-
-        static void SetGamepadButton(int index, int button, bool pressed) {
-            if ((uint)index >= (uint)GamePad.m_states.Length) {
-                return;
-            }
-            GamePad.State state = GamePad.m_states[index];
-            if (state.IsConnected && (uint)button < (uint)state.Buttons.Length) {
-                state.Buttons[button] = pressed;
             }
         }
 

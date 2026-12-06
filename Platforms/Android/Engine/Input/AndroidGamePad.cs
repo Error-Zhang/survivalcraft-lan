@@ -1,26 +1,40 @@
 using System.Collections.Concurrent;
+using System.Runtime.CompilerServices;
 using Android.Views;
 #pragma warning disable CA1416
 
 namespace Engine.Input {
     public static partial class GamePad {
+        public static void HandleKeyEvent(KeyEvent e) => AndroidGamePad.Instance.HandleKeyEvent(e);
+
+        internal static void HandleMotionEvent(MotionEvent e) => AndroidGamePad.Instance.HandleMotionEvent(e);
+    }
+
+    sealed class AndroidGamePad : IGamePadBackend {
         readonly record struct KeyInfo(int DeviceId, GamePadButton Button, bool Pressed);
         readonly record struct MotionInfo(int DeviceId, Vector2 Left, Vector2 Right, Vector2 Triggers, Vector2 Hat);
 
-        static readonly Dictionary<int, int> m_deviceToIndex = [];
-        static readonly List<int> m_removedDeviceIds = [];
-        static readonly ConcurrentQueue<KeyInfo> m_keyEvents = new();
-        static readonly ConcurrentQueue<MotionInfo> m_motionEvents = new();
-        static readonly bool[,] m_dpadFromKeys = new bool[4, 4];
-        static readonly bool[,] m_dpadFromHat = new bool[4, 4];
+        readonly Dictionary<int, int> m_deviceToIndex = [];
+        readonly List<int> m_removedDeviceIds = [];
+        readonly ConcurrentQueue<KeyInfo> m_keyEvents = new();
+        readonly ConcurrentQueue<MotionInfo> m_motionEvents = new();
+        readonly bool[,] m_dpadFromKeys = new bool[GamePad.PlatformInput.SlotCount, 4];
+        readonly bool[,] m_dpadFromHat = new bool[GamePad.PlatformInput.SlotCount, 4];
 
-        public static void HandleKeyEvent(KeyEvent e) {
+        internal static AndroidGamePad Instance { get; } = new();
+
+#pragma warning disable CA2255
+        [ModuleInitializer]
+        internal static void Register() => GamePad.SetBackend(Instance);
+#pragma warning restore CA2255
+
+        internal void HandleKeyEvent(KeyEvent e) {
             if (TranslateKey(e.KeyCode) is GamePadButton button) {
                 m_keyEvents.Enqueue(new(e.DeviceId, button, e.Action == KeyEventActions.Down));
             }
         }
 
-        internal static void HandleMotionEvent(MotionEvent e) {
+        internal void HandleMotionEvent(MotionEvent e) {
             m_motionEvents.Enqueue(new(
                 e.DeviceId,
                 new Vector2(e.GetAxisValue(Axis.X), -e.GetAxisValue(Axis.Y)),
@@ -33,7 +47,7 @@ namespace Engine.Input {
             ));
         }
 
-        static partial void ReadPlatformGamePads() {
+        public void Poll(GamePad.InputSink input) {
             if (Time.PeriodicEvent(2.0, 0.0)) {
                 m_removedDeviceIds.Clear();
                 foreach (int deviceId in m_deviceToIndex.Keys) {
@@ -44,7 +58,7 @@ namespace Engine.Input {
                 foreach (int deviceId in m_removedDeviceIds) {
                     int index = m_deviceToIndex[deviceId];
                     m_deviceToIndex.Remove(deviceId);
-                    SetConnectionState(index, false);
+                    input.SetConnectionState(index, false);
                     for (int direction = 0; direction < 4; direction++) {
                         m_dpadFromKeys[index, direction] = false;
                         m_dpadFromHat[index, direction] = false;
@@ -53,21 +67,21 @@ namespace Engine.Input {
             }
 
             // 设备编号只在游戏线程映射一次，UI 回调只提交原始样本。
-            while (m_keyEvents.TryDequeue(out KeyInfo input)) {
-                int index = GetDeviceSlot(input.DeviceId);
+            while (m_keyEvents.TryDequeue(out KeyInfo key)) {
+                int index = GetDeviceSlot(input, key.DeviceId);
                 if (index >= 0) {
-                    ApplyKey(index, input.Button, input.Pressed);
+                    ApplyKey(input, index, key.Button, key.Pressed);
                 }
             }
             while (m_motionEvents.TryDequeue(out MotionInfo motion)) {
-                int index = GetDeviceSlot(motion.DeviceId);
+                int index = GetDeviceSlot(input, motion.DeviceId);
                 if (index >= 0) {
-                    ApplyMotion(index, motion);
+                    ApplyMotion(input, index, motion);
                 }
             }
         }
 
-        static partial void DisposePlatformGamePads() {
+        public void Dispose() {
             m_deviceToIndex.Clear();
             m_removedDeviceIds.Clear();
             m_keyEvents.Clear();
@@ -76,59 +90,52 @@ namespace Engine.Input {
             Array.Clear(m_dpadFromHat);
         }
 
-        static int GetDeviceSlot(int deviceId) {
+        int GetDeviceSlot(GamePad.InputSink input, int deviceId) {
             if (m_deviceToIndex.TryGetValue(deviceId, out int index)) {
                 return index;
             }
             if (InputDevice.GetDevice(deviceId) == null) {
                 return -1;
             }
-            for (int i = 0; i < m_states.Length; i++) {
-                if (!m_states[i].IsConnected) {
+            for (int i = 0; i < input.SlotCount; i++) {
+                if (!input.IsConnected(i)) {
                     m_deviceToIndex.Add(deviceId, i);
-                    SetConnectionState(i, true);
+                    input.SetConnectionState(i, true);
                     return i;
                 }
             }
             return -1;
         }
 
-        static void ApplyKey(int index, GamePadButton button, bool pressed) {
-            State state = m_states[index];
+        void ApplyKey(GamePad.InputSink input, int index, GamePadButton button, bool pressed) {
             if (button is >= GamePadButton.DPadLeft and <= GamePadButton.DPadDown) {
                 int direction = (int)button - (int)GamePadButton.DPadLeft;
                 m_dpadFromKeys[index, direction] = pressed;
-                UpdateDpad(index, direction);
+                UpdateDpad(input, index, direction);
                 return;
             }
-            state.Buttons[(int)button] = pressed;
+            input.SetButton(index, button, pressed);
             if (button == GamePadButton.LeftShoulder) {
-                state.Triggers[(int)GamePadTrigger.Left] = pressed ? 1f : 0f;
+                input.SetTrigger(index, GamePadTrigger.Left, pressed ? 1f : 0f);
             }
             else if (button == GamePadButton.RightShoulder) {
-                state.Triggers[(int)GamePadTrigger.Right] = pressed ? 1f : 0f;
+                input.SetTrigger(index, GamePadTrigger.Right, pressed ? 1f : 0f);
             }
         }
 
-        static void ApplyMotion(int index, MotionInfo motion) {
-            State state = m_states[index];
-            state.Sticks[0] = motion.Left;
-            state.Sticks[1] = motion.Right;
-            state.Triggers[0] = motion.Triggers.X;
-            state.Triggers[1] = motion.Triggers.Y;
+        void ApplyMotion(GamePad.InputSink input, int index, MotionInfo motion) {
+            input.SetAnalogState(index, motion.Left, motion.Right, motion.Triggers);
             m_dpadFromHat[index, 0] = motion.Hat.X < -0.5f;
             m_dpadFromHat[index, 1] = motion.Hat.Y < -0.5f;
             m_dpadFromHat[index, 2] = motion.Hat.X > 0.5f;
             m_dpadFromHat[index, 3] = motion.Hat.Y > 0.5f;
             for (int direction = 0; direction < 4; direction++) {
-                UpdateDpad(index, direction);
+                UpdateDpad(input, index, direction);
             }
         }
 
-        static void UpdateDpad(int index, int direction) {
-            m_states[index].Buttons[(int)GamePadButton.DPadLeft + direction] =
-                m_dpadFromKeys[index, direction] || m_dpadFromHat[index, direction];
-        }
+        void UpdateDpad(GamePad.InputSink input, int index, int direction) =>
+            input.SetButton(index, GamePadButton.DPadLeft + direction, m_dpadFromKeys[index, direction] || m_dpadFromHat[index, direction]);
 
         static GamePadButton? TranslateKey(Keycode keyCode) => keyCode switch {
             Keycode.ButtonA => GamePadButton.A,

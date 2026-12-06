@@ -1,10 +1,8 @@
 namespace Engine.Input {
     public static partial class GamePad {
-        internal class State {
+        class State {
             // ReSharper disable MemberHidesStaticFromOuterClass
-#pragma warning disable CS0649
             public bool IsConnected;
-#pragma warning restore CS0649
             // ReSharper restore MemberHidesStaticFromOuterClass
 
             public Vector2[] Sticks = new Vector2[2];
@@ -26,23 +24,39 @@ namespace Engine.Input {
 
         public static double m_buttonNextRepeatTime = 0.04;
 
-        internal static State[] m_states = [new(), new(), new(), new()];
+        static readonly State[] m_states = [new(), new(), new(), new()];
+        static volatile IGamePadBackend m_configuredBackend;
+        static IGamePadBackend m_activeBackend;
 
-        internal static void Initialize() => InitializePlatformGamePads();
+        internal static InputSink PlatformInput { get; } = new();
+
+        // 下一次窗口初始化时使用此后端。
+        public static void SetBackend(IGamePadBackend backend) {
+            ArgumentNullException.ThrowIfNull(backend);
+            m_configuredBackend = backend;
+        }
+
+        internal static void Initialize() {
+            IGamePadBackend backend = m_configuredBackend;
+            backend?.Initialize();
+            m_activeBackend = backend;
+        }
 
         internal static void Dispose() {
-            DisposePlatformGamePads();
-            foreach (State state in m_states) {
-                state.IsConnected = false;
-                ClearState(state);
+            IGamePadBackend backend = m_activeBackend;
+            m_activeBackend = null;
+            try {
+                backend?.Dispose();
+            }
+            finally {
+                foreach (State state in m_states) {
+                    state.IsConnected = false;
+                    ClearState(state);
+                }
             }
         }
 
-        internal static void BeforeFrame() => ReadPlatformGamePads();
-
-        static partial void InitializePlatformGamePads();
-        static partial void DisposePlatformGamePads();
-        static partial void ReadPlatformGamePads();
+        internal static void BeforeFrame() => m_activeBackend?.Poll(PlatformInput);
 
         internal static void SetConnectionState(int gamePadIndex, bool connected) {
             if ((uint)gamePadIndex >= (uint)m_states.Length) {
@@ -52,6 +66,44 @@ namespace Engine.Input {
             if (state.IsConnected != connected) {
                 ClearState(state);
                 state.IsConnected = connected;
+            }
+        }
+
+        public sealed class InputSink {
+            internal InputSink() { }
+
+            public int SlotCount => m_states.Length;
+
+            public bool IsConnected(int index) => (uint)index < (uint)m_states.Length && m_states[index].IsConnected;
+
+            public void SetConnectionState(int index, bool connected) => GamePad.SetConnectionState(index, connected);
+
+            public void ClearButtons(int index) {
+                if (IsConnected(index)) {
+                    Array.Clear(m_states[index].Buttons);
+                }
+            }
+
+            public void SetButton(int index, GamePadButton button, bool pressed) {
+                if (IsConnected(index) && (uint)button < (uint)m_states[index].Buttons.Length) {
+                    m_states[index].Buttons[(int)button] = pressed;
+                }
+            }
+
+            public void SetTrigger(int index, GamePadTrigger trigger, float value) {
+                if (IsConnected(index) && (uint)trigger < (uint)m_states[index].Triggers.Length) {
+                    m_states[index].Triggers[(int)trigger] = value;
+                }
+            }
+
+            public void SetAnalogState(int index, Vector2 leftStick, Vector2 rightStick, Vector2 triggers) {
+                if (IsConnected(index)) {
+                    State state = m_states[index];
+                    state.Sticks[0] = leftStick;
+                    state.Sticks[1] = rightStick;
+                    state.Triggers[0] = triggers.X;
+                    state.Triggers[1] = triggers.Y;
+                }
             }
         }
 
