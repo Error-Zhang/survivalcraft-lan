@@ -2,42 +2,25 @@ namespace Engine.Platform;
 
 public readonly record struct FileAssociationType(string Extension, string Description, string LocalizedDescription);
 
-public static partial class FileAssociations {
-    public static bool IsSupported { get; } = DetectSupport();
+public static class FileAssociations {
+    static volatile IFileAssociationBackend s_backend;
 
-    public static void Register(string applicationId, string displayName, IReadOnlyList<FileAssociationType> fileTypes) {
-        RequireSupport();
-        RegisterCore(applicationId, displayName, fileTypes);
+    public static bool IsSupported => s_backend != null;
+
+    public static void SetBackend(IFileAssociationBackend backend) {
+        ArgumentNullException.ThrowIfNull(backend);
+        s_backend = backend;
     }
 
-    public static void Unregister(string applicationId, IReadOnlyList<string> extensions) {
-        RequireSupport();
-        UnregisterCore(applicationId, extensions);
-    }
+    public static void Register(string applicationId, string displayName, IReadOnlyList<FileAssociationType> fileTypes) =>
+        RequireBackend().Register(applicationId, displayName, fileTypes);
 
-    public static bool IsRegistered(string applicationId, string displayName, IReadOnlyList<string> extensions) {
-        bool registered = false;
-        CheckRegistration(applicationId, displayName, extensions, ref registered);
-        return registered;
-    }
+    public static void Unregister(string applicationId, IReadOnlyList<string> extensions) =>
+        RequireBackend().Unregister(applicationId, extensions);
 
-    static bool DetectSupport() {
-        bool supported = false;
-        SetSupport(ref supported);
-        return supported;
-    }
+    public static bool IsRegistered(string applicationId, string displayName, IReadOnlyList<string> extensions) =>
+        s_backend?.IsRegistered(applicationId, displayName, extensions) ?? false;
 
-    static void RequireSupport() {
-        if (!IsSupported) {
-            throw new PlatformNotSupportedException("This host does not support file associations.");
-        }
-    }
-
-    static partial void SetSupport(ref bool supported);
-
-    static partial void RegisterCore(string applicationId, string displayName, IReadOnlyList<FileAssociationType> fileTypes);
-
-    static partial void UnregisterCore(string applicationId, IReadOnlyList<string> extensions);
-
-    static partial void CheckRegistration(string applicationId, string displayName, IReadOnlyList<string> extensions, ref bool registered);
+    static IFileAssociationBackend RequireBackend() =>
+        s_backend ?? throw new PlatformNotSupportedException("This host does not support file associations.");
 }

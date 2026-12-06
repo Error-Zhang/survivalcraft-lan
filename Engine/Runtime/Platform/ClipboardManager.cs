@@ -1,15 +1,17 @@
+using Engine.Platform;
+
 namespace Engine;
 
-public static partial class ClipboardManager {
-    public static string ClipboardString {
-        get {
-            string text = string.Empty;
-            ReadText(ref text);
-            return text;
-        }
-        set => WriteText(value ?? string.Empty);
+public static class ClipboardManager {
+    static volatile IClipboardBackend s_backend;
+
+    public static void SetBackend(IClipboardBackend backend) {
+        ArgumentNullException.ThrowIfNull(backend);
+        s_backend = backend;
     }
 
-    static partial void ReadText(ref string text);
-    static partial void WriteText(string text);
+    public static string ClipboardString {
+        get => s_backend?.ReadText() ?? string.Empty;
+        set => s_backend?.WriteText(value ?? string.Empty);
+    }
 }

@@ -1,5 +1,12 @@
-namespace Engine;
+using System.Runtime.CompilerServices;
 
-public static partial class WebBrowserManager {
-    static partial void OpenPlatformUrl(Uri address) => Window.Activity?.OpenLink(address.AbsoluteUri);
+namespace Engine.Platform;
+
+sealed class AndroidWebBrowser : IWebBrowserLauncher {
+#pragma warning disable CA2255
+    [ModuleInitializer]
+    internal static void Register() => WebBrowserManager.SetLauncher(new AndroidWebBrowser());
+#pragma warning restore CA2255
+
+    public void Open(Uri address) => Window.Activity?.OpenLink(address.AbsoluteUri);
 }

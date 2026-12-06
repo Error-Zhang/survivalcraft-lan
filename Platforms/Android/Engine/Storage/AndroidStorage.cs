@@ -4,19 +4,20 @@ using Android.Content.Res;
 using Android.OS;
 
 namespace Engine.Platform {
-    internal partial class StorageBackend {
-        static partial void SelectPlatform(ref StorageBackend backend) => backend = new AndroidStorage();
-    }
-
     internal sealed class AndroidStorage : StorageBackend {
-        internal override bool UsesAppAssets => true;
+#pragma warning disable CA2255
+        [ModuleInitializer]
+        internal static void Register() => SetBackend(new AndroidStorage());
+#pragma warning restore CA2255
+
+        protected internal override bool UsesAppAssets => true;
 
         static AssetManager Assets => EngineActivity.m_activity?.ApplicationContext?.Assets;
 
-        internal override string GetDataDirectory(bool writeAccess) =>
+        protected internal override string GetDataDirectory(bool writeAccess) =>
             System.Environment.GetFolderPath(System.Environment.SpecialFolder.MyDocuments);
 
-        internal override StorageLocation ResolvePath(string path, bool writeAccess, bool failIfApp) {
+        protected internal override StorageLocation ResolvePath(string path, bool writeAccess, bool failIfApp) {
             path = NormalizeSeparators(path);
             if (path.StartsWith("app:", StringComparison.Ordinal)) {
                 if (failIfApp) {
@@ -38,7 +39,7 @@ namespace Engine.Platform {
             throw new InvalidOperationException($"无法解析路径 {path}。");
         }
 
-        internal override long GetFreeSpace() {
+        protected internal override long GetFreeSpace() {
             try {
                 using StatFs stat = new(Android.OS.Environment.DataDirectory?.Path);
                 return stat.AvailableBlocksLong * stat.BlockSizeLong;
@@ -48,14 +49,14 @@ namespace Engine.Platform {
             }
         }
 
-        internal override Stream OpenAsset(string path) => Assets?.Open(path) ?? throw new FileNotFoundException(path);
+        protected internal override Stream OpenAsset(string path) => Assets?.Open(path) ?? throw new FileNotFoundException(path);
 
-        internal override bool AssetFileExists(string path) =>
+        protected internal override bool AssetFileExists(string path) =>
             Assets?.List(Storage.GetDirectoryName(path))?.Contains(FileSystemPath.GetFileName(path), StringComparer.Ordinal) ?? false;
 
-        internal override bool AssetDirectoryExists(string path) => Assets?.List(path) != null;
+        protected internal override bool AssetDirectoryExists(string path) => Assets?.List(path) != null;
 
-        internal override long GetAssetSize(string path) {
+        protected internal override long GetAssetSize(string path) {
             using Stream stream = OpenAsset(path);
             byte[] buffer = ArrayPool<byte>.Shared.Rent(81920);
             try {
@@ -72,14 +73,14 @@ namespace Engine.Platform {
         }
 
         // APK 里的资源使用 APK 文件自身的修改时间。
-        internal override DateTime GetAssetLastWriteTime() {
+        protected internal override DateTime GetAssetLastWriteTime() {
             string apkPath = EngineActivity.m_activity?.ApplicationContext?.ApplicationInfo?.SourceDir;
             return string.IsNullOrEmpty(apkPath) ? DateTime.MinValue : File.GetLastWriteTimeUtc(apkPath);
         }
 
-        internal override bool IncludeDirectory(string name) => name != ".__override__";
+        protected internal override bool IncludeDirectory(string name) => name != ".__override__";
 
-        internal override IEnumerable<string> ListAssetNames(string path, bool files) {
+        protected internal override IEnumerable<string> ListAssetNames(string path, bool files) {
             string[] names = Assets?.List(path) ?? [];
             foreach (string name in names) {
                 if (IncludeDirectory(name) && IsReadableAsset(Storage.CombinePaths(path, name)) == files) {

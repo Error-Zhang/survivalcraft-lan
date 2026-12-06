@@ -94,6 +94,10 @@ dotnet test tests/Engine.Voxels.Tests/Engine.Voxels.Tests.csproj -c Release
 
 每个平台下的 `Engine/` 存放引擎适配，`Game/` 存放应用入口和平台打包配置。共享的原生适配位于 `Platforms/Shared/`。实体系统主要包含 `GameEntitySystem/` 和 `TemplatesDatabase/`，游戏和工具可直接引用同一项目。 [平台宿主](../Platforms/) · [实体系统](../EntitySystem/EntitySystem/)
 
+宿主可在启动时注册浏览器、剪贴板、文件关联、文件对话框和存储后端。游戏和模组通过引擎入口使用这些能力。自定义存储后端须在第一次文件操作前注册，首次使用时会固定后端，让同一进程的读写始终落在一致的位置。 [平台能力](../Engine/Runtime/Platform/)
+
+各平台的窗口循环和图形上下文仍与共享运行时一起编译，沿用同名的引擎和游戏程序集。Windows 集成测试将游戏的运行时与本次构建的模组包放入独立的 `GameHost/`，每个测试进程从该目录创建运行副本。
+
 共享图形运行时在 `Engine/Runtime/Graphics/` 内按设备、状态、缓冲区、纹理、渲染目标、着色器、批处理和模型组织。窗口宿主提供图形上下文，渲染与资源生命周期由共享层管理。媒体读取按音频、图像、模型、字体归档。 [共享运行时](../Engine/Runtime/)
 
 解决方案仍按平台组织各平台项目，方便在 IDE 中卸载不需要的平台。命令行构建使用仓库根目录作为起点，参见 [开发文档](Development.md)。

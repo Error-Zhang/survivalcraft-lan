@@ -1,11 +1,10 @@
-using System.Diagnostics;
+using System.Runtime.CompilerServices;
 
-namespace Engine.Platform {
-    internal static partial class PlatformFileDialogs {
-        static partial void OpenExternalCore(string path, string chooserTitle, string mimeType) {
-            ProcessStartInfo start = new("explorer.exe");
-            start.ArgumentList.Add(path);
-            using Process process = Process.Start(start);
-        }
-    }
+namespace Engine.Platform;
+
+sealed class WindowsFileDialogs() : DesktopFileDialogs("explorer.exe") {
+#pragma warning disable CA2255
+    [ModuleInitializer]
+    internal static void Register() => PlatformFileDialogs.SetHost(new WindowsFileDialogs());
+#pragma warning restore CA2255
 }

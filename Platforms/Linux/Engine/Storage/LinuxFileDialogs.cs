@@ -1,20 +1,19 @@
-using System.Diagnostics;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using NativeFileDialogCore;
 
-namespace Engine.Platform {
-    internal static partial class PlatformFileDialogs {
-        static partial void InitializeCore() =>
-            NativeLibrary.SetDllImportResolver(typeof(Dialog).Assembly, ResolveFileDialogLibrary);
+namespace Engine.Platform;
 
-        static nint ResolveFileDialogLibrary(string name, Assembly assembly, DllImportSearchPath? searchPath) =>
-            name == "nfd64" && NativeLibrary.TryLoad("libnfd", assembly, searchPath, out nint handle) ? handle : 0;
+sealed class LinuxFileDialogs() : DesktopFileDialogs("xdg-open") {
+#pragma warning disable CA2255
+    [ModuleInitializer]
+    internal static void Register() => PlatformFileDialogs.SetHost(new LinuxFileDialogs());
+#pragma warning restore CA2255
 
-        static partial void OpenExternalCore(string path, string chooserTitle, string mimeType) {
-            ProcessStartInfo start = new("xdg-open");
-            start.ArgumentList.Add(path);
-            using Process process = Process.Start(start);
-        }
-    }
+    public override void Initialize() =>
+        NativeLibrary.SetDllImportResolver(typeof(Dialog).Assembly, ResolveFileDialogLibrary);
+
+    static nint ResolveFileDialogLibrary(string name, Assembly assembly, DllImportSearchPath? searchPath) =>
+        name == "nfd64" && NativeLibrary.TryLoad("libnfd", assembly, searchPath, out nint handle) ? handle : 0;
 }

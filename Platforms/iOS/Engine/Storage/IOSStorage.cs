@@ -1,15 +1,18 @@
+using System.Runtime.CompilerServices;
+
 using Foundation;
 
 namespace Engine.Platform {
-    internal partial class StorageBackend {
-        static partial void SelectPlatform(ref StorageBackend backend) => backend = new IOSStorage();
-    }
-
     internal sealed class IOSStorage : StorageBackend {
-        internal override string GetDataDirectory(bool writeAccess) =>
+#pragma warning disable CA2255
+        [ModuleInitializer]
+        internal static void Register() => SetBackend(new IOSStorage());
+#pragma warning restore CA2255
+
+        protected internal override string GetDataDirectory(bool writeAccess) =>
             Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
 
-        internal override StorageLocation ResolvePath(string path, bool writeAccess, bool failIfApp) {
+        protected internal override StorageLocation ResolvePath(string path, bool writeAccess, bool failIfApp) {
             path = NormalizeSeparators(path);
             int prefixLength;
             if (path.StartsWith("app:", StringComparison.Ordinal)) {
@@ -24,7 +27,7 @@ namespace Engine.Platform {
             return new StorageLocation(Path.Combine(GetDataDirectory(writeAccess), PathSuffix(path, prefixLength)));
         }
 
-        internal override long GetFreeSpace() {
+        protected internal override long GetFreeSpace() {
             try {
                 string[] paths = NSSearchPath.GetDirectories(NSSearchPathDirectory.DocumentDirectory, NSSearchPathDomain.User, true);
                 return (long)NSFileManager.DefaultManager.GetFileSystemAttributes(paths[0]).FreeSize;

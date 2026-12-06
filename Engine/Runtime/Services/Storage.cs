@@ -3,31 +3,31 @@ using Engine.Platform;
 
 namespace Engine {
     public static class Storage {
-        static readonly StorageBackend s_backend = StorageBackend.Current;
+        static StorageBackend Backend => StorageBackend.Current;
 
         // 内容管理器提供的资源流入口。
         public static Func<string, Stream> LoadContentStreamCallback { get; set; }
 
         public static void Initialize() {
             PlatformFileDialogs.Initialize();
-            s_backend.Initialize();
+            Backend.Initialize();
         }
 
-        public static long FreeSpace => s_backend.GetFreeSpace();
+        public static long FreeSpace => Backend.GetFreeSpace();
 
         public static bool FileExists(string path) {
-            StorageLocation location = s_backend.ResolvePath(path, false, false);
-            return location.IsAsset ? s_backend.AssetFileExists(location.Path) : File.Exists(location.Path);
+            StorageLocation location = Backend.ResolvePath(path, false, false);
+            return location.IsAsset ? Backend.AssetFileExists(location.Path) : File.Exists(location.Path);
         }
 
         public static bool DirectoryExists(string path) {
-            StorageLocation location = s_backend.ResolvePath(path, false, false);
-            return location.IsAsset ? s_backend.AssetDirectoryExists(location.Path) : Directory.Exists(location.Path);
+            StorageLocation location = Backend.ResolvePath(path, false, false);
+            return location.IsAsset ? Backend.AssetDirectoryExists(location.Path) : Directory.Exists(location.Path);
         }
 
         public static long GetFileSize(string path) {
-            StorageLocation location = s_backend.ResolvePath(path, false, false);
-            return location.IsAsset ? s_backend.GetAssetSize(location.Path) : new FileInfo(location.Path).Length;
+            StorageLocation location = Backend.ResolvePath(path, false, false);
+            return location.IsAsset ? Backend.GetAssetSize(location.Path) : new FileInfo(location.Path).Length;
         }
 
         public static bool TryGetFileSize(string path, out long size) {
@@ -44,8 +44,8 @@ namespace Engine {
         }
 
         public static DateTime GetFileLastWriteTime(string path) {
-            StorageLocation location = s_backend.ResolvePath(path, false, false);
-            return location.IsAsset ? s_backend.GetAssetLastWriteTime() : File.GetLastWriteTimeUtc(location.Path);
+            StorageLocation location = Backend.ResolvePath(path, false, false);
+            return location.IsAsset ? Backend.GetAssetLastWriteTime() : File.GetLastWriteTimeUtc(location.Path);
         }
 
         public static Stream OpenFile(string path, OpenFileMode openFileMode) {
@@ -56,19 +56,19 @@ namespace Engine {
                 _ => throw new ArgumentOutOfRangeException(nameof(openFileMode))
             };
             bool writeAccess = openFileMode != OpenFileMode.Read;
-            StorageLocation location = s_backend.ResolvePath(path, writeAccess, false);
+            StorageLocation location = Backend.ResolvePath(path, writeAccess, false);
             if (location.IsAsset) {
                 if (writeAccess) {
                     throw new UnauthorizedAccessException("应用自带资源为只读。");
                 }
-                return s_backend.OpenAsset(location.Path);
+                return Backend.OpenAsset(location.Path);
             }
             FileAccess access = writeAccess ? FileAccess.ReadWrite : FileAccess.Read;
             return File.Open(location.Path, mode, access, FileShare.Read);
         }
 
         public static void DeleteFile(string path) {
-            File.Delete(ProcessPath(path, true, s_backend.UsesAppAssets));
+            File.Delete(ProcessPath(path, true, Backend.UsesAppAssets));
         }
 
         /// <summary>
@@ -103,8 +103,8 @@ namespace Engine {
 
         // 同目录直接替换，跨目录先完整拷贝到目标目录再替换。
         public static void MoveFile(string sourcePath, string destinationPath) {
-            string source = Path.GetFullPath(ProcessPath(sourcePath, true, s_backend.UsesAppAssets));
-            string destination = Path.GetFullPath(ProcessPath(destinationPath, true, s_backend.UsesAppAssets));
+            string source = Path.GetFullPath(ProcessPath(sourcePath, true, Backend.UsesAppAssets));
+            string destination = Path.GetFullPath(ProcessPath(destinationPath, true, Backend.UsesAppAssets));
             StringComparison pathComparison = OperatingSystem.IsWindows()
                 ? StringComparison.OrdinalIgnoreCase
                 : StringComparison.Ordinal;
@@ -185,15 +185,15 @@ namespace Engine {
         }
 
         public static void CreateDirectory(string path) {
-            Directory.CreateDirectory(ProcessPath(path, true, s_backend.UsesAppAssets));
+            Directory.CreateDirectory(ProcessPath(path, true, Backend.UsesAppAssets));
         }
 
         public static void DeleteDirectory(string path) {
-            Directory.Delete(ProcessPath(path, true, s_backend.UsesAppAssets));
+            Directory.Delete(ProcessPath(path, true, Backend.UsesAppAssets));
         }
 
         public static void DeleteDirectory(string path, bool recursive) {
-            Directory.Delete(ProcessPath(path, true, s_backend.UsesAppAssets), recursive);
+            Directory.Delete(ProcessPath(path, true, Backend.UsesAppAssets), recursive);
         }
 
         /// <summary>
@@ -221,17 +221,17 @@ namespace Engine {
         }
 
         public static IEnumerable<string> ListFileNames(string path) {
-            StorageLocation location = s_backend.ResolvePath(path, false, false);
+            StorageLocation location = Backend.ResolvePath(path, false, false);
             return location.IsAsset
-                ? s_backend.ListAssetNames(location.Path, files: true)
+                ? Backend.ListAssetNames(location.Path, files: true)
                 : Directory.EnumerateFiles(location.Path).Select(Path.GetFileName);
         }
 
         public static IEnumerable<string> ListDirectoryNames(string path) {
-            StorageLocation location = s_backend.ResolvePath(path, false, false);
+            StorageLocation location = Backend.ResolvePath(path, false, false);
             return location.IsAsset
-                ? s_backend.ListAssetNames(location.Path, files: false)
-                : Directory.EnumerateDirectories(location.Path).Select(Path.GetFileName).Where(s_backend.IncludeDirectory);
+                ? Backend.ListAssetNames(location.Path, files: false)
+                : Directory.EnumerateDirectories(location.Path).Select(Path.GetFileName).Where(Backend.IncludeDirectory);
         }
 
         public static string ReadAllText(string path) => ReadAllText(path, Encoding.UTF8);
@@ -260,7 +260,7 @@ namespace Engine {
             binaryWriter.Write(bytes);
         }
 
-        public static string GetSystemPath(string path) => ProcessPath(path, false, s_backend.UsesAppAssets);
+        public static string GetSystemPath(string path) => ProcessPath(path, false, Backend.UsesAppAssets);
 
         public static string GetExtension(string path) {
             if (string.IsNullOrEmpty(path)) {
@@ -354,15 +354,15 @@ namespace Engine {
         public static string ChangeExtension(string path, string extension) =>
             CombinePaths(GetDirectoryName(path), GetFileNameWithoutExtension(path)) + extension;
 
-        public static string GetAppDirectory(bool failIfApp) => s_backend.GetAppDirectory(failIfApp);
+        public static string GetAppDirectory(bool failIfApp) => Backend.GetAppDirectory(failIfApp);
 
-        public static string GetDataDirectory(bool writeAccess) => s_backend.GetDataDirectory(writeAccess);
+        public static string GetDataDirectory(bool writeAccess) => Backend.GetDataDirectory(writeAccess);
 
         public static string ProcessPath(string path, bool writeAccess, bool failIfApp) =>
-            s_backend.ResolvePath(path, writeAccess, failIfApp).Path;
+            Backend.ResolvePath(path, writeAccess, failIfApp).Path;
 
         public static string ProcessPath(string path, bool writeAccess, bool failIfApp, out bool isApp) {
-            StorageLocation location = s_backend.ResolvePath(path, writeAccess, failIfApp);
+            StorageLocation location = Backend.ResolvePath(path, writeAccess, failIfApp);
             isApp = location.IsAsset;
             return location.Path;
         }

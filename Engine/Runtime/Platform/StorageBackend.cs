@@ -1,27 +1,46 @@
 using System.Reflection;
 
 namespace Engine.Platform {
-    internal readonly record struct StorageLocation(string Path, bool IsAsset = false);
+    public readonly record struct StorageLocation(string Path, bool IsAsset = false);
 
-    internal partial class StorageBackend {
-        internal static StorageBackend Current { get; } = Select();
+    public class StorageBackend {
+        static readonly Lock s_selectionLock = new();
         static readonly Assembly s_entryAssembly = Assembly.GetEntryAssembly() ?? typeof(StorageBackend).Assembly;
+        static StorageBackend s_configuredBackend;
+        static bool s_backendSelected;
+
         readonly Lock m_dataDirectoryLock = new();
         bool m_dataDirectoryCreated;
 
-        static StorageBackend Select() {
-            StorageBackend backend = null;
-            SelectPlatform(ref backend);
-            return backend ?? new StorageBackend();
+        internal static StorageBackend Current => Selection.Backend;
+
+        // 首次文件访问后固定后端，避免读写过程切换到不同的存储位置。
+        public static void SetBackend(StorageBackend backend) {
+            ArgumentNullException.ThrowIfNull(backend);
+            lock (s_selectionLock) {
+                if (s_backendSelected) {
+                    throw new InvalidOperationException("存储开始使用后无法更换平台后端。");
+                }
+                s_configuredBackend = backend;
+            }
         }
 
-        static partial void SelectPlatform(ref StorageBackend backend);
+        static class Selection {
+            internal static readonly StorageBackend Backend;
 
-        internal virtual bool UsesAppAssets => false;
+            static Selection() {
+                lock (s_selectionLock) {
+                    Backend = s_configuredBackend ?? new StorageBackend();
+                    s_backendSelected = true;
+                }
+            }
+        }
 
-        internal virtual void Initialize() { }
+        protected internal virtual bool UsesAppAssets => false;
 
-        internal virtual string GetAppDirectory(bool failIfApp) {
+        protected internal virtual void Initialize() { }
+
+        protected internal virtual string GetAppDirectory(bool failIfApp) {
             if (failIfApp) {
                 throw new InvalidOperationException("不允许访问应用目录。");
             }
@@ -31,7 +50,7 @@ namespace Engine.Platform {
             return !string.IsNullOrEmpty(location) ? Path.GetDirectoryName(location) : AppContext.BaseDirectory;
         }
 
-        internal virtual string GetDataDirectory(bool writeAccess) {
+        protected internal virtual string GetDataDirectory(bool writeAccess) {
             string path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
                 s_entryAssembly.GetName().Name);
             if (writeAccess) {
@@ -45,7 +64,7 @@ namespace Engine.Platform {
             return path;
         }
 
-        internal virtual StorageLocation ResolvePath(string path, bool writeAccess, bool failIfApp) {
+        protected internal virtual StorageLocation ResolvePath(string path, bool writeAccess, bool failIfApp) {
             path = NormalizeSeparators(path);
             if (path.StartsWith("app:", StringComparison.Ordinal)) {
                 path = Path.Combine(GetAppDirectory(failIfApp), PathSuffix(path, 4));
@@ -59,7 +78,7 @@ namespace Engine.Platform {
             return new StorageLocation(path);
         }
 
-        internal virtual long GetFreeSpace() {
+        protected internal virtual long GetFreeSpace() {
             try {
                 string root = Path.GetPathRoot(Path.GetFullPath(ResolvePath("data:", false, false).Path));
                 return string.IsNullOrEmpty(root) ? long.MaxValue : new DriveInfo(root).AvailableFreeSpace;
@@ -69,19 +88,19 @@ namespace Engine.Platform {
             }
         }
 
-        internal virtual bool IncludeDirectory(string name) => true;
+        protected internal virtual bool IncludeDirectory(string name) => true;
 
-        internal virtual Stream OpenAsset(string path) => throw new PlatformNotSupportedException();
+        protected internal virtual Stream OpenAsset(string path) => throw new PlatformNotSupportedException();
 
-        internal virtual bool AssetFileExists(string path) => false;
+        protected internal virtual bool AssetFileExists(string path) => false;
 
-        internal virtual bool AssetDirectoryExists(string path) => false;
+        protected internal virtual bool AssetDirectoryExists(string path) => false;
 
-        internal virtual long GetAssetSize(string path) => throw new PlatformNotSupportedException();
+        protected internal virtual long GetAssetSize(string path) => throw new PlatformNotSupportedException();
 
-        internal virtual DateTime GetAssetLastWriteTime() => DateTime.MinValue;
+        protected internal virtual DateTime GetAssetLastWriteTime() => DateTime.MinValue;
 
-        internal virtual IEnumerable<string> ListAssetNames(string path, bool files) => [];
+        protected internal virtual IEnumerable<string> ListAssetNames(string path, bool files) => [];
 
         protected static string NormalizeSeparators(string path) {
             ArgumentNullException.ThrowIfNull(path);

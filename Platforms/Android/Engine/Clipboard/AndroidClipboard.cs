@@ -1,17 +1,24 @@
+using System.Runtime.CompilerServices;
 using Android.Content;
 
-namespace Engine;
+namespace Engine.Platform;
 
-public static partial class ClipboardManager {
-    static partial void ReadText(ref string text) {
-        var activity = Window.Activity;
+sealed class AndroidClipboard : IClipboardBackend {
+#pragma warning disable CA2255
+    [ModuleInitializer]
+    internal static void Register() => ClipboardManager.SetBackend(new AndroidClipboard());
+#pragma warning restore CA2255
+
+    public string ReadText() {
+        EngineActivity activity = Window.Activity;
         if (activity?.GetSystemService(Context.ClipboardService) is Android.Content.ClipboardManager clipboard
             && clipboard.PrimaryClip is { ItemCount: > 0 } clip) {
-            text = clip.GetItemAt(0)?.CoerceToText(activity) ?? string.Empty;
+            return clip.GetItemAt(0)?.CoerceToText(activity) ?? string.Empty;
         }
+        return string.Empty;
     }
 
-    static partial void WriteText(string text) {
+    public void WriteText(string text) {
         if (Window.Activity?.GetSystemService(Context.ClipboardService) is Android.Content.ClipboardManager clipboard) {
             using ClipData clip = ClipData.NewPlainText(string.Empty, text);
             clipboard.PrimaryClip = clip;

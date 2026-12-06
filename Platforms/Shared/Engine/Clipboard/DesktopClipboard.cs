@@ -1,9 +1,15 @@
+using System.Runtime.CompilerServices;
 using TextCopy;
 
-namespace Engine;
+namespace Engine.Platform;
 
-public static partial class ClipboardManager {
-    static partial void ReadText(ref string text) => text = ClipboardService.GetText() ?? string.Empty;
+sealed class DesktopClipboard : IClipboardBackend {
+#pragma warning disable CA2255
+    [ModuleInitializer]
+    internal static void Register() => ClipboardManager.SetBackend(new DesktopClipboard());
+#pragma warning restore CA2255
 
-    static partial void WriteText(string text) => ClipboardService.SetText(text);
+    public string ReadText() => ClipboardService.GetText() ?? string.Empty;
+
+    public void WriteText(string text) => ClipboardService.SetText(text);
 }
