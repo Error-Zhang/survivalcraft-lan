@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <Import Project="..\..\..\build\Common.props" />
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <RootNamespace>Engine</RootNamespace>
+        <PackageId>SurvivalcraftAPI.Engine.Mathematics</PackageId>
+        <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
+        <ImplicitUsings>enable</ImplicitUsings>
+    </PropertyGroup>
+    <ItemGroup>
+        <Compile Include="*.cs" />
+    </ItemGroup>
+</Project>
