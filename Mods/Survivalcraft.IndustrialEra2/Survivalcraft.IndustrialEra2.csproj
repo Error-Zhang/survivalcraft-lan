@@ -14,7 +14,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\Game\Survivalcraft.Windows\Survivalcraft.Windows.csproj"
+    <ProjectReference Include="..\..\Platforms\Windows\Game\Survivalcraft.Windows.csproj"
       Private="false" AdditionalProperties="PrepareProjectDebugMods=false;SkipNetworkModPackage=true;SkipCompatibilityModPackage=true;SkipContentZip=true" />
     <ProjectReference Include="..\Survivalcraft.Multiplayer\Survivalcraft.Multiplayer.csproj" Private="false" />
     <ProjectReference Include="..\Survivalcraft.CompatNet\Survivalcraft.CompatNet.csproj" Private="false" />

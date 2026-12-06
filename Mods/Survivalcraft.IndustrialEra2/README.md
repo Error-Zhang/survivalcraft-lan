@@ -24,7 +24,7 @@
 用 .NET 10 SDK 在仓库根目录运行。已有 Windows 构建产物时直接执行第二条命令。
 
 ```powershell
-dotnet build .\Game\Survivalcraft.Windows\Survivalcraft.Windows.csproj -c Release -m:1
+dotnet build .\Platforms\Windows\Game\Survivalcraft.Windows.csproj -c Release -m:1
 dotnet build .\Mods\Survivalcraft.IndustrialEra2\Survivalcraft.IndustrialEra2.csproj -c Release -m:1 -p:SkipNetworkModPackage=true -p:SkipCompatibilityModPackage=true -p:SkipContentZip=true
 ```
 
