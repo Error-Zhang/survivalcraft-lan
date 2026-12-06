@@ -40,7 +40,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <InternalsVisibleTo Include="Survivalcraft.UnitTests" />
     <ModAsset Include="Assets\**\*" />
   </ItemGroup>
 
@@ -64,16 +63,6 @@
       <GeneratedModPackage Include="$(MSBuildProjectDirectory)\$(ModPackageFile)" Condition="!$([System.IO.Path]::IsPathRooted('$(ModPackageFile)'))" />
       <GeneratedModPackage Include="$(ModPackageFile)" Condition="$([System.IO.Path]::IsPathRooted('$(ModPackageFile)'))" />
     </ItemGroup>
-  </Target>
-
-  <Target Name="CopyNetworkModToWindowsOutput" AfterTargets="PackageModOnBuild" Condition="'$(GenerateModPackage)' == 'true' and '$(BuildingInsideVisualStudio)' == 'true' and '$(DesignTimeBuild)' != 'true'">
-    <PropertyGroup>
-      <NetworkModWindowsDestinationDirectory>$(MSBuildThisFileDirectory)..\..\Platforms\Windows\Game\bin\$(Configuration)\$(TargetFramework)\$(WindowsRuntimeIdentifier)\Mods\</NetworkModWindowsDestinationDirectory>
-      <NetworkModWindowsDestinationFile>$(NetworkModWindowsDestinationDirectory)Survivalcraft.Multiplayer.scmod</NetworkModWindowsDestinationFile>
-    </PropertyGroup>
-    <MakeDir Directories="$(NetworkModWindowsDestinationDirectory)" />
-    <Copy SourceFiles="$(ModPackageFile)" DestinationFiles="$(NetworkModWindowsDestinationFile)" SkipUnchangedFiles="true" />
-    <Message Importance="high" Text="Copied Network mod to $(NetworkModWindowsDestinationFile)" />
   </Target>
 
 </Project>
