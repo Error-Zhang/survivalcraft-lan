@@ -3,8 +3,14 @@ using Silk.NET.Windowing;
 
 namespace Engine.Graphics;
 
-public static partial class GLWrapper {
-    private static partial GL CreatePlatformContext() => GL.GetApi(Window.m_view);
+sealed class SilkGraphicsContext(IView view) : IGraphicsContext {
+    public GL Api { get; } = GL.GetApi(view);
 
-    internal static partial void Present() => Window.m_view.SwapBuffers();
+    public bool SupportsDebugOutput => true;
+
+    public void Present() => view.SwapBuffers();
+
+    public void SetSwapInterval(int interval) => view.GLContext?.SwapInterval(interval);
+
+    public void Dispose() => Api.Dispose();
 }

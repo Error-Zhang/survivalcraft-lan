@@ -202,21 +202,24 @@ namespace Engine.Graphics {
             GLWrapper.InitializeCache();
         }
 
-        public static void Initialize() {
-            GLWrapper.Initialize();
-            GLWrapper.InitializeCache();
-            Resize();
+        // 在渲染线程创建上下文，Display 负责释放创建成功的实例。
+        public static void Initialize(Func<IGraphicsContext> createContext, Point2 backbufferSize) {
+            GLWrapper.Initialize(createContext);
+            Resize(backbufferSize);
         }
 
-        public static void Dispose() { }
+        public static void Dispose() {
+            m_renderTarget = null;
+            BackbufferSizeOverride = null;
+            GLWrapper.Dispose();
+        }
 
         public static void BeforeFrame() { }
 
         public static void AfterFrame() { }
 
-        public static void Resize() {
-            Point2 size = Window.Size;
-            BackbufferSize = new Point2(size.X, size.Y);
+        public static void Resize(Point2 size) {
+            BackbufferSize = size;
             Viewport = new Viewport(0, 0, size.X, size.Y);
             ScissorRectangle = new Rectangle(0, 0, size.X, size.Y);
         }

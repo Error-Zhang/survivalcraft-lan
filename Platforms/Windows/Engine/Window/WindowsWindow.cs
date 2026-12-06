@@ -7,37 +7,21 @@ namespace Engine;
 
 public static partial class Window {
     static void RunWindowsDesktop(int width, int height, WindowMode mode, string title) {
-        GLWrapper.LoadAngleMarker();
+        WindowsGraphicsContext.BeginWindowAttempt();
         try {
             RunDesktopView(width, height, mode, title);
         }
         catch (GlfwException exception) when (CanFallbackToAngle(exception)) {
             Log.Warning($"Native OpenGL ES is not supported, falling back to ANGLE.\n{exception}");
-            GLWrapper.UsingAngle = true;
-            DisposeFailedView();
+            WindowsGraphicsContext.UsingAngle = true;
             RunDesktopView(width, height, mode, title);
         }
     }
 
     // 只在窗口创建阶段回退，运行中的图形错误交给既有异常处理。
-    static bool CanFallbackToAngle(GlfwException exception) => GLWrapper.GL == null
-        && !GLWrapper.UsingAngle
+    static bool CanFallbackToAngle(GlfwException exception) => !WindowsGraphicsContext.CreatedForWindow
+        && !WindowsGraphicsContext.UsingAngle
         && exception.ErrorCode is ErrorCode.VersionUnavailable or ErrorCode.ApiUnavailable;
-
-    static void DisposeFailedView() {
-        GLWrapper.GL?.Dispose();
-        GLWrapper.GL = null;
-        try {
-            m_view?.Dispose();
-        }
-        catch (Exception exception) {
-            Log.Error($"Error disposing view: {exception}");
-        }
-        m_view = null;
-        m_gameWindow = null;
-        m_state = State.Uncreated;
-        m_swapInterval = null;
-    }
 
     static void ReportWindowsGlfwUnavailable(Exception exception) {
         const string message =

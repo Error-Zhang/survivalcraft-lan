@@ -2,6 +2,7 @@
 using Android.Content;
 using Android.OS;
 using Android.Views;
+using Engine.Graphics;
 using Engine.Input;
 using Org.Libsdl.App;
 using Silk.NET.Windowing;
@@ -73,7 +74,7 @@ public static partial class Window {
             m_state = State.Active;
             Activity.EnableImmersiveMode();
             if ((m_swapInterval ?? 1) == 0) {
-                Time.QueueFrameIndexDelayedExecution(10, () => { m_view.GLContext?.SwapInterval(0); });
+                Time.QueueFrameIndexDelayedExecution(10, () => GLWrapper.SetSwapInterval(0));
             }
             Activated?.Invoke();
         }

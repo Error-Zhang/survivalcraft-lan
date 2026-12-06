@@ -1,18 +1,19 @@
 using Silk.NET.OpenGLES;
 using System.Diagnostics;
-#if DEBUG && !IOS
+#if DEBUG
 using System.Runtime.InteropServices;
 #endif
 
 namespace Engine.Graphics {
-    public static partial class GLWrapper {
-        public static GL GL;
+    public static class GLWrapper {
+        static IGraphicsContext s_context;
+
+        public static GL GL { get; private set; }
 
         public static int m_mainFramebuffer;
 
         public static int m_mainDepthbuffer;
 
-        public static int m_mainColorbuffer;
         public static int m_arrayBuffer;
         public static int m_elementArrayBuffer;
         public static int m_texture2D;
@@ -59,15 +60,34 @@ namespace Engine.Graphics {
         public static int GL_MAX_COMBINED_TEXTURE_IMAGE_UNITS;
         public static int GL_MAX_TEXTURE_SIZE;
         public static int GL_MAX_VERTEX_UNIFORM_VECTORS;
-        // Windows 宿主在启动或回退时启用 ANGLE。
-        public static bool UsingAngle = false;
+        internal static void Initialize(Func<IGraphicsContext> createContext) {
+            ArgumentNullException.ThrowIfNull(createContext);
+            if (s_context != null) {
+                throw new InvalidOperationException("A graphics context is already attached.");
+            }
 
-        public static void Initialize() {
-            GL = CreatePlatformContext();
-            m_mainFramebuffer = 0;
-            InitializePlatformFramebuffer();
-            InitializeDebugOutput();
+            s_context = createContext() ?? throw new InvalidOperationException("The host did not provide a graphics context.");
+            try {
+                GL = s_context.Api ?? throw new InvalidOperationException("The graphics context did not provide an OpenGL ES API.");
+                m_mainFramebuffer = s_context.DefaultFramebuffer;
+                m_mainDepthbuffer = s_context.DefaultRenderbuffer;
+                InitializeDebugOutput();
+                ReadDeviceDescription();
+                ReadExtensionsAndTextureUnits();
+                InitializeCache();
+            }
+            catch {
+                try {
+                    Dispose();
+                }
+                catch (Exception exception) {
+                    Log.Error($"Error releasing the failed graphics context: {exception}");
+                }
+                throw;
+            }
+        }
 
+        static void ReadDeviceDescription() {
             Span<int> bits = stackalloc int[6];
             for (int i = 0; i < bits.Length; i++) {
                 bits[i] = GL.GetInteger((GetPName)(i + 3410));
@@ -77,20 +97,31 @@ namespace Engine.Graphics {
             Display.DeviceDescription =
                 $"{openGlVendor}, Renderer={GL.GetStringS(StringName.Renderer) ?? string.Empty}, Version={GL.GetStringS(StringName.Version) ?? string.Empty}, R={bits[0]} G={bits[1]} B={bits[2]} A={bits[3]}, D={bits[4]} S={bits[5]}, MaxTextureSize={GL_MAX_TEXTURE_SIZE}";
             Log.Information($"Initialized display device: {Display.DeviceDescription}");
-            ReadExtensionsAndTextureUnits();
         }
 
-        private static partial GL CreatePlatformContext();
+        internal static void Dispose() {
+            IGraphicsContext context = s_context;
+            s_context = null;
+            GL = null;
+            m_mainFramebuffer = 0;
+            m_mainDepthbuffer = 0;
+            m_lastShader = null;
+            m_lastVertexDeclaration = null;
+            m_textureSamplerStates?.Clear();
+            context?.Dispose();
+        }
 
-        static partial void InitializePlatformFramebuffer();
+        internal static void Present() => s_context?.Present();
 
-        internal static partial void Present();
+        internal static void SetSwapInterval(int interval) => s_context?.SetSwapInterval(interval);
 
         static void InitializeDebugOutput() {
-#if DEBUG && !IOS && !BROWSER
-            unsafe {
-                GL.DebugMessageCallback(DebugMessageDelegate, IntPtr.Zero.ToPointer());
-                GL.Enable(EnableCap.DebugOutput);
+#if DEBUG
+            if (s_context.SupportsDebugOutput) {
+                unsafe {
+                    GL.DebugMessageCallback(DebugMessageDelegate, IntPtr.Zero.ToPointer());
+                    GL.Enable(EnableCap.DebugOutput);
+                }
             }
 #endif
         }
@@ -826,12 +857,12 @@ namespace Engine.Graphics {
             }
         }
 
-        public static void HandleContextLost() {
+        public static void HandleContextLost(Point2 backbufferSize) {
             try {
                 Log.Information("Device lost");
                 Display.HandleDeviceLost();
                 InitializeCache();
-                Display.Resize();
+                Display.Resize(backbufferSize);
                 Display.HandleDeviceReset();
                 Log.Information("Device reset");
             }
@@ -1083,7 +1114,7 @@ namespace Engine.Graphics {
                 _ => throw new InvalidOperationException("Unsupported DepthFormat.")
             };
         }
-#if DEBUG && !IOS
+#if DEBUG
         public static void DebugMessageDelegate (GLEnum source, GLEnum type, int id, GLEnum severity, int length, nint message, nint userParam) {
             if (type == GLEnum.DebugTypeOther) {
                 return;

@@ -4,19 +4,29 @@ using Silk.NET.Windowing;
 
 namespace Engine.Graphics;
 
-public static partial class GLWrapper {
+sealed class IosGraphicsContext : IGraphicsContext {
     static IntPtr m_glesLibrary;
+    readonly IView m_view;
 
-    private static partial GL CreatePlatformContext() => GL.GetApi(GetGlesProcAddress);
+    public GL Api { get; }
+    public int DefaultFramebuffer { get; }
+    public int DefaultRenderbuffer { get; }
 
-    static partial void InitializePlatformFramebuffer() {
-        m_mainFramebuffer = GL.GetInteger((GLEnum)GetPName.DrawFramebufferBinding);
-        m_mainDepthbuffer = GL.GetInteger((GLEnum)GetPName.RenderbufferBinding);
-        m_mainColorbuffer = GL.GetInteger(GLEnum.ColorAttachment0);
+    internal IosGraphicsContext(IView view) {
+        m_view = view;
+        Api = GL.GetApi(GetGlesProcAddress);
+        try {
+            DefaultFramebuffer = Api.GetInteger((GLEnum)GetPName.DrawFramebufferBinding);
+            DefaultRenderbuffer = Api.GetInteger((GLEnum)GetPName.RenderbufferBinding);
+        }
+        catch {
+            Api.Dispose();
+            throw;
+        }
     }
 
     // PlayCover 进程里的 SDL 可能找到桌面 OpenGL，优先从 iOS OpenGLES 框架解析。
-    static IntPtr GetGlesProcAddress(string proc) {
+    IntPtr GetGlesProcAddress(string proc) {
         if (m_glesLibrary == IntPtr.Zero) {
             NativeLibrary.TryLoad("/System/Library/Frameworks/OpenGLES.framework/OpenGLES", out m_glesLibrary);
         }
@@ -24,8 +34,10 @@ public static partial class GLWrapper {
             && NativeLibrary.TryGetExport(m_glesLibrary, proc, out IntPtr address)) {
             return address;
         }
-        return Window.m_view.GLContext?.GetProcAddress(proc) ?? IntPtr.Zero;
+        return m_view.GLContext?.GetProcAddress(proc) ?? IntPtr.Zero;
     }
 
-    internal static partial void Present() => Window.m_view.SwapBuffers();
+    public void Present() => m_view.SwapBuffers();
+
+    public void Dispose() => Api.Dispose();
 }

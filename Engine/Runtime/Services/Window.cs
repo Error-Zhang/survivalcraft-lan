@@ -25,6 +25,8 @@ namespace Engine {
         static bool m_closing;
         static bool m_closingRequested;
         static bool m_restarting;
+        static bool m_ownsGraphicsContext;
+        static bool m_registeredUnhandledException;
 #pragma warning disable CS0169
         static int? m_swapInterval;
 #pragma warning restore CS0169
@@ -224,11 +226,7 @@ namespace Engine {
                 }
                 value = Math.Clamp(value, 0, 4);
                 if (value != PresentationInterval) {
-#if WINDOWS
-                    GLWrapper.SetWindowsSwapInterval(value);
-#else
-                    m_view.GLContext?.SwapInterval(value);
-#endif
+                    GLWrapper.SetSwapInterval(value);
                     m_swapInterval = value;
                 }
             }
@@ -302,6 +300,8 @@ namespace Engine {
         public static event Action<List<(Stream stream, string fileName)>> FileDropped;
 
 #if MOBILE
+        static bool m_mobileWindowingConfigured;
+
         public const string WindowingLibrary = "Silk.NET.Windowing.Sdl";
 #endif
 
@@ -321,16 +321,13 @@ namespace Engine {
                 && height > 0) {
                 throw new ArgumentOutOfRangeException(nameof(width));
             }
-            AppDomain.CurrentDomain.UnhandledException += delegate(object _, UnhandledExceptionEventArgs args) {
-                Exception ex = args.ExceptionObject as Exception;
-                ex ??= new Exception($"Unknown exception. Additional information: {args.ExceptionObject}");
-                UnhandledExceptionInfo unhandledExceptionInfo = new(ex);
-                UnhandledException?.Invoke(unhandledExceptionInfo);
-                if (!unhandledExceptionInfo.IsHandled) {
-                    Log.Error("Application terminating due to unhandled exception {0}", unhandledExceptionInfo.Exception);
-                    Environment.Exit(1);
-                }
-            };
+            m_closing = false;
+            m_closingRequested = false;
+            m_restarting = false;
+            if (!m_registeredUnhandledException) {
+                AppDomain.CurrentDomain.UnhandledException += ReportUnhandledException;
+                m_registeredUnhandledException = true;
+            }
 #if BROWSER
             RunBrowser(title);
 #elif MOBILE
@@ -340,12 +337,27 @@ namespace Engine {
 #endif
         }
 
+        static void ReportUnhandledException(object _, UnhandledExceptionEventArgs args) {
+            Exception ex = args.ExceptionObject as Exception;
+            ex ??= new Exception($"Unknown exception. Additional information: {args.ExceptionObject}");
+            UnhandledExceptionInfo unhandledExceptionInfo = new(ex);
+            UnhandledException?.Invoke(unhandledExceptionInfo);
+            if (!unhandledExceptionInfo.IsHandled) {
+                Log.Error("Application terminating due to unhandled exception {0}", unhandledExceptionInfo.Exception);
+                Environment.Exit(1);
+            }
+        }
+
 #if MOBILE
         static void RunMobile() {
-            Silk.NET.Windowing.Window.ShouldLoadFirstPartyPlatforms(false);
-            Silk.NET.Windowing.Window.TryAdd(WindowingLibrary);
+            if (!m_mobileWindowingConfigured) {
+                Silk.NET.Windowing.Window.ShouldLoadFirstPartyPlatforms(false);
+                Silk.NET.Windowing.Window.TryAdd(WindowingLibrary);
+                m_mobileWindowingConfigured = true;
+            }
 #if ANDROID
             CreateAndroidView();
+            PrepareViewForRun(() => new SilkGraphicsContext(m_view));
 #elif IOS
             // SDL 在 iOS 未实现 GL_SetSwapInterval，关闭 Silk 的上下文控制后由引擎交换缓冲区。
             GraphicsAPI api = new(ContextAPI.OpenGLES, ContextProfile.Core, ContextFlags.Default, new APIVersion(3, 0));
@@ -353,8 +365,8 @@ namespace Engine {
             // SDL 默认允许所有方向。显式应用横屏设置，使其与 Info.plist 一致。
             Silk.NET.SDL.SdlProvider.SDL.Value.SetHint(Silk.NET.SDL.Sdl.HintOrientations, "LandscapeLeft LandscapeRight");
             m_view = Silk.NET.Windowing.Window.GetView(options);
+            PrepareViewForRun(() => new IosGraphicsContext(m_view));
 #endif
-            PrepareViewForRun();
             try {
                 m_view.Run();
             }
@@ -369,9 +381,9 @@ namespace Engine {
 #endif
 
 #if !BROWSER
-        static void PrepareViewForRun() {
+        static void PrepareViewForRun(Func<IGraphicsContext> createContext) {
             m_view.ShouldSwapAutomatically = false;
-            m_view.Load += LoadHandler;
+            m_view.Load += () => LoadHandler(createContext);
         }
 
         static void DisposeViewAfterRun() {
@@ -384,16 +396,34 @@ namespace Engine {
             }
             Dispatcher.Shutdown();
             try {
-                GLWrapper.GL?.Dispose();
+                DisposeWindowDisplay();
             }
             catch (Exception exception) {
                 ReportWindowCleanupFailure("Error disposing graphics context", exception);
             }
+#if !MOBILE
+            try {
+                m_inputContext?.Dispose();
+            }
+            catch (Exception exception) {
+                ReportWindowCleanupFailure("Error disposing window input context", exception);
+            }
+            finally {
+                m_inputContext = null;
+            }
+#endif
             try {
                 m_view?.Dispose();
             }
             catch (Exception exception) {
                 ReportWindowCleanupFailure("Error disposing view", exception);
+            }
+            finally {
+                m_view = null;
+#if !MOBILE
+                m_gameWindow = null;
+#endif
+                m_swapInterval = null;
             }
         }
 
@@ -419,8 +449,8 @@ namespace Engine {
             m_restarting = true;
         }
 
-        static void LoadHandler() {
-            InitializeAll();
+        static void LoadHandler(Func<IGraphicsContext> createContext) {
+            InitializeAll(createContext);
             SubscribeToEvents();
             m_state = State.Inactive;
             Created?.Invoke();
@@ -498,7 +528,7 @@ namespace Engine {
 
         internal static void ResizeHandler(Vector2D<int> _) {
             if (m_state != State.Uncreated) {
-                Display.Resize();
+                Display.Resize(Size);
 #if !BROWSER
                 Scale = m_view.Size.X > 0 ? (float)m_view.FramebufferSize.X / m_view.Size.X : 1f;
 #endif
@@ -527,7 +557,16 @@ namespace Engine {
             }
             else if(!m_closingRequested){
                 m_closingRequested = true;
+#if BROWSER
+                try {
+                    ClosedHandler();
+                }
+                finally {
+                    DisposeWindowDisplay();
+                }
+#else
                 ClosedHandler();
+#endif
 #if ANDROID
                 FinishAndroidActivity();
 #endif
@@ -576,15 +615,16 @@ namespace Engine {
 #endif
         }
 
-        static void InitializeAll() {
-            try {
+        static void InitializeAll(Func<IGraphicsContext> createContext) {
 #if ANDROID
-                FindAndroidSurface();
+            FindAndroidSurface();
 #elif !MOBILE && !BROWSER
-                InitializeDesktopView();
+            InitializeDesktopView();
 #endif
-                Dispatcher.Initialize();
-                Display.Initialize();
+            Dispatcher.Initialize();
+            Display.Initialize(createContext, Size);
+            m_ownsGraphicsContext = true;
+            try {
 #if BROWSER
                 InitializeBrowserInput();
 #endif
@@ -601,13 +641,19 @@ namespace Engine {
 
         static void DisposeAll() {
             Dispatcher.Shutdown();
-            Display.Dispose();
             Keyboard.Dispose();
             Mouse.Dispose();
             Touch.Dispose();
             GamePad.Dispose();
             Mixer.Dispose();
             Log.Dispose();
+        }
+
+        static void DisposeWindowDisplay() {
+            if (m_ownsGraphicsContext) {
+                m_ownsGraphicsContext = false;
+                Display.Dispose();
+            }
         }
 
         static void BeforeFrameAll() {

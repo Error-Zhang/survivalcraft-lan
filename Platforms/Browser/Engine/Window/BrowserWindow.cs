@@ -1,5 +1,6 @@
 using System.Runtime.InteropServices;
 using Engine.Browser;
+using Engine.Graphics;
 
 namespace Engine;
 
@@ -34,7 +35,14 @@ public static partial class Window {
 
     static void RunBrowser(string title) {
         Title = title;
-        LoadHandler();
+        try {
+            LoadHandler(BrowserGraphicsContext.Create);
+        }
+        catch {
+            DisposeWindowDisplay();
+            Dispatcher.Shutdown();
+            throw;
+        }
     }
 
     static unsafe void SubscribeToEvents() =>

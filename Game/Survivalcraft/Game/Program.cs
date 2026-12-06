@@ -49,9 +49,9 @@ namespace Game {
 #if BROWSER
         //浏览器运行最小测试
         public static async Task Main2(string[] args) {
-            Display.Initialize();
+            Display.Initialize(BrowserGraphicsContext.Create, Window.Size);
             BrowserInterop.Initialize(InputBridge.Initialize());
-            Display.Resize();
+            Display.Resize(Window.Size);
             unsafe {
                 Emscripten.RequestAnimationFrameLoop((delegate* unmanaged<double, nint, int>)&Frame, nint.Zero);
             }

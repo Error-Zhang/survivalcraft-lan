@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
+using Engine.Graphics;
 using Silk.NET.Core;
 using Silk.NET.GLFW;
 using Silk.NET.Input;
@@ -12,6 +13,9 @@ using Monitor = Silk.NET.Windowing.Monitor;
 namespace Engine;
 
 public static partial class Window {
+    static bool m_desktopWindowingConfigured;
+    static bool m_desktopInputConfigured;
+
 #if !WINDOWS
     static GlfwCallbacks.ErrorCallback m_glfwErrorCallback;
 #endif
@@ -55,8 +59,11 @@ public static partial class Window {
     }
 
     static void RunDesktop(int width, int height, WindowMode mode, string title) {
-        Silk.NET.Windowing.Window.ShouldLoadFirstPartyPlatforms(false);
-        Silk.NET.Windowing.Window.TryAdd(WindowingLibrary);
+        if (!m_desktopWindowingConfigured) {
+            Silk.NET.Windowing.Window.ShouldLoadFirstPartyPlatforms(false);
+            Silk.NET.Windowing.Window.TryAdd(WindowingLibrary);
+            m_desktopWindowingConfigured = true;
+        }
 #if WINDOWS
         RunWindowsDesktop(width, height, mode, title);
 #else
@@ -84,14 +91,17 @@ public static partial class Window {
             API = GetDesktopGraphicsApi(),
             Size = new Vector2D<int>(width, height)
         };
-        m_gameWindow = Silk.NET.Windowing.Window.Create(options);
-        m_view = m_gameWindow;
-        m_titlePrefix = title;
-        Position = new Point2(Math.Max((screenSize.X - m_gameWindow.Size.X) / 2, 0), Math.Max((screenSize.Y - m_gameWindow.Size.Y) / 2, 0));
-        WindowMode = mode;
-        PrepareViewForRun();
-
         try {
+            m_gameWindow = Silk.NET.Windowing.Window.Create(options);
+            m_view = m_gameWindow;
+            m_titlePrefix = title;
+            Position = new Point2(Math.Max((screenSize.X - m_gameWindow.Size.X) / 2, 0), Math.Max((screenSize.Y - m_gameWindow.Size.Y) / 2, 0));
+            WindowMode = mode;
+#if WINDOWS
+            PrepareViewForRun(() => WindowsGraphicsContext.CreateWindow(m_view));
+#else
+            PrepareViewForRun(() => new SilkGraphicsContext(m_view));
+#endif
             m_view.Run();
         }
         catch (GlfwException exception) when (!CanFallbackToAngle(exception)) {
@@ -119,7 +129,7 @@ public static partial class Window {
 
     static GraphicsAPI GetDesktopGraphicsApi() {
 #if WINDOWS
-        if (Graphics.GLWrapper.UsingAngle) {
+        if (WindowsGraphicsContext.UsingAngle) {
             return GraphicsAPI.None;
         }
 #endif
@@ -156,8 +166,11 @@ public static partial class Window {
                 m_gameWindow.SetWindowIcon([new RawImage(image.Width, image.Height, pixelBytes)]);
             }
         }
-        InputWindowExtensions.ShouldLoadFirstPartyPlatforms(false);
-        InputWindowExtensions.TryAdd(InputLibrary);
+        if (!m_desktopInputConfigured) {
+            InputWindowExtensions.ShouldLoadFirstPartyPlatforms(false);
+            InputWindowExtensions.TryAdd(InputLibrary);
+            m_desktopInputConfigured = true;
+        }
         m_inputContext = m_view.CreateInput();
     }
 

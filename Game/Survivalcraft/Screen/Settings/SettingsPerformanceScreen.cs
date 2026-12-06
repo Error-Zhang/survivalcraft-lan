@@ -86,8 +86,8 @@ namespace Game {
 #elif BROWSER
             m_framerateLimitSlider.MinValue = 1;
             m_framerateLimitSlider.MaxValue = 1;
-#else
-            if (Engine.Graphics.GLWrapper.UsingAngle) {
+#elif WINDOWS
+            if (Engine.Graphics.WindowsGraphicsContext.UsingAngle) {
                 m_framerateLimitSlider.MinValue = 1;
             }
 #endif
