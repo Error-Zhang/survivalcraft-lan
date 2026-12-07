@@ -74,11 +74,11 @@ namespace Engine.Platform {
                         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), m_dataDirectoryName);
                 }
             }
-            if (writeAccess) {
+            if (writeAccess && !Volatile.Read(ref m_dataDirectoryCreated)) {
                 lock (m_dataDirectoryLock) {
                     if (!m_dataDirectoryCreated) {
                         Directory.CreateDirectory(path);
-                        m_dataDirectoryCreated = true;
+                        Volatile.Write(ref m_dataDirectoryCreated, true);
                     }
                 }
             }
