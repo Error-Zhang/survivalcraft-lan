@@ -2,14 +2,6 @@
 
 提供世界加载、资源访问、界面调度等全局服务。
 
-## 文件说明
-
-- [`GameManager.cs`](GameManager.cs) · 管理当前世界的 Project 实例，负责加载、保存和释放。
-
-## 相关入口
-
-- [当前游戏世界的加载和保存](GameManager.cs)
-
 ## 子目录
 
 - [`Audio/`](Audio/) · 全局音频管理
@@ -22,4 +14,4 @@
 - [`Platform/`](Platform/README.md) · 平台服务
 - [`Rendering/`](Rendering/) · 全局绘制管理
 - [`UI/`](UI/README.md) · 界面管理
-- [`Worlds/`](Worlds/README.md) · 世界与模板管理
+- [`Worlds/`](Worlds/README.md) · 当前世界的运行、存档和模板管理
