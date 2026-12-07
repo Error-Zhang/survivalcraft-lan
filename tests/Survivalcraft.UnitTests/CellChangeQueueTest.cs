@@ -98,6 +98,33 @@ public sealed class CellChangeQueueTest {
         Assert.Equal(1, fixture.Column.GetCellValueFast(added));
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ImmediateWorkFromCallbacksWaitsUntilTheNextBatch(bool startImmediately) {
+        using Fixture fixture = new();
+        Point3 first = new(0, 18, 0);
+        Point3 next = new(1, 18, 0);
+        fixture.Terrain.Applied = cell => {
+            if (cell == first) {
+                fixture.Queue.QueueCellChange(next.X, next.Y, next.Z, 1, applyImmediately: true);
+            }
+        };
+        fixture.Queue.QueueCellChange(first.X, first.Y, first.Z, 1, applyImmediately: startImmediately);
+        if (!startImmediately) {
+            fixture.Queue.ApplyCellChanges();
+        }
+
+        Assert.Equal(1, fixture.Column.GetCellValueFast(first));
+        Assert.Equal(0, fixture.Column.GetCellValueFast(next));
+        Assert.Equal(1, fixture.Queue.PendingCount);
+
+        fixture.Queue.ApplyCellChanges();
+
+        Assert.Equal(1, fixture.Column.GetCellValueFast(next));
+        Assert.Equal(0, fixture.Queue.PendingCount);
+    }
+
     [Fact]
     public void ThresholdFlushKeepsTheNextBatchWithinItsBudget() {
         using Fixture fixture = new();

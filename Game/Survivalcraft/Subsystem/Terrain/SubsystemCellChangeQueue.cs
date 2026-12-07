@@ -43,12 +43,29 @@ namespace Game {
             }
 
             CellChange change = new(value, requiredValue, ++m_sequence);
-            if (!applyImmediately || !m_subsystemTerrain.TryChangeCell(cell, value, expectedValue: requiredValue)
-                && !m_subsystemTerrain.TerrainUpdater.TryGetResidentCell(cell, out _)) {
+            if (!applyImmediately || m_applying) {
                 AddPendingChange(cell, change);
+            }
+            else {
+                ApplyImmediateChange(cell, change);
             }
             if (m_newSinceBatch >= BatchSize) {
                 ApplyCellChanges();
+            }
+        }
+
+        void ApplyImmediateChange(Point3 cell, CellChange change) {
+            m_applying = true;
+            try {
+                if (m_subsystemTerrain.TryChangeCell(cell, change.Value, expectedValue: change.RequiredValue)) {
+                    return;
+                }
+                if (!m_subsystemTerrain.TerrainUpdater.TryGetResidentCell(cell, out _)) {
+                    AddPendingChange(cell, change);
+                }
+            }
+            finally {
+                m_applying = false;
             }
         }
 
