@@ -57,7 +57,7 @@ namespace Game {
                 double realTime = Time.RealTime;
                 if (realTime - m_lastAutosaveTime > 300.0) {
                     m_lastAutosaveTime = realTime;
-                    GameManager.SaveProject(false, true);
+                    GameManager.SaveProject(false, true, TerrainSavePurpose.Autosave);
                     SettingsManager.SaveSettings();
                 }
                 if (MarketplaceManager.IsTrialMode

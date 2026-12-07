@@ -101,13 +101,16 @@ namespace Game {
             );
         }
 
-        public static void SaveProject(bool waitForCompletion, bool showErrorDialog) {
+        public static void SaveProject(bool waitForCompletion, bool showErrorDialog) =>
+            SaveProject(waitForCompletion, showErrorDialog, TerrainSavePurpose.Deterministic);
+
+        internal static void SaveProject(bool waitForCompletion, bool showErrorDialog, TerrainSavePurpose purpose) {
             if (m_project != null && !IsNetworkProject) {
                 double realTime = Time.RealTime;
                 ProjectData projectData;
                 IsSavingProjectToStorage = true;
                 try {
-                    projectData = m_project.Save();
+                    projectData = CaptureProjectDataForSave(m_project, purpose);
                     RemoveRemotePlayerEntitiesFromStorageSave(projectData);
                 }
                 finally {
@@ -121,6 +124,22 @@ namespace Game {
                     m_saveCompleted.WaitOne();
                 }
                 Log.Verbose(string.Format(LanguageControl.Get(fName, "4"), Math.Round((Time.RealTime - realTime) * 1000.0)));
+            }
+        }
+
+        internal static ProjectData CaptureProjectDataForSave(Project project, TerrainSavePurpose purpose) {
+            SubsystemTerrain terrain = project.FindSubsystem<SubsystemTerrain>();
+            if (terrain == null) {
+                return project.Save();
+            }
+
+            TerrainSavePurpose previous = terrain.SavePurpose;
+            terrain.SavePurpose = purpose;
+            try {
+                return project.Save();
+            }
+            finally {
+                terrain.SavePurpose = previous;
             }
         }
 
