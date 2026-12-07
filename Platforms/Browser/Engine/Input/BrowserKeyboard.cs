@@ -2,7 +2,7 @@ using System.Runtime.CompilerServices;
 using Engine.Browser;
 
 namespace Engine.Input {
-    public static partial class Keyboard {
+    public static class BrowserKeyboard {
         public static Key TranslateKey(string code) => code switch {
             "ShiftLeft" or "ShiftRight" => Key.Shift,
             "ControlLeft" or "ControlRight" => Key.Control,

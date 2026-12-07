@@ -28,7 +28,7 @@ namespace Engine.Input {
         static volatile IGamePadBackend m_configuredBackend;
         static IGamePadBackend m_activeBackend;
 
-        internal static InputSink PlatformInput { get; } = new();
+        public static InputSink PlatformInput { get; } = new();
 
         // 下一次窗口初始化时使用此后端。
         public static void SetBackend(IGamePadBackend backend) {

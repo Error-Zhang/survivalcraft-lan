@@ -62,7 +62,7 @@ const runtime = await dotnet.withModuleConfig({
     INITIAL_MEMORY: 386662400
 }).create();
 globalThis.dotnetRuntime = runtime;
-const engineExports = await runtime.getAssemblyExports("Engine.dll");
+const engineExports = await runtime.getAssemblyExports("Engine.Browser.dll");
 const interop = engineExports.Engine.Browser.BrowserInterop; // 调用这个特别慢，屏幕刷新率过高甚至会因此导致卡顿，能少用就少用
 
 let needPointerLock = false;

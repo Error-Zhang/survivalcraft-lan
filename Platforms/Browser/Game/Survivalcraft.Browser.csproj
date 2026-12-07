@@ -5,9 +5,13 @@
         <EmccFlags>-s FULL_ES3=1 -lopenal -lGL -s USE_PTHREADS=1 -s OFFSCREENCANVAS_SUPPORT=1 -s OFFSCREENCANVASES_TO_PTHREAD=#canvas -s OFFSCREEN_FRAMEBUFFER=1 -lopfs.js -s WASMFS -s FORCE_FILESYSTEM</EmccFlags>
         <EmccInitialHeapSize>386662400</EmccInitialHeapSize>
         <WasmMainJSPath>wwwroot\main.js</WasmMainJSPath>
+        <StartupObject>Game.BrowserProgram</StartupObject>
     </PropertyGroup>
     <ItemGroup>
         <ProjectReference Include="..\Engine\Engine.Browser.csproj" />
+        <ProjectReference Include="..\..\..\Engine\Runtime\Engine.csproj"
+                          GlobalPropertiesToRemove="TargetFramework;RuntimeIdentifier;SelfContained;PublishTrimmed;RunAOTCompilation;IsAotCompatible" />
+        <TrimmerRootAssembly Include="Engine.Browser" />
     </ItemGroup>
     <ItemGroup>
         <PackageReference Remove="Jint" />
@@ -22,6 +26,7 @@
     <ItemGroup>
         <Compile Include="ContentFileBridge.cs" />
         <Compile Include="ContentFileInfo.g.cs" />
+        <Compile Include="BrowserProgram.cs" />
     </ItemGroup>
     <ItemGroup>
         <WasmExtraFilesToDeploy Include="wwwroot\index.html" TargetPath="%(RecursiveDir)index.html" />

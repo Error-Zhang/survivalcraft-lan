@@ -2,12 +2,6 @@ using System.Runtime.CompilerServices;
 using Engine.Browser;
 
 namespace Engine.Input {
-    public static partial class Mouse {
-        internal static void SetBrowserMousePosition(Point2 position) => BrowserMouse.Instance.SetPosition(position);
-        internal static void AddBrowserMouseMovement(Vector2 movement) => BrowserMouse.Instance.AddMovement(movement);
-        internal static void AddBrowserMouseWheel(Vector2 wheel) => BrowserMouse.Instance.AddWheel(wheel);
-    }
-
     internal sealed class BrowserMouse : IMouseBackend {
         internal static BrowserMouse Instance { get; } = new();
         Point2 m_currentMousePosition;

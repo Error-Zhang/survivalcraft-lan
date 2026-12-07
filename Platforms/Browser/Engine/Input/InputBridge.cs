@@ -55,7 +55,7 @@ namespace Engine.Browser {
             }
             float mousePositionX = _currentReadBuffer->MousePositionX;
             float mousePositionY = _currentReadBuffer->MousePositionY;
-            Mouse.SetBrowserMousePosition(new Point2((int)mousePositionX, (int)mousePositionY));
+            BrowserMouse.Instance.SetPosition(new Point2((int)mousePositionX, (int)mousePositionY));
         }
 
         static void ProcessGamepadStates() {
@@ -139,10 +139,10 @@ namespace Engine.Browser {
                     Mouse.ProcessMouseUp((MouseButton)e->Header.Param, new Point2((int)e->X, (int)e->Y));
                     break;
                 case InputEventType.MouseMove:
-                    Mouse.AddBrowserMouseMovement(new Vector2(e->X, e->Y));
+                    BrowserMouse.Instance.AddMovement(new Vector2(e->X, e->Y));
                     break;
                 case InputEventType.MouseWheel:
-                    Mouse.AddBrowserMouseWheel(new Vector2(e->X, e->Y));
+                    BrowserMouse.Instance.AddWheel(new Vector2(e->X, e->Y));
                     break;
                 case InputEventType.TouchDown:
                     Touch.ProcessTouchPressed(e->Header.Param, new Point2((int)e->X, (int)e->Y));
