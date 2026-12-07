@@ -30,11 +30,19 @@ public partial class SubsystemMovingBlocks {
 
         Terrain terrain = m_subsystemTerrain.Terrain;
         bool useColumnStorage = terrain.GetType() == typeof(Terrain);
+        Registration registration = new(movingBlockSet, movingBlockSet.RegistrationSequence);
+        bool wasRegistered = IsCurrent(registration);
         for (long x = firstX; x < endX; x++) {
             for (long z = firstZ; z < endZ; z++) {
                 int y = (int)firstY;
                 while (TryFindNextCollision(terrain, (int)x, (int)z, y, (int)endY, useColumnStorage, out int hitY)) {
-                    CollidedWithTerrain?.Invoke(movingBlockSet, new Point3((int)x, hitY, (int)z));
+                    Point3 cell = new((int)x, hitY, (int)z);
+                    foreach (Action<IMovingBlockSet, Point3> handler in Delegate.EnumerateInvocationList(CollidedWithTerrain)) {
+                        handler(movingBlockSet, cell);
+                        if (wasRegistered && !IsCurrent(registration)) {
+                            return;
+                        }
+                    }
                     // 回调可能修改同一竖列。下一次查找从最新的驻留数据继续。
                     y = hitY + 1;
                 }

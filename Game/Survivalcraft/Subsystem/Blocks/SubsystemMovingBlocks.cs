@@ -43,6 +43,10 @@ namespace Game {
 
             public Point3 GeometryGenerationPosition = new(int.MaxValue);
 
+            internal SubsystemMovingBlocks RegistrationOwner;
+            internal long RegistrationSequence;
+            internal bool IsRegistered;
+
             Vector3 IMovingBlockSet.Position => Position;
 
             string IMovingBlockSet.Id => Id;
@@ -121,12 +125,6 @@ namespace Game {
 
         public SubsystemAnimatedTextures m_subsystemAnimatedTextures;
 
-        public List<MovingBlockSet> m_movingBlockSets = [];
-
-        public List<MovingBlockSet> m_stopped = [];
-
-        public List<MovingBlockSet> m_removing = [];
-
         public DynamicArray<TerrainColumnGeometry.Buffer> Buffers = [];
 
         readonly TerrainMeshCompiler m_meshCompiler = new();
@@ -146,7 +144,7 @@ namespace Game {
         [Obsolete("Use MovingBlockSetEnumerable instead. This is slow and uses more memory.")]
         public List<IMovingBlockSet> MovingBlockSets => [.. m_movingBlockSets];
 
-        public IEnumerable<IMovingBlockSet> MovingBlockSetEnumerable => m_movingBlockSets;
+        public IEnumerable<IMovingBlockSet> MovingBlockSetEnumerable => ActiveMovingBlockSets;
 
         public UpdateOrder UpdateOrder => UpdateOrder.Default;
 
@@ -164,6 +162,7 @@ namespace Game {
             string id,
             object tag,
             bool testCollision) {
+            ObjectDisposedException.ThrowIf(m_disposed, this);
             MovingBlockSet movingBlockSet = new() {
                 Position = position,
                 StartPosition = position,
@@ -190,7 +189,7 @@ namespace Game {
                     return false;
                 }
             );
-            if (!canAdd) {
+            if (!canAdd || movingBlockSet == null || movingBlockSet.IsRegistered) {
                 return null;
             }
             if (testCollision) {
@@ -202,7 +201,9 @@ namespace Game {
             if (m_canGenerateGeometry) {
                 GenerateGeometry(movingBlockSet);
             }
-            m_movingBlockSets.Add(movingBlockSet);
+            if (!RegisterMovingBlockSet(movingBlockSet)) {
+                return null;
+            }
             ModsManager.HookAction("OnNetworkMovingBlockAdded", loader => loader.OnNetworkMovingBlockAdded(movingBlockSet));
             return movingBlockSet;
         }
@@ -216,8 +217,12 @@ namespace Game {
                 ModsManager.HookAction("OnNetworkMovingBlockRemoved", loader => loader.OnNetworkMovingBlockRemoved(movingBlockSet, false));
                 return;
             }
-            MovingBlockSet movingBlockSet2 = (MovingBlockSet)movingBlockSet;
-            if (m_movingBlockSets.Remove(movingBlockSet2)) {
+            if (movingBlockSet is MovingBlockSet movingBlockSet2 && movingBlockSet2.RegistrationOwner == this && movingBlockSet2.IsRegistered) {
+                long sequence = movingBlockSet2.RegistrationSequence;
+                movingBlockSet2.IsRegistered = false;
+                RemoveFromList(m_movingBlockSets, movingBlockSet2);
+                InvalidateUpdateSnapshot();
+                movingBlockSet2.RemainCounter = 4;
                 m_removing.Add(movingBlockSet2);
                 ModsManager.HookAction(
                     "OnMovingBlockSetRemoved",
@@ -226,8 +231,10 @@ namespace Game {
                         return false;
                     }
                 );
-                movingBlockSet2.RemainCounter = 4;
-                if (!fromNetwork) ModsManager.HookAction("OnNetworkMovingBlockRemoved", loader => loader.OnNetworkMovingBlockRemoved(movingBlockSet, false));
+                if (!fromNetwork && movingBlockSet2.RegistrationOwner == this
+                    && movingBlockSet2.RegistrationSequence == sequence && !movingBlockSet2.IsRegistered) {
+                    ModsManager.HookAction("OnNetworkMovingBlockRemoved", loader => loader.OnNetworkMovingBlockRemoved(movingBlockSet, false));
+                }
             }
         }
 
@@ -351,107 +358,6 @@ namespace Game {
             return new MovingBlocksRaycastResult { Ray = ray, Distance = boundsDistance, MovingBlockSet = nearestBounds, CollisionBoxIndex = -1 };
         }
 
-        public virtual void Update(float dt) {
-            m_canGenerateGeometry = true;
-            foreach (MovingBlockSet movingBlockSet in m_movingBlockSets) {
-                if (movingBlockSet.Stop) {
-                    continue;
-                }
-                bool pass = false;
-                ModsManager.HookAction(
-                    "OnMovingBlockSetUpdate",
-                    loader => {
-                        loader.OnMovingBlockSetUpdate(movingBlockSet, this, pass, out bool skipVanilla);
-                        pass |= skipVanilla;
-                        return false;
-                    }
-                );
-                if (pass) {
-                    continue;
-                }
-                TerrainColumn column = m_subsystemTerrain.Terrain.GetColumnAtCell(
-                    Terrain.ToCell(movingBlockSet.Position.X),
-                    Terrain.ToCell(movingBlockSet.Position.Z)
-                );
-                bool usesSectionStreaming = movingBlockSet.Blocks.Count > 0
-                    && (NetworkManager.IsClientRunning || column?.UsesLocalSectionStreaming == true);
-                if (column == null || (!usesSectionStreaming && column.State <= TerrainColumnState.InvalidContents4)) {
-                    continue;
-                }
-                float gameTimeDelta = m_subsystemTime.GameTimeDelta;
-                float speed = movingBlockSet.Speed + movingBlockSet.Acceleration * gameTimeDelta;
-                if (movingBlockSet.Drag != 0f) {
-                    speed *= MathF.Pow(1f - movingBlockSet.Drag, gameTimeDelta);
-                }
-                float distanceFromStart = Vector3.Distance(movingBlockSet.StartPosition, movingBlockSet.Position);
-                float distanceToTarget = Vector3.Distance(movingBlockSet.TargetPosition, movingBlockSet.Position);
-                float startFactor = movingBlockSet.Smoothness.X > 0f
-                    ? MathUtils.Saturate((MathF.Sqrt(distanceFromStart) + 0.05f) / movingBlockSet.Smoothness.X)
-                    : 1f;
-                float endFactor = movingBlockSet.Smoothness.Y > 0f
-                    ? MathUtils.Saturate((distanceToTarget + 0.05f) / movingBlockSet.Smoothness.Y)
-                    : 1f;
-                Vector3 targetOffset = movingBlockSet.TargetPosition - movingBlockSet.Position;
-                Vector3 direction = distanceToTarget > 0f ? targetOffset / distanceToTarget : Vector3.Zero;
-                float maxStepSpeed = gameTimeDelta > 0f ? 0.95f / gameTimeDelta : 0f;
-                float stepSpeed = MathUtils.Min(speed * (startFactor * endFactor), maxStepSpeed);
-                bool reachedTarget = stepSpeed * gameTimeDelta >= distanceToTarget;
-                Vector3 velocity = reachedTarget ? Vector3.Zero : stepSpeed / distanceToTarget * targetOffset;
-                Vector3 nextPosition = reachedTarget ? movingBlockSet.TargetPosition : movingBlockSet.Position + velocity * gameTimeDelta;
-                if (usesSectionStreaming) {
-                    BoundingBox sweptBounds = movingBlockSet.BoundingBox(false).Sweep(nextPosition - movingBlockSet.Position);
-                    // 地形碰撞不访问上边界所在的格子。刚好贴着分段边界时无需加载另一侧。
-                    sweptBounds.Max = new Vector3(
-                        float.BitDecrement(sweptBounds.Max.X),
-                        float.BitDecrement(sweptBounds.Max.Y),
-                        float.BitDecrement(sweptBounds.Max.Z));
-                    if (!m_subsystemTerrain.TerrainUpdater.AreCollisionSectionsLoaded(sweptBounds)) {
-                        movingBlockSet.CurrentVelocity = Vector3.Zero;
-                        continue;
-                    }
-                }
-                movingBlockSet.Speed = speed;
-                movingBlockSet.CurrentVelocity = velocity;
-                movingBlockSet.Position = nextPosition;
-                movingBlockSet.Stop = false;
-                MovingBlocksCollision(movingBlockSet);
-                TerrainCollision(movingBlockSet);
-                if (movingBlockSet.Stop) {
-                    if (direction.X < 0f) {
-                        movingBlockSet.Position.X = MathF.Ceiling(movingBlockSet.Position.X);
-                    }
-                    else if (direction.X > 0f) {
-                        movingBlockSet.Position.X = MathF.Floor(movingBlockSet.Position.X);
-                    }
-                    if (direction.Y < 0f) {
-                        movingBlockSet.Position.Y = MathF.Ceiling(movingBlockSet.Position.Y);
-                    }
-                    else if (direction.Y > 0f) {
-                        movingBlockSet.Position.Y = MathF.Floor(movingBlockSet.Position.Y);
-                    }
-                    if (direction.Z < 0f) {
-                        movingBlockSet.Position.Z = MathF.Ceiling(movingBlockSet.Position.Z);
-                    }
-                    else if (direction.Z > 0f) {
-                        movingBlockSet.Position.Z = MathF.Floor(movingBlockSet.Position.Z);
-                    }
-                }
-                if (movingBlockSet.Stop || reachedTarget) {
-                    m_stopped.Add(movingBlockSet);
-                }
-            }
-            foreach (MovingBlockSet item in m_stopped) {
-                Stopped?.Invoke(item);
-            }
-            if (!NetworkManager.IsClientRunning) {
-                foreach (MovingBlockSet item in m_stopped) {
-                    DoStop(item);
-                    ModsManager.HookAction("OnNetworkMovingBlockRemoved", loader => loader.OnNetworkMovingBlockRemoved(item, true));
-                }
-            }
-            m_stopped.Clear();
-        }
-
         public virtual void Draw(Camera camera, int drawOrder) {
             PrepareDrawBuffers(camera);
             for (int i = 0; i < Buffers.Count; i++) {
@@ -563,6 +469,10 @@ namespace Game {
         }
 
         public override void Dispose() {
+            if (m_disposed) {
+                return;
+            }
+            m_disposed = true;
             TerrainMeshCompiler.DisposeBuffers(Buffers);
             TerrainMeshCompiler.DisposeBuffers(m_pendingBuffers);
             if (m_blockGeometryGenerator != null
@@ -570,11 +480,17 @@ namespace Game {
                 m_blockGeometryGenerator.Terrain.Dispose();
             }
             foreach (MovingBlockSet movingBlockSet in m_movingBlockSets) {
+                movingBlockSet.IsRegistered = false;
+                movingBlockSet.RegistrationOwner = null;
                 movingBlockSet.Dispose();
             }
             foreach (MovingBlockSet item in m_removing) {
+                item.RegistrationOwner = null;
                 item.Dispose();
             }
+            m_movingBlockSets.Clear();
+            m_removing.Clear();
+            InvalidateUpdateSnapshot();
         }
 
         void PrepareDrawBuffers(Camera camera) {
@@ -594,6 +510,7 @@ namespace Game {
                     }
                     else {
                         m_removing.RemoveAt(index);
+                        movingBlockSet.RegistrationOwner = null;
                         movingBlockSet.Dispose();
                     }
                 }

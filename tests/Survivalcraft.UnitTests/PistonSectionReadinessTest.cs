@@ -49,21 +49,21 @@ public sealed class PistonSectionReadinessTest {
         fixture.Terrain.SetCellValueFast(s_baseCell.X, s_baseCell.Y, s_baseCell.Z, fixture.BaseValue);
         fixture.Pistons.AdjustPiston(s_baseCell, 1);
         fixture.Pistons.ProcessQueuedActions();
-        SubsystemMovingBlocks.MovingBlockSet moving = Assert.Single(fixture.MovingBlocks.m_movingBlockSets);
+        SubsystemMovingBlocks.MovingBlockSet moving = Assert.Single(fixture.MovingBlocks.ActiveMovingBlockSets);
         moving.Position = moving.TargetPosition;
         fixture.Pistons.MovingBlocksStopped(moving);
 
         fixture.Column.ResidentSectionMask = 1;
         fixture.Pistons.ProcessQueuedActions();
 
-        Assert.Same(moving, Assert.Single(fixture.MovingBlocks.m_movingBlockSets));
+        Assert.Same(moving, Assert.Single(fixture.MovingBlocks.ActiveMovingBlockSets));
         Assert.True(fixture.Pistons.m_actions[s_baseCell].Stop);
         Assert.Equal(0, fixture.Terrain.GetCellContents(s_headCell));
 
         fixture.Column.ResidentSectionMask = 3;
         fixture.Pistons.ProcessQueuedActions();
 
-        Assert.Empty(fixture.MovingBlocks.m_movingBlockSets);
+        Assert.Empty(fixture.MovingBlocks.ActiveMovingBlockSets);
         Assert.Equal(HeadId, fixture.Terrain.GetCellContents(s_headCell));
     }
 
