@@ -51,6 +51,36 @@ public class TerrainRaycastTest {
         Assert.Equal(999.75f, collision.Value.Distance);
     }
 
+    [Theory]
+    [InlineData(int.MinValue)]
+    [InlineData(int.MaxValue - 255)]
+    public void CollisionRayPreservesCellOffsetAtSignedGridLimits(int startX) {
+        using BlockRegistryFixture registry = BlockRegistryFixture.Install((1, new CubeBlock()));
+        using Terrain terrain = new();
+        int hitX = startX + 17;
+        terrain.AllocateColumn(hitX >> VoxelChunk.SizeBits, 0);
+        terrain.SetCellValueFast(hitX, 1, 1, Terrain.MakeBlockValue(1));
+        Vector3 start = new(startX, 1.5f, 1.5f);
+        Vector3 end = new(startX + 128, 1.5f, 1.5f);
+
+        Assert.True(SubsystemTerrain.TryRaycastCollision(terrain, start, end, out TerrainRaycastResult? hit));
+        Assert.NotNull(hit);
+        Assert.Equal(new Point3(hitX, 1, 1), hit.Value.CellFace.Point);
+        Assert.Equal(3, hit.Value.CellFace.Face);
+        Assert.Equal(17f, hit.Value.Distance);
+    }
+
+    [Fact]
+    public void CollisionRayDistinguishesWorldFloorAndResidentAirFromMissingSections() {
+        using ResidentTerrain fixture = new();
+        Vector3 start = new(2.5f, -2.5f, 2.5f);
+
+        Assert.True(fixture.Subsystem.TryRaycastCollision(start, new Vector3(2.5f, 2.5f, 2.5f), out TerrainRaycastResult? clear));
+        Assert.Null(clear);
+        Assert.False(fixture.Subsystem.TryRaycastCollision(start, new Vector3(2.5f, 16.5f, 2.5f), out TerrainRaycastResult? unavailable));
+        Assert.Null(unavailable);
+    }
+
     [Fact]
     public void CollisionRayCanHitResidentTerrainBeforeTheNextSectionArrives() {
         using ResidentTerrain fixture = new();
