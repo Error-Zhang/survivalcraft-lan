@@ -205,6 +205,9 @@ namespace Game {
         public int CalculateTopmostCellHeight(int x, int z) =>
             m_sections.TryGetTopmostBlock(x, z, out int height) ? height : 0;
 
+        internal int CalculateTopmostCellHeight(int x, int z, int maximumY) =>
+            m_sections.TryGetTopmostBlock(x, z, maximumY, out int height) ? height : 0;
+
         public long GetCellValueFast(int index) => ReadCell(index);
 
         public long GetCellValueFast(int x, int y, int z) => ReadCell(y + x * Height + z * Height * Size);

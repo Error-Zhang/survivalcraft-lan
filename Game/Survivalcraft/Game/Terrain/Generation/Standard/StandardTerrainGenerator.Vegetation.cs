@@ -237,25 +237,23 @@ namespace Game {
                 return;
             }
             Random random = new(m_seed + chunk.Coords.X + 3943 * chunk.Coords.Y);
-            for (int i = 0; i < 16; i++) {
-                for (int j = 0; j < 16; j++) {
-                    for (int num = 254; num >= 0; num--) {
-                        long cellValueFast = chunk.GetCellValueFast(i, num, j);
-                        int num2 = Terrain.ExtractContents(cellValueFast);
-                        if (num2 != BuiltInBlocks.Air) {
-                            if (!(m_registry.Blocks[num2] is FluidBlock)) {
-                                int temperatureFast = chunk.GetTemperatureFast(i, j);
-                                int humidityFast = chunk.GetHumidityFast(i, j);
-                                long num3 = PlantsManager.GenerateRandomPlantValue(random, cellValueFast, temperatureFast, humidityFast, num + 1);
-                                if (num3 != BuiltInBlocks.Air) {
-                                    chunk.SetCellValueFast(i, num + 1, j, num3);
-                                }
-                                if (num2 == BlockIds.Dirt) {
-                                    chunk.SetCellValueFast(i, num, j, Terrain.MakeBlockValue(BlockIds.Grass, 0, 0));
-                                }
-                            }
-                            break;
-                        }
+            for (int x = 0; x < TerrainColumn.Size; x++) {
+                for (int z = 0; z < TerrainColumn.Size; z++) {
+                    int surfaceY = chunk.CalculateTopmostCellHeight(x, z, TerrainColumn.HeightMinusOne - 1);
+                    long surfaceValue = chunk.GetCellValueFast(x, surfaceY, z);
+                    int contents = Terrain.ExtractContents(surfaceValue);
+                    if (contents == BuiltInBlocks.Air || m_registry.Blocks[contents] is FluidBlock) {
+                        continue;
+                    }
+
+                    int temperature = chunk.GetTemperatureFast(x, z);
+                    int humidity = chunk.GetHumidityFast(x, z);
+                    long plant = PlantsManager.GenerateRandomPlantValue(random, surfaceValue, temperature, humidity, surfaceY + 1);
+                    if (plant != BuiltInBlocks.Air) {
+                        chunk.SetCellValueFast(x, surfaceY + 1, z, plant);
+                    }
+                    if (contents == BlockIds.Dirt) {
+                        chunk.SetCellValueFast(x, surfaceY, z, Terrain.MakeBlockValue(BlockIds.Grass));
                     }
                 }
             }
@@ -278,7 +276,8 @@ namespace Game {
                         continue;
                     }
                     int num3 = 0;
-                    for (int num4 = 254; num4 >= 0; num4--) {
+                    int waterSearchTop = chunk.CalculateTopmostCellHeight(i, j, TerrainColumn.HeightMinusOne - 1);
+                    for (int num4 = waterSearchTop; num4 >= 0; num4--) {
                         if (Terrain.ExtractContents(chunk.GetCellValueFast(i, num4, j)) == BlockIds.Water) {
                             num3++;
                             int face = random.Int(0, 5);
@@ -406,18 +405,10 @@ namespace Game {
                 for (int j = 0; j < 5; j++) {
                     int x2 = num2 + random.Int(-1, 1);
                     int z = num3 + random.Int(-1, 1);
-                    for (int num4 = 254; num4 >= 0; num4--) {
-                        switch (Terrain.ExtractContents(chunk.GetCellValueFast(x2, num4, z))) {
-                            case int blockIndex when blockIndex == BlockIds.Grass:
-                                chunk.SetCellValueFast(
-                                    x2,
-                                    num4 + 1,
-                                    z,
-                                    random.Bool(0.25f) ? Terrain.MakeBlockValue(BlockIds.RottenPumpkin) : Terrain.MakeBlockValue(BlockIds.Pumpkin)
-                                ); break;
-                            case int blockIndex when blockIndex == BuiltInBlocks.Air: continue;
-                        }
-                        break;
+                    int surfaceY = chunk.CalculateTopmostCellHeight(x2, z, TerrainColumn.HeightMinusOne - 1);
+                    if (chunk.GetCellContentsFast(x2, surfaceY, z) == BlockIds.Grass) {
+                        int pumpkin = random.Bool(0.25f) ? BlockIds.RottenPumpkin : BlockIds.Pumpkin;
+                        chunk.SetCellValueFast(x2, surfaceY + 1, z, Terrain.MakeBlockValue(pumpkin));
                     }
                 }
             }
@@ -466,7 +457,8 @@ namespace Game {
                     int x2 = num5 + random.Int(-2, 2);
                     int z = num6 + random.Int(-2, 2);
                     int num11 = 0;
-                    for (int num12 = 254; num12 >= 0; num12--) {
+                    int waterSearchTop = chunk.CalculateTopmostCellHeight(x2, z, TerrainColumn.HeightMinusOne - 1);
+                    for (int num12 = waterSearchTop; num12 >= 0; num12--) {
                         int num13 = Terrain.ExtractContents(chunk.GetCellValueFast(x2, num12, z));
                         Block block = m_registry.Blocks[num13];
                         if (num13 != BuiltInBlocks.Air) {
@@ -508,7 +500,8 @@ namespace Game {
                     int x2 = num + random.Int(-1, 1);
                     int z = num2 + random.Int(-1, 1);
                     int num6 = 0;
-                    for (int num7 = 254; num7 >= 0; num7--) {
+                    int waterSearchTop = chunk.CalculateTopmostCellHeight(x2, z, TerrainColumn.HeightMinusOne - 1);
+                    for (int num7 = waterSearchTop; num7 >= 0; num7--) {
                         int num8 = Terrain.ExtractContents(chunk.GetCellValueFast(x2, num7, z));
                         switch (num8) {
                             case int blockIndex when blockIndex == BlockIds.Water:

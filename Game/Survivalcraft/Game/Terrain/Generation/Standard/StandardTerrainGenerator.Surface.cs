@@ -1,4 +1,3 @@
-using System.Runtime.CompilerServices;
 using Engine;
 using Engine.Voxels;
 
@@ -119,37 +118,34 @@ namespace Game {
             int count = 0;
             for (int x = 0; x < TerrainColumn.Size; x++) {
                 for (int z = 0; z < TerrainColumn.Size; z++) {
+                    // 跳过列顶预留层，积雪仍可落在这一层。
+                    int y = chunk.CalculateTopmostCellHeight(x, z, TerrainColumn.HeightMinusOne - 1);
+                    long value = chunk.GetCellValueFast(x, y, z);
+                    int blockId = Terrain.ExtractContents(value);
+                    if (blockId == BuiltInBlocks.Air || !SubsystemWeather.IsPlaceFrozen(chunk.GetTemperatureFast(x, z), y)) {
+                        continue;
+                    }
+
                     int worldX = x + chunk.Origin.X;
                     int worldZ = z + chunk.Origin.Y;
-                    for (int y = TerrainColumn.HeightMinusOne - 1; y >= 0; y--) {
-                        long value = chunk.GetCellValueFast(x, y, z);
-                        int blockId = Terrain.ExtractContents(value);
-                        if (blockId == BuiltInBlocks.Air) {
-                            continue;
-                        }
-                        if (!SubsystemWeather.IsPlaceFrozen(chunk.GetTemperatureFast(x, z), y)) {
-                            break;
-                        }
-                        int iceLayers = 0;
-                        bool placeSnow = false;
-                        if (m_registry.Blocks[blockId] is WaterBlock) {
-                            if (CalculateOceanShoreDistance(worldX, worldZ) > -20f) {
-                                int limit = 1 + (int)(2f * MathUtils.Sqr(SimplexNoise.OctavedNoise(worldX, worldZ, 0.2f, 1, 2f, 1f)));
-                                while (iceLayers < limit && y - iceLayers > 0
-                                    && m_registry.Blocks[chunk.GetCellContentsFast(x, y - iceLayers, z)] is WaterBlock) {
-                                    iceLayers++;
-                                }
-                                placeSnow = SubsystemWeather.ShaftHasSnowOnIce(worldX, worldZ);
+                    int iceLayers = 0;
+                    bool placeSnow = false;
+                    if (m_registry.Blocks[blockId] is WaterBlock) {
+                        if (CalculateOceanShoreDistance(worldX, worldZ) > -20f) {
+                            int limit = 1 + (int)(2f * MathUtils.Sqr(SimplexNoise.OctavedNoise(worldX, worldZ, 0.2f, 1, 2f, 1f)));
+                            while (iceLayers < limit && y - iceLayers > 0
+                                && m_registry.Blocks[chunk.GetCellContentsFast(x, y - iceLayers, z)] is WaterBlock) {
+                                iceLayers++;
                             }
+                            placeSnow = SubsystemWeather.ShaftHasSnowOnIce(worldX, worldZ);
                         }
-                        else {
-                            placeSnow = SubsystemSnowBlockBehavior.CanSupportSnow(m_registry, value);
-                        }
-                        bool markGrass = blockId == BlockIds.Grass;
-                        if (iceLayers > 0 || placeSnow || markGrass) {
-                            placements[count++] = new SnowPlacement(x, z, y, iceLayers, placeSnow, markGrass);
-                        }
-                        break;
+                    }
+                    else {
+                        placeSnow = SubsystemSnowBlockBehavior.CanSupportSnow(m_registry, value);
+                    }
+                    bool markGrass = blockId == BlockIds.Grass;
+                    if (iceLayers > 0 || placeSnow || markGrass) {
+                        placements[count++] = new SnowPlacement(x, z, y, iceLayers, placeSnow, markGrass);
                     }
                 }
             }
