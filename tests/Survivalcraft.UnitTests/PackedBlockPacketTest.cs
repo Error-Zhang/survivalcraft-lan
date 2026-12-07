@@ -25,7 +25,7 @@ public class PackedBlockPacketTest {
     [Fact]
     public void TerrainChangesPendingAtHostDisconnectAreDiscardedBeforeTheNextFlush() {
         Func<bool> previousHost = NetworkManager.IsServerRunningFunc;
-        Action<object> previousQueue = NetworkManager.QueueAction;
+        Action<Packet> previousQueue = NetworkManager.QueueAction;
         bool hosting = true;
         List<object> queued = [];
         TerrainChangeBatchRuntime.Clear();

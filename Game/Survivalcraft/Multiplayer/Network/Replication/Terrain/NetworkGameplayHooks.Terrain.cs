@@ -33,8 +33,8 @@ internal sealed partial class NetworkGameplayHooks {
         for (int offset = 0; offset < snapshots.Count; offset += packetSize) {
             int count = Math.Min(packetSize, snapshots.Count - offset);
             TerrainSyncSectionListPacket packet = new(CollectionsMarshal.AsSpan(snapshots).Slice(offset, count)) { To = session };
-            bool sent = (NetworkManager.NetworkServer as NetworkServer)?.TrySend(packet, session) == true
-                || (NetworkManager.RelayHost as RelayHost)?.TrySend(packet, session) == true;
+            bool sent = NetworkManager.NetworkServer?.TrySend(packet, session) == true
+                || NetworkManager.RelayHost?.TrySend(packet, session) == true;
             if (sent) {
                 updater.MarkNetworkSectionsSent(playerIndex, packet.Sections.Select(section => section.Coordinates));
             }

@@ -168,8 +168,8 @@ public sealed class TerrainNetworkSectionSelectionTest {
         fixture.AllocateReadyColumn(coordinates.X, coordinates.Y);
         fixture.Updater.SetPlayerChunkSyncLocation(PlayerIndex, s_center, 128f);
 
-        object previousServer = NetworkManager.NetworkServer;
-        object previousRelay = NetworkManager.RelayHost;
+        NetworkServer previousServer = NetworkManager.NetworkServer;
+        RelayHost previousRelay = NetworkManager.RelayHost;
         Func<IEnumerable<ClientSession>> previousSessions = NetworkManager.ServerSessionsFunc;
         try {
             NetworkManager.NetworkServer = new NetworkServer();

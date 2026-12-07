@@ -14,7 +14,7 @@ public sealed class InventoryTransferPacketTest {
     [Fact]
     public void HostReturnsUnconsumedItemAndSynchronizesTheFullSourceStack() {
         Project previousProject = GameManager.m_project;
-        Action<object> previousQueue = NetworkManager.QueueAction;
+        Action<Packet> previousQueue = NetworkManager.QueueAction;
         Project project = new();
         SubsystemInventories inventories = new();
         project.RegisterSubsystem(inventories);

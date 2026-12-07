@@ -9,7 +9,7 @@ namespace Survivalcraft.UnitTests;
 public sealed class MultiplayerJoinStateTest : IDisposable {
     readonly Project m_previousProject = GameManager.Project;
     readonly Func<IEnumerable<ClientSession>> m_previousSessions = NetworkManager.ServerSessionsFunc;
-    readonly Action<object> m_previousQueue = NetworkManager.QueueAction;
+    readonly Action<Packet> m_previousQueue = NetworkManager.QueueAction;
     readonly Project m_project = new();
     readonly List<object> m_emittedPackets = [];
 

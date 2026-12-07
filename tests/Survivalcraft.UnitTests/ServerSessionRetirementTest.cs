@@ -92,7 +92,7 @@ public sealed class ServerSessionRetirementTest {
         readonly Project m_previousProject = GameManager.m_project;
         readonly Func<IEnumerable<ClientSession>> m_previousSessions = NetworkManager.ServerSessionsFunc;
         readonly Func<bool> m_previousClientRunning = NetworkManager.IsClientRunningFunc;
-        readonly Action<object> m_previousQueue = NetworkManager.QueueAction;
+        readonly Action<Packet> m_previousQueue = NetworkManager.QueueAction;
         readonly List<PacketReceiveSession> m_sessions = [];
         readonly Project m_project = new();
         public readonly SubsystemPlayers Players = new();

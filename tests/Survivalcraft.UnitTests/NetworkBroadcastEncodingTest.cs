@@ -56,7 +56,7 @@ public sealed class NetworkBroadcastEncodingTest {
     public void RelayBroadcastEncodesOnceAndPreservesDestinationIdsAndOrdering() {
         using Receiver relay = new(relay: true);
         int previousFragmentSize = SettingsManager.NetworkChunkSize;
-        object previousHost = NetworkManager.RelayHost;
+        RelayHost previousHost = NetworkManager.RelayHost;
         RelayHostCodeStatus previousStatus = NetworkManager.RelayHostCodeStatus;
         RelayHost host = new();
         try {

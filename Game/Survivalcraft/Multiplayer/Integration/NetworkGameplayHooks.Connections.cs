@@ -25,31 +25,31 @@ internal sealed partial class NetworkGameplayHooks {
             ? LanDiscovery.GetLocalAddress(server.Port)
             : null;
         NetworkManager.UpdateAction = () => {
-            (NetworkManager.NetworkServer as NetworkServer)?.Update();
+            NetworkManager.NetworkServer?.Update();
             m_lanDiscovery.Update();
-            (NetworkManager.NetworkClient as NetworkClient)?.Update();
-            (NetworkManager.RelayHost as RelayHost)?.Update();
-            (NetworkManager.RelayClient as RelayClient)?.Update();
+            NetworkManager.NetworkClient?.Update();
+            NetworkManager.RelayHost?.Update();
+            NetworkManager.RelayClient?.Update();
             TickInteractionConfirmations();
             FlushTerrainChanges();
             InventoryPacketHelpers.FlushPendingSync();
         };
         NetworkManager.StopAction = StopConnections;
         NetworkManager.IsServerRunningFunc = () =>
-            ((NetworkManager.NetworkServer as NetworkServer)?.IsRunning ?? false) || ((NetworkManager.RelayHost as RelayHost)?.IsConnected ?? false);
+            (NetworkManager.NetworkServer?.IsRunning ?? false) || (NetworkManager.RelayHost?.IsConnected ?? false);
         NetworkManager.IsClientRunningFunc = () =>
-            ((NetworkManager.NetworkClient as NetworkClient)?.IsConnected ?? false) || ((NetworkManager.RelayClient as RelayClient)?.IsConnected ?? false);
+            (NetworkManager.NetworkClient?.IsConnected ?? false) || (NetworkManager.RelayClient?.IsConnected ?? false);
         NetworkManager.ClientLatencyFunc = () =>
             NetworkManager.IsClientRunning ? LatencyProbe.Latency : -1;
         NetworkManager.MySessionFunc = () =>
-            (NetworkManager.NetworkClient as NetworkClient)?.MySession ?? (NetworkManager.RelayClient as RelayClient)?.MySession;
+            NetworkManager.NetworkClient?.MySession ?? NetworkManager.RelayClient?.MySession;
         NetworkManager.ServerSessionsFunc = () =>
-            ((NetworkManager.NetworkServer as NetworkServer)?.Sessions ?? [])
-            .Concat((NetworkManager.RelayHost as RelayHost)?.Sessions ?? []);
+            (NetworkManager.NetworkServer?.Sessions ?? [])
+            .Concat(NetworkManager.RelayHost?.Sessions ?? []);
         NetworkManager.RelayGlobalCodeFunc = () =>
-            (NetworkManager.RelayHost as RelayHost)?.GlobalCode;
+            NetworkManager.RelayHost?.GlobalCode;
         NetworkManager.RelayRoomCodeFunc = () =>
-            (NetworkManager.RelayHost as RelayHost)?.RoomCode;
+            NetworkManager.RelayHost?.RoomCode;
         NetworkManager.ResolveRelayJoinInfoAsyncFunc = (globalCode) =>
             CenterServerClient.ResolveRelayJoinInfoAsync(globalCode);
         NetworkManager.CreateTerrainSerializerNetFunc = TerrainSerializerNet.Create;
@@ -74,7 +74,7 @@ internal sealed partial class NetworkGameplayHooks {
             client.Connect(endPoint);
         };
         NetworkManager.StartRelayHostAsyncFunc = async () => {
-            object server = NetworkManager.NetworkServer;
+            NetworkServer server = NetworkManager.NetworkServer;
             if (m_stoppingConnections || server == null || NetworkManager.RelayHostCodeStatus is RelayHostCodeStatus.Creating or RelayHostCodeStatus.Ready) {
                 return;
             }
@@ -97,7 +97,7 @@ internal sealed partial class NetworkGameplayHooks {
                     return;
                 }
                 try {
-                    (NetworkManager.RelayHost as RelayHost)?.Disconnect();
+                    NetworkManager.RelayHost?.Disconnect();
                     RelayHost host = new();
                     host.Start(endPoint);
                     NetworkManager.RelayHost = host;
@@ -121,14 +121,6 @@ internal sealed partial class NetworkGameplayHooks {
             RelayClient client = new(roomCode);
             NetworkManager.RelayClient = client;
             client.Connect(relayEndPoint);
-        };
-        NetworkManager.QueueAction = (packetObj) => {
-            if (packetObj is Packet packet) {
-                (NetworkManager.NetworkClient as NetworkClient)?.Send(packet);
-                (NetworkManager.NetworkServer as NetworkServer)?.Board(packet);
-                (NetworkManager.RelayClient as RelayClient)?.Send(packet);
-                (NetworkManager.RelayHost as RelayHost)?.Board(packet);
-            }
         };
         NetworkManager.QueuePickableCreateAction = (pickable) => NetworkManager.Queue(new PickableCreatePacket(pickable));
         NetworkManager.QueuePickableUpdateAction = (pickables) => NetworkManager.Queue(new PickableUpdatePacket(pickables));
@@ -191,8 +183,8 @@ internal sealed partial class NetworkGameplayHooks {
     }
 
     static void DisconnectClients() {
-        NetworkClient client = NetworkManager.NetworkClient as NetworkClient;
-        RelayClient relay = NetworkManager.RelayClient as RelayClient;
+        NetworkClient client = NetworkManager.NetworkClient;
+        RelayClient relay = NetworkManager.RelayClient;
         // 断开传输会分发队列中的最后一批消息，先撤掉两种连接的活动身份。
         NetworkManager.NetworkClient = null;
         NetworkManager.RelayClient = null;

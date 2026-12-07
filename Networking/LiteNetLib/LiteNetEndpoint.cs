@@ -1,4 +1,5 @@
 using System.Net;
+using System.Net.Sockets;
 using LiteNetLib;
 
 namespace Survivalcraft.Transport.LiteNetLib;
@@ -19,7 +20,12 @@ public sealed class LiteNetEndpoint(
     public int LocalPort => m_manager?.LocalPort ?? 0;
     public int Generation { get; private set; }
 
-    public bool TryStart(int port = 0) {
+    public bool TryStart(int port = 0) => TryStart(port, null);
+
+    public bool TryStart(int port, IPAddress? listenAddress) {
+        if (listenAddress != null && listenAddress.AddressFamily != AddressFamily.InterNetwork) {
+            throw new ArgumentException("当前 UDP 监听只接受 IPv4 地址。", nameof(listenAddress));
+        }
         if (m_manager != null) {
             return false;
         }
@@ -36,7 +42,11 @@ public sealed class LiteNetEndpoint(
         if (updateTime is int interval) {
             manager.UpdateTime = interval;
         }
-        if (!manager.Start(port)) {
+        if (listenAddress != null) {
+            manager.IPv6Enabled = false;
+        }
+        bool started = listenAddress == null ? manager.Start(port) : manager.Start(listenAddress, IPAddress.IPv6None, port);
+        if (!started) {
             return false;
         }
 

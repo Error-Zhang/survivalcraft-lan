@@ -21,9 +21,11 @@ public class NetworkServer : INetEventListener {
         _transport = new(this, NetworkChannels.Count, 10000, maxConnectAttempts: 6, unconnectedMessagesEnabled: true);
     }
 
-    public void Start() {
-        if (!_transport.TryStart(SettingsManager.ServerPort)) {
-            throw new InvalidOperationException($"Failed to start server on port {SettingsManager.ServerPort}.");
+    public void Start() => Start(SettingsManager.ServerPort, null);
+
+    internal void Start(int port, IPAddress listenAddress) {
+        if (!_transport.TryStart(port, listenAddress)) {
+            throw new InvalidOperationException($"无法监听 UDP {listenAddress ?? IPAddress.Any}:{port}。");
         }
 
         Log.Information("Server started");

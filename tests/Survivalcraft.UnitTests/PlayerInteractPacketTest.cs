@@ -14,7 +14,7 @@ public sealed class PlayerInteractPacketTest {
     [Fact]
     public void IdleEventsAreSkippedAndPlacementPredictionReachesObservers() {
         Project previousProject = GameManager.m_project;
-        Action<object> previousQueue = NetworkManager.QueueAction;
+        Action<Packet> previousQueue = NetworkManager.QueueAction;
         Func<bool> previousClient = NetworkManager.IsClientRunningFunc;
         Func<bool> previousServer = NetworkManager.IsServerRunningFunc;
         Func<ClientSession> previousSession = NetworkManager.MySessionFunc;

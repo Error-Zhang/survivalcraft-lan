@@ -4,6 +4,7 @@ using System.Linq;
 using System.Net;
 using System.Threading.Tasks;
 using Engine;
+using Game.Network;
 
 namespace Game;
 
@@ -37,10 +38,10 @@ public static class NetworkManager {
     public static Func<string> LanAddressFunc { get; set; }
     public static string LanAddress => LanAddressFunc?.Invoke();
     public static IReadOnlyList<LanRoomInfo> LanRooms => LanRoomsFunc?.Invoke() ?? Array.Empty<LanRoomInfo>();
-    public static object NetworkClient { get; set; }
-    public static object NetworkServer { get; set; }
-    public static object RelayClient { get; set; }
-    public static object RelayHost { get; set; }
+    public static NetworkClient NetworkClient { get; internal set; }
+    public static NetworkServer NetworkServer { get; internal set; }
+    public static RelayClient RelayClient { get; internal set; }
+    public static RelayHost RelayHost { get; internal set; }
     public static RelayHostCodeStatus RelayHostCodeStatus { get; set; } = RelayHostCodeStatus.Inactive;
 
     public static Func<bool> IsServerRunningFunc { get; set; }
@@ -60,7 +61,7 @@ public static class NetworkManager {
     public static Func<Task> StartRelayHostAsyncFunc { get; set; }
     public static Action<IPEndPoint> StartRelayHostAction { get; set; }
     public static Action<IPEndPoint, string> ConnectRelayAction { get; set; }
-    public static Action<object> QueueAction { get; set; }
+    public static Action<Packet> QueueAction { get; set; }
     public static Action<Pickable> QueuePickableCreateAction { get; set; }
     public static Action<List<Pickable>> QueuePickableUpdateAction { get; set; }
     public static Action<ComponentPlayer, Guid> SavePlayerEntityAction { get; set; }
@@ -160,8 +161,15 @@ public static class NetworkManager {
         ConnectRelayAction?.Invoke(relayEndPoint, roomCode);
     }
 
-    public static void Queue(object packet) {
-        QueueAction?.Invoke(packet);
+    public static void Queue(Packet packet) {
+        if (QueueAction is { } queue) {
+            queue(packet);
+            return;
+        }
+        NetworkClient?.Send(packet);
+        NetworkServer?.Board(packet);
+        RelayClient?.Send(packet);
+        RelayHost?.Board(packet);
     }
 
     public static void QueuePickableCreate(Pickable pickable) {

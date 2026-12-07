@@ -16,7 +16,7 @@ public sealed class NetworkDigPredictionTest : IDisposable {
     readonly Func<bool> m_originalClient = NetworkManager.IsClientRunningFunc;
     readonly Func<bool> m_originalServer = NetworkManager.IsServerRunningFunc;
     readonly Func<ClientSession> m_originalSession = NetworkManager.MySessionFunc;
-    readonly Action<object> m_originalQueue = NetworkManager.QueueAction;
+    readonly Action<Packet> m_originalQueue = NetworkManager.QueueAction;
     readonly Terrain m_terrain = new();
     readonly TestMiner m_miner;
     readonly ComponentPlayer m_player;

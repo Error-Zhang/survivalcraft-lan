@@ -38,7 +38,7 @@ public class ConnectPacket : Packet {
         }
 
         if (playerGuid != Guid.Empty && NetworkManager.ServerSessions.Any(active => active != null && active != session && active.NetworkGuid == playerGuid)) {
-            (NetworkManager.NetworkServer as NetworkServer)?.Disconnect(session);
+            NetworkManager.NetworkServer?.Disconnect(session);
             Log.Warning($"拒绝重复网络 GUID {playerGuid}。该玩家已经在游戏中。");
             return;
         }
