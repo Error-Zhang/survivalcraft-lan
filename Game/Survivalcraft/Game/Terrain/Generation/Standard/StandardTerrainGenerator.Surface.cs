@@ -17,13 +17,16 @@ namespace Game {
             Block air = m_registry.Blocks[BuiltInBlocks.Air];
             // 内置空气的透明性与单元格无关。模组空气仍逐格判断透明性。
             bool skipAir = air?.GetType() == typeof(AirBlock) && air.Properties.Appearance.IsTransparent;
-            const int maximumSurfaceY = TerrainColumn.HeightMinusOne - 1;
+            int searchCeiling = skipAir ? FindSurfaceSearchCeiling(chunk) : SurfaceSearchCeiling;
+            if (searchCeiling < 0) {
+                return 0;
+            }
             int count = 0;
             for (int x = 0; x < TerrainColumn.Size; x++) {
                 for (int z = 0; z < TerrainColumn.Size; z++) {
                     int worldX = x + chunk.Origin.X;
                     int worldZ = z + chunk.Origin.Y;
-                    int startY = skipAir ? chunk.CalculateTopmostCellHeight(x, z, maximumSurfaceY) : maximumSurfaceY;
+                    int startY = skipAir ? chunk.CalculateTopmostCellHeight(x, z, searchCeiling) : searchCeiling;
                     int index = TerrainColumn.CalculateCellIndex(x, startY, z);
                     for (int y = startY; y >= 0; y--, index--) {
                         long cellValue = chunk.GetCellValueFast(index);
@@ -42,7 +45,7 @@ namespace Game {
                         }
                         else {
                             int temperatureBand = temperature / 4;
-                            int blockAbove = y < maximumSurfaceY ? chunk.GetCellContentsFast(x, y + 1, z) : BuiltInBlocks.Air;
+                            int blockAbove = y < SurfaceSearchCeiling ? chunk.GetCellContentsFast(x, y + 1, z) : BuiltInBlocks.Air;
                             surfaceBlock = y > 120 && SubsystemWeather.IsPlaceFrozen(temperature, y) ? BlockIds.Ice :
                                 (y < 66 || y == 84 + temperatureBand || y == 103 + temperatureBand) && humidity == 9 && temperature % 6 == 1 ? BlockIds.Limestone :
                                 blockAbove != BlockIds.Water || humidity <= 8 || humidity % 2 != 0 || temperature % 3 != 0 ? BlockIds.Dirt : BlockIds.Clay;
@@ -88,6 +91,10 @@ namespace Game {
         internal void GenerateBedrockAndAir(TerrainColumn chunk, uint sectionMask) {
             bool writeBedrock = (sectionMask & 1u) != 0;
             bool clearTop = (sectionMask & (1u << (TerrainColumn.SlicesCount - 1))) != 0;
+            if (clearTop) {
+                VoxelChunk ceiling = chunk.GetStoredVoxelChunk(TerrainColumn.SlicesCount - 1);
+                clearTop = ceiling != null && (!ceiling.TryGetUniformValue(out VoxelValue value) || value != default);
+            }
             if (!writeBedrock && !clearTop) {
                 return;
             }
@@ -119,11 +126,15 @@ namespace Game {
 
         internal int PrepareSnowAndIce(TerrainColumn chunk, Span<SnowPlacement> placements) {
             ArgumentOutOfRangeException.ThrowIfLessThan(placements.Length, TerrainColumn.Size * TerrainColumn.Size);
+            int searchCeiling = FindSurfaceSearchCeiling(chunk);
+            if (searchCeiling < 0) {
+                return 0;
+            }
             int count = 0;
             for (int x = 0; x < TerrainColumn.Size; x++) {
                 for (int z = 0; z < TerrainColumn.Size; z++) {
                     // 跳过列顶预留层，积雪仍可落在这一层。
-                    int y = chunk.CalculateTopmostCellHeight(x, z, TerrainColumn.HeightMinusOne - 1);
+                    int y = chunk.CalculateTopmostCellHeight(x, z, searchCeiling);
                     long value = chunk.GetCellValueFast(x, y, z);
                     int blockId = Terrain.ExtractContents(value);
                     if (blockId == BuiltInBlocks.Air || !SubsystemWeather.IsPlaceFrozen(chunk.GetTemperatureFast(x, z), y)) {

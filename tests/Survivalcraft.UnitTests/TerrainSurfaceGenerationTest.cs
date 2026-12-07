@@ -20,6 +20,40 @@ public class TerrainSurfaceGenerationTest {
     const int Clay = 9;
 
     [Fact]
+    public void UpperSearchBoundSkipsOnlySectionsKnownToContainAir() {
+        using TerrainColumn column = new(null, -1, 2);
+        VoxelValue statefulAir = new(BuiltInBlocks.Air, 9, 23);
+        column.WriteGeneratedSection(new VoxelChunk(new Point3(-1, 12, 2), statefulAir));
+        Assert.Equal(-1, StandardTerrainGenerator.FindSurfaceSearchCeiling(column));
+
+        column.SetCellValueFast(2, 48, 3, Stone);
+        Assert.Equal(63, StandardTerrainGenerator.FindSurfaceSearchCeiling(column));
+
+        column.SetCellValueFast(2, 255, 3, Stone);
+        Assert.Equal(254, StandardTerrainGenerator.FindSurfaceSearchCeiling(column));
+        Assert.Equal(48, column.CalculateTopmostCellHeight(2, 3, 254));
+    }
+
+    [Fact]
+    public void ClearingReservedCeilingKeepsOtherCellsOfAStoredAirSection() {
+        StandardTerrainGenerator generator = CreateGenerator();
+        using TerrainColumn column = new(null, -1, 2);
+        int ceilingSection = TerrainColumn.SlicesCount - 1;
+        uint ceilingMask = 1u << ceilingSection;
+
+        generator.GenerateBedrockAndAir(column, ceilingMask);
+        Assert.Null(column.GetStoredVoxelChunk(ceilingSection));
+
+        VoxelValue statefulAir = new(BuiltInBlocks.Air, 9, 23);
+        column.WriteGeneratedSection(new VoxelChunk(new Point3(-1, ceilingSection, 2), statefulAir));
+        generator.GenerateBedrockAndAir(column, ceilingMask);
+
+        Assert.Equal(0, column.GetCellValueFast(0, TerrainColumn.HeightMinusOne, 0));
+        Assert.Equal(0, column.GetCellValueFast(15, TerrainColumn.HeightMinusOne, 15));
+        Assert.Equal((long)statefulAir.Packed, column.GetCellValueFast(0, TerrainColumn.HeightMinusOne - 1, 0));
+    }
+
+    [Fact]
     public void SnowAndIceFindsSurfacesBelowEmptySectionsAndTheReservedCeiling() {
         StandardTerrainGenerator generator = CreateGenerator();
         using TerrainColumn column = new(null, -1, 2);
