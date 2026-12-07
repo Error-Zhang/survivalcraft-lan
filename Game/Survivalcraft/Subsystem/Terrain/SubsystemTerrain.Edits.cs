@@ -5,7 +5,7 @@ namespace Game {
     public partial class SubsystemTerrain {
         readonly Lock m_modifiedCellsLock = new();
         readonly HashSet<Point3> m_modifiedCells = [];
-        readonly List<BlockDropValue> m_dropValues = [];
+        List<BlockDropValue> m_dropValues = [];
         List<Point3> m_pendingNeighborNotifications = [];
         List<Point3> m_activeNeighborNotifications = [];
         bool m_dispatchingNeighborChanges;
@@ -80,26 +80,29 @@ namespace Game {
         }
 
         public virtual void ChangeCell(int x, int y, int z, long value, bool updateModificationCounter, MovingBlock movingBlock, bool fromNetwork) {
-            bool pass = false;
+            TryChangeCell(new Point3(x, y, z), value, updateModificationCounter, movingBlock, fromNetwork);
+        }
+
+        public virtual bool TryChangeCell(Point3 position, long value, bool updateModificationCounter = true, MovingBlock movingBlock = null,
+            bool fromNetwork = false, long? expectedValue = null) {
+            int x = position.X;
+            int y = position.Y;
+            int z = position.Z;
+            bool skip = false;
             ModsManager.HookAction(
                 "TerrainChangeCell",
                 loader => {
-                    // ReSharper disable AccessToModifiedClosure
-                    loader.TerrainChangeCell(this, x, y, z, value, out bool Skip);
-                    // ReSharper restore AccessToModifiedClosure
-                    pass |= Skip;
+                    loader.TerrainChangeCell(this, x, y, z, value, out bool veto);
+                    skip |= veto;
                     return false;
                 }
             );
-            if (pass) {
-                return;
-            }
-            if (!Terrain.IsCellValid(x, y, z)) {
-                return;
+            if (skip || !Terrain.IsCellValid(position)) {
+                return false;
             }
             TerrainColumn chunkAtCell = Terrain.GetColumnAtCell(x, z);
             if (chunkAtCell == null) {
-                return;
+                return false;
             }
             long cellValueFast;
             lock (chunkAtCell.SectionMutationLock) {
@@ -107,14 +110,14 @@ namespace Game {
                 bool isClient = NetworkManager.IsClientRunning;
                 if ((chunkAtCell.UsesLocalSectionStreaming && (chunkAtCell.ResidentSectionMask & section) == 0)
                     || (isClient && (chunkAtCell.NetworkSectionMask & section) == 0)) {
-                    return;
+                    return false;
                 }
                 int localX = x & TerrainColumn.SizeMinusOne;
                 int localZ = z & TerrainColumn.SizeMinusOne;
                 cellValueFast = Terrain.ReplaceLight(chunkAtCell.GetCellValueFast(localX, y, localZ), 0);
                 value = Terrain.ReplaceLight(value, 0);
-                if (value == cellValueFast) {
-                    return;
+                if (value == cellValueFast || expectedValue is long expected && Terrain.ReplaceLight(expected, 0) != cellValueFast) {
+                    return false;
                 }
                 chunkAtCell.SetCellValueFast(localX, y, localZ, value);
                 // 新顶高随方块一起提交，分段可能在光照更新前就被保存并移出。
@@ -137,14 +140,17 @@ namespace Game {
                 }
             }
             TerrainUpdater.DowngradeChunkNeighborhoodState(chunkAtCell.Coords, 1, TerrainColumnState.InvalidLight, false);
-            RecordModifiedCell(new Point3(x, y, z));
+            RecordModifiedCell(position);
             try {
                 ChangeCellToBehavior(x, y, z, cellValueFast, value, movingBlock);
             }
             catch (Exception e) {
                 Log.Error($"Block behavior on terrain change execute error: {e}");
             }
-            if (!fromNetwork) ModsManager.HookAction("OnNetworkTerrainCellChanged", loader => loader.OnNetworkTerrainCellChanged(this, x, y, z, value));
+            if (!fromNetwork) {
+                ModsManager.HookAction("OnNetworkTerrainCellChanged", loader => loader.OnNetworkTerrainCellChanged(this, x, y, z, value));
+            }
+            return true;
         }
 
         public virtual void ChangeCellToBehavior(int x, int y, int z, long oldValue, long newValue, MovingBlock movingBlock) {
@@ -180,47 +186,62 @@ namespace Game {
             }
         }
 
-        public virtual void DestroyCell(int toolLevel,
-            int x,
-            int y,
-            int z,
-            long newValue,
-            bool noDrop,
-            bool noParticleSystem,
+        public virtual void DestroyCell(int toolLevel, int x, int y, int z, long newValue, bool noDrop, bool noParticleSystem,
             MovingBlock movingBlock = null) {
-            long cellValue = Terrain.GetCellValue(x, y, z);
-            int num = Terrain.ExtractContents(cellValue);
-            Block block = RuntimeServices.BlockRegistry.Blocks[num];
-            if (num != BuiltInBlocks.Air) {
+            Point3 cell = new(x, y, z);
+            long originalValue = Terrain.GetCellValue(cell);
+            int contents = Terrain.ExtractContents(originalValue);
+            if (contents == BuiltInBlocks.Air) {
+                TryChangeCell(cell, newValue, movingBlock: movingBlock, expectedValue: originalValue);
+                return;
+            }
+
+            Block block = RuntimeServices.BlockRegistry.Blocks[contents];
+            List<BlockDropValue> drops = noDrop ? null : Interlocked.Exchange(ref m_dropValues, null) ?? [];
+            try {
                 bool showDebris = true;
-                if (!noDrop) {
-                    m_dropValues.Clear();
-                    block.GetDropValues(this, cellValue, newValue, toolLevel, m_dropValues, out showDebris);
-                    for (int i = 0; i < m_dropValues.Count; i++) {
-                        BlockDropValue dropValue = m_dropValues[i];
-                        if (dropValue.Count > 0) {
-                            SubsystemBlockBehavior[] blockBehaviors =
-                                m_subsystemBlockBehaviors.GetBlockBehaviors(Terrain.ExtractContents(dropValue.Value));
-                            for (int j = 0; j < blockBehaviors.Length; j++) {
-                                blockBehaviors[j].OnItemHarvested(x, y, z, cellValue, ref dropValue, ref newValue);
-                            }
-                            if (dropValue.Count > 0
-                                && Terrain.ExtractContents(dropValue.Value) != BuiltInBlocks.Air) {
-                                Vector3 position = new Vector3(x, y, z) + new Vector3(0.5f);
-                                m_subsystemPickables.AddPickable(dropValue.Value, dropValue.Count, position, null, null);
-                            }
+                if (drops != null) {
+                    block.GetDropValues(this, originalValue, newValue, toolLevel, drops, out showDebris);
+                    PrepareDrops(cell, originalValue, ref newValue, drops);
+                }
+
+                // 方块被模组保留或已被其它操作替换时，不释放预先算出的掉落物。
+                if (!TryChangeCell(cell, newValue, movingBlock: movingBlock, expectedValue: originalValue)) {
+                    return;
+                }
+
+                Vector3 worldPosition = new(x, y, z);
+                Vector3 center = worldPosition + new Vector3(0.5f);
+                if (drops != null) {
+                    foreach (BlockDropValue drop in drops) {
+                        if (drop.Count > 0 && Terrain.ExtractContents(drop.Value) != BuiltInBlocks.Air) {
+                            m_subsystemPickables.AddPickable(drop.Value, drop.Count, center, null, null);
                         }
                     }
                 }
-                if (showDebris
-                    && !noParticleSystem
-                    && m_subsystemViews.CalculateDistanceFromNearestView(new Vector3(x, y, z)) < 16f) {
-                    m_subsystemParticles.AddParticleSystem(
-                        block.CreateDebrisParticleSystem(this, new Vector3(x + 0.5f, y + 0.5f, z + 0.5f), cellValue, 1f)
-                    );
+                if (showDebris && !noParticleSystem && m_subsystemViews.CalculateDistanceFromNearestView(worldPosition) < 16f) {
+                    m_subsystemParticles.AddParticleSystem(block.CreateDebrisParticleSystem(this, center, originalValue, 1f));
                 }
             }
-            ChangeCell(x, y, z, newValue, true, movingBlock);
+            finally {
+                if (drops != null) {
+                    drops.Clear();
+                    Interlocked.CompareExchange(ref m_dropValues, drops, null);
+                }
+            }
+        }
+
+        void PrepareDrops(Point3 cell, long originalValue, ref long newValue, List<BlockDropValue> drops) {
+            for (int i = 0; i < drops.Count; i++) {
+                BlockDropValue drop = drops[i];
+                if (drop.Count <= 0) {
+                    continue;
+                }
+                foreach (SubsystemBlockBehavior behavior in m_subsystemBlockBehaviors.GetBlockBehaviors(Terrain.ExtractContents(drop.Value))) {
+                    behavior.OnItemHarvested(cell.X, cell.Y, cell.Z, originalValue, ref drop, ref newValue);
+                }
+                drops[i] = drop;
+            }
         }
     }
 }

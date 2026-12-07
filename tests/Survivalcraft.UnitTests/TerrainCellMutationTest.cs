@@ -1,0 +1,93 @@
+using System.Runtime.CompilerServices;
+using Engine;
+using Game;
+using Xunit;
+
+namespace Survivalcraft.UnitTests;
+
+[Collection("World block table")]
+public sealed class TerrainCellMutationTest {
+    [Fact]
+    public void HarvestOnlyCreatesDropsAfterTheExpectedCellHasChanged() {
+        using Terrain world = new();
+        using BlockRegistryFixture registry = BlockRegistryFixture.Install((0, new AirBlock()), (1, new HarvestBlock()));
+        BlockRegistryFixture.TestProject project = new(BlockRegistry.Current);
+        SubsystemBlockBehaviors behaviors = new() { m_blockBehaviorsByContents = [[], []] };
+        project.RegisterSubsystem(new SubsystemGameInfo());
+        project.RegisterSubsystem(new SubsystemSky());
+        project.RegisterSubsystem(new SubsystemSeasons());
+        project.RegisterSubsystem(behaviors);
+        project.RegisterSubsystem((SubsystemAnimatedTextures)RuntimeHelpers.GetUninitializedObject(typeof(SubsystemAnimatedTextures)));
+        RecordingPickables pickables = new();
+        SubsystemTerrain terrain = new() {
+            m_project = project, m_subsystemBlockBehaviors = behaviors, m_subsystemPickables = pickables, Terrain = world
+        };
+        terrain.BindDependencies();
+        using TerrainUpdater updater = new(terrain);
+        terrain.TerrainUpdater = updater;
+        world.AllocateColumn(0, 0);
+        Point3 target = new(3, 18, 4);
+        long original = Terrain.MakeBlockValue(1, 11, 7);
+        world.SetCellValueFast(target, original);
+
+        const string hookName = nameof(ModLoader.TerrainChangeCell);
+        ModsManager.ModHooks.TryGetValue(hookName, out ModsManager.ModHook previous);
+        MutatingHook guard = new(target);
+        ModsManager.ModHook hook = new(hookName);
+        hook.Add(guard);
+        ModsManager.ModHooks[hookName] = hook;
+        try {
+            terrain.DestroyCell(1, target.X, target.Y, target.Z, 0, noDrop: false, noParticleSystem: true);
+            Assert.Equal(original, world.GetCellValue(target));
+            Assert.Empty(pickables.Spawned);
+
+            guard.Veto = false;
+            guard.Replacement = Terrain.MakeBlockValue(1, 6, 23);
+            terrain.DestroyCell(1, target.X, target.Y, target.Z, 0, noDrop: false, noParticleSystem: true);
+            Assert.Equal(guard.Replacement.Value, world.GetCellValue(target));
+            Assert.Empty(pickables.Spawned);
+
+            guard.Replacement = null;
+            terrain.DestroyCell(1, target.X, target.Y, target.Z, 0, noDrop: false, noParticleSystem: true);
+            Assert.Equal(0L, world.GetCellValue(target));
+            Assert.Equal((1L, 2), Assert.Single(pickables.Spawned));
+        }
+        finally {
+            if (previous == null) {
+                ModsManager.ModHooks.Remove(hookName);
+            }
+            else {
+                ModsManager.ModHooks[hookName] = previous;
+            }
+        }
+    }
+
+    sealed class HarvestBlock : CubeBlock {
+        public override void GetDropValues(SubsystemTerrain terrain, long oldValue, long newValue, int toolLevel,
+            List<BlockDropValue> dropValues, out bool showDebris) {
+            dropValues.Add(new BlockDropValue { Value = 1, Count = 2 });
+            showDebris = false;
+        }
+    }
+
+    sealed class RecordingPickables : SubsystemPickables {
+        public List<(long Value, int Count)> Spawned { get; } = [];
+
+        public override Pickable AddPickable(long value, int count, Vector3 position, Vector3? velocity, Matrix? stuckMatrix) {
+            Spawned.Add((value, count));
+            return null;
+        }
+    }
+
+    sealed class MutatingHook(Point3 target) : ModLoader {
+        public bool Veto { get; set; } = true;
+        public long? Replacement { get; set; }
+
+        public override void TerrainChangeCell(SubsystemTerrain terrain, int x, int y, int z, long value, out bool skip) {
+            skip = Veto;
+            if (Replacement is long replacement) {
+                terrain.Terrain.SetCellValueFast(target, replacement);
+            }
+        }
+    }
+}
