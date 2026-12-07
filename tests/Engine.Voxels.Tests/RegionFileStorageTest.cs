@@ -293,6 +293,99 @@ public sealed class RegionFileStorageTest : IDisposable {
         Assert.All(offsets, value => Assert.Equal((byte)255, value));
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void StoredSectionCanBeArchivedWithoutLightAndReadBeforeRestoring(bool indexed) {
+        TestFiles files = new(m_directory);
+        Point2 column = new(-2, 3);
+        Point3 coordinates = new(column.X, -4, column.Y);
+        Point3 empty = new(column.X, -3, column.Y);
+        Point3 uniform = new(column.X, -2, column.Y);
+        Point3 missing = new(column.X, -1, column.Y);
+        VoxelSectionArchive archive = new(column, -4, 4);
+        VoxelValue block = new(4095, 13, VoxelValue.MaximumData);
+        VoxelValue airWithState = new(0, 14, 182);
+        VoxelChunk source = new(coordinates);
+        if (indexed) {
+            for (int i = 0; i < VoxelChunk.CellCount; i += 7) {
+                source.SetCell(i, i % 3 == 0 ? block : airWithState);
+            }
+        }
+        else {
+            source.SetCell(8, 5, 13, block);
+            source.SetCell(8, 6, 13, airWithState);
+        }
+
+        using (VoxelSectionStorage storage = new(files)) {
+            storage.Save(coordinates, source);
+            storage.Save(empty, null);
+            storage.Save(uniform, new VoxelChunk(uniform, airWithState));
+            Assert.True(storage.TryLoadIntoArchive(coordinates, archive));
+            Assert.True(storage.TryLoadIntoArchive(empty, archive));
+            Assert.True(storage.TryLoadIntoArchive(uniform, archive));
+            Assert.False(storage.TryLoadIntoArchive(missing, archive));
+        }
+
+        byte[] scratch = new byte[VoxelChunkCodec.MaximumEncodedSizeWithLight];
+        archive.Park(missing.Y, new VoxelChunk(missing, block), scratch);
+        Assert.Equal(block, archive.ReadCell(missing.Y, 0));
+        Assert.True(archive.TryGetUniformValue(uniform.Y, out VoxelValue archivedUniform));
+        Assert.Equal(new VoxelValue(airWithState.BlockId, data: airWithState.Data), archivedUniform);
+        Assert.True(archive.TryRestore(empty.Y, out VoxelChunk? explicitAir));
+        Assert.Null(explicitAir);
+        Assert.True(archive.TryGetUniformValue(empty.Y, out VoxelValue archivedAir));
+        Assert.Equal(default, archivedAir);
+        Assert.True(archive.TryRestore(coordinates.Y, out VoxelChunk? restored));
+        Assert.NotNull(restored);
+        Assert.False(archive.TryGetUniformValue(coordinates.Y, out _));
+
+        VoxelValue[] shaft = new VoxelValue[VoxelChunk.Size];
+        for (int z = 0; z < VoxelChunk.Size; z++) {
+            for (int x = 0; x < VoxelChunk.Size; x++) {
+                Assert.True(archive.TryFindTopmostBlock(coordinates.Y, x, z, out int y));
+                Assert.Equal(source.FindTopmostBlock(x, z), y);
+                Assert.True(archive.TryCopyShaft(coordinates.Y, x, z, shaft));
+                for (int localY = 0; localY < VoxelChunk.Size; localY++) {
+                    int index = ((z * VoxelChunk.Size + x) * VoxelChunk.Size) + localY;
+                    VoxelValue cell = source.GetCell(index);
+                    VoxelValue expected = new(cell.BlockId, data: cell.Data);
+                    Assert.Equal(expected, shaft[localY]);
+                    Assert.Equal(expected, archive.ReadCell(coordinates.Y, index));
+                    Assert.Equal(expected, restored.GetCell(index));
+                }
+            }
+        }
+    }
+
+    [Fact]
+    public void InvalidArchiveImportLeavesPreviousSlotIntact() {
+        TestFiles files = new(m_directory);
+        Point2 column = new(3, 7);
+        Point3 coordinates = new(column.X, 0, column.Y);
+        Point3 missing = new(column.X, 1, column.Y);
+        VoxelSectionArchive archive = new(column, 0, 2);
+        VoxelValue previous = new(7, 8, 9);
+        archive.Park(0, new VoxelChunk(coordinates, previous), new byte[VoxelChunkCodec.MaximumEncodedSizeWithLight]);
+        VoxelChunk source = new(coordinates);
+        for (int i = 0; i < VoxelChunk.CellCount; i += 2) {
+            source.SetCell(i, previous);
+        }
+        byte[] encoded = new byte[VoxelChunkCodec.MaximumEncodedSize + 1];
+        int length = VoxelChunkCodec.Write(encoded, source);
+        encoded[length - 1] = 128;
+        using (RegionFileStorage rawStorage = new(files)) {
+            rawStorage.Save(coordinates, encoded.AsSpan(0, length));
+            rawStorage.Save(missing, [0, 1]);
+        }
+        using VoxelSectionStorage storage = new(files);
+
+        Assert.Throws<InvalidDataException>(() => storage.TryLoadIntoArchive(coordinates, archive));
+        Assert.Equal(previous, archive.ReadCell(0, VoxelChunk.CellCount - 1));
+        Assert.Throws<InvalidDataException>(() => storage.TryLoadIntoArchive(missing, archive));
+        Assert.False(archive.TryRestore(1, out _));
+    }
+
     [Fact]
     public void VerticalStoreCopiesTopmostOffsetsFromMixedRuns() {
         TestFiles files = new(m_directory);

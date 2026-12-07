@@ -131,12 +131,13 @@ namespace Engine.Voxels {
             throw new InvalidDataException("区块记录未覆盖指定格子。");
         }
 
-        internal static bool TryReadUniformValue(ReadOnlySpan<byte> source, out VoxelValue value, bool includeLight) {
+        internal static bool TryReadUniformValue(ReadOnlySpan<byte> source, out VoxelValue value, bool includeLight) =>
+            TryReadUniformValue(source, out value, out _, includeLight);
+
+        internal static bool TryReadUniformValue(ReadOnlySpan<byte> source, out VoxelValue value, out int consumed, bool includeLight) {
             byte encoding = ReadEncoding(source);
             value = default;
-            if (encoding == Uniform) {
-                ReadUniform(source, out value, includeLight);
-            }
+            consumed = encoding == Uniform ? ReadUniform(source, out value, includeLight) : 1;
             return encoding != Runs;
         }
 
@@ -239,13 +240,13 @@ namespace Engine.Voxels {
             return 1 + size;
         }
 
-        static void ValidateRunEnd(int end) {
+        internal static void ValidateRunEnd(int end) {
             if (end > VoxelChunk.CellCount) {
                 throw new InvalidDataException("Invalid voxel chunk run length.");
             }
         }
 
-        static int WriteUniform(Span<byte> destination, ulong packed, bool includeLight) {
+        internal static int WriteUniform(Span<byte> destination, ulong packed, bool includeLight) {
             if (packed == 0) {
                 destination[0] = Empty;
                 return 1;

@@ -4,7 +4,8 @@ namespace Engine.Voxels;
 
 // 同一列中暂不驻留的区块以压缩形式保留，写入方负责串行化槽位操作。
 public sealed class VoxelSectionArchive(Point2 column, int firstSectionY, int sectionCount) {
-    const byte IndexedRecord = byte.MaxValue;
+    const byte IncludesLight = 1;
+    const byte HasIndex = 2;
     const int CellsPerIndexEntry = 128;
     const int IndexEntryBytes = 2 * sizeof(ushort);
     const int IndexBytes = (VoxelChunk.CellCount / CellsPerIndexEntry) * IndexEntryBytes;
@@ -17,8 +18,18 @@ public sealed class VoxelSectionArchive(Point2 column, int firstSectionY, int se
             throw new ArgumentException("停放区块的坐标与槽位不匹配。", nameof(section));
         }
         int length = VoxelChunkCodec.Write(scratch, section, includeLight: true);
-        byte[] record = length == 1 ? [] : CreateRecord(scratch[..length]);
-        Volatile.Write(ref m_sections[sectionY - firstSectionY], record);
+        byte[] record = length == 1 ? [] : CreateRecord(scratch[..length], includeLight: true);
+        Volatile.Write(ref m_sections[GetSlotIndex(sectionY)], record);
+    }
+
+    internal void ParkStored(Point3 coordinates, ReadOnlySpan<byte> encoded) {
+        if (coordinates.X != column.X || coordinates.Z != column.Y) {
+            throw new ArgumentException("存档区块坐标与暂存列不匹配。", nameof(coordinates));
+        }
+
+        int slot = GetSlotIndex(coordinates.Y);
+        byte[] record = CreateRecord(encoded, includeLight: false);
+        Volatile.Write(ref m_sections[slot], record);
     }
 
     public bool TryRestore(int sectionY, out VoxelChunk section) {
@@ -28,8 +39,8 @@ public sealed class VoxelSectionArchive(Point2 column, int firstSectionY, int se
             return false;
         }
         if (record.Length != 0) {
-            ReadOnlySpan<byte> encoded = record[0] == IndexedRecord ? record.AsSpan(1, record.Length - 1 - IndexBytes) : record;
-            VoxelChunkCodec.Read(encoded, new Point3(column.X, sectionY, column.Y), out section, includeLight: true);
+            ReadOnlySpan<byte> encoded = GetEncoded(record);
+            VoxelChunkCodec.Read(encoded, new Point3(column.X, sectionY, column.Y), out section, (record[0] & IncludesLight) != 0);
         }
         return true;
     }
@@ -41,13 +52,15 @@ public sealed class VoxelSectionArchive(Point2 column, int firstSectionY, int se
         if (record is not { Length: > 0 }) {
             return default;
         }
-        if (record[0] != IndexedRecord) {
-            return VoxelChunkCodec.ReadCell(record, cellIndex, includeLight: true);
+        bool includeLight = (record[0] & IncludesLight) != 0;
+        ReadOnlySpan<byte> encoded = GetEncoded(record);
+        if ((record[0] & HasIndex) == 0) {
+            return VoxelChunkCodec.ReadCell(encoded, cellIndex, includeLight);
         }
 
         VoxelChunk.CheckIndex(cellIndex);
-        ReadOnlySpan<byte> encodedRuns = GetIndexedRuns(record, cellIndex, out int relativeCellIndex);
-        return VoxelChunkCodec.ReadCellFromRuns(encodedRuns, relativeCellIndex, includeLight: true);
+        ReadOnlySpan<byte> encodedRuns = GetIndexedRuns(encoded, record.AsSpan(^IndexBytes), cellIndex, out int relativeCellIndex);
+        return VoxelChunkCodec.ReadCellFromRuns(encodedRuns, relativeCellIndex, includeLight);
     }
 
     // 未停放返回 false。已停放的全空气列返回 true，且 localY 为 -1。
@@ -64,12 +77,14 @@ public sealed class VoxelSectionArchive(Point2 column, int firstSectionY, int se
             return true;
         }
 
-        if (record[0] == IndexedRecord) {
-            ReadOnlySpan<byte> encodedRuns = GetIndexedRuns(record, columnStart, out int relativeColumnStart);
-            localY = VoxelChunkCodec.FindTopmostBlockFromRuns(encodedRuns, relativeColumnStart, includeLight: true);
+        bool includeLight = (record[0] & IncludesLight) != 0;
+        ReadOnlySpan<byte> encoded = GetEncoded(record);
+        if ((record[0] & HasIndex) != 0) {
+            ReadOnlySpan<byte> encodedRuns = GetIndexedRuns(encoded, record.AsSpan(^IndexBytes), columnStart, out int relativeColumnStart);
+            localY = VoxelChunkCodec.FindTopmostBlockFromRuns(encodedRuns, relativeColumnStart, includeLight);
         }
         else {
-            localY = VoxelChunkCodec.FindTopmostBlock(record, columnStart, includeLight: true);
+            localY = VoxelChunkCodec.FindTopmostBlock(encoded, columnStart, includeLight);
         }
         return true;
     }
@@ -88,12 +103,16 @@ public sealed class VoxelSectionArchive(Point2 column, int firstSectionY, int se
         if (record.Length == 0) {
             cells.Clear();
         }
-        else if (record[0] == IndexedRecord) {
-            ReadOnlySpan<byte> encodedRuns = GetIndexedRuns(record, columnStart, out int relativeColumnStart);
-            VoxelChunkCodec.CopyCellsFromRuns(encodedRuns, relativeColumnStart, cells, includeLight: true);
-        }
         else {
-            VoxelChunkCodec.CopyCells(record, columnStart, cells, includeLight: true);
+            bool includeLight = (record[0] & IncludesLight) != 0;
+            ReadOnlySpan<byte> encoded = GetEncoded(record);
+            if ((record[0] & HasIndex) != 0) {
+                ReadOnlySpan<byte> encodedRuns = GetIndexedRuns(encoded, record.AsSpan(^IndexBytes), columnStart, out int relativeColumnStart);
+                VoxelChunkCodec.CopyCellsFromRuns(encodedRuns, relativeColumnStart, cells, includeLight);
+            }
+            else {
+                VoxelChunkCodec.CopyCells(encoded, columnStart, cells, includeLight);
+            }
         }
         return true;
     }
@@ -103,7 +122,8 @@ public sealed class VoxelSectionArchive(Point2 column, int firstSectionY, int se
         byte[] record = Volatile.Read(ref m_sections[GetSlotIndex(sectionY)]);
         value = default;
         return record != null
-            && (record.Length == 0 || record[0] != IndexedRecord && VoxelChunkCodec.TryReadUniformValue(record, out value, includeLight: true));
+            && (record.Length == 0 || (record[0] & HasIndex) == 0
+                && VoxelChunkCodec.TryReadUniformValue(GetEncoded(record), out value, (record[0] & IncludesLight) != 0));
     }
 
     int GetSlotIndex(int sectionY) {
@@ -118,40 +138,84 @@ public sealed class VoxelSectionArchive(Point2 column, int firstSectionY, int se
         return (localZ * VoxelChunk.Size + localX) * VoxelChunk.Size;
     }
 
-    static ReadOnlySpan<byte> GetIndexedRuns(byte[] record, int cellIndex, out int relativeCellIndex) {
-        int indexStart = record.Length - IndexBytes;
-        int entryOffset = indexStart + (cellIndex / CellsPerIndexEntry) * IndexEntryBytes;
-        int runOffset = BinaryPrimitives.ReadUInt16LittleEndian(record.AsSpan(entryOffset));
-        int cellsBeforeIndex = BinaryPrimitives.ReadUInt16LittleEndian(record.AsSpan(entryOffset + sizeof(ushort)));
+    static ReadOnlySpan<byte> GetEncoded(byte[] record) =>
+        (record[0] & HasIndex) == 0 ? record.AsSpan(1) : record.AsSpan(1, record.Length - 1 - IndexBytes);
+
+    static ReadOnlySpan<byte> GetIndexedRuns(ReadOnlySpan<byte> encoded, ReadOnlySpan<byte> index, int cellIndex, out int relativeCellIndex) {
+        ReadOnlySpan<byte> entry = index[((cellIndex / CellsPerIndexEntry) * IndexEntryBytes)..];
+        int runOffset = BinaryPrimitives.ReadUInt16LittleEndian(entry);
+        int cellsBeforeIndex = BinaryPrimitives.ReadUInt16LittleEndian(entry[sizeof(ushort)..]);
         relativeCellIndex = cellIndex % CellsPerIndexEntry + cellsBeforeIndex;
-        return record.AsSpan(1 + runOffset, indexStart - 1 - runOffset);
+        return encoded[runOffset..];
     }
 
-    static byte[] CreateRecord(ReadOnlySpan<byte> encoded) {
-        if (encoded.Length < MinimumIndexedLength) {
-            return encoded.ToArray();
+    static byte[] CreateRecord(ReadOnlySpan<byte> encoded, bool includeLight) {
+        if (!includeLight && VoxelChunkCodec.TryReadUniformValue(encoded, out VoxelValue uniform, out int consumed, includeLight: false)) {
+            ValidateLength(encoded, consumed);
+            return uniform == default ? [] : CopyRecord(encoded, includeLight, default);
         }
 
-        // 内存索引保存每 128 格所在游程的字节偏移及该游程内的格偏移。
-        byte[] record = GC.AllocateUninitializedArray<byte>(1 + encoded.Length + IndexBytes);
-        record[0] = IndexedRecord;
-        encoded.CopyTo(record.AsSpan(1));
-        Span<byte> index = record.AsSpan(1 + encoded.Length);
-        int runOffset = 1;
-        int nextRunOffset = 1;
-        int runStart = 0;
-        int runEnd = 0;
-        for (int cellIndex = 0; cellIndex < VoxelChunk.CellCount; cellIndex += CellsPerIndexEntry) {
-            while (cellIndex >= runEnd) {
-                runOffset = nextRunOffset;
-                runStart = runEnd;
-                nextRunOffset += VoxelRunCodec.Read(encoded[runOffset..], out _, out int count, includeLight: true);
-                runEnd += count;
-            }
-            BinaryPrimitives.WriteUInt16LittleEndian(index, (ushort)runOffset);
-            BinaryPrimitives.WriteUInt16LittleEndian(index[sizeof(ushort)..], (ushort)(cellIndex - runStart));
-            index = index[IndexEntryBytes..];
+        bool indexed = encoded.Length >= MinimumIndexedLength;
+        if (!indexed && includeLight) {
+            return CopyRecord(encoded, includeLight, default);
         }
+
+        Span<byte> index = stackalloc byte[IndexBytes];
+        Span<byte> remainingIndex = indexed ? index : default;
+        int offset = 1;
+        int runStart = 0;
+        int nextIndexedCell = 0;
+        bool allSame = !includeLight;
+        VoxelValue first = default;
+        while (runStart < VoxelChunk.CellCount) {
+            int runOffset = offset;
+            offset += VoxelRunCodec.Read(encoded[runOffset..], out VoxelValue value, out int count, includeLight);
+            int runEnd = runStart + count;
+            VoxelChunkCodec.ValidateRunEnd(runEnd);
+            if (allSame) {
+                if (runStart == 0) {
+                    first = value;
+                }
+                else {
+                    allSame = first == value;
+                }
+            }
+
+            // 每 128 格记录其游程的字节偏移及格偏移。使用同一次扫描校验游程。
+            while (indexed && nextIndexedCell < runEnd) {
+                BinaryPrimitives.WriteUInt16LittleEndian(remainingIndex, (ushort)runOffset);
+                BinaryPrimitives.WriteUInt16LittleEndian(remainingIndex[sizeof(ushort)..], (ushort)(nextIndexedCell - runStart));
+                remainingIndex = remainingIndex[IndexEntryBytes..];
+                nextIndexedCell += CellsPerIndexEntry;
+            }
+            runStart = runEnd;
+        }
+        ValidateLength(encoded, offset);
+
+        // 解码后原本会折叠的同质游程，也按同质记录暂存。
+        if (allSame) {
+            if (first == default) {
+                return [];
+            }
+            Span<byte> compact = stackalloc byte[1 + VoxelRunCodec.RecordSize];
+            int size = VoxelChunkCodec.WriteUniform(compact, first.Packed, includeLight: false);
+            return CopyRecord(compact[..size], includeLight, default);
+        }
+
+        return CopyRecord(encoded, includeLight, indexed ? index : default);
+    }
+
+    static byte[] CopyRecord(ReadOnlySpan<byte> encoded, bool includeLight, ReadOnlySpan<byte> index) {
+        byte[] record = GC.AllocateUninitializedArray<byte>(1 + encoded.Length + index.Length);
+        record[0] = (byte)((includeLight ? IncludesLight : 0) | (index.IsEmpty ? 0 : HasIndex));
+        encoded.CopyTo(record.AsSpan(1));
+        index.CopyTo(record.AsSpan(1 + encoded.Length));
         return record;
+    }
+
+    static void ValidateLength(ReadOnlySpan<byte> encoded, int consumed) {
+        if (consumed != encoded.Length) {
+            throw new InvalidDataException("暂存区块记录末尾有多余数据。");
+        }
     }
 }

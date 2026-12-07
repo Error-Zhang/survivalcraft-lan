@@ -27,6 +27,19 @@ public sealed class VoxelSectionStorage(IRegionFileSystem files, int maxOpenFile
         }
     }
 
+    // 验证后直接暂存压缩记录。缺失记录保留槽位，已保存的空气占用槽位。
+    public bool TryLoadIntoArchive(Point3 coordinates, VoxelSectionArchive archive) {
+        ArgumentNullException.ThrowIfNull(archive);
+        lock (m_lock) {
+            int size = m_regions.Load(coordinates, m_buffer);
+            if (size < 0) {
+                return false;
+            }
+            archive.ParkStored(coordinates, m_buffer.AsSpan(0, size));
+            return true;
+        }
+    }
+
     // 按 Z、X 顺序写入竖列顶高。0 表示空气，其它值为分段内 Y 加一。
     // 缺少记录时返回 false，读取失败时保留调用方缓冲区的原值。
     public bool TryCopyTopmostBlockOffsets(Point3 coordinates, Span<byte> destination) {
