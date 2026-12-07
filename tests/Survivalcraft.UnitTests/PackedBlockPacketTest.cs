@@ -67,22 +67,24 @@ public class PackedBlockPacketTest {
         int[] shafts = new int[TerrainSyncSectionListPacket.ShaftCount];
         shafts[0] = 0x12345678;
         shafts[^1] = unchecked((int)0x87654321);
-        TerrainSyncSectionListPacket sent = new([new(contents, shafts), new(air, shafts)]);
+        TerrainSyncSectionListPacket sent = new([new(firstPosition, contents, shafts), new(secondPosition, null, shafts)]);
+        TerrainSyncSectionListPacket explicitAir = new([new(firstPosition, contents, shafts), new(secondPosition, air, shafts)]);
 
         TerrainSyncSectionListPacket decoded = RoundTrip(sent);
+
+        Assert.Equal(Write(sent), Write(explicitAir));
 
         Assert.Collection(
             decoded.Sections,
             snapshot => {
-                Assert.Equal(firstPosition, snapshot.Voxels.Coordinates);
+                Assert.Equal(firstPosition, snapshot.Coordinates);
                 Assert.Equal(value, snapshot.Voxels.GetCell(0));
                 Assert.Equal(value, snapshot.Voxels.GetCell(VoxelChunk.CellCount - 1));
                 Assert.Equal(shafts, snapshot.Shafts.ToArray());
             },
             snapshot => {
-                Assert.Equal(secondPosition, snapshot.Voxels.Coordinates);
-                Assert.True(snapshot.Voxels.TryGetUniformValue(out VoxelValue uniform));
-                Assert.Equal(default, uniform);
+                Assert.Equal(secondPosition, snapshot.Coordinates);
+                Assert.Null(snapshot.Voxels);
                 Assert.Equal(shafts, snapshot.Shafts.ToArray());
             });
     }
@@ -103,10 +105,14 @@ public class PackedBlockPacketTest {
         Assert.Equal(NetworkChannels.Terrain, decoded.Channel);
     }
 
-    static T RoundTrip<T>(T sent) where T : Packet, new() {
+    static byte[] Write(Packet packet) {
         using PacketStreamWriter writer = new();
-        sent.Serialize(new PacketSerializer(writer));
-        using PacketStreamReader reader = new(writer.Data());
+        packet.Serialize(new PacketSerializer(writer));
+        return writer.Data();
+    }
+
+    static T RoundTrip<T>(T sent) where T : Packet, new() {
+        using PacketStreamReader reader = new(Write(sent));
         T decoded = new();
         decoded.Serialize(new PacketSerializer(reader));
         return decoded;

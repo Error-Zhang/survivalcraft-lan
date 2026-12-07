@@ -87,7 +87,7 @@ public sealed class TerrainNetworkSectionSelectionTest {
             new(2, TerrainColumn.SlicesCount, 0), new(4, SectionY, 0)
         ]);
 
-        Assert.Equal([firstSection, firstAir, secondAir], snapshots.Select(snapshot => snapshot.Voxels.Coordinates));
+        Assert.Equal([firstSection, firstAir, secondAir], snapshots.Select(snapshot => snapshot.Coordinates));
         Assert.Equal(snapshots[0].Shafts, snapshots[1].Shafts);
         Assert.NotEqual(snapshots[0].Shafts, snapshots[2].Shafts);
         Assert.True(first.TracksNetworkShaftChanges);
@@ -100,8 +100,65 @@ public sealed class TerrainNetworkSectionSelectionTest {
         Assert.Equal(51, snapshots[1].Shafts.Span[0]);
         Assert.Equal(62, snapshots[2].Shafts.Span[0]);
         Assert.Equal(contents, snapshots[0].Voxels.GetCell(0));
-        Assert.True(snapshots[1].Voxels.TryGetUniformValue(out VoxelValue air));
-        Assert.Equal(default, air);
+        Assert.Null(snapshots[1].Voxels);
+    }
+
+    [Fact]
+    public void ReceivedPacketPublishesRequestedSectionsInOrderAndUnpausesOnce() {
+        using Fixture fixture = new();
+        TerrainColumn first = fixture.AllocateReadyColumn(1, SectionY);
+        TerrainColumn second = fixture.AllocateReadyColumn(2, SectionY);
+        TerrainColumn partial = fixture.AllocateReadyColumn(3, SectionY);
+        first.RequestedSectionMask = (1u << SectionY) | (1u << (SectionY + 1));
+        second.RequestedSectionMask = 1u << SectionY;
+        partial.RequestedSectionMask = first.RequestedSectionMask;
+        first.SetCellValueFast(0, (SectionY + 1) * VoxelChunk.Size, 0, 17);
+        TerrainSyncSectionListPacket sent = new([
+            Snapshot(first, SectionY, shaft: 11, block: 1),
+            Snapshot(first, SectionY + 1, shaft: 22),
+            Snapshot(first, SectionY + 2, shaft: 99, block: 5),
+            Snapshot(second, SectionY, shaft: 33),
+            Snapshot(partial, SectionY, shaft: 44),
+            Snapshot(first, SectionY, shaft: 55, block: 7),
+            Snapshot(first, SectionY + 2, shaft: 100, block: 5)
+        ]);
+        using PacketStreamWriter writer = new();
+        sent.Serialize(new PacketSerializer(writer));
+        using PacketStreamReader reader = new(writer.Data());
+        TerrainSyncSectionListPacket decoded = new();
+        decoded.Serialize(new PacketSerializer(reader));
+        Project previous = GameManager.m_project;
+        try {
+            GameManager.m_project = fixture.Project;
+            decoded.Handle(isServer: false);
+        }
+        finally {
+            GameManager.m_project = previous;
+        }
+
+        Assert.Equal(1, fixture.Updater.UnpauseCount);
+        Assert.True(fixture.Updater.TokenAvailableAtUnpause);
+        Assert.True(first.IsLoaded);
+        Assert.True(second.IsLoaded);
+        Assert.False(partial.IsLoaded);
+        Assert.Equal(TerrainColumnState.InvalidVertices1, first.ThreadState);
+        Assert.Equal(TerrainColumnState.InvalidVertices1, second.ThreadState);
+        Assert.Equal(first.RequestedSectionMask, first.NetworkSectionMask);
+        Assert.Equal(1u << SectionY, partial.NetworkSectionMask);
+        Assert.Equal(55, first.ShaftValues[0]);
+        Assert.Equal(33, second.ShaftValues[0]);
+        Assert.Equal(44, partial.ShaftValues[0]);
+        Assert.Equal(7, first.GetStoredVoxelChunk(SectionY).GetCell(0).BlockId);
+        Assert.Null(first.GetStoredVoxelChunk(SectionY + 1));
+        Assert.Null(first.GetStoredVoxelChunk(SectionY + 2));
+    }
+
+    static TerrainNetworkSectionSnapshot Snapshot(TerrainColumn column, int sectionY, int shaft, int block = 0) {
+        Point3 coordinates = new(column.Coords.X, sectionY, column.Coords.Y);
+        int[] shafts = new int[TerrainSyncSectionListPacket.ShaftCount];
+        shafts[0] = shaft;
+        VoxelChunk voxels = block == 0 ? null : new VoxelChunk(coordinates, new VoxelValue(block));
+        return new TerrainNetworkSectionSnapshot(coordinates, voxels, shafts);
     }
 
     [Fact]
@@ -149,20 +206,24 @@ public sealed class TerrainNetworkSectionSelectionTest {
         readonly ModsManager.ModHook m_previousHook;
 
         public Fixture() {
-            Project project = new();
+            Project project = Project;
             project.RegisterSubsystem(new SubsystemGameInfo());
             project.RegisterSubsystem(new SubsystemSky());
             project.RegisterSubsystem(new SubsystemSeasons());
             project.RegisterSubsystem(new SubsystemBlockBehaviors());
             project.RegisterSubsystem((SubsystemAnimatedTextures)RuntimeHelpers.GetUninitializedObject(typeof(SubsystemAnimatedTextures)));
-            Updater = new(new SubsystemTerrain { m_project = project, Terrain = m_terrain });
+            SubsystemTerrain terrain = new() { m_project = project, Terrain = m_terrain };
+            Updater = new RecordingUpdater(terrain);
+            terrain.TerrainUpdater = Updater;
+            project.RegisterSubsystem(terrain);
             ModsManager.ModHooks.TryGetValue(HookName, out m_previousHook);
             ModsManager.ModHook hook = new(HookName);
             hook.Add(Mod);
             ModsManager.ModHooks[HookName] = hook;
         }
 
-        public TerrainUpdater Updater { get; }
+        public Project Project { get; } = new();
+        public RecordingUpdater Updater { get; }
         public RecordingMod Mod { get; } = new();
 
         public TerrainColumn AllocateReadyColumn(int x, int sectionY) {
@@ -182,6 +243,20 @@ public sealed class TerrainNetworkSectionSelectionTest {
             }
             Updater.Dispose();
             m_terrain.Dispose();
+        }
+    }
+
+    sealed class RecordingUpdater(SubsystemTerrain terrain) : TerrainUpdater(terrain) {
+        public int UnpauseCount { get; private set; }
+        public bool TokenAvailableAtUnpause { get; private set; }
+
+        public override void UnpauseUpdateThread() {
+            UnpauseCount++;
+            TokenAvailableAtUnpause = UpdateEvent.WaitOne(0);
+            if (TokenAvailableAtUnpause) {
+                UpdateEvent.Set();
+            }
+            base.UnpauseUpdateThread();
         }
     }
 }

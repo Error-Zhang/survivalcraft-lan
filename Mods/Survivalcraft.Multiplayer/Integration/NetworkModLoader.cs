@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net;
+using System.Runtime.InteropServices;
 using System.Xml.Linq;
 using Game;
 using Engine;
@@ -909,16 +910,11 @@ namespace Survivalcraft.Multiplayer {
         int packetSize = TerrainSyncSectionListPacket.MaximumSections;
         for (int offset = 0; offset < snapshots.Count; offset += packetSize) {
             int count = Math.Min(packetSize, snapshots.Count - offset);
-            TerrainSectionSnapshot[] sections = new TerrainSectionSnapshot[count];
-            for (int index = 0; index < count; index++) {
-                TerrainNetworkSectionSnapshot snapshot = snapshots[offset + index];
-                sections[index] = new TerrainSectionSnapshot(snapshot.Voxels, snapshot.Shafts);
-            }
-            TerrainSyncSectionListPacket packet = new(sections) { To = session };
+            TerrainSyncSectionListPacket packet = new(CollectionsMarshal.AsSpan(snapshots).Slice(offset, count)) { To = session };
             bool sent = (NetworkManager.NetworkServer as NetworkServer)?.TrySend(packet, session) == true
                 || (NetworkManager.RelayHost as RelayHost)?.TrySend(packet, session) == true;
             if (sent) {
-                updater.MarkNetworkSectionsSent(playerIndex, sections.Select(section => section.Voxels.Coordinates));
+                updater.MarkNetworkSectionsSent(playerIndex, packet.Sections.Select(section => section.Coordinates));
             }
         }
     }

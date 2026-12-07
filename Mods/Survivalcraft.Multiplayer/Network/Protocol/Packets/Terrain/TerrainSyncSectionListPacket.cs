@@ -4,25 +4,25 @@ using Engine.Voxels;
 
 namespace Game.Network;
 
-public sealed record TerrainSectionSnapshot(VoxelChunk Voxels, ReadOnlyMemory<int> Shafts);
-
 public sealed class TerrainSyncSectionListPacket : TerrainPacketBase {
     public const int MaximumSections = 8;
     public const int ShaftCount = VoxelChunk.Size * VoxelChunk.Size;
 
     public override byte ID => (byte)PacketType.TerrainSyncSectionList;
     public override NetworkState MinNeedState => NetworkState.ProjectLoaded;
-    public IReadOnlyList<TerrainSectionSnapshot> Sections { get; private set; } = [];
+    TerrainNetworkSectionSnapshot[] m_sections = [];
+
+    public IReadOnlyList<TerrainNetworkSectionSnapshot> Sections => m_sections;
 
     public TerrainSyncSectionListPacket() { }
 
-    public TerrainSyncSectionListPacket(IReadOnlyList<TerrainSectionSnapshot> sections) {
-        ArgumentOutOfRangeException.ThrowIfGreaterThan(sections.Count, MaximumSections);
-        Sections = sections;
+    public TerrainSyncSectionListPacket(ReadOnlySpan<TerrainNetworkSectionSnapshot> sections) {
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(sections.Length, MaximumSections);
+        m_sections = sections.ToArray();
     }
 
     public override void Serialize(PacketSerializer archive) {
-        byte count = (byte)Sections.Count;
+        byte count = (byte)m_sections.Length;
         archive.Value(ref count);
         if (count > MaximumSections) {
             throw new InvalidDataException($"地形分段数量无效：{count}。");
@@ -32,16 +32,16 @@ public sealed class TerrainSyncSectionListPacket : TerrainPacketBase {
         Span<byte> buffer = rented.AsSpan(0, VoxelChunkCodec.MaximumEncodedSizeWithLight);
         try {
             if (archive.IsWriting) {
-                foreach (TerrainSectionSnapshot snapshot in Sections) {
+                foreach (TerrainNetworkSectionSnapshot snapshot in m_sections) {
                     WriteSection(archive, snapshot, buffer);
                 }
             }
             else {
-                TerrainSectionSnapshot[] sections = new TerrainSectionSnapshot[count];
+                TerrainNetworkSectionSnapshot[] sections = new TerrainNetworkSectionSnapshot[count];
                 for (int i = 0; i < sections.Length; i++) {
                     sections[i] = ReadSection(archive, buffer);
                 }
-                Sections = sections;
+                m_sections = sections;
             }
         }
         finally {
@@ -49,8 +49,8 @@ public sealed class TerrainSyncSectionListPacket : TerrainPacketBase {
         }
     }
 
-    private static void WriteSection(PacketSerializer archive, TerrainSectionSnapshot snapshot, Span<byte> buffer) {
-        Point3 coordinates = snapshot.Voxels.Coordinates;
+    private static void WriteSection(PacketSerializer archive, TerrainNetworkSectionSnapshot snapshot, Span<byte> buffer) {
+        Point3 coordinates = snapshot.Coordinates;
         archive.Value(ref coordinates);
         ushort length = checked((ushort)VoxelChunkCodec.Write(buffer, snapshot.Voxels, includeLight: true));
         archive.Value(ref length);
@@ -64,7 +64,7 @@ public sealed class TerrainSyncSectionListPacket : TerrainPacketBase {
         }
     }
 
-    private static TerrainSectionSnapshot ReadSection(PacketSerializer archive, Span<byte> buffer) {
+    private static TerrainNetworkSectionSnapshot ReadSection(PacketSerializer archive, Span<byte> buffer) {
         Point3 coordinates = default;
         ushort length = 0;
         archive.Value(ref coordinates);
@@ -82,20 +82,13 @@ public sealed class TerrainSyncSectionListPacket : TerrainPacketBase {
         for (int i = 0; i < shafts.Length; i++) {
             archive.Value(ref shafts[i]);
         }
-        // 编码内的空标记表示服务端确认这里全是空气。
-        return new TerrainSectionSnapshot(voxels ?? new VoxelChunk(coordinates), shafts);
+        return new TerrainNetworkSectionSnapshot(coordinates, voxels, shafts);
     }
 
     public override void Handle(bool isServer) {
         if (isServer) {
             return;
         }
-        TerrainUpdater updater = GameManager.Project?.FindSubsystem<SubsystemTerrain>()?.TerrainUpdater;
-        if (updater == null) {
-            return;
-        }
-        foreach (TerrainSectionSnapshot snapshot in Sections) {
-            updater.TryApplyNetworkSection(snapshot.Voxels, snapshot.Shafts.Span);
-        }
+        GameManager.Project?.FindSubsystem<SubsystemTerrain>()?.TerrainUpdater?.ApplyNetworkSections(m_sections);
     }
 }

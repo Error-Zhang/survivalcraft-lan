@@ -6,10 +6,12 @@ namespace Game;
 
 public readonly record struct TerrainShaftChange(Point2 Column, byte Index, int Value);
 
-public readonly record struct TerrainNetworkSectionSnapshot(VoxelChunk Voxels, ReadOnlyMemory<int> Shafts);
+// 空分段也有明确坐标，Voxels 为空表示已确认的全空气分段。
+public readonly record struct TerrainNetworkSectionSnapshot(Point3 Coordinates, VoxelChunk Voxels, ReadOnlyMemory<int> Shafts);
 
 public partial class TerrainUpdater {
     const int NetworkSectionsPerPlayer = 48;
+    const int NetworkShaftCount = TerrainColumn.Size * TerrainColumn.Size;
 
     sealed class PlayerSectionSync {
         public Dictionary<Point3, float> Pending { get; } = [];
@@ -112,7 +114,7 @@ public partial class TerrainUpdater {
 
     public bool TryCreateNetworkSectionSnapshot(Point3 coordinates, out VoxelChunk section, Span<int> shafts) {
         section = null;
-        if (!Terrain.WorldHeight.IntersectsChunk(coordinates.Y) || shafts.Length != TerrainColumn.Size * TerrainColumn.Size) {
+        if (!Terrain.WorldHeight.IntersectsChunk(coordinates.Y) || shafts.Length != NetworkShaftCount) {
             return false;
         }
         m_updateEvent.WaitOne();
@@ -126,7 +128,7 @@ public partial class TerrainUpdater {
                     return false;
                 }
                 column.ShaftValues.CopyTo(shafts);
-                section = CaptureNetworkVoxels(column, coordinates);
+                section = CaptureNetworkVoxels(column, coordinates.Y) ?? new VoxelChunk(coordinates);
                 return true;
             }
         }
@@ -175,7 +177,7 @@ public partial class TerrainUpdater {
                 }
                 // 相邻同列请求共用一份只读元数据，体素和元数据都在列锁内复制。
                 shafts ??= column.ShaftValues.ToArray();
-                snapshots.Add(new TerrainNetworkSectionSnapshot(CaptureNetworkVoxels(column, section), shafts));
+                snapshots.Add(new TerrainNetworkSectionSnapshot(section, CaptureNetworkVoxels(column, section.Y), shafts));
             }
         }
     }
@@ -183,43 +185,116 @@ public partial class TerrainUpdater {
     static uint GetReadyNetworkSections(TerrainColumn column) =>
         column.ThreadState >= TerrainColumnState.InvalidVertices1 ? GetResidentSectionMask(column) : 0;
 
-    static VoxelChunk CaptureNetworkVoxels(TerrainColumn column, Point3 coordinates) {
-        VoxelChunk section = column.GetStoredVoxelChunk(coordinates.Y)?.CreateSnapshot() ?? new VoxelChunk(coordinates);
+    static VoxelChunk CaptureNetworkVoxels(TerrainColumn column, int sectionY) {
+        VoxelChunk section = column.GetStoredVoxelChunk(sectionY)?.CreateSnapshot();
         column.TracksNetworkShaftChanges = true;
         return section;
     }
 
     public bool TryApplyNetworkSection(VoxelChunk section, ReadOnlySpan<int> shafts) {
         Point3 coordinates = section.Coordinates;
-        if (!Terrain.WorldHeight.IntersectsChunk(coordinates.Y) || shafts.Length != TerrainColumn.Size * TerrainColumn.Size) {
+        uint bit = GetNetworkSectionBit(coordinates.Y, shafts.Length);
+        if (bit == 0) {
             return false;
         }
+
+        bool unpause = false;
         m_updateEvent.WaitOne();
         try {
             TerrainColumn column = m_terrain.GetColumnAtCoords(coordinates.X, coordinates.Z);
-            uint bit = 1u << coordinates.Y;
-            if (column == null || (column.RequestedSectionMask & bit) == 0) {
+            if (column == null) {
                 return false;
             }
-
-            shafts.CopyTo(column.ShaftValues);
-            column.WriteGeneratedSection(section);
-            column.NetworkSectionMask |= bit;
-            if ((column.NetworkSectionMask & column.RequestedSectionMask) == column.RequestedSectionMask) {
-                column.IsLoaded = true;
-                column.State = TerrainColumnState.InvalidVertices1;
-                column.ThreadState = TerrainColumnState.InvalidVertices1;
-                column.UpgradedState = null;
-                column.DowngradedState = null;
-                column.WasDowngraded = false;
-                column.WasUpgraded = false;
-                UnpauseUpdateThread();
+            lock (column.SectionMutationLock) {
+                if ((column.RequestedSectionMask & bit) == 0) {
+                    return false;
+                }
+                column.WriteGeneratedSection(section);
+                unpause = PublishNetworkSections(column, bit, shafts);
             }
             return true;
         }
         finally {
             m_updateEvent.Set();
+            if (unpause) {
+                UnpauseUpdateThread();
+            }
         }
+    }
+
+    public void ApplyNetworkSections(ReadOnlySpan<TerrainNetworkSectionSnapshot> sections) {
+        if (sections.IsEmpty) {
+            return;
+        }
+
+        bool unpause = false;
+        m_updateEvent.WaitOne();
+        try {
+            for (int start = 0; start < sections.Length;) {
+                Point3 coordinates = sections[start].Coordinates;
+                int end = start + 1;
+                while (end < sections.Length && sections[end].Coordinates.X == coordinates.X
+                    && sections[end].Coordinates.Z == coordinates.Z) {
+                    end++;
+                }
+                if (m_terrain.GetColumnAtCoords(coordinates.X, coordinates.Z) is TerrainColumn column) {
+                    ApplyNetworkColumn(column, sections[start..end], ref unpause);
+                }
+                start = end;
+            }
+        }
+        finally {
+            m_updateEvent.Set();
+            if (unpause) {
+                UnpauseUpdateThread();
+            }
+        }
+    }
+
+    static void ApplyNetworkColumn(TerrainColumn column, ReadOnlySpan<TerrainNetworkSectionSnapshot> sections, ref bool unpause) {
+        lock (column.SectionMutationLock) {
+            uint applied = 0;
+            ReadOnlySpan<int> latestShafts = default;
+            try {
+                foreach (TerrainNetworkSectionSnapshot snapshot in sections) {
+                    Point3 coordinates = snapshot.Coordinates;
+                    uint bit = GetNetworkSectionBit(coordinates.Y, snapshot.Shafts.Length);
+                    if ((column.RequestedSectionMask & bit) == 0
+                        || (snapshot.Voxels != null && snapshot.Voxels.Coordinates != coordinates)) {
+                        continue;
+                    }
+                    column.SetGeneratedSection(coordinates.Y, snapshot.Voxels);
+                    applied |= bit;
+                    latestShafts = snapshot.Shafts.Span;
+                }
+            }
+            finally {
+                if (applied != 0) {
+                    // 维持包内顺序。相邻同列分段只复制最后一个有效快照的轴列数据。
+                    unpause |= PublishNetworkSections(column, applied, latestShafts);
+                }
+            }
+        }
+    }
+
+    static uint GetNetworkSectionBit(int sectionY, int shaftCount) =>
+        shaftCount == NetworkShaftCount && Terrain.WorldHeight.IntersectsChunk(sectionY) ? 1u << sectionY : 0;
+
+    static bool PublishNetworkSections(TerrainColumn column, uint applied, ReadOnlySpan<int> shafts) {
+        shafts.CopyTo(column.ShaftValues);
+        column.NetworkSectionMask |= applied;
+        if ((column.NetworkSectionMask & column.RequestedSectionMask) != column.RequestedSectionMask) {
+            return false;
+        }
+
+        column.IsLoaded = true;
+        column.State = TerrainColumnState.InvalidVertices1;
+        column.ThreadState = TerrainColumnState.InvalidVertices1;
+        column.UpgradedState = null;
+        column.DowngradedState = null;
+        column.WasDowngraded = false;
+        column.WasUpgraded = false;
+        return true;
     }
 
     internal void RecordNetworkShaftChange(TerrainColumn column, int x, int z) {
