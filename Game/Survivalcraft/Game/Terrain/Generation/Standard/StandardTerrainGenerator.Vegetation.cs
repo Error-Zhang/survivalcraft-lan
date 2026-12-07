@@ -489,10 +489,15 @@ namespace Game {
             }
         }
 
-        public virtual void GenerateSeagrass(TerrainColumn chunk) {
-            if (!TGExtras) {
+        public virtual void GenerateSeagrass(TerrainColumn chunk) => GenerateSeagrass(chunk, AllBaseSections);
+
+        internal void GenerateSeagrass(TerrainColumn chunk, uint sectionMask) {
+            sectionMask &= AllBaseSections;
+            if (!TGExtras || sectionMask == 0) {
                 return;
             }
+            bool wholeColumn = sectionMask == AllBaseSections;
+            TerrainBrush skippedWrites = null;
             int x = chunk.Coords.X;
             int y = chunk.Coords.Y;
             Random random = new(m_seed + x + 378 * y);
@@ -509,7 +514,7 @@ namespace Game {
                     int num6 = 0;
                     int waterSearchTop = chunk.CalculateTopmostCellHeight(x2, z, TerrainColumn.HeightMinusOne - 1);
                     for (int num7 = waterSearchTop; num7 >= 0; num7--) {
-                        int num8 = Terrain.ExtractContents(chunk.GetCellValueFast(x2, num7, z));
+                        int num8 = GetFeatureBlock(chunk, skippedWrites, x2, num7, z);
                         switch (num8) {
                             case int blockIndex when blockIndex == BlockIds.Water:
                                 num6++;
@@ -522,8 +527,16 @@ namespace Game {
                                     && (num8 == BlockIds.Dirt || num8 == BlockIds.Sand || num8 == BlockIds.Clay || num8 == BlockIds.Granite)) {
                                     int x3 = !random.Bool(0.1f) ? 1 : 2;
                                     x3 = flag ? MathUtils.Min(x3, num6 - 1) : MathUtils.Min(x3, num6);
+                                    long value = Terrain.MakeBlockValue(BlockIds.Seagrass);
                                     for (int k = 0; k < x3; k++) {
-                                        chunk.SetCellValueFast(x2, num7 + 1 + k, z, Terrain.MakeBlockValue(BlockIds.Seagrass));
+                                        int plantY = num7 + 1 + k;
+                                        if (wholeColumn || (sectionMask & (1u << (plantY >> VoxelChunk.SizeBits))) != 0) {
+                                            chunk.SetCellValueFast(x2, plantY, z, value);
+                                        }
+                                        else {
+                                            // 同一竖列可能再次被抽中，仍要读到先前放置的海草。
+                                            (skippedWrites ??= new()).AddCell(x2, plantY - FeatureBrushOriginY, z, value);
+                                        }
                                     }
                                 }
                                 break;
