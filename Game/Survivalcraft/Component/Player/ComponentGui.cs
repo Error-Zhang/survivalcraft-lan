@@ -5,11 +5,15 @@ using TemplatesDatabase;
 
 namespace Game {
     [ComponentTemplate("Gui")]
-    public class ComponentGui : Component, IUpdateable, IDrawable {
+    public partial class ComponentGui : Component, IUpdateable, IDrawable {
         public class ModalPanelAnimationData {
             public Widget NewWidget;
 
             public Widget OldWidget;
+
+            internal bool OldWidgetWasHitTestEnabled;
+
+            internal bool OldWidgetWasUpdateEnabled;
 
             public float Factor;
         }
@@ -148,38 +152,6 @@ namespace Game {
         public virtual bool ShowTouchWidget => m_componentPlayer.ComponentInput.IsControlledByTouch;
 
         public int CloseTime;
-
-        public Widget ModalPanelWidget {
-            get {
-                if (m_modalPanelContainerWidget == null
-                    || m_modalPanelContainerWidget.Children.Count <= 0) {
-                    return null;
-                }
-                return m_modalPanelContainerWidget.Children[0];
-            }
-            set {
-                if (value != ModalPanelWidget) {
-                    if (m_modalPanelAnimationData != null) {
-                        EndModalPanelAnimation();
-                    }
-                    m_modalPanelAnimationData = new ModalPanelAnimationData { OldWidget = ModalPanelWidget, NewWidget = value };
-                    if (value != null) {
-                        value.HorizontalAlignment = WidgetAlignment.Center;
-                        m_modalPanelContainerWidget.Children.Insert(0, value);
-                    }
-                    UpdateModalPanelAnimation();
-                    m_componentPlayer.GameWidget.Input.Clear();
-                    m_componentPlayer.ComponentInput.SetSplitSourceInventoryAndSlot(null, -1);
-                    ModsManager.HookAction(
-                        "OnModalPanelWidgetSet",
-                        loader => {
-                            loader.OnModalPanelWidgetSet(this, ModalPanelWidget, value);
-                            return false;
-                        }
-                    );
-                }
-            }
-        }
 
         public UpdateOrder UpdateOrder => UpdateOrder.Default;
 
@@ -329,12 +301,13 @@ namespace Game {
         }
 
         public override void OnEntityRemoved() {
-            ShortInventoryWidget.AssignComponents(null);
+            ReleaseModalPanel();
+            ShortInventoryWidget?.AssignComponents(null);
             m_message = null;
         }
 
         public override void Dispose() {
-            ModalPanelWidget = null;
+            ReleaseModalPanel();
             m_keyboardHelpDialog = null;
             if (ShortInventoryWidget != null) {
                 ShortInventoryWidget.AssignComponents(null);
@@ -343,8 +316,7 @@ namespace Game {
 
         public virtual void UpdateSidePanelsAnimation() {
             float num = MathUtils.Min(Time.FrameDuration, 0.1f);
-            bool showModelWidget = ModalPanelWidget != null && (m_modalPanelAnimationData == null || m_modalPanelAnimationData.NewWidget != null);
-            float targetSidePanelsFactor = (ShowTouchWidget | showModelWidget) ? 0 : 1;
+            float targetSidePanelsFactor = ShowTouchWidget || ModalPanelWidget != null ? 0f : 1f;
             float x = targetSidePanelsFactor - m_sidePanelsFactor;
             if (MathF.Abs(x) > 0.01f) {
                 m_sidePanelsFactor += Math.Clamp(12f * MathUtils.PowSign(x, 0.75f) * num, 0f - MathF.Abs(x), MathF.Abs(x));
@@ -362,47 +334,6 @@ namespace Game {
                 0f,
                 0f
             );
-        }
-
-        public virtual void UpdateModalPanelAnimation() {
-            m_modalPanelAnimationData.Factor += 6f * MathUtils.Min(Time.FrameDuration, 0.1f);
-            if (m_modalPanelAnimationData.Factor < 1f) {
-                float factor = m_modalPanelAnimationData.Factor;
-                float num = 0.5f + 0.5f * MathF.Pow(1f - factor, 0.1f);
-                float num2 = 0.5f + 0.5f * MathF.Pow(factor, 0.1f);
-                float s = 1f - factor;
-                float s2 = factor;
-                if (m_modalPanelAnimationData.OldWidget != null) {
-                    Vector2 actualSize = m_modalPanelAnimationData.OldWidget.ActualSize;
-                    m_modalPanelAnimationData.OldWidget.ColorTransform = Color.White * s;
-                    m_modalPanelAnimationData.OldWidget.RenderTransform =
-                        Matrix.CreateTranslation((0f - actualSize.X) / 2f, (0f - actualSize.Y) / 2f, 0f)
-                        * Matrix.CreateScale(num, num, 1f)
-                        * Matrix.CreateTranslation(actualSize.X / 2f, actualSize.Y / 2f, 0f);
-                }
-                if (m_modalPanelAnimationData.NewWidget != null) {
-                    Vector2 actualSize2 = m_modalPanelAnimationData.NewWidget.ActualSize;
-                    m_modalPanelAnimationData.NewWidget.ColorTransform = Color.White * s2;
-                    m_modalPanelAnimationData.NewWidget.RenderTransform =
-                        Matrix.CreateTranslation((0f - actualSize2.X) / 2f, (0f - actualSize2.Y) / 2f, 0f)
-                        * Matrix.CreateScale(num2, num2, 1f)
-                        * Matrix.CreateTranslation(actualSize2.X / 2f, actualSize2.Y / 2f, 0f);
-                }
-            }
-            else {
-                EndModalPanelAnimation();
-            }
-        }
-
-        public virtual void EndModalPanelAnimation() {
-            if (m_modalPanelAnimationData.OldWidget != null) {
-                m_modalPanelContainerWidget.Children.Remove(m_modalPanelAnimationData.OldWidget);
-            }
-            if (m_modalPanelAnimationData.NewWidget != null) {
-                m_modalPanelAnimationData.NewWidget.ColorTransform = Color.White;
-                m_modalPanelAnimationData.NewWidget.RenderTransform = Matrix.Identity;
-            }
-            m_modalPanelAnimationData = null;
         }
 
         public virtual void UpdateWidgets() {

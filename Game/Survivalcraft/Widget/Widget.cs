@@ -379,6 +379,8 @@ namespace Game {
 
         public virtual bool IsHitTestVisible { get; set; }
 
+        public bool IsHitTestSubtreeEnabled { get; set; } = true;
+
         public bool IsVisibleGlobal {
             get {
                 if (IsVisible) {
@@ -808,6 +810,7 @@ namespace Game {
         public static Widget HitTestGlobal(Widget widget, Vector2 point, Func<Widget, bool> predicate) {
             if (widget != null
                 && widget.IsVisible
+                && widget.IsHitTestSubtreeEnabled
                 && (!widget.ClampToBounds || widget.HitTest(point))) {
                 if (widget is ContainerWidget containerWidget) {
                     WidgetsList children = containerWidget.Children;
