@@ -6,11 +6,13 @@ using TemplatesDatabase;
 
 namespace Game {
     [SubsystemTemplate("ModelsRenderer")]
-    public class SubsystemModelsRenderer : Subsystem, IDrawable {
+    public partial class SubsystemModelsRenderer : Subsystem, IDrawable {
         public class ModelData : IComparable<ModelData> {
             public ComponentModel ComponentModel;
 
             public ComponentBody ComponentBody;
+
+            internal bool IsRegistered;
 
             public float Light;
 
@@ -21,7 +23,7 @@ namespace Game {
             public int CompareTo(ModelData other) {
                 int num = ComponentModel?.PrepareOrder ?? 0;
                 int num2 = other.ComponentModel?.PrepareOrder ?? 0;
-                return num - num2;
+                return num.CompareTo(num2);
             }
         }
 
@@ -70,12 +72,6 @@ namespace Game {
 
         public int MaxInstancesCount = 32;
 
-        public Dictionary<ComponentModel, ModelData> m_componentModels = [];
-
-        public List<ModelData> m_modelsToPrepare = [];
-
-        public List<ModelData>[] m_modelsToDraw = [[], [], [], []];
-
         // Pre-allocated buffers for skinning (avoid GC pressure)
         public Matrix[] m_jointMatricesBuffer;
         public readonly List<ModelData> m_nonSkinnedModelsBuffer = [];
@@ -92,49 +88,11 @@ namespace Game {
         public int[] DrawOrders => m_drawOrders;
 
         public virtual void Draw(Camera camera, int drawOrder) {
-            //准备模型
+            if (m_preparingView) {
+                return;
+            }
             if (drawOrder == m_drawOrders[0]) {
-                bool skipped = false;
-                ModsManager.HookAction(
-                    "PrepareModels",
-                    loader => {
-                        loader.PrepareModels(this, camera, skipped, out bool skip);
-                        skipped |= skip;
-                        return false;
-                    }
-                );
-                if (!skipped) {
-                    ModelsDrawn = 0;
-                    List<ModelData>[] modelsToDraw = m_modelsToDraw;
-                    for (int i = 0; i < modelsToDraw.Length; i++) {
-                        modelsToDraw[i].Clear();
-                    }
-                    m_modelsToPrepare.Clear();
-                    foreach (ModelData value in m_componentModels.Values) {
-                        if (value.ComponentModel.Model != null) {
-                            value.ComponentModel.CalculateIsVisible(camera);
-                            if (value.ComponentModel.IsVisibleForCamera) {
-                                m_modelsToPrepare.Add(value);
-                            }
-                        }
-                    }
-                    m_modelsToPrepare.Sort();
-                    if (UseCustomRendering && CustomRenderer != null) {
-                        // 自定义渲染：不走 m_modelsToDraw，自定义渲染器管理自己的队列
-                        foreach (ModelData item in m_modelsToPrepare) {
-                            PrepareModel(item, camera);
-                        }
-                        CustomRenderer.BeginFrame(camera, m_modelsToPrepare);
-                        ModelsDrawn += m_modelsToPrepare.Count;
-                    }
-                    else {
-                        // 标准路径
-                        foreach (ModelData item in m_modelsToPrepare) {
-                            PrepareModel(item, camera);
-                            m_modelsToDraw[(int)item.ComponentModel.RenderingMode].Add(item);
-                        }
-                    }
-                }
+                PrepareModelsForView(camera);
             }
             if (!DisableDrawingModels) {
                 bool skipped = false;
@@ -255,23 +213,6 @@ namespace Game {
                 1,
                 MaxJointsCount
             );
-        }
-
-        public override void OnEntityAdded(Entity entity) {
-            foreach (ComponentModel item in entity.FindComponents<ComponentModel>()) {
-                ModelData value = new() {
-                    ComponentModel = item,
-                    ComponentBody = item.Entity.FindComponent<ComponentBody>(),
-                    Light = m_subsystemSky.SkyLightIntensity
-                };
-                m_componentModels.Add(item, value);
-            }
-        }
-
-        public override void OnEntityRemoved(Entity entity) {
-            foreach (ComponentModel item in entity.FindComponents<ComponentModel>()) {
-                m_componentModels.Remove(item);
-            }
         }
 
         public virtual void PrepareModel(ModelData modelData, Camera camera) {
