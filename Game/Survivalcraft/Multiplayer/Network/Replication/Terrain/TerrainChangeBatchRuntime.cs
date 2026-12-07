@@ -7,7 +7,7 @@ namespace Game.Network;
 /// CommandBlock and ordinary gameplay therefore share one bounded wire path.
 /// </summary>
 public static class TerrainChangeBatchRuntime {
-    private static readonly Dictionary<(int X, int Y, int Z), long> s_pending = [];
+    private static Dictionary<(int X, int Y, int Z), long> s_pending = [];
 
     public static void Enqueue(int x, int y, int z, long value) {
         if (!NetworkManager.IsServerRunning) {
@@ -22,30 +22,27 @@ public static class TerrainChangeBatchRuntime {
             return;
         }
 
+        Dictionary<(int X, int Y, int Z), long> pending = s_pending;
+        s_pending = new(pending.Count);
         List<CellChange> batch = null;
         int batchCount = 0;
-        try {
-            foreach (((int x, int y, int z) coordinates, long value) in s_pending) {
-                (batch ??= new(TerrainChangeCellListPacket.MaximumCellChanges)).Add(new CellChange {
-                    X = coordinates.x,
-                    Y = coordinates.y,
-                    Z = coordinates.z,
-                    Value = value
-                });
-                batchCount++;
-                if (batchCount < TerrainChangeCellListPacket.MaximumCellChanges) {
-                    continue;
-                }
-                NetworkManager.Queue(new TerrainChangeCellListPacket(batch));
-                batch = null;
-                batchCount = 0;
+        foreach (((int x, int y, int z) coordinates, long value) in pending) {
+            (batch ??= new(TerrainChangeCellListPacket.MaximumCellChanges)).Add(new CellChange {
+                X = coordinates.x,
+                Y = coordinates.y,
+                Z = coordinates.z,
+                Value = value
+            });
+            batchCount++;
+            if (batchCount < TerrainChangeCellListPacket.MaximumCellChanges) {
+                continue;
             }
-            if (batchCount > 0) {
-                NetworkManager.Queue(new TerrainChangeCellListPacket(batch));
-            }
+            NetworkManager.Queue(new TerrainChangeCellListPacket(batch));
+            batch = null;
+            batchCount = 0;
         }
-        finally {
-            s_pending.Clear();
+        if (batchCount > 0) {
+            NetworkManager.Queue(new TerrainChangeCellListPacket(batch));
         }
     }
 

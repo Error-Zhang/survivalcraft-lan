@@ -85,6 +85,40 @@ public class PackedBlockPacketTest {
     }
 
     [Fact]
+    public void TerrainChangesQueuedDuringSendAreDeferredToTheNextFlush() {
+        Func<bool> previousHost = NetworkManager.IsServerRunningFunc;
+        Action<Packet> previousQueue = NetworkManager.QueueAction;
+        List<object> queued = [];
+        bool queuedDuringSend = false;
+        try {
+            NetworkManager.IsServerRunningFunc = () => true;
+            NetworkManager.QueueAction = packet => {
+                queued.Add(packet);
+                if (!queuedDuringSend) {
+                    queuedDuringSend = true;
+                    TerrainChangeBatchRuntime.Enqueue(999, 2, 3, s_packedValue);
+                }
+            };
+            TerrainChangeBatchRuntime.Clear();
+            for (int index = 0; index < TerrainChangeCellListPacket.MaximumCellChanges; index++) {
+                TerrainChangeBatchRuntime.Enqueue(index, 2, 3, index);
+            }
+
+            NetworkGameplayHooks.FlushTerrainChanges();
+            Assert.Single(queued);
+            NetworkGameplayHooks.FlushTerrainChanges();
+
+            TerrainChangeCellListPacket packet = Assert.IsType<TerrainChangeCellListPacket>(Assert.Single(queued.Skip(1)));
+            Assert.Equal(s_packedValue, Assert.Single(packet.cellChanges).Value);
+        }
+        finally {
+            TerrainChangeBatchRuntime.Clear();
+            NetworkManager.IsServerRunningFunc = previousHost;
+            NetworkManager.QueueAction = previousQueue;
+        }
+    }
+
+    [Fact]
     public void InventorySlotPreservesHighBitsAndCount() {
         SetSlotItemPacket sent = new() { m_inventoryId = 39, m_slotIndex = 8, m_value = s_packedValue, m_count = 17 };
 
