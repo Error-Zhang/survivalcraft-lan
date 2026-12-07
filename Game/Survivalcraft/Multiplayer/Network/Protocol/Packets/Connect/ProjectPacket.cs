@@ -3,6 +3,7 @@ using Engine;
 namespace Game.Network;
 
 public class ProjectPacket : Packet {
+    public const int MaximumProjectBytes = 64 * 1024 * 1024;
     public override byte ID => (byte)PacketType.VersionedProjectInfo;
     public override NetworkState MinNeedState => NetworkState.NotConnected;
 
@@ -19,6 +20,9 @@ public class ProjectPacket : Packet {
     public override void Serialize(PacketSerializer archive) {
         archive.Value(ref m_protocolVersion);
         int projectLength = archive.IsWriting ? m_projectData.Length : 0;
+        if (projectLength < 0 || projectLength > MaximumProjectBytes) {
+            throw new InvalidDataException($"联机世界快照超过大小限制：{projectLength}。");
+        }
         archive.Value(ref projectLength);
         byte[] projectData = archive.IsWriting ? m_projectData : null;
         archive.Raw(ref projectData, projectLength);
