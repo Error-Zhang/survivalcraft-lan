@@ -3,7 +3,7 @@ using Silk.NET.OpenXR;
 
 namespace Engine.VR {
     public unsafe class WindowsOpenXrVrBackend : OpenXrVrBackend {
-
+        public override bool HasCompanionWindow => true;
         protected override StructureType GraphicsBindingType => StructureType.GraphicsBindingOpenglWin32Khr;
 
         protected override int GetGraphicsBindingSize() => sizeof(GraphicsBindingOpenGLWin32KHR);

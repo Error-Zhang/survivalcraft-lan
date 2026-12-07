@@ -10,10 +10,7 @@ namespace Game {
         static IVrBackend _backend;
         static bool m_frameActive;
         static bool m_eyesRendered;
-#if WINDOWS
-        static int m_savedPresentationInterval;
-        static bool m_hasSavedPresentationInterval;
-#endif
+        static int? m_savedPresentationInterval;
         static bool m_vrMappingDefaultsEnsured;
 
         struct VrTouchTracker {
@@ -35,6 +32,7 @@ namespace Game {
         public static bool IsVrAvailable => _backend?.IsAvailable ?? false;
 
         public static bool IsVrStarted => _backend?.IsStarted ?? false;
+        internal static bool HasCompanionWindow => _backend?.HasCompanionWindow ?? false;
 
         public static VrControllerType ControllerType => _backend?.ControllerType ?? VrControllerType.Unknown;
 
@@ -71,19 +69,11 @@ namespace Game {
 #if ANDROID
                 AndroidSoftwareKeyboard.IsDialogAvailable = false;
 #endif
-                // Disable VSync so the frame loop isn't throttled by the
-                // desktop monitor's refresh rate. VR frame pacing is handled
-                // by xrWaitFrame instead.
-                // Only needed on Windows where the desktop monitor may be 60Hz.
-                // On Android VR headsets the display IS the VR display, so
-                // VSync at the panel refresh rate is already correct.
-#if WINDOWS
-                if (!m_hasSavedPresentationInterval) {
-                    m_savedPresentationInterval = Window.PresentationInterval;
-                    m_hasSavedPresentationInterval = true;
+                // VR 运行时控制帧节奏，桌面镜像不应受显示器刷新率限制。
+                if (HasCompanionWindow) {
+                    m_savedPresentationInterval ??= Window.PresentationInterval;
+                    Window.PresentationInterval = 0;
                 }
-                Window.PresentationInterval = 0;
-#endif
             }
             return IsVrStarted;
         }
@@ -95,13 +85,10 @@ namespace Game {
 #if ANDROID
             AndroidSoftwareKeyboard.IsDialogAvailable = true;
 #endif
-            // Restore the user's VSync preference.
-#if WINDOWS
-            if (m_hasSavedPresentationInterval) {
-                Window.PresentationInterval = m_savedPresentationInterval;
-                m_hasSavedPresentationInterval = false;
+            if (m_savedPresentationInterval is int interval) {
+                Window.PresentationInterval = interval;
+                m_savedPresentationInterval = null;
             }
-#endif
         }
 
         [Obsolete]

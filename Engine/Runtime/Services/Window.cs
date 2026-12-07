@@ -61,6 +61,7 @@ namespace Engine {
             set => Host.PresentationInterval = value;
         }
 
+        public static bool SupportsPresentationInterval(int interval) => m_host?.SupportsPresentationInterval(interval) ?? true;
         public static int ScreenRefreshRate => Host.ScreenRefreshRate;
 
         public static float Scale { get; set; } = 1.0f;

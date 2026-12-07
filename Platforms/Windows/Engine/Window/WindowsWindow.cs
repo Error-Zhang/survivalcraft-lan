@@ -6,6 +6,8 @@ using Silk.NET.GLFW;
 namespace Engine;
 
 public sealed partial class SilkWindowHost {
+    public bool SupportsPresentationInterval(int interval) => interval <= 1 || !WindowsGraphicsContext.UsingAngle;
+
     void RunWindowsDesktop(int width, int height, WindowMode mode, string title) {
         WindowsGraphicsContext.BeginWindowAttempt();
         try {

@@ -69,16 +69,6 @@ namespace Game {
             if (m_deviceButton.IsClicked) {
                 Task.Run(async () => {
                     try {
-#if WINDOWS
-                            KeyValuePair<string, string[]>[] filters = [
-                                new(LanguageControl.Get(fName, "ExtensionName", ".scworld"), ["*.scworld"]),
-                                new(LanguageControl.Get(fName, "ExtensionName", ".scbtex"), ["*.scbtex", "*.png", "*.webp", "*.astc", "*.astcsrgb"]),
-                                new(LanguageControl.Get(fName, "ExtensionName", ".scskin"), ["*.scskin"]),
-                                new(LanguageControl.Get(fName, "ExtensionName", ".scfpack"), ["*.scfpack"]),
-                                new(LanguageControl.Get(fName, "ExtensionName", ".scmod"), ["*.scmod"])
-                            ];
-                            (Stream stream, string fileName) = await Storage.ChooseFile(LanguageControl.Get(fName, "3"), filters);
-#else
                         KeyValuePair<string, string[]>[] filters = [
                             new(LanguageControl.Get(fName, "ExtensionName", ".scworld"), [".scworld"]),
                                 new(LanguageControl.Get(fName, "ExtensionName", ".scbtex"), [".scbtex", ".png", ".webp", ".astc", ".astcsrgb"]),
@@ -87,7 +77,6 @@ namespace Game {
                                 new(LanguageControl.Get(fName, "ExtensionName", ".scmod"), [".scmod"])
                         ];
                         (Stream stream, string fileName) = await Storage.ChooseFile(LanguageControl.Get(fName, "3"), filters);
-#endif
                         if (stream == null) {
                             if (!string.IsNullOrEmpty(fileName)) {
                                 Dispatcher.Dispatch(() => {

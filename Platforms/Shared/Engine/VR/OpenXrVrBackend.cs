@@ -11,6 +11,8 @@ using XrAction = Silk.NET.OpenXR.Action;
 
 namespace Engine {
     public abstract unsafe class OpenXrVrBackend : IVrBackend {
+        public virtual bool HasCompanionWindow => false;
+
         XR m_xr;
         Instance m_instance;
 #pragma warning disable CS0649 // 从未对字段赋值，字段将一直保持其默认值

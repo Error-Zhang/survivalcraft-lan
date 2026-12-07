@@ -23,7 +23,7 @@ abstract class DesktopFileDialogs(string externalApplication) : IPlatformFileDia
         }
     }
 
-    static (Stream, string) ChooseDesktopFile(string title, KeyValuePair<string, string[]>[] filters,
+    (Stream, string) ChooseDesktopFile(string title, KeyValuePair<string, string[]>[] filters,
         string defaultPath, OpenFileMode mode) {
         DialogResult result = Dialog.FileOpenEx(FormatDesktopFilters(filters), defaultPath, title, null, null, null, Window.Handle);
         if (!result.IsOk || string.IsNullOrEmpty(result.Path)) {
@@ -40,7 +40,9 @@ abstract class DesktopFileDialogs(string externalApplication) : IPlatformFileDia
         }
     }
 
-    static string FormatDesktopFilters(KeyValuePair<string, string[]>[] filters) {
+    protected virtual string FormatExtension(string extension) => extension;
+
+    string FormatDesktopFilters(KeyValuePair<string, string[]>[] filters) {
         if (filters == null) {
             return null;
         }
@@ -49,7 +51,7 @@ abstract class DesktopFileDialogs(string externalApplication) : IPlatformFileDia
             if (result.Length != 0) {
                 result.Append(';');
             }
-            result.Append('[').Append(name).Append('|').AppendJoin(',', extensions).Append(']');
+            result.Append('[').Append(name).Append('|').AppendJoin(',', extensions.Select(FormatExtension)).Append(']');
         }
         return result.ToString();
     }

@@ -186,9 +186,7 @@ namespace Game {
         }
 
         void DrawToScreenVr(BasePerspectiveCamera camera) {
-#if WINDOWS
-            int desktopFbo = GLWrapper.m_mainFramebuffer;
-#endif
+            int? desktopFbo = VrManager.HasCompanionWindow ? GLWrapper.m_mainFramebuffer : null;
 
             VrManager.RenderToEyes((vrEye, eyeFrame) => {
                     camera.PrepareForDrawing(vrEye);
@@ -206,13 +204,11 @@ namespace Game {
                         m_vrFadePr2?.Flush();
                     }
 
-#if WINDOWS
-                    if (vrEye == VrEye.Left) {
-                        BlitVrEyeToDesktop(eyeFrame.Fbo, desktopFbo,
+                    if (vrEye == VrEye.Left && desktopFbo is int mirrorFbo) {
+                        BlitVrEyeToDesktop(eyeFrame.Fbo, mirrorFbo,
                             VrManager.SwapchainWidth, VrManager.SwapchainHeight,
                             GameWidget);
                     }
-#endif
                 }
             );
 
@@ -225,7 +221,6 @@ namespace Game {
             );
         }
 
-#if WINDOWS
         static void BlitVrEyeToDesktop(int srcFbo, int dstFbo, int vrW, int vrH, GameWidget gameWidget) {
             if (srcFbo == 0) return;
 
@@ -272,7 +267,6 @@ namespace Game {
                 BlitFramebufferFilter.Linear);
             GLWrapper.GL.BindFramebuffer(FramebufferTarget.ReadFramebuffer, (uint)dstFbo);
         }
-#endif
     }
 }
 

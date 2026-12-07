@@ -100,13 +100,10 @@ namespace Game {
                 ? string.Format(LanguageControl.Get(fName, 3), m_path)
                 : LanguageControl.Get(fName, 4);
             m_providerNameLabel.Text = m_externalContentProvider.DisplayName;
-            #if WINDOWS
-            m_upDirectoryButton.IsEnabled = m_externalContentProvider.IsLoggedIn && !(m_path.Length == 2 && m_path[1] == ':');
-            #elif ANDROID
-            m_upDirectoryButton.IsEnabled = m_externalContentProvider.IsLoggedIn && m_path != "/storage/emulated/0";
-            #else
-            m_upDirectoryButton.IsEnabled = m_externalContentProvider.IsLoggedIn && m_path != "/";
-            #endif
+            bool isRootPath = OperatingSystem.IsWindows()
+                ? m_path is [_, ':']
+                : m_path == (OperatingSystem.IsAndroid() ? "/storage/emulated/0" : "/");
+            m_upDirectoryButton.IsEnabled = m_externalContentProvider.IsLoggedIn && !isRootPath;
             m_loginLogoutButton.Text = m_externalContentProvider.IsLoggedIn ? LanguageControl.Get(fName, 5) : LanguageControl.Get(fName, 6);
             m_loginLogoutButton.IsVisible = m_externalContentProvider.RequiresLogin;
             m_copyLinkButton.IsVisible = m_externalContentProvider.SupportsLinks;

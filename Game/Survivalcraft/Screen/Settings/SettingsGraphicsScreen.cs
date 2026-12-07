@@ -22,10 +22,9 @@ namespace Game {
             m_vrPanel = Children.Find<ContainerWidget>("VrPanel");
             m_vrEyeHeightOffsetSlider = Children.Find<SliderWidget>("VrEyeHeightOffsetSlider");
             m_vrEyeHeightOffsetPanel = Children.Find<ContainerWidget>("VrEyeHeightOffsetPanel");
-#if !WINDOWS
-            m_vrPanel.IsVisible = false;
-#endif
         }
+
+        public override void Enter(object[] parameters) => m_vrPanel.IsVisible = VrManager.HasCompanionWindow;
 
         public override void Update() {
             if (m_brightnessSlider.IsSliding) {

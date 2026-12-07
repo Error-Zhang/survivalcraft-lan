@@ -28,6 +28,7 @@ namespace Engine {
         void EndFrameEmpty();
 
         // Eye rendering
+        bool HasCompanionWindow => false;
         Matrix GetEyeToHeadTransform(VrEye eye);
         Matrix GetProjectionMatrix(VrEye eye, float near, float far);
         int SwapchainWidth { get; }

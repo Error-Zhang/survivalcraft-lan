@@ -10,6 +10,7 @@ public interface IWindowHost {
     Point2 Position { get; set; }
     WindowMode Mode { get; set; }
     int PresentationInterval { get; set; }
+    bool SupportsPresentationInterval(int interval) => true;
     int ScreenRefreshRate { get; }
 
     // 有些输入后端已将坐标转换为物理像素。

@@ -1,7 +1,6 @@
 using System.Xml.Linq;
 using Engine;
-#if !ANDROID
-#endif
+using Engine.Platform;
 
 namespace Game {
     public class SettingsCompatibilityScreen : Screen {
@@ -34,9 +33,7 @@ namespace Game {
             m_forceThirtyTwoBitsIndexButton = Children.Find<ButtonWidget>("ForceThirtyTwoBitsIndexButton");
             m_resetDefaultsButton = Children.Find<ButtonWidget>("ResetDefaultsButton");
             m_descriptionLabel = Children.Find<LabelWidget>("Description");
-#if !WINDOWS
-            m_fileAssociationEnabledButton.IsEnabled = false;
-#endif
+            m_fileAssociationEnabledButton.IsEnabled = FileAssociations.IsSupported;
 #if ANDROID
             m_shareGameLogButtonPanel.IsVisible = true;
 #endif
@@ -97,8 +94,7 @@ namespace Game {
                 m_descriptionLabel.Text = LanguageControl.Get(fName, "1");
                 WebBrowserManager.LaunchBrowser(ModsManager.ReportLink);
             }
-#if WINDOWS
-            if (m_fileAssociationEnabledButton.IsClicked) {
+            if (FileAssociations.IsSupported && m_fileAssociationEnabledButton.IsClicked) {
                 m_descriptionLabel.Text = LanguageControl.Get(fName, "2");
                 if (SettingsManager.FileAssociationEnabled) {
                     SettingsManager.FileAssociationEnabled = false;
@@ -108,7 +104,6 @@ namespace Game {
                     SettingsManager.FileAssociationEnabled = FileAssociationManager.Register();
                 }
             }
-#endif
             if (m_safeModeButton.IsClicked) {
                 m_descriptionLabel.Text = LanguageControl.Get(fName, "3");
                 SettingsManager.SafeMode = !SettingsManager.SafeMode;

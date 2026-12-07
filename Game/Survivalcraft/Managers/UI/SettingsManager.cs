@@ -4,6 +4,7 @@ using System.Xml.Linq;
 using Engine;
 using Engine.Graphics;
 using Engine.Input;
+using Engine.Platform;
 using TemplatesDatabase;
 using XmlUtilities;
 
@@ -448,19 +449,11 @@ namespace Game {
         public static int AnimatedTextureRefreshLimit { get; set; }
 
         public static bool FileAssociationEnabled {
-            get {
-#if WINDOWS
-                return field;
-#elif ANDROID
-                return true;
-#else
-                return false;
-#endif
-            }
+            get => OperatingSystem.IsAndroid() || (FileAssociations.IsSupported && field);
             set {
-#if WINDOWS
-                field = value;
-#endif
+                if (FileAssociations.IsSupported) {
+                    field = value;
+                }
             }
         }
 
