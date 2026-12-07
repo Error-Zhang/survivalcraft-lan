@@ -152,8 +152,7 @@ namespace Survivalcraft.Multiplayer {
                 (NetworkManager.NetworkClient as NetworkClient)?.Update();
                 (NetworkManager.RelayHost as RelayHost)?.Update();
                 (NetworkManager.RelayClient as RelayClient)?.Update();
-                NetworkDigConfirmationRuntime.Tick();
-                NetworkPlaceConfirmationRuntime.Tick();
+                TickInteractionConfirmations();
                 FlushTerrainChanges();
                 InventoryPacketHelpers.FlushPendingSync();
             };
@@ -173,8 +172,7 @@ namespace Survivalcraft.Multiplayer {
                 PlayerBodyUpdatePacket.ClearSnapshots();
                 EntityBodyUpdatePacket.Clear();
                 FurnitureHammerPacket.ClearState();
-                NetworkDigConfirmationRuntime.Reset();
-                NetworkPlaceConfirmationRuntime.Reset();
+                ResetInteractionConfirmations();
                 TerrainChangeBatchRuntime.Clear();
                 InventoryPacketHelpers.ClearPendingSync();
                 ChatManager.Clear();
@@ -597,32 +595,11 @@ namespace Survivalcraft.Multiplayer {
         NetworkManager.Queue(new PlayerPickBlockPacket(player, ray, slotIndex));
     }
 
-    public override void OnMinerDig(ComponentMiner miner, TerrainRaycastResult raycastResult, ref float digProgress, out bool digged) {
-        digged = false;
-        NetworkDigConfirmationRuntime.ObserveMinerDig(miner, raycastResult);
-    }
-
-    public override void OnBlockDug(
-        ComponentMiner componentMiner,
-        BlockPlacementData digValue,
-        long cellValue,
-        ref int durabilityReduction,
-        ref bool mute,
-        ref int playerDataDugAdd
-    ) {
-        NetworkDigConfirmationRuntime.ObserveBlockDug(componentMiner, digValue, cellValue);
-    }
-
     public override void OnNetworkPlayerAim(ComponentPlayer player) {
         if (NetworkManager.IsClientRunning) {
             NetworkManager.Queue(new PlayerBodyUpdatePacket(player));
         }
         NetworkManager.Queue(new PlayerAimPacket(player));
-    }
-
-    public override void OnNetworkPlayerDig(ComponentPlayer player) {
-        NetworkDigConfirmationRuntime.ObserveLocalDigEvent(player.ComponentMiner, player.digEvent.digEvent);
-        NetworkManager.Queue(new PlayerDigPacket(player));
     }
 
     public override void OnNetworkPlayerHit(ComponentPlayer player, ComponentBody hitBody, Vector3 hitPoint, Vector3 direction) {
@@ -634,23 +611,8 @@ namespace Survivalcraft.Multiplayer {
         NetworkManager.Queue(new PlayerHammerChargePacket(player, action, direction, charge));
     }
 
-    public override void OnNetworkPlayerInteract(ComponentPlayer player) {
-        ComponentPlayer.InteractEventItem interaction = player.interactEvent;
-        if (PlayerInteractPacket.HasAction(interaction.interactEvent, interaction.action)) {
-            NetworkManager.Queue(new PlayerInteractPacket(player));
-        }
-    }
-
     public override void OnNetworkPlayerEat(ComponentPlayer player, int slot, long food, Vector3 direction) {
         NetworkManager.Queue(new PlayerEatPacket(player, slot, food, direction));
-    }
-
-    public override void OnNetworkPlayerPlace(
-        ComponentPlayer player,
-        ComponentPlayer.InteractEventItem interactEvent,
-        bool placed
-    ) {
-        NetworkPlaceConfirmationRuntime.ObserveServerPlacement(player, interactEvent, placed);
     }
 
     public override void OnNetworkPlayerDrop(ComponentPlayer player) {

@@ -97,7 +97,8 @@ public static class NetworkPlaceConfirmationRuntime {
     public static void ReceiveClientConfirmation(PlayerPlaceConfirmationPacket packet) {
         if (!IsClientOnly
             || packet == null
-            || !s_clientPending.TryGetValue(packet.ActionId, out PendingClientPlace pending)) {
+            || !s_clientPending.TryGetValue(packet.ActionId, out PendingClientPlace pending)
+            || !SameCell(pending.CellFace, packet.CellFace)) {
             return;
         }
 
@@ -107,8 +108,7 @@ public static class NetworkPlaceConfirmationRuntime {
         }
 
         SubsystemTerrain subsystemTerrain = pending.Miner?.m_subsystemTerrain;
-        if (subsystemTerrain?.Terrain == null
-            || !SameCell(pending.CellFace, packet.CellFace)) {
+        if (subsystemTerrain?.Terrain == null) {
             return;
         }
 

@@ -77,4 +77,60 @@ public sealed class PlayerInteractPacketTest {
             GameManager.m_project = previousProject;
         }
     }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ConfirmationForAnotherCellLeavesTheRealPlacementPending(bool success) {
+        Func<bool> previousClient = NetworkManager.IsClientRunningFunc;
+        Func<bool> previousServer = NetworkManager.IsServerRunningFunc;
+        Func<ClientSession> previousSession = NetworkManager.MySessionFunc;
+        using Terrain terrain = new();
+        terrain.AllocateColumn(0, 0);
+        CellFace cell = new(4, 5, 6, 0);
+        long predictedValue = Terrain.MakeBlockValue(5);
+        long authoritativeValue = Terrain.MakeBlockValue(7);
+        terrain.SetCellValueFast(cell.X, cell.Y, cell.Z, predictedValue);
+        RecordingTerrain subsystem = new() { Terrain = terrain };
+        ClientSession session = new() { PlayerIndex = 3 };
+        ComponentPlayer player = new() {
+            PlayerData = new PlayerData { PlayerIndex = session.PlayerIndex },
+            ComponentMiner = new ComponentMiner {
+                m_subsystemTerrain = subsystem,
+                LastPlacementOperation = new ComponentMiner.PlacementOperation { CellFace = cell, Value = predictedValue }
+            }
+        };
+
+        NetworkPlaceConfirmationRuntime.Reset();
+        try {
+            NetworkManager.IsClientRunningFunc = static () => true;
+            NetworkManager.IsServerRunningFunc = static () => false;
+            NetworkManager.MySessionFunc = () => session;
+            Assert.True(NetworkPlaceConfirmationRuntime.TryRegisterClientPrediction(player, out int actionId, out _));
+
+            NetworkPlaceConfirmationRuntime.ReceiveClientConfirmation(new PlayerPlaceConfirmationPacket {
+                ActionId = actionId, CellFace = new CellFace(4, 6, 6, 0), ActualValue = authoritativeValue, Success = success
+            });
+            Assert.Equal(predictedValue, terrain.GetCellValue(cell.X, cell.Y, cell.Z));
+
+            NetworkPlaceConfirmationRuntime.ReceiveClientConfirmation(new PlayerPlaceConfirmationPacket {
+                ActionId = actionId, CellFace = cell, ActualValue = authoritativeValue
+            });
+            Assert.Equal(authoritativeValue, terrain.GetCellValue(cell.X, cell.Y, cell.Z));
+        }
+        finally {
+            NetworkPlaceConfirmationRuntime.Reset();
+            NetworkManager.MySessionFunc = previousSession;
+            NetworkManager.IsServerRunningFunc = previousServer;
+            NetworkManager.IsClientRunningFunc = previousClient;
+        }
+    }
+
+    sealed class RecordingTerrain : SubsystemTerrain {
+        public override void ChangeCell(int x, int y, int z, long value, bool updateModificationCounter,
+            MovingBlock movingBlock, bool fromNetwork) {
+            Assert.True(fromNetwork);
+            Terrain.SetCellValueFast(x, y, z, value);
+        }
+    }
 }
