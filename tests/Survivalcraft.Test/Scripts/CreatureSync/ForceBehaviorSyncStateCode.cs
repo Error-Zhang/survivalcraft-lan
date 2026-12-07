@@ -78,7 +78,7 @@ if (digInMudEntity != null) {
     var creature = digInMudEntity.FindComponent<ComponentCreature>();
     if (behavior != null && creature != null) {
         ActivateOnly(behavior);
-        long digInValue = Terrain.MakeBlockValue(behavior.m_digInBlockIndex, 15);
+        long digInValue = Terrain.MakeBlockValue(behavior.m_digInBlockIndex, light: 15, data: 0);
         int x = Terrain.ToCell(creature.ComponentBody.Position.X);
         int y = Terrain.ToCell(creature.ComponentBody.Position.Y - 0.9f);
         int z = Terrain.ToCell(creature.ComponentBody.Position.Z);
