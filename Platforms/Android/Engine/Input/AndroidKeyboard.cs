@@ -5,17 +5,6 @@ using Android.Views;
 using Android.Widget;
 
 namespace Engine.Input {
-    public static partial class Keyboard {
-        // 启用 VR 时原生输入对话框会挂起，改由应用调用取消回调。
-        public static bool IsAndroidDialogAvailable {
-            get => AndroidSoftwareKeyboard.Instance.CanShow;
-            set => AndroidSoftwareKeyboard.Instance.CanShow = value;
-        }
-
-        public static void HandleKeyEvent(KeyEvent keyEvent) => AndroidKeyboard.Instance.Enqueue(keyEvent);
-        public static Key TranslateKey(Keycode keyCode) => AndroidKeyboard.TranslateKey(keyCode);
-    }
-
     internal sealed class AndroidKeyboard : IKeyboardBackend {
         readonly record struct KeyInfo(Key Key, bool Press, int? UnicodeChar);
 
@@ -125,7 +114,13 @@ namespace Engine.Input {
         };
     }
 
-    internal sealed class AndroidSoftwareKeyboard : ISoftwareKeyboardBackend {
+    public sealed class AndroidSoftwareKeyboard : ISoftwareKeyboardBackend {
+        // VR 会话暂停系统输入对话框，由游戏处理取消。
+        public static bool IsDialogAvailable {
+            get => Instance.CanShow;
+            set => Instance.CanShow = value;
+        }
+
         internal static AndroidSoftwareKeyboard Instance { get; } = new();
         public bool CanShow { get; set; } = true;
 

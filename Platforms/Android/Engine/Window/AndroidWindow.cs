@@ -75,7 +75,7 @@ public sealed partial class SilkWindowHost {
     void RestoreAndroidWindow() {
         m_activity?.EnableImmersiveMode();
         if ((m_swapInterval ?? 1) == 0) {
-            Time.QueueFrameIndexDelayedExecution(10, () => GLWrapper.SetSwapInterval(0));
+            Time.QueueFrameIndexDelayedExecution(10, () => m_graphicsContext?.SetSwapInterval(0));
         }
     }
 

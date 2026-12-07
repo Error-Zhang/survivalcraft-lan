@@ -4,12 +4,6 @@ using Android.Views;
 #pragma warning disable CA1416
 
 namespace Engine.Input {
-    public static partial class GamePad {
-        public static void HandleKeyEvent(KeyEvent e) => AndroidGamePad.Instance.HandleKeyEvent(e);
-
-        internal static void HandleMotionEvent(MotionEvent e) => AndroidGamePad.Instance.HandleMotionEvent(e);
-    }
-
     sealed class AndroidGamePad : IGamePadBackend {
         readonly record struct KeyInfo(int DeviceId, GamePadButton Button, bool Pressed);
         readonly record struct MotionInfo(int DeviceId, Vector2 Left, Vector2 Right, Vector2 Triggers, Vector2 Hat);

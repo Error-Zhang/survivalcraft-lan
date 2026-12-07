@@ -1,6 +1,16 @@
 <Project Sdk="Microsoft.NET.Sdk">
-    <Import Project="..\..\..\Engine\Runtime\Engine.props" />
+    <Import Project="..\..\..\build\Common.props" />
     <Import Project="..\..\..\build\Android.props" />
+    <PropertyGroup>
+        <RootNamespace>Engine</RootNamespace>
+        <PackageId>SurvivalcraftAPI.Engine.Android</PackageId>
+        <ImplicitUsings>enable</ImplicitUsings>
+    </PropertyGroup>
+    <ItemGroup>
+        <ProjectReference Include="..\..\..\Engine\Runtime\Engine.csproj"
+                          GlobalPropertiesToRemove="TargetFramework;RuntimeIdentifier;RuntimeIdentifiers;SelfContained;PublishTrimmed;RunAOTCompilation;IsAotCompatible;SupportedOSPlatformVersion" />
+        <PackageReference Include="Silk.NET.Windowing" Version="2.23.0" />
+    </ItemGroup>
     <ItemGroup>
         <Compile Include="..\..\Shared\Engine\Audio\SilkAudioContext.cs" Link="Audio\SilkAudioContext.cs" />
         <Compile Include="..\..\Shared\Engine\Window\SilkWindow.cs" Link="Window\SilkWindow.cs" />
@@ -14,7 +24,6 @@
         <PackageReference Include="Xamarin.AndroidX.Core" Version="1.19.0" />
         <PackageReference Include="Silk.NET.OpenXR" Version="2.23.0" />
         <PackageReference Include="Silk.NET.OpenXR.Extensions.KHR" Version="2.23.0" />
-        <PackageReference Remove="Silk.NET.Input" />
     </ItemGroup>
     <ItemGroup>
         <Compile Include="Window\*.cs" />

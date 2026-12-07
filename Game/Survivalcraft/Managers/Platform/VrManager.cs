@@ -69,7 +69,7 @@ namespace Game {
             _backend?.StartVr();
             if (IsVrStarted) {
 #if ANDROID
-                Keyboard.IsAndroidDialogAvailable = false;
+                AndroidSoftwareKeyboard.IsDialogAvailable = false;
 #endif
                 // Disable VSync so the frame loop isn't throttled by the
                 // desktop monitor's refresh rate. VR frame pacing is handled
@@ -93,7 +93,7 @@ namespace Game {
             m_frameActive = false;
             m_vrMappingDefaultsEnsured = false;
 #if ANDROID
-            Keyboard.IsAndroidDialogAvailable = true;
+            AndroidSoftwareKeyboard.IsDialogAvailable = true;
 #endif
             // Restore the user's VSync preference.
 #if WINDOWS

@@ -6,24 +6,18 @@ using Android.Views;
 #pragma warning disable CA1416
 
 namespace Engine.Input {
-    public static partial class Mouse {
-        internal static void HandleMotionEvent(MotionEvent motion) => AndroidMouse.Instance.EnqueueMotion(motion);
-        public static PointerIconType TranslateCursorType(CursorType cursorType) => AndroidMouse.TranslateCursorType(cursorType);
-
-        public class OnCapturedPointerListener : Java.Lang.Object, View.IOnCapturedPointerListener {
+    internal sealed class AndroidMouse : IMouseBackend {
+        sealed class OnCapturedPointerListener : Java.Lang.Object, View.IOnCapturedPointerListener {
             public bool OnCapturedPointer(View view, MotionEvent e) {
                 if (e == null) {
                     return true;
                 }
                 if ((e.Source & InputSourceType.MouseRelative) == InputSourceType.MouseRelative) {
-                    HandleMotionEvent(e);
+                    Instance.EnqueueMotion(e);
                 }
                 return true;
             }
         }
-    }
-
-    internal sealed class AndroidMouse : IMouseBackend {
         internal static AndroidMouse Instance { get; } = new();
 
         private struct MouseButtonInfo {
@@ -53,7 +47,7 @@ namespace Engine.Input {
 
         public void Initialize() {
             if (Build.VERSION.SdkInt >= (BuildVersionCodes)26) {
-                SilkWindowHost.Surface?.SetOnCapturedPointerListener(new Mouse.OnCapturedPointerListener());
+                SilkWindowHost.Surface?.SetOnCapturedPointerListener(new OnCapturedPointerListener());
             }
         }
 

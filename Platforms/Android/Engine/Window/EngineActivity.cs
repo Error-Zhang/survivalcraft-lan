@@ -182,12 +182,12 @@ namespace Engine {
                 return true;
             }
             if ((e.Source & InputSourceType.Touchscreen) == InputSourceType.Touchscreen) {
-                Touch.HandleTouchEvent(e);
+                AndroidTouch.EnqueueMotion(e);
             }
             else if ((e.Source & InputSourceType.Mouse) == InputSourceType.Mouse
                 || (e.Source & InputSourceType.ClassPointer) == InputSourceType.ClassPointer
                 || (e.Source & InputSourceType.MouseRelative) == InputSourceType.MouseRelative) {
-                Mouse.HandleMotionEvent(e);
+                AndroidMouse.Instance.EnqueueMotion(e);
             }
             return true;
         }
@@ -232,10 +232,10 @@ namespace Engine {
             }
             if ((e.Source & InputSourceType.Gamepad) == InputSourceType.Gamepad
                 || (e.Source & InputSourceType.Joystick) == InputSourceType.Joystick) {
-                GamePad.HandleKeyEvent(e);
+                AndroidGamePad.Instance.HandleKeyEvent(e);
             }
             else {
-                Keyboard.HandleKeyEvent(e);
+                AndroidKeyboard.Instance.Enqueue(e);
             }
             return true;
         }
@@ -248,10 +248,10 @@ namespace Engine {
             }
             if ((e.Source & InputSourceType.Gamepad) == InputSourceType.Gamepad
                 || (e.Source & InputSourceType.Joystick) == InputSourceType.Joystick) {
-                GamePad.HandleKeyEvent(e);
+                AndroidGamePad.Instance.HandleKeyEvent(e);
             }
             else {
-                Keyboard.HandleKeyEvent(e);
+                AndroidKeyboard.Instance.Enqueue(e);
             }
             return true;
         }
@@ -263,12 +263,12 @@ namespace Engine {
             //Debug.WriteLine($"[OnGenericMotionEvent]source:{e.Source} action:{e.Action}");
             if (((e.Source & InputSourceType.Gamepad) == InputSourceType.Gamepad || (e.Source & InputSourceType.Joystick) == InputSourceType.Joystick)
                 && e.Action == MotionEventActions.Move) {
-                GamePad.HandleMotionEvent(e);
+                AndroidGamePad.Instance.HandleMotionEvent(e);
             }
             if ((e.Source & InputSourceType.Mouse) == InputSourceType.Mouse
                 || (e.Source & InputSourceType.ClassPointer) == InputSourceType.ClassPointer
                 || (e.Source & InputSourceType.MouseRelative) == InputSourceType.MouseRelative) {
-                Mouse.HandleMotionEvent(e);
+                AndroidMouse.Instance.EnqueueMotion(e);
             }
             return true;
         }

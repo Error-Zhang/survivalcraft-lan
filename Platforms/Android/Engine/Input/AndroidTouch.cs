@@ -4,10 +4,6 @@ using Android.Views;
 #pragma warning disable CA1416
 
 namespace Engine.Input {
-    public static partial class Touch {
-        internal static void HandleTouchEvent(MotionEvent motion) => AndroidTouch.EnqueueMotion(motion);
-    }
-
     internal static class AndroidTouch {
         enum TouchAction { Pressed, Moved, Released }
 
