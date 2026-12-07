@@ -371,6 +371,7 @@ namespace Game {
         void RefreshSectionSunlight(TerrainColumn column, uint residentSections, int skyLight) {
             var blocks = Registry.Blocks;
             bool trackShaftChanges = column.TracksNetworkShaftChanges && NetworkManager.IsServerRunning;
+            int highestUnbatchedSection = BatchOpenSkySections(column, residentSections, skyLight, blocks[BuiltInBlocks.Air]);
             for (int x = 0; x < TerrainColumn.Size; x++) {
                 for (int z = 0; z < TerrainColumn.Size; z++) {
                     int originalSunlight = column.GetSunlightHeightFast(x, z);
@@ -378,7 +379,7 @@ namespace Game {
                     int firstCell = TerrainColumn.CalculateCellIndex(x, 0, z);
                     int incomingLight = skyLight;
                     int highestResidentBlock = -1;
-                    for (int section = TerrainColumn.SlicesCount - 1; section >= 0; section--) {
+                    for (int section = highestUnbatchedSection; section >= 0; section--) {
                         int bottom = section << VoxelChunk.SizeBits;
                         int top = bottom + VoxelChunk.Size - 1;
                         if ((residentSections & (1u << section)) == 0) {
@@ -425,6 +426,42 @@ namespace Game {
                     column.SetTopHeightFast(x, z, newTop);
                 }
             }
+        }
+
+        static int BatchOpenSkySections(TerrainColumn column, uint residentSections, int skyLight, Block air) {
+            int section = TerrainColumn.SlicesCount - 1;
+            if (residentSections == 0 || unchecked((uint)skyLight) > VoxelValue.MaximumLight
+                || air?.GetType() != typeof(AirBlock) || !air.Properties.Appearance.IsTransparent
+                || air.Properties.Lighting.LightAttenuation != 0) {
+                return section;
+            }
+
+            int maximumSunlightHeight = -1;
+            for (; section >= 0; section--) {
+                if ((residentSections & (1u << section)) != 0) {
+                    if (!column.TrySetUniformAirLight(section, skyLight)) {
+                        break;
+                    }
+                    continue;
+                }
+                if (skyLight == 0) {
+                    continue;
+                }
+
+                // 缺失分段可能截断部分竖列的天光，此时交回逐列计算。
+                if (maximumSunlightHeight < 0) {
+                    maximumSunlightHeight = 0;
+                    for (int z = 0; z < TerrainColumn.Size; z++) {
+                        for (int x = 0; x < TerrainColumn.Size; x++) {
+                            maximumSunlightHeight = Math.Max(maximumSunlightHeight, column.GetSunlightHeightFast(x, z));
+                        }
+                    }
+                }
+                if ((section << VoxelChunk.SizeBits) < maximumSunlightHeight) {
+                    break;
+                }
+            }
+            return section;
         }
 
         static bool TryFindTopAcrossParkedSections(VoxelSectionArchive archive, uint residentSections,
