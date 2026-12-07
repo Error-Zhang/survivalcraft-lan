@@ -2,7 +2,7 @@ using Engine;
 using Engine.Voxels;
 
 namespace Game {
-    public partial class TerrainUpdater {
+    public partial class TerrainUpdater : IDisposable {
         public class UpdateStatistics {
             public static int m_counter;
 
@@ -405,16 +405,8 @@ namespace Game {
         }
 
         public virtual void SendReceiveChunkStatesThread() {
-            TerrainColumn[] chunks = m_threadUpdateParameters.Chunks;
-            foreach (TerrainColumn terrainChunk in chunks) {
-                if (terrainChunk.DowngradedState.HasValue) {
-                    terrainChunk.ThreadState = terrainChunk.DowngradedState.Value;
-                    terrainChunk.DowngradedState = null;
-                }
-                else if (terrainChunk.WasUpgraded) {
-                    terrainChunk.UpgradedState = terrainChunk.ThreadState;
-                }
-                terrainChunk.WasUpgraded = false;
+            foreach (TerrainColumn column in m_threadUpdateParameters.Chunks) {
+                ExchangeThreadColumnState(column);
             }
         }
 
@@ -442,11 +434,18 @@ namespace Game {
         }
 
         public virtual bool SynchronousUpdateFunction() {
-            lock (m_updateParametersLock) {
-                m_threadUpdateParameters = m_updateParameters;
-                SendReceiveChunkStatesThread();
+            TerrainColumn terrainChunk;
+            TerrainColumnState desiredState;
+            if (GetType() == typeof(TerrainUpdater)) {
+                terrainChunk = ScheduleTerrainUpdate(out desiredState);
             }
-            TerrainColumn terrainChunk = FindBestChunkToUpdate(out TerrainColumnState desiredState);
+            else {
+                lock (m_updateParametersLock) {
+                    m_threadUpdateParameters = m_updateParameters;
+                    SendReceiveChunkStatesThread();
+                }
+                terrainChunk = FindBestChunkToUpdate(out desiredState);
+            }
             if (terrainChunk != null) {
                 double realTime = Time.RealTime;
                 int steps = 0;
