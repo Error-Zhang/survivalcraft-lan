@@ -1,3 +1,4 @@
+using System.Reflection;
 using System.Runtime.CompilerServices;
 using Engine;
 using Game;
@@ -8,6 +9,43 @@ namespace Survivalcraft.UnitTests;
 
 [Collection("World block table")]
 public sealed class TerrainCellMutationTest {
+    [Fact]
+    public void DigProgressSurvivesLightingButRestartsWhenTheBlockStateChanges() {
+        using Terrain world = new();
+        using BlockRegistryFixture registry = BlockRegistryFixture.Install((0, new AirBlock()), (1, new CubeBlock()));
+        BlockRegistryFixture.TestProject project = new(BlockRegistry.Current);
+        WorldSettings settings = (WorldSettings)RuntimeHelpers.GetUninitializedObject(typeof(WorldSettings));
+        settings.GameMode = GameMode.Survival;
+        SubsystemTime time = new();
+        FixedDigTimeMiner miner = new() {
+            m_subsystemTerrain = new SubsystemTerrain { Terrain = world },
+            m_subsystemGameInfo = new SubsystemGameInfo { WorldSettings = settings },
+            m_subsystemTime = time
+        };
+        typeof(ComponentMiner).GetProperty(nameof(ComponentMiner.RuntimeServices), BindingFlags.Instance | BindingFlags.NonPublic)!
+            .SetValue(miner, GameRuntimeServices.ForProject(project));
+
+        world.AllocateColumn(0, 0);
+        Point3 target = new(3, 18, 4);
+        TerrainRaycastResult hit = new() { CellFace = new CellFace(target, 4) };
+        world.SetCellValueFast(target, Terrain.MakeBlockValue(1, 2, 7));
+        Assert.False(miner.Dig(hit));
+
+        time.m_gameTime = 2;
+        world.SetCellValueFast(target, Terrain.MakeBlockValue(1, 12, 7));
+        Assert.False(miner.Dig(hit));
+        Assert.Equal(0.5f, miner.DigProgress);
+
+        time.m_gameTime = 3;
+        world.SetCellValueFast(target, Terrain.MakeBlockValue(1, 12, 8));
+        Assert.False(miner.Dig(hit));
+        Assert.Equal(0f, miner.DigProgress);
+
+        world.SetCellValueFast(target, 0);
+        Assert.False(miner.Dig(hit, forceComplete: true));
+        Assert.Null(miner.DigCellFace);
+    }
+
     [Fact]
     public void HarvestOnlyCreatesDropsAfterTheExpectedCellHasChanged() {
         using Terrain world = new();
@@ -71,6 +109,11 @@ public sealed class TerrainCellMutationTest {
             dropValues.Add(new BlockDropValue { Value = 1, Count = 2 });
             showDebris = false;
         }
+    }
+
+    sealed class FixedDigTimeMiner : ComponentMiner {
+        public override float CalculateDigTime(long digValue, long toolValue) => 4f;
+        public override bool IsLevelSufficientForTool(long toolValue) => true;
     }
 
     sealed class RecordingPickables : SubsystemPickables {
