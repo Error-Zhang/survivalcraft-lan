@@ -7,8 +7,6 @@
     <Nullable>enable</Nullable>
     <ValidateExecutableReferencesMatchSelfContained>false</ValidateExecutableReferencesMatchSelfContained>
     <WindowsGameProject>..\..\Platforms\Windows\Game\Survivalcraft.Windows.csproj</WindowsGameProject>
-    <MultiplayerModProject>..\..\Mods\Survivalcraft.Multiplayer\Survivalcraft.Multiplayer.csproj</MultiplayerModProject>
-    <CompatNetModProject>..\..\Mods\Survivalcraft.CompatNet\Survivalcraft.CompatNet.csproj</CompatNetModProject>
     <AutomationModProject>..\Survivalcraft.TestAutomation\Survivalcraft.TestAutomation.csproj</AutomationModProject>
   </PropertyGroup>
 
@@ -23,11 +21,10 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="$(WindowsGameProject)" AdditionalProperties="PrepareProjectDebugMods=false" GlobalPropertiesToRemove="PackageInternalMods;GenerateModPackage;ModOutputPath" />
-    <ProjectReference Include="$(MultiplayerModProject)" />
+    <ProjectReference Include="$(WindowsGameProject)" />
     <ProjectReference Include="..\..\Networking\LiteNetLib\Survivalcraft.Transport.LiteNetLib.csproj"
                       GlobalPropertiesToRemove="TargetFramework;RuntimeIdentifier;SelfContained;WindowsRuntimeIdentifier;PublishTrimmed;RunAOTCompilation;IsAotCompatible" />
-    <ProjectReference Include="$(CompatNetModProject);$(AutomationModProject)" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="$(AutomationModProject)" ReferenceOutputAssembly="false" />
     <ProjectReference Include="..\..\Servers\Survivalcraft.RelayServer\Survivalcraft.RelayServer.csproj" ReferenceOutputAssembly="false" />
     <ProjectReference Include="..\..\Servers\Survivalcraft.CenterServer\Survivalcraft.CenterServer.csproj" ReferenceOutputAssembly="false" />
   </ItemGroup>
@@ -69,8 +66,7 @@
 
   <!-- 子进程使用 Windows 游戏自身的运行时，独立于测试程序集的引用解析。 -->
   <Target Name="StageIntegrationGameHost" AfterTargets="Build">
-    <MSBuild Projects="$(WindowsGameProject)" Targets="GetTargetPath" Properties="PrepareProjectDebugMods=false"
-             RemoveProperties="PackageInternalMods;GenerateModPackage;ModOutputPath">
+    <MSBuild Projects="$(WindowsGameProject)" Targets="GetTargetPath">
       <Output TaskParameter="TargetOutputs" ItemName="WindowsGameAssembly" />
     </MSBuild>
     <PropertyGroup>
@@ -82,15 +78,9 @@
     <ItemGroup>
       <GameHostFile Include="$(WindowsGameOutput)*.exe;$(WindowsGameOutput)*.dll;$(WindowsGameOutput)*.deps.json;$(WindowsGameOutput)*.runtimeconfig.json;$(WindowsGameOutput)init.js;$(WindowsGameOutput)runtimes\**\*" />
       <GameHostFile Include="..\..\Game\Survivalcraft\Content.zip" Condition="'$(SkipContentZip)' != 'true'" />
-      <IntegrationModProject Include="$(CompatNetModProject)" />
-      <IntegrationModProject Include="$(MultiplayerModProject)" Condition="'$(SkipNetworkModPackage)' != 'true' and '$(PackageInternalMods)' != 'false'" />
     </ItemGroup>
     <Copy SourceFiles="@(GameHostFile)" DestinationFiles="@(GameHostFile->'$(IntegrationHostDirectory)%(RecursiveDir)%(Filename)%(Extension)')"
           SkipUnchangedFiles="true" />
-    <MSBuild Projects="@(IntegrationModProject)" Targets="PackageMod"
-             RemoveProperties="TargetFramework;RuntimeIdentifier;WindowsRuntimeIdentifier;ModOutputPath">
-      <Output TaskParameter="TargetOutputs" ItemName="IntegrationGameMod" />
-    </MSBuild>
     <MSBuild Projects="$(AutomationModProject)" Targets="PackageMod" RemoveProperties="ModOutputPath">
       <Output TaskParameter="TargetOutputs" ItemName="IntegrationGameMod" />
     </MSBuild>

@@ -22,7 +22,7 @@ jobs:
           ./build/Check-LayerDependencies.ps1
           ./build/Check-GameDependencies.ps1
       - name: Build the game and validate the packaged resources
-        run: dotnet build Platforms/Windows/Game/Survivalcraft.Windows.csproj -c Release -t:ValidateResources -p:PackageInternalMods=true
+        run: dotnet build Platforms/Windows/Game/Survivalcraft.Windows.csproj -c Release -t:ValidateResources
       - name: Run tests without starting the game
         shell: pwsh
         run: |

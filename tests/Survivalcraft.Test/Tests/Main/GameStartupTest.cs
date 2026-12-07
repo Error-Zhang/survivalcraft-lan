@@ -43,6 +43,7 @@ public sealed class GameStartupTest : IClassFixture<GameFixture> {
         await server.PushCommandAsync("CLICK_WIDGET PlayButton");
         bool serverIntoPlaying = await server.WaitLogAsync("Player into playing.");
         Assert.True(serverIntoPlaying, $"Failed to put server player into playing state\nServer log:\n{server.GetRecentLogText(160)}");
+        await AssertBuiltInMultiplayerAsync(server);
 
         object? playerComponents = await server.PushCommandAsync("FUNC " + """
             var player = GameManager.Project.FindSubsystem<SubsystemPlayers>().ComponentPlayers.First();
@@ -263,6 +264,21 @@ public sealed class GameStartupTest : IClassFixture<GameFixture> {
         bool intoPlaying = await client.WaitLogAsync("Player into playing.");
         Assert.True(intoPlaying,
             $"Client did not enter the playing state.\nClient log:\n{client.GetRecentLogText(140)}\nServer log:\n{server.GetRecentLogText(140)}");
+        await AssertBuiltInMultiplayerAsync(client);
+    }
+
+    private static async Task AssertBuiltInMultiplayerAsync(GameContext context) {
+        string modsDirectory = Path.Combine(context.RunDirectory, "Mods");
+        Assert.False(File.Exists(Path.Combine(modsDirectory, "Survivalcraft.Multiplayer.scmod")));
+        Assert.False(File.Exists(Path.Combine(modsDirectory, "Survivalcraft.CompatNet.scmod")));
+
+        object? builtInMultiplayer = await context.PushCommandAsync("FUNC " + """
+            return Game.NetworkManager.CanHostLan
+                && Game.CompatNetCore.NetworkBridgeReady
+                && typeof(Game.Network.PacketManager).Assembly == typeof(Game.NetworkManager).Assembly
+                && Game.GameManager.Project.FindSubsystem<Game.Network.SubsystemNetwork>() != null;
+            """);
+        Assert.True(Assert.IsType<bool>(builtInMultiplayer));
     }
 
     //[Fact, TestOrder(Priority = 3)]

@@ -7,7 +7,6 @@
         <OutputType>WinExe</OutputType>
         <Product>Survivalcraft</Product>
         <JsonSerializerIsReflectionEnabledByDefault>true</JsonSerializerIsReflectionEnabledByDefault>
-        <PackageInternalMods Condition="'$(PackageInternalMods)' == ''">false</PackageInternalMods>
         <BlockTextureBuilderProject>$(MSBuildProjectDirectory)\..\..\..\build\BlockTextureBuilder\BlockTextureBuilder.csproj</BlockTextureBuilderProject>
     </PropertyGroup>
     <PropertyGroup Condition="'$(Configuration)' == 'Debug'">
@@ -72,17 +71,5 @@
     </Target>
   <Target Name="ValidateResources" DependsOnTargets="Build">
       <Exec Command="dotnet &quot;$(TargetPath)&quot; --validate-resources" />
-  </Target>
-  <Import Project="..\..\..\build\NetworkMod.targets" />
-  <Import Project="..\..\..\build\DebugMods.targets" />
-  <!-- Register generated packages at execution time, including on a clean publish. -->
-  <Target Name="IncludeBundledModsInPublish" AfterTargets="ComputeFilesToPublish" DependsOnTargets="PackageAndCopyNetworkMod"
-          Condition="'$(PackageInternalMods)' == 'true' and '$(SkipNetworkModPackage)' != 'true'">
-    <ItemGroup>
-      <ResolvedFileToPublish Include="$(NetworkModDestinationFile)">
-        <RelativePath>Mods/$(NetworkModPackageName)</RelativePath>
-        <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
-      </ResolvedFileToPublish>
-    </ItemGroup>
   </Target>
 </Project>

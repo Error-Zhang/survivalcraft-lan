@@ -7,6 +7,7 @@ using Engine.Graphics;
 using Engine.Media;
 using Game.Animation;
 using NCalc;
+using Survivalcraft.Multiplayer;
 
 namespace Game {
     public class LoadingScreen : Screen {
@@ -161,10 +162,14 @@ namespace Game {
         void InitActions() {
             bool isLoadSucceed = true;
             Exception exception = null;
+            MultiplayerModIntegration multiplayerModIntegration = new();
             AddLoadAction(
                 delegate { // 将所有的有效的scmod读取为ModEntity，并自动添加SurvivalCraftModEntity
                     ContentManager.Initialize();
                     ModsManager.Initialize();
+                    NetworkManager.Stop();
+                    new NetworkGameplayHooks().Register();
+                    multiplayerModIntegration.Register();
                 }
             );
             AddLoadAction(delegate {
@@ -398,6 +403,7 @@ namespace Game {
                 // 所有普通程序集仍未进入 CLR，此时是兼容层修改它们的唯一窗口。
                 if (isLoadSucceed) {
                     try {
+                        multiplayerModIntegration.PrepareModAssemblies(ordinaryImages);
                         ModsManager.InvokePreloadAssemblies(ordinaryImages);
                     }
                     catch (Exception e) {
@@ -532,6 +538,7 @@ namespace Game {
             );
             AddLoadAction(
                 delegate {
+                    CompatNetCore.InitializeNetwork();
                     ModsManager.ModListAllDo(modEntity => {
                         if (modEntity.Loaders.Count > 0) {//modEntity.Loader不为空表示至少设置过一次，即Loaders长度不为0
                             Info($"[{modEntity.modInfo?.Name}] {LanguageControl.Get(fName, "6")}");

@@ -8,9 +8,7 @@
   "Author": "pew无知的人、LX..、开心果果、rgpro、Maestro shifu、销锋镝铸、陽叁疯 ysf、ylxh、镁生素",
   "PackageName": "com.IndustrialEra2",
   "Dependencies": {
-    "com.recipaediaex": "2.0.0.0",
-    "network": "1.0.0",
-    "compatnet": "1.0.0"
+    "com.recipaediaex": "2.0.0.0"
   },
   "LoadOrder": -10000
 }

@@ -9,14 +9,15 @@ using Game.Network;
 
 namespace Survivalcraft.Multiplayer;
 
-public partial class NetworkModLoader {
+internal sealed partial class NetworkGameplayHooks {
     readonly LanDiscovery m_lanDiscovery = new();
     bool m_stoppingConnections;
 
     void ConfigureConnections() {
-        NetworkManager.InitializeAction = () => {
-            PacketManager.Initialize();
-        };
+        PacketManager.Initialize();
+        if (OperatingSystem.IsBrowser()) {
+            return;
+        }
         NetworkManager.StartLanDiscoveryAction = m_lanDiscovery.StartBrowsing;
         NetworkManager.StopLanDiscoveryAction = m_lanDiscovery.StopBrowsing;
         NetworkManager.LanRoomsFunc = () => m_lanDiscovery.Rooms;
@@ -132,7 +133,6 @@ public partial class NetworkModLoader {
         NetworkManager.QueuePickableCreateAction = (pickable) => NetworkManager.Queue(new PickableCreatePacket(pickable));
         NetworkManager.QueuePickableUpdateAction = (pickables) => NetworkManager.Queue(new PickableUpdatePacket(pickables));
 
-        NetworkManager.Initialize();
     }
 
     void StopConnections() {

@@ -32,7 +32,7 @@ public sealed class PlayerInteractPacketTest {
         data.ComponentPlayer = player;
         Project project = new();
         project.RegisterSubsystem(new SubsystemPlayers { m_playersData = [data] });
-        NetworkModLoader loader = new();
+        NetworkGameplayHooks hooks = new();
         try {
             NetworkPlaceConfirmationRuntime.Reset();
             GameManager.m_project = project;
@@ -41,13 +41,13 @@ public sealed class PlayerInteractPacketTest {
             NetworkManager.IsServerRunningFunc = static () => false;
             NetworkManager.MySessionFunc = () => session;
 
-            loader.OnNetworkPlayerInteract(player);
+            hooks.OnNetworkPlayerInteract(player);
             player.interactEvent.interactEvent = ComponentPlayer.InteractEvent.Start;
-            loader.OnNetworkPlayerInteract(player);
+            hooks.OnNetworkPlayerInteract(player);
             Assert.Empty(packets);
 
             player.interactEvent.action = ComponentPlayer.InteractAction.Place;
-            loader.OnNetworkPlayerInteract(player);
+            hooks.OnNetworkPlayerInteract(player);
             PlayerInteractPacket placement = Assert.Single(packets);
             Assert.True(placement.m_hasPlacePrediction);
             Assert.Equal(1, placement.m_placeActionId);

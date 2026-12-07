@@ -1,4 +1,8 @@
 Subsystems:
+  # 联机会话中的玩家状态与地图数据
+  Network:
+    Dependencies: [Players, Terrain, GameInfo]
+
   # 玩家
   Players:
     Players: {}

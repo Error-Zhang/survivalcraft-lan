@@ -4,7 +4,7 @@ using GameEntitySystem;
 
 namespace Game;
 
-public sealed class CompatNetModLoader : ModLoader {
+internal sealed class MultiplayerModIntegration : ModLoader {
     private static readonly GhoulCompatNetAdapter s_ghoulAdapter = new();
     private static readonly SiyahAkrepCompatNetAdapter s_siyahAkrepAdapter = new();
     private static readonly object s_preloadSync = new();
@@ -21,8 +21,7 @@ public sealed class CompatNetModLoader : ModLoader {
         return adapters.ToArray();
     }
 
-    public override void __ModInitialize() {
-        ModsManager.RegisterHook("OnLoadingFinished", this);
+    internal void Register() {
         ModsManager.RegisterHook("OnIUpdateableUpdate", this);
         ModsManager.RegisterHook("SubsystemUpdate", this);
         ModsManager.RegisterHook("OnShowDialog", this);
@@ -35,12 +34,9 @@ public sealed class CompatNetModLoader : ModLoader {
         NeorxnaCompatRuntime.FixRecipeDialogParent(ref parentWidget, dialog);
     }
 
-    public override void OnPreloadAssemblies(IList<ModAssemblyImage> assemblies) {
+    internal void PrepareModAssemblies(IList<ModAssemblyImage> assemblies) {
         lock (s_preloadSync) {
-            // All preload loaders have been instantiated by this point. Rebuild
-            // the registry so adapters added by separate compatibility mods are
-            // included, while still keeping the built-in adapters available to
-            // direct/unit-test callers.
+            // 预加载模组已创建，将它们提供的适配器与内置适配器一起注册。
             CompatNetCore.Reset();
             CompatNetAdapterRegistry.Reset();
             foreach (ICompatNetAdapter adapter in BuiltInAdapters) {
@@ -54,16 +50,6 @@ public sealed class CompatNetModLoader : ModLoader {
                 adapter.OnPreloadAssemblies(assemblies);
             }
 
-        }
-    }
-
-    public override void OnLoadingFinished(List<Action> actions) {
-        try {
-            CompatNetCore.InitializeNetwork();
-            Log.Information("[Survivalcraft.CompatNet] Registered CompatNetPacket.");
-        }
-        catch (Exception e) {
-            Log.Error($"[Survivalcraft.CompatNet] Failed to register network packet: {e}");
         }
     }
 

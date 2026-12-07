@@ -35,13 +35,13 @@ public class PackedBlockPacketTest {
             TerrainChangeBatchRuntime.Enqueue(4, 5, 6, s_packedValue);
 
             hosting = false;
-            NetworkModLoader.FlushTerrainChanges();
+            NetworkGameplayHooks.FlushTerrainChanges();
             hosting = true;
-            NetworkModLoader.FlushTerrainChanges();
+            NetworkGameplayHooks.FlushTerrainChanges();
             Assert.Empty(queued);
 
             TerrainChangeBatchRuntime.Enqueue(7, 8, 9, s_packedValue);
-            NetworkModLoader.FlushTerrainChanges();
+            NetworkGameplayHooks.FlushTerrainChanges();
             TerrainChangeCellListPacket packet = Assert.IsType<TerrainChangeCellListPacket>(Assert.Single(queued));
             CellChange change = Assert.Single(packet.cellChanges);
             Assert.Equal(new Point3(7, 8, 9), new Point3(change.X, change.Y, change.Z));

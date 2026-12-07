@@ -7,6 +7,7 @@ using TemplatesDatabase;
 
 namespace Game.Network;
 
+[SubsystemTemplate("Network")]
 public partial class SubsystemNetwork : Subsystem {
     public SubsystemPlayers m_subsystemPlayers;
     public SubsystemTerrain m_subsystemTerrain;

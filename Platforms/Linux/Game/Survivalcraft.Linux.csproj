@@ -32,14 +32,4 @@
             <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
         </None>
     </ItemGroup>
-    <Import Project="..\..\..\build\NetworkMod.targets" />
-    <Target Name="IncludeBundledModsInPublish" AfterTargets="ComputeFilesToPublish" DependsOnTargets="PackageAndCopyNetworkMod"
-            Condition="'$(SkipNetworkModPackage)' != 'true' and '$(PackageInternalMods)' != 'false'">
-        <ItemGroup>
-            <ResolvedFileToPublish Include="$(NetworkModDestinationFile)">
-                <RelativePath>Mods/$(NetworkModPackageName)</RelativePath>
-                <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
-            </ResolvedFileToPublish>
-        </ItemGroup>
-    </Target>
 </Project>

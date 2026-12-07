@@ -15,8 +15,6 @@
     <Compile Include="Source\**\*.cs" />
     <PackageReference Include="HarmonyX" Version="2.16.1" PrivateAssets="all" />
     <ProjectReference Include="..\..\Game\Survivalcraft\Survivalcraft.csproj" Private="false" />
-    <ProjectReference Include="..\Survivalcraft.Multiplayer\Survivalcraft.Multiplayer.csproj" Private="false" />
-    <ProjectReference Include="..\Survivalcraft.CompatNet\Survivalcraft.CompatNet.csproj" Private="false" />
   </ItemGroup>
 
   <Target Name="ResolveIndustrialInputs" BeforeTargets="ResolveAssemblyReferences">

@@ -3,19 +3,13 @@ using System.IO;
 
 namespace Survivalcraft.Test;
 
-// WonderfulEra and CompatNet are installed into both game processes.
-// The fixture mirrors NeorxnaGameFixture: the WonderfulEra scmod comes from a
-// configurable path (default: the pulled_mods folder), while CompatNet is
-// expected to be already generated into the test output Mods folder by the
-// Survivalcraft.CompatNet project.
+// 两个游戏进程都加载 WonderfulEra 模组，使用游戏内置的联机适配。
 public sealed class WonderfulEraGameFixture : GameFixture {
     private const string ModPathEnvironmentVariable = "SURVIVALCRAFT_WONDERFULERA_MOD_PATH";
     private const string DefaultModFileName = "wonderfulera_v1.9.3a.scmod";
-    private const string CompatNetModFileName = "Survivalcraft.CompatNet.scmod";
 
     protected override void ConfigureContext(GameContext context) {
         context.InstallMod(FindModPackage());
-        context.InstallMod(FindCompatNetPackage());
     }
 
     private static string FindModPackage() {
@@ -29,7 +23,4 @@ public sealed class WonderfulEraGameFixture : GameFixture {
             DefaultModFileName);
     }
 
-    private static string FindCompatNetPackage() {
-        return Path.Combine(GameContext.BundledModsDirectory, CompatNetModFileName);
-    }
 }

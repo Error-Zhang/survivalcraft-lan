@@ -21,7 +21,7 @@
 | 工业时代2-1.0.0.2.scmod | `Packages/IndustrialEra2-1.0.0.2.scmod` |
 | RecipaediaEX-2.0.0.0.scmod | `Packages/RecipaediaEX-2.0.0.0.scmod` |
 
-用 .NET 10 SDK 在仓库根目录运行。项目直接引用共享游戏库和联机模组。
+用 .NET 10 SDK 在仓库根目录运行。项目引用包含联机功能的共享游戏库。
 
 ```powershell
 dotnet build .\Mods\Survivalcraft.IndustrialEra2\Survivalcraft.IndustrialEra2.csproj -c Release -m:1

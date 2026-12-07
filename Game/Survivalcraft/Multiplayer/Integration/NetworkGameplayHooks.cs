@@ -9,10 +9,10 @@ using Game.Network;
 using GameEntitySystem;
 
 namespace Survivalcraft.Multiplayer {
-    public partial class NetworkModLoader : ModLoader {
+    internal sealed partial class NetworkGameplayHooks : ModLoader {
         private const double FurnaceStateSyncPeriod = 0.1;
 
-        public override void __ModInitialize() {
+        internal void Register() {
 
             string[] hookNames = [
                 "IsNetworkMode",
@@ -136,20 +136,6 @@ namespace Survivalcraft.Multiplayer {
             }
 
             ConfigureConnections();
-        }
-
-        public override void ConfigureDatabase(GameDatabase gameDatabase) {
-            Database database = gameDatabase.Database;
-            DatabaseObject project = database.FindDatabaseObject(WorldsManager.WorldProjectTemplateName, gameDatabase.ProjectTemplateType, true);
-            DatabaseObject subsystem = new(gameDatabase.SubsystemTemplateType, "Network") {
-                NestingParent = database.Root,
-                ExplicitInheritanceParent = database.FindDatabaseObject("Subsystem", gameDatabase.SubsystemTemplateType, true)
-            };
-            subsystem.SetNestedValue("Class", typeof(SubsystemNetwork).FullName);
-            _ = new DatabaseObject(gameDatabase.MemberSubsystemTemplateType, "Network") {
-                NestingParent = project,
-                ExplicitInheritanceParent = subsystem
-            };
         }
     public override bool IsNetworkMode(ComponentBody body) => NetworkBodySyncHelpers.ShouldBeNetworkControlled(body);
 

@@ -4,7 +4,7 @@ using Game.Network;
 
 namespace Survivalcraft.Multiplayer;
 
-public partial class NetworkModLoader {
+internal sealed partial class NetworkGameplayHooks {
     public override void GuiUpdate(ComponentGui componentGui) {
         GameWidget gameWidget = componentGui.GameWidget;
         ContainerWidget guiWidget = gameWidget.GuiWidget;

@@ -19,7 +19,7 @@
     <ProjectReference Include="..\..\EntitySystem\EntitySystem\EntitySystem.csproj">
       <Private>false</Private>
     </ProjectReference>
-    <ProjectReference Include="..\..\Platforms\Windows\Game\Survivalcraft.Windows.csproj" AdditionalProperties="PrepareProjectDebugMods=false" GlobalPropertiesToRemove="PackageInternalMods;GenerateModPackage;ModOutputPath">
+    <ProjectReference Include="..\..\Platforms\Windows\Game\Survivalcraft.Windows.csproj">
       <Private>false</Private>
     </ProjectReference>
   </ItemGroup>

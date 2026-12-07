@@ -16,19 +16,15 @@
 
 ## 构建游戏本体
 
-**Windows**：在仓库根目录执行 `dotnet build Platforms/Windows/Game/Survivalcraft.Windows.csproj -c Release`。普通构建会生成 `Content.zip`，但不生成或复制联机。
+**Windows**：在仓库根目录执行 `dotnet build Platforms/Windows/Game/Survivalcraft.Windows.csproj -c Release`。普通构建会生成 `Content.zip`，联机客户端随共享游戏库构建。
 
-在 IDE 中调试 `Survivalcraft.Windows` 时，Debug 构建会打包联机模组并放进输出目录的 `Mods/`。用 `-p:PrepareProjectDebugMods=false` 跳过自动打包。
-
-发布带联机功能的 Windows 包时执行：
+在仓库根目录发布 Windows 游戏：
 
 ```powershell
-dotnet publish Platforms/Windows/Game/Survivalcraft.Windows.csproj -c Release -p:PackageInternalMods=true
+dotnet publish Platforms/Windows/Game/Survivalcraft.Windows.csproj -c Release
 ```
 
-发布任务会将 `Survivalcraft.Multiplayer.scmod` 放进发布目录的 `Mods/`。
-
-**Linux**：直接构建 `Survivalcraft.Linux` 项目，其联机模组打包流程不变。
+**Linux**：直接构建 `Survivalcraft.Linux` 项目，联机客户端随共享游戏库构建。
 
 **Android**：  
 要生成 Android 系统上的 `APK` 安装包，请在 `Survivalcraft.Android` 项目上右键，点击 `加载项目`，再点击`归档以用于发布`，之后按提示操作
@@ -55,7 +51,7 @@ dotnet test tests/Survivalcraft.UnitTests/Survivalcraft.UnitTests.csproj -c Rele
 dotnet test tests/Survivalcraft.Test/Survivalcraft.Test.csproj -c Release --filter 'FullyQualifiedName=Survivalcraft.Test.GameStartupTest.TestWorldCreation|FullyQualifiedName=Survivalcraft.Test.GameStartupTest.TestServerConnection'
 ```
 
-该入口支持 MSBuild 默认并行构建。集成测试会复用项目引用已编译的联机模组，只单独执行打包，不再为打包重新构建游戏依赖。
+该入口支持 MSBuild 默认并行构建。集成测试使用已经编译的游戏宿主执行联机测试，并单独打包游戏内测试驱动。
 
 地形加载性能测量复用 Windows 集成测试的 Release 运行目录。生成该目录后，在 .NET 10 或更新版本的 PowerShell 中运行脚本。每轮启动一个主机，使用 `terrain-streaming-64` 创建新世界，从首次观察到 64 格可视范围开始记录区块内容和网格完成时间、帧数和帧耗时分位数。脚本在网格完成时及再过 120 帧后采集进程内存和区块存储统计。使用 `-RuntimeDirectory` 可为基线指定完整的运行目录，包括对应版本的测试自动化模组。
 
@@ -63,7 +59,7 @@ dotnet test tests/Survivalcraft.Test/Survivalcraft.Test.csproj -c Release --filt
 pwsh -File tests/Survivalcraft.Test/ProfileTerrainStreaming.ps1 -Runs 3
 ```
 
-`Windows validation` 在 GitHub PR 中运行 Windows 构建和不启动游戏的单元测试。`Survivalcraft.Test` 是单独的集成入口，会准备游戏运行文件、测试自动化模组、联机模组以及 Center/Relay 服务。部分测试依赖本地第三方 `.scmod`；没有准备对应文件时，不要直接跑全集，请用 `--filter` 选择要验证的测试类。
+`Windows validation` 在 GitHub PR 中运行 Windows 构建和不启动游戏的单元测试。`Survivalcraft.Test` 是单独的集成入口，会准备游戏运行文件、测试自动化模组以及 Center/Relay 服务。运行全部用例需要准备本地第三方 `.scmod`，也可以用 `--filter` 选择所需用例。
 
 Subnautica 和 WonderfulEra 两套测试默认不参与编译，因为它们依赖未随仓库提供的输入。要运行其中一套，需准备该套对应的两个夹具项目和实际模组包，再显式启用：
 

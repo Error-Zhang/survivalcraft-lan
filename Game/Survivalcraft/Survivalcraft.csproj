@@ -17,6 +17,8 @@
         <ProjectReference Include="..\..\Engine\Runtime\Engine.csproj" />
         <ProjectReference Include="..\..\EntitySystem\EntitySystem\EntitySystem.csproj;..\..\Engine\Voxels\Engine.Voxels.csproj"
                           GlobalPropertiesToRemove="TargetFramework;RuntimeIdentifier;SelfContained;WindowsRuntimeIdentifier;PublishTrimmed;RunAOTCompilation;IsAotCompatible" />
+        <ProjectReference Include="..\..\Networking\Matchmaking\Survivalcraft.Networking.Matchmaking.csproj;..\..\Networking\LiteNetLib\Survivalcraft.Transport.LiteNetLib.csproj"
+                          GlobalPropertiesToRemove="TargetFramework;RuntimeIdentifier;SelfContained;WindowsRuntimeIdentifier;PublishTrimmed;RunAOTCompilation;IsAotCompatible" />
         <ProjectReference Include="..\..\build\ResourceBindingGenerator\ResourceBindingGenerator.csproj"
                           OutputItemType="Analyzer" ReferenceOutputAssembly="false"
                           GlobalPropertiesToRemove="TargetFramework;RuntimeIdentifier;SelfContained;PublishTrimmed;RunAOTCompilation;IsAotCompatible" />
@@ -27,6 +29,7 @@
         <PackageReference Include="Markdig" Version="1.4.0" />
         <PackageReference Include="YamlDotNet" Version="18.1.0" />
         <PackageReference Include="System.IO.Hashing" Version="10.0.15" />
+        <PackageReference Include="Mono.Cecil" Version="0.11.6" />
     </ItemGroup>
     <ItemGroup>
         <!-- YAML 模板、界面定义与模组按名称发现这些程序集中的运行时类型。 -->

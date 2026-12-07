@@ -2,7 +2,6 @@ var project = Game.GameManager.Project;
 if (project == null) return "no-project";
 
 var elytronMod = ModsManager.ModList.FirstOrDefault(m => m.modInfo != null && m.modInfo.PackageName == "Elytron");
-var compatNetMod = ModsManager.ModList.FirstOrDefault(m => m.modInfo != null && m.modInfo.PackageName == "compatnet");
 var assembly = System.AppDomain.CurrentDomain.GetAssemblies().FirstOrDefault(a => a.GetName().Name == "Elytron");
 
 string glidingType = "missing-type";
@@ -26,7 +25,7 @@ if (player != null) {
 return string.Join(";",
     "project=true",
     "elytron=" + (elytronMod != null),
-    "compatnet=" + (compatNetMod != null),
+    "compatnet=" + Game.CompatNetCore.NetworkBridgeReady,
     "gliding=" + glidingType,
     "blockIndex=" + blockIndex,
     "blockType=" + blockType,

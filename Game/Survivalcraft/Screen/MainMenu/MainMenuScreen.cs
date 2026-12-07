@@ -14,7 +14,7 @@ namespace Game {
 
         public const string fName = "MainMenuScreen";
 
-        private ButtonWidget? _connectServerButton;
+        private ButtonWidget m_connectServerButton;
 
         public MainMenuScreen() {
             XElement node = ContentManager.Get<XElement>("Screens/MainMenuScreen");
@@ -39,16 +39,16 @@ namespace Game {
                 }
             );
 
-            if (_connectServerButton != null) {
+            if (!NetworkManager.CanHostLan) {
                 return;
             }
 
-            StackPanelWidget? centerButtons = Children.Find<StackPanelWidget>("CenterButtons", false);
+            StackPanelWidget centerButtons = Children.Find<StackPanelWidget>("CenterButtons", false);
             if (centerButtons == null) {
                 return;
             }
 
-            BevelledButtonWidget? playButton = Children.Find<BevelledButtonWidget>("Play", false);
+            BevelledButtonWidget playButton = Children.Find<BevelledButtonWidget>("Play", false);
 
             BevelledButtonWidget button = new() {
                 Size = new Vector2(310f, 60f),
@@ -70,9 +70,9 @@ namespace Game {
                 button.Margin = playButton.Margin;
             }
 
-            _connectServerButton = button;
+            m_connectServerButton = button;
 
-            Widget? buyButton = Children.Find<Widget>("Buy", false);
+            Widget buyButton = Children.Find<Widget>("Buy", false);
             int insertIndex = -1;
             if (buyButton != null) {
                 insertIndex = centerButtons.Children.IndexOf(buyButton);
@@ -155,8 +155,7 @@ namespace Game {
             /*if (!string.IsNullOrEmpty(ExternalContentManager.openFilePath)) {
                 ScreensManager.SwitchScreen("ExternalContent");
             }*/
-            if (_connectServerButton != null
-                && _connectServerButton.IsClicked) {
+            if (m_connectServerButton?.IsClicked == true) {
                 ScreensManager.SwitchScreen("Multiplayer");
             }
         }

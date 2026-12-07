@@ -32,7 +32,6 @@
         <AndroidUseInterpreter>false</AndroidUseInterpreter>
         <EnableLLVM>false</EnableLLVM>
         <RunAOTCompilation>false</RunAOTCompilation>
-        <NetworkModDestinationDirectory Condition="'$(NetworkModDestinationDirectory)' == ''">$(MSBuildProjectDirectory)\obj\$(Configuration)\$(TargetFramework)\Mods\</NetworkModDestinationDirectory>
     </PropertyGroup>
     <ItemGroup>
         <ProjectReference Include="..\Engine\Engine.Android.csproj" />
@@ -59,13 +58,4 @@
         <Compile Include="Content\*.cs;Startup\*.cs" />
         <Compile Include="ImportExternalContentActivity.cs"/>
     </ItemGroup>
-
-    <Import Project="..\..\..\build\NetworkMod.targets" />
-    <ItemGroup>
-        <AndroidAsset Include="$(NetworkModDestinationFile)">
-            <Link>Assets\Mods\$(NetworkModPackageName)</Link>
-            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-        </AndroidAsset>
-    </ItemGroup>
-
 </Project>

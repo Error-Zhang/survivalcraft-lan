@@ -5,16 +5,13 @@ using Xunit;
 
 namespace Survivalcraft.Test;
 
-// Neorxna and CompatNet are installed into both game processes. Both tests are
-// expected to pass after CompatNet redirects Neorxna's recipe dialog parent.
+// 两个游戏进程都加载 Neorxna 模组，由内置适配调整配方对话框的父容器。
 public sealed class NeorxnaGameFixture : GameFixture {
     private const string ModPathEnvironmentVariable = "SURVIVALCRAFT_NEORXNA_MOD_PATH";
     private const string DefaultModFileName = "01219_[API1.9.2.1]Neorxna-v1.4.scmod";
-    private const string CompatNetModFileName = "Survivalcraft.CompatNet.scmod";
 
     protected override void ConfigureContext(GameContext context) {
         context.InstallMod(FindModPackage());
-        context.InstallMod(FindCompatNetPackage());
     }
 
     private static string FindModPackage() {
@@ -31,9 +28,6 @@ public sealed class NeorxnaGameFixture : GameFixture {
             DefaultModFileName);
     }
 
-    private static string FindCompatNetPackage() {
-        return Path.Combine(GameContext.BundledModsDirectory, CompatNetModFileName);
-    }
 }
 
 [TestCaseOrderer("Survivalcraft.Test.PriorityOrderer", "Survivalcraft.Test")]
@@ -50,10 +44,10 @@ public sealed class NeorxnaRecipeDisplayReproductionTest : IClassFixture<Neorxna
     public async Task ServerDisplaysNeorxnaRecipesAfterPressingU() {
         await GameTools.CreateTestWorld(server, "neorxna-recipe-display");
         await AssertNeorxnaInstallationAsync(server, expected: true);
-        await AssertCompatNetInstallationAsync(server, expected: true);
+        await AssertCompatNetReadyAsync(server);
         await GameTools.ConnectTestServer(client, server.GamePort);
         await AssertNeorxnaInstallationAsync(client, expected: true);
-        await AssertCompatNetInstallationAsync(client, expected: true);
+        await AssertCompatNetReadyAsync(client);
         await SeedMainPlayerInventoryAsync(server);
         await SeedMainPlayerInventoryAsync(client);
         await OpenInventoryAsync(server);
@@ -73,7 +67,7 @@ public sealed class NeorxnaRecipeDisplayReproductionTest : IClassFixture<Neorxna
     [Fact, TestOrder(Priority = 2)]
     public async Task ClientDisplaysNeorxnaRecipesAfterPressingU() {
         await AssertNeorxnaInstallationAsync(client, expected: true);
-        await AssertCompatNetInstallationAsync(client, expected: true);
+        await AssertCompatNetReadyAsync(client);
         string slotResult = (string?)await client.PushCommandAsync(
             "FUNC " + GameTools.ReadScript("Neorxna/LocateInventorySlotCode.cs")) ?? string.Empty;
         await MoveMouseToRecipeSlotAsync(client, slotResult, true);
@@ -140,10 +134,8 @@ public sealed class NeorxnaRecipeDisplayReproductionTest : IClassFixture<Neorxna
         Assert.Equal(expected, result);
     }
 
-    private static async Task AssertCompatNetInstallationAsync(GameContext context, bool expected) {
-        object? result = await context.PushCommandAsync(
-            "FUNC return ModsManager.ModList.Any(m => m.modInfo?.PackageName == \"compatnet\");");
-        Assert.Equal(expected, result);
+    private static async Task AssertCompatNetReadyAsync(GameContext context) {
+        Assert.Equal(true, await context.PushCommandAsync("FUNC return Game.CompatNetCore.NetworkBridgeReady;"));
     }
 
     private static async Task OpenInventoryAsync(GameContext context) {

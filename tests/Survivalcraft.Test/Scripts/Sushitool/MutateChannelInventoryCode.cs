@@ -11,9 +11,9 @@ if (invDict == null || !invDict.Contains({0})) return "no-channel";
 var inventory = invDict[{0}] as Game.IInventory;
 if (inventory == null) return "no-inventory";
 inventory.AddSlotItems({1}, {2}, {3});
-var compatAsm = System.AppDomain.CurrentDomain.GetAssemblies().FirstOrDefault(a => a.GetName().Name == "Survivalcraft.CompatNet");
-if (compatAsm != null)
+var runtimeType = typeof(Game.CompatNetCore).Assembly.GetType("Game.SushiToolCompatNetRuntime");
+if (runtimeType != null)
 {
-    compatAsm.GetType("Game.SushiToolCompatNetRuntime").GetMethod("NotifySharedInventoryMutation", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static).Invoke(null, new object[] { inventory, {1} });
+    runtimeType.GetMethod("NotifySharedInventoryMutation", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static).Invoke(null, new object[] { inventory, {1} });
 }
 return "mutated";

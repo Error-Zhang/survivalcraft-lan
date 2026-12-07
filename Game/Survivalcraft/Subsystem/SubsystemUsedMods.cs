@@ -8,9 +8,7 @@ namespace Game {
             ValuesDictionary modsDict = new();
             int i = 0;
             foreach (ModEntity modEntity in ModsManager.ModList) {
-                if (modEntity is SurvivalCraftModEntity
-                    || modEntity is FastDebugModEntity
-                    || modEntity.modInfo?.PackageName == "network") {
+                if (modEntity is SurvivalCraftModEntity or FastDebugModEntity) {
                     continue;
                 }
                 if (modEntity.modInfo.NonPersistentMod) {

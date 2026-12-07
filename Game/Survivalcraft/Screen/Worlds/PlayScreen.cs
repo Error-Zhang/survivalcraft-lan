@@ -250,10 +250,11 @@ namespace Game {
                                 if (modDictionary == null) {
                                     continue;
                                 }
-                                bool entityGotten = ModsManager.GetModEntity(
-                                    modDictionary.GetValue("PackageName", string.Empty),
-                                    out ModEntity modEntity
-                                );
+                                string packageName = modDictionary.GetValue("PackageName", string.Empty);
+                                if (ModsManager.IsIntegratedMultiplayerPackage(packageName)) {
+                                    continue;
+                                }
+                                bool entityGotten = ModsManager.GetModEntity(packageName, out ModEntity modEntity);
                                 if (!entityGotten) {
                                     modsNotLoaded.Add(modDictionary);
                                     continue;

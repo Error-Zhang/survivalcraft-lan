@@ -30,6 +30,7 @@ public sealed record LanRoomInfo(Guid Id, IPEndPoint EndPoint, string WorldName,
 
 public static class NetworkManager {
     public static bool CanHostLan => StartServerAction != null;
+    internal static bool HasActiveConnection => NetworkClient != null || NetworkServer != null || RelayClient != null || RelayHost != null;
     public static Action StartLanDiscoveryAction { get; set; }
     public static Action StopLanDiscoveryAction { get; set; }
     public static Func<IReadOnlyList<LanRoomInfo>> LanRoomsFunc { get; set; }
@@ -52,7 +53,6 @@ public static class NetworkManager {
     public static Func<string, Task<RelayJoinInfo>> ResolveRelayJoinInfoAsyncFunc { get; set; }
     public static Func<TerrainStore> CreateTerrainSerializerNetFunc { get; set; }
 
-    public static Action InitializeAction { get; set; }
     public static Action UpdateAction { get; set; }
     public static Action StopAction { get; set; }
     public static Action StartServerAction { get; set; }
@@ -106,10 +106,6 @@ public static class NetworkManager {
         }
 
         return !hasChildPlayer || hasNonMainChildPlayer;
-    }
-
-    public static void Initialize() {
-        InitializeAction?.Invoke();
     }
 
     public static void Update() {

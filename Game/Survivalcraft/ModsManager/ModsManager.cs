@@ -157,6 +157,9 @@ public static class ModsManager {
     public static Dictionary<KeyValuePair<ModHook, ModLoader>, bool> m_hookBugLogged = [];
 
     public static bool TryInvoke(ModHook modHook, ModLoader modLoader, Func<ModLoader, bool> action) {
+        if (modLoader is Survivalcraft.Multiplayer.NetworkGameplayHooks && !NetworkManager.HasActiveConnection) {
+            return false;
+        }
         try {
             if (action.Invoke(modLoader)) {
                 return true;
@@ -507,6 +510,8 @@ public static class ModsManager {
             Storage.CreateDirectory(ModsPath);
         }
         ModHooks.Clear();
+        m_tempModHooks.Clear();
+        m_registerHookTimes = 0;
         ModListAll.Clear();
         ModList.Clear();
         PackageNameToModEntity.Clear();
@@ -877,6 +882,11 @@ public static class ModsManager {
             decoded = GetDecipherStream(stream);
             archive = new ZipArchive(decoded, ZipArchiveMode.Read, leaveOpen: false);
             modEntity = new ModEntity(filePath, archive, isSystemMod, constructAsPending);
+            if (IsIntegratedMultiplayerPackage(modEntity.modInfo?.PackageName)) {
+                modEntity.Dispose();
+                modEntity = null;
+                return false;
+            }
             // rescan 构造即待重启：磁盘有文件而本进程未加载，重启后生效（启动期构造恒为 false）。
             // 已被判定禁用的实体（破损包 modInfo==null/包名非法/重复等）不置待重启——
             // 否则管理屏"待重启"分支先于禁用分支，永不生效的坏包会显示成绿色待重启误导用户。
@@ -917,6 +927,10 @@ public static class ModsManager {
             }
         }
     }
+
+    internal static bool IsIntegratedMultiplayerPackage(string packageName) =>
+        string.Equals(packageName, "network", StringComparison.OrdinalIgnoreCase)
+        || string.Equals(packageName, "compatnet", StringComparison.OrdinalIgnoreCase);
 
     public static string StreamToString(Stream stream) {
         stream.Seek(0, SeekOrigin.Begin);

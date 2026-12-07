@@ -82,7 +82,6 @@ namespace Game {
                 ExternalContentManager.Initialize();
                 MusicManager.Initialize();
                 ScreensManager.Initialize();
-                NetworkManager.Initialize();
                 VrManager.Initialize();
                 Log.Information("Program Initialize Success");
             }

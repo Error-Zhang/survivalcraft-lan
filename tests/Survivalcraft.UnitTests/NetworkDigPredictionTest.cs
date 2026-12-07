@@ -75,7 +75,7 @@ public sealed class NetworkDigPredictionTest : IDisposable {
 
     void SendDigEvent(ComponentPlayer.DigEvent digEvent) {
         m_player.digEvent = new ComponentPlayer.DigEventItem { digEvent = digEvent };
-        new NetworkModLoader().OnNetworkPlayerDig(m_player);
+        new NetworkGameplayHooks().OnNetworkPlayerDig(m_player);
     }
 
     public void Dispose() {

@@ -32,11 +32,13 @@ graph TB
     S --> PH
     V --> S
     ES --> S
-    N["Survivalcraft.Transport"] --> MP["Survivalcraft.Multiplayer"]
+    N["Survivalcraft.Transport"] --> S
+    N --> NL["Survivalcraft.Transport.LiteNetLib"]
+    NL --> S
+    NL --> R["Survivalcraft.RelayServer"]
     N --> R["Survivalcraft.RelayServer"]
-    MM["Survivalcraft.Networking.Matchmaking"] --> MP
+    MM["Survivalcraft.Networking.Matchmaking"] --> S
     MM --> CS["Survivalcraft.CenterServer"]
-    S --> MP
 ```
 
 ### 层级职责
@@ -51,7 +53,7 @@ graph TB
 | **EntitySystem** | 实体系统框架 | Entity（实体）、Component（组件）、Subsystem（子系统）、模板数据库 |
 | **Survivalcraft.Transport** | 联机传输 | 中继帧、分片、组包和连接索引。LiteNetLib 适配在独立项目中 |
 | **Survivalcraft.Networking.Matchmaking** | 房间查询 | 中心服务响应契约、房间码解析和中继候选选择 |
-| **Survivalcraft** | 游戏业务逻辑 | 方块定义、具体管理器/子系统/实体组件实现、UI 界面、模组支持 |
+| **Survivalcraft** | 游戏业务逻辑 | 方块定义、具体管理器/子系统/实体组件实现、UI 界面、内置联机与模组支持 |
 
 体素值用 64 位保存，包含 12 位方块编号、4 位光照和 18 位状态，编号 0 表示空气。体素引擎支持配置高度范围，游戏世界使用 Y=0–255。存档和联机快照用 XYZ 区块坐标寻址，列元数据与区块分别保存。数据驻留、联机发送和渲染网格随玩家高度更新，数据范围在网格外保留额外高度用于碰撞和光照。平坦世界按分段生成。完整的标准地形存档只展开正在请求的分段。首次生成标准地形列时，跨高度的自然特征仍集中计算，确认独立的未请求岩层可直接压缩暂存。游戏层提供地形规则、方块材质、交互规则和渲染提交。
 
@@ -71,10 +73,10 @@ dotnet test tests/Engine.Voxels.Tests/Engine.Voxels.Tests.csproj -c Release
 
 ### 联机、服务端与测试
 
-- `Survivalcraft.Multiplayer` 是联机模组。Windows 通过 `PackageInternalMods=true` 显式生成和复制内置模组，普通构建不做这一步。桌面端的随包模组和自行安装的模组共用 `Mods/`；Android 在计算 APK 资源前将随包模组放入 `assets/Mods/`，玩家安装的模组仍位于可写数据目录的 `Mods/`。
+- 联机客户端与第三方联网适配直接编入共享游戏程序集 `Survivalcraft.dll`，由平台宿主的游戏引用带入构建与发布。
 - `Survivalcraft.CenterServer` 负责房间登记和中继发现，`Survivalcraft.RelayServer` 负责转发联机流量；两者是独立进程，并不是 Windows 游戏项目的源码目录。
-- `Networking/Transport/Discovery/` 提供局域网报文和 UDP 收发。联机模组按游戏状态生成房间快照。`Networking/Matchmaking/` 提供中心服务查询契约，由中心服务和联机模组共同引用。
-- 联机模组的 `Network/Connections/` 存放局域网和中继会话，`Network/Discovery/` 负责查询和发现，`Network/Protocol/` 存放消息与编解码，`Network/Replication/` 处理游戏状态同步。游戏挂接代码在 `Integration/`，联机界面在 `UI/`。
+- `Networking/Transport/Discovery/` 提供局域网报文和 UDP 收发。客户端按游戏状态生成房间快照。`Networking/Matchmaking/` 提供中心服务查询契约，由中心服务和客户端共同引用。
+- 在 `Game/Survivalcraft/Multiplayer/` 下，`Network/Connections/` 存放局域网和中继会话，`Network/Discovery/` 负责查询和发现，`Network/Protocol/` 存放消息与编解码，`Network/Replication/` 处理游戏状态同步。游戏挂接代码在 `Integration/`，第三方联网适配在 `ModIntegration/`，联机界面在 `UI/`。
 - `Survivalcraft.UnitTests` 不启动游戏，包含联机移动插值回归测试；`Survivalcraft.Test` 启动游戏和服务执行集成测试，`Survivalcraft.TestAutomation` 是协助驱动游戏的模组。运行命令与外部夹具要求见 [Development.md](Development.md#windows-测试)。
 
 ## 3. 目录结构速览
@@ -89,7 +91,7 @@ dotnet test tests/Engine.Voxels.Tests/Engine.Voxels.Tests.csproj -c Release
 ├── EntitySystem/    # 实体系统和模板数据库
 ├── Game/            # 游戏源码与内容资源
 ├── Networking/      # 共享联机传输项目
-├── Mods/            # 联机、第三方兼容、工业时代 2 模组
+├── Mods/            # 独立游戏模组，例如工业时代 2
 ├── Servers/         # CenterServer、RelayServer 独立服务
 ├── tests/               # 集成测试、游戏内测试驱动、单元测试
 ├── build/               # 共享 MSBuild .props 和 .targets
@@ -345,7 +347,7 @@ sequenceDiagram
 | 实体和项目模板 | `Entities/`、`Components/`、`Subsystems/`、`Worlds/030-Projects.yml` 中的 YAML |
 | 语言字符串 | `Lang/*.json`，模组可追加字符串或覆盖同路径字符串 |
 
-联机模组通过 `ModLoader.ConfigureDatabase` 注册自己的子系统。内置方块字段见 [方块资源 README](../Game/Survivalcraft/Content/Config/Blocks/README.md)。
+内置方块字段见 [方块资源 README](../Game/Survivalcraft/Content/Config/Blocks/README.md)。
 
 ### ModLoader 钩子系统
 

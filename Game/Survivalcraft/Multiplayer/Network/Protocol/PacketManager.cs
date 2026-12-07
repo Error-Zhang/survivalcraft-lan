@@ -130,6 +130,8 @@ public static class PacketManager {
         RegisterPacket<TerrainSyncSectionListPacket>();
         RegisterPacket<TerrainSyncShaftsPacket>();
         RegisterPacket<TerrainViewDistancePacket>();
+
+        RegisterPacket<CompatNetPacket>();
     }
 
     public static void RegisterPacket<T>() where T : Packet, new() {

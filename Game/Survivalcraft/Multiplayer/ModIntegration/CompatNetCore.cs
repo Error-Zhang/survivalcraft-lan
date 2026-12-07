@@ -25,7 +25,6 @@ public static class CompatNetCore {
             return;
         }
 
-        PacketManager.RegisterPacket<CompatNetPacket>();
         s_networkReady = true;
     }
 

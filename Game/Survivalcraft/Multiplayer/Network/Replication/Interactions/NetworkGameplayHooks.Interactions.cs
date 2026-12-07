@@ -3,7 +3,7 @@ using Game.Network;
 
 namespace Survivalcraft.Multiplayer;
 
-public partial class NetworkModLoader {
+internal sealed partial class NetworkGameplayHooks {
     static void TickInteractionConfirmations() {
         NetworkDigConfirmationRuntime.Tick();
         NetworkPlaceConfirmationRuntime.Tick();

@@ -177,7 +177,7 @@ public sealed class TerrainNetworkSectionSelectionTest {
             NetworkManager.ServerSessionsFunc = () => [new PacketReceiveSession {
                 PlayerIndex = PlayerIndex, NetworkState = NetworkState.ProjectLoaded
             }];
-            new NetworkModLoader().OnNetworkTerrainSyncSections(fixture.Updater, PlayerIndex, [coordinates]);
+            new NetworkGameplayHooks().OnNetworkTerrainSyncSections(fixture.Updater, PlayerIndex, [coordinates]);
 
             Assert.Equal((true, false), fixture.Updater.GetPlayerSectionSyncStatus(PlayerIndex, coordinates));
         }

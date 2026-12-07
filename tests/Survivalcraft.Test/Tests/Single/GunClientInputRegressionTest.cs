@@ -8,7 +8,6 @@ namespace Survivalcraft.Test;
 public sealed class GunClientInputGameFixture : GameFixture {
     protected override void ConfigureContext(GameContext context) {
         context.InstallMod(Path.Combine(AppContext.BaseDirectory, "Mods", "01-gun-mod-2.8.original.scmod"));
-        context.InstallMod(Path.Combine(GameContext.BundledModsDirectory, "Survivalcraft.CompatNet.scmod"));
     }
 }
 

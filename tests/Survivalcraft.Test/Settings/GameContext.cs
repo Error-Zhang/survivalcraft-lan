@@ -14,13 +14,13 @@ using System.Threading.Tasks;
 namespace Survivalcraft.Test;
 
 public sealed class GameContext : IDisposable {
-    public static string BundledModsDirectory => Path.Combine(HostSourceDirectory, "Mods");
-
     private static string HostSourceDirectory => Path.Combine(AppContext.BaseDirectory, "GameHost");
+    private const string AutomationModFileName = "Survivalcraft.TestAutomation.scmod";
 
     private static readonly string[] RuntimeDirectoryNames = [
         "Bugs",
         "doc",
+        "Mods",
     ];
 
     private readonly UdpClient commandClient = new();
@@ -102,6 +102,10 @@ public sealed class GameContext : IDisposable {
         }
 
         CopyRuntimeDirectory(SourceDirectory, RunDirectory);
+        string automationPath = Path.Combine(SourceDirectory, "Mods", AutomationModFileName);
+        string modsDirectory = Path.Combine(RunDirectory, "Mods");
+        Directory.CreateDirectory(modsDirectory);
+        File.Copy(automationPath, Path.Combine(modsDirectory, AutomationModFileName), true);
         InstallAdditionalModFiles();
 
         string exePath = Path.Combine(RunDirectory, "Survivalcraft.Windows.exe");

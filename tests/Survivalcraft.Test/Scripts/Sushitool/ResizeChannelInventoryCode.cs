@@ -28,9 +28,9 @@ var valueField = slotType.GetField("Value", flags);
 var countField = slotType.GetField("Count", flags);
 valueField.SetValue(slots[0], {2});
 countField.SetValue(slots[0], {3});
-var compatAsm = System.AppDomain.CurrentDomain.GetAssemblies().FirstOrDefault(a => a.GetName().Name == "Survivalcraft.CompatNet");
-if (compatAsm != null)
+var runtimeType = typeof(Game.CompatNetCore).Assembly.GetType("Game.SushiToolCompatNetRuntime");
+if (runtimeType != null)
 {
-    compatAsm.GetType("Game.SushiToolCompatNetRuntime").GetMethod("NotifySharedInventoryMutation", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static).Invoke(null, new object[] { inventory, 0 });
+    runtimeType.GetMethod("NotifySharedInventoryMutation", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static).Invoke(null, new object[] { inventory, 0 });
 }
 return "resized:" + ((System.Collections.IList)slots).Count.ToString(System.Globalization.CultureInfo.InvariantCulture);

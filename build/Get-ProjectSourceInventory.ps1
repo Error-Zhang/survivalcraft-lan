@@ -17,7 +17,7 @@ function Get-FileArea([string]$Path) {
         '^Engine/Voxels/' { return 'Voxels' }
         '^Engine/Runtime/' { return 'Runtime' }
         '^EntitySystem/' { return 'EntitySystem' }
-        '^(Networking|Servers|Mods/Survivalcraft\.(Multiplayer|CompatNet))/' { return 'Networking' }
+        '^(Networking|Servers|Game/Survivalcraft/Multiplayer)/' { return 'Networking' }
         '^Game/Survivalcraft/Content/' { return 'GameContent' }
         '^Game/' { return 'Game' }
         '^Mods/' { return 'Mods' }

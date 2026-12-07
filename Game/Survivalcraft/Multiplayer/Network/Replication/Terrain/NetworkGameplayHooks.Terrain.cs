@@ -5,7 +5,7 @@ using Game.Network;
 
 namespace Survivalcraft.Multiplayer;
 
-public partial class NetworkModLoader {
+internal sealed partial class NetworkGameplayHooks {
     internal static void FlushTerrainChanges() {
         if (NetworkManager.IsServerRunning) {
             TerrainChangeBatchRuntime.Flush();

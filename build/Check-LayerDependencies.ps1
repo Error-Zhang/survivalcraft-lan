@@ -8,27 +8,19 @@ $entitySystem = 'EntitySystem/EntitySystem/EntitySystem.csproj'
 $game = 'Game/Survivalcraft/Survivalcraft.csproj'
 $scripting = 'Game/Survivalcraft.Scripting/Survivalcraft.Scripting.csproj'
 $transport = 'Networking/Transport/Survivalcraft.Transport.csproj'
+$liteNetLib = 'Networking/LiteNetLib/Survivalcraft.Transport.LiteNetLib.csproj'
+$matchmaking = 'Networking/Matchmaking/Survivalcraft.Networking.Matchmaking.csproj'
 $allowedReferences = [ordered]@{
     $mathematics = @()
     $core = @($mathematics)
     $runtime = @($core, $mathematics)
     $voxels = @($mathematics)
     $entitySystem = @($core, $mathematics)
-    $game = @($runtime, $voxels, $entitySystem, 'build/ResourceBindingGenerator/ResourceBindingGenerator.csproj')
+    $game = @($runtime, $voxels, $entitySystem, $transport, $liteNetLib, $matchmaking, 'build/ResourceBindingGenerator/ResourceBindingGenerator.csproj')
     $scripting = @($game)
     $transport = @()
-    'Networking/LiteNetLib/Survivalcraft.Transport.LiteNetLib.csproj' = @($transport)
-    'Networking/Matchmaking/Survivalcraft.Networking.Matchmaking.csproj' = @()
-    'Mods/Survivalcraft.Multiplayer/Survivalcraft.Multiplayer.csproj' = @(
-        'Networking/Matchmaking/Survivalcraft.Networking.Matchmaking.csproj',
-        $transport,
-        'Networking/LiteNetLib/Survivalcraft.Transport.LiteNetLib.csproj',
-        $runtime,
-        $entitySystem,
-        $voxels,
-        $game
-    )
-    'Mods/Survivalcraft.CompatNet/Survivalcraft.CompatNet.csproj' = @($game, 'Mods/Survivalcraft.Multiplayer/Survivalcraft.Multiplayer.csproj')
+    $liteNetLib = @($transport)
+    $matchmaking = @()
 }
 
 foreach ($project in $allowedReferences.Keys) {

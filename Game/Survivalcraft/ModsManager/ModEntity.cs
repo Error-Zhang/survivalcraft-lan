@@ -482,6 +482,9 @@ namespace Game {
             }
 #pragma warning restore IL2026
             foreach (Type type in types) {
+                if (type == typeof(Survivalcraft.Multiplayer.NetworkGameplayHooks) || type == typeof(MultiplayerModIntegration)) {
+                    continue;
+                }
                 if (type.IsSubclassOf(typeof(ModLoader))
                     && !type.IsAbstract) {
 #pragma warning disable IL2062
