@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using Engine;
 using Engine.Voxels;
 using Game;
@@ -48,6 +49,86 @@ public class TerrainRaycastTest {
         TerrainRaycastResult? collision = SubsystemTerrain.Raycast(terrain, start, end, false, true, null);
         Assert.NotNull(collision);
         Assert.Equal(999.75f, collision.Value.Distance);
+    }
+
+    [Fact]
+    public void CollisionRayCanHitResidentTerrainBeforeTheNextSectionArrives() {
+        using ResidentTerrain fixture = new();
+        Vector3 start = new(2.5f, 14.5f, 2.5f);
+        Vector3 end = new(2.5f, 18.5f, 2.5f);
+
+        Assert.False(fixture.Subsystem.TryRaycastCollision(start, end, true, null, out TerrainRaycastResult? blocked));
+        Assert.Null(blocked);
+
+        fixture.Terrain.SetCellValueFast(2, 15, 2, Terrain.MakeBlockValue(1));
+        Assert.Null(fixture.Subsystem.Raycast(start, end, false, true, null));
+        Assert.True(fixture.Subsystem.TryRaycastCollision(start, end, true, null, out TerrainRaycastResult? hit));
+        Assert.Equal(new Point3(2, 15, 2), hit?.CellFace.Point);
+    }
+
+    [Fact]
+    public void ProjectileWaitsBeforeTheMissingSectionAndHitsTheBlockOnceLoaded() {
+        using ResidentTerrain fixture = new();
+        Vector3 start = new(2.5f, 14.5f, 2.5f);
+        TestProjectile projectile = new(fixture.Subsystem) { Position = start, Velocity = 4 * Vector3.UnitY, Value = 1, BodyCollidable = false };
+
+        projectile.Update(1);
+
+        Assert.True(projectile.NoChunk);
+        Assert.Equal(start, projectile.Position);
+        Assert.Equal(4 * Vector3.UnitY, projectile.Velocity);
+        Assert.Null(projectile.Hit);
+
+        fixture.Column.ResidentSectionMask = 3;
+        fixture.Terrain.SetCellValueFast(2, 16, 2, Terrain.MakeBlockValue(1));
+        projectile.Update(1);
+
+        Assert.False(projectile.NoChunk);
+        Assert.Equal(new Point3(2, 16, 2), projectile.Hit);
+    }
+
+    private sealed class ResidentTerrain : IDisposable {
+        private readonly BlockRegistryFixture m_registry = BlockRegistryFixture.Install((1, new CubeBlock()));
+
+        public ResidentTerrain() {
+            BlockRegistryFixture.TestProject project = new(BlockRegistry.Current);
+            project.RegisterSubsystem(new SubsystemGameInfo());
+            project.RegisterSubsystem(new SubsystemSky());
+            project.RegisterSubsystem(new SubsystemSeasons());
+            project.RegisterSubsystem(new SubsystemBlockBehaviors());
+            project.RegisterSubsystem((SubsystemAnimatedTextures)RuntimeHelpers.GetUninitializedObject(typeof(SubsystemAnimatedTextures)));
+            Subsystem = new SubsystemTerrain { m_project = project, Terrain = Terrain };
+            Subsystem.TerrainUpdater = new TerrainUpdater(Subsystem);
+            Column = Terrain.AllocateColumn(0, 0);
+            Column.UsesLocalSectionStreaming = true;
+            Column.ResidentSectionMask = 1;
+        }
+
+        public Terrain Terrain { get; } = new();
+        public TerrainColumn Column { get; }
+        public SubsystemTerrain Subsystem { get; }
+
+        public void Dispose() {
+            Subsystem.TerrainUpdater.Dispose();
+            Terrain.Dispose();
+            m_registry.Dispose();
+        }
+    }
+
+    private sealed class TestProjectile : Projectile {
+        public TestProjectile(SubsystemTerrain terrain) {
+            m_subsystemTerrain = terrain;
+            CurrnetTerrain = () => terrain.Terrain;
+        }
+
+        public Point3? Hit { get; private set; }
+
+        public override void HitTerrain(TerrainRaycastResult hit, CellFace face, ref Vector3 positionAtdt, ref Vector3? stuckPosition) {
+            Hit = face.Point;
+            positionAtdt = Position;
+        }
+
+        public override void UpdateMovement(float dt, ref Vector3 positionAtdt) => Position = positionAtdt;
     }
 
     sealed class OffsetInteractionBlock : CubeBlock {

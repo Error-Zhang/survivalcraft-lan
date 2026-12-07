@@ -15,6 +15,11 @@ public partial class TerrainUpdater {
         && m_terrain.GetColumnAtCoords(coordinates.X, coordinates.Z) is TerrainColumn column
         && (column.NetworkSectionMask & (1u << coordinates.Y)) != 0;
 
+    internal bool IsCollisionSectionLoaded(Point3 coordinates) =>
+        Terrain.WorldHeight.IntersectsChunk(coordinates.Y)
+        && m_terrain.GetColumnAtCoords(coordinates.X, coordinates.Z) is TerrainColumn column
+        && (GetCollisionSectionMask(column) & (1u << coordinates.Y)) != 0;
+
     public bool AreCollisionSectionsLoaded(BoundingBox bounds) {
         if (!Terrain.WorldHeight.TryGetChunkBounds(Terrain.ToCell(bounds.Min), Terrain.ToCell(bounds.Max), out Point3 min, out Point3 max)) {
             return true;
@@ -23,7 +28,7 @@ public partial class TerrainUpdater {
         for (int x = min.X; x <= max.X; x++) {
             for (int z = min.Z; z <= max.Z; z++) {
                 TerrainColumn column = m_terrain.GetColumnAtCoords(x, z);
-                if (column == null || (GetResidentSectionMask(column) & expected) != expected) {
+                if (column == null || (GetCollisionSectionMask(column) & expected) != expected) {
                     return false;
                 }
             }
@@ -43,14 +48,20 @@ public partial class TerrainUpdater {
 
         lock (column.SectionMutationLock) {
             uint sectionBit = 1u << (cell.Y >> VoxelChunk.SizeBits);
-            if ((GetResidentSectionMask(column) & sectionBit) == 0
-                || (!NetworkManager.IsClientRunning && !column.UsesLocalSectionStreaming && column.State < TerrainColumnState.InvalidLight)) {
+            if ((GetCollisionSectionMask(column) & sectionBit) == 0) {
                 return false;
             }
 
             value = column.GetCellValueFast(cell.X & TerrainColumn.SizeMinusOne, cell.Y, cell.Z & TerrainColumn.SizeMinusOne);
             return true;
         }
+    }
+
+    static uint GetCollisionSectionMask(TerrainColumn column) {
+        if (!NetworkManager.IsClientRunning && !column.UsesLocalSectionStreaming && column.State < TerrainColumnState.InvalidLight) {
+            return 0;
+        }
+        return GetResidentSectionMask(column);
     }
 
     static uint GetResidentSectionMask(TerrainColumn column) {

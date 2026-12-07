@@ -193,31 +193,23 @@ namespace Game {
             Initialize(value, position, velocity, angularVelocity, owner?.Entity);
         }
 
-        public virtual void Raycast(float dt, out BodyRaycastResult? bodyRaycastResult, out TerrainRaycastResult? terrainRaycastResult) {
+        public virtual bool TryRaycast(float dt, out BodyRaycastResult? bodyRaycastResult, out TerrainRaycastResult? terrainRaycastResult) {
             Block block = Registry.Blocks[Terrain.ExtractContents(Value)];
             Vector3 position = Position;
             Vector3 positionAtdt = position + Velocity * dt;
             Vector3 v = block.Properties.Combat.ProjectileTipOffset * Vector3.Normalize(Velocity);
+            bodyRaycastResult = null;
+            terrainRaycastResult = null;
             if (TerrainCollidable) {
-                terrainRaycastResult = SubsystemTerrain == null
-                    ? SubsystemTerrain.Raycast(
-                        CurrnetTerrain(),
-                        position + v,
-                        positionAtdt + v,
-                        false,
-                        true,
-                        (value, _) => Registry.Blocks[Terrain.ExtractContents(value)].IsCollidable_(value)
-                    )
-                    : SubsystemTerrain.Raycast(
-                        position + v,
-                        positionAtdt + v,
-                        false,
-                        true,
-                        (value, _) => Registry.Blocks[Terrain.ExtractContents(value)].IsCollidable_(value)
-                    );
-            }
-            else {
-                terrainRaycastResult = null;
+                bool IsCollidable(long value, float _) => Registry.Blocks[Terrain.ExtractContents(value)].IsCollidable_(value);
+                if (SubsystemTerrain is SubsystemTerrain terrain) {
+                    if (!terrain.TryRaycastCollision(position + v, positionAtdt + v, true, IsCollidable, out terrainRaycastResult)) {
+                        return false;
+                    }
+                }
+                else {
+                    terrainRaycastResult = SubsystemTerrain.Raycast(CurrnetTerrain(), position + v, positionAtdt + v, false, true, IsCollidable);
+                }
             }
             if (BodyCollidable && Project != null) {
                 Func<ComponentBody, BoundingBox> boundingBoxProvider = null;
@@ -250,9 +242,7 @@ namespace Game {
                     }
                 );
             }
-            else {
-                bodyRaycastResult = null;
-            }
+            return true;
         }
 
         public virtual void Update(float dt) {
@@ -267,20 +257,31 @@ namespace Game {
             if (Project != null) {
                 UpdateTimeToRemove();
             }
-            TerrainColumn chunkAtCell = CurrnetTerrain().GetColumnAtCell(Terrain.ToCell(Position.X), Terrain.ToCell(Position.Z));
-            if (chunkAtCell == null
-                || chunkAtCell.State <= TerrainColumnState.InvalidContents4) {
-                NoChunk = true;
-                if (TrailParticleSystem != null) {
-                    TrailParticleSystem.IsStopped = true;
-                }
-                if (Project != null) {
-                    OnProjectileFlyOutOfLoadedChunks();
-                }
+            if (!IsPositionLoaded(Position)) {
+                WaitForTerrain();
+                return;
             }
-            else {
-                NoChunk = false;
-                UpdateInChunk(dt);
+
+            NoChunk = false;
+            UpdateInChunk(dt);
+        }
+
+        private bool IsPositionLoaded(Vector3 position) {
+            Point3 cell = Terrain.ToCell(position);
+            if (SubsystemTerrain?.TerrainUpdater is TerrainUpdater updater) {
+                return updater.TryGetResidentCell(cell, out _);
+            }
+            TerrainColumn column = CurrnetTerrain().GetColumnAtCell(cell.X, cell.Z);
+            return column?.State >= TerrainColumnState.InvalidLight;
+        }
+
+        private void WaitForTerrain() {
+            NoChunk = true;
+            if (TrailParticleSystem != null) {
+                TrailParticleSystem.IsStopped = true;
+            }
+            if (Project != null) {
+                OnProjectileFlyOutOfLoadedChunks();
             }
         }
 
@@ -458,6 +459,7 @@ namespace Game {
                 Vector3 v3 = Vector3.Normalize(Velocity);
                 float s = MathUtils.Lerp(0.1f, 0.2f, MathUtils.Saturate((velocityLength - 15f) / 20f));
                 pickableStuckMatrix = Position + terrainRaycastResult.Distance * Vector3.Normalize(Velocity) + v3 * s;
+                positionAtdt = Position;
             }
             else {
                 positionAtdt = Position;
@@ -505,7 +507,11 @@ namespace Game {
             Vector3 position = Position;
             Vector3 positionAtdt = position + Velocity * dt;
             Vector3? pickableStuckMatrix = null;
-            Raycast(dt, out BodyRaycastResult? bodyRaycastResult, out TerrainRaycastResult? terrainRaycastResult);
+            if (!TryRaycast(dt, out BodyRaycastResult? bodyRaycastResult, out TerrainRaycastResult? terrainRaycastResult)
+                || (!terrainRaycastResult.HasValue && !IsPositionLoaded(positionAtdt))) {
+                WaitForTerrain();
+                return;
+            }
             CellFace? nullableCellFace = terrainRaycastResult.HasValue ? new CellFace?(terrainRaycastResult.Value.CellFace) : null;
             ComponentBody componentBody = bodyRaycastResult?.ComponentBody;
             //这里增加：忽略哪些Body、是否忽略地形

@@ -91,8 +91,11 @@ namespace Game {
             Vector3 end,
             bool useInteractionBoxes,
             bool skipAirBlocks,
-            Func<long, float, bool> action) =>
-            RaycastCore(Terrain, RuntimeServices.BlockRegistry, this, start, end, useInteractionBoxes, skipAirBlocks, action);
+            Func<long, float, bool> action) {
+            TryRaycastCore(Terrain, RuntimeServices.BlockRegistry, this, start, end, useInteractionBoxes, skipAirBlocks, action,
+                requireInitializedColumn: true, out TerrainRaycastResult? hit);
+            return hit;
+        }
 
         // 用于脱离项目的射线查询。依赖游戏子系统的方块需要实例入口。
         public static TerrainRaycastResult? Raycast(Terrain terrain,
@@ -100,17 +103,28 @@ namespace Game {
             Vector3 end,
             bool useInteractionBoxes,
             bool skipAirBlocks,
-            Func<long, float, bool> action) =>
-            RaycastCore(terrain, GameRuntimeServices.Application.BlockRegistry, null, start, end, useInteractionBoxes, skipAirBlocks, action);
+            Func<long, float, bool> action) {
+            TryRaycastCore(terrain, GameRuntimeServices.Application.BlockRegistry, null, start, end, useInteractionBoxes, skipAirBlocks, action,
+                requireInitializedColumn: true, out TerrainRaycastResult? hit);
+            return hit;
+        }
 
-        static TerrainRaycastResult? RaycastCore(Terrain terrain,
+        // 运动射线可使用已驻留的区块。遇到缺失区块时返回 false，让调用方等待加载。
+        internal bool TryRaycastCollision(Vector3 start, Vector3 end, bool skipAirBlocks, Func<long, float, bool> action, out TerrainRaycastResult? hit) =>
+            TryRaycastCore(Terrain, RuntimeServices.BlockRegistry, this, start, end, useInteractionBoxes: false, skipAirBlocks, action,
+                requireInitializedColumn: false, out hit);
+
+        static bool TryRaycastCore(Terrain terrain,
             BlockRegistrySnapshot registry,
             SubsystemTerrain subsystem,
             Vector3 start,
             Vector3 end,
             bool useInteractionBoxes,
             bool skipAirBlocks,
-            Func<long, float, bool> action) {
+            Func<long, float, bool> action,
+            bool requireInitializedColumn,
+            out TerrainRaycastResult? hit) {
+            hit = null;
             VoxelRayTraversal traversal = new(start, end, maximumDistance: 1000f);
             Ray3 ray = traversal.Ray;
             TerrainUpdater updater = subsystem?.TerrainUpdater;
@@ -120,8 +134,9 @@ namespace Game {
                 if (updater != null && Terrain.WorldHeight.ContainsCell(cell.Y)) {
                     Point3 section = VoxelChunk.GetChunkCoordinates(cell);
                     if (section != lastSection) {
-                        if (!updater.IsLocalSectionLoaded(section)) {
-                            return null;
+                        bool ready = requireInitializedColumn ? updater.IsLocalSectionLoaded(section) : updater.IsCollisionSectionLoaded(section);
+                        if (!ready) {
+                            return false;
                         }
                         lastSection = section;
                     }
@@ -140,15 +155,16 @@ namespace Game {
                 }
 
                 Vector3 localHit = localRay.Position + ray.Direction * hitDistance;
-                TerrainRaycastResult hit = default;
-                hit.Ray = ray;
-                hit.Value = value;
-                hit.CellFace = new CellFace(cell, GetHitFace(localHit, box));
-                hit.CollisionBoxIndex = boxIndex;
-                hit.Distance = hitDistance;
-                return hit;
+                hit = new TerrainRaycastResult {
+                    Ray = ray,
+                    Value = value,
+                    CellFace = new CellFace(cell, GetHitFace(localHit, box)),
+                    CollisionBoxIndex = boxIndex,
+                    Distance = hitDistance
+                };
+                return true;
             }
-            return null;
+            return true;
         }
 
         static int GetHitFace(Vector3 point, BoundingBox box) {
