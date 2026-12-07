@@ -247,6 +247,8 @@ namespace Game {
             float maxWidth = -1f) {
             int generation = m_generation;
             byte[] data;
+            string declaredMediaType = null;
+            bool isLocalFile = false;
             try {
                 if (IsDataUri(url)) {
                     // base64 档 image data URI 无需下载，直接解码。必须留在后台线程：本方法
@@ -254,6 +256,7 @@ namespace Game {
                     // 坏 base64 抛 FormatException，由下方既有 catch 统一落失败字 + 日志；
                     // 空 payload（如 data:image/png;base64,）解出空数组，自然落既有零长失败分支
                     data = await Task.Run(() => DecodeDataUri(url)).ConfigureAwait(false);
+                    declaredMediaType = url[DataScheme.Length..url.IndexOf(';')];
                 }
                 else if (url.StartsWith(AppScheme, StringComparison.OrdinalIgnoreCase)
                     || url.StartsWith(DataScheme, StringComparison.OrdinalIgnoreCase)) {
@@ -264,6 +267,7 @@ namespace Game {
                     // FileNotFoundException，由下方既有 catch 统一落失败字 + 日志。
                     // 此处 data: 均为非 base64 image 档形态（base64 档已在上方分流）
                     data = await Task.Run(() => Storage.ReadAllBytes(url)).ConfigureAwait(false);
+                    isLocalFile = true;
                 }
                 else {
                     using MemoryStream downloaded = await s_imageDownloader.DownloadToMemoryAsync(url, null, CancellationToken.None)
@@ -296,8 +300,13 @@ namespace Game {
             // 解码是纯 CPU（ImageSharp，大图可达几十毫秒）：留在后台线程，主线程只做 GL 上传
             Image decodedImage;
             try {
-                using MemoryStream stream = new(data);
-                decodedImage = Image.Load(stream);
+                if (isLocalFile) {
+                    using MemoryStream stream = new(data);
+                    decodedImage = Image.Load(stream);
+                }
+                else {
+                    decodedImage = new Image(RemotePreviewImageDecoder.Decode(data, declaredMediaType));
+                }
             }
             catch (Exception ex) {
                 Dispatcher.Dispatch(delegate {

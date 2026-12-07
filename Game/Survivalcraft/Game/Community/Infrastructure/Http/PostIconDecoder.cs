@@ -4,8 +4,8 @@ using SixLabors.ImageSharp.Processing;
 
 namespace Game {
     static class PostIconDecoder {
-        public static Image<Rgba32> Decode(byte[] data) {
-            Image<Rgba32> image = Image.Load<Rgba32>(data);
+        public static Image<Rgba32> Decode(byte[] data, bool isRemote) {
+            Image<Rgba32> image = isRemote ? RemotePreviewImageDecoder.Decode(data) : Image.Load<Rgba32>(data);
             try {
                 if (image.Width > 256
                     || image.Height > 256) {

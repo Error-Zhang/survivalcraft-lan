@@ -178,7 +178,7 @@ namespace Game {
                 DecodedPostIcon result = await Task.Run(
                         delegate {
                             try {
-                                Image<Rgba32> image = PostIconDecoder.Decode(data);
+                                Image<Rgba32> image = PostIconDecoder.Decode(data, isRemote: true);
                                 return new DecodedPostIcon { Image = image };
                             }
                             catch (Exception ex) {

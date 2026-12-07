@@ -538,7 +538,7 @@ namespace Game {
                                         delegate {
                                             if (data.Length > 0) {
                                                 try {
-                                                    Image<Rgba32> image = SixLabors.ImageSharp.Image.Load<Rgba32>(data);
+                                                    using Image<Rgba32> image = RemotePreviewImageDecoder.Decode(data);
                                                     bool flag = image.Width > image.Height;
                                                     if (image.Width > 256
                                                         || image.Height > 256) {

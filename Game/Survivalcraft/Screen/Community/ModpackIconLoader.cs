@@ -44,7 +44,7 @@ namespace Game {
                 || m_cache.TryGetValue(key, out _)) {
                 return false;
             }
-            return Start(key, () => Decode(bytes));
+            return Start(key, () => Decode(bytes, isRemote: false));
         }
 
         public bool TryStartRemote(string url) {
@@ -66,7 +66,7 @@ namespace Game {
                         || bytes.Length > 2 * 1024 * 1024) {
                         return new DecodedIcon { Error = "empty or oversized icon" };
                     }
-                    return await Task.Run(() => Decode(bytes)).ConfigureAwait(false);
+                    return await Decode(bytes, isRemote: true).ConfigureAwait(false);
                 }
             );
         }
@@ -143,12 +143,9 @@ namespace Game {
             return true;
         }
 
-        static async Task<DecodedIcon> Decode(byte[] bytes) {
-            // 已核实：本体 PostIconDecoder 公开面为 Decode(byte[])（Game/Community/Infrastructure/Http/PostIconDecoder.cs），
-            // 无 DecodeStandalone，此即其独立图解码入口（静态无状态）；Task.Run 后台解码，
-            // Texture2D.Load 由调用方在游戏线程 Update 轮询 TryTakeCompleted 时执行（模组原机制）。
+        static async Task<DecodedIcon> Decode(byte[] bytes, bool isRemote) {
             try {
-                return new DecodedIcon { Image = await Task.Run(() => PostIconDecoder.Decode(bytes)).ConfigureAwait(false) };
+                return new DecodedIcon { Image = await Task.Run(() => PostIconDecoder.Decode(bytes, isRemote)).ConfigureAwait(false) };
             }
             catch (Exception ex) {
                 return new DecodedIcon { Error = ex.Message };
