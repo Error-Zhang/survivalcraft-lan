@@ -17,10 +17,16 @@ namespace Game {
             }
         }
 
-        readonly List<DrawCommand> m_drawCommands = [];
+        sealed class DrawPass {
+            public Camera Camera;
+            public readonly List<IDrawable> Drawables = [];
+            public readonly List<DrawCommand> Commands = [];
+        }
+
+        readonly List<DrawPass> m_drawPasses = [];
+        int m_drawDepth;
 
         public Dictionary<Type, DebugInfo> m_debugInfos = [];
-        public Stopwatch m_debugStopwatch = new();
         public bool UpdateTimeDebug = false;
 
         public int DrawablesCount {
@@ -46,53 +52,81 @@ namespace Game {
         }
 
         public virtual void Draw(Camera camera) {
-            PrepareDrawCommands();
-            if (UpdateTimeDebug) {
-                m_debugStopwatch.Start();
+            for (int index = 0; index < m_drawDepth; index++) {
+                if (ReferenceEquals(m_drawPasses[index].Camera, camera)) {
+                    // 同一相机回到当前绘制链时停止递归，独立相机仍可绘制。
+                    return;
+                }
             }
-            foreach (DrawCommand command in m_drawCommands) {
-                long ticks = UpdateTimeDebug ? m_debugStopwatch.ElapsedTicks : 0;
-                try {
-                    command.Drawable.Draw(camera, command.Order);
-                }
-                catch (Exception e) {
-                    Log.Error($"SubsystemDrawing: Drawable [{command.Drawable.GetType().ToString()}] Draw failed. {e}");
-                }
-                finally {
-                    if (UpdateTimeDebug) {
-                        Type type = command.Drawable.GetType();
-                        long ticksCosted = m_debugStopwatch.ElapsedTicks - ticks;
-                        if (!m_debugInfos.TryGetValue(type, out DebugInfo info)) {
-                            info = new DebugInfo();
-                            m_debugInfos.Add(type, info);
-                        }
-                        info.Counter++;
-                        info.TotalTicksCosted += ticksCosted;
-                        if (ticksCosted > info.MaxTicksCosted1) {
-                            info.MaxTicksCosted1 = ticksCosted;
-                        }
-                        else if (ticksCosted > info.MaxTicksCosted2) {
-                            info.MaxTicksCosted2 = ticksCosted;
+
+            if (m_drawDepth == m_drawPasses.Count) {
+                m_drawPasses.Add(new DrawPass());
+            }
+            DrawPass pass = m_drawPasses[m_drawDepth++];
+            pass.Camera = camera;
+            try {
+                PrepareDrawCommands(pass);
+                bool measure = UpdateTimeDebug;
+                foreach (DrawCommand command in pass.Commands) {
+                    long start = measure ? Stopwatch.GetTimestamp() : 0;
+                    try {
+                        command.Drawable.Draw(camera, command.Order);
+                    }
+                    catch (Exception error) {
+                        Log.Error($"{command.Drawable.GetType().Name} 的绘制回调失败：{error}");
+                    }
+                    finally {
+                        if (measure) {
+                            RecordDrawTime(command.Drawable.GetType(), Stopwatch.GetTimestamp() - start);
                         }
                     }
                 }
             }
-            m_debugStopwatch.Reset();
+            finally {
+                pass.Camera = null;
+                pass.Drawables.Clear();
+                pass.Commands.Clear();
+                m_drawDepth--;
+            }
         }
 
-        void PrepareDrawCommands() {
-            m_drawCommands.Clear();
+        void RecordDrawTime(Type type, long elapsed) {
+            if (!m_debugInfos.TryGetValue(type, out DebugInfo info)) {
+                info = new DebugInfo();
+                m_debugInfos.Add(type, info);
+            }
+            info.Counter++;
+            info.TotalTicksCosted += elapsed;
+            if (elapsed > info.MaxTicksCosted1) {
+                info.MaxTicksCosted2 = info.MaxTicksCosted1;
+                info.MaxTicksCosted1 = elapsed;
+            }
+            else if (elapsed > info.MaxTicksCosted2) {
+                info.MaxTicksCosted2 = elapsed;
+            }
+        }
+
+        void PrepareDrawCommands(DrawPass pass) {
             lock (m_drawables) {
-                foreach (IDrawable drawable in m_drawables.Keys) {
+                pass.Drawables.AddRange(m_drawables.Keys);
+            }
+
+            // 注册表只在复制时加锁。扩展的顺序属性可以在此后增删对象或绘制其它相机。
+            List<DrawCommand> drawCommands = pass.Commands;
+            foreach (IDrawable drawable in pass.Drawables) {
+                try {
                     foreach (int order in drawable.DrawOrders) {
-                        m_drawCommands.Add(new DrawCommand(order, m_drawCommands.Count, drawable));
+                        drawCommands.Add(new DrawCommand(order, drawCommands.Count, drawable));
                     }
                 }
+                catch (Exception error) {
+                    Log.Error($"读取 {drawable.GetType().Name} 的绘制顺序失败：{error}");
+                }
             }
-            m_drawCommands.Sort();
+            drawCommands.Sort();
 
             // 延续同序号命令的绘制顺序，第一次收集到的命令绘制在这一组的最后。
-            Span<DrawCommand> commands = CollectionsMarshal.AsSpan(m_drawCommands);
+            Span<DrawCommand> commands = CollectionsMarshal.AsSpan(drawCommands);
             int first = 0;
             while (first < commands.Length) {
                 int next = first + 1;
