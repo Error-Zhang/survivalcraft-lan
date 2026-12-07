@@ -266,113 +266,113 @@ namespace Game {
             return false;
         }
 
+        struct CaveBranch(Vector3 position, Vector3 direction, int brushType, int length) {
+            public Vector3 Position = position;
+            public Vector3 Direction = direction;
+            public int BrushType = brushType;
+            public readonly int Length = length;
+            public int StepsTaken;
+        }
+
         void EmitCaves(UndergroundPlacementTarget target, Point2 coordinates, int waterContents) {
-            List<CavePoint> list = [];
-            int x = coordinates.X;
-            int y = coordinates.Y;
-            for (int i = x - 2; i <= x + 2; i++) {
-                for (int j = y - 2; j <= y + 2; j++) {
-                    list.Clear();
-                    Random random = new(m_seed + i + 9973 * j);
-                    int num = i * 16 + random.Int(0, 15);
-                    int num2 = j * 16 + random.Int(0, 15);
-                    float probability = 0.5f;
-                    if (!random.Bool(probability)) {
+            const int maximumBranches = 12;
+            Span<CaveBranch> branches = stackalloc CaveBranch[maximumBranches];
+            for (int sourceX = coordinates.X - 2; sourceX <= coordinates.X + 2; sourceX++) {
+                for (int sourceZ = coordinates.Y - 2; sourceZ <= coordinates.Y + 2; sourceZ++) {
+                    Random random = new(m_seed + sourceX + 9973 * sourceZ);
+                    int originX = sourceX * TerrainColumn.Size;
+                    int originZ = sourceZ * TerrainColumn.Size;
+                    int startX = originX + random.Int(0, TerrainColumn.SizeMinusOne);
+                    int startZ = originZ + random.Int(0, TerrainColumn.SizeMinusOne);
+                    if (!random.Bool(0.5f)) {
                         continue;
                     }
-                    int num3 = (int)CalculateHeight(num, num2);
-                    int num4 = (int)CalculateHeight(num + 3, num2);
-                    int num5 = (int)CalculateHeight(num, num2 + 3);
-                    Vector3 position = new(num, num3 - 1, num2);
-                    Vector3 v = new(3f, num4 - num3, 0f);
-                    Vector3 v2 = new(0f, num5 - num3, 3f);
-                    Vector3 direction = Vector3.Normalize(Vector3.Cross(v, v2));
-                    if (direction.Y > -0.6f) {
-                        list.Add(new CavePoint { Position = position, Direction = direction, BrushType = 0, Length = random.Int(80, 240) });
+                    int startY = (int)CalculateHeight(startX, startZ);
+                    int eastY = (int)CalculateHeight(startX + 3, startZ);
+                    int southY = (int)CalculateHeight(startX, startZ + 3);
+                    Vector3 east = new(3f, eastY - startY, 0f);
+                    Vector3 south = new(0f, southY - startY, 3f);
+                    Vector3 direction = Vector3.Normalize(Vector3.Cross(east, south));
+                    if (!(direction.Y > -0.6f)) {
+                        continue;
                     }
-                    int num6 = i * 16 + 8;
-                    int num7 = j * 16 + 8;
-                    int num8 = 0;
-                    while (num8 < list.Count) {
-                        CavePoint cavePoint = list[num8];
-                        List<TerrainBrush> list2 = m_brushes.CaveBrushesByType[cavePoint.BrushType];
+                    branches[0] = new CaveBranch(new Vector3(startX, startY - 1, startZ), direction, 0, random.Int(80, 240));
+                    int centerX = originX + TerrainColumn.Size / 2;
+                    int centerZ = originZ + TerrainColumn.Size / 2;
+                    int branchCount = 1;
+                    int branchIndex = 0;
+                    while (branchIndex < branchCount) {
+                        ref CaveBranch branch = ref branches[branchIndex];
+                        List<TerrainBrush> brushes = m_brushes.CaveBrushesByType[branch.BrushType];
                         target.PlaceAvoidingWater(
-                            list2[random.Int(0, list2.Count - 1)],
-                            Terrain.ToCell(cavePoint.Position.X),
-                            Terrain.ToCell(cavePoint.Position.Y),
-                            Terrain.ToCell(cavePoint.Position.Z),
+                            brushes[random.Int(0, brushes.Count - 1)],
+                            Terrain.ToCell(branch.Position.X),
+                            Terrain.ToCell(branch.Position.Y),
+                            Terrain.ToCell(branch.Position.Z),
                             waterContents
                         );
-                        cavePoint.Position += 2f * cavePoint.Direction;
-                        cavePoint.StepsTaken += 2;
-                        float num9 = cavePoint.Position.X - num6;
-                        float num10 = cavePoint.Position.Z - num7;
+                        branch.Position += 2f * branch.Direction;
+                        branch.StepsTaken += 2;
+                        float offsetX = branch.Position.X - centerX;
+                        float offsetZ = branch.Position.Z - centerZ;
                         if (random.Bool(0.5f)) {
-                            Vector3 vector = Vector3.Normalize(random.Vector3(1f));
-                            if ((num9 < -25.5f && vector.X < 0f)
-                                || (num9 > 25.5f && vector.X > 0f)) {
-                                vector.X = 0f - vector.X;
+                            Vector3 turn = Vector3.Normalize(random.Vector3(1f));
+                            if ((offsetX < -25.5f && turn.X < 0f)
+                                || (offsetX > 25.5f && turn.X > 0f)) {
+                                turn.X = 0f - turn.X;
                             }
-                            if ((num10 < -25.5f && vector.Z < 0f)
-                                || (num10 > 25.5f && vector.Z > 0f)) {
-                                vector.Z = 0f - vector.Z;
+                            if ((offsetZ < -25.5f && turn.Z < 0f)
+                                || (offsetZ > 25.5f && turn.Z > 0f)) {
+                                turn.Z = 0f - turn.Z;
                             }
-                            if ((cavePoint.Direction.Y < -0.5f && vector.Y < -10f)
-                                || (cavePoint.Direction.Y > 0.1f && vector.Y > 0f)) {
-                                vector.Y = 0f - vector.Y;
+                            if ((branch.Direction.Y < -0.5f && turn.Y < -10f)
+                                || (branch.Direction.Y > 0.1f && turn.Y > 0f)) {
+                                turn.Y = 0f - turn.Y;
                             }
-                            cavePoint.Direction = Vector3.Normalize(cavePoint.Direction + 0.5f * vector);
+                            branch.Direction = Vector3.Normalize(branch.Direction + 0.5f * turn);
                         }
-                        if (cavePoint.StepsTaken > 20
+                        if (branch.StepsTaken > 20
                             && random.Bool(0.06f)) {
-                            cavePoint.Direction = Vector3.Normalize(random.Vector3(1f) * new Vector3(1f, 0.33f, 1f));
+                            branch.Direction = Vector3.Normalize(random.Vector3(1f) * new Vector3(1f, 0.33f, 1f));
                         }
-                        if (cavePoint.StepsTaken > 20
+                        if (branch.StepsTaken > 20
                             && random.Bool(0.05f)) {
-                            cavePoint.Direction.Y = 0f;
-                            cavePoint.BrushType = MathUtils.Min(cavePoint.BrushType + 2, m_brushes.CaveBrushesByType.Count - 1);
+                            branch.Direction.Y = 0f;
+                            branch.BrushType = MathUtils.Min(branch.BrushType + 2, m_brushes.CaveBrushesByType.Count - 1);
                         }
-                        if (cavePoint.StepsTaken > 30
+                        if (branch.StepsTaken > 30
                             && random.Bool(0.03f)) {
-                            cavePoint.Direction.X = 0f;
-                            cavePoint.Direction.Y = -1f;
-                            cavePoint.Direction.Z = 0f;
+                            branch.Direction = new Vector3(0f, -1f, 0f);
                         }
-                        if (cavePoint.StepsTaken > 30
-                            && cavePoint.Position.Y < 30f
+                        if (branch.StepsTaken > 30
+                            && branch.Position.Y < 30f
                             && random.Bool(0.02f)) {
-                            cavePoint.Direction.X = 0f;
-                            cavePoint.Direction.Y = 1f;
-                            cavePoint.Direction.Z = 0f;
+                            branch.Direction = new Vector3(0f, 1f, 0f);
                         }
                         if (random.Bool(0.33f)) {
-                            cavePoint.BrushType = (int)(MathF.Pow(random.Float(0f, 0.999f), 7f) * m_brushes.CaveBrushesByType.Count);
+                            branch.BrushType = (int)(MathF.Pow(random.Float(0f, 0.999f), 7f) * m_brushes.CaveBrushesByType.Count);
                         }
                         if (random.Bool(0.06f)
-                            && list.Count < 12
-                            && cavePoint.StepsTaken > 20
-                            && cavePoint.Position.Y < 58f) {
-                            list.Add(
-                                new CavePoint {
-                                    Position = cavePoint.Position,
-                                    Direction = Vector3.Normalize(random.Vector3(1f, 1f) * new Vector3(1f, 0.33f, 1f)),
-                                    BrushType = (int)(MathF.Pow(random.Float(0f, 0.999f), 7f) * m_brushes.CaveBrushesByType.Count),
-                                    Length = random.Int(40, 180)
-                                }
+                            && branchCount < maximumBranches
+                            && branch.StepsTaken > 20
+                            && branch.Position.Y < 58f) {
+                            branches[branchCount++] = new CaveBranch(
+                                branch.Position,
+                                Vector3.Normalize(random.Vector3(1f, 1f) * new Vector3(1f, 0.33f, 1f)),
+                                (int)(MathF.Pow(random.Float(0f, 0.999f), 7f) * m_brushes.CaveBrushesByType.Count),
+                                random.Int(40, 180)
                             );
                         }
-                        if (cavePoint.StepsTaken >= cavePoint.Length
-                            || MathF.Abs(num9) > 34f
-                            || MathF.Abs(num10) > 34f
-                            || cavePoint.Position.Y < 5f
-                            || cavePoint.Position.Y > 246f) {
-                            num8++;
+                        if (branch.StepsTaken >= branch.Length
+                            || MathF.Abs(offsetX) > 34f
+                            || MathF.Abs(offsetZ) > 34f
+                            || branch.Position.Y < 5f
+                            || branch.Position.Y > 246f) {
+                            branchIndex++;
                         }
-                        else if (cavePoint.StepsTaken % 20 == 0) {
-                            float num11 = CalculateHeight(cavePoint.Position.X, cavePoint.Position.Z);
-                            if (cavePoint.Position.Y > num11 + 1f) {
-                                num8++;
-                            }
+                        else if (branch.StepsTaken % 20 == 0
+                            && branch.Position.Y > CalculateHeight(branch.Position.X, branch.Position.Z) + 1f) {
+                            branchIndex++;
                         }
                     }
                 }

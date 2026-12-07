@@ -4,18 +4,6 @@ using Engine.Voxels;
 
 namespace Game {
     public partial class StandardTerrainGenerator : IColumnTerrainContentsGenerator {
-        public class CavePoint {
-            public Vector3 Position;
-
-            public Vector3 Direction;
-
-            public int BrushType;
-
-            public int Length;
-
-            public int StepsTaken;
-        }
-
         public static List<TerrainBrush> m_coalBrushes;
 
         public static List<TerrainBrush> m_ironBrushes;
