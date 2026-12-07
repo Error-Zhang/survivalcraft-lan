@@ -28,4 +28,24 @@ public sealed class NetworkSkinSessionLifecycleTest {
             RequestSkinPacket.ClearPendingSessions();
         }
     }
+
+    [Fact]
+    public void RetiringOneSessionKeepsOtherSkinRequests() {
+        RequestSkinPacket.ClearPendingSessions();
+        try {
+            ClientSession first = new() { PlayerIndex = 3, NetworkState = NetworkState.ProjectLoaded };
+            ClientSession second = new() { PlayerIndex = 4, NetworkState = NetworkState.ProjectLoaded };
+            new RequestSkinPacket { SkinName = "shared-missing-skin", From = first }.Handle(isServer: true);
+            new RequestSkinPacket { SkinName = "shared-missing-skin", From = second }.Handle(isServer: true);
+
+            Assert.Equal(2, RequestSkinPacket.PendingSessionCount);
+            RequestSkinPacket.RemovePendingSession(first);
+
+            Assert.Equal(1, RequestSkinPacket.PendingSessionCount);
+            Assert.Contains("shared-missing-skin", CharacterSkinsManager.waitReplyList);
+        }
+        finally {
+            RequestSkinPacket.ClearPendingSessions();
+        }
+    }
 }

@@ -48,6 +48,8 @@ internal sealed class PacketReceiveSession : ClientSession {
     void CompleteServerRetirement(SubsystemNetwork network) {
         PlayerBodyUpdatePacket.RemoveSnapshotsForSession(this);
         EntityBodyUpdatePacket.RemoveSnapshotsForSession(this);
+        NetworkDigConfirmationRuntime.RemovePendingForPlayer(PlayerIndex);
+        RequestSkinPacket.RemovePendingSession(this);
         try {
             network?.MakePlayerOffline(this);
         }

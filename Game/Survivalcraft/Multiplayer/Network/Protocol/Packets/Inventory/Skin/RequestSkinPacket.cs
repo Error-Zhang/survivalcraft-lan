@@ -45,6 +45,20 @@ public class RequestSkinPacket : Packet {
         CharacterSkinsManager.waitReplyList.Clear();
     }
 
+    internal static void RemovePendingSession(ClientSession session) {
+        if (session == null || m_pendingSessions.Count == 0) {
+            return;
+        }
+
+        foreach ((string skinName, List<ClientSession> sessions) in m_pendingSessions.ToArray()) {
+            sessions.Remove(session);
+            if (sessions.Count == 0) {
+                m_pendingSessions.Remove(skinName);
+                CharacterSkinsManager.waitReplyList.Remove(skinName);
+            }
+        }
+    }
+
     public static void ReplyPendingSessions(string skinName, byte[] skinData, ClientSession except) {
         if (!m_pendingSessions.Remove(skinName, out List<ClientSession> sessions)) {
             return;

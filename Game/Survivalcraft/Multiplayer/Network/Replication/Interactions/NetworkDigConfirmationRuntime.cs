@@ -256,6 +256,22 @@ public static class NetworkDigConfirmationRuntime {
         s_serverRequests.Clear();
     }
 
+    /// <summary>
+    /// 清理已经断开的玩家仍在等待的挖掘请求。
+    /// 服务端可以在其他玩家仍在线时保留世界，不能依赖全局重置来释放这类会话状态。
+    /// </summary>
+    public static void RemovePendingForPlayer(int playerIndex) {
+        if (playerIndex < 0 || s_serverRequests.Count == 0) {
+            return;
+        }
+
+        foreach (ServerRequestKey key in s_serverRequests.Keys
+                     .Where(key => key.PlayerIndex == playerIndex)
+                     .ToArray()) {
+            s_serverRequests.Remove(key);
+        }
+    }
+
     private static bool TryRecoverServerDig(PlayerDigRequestPacket packet, ComponentPlayer player) {
         ComponentMiner miner = player.ComponentMiner;
         if (miner == null || !IsWithinRecoveryCube(player, packet)) {

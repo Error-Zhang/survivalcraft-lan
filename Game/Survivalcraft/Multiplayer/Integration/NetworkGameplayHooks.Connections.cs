@@ -148,6 +148,7 @@ internal sealed partial class NetworkGameplayHooks {
             NetworkManager.RelayHost = null;
             Run(NetworkBodyInterpolation.Clear);
             Run(NetworkBodyHistory.Clear);
+            Run(LatencyProbe.Reset);
             Run(PlayerBodyUpdatePacket.ClearSnapshots);
             Run(EntityBodyUpdatePacket.Clear);
             Run(FurnitureHammerPacket.ClearState);
