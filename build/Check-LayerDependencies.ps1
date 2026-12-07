@@ -33,6 +33,7 @@ $allowedReferences = [ordered]@{
 
 foreach ($project in $allowedReferences.Keys) {
     $projectPath = Join-Path $repository $project
+    $projectDirectory = [IO.Path]::GetDirectoryName($projectPath)
     $raw = & dotnet msbuild $projectPath -nologo '-getItem:ProjectReference,Compile' -getProperty:TargetFramework
     if ($LASTEXITCODE -ne 0) {
         throw "无法读取项目依赖：$project"
@@ -50,14 +51,17 @@ foreach ($project in $allowedReferences.Keys) {
     }
 
     foreach ($source in $evaluation.Items.Compile) {
-        $relative = [IO.Path]::GetRelativePath($repository, $source.FullPath).Replace('\', '/')
-        if ($relative.StartsWith('Platforms/', [StringComparison]::OrdinalIgnoreCase)) {
-            throw "$project 直接编译了平台源码：$relative"
+        $sourceFromProject = [IO.Path]::GetRelativePath($projectDirectory, $source.FullPath).Replace('\', '/')
+        if ([IO.Path]::IsPathRooted($sourceFromProject) -or
+            $sourceFromProject -ceq '..' -or
+            $sourceFromProject.StartsWith('../', [StringComparison]::Ordinal)) {
+            $relative = [IO.Path]::GetRelativePath($repository, $source.FullPath).Replace('\', '/')
+            throw "$project 直接编译了项目目录之外的源码：$relative"
         }
     }
 }
 
-Write-Output "已检查 $($allowedReferences.Count) 个无宿主项目的项目引用和平台源码链接。"
+Write-Output "已检查 $($allowedReferences.Count) 个无宿主项目的项目引用和源码归属。"
 
 $gameHosts = [ordered]@{
     Windows = @{ Suffix = 'Windows'; ExtraReferences = @($scripting, 'build/BlockTextureBuilder/BlockTextureBuilder.csproj') }
