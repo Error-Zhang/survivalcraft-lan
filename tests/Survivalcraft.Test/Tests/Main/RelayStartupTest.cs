@@ -13,13 +13,17 @@ using Xunit;
 
 namespace Survivalcraft.Test;
 
+public sealed class RelayGameFixture : GameFixture {
+    protected override bool StartMainPair => false;
+}
+
 [TestCaseOrderer("Survivalcraft.Test.PriorityOrderer", "Survivalcraft.Test")]
-public sealed class RelayStartupTest : IClassFixture<GameFixture> {
+public sealed class RelayStartupTest : IClassFixture<RelayGameFixture> {
     private static readonly TimeSpan RelayPollInterval = TimeSpan.FromMilliseconds(100);
 
     private readonly GameFixture fixture;
 
-    public RelayStartupTest(GameFixture fixture) {
+    public RelayStartupTest(RelayGameFixture fixture) {
         this.fixture = fixture;
     }
 
@@ -329,7 +333,7 @@ public sealed class RelayStartupTest : IClassFixture<GameFixture> {
     private GameContext StartExtraContext(string roleName) {
         GameContext context = fixture.CreateContext($"{roleName}-{Guid.NewGuid():N}");
         context.Start();
-        Assert.True(context.WaitLog("Entered screen \"MainMenu\""),
+        Assert.True(context.WaitLog("Entered screen \"MainMenu\"", GameFixture.StartupTimeoutSeconds),
             $"{roleName} did not enter MainMenu. Logs:{context.GetRecentLogText()}");
         return context;
     }

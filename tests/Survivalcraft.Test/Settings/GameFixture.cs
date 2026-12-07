@@ -10,6 +10,7 @@ using Xunit;
 namespace Survivalcraft.Test;
 
 public class GameFixture : IAsyncLifetime, IDisposable {
+    internal const int StartupTimeoutSeconds = 60;
     private const int MaxConcurrentGameFixtures = 1;
     private static readonly SemaphoreSlim GameFixtureGate = new(MaxConcurrentGameFixtures);
 
@@ -23,6 +24,8 @@ public class GameFixture : IAsyncLifetime, IDisposable {
     public GameContext Spectator { get; private set; } = null!;
     public CancellationTokenSource ErrorCts { get; } = new();
 
+    protected virtual bool StartMainPair => true;
+
     public async Task InitializeAsync() {
         await GameFixtureGate.WaitAsync();
         gateAcquired = true;
@@ -32,13 +35,17 @@ public class GameFixture : IAsyncLifetime, IDisposable {
                 Path.GetTempPath(),
                 "Survivalcraft.Test",
                 Guid.NewGuid().ToString("N")[..8]);
+            if (!StartMainPair) {
+                return;
+            }
+
             Server = CreateContext("Server");
             Client = CreateContext("Client");
             Spectator = CreateContext("Spectator");
             Server.Start();
             Client.Start();
-            bool serverMainMenuEntered = Server.WaitLog("Entered screen \"MainMenu\"", 60);
-            bool clientMainMenuEntered = Client.WaitLog("Entered screen \"MainMenu\"", 60);
+            bool serverMainMenuEntered = Server.WaitLog("Entered screen \"MainMenu\"", StartupTimeoutSeconds);
+            bool clientMainMenuEntered = Client.WaitLog("Entered screen \"MainMenu\"", StartupTimeoutSeconds);
             if (!serverMainMenuEntered || !clientMainMenuEntered) {
                 throw new TimeoutException(
                     $"Game contexts did not enter MainMenu. Server={serverMainMenuEntered}; Client={clientMainMenuEntered}.\nServer Log:\n{Server.GetRecentLogText()}\nClient Log:\n{Client.GetRecentLogText()}");
