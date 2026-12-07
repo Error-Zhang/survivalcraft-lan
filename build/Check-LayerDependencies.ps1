@@ -66,36 +66,46 @@ $gameHosts = [ordered]@{
     Browser = @{ Suffix = 'Browser'; ExtraReferences = @() }
     iOS = @{ Suffix = 'IOS'; ExtraReferences = @() }
 }
-foreach ($platform in $gameHosts.Keys) {
-    $suffix = $gameHosts[$platform].Suffix
-    $engineHost = "Platforms/$platform/Engine/Engine.$suffix.csproj"
-    $application = "Platforms/$platform/Game/Survivalcraft.$suffix.csproj"
-    $raw = & dotnet msbuild (Join-Path $repository $application) -nologo '-getItem:ProjectReference,Compile' -getProperty:AssemblyName -p:MSBuildEnableWorkloadResolver=false
+function Assert-HostProject([string] $Project, [string] $Assembly, [string] $SourceRoot, [string] $SharedRoot,
+    [string[]] $RequiredReferences, [string[]] $AdditionalReferences) {
+    $raw = & dotnet msbuild (Join-Path $repository $Project) -nologo '-getItem:ProjectReference,Compile' -getProperty:AssemblyName -p:MSBuildEnableWorkloadResolver=false
     if ($LASTEXITCODE -ne 0) {
-        throw "无法读取游戏宿主依赖：$application"
+        throw "无法读取宿主依赖：$Project"
     }
     $evaluation = ConvertFrom-Json -InputObject ($raw -join [Environment]::NewLine)
-    if ($evaluation.Properties.AssemblyName -cne "Survivalcraft.$suffix") {
-        throw "$application 必须使用独立的宿主程序集名称。"
+    if ($evaluation.Properties.AssemblyName -cne $Assembly) {
+        throw "$Project 必须使用独立程序集名称 $Assembly。"
     }
     $references = $evaluation.Items.ProjectReference | ForEach-Object {
         [IO.Path]::GetRelativePath($repository, $_.FullPath).Replace('\', '/')
     }
-    if ($game -notin $references -or $engineHost -notin $references) {
-        throw "$application 缺少共享游戏库或对应的引擎宿主引用。"
+    foreach ($required in $RequiredReferences) {
+        if ($required -notin $references) {
+            throw "$Project 缺少项目引用：$required"
+        }
     }
-    $allowed = @($game, $engineHost) + $gameHosts[$platform].ExtraReferences
+    $allowed = $RequiredReferences + $AdditionalReferences
     foreach ($reference in $references) {
         if ($reference -notin $allowed) {
-            throw "$application 直接引用了宿主层之外的项目：$reference"
+            throw "$Project 直接引用了宿主层之外的项目：$reference"
         }
     }
     foreach ($source in $evaluation.Items.Compile) {
         $relative = [IO.Path]::GetRelativePath($repository, $source.FullPath).Replace('\', '/')
-        if ($relative -notlike "Platforms/$platform/Game/*" -and $relative -notlike 'Platforms/Shared/Game/*') {
-            throw "$application 直接编译了宿主层之外的源码：$relative"
+        if ($relative -notlike "$SourceRoot/*" -and $relative -notlike "$SharedRoot/*") {
+            throw "$Project 直接编译了宿主层之外的源码：$relative"
         }
     }
 }
 
-Write-Output "已检查 $($gameHosts.Count) 个游戏宿主的程序集名称、项目引用和源码归属。"
+foreach ($platform in $gameHosts.Keys) {
+    $hostConfig = $gameHosts[$platform]
+    $suffix = $hostConfig.Suffix
+    $engineRoot = "Platforms/$platform/Engine"
+    $gameRoot = "Platforms/$platform/Game"
+    $engineHost = "$engineRoot/Engine.$suffix.csproj"
+    Assert-HostProject $engineHost "Engine.$suffix" $engineRoot 'Platforms/Shared/Engine' @($runtime)
+    Assert-HostProject "$gameRoot/Survivalcraft.$suffix.csproj" "Survivalcraft.$suffix" $gameRoot 'Platforms/Shared/Game' @($game, $engineHost) $hostConfig.ExtraReferences
+}
+
+Write-Output "已检查 $($gameHosts.Count) 组引擎与游戏宿主的程序集名称、项目引用和源码归属。"
