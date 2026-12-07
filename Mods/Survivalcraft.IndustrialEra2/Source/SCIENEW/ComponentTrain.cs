@@ -35,6 +35,7 @@ public class ComponentTrain : Component, IUpdateable
 	internal ComponentBody m_componentBody;
 
 	public ComponentTrain ParentBody;
+	private EntityReference m_savedParent;
 
 	protected ComponentDamage componentDamage;
 
@@ -89,11 +90,29 @@ public class ComponentTrain : Component, IUpdateable
 		}
 		else
 		{
-			ParentBody = valuesDictionary.GetValue<EntityReference>("ParentBody", default).GetComponent<ComponentTrain>(Entity, throwIfNotFound: false);
+			m_savedParent = valuesDictionary.GetValue<EntityReference>("ParentBody", default);
 		}
 		Direction = valuesDictionary.GetValue("Direction", 0);
 		m_forwardDirection = Direction;
 		m_previousPosition = m_componentBody.Position;
+	}
+
+	public override void OnEntityAdded()
+	{
+		if (!m_savedParent.IsNullOrEmpty())
+		{
+			ComponentTrain parent = m_savedParent.GetComponent<ComponentTrain>(Entity, throwIfNotFound: false);
+			for (ComponentTrain current = parent; current != null; current = current.ParentBody)
+			{
+				if (ReferenceEquals(current, this))
+				{
+					parent = null;
+					break;
+				}
+			}
+			ParentBody = parent;
+			m_savedParent = default;
+		}
 	}
 
 	public override void Save(ValuesDictionary valuesDictionary)

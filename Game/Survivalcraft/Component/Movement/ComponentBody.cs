@@ -80,6 +80,8 @@ namespace Game {
 
         public List<ComponentBody> m_childBodies = [];
 
+        EntityReference? m_pendingParentBodyReference;
+
         public ComponentLocomotion Locomotion => Entity.FindComponent<ComponentLocomotion>();
         public ComponentPlayer Player => Entity.FindComponent<ComponentPlayer>();
 
@@ -245,6 +247,10 @@ namespace Game {
         public virtual ComponentBody ParentBody {
             get => m_parentBody;
             set {
+                if (value != m_parentBody && !CanSetParentBody(value)) {
+                    throw new InvalidOperationException("父体引用会形成循环。");
+                }
+                m_pendingParentBodyReference = null;
                 if (value != m_parentBody) {
                     if (m_parentBody != null) {
                         m_parentBody.m_childBodies.Remove(this);
@@ -255,6 +261,20 @@ namespace Game {
                     }
                 }
             }
+        }
+
+        bool CanSetParentBody(ComponentBody parent) {
+            ComponentBody fast = parent;
+            for (ComponentBody current = parent; current != null; current = current.m_parentBody) {
+                if (ReferenceEquals(current, this)) {
+                    return false;
+                }
+                fast = fast?.m_parentBody?.m_parentBody;
+                if (fast != null && ReferenceEquals(fast, current.m_parentBody)) {
+                    return false;
+                }
+            }
+            return true;
         }
 
         public virtual Vector3 ParentBodyPositionOffset { get; set; }
@@ -393,7 +413,8 @@ namespace Game {
                 Velocity = Vector3.Zero;
             }
             MaxSmoothRiseHeight = valuesDictionary.GetValue<float>("MaxSmoothRiseHeight");
-            ParentBody = valuesDictionary.GetValue<EntityReference>("ParentBody").GetComponent<ComponentBody>(Entity, false);
+            // 实体加入前只读取引用，避免加载失败时污染活动父体的子体列表。
+            m_pendingParentBodyReference = valuesDictionary.GetValue<EntityReference>("ParentBody");
             ParentBodyPositionOffset = valuesDictionary.GetValue<Vector3>("ParentBodyPositionOffset");
             ParentBodyRotationOffset = valuesDictionary.GetValue<Quaternion>("ParentBodyRotationOffset");
             IsSmoothRiseEnabled = true;
@@ -409,12 +430,36 @@ namespace Game {
                 valuesDictionary.SetValue("Velocity", Velocity.FixNaN());
             }
             valuesDictionary.SetValue("EmbeddedInIceCounter", m_embeddedInIceCounter);
-            EntityReference value = EntityReference.FromId(ParentBody);
+            EntityReference value = m_pendingParentBodyReference ?? EntityReference.FromId(ParentBody);
             if (!value.IsNullOrEmpty()) {
                 valuesDictionary.SetValue("ParentBody", value);
                 valuesDictionary.SetValue("ParentBodyPositionOffset", ParentBodyPositionOffset);
                 valuesDictionary.SetValue("ParentBodyRotationOffset", ParentBodyRotationOffset);
             }
+        }
+
+        public override void OnEntityAdded() {
+            if (m_pendingParentBodyReference is not EntityReference reference) {
+                return;
+            }
+            m_pendingParentBodyReference = null;
+            if (reference.IsNullOrEmpty()) {
+                return;
+            }
+
+            ComponentBody parent;
+            try {
+                parent = reference.GetComponent<ComponentBody>(Entity, false);
+            }
+            catch (Exception error) when (error is FormatException or OverflowException) {
+                Log.Warning($"实体 {Entity.Id} 的父体引用格式无效。{error.Message}");
+                return;
+            }
+            if (!CanSetParentBody(parent)) {
+                Log.Warning($"实体 {Entity.Id} 的父体引用会形成循环，已忽略。");
+                return;
+            }
+            ParentBody = parent;
         }
 
         public override void OnEntityRemoved() {
