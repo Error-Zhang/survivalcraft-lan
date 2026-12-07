@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Threading;
 using System.Reflection;
 using Engine;
 using Engine.Input;
@@ -10,7 +12,12 @@ namespace Survivalcraft.TestAutomation {
         private static readonly FieldInfo MouseMovementField =
             AccessTools.Field(typeof(Mouse), "<MouseMovement>k__BackingField");
 
-        public static bool IsInjectingMouseMove { get; set; }
+        static readonly AsyncLocal<bool> s_injectedInput = new();
+
+        internal static bool IsInjectingInput {
+            get => s_injectedInput.Value;
+            set => s_injectedInput.Value = value;
+        }
 
         public static Point2? QueuedMouseMovement { get; set; }
 
@@ -127,28 +134,18 @@ namespace Survivalcraft.TestAutomation {
         }
     }
 
-    // 1. Intercept keyboard key down
-    [HarmonyPatch(typeof(Keyboard), "KeyDownHandler")]
-    public static class Keyboard_KeyDownHandler_Patch {
-        public static bool Prefix() {
-            return false; // Skip original method, mute physical hardware
+    // 在共享输入入口屏蔽物理输入，保留自动化命令主动注入的事件。
+    [HarmonyPatch]
+    public static class HardwareInputPatch {
+        static IEnumerable<MethodBase> TargetMethods() {
+            yield return AccessTools.Method(typeof(Keyboard), nameof(Keyboard.ProcessKeyDown))!;
+            yield return AccessTools.Method(typeof(Keyboard), nameof(Keyboard.ProcessKeyUp))!;
+            yield return AccessTools.Method(typeof(Mouse), nameof(Mouse.ProcessMouseMove))!;
+            yield return AccessTools.Method(typeof(Mouse), nameof(Mouse.ProcessMouseDown))!;
+            yield return AccessTools.Method(typeof(Mouse), nameof(Mouse.ProcessMouseUp))!;
         }
-    }
 
-    // 2. Intercept keyboard key up
-    [HarmonyPatch(typeof(Keyboard), "KeyUpHandler")]
-    public static class Keyboard_KeyUpHandler_Patch {
-        public static bool Prefix() {
-            return false;
-        }
-    }
-
-    // 3. Intercept mouse move
-    [HarmonyPatch(typeof(Mouse), "ProcessMouseMove")]
-    public static class Mouse_ProcessMouseMove_Patch {
-        public static bool Prefix() {
-            return InputHijackState.IsInjectingMouseMove;
-        }
+        static bool Prefix() => InputHijackState.IsInjectingInput;
     }
 
     // 4. Intercept relative mouse movement computed during the frame
@@ -158,22 +155,6 @@ namespace Survivalcraft.TestAutomation {
             Point2 mouseMovement = InputHijackState.QueuedMouseMovement ?? Point2.Zero;
             InputHijackState.QueuedMouseMovement = null;
             InputHijackState.SetMouseMovement(mouseMovement);
-        }
-    }
-
-    // 5. Intercept mouse down
-    [HarmonyPatch(typeof(Mouse), "MouseDownHandler")]
-    public static class Mouse_MouseDownHandler_Patch {
-        public static bool Prefix() {
-            return false;
-        }
-    }
-
-    // 6. Intercept mouse up
-    [HarmonyPatch(typeof(Mouse), "MouseUpHandler")]
-    public static class Mouse_MouseUpHandler_Patch {
-        public static bool Prefix() {
-            return false;
         }
     }
 

@@ -11,6 +11,12 @@ namespace Engine.Input {
         static bool[] m_mouseButtonsDownOnceArray;
 
         static bool[] m_mouseButtonsUpOnceArray;
+
+        static volatile IMouseBackend m_configuredBackend;
+        static IMouseBackend m_activeBackend;
+
+        internal static InputSink PlatformInput { get; } = new();
+
         public static Point2 MouseMovement { get; private set; }
 
         // 鼠标滚轮纵向滚动。
@@ -29,20 +35,41 @@ namespace Engine.Input {
 
         public static event Action<MouseButtonEvent> MouseUp;
 
-        public static void SetMousePosition(int x, int y) => SetPlatformMousePosition(x, y);
+        public static void SetMousePosition(int x, int y) => m_activeBackend?.SetMousePosition(x, y);
 
-        internal static void Initialize() => InitializePlatformMouse();
+        // 下一次窗口初始化时使用此后端。
+        public static void SetBackend(IMouseBackend backend) {
+            ArgumentNullException.ThrowIfNull(backend);
+            m_configuredBackend = backend;
+        }
 
-        internal static void Dispose() => DisposePlatformMouse();
+        internal static void Initialize() {
+            IMouseBackend backend = m_configuredBackend;
+            backend?.Initialize();
+            m_activeBackend = backend;
+        }
 
-        internal static void BeforeFrame() => ReadPlatformMouse();
+        internal static void Dispose() {
+            IMouseBackend backend = m_activeBackend;
+            m_activeBackend = null;
+            backend?.Dispose();
+        }
 
-        static partial void InitializePlatformMouse();
-        static partial void DisposePlatformMouse();
-        static partial void ReadPlatformMouse();
-        static partial void UpdatePlatformMouse();
-        static partial void SetPlatformMousePosition(int x, int y);
-        static partial void SetPlatformCursorType(CursorType cursorType);
+        internal static void BeforeFrame() => m_activeBackend?.Poll(PlatformInput);
+
+        internal static void ReleaseCapture() => m_activeBackend?.ReleaseCapture();
+
+        public sealed class InputSink {
+            internal InputSink() { }
+
+            // 直接设置已转换为物理像素的位置。
+            public void SetPhysicalPosition(Point2 position) => MousePosition = position;
+            public void SetMovement(Point2 movement) => MouseMovement = movement;
+            public void SetWheel(int horizontal, int vertical) {
+                MouseWheelMovementX = horizontal;
+                MouseWheelMovement = vertical;
+            }
+        }
 
         static Mouse() {
             m_mouseButtonsDownArray = new bool[Enum.GetValues<MouseButton>().Length];
@@ -88,7 +115,7 @@ namespace Engine.Input {
             if (!IsMouseVisible) {
                 MousePosition = null;
             }
-            UpdatePlatformMouse();
+            m_activeBackend?.AfterFrame();
             MouseWheelMovement = 0;
             MouseWheelMovementX = 0;
         }
@@ -158,6 +185,6 @@ namespace Engine.Input {
             }
         }
 
-        public static void SetCursorType(CursorType cursorType) => SetPlatformCursorType(cursorType);
+        public static void SetCursorType(CursorType cursorType) => m_activeBackend?.SetCursorType(cursorType);
     }
 }

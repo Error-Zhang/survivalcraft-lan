@@ -113,6 +113,8 @@ namespace Survivalcraft.TestAutomation {
             if (parts.Length == 0) return;
 
             string action = parts[0].ToUpper();
+            bool previousInjection = InputHijackState.IsInjectingInput;
+            InputHijackState.IsInjectingInput = true;
             try {
                 if (action == "KEYDOWN" && parts.Length >= 2) {
                     if (Enum.TryParse<Key>(parts[1], true, out Key key)) {
@@ -127,13 +129,7 @@ namespace Survivalcraft.TestAutomation {
                 else if (action == "MOUSEMOVE" && parts.Length >= 3) {
                     int x = int.Parse(parts[1]);
                     int y = int.Parse(parts[2]);
-                    InputHijackState.IsInjectingMouseMove = true;
-                    try {
-                        Mouse.ProcessMouseMove(new Point2(x, y));
-                    }
-                    finally {
-                        InputHijackState.IsInjectingMouseMove = false;
-                    }
+                    Mouse.ProcessMouseMove(new Point2(x, y));
                 }
                 else if (action == "MOUSEDELTA" && parts.Length >= 3) {
                     int x = int.Parse(parts[1]);
@@ -232,6 +228,9 @@ namespace Survivalcraft.TestAutomation {
             }
             catch (Exception ex) {
                 Log.Error($"[Survivalcraft.TestAutomation] Error processing command '{command}': {ex.Message}");
+            }
+            finally {
+                InputHijackState.IsInjectingInput = previousInjection;
             }
         }
 

@@ -1,6 +1,7 @@
 namespace Engine.Input {
     public static partial class Touch {
         static List<TouchLocation> m_touchLocations = [];
+        static volatile Action m_poll;
 
         public static ReadOnlyList<TouchLocation> TouchLocations => new(m_touchLocations);
 
@@ -18,9 +19,12 @@ namespace Engine.Input {
 
         public static void Clear() => m_touchLocations.Clear();
 
-        internal static void BeforeFrame() => ReadPlatformTouch();
+        public static void SetPoll(Action poll) {
+            ArgumentNullException.ThrowIfNull(poll);
+            m_poll = poll;
+        }
 
-        static partial void ReadPlatformTouch();
+        internal static void BeforeFrame() => m_poll?.Invoke();
 
         internal static void AfterFrame() {
             for (int i = m_touchLocations.Count - 1; i >= 0; i--) {

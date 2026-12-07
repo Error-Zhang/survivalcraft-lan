@@ -28,11 +28,29 @@ public static partial class Window {
         }
     }
 
-    static bool IsWindowOpened() => true;
+    public static Point2 ScreenSize => Size;
+
+    public static Point2 Position {
+        get => Point2.Zero;
+        set { }
+    }
+
+    public static int PresentationInterval {
+        get => 1;
+        set { }
+    }
+
+    public static int ScreenRefreshRate => 60;
+
+    static bool CanSetPlatformTitle => true;
+
+    static void VerifyWindowOpened() { }
+
+    static bool TryBeginPlatformClose() => true;
 
     static void SetPlatformTitle(string title) => BrowserInterop.SetTitle(title);
 
-    static void RunBrowser(string title) {
+    static void RunPlatformWindow(int width, int height, WindowMode mode, string title) {
         Title = title;
         try {
             LoadHandler(BrowserGraphicsContext.Create);
@@ -55,13 +73,19 @@ public static partial class Window {
         return m_closingRequested ? 0 : 1;
     }
 
-    static void InitializeBrowserInput() => BrowserInterop.Initialize(InputBridge.Initialize());
+    static partial void InitializePlatformInput() => BrowserInterop.Initialize(InputBridge.Initialize());
 
-    static void ReadBrowserInput() => InputBridge.BeforeFrame();
+    static partial void ReadPlatformInput() => InputBridge.BeforeFrame();
 
     internal static void FileDropHandler(Stream stream, string fileName) => FileDropped?.Invoke([(stream, fileName)]);
 
-    static void CloseBrowserWindow(bool restart) {
+    static void ClosePlatformWindow(bool restart) {
+        try {
+            ClosedHandler();
+        }
+        finally {
+            DisposeWindowDisplay();
+        }
         if (restart) {
             BrowserInterop.Reload();
         }

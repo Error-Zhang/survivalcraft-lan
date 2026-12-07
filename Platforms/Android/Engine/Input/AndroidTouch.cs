@@ -1,16 +1,26 @@
 using System.Collections.Concurrent;
+using System.Runtime.CompilerServices;
 using Android.Views;
 #pragma warning disable CA1416
 
 namespace Engine.Input {
     public static partial class Touch {
+        internal static void HandleTouchEvent(MotionEvent motion) => AndroidTouch.EnqueueMotion(motion);
+    }
+
+    internal static class AndroidTouch {
         enum TouchAction { Pressed, Moved, Released }
 
         readonly record struct TouchInfo(int PointerId, Vector2 Position, TouchAction Action);
 
         static readonly ConcurrentQueue<TouchInfo> m_cachedTouchEvents = new();
 
-        internal static void HandleTouchEvent(MotionEvent motion) {
+#pragma warning disable CA2255
+        [ModuleInitializer]
+        internal static void Register() => Touch.SetPoll(Poll);
+#pragma warning restore CA2255
+
+        internal static void EnqueueMotion(MotionEvent motion) {
             switch (motion.ActionMasked) {
                 case MotionEventActions.Down:
                 case MotionEventActions.PointerDown:
@@ -42,12 +52,12 @@ namespace Engine.Input {
             new TouchInfo(motion.GetPointerId(index), new Vector2(motion.GetX(index), motion.GetY(index)), action)
         );
 
-        static partial void ReadPlatformTouch() {
+        static void Poll() {
             while (m_cachedTouchEvents.TryDequeue(out TouchInfo touchInfo)) {
                 switch (touchInfo.Action) {
-                    case TouchAction.Pressed: ProcessTouchPressed(touchInfo.PointerId, touchInfo.Position); break;
-                    case TouchAction.Moved: ProcessTouchMoved(touchInfo.PointerId, touchInfo.Position); break;
-                    case TouchAction.Released: ProcessTouchReleased(touchInfo.PointerId, touchInfo.Position); break;
+                    case TouchAction.Pressed: Touch.ProcessTouchPressed(touchInfo.PointerId, touchInfo.Position); break;
+                    case TouchAction.Moved: Touch.ProcessTouchMoved(touchInfo.PointerId, touchInfo.Position); break;
+                    case TouchAction.Released: Touch.ProcessTouchReleased(touchInfo.PointerId, touchInfo.Position); break;
                 }
             }
         }
