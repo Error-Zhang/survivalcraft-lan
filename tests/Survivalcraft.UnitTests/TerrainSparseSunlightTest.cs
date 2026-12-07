@@ -10,6 +10,7 @@ namespace Survivalcraft.UnitTests;
 [Collection("World block table")]
 public class TerrainSparseSunlightTest {
     const int Stone = 1;
+    const int LightFilter = 2;
 
     [Theory]
     [InlineData(0)]
@@ -58,6 +59,36 @@ public class TerrainSparseSunlightTest {
         Assert.Equal(new VoxelValue(BuiltInBlocks.Air, skyLight), value);
     }
 
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(2)]
+    [InlineData(3)]
+    public void EdgeLightRequiresResidentSectionsAndAppliesTargetAttenuation(int face) {
+        using LightingFixture fixture = new(new AirBlock());
+        TerrainColumn column = fixture.Column;
+        Point3 offset = VoxelFace.GetOffset(face);
+        TerrainColumn neighbor = fixture.AllocateLitNeighbor(offset);
+        int x = offset.X == 0 ? 9 : offset.X > 0 ? TerrainColumn.SizeMinusOne : 0;
+        int z = offset.Z == 0 ? 9 : offset.Z > 0 ? TerrainColumn.SizeMinusOne : 0;
+        int neighborX = (x + offset.X) & TerrainColumn.SizeMinusOne;
+        int neighborZ = (z + offset.Z) & TerrainColumn.SizeMinusOne;
+        int residentY = 145;
+        int missingY = 161;
+        long incoming = Terrain.MakeBlockValue(BuiltInBlocks.Air, VoxelValue.MaximumLight, 0);
+        long filter = Terrain.MakeBlockValue(LightFilter, 0, 19);
+        neighbor.SetCellValueFast(neighborX, residentY, neighborZ, incoming);
+        neighbor.SetCellValueFast(neighborX, missingY, neighborZ, incoming);
+        column.ResidentSectionMask |= 1u << (missingY >> VoxelChunk.SizeBits);
+        column.SetCellValueFast(x, residentY, z, filter);
+        column.SetCellValueFast(x, missingY, z, filter);
+
+        fixture.SeedEdge(face);
+
+        Assert.Equal(Terrain.ReplaceLight(filter, VoxelValue.MaximumLight - 4), column.GetCellValueFast(x, residentY, z));
+        Assert.Equal(filter, column.GetCellValueFast(x, missingY, z));
+    }
+
     sealed class CountingAirBlock : AirBlock {
         public int Calls { get; private set; }
 
@@ -77,11 +108,17 @@ public class TerrainSparseSunlightTest {
                 air:
                   Appearance:
                     IsTransparent: true
+                filter:
+                  Appearance:
+                    IsTransparent: true
+                  Lighting:
+                    LightAttenuation: 3
                 """;
-            YamlBlockDefinition definition = YamlBlockDefinition.Read(properties, "test", "terrain", 0).Single();
-            definition.Apply(air, ["terrain"], new YamlCraftingRecipes(), new YamlBlockDrops(_ => 0), new YamlEggTypes(),
-                FrozenDictionary<string, Type>.Empty);
-            m_registry = BlockRegistryFixture.Install((BuiltInBlocks.Air, air), (Stone, new CubeBlock()));
+            YamlBlockDefinition[] definitions = YamlBlockDefinition.Read(properties, "test", "terrain", 0).ToArray();
+            CubeBlock filter = new();
+            ApplyProperties(definitions[0], air);
+            ApplyProperties(definitions[1], filter);
+            m_registry = BlockRegistryFixture.Install((BuiltInBlocks.Air, air), (Stone, new CubeBlock()), (LightFilter, filter));
             BlockRegistryFixture.TestProject project = new(BlockRegistry.Current);
             project.RegisterSubsystem(new SubsystemGameInfo());
             project.RegisterSubsystem(new SubsystemSky());
@@ -105,6 +142,19 @@ public class TerrainSparseSunlightTest {
         public TerrainColumn Column { get; }
 
         public void Refresh(int skyLight) => m_updater.GenerateChunkSunLightAndHeight(Column, skyLight);
+
+        public void SeedEdge(int face) => m_updater.GenerateChunkEdgeLightSources(Column, face);
+
+        public TerrainColumn AllocateLitNeighbor(Point3 offset) {
+            TerrainColumn neighbor = m_terrain.AllocateColumn(offset.X, offset.Z);
+            neighbor.ThreadState = TerrainColumnState.InvalidPropagatedLight;
+            neighbor.UsesLocalSectionStreaming = true;
+            neighbor.ResidentSectionMask = 1u << 9;
+            return neighbor;
+        }
+
+        static void ApplyProperties(YamlBlockDefinition definition, Block block) => definition.Apply(block, ["terrain"],
+            new YamlCraftingRecipes(), new YamlBlockDrops(_ => 0), new YamlEggTypes(), FrozenDictionary<string, Type>.Empty);
 
         public void Dispose() {
             m_updater.Dispose();

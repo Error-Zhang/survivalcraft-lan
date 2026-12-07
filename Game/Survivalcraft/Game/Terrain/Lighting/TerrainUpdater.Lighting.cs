@@ -129,178 +129,138 @@ namespace Game {
             }
         }
 
-        public virtual void GenerateChunkLightSources(TerrainColumn chunk) {
-            ModsManager.HookAction(
-                "GenerateChunkLightSources",
-                loader => {
-                    loader.GenerateChunkLightSources(m_lightSources, chunk);
-                    return false;
-                }
-            );
-            ImmutableArray<Block> blocks = Registry.Blocks;
-            for (int i = 0; i < TerrainColumn.Size; i++) {
-                for (int j = 0; j < TerrainColumn.Size; j++) {
-                    int topHeightFast = chunk.GetTopHeightFast(i, j);
-                    int bottomHeightFast = chunk.GetBottomHeightFast(i, j);
-                    int num = i + chunk.Origin.X;
-                    int num2 = j + chunk.Origin.Y;
-                    int k = bottomHeightFast;
-                    int num3 = TerrainColumn.CalculateCellIndex(i, bottomHeightFast, j);
-                    while (k <= topHeightFast) {
-                        if (!CanPropagateLightInSection(chunk, k)) {
-                            int nextSectionY = ((k >> VoxelChunk.SizeBits) + 1) << VoxelChunk.SizeBits;
-                            num3 += nextSectionY - k;
-                            k = nextSectionY;
-                            continue;
-                        }
-                        long cellValueFast = chunk.GetCellValueFast(num3);
-                        Block block = blocks[Terrain.ExtractContents(cellValueFast)];
-                        if (block.Properties.Lighting.DefaultEmittedLightAmount > 0) {
-                            int emittedLightAmount = block.GetEmittedLightAmount(cellValueFast);
-                            if (emittedLightAmount > Terrain.ExtractLight(cellValueFast)) {
-                                chunk.SetCellValueFast(num3, Terrain.ReplaceLight(cellValueFast, emittedLightAmount));
-                                if (emittedLightAmount > 1) {
-                                    m_lightSources.Add(new LightSource { X = num, Y = k, Z = num2, Light = emittedLightAmount });
-                                }
-                            }
-                        }
-                        k++;
-                        num3++;
-                    }
-                    TerrainColumn chunkAtCell = m_terrain.GetColumnAtCell(num - 1, num2);
-                    TerrainColumn chunkAtCell2 = m_terrain.GetColumnAtCell(num + 1, num2);
-                    TerrainColumn chunkAtCell3 = m_terrain.GetColumnAtCell(num, num2 - 1);
-                    TerrainColumn chunkAtCell4 = m_terrain.GetColumnAtCell(num, num2 + 1);
-                    if (chunkAtCell != null
-                        && chunkAtCell2 != null
-                        && chunkAtCell3 != null
-                        && chunkAtCell4 != null) {
-                        int num4 = num - 1 - chunkAtCell.Origin.X;
-                        int num5 = num2 - chunkAtCell.Origin.Y;
-                        int num6 = num + 1 - chunkAtCell2.Origin.X;
-                        int num7 = num2 - chunkAtCell2.Origin.Y;
-                        int num8 = num - chunkAtCell3.Origin.X;
-                        int num9 = num2 - 1 - chunkAtCell3.Origin.Y;
-                        int num10 = num - chunkAtCell4.Origin.X;
-                        int num11 = num2 + 1 - chunkAtCell4.Origin.Y;
-                        int num12 = Terrain.ExtractSunlightHeight(chunkAtCell.GetShaftValueFast(num4, num5));
-                        int num13 = Terrain.ExtractSunlightHeight(chunkAtCell2.GetShaftValueFast(num6, num7));
-                        int num14 = Terrain.ExtractSunlightHeight(chunkAtCell3.GetShaftValueFast(num8, num9));
-                        int num15 = Terrain.ExtractSunlightHeight(chunkAtCell4.GetShaftValueFast(num10, num11));
-                        int num16 = MathUtils.Min(num12, num13, num14, num15);
-                        int l = num16;
-                        int num17 = TerrainColumn.CalculateCellIndex(i, num16, j);
-                        while (l <= topHeightFast) {
-                            if (!CanPropagateLightInSection(chunk, l)) {
-                                int nextSectionY = ((l >> VoxelChunk.SizeBits) + 1) << VoxelChunk.SizeBits;
-                                num17 += nextSectionY - l;
-                                l = nextSectionY;
-                                continue;
-                            }
-                            long cellValueFast2 = chunk.GetCellValueFast(num17);
-                            Block block2 = blocks[Terrain.ExtractContents(cellValueFast2)];
-                            if (block2.IsTransparent_(cellValueFast2)) {
-                                int cellLightFast = chunkAtCell.GetCellLightFast(num4, l, num5);
-                                int cellLightFast2 = chunkAtCell2.GetCellLightFast(num6, l, num7);
-                                int cellLightFast3 = chunkAtCell3.GetCellLightFast(num8, l, num9);
-                                int cellLightFast4 = chunkAtCell4.GetCellLightFast(num10, l, num11);
-                                int brightestNeighbor = MathUtils.Max(cellLightFast, cellLightFast2, cellLightFast3, cellLightFast4);
-                                if (VoxelLight.TryIncrease(brightestNeighbor, Terrain.ExtractLight(cellValueFast2),
-                                    block2.Properties.Lighting.LightAttenuation, m_lightAttenuationWithDistance, out int num18)) {
-                                    chunk.SetCellValueFast(num17, Terrain.ReplaceLight(cellValueFast2, num18));
-                                    if (num18 > 1) {
-                                        m_lightSources.Add(new LightSource { X = num, Y = l, Z = num2, Light = num18 });
-                                    }
-                                }
-                            }
-                            l++;
-                            num17++;
-                        }
-                    }
-                }
-            }
-        }
+        public virtual void GenerateChunkLightSources(TerrainColumn column) {
+            ModsManager.HookAction("GenerateChunkLightSources", loader => {
+                loader.GenerateChunkLightSources(m_lightSources, column);
+                return false;
+            });
 
-        public virtual void GenerateChunkEdgeLightSources(TerrainColumn chunk, int face) {
-            ImmutableArray<Block> blocks = Registry.Blocks;
-            int num = 0;
-            int num2 = 0;
-            int num3 = 0;
-            int num4 = 0;
-            TerrainColumn terrainChunk;
-            switch (face) {
-                case 0:
-                    terrainChunk = chunk.Terrain.GetColumnAtCoords(chunk.Coords.X, chunk.Coords.Y + 1);
-                    num2 = TerrainColumn.SizeMinusOne;
-                    num4 = 0;
-                    break;
-                case 1:
-                    terrainChunk = chunk.Terrain.GetColumnAtCoords(chunk.Coords.X + 1, chunk.Coords.Y);
-                    num = TerrainColumn.SizeMinusOne;
-                    num3 = 0;
-                    break;
-                case 2:
-                    terrainChunk = chunk.Terrain.GetColumnAtCoords(chunk.Coords.X, chunk.Coords.Y - 1);
-                    num2 = 0;
-                    num4 = TerrainColumn.SizeMinusOne;
-                    break;
-                default:
-                    terrainChunk = chunk.Terrain.GetColumnAtCoords(chunk.Coords.X - 1, chunk.Coords.Y);
-                    num = 0;
-                    num3 = TerrainColumn.SizeMinusOne;
-                    break;
-            }
-            if (terrainChunk == null
-                || terrainChunk.ThreadState < TerrainColumnState.InvalidPropagatedLight) {
+            uint resident = GetResidentSectionMask(column);
+            if (resident == 0) {
                 return;
             }
-            for (int i = 0; i < TerrainColumn.Size; i++) {
-                switch (face) {
-                    case 0:
-                        num = i;
-                        num3 = i;
-                        break;
-                    case 1:
-                        num2 = i;
-                        num4 = i;
-                        break;
-                    case 2:
-                        num = i;
-                        num3 = i;
-                        break;
-                    default:
-                        num2 = i;
-                        num4 = i;
-                        break;
-                }
-                int num5 = num + chunk.Origin.X;
-                int num6 = num2 + chunk.Origin.Y;
-                int bottomHeightFast = chunk.GetBottomHeightFast(num, num2);
-                int num7 = TerrainColumn.CalculateCellIndex(num, 0, num2);
-                int num8 = TerrainColumn.CalculateCellIndex(num3, 0, num4);
-                for (int j = bottomHeightFast; j < TerrainColumn.Height; j++) {
-                    if (!CanPropagateLightInSection(chunk, j)) {
-                        j |= VoxelChunk.Size - 1;
+
+            ImmutableArray<Block> blocks = Registry.Blocks;
+            Point2 coordinates = column.Coords;
+            TerrainColumn west = m_terrain.GetColumnAtCoords(coordinates.X - 1, coordinates.Y);
+            TerrainColumn east = m_terrain.GetColumnAtCoords(coordinates.X + 1, coordinates.Y);
+            TerrainColumn north = m_terrain.GetColumnAtCoords(coordinates.X, coordinates.Y - 1);
+            TerrainColumn south = m_terrain.GetColumnAtCoords(coordinates.X, coordinates.Y + 1);
+
+            for (int x = 0; x < TerrainColumn.Size; x++) {
+                TerrainColumn westColumn = x > 0 ? column : west;
+                TerrainColumn eastColumn = x < TerrainColumn.SizeMinusOne ? column : east;
+                int westX = (x - 1) & TerrainColumn.SizeMinusOne;
+                int eastX = (x + 1) & TerrainColumn.SizeMinusOne;
+                int worldX = column.Origin.X + x;
+
+                for (int z = 0; z < TerrainColumn.Size; z++) {
+                    int worldZ = column.Origin.Y + z;
+                    int shaft = TerrainColumn.CalculateCellIndex(x, 0, z);
+                    int top = column.GetTopHeightFast(x, z);
+                    for (int y = column.GetBottomHeightFast(x, z); y <= top; y++) {
+                        if ((resident & (1u << (y >> VoxelChunk.SizeBits))) == 0) {
+                            y |= VoxelChunk.Size - 1;
+                            continue;
+                        }
+                        long value = column.GetCellValueFast(shaft + y);
+                        Block block = blocks[Terrain.ExtractContents(value)];
+                        if (block.Properties.Lighting.DefaultEmittedLightAmount > 0) {
+                            int emitted = block.GetEmittedLightAmount(value);
+                            if (emitted > Terrain.ExtractLight(value)) {
+                                SetLightSource(column, shaft + y, worldX, y, worldZ, value, emitted);
+                            }
+                        }
+                    }
+
+                    TerrainColumn northColumn = z > 0 ? column : north;
+                    TerrainColumn southColumn = z < TerrainColumn.SizeMinusOne ? column : south;
+                    if (westColumn == null || eastColumn == null || northColumn == null || southColumn == null) {
                         continue;
                     }
-                    long cellValueFast = chunk.GetCellValueFast(num7 + j);
-                    int num9 = Terrain.ExtractContents(cellValueFast);
-                    if (blocks[num9].IsTransparent_(cellValueFast)) {
-                        int num10 = Terrain.ExtractLight(cellValueFast);
-                        int neighborLight = Terrain.ExtractLight(terrainChunk.GetCellValueFast(num8 + j));
-                        if (VoxelLight.TryIncrease(neighborLight, num10, 0, m_lightAttenuationWithDistance, out int num11)) {
-                            chunk.SetCellValueFast(num7 + j, Terrain.ReplaceLight(cellValueFast, num11));
-                            if (num11 > 1) {
-                                m_lightSources.Add(new LightSource { X = num5, Y = j, Z = num6, Light = num11 });
-                            }
+
+                    int northZ = (z - 1) & TerrainColumn.SizeMinusOne;
+                    int southZ = (z + 1) & TerrainColumn.SizeMinusOne;
+                    int daylightFloor = MathUtils.Min(
+                        westColumn.GetSunlightHeightFast(westX, z),
+                        eastColumn.GetSunlightHeightFast(eastX, z),
+                        northColumn.GetSunlightHeightFast(x, northZ),
+                        southColumn.GetSunlightHeightFast(x, southZ)
+                    );
+                    for (int y = daylightFloor; y <= top; y++) {
+                        if ((resident & (1u << (y >> VoxelChunk.SizeBits))) == 0) {
+                            y |= VoxelChunk.Size - 1;
+                            continue;
+                        }
+                        long value = column.GetCellValueFast(shaft + y);
+                        Block block = blocks[Terrain.ExtractContents(value)];
+                        if (!block.IsTransparent_(value)) {
+                            continue;
+                        }
+
+                        int neighborLight = MathUtils.Max(
+                            westColumn.GetCellLightFast(westX, y, z),
+                            eastColumn.GetCellLightFast(eastX, y, z),
+                            northColumn.GetCellLightFast(x, y, northZ),
+                            southColumn.GetCellLightFast(x, y, southZ)
+                        );
+                        if (VoxelLight.TryIncrease(neighborLight, Terrain.ExtractLight(value),
+                            block.Properties.Lighting.LightAttenuation, m_lightAttenuationWithDistance, out int light)) {
+                            SetLightSource(column, shaft + y, worldX, y, worldZ, value, light);
                         }
                     }
                 }
             }
         }
 
-        public virtual void PropagateLightSource(int x, int y, int z, int light) {
-            PropagateLightSource(m_terrain.GetColumnAtCell(x, z), x, y, z, light);
+        void SetLightSource(TerrainColumn column, int index, int x, int y, int z, long value, int light) {
+            column.SetCellValueFast(index, Terrain.ReplaceLight(value, light));
+            if (light > 1) {
+                m_lightSources.Add(new LightSource { X = x, Y = y, Z = z, Light = light });
+            }
+        }
+
+        public virtual void GenerateChunkEdgeLightSources(TerrainColumn column, int face) {
+            ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(unchecked((uint)face), 4u, nameof(face));
+            Point3 offset = VoxelFace.GetOffset(face);
+            TerrainColumn neighbor = m_terrain.GetColumnAtCoords(column.Coords.X + offset.X, column.Coords.Y + offset.Z);
+            if (neighbor == null || neighbor.ThreadState < TerrainColumnState.InvalidPropagatedLight) {
+                return;
+            }
+
+            uint resident = GetResidentSectionMask(column) & GetResidentSectionMask(neighbor);
+            if (resident == 0) {
+                return;
+            }
+
+            ImmutableArray<Block> blocks = Registry.Blocks;
+            for (int along = 0; along < TerrainColumn.Size; along++) {
+                int x = offset.X == 0 ? along : offset.X > 0 ? TerrainColumn.SizeMinusOne : 0;
+                int z = offset.Z == 0 ? along : offset.Z > 0 ? TerrainColumn.SizeMinusOne : 0;
+                int neighborX = (x + offset.X) & TerrainColumn.SizeMinusOne;
+                int neighborZ = (z + offset.Z) & TerrainColumn.SizeMinusOne;
+                int worldX = column.Origin.X + x;
+                int worldZ = column.Origin.Y + z;
+                int shaft = TerrainColumn.CalculateCellIndex(x, 0, z);
+                int neighborShaft = TerrainColumn.CalculateCellIndex(neighborX, 0, neighborZ);
+                for (int y = column.GetBottomHeightFast(x, z); y < TerrainColumn.Height; y++) {
+                    if ((resident & (1u << (y >> VoxelChunk.SizeBits))) == 0) {
+                        y |= VoxelChunk.Size - 1;
+                        continue;
+                    }
+                    long value = column.GetCellValueFast(shaft + y);
+                    Block block = blocks[Terrain.ExtractContents(value)];
+                    if (!block.IsTransparent_(value)) {
+                        continue;
+                    }
+
+                    int neighborLight = Terrain.ExtractLight(neighbor.GetCellValueFast(neighborShaft + y));
+                    if (VoxelLight.TryIncrease(neighborLight, Terrain.ExtractLight(value),
+                        block.Properties.Lighting.LightAttenuation, m_lightAttenuationWithDistance, out int light)) {
+                        SetLightSource(column, shaft + y, worldX, y, worldZ, value, light);
+                    }
+                }
+            }
         }
 
         public virtual void PropagateLightSources() {
