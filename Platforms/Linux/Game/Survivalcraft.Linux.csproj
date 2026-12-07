@@ -1,10 +1,14 @@
 <Project Sdk="Microsoft.NET.Sdk">
     <Import Project="..\..\..\Game\Survivalcraft\Survivalcraft.props" />
     <Import Project="..\..\..\build\Linux.props" />
+    <PropertyGroup>
+        <StartupObject>Game.LinuxProgram</StartupObject>
+    </PropertyGroup>
     <ItemGroup>
+        <Compile Include="LinuxProgram.cs" />
         <ProjectReference Include="..\Engine\Engine.Linux.csproj" />
         <!-- Silk 按名称加载窗口和输入提供程序。 -->
-        <TrimmerRootAssembly Include="Silk.NET.Windowing.Glfw;Silk.NET.Input.Glfw" />
+        <TrimmerRootAssembly Include="Engine.Linux;Silk.NET.Windowing.Glfw;Silk.NET.Input.Glfw" />
     </ItemGroup>
     <ItemGroup>
         <None Include="..\..\..\Game\Survivalcraft\Content.zip" Link="Content.zip">

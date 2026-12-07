@@ -202,7 +202,7 @@ namespace Engine {
 
             bool IsCurrent => m_session == this;
 
-            internal bool CanCaptureCursor => IsCurrent && IsActive && !m_closing;
+            public bool CanCaptureCursor => IsCurrent && IsActive && !m_closing;
 
             internal void RequestClose(bool restart) {
                 if (restart) {
@@ -360,7 +360,7 @@ namespace Engine {
                 }
             }
 
-            internal bool HasFileDropHandler => FileDropped != null;
+            public bool HasFileDropHandler => FileDropped != null;
 
             // 返回是否继续调度帧。Browser 使用此结果控制 RAF 回调。
             public bool RenderFrame(double lastRenderDelta) {

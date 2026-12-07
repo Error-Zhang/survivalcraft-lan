@@ -9,5 +9,5 @@ public interface IMouseBackend : IDisposable {
     void AfterFrame() { }
     void SetMousePosition(int x, int y) { }
     void SetCursorType(CursorType cursorType) { }
-    void ReleaseCapture() { }
+    void ReleaseCapture(Mouse.InputSink input) { }
 }

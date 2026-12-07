@@ -25,6 +25,7 @@ public sealed partial class SilkWindowHost : IWindowHost {
 
 #if !IOS
     int? m_swapInterval;
+    IGraphicsContext m_graphicsContext;
 #endif
 
 #if MOBILE
@@ -182,7 +183,7 @@ public sealed partial class SilkWindowHost : IWindowHost {
             }
             value = Math.Clamp(value, 0, 4);
             if (value != PresentationInterval) {
-                GLWrapper.SetSwapInterval(value);
+                m_graphicsContext?.SetSwapInterval(value);
                 m_swapInterval = value;
             }
         }
@@ -212,7 +213,11 @@ public sealed partial class SilkWindowHost : IWindowHost {
 #elif !MOBILE
             InitializeDesktopView();
 #endif
+#if IOS
             m_callbacks.Load(createContext, subscribeEvents: SubscribeToEvents);
+#else
+            m_callbacks.Load(() => m_graphicsContext = createContext(), subscribeEvents: SubscribeToEvents);
+#endif
         };
     }
 
@@ -257,6 +262,7 @@ public sealed partial class SilkWindowHost : IWindowHost {
 #endif
 #if !IOS
             m_swapInterval = null;
+            m_graphicsContext = null;
 #endif
         }
     }

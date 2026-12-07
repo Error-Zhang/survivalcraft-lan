@@ -2,10 +2,6 @@ using System.Runtime.CompilerServices;
 using Silk.NET.Input;
 
 namespace Engine.Input {
-    public static partial class Keyboard {
-        public static Key TranslateKey(Silk.NET.Input.Key key) => DesktopKeyboard.TranslateKey(key);
-    }
-
     internal sealed class DesktopKeyboard : IKeyboardBackend {
         IKeyboard m_keyboard;
 
@@ -68,7 +64,7 @@ namespace Engine.Input {
             Keyboard.ProcessCharacterEntered(c);
         }
 
-        internal static Key TranslateKey(Silk.NET.Input.Key key) => key switch {
+        static Key TranslateKey(Silk.NET.Input.Key key) => key switch {
             Silk.NET.Input.Key.ShiftLeft or Silk.NET.Input.Key.ShiftRight => Key.Shift,
             Silk.NET.Input.Key.ControlLeft or Silk.NET.Input.Key.ControlRight => Key.Control,
             Silk.NET.Input.Key.F1 => Key.F1,

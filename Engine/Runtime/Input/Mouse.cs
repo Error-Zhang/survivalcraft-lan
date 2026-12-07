@@ -57,7 +57,7 @@ namespace Engine.Input {
 
         internal static void BeforeFrame() => m_activeBackend?.Poll(PlatformInput);
 
-        internal static void ReleaseCapture() => m_activeBackend?.ReleaseCapture();
+        internal static void ReleaseCapture() => m_activeBackend?.ReleaseCapture(PlatformInput);
 
         public sealed class InputSink {
             internal InputSink() { }

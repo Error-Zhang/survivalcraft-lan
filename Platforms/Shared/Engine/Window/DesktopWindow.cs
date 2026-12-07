@@ -169,7 +169,7 @@ public sealed partial class SilkWindowHost {
 #endif
 
     void InitializeDesktopView() {
-        using (Stream iconStream = typeof(Window).Assembly.GetManifestResourceStream("Engine.Resources.icon.png")) {
+        using (Stream iconStream = typeof(SilkWindowHost).Assembly.GetManifestResourceStream("Engine.Resources.icon.png")) {
             if (iconStream != null) {
                 using Image<Rgba32> image = SixLabors.ImageSharp.Image.Load<Rgba32>(Media.Image.DefaultImageSharpDecoderOptions, iconStream);
                 byte[] pixelBytes = new byte[image.Width * image.Height * Unsafe.SizeOf<Rgba32>()];

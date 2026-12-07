@@ -2,10 +2,6 @@ using System.Runtime.CompilerServices;
 using Silk.NET.Input;
 
 namespace Engine.Input {
-    public static partial class Mouse {
-        public static StandardCursor TranslateCursorType(CursorType cursorType) => DesktopMouse.TranslateCursorType(cursorType);
-    }
-
     internal sealed class DesktopMouse : IMouseBackend {
         IMouse m_mouse;
         CursorMode m_desktopCaptureMode;
@@ -29,7 +25,7 @@ namespace Engine.Input {
         }
 
         public void Dispose() {
-            ReleaseCapture();
+            ReleaseCapture(null);
             if (m_mouse != null) {
                 m_mouse.MouseDown -= MouseDownHandler;
                 m_mouse.MouseUp -= MouseUpHandler;
@@ -78,7 +74,7 @@ namespace Engine.Input {
             }
         }
 
-        public void ReleaseCapture() {
+        public void ReleaseCapture(Mouse.InputSink input) {
             try {
                 SetDesktopCursorMode(CursorMode.Normal);
             }
@@ -88,7 +84,7 @@ namespace Engine.Input {
             }
             finally {
                 Mouse.m_lastMousePosition = null;
-                Mouse.PlatformInput.SetMovement(Point2.Zero);
+                input?.SetMovement(Point2.Zero);
             }
         }
 
@@ -124,7 +120,7 @@ namespace Engine.Input {
             _ => null
         };
 
-        internal static StandardCursor TranslateCursorType(CursorType cursorType) => cursorType switch {
+        static StandardCursor TranslateCursorType(CursorType cursorType) => cursorType switch {
             CursorType.Arrow => StandardCursor.Arrow,
             CursorType.IBeam => StandardCursor.IBeam,
             CursorType.Crosshair => StandardCursor.Crosshair,
