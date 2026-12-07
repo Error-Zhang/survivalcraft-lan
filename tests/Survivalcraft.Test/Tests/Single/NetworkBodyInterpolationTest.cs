@@ -156,6 +156,35 @@ public sealed class NetworkBodyInterpolationTest : IDisposable {
     }
 
     [Fact]
+    public void ConsumesDueMotionAndBehaviorEntriesInOneBatchPreservingOrder() {
+        ComponentBody body = CreateBody(new Vector3(0f, 64f, 0f));
+        NetworkBehaviorState firstState = new();
+        NetworkBehaviorState secondState = new();
+        NetworkBodyInterpolation.PushSnapshot(
+            body, true, new Vector3(0f, 64f, 0f), false, Quaternion.Identity, true, Vector3.Zero,
+            0.0, 0.0, firstState, [
+                new NetworkBehaviorEvent { Time = 0.0, Sequence = 1, Type = NetworkBehaviorEventType.HumanRow },
+                new NetworkBehaviorEvent { Time = 0.1, Sequence = 2, Type = NetworkBehaviorEventType.HumanRow }
+            ], 1);
+        NetworkBodyInterpolation.PushSnapshot(
+            body, true, new Vector3(1f, 64f, 0f), false, Quaternion.Identity, true, Vector3.Zero,
+            0.1, 0.0, secondState, sequence: 2);
+        NetworkBodyInterpolation.PushSnapshot(
+            body, true, new Vector3(2f, 64f, 0f), false, Quaternion.Identity, true, Vector3.Zero,
+            0.2, 0.0, sequence: 3);
+
+        NetworkBodyInterpolation.Update(body, 0.2f);
+
+        NetworkBodyInterpolation.BodyInterpolationState state = NetworkBodyInterpolation.GetOrCreateState(body, 0.0);
+        Assert.Single(state.Snapshots);
+        Assert.Equal(0.2, state.Snapshots[0].Time);
+        Assert.Empty(state.BehaviorSnapshots);
+        Assert.Empty(state.BehaviorEvents);
+        Assert.Equal(0.1, state.LastBehaviorEventTime);
+        Assert.Equal(2, state.LastBehaviorEventSequence);
+    }
+
+    [Fact]
     public void EntityBodyUpdatePacketRoundTripsBehaviorEvents() {
         EntityBodyUpdatePacket packet = new() {
             SendTime = 12.5,

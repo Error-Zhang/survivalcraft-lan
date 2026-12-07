@@ -154,8 +154,13 @@ public static class NetworkBodyInterpolation {
             // until a complete interpolation delay is available.
             return;
         }
-        while (state.Snapshots.Count >= 2 && state.Snapshots[1].Time <= playbackTime) {
-            state.Snapshots.RemoveAt(0);
+        int consumedSnapshots = 0;
+        while (consumedSnapshots + 1 < state.Snapshots.Count
+            && state.Snapshots[consumedSnapshots + 1].Time <= playbackTime) {
+            consumedSnapshots++;
+        }
+        if (consumedSnapshots > 0) {
+            state.Snapshots.RemoveRange(0, consumedSnapshots);
         }
 
         if (state.Snapshots.Count >= 2) {
@@ -341,11 +346,13 @@ public static class NetworkBodyInterpolation {
     }
 
     public static void PruneSnapshots(BodyInterpolationState state, double now) {
-        while (state.Snapshots.Count > MaxSnapshots) {
-            state.Snapshots.RemoveAt(0);
+        int removeCount = Math.Max(0, state.Snapshots.Count - MaxSnapshots);
+        while (removeCount < state.Snapshots.Count - 2
+            && state.Snapshots[removeCount].Time < now - MaxBufferedTime) {
+            removeCount++;
         }
-        while (state.Snapshots.Count > 2 && state.Snapshots[0].Time < now - MaxBufferedTime) {
-            state.Snapshots.RemoveAt(0);
+        if (removeCount > 0) {
+            state.Snapshots.RemoveRange(0, removeCount);
         }
     }
 
@@ -419,10 +426,13 @@ public static class NetworkBodyInterpolation {
         ComponentBody body,
         BodyInterpolationState state,
         double playbackTime) {
-        while (state.BehaviorSnapshots.Count > 0
-            && state.BehaviorSnapshots[0].Time <= playbackTime) {
-            BehaviorSnapshot snapshot = state.BehaviorSnapshots[0];
-            state.BehaviorSnapshots.RemoveAt(0);
+        int snapshotCount = 0;
+        while (snapshotCount < state.BehaviorSnapshots.Count
+            && state.BehaviorSnapshots[snapshotCount].Time <= playbackTime) {
+            snapshotCount++;
+        }
+        for (int index = 0; index < snapshotCount; index++) {
+            BehaviorSnapshot snapshot = state.BehaviorSnapshots[index];
             if (state.HasLastBehaviorState
                 && CompareKey(snapshot.Time, snapshot.Sequence, state.LastBehaviorStateTime, state.LastBehaviorStateSequence) < 0) {
                 continue;
@@ -432,16 +442,22 @@ public static class NetworkBodyInterpolation {
             state.LastBehaviorStateSequence = snapshot.Sequence;
             state.HasLastBehaviorState = true;
         }
+        if (snapshotCount > 0) {
+            state.BehaviorSnapshots.RemoveRange(0, snapshotCount);
+        }
     }
 
     private static void ApplyBehaviorEvents(
         ComponentBody body,
         BodyInterpolationState state,
         double playbackTime) {
-        while (state.BehaviorEvents.Count > 0
-            && state.BehaviorEvents[0].Time <= playbackTime) {
-            NetworkBehaviorEvent behaviorEvent = state.BehaviorEvents[0];
-            state.BehaviorEvents.RemoveAt(0);
+        int eventCount = 0;
+        while (eventCount < state.BehaviorEvents.Count
+            && state.BehaviorEvents[eventCount].Time <= playbackTime) {
+            eventCount++;
+        }
+        for (int index = 0; index < eventCount; index++) {
+            NetworkBehaviorEvent behaviorEvent = state.BehaviorEvents[index];
             if (state.HasLastBehaviorEvent
                 && CompareKey(
                     behaviorEvent.Time,
@@ -454,6 +470,9 @@ public static class NetworkBodyInterpolation {
             state.LastBehaviorEventTime = behaviorEvent.Time;
             state.LastBehaviorEventSequence = behaviorEvent.Sequence;
             state.HasLastBehaviorEvent = true;
+        }
+        if (eventCount > 0) {
+            state.BehaviorEvents.RemoveRange(0, eventCount);
         }
     }
 
