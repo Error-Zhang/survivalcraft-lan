@@ -5,6 +5,8 @@ using TemplatesDatabase;
 namespace Game {
     [SubsystemTemplate("CreatureSpawn")]
     public class SubsystemCreatureSpawn : Subsystem, IUpdateable {
+        const int SpawnSearchRadius = 29;
+
         public class CreatureType {
             public string Name;
 
@@ -196,8 +198,10 @@ namespace Game {
             int num2 = constantSpawn ? m_areaLimitConstant : m_areaLimit;
             float v = constantSpawn ? m_areaRadiusConstant : m_areaRadius;
             int num3 = CountCreatures(constantSpawn);
-            Vector2 c2 = new Vector2(chunk.Point.X * 16, chunk.Point.Y * 16) - new Vector2(v);
-            Vector2 c3 = new Vector2((chunk.Point.X + 1) * 16, (chunk.Point.Y + 1) * 16) + new Vector2(v);
+            long originX = (long)chunk.Point.X * TerrainColumn.Size;
+            long originZ = (long)chunk.Point.Y * TerrainColumn.Size;
+            Vector2 c2 = new Vector2(originX, originZ) - new Vector2(v);
+            Vector2 c3 = new Vector2(originX + TerrainColumn.Size, originZ + TerrainColumn.Size) + new Vector2(v);
             int num4 = CountCreaturesInArea(c2, c3, constantSpawn);
             for (int i = 0; i < maxAttempts; i++) {
                 if (num3 >= num) {
@@ -232,9 +236,13 @@ namespace Game {
                 && num < 50) {
                 Point3 spawnPoint = point;
                 if (num > 0) {
-                    spawnPoint.X += m_random.Int(-8, 8);
-                    spawnPoint.Y += m_random.Int(-4, 8);
-                    spawnPoint.Z += m_random.Int(-8, 8);
+                    long x = (long)point.X + m_random.Int(-8, 8);
+                    long y = (long)point.Y + m_random.Int(-4, 8);
+                    long z = (long)point.Z + m_random.Int(-8, 8);
+                    if (!TryCreateSpawnPoint(x, y, z, out spawnPoint)) {
+                        num++;
+                        continue;
+                    }
                 }
                 Point3? point2 = ProcessSpawnPoint(spawnPoint, creatureType.SpawnLocationType);
                 if (point2.HasValue
@@ -278,12 +286,14 @@ namespace Game {
         }
 
         public virtual Point3? GetRandomChunkSpawnPoint(SpawnChunk chunk, SpawnLocationType spawnLocationType) {
+            long originX = (long)chunk.Point.X * TerrainColumn.Size;
+            long originZ = (long)chunk.Point.Y * TerrainColumn.Size;
             for (int i = 0; i < 5; i++) {
-                int x = 16 * chunk.Point.X + m_random.Int(0, 15);
+                long x = originX + m_random.Int(0, TerrainColumn.SizeMinusOne);
                 int y = m_random.Int(10, 246);
-                int z = 16 * chunk.Point.Y + m_random.Int(0, 15);
-                Point3? result = ProcessSpawnPoint(new Point3(x, y, z), spawnLocationType);
-                if (result.HasValue) {
+                long z = originZ + m_random.Int(0, TerrainColumn.SizeMinusOne);
+                if (TryCreateSpawnPoint(x, y, z, out Point3 spawnPoint)
+                    && ProcessSpawnPoint(spawnPoint, spawnLocationType) is Point3 result) {
                     return result;
                 }
             }
@@ -291,102 +301,119 @@ namespace Game {
         }
 
         public virtual Point3? GetRandomSpawnPoint(Camera camera, SpawnLocationType spawnLocationType) {
+            Vector3 position = camera.ViewPosition;
+            double originX = Math.Floor(position.X);
+            double originZ = Math.Floor(position.Z);
+            if (!(originX is >= int.MinValue and <= int.MaxValue)
+                || !(originZ is >= int.MinValue and <= int.MaxValue)
+                || !float.IsFinite(position.Y)) {
+                return null;
+            }
+            int originY = Terrain.ToCell(position.Y);
             for (int i = 0; i < 10; i++) {
-                int x = Terrain.ToCell(camera.ViewPosition.X) + m_random.Sign() * m_random.Int(24, 48);
-                int y = Math.Clamp(Terrain.ToCell(camera.ViewPosition.Y) + m_random.Int(-30, 30), 2, 254);
-                int z = Terrain.ToCell(camera.ViewPosition.Z) + m_random.Sign() * m_random.Int(24, 48);
-                Point3? result = ProcessSpawnPoint(new Point3(x, y, z), spawnLocationType);
-                if (result.HasValue) {
+                long x = (long)originX + m_random.Sign() * m_random.Int(24, 48);
+                long y = Math.Clamp((long)originY + m_random.Int(-30, 30), 2, TerrainColumn.Height - 2);
+                long z = (long)originZ + m_random.Sign() * m_random.Int(24, 48);
+                if (TryCreateSpawnPoint(x, y, z, out Point3 spawnPoint)
+                    && ProcessSpawnPoint(spawnPoint, spawnLocationType) is Point3 result) {
                     return result;
                 }
             }
             return null;
         }
 
+        static bool TryCreateSpawnPoint(long x, long y, long z, out Point3 point) {
+            if (x is < int.MinValue or > int.MaxValue || z is < int.MinValue or > int.MaxValue) {
+                point = default;
+                return false;
+            }
+            point = new Point3((int)x, (int)Math.Clamp(y, int.MinValue, int.MaxValue), (int)z);
+            return true;
+        }
+
         public virtual Point3? ProcessSpawnPoint(Point3 spawnPoint, SpawnLocationType spawnLocationType) {
-            int x = spawnPoint.X;
-            int num = Math.Clamp(spawnPoint.Y, 1, 254);
-            int z = spawnPoint.Z;
-            TerrainColumn chunkAtCell = m_subsystemTerrain.Terrain.GetColumnAtCell(x, z);
-            if (chunkAtCell != null
-                && chunkAtCell.State > TerrainColumnState.InvalidPropagatedLight) {
-                for (int i = 0; i < 30; i++) {
-                    Point3 point = new(x, num + i, z);
-                    if (TestSpawnPoint(point, spawnLocationType)) {
-                        return point;
-                    }
-                    Point3 point2 = new(x, num - i, z);
-                    if (TestSpawnPoint(point2, spawnLocationType)) {
-                        return point2;
-                    }
+            TerrainColumn column = m_subsystemTerrain.Terrain.GetColumnAtCell(spawnPoint.X, spawnPoint.Z);
+            if (column == null || column.State <= TerrainColumnState.InvalidPropagatedLight) {
+                return null;
+            }
+            int centerY = Math.Clamp(spawnPoint.Y, 1, TerrainColumn.Height - 2);
+            Point3 candidate = new(spawnPoint.X, centerY, spawnPoint.Z);
+            if (TestSpawnPoint(column, candidate, spawnLocationType)) {
+                return candidate;
+            }
+            for (int offset = 1; offset <= SpawnSearchRadius; offset++) {
+                candidate.Y = centerY + offset;
+                if (TestSpawnPoint(column, candidate, spawnLocationType)) {
+                    return candidate;
+                }
+                candidate.Y = centerY - offset;
+                if (TestSpawnPoint(column, candidate, spawnLocationType)) {
+                    return candidate;
                 }
             }
             return null;
         }
 
         public virtual bool TestSpawnPoint(Point3 spawnPoint, SpawnLocationType spawnLocationType) {
-            int x = spawnPoint.X;
-            int y = spawnPoint.Y;
-            int z = spawnPoint.Z;
-            if (y <= 3
-                || y >= TerrainColumn.Height - 3) {
+            if (spawnPoint.Y is <= 3 or >= TerrainColumn.Height - 3) {
                 return false;
             }
-            var blocks = m_subsystemTerrain.RuntimeServices.BlockRegistry.Blocks;
-            switch (spawnLocationType) {
-                case SpawnLocationType.Surface: {
-                        int cellLightFast2 = m_subsystemTerrain.Terrain.GetCellLightFast(x, y, z);
-                        if (m_subsystemSky.SkyLightValue - cellLightFast2 > 3) {
-                            return false;
-                        }
-                        long cellValueFast7 = m_subsystemTerrain.Terrain.GetCellValueFast(x, y - 1, z);
-                        long cellValueFast8 = m_subsystemTerrain.Terrain.GetCellValueFast(x, y, z);
-                        long cellValueFast9 = m_subsystemTerrain.Terrain.GetCellValueFast(x, y + 1, z);
-                        Block block6 = blocks[Terrain.ExtractContents(cellValueFast7)];
-                        Block block7 = blocks[Terrain.ExtractContents(cellValueFast8)];
-                        Block block8 = blocks[Terrain.ExtractContents(cellValueFast9)];
-                        if ((block6.IsCollidable_(cellValueFast7) || block6 is WaterBlock)
-                            && !block7.IsCollidable_(cellValueFast8)
-                            && !(block7 is WaterBlock)
-                            && !block8.IsCollidable_(cellValueFast9)) {
-                            return !(block8 is WaterBlock);
-                        }
-                        return false;
-                    }
-                case SpawnLocationType.Cave: {
-                        int cellLightFast = m_subsystemTerrain.Terrain.GetCellLightFast(x, y, z);
-                        if (m_subsystemSky.SkyLightValue - cellLightFast < 5) {
-                            return false;
-                        }
-                        long cellValueFast4 = m_subsystemTerrain.Terrain.GetCellValueFast(x, y - 1, z);
-                        long cellValueFast5 = m_subsystemTerrain.Terrain.GetCellValueFast(x, y, z);
-                        long cellValueFast6 = m_subsystemTerrain.Terrain.GetCellValueFast(x, y + 1, z);
-                        Block block3 = blocks[Terrain.ExtractContents(cellValueFast4)];
-                        Block block4 = blocks[Terrain.ExtractContents(cellValueFast5)];
-                        Block block5 = blocks[Terrain.ExtractContents(cellValueFast6)];
-                        if ((block3.IsCollidable_(cellValueFast4) || block3 is WaterBlock)
-                            && !block4.IsCollidable_(cellValueFast5)
-                            && !(block4 is WaterBlock)
-                            && !block5.IsCollidable_(cellValueFast6)) {
-                            return !(block5 is WaterBlock);
-                        }
-                        return false;
-                    }
-                case SpawnLocationType.Water: {
-                        int cellContentsFast = m_subsystemTerrain.Terrain.GetCellContentsFast(x, y, z);
-                        long cellValueFast2 = m_subsystemTerrain.Terrain.GetCellValueFast(x, y + 1, z);
-                        long cellValueFast3 = m_subsystemTerrain.Terrain.GetCellValueFast(x, y + 2, z);
-                        Block obj = blocks[cellContentsFast];
-                        Block block = blocks[Terrain.ExtractContents(cellValueFast2)];
-                        Block block2 = blocks[Terrain.ExtractContents(cellValueFast3)];
-                        if (obj is WaterBlock
-                            && !block.IsCollidable_(cellValueFast2)) {
-                            return !block2.IsCollidable_(cellValueFast3);
-                        }
-                        return false;
-                    }
-                default: throw new InvalidOperationException("Unknown spawn location type.");
+            TerrainColumn column = m_subsystemTerrain.Terrain.GetColumnAtCell(spawnPoint.X, spawnPoint.Z);
+            return TestSpawnPoint(column, spawnPoint, spawnLocationType);
+        }
+
+        bool TestSpawnPoint(TerrainColumn column, Point3 spawnPoint, SpawnLocationType location) {
+            if (column == null || spawnPoint.Y is <= 3 or >= TerrainColumn.Height - 3) {
+                return false;
             }
+            int firstY = location == SpawnLocationType.Water ? spawnPoint.Y : spawnPoint.Y - 1;
+            long foundation;
+            long body;
+            long head;
+            lock (column.SectionMutationLock) {
+                if (column.Shafts == null || column.State <= TerrainColumnState.InvalidPropagatedLight) {
+                    return false;
+                }
+                // 三个格子最多跨两个分段。驻留检查与读取使用同一次列锁。
+                uint requiredSections = (1u << (firstY >> TerrainColumn.SizeBits)) | (1u << ((firstY + 2) >> TerrainColumn.SizeBits));
+                uint residentSections = NetworkManager.IsClientRunning
+                    ? column.NetworkSectionMask
+                    : column.UsesLocalSectionStreaming ? column.ResidentSectionMask : (1u << TerrainColumn.SlicesCount) - 1;
+                if ((residentSections & requiredSections) != requiredSections) {
+                    return false;
+                }
+                int index = TerrainColumn.CalculateCellIndex(spawnPoint.X & TerrainColumn.SizeMinusOne, firstY,
+                    spawnPoint.Z & TerrainColumn.SizeMinusOne);
+                foundation = column.GetCellValueFast(index);
+                body = column.GetCellValueFast(index + 1);
+                head = column.GetCellValueFast(index + 2);
+            }
+            return IsSpawnPointSuitable(spawnPoint, location, foundation, body, head);
+        }
+
+        protected virtual bool IsSpawnPointSuitable(Point3 spawnPoint, SpawnLocationType location, long foundation, long body, long head) {
+            var blocks = m_subsystemTerrain.RuntimeServices.BlockRegistry.Blocks;
+            if (location == SpawnLocationType.Water) {
+                return blocks[Terrain.ExtractContents(foundation)] is WaterBlock
+                    && !blocks[Terrain.ExtractContents(body)].IsCollidable_(body)
+                    && !blocks[Terrain.ExtractContents(head)].IsCollidable_(head);
+            }
+
+            int lightDifference = m_subsystemSky.SkyLightValue - Terrain.ExtractLight(body);
+            bool suitableLight = location switch {
+                SpawnLocationType.Surface => lightDifference <= 3,
+                SpawnLocationType.Cave => lightDifference >= 5,
+                _ => throw new InvalidOperationException("Unknown spawn location type.")
+            };
+            if (!suitableLight) {
+                return false;
+            }
+            Block foundationBlock = blocks[Terrain.ExtractContents(foundation)];
+            Block bodyBlock = blocks[Terrain.ExtractContents(body)];
+            Block headBlock = blocks[Terrain.ExtractContents(head)];
+            return (foundationBlock.IsCollidable_(foundation) || foundationBlock is WaterBlock)
+                && !bodyBlock.IsCollidable_(body) && bodyBlock is not WaterBlock
+                && !headBlock.IsCollidable_(head) && headBlock is not WaterBlock;
         }
 
         public virtual float CalculateSpawnSuitability(CreatureType creatureType, Point3 spawnPoint) {
