@@ -284,6 +284,8 @@ flowchart TD
 
 实体移动用 `AreCollisionSectionsLoaded` 检查包围盒扫掠范围覆盖的区块。体素引擎按世界高度裁切范围，游戏按列查询分段驻留掩码。所需分段缺失时暂停移动，全列渲染状态可以仍在准备中。游戏子系统的射线查询用 `IsLocalSectionLoaded`，要求对应分段驻留且列已经推进到 `InvalidVertices1`，遇到尚未就绪的分段会结束查询。 [碰撞检查](../Game/Survivalcraft/Component/Movement/ComponentBody.cs#L825) · [碰撞分段掩码](../Game/Survivalcraft/Game/Terrain/Streaming/TerrainUpdater.Residency.cs#L18) · [射线查询](../Game/Survivalcraft/Subsystem/Terrain/SubsystemTerrain.cs#L106)
 
+运动射线调用 `TryRaycastCollision`，沿路径按实际经过的区块检查驻留。它可以命中已加载的方块，即使路径更远处的区块仍在加载。先遇到缺失区块时返回 `false`，调用方在下一帧重试。弹射物和掉落物用它保持原位置与速度，直至所需地形就绪。 [运动射线](../Game/Survivalcraft/Subsystem/Terrain/SubsystemTerrain.cs)
+
 ### 3.5 地形内容生成
 
 `ITerrainContentsGenerator` 提供统一的环境查询。`IColumnTerrainContentsGenerator` 定义四阶段生成，供洞穴、矿物和植被等需要读取地形上下文的规则使用。`ISectionTerrainContentsGenerator` 根据分段掩码生成内容，并单独生成列元数据。

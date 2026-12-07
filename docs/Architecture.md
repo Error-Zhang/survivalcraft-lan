@@ -65,6 +65,8 @@ dotnet test tests/Engine.Voxels.Tests/Engine.Voxels.Tests.csproj -c Release
 
 独立宿主可将 `VoxelSectionStorage.TryLoad` 直接接到 `VoxelWorld.UpdateStreaming`，也可以提供生成器或异步任务的查询回调。回调返回 `false` 时该区块仍不可用，可在后续更新重新查询。返回 `true` 且区块为空时，世界将其登记为可编辑的全空气区块。释放回调可以先保存区块，保存抛出异常时区块会保留。
 
+宿主可用 `VoxelWorld.AreChunksLoaded(minCell, maxCell)` 确认移动、编辑或查询所需的区块是否全部可用。范围包含两个端点，并按世界高度裁切。空区块完成加载后也满足查询。使用自有区块索引的宿主可以调用 `VoxelWorldHeight.TryGetChunkBounds`，采用相同的坐标换算规则。 [体素世界](../Engine/Voxels/World/VoxelWorld.cs) · [世界高度](../Engine/Voxels/World/VoxelWorldHeight.cs)
+
 ### 联机、服务端与测试
 
 - `Survivalcraft.Multiplayer` 是联机模组。Windows 通过 `PackageInternalMods=true` 显式生成和复制内置模组，普通构建不做这一步。桌面端的随包模组和自行安装的模组共用 `Mods/`；Android 在计算 APK 资源前将随包模组放入 `assets/Mods/`，玩家安装的模组仍位于可写数据目录的 `Mods/`。
