@@ -3,6 +3,8 @@ using Engine.Input;
 
 namespace Game {
     public partial class ComponentInput {
+        TerrainRaycastResult? m_vrTeleportLandingHit;
+
         public virtual Ray3? CalculateVrHandRay() {
             if (VrManager.IsControllerPresent(VrController.Right)) {
                 Camera activeCamera = m_componentPlayer.GameWidget.ActiveCamera;
@@ -194,7 +196,7 @@ namespace Game {
                             // Stick returned to center — execute teleport if valid
                             m_vrTeleportStickActive = false;
                             if (m_vrTeleportValid && m_vrTeleportTarget.HasValue) {
-                                ExecuteTeleport(m_vrTeleportTarget.Value, m_vrTeleportForceCrouch);
+                                ExecuteTeleport(m_vrTeleportTarget.Value);
                             }
                             m_vrTeleportArcPoints.Clear();
                             m_vrTeleportTarget = null;
@@ -283,6 +285,7 @@ namespace Game {
             m_vrTeleportTarget = null;
             m_vrTeleportValid = false;
             m_vrTeleportForceCrouch = false;
+            m_vrTeleportLandingHit = null;
 
             // Get left controller world position and direction
             Camera activeCamera = m_componentPlayer.GameWidget.ActiveCamera;
@@ -290,19 +293,27 @@ namespace Game {
                 * Matrix.CreateWorld(activeCamera.ViewPosition, activeCamera.ViewDirection, activeCamera.ViewUp);
             Matrix controllerMatrix = VrManager.GetControllerMatrix(VrController.Left) * worldMatrix;
 
-            Vector3 origin = controllerMatrix.Translation;
-            Vector3 direction = controllerMatrix.Forward;
+            m_vrTeleportHitFace = 4;
+            TerrainRaycastResult? hit = TraceTeleportArc(m_subsystemTerrain, controllerMatrix.Translation, controllerMatrix.Forward,
+                m_componentPlayer.ComponentLocomotion.IsCreativeFlyEnabled, m_vrTeleportArcPoints);
+            if (hit is TerrainRaycastResult landingHit) {
+                ValidateTeleportLanding(landingHit);
+            }
+        }
 
-            bool isCreativeFlyEnabled = m_componentPlayer.ComponentLocomotion.IsCreativeFlyEnabled;
-            float initialSpeed = isCreativeFlyEnabled ? 16f : 8f;
-            int numPoints = isCreativeFlyEnabled ? 60 : 30;
-            float maxRange = isCreativeFlyEnabled ? float.PositiveInfinity : 20f;
+        internal static TerrainRaycastResult? TraceTeleportArc(SubsystemTerrain terrain, Vector3 origin, Vector3 direction,
+            bool creativeFly, List<Vector3> points) {
+            float initialSpeed = creativeFly ? 16f : 8f;
+            int numPoints = creativeFly ? 60 : 30;
+            float maxRange = creativeFly ? float.PositiveInfinity : 20f;
             const float gravity = 10f;
             const float timeStep = 0.05f;
 
-            m_vrTeleportArcPoints.Clear();
-            m_vrTeleportArcPoints.Add(origin);
-            m_vrTeleportHitFace = 4;
+            points.Clear();
+            if (!IsTeleportGridPoint(origin)) {
+                return null;
+            }
+            points.Add(origin);
 
             Vector3 velocity = direction * initialSpeed;
             Vector3 pos = origin;
@@ -311,50 +322,86 @@ namespace Game {
                 Vector3 newPos = pos + velocity * timeStep;
                 velocity.Y -= gravity * timeStep;
 
-                // Raycast between consecutive points — only accept collidable blocks
-                TerrainRaycastResult? hit = m_subsystemTerrain.Raycast(pos, newPos, false, true,
-                    (value, _) => m_subsystemTerrain.RuntimeServices.BlockRegistry.Blocks[Terrain.ExtractContents(value)].IsCollidable_(value));
-                if (hit.HasValue) {
-                    m_vrTeleportArcPoints.Add(hit.Value.HitPoint());
-                    ValidateTeleportLanding(hit.Value);
-                    return;
+                // 缺失区段会截断弧线。穿过就绪空气的线段仍可继续。
+                if (!IsTeleportGridPoint(newPos) || !terrain.TryRaycastCollision(pos, newPos, out TerrainRaycastResult? hit)) {
+                    return null;
                 }
-
+                if (hit is TerrainRaycastResult collision) {
+                    points.Add(collision.HitPoint());
+                    return collision;
+                }
+                points.Add(newPos);
                 if (Vector3.Distance(origin, newPos) > maxRange) {
-                    m_vrTeleportArcPoints.Add(newPos);
-                    return;
+                    return null;
                 }
-
-                m_vrTeleportArcPoints.Add(newPos);
                 pos = newPos;
             }
+            return null;
         }
 
-        int CountClearance(int cellX, int cellY, int cellZ) {
-            int clearance = 0;
-            for (int y = Math.Max(cellY, 0); y <= cellY + 1 && y < 255; y++) {
-                long value = m_subsystemTerrain.Terrain.GetCellValue(cellX, y, cellZ);
-                Block block = m_subsystemTerrain.RuntimeServices.BlockRegistry.Blocks[Terrain.ExtractContents(value)];
-                if (block is LadderBlock || !block.IsCollidable_(value))
-                    clearance++;
-                else break;
+        const double TeleportGridEnd = (double)int.MaxValue + 1d;
+
+        static bool IsTeleportGridPoint(Vector3 point) =>
+            point.X >= int.MinValue && point.X < TeleportGridEnd
+            && point.Y >= int.MinValue && point.Y < TeleportGridEnd
+            && point.Z >= int.MinValue && point.Z < TeleportGridEnd;
+
+        internal static bool TryGetTeleportStance(SubsystemTerrain terrain, Vector3 target, Vector3 size, out bool forceCrouch) {
+            forceCrouch = false;
+            double minX = (double)target.X - size.X / 2d;
+            double maxX = (double)target.X + size.X / 2d;
+            double minZ = (double)target.Z - size.Z / 2d;
+            double maxZ = (double)target.Z + size.Z / 2d;
+            double standingTop = (double)target.Y + size.Y;
+            double crouchingTop = (double)target.Y + size.Y / 2d;
+            if (!(minX >= int.MinValue && maxX <= TeleportGridEnd && minX < maxX
+                && minZ >= int.MinValue && maxZ <= TeleportGridEnd && minZ < maxZ
+                && target.Y >= 0f && target.Y < crouchingTop && crouchingTop <= TerrainColumn.HeightMinusOne
+                && double.IsFinite(standingTop))) {
+                return false;
             }
-            return clearance;
+
+            Point3 first = new((int)Math.Floor(minX), (int)MathF.Floor(target.Y), (int)Math.Floor(minZ));
+            Point3 last = new((int)(Math.Ceiling(maxX) - 1d), (int)Math.Ceiling(Math.Min(standingTop, TerrainColumn.HeightMinusOne)) - 1,
+                (int)(Math.Ceiling(maxZ) - 1d));
+            TerrainUpdater updater = terrain.TerrainUpdater;
+            Vector3 minimum = new(first.X, first.Y, first.Z);
+            Vector3 maximum = new(last.X, last.Y, last.Z);
+            // 大坐标下浮点包围盒无法表达相邻格，以下逐格采样保留整数坐标。
+            if ((double)minimum.X == first.X && (double)minimum.Z == first.Z && (double)maximum.X == last.X && (double)maximum.Z == last.Z
+                && !updater.AreCollisionSectionsLoaded(new BoundingBox(minimum, maximum))) {
+                return false;
+            }
+
+            bool crouch = standingTop > TerrainColumn.HeightMinusOne;
+            var blocks = terrain.RuntimeServices.BlockRegistry.Blocks;
+            for (long x = first.X; x <= last.X; x++) {
+                for (long z = first.Z; z <= last.Z; z++) {
+                    for (int y = first.Y; y <= last.Y; y++) {
+                        if (!updater.TryGetResidentCell(new Point3((int)x, y, (int)z), out long value)) {
+                            return false;
+                        }
+                        Block block = blocks[Terrain.ExtractContents(value)];
+                        if (block is LadderBlock || !block.IsCollidable_(value)) {
+                            continue;
+                        }
+                        if (y < crouchingTop) {
+                            return false;
+                        }
+                        crouch = true;
+                    }
+                }
+            }
+            forceCrouch = crouch;
+            return true;
         }
 
-        void ApplyTeleportResult(Vector3 target) {
-            int cellX = Terrain.ToCell(target.X);
-            int cellY = Terrain.ToCell(target.Y);
-            int cellZ = Terrain.ToCell(target.Z);
-            int clearance = CountClearance(cellX, cellY, cellZ);
-            if (clearance >= 2) {
+        void ApplyTeleportResult(Vector3 target, TerrainRaycastResult landingHit) {
+            if (TryGetTeleportStance(m_subsystemTerrain, target, m_componentPlayer.ComponentBody.BoxSize, out bool forceCrouch)) {
                 m_vrTeleportTarget = target;
                 m_vrTeleportValid = true;
-            }
-            else if (clearance == 1) {
-                m_vrTeleportTarget = target;
-                m_vrTeleportValid = true;
-                m_vrTeleportForceCrouch = true;
+                m_vrTeleportForceCrouch = forceCrouch;
+                m_vrTeleportLandingHit = landingHit;
             }
         }
 
@@ -375,7 +422,7 @@ namespace Game {
                     Vector3 normal = CellFace.FaceToVector3(face);
                     // Offset slightly into the space in front of the wall
                     Vector3 playerPos = hitPoint + normal * 0.5f;
-                    ApplyTeleportResult(playerPos);
+                    ApplyTeleportResult(playerPos, hit);
                 }
                 return;
             }
@@ -385,22 +432,21 @@ namespace Game {
             Vector3 landingPoint = hit.HitPoint();
             int standY = face == 5 ? hit.CellFace.Y - 1 : hit.CellFace.Y + 1;
             Vector3 target = new Vector3(landingPoint.X, standY, landingPoint.Z);
-            ApplyTeleportResult(target);
+            ApplyTeleportResult(target, hit);
         }
 
-        void ExecuteTeleport(Vector3 target, bool forceCrouch) {
+        void ExecuteTeleport(Vector3 target) {
             if (m_componentPlayer.ComponentRider.Mount != null) return;
             if (m_componentPlayer.ComponentHealth.Health <= 0f) return;
             if (m_componentGui.ModalPanelWidget != null
                 || HasOpenDialogs) return;
 
-            // Re-validate clearance at target (terrain may have changed)
-            int cellX = Terrain.ToCell(target.X);
-            int cellY = Terrain.ToCell(target.Y);
-            int cellZ = Terrain.ToCell(target.Z);
-            if (CountClearance(cellX, cellY, cellZ) == 0) return;
-
             ComponentBody body = m_componentPlayer.ComponentBody;
+            // 松开摇杆时重新确认支撑块和当前站立空间，使用最新的蹲伏要求。
+            if (m_vrTeleportLandingHit is not TerrainRaycastResult landing
+                || !TryConfirmTeleportLanding(m_subsystemTerrain, landing, target, body.BoxSize, out bool forceCrouch)) {
+                return;
+            }
             body.Position = target;
             body.Velocity = Vector3.Zero;
 
@@ -413,6 +459,14 @@ namespace Game {
             }
 
             m_vrSnapFadeTimer = 0.2f;
+        }
+
+        internal static bool TryConfirmTeleportLanding(SubsystemTerrain terrain, TerrainRaycastResult hit, Vector3 target,
+            Vector3 size, out bool forceCrouch) {
+            forceCrouch = false;
+            return terrain.TerrainUpdater.TryGetResidentCell(hit.CellFace.Point, out long support)
+                && Terrain.ReplaceLight(support, 0) == Terrain.ReplaceLight(hit.Value, 0)
+                && TryGetTeleportStance(terrain, target, size, out forceCrouch);
         }
     }
 }
