@@ -12,6 +12,7 @@ namespace Engine.Platform {
 
         readonly Lock m_dataDirectoryLock = new();
         readonly string m_dataDirectoryName = s_defaultDataDirectoryName;
+        string m_dataDirectoryPath;
         bool m_dataDirectoryCreated;
 
         public StorageBackend() { }
@@ -66,8 +67,13 @@ namespace Engine.Platform {
         }
 
         protected internal virtual string GetDataDirectory(bool writeAccess) {
-            string path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                m_dataDirectoryName);
+            string path = Volatile.Read(ref m_dataDirectoryPath);
+            if (path == null) {
+                lock (m_dataDirectoryLock) {
+                    path = m_dataDirectoryPath ??= Path.Combine(
+                        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), m_dataDirectoryName);
+                }
+            }
             if (writeAccess) {
                 lock (m_dataDirectoryLock) {
                     if (!m_dataDirectoryCreated) {
