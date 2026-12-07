@@ -14,6 +14,8 @@ namespace Game {
 
         public static Dictionary<string, Screen> m_screens = [];
         public static AnimationData m_animationData;
+        static readonly Queue<Action> m_pendingNavigation = [];
+        static bool m_navigating;
         public static PrimitivesRenderer2D m_pr2 = new();
         public static PrimitivesRenderer3D m_pr3 = new();
         public static Random Random = new(0);
@@ -47,9 +49,50 @@ namespace Game {
 
         public static void AddScreen(string name, Screen screen) => m_screens.Add(name, screen);
 
-        public static void SwitchScreen(string name, params object[] parameters) => SwitchScreen(string.IsNullOrEmpty(name) ? null : FindScreen<Screen>(name), parameters);
+        public static void SwitchScreen(string name, params object[] parameters) =>
+            RunNavigation(() => SwitchScreenCore(name, parameters));
 
-        public static void SwitchScreen(Screen screen, params object[] parameters) {
+        public static void SwitchScreen(Screen screen, params object[] parameters) =>
+            RunNavigation(() => SwitchScreenCore(screen, parameters));
+
+        static void RunNavigation(Action operation) {
+            if (m_navigating) {
+                m_pendingNavigation.Enqueue(operation);
+                return;
+            }
+
+            m_navigating = true;
+            try {
+                if (m_pendingNavigation.Count > 0) {
+                    m_pendingNavigation.Enqueue(operation);
+                    DrainPendingNavigation();
+                }
+                else {
+                    operation();
+                }
+                DrainPendingNavigation();
+            }
+            catch {
+                m_pendingNavigation.Clear();
+                throw;
+            }
+            finally {
+                m_navigating = false;
+            }
+        }
+
+        static void DrainPendingNavigation() {
+            // 只处理已排队的一批请求，连续跳转留到下一次推进，避免同一帧反复切屏。
+            int count = m_pendingNavigation.Count;
+            for (int index = 0; index < count; index++) {
+                m_pendingNavigation.Dequeue()();
+            }
+        }
+
+        static void SwitchScreenCore(string name, object[] parameters) =>
+            SwitchScreenCore(string.IsNullOrEmpty(name) ? null : FindScreen<Screen>(name), parameters);
+
+        static void SwitchScreenCore(Screen screen, object[] parameters) {
             ModsManager.HookAction(
                 "OnSwitchScreen",
                 loader => {
@@ -64,7 +107,7 @@ namespace Game {
                 throw new ArgumentNullException(nameof(screen));
             }
             if (m_animationData != null) {
-                EndAnimation();
+                FinishAnimation();
             }
             m_animationData = new AnimationData {
                 NewScreen = screen,
@@ -85,7 +128,7 @@ namespace Game {
             }
             CurrentScreen = screen;
             RestoreMenuCursors();
-            UpdateAnimation();
+            AdvanceAnimation();
             if (CurrentScreen != null) {
                 Log.Verbose($"Entered screen \"{GetScreenName(CurrentScreen)}\"");
                 UpdateTopBarMarginLeft();
@@ -101,8 +144,11 @@ namespace Game {
         /// fallbackScreenName）；历史栈倒序回推保持 底→顶 原序（[.. Stack] 展开是 LIFO 快照，
         /// 按快照原序回推=整栈倒置）。切换完成后释放被替换的实例，保留屏继续使用。
         /// </summary>
-        public static void RebuildAllScreens(Predicate<Screen> preserve = null, string fallbackScreenName = "MainMenu") {
-            EndAnimation();
+        public static void RebuildAllScreens(Predicate<Screen> preserve = null, string fallbackScreenName = "MainMenu") =>
+            RunNavigation(() => RebuildAllScreensCore(preserve, fallbackScreenName));
+
+        static void RebuildAllScreensCore(Predicate<Screen> preserve, string fallbackScreenName) {
+            FinishAnimation();
             List<KeyValuePair<string, Screen>> oldScreens = [.. m_screens];
             Dictionary<string, Screen> newScreens = [];
             Dictionary<Screen, Screen> oldToNew = [];
@@ -130,8 +176,8 @@ namespace Game {
                 m_screens[c.Key] = newScreens[c.Key];
             }
             Screen previousBeforeSwitch = PreviousScreen;
-            SwitchScreen(string.IsNullOrEmpty(currentScreenName) ? fallbackScreenName : currentScreenName);
-            EndAnimation();
+            SwitchScreenCore(string.IsNullOrEmpty(currentScreenName) ? fallbackScreenName : currentScreenName, []);
+            FinishAnimation();
             Screen newPrevious = previousBeforeSwitch != null
                 && oldToNew.TryGetValue(previousBeforeSwitch, out Screen mappedPrevious)
                     ? mappedPrevious
@@ -215,9 +261,7 @@ namespace Game {
 
         public static void Update() {
             RestoreMenuCursors();
-            if (m_animationData != null) {
-                UpdateAnimation();
-            }
+            UpdateAnimation();
             Widget.UpdateWidgetsHierarchy(RootWidget);
         }
 
@@ -281,7 +325,16 @@ namespace Game {
         }
 
         public static void UpdateAnimation() {
+            if (!m_navigating && (m_animationData != null || m_pendingNavigation.Count > 0)) {
+                RunNavigation(AdvanceAnimation);
+            }
+        }
+
+        static void AdvanceAnimation() {
             AnimationData animation = m_animationData;
+            if (animation == null) {
+                return;
+            }
             float previousFactor = animation.Factor;
             float delta = animation.Speed * MathUtils.Min(Time.FrameDuration, 0.1f);
             animation.Factor = MathUtils.Min(previousFactor + delta, 1f);
@@ -301,7 +354,7 @@ namespace Game {
                 animation.NewScreen.RenderTransform = Matrix.Identity;
             }
             if (m_animationData == animation && animation.Factor >= 1f) {
-                EndAnimation();
+                FinishAnimation();
             }
         }
 
@@ -335,12 +388,14 @@ namespace Game {
             }
         }
 
-        public static void EndAnimation() {
+        public static void EndAnimation() => RunNavigation(FinishAnimation);
+
+        static void FinishAnimation() {
             AnimationData animation = m_animationData;
             if (animation == null) {
                 return;
             }
-            // A second navigation can interrupt the fade before the new screen is attached.
+            // 下一个导航请求可能在新屏幕入树前结束渐隐。
             if (animation.Factor < 0.5f) {
                 animation.Factor = 0.5f;
                 SwapScreens(animation);
