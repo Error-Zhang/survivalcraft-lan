@@ -370,6 +370,7 @@ namespace Game {
                 );
                 CommunityToastManager.DetachFromScreen(animation.OldScreen);
                 RootWidget.Children.Remove(animation.OldScreen);
+                DialogsManager.DismissDialogsOwnedBy(animation.OldScreen);
             }
             if (animation.NewScreen != null) {
                 RootWidget.Children.Insert(0, animation.NewScreen);

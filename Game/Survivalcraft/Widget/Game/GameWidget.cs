@@ -405,6 +405,7 @@ public class GameWidget : CanvasWidget {
             if (m_vrGuiActive) {
                 DetachGuiFromVrRoot();
             }
+            DialogsManager.DismissDialogsOwnedBy(this);
             base.Dispose();
         }
         finally {

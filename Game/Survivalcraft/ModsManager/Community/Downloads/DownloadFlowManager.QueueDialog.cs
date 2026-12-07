@@ -198,19 +198,7 @@ namespace Game {
             return true;
         }
 
-        // TODO: 游戏本体下个版本会添加对话框隐藏、显示钩子，需优化模组轮询代码
-        /// <summary>
-        /// 泵每帧核对等待覆盖确认的队列项其对话框是否仍可见。引擎切屏只把旧屏从 RootWidget
-        /// 摘除，对话框实例仍留在 DialogsManager.m_dialogs（挂在死屏上），故单查 Dialogs 判不出
-        /// 失联，存活判据须为「在 Dialogs 中且父链可达 RootWidget」。失联后先 Hide 再重挂，
-        /// 重挂条件为「已移出 Dialogs 且 m_animationData 不再含该实例」：HideDialog 立即
-        /// 摘除在册关系（泵在 Window.Frame 主线程，Dispatch 内联生效），但旧 CoverWidget（全屏模态暗幕）要等关闭动画条目 Factor≤0 时才由
-        /// DialogsManager.Update 摘下并移除条目（Factor 以 6/秒递减，最迟约 1/6 秒，无死等）；
-        /// 若条目未清就重挂，ShowDialog 写入的新条目会覆盖旧条目，旧 CoverWidget 从此无人
-        /// 摘除，孤立在死屏上（无用户可见后果，但钉住死屏 Children）。不走
-        /// RequestOverwriteConfirmation，该项状态已迁移，重入会抛 InvalidOperationException；
-        /// 回调闭包引用的 item/existingPath 不变，无需重建对话框。
-        /// </summary>
+        // 切屏后确认仍在当前控件树中。关闭动画结束后可在新屏幕复用原对话框。
         void ReshowLostQueuedOverwriteDialog() {
             CommunityDownloadQueueItem item = m_queuedOverwriteDialogItem;
             if (item is null or { State: not CommunityDownloadQueueItemState.AwaitingOverwriteConfirmation }) {
@@ -234,9 +222,7 @@ namespace Game {
                 }
                 return;
             }
-            if (DialogsManager.m_animationData.ContainsKey(dialog)) {
-                // 旧关闭动画条目未清（DialogsManager.Update 尚未在 Factor≤0 时摘下旧
-                // CoverWidget），此时重挂会覆盖条目致其孤立，继续等待下帧复评。
+            if (DialogsManager.HasDialogAnimation(dialog)) {
                 return;
             }
             DialogsManager.ShowDialog(null, dialog);
