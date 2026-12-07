@@ -41,17 +41,24 @@ namespace Engine.Voxels {
 
         public VoxelChunk GetChunk(int chunkY) => Volatile.Read(ref m_chunks[chunkY - m_firstChunkY]);
 
-        public bool TryGetTopmostBlock(int localX, int localZ, out int worldY) {
+        public bool TryGetTopmostBlock(int localX, int localZ, out int worldY) =>
+            TryGetTopmostBlock(localX, localZ, int.MaxValue, out worldY);
+
+        // 从指定世界高度向下寻找最高方块，包含该高度。
+        public bool TryGetTopmostBlock(int localX, int localZ, int maximumY, out int worldY) {
             ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(unchecked((uint)localX), (uint)VoxelChunk.Size, nameof(localX));
             ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(unchecked((uint)localZ), (uint)VoxelChunk.Size, nameof(localZ));
             int columnStart = (localZ * VoxelChunk.Size + localX) * VoxelChunk.Size;
-            for (int slot = m_chunks.Length - 1; slot >= 0; slot--) {
+            int maximumChunk = maximumY >> VoxelChunk.SizeBits;
+            int maximumSlot = maximumChunk - m_firstChunkY;
+            for (int slot = Math.Min(maximumSlot, m_chunks.Length - 1); slot >= 0; slot--) {
                 VoxelChunk chunk = Volatile.Read(ref m_chunks[slot]);
                 if (chunk == null) {
                     continue;
                 }
 
-                int localY = chunk.FindTopmostBlock(columnStart);
+                int maximumLocalY = slot == maximumSlot ? maximumY & (VoxelChunk.Size - 1) : VoxelChunk.Size - 1;
+                int localY = chunk.FindTopmostBlockAtIndex(columnStart, maximumLocalY);
                 if (localY >= 0) {
                     worldY = (chunk.Coordinates.Y << VoxelChunk.SizeBits) + localY;
                     return true;

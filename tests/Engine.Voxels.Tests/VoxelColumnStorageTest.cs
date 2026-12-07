@@ -4,6 +4,22 @@ using Xunit;
 
 namespace Engine.Voxels.Tests {
     public class VoxelColumnStorageTest {
+    [Fact]
+    public void TopmostQueryIncludesItsCeilingAndHandlesNegativeSections() {
+        VoxelChunkColumn column = new(new Point2(-1, 2), -2, 3);
+        VoxelChunk lower = new(new Point3(-1, -2, 2), new VoxelValue(7));
+        VoxelChunk upper = new(new Point3(-1, 0, 2));
+        upper.SetCell(4, 15, 3, new VoxelValue(8));
+        upper.SetCell(4, 1, 3, new VoxelValue(9));
+        column.SetChunk(-2, lower);
+        column.SetChunk(0, upper);
+
+        Assert.True(column.TryGetTopmostBlock(4, 3, 1, out int top));
+        Assert.Equal(1, top);
+        Assert.True(column.TryGetTopmostBlock(4, 3, -18, out top));
+        Assert.Equal(-18, top);
+        Assert.False(column.TryGetTopmostBlock(4, 3, -33, out _));
+    }
         [Fact]
         public void IndexKeepsSurvivingColumnsAcrossRemovalRebuildAndSlotReuse() {
             VoxelColumnIndex<object> index = new();

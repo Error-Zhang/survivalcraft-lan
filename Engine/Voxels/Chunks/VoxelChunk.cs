@@ -55,16 +55,16 @@ namespace Engine.Voxels {
         public VoxelValue GetCell(int localX, int localY, int localZ) => GetCell(GetCellIndex(localX, localY, localZ));
 
         // 返回竖列内最高非空气方块的局部 Y。整列为空时返回 -1。
-        public int FindTopmostBlock(int localX, int localZ) => FindTopmostBlock(GetCellIndex(localX, 0, localZ));
+        public int FindTopmostBlock(int localX, int localZ) => FindTopmostBlockAtIndex(GetCellIndex(localX, 0, localZ));
 
-        internal int FindTopmostBlock(int columnStart) {
+        internal int FindTopmostBlockAtIndex(int columnStart, int maximumLocalY = Size - 1) {
             object storage = Volatile.Read(ref m_storage);
             if (storage is UniformCells uniform) {
-                return uniform.Value.BlockId == 0 ? -1 : Size - 1;
+                return uniform.Value.BlockId == 0 ? -1 : maximumLocalY;
             }
 
             VoxelValue[] cells = (VoxelValue[])storage;
-            for (int localY = Size - 1; localY >= 0; localY--) {
+            for (int localY = maximumLocalY; localY >= 0; localY--) {
                 ref ulong packed = ref Unsafe.As<VoxelValue, ulong>(ref cells[columnStart + localY]);
                 if ((Volatile.Read(ref packed) & VoxelValue.MaximumBlockId) != 0) {
                     return localY;
