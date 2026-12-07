@@ -14,6 +14,7 @@ namespace Game {
 
         readonly Stack<DynamicArray<ComponentBody>> m_raycastCandidates = new();
         long m_registrationVersion;
+        internal long m_componentBodiesSnapshotVersion = -1;
 
         public DynamicArray<ComponentBody> m_componentBodies = [];
 
@@ -145,11 +146,14 @@ namespace Game {
         public SubsystemTerrain m_subsystemTerrain;
 
         public virtual void Update(float dt) {
-            m_componentBodies.Clear();
-            foreach (ComponentBody body in Bodies) {
-                m_componentBodies.Add(body);
+            if (m_componentBodiesSnapshotVersion != m_registrationVersion) {
+                m_componentBodies.Clear();
+                foreach (ComponentBody body in Bodies) {
+                    m_componentBodies.Add(body);
+                }
+                SortBodies(m_componentBodies);
+                m_componentBodiesSnapshotVersion = m_registrationVersion;
             }
-            SortBodies(m_componentBodies);
             for (int i = 0; i < m_componentBodies.Count; i++) {
                 UpdateBody(m_componentBodies.Array[i]);
             }
@@ -171,6 +175,7 @@ namespace Game {
             m_componentBodies.Clear();
             m_raycastCandidates.Clear();
             m_registrationVersion++;
+            m_componentBodiesSnapshotVersion = m_registrationVersion;
         }
 
         public static bool IsBodyInRange(Vector2 position, TerrainUpdater.UpdateLocation location) {

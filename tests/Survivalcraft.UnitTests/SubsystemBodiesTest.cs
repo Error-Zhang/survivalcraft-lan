@@ -76,6 +76,34 @@ namespace Survivalcraft.UnitTests {
         }
 
         [Fact]
+        public void UpdateReusesStableBodySnapshotAndRefreshesAfterRegistrationChanges() {
+            SubsystemBodies bodies = new();
+            ComponentBody first = CreateBody(2, 2, 0);
+            bodies.AddBody(first);
+
+            bodies.Update(0f);
+            long firstSnapshotVersion = bodies.m_componentBodiesSnapshotVersion;
+
+            first.Position = new Vector3(20, 0, 0);
+            bodies.Update(0f);
+
+            Assert.Equal(firstSnapshotVersion, bodies.m_componentBodiesSnapshotVersion);
+            Assert.Same(first, Assert.Single(bodies.m_componentBodies));
+
+            ComponentBody second = CreateBody(1, 4, 0);
+            bodies.AddBody(second);
+            bodies.Update(0f);
+
+            Assert.True(bodies.m_componentBodiesSnapshotVersion > firstSnapshotVersion);
+            Assert.Equal(new[] { second, first }, bodies.m_componentBodies);
+
+            bodies.RemoveBody(second);
+            bodies.Update(0f);
+
+            Assert.Same(first, Assert.Single(bodies.m_componentBodies));
+        }
+
+        [Fact]
         public void RemovingABodyDuringUpdateKeepsRemainingBodiesIndexed() {
             var bodies = new CallbackBodies();
             ComponentBody first = CreateBody(1, 2, 0);
