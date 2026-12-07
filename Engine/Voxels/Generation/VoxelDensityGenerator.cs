@@ -57,7 +57,7 @@ namespace Engine.Voxels {
                         float top = InterpolateLayer(samples, start + layer + 1, verticalSamples, rowStride, fractionX, fractionZ);
                         int startY = layer * verticalStep;
                         for (int offset = 0; offset < verticalStep; offset++) {
-                            float density = MathUtils.Lerp(bottom, top, (float)offset / verticalStep);
+                            float density = InterpolateVertical(bottom, top, offset, verticalStep);
                             builder.Append(source.ClassifyCell(new Point3(x, startY + offset, z), density));
                         }
                         bottom = top;
@@ -66,6 +66,44 @@ namespace Engine.Voxels {
             }
 
             return builder.Build(coordinates);
+        }
+
+        // 采样面按 Y、Z、X 排列。输出每条竖列的负密度位，Y 从区块底部起算。
+        public static void CopyNegativeDensityFace(ReadOnlySpan<float> samples, int horizontalStep, int verticalStep, int face,
+            int height, Span<ushort> destination) {
+            ValidateStep(horizontalStep);
+            ValidateStep(verticalStep);
+            ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(unchecked((uint)face), 4u, nameof(face));
+            ArgumentOutOfRangeException.ThrowIfGreaterThan(unchecked((uint)height), (uint)VoxelChunk.Size, nameof(height));
+            ArgumentOutOfRangeException.ThrowIfLessThan(destination.Length, VoxelChunk.Size, nameof(destination));
+            int horizontalSamples = VoxelChunk.Size / horizontalStep + 1;
+            int verticalStride = horizontalSamples * horizontalSamples;
+            int verticalSamples = VoxelChunk.Size / verticalStep + 1;
+            ArgumentOutOfRangeException.ThrowIfLessThan(samples.Length, verticalStride * verticalSamples, nameof(samples));
+
+            Point3 normal = VoxelFace.GetOffset(face);
+            int edge = normal.X > 0 || normal.Z > 0 ? VoxelChunk.Size - 1 : 0;
+            for (int shaft = 0; shaft < VoxelChunk.Size; shaft++) {
+                int x = normal.X != 0 ? edge : shaft;
+                int z = normal.Z != 0 ? edge : shaft;
+                int start = z / horizontalStep * horizontalSamples + x / horizontalStep;
+                float fractionX = (float)(x % horizontalStep) / horizontalStep;
+                float fractionZ = (float)(z % horizontalStep) / horizontalStep;
+                float bottom = InterpolateLayer(samples, start, 1, horizontalSamples, fractionX, fractionZ);
+                uint mask = 0;
+                for (int bottomY = 0; bottomY < height; bottomY += verticalStep) {
+                    start += verticalStride;
+                    float top = InterpolateLayer(samples, start, 1, horizontalSamples, fractionX, fractionZ);
+                    int count = Math.Min(verticalStep, height - bottomY);
+                    for (int offset = 0; offset < count; offset++) {
+                        if (InterpolateVertical(bottom, top, offset, verticalStep) < 0f) {
+                            mask |= 1u << (bottomY + offset);
+                        }
+                    }
+                    bottom = top;
+                }
+                destination[shaft] = (ushort)mask;
+            }
         }
 
         struct SectionBuilder {
@@ -99,6 +137,9 @@ namespace Engine.Voxels {
             float far = MathUtils.Lerp(samples[index + rowStride], samples[index + rowStride + columnStride], x);
             return MathUtils.Lerp(near, far, z);
         }
+
+        static float InterpolateVertical(float bottom, float top, int offset, int verticalStep) =>
+            MathUtils.Lerp(bottom, top, (float)offset / verticalStep);
 
         static void ValidateStep(int step) {
             if (step <= 0 || VoxelChunk.Size % step != 0) {
