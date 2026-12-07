@@ -15,7 +15,7 @@ namespace Engine.Voxels {
                 return WriteUniform(destination, 0, includeLight);
             }
             ulong cellMask = includeLight ? VoxelValue.PackedMask : ~VoxelValue.PackedLightMask;
-            ReadOnlySpan<VoxelValue> cells = chunk.GetDenseCellsForEncoding(out VoxelValue uniform);
+            ReadOnlySpan<VoxelValue> cells = chunk.GetDenseCells(out VoxelValue uniform);
             if (cells.IsEmpty) {
                 return WriteUniform(destination, uniform.Packed & cellMask, includeLight);
             }

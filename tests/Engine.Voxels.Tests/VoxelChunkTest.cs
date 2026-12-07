@@ -32,9 +32,12 @@ namespace Engine.Voxels.Tests {
         public void StoresTheEntireChunkWithYContiguous() {
             VoxelChunk chunk = new(new Point3(-3, 2, 5));
             Assert.Equal(new Point3(-3, 2, 5), chunk.Coordinates);
-            Assert.Equal(4096, chunk.Cells.Length);
+            Assert.True(chunk.GetDenseCells(out VoxelValue empty).IsEmpty);
+            Assert.Equal(default, empty);
 
-            foreach (VoxelValue value in chunk.Cells) {
+            VoxelValue[] copiedCells = new VoxelValue[VoxelChunk.CellCount];
+            chunk.CopyCellsTo(copiedCells);
+            foreach (VoxelValue value in copiedCells) {
                 Assert.Equal(default, value);
             }
 
@@ -49,13 +52,17 @@ namespace Engine.Voxels.Tests {
                 }
             }
 
+            ReadOnlySpan<VoxelValue> cells = chunk.GetDenseCells(out _);
+            Assert.Equal(VoxelChunk.CellCount, cells.Length);
+            chunk.CopyCellsTo(copiedCells);
             index = 0;
             for (int z = 0; z < 16; z++) {
                 for (int x = 0; x < 16; x++) {
                     for (int y = 0; y < 16; y++) {
                         VoxelValue value = new(index, y, 0x3FFFF);
                         Assert.Equal(value, chunk.GetCell(x, y, z));
-                        Assert.Equal(value, chunk.Cells[index]);
+                        Assert.Equal(value, cells[index]);
+                        Assert.Equal(value, copiedCells[index]);
                         index++;
                     }
                 }
@@ -68,6 +75,15 @@ namespace Engine.Voxels.Tests {
             VoxelChunk chunk = new(Point3.Zero, uniform);
             Assert.True(chunk.TryGetUniformValue(out VoxelValue initial));
             Assert.Equal(uniform.Packed, initial.Packed);
+            Assert.True(chunk.GetDenseCells(out VoxelValue uniformRead).IsEmpty);
+            Assert.Equal(uniform, uniformRead);
+
+            VoxelValue[] copiedCells = new VoxelValue[VoxelChunk.CellCount + 1];
+            chunk.CopyCellsTo(copiedCells);
+            Assert.All(copiedCells[..VoxelChunk.CellCount], value => Assert.Equal(uniform, value));
+            Assert.Equal(default, copiedCells[^1]);
+            Assert.Throws<ArgumentOutOfRangeException>("destination",
+                () => chunk.CopyCellsTo(copiedCells.AsSpan(0, VoxelChunk.CellCount - 1)));
 
             chunk.SetCell(23, default);
             Assert.False(chunk.TryCompactUniform(out _));

@@ -33,12 +33,15 @@ namespace Engine.Voxels {
         internal static VoxelChunk FromDenseStorage(Point3 coordinates, VoxelValue[] cells) =>
             new(coordinates) { m_storage = cells };
 
-        // 按 Z、X、Y 排列，同一列的 Y 方向连续。常量分段按需生成快照。
-        // 遍历稠密分段时，调用方须保证没有并发写入。
-        public ReadOnlySpan<VoxelValue> Cells {
-            get {
-                object storage = Volatile.Read(ref m_storage);
-                return storage is VoxelValue[] cells ? cells : CreateDenseStorage(((UniformCells)storage).Value);
+        // 按 Z、X、Y 顺序填充调用方缓冲区。复制期间须停止写入。
+        public void CopyCellsTo(Span<VoxelValue> destination) {
+            ArgumentOutOfRangeException.ThrowIfLessThan(destination.Length, CellCount, nameof(destination));
+            ReadOnlySpan<VoxelValue> cells = GetDenseCells(out VoxelValue uniformValue);
+            if (cells.IsEmpty) {
+                destination[..CellCount].Fill(uniformValue);
+            }
+            else {
+                cells.CopyTo(destination);
             }
         }
 
@@ -114,8 +117,8 @@ namespace Engine.Voxels {
             return false;
         }
 
-        // 一次读取已发布的存储引用，编码无需为同质区块构建稠密快照。
-        internal ReadOnlySpan<VoxelValue> GetDenseCellsForEncoding(out VoxelValue uniformValue) {
+        // 同质区块返回空跨度和统一值。稠密跨度借用区块缓冲区，读取期间须停止写入。
+        public ReadOnlySpan<VoxelValue> GetDenseCells(out VoxelValue uniformValue) {
             object storage = Volatile.Read(ref m_storage);
             if (storage is UniformCells uniform) {
                 uniformValue = uniform.Value;
