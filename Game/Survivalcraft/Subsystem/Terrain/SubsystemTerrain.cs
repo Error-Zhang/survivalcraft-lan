@@ -104,13 +104,7 @@ namespace Game {
             Terrain = terrain;
             TerrainRenderer = new TerrainRenderer(this);
             TerrainUpdater = new TerrainUpdater(this);
-            if (!NetworkManager.IsClientRunning) {
-                TerrainSerializer = new TerrainStore(SubsystemGameInfo.DirectoryName);
-            }
-            else {
-                TerrainSerializer = NetworkManager.CreateTerrainSerializerNet() ?? new TerrainStore(SubsystemGameInfo.DirectoryName);
-            }
-            TerrainSerializer.LoadFailed += GameManager.OnTerrainLoadFailed;
+            InitializeTerrainStore();
             SubsystemElectricity subsystemElectricity = Project.FindSubsystem<SubsystemElectricity>(true);
             SubsystemMetersBlockBehavior subsystemMetersBlockBehavior = Project.FindSubsystem<SubsystemMetersBlockBehavior>(true);
             BlockGeometryGenerator blockGeometryGenerator = null;
@@ -156,57 +150,6 @@ namespace Game {
                     : new StandardTerrainGenerator(this));
         }
 
-        public override void Save(ValuesDictionary valuesDictionary) {
-            ModsManager.HookAction(
-                "BeforeTerrainSave",
-                loader => {
-                    loader.BeforeTerrainSave(this);
-                    return false;
-                }
-            );
-            const int firstSaveLocation = -1000000;
-            int nextSaveLocation = firstSaveLocation;
-            try {
-                AddDeterministicSaveUpdateLocations(ref nextSaveLocation);
-                TerrainUpdater.UpdateFullySynchronously();
-                TerrainUpdater.UpdateEvent.WaitOne();
-                try {
-                    foreach (TerrainColumn chunk in Terrain.AllocatedColumns) {
-                        TerrainSerializer.SaveChunk(chunk);
-                    }
-                }
-                finally {
-                    TerrainUpdater.UpdateEvent.Set();
-                }
-            }
-            finally {
-                // 用于存档的更新位置只在本次保存期间保留，避免远处区块常驻。
-                for (int locationIndex = firstSaveLocation; locationIndex < nextSaveLocation; locationIndex++) {
-                    TerrainUpdater.RemoveUpdateLocation(locationIndex);
-                }
-            }
-        }
-
-        void AddDeterministicSaveUpdateLocations(ref int locationIndex) {
-            SubsystemPlayers subsystemPlayers = Project.FindSubsystem<SubsystemPlayers>();
-            if (subsystemPlayers == null) {
-                return;
-            }
-            TerrainUpdater.SetUpdateLocation(locationIndex++, subsystemPlayers.GlobalSpawnPosition, 0f, 96f);
-            foreach (PlayerData playerData in subsystemPlayers.PlayersData.OrderBy(playerData => playerData.PlayerIndex)) {
-                TerrainUpdater.SetUpdateLocation(locationIndex++, playerData.SpawnPosition, 0f, 96f);
-                Vector3 position = playerData.ComponentPlayer?.ComponentBody.Position ?? playerData.SpawnPosition;
-                TerrainUpdater.SetUpdateLocation(locationIndex++, position, 0f, 96f);
-            }
-        }
-
-        public override void Dispose() {
-            TerrainRenderer.Dispose();
-            TerrainUpdater.Dispose();
-            TerrainSerializer.LoadFailed -= GameManager.OnTerrainLoadFailed;
-            TerrainSerializer.Dispose();
-            Terrain.Dispose();
-        }
     }
 }
 
