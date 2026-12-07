@@ -29,4 +29,37 @@ public sealed class GraphicsBufferBoundsTest {
     public void UniformBufferRejectsNegativeBindingBeforeNativeAllocation() {
         Assert.Throws<ArgumentOutOfRangeException>(() => new UniformBuffer<int>(-1));
     }
+
+    [Fact]
+    public void UserDrawChecksCompleteVerticesWhenElementsAreSmallerThanTheStride() {
+        using Shader shader = new();
+        VertexDeclaration declaration = new(new VertexElement(VertexElementFormat.Vector3, VertexElementSemantic.Position));
+        float[] vertices = new float[7];
+
+        Display.VerifyParametersDrawUser(PrimitiveType.LineList, shader, declaration, vertices, 0, 2);
+        Assert.Throws<ArgumentException>(() =>
+            Display.VerifyParametersDrawUser(PrimitiveType.LineList, shader, declaration, vertices, 1, 2));
+        Assert.Throws<ArgumentException>(() =>
+            Display.VerifyParametersDrawUser(PrimitiveType.LineList, shader, declaration, vertices, 1, int.MaxValue));
+        Assert.Throws<ArgumentException>(() =>
+            Display.VerifyParametersDrawUserIndexed(PrimitiveType.LineList, shader, declaration, vertices, 0, 3, [0, 1], 0, 2));
+    }
+
+    [Fact]
+    public void IndexedUserDrawChecksIndexSliceAndRequiresVerticesForNonemptyIndices() {
+        using Shader shader = new();
+        VertexDeclaration declaration = new(new VertexElement(VertexElementFormat.Vector3, VertexElementSemantic.Position));
+        float[] vertices = new float[9];
+        int[] indices = [0, 1, 2];
+
+        Display.VerifyParametersDrawUserIndexed(PrimitiveType.LineList, shader, declaration, vertices, 1, 2, indices, 1, 2);
+        Assert.Throws<ArgumentException>(() =>
+            Display.VerifyParametersDrawUserIndexed(PrimitiveType.LineList, shader, declaration, vertices, 1, 2, indices, 1, int.MaxValue));
+        Assert.Throws<ArgumentException>(() =>
+            Display.VerifyParametersDrawUserIndexed(PrimitiveType.LineList, shader, declaration, vertices, 0, 0, indices, 1, 2));
+#if DEBUG
+        Assert.Throws<ArgumentException>(() =>
+            Display.VerifyParametersDrawUserIndexed(PrimitiveType.LineList, shader, declaration, vertices, 1, 2, indices, 0, 2));
+#endif
+    }
 }

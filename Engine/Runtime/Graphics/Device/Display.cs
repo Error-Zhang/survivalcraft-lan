@@ -1,5 +1,5 @@
+using System.Diagnostics;
 using Silk.NET.OpenGLES;
-using System.Runtime.InteropServices;
 
 namespace Engine.Graphics {
     public static partial class Display {
@@ -88,35 +88,28 @@ namespace Engine.Graphics {
 
         public static event Action DeviceReset;
 
-        public static void DrawUser<T>(PrimitiveType primitiveType,
+        public static unsafe void DrawUser<T>(PrimitiveType primitiveType,
             Shader shader,
             VertexDeclaration vertexDeclaration,
             T[] vertexData,
             int startVertex,
             int verticesCount) where T : unmanaged {
             VerifyParametersDrawUser(primitiveType, shader, vertexDeclaration, vertexData, startVertex, verticesCount);
-            GCHandle gCHandle = GCHandle.Alloc(vertexData, GCHandleType.Pinned);
-            try {
+            if (verticesCount == 0) {
+                return;
+            }
+            fixed (T* vertices = vertexData) {
                 GLWrapper.ApplyRenderTarget(RenderTarget);
                 GLWrapper.ApplyViewportScissor(Viewport, ScissorRectangle, RasterizerState.ScissorTestEnable);
-                GLWrapper.ApplyShaderAndBuffers(
-                    shader,
-                    vertexDeclaration,
-                    gCHandle.AddrOfPinnedObject() + startVertex * vertexDeclaration.VertexStride,
-                    0,
-                    null
-                );
+                GLWrapper.ApplyShaderAndBuffers(shader, vertexDeclaration, (nint)vertices, 0, null);
                 GLWrapper.ApplyRasterizerState(RasterizerState);
                 GLWrapper.ApplyDepthStencilState(DepthStencilState);
                 GLWrapper.ApplyBlendState(BlendState);
                 GLWrapper.GL.DrawArrays(GLWrapper.TranslatePrimitiveType(primitiveType), startVertex, (uint)verticesCount);
             }
-            finally {
-                gCHandle.Free();
-            }
         }
 
-        public static void DrawUserIndexed<T>(PrimitiveType primitiveType,
+        public static unsafe void DrawUserIndexed<T>(PrimitiveType primitiveType,
             Shader shader,
             VertexDeclaration vertexDeclaration,
             T[] vertexData,
@@ -136,27 +129,20 @@ namespace Engine.Graphics {
                 startIndex,
                 indicesCount
             );
-            unsafe {
-                GCHandle gCHandle = GCHandle.Alloc(vertexData, GCHandleType.Pinned);
-                GCHandle gCHandle2 = GCHandle.Alloc(indexData, GCHandleType.Pinned);
-                try {
-                    GLWrapper.ApplyRenderTarget(RenderTarget);
-                    GLWrapper.ApplyViewportScissor(Viewport, ScissorRectangle, RasterizerState.ScissorTestEnable);
-                    GLWrapper.ApplyShaderAndBuffers(shader, vertexDeclaration, gCHandle.AddrOfPinnedObject(), 0, 0);
-                    GLWrapper.ApplyRasterizerState(RasterizerState);
-                    GLWrapper.ApplyDepthStencilState(DepthStencilState);
-                    GLWrapper.ApplyBlendState(BlendState);
-                    GLWrapper.GL.DrawElements(
-                        GLWrapper.TranslatePrimitiveType(primitiveType),
-                        (uint)indicesCount,
-                        DrawElementsType.UnsignedInt,
-                        (gCHandle2.AddrOfPinnedObject() + 4 * startIndex).ToPointer()
-                    );
-                }
-                finally {
-                    gCHandle.Free();
-                    gCHandle2.Free();
-                }
+            if (indicesCount == 0) {
+                return;
+            }
+            fixed (T* vertices = vertexData)
+            fixed (int* indices = indexData) {
+                GLWrapper.ApplyRenderTarget(RenderTarget);
+                GLWrapper.ApplyViewportScissor(Viewport, ScissorRectangle, RasterizerState.ScissorTestEnable);
+                // 索引相对于原始顶点数组，startVertex 只限定有效顶点范围。
+                GLWrapper.ApplyShaderAndBuffers(shader, vertexDeclaration, (nint)vertices, 0, 0);
+                GLWrapper.ApplyRasterizerState(RasterizerState);
+                GLWrapper.ApplyDepthStencilState(DepthStencilState);
+                GLWrapper.ApplyBlendState(BlendState);
+                GLWrapper.GL.DrawElements(GLWrapper.TranslatePrimitiveType(primitiveType), (uint)indicesCount,
+                    DrawElementsType.UnsignedInt, indices + startIndex);
             }
         }
 
@@ -242,20 +228,8 @@ namespace Engine.Graphics {
             T[] vertexData,
             int startVertex,
             int verticesCount) where T : unmanaged {
-            int num = Utilities.SizeOf<T>();
             ArgumentNullException.ThrowIfNull(shader);
-            ArgumentNullException.ThrowIfNull(vertexDeclaration);
-            ArgumentNullException.ThrowIfNull(vertexData);
-            if (vertexDeclaration.VertexStride / num * num != vertexDeclaration.VertexStride) {
-                throw new InvalidOperationException(
-                    $"Vertex is not an integer multiple of array element, vertex stride is {vertexDeclaration.VertexStride}, array element is {num}."
-                );
-            }
-            if (startVertex < 0
-                || verticesCount < 0
-                || startVertex + verticesCount > vertexData.Length) {
-                throw new ArgumentException("Vertices range is out of bounds.");
-            }
+            VerifyUserVertexRange(vertexDeclaration, vertexData, startVertex, verticesCount);
             shader.VerifyNotDisposed();
         }
 
@@ -268,27 +242,44 @@ namespace Engine.Graphics {
             int[] indexData,
             int startIndex,
             int indicesCount) where T : unmanaged {
-            int num = Utilities.SizeOf<T>();
             ArgumentNullException.ThrowIfNull(shader);
-            ArgumentNullException.ThrowIfNull(vertexDeclaration);
-            ArgumentNullException.ThrowIfNull(vertexData);
             ArgumentNullException.ThrowIfNull(indexData);
-            if (vertexDeclaration.VertexStride / num * num != vertexDeclaration.VertexStride) {
-                throw new InvalidOperationException(
-                    $"Vertex is not an integer multiple of array element, vertex stride is {vertexDeclaration.VertexStride}, array element is {num}."
-                );
-            }
-            if (startVertex < 0
-                || verticesCount < 0
-                || startVertex + verticesCount > vertexData.Length) {
-                throw new ArgumentException("Vertices range is out of bounds.");
-            }
-            if (startIndex < 0
-                || indicesCount < 0
-                || startIndex + indicesCount > indexData.Length) {
+            VerifyUserVertexRange(vertexDeclaration, vertexData, startVertex, verticesCount);
+            if ((uint)startIndex > (uint)indexData.Length || (uint)indicesCount > (uint)(indexData.Length - startIndex)) {
                 throw new ArgumentException("Indices range is out of bounds.");
             }
+            if (indicesCount > 0 && verticesCount == 0) {
+                throw new ArgumentException("An indexed draw requires vertices.", nameof(verticesCount));
+            }
+            VerifyUserIndexValues(indexData, startIndex, indicesCount, startVertex, verticesCount);
             shader.VerifyNotDisposed();
+        }
+
+        static void VerifyUserVertexRange<T>(VertexDeclaration vertexDeclaration, T[] vertexData,
+            int startVertex, int verticesCount) where T : unmanaged {
+            ArgumentNullException.ThrowIfNull(vertexDeclaration);
+            ArgumentNullException.ThrowIfNull(vertexData);
+            int elementSize = Utilities.SizeOf<T>();
+            int stride = vertexDeclaration.VertexStride;
+            if (stride <= 0 || stride % elementSize != 0) {
+                throw new InvalidOperationException(
+                    $"Vertex is not an integer multiple of array element, vertex stride is {stride}, array element is {elementSize}."
+                );
+            }
+            int availableVertices = vertexData.Length / (stride / elementSize);
+            if ((uint)startVertex > (uint)availableVertices || (uint)verticesCount > (uint)(availableVertices - startVertex)) {
+                throw new ArgumentException("Vertices range is out of bounds.");
+            }
+        }
+
+        // 批处理在开发构建中检查索引内容，发布构建保留固定时间的范围校验。
+        [Conditional("DEBUG")]
+        static void VerifyUserIndexValues(int[] indexData, int startIndex, int indicesCount, int startVertex, int verticesCount) {
+            foreach (int index in indexData.AsSpan(startIndex, indicesCount)) {
+                if ((uint)(index - startVertex) >= (uint)verticesCount) {
+                    throw new ArgumentException("An index is outside the declared vertex range.", nameof(indexData));
+                }
+            }
         }
 
         public static void VerifyParametersDraw(PrimitiveType primitiveType,
