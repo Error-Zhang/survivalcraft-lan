@@ -293,73 +293,58 @@ namespace Game {
 
         private MovingBlocksRaycastResult? Raycast(Vector3 start, Vector3 end, bool extendToFillCells,
             Func<long, float, bool> action, bool requireCollidable) {
-            Ray3 ray = new(start, Vector3.Normalize(end - start));
-            BoundingBox boundingBox = new(Vector3.Min(start, end), Vector3.Max(start, end));
-            m_result.Clear();
-            FindMovingBlocks(boundingBox, extendToFillCells, m_result);
-            float num = float.MaxValue;
-            MovingBlockSet movingBlockSet = null;
-            try {
-                foreach (IMovingBlockSet item in m_result.Array) {
-                    if (item is not MovingBlockSet item1
-                        || item1.Stop) {
+            Vector3 displacement = end - start;
+            float length = displacement.Length();
+            Ray3 ray = new(start, length > 0f ? displacement / length : Vector3.UnitX);
+            BoundingBox segmentBounds = new(Vector3.Min(start, end), Vector3.Max(start, end));
+            MovingBlocksRaycastResult? nearestHit = null;
+            MovingBlockSet nearestBounds = null;
+            float hitDistance = length;
+            float boundsDistance = length;
+            var blocks = m_subsystemTerrain.RuntimeServices.BlockRegistry.Blocks;
+            foreach (MovingBlockSet blockSet in m_movingBlockSets) {
+                if (blockSet.Stop) {
+                    continue;
+                }
+                BoundingBox bounds = blockSet.BoundingBox(extendToFillCells);
+                if (!ExclusiveBoxIntersection(segmentBounds, bounds)
+                    || ray.Intersection(bounds) is not float entryDistance || entryDistance > hitDistance) {
+                    continue;
+                }
+                if (!requireCollidable && (nearestBounds == null || entryDistance < boundsDistance)) {
+                    nearestBounds = blockSet;
+                    boundsDistance = entryDistance;
+                }
+
+                foreach (MovingBlock movingBlock in blockSet.Blocks) {
+                    long value = movingBlock.Value;
+                    Block block = blocks[Terrain.ExtractContents(value)];
+                    if (block == null || (requireCollidable && !block.IsCollidable_(value))) {
                         continue;
                     }
-                    BoundingBox box = item.BoundingBox(extendToFillCells);
-                    float? num2 = ray.Intersection(box);
-                    if (num2.HasValue
-                        && num2.Value < num) {
-                        num = num2.Value;
-                        movingBlockSet = item1;
-                    }
-                }
-            }
-            catch (Exception e) {
-                Log.Error($"Moving Blocks raycast error{e}");
-            }
-            if (movingBlockSet != null) {
-                float distance = float.MaxValue;
-                MovingBlock rightMovingBlock = null;
-                int rightCollisionBoxIndex = -1;
-                BoundingBox? rightNearestBox = null;
-                foreach (MovingBlock movingBlock in movingBlockSet.Blocks) {
-                    long blockValue = movingBlock.Value;
-                    Block block = m_subsystemTerrain.RuntimeServices.BlockRegistry.Blocks[Terrain.ExtractContents(blockValue)];
-                    if (requireCollidable && block?.IsCollidable_(blockValue) != true) {
+                    Ray3 localRay = new(start - blockSet.Position - (Vector3)movingBlock.Offset, ray.Direction);
+                    float? intersection = BlockCollision.Raycast(block, localRay, m_subsystemTerrain, value,
+                        useInteractionBoxes: !requireCollidable, out int boxIndex, out BoundingBox box);
+                    if (intersection is not float distance || distance > hitDistance || (nearestHit.HasValue && distance == hitDistance)
+                        || (action != null && !action(value, distance))) {
                         continue;
                     }
-                    Ray3 equalRay = new(
-                        ray.Position - movingBlockSet.Position - new Vector3(movingBlock.Offset.X, movingBlock.Offset.Y, movingBlock.Offset.Z),
-                        ray.Direction
-                    );
-                    float? dist = BlockCollision.Raycast(
-                        block,
-                        equalRay,
-                        m_subsystemTerrain,
-                        blockValue,
-                        true,
-                        out int collisionBoxIndex,
-                        out BoundingBox nearestBox
-                    );
-                    if (dist.HasValue
-                        && dist.Value < distance
-                        && (action == null || action(blockValue, dist.Value))) {
-                        distance = dist.Value;
-                        rightMovingBlock = movingBlock;
-                        rightCollisionBoxIndex = collisionBoxIndex;
-                        rightNearestBox = nearestBox;
-                    }
+                    hitDistance = distance;
+                    nearestHit = new MovingBlocksRaycastResult {
+                        Ray = ray,
+                        Distance = distance,
+                        MovingBlockSet = blockSet,
+                        MovingBlock = movingBlock,
+                        CollisionBoxIndex = boxIndex,
+                        BlockBoundingBox = box
+                    };
                 }
-                MovingBlocksRaycastResult value = default;
-                value.Ray = ray;
-                value.Distance = distance == float.MaxValue ? num : distance;
-                value.MovingBlockSet = movingBlockSet;
-                value.MovingBlock = rightMovingBlock;
-                value.CollisionBoxIndex = rightCollisionBoxIndex;
-                value.BlockBoundingBox = rightNearestBox;
-                return value;
             }
-            return null;
+
+            if (nearestHit.HasValue || nearestBounds == null) {
+                return nearestHit;
+            }
+            return new MovingBlocksRaycastResult { Ray = ray, Distance = boundsDistance, MovingBlockSet = nearestBounds, CollisionBoxIndex = -1 };
         }
 
         public virtual void Update(float dt) {

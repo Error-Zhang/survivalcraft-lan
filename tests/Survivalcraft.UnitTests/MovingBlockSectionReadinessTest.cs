@@ -8,6 +8,32 @@ namespace Survivalcraft.UnitTests;
 
 [Collection("World block table")]
 public sealed class MovingBlockSectionReadinessTest {
+    [Fact]
+    public void RaycastFindsTheNextSolidSetThroughAnEmptyNearerBounds() {
+        using BlockRegistryFixture registry = BlockRegistryFixture.Install((1, new CubeBlock()));
+        using Terrain terrain = new();
+        using MovingBlockFixture fixture = new(terrain, new Vector3(2, 8, 4), new Vector3(2, 8, 4));
+        fixture.BlockSet.Blocks = [new MovingBlock { Offset = new Point3(0, 0, -1), Value = 1 }, new MovingBlock { Offset = new Point3(0, 0, 1), Value = 1 }];
+        fixture.BlockSet.UpdateBox();
+        SubsystemMovingBlocks.MovingBlockSet solid = new() {
+            Position = new Vector3(6, 8, 4),
+            Blocks = [new MovingBlock { Value = 1 }]
+        };
+        solid.UpdateBox();
+        fixture.MovingBlocks.m_movingBlockSets.Add(solid);
+        Vector3 start = new(0.5f, 8.5f, 4.5f);
+        Vector3 end = new(8, 8.5f, 4.5f);
+
+        MovingBlocksRaycastResult? motion = fixture.MovingBlocks.RaycastCollidable(start, end, true);
+        MovingBlocksRaycastResult? interaction = fixture.MovingBlocks.Raycast(start, end, true);
+
+        Assert.Same(solid, motion?.MovingBlockSet);
+        Assert.Same(solid.Blocks[0], motion?.MovingBlock);
+        Assert.Equal(5.5f, motion?.Distance);
+        Assert.Same(solid.Blocks[0], interaction?.MovingBlock);
+        Assert.Null(fixture.MovingBlocks.RaycastCollidable(start, new Vector3(5.9f, 8.5f, 4.5f), true));
+    }
+
     [Theory]
     [InlineData(4, 4)]
     [InlineData(-31, -17)]
