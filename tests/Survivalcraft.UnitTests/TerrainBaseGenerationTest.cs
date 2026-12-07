@@ -1,5 +1,6 @@
 using System.Collections.Frozen;
 using System.Collections.Immutable;
+using System.Reflection;
 using System.Runtime.CompilerServices;
 using Engine;
 using Engine.Voxels;
@@ -22,6 +23,37 @@ public class TerrainBaseGenerationTest {
         StandardTerrainGenerator secondWorld = CreateGenerator(seed);
         Assert.Equal(secondFingerprint, GenerateFingerprint(secondWorld, second));
         Assert.Equal(firstFingerprint, GenerateFingerprint(secondWorld, first));
+    }
+
+    [Fact]
+    public void CompiledBrushesAreSharedWithinARegistryAndUseEachWorldsBlockIds() {
+        const int seed = 71983;
+        const int idOffset = 100;
+        StandardTerrainGenerator first = CreateGenerator(seed);
+        BlockRegistrySnapshot registry = first.m_subsystemTerrain.RuntimeServices.BlockRegistry;
+        StandardTerrainGenerator shared = CreateGenerator(seed, registry: registry);
+        StandardTerrainGenerator remapped = CreateGenerator(seed, idOffset: idOffset);
+        FieldInfo library = typeof(StandardTerrainGenerator).GetField("m_brushes", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        Assert.Same(library.GetValue(first), library.GetValue(shared));
+        Assert.NotSame(library.GetValue(first), library.GetValue(remapped));
+
+        using TerrainColumn originalColumn = new(null, -13, 7);
+        using TerrainColumn remappedColumn = new(null, -13, 7);
+        first.GenerateChunkContentsPass1(originalColumn);
+        first.GenerateChunkContentsPass2(originalColumn);
+        remapped.GenerateChunkContentsPass1(remappedColumn);
+        remapped.GenerateChunkContentsPass2(remappedColumn);
+
+        ulong originalBase = GetFingerprint(originalColumn);
+        remapped.GeneratePockets(remappedColumn);
+        first.GeneratePockets(originalColumn);
+        Assert.NotEqual(originalBase, GetFingerprint(originalColumn));
+        for (int index = 0; index < TerrainColumn.CellCount; index++) {
+            long value = originalColumn.GetCellValueFast(index);
+            int block = Terrain.ExtractContents(value);
+            long expected = block == BuiltInBlocks.Air ? value : Terrain.ReplaceContents(value, block + idOffset);
+            Assert.Equal(expected, remappedColumn.GetCellValueFast(index));
+        }
     }
 
     [Fact]
@@ -309,14 +341,9 @@ public class TerrainBaseGenerationTest {
         return hash;
     }
 
-    static StandardTerrainGenerator CreateGenerator(int seed, TerrainGenerationMode mode = TerrainGenerationMode.Continent, bool slopedCaves = false) {
-        BlockRegistrySnapshot empty = BlockRegistrySnapshot.Empty;
-        ImmutableArray<FluidBlock> fluidBlocks = empty.FluidBlocks.SetItem(BaseMaterialIds.Water, new WaterBlock())
-            .SetItem(BaseMaterialIds.Magma, new MagmaBlock());
-        BlockRegistrySnapshot registry = new(empty.Blocks, fluidBlocks, FrozenDictionary<string, int>.Empty,
-            FrozenDictionary<Type, int>.Empty, empty.BlockTypeToOriginalIndex, FrozenDictionary<string, int>.Empty,
-            empty.BlockIdsByIndex, empty.Categories, empty.Recipes, new BuiltInBlocks.Indices(new BaseMaterialIds()));
-        BlockRegistryFixture.TestProject project = new(registry);
+    static StandardTerrainGenerator CreateGenerator(int seed, TerrainGenerationMode mode = TerrainGenerationMode.Continent, bool slopedCaves = false,
+        BlockRegistrySnapshot registry = null, int idOffset = 0) {
+        BlockRegistryFixture.TestProject project = new(registry ?? CreateRegistry(idOffset));
 
         // 基础地形只需要生成参数，无需加载调色板的语言资源。
         WorldSettings settings = (WorldSettings)RuntimeHelpers.GetUninitializedObject(typeof(WorldSettings));
@@ -333,17 +360,28 @@ public class TerrainBaseGenerationTest {
         return generator;
     }
 
+    static BlockRegistrySnapshot CreateRegistry(int idOffset) {
+        BlockRegistrySnapshot empty = BlockRegistrySnapshot.Empty;
+        ImmutableArray<FluidBlock> fluidBlocks = empty.FluidBlocks.SetItem(BaseMaterialIds.Water + idOffset, new WaterBlock())
+            .SetItem(BaseMaterialIds.Magma + idOffset, new MagmaBlock());
+        return new BlockRegistrySnapshot(empty.Blocks, fluidBlocks, FrozenDictionary<string, int>.Empty,
+            FrozenDictionary<Type, int>.Empty, empty.BlockTypeToOriginalIndex, FrozenDictionary<string, int>.Empty,
+            empty.BlockIdsByIndex, empty.Categories, empty.Recipes, new BuiltInBlocks.Indices(new BaseMaterialIds(idOffset)));
+    }
+
     sealed class SlopedCaveTerrainGenerator(SubsystemTerrain terrain) : StandardTerrainGenerator(terrain) {
         public override float CalculateHeight(float x, float z) => 64f + 2f * (x + 208f);
     }
 
     sealed class BaseMaterialIds : Dictionary<string, int>, IReadOnlyDictionary<string, int> {
+        readonly int m_idOffset;
         internal const int Water = 1;
         internal const int Granite = 3;
         internal const int Basalt = 4;
         internal const int Magma = 5;
 
-        public BaseMaterialIds() {
+        public BaseMaterialIds(int idOffset) {
+            m_idOffset = idOffset;
             Add("water", Water);
             Add("sandstone", 2);
             Add("granite", Granite);
@@ -356,6 +394,6 @@ public class TerrainBaseGenerationTest {
             Add("sand", 10);
         }
 
-        int IReadOnlyDictionary<string, int>.this[string id] => this.GetValueOrDefault(id);
+        int IReadOnlyDictionary<string, int>.this[string id] => TryGetValue(id, out int index) ? index + m_idOffset : 0;
     }
 }

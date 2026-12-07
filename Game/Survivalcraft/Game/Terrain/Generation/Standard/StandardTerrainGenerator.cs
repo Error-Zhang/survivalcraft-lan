@@ -1,43 +1,8 @@
-using System.Runtime.CompilerServices;
 using Engine;
 using Engine.Voxels;
 
 namespace Game {
     public partial class StandardTerrainGenerator : IColumnTerrainContentsGenerator {
-        public static List<TerrainBrush> m_coalBrushes;
-
-        public static List<TerrainBrush> m_ironBrushes;
-
-        public static List<TerrainBrush> m_copperBrushes;
-
-        public static List<TerrainBrush> m_saltpeterBrushes;
-
-        public static List<TerrainBrush> m_sulphurBrushes;
-
-        public static List<TerrainBrush> m_diamondBrushes;
-
-        public static List<TerrainBrush> m_germaniumBrushes;
-
-        public static List<TerrainBrush> m_dirtPocketBrushes;
-
-        public static List<TerrainBrush> m_gravelPocketBrushes;
-
-        public static List<TerrainBrush> m_limestonePocketBrushes;
-
-        public static List<TerrainBrush> m_sandPocketBrushes;
-
-        public static List<TerrainBrush> m_basaltPocketBrushes;
-
-        public static List<TerrainBrush> m_granitePocketBrushes;
-
-        public static List<TerrainBrush> m_clayPocketBrushes;
-
-        public static List<TerrainBrush> m_waterPocketBrushes;
-
-        public static List<TerrainBrush> m_magmaPocketBrushes;
-
-        public static List<List<TerrainBrush>> m_caveBrushesByType;
-
         public SubsystemTerrain m_subsystemTerrain;
 
         public SubsystemBottomSuckerBlockBehavior m_subsystemBottomSuckerBlockBehavior;
@@ -121,60 +86,15 @@ namespace Game {
         public virtual int OceanLevel => 64 + m_worldSettings.SeaLevelOffset;
 
 
-        static readonly Lock s_brushLock = new();
         readonly BlockRegistrySnapshot m_registry;
-        readonly BrushSet m_brushes;
+        readonly BrushLibrary m_brushes;
         readonly CaveWaterBoundary.SampleFace m_sampleCaveWaterFace;
         BuiltInBlocks.Indices BlockIds => m_registry.BuiltIn;
-
-        sealed class BrushSet {
-            internal List<TerrainBrush> CoalBrushes { get; } = m_coalBrushes;
-            internal List<TerrainBrush> IronBrushes { get; } = m_ironBrushes;
-            internal List<TerrainBrush> CopperBrushes { get; } = m_copperBrushes;
-            internal List<TerrainBrush> SaltpeterBrushes { get; } = m_saltpeterBrushes;
-            internal List<TerrainBrush> SulphurBrushes { get; } = m_sulphurBrushes;
-            internal List<TerrainBrush> DiamondBrushes { get; } = m_diamondBrushes;
-            internal List<TerrainBrush> GermaniumBrushes { get; } = m_germaniumBrushes;
-            internal List<TerrainBrush> DirtPocketBrushes { get; } = m_dirtPocketBrushes;
-            internal List<TerrainBrush> GravelPocketBrushes { get; } = m_gravelPocketBrushes;
-            internal List<TerrainBrush> LimestonePocketBrushes { get; } = m_limestonePocketBrushes;
-            internal List<TerrainBrush> SandPocketBrushes { get; } = m_sandPocketBrushes;
-            internal List<TerrainBrush> BasaltPocketBrushes { get; } = m_basaltPocketBrushes;
-            internal List<TerrainBrush> GranitePocketBrushes { get; } = m_granitePocketBrushes;
-            internal List<TerrainBrush> ClayPocketBrushes { get; } = m_clayPocketBrushes;
-            internal List<TerrainBrush> WaterPocketBrushes { get; } = m_waterPocketBrushes;
-            internal List<TerrainBrush> MagmaPocketBrushes { get; } = m_magmaPocketBrushes;
-            internal List<List<TerrainBrush>> CaveBrushesByType { get; } = m_caveBrushesByType;
-        }
-
-        static BrushSet InitializeBrushes(BuiltInBlocks.Indices blockIds) {
-            lock (s_brushLock) {
-                m_coalBrushes = [];
-                m_ironBrushes = [];
-                m_copperBrushes = [];
-                m_saltpeterBrushes = [];
-                m_sulphurBrushes = [];
-                m_diamondBrushes = [];
-                m_germaniumBrushes = [];
-                m_dirtPocketBrushes = [];
-                m_gravelPocketBrushes = [];
-                m_limestonePocketBrushes = [];
-                m_sandPocketBrushes = [];
-                m_basaltPocketBrushes = [];
-                m_granitePocketBrushes = [];
-                m_clayPocketBrushes = [];
-                m_waterPocketBrushes = [];
-                m_magmaPocketBrushes = [];
-                m_caveBrushesByType = [];
-                CreateBrushes(blockIds);
-                return new BrushSet();
-            }
-        }
 
         public StandardTerrainGenerator(SubsystemTerrain subsystemTerrain) {
             m_subsystemTerrain = subsystemTerrain;
             m_registry = subsystemTerrain.RuntimeServices.BlockRegistry;
-            m_brushes = InitializeBrushes(BlockIds);
+            m_brushes = GetBrushLibrary(m_registry);
             m_sampleCaveWaterFace = CopyBaseWaterFace;
             m_subsystemBottomSuckerBlockBehavior = subsystemTerrain.Project.FindSubsystem<SubsystemBottomSuckerBlockBehavior>(true);
             SubsystemGameInfo subsystemGameInfo = subsystemTerrain.Project.FindSubsystem<SubsystemGameInfo>(true);
