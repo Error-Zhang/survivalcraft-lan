@@ -58,7 +58,9 @@ namespace Game {
                 int num2 = Terrain.ToCell(p.X) + dx;
                 int num3 = Terrain.ToCell(p.Y);
                 int num4 = Terrain.ToCell(p.Z) + dz;
-                long cellValue = SubsystemTerrain.Terrain.GetCellValue(num2, num3, num4);
+                if (!TryGetPathCell(new Point3(num2, num3, num4), out long cellValue)) {
+                    return;
+                }
                 int num5 = Terrain.ExtractContents(cellValue);
                 var blocks = SubsystemTerrain.RuntimeServices.BlockRegistry.Blocks;
                 Block block = blocks[num5];
@@ -78,7 +80,9 @@ namespace Game {
                 else {
                     bool flag = false;
                     for (int num6 = -1; num6 >= -4; num6--) {
-                        long cellValue2 = SubsystemTerrain.Terrain.GetCellValue(num2, num3 + num6, num4);
+                        if (!TryGetPathCell(new Point3(num2, num3 + num6, num4), out long cellValue2)) {
+                            return;
+                        }
                         int num7 = Terrain.ExtractContents(cellValue2);
                         Block block2 = blocks[num7];
                         if (block2.ShouldAvoid(cellValue2)) {
@@ -111,6 +115,14 @@ namespace Game {
                 neighbors.Add(new Vector3(num2 + 0.5f, y, num4 + 0.5f));
             }
 
+            bool TryGetPathCell(Point3 cell, out long value) {
+                if (SubsystemTerrain.TerrainUpdater is TerrainUpdater updater) {
+                    return updater.TryGetResidentCell(cell, out value);
+                }
+                value = SubsystemTerrain.Terrain.GetCellValue(cell.X, cell.Y, cell.Z);
+                return true;
+            }
+
             public float GetBlockWalkingHeight(Block block, long value) {
                 if (block is DoorBlock
                     || block is FenceGateBlock) {
@@ -126,6 +138,10 @@ namespace Game {
             }
 
             public bool IsBlocked(BoundingBox box) {
+                TerrainUpdater updater = SubsystemTerrain.TerrainUpdater;
+                if (updater?.AreCollisionSectionsLoaded(box) == false) {
+                    return true;
+                }
                 int num = Terrain.ToCell(box.Min.X);
                 int num2 = MathUtils.Max(Terrain.ToCell(box.Min.Y), 0);
                 int num3 = Terrain.ToCell(box.Min.Z);
@@ -139,6 +155,9 @@ namespace Game {
                     for (int j = num3; j <= num6; j++) {
                         TerrainColumn chunkAtCell = SubsystemTerrain.Terrain.GetColumnAtCell(i, j);
                         if (chunkAtCell == null) {
+                            if (updater != null) {
+                                return true;
+                            }
                             continue;
                         }
                         int num7 = TerrainColumn.CalculateCellIndex(i & 0xF, num2, j & 0xF);
@@ -269,46 +288,20 @@ namespace Game {
             Vector3 vector = new(p1.X, p1.Y + 0.5f, p1.Z);
             Vector3 vector2 = new(p2.X, p2.Y + 0.5f, p2.Z);
             Vector3 v = (0.5f * boxSize.X + 0.1f) * Vector3.Normalize(Vector3.Cross(Vector3.UnitY, vector2 - vector));
-            if (m_subsystemTerrain.Raycast(vector, vector2, false, true, IsSmoothingObstacle).HasValue) {
-                return false;
-            }
-            if (m_subsystemTerrain.Raycast(vector - v, vector2 - v, false, true, IsSmoothingObstacle).HasValue) {
-                return false;
-            }
-            if (m_subsystemTerrain.Raycast(vector + v, vector2 + v, false, true, IsSmoothingObstacle).HasValue) {
-                return false;
-            }
-            if (m_subsystemTerrain.Raycast(
-                    vector + new Vector3(0f, -1f, 0f),
-                    vector2 + new Vector3(0f, -1f, 0f),
-                    false,
-                    false,
-                    IsSmoothingUnsupported
-                )
-                .HasValue) {
-                return false;
-            }
-            if (m_subsystemTerrain.Raycast(
-                    vector + new Vector3(0f, -1f, 0f) - v,
-                    vector2 + new Vector3(0f, -1f, 0f) - v,
-                    false,
-                    false,
-                    IsSmoothingUnsupported
-                )
-                .HasValue) {
-                return false;
-            }
-            if (m_subsystemTerrain.Raycast(
-                    vector + new Vector3(0f, -1f, 0f) + v,
-                    vector2 + new Vector3(0f, -1f, 0f) + v,
-                    false,
-                    false,
-                    IsSmoothingUnsupported
-                )
-                .HasValue) {
-                return false;
-            }
-            return true;
+            Vector3 supportStart = vector - Vector3.UnitY;
+            Vector3 supportEnd = vector2 - Vector3.UnitY;
+            return IsSmoothingRayClear(vector, vector2, true, IsSmoothingObstacle)
+                && IsSmoothingRayClear(vector - v, vector2 - v, true, IsSmoothingObstacle)
+                && IsSmoothingRayClear(vector + v, vector2 + v, true, IsSmoothingObstacle)
+                && IsSmoothingRayClear(supportStart, supportEnd, false, IsSmoothingUnsupported)
+                && IsSmoothingRayClear(supportStart - v, supportEnd - v, false, IsSmoothingUnsupported)
+                && IsSmoothingRayClear(supportStart + v, supportEnd + v, false, IsSmoothingUnsupported);
+        }
+
+        bool IsSmoothingRayClear(Vector3 start, Vector3 end, bool skipAirBlocks, Func<long, float, bool> predicate) {
+            // 射线经过缺失分段时保留原路径点，等地形可查询时才允许抄近路。
+            return m_subsystemTerrain.TryRaycast(start, end, false, skipAirBlocks, predicate, out TerrainRaycastResult? hit)
+                && !hit.HasValue;
         }
 
         bool IsSmoothingObstacle(long value, float _) {

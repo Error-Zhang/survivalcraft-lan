@@ -8,10 +8,18 @@ namespace Game {
             bool useInteractionBoxes,
             bool skipAirBlocks,
             Func<long, float, bool> action) {
-            TryRaycastCore(Terrain, RuntimeServices.BlockRegistry, this, start, end, useInteractionBoxes, skipAirBlocks, action,
-                forMotion: false, out TerrainRaycastResult? hit);
+            TryRaycast(start, end, useInteractionBoxes, skipAirBlocks, action, out TerrainRaycastResult? hit);
             return hit;
         }
+
+        internal bool TryRaycast(Vector3 start,
+            Vector3 end,
+            bool useInteractionBoxes,
+            bool skipAirBlocks,
+            Func<long, float, bool> action,
+            out TerrainRaycastResult? hit) =>
+            TryRaycastCore(Terrain, RuntimeServices.BlockRegistry, this, start, end, useInteractionBoxes, skipAirBlocks, action,
+                forMotion: false, out hit);
 
         // 用于脱离项目的射线查询。依赖游戏子系统的方块需要实例入口。
         public static TerrainRaycastResult? Raycast(Terrain terrain,
