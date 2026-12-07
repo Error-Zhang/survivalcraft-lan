@@ -67,15 +67,7 @@ public sealed class TerrainStore : IDisposable {
 
                     // 所有记录校验通过后才发布。远离请求高度的原始压缩记录仍可供光照和高度查询。
                     ApplyColumnMetadata(chunk, metadata);
-                    for (int sectionY = 0; sectionY < TerrainColumn.SlicesCount; sectionY++) {
-                        chunk.SetGeneratedSection(sectionY, sections[sectionY]);
-                        chunk.InvalidateSectionGeometry(sectionY);
-                    }
-                    chunk.ParkedSections = archive;
-                    chunk.ResidentSectionMask = resident;
-                    chunk.RestoredSectionMask = AllSections;
-                    chunk.UsesLocalSectionStreaming = archive != null;
-                    chunk.NeedsStoredShaftHeights = archive != null;
+                    chunk.PublishInitialSections(resident, AllSections, archive, sections);
                     chunk.MarkTerrainEditsPersisted();
                     return true;
                 }

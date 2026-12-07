@@ -79,7 +79,7 @@ namespace Game {
         internal uint ResidentSectionMask { get; set; }
         internal uint RestoredSectionMask { get; set; }
 
-        internal bool NeedsStoredShaftHeights { get; set; }
+        internal bool NeedsArchivedShaftHeights { get; set; }
         internal uint NotifiedSectionMask { get; set; }
         internal uint DirtySectionMask { get; set; }
         internal Lock SectionMutationLock { get; } = new();
@@ -196,6 +196,19 @@ namespace Game {
             else {
                 WriteGeneratedSection(section);
             }
+        }
+
+        // 调用方持有分段锁，并已验证整个初始窗口与暂存数据。
+        internal void PublishInitialSections(uint resident, uint restored, VoxelSectionArchive archive, ReadOnlySpan<VoxelChunk> sections) {
+            for (int sectionY = 0; sectionY < SlicesCount; sectionY++) {
+                SetGeneratedSection(sectionY, sections[sectionY]);
+                InvalidateSectionGeometry(sectionY);
+            }
+            ParkedSections = archive;
+            ResidentSectionMask = resident;
+            RestoredSectionMask = restored;
+            UsesLocalSectionStreaming = archive != null;
+            NeedsArchivedShaftHeights = archive != null;
         }
 
         internal int GetGenerationBlock(int localX, int y, int localZ) {

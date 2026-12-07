@@ -14,3 +14,5 @@
 | [Rendering](Rendering/) | 网格、地形顶点、绘制批次和缓冲区。 |
 
 新增可独立生成分段的规则时，实现 [ISectionTerrainContentsGenerator](Generation/ISectionTerrainContentsGenerator.cs)。同一世界和坐标的分段内容应当独立于请求顺序。需要跨高度上下文的规则使用 [IColumnTerrainContentsGenerator](Generation/IColumnTerrainContentsGenerator.cs)，由流送器在生成后按高度卸载分段。模组通过 `CreateTerrainContentsGenerator` 在世界初始化时注册自己的实现。通用体素算法和存储格式见 [Engine.Voxels](../../../../Engine/Voxels/)。
+
+读入完整的标准地形存档时，仅展开当前请求的高度分段。其余分段保留已校验的压缩记录，供天光和顶高查询以及后续驻留使用。关闭洞穴与附加地物的未生成标准列，可以省略已证实位于完整岩层之下的未请求区段。具有跨高度依赖的地表和地物在所需上下文中生成。

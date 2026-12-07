@@ -44,12 +44,12 @@ namespace Game {
         public virtual void GenerateChunkSunLightAndHeight(TerrainColumn chunk, int skylightValue) {
             if (NetworkManager.IsClientRunning || chunk.UsesLocalSectionStreaming) {
                 RefreshPendingFlatShaftTops(chunk);
-                bool rebuildStoredHeights = chunk.NeedsStoredShaftHeights;
-                if (rebuildStoredHeights) {
-                    RefreshStoredShaftHeights(chunk, skylightValue);
-                    chunk.NeedsStoredShaftHeights = false;
+                bool rebuildArchivedHeights = chunk.NeedsArchivedShaftHeights;
+                if (rebuildArchivedHeights) {
+                    RefreshArchivedShaftHeights(chunk, skylightValue);
+                    chunk.NeedsArchivedShaftHeights = false;
                 }
-                RefreshSectionSunlight(chunk, GetResidentSectionMask(chunk), skylightValue, updateTop: !rebuildStoredHeights);
+                RefreshSectionSunlight(chunk, GetResidentSectionMask(chunk), skylightValue, updateTop: !rebuildArchivedHeights);
                 return;
             }
             GenerateCompleteColumnSunlight(chunk, skylightValue);

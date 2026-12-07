@@ -319,6 +319,8 @@ namespace Game {
             }
         }
 
+        const int CairnMinimumY = 190;
+
         public virtual void GenerateCairns(TerrainColumn chunk) => GenerateCairns(chunk, AllBaseSections);
 
         internal void GenerateCairns(TerrainColumn chunk, uint sectionMask) {
@@ -327,8 +329,7 @@ namespace Game {
                 return;
             }
 
-            const int minimumY = 190;
-            int candidateY = minimumY;
+            int candidateY = CairnMinimumY;
             Point2 candidate = default;
             for (int x = 0; x < TerrainColumn.Size; x++) {
                 for (int z = 0; z < TerrainColumn.Size; z++) {
@@ -348,7 +349,7 @@ namespace Game {
             if (candidate.X > 0 && candidate.X < TerrainColumn.SizeMinusOne
                 && candidate.Y > 0 && candidate.Y < TerrainColumn.SizeMinusOne
                 && (sectionMask & (1u << (candidateY >> VoxelChunk.SizeBits))) != 0) {
-                int data = Math.Clamp((int)(4f * MathUtils.LinearStep(minimumY, TerrainColumn.Height, candidateY)), 0, 3);
+                int data = Math.Clamp((int)(4f * MathUtils.LinearStep(CairnMinimumY, TerrainColumn.Height, candidateY)), 0, 3);
                 chunk.SetCellValueFast(candidate.X, candidateY, candidate.Y, Terrain.MakeBlockValue(BlockIds.Cairn, 0, data));
             }
         }

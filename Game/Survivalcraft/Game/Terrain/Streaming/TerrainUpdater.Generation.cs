@@ -1,4 +1,5 @@
 using Engine;
+using Engine.Voxels;
 
 namespace Game;
 
@@ -7,9 +8,9 @@ public partial class TerrainUpdater {
         double startedAt = Time.RealTime;
         if (column.ThreadState == TerrainColumnState.NotLoaded) {
             if (!NetworkManager.IsClientRunning) {
-                if (TryLoadLocalSections(column) || TryLoadSavedStandardColumn(column)) {
+                if (TryPrepareInitialSectionWindow(column, out bool loaded)) {
                     column.ThreadState = TerrainColumnState.InvalidLight;
-                    column.IsLoaded = true;
+                    column.IsLoaded = loaded;
                     m_statistics.LoadingCount++;
                     m_statistics.LoadingTime += Time.RealTime - startedAt;
                 }
@@ -52,11 +53,48 @@ public partial class TerrainUpdater {
         column.WasUpgraded = true;
     }
 
-    bool TryLoadSavedStandardColumn(TerrainColumn column) {
-        return m_subsystemTerrain.TerrainContentsGenerator?.GetType() == typeof(StandardTerrainGenerator)
-            && !HasGenerationHook(nameof(ModLoader.StandardTerrainGeneratorInitialize))
-            && !HasGenerationHook(nameof(ModLoader.OnTerrainContentsGenerated))
-            && m_subsystemTerrain.TerrainSerializer.TryLoadCompleteColumn(column);
+    bool TryPrepareInitialSectionWindow(TerrainColumn column, out bool loaded) {
+        loaded = TryLoadLocalSections(column);
+        if (loaded) {
+            return true;
+        }
+        if (m_subsystemTerrain.TerrainContentsGenerator is not StandardTerrainGenerator generator
+            || generator.GetType() != typeof(StandardTerrainGenerator)
+            || HasGenerationHook(nameof(ModLoader.StandardTerrainGeneratorInitialize))
+            || HasGenerationHook(nameof(ModLoader.OnTerrainContentsGenerated))) {
+            return false;
+        }
+
+        loaded = m_subsystemTerrain.TerrainSerializer.TryLoadCompleteColumn(column);
+        return loaded || TryGenerateInitialSectionWindow(column, generator);
+    }
+
+    bool TryGenerateInitialSectionWindow(TerrainColumn column, StandardTerrainGenerator generator) {
+        const uint allSections = (1u << TerrainColumn.SlicesCount) - 1;
+        uint requested = column.RequestedSectionMask & allSections;
+        if (generator.TGCavesAndPockets || generator.TGExtras || requested == 0 || requested == allSections) {
+            return false;
+        }
+
+        using TerrainColumn prepared = new(m_terrain, column.Coords.X, column.Coords.Y);
+        // 不完整的存档仍交由现有地形流程生成缺失区段并应用保存的编辑。
+        if (m_subsystemTerrain.TerrainSerializer.TryLoadColumnMetadata(prepared)) {
+            return false;
+        }
+        m_parkedSectionScratch ??= new byte[VoxelChunkCodec.MaximumEncodedSizeWithLight];
+        if (!generator.TryGenerateSimpleSections(prepared, requested, m_parkedSectionScratch, out VoxelSectionArchive archive)) {
+            return false;
+        }
+
+        TerrainColumn.SectionBuffer sections = default;
+        for (int sectionY = 0; sectionY < TerrainColumn.SlicesCount; sectionY++) {
+            sections[sectionY] = prepared.GetStoredVoxelChunk(sectionY);
+        }
+        lock (column.SectionMutationLock) {
+            prepared.ShaftValues.CopyTo(column.ShaftValues);
+            column.PublishInitialSections(requested, restored: 0, archive, sections);
+        }
+        return true;
     }
 
     static bool HasGenerationHook(string name) => ModsManager.ModHooks.TryGetValue(name, out ModsManager.ModHook hook)

@@ -7,6 +7,8 @@ namespace Game {
         public List<ChunkGenerationStep> ChunkGenerationStep3 = [];
         public List<ChunkGenerationStep> ChunkGenerationStep4 = [];
 
+        (int Order, Action<TerrainColumn> Action)[][] m_defaultSteps;
+
         void InitializeGenerationPipeline(SubsystemTerrain subsystemTerrain) {
             ChunkGenerationStep1.Add(new ChunkGenerationStep(1000, chunk => GenerateSurfaceParameters(chunk, 0, 0, TerrainColumn.Size, TerrainColumn.Size), nameof(GenerateSurfaceParameters)));
             ChunkGenerationStep1.Add(new ChunkGenerationStep(2000, GenerateLowerBaseSections));
@@ -31,6 +33,8 @@ namespace Game {
             ChunkGenerationStep4.Add(new ChunkGenerationStep(1300, GenerateSnowAndIce));
             ChunkGenerationStep4.Add(new ChunkGenerationStep(1400, GenerateBedrockAndAir));
             ChunkGenerationStep4.Add(new ChunkGenerationStep(1500, UpdateFluidIsTop));
+            m_defaultSteps = [CaptureSteps(ChunkGenerationStep1), CaptureSteps(ChunkGenerationStep2),
+                CaptureSteps(ChunkGenerationStep3), CaptureSteps(ChunkGenerationStep4)];
             ModsManager.HookAction(
                 "StandardTerrainGeneratorInitialize",
                 loader => {
@@ -42,6 +46,27 @@ namespace Game {
             SortGenerationSteps(ChunkGenerationStep2);
             SortGenerationSteps(ChunkGenerationStep3);
             SortGenerationSteps(ChunkGenerationStep4);
+        }
+
+        static (int Order, Action<TerrainColumn> Action)[] CaptureSteps(List<ChunkGenerationStep> steps) =>
+            steps.Select(static step => (step.GenerateOrder, step.GenerateAction)).ToArray();
+
+        bool HasDefaultGenerationSteps() => Matches(ChunkGenerationStep1, m_defaultSteps[0])
+            && Matches(ChunkGenerationStep2, m_defaultSteps[1])
+            && Matches(ChunkGenerationStep3, m_defaultSteps[2])
+            && Matches(ChunkGenerationStep4, m_defaultSteps[3]);
+
+        static bool Matches(List<ChunkGenerationStep> steps, ReadOnlySpan<(int Order, Action<TerrainColumn> Action)> expected) {
+            if (steps == null || steps.Count != expected.Length) {
+                return false;
+            }
+            for (int i = 0; i < expected.Length; i++) {
+                ChunkGenerationStep step = steps[i];
+                if (step == null || !step.ShouldGenerate || step.GenerateOrder != expected[i].Order || step.GenerateAction != expected[i].Action) {
+                    return false;
+                }
+            }
+            return true;
         }
 
         static void SortGenerationSteps(List<ChunkGenerationStep> steps) {

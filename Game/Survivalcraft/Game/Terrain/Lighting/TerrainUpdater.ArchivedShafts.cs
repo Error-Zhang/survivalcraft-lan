@@ -4,22 +4,22 @@ using Engine.Voxels;
 namespace Game;
 
 public partial class TerrainUpdater {
-    void RefreshStoredShaftHeights(TerrainColumn column, int skyLight) {
+    void RefreshArchivedShaftHeights(TerrainColumn column, int skyLight) {
         ImmutableArray<Block> blocks = Registry.Blocks;
         VoxelSectionArchive archive = column.ParkedSections;
         bool trackShaftChanges = column.TracksNetworkShaftChanges && NetworkManager.IsServerRunning;
         Span<VoxelValue> cells = stackalloc VoxelValue[VoxelChunk.Size];
         for (int z = 0; z < TerrainColumn.Size; z++) {
             for (int x = 0; x < TerrainColumn.Size; x++) {
-                int top = FindStoredShaftTop(column, archive, x, z);
-                int bottom = FindStoredShaftBottom(column, archive, x, z, top, blocks, cells);
-                int lightY = FindStoredShaftLightBoundary(column, archive, x, z, top, bottom, skyLight, blocks, cells);
+                int top = FindArchivedShaftTop(column, archive, x, z);
+                int bottom = FindArchivedShaftBottom(column, archive, x, z, top, blocks, cells);
+                int lightY = FindArchivedShaftLightBoundary(column, archive, x, z, top, bottom, skyLight, blocks, cells);
                 PublishShaftHeights(column, x, z, top, bottom, lightY, trackShaftChanges);
             }
         }
     }
 
-    static int FindStoredShaftTop(TerrainColumn column, VoxelSectionArchive archive, int x, int z) {
+    static int FindArchivedShaftTop(TerrainColumn column, VoxelSectionArchive archive, int x, int z) {
         for (int section = TerrainColumn.SlicesCount - 1; section >= 0; section--) {
             int offset;
             if (column.GetStoredVoxelChunk(section) is VoxelChunk resident) {
@@ -35,11 +35,11 @@ public partial class TerrainUpdater {
         return 0;
     }
 
-    static int FindStoredShaftBottom(TerrainColumn column, VoxelSectionArchive archive, int x, int z, int top,
+    static int FindArchivedShaftBottom(TerrainColumn column, VoxelSectionArchive archive, int x, int z, int top,
         ImmutableArray<Block> blocks, Span<VoxelValue> cells) {
         int maximumY = Math.Min(top + 1, TerrainColumn.HeightMinusOne);
         for (int sectionBottom = 0; sectionBottom <= maximumY; sectionBottom += VoxelChunk.Size) {
-            ReadStoredShaftSection(column, archive, sectionBottom >> VoxelChunk.SizeBits, x, z, cells);
+            ReadArchivedShaftSection(column, archive, sectionBottom >> VoxelChunk.SizeBits, x, z, cells);
             int lastOffset = Math.Min(maximumY - sectionBottom, VoxelChunk.Size - 1);
             for (int offset = 0; offset <= lastOffset; offset++) {
                 VoxelValue value = cells[offset];
@@ -51,13 +51,13 @@ public partial class TerrainUpdater {
         return TerrainColumn.HeightMinusOne;
     }
 
-    static int FindStoredShaftLightBoundary(TerrainColumn column, VoxelSectionArchive archive, int x, int z, int top,
+    static int FindArchivedShaftLightBoundary(TerrainColumn column, VoxelSectionArchive archive, int x, int z, int top,
         int bottom, int light, ImmutableArray<Block> blocks, Span<VoxelValue> cells) {
         int y = top;
         while (light > 0 && y >= bottom) {
             int section = y >> VoxelChunk.SizeBits;
             int sectionBottom = section * VoxelChunk.Size;
-            ReadStoredShaftSection(column, archive, section, x, z, cells);
+            ReadArchivedShaftSection(column, archive, section, x, z, cells);
             int minimumY = Math.Max(bottom, sectionBottom);
             for (; y >= minimumY; y--) {
                 VoxelValue value = cells[y - sectionBottom];
@@ -74,7 +74,7 @@ public partial class TerrainUpdater {
         return y;
     }
 
-    static void ReadStoredShaftSection(TerrainColumn column, VoxelSectionArchive archive, int sectionY, int x, int z,
+    static void ReadArchivedShaftSection(TerrainColumn column, VoxelSectionArchive archive, int sectionY, int x, int z,
         Span<VoxelValue> cells) {
         if (column.GetStoredVoxelChunk(sectionY) is VoxelChunk resident) {
             resident.CopyShaft(x, z, cells);
