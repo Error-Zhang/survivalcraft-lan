@@ -73,16 +73,32 @@ namespace Engine.Voxels.Tests {
             byte[] scratch = new byte[VoxelChunkCodec.MaximumEncodedSizeWithLight];
             VoxelChunk chunk = new(new Point3(-2, -1, 4));
             VoxelValue block = new(4095, 13, 131_081);
+            Span<VoxelValue> shaft = stackalloc VoxelValue[VoxelChunk.Size + 1];
+            shaft.Fill(block);
             chunk.SetCell(71, block);
             chunk.SetCell(4, 15, 0, new VoxelValue(0, 15));
             chunk.SetCell(5, 15, 0, block);
             Assert.False(archive.TryRestore(-1, out _));
             Assert.False(archive.TryFindTopmostBlock(-1, 4, 0, out int top));
             Assert.Equal(-1, top);
+            Assert.False(archive.TryCopyShaft(-1, 4, 0, shaft));
+            Assert.Equal(block, shaft[0]);
+            Assert.False(archive.TryGetUniformValue(-1, out _));
 
             archive.Park(-1, chunk, scratch);
             archive.Park(0, null, scratch);
 
+            Assert.False(archive.TryGetUniformValue(-1, out _));
+            Assert.True(archive.TryCopyShaft(-1, 4, 0, shaft));
+            for (int y = 0; y < VoxelChunk.Size; y++) {
+                Assert.Equal(chunk.GetCell(4, y, 0), shaft[y]);
+            }
+            Assert.Equal(block, shaft[^1]);
+            Assert.True(archive.TryGetUniformValue(0, out VoxelValue empty));
+            Assert.Equal(default, empty);
+            Assert.True(archive.TryCopyShaft(0, 4, 0, shaft));
+            Assert.True(shaft[..^1].SequenceEqual(new VoxelValue[VoxelChunk.Size]));
+            Assert.Equal(block, shaft[^1]);
             Assert.Equal(block, archive.ReadCell(-1, 71));
             Assert.True(archive.TryFindTopmostBlock(-1, 4, 0, out top));
             Assert.Equal(7, top);
@@ -101,9 +117,17 @@ namespace Engine.Voxels.Tests {
             Assert.False(archive.TryRestore(-1, out _));
             Assert.False(archive.TryFindTopmostBlock(-1, 4, 0, out _));
 
-            archive.Park(0, new VoxelChunk(new Point3(-2, 0, 4), new VoxelValue(0, 15)), scratch);
+            VoxelValue litAir = new(0, 15, VoxelValue.MaximumData);
+            archive.Park(0, new VoxelChunk(new Point3(-2, 0, 4), litAir), scratch);
             Assert.True(archive.TryFindTopmostBlock(0, 4, 0, out top));
             Assert.Equal(-1, top);
+            Assert.True(archive.TryGetUniformValue(0, out VoxelValue uniform));
+            Assert.Equal(litAir, uniform);
+            Assert.True(archive.TryCopyShaft(0, 4, 0, shaft));
+            for (int y = 0; y < VoxelChunk.Size; y++) {
+                Assert.Equal(litAir, shaft[y]);
+            }
+            Assert.Equal(block, shaft[^1]);
         }
 
         [Fact]
@@ -125,6 +149,7 @@ namespace Engine.Voxels.Tests {
             archive.Park(coordinates.Y, source, scratch);
             Assert.Equal(first, archive.ReadCell(coordinates.Y, 256));
             Assert.Equal(source.GetCell(270), archive.ReadCell(coordinates.Y, 270));
+            Assert.False(archive.TryGetUniformValue(coordinates.Y, out _));
             Assert.True(archive.TryRestore(coordinates.Y, out VoxelChunk restored));
             for (int i = 0; i < VoxelChunk.CellCount; i++) {
                 int cell = (i * 733 + 113) & (VoxelChunk.CellCount - 1);
@@ -132,6 +157,7 @@ namespace Engine.Voxels.Tests {
                 Assert.Equal(expected, archive.ReadCell(coordinates.Y, cell));
                 Assert.Equal(expected, restored.GetCell(cell));
             }
+            Span<VoxelValue> shaft = stackalloc VoxelValue[VoxelChunk.Size];
             for (int z = 0; z < VoxelChunk.Size; z++) {
                 for (int x = 0; x < VoxelChunk.Size; x++) {
                     int highest = VoxelChunk.Size - 1;
@@ -140,6 +166,10 @@ namespace Engine.Voxels.Tests {
                     }
                     Assert.True(archive.TryFindTopmostBlock(coordinates.Y, x, z, out int top));
                     Assert.Equal(highest, top);
+                    Assert.True(archive.TryCopyShaft(coordinates.Y, x, z, shaft));
+                    for (int y = 0; y < VoxelChunk.Size; y++) {
+                        Assert.Equal(source.GetCell(x, y, z), shaft[y]);
+                    }
                 }
             }
 
@@ -161,6 +191,14 @@ namespace Engine.Voxels.Tests {
             VoxelSectionArchive archive = new(new Point2(0, 0), -1, 1);
 
             Assert.Throws<ArgumentOutOfRangeException>(parameter, () => archive.TryFindTopmostBlock(section, x, z, out _));
+            Assert.Throws<ArgumentOutOfRangeException>(parameter, () => archive.TryCopyShaft(section, x, z, new VoxelValue[VoxelChunk.Size]));
+        }
+
+        [Fact]
+        public void ArchiveShaftRequiresEnoughSpaceAndUniformLookupValidatesItsSlot() {
+            VoxelSectionArchive archive = new(Point2.Zero, -1, 1);
+            Assert.Throws<ArgumentOutOfRangeException>("cells", () => archive.TryCopyShaft(-1, 0, 0, new VoxelValue[VoxelChunk.Size - 1]));
+            Assert.Throws<ArgumentOutOfRangeException>("sectionY", () => archive.TryGetUniformValue(0, out _));
         }
     }
 }

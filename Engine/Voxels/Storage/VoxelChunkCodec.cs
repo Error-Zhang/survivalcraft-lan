@@ -115,15 +115,50 @@ namespace Engine.Voxels {
         }
 
         internal static VoxelValue ReadCellFromRuns(ReadOnlySpan<byte> runs, int cellIndex, bool includeLight) {
-            while (!runs.IsEmpty) {
-                int size = VoxelRunCodec.Read(runs, out VoxelValue value, out int count, includeLight);
+            SeekRun(runs, ref cellIndex, out VoxelValue value, out _, includeLight);
+            return value;
+        }
+
+        static int SeekRun(ReadOnlySpan<byte> runs, ref int cellIndex, out VoxelValue value, out int count, bool includeLight) {
+            int offset = 0;
+            while (offset < runs.Length) {
+                offset += VoxelRunCodec.Read(runs[offset..], out value, out count, includeLight);
                 if (cellIndex < count) {
-                    return value;
+                    return offset;
                 }
                 cellIndex -= count;
-                runs = runs[size..];
             }
             throw new InvalidDataException("区块记录未覆盖指定格子。");
+        }
+
+        internal static bool TryReadUniformValue(ReadOnlySpan<byte> source, out VoxelValue value, bool includeLight) {
+            byte encoding = ReadEncoding(source);
+            value = default;
+            if (encoding == Uniform) {
+                ReadUniform(source, out value, includeLight);
+            }
+            return encoding != Runs;
+        }
+
+        internal static void CopyCells(ReadOnlySpan<byte> source, int firstCell, Span<VoxelValue> cells, bool includeLight) {
+            if (TryReadUniformValue(source, out VoxelValue uniform, includeLight)) {
+                cells.Fill(uniform);
+            }
+            else {
+                CopyCellsFromRuns(source[1..], firstCell, cells, includeLight);
+            }
+        }
+
+        internal static void CopyCellsFromRuns(ReadOnlySpan<byte> runs, int firstCell, Span<VoxelValue> cells, bool includeLight) {
+            int offset = SeekRun(runs, ref firstCell, out VoxelValue value, out int count, includeLight);
+            int written = Math.Min(count - firstCell, cells.Length);
+            cells[..written].Fill(value);
+            while (written < cells.Length) {
+                offset += VoxelRunCodec.Read(runs[offset..], out value, out count, includeLight);
+                int next = Math.Min(written + count, cells.Length);
+                cells[written..next].Fill(value);
+                written = next;
+            }
         }
 
         internal static int FindTopmostBlock(ReadOnlySpan<byte> source, int columnStart, bool includeLight) {

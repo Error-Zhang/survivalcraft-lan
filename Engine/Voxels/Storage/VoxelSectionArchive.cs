@@ -52,12 +52,10 @@ public sealed class VoxelSectionArchive(Point2 column, int firstSectionY, int se
 
     // 未停放返回 false。已停放的全空气列返回 true，且 localY 为 -1。
     public bool TryFindTopmostBlock(int sectionY, int localX, int localZ, out int localY) {
-        long slot = (long)sectionY - firstSectionY;
-        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(unchecked((ulong)slot), (ulong)m_sections.Length, nameof(sectionY));
-        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(unchecked((uint)localX), (uint)VoxelChunk.Size, nameof(localX));
-        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(unchecked((uint)localZ), (uint)VoxelChunk.Size, nameof(localZ));
+        int slot = GetSlotIndex(sectionY);
+        int columnStart = GetShaftStart(localX, localZ);
 
-        byte[] record = Volatile.Read(ref m_sections[(int)slot]);
+        byte[] record = Volatile.Read(ref m_sections[slot]);
         localY = -1;
         if (record == null) {
             return false;
@@ -66,7 +64,6 @@ public sealed class VoxelSectionArchive(Point2 column, int firstSectionY, int se
             return true;
         }
 
-        int columnStart = (localZ * VoxelChunk.Size + localX) * VoxelChunk.Size;
         if (record[0] == IndexedRecord) {
             ReadOnlySpan<byte> encodedRuns = GetIndexedRuns(record, columnStart, out int relativeColumnStart);
             localY = VoxelChunkCodec.FindTopmostBlockFromRuns(encodedRuns, relativeColumnStart, includeLight: true);
@@ -75,6 +72,50 @@ public sealed class VoxelSectionArchive(Point2 column, int firstSectionY, int se
             localY = VoxelChunkCodec.FindTopmostBlock(record, columnStart, includeLight: true);
         }
         return true;
+    }
+
+    // 按 Y 递增写入一条竖列。未停放时保留缓冲区，已停放的全部空气写入默认值。
+    public bool TryCopyShaft(int sectionY, int localX, int localZ, Span<VoxelValue> cells) {
+        int slot = GetSlotIndex(sectionY);
+        int columnStart = GetShaftStart(localX, localZ);
+        ArgumentOutOfRangeException.ThrowIfLessThan(cells.Length, VoxelChunk.Size, nameof(cells));
+        byte[] record = Volatile.Read(ref m_sections[slot]);
+        if (record == null) {
+            return false;
+        }
+
+        cells = cells[..VoxelChunk.Size];
+        if (record.Length == 0) {
+            cells.Clear();
+        }
+        else if (record[0] == IndexedRecord) {
+            ReadOnlySpan<byte> encodedRuns = GetIndexedRuns(record, columnStart, out int relativeColumnStart);
+            VoxelChunkCodec.CopyCellsFromRuns(encodedRuns, relativeColumnStart, cells, includeLight: true);
+        }
+        else {
+            VoxelChunkCodec.CopyCells(record, columnStart, cells, includeLight: true);
+        }
+        return true;
+    }
+
+    // 只有明确停放的全空气或同质分段返回 true。
+    public bool TryGetUniformValue(int sectionY, out VoxelValue value) {
+        byte[] record = Volatile.Read(ref m_sections[GetSlotIndex(sectionY)]);
+        value = default;
+        return record != null
+            && (record.Length == 0 || record[0] != IndexedRecord && VoxelChunkCodec.TryReadUniformValue(record, out value, includeLight: true));
+    }
+
+    int GetSlotIndex(int sectionY) {
+        long slot = (long)sectionY - firstSectionY;
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(unchecked((ulong)slot), (ulong)m_sections.Length, nameof(sectionY));
+        return (int)slot;
+    }
+
+    static int GetShaftStart(int localX, int localZ) {
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(unchecked((uint)localX), (uint)VoxelChunk.Size, nameof(localX));
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(unchecked((uint)localZ), (uint)VoxelChunk.Size, nameof(localZ));
+        return (localZ * VoxelChunk.Size + localX) * VoxelChunk.Size;
     }
 
     static ReadOnlySpan<byte> GetIndexedRuns(byte[] record, int cellIndex, out int relativeCellIndex) {
