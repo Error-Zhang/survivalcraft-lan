@@ -14,45 +14,50 @@ namespace Game {
 
         public virtual void Update(float dt) {
             if (m_subsystemTime.PeriodicGameTimeEvent(60.0, 0.0)) {
-                foreach (KeyValuePair<Point3, long> item in m_toUpdate) {
-                    if (SubsystemTerrain.Terrain.GetCellContents(item.Key.X, item.Key.Y, item.Key.Z) == BuiltInBlocks.Air) {
-                        SubsystemTerrain.ChangeCell(item.Key.X, item.Key.Y, item.Key.Z, item.Value);
+                TerrainUpdater updater = SubsystemTerrain.TerrainUpdater;
+                foreach ((Point3 target, long ivy) in m_toUpdate) {
+                    if (!updater.TryGetResidentCell(target, out long targetValue)) {
+                        continue;
                     }
+                    if (Terrain.ExtractContents(targetValue) == BuiltInBlocks.Air
+                        && !SubsystemTerrain.TryChangeCell(target, ivy, expectedValue: targetValue)
+                        && !updater.TryGetResidentCell(target, out _)) {
+                        continue;
+                    }
+                    m_toUpdate.Remove(target);
                 }
-                m_toUpdate.Clear();
             }
         }
 
         public override void OnNeighborBlockChanged(int x, int y, int z, int neighborX, int neighborY, int neighborZ) {
-            int face = IvyBlock.GetFace(Terrain.ExtractData(SubsystemTerrain.Terrain.GetCellValue(x, y, z)));
-            bool flag = false;
-            long cellValue = SubsystemTerrain.Terrain.GetCellValue(x, y + 1, z);
-            if (Terrain.ExtractContents(cellValue) == Registry.BuiltIn.Ivy
-                && IvyBlock.GetFace(Terrain.ExtractData(cellValue)) == face) {
-                flag = true;
+            Point3 cell = new(x, y, z);
+            TerrainUpdater updater = SubsystemTerrain.TerrainUpdater;
+            if (!updater.TryGetResidentCell(cell, out long ivy) || Terrain.ExtractContents(ivy) != Registry.BuiltIn.Ivy) {
+                return;
             }
-            if (!flag) {
-                Point3 point = CellFace.FaceToPoint3(face);
-                long cellValue2 = SubsystemTerrain.Terrain.GetCellValue(x + point.X, y + point.Y, z + point.Z);
-                if (!Registry.Blocks[Terrain.ExtractContents(cellValue2)].IsCollidable_(cellValue2)) {
-                    SubsystemTerrain.DestroyCell(
-                        0,
-                        x,
-                        y,
-                        z,
-                        0,
-                        true,
-                        false
-                    );
+            int face = IvyBlock.GetFace(Terrain.ExtractData(ivy));
+            if (!updater.TryGetResidentCell(cell + Point3.UnitY, out long upper)
+                || (Terrain.ExtractContents(upper) == Registry.BuiltIn.Ivy && IvyBlock.GetFace(Terrain.ExtractData(upper)) == face)) {
+                return;
+            }
+            CellFace attachment = new(cell, face);
+            if (attachment.TryGetAdjacentPoint(out Point3 side)) {
+                if (!updater.TryGetResidentCell(side, out long support)
+                    || Registry.Blocks[Terrain.ExtractContents(support)].IsCollidable_(support)) {
+                    return;
                 }
             }
+            SubsystemTerrain.TryDestroyCell(0, cell, 0, noDrop: true, noParticleSystem: false, expectedValue: ivy);
         }
 
         public override void OnPoll(long value, int x, int y, int z, int pollPass) {
+            Point3 target = new(x, y - 1, z);
             if (m_random.Float(0f, 1f) < 0.5f
                 && !IvyBlock.IsGrowthStopCell(x, y, z)
-                && Terrain.ExtractContents(SubsystemTerrain.Terrain.GetCellValue(x, y - 1, z)) == BuiltInBlocks.Air) {
-                m_toUpdate[new Point3(x, y - 1, z)] = value;
+                && Terrain.WorldHeight.ContainsCell(target.Y)
+                && SubsystemTerrain.TerrainUpdater.TryGetResidentCell(target, out long targetValue)
+                && Terrain.ExtractContents(targetValue) == BuiltInBlocks.Air) {
+                m_toUpdate[target] = value;
             }
         }
 

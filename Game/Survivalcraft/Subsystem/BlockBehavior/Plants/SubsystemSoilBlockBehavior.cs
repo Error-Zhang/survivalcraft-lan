@@ -4,6 +4,8 @@ using TemplatesDatabase;
 namespace Game {
     [SubsystemTemplate("SoilBlockBehavior")]
     public class SubsystemSoilBlockBehavior : SubsystemPollableBlockBehavior, IUpdateable {
+        static ReadOnlySpan<int> HydrationFaces => [3, 1, 2, 0, 5, 4];
+
         public SubsystemTime m_subsystemTime;
 
         public Random m_random = new();
@@ -26,22 +28,21 @@ namespace Game {
         }
 
         public override void OnPoll(long value, int x, int y, int z, int pollPass) {
+            Point3 cell = new(x, y, z);
             bool hydration = SoilBlock.GetHydration(Terrain.ExtractData(value));
-            if (DetermineHydration(x, y, z, 3)) {
-                if (!hydration) {
-                    m_toHydrate[new Point3(x, y, z)] = true;
-                }
-            }
-            else if (hydration) {
-                m_toHydrate[new Point3(x, y, z)] = false;
+            if (FindHydration(cell, 3) is bool determined && determined != hydration) {
+                m_toHydrate[cell] = determined;
             }
         }
 
         public override void OnNeighborBlockChanged(int x, int y, int z, int neighborX, int neighborY, int neighborZ) {
-            long cellValue = SubsystemTerrain.Terrain.GetCellValue(x, y + 1, z);
-            if (DegradesSoilIfOnTopOfIt(cellValue)) {
-                long cellValue2 = SubsystemTerrain.Terrain.GetCellValue(x, y, z);
-                SubsystemTerrain.ChangeCell(x, y, z, Terrain.ReplaceContents(cellValue2, Registry.BuiltIn.Dirt));
+            Point3 cell = new(x, y, z);
+            TerrainUpdater updater = SubsystemTerrain.TerrainUpdater;
+            if (updater.TryGetResidentCell(cell + Point3.UnitY, out long above)
+                && DegradesSoilIfOnTopOfIt(above)
+                && updater.TryGetResidentCell(cell, out long soil)
+                && Terrain.ExtractContents(soil) == Registry.BuiltIn.Soil) {
+                SubsystemTerrain.TryChangeCell(cell, Terrain.ReplaceContents(soil, Registry.BuiltIn.Dirt), expectedValue: soil);
             }
         }
 
@@ -51,27 +52,39 @@ namespace Game {
         }
 
         public virtual void Update(float dt) {
+            TerrainUpdater updater = SubsystemTerrain.TerrainUpdater;
             if (m_subsystemTime.PeriodicGameTimeEvent(2.5, 0.0)) {
-                foreach (Point3 key2 in m_toDegrade.Keys) {
-                    if (SubsystemTerrain.Terrain.GetCellContents(key2.X, key2.Y, key2.Z) == Registry.BuiltIn.Soil) {
-                        long cellValue = SubsystemTerrain.Terrain.GetCellValue(key2.X, key2.Y, key2.Z);
-                        SubsystemTerrain.ChangeCell(key2.X, key2.Y, key2.Z, Terrain.ReplaceContents(cellValue, Registry.BuiltIn.Dirt));
+                foreach (Point3 cell in m_toDegrade.Keys) {
+                    if (!updater.TryGetResidentCell(cell, out long soil)) {
+                        continue;
                     }
+                    if (Terrain.ExtractContents(soil) == Registry.BuiltIn.Soil
+                        && !SubsystemTerrain.TryChangeCell(cell, Terrain.ReplaceContents(soil, Registry.BuiltIn.Dirt), expectedValue: soil)
+                        && !updater.TryGetResidentCell(cell, out _)) {
+                        continue;
+                    }
+                    m_toDegrade.Remove(cell);
                 }
-                m_toDegrade.Clear();
             }
             if (m_subsystemTime.PeriodicGameTimeEvent(10.0, 0.0)) {
-                foreach (KeyValuePair<Point3, bool> item in m_toHydrate) {
-                    Point3 key = item.Key;
-                    bool value = item.Value;
-                    long cellValue2 = SubsystemTerrain.Terrain.GetCellValue(key.X, key.Y, key.Z);
-                    if (Terrain.ExtractContents(cellValue2) == Registry.BuiltIn.Soil) {
-                        int data = SoilBlock.SetHydration(Terrain.ExtractData(cellValue2), value);
-                        long value2 = Terrain.ReplaceData(cellValue2, data);
-                        SubsystemTerrain.ChangeCell(key.X, key.Y, key.Z, value2);
+                foreach ((Point3 cell, bool expectedHydration) in m_toHydrate) {
+                    if (!updater.TryGetResidentCell(cell, out long soil)) {
+                        continue;
                     }
+                    if (Terrain.ExtractContents(soil) == Registry.BuiltIn.Soil) {
+                        if (FindHydration(cell, 3) is not bool hydration) {
+                            continue;
+                        }
+                        if (hydration == expectedHydration) {
+                            int data = SoilBlock.SetHydration(Terrain.ExtractData(soil), hydration);
+                            if (!SubsystemTerrain.TryChangeCell(cell, Terrain.ReplaceData(soil, data), expectedValue: soil)
+                                && !updater.TryGetResidentCell(cell, out _)) {
+                                continue;
+                            }
+                        }
+                    }
+                    m_toHydrate.Remove(cell);
                 }
-                m_toHydrate.Clear();
             }
         }
 
@@ -84,48 +97,42 @@ namespace Game {
             return false;
         }
 
-        public bool DetermineHydration(int x, int y, int z, int steps) {
-            if (steps > 0
-                && y > 0
-                && y < 254) {
-                if (DetermineHydrationHelper(x - 1, y, z, steps - 1)) {
-                    return true;
-                }
-                if (DetermineHydrationHelper(x + 1, y, z, steps - 1)) {
-                    return true;
-                }
-                if (DetermineHydrationHelper(x, y, z - 1, steps - 1)) {
-                    return true;
-                }
-                if (DetermineHydrationHelper(x, y, z + 1, steps - 1)) {
-                    return true;
-                }
-                if (steps >= 2) {
-                    if (DetermineHydrationHelper(x, y - 1, z, steps - 2)) {
-                        return true;
-                    }
-                    if (DetermineHydrationHelper(x, y + 1, z, steps - 2)) {
-                        return true;
-                    }
-                }
+        public bool DetermineHydration(int x, int y, int z, int steps) => FindHydration(new Point3(x, y, z), steps) == true;
+
+        public bool DetermineHydrationHelper(int x, int y, int z, int steps) => ReadHydrationPath(new Point3(x, y, z), steps) == true;
+
+        bool? FindHydration(Point3 cell, int steps) {
+            if (steps <= 0 || cell.Y is <= 0 or >= TerrainColumn.Height - 2) {
+                return false;
             }
-            return false;
+            bool missingSection = false;
+            ReadOnlySpan<int> faces = HydrationFaces;
+            int directions = steps >= 2 ? faces.Length : 4;
+            for (int i = 0; i < directions; i++) {
+                if (!new CellFace(cell, faces[i]).TryGetAdjacentPoint(out Point3 neighbor)) {
+                    continue;
+                }
+                bool? hydrated = ReadHydrationPath(neighbor, steps - (i < 4 ? 1 : 2));
+                if (hydrated == true) {
+                    return true;
+                }
+                missingSection |= !hydrated.HasValue;
+            }
+            // 还有未加载的传播路径时，只有已找到水源才能确定结果。
+            return missingSection ? null : false;
         }
 
-        public bool DetermineHydrationHelper(int x, int y, int z, int steps) {
-            long cellValueFast = SubsystemTerrain.Terrain.GetCellValueFast(x, y, z);
-            int num = Terrain.ExtractContents(cellValueFast);
-            int data = Terrain.ExtractData(cellValueFast);
-            switch (num) {
-                case int blockIndex when blockIndex == Registry.BuiltIn.Water: return true;
-                case int blockIndex when blockIndex == Registry.BuiltIn.Soil:
-                    if (SoilBlock.GetHydration(data)) {
-                        return DetermineHydration(x, y, z, steps);
-                    }
-                    break;
+        bool? ReadHydrationPath(Point3 cell, int steps) {
+            if (!SubsystemTerrain.TerrainUpdater.TryGetResidentCell(cell, out long value)) {
+                return null;
             }
-            if (num == Registry.BuiltIn.Dirt) {
-                return DetermineHydration(x, y, z, steps);
+            int contents = Terrain.ExtractContents(value);
+            BuiltInBlocks.Indices blocks = Registry.BuiltIn;
+            if (contents == blocks.Water) {
+                return true;
+            }
+            if (contents == blocks.Dirt || contents == blocks.Soil && SoilBlock.GetHydration(Terrain.ExtractData(value))) {
+                return FindHydration(cell, steps);
             }
             return false;
         }
