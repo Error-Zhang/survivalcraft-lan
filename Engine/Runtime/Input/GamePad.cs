@@ -37,9 +37,8 @@ namespace Engine.Input {
         }
 
         internal static void Initialize() {
-            IGamePadBackend backend = m_configuredBackend;
-            backend?.Initialize();
-            m_activeBackend = backend;
+            m_activeBackend = m_configuredBackend;
+            m_activeBackend?.Initialize();
         }
 
         internal static void Dispose() {

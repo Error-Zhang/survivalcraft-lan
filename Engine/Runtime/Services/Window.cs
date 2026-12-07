@@ -1,3 +1,4 @@
+using System.Runtime.ExceptionServices;
 using Engine.Audio;
 using Engine.Graphics;
 using Engine.Input;
@@ -198,6 +199,8 @@ namespace Engine {
             volatile bool m_closing;
             bool m_closeRequested;
             bool m_restart;
+            bool m_loadStarted;
+            bool m_ownsDispatcher;
             bool m_ownsGraphicsContext;
             int m_closed;
 
@@ -217,23 +220,20 @@ namespace Engine {
             // 宿主在图形上下文可用的线程上初始化并推进帧循环。
             public void Load(Func<IGraphicsContext> createContext, Action initializeInput = null, Action subscribeEvents = null) {
                 ArgumentNullException.ThrowIfNull(createContext);
-                if (!IsCurrent || IsCreated) {
+                if (!IsCurrent || m_loadStarted) {
                     throw new InvalidOperationException("The window session cannot load another window.");
                 }
+                m_loadStarted = true;
                 Dispatcher.Initialize();
+                m_ownsDispatcher = true;
                 Display.Initialize(createContext, Size);
                 m_ownsGraphicsContext = true;
-                try {
-                    initializeInput?.Invoke();
-                    Keyboard.Initialize();
-                    Mouse.Initialize();
-                    Touch.Initialize();
-                    GamePad.Initialize();
-                    Mixer.Initialize();
-                }
-                catch (Exception ex) {
-                    Log.Error($"Error occurs in Window initialization: {ex}");
-                }
+                InitializeOptional("宿主输入", initializeInput);
+                InitializeOptional("键盘", Keyboard.Initialize, Keyboard.Dispose);
+                InitializeOptional("鼠标", Mouse.Initialize, Mouse.Dispose);
+                InitializeOptional("触摸", Touch.Initialize, Touch.Dispose);
+                InitializeOptional("手柄", GamePad.Initialize, GamePad.Dispose);
+                InitializeOptional("音频", Mixer.Initialize, Mixer.Dispose);
                 subscribeEvents?.Invoke();
                 m_state = State.Inactive;
                 Created?.Invoke();
@@ -291,26 +291,29 @@ namespace Engine {
             }
 
             public void Close(Action unsubscribeEvents = null) {
-                if (!IsCurrent || !IsCreated || Interlocked.Exchange(ref m_closed, 1) != 0) {
+                if (!IsCurrent || !m_loadStarted || Interlocked.Exchange(ref m_closed, 1) != 0) {
                     return;
                 }
-                Dispatcher.BeginShutdown();
-                try {
-                    try {
-                        Mouse.ReleaseCapture();
-                    }
-                    finally {
-                        NotifyWindowClosed();
-                    }
+                List<Exception> errors = null;
+                if (m_ownsDispatcher) {
+                    RunCleanup(Dispatcher.BeginShutdown, ref errors);
                 }
-                finally {
-                    try {
-                        unsubscribeEvents?.Invoke();
-                    }
-                    finally {
-                        DisposeAll();
-                    }
+                if (IsCreated) {
+                    RunCleanup(Mouse.ReleaseCapture, ref errors);
+                    RunCleanup(NotifyWindowClosed, ref errors);
                 }
+                RunCleanup(unsubscribeEvents, ref errors);
+                if (m_ownsDispatcher) {
+                    m_ownsDispatcher = false;
+                    RunCleanup(Dispatcher.Shutdown, ref errors);
+                }
+                RunCleanup(Keyboard.Dispose, ref errors);
+                RunCleanup(Mouse.Dispose, ref errors);
+                RunCleanup(Touch.Dispose, ref errors);
+                RunCleanup(GamePad.Dispose, ref errors);
+                RunCleanup(Mixer.Dispose, ref errors);
+                RunCleanup(Log.Dispose, ref errors);
+                ThrowCleanupErrors(errors);
             }
 
             // 必须在销毁原生视图之前，由持有图形上下文的线程调用。
@@ -318,15 +321,43 @@ namespace Engine {
                 if (!IsCurrent) {
                     return;
                 }
-                try {
-                    Close();
+                List<Exception> errors = null;
+                RunCleanup(() => Close(), ref errors);
+                if (m_ownsGraphicsContext) {
+                    m_ownsGraphicsContext = false;
+                    RunCleanup(Display.Dispose, ref errors);
                 }
-                finally {
-                    Dispatcher.Shutdown();
-                    if (m_ownsGraphicsContext) {
-                        m_ownsGraphicsContext = false;
-                        Display.Dispose();
+                ThrowCleanupErrors(errors);
+            }
+
+            static void InitializeOptional(string device, Action initialize, Action rollback = null) {
+                try {
+                    initialize?.Invoke();
+                }
+                catch (Exception exception) {
+                    List<Exception> errors = [exception];
+                    RunCleanup(rollback, ref errors);
+                    foreach (Exception error in errors) {
+                        Log.Error($"初始化{device}失败。{error}");
                     }
+                }
+            }
+
+            static void RunCleanup(Action action, ref List<Exception> errors) {
+                try {
+                    action?.Invoke();
+                }
+                catch (Exception exception) {
+                    (errors ??= []).Add(exception);
+                }
+            }
+
+            static void ThrowCleanupErrors(List<Exception> errors) {
+                if (errors is [Exception error]) {
+                    ExceptionDispatchInfo.Throw(error);
+                }
+                if (errors is { Count: > 1 }) {
+                    throw new AggregateException("窗口会话清理失败。", errors);
                 }
             }
 
@@ -406,16 +437,6 @@ namespace Engine {
             HasWideNotch = hasWideNotch;
             DisplayCutoutInsets = insets;
             DisplayCutoutInsetsChanged?.Invoke(insets, hasWideNotch);
-        }
-
-        static void DisposeAll() {
-            Dispatcher.Shutdown();
-            Keyboard.Dispose();
-            Mouse.Dispose();
-            Touch.Dispose();
-            GamePad.Dispose();
-            Mixer.Dispose();
-            Log.Dispose();
         }
 
         static void BeforeFrameAll(IWindowHost host) {
