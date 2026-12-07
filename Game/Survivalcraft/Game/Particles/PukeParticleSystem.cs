@@ -25,7 +25,7 @@ namespace Game {
 
         public PukeParticleSystem(SubsystemTerrain terrain) : base(80) {
             m_subsystemTerrain = terrain;
-            Texture = ContentManager.Get<Texture2D>("Textures/PukeParticle");
+            LoadTexture("Textures/PukeParticle");
             TextureSlotsCount = 3;
         }
 

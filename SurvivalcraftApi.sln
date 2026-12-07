@@ -86,6 +86,10 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Survivalcraft.Networking.Ma
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Survivalcraft.Scripting", "Game\Survivalcraft.Scripting\Survivalcraft.Scripting.csproj", "{1EAE20DD-52C7-4DE7-8866-348E4C0EF1B7}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Survivalcraft.DedicatedServer", "Servers\Survivalcraft.DedicatedServer\Survivalcraft.DedicatedServer.csproj", "{F33B68B7-89BE-4FCE-B9FD-0D7E074C24A2}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BlockTextureBuilder", "build\BlockTextureBuilder\BlockTextureBuilder.csproj", "{ADFB9140-B6E2-4973-9B07-44F17AA706C2}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -417,6 +421,30 @@ Global
 		{1EAE20DD-52C7-4DE7-8866-348E4C0EF1B7}.Release|x64.Build.0 = Release|Any CPU
 		{1EAE20DD-52C7-4DE7-8866-348E4C0EF1B7}.Release|x86.ActiveCfg = Release|Any CPU
 		{1EAE20DD-52C7-4DE7-8866-348E4C0EF1B7}.Release|x86.Build.0 = Release|Any CPU
+		{F33B68B7-89BE-4FCE-B9FD-0D7E074C24A2}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F33B68B7-89BE-4FCE-B9FD-0D7E074C24A2}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F33B68B7-89BE-4FCE-B9FD-0D7E074C24A2}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{F33B68B7-89BE-4FCE-B9FD-0D7E074C24A2}.Debug|x64.Build.0 = Debug|Any CPU
+		{F33B68B7-89BE-4FCE-B9FD-0D7E074C24A2}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{F33B68B7-89BE-4FCE-B9FD-0D7E074C24A2}.Debug|x86.Build.0 = Debug|Any CPU
+		{F33B68B7-89BE-4FCE-B9FD-0D7E074C24A2}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F33B68B7-89BE-4FCE-B9FD-0D7E074C24A2}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F33B68B7-89BE-4FCE-B9FD-0D7E074C24A2}.Release|x64.ActiveCfg = Release|Any CPU
+		{F33B68B7-89BE-4FCE-B9FD-0D7E074C24A2}.Release|x64.Build.0 = Release|Any CPU
+		{F33B68B7-89BE-4FCE-B9FD-0D7E074C24A2}.Release|x86.ActiveCfg = Release|Any CPU
+		{F33B68B7-89BE-4FCE-B9FD-0D7E074C24A2}.Release|x86.Build.0 = Release|Any CPU
+		{ADFB9140-B6E2-4973-9B07-44F17AA706C2}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{ADFB9140-B6E2-4973-9B07-44F17AA706C2}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{ADFB9140-B6E2-4973-9B07-44F17AA706C2}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{ADFB9140-B6E2-4973-9B07-44F17AA706C2}.Debug|x64.Build.0 = Debug|Any CPU
+		{ADFB9140-B6E2-4973-9B07-44F17AA706C2}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{ADFB9140-B6E2-4973-9B07-44F17AA706C2}.Debug|x86.Build.0 = Debug|Any CPU
+		{ADFB9140-B6E2-4973-9B07-44F17AA706C2}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{ADFB9140-B6E2-4973-9B07-44F17AA706C2}.Release|Any CPU.Build.0 = Release|Any CPU
+		{ADFB9140-B6E2-4973-9B07-44F17AA706C2}.Release|x64.ActiveCfg = Release|Any CPU
+		{ADFB9140-B6E2-4973-9B07-44F17AA706C2}.Release|x64.Build.0 = Release|Any CPU
+		{ADFB9140-B6E2-4973-9B07-44F17AA706C2}.Release|x86.ActiveCfg = Release|Any CPU
+		{ADFB9140-B6E2-4973-9B07-44F17AA706C2}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -438,6 +466,8 @@ Global
 		{3C2A59BB-D9F2-4E22-8909-1200FF889511} = {8604CDD6-E51A-4D4D-AEFA-46B02583B1E3}
 		{57D6079D-1554-4680-A9BA-EFAE928A4389} = {DEE5DD87-39C1-BF34-B639-A387DCCF972B}
 		{BF334650-6063-4425-9BE7-6EF564E704E2} = {8604CDD6-E51A-4D4D-AEFA-46B02583B1E3}
+		{F33B68B7-89BE-4FCE-B9FD-0D7E074C24A2} = {8604CDD6-E51A-4D4D-AEFA-46B02583B1E3}
+		{ADFB9140-B6E2-4973-9B07-44F17AA706C2} = {DEE5DD87-39C1-BF34-B639-A387DCCF972B}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {2610C4CC-203B-448E-B3CE-D5A5CF170F4A}

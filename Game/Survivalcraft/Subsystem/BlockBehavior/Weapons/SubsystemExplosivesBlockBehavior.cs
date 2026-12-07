@@ -54,7 +54,7 @@ namespace Game {
                     long cellValue = m_subsystemTerrain.Terrain.GetCellValue(point.X, point.Y, point.Z);
                     int num2 = Terrain.ExtractContents(cellValue);
                     Block block = Registry.Blocks[num2];
-                    if (explosiveData.FuseParticleSystem == null) {
+                    if (!GameRuntimeServices.IsHeadless && explosiveData.FuseParticleSystem == null) {
                         if (block is GunpowderKegBlock gunpowderKegBlock) {
                             explosiveData.FuseParticleSystem = new FuseParticleSystem(
                                 new Vector3(point.X, point.Y, point.Z) + gunpowderKegBlock.FuseOffset
@@ -124,8 +124,10 @@ namespace Game {
             m_subsystemExplosions = Project.FindSubsystem<SubsystemExplosions>(true);
             m_subsystemFireBlockBehavior = Project.FindSubsystem<SubsystemFireBlockBehavior>(true);
             m_subsystemAudio = Project.FindSubsystem<SubsystemAudio>(true);
-            m_fuseSound = m_subsystemAudio.CreateSound("Audio/Fuse");
-            m_fuseSound.IsLooped = true;
+            if (!GameRuntimeServices.IsHeadless) {
+                m_fuseSound = m_subsystemAudio.CreateSound("Audio/Fuse");
+                m_fuseSound.IsLooped = true;
+            }
             foreach (ValuesDictionary value3 in valuesDictionary.GetValue<ValuesDictionary>("Explosives").Values) {
                 Point3 value = value3.GetValue<Point3>("Point");
                 float value2 = value3.GetValue<float>("TimeToExplosion");

@@ -80,6 +80,9 @@ public class SubsystemGameWidgets : Subsystem, IUpdateable {
     public override void Load(ValuesDictionary valuesDictionary) {
         m_subsystemPlayers = Project.FindSubsystem<SubsystemPlayers>(throwOnError: true);
         SubsystemTerrain = Project.FindSubsystem<SubsystemTerrain>(throwOnError: true);
+        if (GameRuntimeServices.IsHeadless) {
+            return;
+        }
         GamesWidget = valuesDictionary.GetValue<GamesWidget>("GamesWidget");
         m_subsystemPlayers.PlayerAdded += AddGameWidgetForPlayer;
         m_subsystemPlayers.PlayerRemoved += RemovePlayerGameWidget;
@@ -116,7 +119,7 @@ public class SubsystemGameWidgets : Subsystem, IUpdateable {
     }
 
     public void AddGameWidgetForPlayer(PlayerData playerData) {
-        if (m_disposed) {
+        if (m_disposed || GameRuntimeServices.IsHeadless) {
             return;
         }
         var gameWidget = new GameWidget(playerData, playerData.PlayerIndex);

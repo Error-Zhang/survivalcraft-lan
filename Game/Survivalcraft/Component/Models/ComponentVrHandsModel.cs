@@ -187,7 +187,9 @@ namespace Game {
             m_subsystemTerrain = Project.FindSubsystem<SubsystemTerrain>(true);
             m_componentPlayer = Entity.FindComponent<ComponentPlayer>(true);
             m_componentMiner = Entity.FindComponent<ComponentMiner>(true);
-            m_vrHandModel = ContentManager.Get<Model>(valuesDictionary.GetValue<string>("VrHandModelName"));
+            if (!GameRuntimeServices.IsHeadless) {
+                m_vrHandModel = ContentManager.Get<Model>(valuesDictionary.GetValue<string>("VrHandModelName"));
+            }
         }
     }
 }

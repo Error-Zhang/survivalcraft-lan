@@ -39,7 +39,7 @@ namespace Game {
             m_point = point;
             m_fadeIn = fadeIn;
             m_createFallenLeaves = createFallenLeaves;
-            Texture = ContentManager.Get<Texture2D>("Textures/LeafParticle");
+            LoadTexture("Textures/LeafParticle");
             TextureSlotsCount = 1;
             Color color = BlockRegistry.Current.Blocks[Terrain.ExtractContents(value)] is LeavesBlock leavesBlock
                 ? leavesBlock.GetLeavesBlockColor(value, m_subsystemTerrain.Terrain, point.X, point.Y, point.Z)

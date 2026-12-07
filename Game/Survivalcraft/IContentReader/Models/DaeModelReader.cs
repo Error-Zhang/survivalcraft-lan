@@ -12,7 +12,8 @@ namespace Game.IContentReader {
             if (content == null) {
                 return null;
             }
-            return Model.Load(ReadModelData(content), true);
+            ModelData data = ReadModelData(content);
+            return GameRuntimeServices.IsHeadless ? Model.LoadCpu(data) : Model.Load(data, keepSourceVertexDataInTags: true);
         }
 
         internal static ModelData ReadModelData(ContentInfo content) {

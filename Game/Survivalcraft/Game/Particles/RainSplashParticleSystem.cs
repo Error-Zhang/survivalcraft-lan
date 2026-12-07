@@ -26,7 +26,7 @@ namespace Game {
         public bool m_isActive;
 
         public RainSplashParticleSystem() : base(150) {
-            Texture = ContentManager.Get<Texture2D>("Textures/RainSplashParticle");
+            LoadTexture("Textures/RainSplashParticle");
             TextureSlotsCount = 1;
         }
 

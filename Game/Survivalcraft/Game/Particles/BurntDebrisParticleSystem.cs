@@ -17,7 +17,7 @@ namespace Game {
 
         public BurntDebrisParticleSystem(SubsystemTerrain terrain, Vector3 position) : base(15) {
             m_subsystemTerrain = terrain;
-            Texture = ContentManager.Get<Texture2D>("Textures/FireParticle");
+            LoadTexture("Textures/FireParticle");
             int num = Terrain.ToCell(position.X);
             int num2 = Terrain.ToCell(position.Y);
             int num3 = Terrain.ToCell(position.Z);

@@ -51,8 +51,9 @@ namespace Game {
 
         public bool IsDead;
 
-        public bool IsMainPlayer => (!NetworkManager.IsClientRunning && PlayerIndex == 0)
-                || (NetworkManager.IsClientRunning && PlayerIndex == NetworkManager.PlayerIndex);
+        public bool IsMainPlayer => !GameRuntimeServices.IsHeadless && (NetworkManager.IsClientRunning
+            ? PlayerIndex == NetworkManager.PlayerIndex
+            : PlayerIndex == 0);
 
         public SubsystemGameWidgets SubsystemGameWidgets { get; set; }
 
@@ -235,8 +236,10 @@ namespace Game {
                     throw new InvalidOperationException(string.Format(LanguageControl.Get(fName, 10), PlayerIndex));
                 }
                 ComponentPlayer = componentPlayer;
-                GameWidget.ActiveCamera = GameWidget.FindCamera<FppCamera>();
-                GameWidget.Target = componentPlayer;
+                if (GameWidget is { } gameWidget) {
+                    gameWidget.ActiveCamera = gameWidget.FindCamera<FppCamera>();
+                    gameWidget.Target = componentPlayer;
+                }
                 if (FirstSpawnTime < 0.0) {
                     FirstSpawnTime = m_subsystemGameInfo.TotalElapsedGameTime;
                 }
@@ -308,6 +311,9 @@ namespace Game {
                 m_progress = 0f;
             }
             m_progress = MathUtils.Max(progress, m_progress);
+            if (GameWidget == null) {
+                return;
+            }
             if (m_spawnDialog == null) {
                 m_spawnDialog = new SpawnDialog();
                 DialogsManager.ShowDialog(GameWidget.GuiWidget, m_spawnDialog);

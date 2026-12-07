@@ -172,9 +172,9 @@ namespace Game {
 
         public GameWidget GameWidget => PlayerData.GameWidget;
 
-        public ContainerWidget GuiWidget => PlayerData.GameWidget.GuiWidget;
+        public ContainerWidget GuiWidget => GameWidget?.GuiWidget;
 
-        public ViewWidget ViewWidget => PlayerData.GameWidget.ViewWidget;
+        public ViewWidget ViewWidget => GameWidget?.ViewWidget;
 
         public ComponentGui ComponentGui { get; set; }
 
@@ -351,10 +351,10 @@ namespace Game {
                 && m_doAimBlockLook) {
                 playerInput.Look = Vector2.Zero;
             }
-            if (ComponentMiner.Inventory != null) {
-                int max = ComponentGui.ShortInventoryWidget.m_inventory is ComponentCreativeInventory
-                    ? ComponentGui.ShortInventoryWidget.MaxVisibleSlotsCountInCreative
-                    : ComponentGui.ShortInventoryWidget.MaxVisibleSlotsCount;
+            if (ComponentMiner.Inventory != null && ComponentGui.ShortInventoryWidget is { } shortInventory) {
+                int max = shortInventory.m_inventory is ComponentCreativeInventory
+                    ? shortInventory.MaxVisibleSlotsCountInCreative
+                    : shortInventory.MaxVisibleSlotsCount;
                 ComponentMiner.Inventory.ActiveSlotIndex = SettingsManager.ShortInventoryLooping
                     ? (ComponentMiner.Inventory.ActiveSlotIndex + playerInput.ScrollInventory + max) % max//加上max再取模，防止出现负数结果
                     : ComponentMiner.Inventory.ActiveSlotIndex + playerInput.ScrollInventory;

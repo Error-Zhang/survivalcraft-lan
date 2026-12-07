@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <OutputType>Exe</OutputType>
+        <TargetFramework>net10.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <GameDirectory>$(MSBuildProjectDirectory)/../../Game/Survivalcraft</GameDirectory>
+    </PropertyGroup>
+    <ItemGroup>
+        <ProjectReference Include="$(GameDirectory)/Survivalcraft.csproj" />
+        <ProjectReference Include="../../build/BlockTextureBuilder/BlockTextureBuilder.csproj" ReferenceOutputAssembly="false" Private="false"
+                          OutputItemType="_DedicatedContentBuilder" GlobalPropertiesToRemove="TargetFramework;RuntimeIdentifier;SelfContained;PublishTrimmed;PublishAot;PublishSingleFile" />
+        <_DedicatedContentSource Include="$(GameDirectory)/Content/**/*" />
+        <None Include="$(IntermediateOutputPath)Content.zip" Link="Content.zip"
+              CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    </ItemGroup>
+    <Target Name="BuildDedicatedContent" BeforeTargets="GetCopyToOutputDirectoryItems;GetCopyToPublishDirectoryItems" DependsOnTargets="ResolveProjectReferences"
+            Condition="'$(DesignTimeBuild)' != 'true'"
+            Inputs="@(_DedicatedContentSource);@(_DedicatedContentBuilder)" Outputs="$(IntermediateOutputPath)Content.zip">
+        <MakeDir Directories="$(IntermediateOutputPath)" />
+        <Exec Command="dotnet &quot;@(_DedicatedContentBuilder)&quot; &quot;$(GameDirectory)/Content&quot; &quot;$(GameDirectory)/Content/Assets/Textures/Blocks&quot; &quot;$(IntermediateOutputPath)Content.zip&quot;" />
+    </Target>
+</Project>

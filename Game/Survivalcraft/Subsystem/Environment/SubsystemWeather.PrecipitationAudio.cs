@@ -12,6 +12,9 @@ public partial class SubsystemWeather {
             PrecipitationIntensity = 0f;
         }
 
+        if (m_rainSound == null) {
+            return;
+        }
         if (Time.PeriodicEvent(0.33000001311302185, 0.0)) {
             m_targetRainSoundVolume = PrecipitationIntensity > 0f && m_rainVolumeFactor > 0f
                 ? MathUtils.Saturate(2f * CalculateStrongestRainExposure() / m_rainVolumeFactor)

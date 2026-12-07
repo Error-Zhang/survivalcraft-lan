@@ -16,7 +16,7 @@ namespace Game {
         public bool m_isActive;
 
         public SnowSplashParticleSystem() : base(100) {
-            Texture = ContentManager.Get<Texture2D>("Textures/SnowParticle");
+            LoadTexture("Textures/SnowParticle");
             TextureSlotsCount = 4;
         }
 

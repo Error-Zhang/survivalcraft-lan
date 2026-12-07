@@ -85,12 +85,18 @@ namespace Game {
         }
 
         public void PlaySound(string name, float volume, float pitch, float pan, float delay) {
+            if (GameRuntimeServices.IsHeadless) {
+                return;
+            }
             double num = m_subsystemTime.GameTime + delay;
             m_nextSoundTime = Math.Min(m_nextSoundTime, num);
             m_queuedSounds.Add(new SoundInfo { Time = num, Name = name, Volume = volume, Pitch = pitch, Pan = pan });
         }
 
         public void PlaySound(string name, float volume, float pitch, float pan, float delay, Vector3 direction) {
+            if (GameRuntimeServices.IsHeadless) {
+                return;
+            }
             double num = m_subsystemTime.GameTime + delay;
             m_nextSoundTime = Math.Min(m_nextSoundTime, num);
             m_queuedSounds.Add(new SoundInfo { Time = num, Name = name, Volume = volume, Pitch = pitch, Pan = pan, direction = direction });
@@ -107,6 +113,9 @@ namespace Game {
         }
 
         public void PlayRandomSound(string directory, float volume, float pitch, float pan, float delay) {
+            if (GameRuntimeServices.IsHeadless) {
+                return;
+            }
             ReadOnlyList<ContentInfo> readOnlyList = ContentManager.List(directory);
             if (readOnlyList.Count > 0) {
                 int index = m_random.Int(0, readOnlyList.Count - 1);
@@ -148,6 +157,9 @@ namespace Game {
         public float CalculateDelay(float distance) => Math.Min(distance / 120f, 3f);
 
         public virtual void Update(float dt) {
+            if (GameRuntimeServices.IsHeadless) {
+                return;
+            }
             m_listenerPositions.Clear();
             foreach (GameWidget gameWidget in m_subsystemViews.GameWidgets) {
                 m_listenerPositions.Add(gameWidget.ActiveCamera.ViewPosition);

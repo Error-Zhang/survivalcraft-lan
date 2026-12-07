@@ -22,7 +22,7 @@ namespace Game {
         public MagmaSplashParticleSystem(SubsystemTerrain terrain, Vector3 position, bool large) : base(40) {
             m_subsystemTerrain = terrain;
             m_position = position;
-            Texture = ContentManager.Get<Texture2D>("Textures/MagmaSplashParticle");
+            LoadTexture("Textures/MagmaSplashParticle");
             TextureSlotsCount = 2;
             int num = Terrain.ToCell(position.X);
             int num2 = Terrain.ToCell(position.Y);

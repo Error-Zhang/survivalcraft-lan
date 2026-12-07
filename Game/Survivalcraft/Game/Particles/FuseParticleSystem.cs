@@ -23,7 +23,7 @@ namespace Game {
 
         public FuseParticleSystem(Vector3 position) : base(15) {
             m_position = position;
-            Texture = ContentManager.Get<Texture2D>("Textures/FireParticle");
+            LoadTexture("Textures/FireParticle");
             TextureSlotsCount = 3;
         }
 

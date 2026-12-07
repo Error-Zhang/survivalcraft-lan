@@ -47,7 +47,7 @@ namespace Game {
             Description = newDescription;
             DisplayIndex = XmlUtils.GetAttributeValue<int>(item, "DisplayIndex", -1);
             string textureRoute = XmlUtils.GetAttributeValue<string>(item, "TextureName");
-            if (XmlUtils.GetAttributeValue<bool>(item, "UseLazyLoading", false)) {
+            if (GameRuntimeServices.IsHeadless || XmlUtils.GetAttributeValue<bool>(item, "UseLazyLoading", false)) {
                 _textureName = textureRoute; // 保存纹理名称用于按需加载
             }
             else {

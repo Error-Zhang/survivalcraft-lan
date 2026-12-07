@@ -24,7 +24,7 @@ namespace Game {
         public Color m_color;
 
         public GunSmokeParticleSystem(SubsystemTerrain terrain, Vector3 position, Vector3 direction) : base(50) {
-            Texture = ContentManager.Get<Texture2D>("Textures/GunSmokeParticle");
+            LoadTexture("Textures/GunSmokeParticle");
             TextureSlotsCount = 3;
             m_position = position;
             m_direction = Vector3.Normalize(direction);

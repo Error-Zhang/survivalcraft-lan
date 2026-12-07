@@ -216,7 +216,7 @@ namespace Game {
                 ModsManager.HookAction("OnNetworkVitalStatsUpdate", loader => loader.OnNetworkVitalStatsUpdate(this));
             }
             else {
-                m_pantingSound.Stop();
+                m_pantingSound?.Stop();
             }
         }
 
@@ -227,8 +227,10 @@ namespace Game {
             m_subsystemMetersBlockBehavior = Project.FindSubsystem<SubsystemMetersBlockBehavior>(true);
             m_subsystemWeather = Project.FindSubsystem<SubsystemWeather>(true);
             m_componentPlayer = Entity.FindComponent<ComponentPlayer>(true);
-            m_pantingSound = m_subsystemAudio.CreateSound("Audio/HumanPanting");
-            m_pantingSound.IsLooped = true;
+            if (!GameRuntimeServices.IsHeadless) {
+                m_pantingSound = m_subsystemAudio.CreateSound("Audio/HumanPanting");
+                m_pantingSound.IsLooped = true;
+            }
             Food = valuesDictionary.GetValue<float>("Food");
             Stamina = valuesDictionary.GetValue<float>("Stamina");
             Sleep = valuesDictionary.GetValue<float>("Sleep");
@@ -263,7 +265,7 @@ namespace Game {
         }
 
         public override void OnEntityRemoved() {
-            m_pantingSound.Stop();
+            m_pantingSound?.Stop();
         }
 
         public virtual void UpdateFood() {
@@ -311,7 +313,7 @@ namespace Game {
                         if (m_subsystemTime.PeriodicGameTimeEvent(50.0, 0.0)) {
                             m_componentPlayer.ComponentHealth.Injure(0.05f, null, false, LanguageControl.Get(fName, 9));
                             m_componentPlayer.ComponentGui.DisplaySmallMessage(LanguageControl.Get(fName, 10), Color.White, true, false);
-                            m_componentPlayer.ComponentGui.FoodBarWidget.Flash(10);
+                            m_componentPlayer.ComponentGui.FoodBarWidget?.Flash(10);
                         }
                     }
                     else if (Food < 0.1f
@@ -343,7 +345,9 @@ namespace Game {
                 }
             }
             m_lastFood = Food;
-            m_componentPlayer.ComponentGui.FoodBarWidget.Value = Food;
+            if (m_componentPlayer.ComponentGui.FoodBarWidget is { } foodBar) {
+                foodBar.Value = Food;
+            }
         }
 
         public virtual void UpdateStamina() {
@@ -410,7 +414,7 @@ namespace Game {
                 }
                 m_lastStamina = Stamina;
                 float num4 = MathUtils.Saturate(2f * (0.5f - Stamina));
-                if (!IsImmersedCompletely
+                if (m_pantingSound != null && !IsImmersedCompletely
                     && num4 > 0f) {
                     float num5 = m_componentPlayer.PlayerData.PlayerClass == PlayerClass.Female ? 0.2f : 0f;
                     m_pantingSound.Volume = 1f
@@ -425,7 +429,7 @@ namespace Game {
                     m_pantingSound.Play();
                 }
                 else {
-                    m_pantingSound.Stop();
+                    m_pantingSound?.Stop();
                 }
                 float num6 = MathUtils.Saturate(3f * (0.33f - Stamina));
                 if (num6 > 0f
@@ -579,7 +583,7 @@ namespace Game {
                     string text = Wetness > 0f ? string.Format(LanguageControl.Get(fName, 27), arg) :
                         !(num < 1f) ? string.Format(LanguageControl.Get(fName, 28), arg) : string.Format(LanguageControl.Get(fName, 29), arg);
                     m_componentPlayer.ComponentGui.DisplaySmallMessage(text, Color.White, true, false);
-                    m_componentPlayer.ComponentGui.TemperatureBarWidget.Flash(10);
+                    m_componentPlayer.ComponentGui.TemperatureBarWidget?.Flash(10);
                 }
             }
             else if (Temperature < 6f
@@ -587,18 +591,18 @@ namespace Game {
                 string text2 = Wetness > 0f ? string.Format(LanguageControl.Get(fName, 30), arg) :
                     !(num < 1f) ? string.Format(LanguageControl.Get(fName, 31), arg) : string.Format(LanguageControl.Get(fName, 32), arg);
                 m_componentPlayer.ComponentGui.DisplaySmallMessage(text2, Color.White, true, true);
-                m_componentPlayer.ComponentGui.TemperatureBarWidget.Flash(10);
+                m_componentPlayer.ComponentGui.TemperatureBarWidget?.Flash(10);
             }
             else if (Temperature < 8f
                 && (m_lastTemperature >= 8f) | flag) {
                 m_componentPlayer.ComponentGui.DisplaySmallMessage(LanguageControl.Get(fName, 33), Color.White, false, false);
-                m_componentPlayer.ComponentGui.TemperatureBarWidget.Flash(10);
+                m_componentPlayer.ComponentGui.TemperatureBarWidget?.Flash(10);
             }
             if (Temperature >= 24f) {
                 if (m_subsystemTime.PeriodicGameTimeEvent(10.0, 0.0)) {
                     m_componentPlayer.ComponentGui.DisplaySmallMessage(LanguageControl.Get(fName, 34), Color.White, true, false);
                     m_componentPlayer.ComponentHealth.Injure(0.05f, null, false, LanguageControl.Get(fName, 35));
-                    m_componentPlayer.ComponentGui.TemperatureBarWidget.Flash(10);
+                    m_componentPlayer.ComponentGui.TemperatureBarWidget?.Flash(10);
                 }
                 if (m_subsystemTime.PeriodicGameTimeEvent(8.0, 0.0)) {
                     m_temperatureBlackoutDuration = MathF.Max(m_temperatureBlackoutDuration, 6f);
@@ -609,7 +613,7 @@ namespace Game {
                 && m_subsystemTime.PeriodicGameTimeEvent(10.0, 0.0)) {
                 m_componentPlayer.ComponentGui.DisplaySmallMessage(LanguageControl.Get(fName, 36), Color.White, true, false);
                 m_temperatureBlackoutDuration = MathF.Max(m_temperatureBlackoutDuration, 3f);
-                m_componentPlayer.ComponentGui.TemperatureBarWidget.Flash(10);
+                m_componentPlayer.ComponentGui.TemperatureBarWidget?.Flash(10);
                 m_componentPlayer.ComponentCreatureSounds.PlayMoanSound();
             }
             m_lastTemperature = Temperature;
@@ -638,7 +642,9 @@ namespace Game {
                 > 2f => "Textures/Atlas/Temperature1",
                 _ => "Textures/Atlas/Temperature0"
             };
-            m_componentPlayer.ComponentGui.TemperatureBarWidget.BarSubtexture = ContentManager.Get<Subtexture>(texture);
+            if (m_componentPlayer.ComponentGui.TemperatureBarWidget is { } temperatureBar) {
+                temperatureBar.BarSubtexture = ContentManager.Get<Subtexture>(texture);
+            }
         }
 
         public virtual void UpdateWetness() {

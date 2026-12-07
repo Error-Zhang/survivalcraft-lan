@@ -30,7 +30,7 @@ namespace Game {
         public int m_nextParticle;
 
         public FireworksParticleSystem(Vector3 position, Color color, FireworksBlock.Shape shape, float flickering, float particleSize) : base(300) {
-            Texture = ContentManager.Get<Texture2D>("Textures/FireworksParticle");
+            LoadTexture("Textures/FireworksParticle");
             m_color = color;
             m_flickering = flickering;
             TextureSlotsCount = 2;

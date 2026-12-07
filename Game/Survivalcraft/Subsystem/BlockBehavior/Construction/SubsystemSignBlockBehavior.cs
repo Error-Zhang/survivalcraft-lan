@@ -219,7 +219,9 @@ namespace Game {
             m_subsystemViews = Project.FindSubsystem<SubsystemGameWidgets>(true);
             m_subsystemTerrain = Project.FindSubsystem<SubsystemTerrain>(true);
             m_subsystemGameInfo = Project.FindSubsystem<SubsystemGameInfo>(true);
-            CreateRenderTarget();
+            if (!GameRuntimeServices.IsHeadless) {
+                CreateRenderTarget();
+            }
             foreach (ValuesDictionary value11 in valuesDictionary.GetValue<ValuesDictionary>("Texts").Values) {
                 Point3 value = value11.GetValue<Point3>("Point");
                 MovingBlock movingBlock = MovingBlock.LoadFromValuesDictionary(Project, value11);
@@ -234,7 +236,9 @@ namespace Game {
                 string value10 = value11.GetValue("Url", string.Empty);
                 SetSignData(value, [value2, value3, value4, value5], [value6, value7, value8, value9], value10, movingBlock);
             }
-            Display.DeviceReset += Display_DeviceReset;
+            if (!GameRuntimeServices.IsHeadless) {
+                Display.DeviceReset += Display_DeviceReset;
+            }
         }
 
         public virtual void SaveTextData(TextData textData, ValuesDictionary valuesDictionary) {

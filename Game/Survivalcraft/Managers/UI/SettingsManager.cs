@@ -554,7 +554,9 @@ namespace Game {
 
         static readonly Lock m_saveLock = new();
 
-        public static void Initialize() {
+        public static void Initialize() => Initialize(headless: false);
+
+        internal static void Initialize(bool headless) {
             {
                 DisplayLog = false;
                 DragHalfInSplit = true;
@@ -620,10 +622,11 @@ namespace Game {
                 MultithreadedTerrainUpdate = true;
                 NewYearCelebrationLastYear = 2025;
                 ScreenLayout1 = ScreenLayout.Single;
-                ScreenLayout2 = Window.ScreenSize.X / (float)Window.ScreenSize.Y > 1.33333337f
+                bool wideScreen = !headless && Window.ScreenSize.X / (float)Window.ScreenSize.Y > 1.33333337f;
+                ScreenLayout2 = wideScreen
                     ? ScreenLayout.DoubleVertical
                     : ScreenLayout.DoubleHorizontal;
-                ScreenLayout3 = Window.ScreenSize.X / (float)Window.ScreenSize.Y > 1.33333337f
+                ScreenLayout3 = wideScreen
                     ? ScreenLayout.TripleVertical
                     : ScreenLayout.TripleHorizontal;
                 ScreenLayout4 = ScreenLayout.Quadruple;
@@ -640,7 +643,7 @@ namespace Game {
                 FileAssociationEnabled = true;
                 SafeMode = false;
                 ForceThirtyTwoBitsIndexFormat = false;
-                AdaptEdgeToEdgeDisplay = Window.HasWideNotch;
+                AdaptEdgeToEdgeDisplay = !headless && Window.HasWideNotch;
                 FontVanilaEnglish = true;
                 // 浏览器基础槽默认内置字体（用户裁定）：系统字体须经 queryLocalFonts 权限弹窗+
                 // 手势扫描才可得，"system" 槽在扫描前恒解析 null（链退化），默认落 builtin 显式语义
@@ -658,6 +661,9 @@ namespace Game {
                 InitializeGamepadMappingSettings();
                 InitializeVrMappingSettings();
                 InitializeCameraManageSettings();
+            }
+            if (headless) {
+                return;
             }
             LoadSettings();
             IndexBuffer.ForceThirtyTwoBits = ForceThirtyTwoBitsIndexFormat;

@@ -18,18 +18,20 @@ namespace Game {
             m_subsystemAudio = Project.FindSubsystem<SubsystemAudio>(true);
             m_subsystemSeasons = Project.FindSubsystem<SubsystemSeasons>(true);
             LoadWeatherState(valuesDictionary);
-            m_rainSound = m_subsystemAudio.CreateSound("Audio/Rain");
-            m_rainSound.IsLooped = true;
-            m_rainSound.Volume = 0f;
-            RainSplashParticleSystem = new RainSplashParticleSystem();
-            m_subsystemParticles.AddParticleSystem(RainSplashParticleSystem);
-            SnowSplashParticleSystem = new SnowSplashParticleSystem();
-            m_subsystemParticles.AddParticleSystem(SnowSplashParticleSystem);
-            m_rainVolumeFactor = 0f;
-            for (int i = -m_rainSoundRadius; i <= m_rainSoundRadius; i++) {
-                for (int j = -m_rainSoundRadius; j <= m_rainSoundRadius; j++) {
-                    float distance = MathF.Sqrt(i * i + j * j);
-                    m_rainVolumeFactor += m_subsystemAudio.CalculateVolume(distance, 1f);
+            if (!GameRuntimeServices.IsHeadless) {
+                m_rainSound = m_subsystemAudio.CreateSound("Audio/Rain");
+                m_rainSound.IsLooped = true;
+                m_rainSound.Volume = 0f;
+                RainSplashParticleSystem = new RainSplashParticleSystem();
+                m_subsystemParticles.AddParticleSystem(RainSplashParticleSystem);
+                SnowSplashParticleSystem = new SnowSplashParticleSystem();
+                m_subsystemParticles.AddParticleSystem(SnowSplashParticleSystem);
+                m_rainVolumeFactor = 0f;
+                for (int i = -m_rainSoundRadius; i <= m_rainSoundRadius; i++) {
+                    for (int j = -m_rainSoundRadius; j <= m_rainSoundRadius; j++) {
+                        float distance = MathF.Sqrt(i * i + j * j);
+                        m_rainVolumeFactor += m_subsystemAudio.CalculateVolume(distance, 1f);
+                    }
                 }
             }
             m_weatherViews = Project.FindSubsystem<SubsystemGameWidgets>();

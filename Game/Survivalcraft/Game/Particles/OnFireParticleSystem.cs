@@ -24,7 +24,7 @@ namespace Game {
         public float Radius { get; set; }
 
         public OnFireParticleSystem() : base(25) {
-            Texture = ContentManager.Get<Texture2D>("Textures/FireParticle");
+            LoadTexture("Textures/FireParticle");
             TextureSlotsCount = 3;
         }
 

@@ -20,7 +20,7 @@ namespace Game {
         public bool IsStopped { get; set; }
 
         public FireworksTrailParticleSystem() : base(60) {
-            Texture = ContentManager.Get<Texture2D>("Textures/FireParticle");
+            LoadTexture("Textures/FireParticle");
             TextureSlotsCount = 3;
         }
 

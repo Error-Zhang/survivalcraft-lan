@@ -80,6 +80,9 @@ public static partial class GameManager {
             }
             catch (Exception error) {
                 ReportProjectSaveFailure(owner, error, showErrorDialog);
+                if (GameRuntimeServices.IsHeadless) {
+                    throw;
+                }
                 return;
             }
 

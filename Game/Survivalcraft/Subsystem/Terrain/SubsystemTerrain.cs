@@ -64,7 +64,7 @@ namespace Game {
         }
 
         public virtual void Draw(Camera camera, int drawOrder) {
-            if (TerrainRenderingEnabled) {
+            if (TerrainRenderingEnabled && TerrainRenderer != null) {
                 if (drawOrder == DrawOrders[0]) {
                     TerrainUpdater.PrepareForDrawing(camera);
                     TerrainRenderer.PrepareForDrawing(camera);
@@ -114,7 +114,9 @@ namespace Game {
                 }
             );
             Terrain = terrain;
-            TerrainRenderer = new TerrainRenderer(this);
+            if (!GameRuntimeServices.IsHeadless) {
+                TerrainRenderer = new TerrainRenderer(this);
+            }
             TerrainUpdater = new TerrainUpdater(this);
             InitializeTerrainStore();
             SubsystemElectricity subsystemElectricity = Project.FindSubsystem<SubsystemElectricity>(true);

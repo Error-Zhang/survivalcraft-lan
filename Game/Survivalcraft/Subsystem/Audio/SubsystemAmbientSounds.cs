@@ -25,6 +25,9 @@ namespace Game {
         public UpdateOrder UpdateOrder => UpdateOrder.Default;
 
         public virtual void Update(float dt) {
+            if (GameRuntimeServices.IsHeadless) {
+                return;
+            }
             m_fireSound.Volume = MathUtils.Lerp(
                 m_fireSound.Volume,
                 SettingsManager.SoundsVolume * FireSoundVolume,
@@ -69,6 +72,9 @@ namespace Game {
 
         public override void Load(ValuesDictionary valuesDictionary) {
             SubsystemAudio = Project.FindSubsystem<SubsystemAudio>(true);
+            if (GameRuntimeServices.IsHeadless) {
+                return;
+            }
             m_fireSound = SubsystemAudio.CreateSound("Audio/Fire");
             m_fireSound.IsLooped = true;
             m_fireSound.Volume = 0f;

@@ -423,7 +423,7 @@ namespace Game {
                     if (playPainSound) {
                         m_componentCreature.ComponentCreatureSounds.PlayPainSound();
                     }
-                    m_componentPlayer?.ComponentGui.HealthBarWidget.Flash(healthBarFlashCount);
+                    m_componentPlayer?.ComponentGui.HealthBarWidget?.Flash(healthBarFlashCount);
                 }
                 m_redScreenFactor = redScreenFactorCalculated;
                 m_componentCreature.ComponentCreatureModel.m_injuryColorFactor = creatureModelRedFactorCalculated;
@@ -434,7 +434,9 @@ namespace Game {
                     );
                 }
                 if (m_componentPlayer != null) {
-                    m_componentPlayer.ComponentGui.HealthBarWidget.Value = Health;
+                    if (m_componentPlayer.ComponentGui.HealthBarWidget is { } healthBar) {
+                        healthBar.Value = Health;
+                    }
                 }
                 if (Health == 0f
                     && (HealthChange < 0f || !DeathTime.HasValue)) {

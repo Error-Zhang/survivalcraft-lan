@@ -37,6 +37,9 @@ namespace Game {
         }
 
         public virtual void Update(float dt) {
+            if (GameRuntimeServices.IsHeadless) {
+                return;
+            }
             if (m_playIntro) {
                 m_playIntro = false;
                 m_stateMachine.TransitionTo("ShipView");

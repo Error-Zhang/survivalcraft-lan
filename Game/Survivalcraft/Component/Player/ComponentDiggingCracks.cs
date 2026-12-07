@@ -114,6 +114,9 @@ namespace Game {
             m_subsystemTerrain = Project.FindSubsystem<SubsystemTerrain>(true);
             m_subsystemSky = Project.FindSubsystem<SubsystemSky>(true);
             m_componentMiner = Entity.FindComponent<ComponentMiner>(true);
+            if (GameRuntimeServices.IsHeadless) {
+                return;
+            }
             m_shader = ContentManager.Get<Shader>("Shaders/AlphaTested");
             m_textures = new Texture2D[8];
             for (int i = 0; i < 8; i++) {

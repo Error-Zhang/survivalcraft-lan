@@ -13,7 +13,15 @@ public class PlayerRestartPacket : PlayerPacketBase {
         SerializePlayerId(archive, archive.IsWriting ? ResolvePlayer(m_fromPlayerIndex) : null);
     }
     public override void Handle(bool isServer) {
-        if (!TryResolvePlayer(isServer, out PlayerData playerData)) return;
+        if (!TryResolvePlayer(isServer, out PlayerData playerData)) {
+            return;
+        }
+        if (isServer && GameRuntimeServices.IsHeadless && !playerData.CanRespawn) {
+            if (playerData.IsCruelWorld && NetworkManager.NetworkServer is NetworkServer server) {
+                server.Disconnect(From);
+            }
+            return;
+        }
         playerData.readyToRestart = true;
     }
 }

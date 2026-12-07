@@ -147,11 +147,11 @@ namespace Engine {
             }
         }
 
-        internal static void AfterFrame() {
+        internal static void AfterFrame(bool applyFrameDurationLimit = true) {
             CpuFrameDuration = (float)(RealTime - FrameStartTime);
             m_fpsCpuTime += CpuFrameDuration;
             FrameIndex++;
-            if (FrameDurationLimit > 0f) {
+            if (applyFrameDurationLimit && FrameDurationLimit > 0f) {
                 float num = Math.Clamp(FrameDurationLimit, 0f, 1f);
                 m_remainingDuration = Math.Clamp(m_remainingDuration + num - FrameDuration, 0f, 2f * num);
                 float num2 = (float)(RealTime - FrameStartTime);

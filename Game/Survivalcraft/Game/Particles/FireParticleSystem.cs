@@ -31,7 +31,7 @@ namespace Game {
             m_position = position;
             m_size = size;
             m_maxVisibilityDistance = maxVisibilityDistance;
-            Texture = ContentManager.Get<Texture2D>("Textures/FireParticle");
+            LoadTexture("Textures/FireParticle");
             TextureSlotsCount = 3;
         }
 

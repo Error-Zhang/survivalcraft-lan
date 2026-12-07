@@ -125,9 +125,9 @@ namespace Game {
 
         public Texture2D[] m_moonTextures = new Texture2D[8];
 
-        public static UnlitShader m_shaderFlat = new(true, false, true, false);
+        UnlitShader m_shaderFlat;
 
-        public static UnlitShader m_shaderTextured = new(true, true, false, false);
+        UnlitShader m_shaderTextured;
 
         public VertexDeclaration m_skyVertexDeclaration = new(
             new VertexElement(0, VertexElementFormat.Vector3, VertexElementSemantic.Position),
@@ -477,6 +477,20 @@ namespace Game {
             m_subsystemBodies = Project.FindSubsystem<SubsystemBodies>(true);
             m_subsystemParticles = Project.FindSubsystem<SubsystemParticles>(true);
             m_subsystemFluidBlockBehavior = Project.FindSubsystem<SubsystemFluidBlockBehavior>(true);
+            if (!GameRuntimeServices.IsHeadless) {
+                LoadPresentation();
+            }
+            InitializeCalculation();
+            UpdateMoonPhase();
+            UpdateLightAndViewParameters();
+            if (!GameRuntimeServices.IsHeadless) {
+                Display.DeviceReset += Display_DeviceReset;
+            }
+        }
+
+        void LoadPresentation() {
+            m_shaderFlat = new UnlitShader(true, false, true, false);
+            m_shaderTextured = new UnlitShader(true, true, false, false);
             m_sunTexture = ContentManager.Get<Texture2D>("Textures/Sun");
             m_glowTexture = ContentManager.Get<Texture2D>("Textures/SkyGlow");
             m_cloudsTexture = ContentManager.Get<Texture2D>("Textures/Clouds");
@@ -484,10 +498,6 @@ namespace Game {
             for (int i = 0; i < 8; i++) {
                 m_moonTextures[i] = ContentManager.Get<Texture2D>($"Textures/Moon{(i + 1).ToString(CultureInfo.InvariantCulture)}");
             }
-            InitializeCalculation();
-            UpdateMoonPhase();
-            UpdateLightAndViewParameters();
-            Display.DeviceReset += Display_DeviceReset;
         }
 
         public virtual void InitializeCalculation() {
@@ -505,6 +515,8 @@ namespace Game {
 
         public override void Dispose() {
             Display.DeviceReset -= Display_DeviceReset;
+            Utilities.Dispose(ref m_shaderFlat);
+            Utilities.Dispose(ref m_shaderTextured);
             Utilities.Dispose(ref m_starsVertexBuffer);
             Utilities.Dispose(ref m_starsIndexBuffer);
             foreach (SkyDome value in m_skyDomes.Values) {

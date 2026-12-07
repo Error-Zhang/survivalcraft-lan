@@ -8,6 +8,7 @@
     <ValidateExecutableReferencesMatchSelfContained>false</ValidateExecutableReferencesMatchSelfContained>
     <WindowsGameProject>..\..\Platforms\Windows\Game\Survivalcraft.Windows.csproj</WindowsGameProject>
     <AutomationModProject>..\Survivalcraft.TestAutomation\Survivalcraft.TestAutomation.csproj</AutomationModProject>
+    <DedicatedServerProject>..\..\Servers\Survivalcraft.DedicatedServer\Survivalcraft.DedicatedServer.csproj</DedicatedServerProject>
   </PropertyGroup>
 
   <ItemGroup>
@@ -25,6 +26,8 @@
     <ProjectReference Include="..\..\Networking\LiteNetLib\Survivalcraft.Transport.LiteNetLib.csproj"
                       GlobalPropertiesToRemove="TargetFramework;RuntimeIdentifier;SelfContained;WindowsRuntimeIdentifier;PublishTrimmed;RunAOTCompilation;IsAotCompatible" />
     <ProjectReference Include="$(AutomationModProject)" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="$(DedicatedServerProject)" ReferenceOutputAssembly="false" Private="false"
+                      GlobalPropertiesToRemove="TargetFramework;RuntimeIdentifier;SelfContained;WindowsRuntimeIdentifier;PublishTrimmed;RunAOTCompilation;IsAotCompatible" />
     <ProjectReference Include="..\..\Servers\Survivalcraft.RelayServer\Survivalcraft.RelayServer.csproj" ReferenceOutputAssembly="false" />
     <ProjectReference Include="..\..\Servers\Survivalcraft.CenterServer\Survivalcraft.CenterServer.csproj" ReferenceOutputAssembly="false" />
   </ItemGroup>
@@ -77,7 +80,7 @@
            Text="找不到集成测试的 Windows 游戏：$(WindowsGameOutput)Survivalcraft.Windows.exe" />
     <ItemGroup>
       <GameHostFile Include="$(WindowsGameOutput)*.exe;$(WindowsGameOutput)*.dll;$(WindowsGameOutput)*.deps.json;$(WindowsGameOutput)*.runtimeconfig.json;$(WindowsGameOutput)init.js;$(WindowsGameOutput)runtimes\**\*" />
-      <GameHostFile Include="..\..\Game\Survivalcraft\Content.zip" Condition="'$(SkipContentZip)' != 'true'" />
+      <GameHostFile Include="$(WindowsGameOutput)Content.zip" Condition="'$(SkipContentZip)' != 'true'" />
     </ItemGroup>
     <Copy SourceFiles="@(GameHostFile)" DestinationFiles="@(GameHostFile->'$(IntegrationHostDirectory)%(RecursiveDir)%(Filename)%(Extension)')"
           SkipUnchangedFiles="true" />
@@ -85,5 +88,23 @@
       <Output TaskParameter="TargetOutputs" ItemName="IntegrationGameMod" />
     </MSBuild>
     <Copy SourceFiles="@(IntegrationGameMod)" DestinationFolder="$(IntegrationHostDirectory)Mods" SkipUnchangedFiles="true" />
+  </Target>
+
+  <Target Name="StageIntegrationDedicatedHost" AfterTargets="Build">
+    <MSBuild Projects="$(DedicatedServerProject)" Targets="GetTargetPath"
+             RemoveProperties="TargetFramework;RuntimeIdentifier;SelfContained;WindowsRuntimeIdentifier;PublishTrimmed;RunAOTCompilation;IsAotCompatible">
+      <Output TaskParameter="TargetOutputs" ItemName="DedicatedServerAssembly" />
+    </MSBuild>
+    <PropertyGroup>
+      <DedicatedServerOutput>@(DedicatedServerAssembly->'%(RootDir)%(Directory)')</DedicatedServerOutput>
+      <IntegrationDedicatedHostDirectory>$(TargetDir)DedicatedHost\</IntegrationDedicatedHostDirectory>
+    </PropertyGroup>
+    <Error Condition="'$(DedicatedServerOutput)' == '' or !Exists('$(DedicatedServerOutput)Content.zip')"
+           Text="找不到集成测试的独立服务端或资源：$(DedicatedServerOutput)" />
+    <ItemGroup>
+      <DedicatedHostFile Include="$(DedicatedServerOutput)*.dll;$(DedicatedServerOutput)*.pdb;$(DedicatedServerOutput)*.deps.json;$(DedicatedServerOutput)*.runtimeconfig.json;$(DedicatedServerOutput)Content.zip;$(DedicatedServerOutput)runtimes\**\*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(DedicatedHostFile)"
+          DestinationFiles="@(DedicatedHostFile->'$(IntegrationDedicatedHostDirectory)%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
   </Target>
 </Project>

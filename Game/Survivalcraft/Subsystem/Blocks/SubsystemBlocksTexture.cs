@@ -8,6 +8,9 @@ namespace Game {
         public Texture2D BlocksTexture { get; set; }
 
         public override void Load(ValuesDictionary valuesDictionary) {
+            if (GameRuntimeServices.IsHeadless) {
+                return;
+            }
             Display.DeviceReset += Display_DeviceReset;
             LoadBlocksTexture();
         }

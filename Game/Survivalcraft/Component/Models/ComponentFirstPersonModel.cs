@@ -261,7 +261,9 @@ namespace Game {
             m_componentPlayer = Entity.FindComponent<ComponentPlayer>(true);
             m_componentRider = Entity.FindComponent<ComponentRider>(true);
             m_componentMiner = Entity.FindComponent<ComponentMiner>(true);
-            m_handModel = ContentManager.Get<Model>(valuesDictionary.GetValue<string>("HandModelName"));
+            if (!GameRuntimeServices.IsHeadless) {
+                m_handModel = ContentManager.Get<Model>(valuesDictionary.GetValue<string>("HandModelName"));
+            }
         }
     }
 }

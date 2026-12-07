@@ -23,7 +23,7 @@ namespace Game {
             : base(15) {
             m_position = position;
             m_direction = direction;
-            Texture = ContentManager.Get<Texture2D>("Textures/SoundParticle");
+            LoadTexture("Textures/SoundParticle");
             TextureSlotsCount = 2;
         }
 

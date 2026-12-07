@@ -235,8 +235,9 @@ namespace Game {
         static float GetVerticalContentDistance(float distance) =>
             Math.Clamp(distance + VoxelChunk.Size, 2 * VoxelChunk.Size, MaximumVerticalContentDistance);
 
-        static uint GetVisibleSectionMask(float y, float distance) =>
-            GetRequestedSectionMask(y, Math.Clamp(distance, VoxelChunk.Size, MaximumVerticalGeometryDistance));
+        static uint GetVisibleSectionMask(float y, float distance) => GameRuntimeServices.IsHeadless
+            ? 0
+            : GetRequestedSectionMask(y, Math.Clamp(distance, VoxelChunk.Size, MaximumVerticalGeometryDistance));
 
         static uint GetContentSectionMask(float y, float distance) =>
             GetRequestedSectionMask(y, GetVerticalContentDistance(distance));

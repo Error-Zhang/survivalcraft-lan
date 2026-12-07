@@ -47,7 +47,7 @@ namespace Game {
 
         public static Color GetTimeOfYearColor(float timeOfYear) {
             if (m_seasonsGradient == null) {
-                m_seasonsGradient = (Image)ContentManager.Get<Texture2D>("Textures/Gui/SeasonsSlider").Tag;
+                m_seasonsGradient = ContentManager.Get<Image>("Textures/Gui/SeasonsSlider");
             }
             int x = (int)Math.Clamp(MathF.Round(timeOfYear * m_seasonsGradient.Width), 0f, m_seasonsGradient.Width - 1);
             return m_seasonsGradient.GetPixel(x, 0);

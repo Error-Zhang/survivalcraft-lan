@@ -1,4 +1,4 @@
-﻿using System.Globalization;
+using System.Globalization;
 using Engine;
 using GameEntitySystem;
 using System;
@@ -333,9 +333,9 @@ namespace Game {
             if (m_subsystemTime.PeriodicGameTimeEvent(180.0, 179.0)) {
                 AddExperience(1, false);
             }
-            if (!m_lastLevelTextValue.HasValue
-                || m_lastLevelTextValue.Value != MathF.Floor(m_componentPlayer.PlayerData.Level)) {
-                m_componentPlayer.ComponentGui.LevelLabelWidget.Text = string.Format(
+            if (m_componentPlayer.ComponentGui.LevelLabelWidget is { } levelLabel && (!m_lastLevelTextValue.HasValue
+                || m_lastLevelTextValue.Value != MathF.Floor(m_componentPlayer.PlayerData.Level))) {
+                levelLabel.Text = string.Format(
                     LanguageControl.Get(fName, 2),
                     MathF.Floor(m_componentPlayer.PlayerData.Level).ToString(CultureInfo.InvariantCulture)
                 );

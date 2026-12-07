@@ -24,7 +24,7 @@ namespace Game {
         public BoundingBox BoundingBox { get; set; }
 
         public ShapeshiftParticleSystem() : base(40) {
-            Texture = ContentManager.Get<Texture2D>("Textures/ShapeshiftParticle");
+            LoadTexture("Textures/ShapeshiftParticle");
             TextureSlotsCount = 3;
         }
 

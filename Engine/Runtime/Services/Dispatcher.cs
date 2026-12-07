@@ -13,14 +13,16 @@ public static class Dispatcher {
         }
     }
 
-    public static void Initialize() {
+    public static void Initialize() => Initialize(requireNewSession: false);
+
+    internal static void Initialize(bool requireNewSession) {
         int threadId = Environment.CurrentManagedThreadId;
         lock (m_sync) {
             if (m_session == null) {
                 m_session = new Session(threadId);
                 m_hasInitialized = true;
             }
-            else if (m_session.ThreadId != threadId || m_session.IsStopping) {
+            else if (requireNewSession || m_session.ThreadId != threadId || m_session.IsStopping) {
                 throw new InvalidOperationException("Dispatcher already has an active main thread.");
             }
         }

@@ -21,6 +21,10 @@ $allowedReferences = [ordered]@{
     $transport = @()
     $liteNetLib = @($transport)
     $matchmaking = @()
+    'Servers/Survivalcraft.DedicatedServer/Survivalcraft.DedicatedServer.csproj' = @(
+        $game,
+        'build/BlockTextureBuilder/BlockTextureBuilder.csproj'
+    )
 }
 
 foreach ($project in $allowedReferences.Keys) {

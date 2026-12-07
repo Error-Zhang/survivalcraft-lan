@@ -5,9 +5,13 @@ namespace Game {
     internal readonly record struct PlayerInteractionSettings(float CreativeReach, float VisibilityRange, float CreativeDigTime);
 
     internal sealed class GameRuntimeServices(Project project) : IDisposable {
+        static int m_headless;
         private volatile BlockRegistrySnapshot m_worldBlockRegistry;
 
         internal static GameRuntimeServices Application { get; } = new(null);
+        internal static bool IsHeadless => Volatile.Read(ref m_headless) != 0;
+        internal static bool TryEnterHeadlessMode() => Interlocked.CompareExchange(ref m_headless, 1, 0) == 0;
+        internal static void ExitHeadlessMode() => Volatile.Write(ref m_headless, 0);
 
         internal static GameRuntimeServices CreateForProject(Project project) => new(project);
 

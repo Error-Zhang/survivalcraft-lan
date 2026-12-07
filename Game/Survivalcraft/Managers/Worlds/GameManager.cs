@@ -59,6 +59,9 @@ namespace Game {
                 catch (Exception error) {
                     Log.Error(error);
                 }
+                if (GameRuntimeServices.IsHeadless) {
+                    return;
+                }
                 ScreensManager.SwitchScreen("Play");
                 ViewGameLogDialog dialog = new();
                 dialog.SetErrorHead(11, 14);

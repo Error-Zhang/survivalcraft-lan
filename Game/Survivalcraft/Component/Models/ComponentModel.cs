@@ -346,7 +346,9 @@ namespace Game {
             string modeltype = valuesDictionary.GetValue("ModelType", "Engine.Graphics.Model");
             CastsShadow = valuesDictionary.GetValue<bool>("CastsShadow");
             TextureRoute = valuesDictionary.GetValue("TextureOverride", "");
-            TextureOverride = string.IsNullOrEmpty(TextureRoute) ? null : ContentManager.Get<Texture2D>(TextureRoute);
+            TextureOverride = GameRuntimeServices.IsHeadless || string.IsNullOrEmpty(TextureRoute)
+                ? null
+                : ContentManager.Get<Texture2D>(TextureRoute);
             PrepareOrder = valuesDictionary.GetValue<int>("PrepareOrder");
             Transparent = valuesDictionary.GetValue("Transparent", 1f);
             ModelScale = valuesDictionary.GetValue("ModelScale", 1f);

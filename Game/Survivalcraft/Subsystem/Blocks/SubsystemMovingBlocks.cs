@@ -395,7 +395,9 @@ namespace Game {
             m_subsystemTerrain = Project.FindSubsystem<SubsystemTerrain>(true);
             m_subsystemSky = Project.FindSubsystem<SubsystemSky>(true);
             m_subsystemAnimatedTextures = Project.FindSubsystem<SubsystemAnimatedTextures>(true);
-            m_shader = ContentManager.Get<Shader>("Shaders/AlphaTested");
+            if (!GameRuntimeServices.IsHeadless) {
+                m_shader = ContentManager.Get<Shader>("Shaders/AlphaTested");
+            }
             foreach (ValuesDictionary value9 in valuesDictionary.GetValue<ValuesDictionary>("MovingBlockSets").Values) {
                 Vector3 value = value9.GetValue<Vector3>("Position");
                 Vector3 value2 = value9.GetValue<Vector3>("TargetPosition");

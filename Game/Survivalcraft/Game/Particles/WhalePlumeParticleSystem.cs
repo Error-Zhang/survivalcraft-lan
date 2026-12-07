@@ -29,7 +29,7 @@ namespace Game {
         public WhalePlumeParticleSystem(SubsystemTerrain terrain, float size, float duration)
             // ReSharper restore UnusedParameter.Local
             : base(100) {
-            Texture = ContentManager.Get<Texture2D>("Textures/WaterSplashParticle");
+            LoadTexture("Textures/WaterSplashParticle");
             TextureSlotsCount = 2;
             m_size = size;
             m_duration = duration;

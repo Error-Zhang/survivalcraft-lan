@@ -87,8 +87,8 @@ namespace Game {
             BeginLoadingWait();
             if (ControlsLocalTerrainDemand) {
                 Vector3 center = ComponentPlayer?.ComponentBody.Position ?? SpawnPosition;
-                m_subsystemTerrain.TerrainUpdater.SetUpdateLocation(PlayerIndex, center,
-                    MathUtils.Min(SettingsManager.VisibilityRange, InitialVisibilityRange), 0f);
+                float radius = MathUtils.Min(SettingsManager.VisibilityRange, InitialVisibilityRange);
+                m_subsystemTerrain.TerrainUpdater.SetUpdateLocation(PlayerIndex, center, radius, 0f);
             }
         }
 
@@ -97,8 +97,9 @@ namespace Game {
                 return;
             }
 
+            float radius = MathUtils.Min(SettingsManager.VisibilityRange, SpawnSearchDistance);
             float progress = m_subsystemTerrain.TerrainUpdater.GetUpdateProgress(PlayerIndex,
-                MathUtils.Min(SettingsManager.VisibilityRange, SpawnSearchDistance), 0f);
+                radius, GameRuntimeServices.IsHeadless ? radius : 0f);
             UpdateSpawnDialog(null, null, 0.5f + 0.5f * progress, resetProgress: false);
             if (!(progress >= 1f && HasLoadingWaitReached(2.0)) && !HasLoadingWaitReached(TerrainMaxWaitTime)) {
                 return;
@@ -182,8 +183,15 @@ namespace Game {
             }
         }
 
+        internal bool IsCruelWorld => m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Cruel;
+
+        internal bool CanRespawn => !IsCruelWorld && m_subsystemGameInfo.WorldSettings.IsAdventureRespawnAllowed;
+
         public void Restart() {
-            if (m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Cruel) {
+            if (GameRuntimeServices.IsHeadless && !CanRespawn) {
+                return;
+            }
+            if (IsCruelWorld) {
                 // 残酷模式禁止重生，直接提示并断开当前联机会话。
                 m_stateMachine.TransitionTo(null);
                 DialogsManager.ShowDialog(ComponentPlayer.GuiWidget, new MessageDialog("Notice", "You died in cruel mode and cannot respawn.", LanguageControl.Yes, LanguageControl.No, btn => {

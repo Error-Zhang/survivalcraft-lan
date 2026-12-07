@@ -25,6 +25,9 @@ namespace Game {
         public int[] DrawOrders => m_drawOrders;
 
         public virtual void Update(float dt) {
+            if (m_componentPlayer.GameWidget == null) {
+                return;
+            }
             Camera activeCamera = m_componentPlayer.GameWidget.ActiveCamera;
             Ray3? ray = m_componentPlayer.ComponentInput.IsControlledByVr
                 ? m_componentPlayer.ComponentInput.CalculateVrHandRay()
@@ -68,6 +71,9 @@ namespace Game {
             m_subsystemAnimatedTextures = Project.FindSubsystem<SubsystemAnimatedTextures>(true);
             m_subsystemSky = Project.FindSubsystem<SubsystemSky>(true);
             m_componentPlayer = Entity.FindComponent<ComponentPlayer>(true);
+            if (GameRuntimeServices.IsHeadless) {
+                return;
+            }
             m_shader = new Shader(
                 ModsManager.GetInPakOrStorageFile<string>("Shaders/Highlight", "vsh"),
                 ModsManager.GetInPakOrStorageFile<string>("Shaders/Highlight", "psh"),

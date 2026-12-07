@@ -160,7 +160,9 @@ namespace Game {
         public int[] DrawOrders => s_drawOrders;
 
         public virtual void DisplayLargeMessage(string largeText, string smallText, float duration, float delay) {
-            m_message = new Message { LargeText = largeText, SmallText = smallText, Duration = duration, StartTime = Time.RealTime + delay };
+            if (GameWidget != null) {
+                m_message = new Message { LargeText = largeText, SmallText = smallText, Duration = duration, StartTime = Time.RealTime + delay };
+            }
         }
 
         public virtual void DisplaySmallMessage(string text, Color color, bool blinking, bool playNotificationSound) {
@@ -173,7 +175,7 @@ namespace Game {
                     return false;
                 }
             );
-            if (skip) {
+            if (skip || m_messageWidget == null) {
                 return;
             }
             MessageWidget.Message message = new(text, color, blinking);
@@ -183,6 +185,9 @@ namespace Game {
         // ReSharper disable MethodOverloadWithOptionalParameter
         public virtual void DisplaySmallMessage(string text, Color color, bool blinking, bool playNotificationSound, float fontScale = 1f) {
             // ReSharper restore MethodOverloadWithOptionalParameter
+            if (m_messageWidget == null) {
+                return;
+            }
             MessageWidget.Message message = new(text, color, blinking, fontScale);
             DisplaySmallMessage(message, playNotificationSound);
         }
@@ -193,6 +198,9 @@ namespace Game {
         /// <param name="message"></param>
         /// <param name="playNotificationSound"></param>
         public virtual void DisplaySmallMessage(MessageWidget.Message message, bool playNotificationSound) {
+            if (m_messageWidget == null) {
+                return;
+            }
             m_messageWidget.DisplayMessage(message);
             if (playNotificationSound) {
                 m_subsystemAudio.PlaySound("Audio/UI/Message", 1f, 0f, 0f, 0f);
@@ -210,6 +218,9 @@ namespace Game {
         }
 
         public virtual void Update(float dt) {
+            if (GameWidget == null) {
+                return;
+            }
             HandleInput();
             UpdateWidgets();
             ModsManager.HookAction(
@@ -231,7 +242,12 @@ namespace Game {
             m_subsystemBlockBehaviors = Project.FindSubsystem<SubsystemBlockBehaviors>(true);
             m_componentPlayer = Entity.FindComponent<ComponentPlayer>(true);
             m_componentInput = Entity.FindComponent<ComponentInput>();
+            m_keyboardHelpMessageShown = valuesDictionary.GetValue<bool>("KeyboardHelpMessageShown");
+            m_gamepadHelpMessageShown = valuesDictionary.GetValue<bool>("GamepadHelpMessageShown");
             GameWidget = m_componentPlayer.GameWidget;
+            if (GameWidget == null) {
+                return;
+            }
             ContainerWidget guiWidget = m_componentPlayer.GuiWidget;
             m_backButtonWidget = guiWidget.Children.Find<ButtonWidget>("BackButton");
             m_inventoryButtonWidget = guiWidget.Children.Find<ButtonWidget>("InventoryButton");
@@ -277,8 +293,6 @@ namespace Game {
             m_largeMessageLabel = m_largeMessageWidget.Children.Find<LabelWidget>("LargeLabel");
             m_smallMessageLabel = m_largeMessageWidget.Children.Find<LabelWidget>("SmallLabel");
             m_messageWidget = guiWidget.Children.Find<MessageWidget>("Message");
-            m_keyboardHelpMessageShown = valuesDictionary.GetValue<bool>("KeyboardHelpMessageShown");
-            m_gamepadHelpMessageShown = valuesDictionary.GetValue<bool>("GamepadHelpMessageShown");
             WorldSettings worldSettings = m_subsystemGameInfo.WorldSettings;
             GameMode gameMode = worldSettings.GameMode;
             bool isCreative = gameMode == GameMode.Creative;
@@ -301,7 +315,7 @@ namespace Game {
         }
 
         public override void OnEntityAdded() {
-            ShortInventoryWidget.AssignComponents(m_componentPlayer.ComponentMiner.Inventory);
+            ShortInventoryWidget?.AssignComponents(m_componentPlayer.ComponentMiner.Inventory);
         }
 
         public override void OnEntityRemoved() {

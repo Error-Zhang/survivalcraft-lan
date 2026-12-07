@@ -6,11 +6,6 @@ namespace Game {
     public class ExperienceBlock : Block {
         public Texture2D m_texture;
 
-        public override void Initialize() {
-            base.Initialize();
-            m_texture = ContentManager.Get<Texture2D>("Textures/Experience");
-        }
-
         public override void GenerateTerrainVertices(BlockGeometryGenerator generator, TerrainGeometry geometry, long value, int x, int y, int z) { }
         public override int GetTextureSlotCount(long value) => 1;
 
@@ -27,7 +22,7 @@ namespace Game {
                 value,
                 size * 0.18f,
                 ref matrix,
-                m_texture,
+                m_texture ??= ContentManager.Get<Texture2D>("Textures/Experience"),
                 color,
                 true,
                 environmentData

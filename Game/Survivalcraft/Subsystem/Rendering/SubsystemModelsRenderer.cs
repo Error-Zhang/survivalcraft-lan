@@ -146,6 +146,9 @@ namespace Game {
             m_subsystemTerrain = Project.FindSubsystem<SubsystemTerrain>(true);
             m_subsystemSky = Project.FindSubsystem<SubsystemSky>(true);
             m_subsystemShadows = Project.FindSubsystem<SubsystemShadows>(true);
+            if (GameRuntimeServices.IsHeadless) {
+                return;
+            }
             // Dynamic uniform budget calculation
             // Non-array vertex shader uniforms: 12 vec4 (material, lights, fog, glymul)
             // Skinned shader has 8 extra vec4 (2 fixed mat4: world[1] + wvp[1])

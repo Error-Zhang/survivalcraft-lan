@@ -15,7 +15,7 @@ namespace Game {
 
         public PrimitivesRenderer2D m_primitivesRenderer = new();
 
-        public ScreenSpaceFireRenderer m_screenSpaceFireRenderer = new(200);
+        public ScreenSpaceFireRenderer m_screenSpaceFireRenderer;
 
         public Random m_random = new();
 
@@ -49,7 +49,7 @@ namespace Game {
         public UpdateOrder UpdateOrder => UpdateOrder.Default;
 
         public virtual void Update(float dt) {
-            if (!DisableTextureAnimation
+            if (!GameRuntimeServices.IsHeadless && !DisableTextureAnimation
                 && !m_subsystemTime.FixedTimeStep.HasValue
                 && SettingsManager.AnimatedTextureRefreshLimit > 0
                 && (SettingsManager.AnimatedTextureRefreshLimit >= 7 || Time.PeriodicEvent(0.1 / SettingsManager.AnimatedTextureRefreshLimit, 0))) {
@@ -114,6 +114,9 @@ namespace Game {
             m_runtime = GameRuntimeServices.ForProject(Project);
             m_subsystemTime = Project.FindSubsystem<SubsystemTime>(true);
             m_subsystemBlocksTexture = Project.FindSubsystem<SubsystemBlocksTexture>(true);
+            if (!GameRuntimeServices.IsHeadless) {
+                m_screenSpaceFireRenderer = new ScreenSpaceFireRenderer(200);
+            }
             Display.DeviceReset += Display_DeviceReset;
         }
 

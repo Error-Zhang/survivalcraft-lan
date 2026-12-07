@@ -29,6 +29,12 @@ namespace Game {
             }
         }
 
+        protected void LoadTexture(string asset) {
+            if (!GameRuntimeServices.IsHeadless) {
+                Texture = ContentManager.Get<Texture2D>(asset);
+            }
+        }
+
         public int TextureSlotsCount { get; set; }
 
         public int? TextureSlotRowsCount { get; set; }

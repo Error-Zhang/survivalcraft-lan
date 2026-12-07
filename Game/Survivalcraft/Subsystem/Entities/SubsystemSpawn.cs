@@ -118,6 +118,37 @@ namespace Game {
             }
         }
 
+        internal IEnumerable<Vector3> GetActivityPositions() {
+            if (GameRuntimeServices.IsHeadless) {
+                // 服务端用在线玩家实体的位置维护生成范围，不依赖摄像机。
+                foreach (ComponentPlayer player in m_subsystemPlayers.ComponentPlayers) {
+                    yield return player.ComponentBody.Position;
+                }
+                yield break;
+            }
+            foreach (GameWidget view in m_subsystemViews.GameWidgets) {
+                yield return view.ActiveCamera.ViewPosition;
+            }
+        }
+
+        bool IsNearActivityPosition(Vector2 point, float radiusSquared) {
+            if (GameRuntimeServices.IsHeadless) {
+                foreach (ComponentPlayer player in m_subsystemPlayers.ComponentPlayers) {
+                    if (Vector2.DistanceSquared(point, player.ComponentBody.Position.XZ) <= radiusSquared) {
+                        return true;
+                    }
+                }
+            }
+            else {
+                foreach (GameWidget view in m_subsystemViews.GameWidgets) {
+                    if (Vector2.DistanceSquared(point, view.ActiveCamera.ViewPosition.XZ) <= radiusSquared) {
+                        return true;
+                    }
+                }
+            }
+            return false;
+        }
+
         public virtual void UpdateLastVisitedTime() {
             foreach (ComponentPlayer componentPlayer in m_subsystemPlayers.ComponentPlayers) {
                 Vector2 v = new(componentPlayer.ComponentBody.Position.X, componentPlayer.ComponentBody.Position.Z);
@@ -147,8 +178,8 @@ namespace Game {
                 Terrain terrain = m_subsystemTerrain.Terrain;
                 TerrainUpdater updater = m_subsystemTerrain.TerrainUpdater;
                 double radiusSquared = (double)spawnRadius * spawnRadius;
-                foreach (GameWidget view in m_subsystemViews.GameWidgets) {
-                    Vector2 center = view.ActiveCamera.ViewPosition.XZ;
+                foreach (Vector3 position in GetActivityPositions()) {
+                    Vector2 center = position.XZ;
                     if (!float.IsFinite(center.X) || !float.IsFinite(center.Y)) {
                         continue;
                     }
@@ -204,18 +235,9 @@ namespace Game {
                 }
 
                 Vector3 position = key.ComponentFrame.Position;
-                bool keepActive = false;
                 Point3 coordinates = VoxelChunk.GetChunkCoordinates(Terrain.ToCell(position));
-                if (m_subsystemTerrain.TerrainUpdater.IsCollisionSectionLoaded(coordinates)) {
-                    foreach (GameWidget view in m_subsystemViews.GameWidgets) {
-                        if (Vector2.DistanceSquared(position.XZ, view.ActiveCamera.ViewPosition.XZ) <= DespawnRadius * DespawnRadius) {
-                            keepActive = true;
-                            break;
-                        }
-                    }
-                }
-
-                if (!keepActive) {
+                if (!m_subsystemTerrain.TerrainUpdater.IsCollisionSectionLoaded(coordinates)
+                    || !IsNearActivityPosition(position.XZ, DespawnRadius * DespawnRadius)) {
                     list.Add(key);
                 }
             }

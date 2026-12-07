@@ -12,7 +12,7 @@ namespace Game {
         public Random m_random = new();
 
         public KillParticleSystem(SubsystemTerrain terrain, Vector3 position, float size) : base(20) {
-            Texture = ContentManager.Get<Texture2D>("Textures/KillParticle");
+            LoadTexture("Textures/KillParticle");
             int num = Terrain.ToCell(position.X);
             int num2 = Terrain.ToCell(position.Y);
             int num3 = Terrain.ToCell(position.Z);

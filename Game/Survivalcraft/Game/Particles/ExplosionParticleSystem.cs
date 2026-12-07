@@ -18,7 +18,7 @@ namespace Game {
         public bool m_isEmpty;
 
         public ExplosionParticleSystem() : base(2000) {
-            Texture = ContentManager.Get<Texture2D>("Textures/FireParticle");
+            LoadTexture("Textures/FireParticle");
             TextureSlotsCount = 3;
             m_inactiveParticles.AddRange(Particles);
         }

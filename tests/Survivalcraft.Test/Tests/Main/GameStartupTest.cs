@@ -66,23 +66,27 @@ public sealed class GameStartupTest : IClassFixture<GameFixture> {
             terrain.ChangeCell(x, y + 1, z, door);
             terrain.ChangeCell(x, y, z + 1, BuiltInBlocks.Air);
             terrain.ChangeCell(x, y, z + 2, BuiltInBlocks.Air);
+            int contents = terrain.Terrain.GetCellContents(x, y, z);
+            if (contents != BuiltInBlocks.WoodenDoor) return $"Door fixture at ({x}, {y}, {z}) contains block {contents}.";
             try {
                 player.ComponentBody.Position = new Engine.Vector3(x + 0.5f, y, z + 2.5f);
                 player.ComponentCreatureModel.Update(0f);
                 var ray = new Engine.Ray3(new Engine.Vector3(x + 0.5f, y + 0.5f, z + 2f), -Engine.Vector3.UnitZ);
                 var hit = player.ComponentMiner.Raycast<TerrainRaycastResult>(ray, RaycastMode.Interaction);
                 if (!hit.HasValue || hit.Value.CellFace.X != x || hit.Value.CellFace.Y != y || hit.Value.CellFace.Z != z) {
-                    return false;
+                    return $"Door ray at {ray.Position} missed ({x}, {y}, {z}); hit={hit?.CellFace}, eye={player.ComponentCreatureModel.EyePosition}.";
                 }
                 player.DealWithPlayerInteract(0, 0, 1, new PlayerInput { Interact = ray }, hit, null, out bool handled, out var action);
-                return handled && action == ComponentPlayer.InteractAction.Interact
-                    && DoorBlock.GetOpen(Terrain.ExtractData(terrain.Terrain.GetCellValue(x, y, z)));
+                bool open = DoorBlock.GetOpen(Terrain.ExtractData(terrain.Terrain.GetCellValue(x, y, z)));
+                return handled && action == ComponentPlayer.InteractAction.Interact && open
+                    ? "Opened"
+                    : $"Door interaction handled={handled}, action={action}, open={open}.";
             }
             finally {
                 player.ComponentBody.Position = position;
             }
             """);
-        Assert.True(Assert.IsType<bool>(doorInteraction));
+        Assert.Equal("Opened", Assert.IsType<string>(doorInteraction));
 
         object? configuredBehavior = await server.PushCommandAsync("FUNC " + """
             var miner = GameManager.Project.FindSubsystem<SubsystemPlayers>().ComponentPlayers.First().ComponentMiner;

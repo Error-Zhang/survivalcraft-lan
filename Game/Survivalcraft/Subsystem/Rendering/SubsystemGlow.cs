@@ -83,6 +83,9 @@ namespace Game {
 
         public override void Load(ValuesDictionary valuesDictionary) {
             m_subsystemSky = Project.FindSubsystem<SubsystemSky>(true);
+            if (GameRuntimeServices.IsHeadless) {
+                return;
+            }
             m_batchesByType[0] = m_primitivesRenderer.TexturedBatch(
                 ContentManager.Get<Texture2D>("Textures/RoundGlow"),
                 false,

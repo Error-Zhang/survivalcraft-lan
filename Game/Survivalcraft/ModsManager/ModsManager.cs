@@ -505,7 +505,9 @@ public static class ModsManager {
         }
     }
 
-    public static void Initialize() {
+    public static void Initialize() => Initialize(discoverDynamicMods: true);
+
+    internal static void Initialize(bool discoverDynamicMods) {
         if (!Storage.DirectoryExists(ModsPath)) {
             Storage.CreateDirectory(ModsPath);
         }
@@ -518,7 +520,7 @@ public static class ModsManager {
         ModLoaders.Clear();
         SurvivalCraftModEntity = new SurvivalCraftModEntity();
         ModListAll.Add(SurvivalCraftModEntity);
-        if (!s_storage.DiscoverDynamicMods) {
+        if (!discoverDynamicMods || !s_storage.DiscoverDynamicMods) {
             return;
         }
         if (s_storage.BundledModsPath is string bundledModsPath) {

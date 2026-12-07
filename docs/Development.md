@@ -41,6 +41,19 @@ dotnet publish Platforms/Windows/Game/Survivalcraft.Windows.csproj -c Release
 **nupkg 引用包**：  
 在解决方案根目录运行 `.\scripts\PackNugetPackages.bat`
 
+## 独立世界服务端
+
+在服务器或本机终端发布 .NET 10 服务端。发布目录包含所需的 `Content.zip`。
+
+```powershell
+dotnet publish Servers/Survivalcraft.DedicatedServer/Survivalcraft.DedicatedServer.csproj -c Release -o ./server
+dotnet ./server/Survivalcraft.DedicatedServer.dll --data-dir ./server-data --world "My World" --listen-address 127.0.0.1 --port 28887
+```
+
+启动成功后，服务端会输出 `READY` 和实际 UDP 端口。使用支持 UDP 的原生游戏客户端，在直接连接入口输入服务端的 IPv4 地址和端口。服务端默认在 `127.0.0.1:28887` 监听。跨机器部署时用 `--listen-address` 指定服务端的 IPv4 网卡地址，并在防火墙放行 UDP 28887。服务端在路由器后由公网访问时，将公网 IPv4 的 UDP 28887 转发到服务端。自定义端口时使用相应的 UDP 端口。
+
+独立服务端当前只加载内置游戏内容。输入 `stop` 或按 Ctrl+C 会保存世界并退出，Linux 服务管理器也可用 SIGTERM 停止服务。
+
 ## Windows 测试
 
 ```powershell

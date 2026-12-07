@@ -159,7 +159,7 @@ namespace Game {
             bool waitingForDebugMultiplayerPlayer = Program.IsDebugMultiplayerClient
                 && Program.DebugMultiplayerPlayerCreationStarted
                 && NetworkManager.IsClientRunning;
-            if (!waitingForDebugMultiplayerPlayer
+            if (!GameRuntimeServices.IsHeadless && !waitingForDebugMultiplayerPlayer
                 && (m_playersData.Count == 0 || m_playersData.All(p => !p.IsMainPlayer))) {
                 ScreensManager.SwitchScreen("Player", PlayerScreen.Mode.Initial, Project);
             }

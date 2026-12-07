@@ -165,30 +165,46 @@ namespace Game {
 
         public virtual void SpawnRandomCreature() {
             if (CountCreatures(false) < m_totalLimit) {
-                foreach (GameWidget gameWidget in m_subsystemViews.GameWidgets) {
-                    Vector2 v = new(gameWidget.ActiveCamera.ViewPosition.X, gameWidget.ActiveCamera.ViewPosition.Z);
-                    if (CountCreaturesInArea(v - new Vector2(68f), v + new Vector2(68f), false) >= 52) {
-                        break;
-                    }
-                    SpawnLocationType spawnLocationType = GetRandomSpawnLocationType();
-                    Point3? spawnPoint = GetRandomSpawnPoint(gameWidget.ActiveCamera, spawnLocationType);
-                    if (spawnPoint.HasValue) {
-                        Vector2 c2 = new Vector2(spawnPoint.Value.X, spawnPoint.Value.Z) - new Vector2(16f);
-                        Vector2 c3 = new Vector2(spawnPoint.Value.X, spawnPoint.Value.Z) + new Vector2(16f);
-                        if (CountCreaturesInArea(c2, c3, false) >= 3) {
+                if (GameRuntimeServices.IsHeadless) {
+                    foreach (Vector3 position in m_subsystemSpawn.GetActivityPositions()) {
+                        if (!TrySpawnRandomCreature(position, null)) {
                             break;
                         }
-                        IEnumerable<CreatureType> source = m_creatureTypes.Where(c => c.SpawnLocationType == spawnLocationType && c.RandomSpawn);
-                        IEnumerable<CreatureType> creatureTypes = source as CreatureType[] ?? source.ToArray();
-                        IEnumerable<float> items = creatureTypes.Select(c => CalculateSpawnSuitability(c, spawnPoint.Value));
-                        int randomWeightedItem = GetRandomWeightedItem(items);
-                        if (randomWeightedItem >= 0) {
-                            CreatureType creatureType = creatureTypes.ElementAt(randomWeightedItem);
-                            creatureType.SpawnFunction(creatureType, spawnPoint.Value);
-                        }
+                    }
+                    return;
+                }
+                foreach (GameWidget gameWidget in m_subsystemViews.GameWidgets) {
+                    Camera camera = gameWidget.ActiveCamera;
+                    if (!TrySpawnRandomCreature(camera.ViewPosition, camera)) {
+                        break;
                     }
                 }
             }
+        }
+
+        bool TrySpawnRandomCreature(Vector3 position, Camera camera) {
+            Vector2 v = position.XZ;
+            if (CountCreaturesInArea(v - new Vector2(68f), v + new Vector2(68f), false) >= 52) {
+                return false;
+            }
+            SpawnLocationType spawnLocationType = GetRandomSpawnLocationType();
+            Point3? spawnPoint = camera != null ? GetRandomSpawnPoint(camera, spawnLocationType) : GetRandomSpawnPoint(position, spawnLocationType);
+            if (spawnPoint.HasValue) {
+                Vector2 c2 = new Vector2(spawnPoint.Value.X, spawnPoint.Value.Z) - new Vector2(16f);
+                Vector2 c3 = new Vector2(spawnPoint.Value.X, spawnPoint.Value.Z) + new Vector2(16f);
+                if (CountCreaturesInArea(c2, c3, false) >= 3) {
+                    return false;
+                }
+                IEnumerable<CreatureType> source = m_creatureTypes.Where(c => c.SpawnLocationType == spawnLocationType && c.RandomSpawn);
+                IEnumerable<CreatureType> creatureTypes = source as CreatureType[] ?? source.ToArray();
+                IEnumerable<float> items = creatureTypes.Select(c => CalculateSpawnSuitability(c, spawnPoint.Value));
+                int randomWeightedItem = GetRandomWeightedItem(items);
+                if (randomWeightedItem >= 0) {
+                    CreatureType creatureType = creatureTypes.ElementAt(randomWeightedItem);
+                    creatureType.SpawnFunction(creatureType, spawnPoint.Value);
+                }
+            }
+            return true;
         }
 
         public virtual void SpawnChunkCreatures(SpawnChunk chunk, int maxAttempts, bool constantSpawn) {
@@ -300,8 +316,10 @@ namespace Game {
             return null;
         }
 
-        public virtual Point3? GetRandomSpawnPoint(Camera camera, SpawnLocationType spawnLocationType) {
-            Vector3 position = camera.ViewPosition;
+        public virtual Point3? GetRandomSpawnPoint(Camera camera, SpawnLocationType spawnLocationType) =>
+            GetRandomSpawnPoint(camera.ViewPosition, spawnLocationType);
+
+        Point3? GetRandomSpawnPoint(Vector3 position, SpawnLocationType spawnLocationType) {
             double originX = Math.Floor(position.X);
             double originZ = Math.Floor(position.Z);
             if (!(originX is >= int.MinValue and <= int.MaxValue)
