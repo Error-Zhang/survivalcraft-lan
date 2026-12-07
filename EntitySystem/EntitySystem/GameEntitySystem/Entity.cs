@@ -303,5 +303,16 @@ namespace GameEntitySystem {
         public void FireEntityRemovedEvent() {
             EntityRemoved?.Invoke(this, EventArgs.Empty);
         }
+
+        internal void NotifyReplacement(bool added, List<Exception> errors) {
+            foreach (EventHandler handler in Delegate.EnumerateInvocationList(added ? EntityAdded : EntityRemoved)) {
+                try {
+                    handler(this, EventArgs.Empty);
+                }
+                catch (Exception error) {
+                    errors.Add(error);
+                }
+            }
+        }
     }
 }

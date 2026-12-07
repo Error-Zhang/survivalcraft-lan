@@ -57,6 +57,9 @@ public partial class Project {
             return;
         }
 
+        if (m_preparingEntityReplacement) {
+            throw new InvalidOperationException("准备替换实体时不能添加实体。");
+        }
         EnsureEntityHasUniqueId(entity);
         int id = entity.Id;
         m_reservedEntityIds.Add(id);
@@ -125,6 +128,9 @@ public partial class Project {
             throw new Exception("Entity does not belong to this project.");
         }
         if (entity.IsAddedToProject) {
+            if (m_preparingEntityReplacement || m_replacingEntities && m_reservedEntityIds.Contains(entity.Id)) {
+                throw new InvalidOperationException("实体替换期间不能移除该实体。");
+            }
             m_entitiesById.Remove(entity.Id);
             entity.State = Entity.ProjectState.Removing;
             try {

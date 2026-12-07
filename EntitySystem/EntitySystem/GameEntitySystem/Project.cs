@@ -82,6 +82,9 @@ namespace GameEntitySystem {
             if (m_disposed) {
                 return;
             }
+            if (m_replacingEntities) {
+                throw new InvalidOperationException("实体替换期间不能释放项目。");
+            }
             m_disposed = true;
             Entity[] entities = m_entitiesById.Values.ToArray();
             m_entitiesById.Clear();
