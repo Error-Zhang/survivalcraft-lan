@@ -333,50 +333,48 @@ namespace Engine.Animation {
 
         public void SampleTransforms2D(Matrix?[] boneTransforms, Model model) {
             // 使用缓存的参数值
-            (int[] indices, float[] weights) = FindBlendSamples2D(m_cachedParamX, m_cachedParamY);
-            if (indices == null
-                || weights == null
-                || indices.Length == 0) {
+            int sampleCount = FindBlendSamples2DIntoBuffers(m_cachedParamX, m_cachedParamY);
+            if (sampleCount == 0) {
                 return;
             }
 
             // 只有一个有效采样点
-            if (indices.Length == 1
-                && m_sources[indices[0]] != null) {
-                m_sources[indices[0]].SampleTransforms(boneTransforms, model);
+            if (sampleCount == 1
+                && m_sources[m_blend2DSortedIndices[0]] != null) {
+                m_sources[m_blend2DSortedIndices[0]].SampleTransforms(boneTransforms, model);
                 return;
             }
 
             // 多个采样点加权混合
             // 先混合前两个
-            if (indices.Length >= 2
-                && m_sources[indices[0]] != null
-                && m_sources[indices[1]] != null) {
+            if (sampleCount >= 2
+                && m_sources[m_blend2DSortedIndices[0]] != null
+                && m_sources[m_blend2DSortedIndices[1]] != null) {
                 Array.Clear(m_tempTransformsBuffer1, 0, m_bufferSize);
                 Array.Clear(m_tempTransformsBuffer2, 0, m_bufferSize);
-                m_sources[indices[0]].SampleTransforms(m_tempTransformsBuffer1, model);
-                m_sources[indices[1]].SampleTransforms(m_tempTransformsBuffer2, model);
+                m_sources[m_blend2DSortedIndices[0]].SampleTransforms(m_tempTransformsBuffer1, model);
+                m_sources[m_blend2DSortedIndices[1]].SampleTransforms(m_tempTransformsBuffer2, model);
 
                 // 归一化权重
-                float totalWeight = weights[0] + weights[1];
-                float t = totalWeight > 0 ? weights[1] / totalWeight : 0f;
+                float totalWeight = m_blend2DWeights[0] + m_blend2DWeights[1];
+                float t = totalWeight > 0 ? m_blend2DWeights[1] / totalWeight : 0f;
                 BlendTransforms(boneTransforms, m_tempTransformsBuffer1, m_tempTransformsBuffer2, t);
 
                 // 继续混合剩余的采样点
-                for (int i = 2; i < indices.Length; i++) {
-                    if (m_sources[indices[i]] == null) {
+                for (int i = 2; i < sampleCount; i++) {
+                    if (m_sources[m_blend2DSortedIndices[i]] == null) {
                         continue;
                     }
                     Array.Clear(m_tempTransformsBuffer1, 0, m_bufferSize);
-                    m_sources[indices[i]].SampleTransforms(m_tempTransformsBuffer1, model);
+                    m_sources[m_blend2DSortedIndices[i]].SampleTransforms(m_tempTransformsBuffer1, model);
 
                     // 计算新的混合权重（使用 for 循环替代 LINQ）
                     float prevTotal = 0f;
                     for (int j = 0; j < i; j++) {
-                        prevTotal += weights[j];
+                        prevTotal += m_blend2DWeights[j];
                     }
-                    totalWeight = prevTotal + weights[i];
-                    t = totalWeight > 0 ? weights[i] / totalWeight : 0f;
+                    totalWeight = prevTotal + m_blend2DWeights[i];
+                    t = totalWeight > 0 ? m_blend2DWeights[i] / totalWeight : 0f;
 
                     // 复制当前结果到 buffer2
                     Array.Copy(boneTransforms, m_tempTransformsBuffer2, boneTransforms.Length);
@@ -440,43 +438,41 @@ namespace Engine.Animation {
                 return;
             }
             EnsureBufferSize(boneTransforms.Length);
-            (int[] indices, float[] weights) = FindBlendSamples2D(paramX, paramY);
-            if (indices == null
-                || weights == null
-                || indices.Length == 0) {
+            int sampleCount = FindBlendSamples2DIntoBuffers(paramX, paramY);
+            if (sampleCount == 0) {
                 return;
             }
-            if (indices.Length == 1
-                && m_sources[indices[0]] != null) {
-                m_sources[indices[0]].SampleTransforms(boneTransforms, model);
+            if (sampleCount == 1
+                && m_sources[m_blend2DSortedIndices[0]] != null) {
+                m_sources[m_blend2DSortedIndices[0]].SampleTransforms(boneTransforms, model);
                 return;
             }
 
             // 累积混合
-            if (indices.Length >= 2
-                && m_sources[indices[0]] != null
-                && m_sources[indices[1]] != null) {
+            if (sampleCount >= 2
+                && m_sources[m_blend2DSortedIndices[0]] != null
+                && m_sources[m_blend2DSortedIndices[1]] != null) {
                 Array.Clear(m_tempTransformsBuffer1, 0, m_bufferSize);
                 Array.Clear(m_tempTransformsBuffer2, 0, m_bufferSize);
-                m_sources[indices[0]].SampleTransforms(m_tempTransformsBuffer1, model);
-                m_sources[indices[1]].SampleTransforms(m_tempTransformsBuffer2, model);
-                float totalWeight = weights[0] + weights[1];
-                float t = totalWeight > 0 ? weights[1] / totalWeight : 0f;
+                m_sources[m_blend2DSortedIndices[0]].SampleTransforms(m_tempTransformsBuffer1, model);
+                m_sources[m_blend2DSortedIndices[1]].SampleTransforms(m_tempTransformsBuffer2, model);
+                float totalWeight = m_blend2DWeights[0] + m_blend2DWeights[1];
+                float t = totalWeight > 0 ? m_blend2DWeights[1] / totalWeight : 0f;
                 BlendTransforms(boneTransforms, m_tempTransformsBuffer1, m_tempTransformsBuffer2, t);
-                for (int i = 2; i < indices.Length; i++) {
-                    if (m_sources[indices[i]] == null) {
+                for (int i = 2; i < sampleCount; i++) {
+                    if (m_sources[m_blend2DSortedIndices[i]] == null) {
                         continue;
                     }
                     Array.Clear(m_tempTransformsBuffer1, 0, m_bufferSize);
-                    m_sources[indices[i]].SampleTransforms(m_tempTransformsBuffer1, model);
+                    m_sources[m_blend2DSortedIndices[i]].SampleTransforms(m_tempTransformsBuffer1, model);
 
                     // 计算新的混合权重（使用 for 循环替代 LINQ）
                     float prevTotal = 0f;
                     for (int j = 0; j < i; j++) {
-                        prevTotal += weights[j];
+                        prevTotal += m_blend2DWeights[j];
                     }
-                    totalWeight = prevTotal + weights[i];
-                    t = totalWeight > 0 ? weights[i] / totalWeight : 0f;
+                    totalWeight = prevTotal + m_blend2DWeights[i];
+                    t = totalWeight > 0 ? m_blend2DWeights[i] / totalWeight : 0f;
                     Array.Copy(boneTransforms, m_tempTransformsBuffer2, boneTransforms.Length);
                     BlendTransforms(boneTransforms, m_tempTransformsBuffer2, m_tempTransformsBuffer1, t);
                 }
@@ -521,6 +517,17 @@ namespace Engine.Animation {
                 || m_sources == null) {
                 return (null, null);
             }
+            int count = FindBlendSamples2DIntoBuffers(paramX, paramY);
+            if (count == 0) {
+                return (Array.Empty<int>(), Array.Empty<float>());
+            }
+            return (CreateResultArray(m_blend2DSortedIndices, count), CreateResultArray(m_blend2DWeights, count));
+        }
+
+        /// <summary>
+        /// 将二维混合结果写入预分配缓冲区，供每帧采样复用。
+        /// </summary>
+        int FindBlendSamples2DIntoBuffers(float paramX, float paramY) {
             AnimationBlendSample2D[] samples = m_definition2D.Samples;
             int sampleCount = samples.Length;
 
@@ -566,8 +573,7 @@ namespace Engine.Animation {
                         m_blend2DWeights[j] = 0f;
                     }
                     totalWeight = 1f;
-                    // 返回子数组
-                    return (CreateResultArray(m_blend2DSortedIndices, i + 1), CreateResultArray(m_blend2DWeights, i + 1));
+                    return i + 1;
                 }
                 m_blend2DWeights[i] = 1f / dist;
                 totalWeight += m_blend2DWeights[i];
@@ -580,8 +586,7 @@ namespace Engine.Animation {
                 }
             }
 
-            // 返回子数组
-            return (CreateResultArray(m_blend2DSortedIndices, maxCount), CreateResultArray(m_blend2DWeights, maxCount));
+            return maxCount;
         }
 
         public void EnsureBlend2DBuffers(int requiredSize) {
