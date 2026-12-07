@@ -2,6 +2,7 @@ using System.Globalization;
 using Engine.Input;
 using Engine;
 using Engine.Graphics;
+using Engine.Platform;
 
 
 namespace Game {
@@ -95,7 +96,7 @@ namespace Game {
             LastCpuFrameTime = (float)(m_cpuEndTime - m_frameBeginTime);
             m_frameBeginTime = Time.RealTime;
             bool vrFrame = VrManager.IsVrStarted && VrManager.BeginFrame();
-            if ((OperatingSystem.IsWindows() || OperatingSystem.IsLinux())
+            if (PlatformInfo.Current is PlatformKind.Windows or PlatformKind.Linux
                 && Keyboard.IsKeyDownOnce(Key.F11)) {
                 SettingsManager.WindowMode = SettingsManager.WindowMode == WindowMode.Fullscreen ? WindowMode.Resizable : WindowMode.Fullscreen;
                 Mouse.m_lastMousePosition = null;

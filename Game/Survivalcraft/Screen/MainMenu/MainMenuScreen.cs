@@ -1,6 +1,7 @@
 using System.Xml.Linq;
 using Engine;
 using Engine.Input;
+using Engine.Platform;
 
 
 namespace Game {
@@ -28,7 +29,7 @@ namespace Game {
             if (Window.IsWindowModeManagedByHost) {
                 m_fullscreenButton.IsVisible = true;
             }
-            if (OperatingSystem.IsBrowser()) {
+            if (PlatformInfo.Current == PlatformKind.Browser) {
                 m_dashboardButton.IsVisible = true;
             }
             ModsManager.HookAction(
@@ -113,7 +114,7 @@ namespace Game {
             if (Window.IsWindowModeManagedByHost && m_fullscreenButton.IsClicked) {
                 Window.WindowMode = Window.WindowMode == WindowMode.Fullscreen ? WindowMode.Fixed : WindowMode.Fullscreen;
             }
-            if (OperatingSystem.IsBrowser() && m_dashboardButton.IsClicked) {
+            if (PlatformInfo.Current == PlatformKind.Browser && m_dashboardButton.IsClicked) {
                 WebBrowserManager.LaunchBrowser("./dashboard.html");
             }
             if (Children.Find<ButtonWidget>("Play").IsClicked) {

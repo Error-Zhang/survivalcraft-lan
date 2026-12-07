@@ -447,7 +447,7 @@ namespace Game {
         public static int AnimatedTextureRefreshLimit { get; set; }
 
         public static bool FileAssociationEnabled {
-            get => OperatingSystem.IsAndroid() || (FileAssociations.IsSupported && field);
+            get => PlatformInfo.Current == PlatformKind.Android || (FileAssociations.IsSupported && field);
             set {
                 if (FileAssociations.IsSupported) {
                     field = value;
@@ -590,7 +590,7 @@ namespace Game {
                 BlocksTextureFileName = string.Empty;
                 LookControlMode = LookControlMode.EntireScreen;
                 FlipVerticalAxis = false;
-                bool useTouchDefaults = OperatingSystem.IsAndroid() || OperatingSystem.IsBrowser();
+                bool useTouchDefaults = PlatformInfo.Current is PlatformKind.Android or PlatformKind.Browser;
                 UIScale = useTouchDefaults ? 0.9f : 0.75f;
                 AutoJump = useTouchDefaults;
                 VrGuiSize = 1f;
@@ -638,7 +638,7 @@ namespace Game {
                 MoveWidgetMarginX = 0f;
                 MoveWidgetMarginY = 0f;
                 OnlineAccessToken = Guid.NewGuid().ToString();
-                bool isBrowser = OperatingSystem.IsBrowser();
+                bool isBrowser = PlatformInfo.Current == PlatformKind.Browser;
                 AnimatedTextureRefreshLimit = isBrowser ? 2 : 7;
                 FileAssociationEnabled = true;
                 SafeMode = false;
