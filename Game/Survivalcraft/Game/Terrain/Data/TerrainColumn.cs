@@ -75,6 +75,7 @@ namespace Game {
         internal uint VisibleSectionMask { get; set; }
         internal uint RequestedSectionMask { get; set; }
         internal uint NetworkSectionMask { get; set; }
+        internal bool TracksNetworkShaftChanges { get; set; }
         internal bool UsesLocalSectionStreaming { get; set; }
         internal VoxelSectionArchive ParkedSections { get; set; }
         internal uint ResidentSectionMask { get; set; }

@@ -11,6 +11,7 @@ namespace Game {
                 return;
             }
             ImmutableArray<Block> blocks = Registry.Blocks;
+            bool trackShaftChanges = chunk.TracksNetworkShaftChanges && NetworkManager.IsServerRunning;
             // 从世界顶部向下批量设置空气分段的天光。
             int highestSection = TerrainColumn.SlicesCount - 1;
             while (highestSection > 0 && chunk.TrySetUniformAirLight(highestSection, skylightValue)) {
@@ -77,9 +78,15 @@ namespace Game {
                         num4--;
                         num5--;
                     }
-                    chunk.SetTopHeightFast(i, j, num);
-                    chunk.SetBottomHeightFast(i, j, num2);
-                    chunk.SetSunlightHeightFast(i, j, Math.Min(num3, TerrainColumn.HeightMinusOne));
+                    int previousShaft = chunk.GetShaftValueFast(i, j);
+                    int heights = Terrain.ReplaceBottomHeight(Terrain.ReplaceTopHeight(previousShaft, num), num2);
+                    heights = Terrain.ReplaceSunlightHeight(heights, Math.Min(num3, TerrainColumn.HeightMinusOne));
+                    if (heights != previousShaft) {
+                        chunk.SetShaftValueFast(i, j, heights);
+                        if (trackShaftChanges) {
+                            RecordNetworkShaftChange(chunk, i, j);
+                        }
+                    }
                 }
             }
         }
@@ -325,6 +332,7 @@ namespace Game {
     
         void RefreshSectionSunlight(TerrainColumn column, uint residentSections, int skyLight) {
             var blocks = Registry.Blocks;
+            bool trackShaftChanges = column.TracksNetworkShaftChanges && NetworkManager.IsServerRunning;
             for (int x = 0; x < TerrainColumn.Size; x++) {
                 for (int z = 0; z < TerrainColumn.Size; z++) {
                     int originalSunlight = column.GetSunlightHeightFast(x, z);
@@ -358,7 +366,11 @@ namespace Game {
                     }
                     if (column.UsesLocalSectionStreaming) {
                         bool originalTopIsResident = (residentSections & (1u << (originalTop >> VoxelChunk.SizeBits))) != 0;
-                        if (highestResidentBlock > originalTop || (originalTopIsResident && highestResidentBlock >= 0)) {
+                        if (highestResidentBlock != originalTop
+                            && (highestResidentBlock > originalTop || (originalTopIsResident && highestResidentBlock >= 0))) {
+                            if (trackShaftChanges) {
+                                RecordNetworkShaftChange(column, x, z);
+                            }
                             column.SetTopHeightFast(x, z, highestResidentBlock);
                         }
                     }

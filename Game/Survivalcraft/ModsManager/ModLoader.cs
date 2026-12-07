@@ -2408,6 +2408,8 @@ namespace Game {
         public virtual void OnNetworkFogChanged(double startTime, float rampTime, double endTime) { }
         public virtual void OnNetworkPrecipitationChanged(double startTime, double endTime, float intensity, float rampTime) { }
         public virtual void OnNetworkTerrainSyncSections(TerrainUpdater updater, int playerIndex, IReadOnlyList<Point3> coordinates) { }
+
+        public virtual void OnNetworkTerrainSyncShafts(TerrainUpdater updater, int playerIndex, IReadOnlyList<TerrainShaftChange> changes) { }
         public virtual void OnNetworkPlayerRestart(PlayerData playerData) { }
         public virtual void OnNetworkPlayerIntoPlaying() { }
         public virtual void OnNetworkPlayerCreate(PlayerData playerData) { }

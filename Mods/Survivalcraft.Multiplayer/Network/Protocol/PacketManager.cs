@@ -127,6 +127,7 @@ public static class PacketManager {
         RegisterPacket<SubsystemWeatherPacket>();
         RegisterPacket<TerrainChangeCellListPacket>();
         RegisterPacket<TerrainSyncSectionListPacket>();
+        RegisterPacket<TerrainSyncShaftsPacket>();
         RegisterPacket<TerrainViewDistancePacket>();
     }
 

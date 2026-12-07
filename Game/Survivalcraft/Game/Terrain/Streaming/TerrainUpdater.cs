@@ -536,6 +536,7 @@ namespace Game {
                         blockBehavior.OnChunkDiscarding(terrainChunk);
                     }
                     m_subsystemTerrain.TerrainSerializer.SaveChunk(terrainChunk);
+                    m_networkShaftChanges.Remove(terrainChunk);
                     m_terrain.FreeColumn(terrainChunk);
                 }
             }

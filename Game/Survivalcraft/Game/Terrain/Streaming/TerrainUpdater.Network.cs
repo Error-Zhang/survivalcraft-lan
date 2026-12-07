@@ -3,6 +3,8 @@ using Engine.Voxels;
 
 namespace Game;
 
+public readonly record struct TerrainShaftChange(Point2 Column, byte Index, int Value);
+
 public partial class TerrainUpdater {
     const int MaximumVerticalContentDistance = MaximumVerticalGeometryDistance + VoxelChunk.Size;
     const int NetworkSectionsPerPlayer = 48;
@@ -13,6 +15,7 @@ public partial class TerrainUpdater {
     }
 
     readonly Dictionary<int, PlayerSectionSync> m_playerSectionSync = [];
+    readonly Dictionary<TerrainColumn, HashSet<byte>> m_networkShaftChanges = new(ReferenceEqualityComparer.Instance);
 
     static float GetVerticalContentDistance(float distance) =>
         Math.Clamp(distance + VoxelChunk.Size, 2 * VoxelChunk.Size, MaximumVerticalContentDistance);
@@ -68,19 +71,20 @@ public partial class TerrainUpdater {
             return;
         }
 
+        SendNetworkShaftChanges();
         Span<(Point3 Coordinates, float Priority)> deferred = stackalloc (Point3, float)[NetworkSectionsPerPlayer];
         foreach ((int playerIndex, PlayerSectionSync sync) in m_playerSectionSync) {
             int count = Math.Min(sync.Pending.Count, NetworkSectionsPerPlayer);
             if (count == 0) {
                 continue;
             }
-            List<(Point3 Coordinates, float Priority)> ready = [];
+            List<(Point3 Coordinates, float Priority)> ready = null;
             int deferredCount = 0;
             for (int index = 0; index < count; index++) {
                 sync.Pending.TryDequeue(out Point3 coordinates, out float priority);
                 TerrainColumn column = m_terrain.GetColumnAtCoords(coordinates.X, coordinates.Z);
                 if (column?.ThreadState >= TerrainColumnState.InvalidVertices1) {
-                    ready.Add((coordinates, priority));
+                    (ready ??= []).Add((coordinates, priority));
                 }
                 else {
                     deferred[deferredCount++] = (coordinates, priority);
@@ -90,7 +94,7 @@ public partial class TerrainUpdater {
                 var item = deferred[index];
                 sync.Pending.Enqueue(item.Coordinates, item.Priority);
             }
-            if (ready.Count > 0) {
+            if (ready != null) {
                 Point3[] coordinates = new Point3[ready.Count];
                 for (int index = 0; index < ready.Count; index++) {
                     coordinates[index] = ready[index].Coordinates;
@@ -120,6 +124,7 @@ public partial class TerrainUpdater {
             }
             column.ShaftValues.CopyTo(shafts);
             section = column.GetStoredVoxelChunk(coordinates.Y)?.CreateSnapshot() ?? new VoxelChunk(coordinates);
+            column.TracksNetworkShaftChanges = true;
             return true;
         }
         finally {
@@ -154,6 +159,80 @@ public partial class TerrainUpdater {
                 UnpauseUpdateThread();
             }
             return true;
+        }
+        finally {
+            m_updateEvent.Set();
+        }
+    }
+
+    void RecordNetworkShaftChange(TerrainColumn column, int x, int z) {
+        // 光照线程持有更新令牌。同步更新与发送都在游戏线程执行。
+        if (!m_networkShaftChanges.TryGetValue(column, out HashSet<byte> shafts)) {
+            shafts = [];
+            m_networkShaftChanges.Add(column, shafts);
+        }
+        shafts.Add((byte)(x + z * TerrainColumn.Size));
+    }
+
+    void SendNetworkShaftChanges() {
+        if (!m_updateEvent.WaitOne(0)) {
+            return;
+        }
+
+        Dictionary<Point2, TerrainShaftChange[]> ready = null;
+        try {
+            foreach ((TerrainColumn column, HashSet<byte> shafts) in m_networkShaftChanges) {
+                if (column.ThreadState < TerrainColumnState.InvalidPropagatedLight || column.WasDowngraded
+                    || column.DowngradedState.HasValue) {
+                    continue;
+                }
+
+                TerrainShaftChange[] changes = new TerrainShaftChange[shafts.Count];
+                int offset = 0;
+                foreach (byte index in shafts) {
+                    changes[offset++] = new TerrainShaftChange(column.Coords, index, column.Shafts[index]);
+                }
+                (ready ??= []).Add(column.Coords, changes);
+                m_networkShaftChanges.Remove(column);
+            }
+        }
+        finally {
+            m_updateEvent.Set();
+        }
+
+        if (ready == null) {
+            return;
+        }
+        foreach ((int playerIndex, PlayerSectionSync sync) in m_playerSectionSync) {
+            List<TerrainShaftChange> updates = null;
+            foreach ((Point2 column, TerrainShaftChange[] changes) in ready) {
+                for (int section = 0; section < TerrainColumn.SlicesCount; section++) {
+                    if (sync.Sent.Contains(new Point3(column.X, section, column.Y))) {
+                        (updates ??= []).AddRange(changes);
+                        break;
+                    }
+                }
+            }
+            if (updates != null) {
+                ModsManager.HookAction("OnNetworkTerrainSyncShafts", loader =>
+                    loader.OnNetworkTerrainSyncShafts(this, playerIndex, updates));
+            }
+        }
+    }
+
+    public void ApplyNetworkShaftChanges(IReadOnlyList<TerrainShaftChange> changes) {
+        m_updateEvent.WaitOne();
+        try {
+            foreach (TerrainShaftChange change in changes) {
+                TerrainColumn column = m_terrain.GetColumnAtCoords(change.Column.X, change.Column.Y);
+                if (column == null || column.NetworkSectionMask == 0 || column.Shafts[change.Index] == change.Value) {
+                    continue;
+                }
+                column.Shafts[change.Index] = change.Value;
+                if (column.IsLoaded && column.State > TerrainColumnState.InvalidLight) {
+                    DowngradeChunkNeighborhoodState(column.Coords, 1, TerrainColumnState.InvalidLight, false);
+                }
+            }
         }
         finally {
             m_updateEvent.Set();

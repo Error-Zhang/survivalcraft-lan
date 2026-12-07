@@ -11,9 +11,9 @@ namespace Game.Network;
 public class ConnectPacket : Packet {
     public override byte ID => (byte)PacketType.VersionedConnectInfo;
 
-    // 局域网直连使用游戏版本，中继传输使用独立的连接键。
-    internal const string LanConnectionKey = "scapi-world-" + WorldsManager.ProjectFormatVersion;
-    string m_worldFormatVersion = WorldsManager.ProjectFormatVersion;
+    // 局域网直连在传输握手时匹配游戏协议，中继由此数据包检查。
+    internal const string LanConnectionKey = "scapi-world-" + NetworkProtocol.Version;
+    string m_protocolVersion = NetworkProtocol.Version;
 
     public Guid playerGuid;
     public ConnectPacket() {
@@ -24,7 +24,7 @@ public class ConnectPacket : Packet {
     }
 
     public override void Serialize(PacketSerializer serializer) {
-        serializer.Value(ref m_worldFormatVersion);
+        serializer.Value(ref m_protocolVersion);
         serializer.Value(ref playerGuid);
     }
 
@@ -34,9 +34,9 @@ public class ConnectPacket : Packet {
                 return;
             }
 
-            if (m_worldFormatVersion != WorldsManager.ProjectFormatVersion) {
+            if (m_protocolVersion != NetworkProtocol.Version) {
                 NetworkManager.Queue(new ProjectPacket([]) { To = From });
-                Log.Warning($"联机地形版本不匹配。客户端为 {m_worldFormatVersion}，主机为 {WorldsManager.ProjectFormatVersion}。");
+                Log.Warning($"联机协议版本不匹配。客户端为 {m_protocolVersion}，主机为 {NetworkProtocol.Version}。");
                 return;
             }
 

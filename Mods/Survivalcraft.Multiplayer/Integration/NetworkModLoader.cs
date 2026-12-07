@@ -109,6 +109,7 @@ namespace Survivalcraft.Multiplayer {
                 "OnNetworkFogChanged",
                 "OnNetworkPrecipitationChanged",
                 "OnNetworkTerrainSyncSections",
+                "OnNetworkTerrainSyncShafts",
                 "OnNetworkPlayerRestart",
                 "OnNetworkPlayerIntoPlaying",
                 "OnNetworkPlayerCreate",
@@ -896,6 +897,17 @@ namespace Survivalcraft.Multiplayer {
                 NetworkManager.Queue(new TerrainSyncSectionListPacket(snapshots) { To = session });
                 updater.MarkNetworkSectionsSent(playerIndex, snapshots.Select(snapshot => snapshot.Voxels.Coordinates));
             }
+        }
+    }
+
+    public override void OnNetworkTerrainSyncShafts(TerrainUpdater updater, int playerIndex, IReadOnlyList<TerrainShaftChange> changes) {
+        ClientSession session = NetworkManager.ServerSessions.FirstOrDefault(c => c.PlayerIndex == playerIndex);
+        if (session == null || session.NetworkState < NetworkState.ProjectLoaded) {
+            return;
+        }
+
+        foreach (TerrainShaftChange[] batch in changes.Chunk(TerrainSyncShaftsPacket.MaximumChanges)) {
+            NetworkManager.Queue(new TerrainSyncShaftsPacket(batch) { To = session });
         }
     }
 
