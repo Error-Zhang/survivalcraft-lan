@@ -13,14 +13,23 @@ namespace Game {
 
         public static ReadOnlyList<IExternalContentProvider> Providers => new(m_providers);
 
+        sealed record LocalProviderRegistration(Func<IExternalContentProvider> CreateProvider, Func<string> GetInitialDirectory);
+
+        static LocalProviderRegistration s_localProvider = new(
+            static () => new DiskExternalContentProvider(),
+            static () => Storage.ProcessPath(DiskExternalContentProvider.LocalPath, false, false));
+
+        public static void SetLocalProvider(Func<IExternalContentProvider> createProvider, Func<string> getInitialDirectory) {
+            ArgumentNullException.ThrowIfNull(createProvider);
+            ArgumentNullException.ThrowIfNull(getInitialDirectory);
+            s_localProvider = new(createProvider, getInitialDirectory);
+        }
+
+        internal static string GetLocalInitialDirectory() => s_localProvider.GetInitialDirectory();
+
         public static void Initialize() {
             m_providers = [
-#if !ANDROID
-                new DiskExternalContentProvider(),
-#endif
-#if ANDROID
-                new AndroidSdCardExternalContentProvider(),
-#endif
+                s_localProvider.CreateProvider(),
                 new ChineseCommunityExternalContentProvider(),
                 new DropboxExternalContentProvider()
             ];

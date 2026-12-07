@@ -209,11 +209,7 @@ namespace Game {
 
         public void SetPath(string path) {
             if (string.IsNullOrEmpty(path)) {
-#if ANDROID
-                path = Storage.GetSystemPath($"{RunPath.AndroidFilePath}/files");
-#else
-                path = Storage.ProcessPath(DiskExternalContentProvider.LocalPath, false, false);
-#endif
+                path = ExternalContentManager.GetLocalInitialDirectory();
             }
             path = path.Replace('\\', '/');
             if (path.Length > 1 && path.EndsWith("/")) {

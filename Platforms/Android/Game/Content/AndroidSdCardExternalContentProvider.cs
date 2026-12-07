@@ -1,8 +1,14 @@
-#if ANDROID
 using Engine;
 using Game;
+
+namespace SC4Android;
+
 public class AndroidSdCardExternalContentProvider : IExternalContentProvider {
     string m_rootDirectory;
+    static string RootDirectory => $"{RunPath.AndroidFilePath}/files";
+
+    internal static string GetInitialDirectory() => Storage.GetSystemPath(RootDirectory);
+
     public static string fName = "AndroidSdCardExternalContentProvider";
     public string DisplayName => LanguageControl.Get(fName, 1);
 
@@ -138,11 +144,9 @@ public class AndroidSdCardExternalContentProvider : IExternalContentProvider {
     public string ToInternalPath(string externalPath) => Path.Combine(m_rootDirectory, externalPath);
 
     public void InitializeFilesystemAccess() {
-        //Java.IO.File externalFilesDir = ((Context)Window.Activity).GetExternalFilesDir((string)null);
-        m_rootDirectory = $"{RunPath.AndroidFilePath}/files";
+        m_rootDirectory = RootDirectory;
         if (!Storage.DirectoryExists(m_rootDirectory)) {
             Storage.CreateDirectory(m_rootDirectory);
         }
     }
 }
-#endif

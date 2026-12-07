@@ -1,9 +1,6 @@
 using Engine;
 using Engine.Graphics;
 using Engine.Media;
-#if ANDROID
-using Android.Content;
-#endif
 
 namespace Game {
     public static class ScreenCaptureManager {
@@ -77,12 +74,10 @@ namespace Game {
         }
 
         public static void Capture(int width, int height, string filename) {
-#if ANDROID
-#pragma warning disable CA1416
-            if (Android.OS.Build.VERSION.SdkInt < (Android.OS.BuildVersionCodes)21) {
+            IGameScreenshotPublisher publisher = GamePlatformUi.ScreenshotPublisher;
+            if (publisher != null && !publisher.IsSupported) {
                 return;
             }
-#endif
             if (GameManager.Project != null) {
                 using (RenderTarget2D renderTarget2D = new(width, height, 1, ColorFormat.Rgba8888, DepthFormat.Depth24Stencil8)) {
                     RenderTarget2D renderTarget = Display.RenderTarget;
@@ -116,24 +111,11 @@ namespace Game {
                         }
                         SettingsManager.ResolutionMode = resolutionMode;
                     }
-#if !ANDROID
-                    if (!Storage.DirectoryExists(ScreenshotDir)) {
-                        Storage.CreateDirectory(ScreenshotDir);
+                    string directory = publisher?.OutputDirectory ?? ScreenshotDir;
+                    if (!Storage.DirectoryExists(directory)) {
+                        Storage.CreateDirectory(directory);
                     }
-                    using (Stream stream = Storage.OpenFile(Storage.CombinePaths(ScreenshotDir, filename), OpenFileMode.Create)) {
-                        using Image image = renderTarget2D.GetData(new Rectangle(0, 0, renderTarget2D.Width, renderTarget2D.Height));
-                        Image.Save(
-                            image,
-                            stream,
-                            renderTarget2D.Width * renderTarget2D.Height <= 8294400 ? ImageFileFormat.Png : ImageFileFormat.Bmp,
-                            false
-                        );
-                    }
-#else
-                    string path = Storage.CombinePaths(ModsManager.ScreenCapturePath, filename);
-                    if (!Storage.DirectoryExists(ModsManager.ScreenCapturePath)) {
-                        Storage.CreateDirectory(ModsManager.ScreenCapturePath);
-                    }
+                    string path = Storage.CombinePaths(directory, filename);
                     using (Stream stream = Storage.OpenFile(path, OpenFileMode.Create)) {
                         using Image image = renderTarget2D.GetData(new Rectangle(0, 0, renderTarget2D.Width, renderTarget2D.Height));
                         Image.Save(
@@ -143,11 +125,7 @@ namespace Game {
                             false
                         );
                     }
-                    Intent intent = new("android.intent.action.MEDIA_SCANNER_SCAN_FILE");
-                    intent.SetData(Android.Net.Uri.FromFile(new Java.IO.File(Storage.GetSystemPath(path))));
-                    EngineActivity.Current.SendBroadcast(intent);
-#pragma warning restore CA1416
-#endif
+                    publisher?.Publish(path);
                 }
                 ModsManager.HookAction(
                     "OnCapture",

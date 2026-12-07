@@ -8,11 +8,6 @@ using Engine.Graphics;
 using Engine.Media;
 using Game.Animation;
 using NCalc;
-#if ANDROID
-using Android.App;
-#elif WINDOWS
-//using System.Windows.Forms;
-#endif
 
 namespace Game {
     public class LoadingScreen : Screen {
@@ -755,35 +750,6 @@ namespace Game {
             sw.Stop();
         }
 
-        public void ConfirmQuit() {
-#if ANDROID
-#pragma warning disable CA1416
-            if (Android.OS.Build.VERSION.SdkInt < (Android.OS.BuildVersionCodes)21) {
-                Window.Close();
-                return;
-            }
-            EngineActivity.Current.RunOnUiThread(() => {
-                    new AlertDialog.Builder(EngineActivity.Current).SetMessage("Exit 退出?")
-                        ?.SetPositiveButton("Yes 是", (_, _) => { Window.Close(); })
-                        ?.SetNegativeButton("No 否", (_, _) => { })
-                        ?.Show();
-                }
-            );
-#pragma warning restore CA1416
-#elif WINDOWS
-            /*
-            Task.Run(() =>
-            {
-                if(MessageBox.Show("Exit 退出?","", MessageBoxButtons.YesNo) == DialogResult.Yes)
-                {
-                    Window.Close();
-                }
-            });*/
-#endif
-        }
+        public void ConfirmQuit() => GamePlatformUi.ConfirmLoadingExit?.Invoke(Window.Close);
     }
 }
-
-
-
-
