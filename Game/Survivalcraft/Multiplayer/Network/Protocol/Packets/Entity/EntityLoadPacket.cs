@@ -3,6 +3,7 @@ using GameEntitySystem;
 namespace Game.Network;
 
 public class EntityLoadPacket : Packet {
+    public const int MaximumEntityBytes = 64 * 1024 * 1024;
     public override byte ID => (byte)PacketType.EntityLoad;
     public override NetworkState MinNeedState => NetworkState.ProjectLoaded;
     public EntityDataList entityDataList;

@@ -270,12 +270,21 @@ public sealed class PacketSerializer {
             ValuesDictionary vd = new ValuesDictionary();
             value.Save(vd);
             byte[] data = vd.ToMessagePack();
+            if (data.Length > EntityLoadPacket.MaximumEntityBytes) {
+                throw new InvalidDataException($"实体同步数据超过大小限制：{data.Length}。");
+            }
             m_writer.Write(data.Length);
             m_writer.Write(data);
         }
         else {
             int buffSize = m_reader.ReadInt32();
+            if (buffSize < 0 || buffSize > EntityLoadPacket.MaximumEntityBytes) {
+                throw new InvalidDataException($"实体同步数据超过大小限制：{buffSize}。");
+            }
             byte[] messagePack = m_reader.ReadBytes(buffSize);
+            if (messagePack.Length != buffSize) {
+                throw new InvalidDataException("实体同步数据提前结束。");
+            }
             ValuesDictionary vd = new ValuesDictionary();
             vd.ApplyOverridesUseMessagePack(messagePack);
             value = new EntityDataList(GameManager.Project.GameDatabase, vd, false);
