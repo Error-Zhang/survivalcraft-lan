@@ -13,6 +13,7 @@ namespace Game {
             (first, second) => (first?.Entity?.Id ?? 0).CompareTo(second?.Entity?.Id ?? 0);
 
         readonly Stack<DynamicArray<ComponentBody>> m_raycastCandidates = new();
+        long m_registrationVersion;
 
         public DynamicArray<ComponentBody> m_componentBodies = [];
 
@@ -74,9 +75,10 @@ namespace Game {
             try {
                 // 长对角线会扫描整个端点矩形，候选范围也取决于身体中心所在的桶。
                 FindBodiesInArea(start.XZ, end.XZ, candidates);
+                long registrationVersion = m_registrationVersion;
                 for (int index = 0; index < candidates.Count; index++) {
                     ComponentBody body = candidates.Array[index];
-                    if (body == null || body.IsRaycastTransparent) {
+                    if (body == null || body.IsRaycastTransparent || !IsRegistered(body, registrationVersion)) {
                         continue;
                     }
                     float? distance = null;
@@ -97,16 +99,23 @@ namespace Game {
                         }
                         distance = ray.Intersection(boundingBox);
                     }
+                    // 筛选与包围盒钩子可以同步移除实体。索引未变时省掉逐个查询。
+                    if (closestBody != null && !IsRegistered(closestBody, registrationVersion)) {
+                        closestBody = null;
+                        closestDistance = float.MaxValue;
+                    }
                     if (distance.HasValue
                         && distance.Value <= length
                         && distance.Value < closestDistance
-                        && action(body, distance.Value)) {
+                        && IsRegistered(body, registrationVersion)
+                        && action(body, distance.Value)
+                        && IsRegistered(body, registrationVersion)) {
                         closestDistance = distance.Value;
                         closestBody = body;
                     }
                 }
                 // 命中时再构造带模组数据字典的结果。
-                return closestBody != null
+                return closestBody != null && IsRegistered(closestBody, registrationVersion)
                     ? new BodyRaycastResult { Ray = ray, Distance = closestDistance, ComponentBody = closestBody }
                     : null;
             }
@@ -115,6 +124,9 @@ namespace Game {
                 m_raycastCandidates.Push(candidates);
             }
         }
+
+        bool IsRegistered(ComponentBody body, long registrationVersion) =>
+            m_registrationVersion == registrationVersion || m_areaByComponentBody.ContainsKey(body);
 
         public override void OnEntityAdded(Entity entity) {
             foreach (ComponentBody item in entity.FindComponents<ComponentBody>()) {
@@ -149,6 +161,18 @@ namespace Game {
             m_subsystemPlayers = Project.FindSubsystem<SubsystemPlayers>();
         }
 
+        public override void Dispose() {
+            // 整个项目释放时不会按实体发送移除通知。
+            foreach (ComponentBody body in Bodies) {
+                body.PositionChanged -= ComponentBody_PositionChanged;
+            }
+            m_areaByComponentBody.Clear();
+            m_componentBodiesByArea.Clear();
+            m_componentBodies.Clear();
+            m_raycastCandidates.Clear();
+            m_registrationVersion++;
+        }
+
         public static bool IsBodyInRange(Vector2 position, TerrainUpdater.UpdateLocation location) {
             float distance = Vector2.DistanceSquared(location.Center, position);
             float content = MathUtils.Sqr(SettingsManager.VisibilityRange);
@@ -159,17 +183,29 @@ namespace Game {
         }
 
         public void AddBody(ComponentBody componentBody) {
+            if (componentBody == null) {
+                return;
+            }
+            if (m_areaByComponentBody.ContainsKey(componentBody)) {
+                // 事件重放或实体替换回调可能重复通知，刷新区域即可避免重复索引。
+                UpdateBody(componentBody);
+                return;
+            }
             Point2 area = GetArea(componentBody.Position.XZ);
             m_areaByComponentBody.Add(componentBody, area);
             AddToArea(componentBody, area);
             componentBody.PositionChanged += ComponentBody_PositionChanged;
+            m_registrationVersion++;
         }
 
         public void RemoveBody(ComponentBody componentBody) {
-            Point2 area = m_areaByComponentBody[componentBody];
+            if (componentBody == null || !m_areaByComponentBody.TryGetValue(componentBody, out Point2 area)) {
+                return;
+            }
             m_areaByComponentBody.Remove(componentBody);
             RemoveFromArea(componentBody, area);
             componentBody.PositionChanged -= ComponentBody_PositionChanged;
+            m_registrationVersion++;
         }
 
         public virtual void UpdateBody(ComponentBody componentBody) {
@@ -195,7 +231,9 @@ namespace Game {
         }
 
         DynamicArray<ComponentBody> RemoveFromArea(ComponentBody body, Point2 area) {
-            DynamicArray<ComponentBody> areaBodies = m_componentBodiesByArea[area];
+            if (!m_componentBodiesByArea.TryGetValue(area, out DynamicArray<ComponentBody> areaBodies)) {
+                return null;
+            }
             areaBodies.Remove(body);
             if (areaBodies.Count > 0) {
                 return null;

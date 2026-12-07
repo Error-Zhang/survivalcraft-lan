@@ -110,6 +110,72 @@ namespace Survivalcraft.UnitTests {
         }
 
         [Fact]
+        public void RepeatedEntityLifecycleNotificationsDoNotDuplicateOrThrow() {
+            SubsystemBodies bodies = new();
+            ComponentBody body = CreateBody(7, 2, 0);
+
+            bodies.AddBody(body);
+            bodies.AddBody(body);
+            body.Position = new Vector3(20, 0, 0);
+
+            Assert.Single(bodies.Bodies);
+            Assert.Single(bodies.m_componentBodiesByArea[new Point2(2, 0)]);
+
+            bodies.RemoveBody(body);
+            bodies.RemoveBody(body);
+
+            Assert.Empty(bodies.Bodies);
+            Assert.Empty(bodies.m_componentBodiesByArea);
+        }
+
+        [Fact]
+        public void RaycastDiscardsABodyRemovedByItsFilterAndCanHitTheNextBody() {
+            SubsystemBodies bodies = new();
+            ComponentBody removed = CreateBody(1, 2, 0);
+            ComponentBody remaining = CreateBody(2, 4, 0);
+            bodies.AddBody(removed);
+            bodies.AddBody(remaining);
+            Vector3 start = new(0, 1, 0);
+            Vector3 end = new(6, 1, 0);
+
+            BodyRaycastResult? hit = bodies.Raycast(start, end, 0f, (body, _) => {
+                if (body == removed) {
+                    bodies.RemoveBody(body);
+                }
+                return true;
+            });
+
+            Assert.Same(remaining, hit?.ComponentBody);
+            Assert.Equal(3.5f, hit?.Distance);
+            Assert.Same(remaining, Assert.Single(bodies.Bodies));
+        }
+
+        [Fact]
+        public void DisposingTheProjectUnsubscribesBodyIndexingAndLeavesOtherPositionListeners() {
+            using Project project = new() { PostponeFireEntityAddedEvents = false };
+            SubsystemBodies bodies = new();
+            project.RegisterSubsystem(bodies);
+            ComponentBody body = CreateBody(1, 2, 0);
+            body.Entity.m_project = project;
+            body.Entity.m_components = [body];
+            int moves = 0;
+            Action<ComponentFrame> listener = _ => moves++;
+            body.PositionChanged += listener;
+            project.AddEntity(body.Entity);
+            bodies.Update(0f);
+
+            project.Dispose();
+
+            Assert.Same(listener, body.PositionChanged);
+            Assert.Empty(bodies.Bodies);
+            Assert.Empty(bodies.m_componentBodiesByArea);
+            Assert.Empty(bodies.m_componentBodies);
+            body.Position = new Vector3(40, 0, 0);
+            Assert.Equal(1, moves);
+            Assert.Empty(bodies.Bodies);
+        }
+
+        [Fact]
         public void MovingAndRemovingBodiesDropsEmptyAreasAndKeepsOrdering() {
             SubsystemBodies bodies = new();
             ComponentBody first = CreateBody(1, -1, -1);
