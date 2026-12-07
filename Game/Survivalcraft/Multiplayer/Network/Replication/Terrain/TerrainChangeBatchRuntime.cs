@@ -22,22 +22,30 @@ public static class TerrainChangeBatchRuntime {
             return;
         }
 
-        List<CellChange> changes = s_pending
-            .Select(pair => new CellChange {
-                X = pair.Key.X,
-                Y = pair.Key.Y,
-                Z = pair.Key.Z,
-                Value = pair.Value
-            })
-            .ToList();
-        s_pending.Clear();
-
-        for (int offset = 0; offset < changes.Count; offset += TerrainChangeCellListPacket.MaximumCellChanges) {
-            int count = Math.Min(
-                TerrainChangeCellListPacket.MaximumCellChanges,
-                changes.Count - offset);
-            NetworkManager.Queue(new TerrainChangeCellListPacket(
-                changes.GetRange(offset, count)));
+        List<CellChange> batch = null;
+        int batchCount = 0;
+        try {
+            foreach (((int x, int y, int z) coordinates, long value) in s_pending) {
+                (batch ??= new(TerrainChangeCellListPacket.MaximumCellChanges)).Add(new CellChange {
+                    X = coordinates.x,
+                    Y = coordinates.y,
+                    Z = coordinates.z,
+                    Value = value
+                });
+                batchCount++;
+                if (batchCount < TerrainChangeCellListPacket.MaximumCellChanges) {
+                    continue;
+                }
+                NetworkManager.Queue(new TerrainChangeCellListPacket(batch));
+                batch = null;
+                batchCount = 0;
+            }
+            if (batchCount > 0) {
+                NetworkManager.Queue(new TerrainChangeCellListPacket(batch));
+            }
+        }
+        finally {
+            s_pending.Clear();
         }
     }
 
