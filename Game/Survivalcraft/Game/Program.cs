@@ -6,14 +6,6 @@ using System.Runtime.Versioning;
 using Engine.Browser;
 #else
 using Engine.Input;
-using System.Diagnostics;
-#if WINDOWS
-using ImeSharp;
-using System.Runtime.CompilerServices;
-using System.Security.Cryptography;
-using System.Text;
-using System.Reflection;
-#endif
 #endif
 using System.Globalization;
 using Engine;
@@ -29,10 +21,6 @@ namespace Game {
         public static double m_frameBeginTime;
         public static double m_cpuEndTime;
         public static List<Uri> m_urisToHandle = [];
-#if WINDOWS
-        public static Mutex m_mutex;
-        public static bool m_mutexHandled;
-#endif
         public static string SystemLanguage { get; set; }
         public static float LastFrameTime { get; set; }
 
@@ -75,149 +63,13 @@ namespace Game {
             return 1;
         }
 
-        public static async Task Main(string[] args) {
-#else
-        static void Main(string[] args) {
-#endif
-            // ReSharper restore UnusedMember.Local
-#if WINDOWS
-            // 共享应用启动前先注册 Windows 的窗口、输入和其他宿主服务。
-            RuntimeHelpers.RunModuleConstructor(typeof(SilkWindowHost).Module.ModuleHandle);
-            if (args is ["--validate-resources", ..]) {
-                try {
-                    BuiltInResourceValidation.Validate(Path.Combine(AppContext.BaseDirectory, "Content.zip"), args.Skip(1));
-                    Console.WriteLine(args.Length == 1 ? "Built-in Content.zip validation passed." : "Block resource validation passed.");
-                }
-                catch (Exception exception) {
-                    Console.Error.WriteLine(exception);
-                    Environment.ExitCode = 1;
-                }
-                finally {
-                    Dispatcher.Shutdown();
-                }
-                return;
-            }
-            if (args != null
-                && args.Length > 0) {
-                switch (args.Length) {
-                    case 1: {
-                        string path = args[0];
-                        if (path.StartsWith("-")) {
-                            string flagName = path.TrimStart('-');
-                            if (flagName.Length > 0) {
-                                StartupParameters.TryAdd(flagName, string.Empty);
-                            }
-                            break;
-                        }
-                        ExternalContentType type = ExternalContentManager.ExtensionToType(Storage.GetExtension(path));
-                        if (ExternalContentManager.IsEntryTypeDownloadSupported(type)
-                            && File.Exists(path)) {
-                            using (FileStream fileStream = File.OpenRead(path)) {
-                                string fileName = Storage.GetFileName(path);
-                                try {
-                                    ExternalContentManager.ImportExternalContentSync(fileStream, type, fileName);
-                                    SilkWindowHost.MessageBox(IntPtr.Zero, $"Successfully imported {fileName}.\n导入 {fileName} 成功", "Success 成功", 0x40u);
-                                }
-                                catch (Exception e) {
-                                    SilkWindowHost.MessageBox(IntPtr.Zero, $"Failed to import {fileName}, reason:\n导入 {fileName} 失败，原因：\n{e}", null, 0x10u);
-                                }
-                            }
-                        }
-                        return;
-                    }
-                    case 2:
-                        switch (args[0]) {
-                            case "--wait":
-                                if (int.TryParse(args[1], out int pid)) {
-                                    try {
-                                        Process.GetProcessById(pid)?.WaitForExit();
-                                    }
-                                    catch {
-                                        // ignored
-                                    }
-                                }
-                                break;
-                            default:
-                                if (args[0].StartsWith('-') && !args[1].StartsWith('-')) {
-                                    StartupParameters.TryAdd(args[0].TrimStart('-'), args[1]);
-                                }
-                                break;
-                        }
-                        break;
-                    default:
-                        string key = null;
-                        List<string> value = [];
-                        foreach (string arg in args) {
-                            if (arg.StartsWith('-')) {
-                                if (key != null) {
-                                    StartupParameters.TryAdd(key, string.Join(' ', value));
-                                    value.Clear();
-                                }
-                                key = arg.TrimStart('-');
-                                if (key.Length == 0) {
-                                    key = null;
-                                }
-                            }
-                            else if (key != null) {
-                                value.Add(arg);
-                            }
-                        }
-                        if (key != null) {
-                            StartupParameters.TryAdd(key, string.Join(' ', value));
-                        }
-                        break;
-                }
-            }
-            string mutexName;
-            using (SHA256 sha256 = SHA256.Create()) {
-                byte[] hash = sha256.ComputeHash(Encoding.UTF8.GetBytes(Assembly.GetEntryAssembly()?.Location ?? "SurvivalcraftApi"));
-                mutexName = $"Global\\{BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant()}";
-            }
-            // The debug multiplayer host is deliberately a second instance of
-            // the game executable. It must not contend with the client's mutex.
-            if (!IsDebugMultiplayerHost) {
-                m_mutex = new Mutex(true, mutexName, out m_mutexHandled);
-            }
-            if (m_mutex != null && !m_mutexHandled) {
-
-                string str =
-                    "This game is already running! If you cannot find the window, please stop it from the Task Manager, and check the log file in Bugs directory.\n游戏已经在运行！如果找不到游戏窗口，请从任务管理器终止它，并检查 Bugs 目录中的日志文件。";
-                SilkWindowHost.MessageBox(IntPtr.Zero, str, null, 0x10u);
-                return;
-            }
-#endif
-
-#if WINDOWS
-            Window.Created += () => {
-                InputMethod.Initialize(Process.GetCurrentProcess().MainWindowHandle);
-                InputMethod.Enabled = false;
-                if (IsDebugMultiplayerHost) {
-                    ShowWindow(Window.Handle, 0);
-                }
-            };
-            if (IsDebugMultiplayerClient) {
-                Window.Closed += StopDebugMultiplayerHost;
-            }
-#endif
+        public static Task Main(string[] args) {
             EntryPoint();
-#if WINDOWS
-            if (m_mutex != null) {
-                m_mutex.ReleaseMutex();
-                m_mutex.Dispose();
-            }
-#endif
-            /*AppDomain.CurrentDomain.AssemblyResolve += (_, e) => {
-                // 在程序目录下面寻找dll,解决部分设备找不到目录下程序集的问题
-                string location = new FileInfo(typeof(Program).Assembly.Location).Directory!.FullName;
-                return Assembly.LoadFrom(Path.Combine(location, e.Name));
-            };*/
-
-            //RootCommand rootCommand =
-            //[
-            //    new Option<string>(["-m", "--mod-import"], ""),
-            //    new Option<string>(["-l", "--language"], "")
-            //];
+            return Task.CompletedTask;
         }
+#elif IOS
+        static void Main(string[] args) => EntryPoint();
+#endif
 #endif // !ANDROID
 
         public static void DisableVrCameras() {
@@ -251,7 +103,9 @@ namespace Game {
             Storage.Initialize();
             Window.HandleUri += HandleUriHandler;
             Window.Frame += FrameHandler;
+#if ANDROID
             Window.ToRestart += ToRestartHandler;
+#endif
             Window.FileDropped += FileDropHandler;
             CultureInfo.DefaultThreadCurrentCulture = CultureInfo.InvariantCulture;
             CultureInfo.DefaultThreadCurrentUICulture = CultureInfo.InvariantCulture;
@@ -294,9 +148,7 @@ namespace Game {
                 MusicManager.Initialize();
                 ScreensManager.Initialize();
                 NetworkManager.Initialize();
-#if WINDOWS
-                VrManager.SetBackend(new Engine.VR.WindowsOpenXrVrBackend());
-#elif ANDROID
+#if ANDROID
                 VrManager.SetBackend(new Engine.VR.AndroidOpenXrVrBackend());
 #endif
                 VrManager.Initialize();
@@ -395,22 +247,15 @@ namespace Game {
             }
         }
 
-        public static void ToRestartHandler() {
 #if ANDROID
+        public static void ToRestartHandler() {
 #pragma warning disable CA1416
             Intent intent = new Intent(EngineActivity.Current, EngineActivity.Current.Class);
             intent.AddFlags(ActivityFlags.NewTask | ActivityFlags.ClearTask);
             EngineActivity.Current.ApplicationContext.StartActivity(intent);
             Java.Lang.JavaSystem.Exit(0);
-#elif !BROWSER
-            Process current = Process.GetCurrentProcess();
-            Process.Start(new ProcessStartInfo {
-                FileName = current.MainModule!.FileName!,
-                Arguments = $"--wait {current.Id}",
-                UseShellExecute = false
-            });
-#endif
         }
+#endif
 
         public static void FileDropHandler(List<(Stream stream, string fileName)> files) {
             if (ScreensManager.CurrentScreen is LoadingScreen) {

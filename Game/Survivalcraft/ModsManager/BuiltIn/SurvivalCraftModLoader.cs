@@ -1,10 +1,8 @@
 using Engine;
 using Engine.Graphics;
+using Engine.Input;
 using Engine.Media;
 using Engine.Serialization;
-#if WINDOWS
-using ImeSharp;
-#endif
 
 namespace Game {
     public class SurvivalCraftModLoader : ModLoader {
@@ -246,9 +244,7 @@ namespace Game {
 
         public override void WindowModeChanged(WindowMode mode) {
             TextBoxWidget.ShowCandidatesWindow = SettingsManager.FullScreenMode;
-#if WINDOWS
-            InputMethod.ShowOSImeWindow = !SettingsManager.FullScreenMode;
-#endif
+            TextComposition.ShowSystemCandidateWindow(!SettingsManager.FullScreenMode);
         }
     }
 }

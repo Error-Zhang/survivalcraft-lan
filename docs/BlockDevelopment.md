@@ -80,7 +80,7 @@ YAML 中的方块属性只写需要覆盖的值。省略字段使用 `BlockPrope
 
 ```powershell
 dotnet build Platforms/Windows/Game/Survivalcraft.Windows.csproj -c Release -t:ValidateResources
-dotnet Platforms/Windows/Game/bin/Release/net10.0-windows/win-x64/Survivalcraft.dll --validate-resources .\example.blocks.scmod
+dotnet Platforms/Windows/Game/bin/Release/net10.0-windows/win-x64/Survivalcraft.Windows.dll --validate-resources .\example.blocks.scmod
 dotnet test tests/Survivalcraft.Test/Survivalcraft.Test.csproj -c Release --filter 'FullyQualifiedName~BlockDevelopmentTest'
 ```
 

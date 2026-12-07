@@ -4,9 +4,6 @@ using Engine;
 using Engine.Graphics;
 using Engine.Input;
 using Engine.Media;
-#if WINDOWS
-using ImeSharp;
-#endif
 
 namespace Game {
     /// <summary>
@@ -675,23 +672,23 @@ namespace Game {
         }
 
         static TextBoxWidget() {
-#if WINDOWS
-            InputMethod.TextCompositionCallback += (text, pos) => {
+            TextComposition.CompositionChanged += (text, pos) => {
                 if (FocusedTextBox is null) {
                     return;
                 }
-                if (FocusedTextBox.SelectionLength != 0) {
+                if (text.Length != 0 && FocusedTextBox.SelectionLength != 0) {
                     FocusedTextBox.DeleteSelection();
                 }
                 FocusedTextBox.CompositionText = text;
                 FocusedTextBox.CompositionTextCaret = pos;
                 FocusedTextBox.FocusStartTime = Time.RealTime;
             };
-            InputMethod.TextInputCallback += character => {
+            TextComposition.CharacterEntered += character => {
                 if (FocusedTextBox is null) {
                     return;
                 }
                 FocusedTextBox.CompositionText = null;
+                FocusedTextBox.CompositionTextCaret = 0;
                 switch (character) {
                     case '\b': {
                         FocusedTextBox.BackSpace();
@@ -758,24 +755,6 @@ namespace Game {
                     }
                 }
             };
-/*#elif ANDROID
-        EngineActivity.Current.OnDispatchKeyEvent += keyEvent =>
-        {
-            if (FocusedTextBox == null)
-            {
-                return false;
-            }
-
-            if (keyEvent.Characters == "\t")
-            {
-
-                FocusedTextBox.Enter?.Invoke(FocusedTextBox);
-                return true;
-            }
-            FocusedTextBox.EnterText(keyEvent.Characters ?? "");
-            return keyEvent.Characters != null && keyEvent.Characters.Length > 0;
-        };*/
-#endif
         }
 
         /// <summary>
@@ -842,20 +821,23 @@ namespace Game {
                 if (HitTestGlobal(Input.Click.Value.Start) == this
                     && HitTestGlobal(Input.Click.Value.End) == this) {
                     FocusStartTime = Time.RealTime;
-#if WINDOWS
-                    ShowInputMethod();
-#elif ANDROID || BROWSER
-                    Keyboard.ShowKeyboard(
-                        Title ?? "",
-                        Description ?? "",
-                        Text,
-                        PasswordMode,
-                        text => {
-                            Text = text;
-                            HasFocus = false;
-                        },
-                        () => HasFocus = false
-                    );
+                    if (TextComposition.IsSupported) {
+                        ShowInputMethod();
+                    }
+#if ANDROID || BROWSER
+                    else {
+                        Keyboard.ShowKeyboard(
+                            Title ?? "",
+                            Description ?? "",
+                            Text,
+                            PasswordMode,
+                            text => {
+                                Text = text;
+                                HasFocus = false;
+                            },
+                            () => HasFocus = false
+                        );
+                    }
 #endif
                     HasFocus = true;
                     Caret = CalculateClickedCharacterIndex(
@@ -1130,22 +1112,9 @@ namespace Game {
             }
         }
 
-        /// <summary>
-        ///     <para>
-        ///         显示 Windows 系统输入法
-        ///     </para>
-        /// </summary>
-        public static void ShowInputMethod() {
-#if WINDOWS
-            InputMethodEnabled = true;
-#endif
-        }
+        public static void ShowInputMethod() => InputMethodEnabled = true;
 
-        public static void CloseInputMethod() {
-#if WINDOWS
-            InputMethodEnabled = false;
-#endif
-        }
+        public static void CloseInputMethod() => InputMethodEnabled = false;
 
         #endregion
 
@@ -1622,11 +1591,10 @@ namespace Game {
             };
         }
 
-        // ReSharper disable UnusedParameter.Local
-        static void SetCursorPosition(TextBoxWidget widget)
-        // ReSharper restore UnusedParameter.Local
-        {
-#if WINDOWS
+        static void SetCursorPosition(TextBoxWidget widget) {
+            if (!TextComposition.IsSupported || !widget.HasFocus) {
+                return;
+            }
             Vector2 caretPosition = widget.Font.MeasureText(
                 widget.FullText,
                 0,
@@ -1638,8 +1606,10 @@ namespace Game {
                 new Vector2(caretPosition.X, 0),
                 Matrix.CreateTranslation(-widget.Scroll, 0, 0) * widget.GlobalTransform
             );
-            InputMethod.SetTextInputRect((int)windowPosition.X, (int)(windowPosition.Y + widget.Font.LineHeight * widget.GlobalTransform.M11), 0, 0);
-#endif
+            TextComposition.SetCandidateWindowPosition(new(
+                (int)windowPosition.X,
+                (int)(windowPosition.Y + widget.Font.LineHeight * widget.GlobalTransform.M11)
+            ));
         }
 
         /// <summary>
@@ -1651,15 +1621,8 @@ namespace Game {
         ///     </para>
         /// </summary>
         public static bool InputMethodEnabled {
-#if WINDOWS
-            get => InputMethod.Enabled;
-            set => InputMethod.Enabled = value;
-#else
-            get => false;
-            // ReSharper disable ValueParameterNotUsed
-            set { }
-            // ReSharper restore ValueParameterNotUsed
-#endif
+            get => TextComposition.Enabled;
+            set => TextComposition.Enabled = value;
         }
 
         /// <summary>
@@ -1672,12 +1635,7 @@ namespace Game {
         ///         Please get current candidates page's candidates with <see cref="CandidatesSelection" /> and <see cref="CandidatesPageSize" />.
         ///     </para>
         /// </summary>
-        public static string[] CandidatesList =>
-#if WINDOWS
-            InputMethod.CandidateList.Select(x => x.ToString()).ToArray();
-#else
-            [];
-#endif
+        public static string[] CandidatesList => TextComposition.Candidates.Items.ToArray();
 
         /// <summary>
         ///     <para>
@@ -1687,12 +1645,7 @@ namespace Game {
         ///         Current selected candidate.
         ///     </para>
         /// </summary>
-        public static int CandidatesSelection =>
-#if WINDOWS
-            InputMethod.CandidateSelection;
-#else
-            -1;
-#endif
+        public static int CandidatesSelection => TextComposition.Candidates.Selection;
 
         /// <summary>
         ///     <para>
@@ -1702,12 +1655,7 @@ namespace Game {
         ///         Size of current selected candidates page.
         ///     </para>
         /// </summary>
-        public static int CandidatesPageSize =>
-#if WINDOWS
-            InputMethod.CandidatePageSize;
-#else
-            0;
-#endif
+        public static int CandidatesPageSize => TextComposition.Candidates.PageSize;
 
         #endregion
 
@@ -1774,9 +1722,11 @@ namespace Game {
         #region Render
 
         public override void Overdraw(DrawContext dc) {
-            if (CandidatesPageSize is 0
-                || !ShowCandidatesWindow
-                || !HasFocus) {
+            if (!ShowCandidatesWindow || !HasFocus) {
+                return;
+            }
+            TextCandidates candidates = TextComposition.Candidates;
+            if (candidates.PageSize == 0) {
                 return;
             }
             Rectangle rect = Display.ScissorRectangle;
@@ -1796,24 +1746,21 @@ namespace Game {
             // 绘制背景。
             backgroundFlatBatch.QueueQuad(
                 Vector2.Zero,
-                new Vector2(CandidateWindowLength, CandidatesPageSize * Font.GlyphHeight + CandidatesPageSize * CandidatesSpacing),
+                new Vector2(CandidateWindowLength, candidates.PageSize * (Font.GlyphHeight + CandidatesSpacing)),
                 0,
                 CandidateWindowColor
             );
             outlineFlatBatch.QueueRectangle(
                 Vector2.Zero,
-                new Vector2(CandidateWindowLength, CandidatesPageSize * Font.GlyphHeight + CandidatesPageSize * CandidatesSpacing),
+                new Vector2(CandidateWindowLength, candidates.PageSize * (Font.GlyphHeight + CandidatesSpacing)),
                 0,
                 OutlineColor
             );
 
             // 绘制候选词文字。
-            string[] candidates = CandidatesList;
-            int pageStart = CandidatesSelection / CandidatesPageSize * CandidatesPageSize;
-            for (int i = pageStart; i < pageStart + CandidatesPageSize
-                && i < candidates.Length; i++) {
+            for (int i = 0; i < candidates.Items.Count; i++) {
                 // 获取候选词文字，并在前面加上每页内的序号。
-                string candidate = $"{i - pageStart + 1} {candidates[i]}";
+                string candidate = $"{i + 1} {candidates.Items[i]}";
 
                 // 遍历计算当前文本长度
                 float width = 0;
@@ -1844,7 +1791,7 @@ namespace Game {
                     candidate,
                     new Vector2(2, i * Font.GlyphHeight + i * CandidatesSpacing),
                     0,
-                    CandidatesSelection == i ? CandidateSelectionColor : CandidateTextColor,
+                    candidates.Selection == i ? CandidateSelectionColor : CandidateTextColor,
                     TextAnchor.Left | TextAnchor.Top,
                     new Vector2(FontScale),
                     FontSpacing

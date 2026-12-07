@@ -11,11 +11,10 @@
     <PropertyGroup>
       <NetworkModDestinationDirectory Condition="'$(NetworkModDestinationDirectory)' == ''">$(TargetDir)Mods\</NetworkModDestinationDirectory>
       <NetworkModDestinationFile Condition="'$(NetworkModDestinationFile)' == ''">$(NetworkModDestinationDirectory)$(NetworkModPackageName)</NetworkModDestinationFile>
-      <_NetworkModGameReference Condition="'$(MSBuildProjectName)' == 'Survivalcraft.Windows'">;NetworkModGameAssembly=$(TargetPath)</_NetworkModGameReference>
     </PropertyGroup>
     <!-- 模组自行生成包，宿主负责放入自己的资源目录。 -->
     <MSBuild Projects="$(NetworkModProject)" Targets="Restore;Build;PackageMod"
-             Properties="Configuration=$(Configuration);GenerateModPackage=false;PrepareProjectDebugMods=false;SkipNetworkModPackage=true$(_NetworkModGameReference)"
+             Properties="Configuration=$(Configuration);GenerateModPackage=false;PrepareProjectDebugMods=false;SkipNetworkModPackage=true"
              RemoveProperties="$(_NetworkModHostProperties)" BuildInParallel="false">
       <Output TaskParameter="TargetOutputs" ItemName="_NetworkModOutputs" />
     </MSBuild>

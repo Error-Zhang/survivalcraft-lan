@@ -25,6 +25,7 @@
         <Compile Include="..\..\Shared\Engine\Graphics\Egl*.cs" Link="Graphics\%(Filename).cs" />
         <Compile Include="..\..\Shared\Engine\Graphics\SilkGraphicsContext.cs" Link="Graphics\%(Filename).cs" />
         <Compile Include="..\..\Shared\Engine\Input\*.cs" Link="Input\%(Filename).cs" />
+        <Compile Include="Input\*.cs" />
         <Compile Include="..\..\Shared\Engine\Window\*.cs" Link="Window\%(Filename).cs" />
         <Compile Include="Window\*.cs" />
         <Compile Include="..\..\Shared\Engine\Storage\DesktopFileDialogs.cs" Link="Storage\DesktopFileDialogs.cs" />

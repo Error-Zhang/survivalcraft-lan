@@ -56,3 +56,40 @@ foreach ($project in $allowedReferences.Keys) {
 }
 
 Write-Output "已检查 $($allowedReferences.Count) 个无宿主项目的项目引用和平台源码链接。"
+
+$desktopApplications = @{
+    Windows = @('build/BlockTextureBuilder/BlockTextureBuilder.csproj')
+    Linux = @()
+}
+foreach ($platform in $desktopApplications.Keys) {
+    $engineHost = "Platforms/$platform/Engine/Engine.$platform.csproj"
+    $application = "Platforms/$platform/Game/Survivalcraft.$platform.csproj"
+    $raw = & dotnet msbuild (Join-Path $repository $application) -nologo '-getItem:ProjectReference,Compile' -getProperty:AssemblyName
+    if ($LASTEXITCODE -ne 0) {
+        throw "无法读取游戏宿主依赖：$application"
+    }
+    $evaluation = ConvertFrom-Json -InputObject ($raw -join [Environment]::NewLine)
+    if ($evaluation.Properties.AssemblyName -ne "Survivalcraft.$platform") {
+        throw "$application 必须使用独立的宿主程序集名称。"
+    }
+    $references = $evaluation.Items.ProjectReference | ForEach-Object {
+        [IO.Path]::GetRelativePath($repository, $_.FullPath).Replace('\', '/')
+    }
+    if ($game -notin $references -or $engineHost -notin $references) {
+        throw "$application 缺少共享游戏库或对应的引擎宿主引用。"
+    }
+    $allowed = @($game, $engineHost) + $desktopApplications[$platform]
+    foreach ($reference in $references) {
+        if ($reference -notin $allowed) {
+            throw "$application 直接引用了宿主层之外的项目：$reference"
+        }
+    }
+    foreach ($source in $evaluation.Items.Compile) {
+        $relative = [IO.Path]::GetRelativePath($repository, $source.FullPath).Replace('\', '/')
+        if ($relative -notlike "Platforms/$platform/Game/*" -and $relative -notlike 'Platforms/Shared/Game/*') {
+            throw "$application 直接编译了宿主层之外的源码：$relative"
+        }
+    }
+}
+
+Write-Output "已检查 Windows 和 Linux 游戏宿主的程序集名称、项目引用和源码归属。"

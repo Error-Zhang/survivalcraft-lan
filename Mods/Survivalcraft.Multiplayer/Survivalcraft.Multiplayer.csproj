@@ -33,10 +33,9 @@
       <Private>false</Private>
     </ProjectReference>
     <ProjectReference Include="..\..\Game\Survivalcraft\Survivalcraft.csproj" AdditionalProperties="PrepareProjectDebugMods=false"
-                      GlobalPropertiesToRemove="PackageInternalMods;GenerateModPackage;ModOutputPath" Condition="'$(NetworkModGameAssembly)' == ''">
+                      GlobalPropertiesToRemove="PackageInternalMods;GenerateModPackage;ModOutputPath">
       <Private>false</Private>
     </ProjectReference>
-    <Reference Include="Survivalcraft" HintPath="$(NetworkModGameAssembly)" Private="false" Condition="'$(NetworkModGameAssembly)' != ''" />
   </ItemGroup>
 
   <ItemGroup>

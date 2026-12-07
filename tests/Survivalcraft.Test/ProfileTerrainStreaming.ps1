@@ -10,7 +10,7 @@ foreach ($dependency in @('xunit.assert','xunit.core','Survivalcraft.Test')) {
 }
 
 if ([string]::IsNullOrEmpty($RuntimeDirectory)) {
-    $RuntimeDirectory = $binDirectory
+    $RuntimeDirectory = Join-Path $binDirectory 'GameHost'
 }
 $RuntimeDirectory = (Resolve-Path -LiteralPath $RuntimeDirectory).Path
 $gameAssemblyPath = Join-Path $RuntimeDirectory 'Survivalcraft.dll'
@@ -167,8 +167,8 @@ for ($reportRun = 1; $reportRun -le $Runs; $reportRun++) {
             "run=$reportRun $($reportMatch.Value)"
         }
 
-        $reportExecutable = Join-Path $reportPath 'Survivalcraft.exe'
-        Get-Process Survivalcraft | Where-Object Path -eq $reportExecutable | ForEach-Object {
+        $reportExecutable = Join-Path $reportPath 'Survivalcraft.Windows.exe'
+        Get-Process 'Survivalcraft.Windows' | Where-Object Path -eq $reportExecutable | ForEach-Object {
             "run=$reportRun VOXEL_PROFILE_PROCESS workingBytes=$($_.WorkingSet64) privateBytes=$($_.PrivateMemorySize64) peakWorkingBytes=$($_.PeakWorkingSet64)"
         }
     }

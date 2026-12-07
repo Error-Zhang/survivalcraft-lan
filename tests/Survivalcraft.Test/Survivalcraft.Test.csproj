@@ -77,8 +77,8 @@
       <WindowsGameOutput>@(WindowsGameAssembly->'%(RootDir)%(Directory)')</WindowsGameOutput>
       <IntegrationHostDirectory>$(TargetDir)GameHost\</IntegrationHostDirectory>
     </PropertyGroup>
-    <Error Condition="'$(WindowsGameOutput)' == '' or !Exists('$(WindowsGameOutput)Survivalcraft.exe')"
-           Text="找不到集成测试的 Windows 游戏：$(WindowsGameOutput)Survivalcraft.exe" />
+    <Error Condition="'$(WindowsGameOutput)' == '' or !Exists('$(WindowsGameOutput)Survivalcraft.Windows.exe')"
+           Text="找不到集成测试的 Windows 游戏：$(WindowsGameOutput)Survivalcraft.Windows.exe" />
     <ItemGroup>
       <GameHostFile Include="$(WindowsGameOutput)*.exe;$(WindowsGameOutput)*.dll;$(WindowsGameOutput)*.deps.json;$(WindowsGameOutput)*.runtimeconfig.json;$(WindowsGameOutput)init.js;$(WindowsGameOutput)runtimes\**\*" />
       <GameHostFile Include="..\..\Game\Survivalcraft\Content.zip" Condition="'$(SkipContentZip)' != 'true'" />

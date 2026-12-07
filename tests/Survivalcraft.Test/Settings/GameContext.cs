@@ -104,7 +104,7 @@ public sealed class GameContext : IDisposable {
         CopyRuntimeDirectory(SourceDirectory, RunDirectory);
         InstallAdditionalModFiles();
 
-        string exePath = Path.Combine(RunDirectory, "Survivalcraft.exe");
+        string exePath = Path.Combine(RunDirectory, "Survivalcraft.Windows.exe");
         if (!File.Exists(exePath)) {
             throw new FileNotFoundException($"Game executable not found at {exePath}");
         }

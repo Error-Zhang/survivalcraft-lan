@@ -1,11 +1,33 @@
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using Engine.Graphics;
+using Engine.Input;
 using Silk.NET.GLFW;
 
 namespace Engine;
 
 public sealed partial class SilkWindowHost {
+    WindowsTextComposition m_textComposition;
+
+    partial void InitializeTextComposition() {
+        try {
+            m_textComposition = new WindowsTextComposition(Handle);
+            TextComposition.SetBackend(m_textComposition);
+        }
+        catch (Exception exception) {
+            Log.Warning($"无法初始化窗口输入法。{exception}");
+        }
+    }
+
+    partial void DisposeTextComposition() {
+        if (m_textComposition == null) {
+            return;
+        }
+        TextComposition.SetBackend(null);
+        m_textComposition.Dispose();
+        m_textComposition = null;
+    }
+
     public bool SupportsPresentationInterval(int interval) => interval <= 1 || !WindowsGraphicsContext.UsingAngle;
 
     void RunWindowsDesktop(int width, int height, WindowMode mode, string title) {

@@ -39,7 +39,7 @@ echo.
 rem ===== [2/2] 启动 / Launch =====
 echo [2/2] Starting the game / 正在启动游戏  ...
 title Survivalcraft API Logs / 生存战争插件版日志
-dotnet Survivalcraft.dll
+dotnet Survivalcraft.Windows.dll
 set "EXITCODE=%ERRORLEVEL%"
 echo.
 echo Game exited with code %EXITCODE%. Press any key to close this window.

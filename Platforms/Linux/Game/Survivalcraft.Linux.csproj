@@ -8,6 +8,7 @@
     </PropertyGroup>
     <ItemGroup>
         <Compile Include="LinuxProgram.cs" />
+        <Compile Include="..\..\Shared\Game\Startup\DesktopProcess.cs" Link="Startup\DesktopProcess.cs" />
         <ProjectReference Include="..\Engine\Engine.Linux.csproj" />
         <ProjectReference Include="..\..\..\Game\Survivalcraft\Survivalcraft.csproj"
                           GlobalPropertiesToRemove="TargetFramework;RuntimeIdentifier;SelfContained;PublishTrimmed;RunAOTCompilation;IsAotCompatible" />

@@ -1,8 +1,5 @@
 using System.Globalization;
 using Engine;
-#if WINDOWS
-using System.Runtime.InteropServices;
-#endif
 
 namespace Game {
     public class GameLogSink : ILogSink, IDisposable {
@@ -13,6 +10,9 @@ namespace Game {
         public static string errorOfInstantiation;
 
         public const string fName = "GameLogSink";
+
+        internal static Action<string> ReportLogFileFailure { get; set; }
+
         public GameLogSink() {
             try {
                 if (m_stream != null) {
@@ -53,20 +53,9 @@ namespace Game {
                 m_writer = new StreamWriter(m_stream);
             }
             catch (Exception ex) {
-#if !MOBILE && !BROWSER
-#if WINDOWS
-                AllocConsole();
-                Window.Closed += () => FreeConsole();
-#endif
-#pragma warning disable CA1416
-                Console.Title = "Logs of Survivalcraft API";
-#pragma warning restore CA1416
-                errorOfInstantiation = $"Error creating GameLogSink, and a console window for viewing logs is created. Reason: {ex.Message}";
-                Engine.Log.Information(errorOfInstantiation);
-#else
-                errorOfInstantiation = $"Error creating GameLogSink. Reason: {ex.Message}";
+                errorOfInstantiation = $"无法打开游戏日志文件。{ex.Message}";
+                ReportLogFileFailure?.Invoke(errorOfInstantiation);
                 Engine.Log.Error(errorOfInstantiation);
-#endif
             }
         }
 
@@ -141,12 +130,5 @@ namespace Game {
             }
         }
 
-#if WINDOWS
-        [DllImport("kernel32.dll", SetLastError = true)]
-        static extern bool AllocConsole();
-
-        [DllImport("kernel32.dll", SetLastError = true)]
-        static extern bool FreeConsole();
-#endif
     }
 }

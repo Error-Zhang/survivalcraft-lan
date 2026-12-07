@@ -1,10 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk">
-    <Import Project="..\..\..\Game\Survivalcraft\Survivalcraft.props" />
+    <Import Project="..\..\..\build\Common.props" />
     <Import Project="..\..\..\build\Windows.props" />
     <PropertyGroup>
         <ApplicationIcon>icon.ico</ApplicationIcon>
         <ApplicationManifest>Properties\app.manifest</ApplicationManifest>
         <OutputType>WinExe</OutputType>
+        <Product>Survivalcraft</Product>
+        <JsonSerializerIsReflectionEnabledByDefault>true</JsonSerializerIsReflectionEnabledByDefault>
         <PackageInternalMods Condition="'$(PackageInternalMods)' == ''">false</PackageInternalMods>
         <BlockTextureBuilderProject>$(MSBuildProjectDirectory)\..\..\..\build\BlockTextureBuilder\BlockTextureBuilder.csproj</BlockTextureBuilderProject>
     </PropertyGroup>
@@ -13,12 +15,18 @@
         <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
     </PropertyGroup>
     <ItemGroup>
+        <Compile Include="Startup\WindowsProgram.cs;Diagnostics\WindowsDebugMultiplayer.cs" />
+        <Compile Include="..\..\Shared\Game\Startup\DesktopProcess.cs" Link="Startup\DesktopProcess.cs" />
         <ProjectReference Include="..\Engine\Engine.Windows.csproj" />
+        <ProjectReference Include="..\..\..\Game\Survivalcraft\Survivalcraft.csproj"
+                          GlobalPropertiesToRemove="TargetFramework;RuntimeIdentifier;WindowsRuntimeIdentifier;SelfContained;PublishTrimmed;RunAOTCompilation;IsAotCompatible" />
         <ProjectReference Include="$(BlockTextureBuilderProject)" ReferenceOutputAssembly="false" Private="false"
                           GlobalPropertiesToRemove="TargetFramework;RuntimeIdentifier;SelfContained" Condition="'$(SkipContentZip)' != 'true'" />
     </ItemGroup>
     <ItemGroup>
-        <PackageReference Include="ImeSharp.ImmOnly" Version="1.0.0" />
+        <!-- 模组和资源模板按名称查找这些程序集。 -->
+        <TrimmerRootAssembly Include="Survivalcraft;Engine;Engine.Core;Engine.Mathematics;Engine.Voxels;EntitySystem" />
+        <RuntimeHostConfigurationOption Include="MessagePack.Security.UseNonReflectiveObjectComparer" Value="true" Trim="true" />
         <!-- Silk 按名称加载窗口和输入提供程序。 -->
         <TrimmerRootAssembly Include="Engine.Windows;Silk.NET.Windowing.Glfw;Silk.NET.Input.Glfw" />
     </ItemGroup>

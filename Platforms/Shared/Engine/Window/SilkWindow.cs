@@ -212,6 +212,7 @@ public sealed partial class SilkWindowHost : IWindowHost {
             FindAndroidSurface();
 #elif !MOBILE
             InitializeDesktopView();
+            InitializeTextComposition();
 #endif
 #if IOS
             m_callbacks.Load(createContext, subscribeEvents: SubscribeToEvents);
@@ -220,6 +221,10 @@ public sealed partial class SilkWindowHost : IWindowHost {
 #endif
         };
     }
+
+    partial void InitializeTextComposition();
+
+    partial void DisposeTextComposition();
 
     void DisposeViewAfterRun() {
         try {
@@ -235,6 +240,7 @@ public sealed partial class SilkWindowHost : IWindowHost {
         catch (Exception exception) {
             ReportWindowCleanupFailure("Error disposing graphics context", exception);
         }
+        DisposeTextComposition();
 #if !MOBILE
         try {
             InputContext?.Dispose();

@@ -8,10 +8,9 @@
           Condition="'$(Configuration)' == 'Debug' and '$(PrepareProjectDebugMods)' != 'false' and '$(DesignTimeBuild)' != 'true'">
     <PropertyGroup>
       <_DebugModsOutput>$(TargetDir)Mods\</_DebugModsOutput>
-      <_DebugModsBuildProperties>Configuration=$(Configuration);PrepareProjectDebugMods=false;BuildingInsideVisualStudio=false;GenerateModPackage=false;NetworkModGameAssembly=$(TargetPath)</_DebugModsBuildProperties>
+      <_DebugModsBuildProperties>Configuration=$(Configuration);PrepareProjectDebugMods=false;BuildingInsideVisualStudio=false;GenerateModPackage=false</_DebugModsBuildProperties>
     </PropertyGroup>
 
-    <!-- 编译联机库时直接引用本次已生成的游戏程序集。 -->
     <MSBuild Projects="$(NetworkModProject)" Targets="Restore;Build;PackageMod"
              Properties="$(_DebugModsBuildProperties)" RemoveProperties="$(_NetworkModHostProperties);ModOutputPath;InstallModPath">
       <Output TaskParameter="TargetOutputs" ItemName="_DebugModsOutputs" />
