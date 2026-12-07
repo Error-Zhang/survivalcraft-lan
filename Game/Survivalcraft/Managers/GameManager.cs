@@ -1,5 +1,6 @@
 using System.Xml.Linq;
 using System.Reflection;
+using System.Runtime.ExceptionServices;
 using Engine;
 
 using GameEntitySystem;
@@ -7,7 +8,7 @@ using TemplatesDatabase;
 using XmlUtilities;
 
 namespace Game {
-    public static class GameManager {
+    public static partial class GameManager {
         public static WorldInfo m_worldInfo;
 
         public static Project m_project;
@@ -20,8 +21,6 @@ namespace Game {
 
         public static WorldInfo WorldInfo => m_worldInfo;
 
-        public static List<Func<bool>> SyncDispatcher = [];
-
         public static bool IsProjectAutoUpdateEnabled { get; set; } = true;
 
         public static bool IsSavingProjectToStorage { get; private set; }
@@ -33,73 +32,7 @@ namespace Game {
         public const string fName = "GameManager";
 
         static bool s_processProjectHooksBound;
-
-        public static void LoadProject(byte[] messagePackData, ContainerWidget gamesWidget, bool useNetProj = true) {
-            DisposeProject();
-            IsNetworkProject = true;
-            if (SettingsManager.LetRamdomStatic) Random.ResetSeedSequence(0);
-            var valuesDictionary = new ValuesDictionary();
-            var valuesDictionary2 = new ValuesDictionary();
-            valuesDictionary.SetValue("GameInfo", valuesDictionary2);
-            valuesDictionary2.SetValue("WorldDirectoryName", "NetWorld");
-            var valuesDictionary3 = new ValuesDictionary();
-            valuesDictionary.SetValue("Views", valuesDictionary3);
-            valuesDictionary3.SetValue("GamesWidget", gamesWidget);
-            BindModProjectHooks();
-            GameDatabase database = GameRuntimeServices.Application.Database;
-            var projectData = new ProjectData(database, messagePackData, valuesDictionary, ignoreInvalidEntities: true);
-            m_project = new Project(database, projectData, project => GameRuntimeServices.CreateForProject(project));
-            m_subsystemUpdate = m_project.FindSubsystem<SubsystemUpdate>(throwOnError: true);
-            m_worldInfo = new WorldInfo();
-            Log.Information("Loading network project...");
-        }
-
-        public static void LoadProject(WorldInfo worldInfo, ContainerWidget gamesWidget, bool useNetProj = true) {
-            DisposeProject();
-            IsNetworkProject = false;
-            if (SettingsManager.LetRamdomStatic) Random.ResetSeedSequence(0);
-            WorldsManager.RepairWorldIfNeeded(worldInfo.DirectoryName);
-            using (Stream stream = Storage.OpenFile(Storage.CombinePaths(worldInfo.DirectoryName, "Project.xml"), OpenFileMode.Read)) {
-                ValuesDictionary valuesDictionary = new();
-                ValuesDictionary valuesDictionary2 = new();
-                valuesDictionary.SetValue("GameInfo", valuesDictionary2);
-                valuesDictionary2.SetValue("WorldDirectoryName", worldInfo.DirectoryName);
-                ValuesDictionary valuesDictionary3 = new();
-                valuesDictionary.SetValue("Views", valuesDictionary3);
-                valuesDictionary3.SetValue("GamesWidget", gamesWidget);
-                XElement projectNode = XmlUtils.LoadXmlFromStream(stream, null, true);
-                WorldsManager.ValidateProjectFormat(projectNode);
-                XElement blockRegistry = projectNode.Element("Subsystems")?.Elements("Values")
-                    .SingleOrDefault(node => (string)node.Attribute("Name") == "BlocksManager");
-                if (blockRegistry?.Elements("Values").Any(node => (string)node.Attribute("Name") == SubsystemBlocksManager.BlockIdsKey) != true) {
-                    throw new InvalidDataException("The world has no saved block ID table.");
-                }
-                ModsManager.HookAction(
-                    "ProjectXmlLoad",
-                    loader => {
-#pragma warning disable CS0618
-                        loader.ProjectXmlLoad(projectNode);
-#pragma warning restore CS0618
-                        loader.ProjectXmlLoad(projectNode, worldInfo, gamesWidget);
-                        return false;
-                    }
-                );
-                BindModProjectHooks();
-                GameDatabase database = GameRuntimeServices.Application.Database;
-                ProjectData projectData = new(database, projectNode, valuesDictionary, true);
-                m_project = new Project(database, projectData, project => GameRuntimeServices.CreateForProject(project));
-                m_subsystemUpdate = m_project.FindSubsystem<SubsystemUpdate>(true);
-            }
-            m_worldInfo = worldInfo;
-            Log.Information(
-                LanguageControl.Get(fName, "1"),
-                LanguageControl.Get("GameMode", worldInfo.WorldSettings.GameMode.ToString()),
-                LanguageControl.Get("StartingPositionMode", worldInfo.WorldSettings.StartingPositionMode.ToString()),
-                worldInfo.WorldSettings.Name,
-                SettingsManager.VisibilityRange.ToString(),
-                LanguageControl.Get("ResolutionMode", SettingsManager.ResolutionMode.ToString())
-            );
-        }
+        static bool m_disposingProject;
 
         public static void SaveProject(bool waitForCompletion, bool showErrorDialog) =>
             SaveProject(waitForCompletion, showErrorDialog, TerrainSavePurpose.Deterministic);
@@ -240,13 +173,8 @@ namespace Game {
         }
 
         public static void UpdateProject(float? fixedDt = null) {
-            if (fixedDt == null 
-                && !IsProjectAutoUpdateEnabled) {
+            if (m_disposingProject || fixedDt == null && !IsProjectAutoUpdateEnabled) {
                 return;
-            }
-            if (SyncDispatcher.Count > 0
-                && SyncDispatcher[0].Invoke()) {
-                SyncDispatcher.RemoveAt(0);
             }
             if (m_project != null) {
                 if (fixedDt.HasValue) {
@@ -263,7 +191,12 @@ namespace Game {
                 if (Project?.FindSubsystem<SubsystemTerrain>()?.TerrainSerializer != serializer) {
                     return;
                 }
-                DisposeProject();
+                try {
+                    DisposeProject();
+                }
+                catch (Exception error) {
+                    Log.Error(error);
+                }
                 ScreensManager.SwitchScreen("Play");
                 ViewGameLogDialog dialog = new();
                 dialog.SetErrorHead(11, 14);
@@ -272,24 +205,50 @@ namespace Game {
         }
 
         public static void DisposeProject() {
-            if (m_project != null) {
-                if (!IsNetworkProject && NetworkManager.IsServerRunning) {
-                    NetworkManager.Stop();
+            if (m_project is not Project project || m_disposingProject) {
+                return;
+            }
+
+            m_disposingProject = true;
+            List<Exception> errors = null;
+            try {
+                RunProjectCleanupStep(() => {
+                    if (!IsNetworkProject && NetworkManager.IsServerRunning) {
+                        NetworkManager.Stop();
+                    }
+                }, ref errors);
+                foreach (Action<Project> handler in Delegate.EnumerateInvocationList(ProjectDisposed)) {
+                    RunProjectCleanupStep(() => handler(project), ref errors);
                 }
-                ProjectDisposed?.Invoke(m_project);
-                m_project.Dispose();
+                RunProjectCleanupStep(project.Dispose, ref errors);
                 m_project = null;
                 m_subsystemUpdate = null;
                 m_worldInfo = null;
                 IsNetworkProject = false;
-                PlayedTimeTracker.StopProject();
-                ModsManager.HookAction(
-                    "OnProjectDisposed",
-                    loader => {
-                        loader.OnProjectDisposed();
-                        return false;
-                    }
-                );
+                RunProjectCleanupStep(PlayedTimeTracker.StopProject, ref errors);
+                RunProjectCleanupStep(() => ModsManager.HookAction(nameof(ModLoader.OnProjectDisposed), loader => {
+                    loader.OnProjectDisposed();
+                    return false;
+                }), ref errors);
+            }
+            finally {
+                m_disposingProject = false;
+            }
+
+            if (errors is { Count: 1 }) {
+                ExceptionDispatchInfo.Throw(errors[0]);
+            }
+            if (errors != null) {
+                throw new AggregateException(errors);
+            }
+        }
+
+        static void RunProjectCleanupStep(Action cleanup, ref List<Exception> errors) {
+            try {
+                cleanup();
+            }
+            catch (Exception error) {
+                (errors ??= []).Add(error);
             }
         }
 
