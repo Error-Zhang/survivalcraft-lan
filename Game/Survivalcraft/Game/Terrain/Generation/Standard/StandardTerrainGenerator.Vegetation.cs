@@ -266,10 +266,14 @@ namespace Game {
             }
         }
 
-        public virtual void GenerateBottomSuckers(TerrainColumn chunk) {
-            if (!TGExtras) {
+        public virtual void GenerateBottomSuckers(TerrainColumn chunk) => GenerateBottomSuckers(chunk, AllBaseSections);
+
+        internal void GenerateBottomSuckers(TerrainColumn chunk, uint sectionMask) {
+            sectionMask &= AllBaseSections;
+            if (!TGExtras || sectionMask == 0) {
                 return;
             }
+            MaskedVegetationWrites vegetation = new(chunk, sectionMask);
             Random random = new(m_seed + chunk.Coords.X + 2210 * chunk.Coords.Y);
             for (int i = 0; i < 16; i++) {
                 for (int j = 0; j < 16; j++) {
@@ -285,7 +289,7 @@ namespace Game {
                     int num3 = 0;
                     int waterSearchTop = chunk.CalculateTopmostCellHeight(i, j, TerrainColumn.HeightMinusOne - 1);
                     for (int num4 = waterSearchTop; num4 >= 0; num4--) {
-                        if (Terrain.ExtractContents(chunk.GetCellValueFast(i, num4, j)) == BlockIds.Water) {
+                        if (vegetation.GetBlock(i, num4, j) == BlockIds.Water) {
                             num3++;
                             int face = random.Int(0, 5);
                             Point3 point = CellFace.FaceToPoint3(face);
@@ -295,7 +299,7 @@ namespace Game {
                                 && num4 + point.Y < 254
                                 && j + point.Z >= 0
                                 && j + point.Z < 16) {
-                                long cellValueFast = chunk.GetCellValueFast(i + point.X, num4 + point.Y, j + point.Z);
+                                long cellValueFast = vegetation.GetValue(i + point.X, num4 + point.Y, j + point.Z);
                                 if (m_subsystemBottomSuckerBlockBehavior.IsSupport(cellValueFast, CellFace.OppositeFace(face))) {
                                     int num5 = BuiltInBlocks.Air;
                                     float num6 = 0.6f;
@@ -331,7 +335,7 @@ namespace Game {
                                         int face2 = random.Int(0, 3);
                                         int data = BottomSuckerBlock.SetFace(BottomSuckerBlock.SetSubvariant(0, face2), CellFace.OppositeFace(face));
                                         long value = Terrain.MakeBlockValue(num5, 0, data);
-                                        chunk.SetCellValueFast(i, num4, j, value);
+                                        vegetation.SetValue(i, num4, j, value);
                                     }
                                 }
                             }
@@ -344,10 +348,14 @@ namespace Game {
             }
         }
 
-        public virtual void GenerateCacti(TerrainColumn chunk) {
-            if (!TGExtras) {
+        public virtual void GenerateCacti(TerrainColumn chunk) => GenerateCacti(chunk, AllBaseSections);
+
+        internal void GenerateCacti(TerrainColumn chunk, uint sectionMask) {
+            sectionMask &= AllBaseSections;
+            if (!TGExtras || sectionMask == 0) {
                 return;
             }
+            MaskedVegetationWrites vegetation = new(chunk, sectionMask);
             int x = chunk.Coords.X;
             int y = chunk.Coords.Y;
             Random random = new(m_seed + x + 1991 * y);
@@ -368,16 +376,16 @@ namespace Game {
                     int num4 = num2 + random.Int(-2, 2);
                     int num5 = num3 + random.Int(-2, 2);
                     for (int num6 = 251; num6 >= 0; num6--) {
-                        switch (Terrain.ExtractContents(chunk.GetCellValueFast(num4, num6, num5))) {
+                        switch (vegetation.GetBlock(num4, num6, num5)) {
                             case int blockIndex when blockIndex == BlockIds.Sand: {
                                     for (int k = num6 + 1;
                                         k <= num6 + 3
-                                        && chunk.GetCellContentsFast(num4 + 1, k, num5) == BuiltInBlocks.Air
-                                        && chunk.GetCellContentsFast(num4 - 1, k, num5) == BuiltInBlocks.Air
-                                        && chunk.GetCellContentsFast(num4, k, num5 + 1) == BuiltInBlocks.Air
-                                        && chunk.GetCellContentsFast(num4, k, num5 - 1) == BuiltInBlocks.Air;
+                                        && vegetation.GetBlock(num4 + 1, k, num5) == BuiltInBlocks.Air
+                                        && vegetation.GetBlock(num4 - 1, k, num5) == BuiltInBlocks.Air
+                                        && vegetation.GetBlock(num4, k, num5 + 1) == BuiltInBlocks.Air
+                                        && vegetation.GetBlock(num4, k, num5 - 1) == BuiltInBlocks.Air;
                                         k++) {
-                                        chunk.SetCellValueFast(num4, k, num5, Terrain.MakeBlockValue(BlockIds.Cactus));
+                                        vegetation.SetValue(num4, k, num5, Terrain.MakeBlockValue(BlockIds.Cactus));
                                     }
                                     break;
                                 }
@@ -389,8 +397,11 @@ namespace Game {
             }
         }
 
-        public virtual void GeneratePumpkins(TerrainColumn chunk) {
-            if (!TGExtras) {
+        public virtual void GeneratePumpkins(TerrainColumn chunk) => GeneratePumpkins(chunk, AllBaseSections);
+
+        internal void GeneratePumpkins(TerrainColumn chunk, uint sectionMask) {
+            sectionMask &= AllBaseSections;
+            if (!TGExtras || sectionMask == 0) {
                 return;
             }
             int x = chunk.Coords.X;
@@ -399,6 +410,9 @@ namespace Game {
             if (!random.Bool(0.2f)) {
                 return;
             }
+            Span<short> skippedTops = sectionMask == AllBaseSections ? [] : stackalloc short[TerrainColumn.Size * TerrainColumn.Size];
+            skippedTops.Fill(-1);
+            MaskedVegetationWrites vegetation = new(chunk, sectionMask, skippedTops);
             int num = random.Int(0, MathUtils.Max(1, 1));
             for (int i = 0; i < num; i++) {
                 int num2 = random.Int(1, 14);
@@ -412,19 +426,23 @@ namespace Game {
                 for (int j = 0; j < 5; j++) {
                     int x2 = num2 + random.Int(-1, 1);
                     int z = num3 + random.Int(-1, 1);
-                    int surfaceY = chunk.CalculateTopmostCellHeight(x2, z, TerrainColumn.HeightMinusOne - 1);
-                    if (chunk.GetCellContentsFast(x2, surfaceY, z) == BlockIds.Grass) {
+                    int surfaceY = vegetation.GetTop(x2, z, TerrainColumn.HeightMinusOne - 1);
+                    if (vegetation.GetBlock(x2, surfaceY, z) == BlockIds.Grass) {
                         int pumpkin = random.Bool(0.25f) ? BlockIds.RottenPumpkin : BlockIds.Pumpkin;
-                        chunk.SetCellValueFast(x2, surfaceY + 1, z, Terrain.MakeBlockValue(pumpkin));
+                        vegetation.SetValue(x2, surfaceY + 1, z, Terrain.MakeBlockValue(pumpkin));
                     }
                 }
             }
         }
 
-        public virtual void GenerateKelp(TerrainColumn chunk) {
-            if (!TGExtras) {
+        public virtual void GenerateKelp(TerrainColumn chunk) => GenerateKelp(chunk, AllBaseSections);
+
+        internal void GenerateKelp(TerrainColumn chunk, uint sectionMask) {
+            sectionMask &= AllBaseSections;
+            if (!TGExtras || sectionMask == 0) {
                 return;
             }
+            MaskedVegetationWrites vegetation = new(chunk, sectionMask);
             int x = chunk.Coords.X;
             int y = chunk.Coords.Y;
             Random random = new(0);
@@ -466,7 +484,7 @@ namespace Game {
                     int num11 = 0;
                     int waterSearchTop = chunk.CalculateTopmostCellHeight(x2, z, TerrainColumn.HeightMinusOne - 1);
                     for (int num12 = waterSearchTop; num12 >= 0; num12--) {
-                        int num13 = Terrain.ExtractContents(chunk.GetCellValueFast(x2, num12, z));
+                        int num13 = vegetation.GetBlock(x2, num12, z);
                         Block block = m_registry.Blocks[num13];
                         if (num13 != BuiltInBlocks.Air) {
                             if (!(block is WaterBlock)) {
@@ -474,7 +492,7 @@ namespace Game {
                                     && num11 >= 2) {
                                     int num14 = flag ? random.Int(num11 - 2, num11 - 1) : random.Int(num11 - 1, num11);
                                     for (int l = 0; l < num14; l++) {
-                                        chunk.SetCellValueFast(x2, num12 + 1 + l, z, Terrain.MakeBlockValue(BlockIds.Kelp));
+                                        vegetation.SetValue(x2, num12 + 1 + l, z, Terrain.MakeBlockValue(BlockIds.Kelp));
                                     }
                                 }
                                 break;
@@ -485,6 +503,49 @@ namespace Game {
                             }
                         }
                     }
+                }
+            }
+        }
+
+        ref struct MaskedVegetationWrites {
+            readonly TerrainColumn m_column;
+            readonly uint m_sectionMask;
+            readonly Span<short> m_skippedTops;
+            TerrainBrush m_skipped;
+
+            public MaskedVegetationWrites(TerrainColumn column, uint sectionMask, Span<short> skippedTops = default) {
+                m_column = column;
+                m_sectionMask = sectionMask;
+                m_skippedTops = skippedTops;
+                m_skipped = null;
+            }
+
+            public long GetValue(int x, int y, int z) =>
+                m_skipped?.GetValue(x, y - FeatureBrushOriginY, z) ?? m_column.GetCellValueFast(x, y, z);
+
+            public int GetBlock(int x, int y, int z) => Terrain.ExtractContents(GetValue(x, y, z));
+
+            public int GetTop(int x, int z, int maximumY) {
+                int top = m_column.CalculateTopmostCellHeight(x, z, maximumY);
+                if (m_skipped != null) {
+                    top = Math.Max(top, Math.Min(maximumY, m_skippedTops[x + z * TerrainColumn.Size]));
+                    while (top > 0 && GetBlock(x, top, z) == BuiltInBlocks.Air) {
+                        top--;
+                    }
+                }
+                return top;
+            }
+
+            public void SetValue(int x, int y, int z, long value) {
+                if ((m_sectionMask & (1u << (y >> VoxelChunk.SizeBits))) != 0) {
+                    m_column.SetCellValueFast(x, y, z, value);
+                    return;
+                }
+                // 后续种植仍会读取先前写入的方块，即使所在区段未选中。
+                (m_skipped ??= new()).AddCell(x, y - FeatureBrushOriginY, z, value);
+                if (!m_skippedTops.IsEmpty) {
+                    int shaft = x + z * TerrainColumn.Size;
+                    m_skippedTops[shaft] = (short)Math.Max(m_skippedTops[shaft], y);
                 }
             }
         }
