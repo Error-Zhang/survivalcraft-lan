@@ -214,6 +214,7 @@ namespace Game {
         public int m_synchronousUpdateFrame;
 
         public Dictionary<int, UpdateLocation?> m_pendingLocations = [];
+        readonly HashSet<int> m_pendingNetworkLocations = [];
 
         public static int ChunkUpdates;
 
@@ -261,35 +262,82 @@ namespace Game {
         }
 
         public void SetLastChunksUpdateCenter(int locationIndex, Vector3? v) {
-            if (m_updateParameters.Locations.TryGetValue(locationIndex, out UpdateLocation value)) {
-                value.LastChunksUpdateCenter = v;
-                m_pendingLocations[locationIndex] = value;
+            if (m_pendingLocations.TryGetValue(locationIndex, out UpdateLocation? pending)) {
+                if (!pending.HasValue) {
+                    return;
+                }
             }
+            else if (m_updateParameters.Locations.TryGetValue(locationIndex, out UpdateLocation committed)) {
+                pending = committed;
+            }
+            else {
+                return;
+            }
+            UpdateLocation value = pending.Value;
+            value.LastChunksUpdateCenter = v;
+            m_pendingLocations[locationIndex] = value;
         }
 
         public void SetUpdateLocation(int locationIndex, Vector3 position, float visibilityDistance, float contentDistance) {
             contentDistance = MathUtils.Max(contentDistance, visibilityDistance);
             m_updateParameters.Locations.TryGetValue(locationIndex, out UpdateLocation value);
+            bool client = NetworkManager.IsClientRunning;
             //如果这里一直执行会阻塞地形更新
             if (contentDistance != value.ContentDistance
             || visibilityDistance != value.VisibilityDistance
             || value.LastChunksUpdateCenter is not Vector3 lastPosition
             || Vector2.DistanceSquared(position.XZ, lastPosition.XZ) > 64f
             || (Terrain.ToCell(position.Y) >> VoxelChunk.SizeBits) != (Terrain.ToCell(lastPosition.Y) >> VoxelChunk.SizeBits)
-            || (NetworkManager.IsClientRunning && Time.PeriodicEvent(2.0, 0.0))) {
+            || (client && Time.PeriodicEvent(2.0, 0.0))) {
                 value.Position = position;
                 value.VisibilityDistance = visibilityDistance;
                 value.ContentDistance = contentDistance;
                 value.LastChunksUpdateCenter = position;
                 m_pendingLocations[locationIndex] = value;
-                if (NetworkManager.IsClientRunning) {
-                    ModsManager.HookAction("OnNetworkTerrainPlayerLocationUpdate", loader => loader.OnNetworkTerrainPlayerLocationUpdate(this, value));
+                if (client) {
+                    m_pendingNetworkLocations.Add(locationIndex);
                 }
             }
         }
 
         public virtual void RemoveUpdateLocation(int locationIndex) {
             m_pendingLocations[locationIndex] = null;
+            m_pendingNetworkLocations.Remove(locationIndex);
+        }
+
+        List<UpdateLocation> ApplyPendingUpdateLocations() {
+            if (m_pendingLocations.Count == 0) {
+                return null;
+            }
+            List<UpdateLocation> networkLocations = null;
+            foreach ((int index, UpdateLocation? pending) in m_pendingLocations) {
+                if (pending is UpdateLocation location) {
+                    m_updateParameters.Locations[index] = location;
+                    if (m_pendingNetworkLocations.Contains(index)) {
+                        (networkLocations ??= []).Add(location);
+                    }
+                }
+                else {
+                    m_updateParameters.Locations.Remove(index);
+                }
+            }
+            if (AllocateAndFreeChunks(m_updateParameters.Locations.Values.ToArray())) {
+                m_updateParameters.Chunks = m_terrain.AllocatedColumns;
+            }
+            m_pendingLocations.Clear();
+            m_pendingNetworkLocations.Clear();
+            return networkLocations;
+        }
+
+        void SendCommittedNetworkLocations(List<UpdateLocation> locations) {
+            if (locations == null || !NetworkManager.IsClientRunning) {
+                return;
+            }
+            // 分段请求已生效，也已释放更新事件。服务端返回的分段可以立即进入本地地形。
+            foreach (UpdateLocation location in locations) {
+                ModsManager.HookAction("OnNetworkTerrainPlayerLocationUpdate",
+                    loader => loader.OnNetworkTerrainPlayerLocationUpdate(this, location));
+            }
         }
 
         public virtual float GetUpdateProgress(int locationIndex, float visibilityDistance, float contentDistance) {
@@ -371,23 +419,14 @@ namespace Game {
                 m_pauseEvent.Reset();
                 if (m_updateEvent.WaitOne(0)) {
                     m_pauseEvent.Set();
+                    List<UpdateLocation> networkLocations;
                     try {
-                        foreach (KeyValuePair<int, UpdateLocation?> pendingLocation in m_pendingLocations) {
-                            if (pendingLocation.Value.HasValue) {
-                                m_updateParameters.Locations[pendingLocation.Key] = pendingLocation.Value.Value;
-                            }
-                            else {
-                                m_updateParameters.Locations.Remove(pendingLocation.Key);
-                            }
-                        }
-                        if (AllocateAndFreeChunks(m_updateParameters.Locations.Values.ToArray())) {
-                            m_updateParameters.Chunks = m_terrain.AllocatedColumns;
-                        }
-                        m_pendingLocations.Clear();
+                        networkLocations = ApplyPendingUpdateLocations();
                     }
                     finally {
                         m_updateEvent.Set();
                     }
+                    SendCommittedNetworkLocations(networkLocations);
                 }
             }
             if (Monitor.TryEnter(m_updateParametersLock, 0)) {
@@ -418,21 +457,9 @@ namespace Game {
                 m_task = null;
             }
             m_updateEvent.WaitOne();
+            List<UpdateLocation> networkLocations;
             try {
-                if (m_pendingLocations.Count > 0) {
-                    foreach (KeyValuePair<int, UpdateLocation?> pendingLocation in m_pendingLocations) {
-                        if (pendingLocation.Value.HasValue) {
-                            m_updateParameters.Locations[pendingLocation.Key] = pendingLocation.Value.Value;
-                        }
-                        else {
-                            m_updateParameters.Locations.Remove(pendingLocation.Key);
-                        }
-                    }
-                    if (AllocateAndFreeChunks(m_updateParameters.Locations.Values.ToArray())) {
-                        m_updateParameters.Chunks = m_terrain.AllocatedColumns;
-                    }
-                    m_pendingLocations.Clear();
-                }
+                networkLocations = ApplyPendingUpdateLocations();
                 // 位置变更提出的降级必须先交给更新阶段，才能在本次同步推进中重新加载。
                 SendReceiveChunkStates();
                 while (!SynchronousUpdateFunction()) { }
@@ -442,6 +469,7 @@ namespace Game {
             finally {
                 m_updateEvent.Set();
             }
+            SendCommittedNetworkLocations(networkLocations);
         }
 
         public virtual void PrepareForDrawing(Camera camera) {
