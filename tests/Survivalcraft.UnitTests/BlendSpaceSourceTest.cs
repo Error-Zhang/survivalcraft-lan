@@ -36,6 +36,22 @@ public sealed class BlendSpaceSourceTest {
         Assert.Equal(5f, pose[0]!.Value.Translation.X, 3);
     }
 
+    [Fact]
+    public void TwoDimensionalSamplingOnOneDimensionalSourceIsIgnored() {
+        using Model model = CreateModel();
+        BlendSpaceSource source = new(
+            new AnimationBlendSpaceDefinition {
+                Samples = [new AnimationBlendSample { Value = 0f, AnimationName = "A" }]
+            },
+            model
+        );
+        Matrix?[] pose = new Matrix?[1];
+
+        source.SampleTransformsWithParam2D(pose, model, 0f, 0f);
+
+        Assert.Null(pose[0]);
+    }
+
     static BlendSpaceSource CreateSource(Model model) => new(
         new AnimationBlendSpaceDefinition2D {
             Samples = [
