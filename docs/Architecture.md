@@ -63,7 +63,7 @@ dotnet test tests/Engine.Voxels.Tests/Engine.Voxels.Tests.csproj -c Release
 
 外部网格生成器和导出器可通过 `GetDenseCells` 借用稠密区块的只读跨度。同质区块返回空跨度和统一值，需要完整数据时用 `CopyCellsTo` 写入自备缓冲区。两种读取方式都要求调用方在读取期间暂停该区块的写入。 [区块数据接口](../Engine/Voxels/Chunks/VoxelChunk.cs)
 
-独立宿主可将 `VoxelSectionStorage.TryLoad` 直接接到 `VoxelWorld.UpdateStreaming`，也可以提供生成器或异步任务的查询回调。回调返回 `false` 时该区块仍不可用，可在后续更新重新查询。返回 `true` 且区块为空时，世界将其登记为可编辑的全空气区块。释放回调可以先保存区块，保存抛出异常时区块会保留。
+独立宿主可将 `VoxelSectionStorage.TryLoad` 直接接到 `VoxelWorld.UpdateStreaming`，也可以提供生成器或异步任务的查询回调。回调返回 `false` 时可在后续更新重新查询。返回 `true` 且区块为 `null` 时，世界会登记已加载的全空气区块，首次写入非默认体素值时才分配区块对象。`TryGetChunk` 和 `TryRemoveChunk` 都可用 `true` 与 `null` 表示这种区块。释放回调接收坐标和可空区块，使宿主能保存全空气记录。保存抛出异常时，区块会保留。
 
 宿主可用 `VoxelWorld.AreChunksLoaded(minCell, maxCell)` 确认移动、编辑或查询所需的区块是否全部可用。范围包含两个端点，并按世界高度裁切。空区块完成加载后也满足查询。使用自有区块索引的宿主可以调用 `VoxelWorldHeight.TryGetChunkBounds`，采用相同的坐标换算规则。 [体素世界](../Engine/Voxels/World/VoxelWorld.cs) · [世界高度](../Engine/Voxels/World/VoxelWorldHeight.cs)
 

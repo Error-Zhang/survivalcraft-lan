@@ -135,11 +135,11 @@ namespace Engine.Voxels.Tests {
                 return true;
             }
 
-            world.UpdateStreaming([new(new Vector3(-1, -2, 0), 0, 16)], Load, chunk => released.Add(chunk.Coordinates));
+            world.UpdateStreaming([new(new Vector3(-1, -2, 0), 0, 16)], Load, (coordinates, _) => released.Add(coordinates));
             Assert.Equal([new Point3(-1, -2, 0), new Point3(-1, -1, 0), new Point3(-1, 0, 0)], loaded);
 
             loaded.Clear();
-            world.UpdateStreaming([new(new Vector3(-1, 16, 0), 0, 16)], Load, chunk => released.Add(chunk.Coordinates));
+            world.UpdateStreaming([new(new Vector3(-1, 16, 0), 0, 16)], Load, (coordinates, _) => released.Add(coordinates));
             Assert.Equal([new Point3(-1, 1, 0), new Point3(-1, 2, 0)], loaded);
             Assert.Equal([new Point3(-1, -2, 0), new Point3(-1, -1, 0)], released);
             Assert.True(world.TryGetChunk(new Point3(-1, 0, 0), out _));
@@ -152,30 +152,75 @@ namespace Engine.Voxels.Tests {
             Assert.True(world.TryAddChunk(chunk));
 
             Assert.Throws<IOException>(() => world.UpdateStreaming([], LoadAir,
-                static _ => throw new IOException("Cannot save chunk.")));
+                static (_, _) => throw new IOException("Cannot save chunk.")));
             Assert.True(world.TryGetChunk(Point3.Zero, out VoxelChunk retained));
             Assert.Same(chunk, retained);
         }
 
-        [Fact]
-        public void StreamingDistinguishesPendingChunksFromGeneratedAir() {
+        [Theory]
+        [InlineData(4095, 0, 0)]
+        [InlineData(0, 15, 0)]
+        [InlineData(0, 0, 7)]
+        public void StreamingDistinguishesPendingChunksFromGeneratedAir(int blockId, int light, int data) {
             VoxelWorld world = new(new VoxelWorldHeight(-16, 0));
             VoxelStreamingWindow window = new(new Vector3(0, -1, 0), 0, 2);
             Point3 upper = Point3.Zero;
             Point3 lower = new(0, -1, 0);
-            world.UpdateStreaming([window], LoadReady, static _ => { });
+            world.UpdateStreaming([window], LoadReady, static (_, _) => { });
             Assert.False(world.TryGetCell(upper, out _));
             Assert.True(world.TryGetCell(lower, out VoxelValue air));
             Assert.Equal(default, air);
 
-            world.UpdateStreaming([window], LoadAir, static _ => { });
+            world.UpdateStreaming([window], LoadAir, static (_, _) => { });
             Assert.True(world.TryGetChunk(upper, out VoxelChunk chunk));
-            Assert.True(chunk.TryGetUniformValue(out air));
-            Assert.Equal(default, air);
-            Assert.True(world.TrySetCell(upper, new VoxelValue(4095)));
+            Assert.Null(chunk);
+            Assert.True(world.AreChunksLoaded(new Point3(0, -16, 0), upper));
+            Assert.True(world.TrySetCell(upper, default));
+            Assert.True(world.TryGetChunk(upper, out chunk));
+            Assert.Null(chunk);
+
+            VoxelValue written = new(blockId, light, data);
+            Assert.True(world.TrySetCell(upper, written));
+            Assert.True(world.TryGetChunk(upper, out chunk));
+            Assert.NotNull(chunk);
+            Assert.Equal(upper, chunk.Coordinates);
+            Assert.True(world.TryGetCell(upper, out VoxelValue actual));
+            Assert.Equal(written, actual);
+            Assert.True(world.TryRemoveChunk(lower, out chunk));
+            Assert.Null(chunk);
+            Assert.False(world.TryGetChunk(lower, out _));
 
             static bool LoadReady(Point3 coordinates, out VoxelChunk chunk) =>
                 LoadAir(coordinates, out chunk) && coordinates.Y < 0;
+        }
+
+        [Fact]
+        public void StreamingPublishesKnownAirBeforeReleaseAndRetainsItOnFailure() {
+            VoxelWorld world = new(new VoxelWorldHeight(0, 255));
+            VoxelStreamingWindow window = new(Vector3.Zero, 0, 0);
+            world.UpdateStreaming([window], LoadAir, static (_, _) => { });
+
+            Assert.Throws<IOException>(() => world.UpdateStreaming([], LoadAir, (coordinates, chunk) => {
+                Assert.Equal(Point3.Zero, coordinates);
+                Assert.Null(chunk);
+                Assert.True(world.TryGetChunk(coordinates, out VoxelChunk resident));
+                Assert.Null(resident);
+                Assert.True(world.TryGetCell(Point3.Zero, out VoxelValue value));
+                Assert.Equal(default, value);
+                Assert.Throws<InvalidOperationException>(() => world.TrySetCell(Point3.Zero, new VoxelValue(1)));
+                Assert.Throws<InvalidOperationException>(() => world.TryRemoveChunk(coordinates, out _));
+                throw new IOException("Cannot save air.");
+            }));
+            Assert.True(world.TryGetChunk(Point3.Zero, out VoxelChunk retained));
+            Assert.Null(retained);
+
+            List<Point3> released = [];
+            world.UpdateStreaming([], LoadAir, (coordinates, chunk) => {
+                Assert.Null(chunk);
+                released.Add(coordinates);
+            });
+            Assert.Equal([Point3.Zero], released);
+            Assert.False(world.TryGetChunk(Point3.Zero, out _));
         }
 
         [Fact]
@@ -183,10 +228,10 @@ namespace Engine.Voxels.Tests {
             VoxelWorld world = new(new VoxelWorldHeight(0, 255));
             VoxelStreamingWindow window = new(Vector3.Zero, 0, 0);
             int requests = 0;
-            world.UpdateStreaming([window, window], LoadPending, static _ => { });
+            world.UpdateStreaming([window, window], LoadPending, static (_, _) => { });
             Assert.Equal(1, requests);
 
-            world.UpdateStreaming([window, window], LoadPending, static _ => { });
+            world.UpdateStreaming([window, window], LoadPending, static (_, _) => { });
             Assert.Equal(2, requests);
 
             bool LoadPending(Point3 coordinates, out VoxelChunk chunk) {
@@ -200,10 +245,10 @@ namespace Engine.Voxels.Tests {
         public void StreamingRejectsReentrantWorldMutationsAndCanRetry() {
             VoxelWorld world = new(new VoxelWorldHeight(0, 255));
             VoxelStreamingWindow window = new(Vector3.Zero, 0, 0);
-            Assert.Throws<InvalidOperationException>(() => world.UpdateStreaming([window], LoadReentrantly, static _ => { }));
+            Assert.Throws<InvalidOperationException>(() => world.UpdateStreaming([window], LoadReentrantly, static (_, _) => { }));
             Assert.False(world.TryGetChunk(Point3.Zero, out _));
 
-            world.UpdateStreaming([window], LoadAir, static _ => { });
+            world.UpdateStreaming([window], LoadAir, static (_, _) => { });
             Assert.True(world.TryGetChunk(Point3.Zero, out _));
 
             bool LoadReentrantly(Point3 coordinates, out VoxelChunk chunk) {
