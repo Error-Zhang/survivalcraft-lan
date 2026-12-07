@@ -15,7 +15,11 @@ namespace Game {
 
         internal static GameRuntimeServices CreateForProject(Project project) => new(project);
 
+        internal static GameRuntimeServices CreateForProject(Project project, WorldLocalPlayerSnapshots localPlayers) =>
+            new(project) { LocalPlayerSnapshots = localPlayers };
+
         internal Project Project { get; } = project;
+        internal WorldLocalPlayerSnapshots LocalPlayerSnapshots { get; init; }
         internal GameDatabase Database => Project == null ? DatabaseManager.GameDatabase : Project.GameDatabase;
         internal BlockRegistrySnapshot BlockRegistry => Project == null ? global::Game.BlockRegistry.Current : m_worldBlockRegistry;
         internal PlayerInteractionSettings InteractionSettings =>

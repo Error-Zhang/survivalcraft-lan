@@ -112,7 +112,10 @@ namespace Engine.Media {
             }
         }
 
-        public static BitmapFont Initialize(Texture2D texture, Stream GlyphsStream, Vector2? customGlyphOffset = null) {
+        public static BitmapFont Initialize(Texture2D texture, Stream GlyphsStream, Vector2? customGlyphOffset = null) =>
+            Initialize(texture, GlyphsStream, customGlyphOffset, ownsTexture: true);
+
+        public static BitmapFont Initialize(Texture2D texture, Stream GlyphsStream, Vector2? customGlyphOffset, bool ownsTexture) {
             try {
                 char[] splitters = [(char)0x20, (char)0x09]; // 空格和制表符
                 BitmapFont bitmapFont = new();
@@ -192,7 +195,8 @@ namespace Engine.Media {
                     fallbackCode,
                     glyphHeight,
                     spacing,
-                    scale
+                    scale,
+                    ownsTexture
                 );
                 return bitmapFont;
             }
@@ -216,7 +220,9 @@ namespace Engine.Media {
 
         public void Dispose() {
             if (Texture != null) {
-                Texture.Dispose();
+                if (m_ownsTexture) {
+                    Texture.Dispose();
+                }
                 Texture = null;
             }
         }
@@ -498,15 +504,19 @@ namespace Engine.Media {
             return bitmapFont;
         }
 
+        bool m_ownsTexture = true;
+
         internal void Initialize(Texture2D texture,
             Image image,
             IEnumerable<Glyph> glyphs,
             char fallbackCode,
             float glyphHeight,
             Vector2 spacing,
-            float scale) {
+            float scale,
+            bool ownsTexture = true) {
             Dispose();
             Texture = texture;
+            m_ownsTexture = ownsTexture;
             m_image = image;
             GlyphHeight = glyphHeight;
             LineHeight = glyphHeight + spacing.Y;

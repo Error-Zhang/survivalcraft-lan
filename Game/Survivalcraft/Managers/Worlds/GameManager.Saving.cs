@@ -69,6 +69,7 @@ public static partial class GameManager {
                     return false;
                 });
                 data.Save(project);
+                GameRuntimeServices.ForProject(owner)?.LocalPlayerSnapshots?.Restore(project);
                 XmlUtils.SetAttributeValue(project, "Version", WorldsManager.ProjectFormatVersion);
                 XmlUtils.SetAttributeValue(project, "APIVersion", ModsManager.APIVersionString);
                 ModsManager.HookAction(nameof(ModLoader.OnProjectXmlSaved), loader => {

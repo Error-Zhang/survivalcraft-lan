@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using System.Runtime.CompilerServices;
 using Engine;
 using Engine.Graphics;
 using Engine.Media;
@@ -8,13 +9,30 @@ namespace Game {
     public static class ContentManager {
         internal static ConcurrentDictionary<string, ContentInfo> Resources = [];
         internal static Dictionary<string, IContentReader.IContentReader> ReaderList = [];
-        internal static ConcurrentDictionary<string, List<object>> Caches = [];
-        internal static object syncObj = new();
+        readonly record struct CacheKey(Type Type, string Path, bool IsDefault);
+
+        sealed class PendingDecode(CacheKey request, CacheKey canonical) {
+            public readonly CacheKey Request = request;
+            public readonly CacheKey Canonical = canonical;
+            public bool Invalidated;
+        }
+
+        static readonly Lock s_cacheLock = new();
+        static readonly Dictionary<CacheKey, object> s_cache = [];
+        static readonly Dictionary<object, int> s_cacheReferences = new(ReferenceEqualityComparer.Instance);
+        static readonly HashSet<PendingDecode> s_pendingDecodes = [];
+        static readonly ConditionalWeakTable<IDisposable, object> s_retiredValues = new();
+        static readonly object s_retiredMarker = new();
 
         public static void Initialize() {
-            ReaderList.Clear();
-            Resources.Clear();
-            Caches.Clear();
+            List<IDisposable> retired;
+            lock (s_cacheLock) {
+                ReaderList.Clear();
+                Resources.Clear();
+                retired = DetachCachedValues(static _ => true, includeAliases: false);
+            }
+            DisposeValues(retired);
+            Display.DeviceReset -= Display_DeviceReset;
             Display.DeviceReset += Display_DeviceReset;
             Storage.LoadContentStreamCallback = GetStream;
             GltfLoader.LoadExternalStreamCallback = GetStream;
@@ -33,63 +51,112 @@ namespace Game {
 
         public static object Get(Type type, string name, string suffix = null, bool throwOnNotFound = true) {
             ArgumentNullException.ThrowIfNull(type);
-            object obj = null;
-            string key = suffix == null ? name : name + (suffix.StartsWith('.') ? suffix : $".{suffix}");
+            ArgumentNullException.ThrowIfNull(name);
             if (type == typeof(Subtexture)) {
                 return TextureAtlasManager.GetSubtexture(name, throwOnNotFound);
             }
-            if (Caches.TryGetValue(key, out List<object> cacheList)) {
-                obj = cacheList.Find(f => f.GetType() == type);
+            CacheKey request = new(type, suffix == null ? name : WithSuffix(name, suffix), suffix == null);
+            if (type == typeof(Stream)) {
+                return GetStream(request.Path) ?? MissingResource(request, throwOnNotFound);
             }
-            if (obj != null) {
-                return obj;
-            }
-            if (ReaderList.TryGetValue(type.FullName ?? type.Name, out IContentReader.IContentReader reader)) {
-                List<ContentInfo> contents = [];
-                string p;
-                if (suffix == null) {
-                    foreach (string suffix1 in reader.DefaultSuffix) {
-                        p = $"{name}.{suffix1}";
-                        if (Caches.TryGetValue(p, out List<object> cacheList2)) {
-                            obj = cacheList2.Find(f => f.GetType() == type);
-                        }
-                        if (obj != null) {
-                            if (cacheList == null) {
-                                cacheList = [];
-                                Caches.AddOrUpdate(key, cacheList, (_, _) => cacheList);
-                            }
-                            cacheList.Add(obj);
-                            return obj;
-                        }
-                        if (Resources.TryGetValue(p, out ContentInfo contentInfo)) {
-                            contents.Add(contentInfo);
-                        }
+
+            while (true) {
+                PendingDecode pending;
+                ContentInfo[] contents;
+                IContentReader.IContentReader reader;
+                lock (s_cacheLock) {
+                    if (s_cache.TryGetValue(request, out object cached)) {
+                        return cached;
                     }
-                }
-                else {
-                    if (Resources.TryGetValue(key, out ContentInfo contentInfo)) {
-                        contents.Add(contentInfo);
+                    if (!ReaderList.TryGetValue(type.FullName ?? type.Name, out reader)) {
+                        return null;
                     }
+                    contents = FindInputs(request, name, reader.DefaultSuffix);
+                    if (contents.Length == 0) {
+                        return MissingResource(request, throwOnNotFound);
+                    }
+                    // 只有唯一输入时，默认请求和显式后缀才复用解码结果。
+                    CacheKey canonical = contents.Length == 1 ? new(type, contents[0].AbsolutePath, false) : request;
+                    if (s_cache.TryGetValue(canonical, out cached)) {
+                        AddCachedValue(request, cached);
+                        return cached;
+                    }
+                    pending = new(request, canonical);
+                    s_pendingDecodes.Add(pending);
                 }
-                if (contents.Count == 0) {
-                    //没有找到对应资源
-                    return throwOnNotFound ? throw new Exception($"Not Found Res [{key}][{type.FullName}]") : null;
+
+                // 读取器可以嵌套读取其他资源，解码不能占用缓存锁。
+                object decoded;
+                try {
+                    decoded = reader.Get(contents);
                 }
-                obj = reader.Get(contents.ToArray());
+                catch {
+                    lock (s_cacheLock) {
+                        s_pendingDecodes.Remove(pending);
+                    }
+                    throw;
+                }
+
+                object result = null;
+                bool retry;
+                IDisposable retired;
+                lock (s_cacheLock) {
+                    s_pendingDecodes.Remove(pending);
+                    retry = pending.Invalidated;
+                    if (!retry && !s_cache.TryGetValue(pending.Canonical, out result)
+                        && type.IsInstanceOfType(decoded)
+                        && (decoded is not IDisposable disposable || !s_retiredValues.TryGetValue(disposable, out _))) {
+                        result = decoded;
+                        AddCachedValue(pending.Canonical, result);
+                    }
+                    if (result != null) {
+                        AddCachedValue(request, result);
+                    }
+                    retired = RetireValue(decoded);
+                }
+                retired?.Dispose();
+                if (!retry) {
+                    return result;
+                }
             }
-            if (cacheList == null
-                && !Caches.TryGetValue(key, out cacheList)) {
-                cacheList = [];
-                Caches.AddOrUpdate(key, cacheList, (_, _) => cacheList);
+        }
+
+        static string WithSuffix(string name, string suffix) => suffix.StartsWith('.') ? name + suffix : $"{name}.{suffix}";
+
+        static object MissingResource(CacheKey request, bool throwOnNotFound) =>
+            throwOnNotFound ? throw new Exception($"Not Found Res [{request.Path}][{request.Type.FullName}]") : null;
+
+        static ContentInfo[] FindInputs(CacheKey request, string name, string[] defaultSuffixes) {
+            if (!request.IsDefault) {
+                return Resources.TryGetValue(request.Path, out ContentInfo content) ? [content] : [];
             }
-            cacheList.Add(obj);
-            return obj;
+            List<ContentInfo> contents = [];
+            foreach (string suffix in defaultSuffixes) {
+                if (Resources.TryGetValue(WithSuffix(name, suffix), out ContentInfo content)) {
+                    contents.Add(content);
+                }
+            }
+            return contents.ToArray();
+        }
+
+        static void AddCachedValue(CacheKey key, object value) {
+            if (s_cache.TryAdd(key, value)) {
+                s_cacheReferences[value] = s_cacheReferences.GetValueOrDefault(value) + 1;
+            }
         }
 
         public static Stream GetStream(string path) => Resources.TryGetValue(path, out ContentInfo contentInfo) ? contentInfo.OpenRead() : null;
 
         public static void Add(ContentInfo contentInfo) {
-            Resources.AddOrUpdate(contentInfo.AbsolutePath, contentInfo, (_, _) => contentInfo);
+            List<IDisposable> retired;
+            lock (s_cacheLock) {
+                Resources[contentInfo.AbsolutePath] = contentInfo;
+                retired = s_cache.Count > 0 || s_pendingDecodes.Count > 0
+                    ? DetachCachedValues(key => key.Path == contentInfo.AbsolutePath
+                        || key.IsDefault && key.Path == contentInfo.ContentPath, includeAliases: false)
+                    : null;
+            }
+            DisposeValues(retired);
         }
 
         /// <summary>
@@ -106,22 +173,13 @@ namespace Game {
             if (extensionIndex > separatorIndex) {
                 pathWithoutExtension = normalizedPath.Substring(0, extensionIndex);
             }
-            lock (syncObj) {
-                HashSet<object> disposedValues = new(ReferenceEqualityComparer.Instance);
-                foreach (KeyValuePair<string, List<object>> cache in Caches.ToArray()) {
-                    if (!string.Equals(cache.Key, normalizedPath, StringComparison.Ordinal)
-                        && !string.Equals(cache.Key, pathWithoutExtension, StringComparison.Ordinal)
-                        && !cache.Key.StartsWith(pathWithoutExtension + ".", StringComparison.Ordinal)) {
-                        continue;
-                    }
-                    foreach (object value in cache.Value) {
-                        if (value is IDisposable disposable && disposedValues.Add(value)) {
-                            disposable.Dispose();
-                        }
-                    }
-                    Caches.TryRemove(cache.Key, out _);
-                }
+            string pathPrefix = pathWithoutExtension + ".";
+            List<IDisposable> retired;
+            lock (s_cacheLock) {
+                retired = DetachCachedValues(key => key.Path == normalizedPath || key.Path == pathWithoutExtension
+                    || key.Path.StartsWith(pathPrefix, StringComparison.Ordinal), includeAliases: true);
             }
+            DisposeValues(retired);
         }
 
         /// <summary>
@@ -129,46 +187,89 @@ namespace Game {
         /// </summary>
         /// <param name="name"></param>
         public static void Dispose(string name) {
-            lock (syncObj) {
-                if (Caches.TryGetValue(name, out List<object> list)) {
-                    List<object> toRemove = new();
-                    foreach (object t in list) {
-                        if (t is IDisposable d) {
-                            d.Dispose();
-                        }
-                        toRemove.Add(t);
-                    }
-                    foreach (object t in toRemove) {
-                        list.Remove(t);
-                    }
-                }
+            List<IDisposable> retired;
+            lock (s_cacheLock) {
+                retired = DetachCachedValues(key => key.Path == name, includeAliases: true);
             }
+            DisposeValues(retired);
         }
 
         /// <param name="key">全路径，需要带后缀</param>
         public static bool ContainsKey(string key) => Resources.ContainsKey(key);
 
         public static bool IsContent(object content) {
-            foreach (List<object> l in Caches.Values) {
-                foreach (object d in l) {
-                    if (d == content) {
-                        return true;
+            lock (s_cacheLock) {
+                return content != null && s_cacheReferences.ContainsKey(content);
+            }
+        }
+
+        static List<IDisposable> DetachCachedValues(Predicate<CacheKey> matches, bool includeAliases) {
+            foreach (PendingDecode pending in s_pendingDecodes) {
+                pending.Invalidated |= matches(pending.Request) || matches(pending.Canonical);
+            }
+            List<CacheKey> keys = null;
+            HashSet<object> aliasedValues = null;
+            foreach ((CacheKey key, object value) in s_cache) {
+                if (!matches(key)) {
+                    continue;
+                }
+                (keys ??= []).Add(key);
+                if (includeAliases && s_cacheReferences[value] > 1) {
+                    (aliasedValues ??= new(ReferenceEqualityComparer.Instance)).Add(value);
+                }
+            }
+            if (aliasedValues != null) {
+                foreach ((CacheKey key, object value) in s_cache) {
+                    if (aliasedValues.Contains(value) && !matches(key)) {
+                        keys.Add(key);
                     }
                 }
             }
-            return false;
+
+            List<IDisposable> retired = null;
+            if (keys != null) {
+                foreach (CacheKey key in keys) {
+                    s_cache.Remove(key, out object value);
+                    int references = s_cacheReferences[value] - 1;
+                    if (references > 0) {
+                        s_cacheReferences[value] = references;
+                    }
+                    else {
+                        s_cacheReferences.Remove(value);
+                        if (RetireValue(value) is IDisposable released) {
+                            (retired ??= []).Add(released);
+                        }
+                    }
+                }
+            }
+            return retired;
+        }
+
+        static IDisposable RetireValue(object value) {
+            if (value is not IDisposable disposable || s_cacheReferences.ContainsKey(value)
+                || s_retiredValues.TryGetValue(disposable, out _)) {
+                return null;
+            }
+            s_retiredValues.Add(disposable, s_retiredMarker);
+            return disposable;
+        }
+
+        static void DisposeValues(List<IDisposable> retired) {
+            if (retired == null) {
+                return;
+            }
+            foreach (IDisposable value in retired) {
+                value.Dispose();
+            }
         }
 
         public static void Display_DeviceReset() {
-            foreach (KeyValuePair<string, List<object>> i in Caches) {
-                string k = i.Key;
-                for (int j = 0; j < i.Value.Count; j++) {
-                    object t = i.Value[j];
-                    if (t is Texture2D
-                        || t is Model
-                        || t is BitmapFont) {
-                        i.Value[j] = Get(t.GetType(), k);
-                    }
+            // 保留缓存中的对象引用，由图形资源各自的设备重建逻辑处理。
+            lock (s_cacheLock) {
+                foreach (PendingDecode pending in s_pendingDecodes) {
+                    Type type = pending.Request.Type;
+                    pending.Invalidated |= typeof(Texture2D).IsAssignableFrom(type)
+                        || typeof(Model).IsAssignableFrom(type) || typeof(BitmapFont).IsAssignableFrom(type);
                 }
             }
         }
@@ -189,7 +290,9 @@ namespace Game {
         }
 
         public static void AddContentReader(IContentReader.IContentReader reader) {
-            ReaderList.TryAdd(reader.Type, reader);
+            lock (s_cacheLock) {
+                ReaderList.TryAdd(reader.Type, reader);
+            }
         }
     }
 }

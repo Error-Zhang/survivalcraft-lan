@@ -49,11 +49,18 @@ public static partial class GameManager {
             return false;
         });
         GameDatabase database = GameRuntimeServices.Application.Database;
+        WorldLocalPlayerSnapshots localPlayers = GameRuntimeServices.IsHeadless ? WorldLocalPlayerSnapshots.Detach(projectNode) : null;
         ProjectData data = new(database, projectNode, CreateWorldOverrides(world.DirectoryName, gamesWidget), ignoreInvalidEntities: true);
-        return new Project(database, data, ConfigureProject);
+        if (localPlayers == null) {
+            return new Project(database, data, ConfigureProject);
+        }
+        data.NextEntityID = localPlayers.GetNextEntityId(data.NextEntityID);
+        return new Project(database, data, project => ConfigureProject(project, localPlayers));
     }
 
-    static GameRuntimeServices ConfigureProject(Project project) {
+    static GameRuntimeServices ConfigureProject(Project project) => ConfigureProject(project, null);
+
+    static GameRuntimeServices ConfigureProject(Project project, WorldLocalPlayerSnapshots localPlayers) {
         project.Loaded += static loaded => {
             PlayedTimeTracker.StartProject(loaded);
             ModsManager.HookAction(nameof(ModLoader.OnProjectLoaded), loader => loader.OnProjectLoaded(loaded));
@@ -66,7 +73,7 @@ public static partial class GameManager {
             ModsManager.HookAction(nameof(ModLoader.EntityComponentsInitialized), loader => loader.EntityComponentsInitialized(entity, components));
         project.BeforeSubsystemsAndEntitiesLoad += static loading =>
             ModsManager.HookAction(nameof(ModLoader.ProjectBeforeSubsystemsAndEntitiesLoad), loader => loader.ProjectBeforeSubsystemsAndEntitiesLoad(loading));
-        return GameRuntimeServices.CreateForProject(project);
+        return GameRuntimeServices.CreateForProject(project, localPlayers);
     }
 
     static ValuesDictionary CreateWorldOverrides(string directory, ContainerWidget gamesWidget) {

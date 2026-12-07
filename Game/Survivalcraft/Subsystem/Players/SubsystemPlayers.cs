@@ -33,6 +33,7 @@ namespace Game {
         private PlayerData m_mainPlayer;
 
         private Dictionary<int, PlayerData> usedIndies = new Dictionary<int, PlayerData>();
+        WorldLocalPlayerSnapshots m_localPlayerSnapshots;
 
         public Dictionary<string, string> BlackPlayerGuidList = new Dictionary<string, string>();
 
@@ -96,7 +97,7 @@ namespace Game {
             for (int i = 0; i < int.MaxValue; i++) {
                 bool isUsedByPlayer = m_playersData.Any(other => other != playerData && other.PlayerIndex == i);
                 bool isUsedByIndexMap = usedIndies.TryGetValue(i, out PlayerData indexedPlayer) && indexedPlayer != playerData;
-                if (!isUsedByPlayer && !isUsedByIndexMap) {
+                if (!isUsedByPlayer && !isUsedByIndexMap && m_localPlayerSnapshots?.ReservesPlayerIndex(i) != true) {
                     usedIndies[i] = playerData;
                     playerData.PlayerIndex = i;
                     return;
@@ -118,7 +119,8 @@ namespace Game {
             if (preservePlayerIndex
                 && !NetworkManager.IsClientRunning
                 && playerData.PlayerIndex >= 0
-                && !usedIndies.ContainsKey(playerData.PlayerIndex)) {
+                && !usedIndies.ContainsKey(playerData.PlayerIndex)
+                && m_localPlayerSnapshots?.ReservesPlayerIndex(playerData.PlayerIndex) != true) {
                 usedIndies[playerData.PlayerIndex] = playerData;
             }
             else {
@@ -178,6 +180,7 @@ namespace Game {
             m_subsystemGameInfo = Project.FindSubsystem<SubsystemGameInfo>();
             m_subsystemTerrain = Project.FindSubsystem<SubsystemTerrain>();
             m_subsystemTime = Project.FindSubsystem<SubsystemTime>(true);
+            m_localPlayerSnapshots = GameRuntimeServices.ForProject(Project)?.LocalPlayerSnapshots;
             m_nextPlayerIndex = valuesDictionary.GetValue<int>("NextPlayerIndex");
             GlobalSpawnPosition = valuesDictionary.GetValue<Vector3>("GlobalSpawnPosition");
             var blackPlayers = valuesDictionary.GetValue("BlackPlayerGuidList", new ValuesDictionary());
@@ -191,7 +194,7 @@ namespace Game {
             foreach (ValuesDictionary item in valuesDictionary.GetValue("Players", new ValuesDictionary()).Values) {
                 var playerData = new PlayerData(Project);
                 playerData.Load(item);
-                AddPlayerData(playerData);
+                AddPlayerData(playerData, preservePlayerIndex: true);
             }
 
             foreach (KeyValuePair<string, object> item in valuesDictionary.GetValue("OfflinePlayerEntities", new ValuesDictionary())) {

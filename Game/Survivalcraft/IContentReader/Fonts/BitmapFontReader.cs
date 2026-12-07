@@ -26,7 +26,9 @@ namespace Game.IContentReader {
                 texture = contents[0];
             }
             using Stream stream = glyphs.OpenRead();
-            return BitmapFont.Initialize(ContentManager.Get<Texture2D>(texture.ContentPath, texture.ContentSuffix), stream, Vector2.Zero);
+            // 纹理由内容缓存持有，同一纹理也可被其他界面资源复用。
+            return BitmapFont.Initialize(ContentManager.Get<Texture2D>(texture.ContentPath, texture.ContentSuffix), stream, Vector2.Zero,
+                ownsTexture: false);
         }
     }
 }

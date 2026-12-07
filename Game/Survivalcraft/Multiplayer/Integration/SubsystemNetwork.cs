@@ -112,6 +112,7 @@ public partial class SubsystemNetwork : Subsystem {
 
         ValuesDictionary dict = LoadSavedPlayerDictionary(entityFilePath);
         EntityData data = new(Project.GameDatabase, dict.GetValue<ValuesDictionary>("Entity"));
+        data.ValuesDictionary.GetValue<ValuesDictionary>("Player").SetValue("PlayerIndex", playerData.PlayerIndex);
         // 由当前世界分配新编号，避免使用保存时的历史身份加载组件。
         Entity candidate = Project.CreateEntity(data.ValuesDictionary);
         try {

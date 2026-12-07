@@ -1,5 +1,4 @@
 using System.Net;
-using System.Xml.Linq;
 using Engine;
 using Game;
 using Xunit;
@@ -74,7 +73,7 @@ public sealed class GameLoadingScreenLifecycleTest {
         readonly ScreensManager.AnimationData m_previousAnimation = ScreensManager.m_animationData;
         readonly string m_previousOperation = ProgressManager.OperationName;
         readonly float m_previousProgress = ProgressManager.Progress;
-        readonly Dictionary<string, List<object>> m_previousCache = [];
+        readonly ContentTestAssets m_assets = new();
         GameLoadingScreen m_screen;
         public ClientSession Session { get; set; }
         public List<IPEndPoint> Connections { get; } = [];
@@ -82,6 +81,7 @@ public sealed class GameLoadingScreenLifecycleTest {
 
         public Fixture() {
             Dispatcher.Initialize();
+            m_assets.AddReader(new Game.IContentReader.XmlReader());
             ScreensManager.m_screens = [];
             ScreensManager.m_animationData = null;
             NetworkManager.MySessionFunc = () => Session;
@@ -99,11 +99,7 @@ public sealed class GameLoadingScreenLifecycleTest {
 
         public GameLoadingScreen CreateScreen() => m_screen = new GameLoadingScreen();
 
-        void CacheXml(string path, string xml) {
-            ContentManager.Caches.TryGetValue(path, out List<object> previous);
-            m_previousCache.Add(path, previous);
-            ContentManager.Caches[path] = [XElement.Parse(xml)];
-        }
+        void CacheXml(string path, string xml) => m_assets.Add(path + ".xml", xml);
 
         public void Dispose() {
             try {
@@ -121,14 +117,7 @@ public sealed class GameLoadingScreenLifecycleTest {
                 ScreensManager.m_animationData = m_previousAnimation;
                 ProgressManager.OperationName = m_previousOperation;
                 ProgressManager.Progress = m_previousProgress;
-                foreach ((string path, List<object> cache) in m_previousCache) {
-                    if (cache == null) {
-                        ContentManager.Caches.TryRemove(path, out _);
-                    }
-                    else {
-                        ContentManager.Caches[path] = cache;
-                    }
-                }
+                m_assets.Dispose();
                 Dispatcher.Shutdown();
             }
         }

@@ -1,7 +1,6 @@
 using System.Collections;
 using System.Reflection;
 using System.Text.Json.Nodes;
-using System.Xml.Linq;
 using Engine;
 using Game;
 using Xunit;
@@ -127,9 +126,10 @@ public sealed class WorldListRefreshTest {
         readonly ReadOnlyList<WorldInfo> m_originalWorldInfos = WorldsManager.WorldInfos;
         readonly Screen m_originalScreen = ScreensManager.CurrentScreen;
         readonly JsonNode m_originalLanguage = LanguageControl.jsonNode;
-        readonly Dictionary<string, List<object>> m_originalAssets = [];
+        readonly ContentTestAssets m_assets = new();
 
         public Fixture() {
+            m_assets.AddReader(new Game.IContentReader.XmlReader());
             WorldsManager.WorldsDirectoryName = m_worlds.FullName;
             LanguageControl.jsonNode = JsonNode.Parse("""
                 { "WorldPalette": { "Colors": ["白", "浅青", "浅粉", "浅蓝", "浅黄", "浅绿", "浅红", "浅灰", "灰", "青", "紫", "蓝", "棕", "绿", "红", "黑"] } }
@@ -165,11 +165,7 @@ public sealed class WorldListRefreshTest {
             return directory;
         }
 
-        void AddAsset(string path, string source) {
-            ContentManager.Caches.TryGetValue(path, out List<object> existing);
-            m_originalAssets.Add(path, existing);
-            ContentManager.Caches[path] = [XElement.Parse(source)];
-        }
+        void AddAsset(string path, string source) => m_assets.Add(path + ".xml", source);
 
         public void Dispose() {
             Dispatcher.Shutdown();
@@ -177,14 +173,7 @@ public sealed class WorldListRefreshTest {
             WorldsManager.WorldsDirectoryName = m_originalWorlds;
             LanguageControl.jsonNode = m_originalLanguage;
             WorldsManager.PublishWorldInfos(m_originalWorldInfos.ToArray());
-            foreach ((string key, List<object> values) in m_originalAssets) {
-                if (values == null) {
-                    ContentManager.Caches.TryRemove(key, out _);
-                }
-                else {
-                    ContentManager.Caches[key] = values;
-                }
-            }
+            m_assets.Dispose();
             m_worlds.Delete(recursive: true);
         }
     }
