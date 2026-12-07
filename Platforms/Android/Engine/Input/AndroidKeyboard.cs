@@ -1,39 +1,54 @@
 using System.Collections.Concurrent;
+using System.Runtime.CompilerServices;
 using Android.App;
 using Android.Views;
 using Android.Widget;
 
 namespace Engine.Input {
     public static partial class Keyboard {
+        // 启用 VR 时原生输入对话框会挂起，改由应用调用取消回调。
+        public static bool IsAndroidDialogAvailable {
+            get => AndroidSoftwareKeyboard.Instance.CanShow;
+            set => AndroidSoftwareKeyboard.Instance.CanShow = value;
+        }
+
+        public static void HandleKeyEvent(KeyEvent keyEvent) => AndroidKeyboard.Instance.Enqueue(keyEvent);
+        public static Key TranslateKey(Keycode keyCode) => AndroidKeyboard.TranslateKey(keyCode);
+    }
+
+    internal sealed class AndroidKeyboard : IKeyboardBackend {
         readonly record struct KeyInfo(Key Key, bool Press, int? UnicodeChar);
 
-        static readonly ConcurrentQueue<KeyInfo> m_cachedKeyEvents = new();
+        internal static AndroidKeyboard Instance { get; } = new();
+        readonly ConcurrentQueue<KeyInfo> m_cachedKeyEvents = new();
 
-        // 启用 VR 时原生输入对话框会挂起，改由应用调用取消回调。
-        public static bool IsAndroidDialogAvailable { get; set; } = true;
+#pragma warning disable CA2255
+        [ModuleInitializer]
+        internal static void Register() => Keyboard.SetBackend(Instance);
+#pragma warning restore CA2255
 
-        static partial void CanShowPlatformKeyboard(ref bool canShow) => canShow = IsAndroidDialogAvailable;
-
-        public static void HandleKeyEvent(KeyEvent keyEvent) =>
+        internal void Enqueue(KeyEvent keyEvent) =>
             m_cachedKeyEvents.Enqueue(new(TranslateKey(keyEvent.KeyCode), keyEvent.Action == KeyEventActions.Down, keyEvent.UnicodeChar));
 
-        static partial void ReadPlatformKeyboard() {
+        public void Poll() {
             while (m_cachedKeyEvents.TryDequeue(out KeyInfo keyInfo)) {
                 if (keyInfo.Press) {
                     if (keyInfo.Key != Key.Null) {
-                        ProcessKeyDown(keyInfo.Key);
+                        Keyboard.ProcessKeyDown(keyInfo.Key);
                     }
                     if (keyInfo.UnicodeChar.HasValue) {
-                        ProcessCharacterEntered((char)keyInfo.UnicodeChar.Value);
+                        Keyboard.ProcessCharacterEntered((char)keyInfo.UnicodeChar.Value);
                     }
                 }
                 else if (keyInfo.Key != Key.Null) {
-                    ProcessKeyUp(keyInfo.Key);
+                    Keyboard.ProcessKeyUp(keyInfo.Key);
                 }
             }
         }
 
-        public static Key TranslateKey(Keycode keyCode) => keyCode switch {
+        public void Dispose() { }
+
+        internal static Key TranslateKey(Keycode keyCode) => keyCode switch {
             Keycode.Home => Key.Home,
             Keycode.Back => Key.Back,
             Keycode.Num0 or Keycode.Numpad0 => Key.Number0,
@@ -108,11 +123,20 @@ namespace Engine.Input {
             Keycode.AltLeft or Keycode.AltRight => Key.Alt,
             _ => Key.Null
         };
+    }
 
-        static partial void ShowPlatformKeyboard(
-            string title, string description, string defaultText, bool passwordMode, Action<string> enter, Action cancel, ref bool handled
+    internal sealed class AndroidSoftwareKeyboard : ISoftwareKeyboardBackend {
+        internal static AndroidSoftwareKeyboard Instance { get; } = new();
+        public bool CanShow { get; set; } = true;
+
+#pragma warning disable CA2255
+        [ModuleInitializer]
+        internal static void Register() => Keyboard.SetSoftwareKeyboardBackend(Instance);
+#pragma warning restore CA2255
+
+        public void Show(
+            string title, string description, string defaultText, bool passwordMode, Action<string> enter, Action cancel
         ) {
-            handled = true;
             Window.Activity.RunOnUiThread(() => {
                 using AlertDialog.Builder builder = new(Window.Activity);
                 builder.SetTitle(title);

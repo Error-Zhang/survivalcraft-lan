@@ -1,10 +1,20 @@
+using System.Runtime.CompilerServices;
 using Silk.NET.Input;
 
 namespace Engine.Input {
     public static partial class Keyboard {
-        static IKeyboard m_keyboard;
+        public static Key TranslateKey(Silk.NET.Input.Key key) => DesktopKeyboard.TranslateKey(key);
+    }
 
-        static partial void InitializePlatformKeyboard() {
+    internal sealed class DesktopKeyboard : IKeyboardBackend {
+        IKeyboard m_keyboard;
+
+#pragma warning disable CA2255
+        [ModuleInitializer]
+        internal static void Register() => Keyboard.SetBackend(new DesktopKeyboard());
+#pragma warning restore CA2255
+
+        public void Initialize() {
             if (Window.m_inputContext is not { Keyboards.Count: > 0 } input) {
                 return;
             }
@@ -14,13 +24,13 @@ namespace Engine.Input {
             m_keyboard.KeyChar += KeyPressHandler;
         }
 
-        static partial void ReadPlatformKeyboard() {
+        public void Poll() {
             if (m_keyboard == null) {
-                InitializePlatformKeyboard();
+                Initialize();
             }
         }
 
-        static partial void DisposePlatformKeyboard() {
+        public void Dispose() {
             if (m_keyboard != null) {
                 m_keyboard.KeyDown -= KeyDownHandler;
                 m_keyboard.KeyUp -= KeyUpHandler;
@@ -36,29 +46,29 @@ namespace Engine.Input {
             }
             Key translatedKey = TranslateKey(key);
             if (translatedKey != Key.Null) {
-                ProcessKeyDown(translatedKey);
+                Keyboard.ProcessKeyDown(translatedKey);
             }
             else if (scancode == 270) {
-                ProcessKeyDown(Key.Back);
+                Keyboard.ProcessKeyDown(Key.Back);
             }
         }
 
         static void KeyUpHandler(IKeyboard keyboard, Silk.NET.Input.Key key, int scancode) {
             Key translatedKey = TranslateKey(key);
             if (translatedKey != Key.Null) {
-                ProcessKeyUp(translatedKey);
+                Keyboard.ProcessKeyUp(translatedKey);
             }
             else if (scancode == 270) {
-                ProcessKeyUp(Key.Back);
+                Keyboard.ProcessKeyUp(Key.Back);
             }
         }
 
         static void KeyPressHandler(IKeyboard keyboard, char c) {
             KeyboardInput.Chars.Add(c);
-            ProcessCharacterEntered(c);
+            Keyboard.ProcessCharacterEntered(c);
         }
 
-        public static Key TranslateKey(Silk.NET.Input.Key key) => key switch {
+        internal static Key TranslateKey(Silk.NET.Input.Key key) => key switch {
             Silk.NET.Input.Key.ShiftLeft or Silk.NET.Input.Key.ShiftRight => Key.Shift,
             Silk.NET.Input.Key.ControlLeft or Silk.NET.Input.Key.ControlRight => Key.Control,
             Silk.NET.Input.Key.F1 => Key.F1,

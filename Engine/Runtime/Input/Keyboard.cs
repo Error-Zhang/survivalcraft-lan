@@ -14,6 +14,10 @@ namespace Engine.Input {
 
         static char? m_lastChar;
 
+        static volatile IKeyboardBackend m_configuredBackend;
+        static IKeyboardBackend m_activeBackend;
+        static volatile ISoftwareKeyboardBackend m_softwareBackend;
+
         public static Key? LastKey => m_lastKey;
 
         public static char? LastChar => m_lastChar;
@@ -27,6 +31,17 @@ namespace Engine.Input {
         public static event Action<Key> KeyUp;
 
         public static event Action<char> CharacterEntered;
+
+        // 下一次窗口初始化时使用此后端。
+        public static void SetBackend(IKeyboardBackend backend) {
+            ArgumentNullException.ThrowIfNull(backend);
+            m_configuredBackend = backend;
+        }
+
+        public static void SetSoftwareKeyboardBackend(ISoftwareKeyboardBackend backend) {
+            ArgumentNullException.ThrowIfNull(backend);
+            m_softwareBackend = backend;
+        }
 
         public static bool IsKeyDown(Key key) => m_keysDownArray[(int)key];
 
@@ -46,9 +61,8 @@ namespace Engine.Input {
             ArgumentNullException.ThrowIfNull(title);
             ArgumentNullException.ThrowIfNull(description);
             ArgumentNullException.ThrowIfNull(defaultText);
-            bool canShow = true;
-            CanShowPlatformKeyboard(ref canShow);
-            if (!canShow) {
+            ISoftwareKeyboardBackend backend = m_softwareBackend;
+            if (backend is { CanShow: false }) {
                 cancel?.Invoke();
                 return;
             }
@@ -58,7 +72,8 @@ namespace Engine.Input {
                 Mouse.Clear();
                 IsKeyboardVisible = true;
                 try {
-                    ShowKeyboardInternal(
+                    ShowSoftwareKeyboard(
+                        backend,
                         title,
                         description,
                         defaultText,
@@ -98,7 +113,7 @@ namespace Engine.Input {
             }
         }
 
-        internal static void BeforeFrame() => ReadPlatformKeyboard();
+        internal static void BeforeFrame() => m_activeBackend?.Poll();
 
         internal static void AfterFrame() {
             if (BackButtonQuitsApp && (IsKeyDownOnce(Key.Back) || IsKeyDownOnce(Key.Escape))) {
@@ -158,29 +173,37 @@ namespace Engine.Input {
             return true;
         }
 
-        internal static void Initialize() => InitializePlatformKeyboard();
+        internal static void Initialize() {
+            IKeyboardBackend backend = m_configuredBackend;
+            backend?.Initialize();
+            m_activeBackend = backend;
+        }
 
-        internal static void Dispose() => DisposePlatformKeyboard();
-
-        static partial void InitializePlatformKeyboard();
-        static partial void DisposePlatformKeyboard();
-        static partial void ReadPlatformKeyboard();
-        static partial void CanShowPlatformKeyboard(ref bool canShow);
-        static partial void ShowPlatformKeyboard(
-            string title, string description, string defaultText, bool passwordMode, Action<string> enter, Action cancel, ref bool handled
-        );
+        internal static void Dispose() {
+            IKeyboardBackend backend = m_activeBackend;
+            m_activeBackend = null;
+            backend?.Dispose();
+        }
 
         public static void ShowKeyboardInternal(string title,
             string description,
             string defaultText,
             bool passwordMode,
             Action<string> enter,
+            Action cancel) => ShowSoftwareKeyboard(m_softwareBackend, title, description, defaultText, passwordMode, enter, cancel);
+
+        static void ShowSoftwareKeyboard(ISoftwareKeyboardBackend backend,
+            string title,
+            string description,
+            string defaultText,
+            bool passwordMode,
+            Action<string> enter,
             Action cancel) {
-            bool handled = false;
-            ShowPlatformKeyboard(title, description, defaultText, passwordMode, enter, cancel, ref handled);
-            if (!handled) {
+            if (backend == null) {
                 cancel();
+                return;
             }
+            backend.Show(title, description, defaultText, passwordMode, enter, cancel);
         }
     }
 }
