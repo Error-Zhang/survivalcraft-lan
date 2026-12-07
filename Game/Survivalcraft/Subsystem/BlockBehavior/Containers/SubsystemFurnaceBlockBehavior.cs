@@ -7,7 +7,6 @@ namespace Game {
     [SubsystemTemplate("FurnaceBlockBehavior")]
     public class SubsystemFurnaceBlockBehavior : SubsystemEntityBlockBehavior, IUpdateable {
         public SubsystemParticles m_subsystemParticles;
-        public SubsystemBlockEntities m_subsystemBlockEntities;
         public Dictionary<Point3, FireParticleSystem> m_particleSystemsByCell = [];
 
         public UpdateOrder UpdateOrder => UpdateOrder.Default;
@@ -75,7 +74,6 @@ namespace Game {
         public override void Load(ValuesDictionary valuesDictionary) {
             base.Load(valuesDictionary);
             m_subsystemParticles = Project.FindSubsystem<SubsystemParticles>(true);
-            m_subsystemBlockEntities = Project.FindSubsystem<SubsystemBlockEntities>();
             m_databaseObject = Project.GameDatabase.Database.FindDatabaseObject("Furnace", Project.GameDatabase.EntityTemplateType, true);
         }
 

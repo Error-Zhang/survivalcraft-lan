@@ -68,7 +68,7 @@ namespace Game {
                 button.DirectionalLight = playButton.DirectionalLight;
                 button.Font = playButton.Font;
                 button.FontScale = playButton.FontScale;
-                button.Margin = playButton.Margin;
+                button.Margin4 = playButton.Margin4;
             }
 
             m_connectServerButton = button;

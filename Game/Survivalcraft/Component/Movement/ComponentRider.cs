@@ -207,7 +207,7 @@ namespace Game {
                     }
                 }
                 Vector3 positionOffset = mount.MountOffset + m_riderOffset;
-                if (ComponentCreature.ComponentBody.IsSneaking) {
+                if (ComponentCreature.ComponentBody.IsCrouching) {
                     positionOffset += new Vector3(0f, 0.5f, 0.1f);
                 }
                 ComponentCreature.ComponentBody.ParentBodyPositionOffset = positionOffset;
