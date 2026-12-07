@@ -453,15 +453,9 @@ namespace Game {
             for (int i = 0; i < m_componentBodies.Count; i++) {
                 ComponentBody componentBody = m_componentBodies.Array[i];
                 ComponentCreature componentCreature = componentBody.Entity.FindComponent<ComponentCreature>();
-                if (componentCreature != null
-                    && componentCreature.ConstantSpawn == constantSpawn) {
-                    Vector3 position = componentBody.Position;
-                    if (position.X >= c1.X
-                        && position.X <= c2.X
-                        && position.Z >= c1.Y
-                        && position.Z <= c2.Y) {
-                        num++;
-                    }
+                if (componentCreature != null && componentCreature.ConstantSpawn == constantSpawn
+                    && IsPositionInArea(componentBody.Position, c1, c2)) {
+                    num++;
                 }
             }
             Point2 point = Terrain.ToChunk(c1);
@@ -470,15 +464,10 @@ namespace Game {
                 for (int k = point.Y; k <= point2.Y; k++) {
                     SpawnChunk spawnChunk = m_subsystemSpawn.GetSpawnChunk(new Point2(j, k));
                     if (spawnChunk != null) {
-                        foreach (SpawnEntityData spawnsDatum in spawnChunk.SpawnsData) {
-                            if (spawnsDatum.ConstantSpawn == constantSpawn) {
-                                Vector3 position2 = spawnsDatum.Position;
-                                if (position2.X >= c1.X
-                                    && position2.X <= c2.X
-                                    && position2.Z >= c1.Y
-                                    && position2.Z <= c2.Y) {
-                                    num++;
-                                }
+                        foreach (SpawnEntityData data in spawnChunk.SpawnsData) {
+                            if (data.ConstantSpawn == constantSpawn && IsPositionInArea(data.Position, c1, c2)
+                                && !HasLiveCreatureInArea(data.EntityId, c1, c2, constantSpawn)) {
+                                num++;
                             }
                         }
                     }
@@ -486,6 +475,24 @@ namespace Game {
             }
             return num;
         }
+
+        bool HasLiveCreatureInArea(int entityId, Vector2 c1, Vector2 c2, bool constantSpawn) {
+            // 退场动画期间，只有当前也计入此区域的活体能抵消同 ID 的休眠记录。
+            if (entityId <= 0 || Project.FindEntity(entityId) is not Entity entity
+                || entity.FindComponent<ComponentCreature>() is not ComponentCreature creature
+                || creature.ConstantSpawn != constantSpawn) {
+                return false;
+            }
+            foreach (ComponentBody body in entity.FindComponents<ComponentBody>()) {
+                if (IsPositionInArea(body.Position, c1, c2) && m_subsystemBodies.Bodies.Contains(body)) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        static bool IsPositionInArea(Vector3 position, Vector2 c1, Vector2 c2) =>
+            position.X >= c1.X && position.X <= c2.X && position.Z >= c1.Y && position.Z <= c2.Y;
 
         public virtual int GetRandomWeightedItem(IEnumerable<float> items) {
             IEnumerable<float> enumerable = items as float[] ?? items.ToArray();
