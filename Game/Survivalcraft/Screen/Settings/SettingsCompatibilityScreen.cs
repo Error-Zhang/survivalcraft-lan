@@ -34,9 +34,9 @@ namespace Game {
             m_resetDefaultsButton = Children.Find<ButtonWidget>("ResetDefaultsButton");
             m_descriptionLabel = Children.Find<LabelWidget>("Description");
             m_fileAssociationEnabledButton.IsEnabled = FileAssociations.IsSupported;
-#if ANDROID
-            m_shareGameLogButtonPanel.IsVisible = true;
-#endif
+            if (OperatingSystem.IsAndroid()) {
+                m_shareGameLogButtonPanel.IsVisible = true;
+            }
             m_safeModeButton.Text = SettingsManager.SafeMode ? LanguageControl.Enable : LanguageControl.Disable;
             m_forceThirtyTwoBitsIndexButton.Text = SettingsManager.ForceThirtyTwoBitsIndexFormat ? LanguageControl.Enable : LanguageControl.Disable;
         }
@@ -56,24 +56,25 @@ namespace Game {
                 DialogsManager.ShowDialog(null, new ViewGameLogDialog());
             }
             if (m_openGameLogButton.IsClicked) {
-#if BROWSER
-                DialogsManager.ShowDialog(null, new MessageDialog(LanguageControl.Warning, LanguageControl.Get(fName, "5"), LanguageControl.Ok, null, null));
-#else
-                m_descriptionLabel.Text = LanguageControl.Get(fName, "1");
-                string path = Storage.CombinePaths(ModsManager.LogPath, "Game.log");
-                if (Storage.FileExists(path)) {
-                    try {
-                        Storage.OpenFileWithExternalApplication(
-                            path,
-                            LanguageControl.GetContentWidgets("SettingsCompatibilityScreen", "13"),
-                            "text/plain"
-                        );
-                    }
-                    catch (Exception e) {
-                        DialogsManager.ShowDialog(null, new MessageDialog(LanguageControl.Error, e.Message, LanguageControl.Ok, null, null));
+                if (OperatingSystem.IsBrowser()) {
+                    DialogsManager.ShowDialog(null, new MessageDialog(LanguageControl.Warning, LanguageControl.Get(fName, "5"), LanguageControl.Ok, null, null));
+                }
+                else {
+                    m_descriptionLabel.Text = LanguageControl.Get(fName, "1");
+                    string path = Storage.CombinePaths(ModsManager.LogPath, "Game.log");
+                    if (Storage.FileExists(path)) {
+                        try {
+                            Storage.OpenFileWithExternalApplication(
+                                path,
+                                LanguageControl.GetContentWidgets("SettingsCompatibilityScreen", "13"),
+                                "text/plain"
+                            );
+                        }
+                        catch (Exception e) {
+                            DialogsManager.ShowDialog(null, new MessageDialog(LanguageControl.Error, e.Message, LanguageControl.Ok, null, null));
+                        }
                     }
                 }
-#endif
             }
             if (m_shareGameLogButton.IsClicked) {
                 m_descriptionLabel.Text = LanguageControl.Get(fName, "1");

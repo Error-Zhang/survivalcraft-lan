@@ -234,9 +234,9 @@ namespace Game {
 
             if (VrManager.IsFrameActive && CurrentScreen is not GameScreen) {
                 RenderVrMenu();
-#if ANDROID
-                return;
-#endif
+                if (!VrManager.HasCompanionWindow) {
+                    return;
+                }
             }
             LayoutAndDrawWidgets();
         }

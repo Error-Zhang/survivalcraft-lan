@@ -25,10 +25,12 @@ namespace Game {
             m_rightBottomBar = Children.Find<StackPanelWidget>("RightBottomBar", false);
             m_fullscreenButton = Children.Find<ButtonWidget>("FullscreenButton", false);
             m_dashboardButton = Children.Find<ButtonWidget>("DashboardButton", false);
-#if BROWSER
-            m_fullscreenButton.IsVisible = true;
-            m_dashboardButton.IsVisible = true;
-#endif
+            if (Window.IsWindowModeManagedByHost) {
+                m_fullscreenButton.IsVisible = true;
+            }
+            if (OperatingSystem.IsBrowser()) {
+                m_dashboardButton.IsVisible = true;
+            }
             ModsManager.HookAction(
                 "OnMainMenuScreenCreated",
                 loader => {
@@ -108,14 +110,12 @@ namespace Game {
             if (m_languageSwitchButton?.IsClicked ?? false) {
                 LanguageControl.CreateLanguageSelectionDialog(null);
             }
-#if BROWSER
-            if (m_fullscreenButton.IsClicked) {
+            if (Window.IsWindowModeManagedByHost && m_fullscreenButton.IsClicked) {
                 Window.WindowMode = Window.WindowMode == WindowMode.Fullscreen ? WindowMode.Fixed : WindowMode.Fullscreen;
             }
-            if (m_dashboardButton.IsClicked) {
+            if (OperatingSystem.IsBrowser() && m_dashboardButton.IsClicked) {
                 WebBrowserManager.LaunchBrowser("./dashboard.html");
             }
-#endif
             if (Children.Find<ButtonWidget>("Play").IsClicked) {
                 ScreensManager.SwitchScreen("Play");
             }

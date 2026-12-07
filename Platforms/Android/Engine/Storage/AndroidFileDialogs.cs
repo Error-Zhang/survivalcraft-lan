@@ -4,6 +4,8 @@ using System.Runtime.CompilerServices;
 namespace Engine.Platform;
 
 sealed class AndroidFileDialogs : IPlatformFileDialogs {
+    public bool CanShareFiles => true;
+
 #pragma warning disable CA2255
     [ModuleInitializer]
     internal static void Register() => PlatformFileDialogs.SetHost(new AndroidFileDialogs());

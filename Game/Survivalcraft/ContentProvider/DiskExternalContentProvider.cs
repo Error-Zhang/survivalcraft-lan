@@ -24,11 +24,12 @@ namespace Game {
             if (!Storage.DirectoryExists(LocalPath)) {
                 Storage.CreateDirectory(LocalPath);
             }
-#if BROWSER
-            if (!Storage.DirectoryExists(Path.Combine(LocalPath, "Uploads"))) {
-                Storage.CreateDirectory(Path.Combine(LocalPath, "Uploads"));
+            if (OperatingSystem.IsBrowser()) {
+                string uploadsPath = Path.Combine(LocalPath, "Uploads");
+                if (!Storage.DirectoryExists(uploadsPath)) {
+                    Storage.CreateDirectory(uploadsPath);
+                }
             }
-#endif
         }
 
         public void Dispose() { }
@@ -82,11 +83,9 @@ namespace Game {
             ThreadPool.QueueUserWorkItem(
                 delegate {
                     try {
-#if BROWSER
-                        string destinationPath = Path.Combine(LocalPath, "Uploads", path);
-#else
-                        string destinationPath = Path.Combine(LocalPath, path);
-#endif
+                        string destinationPath = OperatingSystem.IsBrowser()
+                            ? Path.Combine(LocalPath, "Uploads", path)
+                            : Path.Combine(LocalPath, path);
                         using (Stream destination = Storage.OpenFile(destinationPath, OpenFileMode.Create)) {
                             stream.CopyTo(destination);
                         }

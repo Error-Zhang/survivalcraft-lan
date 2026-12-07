@@ -1,6 +1,8 @@
 namespace Engine.Platform;
 
 public interface IPlatformFileDialogs {
+    bool CanShareFiles => false;
+
     void Initialize() { }
 
     // 打开外部应用时接收解析后的路径，分享时接收 Storage 支持的原路径。
@@ -15,6 +17,8 @@ public interface IPlatformFileDialogs {
 public static class PlatformFileDialogs {
     static readonly Task<(Stream, string)> s_noSelection = Task.FromResult<(Stream, string)>((null, null));
     static volatile IPlatformFileDialogs s_host;
+
+    public static bool CanShareFiles => s_host?.CanShareFiles ?? false;
 
     public static void SetHost(IPlatformFileDialogs host) {
         ArgumentNullException.ThrowIfNull(host);

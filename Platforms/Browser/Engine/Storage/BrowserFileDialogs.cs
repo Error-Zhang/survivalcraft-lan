@@ -6,6 +6,8 @@ using System.Runtime.InteropServices.JavaScript;
 namespace Engine.Platform;
 
 sealed class BrowserFileDialogs : IPlatformFileDialogs {
+    public bool CanShareFiles => true;
+
 #pragma warning disable CA2255
     [ModuleInitializer]
     internal static void Register() => PlatformFileDialogs.SetHost(new BrowserFileDialogs());

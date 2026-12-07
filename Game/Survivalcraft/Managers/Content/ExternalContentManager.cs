@@ -27,6 +27,27 @@ namespace Game {
 
         internal static string GetLocalInitialDirectory() => s_localProvider.GetInitialDirectory();
 
+        internal static void ShowExportDialog(ContainerWidget parent, string title, string message, string filePath,
+            string shareLabel, string dismissLabel) {
+            if (!Engine.Platform.PlatformFileDialogs.CanShareFiles) {
+                DialogsManager.ShowDialog(parent, new MessageDialog(title, message, LanguageControl.Ok, null, null));
+                return;
+            }
+            DialogsManager.ShowDialog(parent, new MessageDialog(title, message, shareLabel, dismissLabel, button => {
+                if (button == MessageDialogButton.Button1) {
+                    _ = Task.Run(async () => {
+                        try {
+                            await Storage.ShareFile(filePath);
+                        }
+                        catch (Exception exception) {
+                            Dispatcher.Dispatch(() => DialogsManager.ShowDialog(null,
+                                new MessageDialog(LanguageControl.Error, exception.Message, LanguageControl.Ok, null, null)));
+                        }
+                    });
+                }
+            }));
+        }
+
         public static void Initialize() {
             m_providers = [
                 s_localProvider.CreateProvider(),
@@ -400,50 +421,9 @@ namespace Game {
                                                             Cleanup();
                                                             DialogsManager.HideDialog(busyDialog);
                                                             if (provider.IsLocalProvider) {
-#if ANDROID || BROWSER
-                                                                DialogsManager.ShowDialog(
-                                                                    null,
-                                                                    new MessageDialog(
-                                                                        LanguageControl.Success,
-                                                                        $"{string.Format(LanguageControl.Get(fName, 15), DataSizeFormatter.Format(length))}\n{LanguageControl.Get(fName, "21")}{link}",
-                                                                        LanguageControl.Get(fName, "16"),
-                                                                        LanguageControl.Get(fName, "17"),
-                                                                        button => {
-                                                                            if (button == MessageDialogButton.Button1) {
-                                                                                Task.Run(async () => {
-                                                                                    try {
-                                                                                        await Storage.ShareFile(link);
-                                                                                    }
-                                                                                    catch (Exception e) {
-                                                                                        Dispatcher.Dispatch(() => DialogsManager.ShowDialog(
-                                                                                                null,
-                                                                                                new MessageDialog(
-                                                                                                    LanguageControl.Error,
-                                                                                                    e.Message,
-                                                                                                    LanguageControl.Ok,
-                                                                                                    null,
-                                                                                                    null
-                                                                                                )
-                                                                                            )
-                                                                                        );
-                                                                                    }
-                                                                                });
-                                                                            }
-                                                                        }
-                                                                    )
-                                                                );
-#else
-                                                                DialogsManager.ShowDialog(
-                                                                    null,
-                                                                    new MessageDialog(
-                                                                        LanguageControl.Success,
-                                                                        $"{string.Format(LanguageControl.Get(fName, 15), DataSizeFormatter.Format(length))}\n{LanguageControl.Get(fName, "21")}{link}",
-                                                                        LanguageControl.Ok,
-                                                                        null,
-                                                                        null
-                                                                    )
-                                                                );
-#endif
+                                                                ShowExportDialog(null, LanguageControl.Success,
+                                                                    $"{string.Format(LanguageControl.Get(fName, 15), DataSizeFormatter.Format(length))}\n{LanguageControl.Get(fName, "21")}{link}",
+                                                                    link, LanguageControl.Get(fName, "16"), LanguageControl.Get(fName, "17"));
                                                             }
                                                             else {
                                                                 DialogsManager.ShowDialog(null, new ExternalContentLinkDialog(link));

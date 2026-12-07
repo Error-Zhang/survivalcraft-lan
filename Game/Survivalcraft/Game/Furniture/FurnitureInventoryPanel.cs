@@ -361,41 +361,10 @@ namespace Game {
                 string displayName = FurniturePacksManager.GetDisplayName(
                     FurniturePacksManager.CreateFurniturePack(ComponentFurnitureInventory.FurnitureSet.Name, designs)
                 );
-                DialogsManager.ShowDialog(
-                    m_componentPlayer.GuiWidget,
-#if ANDROID || BROWSER
-                    new MessageDialog(
-                        LanguageControl.Get(fName, 21),
-                        string.Format(LanguageControl.Get(fName, 22), displayName),
-                        LanguageControl.Get(fName, "29"),
-                        LanguageControl.Get(fName, "30"),
-                        button => {
-                            if (button == MessageDialogButton.Button1) {
-                                Task.Run(async () => {
-                                    try {
-                                        await Storage.ShareFile(FurniturePacksManager.GetFileName($"{displayName}.scfpack"));
-                                    }
-                                    catch (Exception e) {
-                                        Dispatcher.Dispatch(() => DialogsManager.ShowDialog(
-                                                null,
-                                                new MessageDialog(LanguageControl.Error, e.Message, LanguageControl.Ok, null, null)
-                                            )
-                                        );
-                                    }
-                                });
-                            }
-                        }
-                    )
-#else
-                    new MessageDialog(
-                        LanguageControl.Get(fName, 21),
-                        string.Format(LanguageControl.Get(fName, 22), displayName),
-                        LanguageControl.Ok,
-                        null,
-                        null
-                    )
-#endif
-                );
+                ExternalContentManager.ShowExportDialog(m_componentPlayer.GuiWidget, LanguageControl.Get(fName, 21),
+                    string.Format(LanguageControl.Get(fName, 22), displayName),
+                    FurniturePacksManager.GetFileName($"{displayName}.scfpack"),
+                    LanguageControl.Get(fName, "29"), LanguageControl.Get(fName, "30"));
             }
             catch (Exception ex) {
                 DialogsManager.ShowDialog(
