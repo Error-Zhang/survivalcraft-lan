@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using System.Numerics;
 using Engine;
 using Engine.Voxels;
 
@@ -103,12 +104,16 @@ namespace Game {
                 return;
             }
 
-            uint resident = GetResidentSectionMask(column) & GetResidentSectionMask(neighbor);
-            if (resident == 0) {
+            uint candidates = GetResidentSectionMask(column) & GetResidentSectionMask(neighbor);
+            if (candidates == 0) {
                 return;
             }
 
             ImmutableArray<Block> blocks = Registry.Blocks;
+            candidates = ExcludeUnchangedAirSections(column, neighbor, candidates, blocks[BuiltInBlocks.Air]);
+            if (candidates == 0) {
+                return;
+            }
             for (int along = 0; along < TerrainColumn.Size; along++) {
                 int x = offset.X == 0 ? along : offset.X > 0 ? TerrainColumn.SizeMinusOne : 0;
                 int z = offset.Z == 0 ? along : offset.Z > 0 ? TerrainColumn.SizeMinusOne : 0;
@@ -118,24 +123,61 @@ namespace Game {
                 int worldZ = column.Origin.Y + z;
                 int shaft = TerrainColumn.CalculateCellIndex(x, 0, z);
                 int neighborShaft = TerrainColumn.CalculateCellIndex(neighborX, 0, neighborZ);
-                for (int y = column.GetBottomHeightFast(x, z); y < TerrainColumn.Height; y++) {
-                    if ((resident & (1u << (y >> VoxelChunk.SizeBits))) == 0) {
-                        y |= VoxelChunk.Size - 1;
-                        continue;
-                    }
-                    long value = column.GetCellValueFast(shaft + y);
-                    Block block = blocks[Terrain.ExtractContents(value)];
-                    if (!block.IsTransparent_(value)) {
-                        continue;
-                    }
+                int bottom = column.GetBottomHeightFast(x, z);
+                uint pending = candidates & (uint.MaxValue << (bottom >> VoxelChunk.SizeBits));
+                while (pending != 0) {
+                    int section = BitOperations.TrailingZeroCount(pending);
+                    pending &= pending - 1;
+                    int start = Math.Max(bottom, section * VoxelChunk.Size);
+                    int end = (section + 1) * VoxelChunk.Size;
+                    for (int y = start; y < end; y++) {
+                        long value = column.GetCellValueFast(shaft + y);
+                        Block block = blocks[Terrain.ExtractContents(value)];
+                        if (!block.IsTransparent_(value)) {
+                            continue;
+                        }
 
-                    int neighborLight = Terrain.ExtractLight(neighbor.GetCellValueFast(neighborShaft + y));
-                    if (VoxelLight.TryIncrease(neighborLight, Terrain.ExtractLight(value),
-                        block.Properties.Lighting.LightAttenuation, m_lightAttenuationWithDistance, out int light)) {
-                        SetLightSource(column, shaft + y, worldX, y, worldZ, value, light);
+                        int neighborLight = Terrain.ExtractLight(neighbor.GetCellValueFast(neighborShaft + y));
+                        if (VoxelLight.TryIncrease(neighborLight, Terrain.ExtractLight(value),
+                            block.Properties.Lighting.LightAttenuation, m_lightAttenuationWithDistance, out int light)) {
+                            SetLightSource(column, shaft + y, worldX, y, worldZ, value, light);
+                        }
                     }
                 }
             }
+        }
+
+        static uint ExcludeUnchangedAirSections(TerrainColumn column, TerrainColumn neighbor, uint candidates, Block air) {
+            if (air?.GetType() != typeof(AirBlock) || !air.Properties.Appearance.IsTransparent) {
+                return candidates;
+            }
+
+            // 两侧均为内置空气时，同一区段的每格亮度判断相同。
+            uint pending = candidates;
+            while (pending != 0) {
+                int section = BitOperations.TrailingZeroCount(pending);
+                uint bit = 1u << section;
+                pending &= ~bit;
+                if (TryReadUniformAir(column.GetStoredVoxelChunk(section), out int targetLight)
+                    && TryReadUniformAir(neighbor.GetStoredVoxelChunk(section), out int incomingLight)
+                    && !VoxelLight.TryIncrease(incomingLight, targetLight, air.Properties.Lighting.LightAttenuation,
+                        m_lightAttenuationWithDistance, out _)) {
+                    candidates &= ~bit;
+                }
+            }
+            return candidates;
+        }
+
+        static bool TryReadUniformAir(VoxelChunk section, out int light) {
+            light = 0;
+            if (section == null) {
+                return true;
+            }
+            if (section.TryGetUniformValue(out VoxelValue value) && value.BlockId == BuiltInBlocks.Air && value.Data == 0) {
+                light = value.Light;
+                return true;
+            }
+            return false;
         }
 
         public virtual void PropagateLightSources() {

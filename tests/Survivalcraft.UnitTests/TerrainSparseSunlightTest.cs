@@ -89,6 +89,31 @@ public class TerrainSparseSunlightTest {
         Assert.Equal(filter, column.GetCellValueFast(x, missingY, z));
     }
 
+    [Fact]
+    public void UniformAirWithBrighterNeighborStillSeedsOnlyTheEdge() {
+        using LightingFixture fixture = new(new AirBlock());
+        TerrainColumn column = fixture.Column;
+        TerrainColumn neighbor = fixture.AllocateLitNeighbor(Point3.UnitX);
+        const int brightSection = 9;
+        const int equalSection = 11;
+        int brightY = brightSection * VoxelChunk.Size;
+        int equalY = equalSection * VoxelChunk.Size;
+        VoxelValue litAir = new(BuiltInBlocks.Air, VoxelValue.MaximumLight);
+        VoxelChunk target = new(new Point3(0, equalSection, 0), litAir);
+        column.WriteGeneratedSection(target);
+        neighbor.ResidentSectionMask |= 1u << equalSection;
+        neighbor.WriteGeneratedSection(new VoxelChunk(new Point3(1, brightSection, 0), litAir));
+        neighbor.WriteGeneratedSection(new VoxelChunk(new Point3(1, equalSection, 0), litAir));
+
+        fixture.SeedEdge(1);
+
+        Assert.Equal(VoxelValue.MaximumLight - 1, column.GetCellLightFast(TerrainColumn.SizeMinusOne, brightY, 3));
+        Assert.Equal(0, column.GetCellLightFast(TerrainColumn.SizeMinusOne - 1, brightY, 3));
+        Assert.Equal(VoxelValue.MaximumLight, column.GetCellLightFast(TerrainColumn.SizeMinusOne, equalY, 3));
+        Assert.True(target.TryGetUniformValue(out VoxelValue unchanged));
+        Assert.Equal(litAir, unchanged);
+    }
+
     sealed class CountingAirBlock : AirBlock {
         public int Calls { get; private set; }
 
