@@ -35,59 +35,82 @@ namespace Game {
             }
         }
 
-        public override void Update() {
+        public override void Update() => ProcessTouchLocations(Input.TouchLocations, Time.FrameStartTime, Time.FrameIndex);
+
+        internal void ProcessTouchLocations(ReadOnlyList<TouchLocation> touches, double time, int frame) {
             m_touchInput = null;
-            double frameStartTime = Time.FrameStartTime;
-            int frameIndex = Time.FrameIndex;
-            foreach (TouchLocation touchLocation in Input.TouchLocations) {
-                if (touchLocation.State == TouchLocationState.Pressed) {
-                    if (HitTestGlobal(touchLocation.Position) == this) {
-                        m_touchId = touchLocation.Id;
-                        m_touchLastPosition = touchLocation.Position;
-                        m_touchOrigin = touchLocation.Position;
-                        m_touchOriginLimited = touchLocation.Position;
-                        m_touchTime = frameStartTime;
-                        m_touchFrameIndex = frameIndex;
-                        m_touchMoved = false;
+            if (m_touchId is int activeContact) {
+                foreach (TouchLocation touch in touches) {
+                    if (touch.Id != activeContact) {
+                        continue;
                     }
+                    UpdateActiveContact(touch, time, frame);
+                    if (m_touchId.HasValue) {
+                        return;
+                    }
+                    break;
                 }
-                else if (touchLocation.State == TouchLocationState.Moved) {
-                    if (m_touchId.HasValue
-                        && touchLocation.Id == m_touchId.Value) {
-                        m_touchMoved |= Vector2.Distance(touchLocation.Position, m_touchOrigin) > SettingsManager.MinimumDragDistance * GlobalScale;
-                        TouchInput value = default;
-                        value.InputType = !m_touchMoved ? TouchInputType.Hold : TouchInputType.Move;
-                        value.Duration = (float)(frameStartTime - m_touchTime);
-                        value.DurationFrames = frameIndex - m_touchFrameIndex;
-                        value.Position = touchLocation.Position;
-                        value.Move = touchLocation.Position - m_touchLastPosition;
-                        value.TotalMove = touchLocation.Position - m_touchOrigin;
-                        value.TotalMoveLimited = touchLocation.Position - m_touchOriginLimited;
-                        if (MathF.Abs(value.TotalMoveLimited.X) > m_radius) {
-                            m_touchOriginLimited.X = touchLocation.Position.X - MathF.Sign(value.TotalMoveLimited.X) * m_radius;
-                        }
-                        if (MathF.Abs(value.TotalMoveLimited.Y) > m_radius) {
-                            m_touchOriginLimited.Y = touchLocation.Position.Y - MathF.Sign(value.TotalMoveLimited.Y) * m_radius;
-                        }
-                        m_touchInput = value;
-                        m_touchLastPosition = touchLocation.Position;
-                    }
-                }
-                else if (touchLocation.State == TouchLocationState.Released
-                    && m_touchId.HasValue
-                    && touchLocation.Id == m_touchId.Value) {
-                    if (frameStartTime - m_touchTime <= SettingsManager.MinimumHoldDuration
-                        && Vector2.Distance(touchLocation.Position, m_touchOrigin) < SettingsManager.MinimumDragDistance * GlobalScale) {
-                        TouchInput value2 = default;
-                        value2.InputType = TouchInputType.Tap;
-                        value2.Duration = (float)(frameStartTime - m_touchTime);
-                        value2.DurationFrames = frameIndex - m_touchFrameIndex;
-                        value2.Position = touchLocation.Position;
-                        m_touchInput = value2;
-                    }
-                    m_touchId = null;
+                // 焦点丢失或输入清空时可能没有对应的释放事件。
+                m_touchId = null;
+            }
+
+            foreach (TouchLocation touch in touches) {
+                if (touch.State == TouchLocationState.Pressed && HitTestGlobal(touch.Position) == this) {
+                    m_touchId = touch.Id;
+                    m_touchLastPosition = touch.Position;
+                    m_touchOrigin = touch.Position;
+                    m_touchOriginLimited = touch.Position;
+                    m_touchTime = time;
+                    m_touchFrameIndex = frame;
+                    m_touchMoved = false;
+                    return;
                 }
             }
+        }
+
+        void UpdateActiveContact(TouchLocation touch, double time, int frame) {
+            float duration = (float)(time - m_touchTime);
+            Vector2 totalMove = touch.Position - m_touchOrigin;
+            float threshold = SettingsManager.MinimumDragDistance * GlobalScale;
+            if (touch.State == TouchLocationState.Released) {
+                if (!m_touchMoved && duration <= SettingsManager.MinimumHoldDuration && totalMove.LengthSquared() < threshold * threshold) {
+                    TouchInput tap = default;
+                    tap.ContactId = touch.Id;
+                    tap.InputType = TouchInputType.Tap;
+                    tap.Position = touch.Position;
+                    tap.Duration = duration;
+                    tap.DurationFrames = frame - m_touchFrameIndex;
+                    m_touchInput = tap;
+                }
+                m_touchId = null;
+                return;
+            }
+            if (touch.State != TouchLocationState.Moved) {
+                return;
+            }
+
+            m_touchMoved |= totalMove.LengthSquared() > threshold * threshold;
+            Vector2 limitedMove = touch.Position - m_touchOriginLimited;
+            TouchInput input = default;
+            input.ContactId = touch.Id;
+            input.InputType = m_touchMoved ? TouchInputType.Move : TouchInputType.Hold;
+            input.Position = touch.Position;
+            input.Duration = duration;
+            input.DurationFrames = frame - m_touchFrameIndex;
+            input.Move = touch.Position - m_touchLastPosition;
+            input.TotalMove = totalMove;
+            input.TotalMoveLimited = limitedMove;
+            m_touchInput = input;
+            m_touchOriginLimited = touch.Position - new Vector2(
+                Math.Clamp(limitedMove.X, -m_radius, m_radius), Math.Clamp(limitedMove.Y, -m_radius, m_radius));
+            m_touchLastPosition = touch.Position;
+        }
+
+        public override void UpdateCeases() {
+            m_touchInput = null;
+            m_touchId = null;
+            m_touchMoved = false;
+            base.UpdateCeases();
         }
     }
 }

@@ -8,69 +8,39 @@ namespace Game {
             float num2 = MathF.Pow(1.25f, 10f * (SettingsManager.LookSensitivity - 0.5f));
             float num3 = Math.Clamp(m_subsystemTime.GameTimeDelta, 0f, 0.1f);
             ViewWidget viewWidget = m_componentPlayer.ViewWidget;
-            m_componentGui.MoveWidget.Radius = 30f / num * m_componentGui.MoveWidget.GlobalScale;
-            if (m_componentGui.ModalPanelWidget != null
-                || !(m_subsystemTime.GameTimeFactor > 0f)
-                || !(num3 > 0f)) {
+            if (m_componentGui.MoveWidget != null) {
+                m_componentGui.MoveWidget.Radius = 30f / num * m_componentGui.MoveWidget.GlobalScale;
+            }
+            if (m_componentGui.ModalPanelWidget != null || !(m_subsystemTime.GameTimeFactor > 0f) || !(num3 > 0f)) {
+                UpdateViewHold(null);
                 return;
             }
-            Vector2 v = new(SettingsManager.LeftHandedLayout ? 96 : -96, -96f);
-            v = Vector2.TransformNormal(v, input.Widget.GlobalTransform);
-            if (m_componentGui.ViewWidget != null
-                && m_componentGui.ViewWidget.TouchInput.HasValue) {
+
+            TouchInput? viewTouch = m_componentGui.ViewWidget?.TouchInput;
+            bool digging = UpdateViewHold(viewTouch);
+            if (viewTouch is TouchInput touch) {
                 IsControlledByTouch = true;
-                TouchInput value = m_componentGui.ViewWidget.TouchInput.Value;
-                Camera activeCamera = m_componentPlayer.GameWidget.ActiveCamera;
-                Vector3 viewPosition = activeCamera.ViewPosition;
-                Vector3 viewDirection = activeCamera.ViewDirection;
-                Vector3 direction = Vector3.Normalize(activeCamera.ScreenToWorld(new Vector3(value.Position, 1f), Matrix.Identity) - viewPosition);
-                Vector3 direction2 = Vector3.Normalize(
-                    activeCamera.ScreenToWorld(new Vector3(value.Position + v, 1f), Matrix.Identity) - viewPosition
-                );
-                if (value.InputType == TouchInputType.Tap) {
-                    if (SettingsManager.LookControlMode == LookControlMode.SplitTouch) {
-                        m_playerInput.Interact = new Ray3(viewPosition, viewDirection);
-                        m_playerInput.Hit = new Ray3(viewPosition, viewDirection);
+                LookControlMode lookMode = SettingsManager.LookControlMode;
+                if (touch.InputType == TouchInputType.Move && lookMode is LookControlMode.EntireScreen or LookControlMode.SplitTouch) {
+                    Vector2 movement = Vector2.TransformNormal(touch.Move, m_componentGui.ViewWidget.InvertedGlobalTransform);
+                    m_playerInput.Look += num2 / num3 * new Vector2(0.0006f, -0.0006f) * movement * MathF.Pow(movement.LengthSquared(), 0.125f);
+                }
+                if (touch.InputType == TouchInputType.Tap || digging) {
+                    Camera camera = m_componentPlayer.GameWidget.ActiveCamera;
+                    Vector3 cameraPosition = camera.ViewPosition;
+                    Vector3 direction = lookMode == LookControlMode.SplitTouch ? camera.ViewDirection : ViewTouchDirection(camera, touch.Position);
+                    Ray3 ray = new(cameraPosition, direction);
+                    if (touch.InputType == TouchInputType.Tap) {
+                        m_playerInput.Interact = ray;
+                        m_playerInput.Hit = ray;
                     }
                     else {
-                        m_playerInput.Interact = new Ray3(viewPosition, direction);
-                        m_playerInput.Hit = new Ray3(viewPosition, direction);
+                        Vector2 aimOffset = new(SettingsManager.LeftHandedLayout ? 96f : -96f, -96f);
+                        aimOffset = Vector2.TransformNormal(aimOffset, input.Widget.GlobalTransform);
+                        m_playerInput.Dig = ray;
+                        m_playerInput.Aim = new Ray3(cameraPosition, ViewTouchDirection(camera, touch.Position + aimOffset));
                     }
                 }
-                else if (value.InputType == TouchInputType.Hold
-                    && value.DurationFrames > 1
-                    && value.Duration > 0.2f) {
-                    if (SettingsManager.LookControlMode == LookControlMode.SplitTouch) {
-                        m_playerInput.Dig = new Ray3(viewPosition, viewDirection);
-                        m_playerInput.Aim = new Ray3(viewPosition, direction2);
-                    }
-                    else {
-                        m_playerInput.Dig = new Ray3(viewPosition, direction);
-                        m_playerInput.Aim = new Ray3(viewPosition, direction2);
-                    }
-                    m_isViewHoldStarted = true;
-                }
-                else if (value.InputType == TouchInputType.Move) {
-                    if (SettingsManager.LookControlMode == LookControlMode.EntireScreen
-                        || SettingsManager.LookControlMode == LookControlMode.SplitTouch) {
-                        Vector2 v2 = Vector2.TransformNormal(value.Move, m_componentGui.ViewWidget.InvertedGlobalTransform);
-                        Vector2 vector = num2 / num3 * new Vector2(0.0006f, -0.0006f) * v2 * MathF.Pow(v2.LengthSquared(), 0.125f);
-                        m_playerInput.Look += vector;
-                    }
-                    if (m_isViewHoldStarted) {
-                        if (SettingsManager.LookControlMode == LookControlMode.SplitTouch) {
-                            m_playerInput.Dig = new Ray3(viewPosition, viewDirection);
-                            m_playerInput.Aim = new Ray3(viewPosition, direction2);
-                        }
-                        else {
-                            m_playerInput.Dig = new Ray3(viewPosition, direction);
-                            m_playerInput.Aim = new Ray3(viewPosition, direction2);
-                        }
-                    }
-                }
-            }
-            else {
-                m_isViewHoldStarted = false;
             }
             if (m_componentGui.MoveWidget != null
                 && m_componentGui.MoveWidget.TouchInput.HasValue) {
@@ -114,5 +84,27 @@ namespace Game {
                 }
             }
         }
+
+        bool m_viewHoldStarted;
+        int? m_viewHoldContactId;
+
+        internal bool UpdateViewHold(TouchInput? input) {
+            if (input is TouchInput touch) {
+                if (touch.InputType == TouchInputType.Hold && touch.DurationFrames > 1 && touch.Duration > 0.2f) {
+                    m_viewHoldStarted = true;
+                    m_viewHoldContactId = touch.ContactId;
+                    return true;
+                }
+                if (touch.InputType == TouchInputType.Move && m_viewHoldStarted && m_viewHoldContactId == touch.ContactId) {
+                    return true;
+                }
+            }
+            m_viewHoldStarted = false;
+            m_viewHoldContactId = null;
+            return false;
+        }
+
+        static Vector3 ViewTouchDirection(Camera camera, Vector2 position) =>
+            Vector3.Normalize(camera.ScreenToWorld(new Vector3(position, 1f), Matrix.Identity) - camera.ViewPosition);
     }
 }

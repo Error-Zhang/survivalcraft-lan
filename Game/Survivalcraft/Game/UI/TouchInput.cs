@@ -6,6 +6,8 @@ namespace Game {
         public TouchInput() { }
         public TouchInputType InputType;
 
+        public int? ContactId;
+
         public Vector2 Position;
 
         public Vector2 Move;

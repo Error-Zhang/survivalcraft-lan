@@ -18,8 +18,6 @@ namespace Game {
 
         public PlayerInput m_playerInput;
 
-        public bool m_isViewHoldStarted;
-
         double? m_lastJumpTime;
 
         private const double SprintDoubleTapTime = 0.3;
@@ -81,6 +79,7 @@ namespace Game {
             if (!m_componentPlayer.PlayerData.IsMainPlayer) {
                 ResetSprintGesture();
                 ResetJumpGesture();
+                UpdateViewHold(null);
                 ClearFixedInput();
                 return;
             }
@@ -88,6 +87,7 @@ namespace Game {
             if (GameplayInputBlocked) {
                 ResetSprintGesture();
                 ResetJumpGesture();
+                UpdateViewHold(null);
                 ClearFixedInput();
                 input.IsMouseCursorVisible = true;
                 return;
@@ -136,6 +136,9 @@ namespace Game {
                 && m_componentPlayer.GameWidget.ActiveCamera.IsEntityControlEnabled
                 && !m_componentPlayer.GameWidget.ActiveCamera.UsesMovementControls
                 && m_componentGui.ModalPanelWidget == null && !HasOpenDialogs;
+            if (!canUseGameplayInput) {
+                UpdateViewHold(null);
+            }
             double now = Time.RealTime;
             if (UpdateJumpGesture(m_playerInput.Jump, canUseGameplayInput, now)) {
                 m_playerInput.ToggleCreativeFly = true;
