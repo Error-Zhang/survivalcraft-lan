@@ -1,9 +1,36 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
-    <Import Project="Engine.props" />
+    <Import Project="..\..\build\Common.props" />
     <PropertyGroup>
         <TargetFramework>net10.0</TargetFramework>
+        <EnableDefaultCompileItems>true</EnableDefaultCompileItems>
+        <RootNamespace>Engine</RootNamespace>
+        <PackageId>SurvivalcraftAPI.Engine</PackageId>
+        <Title>SurvivalcraftAPI.Engine</Title>
     </PropertyGroup>
     <ItemGroup>
-        <PackageReference Remove="Silk.NET.Windowing;Silk.NET.Input" />
+        <ProjectReference Include="..\Foundations\Core\Engine.Core.csproj;..\Foundations\Mathematics\Engine.Mathematics.csproj"
+                          GlobalPropertiesToRemove="TargetFramework;RuntimeIdentifier;SelfContained;WindowsRuntimeIdentifier;PublishTrimmed;RunAOTCompilation;IsAotCompatible" />
+        <EmbeddedResource Include="Resources\Lit.psh" Link="Resources\Lit.psh" />
+        <EmbeddedResource Include="Resources\Lit.vsh" Link="Resources\Lit.vsh" />
+        <EmbeddedResource Include="Resources\Unlit.psh" Link="Resources\Unlit.psh" />
+        <EmbeddedResource Include="Resources\Unlit.vsh" Link="Resources\Unlit.vsh" />
+        <EmbeddedResource Include="Resources\Debugfont.lst" Link="Resources\Debugfont.lst" />
+        <EmbeddedResource Include="Resources\Debugfont.png" Link="Resources\Debugfont.png" />
+    </ItemGroup>
+    <ItemGroup>
+        <PackageReference Include="NVorbis" Version="0.10.5" />
+        <PackageReference Include="SixLabors.ImageSharp" Version="3.1.12" />
+        <PackageReference Include="NLayer.NAudioSupport" Version="3.0.0" />
+        <PackageReference Include="NAudio.Core" Version="3.1.0" />
+        <PackageReference Include="Silk.NET.OpenGLES" Version="2.23.0" />
+        <PackageReference Include="SharpGLTF.Core" Version="1.0.7" />
+        <PackageReference Include="SharpAstro.Fonts" Version="1.13.931" />
+        <PackageReference Include="FontStashSharp.Rasterizers.SharpAstro" Version="1.2.9" />
+        <PackageReference Include="FontStashSharp.PlatformAgnostic" Version="1.6.1" />
+        <PackageReference Include="Microsoft.Extensions.DependencyModel" Version="10.0.12" />
+        <PackageReference Include="System.Net.Http" Version="4.3.4" />
+        <PackageReference Include="System.Private.Uri" Version="4.3.2" />
+        <PackageReference Include="System.Text.RegularExpressions" Version="4.3.1" />
+        <PackageReference Include="NCalcSync" Version="7.2.0" />
     </ItemGroup>
 </Project>
