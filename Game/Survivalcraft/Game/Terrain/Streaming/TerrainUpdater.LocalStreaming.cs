@@ -179,10 +179,41 @@ public partial class TerrainUpdater {
             if (column.UsesLocalSectionStreaming) {
                 return;
             }
-            column.ParkedSections = new VoxelSectionArchive(column.Coords, 0, TerrainColumn.SlicesCount);
+
+            const uint allSections = (1u << TerrainColumn.SlicesCount) - 1;
+            uint retained = column.RequestedSectionMask & allSections;
+            uint outgoing = allSections & ~retained;
+            if ((column.DirtySectionMask & outgoing) != 0) {
+                // 首次暂存前整列都在内存。保存接口依靠驻留掩码筛选脏分段。
+                uint previousResident = column.ResidentSectionMask;
+                column.ResidentSectionMask = allSections;
+                try {
+                    m_subsystemTerrain.TerrainSerializer.SaveResidentSections(column, outgoing);
+                }
+                finally {
+                    column.ResidentSectionMask = previousResident;
+                }
+            }
+
+            VoxelSectionArchive parked = new(column.Coords, 0, TerrainColumn.SlicesCount);
+            if (outgoing != 0) {
+                m_parkedSectionScratch ??= new byte[VoxelChunkCodec.MaximumEncodedSizeWithLight];
+                for (int sectionY = 0; sectionY < TerrainColumn.SlicesCount; sectionY++) {
+                    if ((outgoing & (1u << sectionY)) != 0) {
+                        parked.Park(sectionY, column.GetStoredVoxelChunk(sectionY), m_parkedSectionScratch);
+                    }
+                }
+            }
+
+            // 先发布完整暂存记录和驻留范围，再移除暂存分段的实时引用。
+            column.ParkedSections = parked;
+            column.ResidentSectionMask = retained;
             column.UsesLocalSectionStreaming = true;
-            column.ResidentSectionMask = (1u << TerrainColumn.SlicesCount) - 1;
-            EvictLocalSections(column, m_subsystemTerrain.TerrainSerializer, column.RequestedSectionMask);
+            for (int sectionY = 0; sectionY < TerrainColumn.SlicesCount; sectionY++) {
+                if ((outgoing & (1u << sectionY)) != 0) {
+                    column.ClearGeneratedSection(sectionY);
+                }
+            }
         }
     }
 }

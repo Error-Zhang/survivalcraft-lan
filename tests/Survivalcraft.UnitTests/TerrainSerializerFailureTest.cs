@@ -156,6 +156,58 @@ public class TerrainSerializerFailureTest : IDisposable {
     }
 
     [Fact]
+    public void FailedInitialParkingKeepsTheGeneratedColumnAvailableForRetry() {
+        FaultingRegionFiles files = new(m_directory) { FailNextWrite = true };
+        using TerrainStore store = new(files);
+        using Terrain world = new();
+        using BlockRegistryFixture registry = BlockRegistryFixture.Install((0, new AirBlock()), (1, new CubeBlock()));
+        TerrainUpdater updater = CreateUpdater(store, new CountingSectionGenerator(), world, BlockRegistry.Current);
+        try {
+            TerrainColumn column = world.AllocateColumn(0, 0);
+            column.State = TerrainColumnState.InvalidPropagatedLight;
+            column.ThreadState = TerrainColumnState.InvalidPropagatedLight;
+            column.RequestedSectionMask = 1u << 4;
+            column.ResidentSectionMask = 1;
+            column.DirtySectionMask = 3;
+            long first = Terrain.MakeBlockValue(1, 7, 5);
+            long second = Terrain.MakeBlockValue(1, 9, 6);
+            column.SetCellValueFast(0, 0, 0, first);
+            column.SetCellValueFast(0, VoxelChunk.Size, 0, second);
+            column.SetCellValueFast(0, 4 * VoxelChunk.Size, 0, 1);
+
+            Assert.Same(files.Failure, Assert.Throws<IOException>(() => updater.UpdateChunkSingleStep(column, 0)));
+            Assert.Equal(TerrainColumnState.InvalidPropagatedLight, column.ThreadState);
+            Assert.False(column.UsesLocalSectionStreaming);
+            Assert.Null(column.ParkedSections);
+            Assert.Equal(1u, column.ResidentSectionMask);
+            Assert.Equal(3u, column.DirtySectionMask);
+            Assert.Equal(first, column.GetCellValueFast(0, 0, 0));
+            Assert.True(updater.TryGetResidentCell(new Point3(0, VoxelChunk.Size, 0), out long beforeRetry));
+            Assert.Equal(second, beforeRetry);
+
+            updater.UpdateChunkSingleStep(column, 0);
+
+            Assert.Equal(TerrainColumnState.InvalidVertices1, column.ThreadState);
+            Assert.True(column.UsesLocalSectionStreaming);
+            Assert.Equal(1u << 4, column.ResidentSectionMask);
+            Assert.Equal(0u, column.DirtySectionMask);
+            Assert.Null(column.GetStoredVoxelChunk(0));
+            Assert.Null(column.GetStoredVoxelChunk(1));
+            Assert.False(updater.TryGetResidentCell(new Point3(0, VoxelChunk.Size, 0), out _));
+            Assert.Equal(1, column.GetCellContentsFast(0, 4 * VoxelChunk.Size, 0));
+            Assert.True(column.ParkedSections.TryRestore(0, out VoxelChunk archivedFirst));
+            Assert.True(column.ParkedSections.TryRestore(1, out VoxelChunk archivedSecond));
+            Assert.Equal(first, (long)archivedFirst.GetCell(0).Packed);
+            Assert.Equal(second, (long)archivedSecond.GetCell(0).Packed);
+            Assert.True(column.ParkedSections.TryRestore(2, out VoxelChunk archivedAir));
+            Assert.Null(archivedAir);
+        }
+        finally {
+            updater.Dispose();
+        }
+    }
+
+    [Fact]
     public void SecondSectionReadFailureRetriesEditsWithoutRegeneratingOrNotifying() {
         FaultingRegionFiles files = new(m_directory);
         VoxelValue savedValue = new(4095, data: 262143);
@@ -326,14 +378,16 @@ public class TerrainSerializerFailureTest : IDisposable {
 
     public void Dispose() => m_directory.Delete(recursive: true);
 
-    static TerrainUpdater CreateUpdater(TerrainStore store, ITerrainContentsGenerator generator) {
-        BlockRegistryFixture.TestProject project = new(BlockRegistrySnapshot.Empty);
+    static TerrainUpdater CreateUpdater(TerrainStore store, ITerrainContentsGenerator generator, Terrain? world = null,
+        BlockRegistrySnapshot? registry = null) {
+        BlockRegistryFixture.TestProject project = new(registry ?? BlockRegistrySnapshot.Empty);
         project.RegisterSubsystem(new SubsystemGameInfo());
         project.RegisterSubsystem(new SubsystemSky());
         project.RegisterSubsystem(new SubsystemSeasons());
         project.RegisterSubsystem(new SubsystemBlockBehaviors());
         project.RegisterSubsystem((SubsystemAnimatedTextures)RuntimeHelpers.GetUninitializedObject(typeof(SubsystemAnimatedTextures)));
-        SubsystemTerrain terrain = new() { m_project = project, TerrainSerializer = store };
+        SubsystemTerrain terrain = new() { m_project = project, Terrain = world, TerrainSerializer = store };
+        terrain.BindDependencies();
         typeof(SubsystemTerrain).GetProperty(nameof(SubsystemTerrain.TerrainContentsGenerator))!
             .SetValue(terrain, generator);
         return new TerrainUpdater(terrain);
