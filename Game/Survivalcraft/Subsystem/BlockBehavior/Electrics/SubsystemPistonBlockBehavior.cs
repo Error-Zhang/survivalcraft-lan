@@ -11,6 +11,9 @@ namespace Game {
             public bool Stop;
 
             public int? Move;
+
+            internal long MoveVersion;
+            internal long StopVersion;
         }
 
         public SubsystemTime m_subsystemTime;
@@ -27,7 +30,10 @@ namespace Game {
 
         public Dictionary<Point3, QueuedAction> m_actions = [];
 
-        public List<KeyValuePair<Point3, QueuedAction>> m_tmpActions = [];
+        readonly record struct PendingAction(Point3 Position, QueuedAction Action, long MoveVersion, long StopVersion);
+
+        readonly List<PendingAction> m_pendingActions = [];
+        bool m_processingActions;
 
         public DynamicArray<MovingBlock> m_movingBlocks = [];
 
@@ -47,6 +53,7 @@ namespace Game {
                 m_actions[position] = value;
             }
             value.Move = length;
+            value.MoveVersion++;
         }
 
         public virtual void Update(float dt) {
@@ -106,78 +113,70 @@ namespace Game {
         }
 
         public override void OnBlockRemoved(long value, long newValue, int x, int y, int z) {
-            int num = Terrain.ExtractContents(value);
+            Point3 source = new(x, y, z);
+            int contents = Terrain.ExtractContents(value);
             int data = Terrain.ExtractData(value);
-            switch (num) {
-                case int blockIndex when blockIndex == Registry.BuiltIn.Piston: {
-                        StopPiston(new Point3(x, y, z));
-                        int face2 = PistonBlock.GetFace(data);
-                        Point3 point2 = CellFace.FaceToPoint3(face2);
-                        long cellValue3 = m_subsystemTerrain.Terrain.GetCellValue(x + point2.X, y + point2.Y, z + point2.Z);
-                        int num4 = Terrain.ExtractContents(cellValue3);
-                        int data4 = Terrain.ExtractData(cellValue3);
-                        if (num4 == Registry.BuiltIn.PistonHead
-                            && PistonHeadBlock.GetFace(data4) == face2) {
-                            m_subsystemTerrain.DestroyCell(
-                                0,
-                                x + point2.X,
-                                y + point2.Y,
-                                z + point2.Z,
-                                0,
-                                false,
-                                false
-                            );
-                        }
-                        break;
+            if (contents == Registry.BuiltIn.Piston) {
+                StopPiston(source);
+                RemovePistonLink(source, PistonBlock.GetFace(data), forward: true);
+            }
+            else if (contents == Registry.BuiltIn.PistonHead && !m_allowPistonHeadRemove) {
+                int face = PistonHeadBlock.GetFace(data);
+                RemovePistonLink(source, face, forward: true);
+                RemovePistonLink(source, face, forward: false);
+            }
+        }
+
+        readonly record struct PistonLink(Point3 Source, Point3 Neighbor, int Face, bool IsForward);
+
+        readonly List<PistonLink> m_pendingLinks = [];
+        readonly List<PistonLink> m_linkSnapshot = [];
+
+        void RemovePistonLink(Point3 source, int face, bool forward) {
+            int direction = forward ? face : CellFace.OppositeFace(face);
+            if (!new CellFace(source, direction).TryGetAdjacentPoint(out Point3 neighbor)) {
+                return;
+            }
+            PistonLink link = new(source, neighbor, face, forward);
+            if (!TryRemovePistonLink(link) && !m_pendingLinks.Contains(link)) {
+                m_pendingLinks.Add(link);
+            }
+        }
+
+        bool TryRemovePistonLink(in PistonLink link) {
+            TerrainUpdater updater = m_subsystemTerrain.TerrainUpdater;
+            if (!updater.TryGetResidentCell(link.Source, out long source) || !updater.TryGetResidentCell(link.Neighbor, out long neighbor)) {
+                return false;
+            }
+            // 等待期间可能已在原位建回活塞。仅清理仍然断开的连接。
+            if (!IsPistonLink(source, link.Face, includeBase: true) && IsPistonLink(neighbor, link.Face, includeBase: !link.IsForward)) {
+                if (!m_subsystemTerrain.TryDestroyCell(0, link.Neighbor, 0, noDrop: false, noParticleSystem: false, expectedValue: neighbor)
+                    && !updater.TryGetResidentCell(link.Neighbor, out _)) {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        bool IsPistonLink(long value, int face, bool includeBase) {
+            int contents = Terrain.ExtractContents(value);
+            int data = Terrain.ExtractData(value);
+            return contents == Registry.BuiltIn.PistonHead && PistonHeadBlock.GetFace(data) == face
+                || includeBase && contents == Registry.BuiltIn.Piston && PistonBlock.GetFace(data) == face;
+        }
+
+        void ProcessPistonLinks() {
+            m_linkSnapshot.AddRange(m_pendingLinks);
+            m_pendingLinks.Clear();
+            try {
+                foreach (PistonLink link in m_linkSnapshot) {
+                    if (!TryRemovePistonLink(link) && !m_pendingLinks.Contains(link)) {
+                        m_pendingLinks.Add(link);
                     }
-                case int blockIndex when blockIndex == Registry.BuiltIn.PistonHead:
-                    if (!m_allowPistonHeadRemove) {
-                        int face = PistonHeadBlock.GetFace(data);
-                        Point3 point = CellFace.FaceToPoint3(face);
-                        long cellValue = m_subsystemTerrain.Terrain.GetCellValue(x + point.X, y + point.Y, z + point.Z);
-                        long cellValue2 = m_subsystemTerrain.Terrain.GetCellValue(x - point.X, y - point.Y, z - point.Z);
-                        int num2 = Terrain.ExtractContents(cellValue);
-                        int num3 = Terrain.ExtractContents(cellValue2);
-                        int data2 = Terrain.ExtractData(cellValue);
-                        int data3 = Terrain.ExtractData(cellValue2);
-                        if (num2 == Registry.BuiltIn.PistonHead
-                            && PistonHeadBlock.GetFace(data2) == face) {
-                            m_subsystemTerrain.DestroyCell(
-                                0,
-                                x + point.X,
-                                y + point.Y,
-                                z + point.Z,
-                                0,
-                                false,
-                                false
-                            );
-                        }
-                        if (num3 == Registry.BuiltIn.Piston
-                            && PistonBlock.GetFace(data3) == face) {
-                            m_subsystemTerrain.DestroyCell(
-                                0,
-                                x - point.X,
-                                y - point.Y,
-                                z - point.Z,
-                                0,
-                                false,
-                                false
-                            );
-                        }
-                        else if (num3 == Registry.BuiltIn.PistonHead
-                            && PistonHeadBlock.GetFace(data3) == face) {
-                            m_subsystemTerrain.DestroyCell(
-                                0,
-                                x - point.X,
-                                y - point.Y,
-                                z - point.Z,
-                                0,
-                                false,
-                                false
-                            );
-                        }
-                    }
-                    break;
+                }
+            }
+            finally {
+                m_linkSnapshot.Clear();
             }
         }
 
@@ -204,38 +203,68 @@ namespace Game {
         }
 
         public void ProcessQueuedActions() {
-            m_tmpActions.Clear();
-            m_tmpActions.AddRange(m_actions);
+            if (m_processingActions) {
+                return;
+            }
+
+            m_processingActions = true;
+            try {
+                foreach ((Point3 position, QueuedAction action) in m_actions) {
+                    m_pendingActions.Add(new PendingAction(position, action, action.MoveVersion, action.StopVersion));
+                }
+                ProcessPistonLinks();
+                ProcessStoppedPistons();
+                ProcessPistonMovements();
+            }
+            finally {
+                m_pendingActions.Clear();
+                m_processingActions = false;
+            }
+        }
+
+        void ProcessStoppedPistons() {
             TerrainUpdater updater = m_subsystemTerrain.TerrainUpdater;
-            foreach ((Point3 position, QueuedAction action) in m_tmpActions) {
-                if (!updater.TryGetResidentCell(position, out long baseValue)) {
+            foreach ((Point3 position, QueuedAction action, long moveVersion, long stopVersion) in m_pendingActions) {
+                if (!IsCurrentAction(position, action) || action.StopVersion != stopVersion
+                    || !updater.TryGetResidentCell(position, out long baseValue)) {
                     continue;
                 }
 
                 bool pistonPresent = Terrain.ExtractContents(baseValue) == Registry.BuiltIn.Piston;
                 if (!pistonPresent || action.Stop) {
-                    if (TryStopPiston(position, baseValue)) {
-                        action.Stop = false;
-                        action.StoppedFrame = Time.FrameIndex;
+                    bool stopped = TryStopPiston(position, baseValue);
+                    // 回调可能追加同一位置的新行程或停止请求，旧批次只确认自己处理的请求。
+                    if (action.StopVersion == stopVersion) {
+                        action.Stop = !stopped;
+                        if (stopped) {
+                            action.StoppedFrame = Time.FrameIndex;
+                        }
                     }
-                    else {
-                        action.Stop = true;
-                    }
-                    if (!pistonPresent) {
+                    if (!pistonPresent && action.MoveVersion == moveVersion) {
                         action.Move = null;
                     }
                 }
             }
-            foreach ((Point3 position, QueuedAction action) in m_tmpActions) {
-                if (action.Move is int length && !action.Stop && Time.FrameIndex != action.StoppedFrame
-                    && m_subsystemMovingBlocks.FindMovingBlocks(IdString, position) == null && MovePiston(position, length)) {
+        }
+
+        void ProcessPistonMovements() {
+            foreach ((Point3 position, QueuedAction action, long moveVersion, _) in m_pendingActions) {
+                if (!IsCurrentAction(position, action)) {
+                    continue;
+                }
+                if (action.MoveVersion == moveVersion && action.Move is int length && !action.Stop && Time.FrameIndex != action.StoppedFrame
+                    && m_subsystemMovingBlocks.FindMovingBlocks(IdString, position) == null && MovePiston(position, length)
+                    && action.MoveVersion == moveVersion) {
                     action.Move = null;
                 }
-                if (!action.Move.HasValue && !action.Stop) {
+                if (!action.Move.HasValue && !action.Stop && IsCurrentAction(position, action)) {
                     m_actions.Remove(position);
                 }
             }
         }
+
+        bool IsCurrentAction(Point3 position, QueuedAction action) =>
+            m_actions.TryGetValue(position, out QueuedAction current) && ReferenceEquals(action, current);
 
         public virtual void UpdateMovableBlocks() {
             foreach (IMovingBlockSet movingBlockSet in m_subsystemMovingBlocks.MovingBlockSetEnumerable) {
@@ -559,6 +588,7 @@ namespace Game {
                 m_actions.Add(position, action);
             }
             action.Stop = true;
+            action.StopVersion++;
         }
 
         public bool IsBlockMovable(long value, int pistonFace, int y, out bool isEnd) {

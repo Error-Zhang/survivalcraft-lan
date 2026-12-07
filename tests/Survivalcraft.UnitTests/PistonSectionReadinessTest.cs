@@ -86,6 +86,61 @@ public sealed class PistonSectionReadinessTest {
         Assert.Contains(s_headCell, fixture.PersistedChanges);
     }
 
+    [Fact]
+    public void StopCallbacksCanQueueNewLengthsWithoutReenteringTheCurrentBatch() {
+        using Fixture fixture = new();
+        fixture.Column.ResidentSectionMask = 3;
+        Point3 other = new(9, 15, 3);
+        fixture.Terrain.SetCellValueFast(s_baseCell.X, s_baseCell.Y, s_baseCell.Z, fixture.BaseValue);
+        fixture.Terrain.SetCellValueFast(other.X, other.Y, other.Z, fixture.BaseValue);
+        fixture.Pistons.AdjustPiston(s_baseCell, 1);
+        fixture.Pistons.ProcessQueuedActions();
+        SubsystemMovingBlocks.MovingBlockSet moving = Assert.Single(fixture.MovingBlocks.ActiveMovingBlockSets);
+        moving.Position = moving.TargetPosition;
+        fixture.Pistons.MovingBlocksStopped(moving);
+        fixture.Pistons.AdjustPiston(other, 0);
+        fixture.TerrainSubsystem.CellDestroyed = cell => {
+            if (cell == s_headCell) {
+                fixture.Pistons.AdjustPiston(s_baseCell, 0);
+                fixture.Pistons.AdjustPiston(other, 1);
+                fixture.Pistons.ProcessQueuedActions();
+            }
+        };
+
+        fixture.Pistons.ProcessQueuedActions();
+
+        Assert.Empty(fixture.MovingBlocks.ActiveMovingBlockSets);
+        Assert.Equal(0, fixture.Pistons.m_actions[s_baseCell].Move);
+        Assert.Equal(1, fixture.Pistons.m_actions[other].Move);
+        Assert.Equal(HeadId, fixture.Terrain.GetCellContents(s_headCell));
+
+        fixture.Pistons.ProcessQueuedActions();
+
+        Assert.Equal(other, Assert.Single(fixture.MovingBlocks.ActiveMovingBlockSets).Tag);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void RemovedBaseWaitsToCleanItsUnloadedHeadUnlessReattached(bool replaceBase) {
+        using Fixture fixture = new();
+        fixture.Column.ResidentSectionMask = 1;
+        fixture.Pistons.OnBlockRemoved(fixture.BaseValue, 0, s_baseCell.X, s_baseCell.Y, s_baseCell.Z);
+        fixture.Pistons.ProcessQueuedActions();
+
+        int face = CellFace.Point3ToFace(Point3.UnitY);
+        long head = Terrain.MakeBlockValue(HeadId, 0, PistonHeadBlock.SetFace(0, face));
+        fixture.Terrain.SetCellValueFast(s_headCell.X, s_headCell.Y, s_headCell.Z, head);
+        if (replaceBase) {
+            fixture.Terrain.SetCellValueFast(s_baseCell.X, s_baseCell.Y, s_baseCell.Z, fixture.BaseValue);
+        }
+        fixture.Column.ResidentSectionMask = 3;
+
+        fixture.Pistons.ProcessQueuedActions();
+
+        Assert.Equal(replaceBase ? HeadId : BuiltInBlocks.Air, fixture.Terrain.GetCellContents(s_headCell));
+    }
+
     private sealed class Fixture : IDisposable {
         private readonly TerrainUpdater m_updater;
 
@@ -107,7 +162,7 @@ public sealed class PistonSectionReadinessTest {
             project.RegisterSubsystem(new SubsystemBlockBehaviors());
             project.RegisterSubsystem(textures);
 
-            TestTerrain terrainSubsystem = new() { m_project = project, Terrain = Terrain };
+            TestTerrain terrainSubsystem = TerrainSubsystem = new() { m_project = project, Terrain = Terrain };
             PersistedChanges = terrainSubsystem.PersistedChanges;
             m_updater = new TerrainUpdater(terrainSubsystem);
             terrainSubsystem.TerrainUpdater = m_updater;
@@ -123,6 +178,7 @@ public sealed class PistonSectionReadinessTest {
         }
 
         public Terrain Terrain { get; } = new();
+        public TestTerrain TerrainSubsystem { get; }
         public TerrainColumn Column { get; }
         public SubsystemMovingBlocks MovingBlocks { get; }
         public SubsystemPistonBlockBehavior Pistons { get; }
@@ -149,6 +205,7 @@ public sealed class PistonSectionReadinessTest {
 
     private sealed class TestTerrain : SubsystemTerrain {
         public HashSet<Point3> PersistedChanges { get; } = [];
+        public Action<Point3> CellDestroyed { get; set; }
 
         public override void ChangeCell(int x, int y, int z, long value, bool updateModificationCounter, MovingBlock movingBlock, bool fromNetwork) {
             if (updateModificationCounter) {
@@ -157,7 +214,18 @@ public sealed class PistonSectionReadinessTest {
             Terrain.SetCellValueFast(x, y, z, value);
         }
 
-        public override void DestroyCell(int toolLevel, int x, int y, int z, long newValue, bool noDrop, bool noParticleSystem, MovingBlock movingBlock = null) =>
+        public override void DestroyCell(int toolLevel, int x, int y, int z, long newValue, bool noDrop, bool noParticleSystem, MovingBlock movingBlock = null) {
             Terrain.SetCellValueFast(x, y, z, newValue);
+            CellDestroyed?.Invoke(new Point3(x, y, z));
+        }
+
+        public override bool TryDestroyCell(int toolLevel, Point3 cell, long newValue, bool noDrop, bool noParticleSystem,
+            MovingBlock movingBlock = null, long? expectedValue = null) {
+            if (expectedValue.HasValue && Terrain.GetCellValue(cell) != expectedValue.Value) {
+                return false;
+            }
+            DestroyCell(toolLevel, cell.X, cell.Y, cell.Z, newValue, noDrop, noParticleSystem, movingBlock);
+            return true;
+        }
     }
 }
