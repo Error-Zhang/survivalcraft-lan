@@ -83,6 +83,37 @@ public sealed class RegionFileStorageTest : IDisposable {
         Assert.False(File.Exists(files.PathFor("tmp")));
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void RetriesRegionCreationAfterInitialHeaderFailure(bool failOnFlush) {
+        TestFiles files = new(m_directory);
+        using RegionFileStorage storage = new(files);
+        files.FailInitialHeaderOnFlush = failOnFlush;
+        byte[] data = [2, 4, 6];
+        const string regionName = "Region 0,0.dat";
+
+        Assert.Same(files.HeaderFailure, Assert.Throws<IOException>(() => storage.Save(Point2.Zero, data)));
+        Assert.False(files.LatestStreams[regionName].CanWrite);
+        Assert.False(files.Exists(regionName));
+        Assert.Equal(-1, storage.Load(Point2.Zero, new byte[data.Length]));
+
+        storage.Save(Point2.Zero, data);
+        Assert.Equal(data, Read(storage, Point2.Zero, data.Length));
+    }
+
+    [Fact]
+    public void PreservesExistingRegionWhenItsHeaderCannotBeRead() {
+        TestFiles files = new(m_directory);
+        byte[] content = [1, 2, 3];
+        string region = files.PathFor("Region 0,0.dat");
+        File.WriteAllBytes(region, content);
+        using RegionFileStorage storage = new(files);
+
+        Assert.Throws<InvalidDataException>(() => storage.Save(Point2.Zero, [4, 5, 6]));
+        Assert.Equal(content, File.ReadAllBytes(region));
+    }
+
     [Fact]
     public void RejectsEntryExtendingPastTheEndOfFile() {
         TestFiles files = new(m_directory);
@@ -147,10 +178,20 @@ public sealed class RegionFileStorageTest : IDisposable {
     sealed class TestFiles(DirectoryInfo directory) : IRegionFileSystem {
         public readonly Dictionary<string, Stream> LatestStreams = [];
         public int MovedReplacements;
+        public bool? FailInitialHeaderOnFlush;
+        public IOException HeaderFailure { get; } = new("Initial region header failure.");
 
         public Stream? OpenExisting(string name) => Exists(name) ? Open(name, FileMode.Open) : null;
 
-        public Stream Create(string name) => Open(name, FileMode.Create);
+        public Stream Create(string name) {
+            if (FailInitialHeaderOnFlush is not bool failOnFlush) {
+                return Open(name, FileMode.Create);
+            }
+            FailInitialHeaderOnFlush = null;
+            Stream stream = new HeaderFaultStream(PathFor(name), failOnFlush, HeaderFailure);
+            LatestStreams[name] = stream;
+            return stream;
+        }
 
         public IEnumerable<string> ListFiles() => directory.EnumerateFiles().Select(file => file.Name);
 
@@ -171,6 +212,24 @@ public sealed class RegionFileStorageTest : IDisposable {
             Stream stream = File.Open(PathFor(name), mode, FileAccess.ReadWrite, FileShare.Read);
             LatestStreams[name] = stream;
             return stream;
+        }
+    }
+
+    sealed class HeaderFaultStream(string path, bool failOnFlush, IOException error)
+        : FileStream(path, FileMode.Create, FileAccess.ReadWrite, FileShare.Read) {
+        public override void Write(ReadOnlySpan<byte> buffer) {
+            if (!failOnFlush) {
+                base.Write(buffer[..(buffer.Length / 2)]);
+                throw error;
+            }
+            base.Write(buffer);
+        }
+
+        public override void Flush() {
+            base.Flush();
+            if (failOnFlush) {
+                throw error;
+            }
         }
     }
 }

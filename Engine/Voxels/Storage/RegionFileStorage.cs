@@ -16,6 +16,7 @@ public interface IRegionFileSystem {
     void Move(string sourceName, string destinationName);
 }
 
+// 同一区域目录由一个存储实例独占管理。
 public sealed class RegionFileStorage : IDisposable {
     const int RegionChunkBits = 4;
     const int RegionChunkCount = 1 << RegionChunkBits;
@@ -134,8 +135,19 @@ public sealed class RegionFileStorage : IDisposable {
                 WriteHeader(stream, emptyDirectory);
                 stream.Flush();
             }
-            catch {
-                stream.Dispose();
+            catch (Exception initializationError) {
+                try {
+                    try {
+                        stream.Dispose();
+                    }
+                    finally {
+                        // 首次写入失败，移除本次创建的文件，让下一次写入重新创建文件头。
+                        m_files.Delete(name);
+                    }
+                }
+                catch (Exception cleanupError) {
+                    throw new AggregateException($"Failed to initialize and remove region file {name}.", initializationError, cleanupError);
+                }
                 throw;
             }
         }
