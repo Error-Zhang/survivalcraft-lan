@@ -229,6 +229,18 @@ public class PlayerBodyUpdatePacket : PlayerPacketBase {
         }
     }
 
+    public static void RemoveSnapshotsForPlayer(int playerIndex) {
+        if (playerIndex < 0) {
+            return;
+        }
+
+        foreach (SnapshotKey key in s_playerBodySyncSnapshots.Keys.ToArray()) {
+            if (key.PlayerIndex == playerIndex) {
+                s_playerBodySyncSnapshots.Remove(key);
+            }
+        }
+    }
+
     public static void ClearSnapshots() {
         s_playerBodySyncSnapshots.Clear();
     }

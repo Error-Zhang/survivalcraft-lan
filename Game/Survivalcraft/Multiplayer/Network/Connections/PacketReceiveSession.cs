@@ -47,6 +47,7 @@ internal sealed class PacketReceiveSession : ClientSession {
 
     void CompleteServerRetirement(SubsystemNetwork network) {
         PlayerBodyUpdatePacket.RemoveSnapshotsForSession(this);
+        PlayerBodyUpdatePacket.RemoveSnapshotsForPlayer(PlayerIndex);
         EntityBodyUpdatePacket.RemoveSnapshotsForSession(this);
         NetworkDigConfirmationRuntime.RemovePendingForPlayer(PlayerIndex);
         RequestSkinPacket.RemovePendingSession(this);

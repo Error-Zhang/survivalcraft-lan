@@ -111,17 +111,20 @@ public sealed class ServerSessionRetirementTest {
             m_sessions.Add(session);
             EntityBodyUpdatePacket.s_lastBodyStates.Add(session, []);
             PlayerBodyUpdatePacket.s_playerBodySyncSnapshots.Add(new(session, index), default);
+            PlayerBodyUpdatePacket.s_playerBodySyncSnapshots.Add(new(null, index), default);
             return session;
         }
 
         public bool SnapshotsCleared(PacketReceiveSession session) =>
             !EntityBodyUpdatePacket.s_lastBodyStates.ContainsKey(session)
-            && !PlayerBodyUpdatePacket.s_playerBodySyncSnapshots.ContainsKey(new(session, session.PlayerIndex));
+            && !PlayerBodyUpdatePacket.s_playerBodySyncSnapshots.ContainsKey(new(session, session.PlayerIndex))
+            && !PlayerBodyUpdatePacket.s_playerBodySyncSnapshots.ContainsKey(new(null, session.PlayerIndex));
 
         public void Dispose() {
             foreach (PacketReceiveSession session in m_sessions) {
                 EntityBodyUpdatePacket.RemoveSnapshotsForSession(session);
                 PlayerBodyUpdatePacket.RemoveSnapshotsForSession(session);
+                PlayerBodyUpdatePacket.RemoveSnapshotsForPlayer(session.PlayerIndex);
             }
             GameManager.m_project = m_previousProject;
             NetworkManager.ServerSessionsFunc = m_previousSessions;
