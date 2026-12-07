@@ -10,6 +10,7 @@ namespace Engine.Animation {
         public readonly Model m_model;
         public readonly AnimationTemplate m_template;
         public readonly AnimationLayer[] m_layers;
+        readonly AnimationLayer m_baseLayer;
         public readonly AnimationParameters m_parameters = new();
         public readonly AnimationBlender m_blender = new();
         public readonly StateRuleEvaluator m_ruleEvaluator = new();
@@ -30,7 +31,7 @@ namespace Engine.Animation {
         public string m_currentAnimationName;
 
         /// <summary>Base 层访问器（root motion 仅 Base 层参与）</summary>
-        AnimationLayer BaseLayer => m_layers?.FirstOrDefault(layer => layer.Index == 0);
+        AnimationLayer BaseLayer => m_baseLayer;
 
         /// <summary>当前 Base 层根运动配置（读点：ApplyRootMotion/HasRootMotion；写须走 SetRootMotionConfig）</summary>
         public RootMotionConfig m_currentRootMotionConfig => BaseLayer?.m_rootMotionConfig;
@@ -205,6 +206,7 @@ namespace Engine.Animation {
                 m_layers[layerIndex].OnAnimationEvent += ForwardAnimationEvent;
                 layerIndex++;
             }
+            m_baseLayer = m_layers.FirstOrDefault(layer => layer.Index == 0);
         }
 
         /// <summary>
@@ -292,7 +294,7 @@ namespace Engine.Animation {
             }
 
             // 只处理 Base 层（index 0）
-            AnimationLayer baseLayer = m_layers.FirstOrDefault(l => l.Index == 0);
+            AnimationLayer baseLayer = m_baseLayer;
             if (baseLayer == null) {
                 return;
             }
