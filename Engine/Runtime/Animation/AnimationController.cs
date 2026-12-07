@@ -51,6 +51,7 @@ namespace Engine.Animation {
 
         // 记录每个状态层当前匹配的规则索引（用于避免重复切换）
         public readonly Dictionary<string, int[]> m_lastMatchedRuleIndex = new();
+        readonly Dictionary<string, List<int>> m_rulePathScratch = new();
 
         // 记录每个状态层当前规则解析后的 source 名（[param] 插值后）。path 相同时比较 source 名变 → 重切，
         // 支持 source: "[param]" 动态换动画（字面量 source 恒同 → 天然不重切）。
@@ -773,6 +774,7 @@ namespace Engine.Animation {
         /// </summary>
         public void SetStateConfigs(Dictionary<string, StateLayerConfig> configs) {
             m_stateConfigs = configs;
+            m_rulePathScratch.Clear();
         }
 
         /// <summary>
@@ -806,7 +808,11 @@ namespace Engine.Animation {
                 }
 
                 // 递归匹配规则（支持嵌套 rules 决策树），path 累积匹配索引路径
-                List<int> path = new();
+                if (!m_rulePathScratch.TryGetValue(stateName, out List<int> path)) {
+                    path = [];
+                    m_rulePathScratch[stateName] = path;
+                }
+                path.Clear();
                 if (!TryMatchRule(layerConfig.Rules, path, out StateRuleConfig matchedRule)) {
                     continue; // 无匹配，保持当前状态
                 }
@@ -1442,6 +1448,7 @@ namespace Engine.Animation {
                 m_manualOverrideLayers.Clear();
                 // 清除所有规则匹配缓存，强制重新评估
                 m_lastMatchedRuleIndex.Clear();
+                m_rulePathScratch.Clear();
                 m_lastResolvedSource.Clear();
             }
             else {
@@ -1456,6 +1463,7 @@ namespace Engine.Animation {
                     foreach ((string stateName, StateLayerConfig layerConfig) in m_stateConfigs) {
                         if (layerConfig.Layer == layerName) {
                             m_lastMatchedRuleIndex.Remove(stateName);
+                            m_rulePathScratch.Remove(stateName);
                             m_lastResolvedSource.Remove(stateName);
                         }
                     }
