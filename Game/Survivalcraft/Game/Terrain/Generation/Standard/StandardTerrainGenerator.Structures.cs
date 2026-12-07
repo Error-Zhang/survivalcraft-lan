@@ -1,73 +1,110 @@
-using System.Runtime.CompilerServices;
 using Engine;
 using Engine.Voxels;
 
 namespace Game {
     public partial class StandardTerrainGenerator {
-        public virtual void GenerateTraps(TerrainColumn chunk) {
-            if (!TGExtras) {
+        public virtual void GenerateTraps(TerrainColumn chunk) => GenerateTraps(chunk, AllBaseSections);
+
+        internal void GenerateTraps(TerrainColumn chunk, uint sectionMask) {
+            sectionMask &= AllBaseSections;
+            if (!TGExtras || sectionMask == 0) {
                 return;
             }
-            int x = chunk.Coords.X;
-            int y = chunk.Coords.Y;
             _ = m_subsystemTerrain.Terrain;
-            Random random = new(m_seed + x + 2113 * y);
+            Random random = new(m_seed + chunk.Coords.X + 2113 * chunk.Coords.Y);
             if (!random.Bool(0.15f)
                 || !(CalculateOceanShoreDistance(chunk.Origin.X, chunk.Origin.Y) > 50f)) {
                 return;
             }
-            int num = random.Int(0, MathUtils.Max(2, 1));
-            for (int i = 0; i < num; i++) {
-                int num2 = random.Int(2, 5);
-                int num3 = random.Int(2, 5);
-                int num4 = random.Int(1, 16 - num2 - 2);
-                int num5 = random.Int(1, 16 - num3 - 2);
-                bool flag = random.Float(0f, 1f) < 0.5f;
-                int num6 = random.Int(3, 5);
-                int? num7 = null;
-                int num8 = num4 - 1;
-                while (true) {
-                    if (num8 < num4 + num2 + 1) {
-                        for (int j = num5 - 1; j < num5 + num3 + 1; j++) {
-                            int num9 = chunk.CalculateTopmostCellHeight(num8, j);
-                            int num10 = MathUtils.Max(num9 - 20, 5);
-                            while (num9 >= num10
-                                && chunk.GetCellContentsFast(num8, num9, j) != BlockIds.Grass) {
-                                num9--;
-                            }
-                            if (num7.HasValue
-                                && num7 != num9) {
-                                goto end_IL_01a0;
-                            }
-                            num7 = num9;
-                            if (chunk.GetCellContentsFast(num8, num9, j) != BlockIds.Grass) {
-                                goto end_IL_01a0;
-                            }
-                        }
-                        num8++;
-                        continue;
-                    }
-                    if (!num7.HasValue
-                        || num7 - num6 < 5) {
-                        break;
-                    }
-                    for (int k = num4; k < num4 + num2; k++) {
-                        for (int l = num5; l < num5 + num3; l++) {
-                            for (int num11 = num7.Value - 1; num11 >= num7 - num6 + 1; num11--) {
-                                chunk.SetCellValueFast(k, num11, l, Terrain.MakeBlockValue(BuiltInBlocks.Air));
-                            }
-                            chunk.SetCellValueFast(k, num7.Value, l, Terrain.MakeBlockValue(BlockIds.GrassTrap));
-                            if (flag) {
-                                int data = SpikedPlankBlock.SetSpikesState(0, random.Float(0f, 1f) < 0.33f);
-                                chunk.SetCellValueFast(k, num7.Value - num6 + 1, l, Terrain.MakeBlockValue(BlockIds.SpikedPlank, 0, data));
-                            }
-                        }
-                    }
-                    break;
-                end_IL_01a0:
-                    break;
+
+            bool wholeColumn = sectionMask == AllBaseSections;
+            // 最多两次选址。按区段生成时，第二次也能读到第一次在未选区段的改动。
+            TrapPlacement? previousTrap = null;
+            int attempts = random.Int(0, 2);
+            for (int attempt = 0; attempt < attempts; attempt++) {
+                int width = random.Int(2, 5);
+                int length = random.Int(2, 5);
+                int x = random.Int(1, TerrainColumn.Size - width - 2);
+                int z = random.Int(1, TerrainColumn.Size - length - 2);
+                bool withSpikes = random.Float(0f, 1f) < 0.5f;
+                int depth = random.Int(3, 5);
+                int surfaceY = FindTrapSurface(chunk, previousTrap, x, z, x + width, z + length);
+                if (surfaceY - depth < 5) {
+                    continue;
+                }
+
+                TrapPlacement trap = new(x, z, x + width, z + length, surfaceY, surfaceY - depth + 1, withSpikes);
+                ApplyTrap(chunk, sectionMask, wholeColumn, random, trap);
+                if (!wholeColumn) {
+                    previousTrap = trap;
                 }
             }
+        }
+
+        readonly record struct TrapPlacement(int X, int Z, int EndX, int EndZ, int SurfaceY, int BottomY, bool WithSpikes) {
+            public bool Covers(int x, int z) => x >= X && x < EndX && z >= Z && z < EndZ;
+        }
+
+        int FindTrapSurface(TerrainColumn chunk, TrapPlacement? previousTrap, int startX, int startZ, int endX, int endZ) {
+            int surfaceY = -1;
+            int grass = BlockIds.Grass;
+            for (int x = startX - 1; x <= endX; x++) {
+                for (int z = startZ - 1; z <= endZ; z++) {
+                    TrapPlacement? overlay = previousTrap is TrapPlacement trap && trap.Covers(x, z) ? trap : null;
+                    int y = chunk.CalculateTopmostCellHeight(x, z);
+                    if (overlay is TrapPlacement overlayTrap) {
+                        y = Math.Max(y, overlayTrap.SurfaceY);
+                        while (y > 0 && GetTrapCellContents(chunk, overlay, x, y, z) == BuiltInBlocks.Air) {
+                            y--;
+                        }
+                    }
+                    int lowerLimit = Math.Max(y - 20, 5);
+                    while (y >= lowerLimit && GetTrapCellContents(chunk, overlay, x, y, z) != grass) {
+                        y--;
+                    }
+                    if ((surfaceY >= 0 && surfaceY != y) || GetTrapCellContents(chunk, overlay, x, y, z) != grass) {
+                        return -1;
+                    }
+                    surfaceY = y;
+                }
+            }
+            return surfaceY;
+        }
+
+        int GetTrapCellContents(TerrainColumn chunk, TrapPlacement? overlay, int x, int y, int z) {
+            if (overlay is not TrapPlacement trap || y < trap.BottomY || y > trap.SurfaceY) {
+                return chunk.GetCellContentsFast(x, y, z);
+            }
+            if (y == trap.SurfaceY) {
+                return BlockIds.GrassTrap;
+            }
+            return y == trap.BottomY && trap.WithSpikes ? BlockIds.SpikedPlank : BuiltInBlocks.Air;
+        }
+
+        void ApplyTrap(TerrainColumn chunk, uint sectionMask, bool wholeColumn, Random random, TrapPlacement trap) {
+            long cover = Terrain.MakeBlockValue(BlockIds.GrassTrap);
+            bool writeCover = Writes(trap.SurfaceY);
+            bool writeSpikes = Writes(trap.BottomY);
+            for (int x = trap.X; x < trap.EndX; x++) {
+                for (int z = trap.Z; z < trap.EndZ; z++) {
+                    for (int y = trap.SurfaceY - 1; y >= trap.BottomY; y--) {
+                        if (Writes(y)) {
+                            chunk.SetCellValueFast(x, y, z, BuiltInBlocks.Air);
+                        }
+                    }
+                    if (writeCover) {
+                        chunk.SetCellValueFast(x, trap.SurfaceY, z, cover);
+                    }
+                    if (trap.WithSpikes) {
+                        int data = SpikedPlankBlock.SetSpikesState(0, random.Float(0f, 1f) < 0.33f);
+                        if (writeSpikes) {
+                            chunk.SetCellValueFast(x, trap.BottomY, z, Terrain.MakeBlockValue(BlockIds.SpikedPlank, 0, data));
+                        }
+                    }
+                }
+            }
+
+            bool Writes(int y) => wholeColumn || (sectionMask & (1u << (y >> VoxelChunk.SizeBits))) != 0;
         }
 
         public virtual void GenerateGraves(TerrainColumn chunk) {
@@ -254,30 +291,37 @@ namespace Game {
             }
         }
 
-        public virtual void GenerateCairns(TerrainColumn chunk) {
-            int num = 190;
-            Point2 point = default;
-            for (int i = 0; i < 16; i++) {
-                for (int j = 0; j < 16; j++) {
-                    if (Terrain.ExtractContents(chunk.GetCellValueFast(i, num, j)) == BuiltInBlocks.Air) {
+        public virtual void GenerateCairns(TerrainColumn chunk) => GenerateCairns(chunk, AllBaseSections);
+
+        internal void GenerateCairns(TerrainColumn chunk, uint sectionMask) {
+            sectionMask &= AllBaseSections;
+            if (sectionMask == 0) {
+                return;
+            }
+
+            const int minimumY = 190;
+            int candidateY = minimumY;
+            Point2 candidate = default;
+            for (int x = 0; x < TerrainColumn.Size; x++) {
+                for (int z = 0; z < TerrainColumn.Size; z++) {
+                    if (chunk.GetCellContentsFast(x, candidateY, z) == BuiltInBlocks.Air) {
                         continue;
                     }
-                    for (int k = num + 1; k < 256; k++) {
-                        if (Terrain.ExtractContents(chunk.GetCellValueFast(i, k, j)) == BuiltInBlocks.Air) {
-                            num = k;
-                            point = new Point2(i, j);
+                    for (int y = candidateY + 1; y < TerrainColumn.Height; y++) {
+                        if (chunk.GetCellContentsFast(x, y, z) == BuiltInBlocks.Air) {
+                            candidateY = y;
+                            candidate = new Point2(x, z);
                             break;
                         }
                     }
                 }
             }
-            if (num >= 190 /*&& num <= 255 */
-                && point.X >= 1
-                && point.X < 15
-                && point.Y >= 1
-                && point.Y < 15) {
-                int data = Math.Clamp((int)(4f * MathUtils.LinearStep(190f, 256f, num)), 0, 3);
-                chunk.SetCellValueFast(point.X, num, point.Y, Terrain.MakeBlockValue(BlockIds.Cairn, 0, data));
+            // 边缘竖列同样参与高度比较。只在最终候选处检查边界和区段掩码。
+            if (candidate.X > 0 && candidate.X < TerrainColumn.SizeMinusOne
+                && candidate.Y > 0 && candidate.Y < TerrainColumn.SizeMinusOne
+                && (sectionMask & (1u << (candidateY >> VoxelChunk.SizeBits))) != 0) {
+                int data = Math.Clamp((int)(4f * MathUtils.LinearStep(minimumY, TerrainColumn.Height, candidateY)), 0, 3);
+                chunk.SetCellValueFast(candidate.X, candidateY, candidate.Y, Terrain.MakeBlockValue(BlockIds.Cairn, 0, data));
             }
         }
     }
