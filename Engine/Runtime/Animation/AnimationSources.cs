@@ -7,17 +7,19 @@ namespace Engine.Animation {
     /// </summary>
     public class ClipAnimationSource : IAnimationSource {
         public readonly AnimationPlayer m_player;
-        public readonly Model m_model;
-        public readonly ModelAnimation m_animation;
-        public readonly AnimationSourceConfig m_config;
+        public Model m_model;
+        public ModelAnimation m_animation;
+        public AnimationSourceConfig m_config;
         public List<AnimationEventConfig> m_events;
-        public readonly Dictionary<string, string> m_boneRemapping;
+        public Dictionary<string, string> m_boneRemapping;
+        readonly Dictionary<int, Matrix?> m_swappedTransforms = [];
+        readonly List<(int BoneA, int BoneB)> m_boneRemappingIndices = [];
 
         // Dynamic properties
-        public readonly DynamicProperty<float> m_speedProperty;
-        public readonly DynamicProperty<bool> m_loopProperty;
-        public readonly DynamicProperty<float> m_startPhaseProperty;
-        public readonly DynamicProperty<float> m_endPhaseProperty;
+        public DynamicProperty<float> m_speedProperty;
+        public DynamicProperty<bool> m_loopProperty;
+        public DynamicProperty<float> m_startPhaseProperty;
+        public DynamicProperty<float> m_endPhaseProperty;
 
         // Cached evaluator reference
         public ExpressionEvaluator m_evaluator;
@@ -28,7 +30,7 @@ namespace Engine.Animation {
         // Flag to track if phase range has been applied (for delayed expression evaluation)
         public bool m_phaseRangeApplied;
 
-        public string Name { get; }
+        public string Name { get; private set; }
 
         public AnimationPlayer Player => m_player;
         public bool IsPlaying => m_player?.IsPlaying ?? false;
@@ -63,11 +65,24 @@ namespace Engine.Animation {
         /// <param name="config">动画配置</param>
         /// <param name="evaluator">表达式求值器（可选，用于动态属性）</param>
         public ClipAnimationSource(Model model, ModelAnimation animation, AnimationSourceConfig config = null, ExpressionEvaluator evaluator = null) {
+            m_player = new AnimationPlayer();
+            Reinitialize(model, animation, config, evaluator);
+        }
+
+        /// <summary>
+        /// 使用新的动画数据重置来源，供对象池复用，避免反复分配播放器和包装对象。
+        /// </summary>
+        public void Reinitialize(Model model, ModelAnimation animation, AnimationSourceConfig config = null, ExpressionEvaluator evaluator = null) {
             m_model = model;
             m_animation = animation;
             m_config = config ?? new AnimationSourceConfig();
             m_evaluator = evaluator;
             Name = animation?.Name ?? "Unknown";
+            OnAnimationEvent = null;
+            ExtractRootMotion = false;
+            RootBoneName = "Root";
+            RootMotionDelta = Vector3.Zero;
+            _rootMotionInitialized = false;
 
             // Create dynamic properties from config
             m_speedProperty = m_config.GetSpeedProperty();
@@ -75,8 +90,20 @@ namespace Engine.Animation {
             m_startPhaseProperty = m_config.GetStartPhaseProperty();
             m_endPhaseProperty = m_config.GetEndPhaseProperty();
             m_boneRemapping = m_config.BoneRemapping;
-            m_player = new AnimationPlayer();
+            m_boneRemappingIndices.Clear();
+            if (model != null && m_boneRemapping != null) {
+                foreach ((string boneA, string boneB) in m_boneRemapping) {
+                    ModelBone boneAInfo = model.FindBone(boneA);
+                    ModelBone boneBInfo = model.FindBone(boneB);
+                    if (boneAInfo != null && boneBInfo != null) {
+                        m_boneRemappingIndices.Add((boneAInfo.Index, boneBInfo.Index));
+                    }
+                }
+            }
+            m_player.ClearEvents();
             m_player.SetAnimation(model, animation);
+            m_player.SetPhaseRange(0f, 1f);
+            m_player.PreservePose = false;
 
             // Get initial static values
             float speed = m_speedProperty.IsExpression ? 1.0f : m_speedProperty.StaticValue;
@@ -111,7 +138,15 @@ namespace Engine.Animation {
 
             // 预分配根运动变换数组，避免每帧分配
             if (model?.Bones != null) {
-                _rootMotionTransforms = new Matrix?[model.Bones.Count];
+                if (_rootMotionTransforms == null || _rootMotionTransforms.Length != model.Bones.Count) {
+                    _rootMotionTransforms = new Matrix?[model.Bones.Count];
+                }
+                else {
+                    Array.Clear(_rootMotionTransforms);
+                }
+            }
+            else {
+                _rootMotionTransforms = null;
             }
 
             // 初始化根运动缓存
@@ -267,8 +302,7 @@ namespace Engine.Animation {
             }
 
             // 骨骼重映射处理
-            if (m_boneRemapping != null
-                && m_boneRemapping.Count > 0) {
+            if (m_boneRemappingIndices.Count > 0) {
                 ApplyBoneRemapping(boneTransforms, model);
             }
 
@@ -305,20 +339,15 @@ namespace Engine.Animation {
         /// </summary>
         public void ApplyBoneRemapping(Matrix?[] boneTransforms, Model model) {
             // 收集需要交换的骨骼变换
-            Dictionary<int, Matrix?> swapped = new();
-            foreach ((string boneA, string boneB) in m_boneRemapping) {
-                ModelBone boneAInfo = model.FindBone(boneA);
-                ModelBone boneBInfo = model.FindBone(boneB);
-                if (boneAInfo != null
-                    && boneBInfo != null) {
-                    // 交换两个骨骼的变换
-                    swapped[boneAInfo.Index] = boneTransforms[boneBInfo.Index];
-                    swapped[boneBInfo.Index] = boneTransforms[boneAInfo.Index];
-                }
+            m_swappedTransforms.Clear();
+            foreach ((int boneA, int boneB) in m_boneRemappingIndices) {
+                // 交换两个骨骼的变换
+                m_swappedTransforms[boneA] = boneTransforms[boneB];
+                m_swappedTransforms[boneB] = boneTransforms[boneA];
             }
 
             // 应用交换后的变换
-            foreach ((int index, Matrix? transform) in swapped) {
+            foreach ((int index, Matrix? transform) in m_swappedTransforms) {
                 boneTransforms[index] = transform;
             }
         }

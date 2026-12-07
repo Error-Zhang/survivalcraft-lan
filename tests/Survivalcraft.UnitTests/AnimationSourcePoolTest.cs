@@ -1,0 +1,25 @@
+using Engine.Animation;
+using Engine.Graphics;
+using Xunit;
+
+namespace Survivalcraft.UnitTests;
+
+public sealed class AnimationSourcePoolTest {
+    [Fact]
+    public void RentClipReusesReturnedSource() {
+        AnimationSourcePool.Clear();
+        using Model model = new();
+        ModelAnimation animation = new() { Duration = 1f, Name = "test" };
+
+        ClipAnimationSource first = AnimationSourcePool.RentClip(model, animation);
+        AnimationSourcePool.Return(first);
+        ClipAnimationSource second = AnimationSourcePool.RentClip(model, animation);
+
+        Assert.Same(first, second);
+        Assert.Same(model, second.m_model);
+        Assert.Same(animation, second.m_animation);
+
+        AnimationSourcePool.Return(second);
+        AnimationSourcePool.Clear();
+    }
+}

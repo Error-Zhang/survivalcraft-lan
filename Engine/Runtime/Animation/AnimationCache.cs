@@ -23,8 +23,7 @@ namespace Engine.Animation {
             lock (m_lock) {
                 if (m_clipPool.Count > 0) {
                     ClipAnimationSource source = m_clipPool.Pop();
-                    // 重新初始化
-                    source = new ClipAnimationSource(model, animation, config);
+                    source.Reinitialize(model, animation, config);
                     return source;
                 }
             }
