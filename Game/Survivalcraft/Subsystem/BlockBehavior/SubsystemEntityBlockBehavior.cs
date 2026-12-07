@@ -84,24 +84,11 @@ namespace Game {
 
         public virtual bool InteractBlockEntity(ComponentBlockEntity blockEntity, ComponentMiner componentMiner) => false;
 
-        public override void OnBlockStartMoving(long value, long newValue, int x, int y, int z, MovingBlock movingBlock) {
-            ComponentBlockEntity blockEntity = m_subsystemBlockEntities.GetBlockEntity(x, y, z);
-            if (blockEntity != null) {
-                m_subsystemBlockEntities.m_blockEntities.Remove(blockEntity.Coordinates);
-                m_subsystemBlockEntities.m_movingBlockEntities.Add(movingBlock, blockEntity);
-                blockEntity.MovingBlock = movingBlock;
-            }
-        }
+        public override void OnBlockStartMoving(long value, long newValue, int x, int y, int z, MovingBlock movingBlock) =>
+            m_subsystemBlockEntities.TryStartMoving(new Point3(x, y, z), movingBlock);
 
-        public override void OnBlockStopMoving(long value, long oldValue, int x, int y, int z, MovingBlock movingBlock) {
-            ComponentBlockEntity blockEntity = m_subsystemBlockEntities.GetBlockEntity(movingBlock);
-            if (blockEntity != null) {
-                m_subsystemBlockEntities.m_movingBlockEntities.Remove(movingBlock);
-                m_subsystemBlockEntities.m_blockEntities.Add(new Point3(x, y, z), blockEntity);
-                blockEntity.MovingBlock = null;
-                blockEntity.Coordinates = new Point3(x, y, z);
-            }
-        }
+        public override void OnBlockStopMoving(long value, long oldValue, int x, int y, int z, MovingBlock movingBlock) =>
+            m_subsystemBlockEntities.TryStopMoving(new Point3(x, y, z), movingBlock);
 
         public override void OnHitByProjectile(CellFace cellFace, WorldItem worldItem) {
             if (worldItem.ToRemove) {

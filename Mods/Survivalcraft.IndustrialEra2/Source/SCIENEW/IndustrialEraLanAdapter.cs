@@ -101,7 +101,7 @@ internal sealed class IndustrialEraLanAdapter : ICompatNetAdapter {
             return;
         }
 
-        foreach ((Point3 position, ComponentBlockEntity block) in blocks.m_blockEntities) {
+        foreach ((Point3 position, ComponentBlockEntity block) in blocks.TerrainBlockEntities) {
             VoltElement element = voltage.GetVoltElement(position);
             Entity entity = block.Entity;
             SyncIndustrialInventories(entity);
@@ -113,7 +113,7 @@ internal sealed class IndustrialEraLanAdapter : ICompatNetAdapter {
             if (element is RadioVoltElement radio) {
                 PublishRadioChannel(position, radio);
             }
-            if (!blocks.m_blockEntities.ContainsKey(position)) {
+            if (blocks.GetBlockEntity(position) == null) {
                 QueueIfChanged(m_deviceStates, position, Capture(position, element, null));
             }
         }

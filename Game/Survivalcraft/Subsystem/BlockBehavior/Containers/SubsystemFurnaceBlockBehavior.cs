@@ -102,8 +102,8 @@ namespace Game {
             if (Time.PeriodicEvent(5.0, 0.0) && !NetworkManager.IsClientRunning) {
                 List<ComponentFurnace> componentFurnaces = new List<ComponentFurnace>();
                 SubsystemBlockEntities subsystemBlockEntities = Project.FindSubsystem<SubsystemBlockEntities>();
-                foreach (var pair in subsystemBlockEntities.m_blockEntities) {
-                    var furnace = pair.Value.Entity.FindComponent<ComponentFurnace>();
+                foreach (ComponentBlockEntity block in subsystemBlockEntities.TerrainBlockEntities.Values) {
+                    var furnace = block.Entity.FindComponent<ComponentFurnace>();
                     if (furnace != null) {
                         componentFurnaces.Add(furnace);
                     }
