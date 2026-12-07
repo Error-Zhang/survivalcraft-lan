@@ -133,7 +133,6 @@ namespace Game {
 
         DynamicArray<TerrainColumnGeometry.Buffer> m_pendingBuffers = [];
 
-        public DynamicArray<IMovingBlockSet> m_result = [];
         public static DynamicArray<int> m_tmpIndices = [];
         public static DynamicArray<TerrainVertex> m_vertexList = [];
         public Shader m_shader;
@@ -575,38 +574,6 @@ namespace Game {
             }
             foreach (MovingBlockSet item in m_removing) {
                 item.Dispose();
-            }
-        }
-
-        public void MovingBlocksCollision(MovingBlockSet movingBlockSet) {
-            BoundingBox boundingBox = movingBlockSet.BoundingBox(true);
-            m_result.Clear();
-            FindMovingBlocks(boundingBox, true, m_result);
-            for (int i = 0; i < m_result.Count; i++) {
-                if (m_result.Array[i] != movingBlockSet) {
-                    movingBlockSet.Stop = true;
-                    break;
-                }
-            }
-        }
-
-        public void TerrainCollision(MovingBlockSet movingBlockSet) {
-            Point3 point = default;
-            point.X = (int)MathF.Floor(movingBlockSet.Box.Left + movingBlockSet.Position.X);
-            point.Y = (int)MathF.Floor(movingBlockSet.Box.Top + movingBlockSet.Position.Y);
-            point.Z = (int)MathF.Floor(movingBlockSet.Box.Near + movingBlockSet.Position.Z);
-            Point3 point2 = default;
-            point2.X = (int)MathF.Ceiling(movingBlockSet.Box.Right + movingBlockSet.Position.X);
-            point2.Y = (int)MathF.Ceiling(movingBlockSet.Box.Bottom + movingBlockSet.Position.Y);
-            point2.Z = (int)MathF.Ceiling(movingBlockSet.Box.Far + movingBlockSet.Position.Z);
-            for (int i = point.X; i < point2.X; i++) {
-                for (int j = point.Z; j < point2.Z; j++) {
-                    for (int k = point.Y; k < point2.Y; k++) {
-                        if (Terrain.ExtractContents(m_subsystemTerrain.Terrain.GetCellValue(i, k, j)) != BuiltInBlocks.Air) {
-                            CollidedWithTerrain?.Invoke(movingBlockSet, new Point3(i, k, j));
-                        }
-                    }
-                }
             }
         }
 

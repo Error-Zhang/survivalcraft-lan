@@ -1,5 +1,6 @@
 using System.Runtime.CompilerServices;
 using Engine;
+using Engine.Voxels;
 using Game;
 using GameEntitySystem;
 using Xunit;
@@ -93,6 +94,48 @@ public sealed class MovingBlockSectionReadinessTest {
         column.State = TerrainColumnState.InvalidLight;
         fixture.MovingBlocks.Update(0.25f);
         Assert.Equal(new Vector3(4.5f, 15, 4), fixture.BlockSet.Position);
+    }
+
+    [Fact]
+    public void TerrainScanContinuesWithCurrentDataAfterCollisionCallback() {
+        using Terrain terrain = new();
+        TerrainColumn column = terrain.AllocateColumn(0, 0);
+        column.UsesLocalSectionStreaming = true;
+        column.ResidentSectionMask = 1;
+        column.SetCellValueFast(4, 14, 4, 1);
+        column.SetCellValueFast(4, 15, 4, 1);
+        column.SetCellValueFast(4, 16, 4, 1);
+        using MovingBlockFixture fixture = new(terrain, new Vector3(4, 14, 4), new Vector3(4, 14, 4));
+        fixture.BlockSet.Blocks.Add(new MovingBlock { Offset = new Point3(0, 2, 0), Value = 1 });
+        fixture.BlockSet.UpdateBox();
+        List<Point3> collisions = [];
+        fixture.MovingBlocks.CollidedWithTerrain += (_, cell) => {
+            collisions.Add(cell);
+            column.SetCellValueFast(4, 15, 4, 0);
+        };
+
+        fixture.MovingBlocks.TerrainCollision(fixture.BlockSet);
+
+        Assert.Equal(new Point3(4, 14, 4), Assert.Single(collisions));
+    }
+
+    [Fact]
+    public void TerrainScanCanHitTheLastRepresentableCellWithoutWrapping() {
+        using Terrain terrain = new();
+        TerrainColumn last = terrain.AllocateColumn(VoxelChunk.MaximumChunkCoordinate, 0);
+        last.UsesLocalSectionStreaming = true;
+        last.ResidentSectionMask = 1;
+        last.SetCellValueFast(TerrainColumn.SizeMinusOne, 8, 2, 1);
+        Vector3 anchor = new(2147483648f, 8, 2);
+        using MovingBlockFixture fixture = new(terrain, anchor, anchor);
+        fixture.BlockSet.Blocks[0] = new MovingBlock { Offset = new Point3(-1, 0, 0), Value = 1 };
+        fixture.BlockSet.UpdateBox();
+        List<Point3> collisions = [];
+        fixture.MovingBlocks.CollidedWithTerrain += (_, cell) => collisions.Add(cell);
+
+        fixture.MovingBlocks.TerrainCollision(fixture.BlockSet);
+
+        Assert.Equal(new Point3(int.MaxValue, 8, 2), Assert.Single(collisions));
     }
 
     [Fact]
