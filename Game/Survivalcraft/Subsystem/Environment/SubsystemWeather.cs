@@ -149,58 +149,6 @@ namespace Game {
             }
         }
 
-        public virtual void Draw(Camera camera, int drawOrder) {
-            int num = SettingsManager.VisibilityRange > 128 ? 9 :
-                SettingsManager.VisibilityRange <= 64 ? 7 : 8;
-            int num2 = num * num;
-            Dictionary<Point2, PrecipitationShaftParticleSystem> activeShafts = GetActiveShafts(camera.GameWidget);
-            byte b = (byte)(255f * MathUtils.Lerp(0.15f, 1f, SubsystemSky.SkyLightIntensity));
-            byte b2 = (byte)(255f * MathUtils.Lerp(0.15f, 1f, SubsystemSky.SkyLightIntensity));
-            Color rainColor = new(b, b, b);
-            Color snowColor = new(b2, b2, b2);
-            ModsManager.HookAction(
-                "SetRainAndSnowColor",
-                modloader => {
-                    modloader.SetRainAndSnowColor(ref rainColor, ref snowColor);
-                    return false;
-                }
-            );
-            RainColor = rainColor;
-            SnowColor = snowColor;
-            Vector2 vector = new(camera.ViewPosition.X, camera.ViewPosition.Z);
-            Point2 point = Terrain.ToCell(vector);
-            m_lastShaftsUpdatePositions.TryGetValue(camera.GameWidget, out Vector2? value);
-            if (value.HasValue
-                && !(Vector2.DistanceSquared(value.Value, vector) > 1f)) {
-                return;
-            }
-            m_lastShaftsUpdatePositions[camera.GameWidget] = vector;
-            m_toRemove.Clear();
-            foreach (PrecipitationShaftParticleSystem value2 in activeShafts.Values) {
-                if (MathUtils.Sqr(value2.Point.X + 0.5f - vector.X) + MathUtils.Sqr(value2.Point.Y + 0.5f - vector.Y) > num2 + 1f) {
-                    m_toRemove.Add(value2);
-                }
-            }
-            foreach (PrecipitationShaftParticleSystem item in m_toRemove) {
-                if (m_subsystemParticles.ContainsParticleSystem(item)) {
-                    m_subsystemParticles.RemoveParticleSystem(item);
-                }
-                activeShafts.Remove(item.Point);
-            }
-            for (int i = point.X - num; i <= point.X + num; i++) {
-                for (int j = point.Y - num; j <= point.Y + num; j++) {
-                    if (MathUtils.Sqr(i + 0.5f - vector.X) + MathUtils.Sqr(j + 0.5f - vector.Y) <= num2) {
-                        Point2 point2 = new(i, j);
-                        if (!activeShafts.ContainsKey(point2)) {
-                            PrecipitationShaftParticleSystem precipitationShaftParticleSystem = new(camera.GameWidget, this, m_random, point2);
-                            m_subsystemParticles.AddParticleSystem(precipitationShaftParticleSystem);
-                            activeShafts.Add(point2, precipitationShaftParticleSystem);
-                        }
-                    }
-                }
-            }
-        }
-
         public virtual void Update(float dt) {
             if (!NetworkManager.IsClientRunning) {
                 UpdatePrecipitation(dt);
@@ -212,14 +160,6 @@ namespace Game {
                 UpdatePrecipitationIntensity(dt);
                 UpdateFogIntensity(dt);
             }
-        }
-
-        public virtual Dictionary<Point2, PrecipitationShaftParticleSystem> GetActiveShafts(GameWidget gameWidget) {
-            if (!m_activeShafts.TryGetValue(gameWidget, out Dictionary<Point2, PrecipitationShaftParticleSystem> value)) {
-                value = [];
-                m_activeShafts.Add(gameWidget, value);
-            }
-            return value;
         }
     }
 }

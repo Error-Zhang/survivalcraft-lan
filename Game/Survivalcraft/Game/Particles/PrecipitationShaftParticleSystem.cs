@@ -300,6 +300,17 @@ namespace Game {
             }
         }
 
+        internal bool HasVisibleParticles() {
+            if (m_isVisible) {
+                foreach (Particle particle in m_particles) {
+                    if (particle.IsActive) {
+                        return true;
+                    }
+                }
+            }
+            return false;
+        }
+
         internal void SampleImpactSurface(int yLimit) {
             Terrain terrain = m_subsystemWeather.SubsystemTerrain.Terrain;
             int topY = yLimit - 1;
