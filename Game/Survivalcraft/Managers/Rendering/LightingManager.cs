@@ -33,59 +33,40 @@ namespace Game {
 
         public static float? CalculateSmoothLight(SubsystemTerrain subsystemTerrain, Vector3 p) {
             p -= new Vector3(0.5f);
-            int num = (int)MathF.Floor(p.X);
-            int num2 = (int)MathF.Floor(p.Y);
-            int num3 = (int)MathF.Floor(p.Z);
-            int x = (int)MathF.Ceiling(p.X);
-            int num4 = (int)MathF.Ceiling(p.Y);
-            int z = (int)MathF.Ceiling(p.Z);
-            Terrain terrain = subsystemTerrain.Terrain;
-            if (num2 >= 0
-                && num4 <= TerrainColumn.HeightMinusOne) {
-                TerrainColumn chunkAtCell = terrain.GetColumnAtCell(num, num3);
-                TerrainColumn chunkAtCell2 = terrain.GetColumnAtCell(x, num3);
-                TerrainColumn chunkAtCell3 = terrain.GetColumnAtCell(num, z);
-                TerrainColumn chunkAtCell4 = terrain.GetColumnAtCell(x, z);
-                if (chunkAtCell != null
-                    && chunkAtCell.State >= TerrainColumnState.InvalidVertices1
-                    && chunkAtCell2 != null
-                    && chunkAtCell2.State >= TerrainColumnState.InvalidVertices1
-                    && chunkAtCell3 != null
-                    && chunkAtCell3.State >= TerrainColumnState.InvalidVertices1
-                    && chunkAtCell4 != null
-                    && chunkAtCell4.State >= TerrainColumnState.InvalidVertices1) {
-                    float f = p.X - num;
-                    float f2 = p.Y - num2;
-                    float f3 = p.Z - num3;
-                    float x2 = terrain.GetCellLightFast(num, num2, num3);
-                    float x3 = terrain.GetCellLightFast(num, num2, z);
-                    float x4 = terrain.GetCellLightFast(num, num4, num3);
-                    float x5 = terrain.GetCellLightFast(num, num4, z);
-                    float x6 = terrain.GetCellLightFast(x, num2, num3);
-                    float x7 = terrain.GetCellLightFast(x, num2, z);
-                    float x8 = terrain.GetCellLightFast(x, num4, num3);
-                    float x9 = terrain.GetCellLightFast(x, num4, z);
-                    float x10 = MathUtils.Lerp(x2, x6, f);
-                    float x11 = MathUtils.Lerp(x3, x7, f);
-                    float x12 = MathUtils.Lerp(x4, x8, f);
-                    float x13 = MathUtils.Lerp(x5, x9, f);
-                    float x14 = MathUtils.Lerp(x10, x12, f2);
-                    float x15 = MathUtils.Lerp(x11, x13, f2);
-                    float num5 = MathUtils.Lerp(x14, x15, f3);
-                    int num6 = (int)MathF.Floor(num5);
-                    int num7 = (int)MathF.Ceiling(num5);
-                    float f4 = num5 - num6;
-                    ModsManager.HookAction(
-                        "CalculateSmoothLight",
-                        l => {
-                            l.CalculateSmoothLight(subsystemTerrain, p, ref f4);
-                            return false;
-                        }
-                    );
-                    return MathUtils.Lerp(LightIntensityByLightValue[num6], LightIntensityByLightValue[num7], f4);
-                }
+            const float horizontalLimit = (long)int.MaxValue + 1;
+            if (!(p.X is >= int.MinValue and < horizontalLimit)
+                || !(p.Y is >= 0f and <= TerrainColumn.HeightMinusOne)
+                || !(p.Z is >= int.MinValue and < horizontalLimit)) {
+                return null;
             }
-            return null;
+
+            int x0 = (int)MathF.Floor(p.X);
+            int y0 = (int)MathF.Floor(p.Y);
+            int z0 = (int)MathF.Floor(p.Z);
+            int x1 = (int)MathF.Ceiling(p.X);
+            int y1 = (int)MathF.Ceiling(p.Y);
+            int z1 = (int)MathF.Ceiling(p.Z);
+            Span<(int Lower, int Upper)> samples = stackalloc (int, int)[4];
+            if (!TerrainLightSampler.TryReadGrid(subsystemTerrain.Terrain, new Point3(x0, y0, z0), new Point3(x1, y1, z1), samples)) {
+                return null;
+            }
+
+            float fx = p.X - x0;
+            float fy = p.Y - y0;
+            float fz = p.Z - z0;
+            float lowerZ0 = MathUtils.Lerp(samples[0].Lower, samples[1].Lower, fx);
+            float lowerZ1 = MathUtils.Lerp(samples[2].Lower, samples[3].Lower, fx);
+            float upperZ0 = MathUtils.Lerp(samples[0].Upper, samples[1].Upper, fx);
+            float upperZ1 = MathUtils.Lerp(samples[2].Upper, samples[3].Upper, fx);
+            float light = MathUtils.Lerp(MathUtils.Lerp(lowerZ0, upperZ0, fy), MathUtils.Lerp(lowerZ1, upperZ1, fy), fz);
+            int lowerIndex = (int)MathF.Floor(light);
+            int upperIndex = (int)MathF.Ceiling(light);
+            float fraction = light - lowerIndex;
+            ModsManager.HookAction("CalculateSmoothLight", loader => {
+                loader.CalculateSmoothLight(subsystemTerrain, p, ref fraction);
+                return false;
+            });
+            return MathUtils.Lerp(LightIntensityByLightValue[lowerIndex], LightIntensityByLightValue[upperIndex], fraction);
         }
 
         public static void CalculateLightingTables() {

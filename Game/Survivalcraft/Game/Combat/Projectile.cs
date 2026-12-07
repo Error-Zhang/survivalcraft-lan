@@ -629,20 +629,15 @@ namespace Game {
             if (!NoChunk
                 && Vector3.DistanceSquared(camera.ViewPosition, position) < num
                 && camera.ViewFrustum.Intersection(position)) {
-                int x = Terrain.ToCell(position.X);
-                int num2 = Terrain.ToCell(position.Y);
-                int z = Terrain.ToCell(position.Z);
-                int num3 = Terrain.ExtractContents(Value);
-                Block block = Registry.Blocks[num3];
-                TerrainColumn chunkAtCell = CurrentTerrain().GetColumnAtCell(x, z);
-                if (chunkAtCell != null
-                    && chunkAtCell.State >= TerrainColumnState.InvalidVertices1
-                    && num2 >= 0
-                    && num2 < 255) {
-                    DrawBlockEnvironmentData().Humidity = CurrentTerrain().GetSeasonalHumidity(x, z);
-                    DrawBlockEnvironmentData().Temperature = CurrentTerrain().GetSeasonalTemperature(x, z)
-                        + SubsystemWeather.GetTemperatureAdjustmentAtHeight(num2);
-                    Light = CurrentTerrain().GetCellLightFast(x, num2, z);
+                Point3 cell = Terrain.ToCell(position);
+                Block block = Registry.Blocks[Terrain.ExtractContents(Value)];
+                Terrain terrain = CurrentTerrain();
+                if (unchecked((uint)cell.Y) < TerrainColumn.HeightMinusOne
+                    && TerrainLightSampler.TryReadShaft(terrain, cell, cell.Y, out int light, out _)) {
+                    DrawBlockEnvironmentData().Humidity = terrain.GetSeasonalHumidity(cell.X, cell.Z);
+                    DrawBlockEnvironmentData().Temperature = terrain.GetSeasonalTemperature(cell.X, cell.Z)
+                        + SubsystemWeather.GetTemperatureAdjustmentAtHeight(cell.Y);
+                    Light = light;
                 }
                 DrawBlockEnvironmentData().Light = Light;
                 DrawBlockEnvironmentData().BillboardDirection = block.GetAlignToVelocity(Value) ? null : new Vector3?(camera.ViewDirection);

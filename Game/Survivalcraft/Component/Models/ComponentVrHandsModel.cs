@@ -67,13 +67,8 @@ namespace Game {
 
             // 根据绘制内容分别计算光照
             if (m_value != 0 && !ForceDrawHandOnly) {
-                if (num >= 0
-                    && num <= 255) {
-                    TerrainColumn chunkAtCell = m_subsystemTerrain.Terrain.GetColumnAtCell(x, z);
-                    if (chunkAtCell != null
-                        && chunkAtCell.State >= TerrainColumnState.InvalidVertices1) {
-                        m_itemLight = m_subsystemTerrain.Terrain.GetCellLightFast(x, num, z);
-                    }
+                if (TerrainLightSampler.TryReadShaft(m_subsystemTerrain.Terrain, new Point3(x, num, z), num, out int light, out _)) {
+                    m_itemLight = light;
                 }
             }
             else {

@@ -493,19 +493,16 @@ namespace Game {
                 if (!StuckMatrix.HasValue) {
                     position.Y += 0.25f * MathUtils.Saturate(3f * num5);
                 }
-                int x = Terrain.ToCell(position.X);
-                int num6 = Terrain.ToCell(position.Y);
-                int z = Terrain.ToCell(position.Z);
-                TerrainColumn chunkAtCell = CurrentTerrain().GetColumnAtCell(x, z);
-                if (chunkAtCell != null
-                    && chunkAtCell.State >= TerrainColumnState.InvalidVertices1
-                    && num6 >= 0
-                    && num6 < TerrainColumn.HeightMinusOne) {
-                    DrawBlockEnvironmentData().Humidity = CurrentTerrain().GetSeasonalHumidity(x, z);
-                    DrawBlockEnvironmentData().Temperature = CurrentTerrain().GetSeasonalTemperature(x, z)
-                        + SubsystemWeather.GetTemperatureAdjustmentAtHeight(num6);
-                    float f = MathUtils.Max(position.Y - num6 - 0.75f, 0f) / 0.25f;
-                    Light = (int)MathUtils.Lerp(CurrentTerrain().GetCellLightFast(x, num6, z), CurrentTerrain().GetCellLightFast(x, num6 + 1, z), f);
+                Point3 cell = Terrain.ToCell(position);
+                Terrain terrain = CurrentTerrain();
+                float verticalBlend = MathF.Max(position.Y - cell.Y - 0.75f, 0f) / 0.25f;
+                int upperY = verticalBlend > 0f ? cell.Y + 1 : cell.Y;
+                if (unchecked((uint)cell.Y) < TerrainColumn.HeightMinusOne
+                    && TerrainLightSampler.TryReadShaft(terrain, cell, upperY, out int lowerLight, out int? upperLight)) {
+                    DrawBlockEnvironmentData().Humidity = terrain.GetSeasonalHumidity(cell.X, cell.Z);
+                    DrawBlockEnvironmentData().Temperature = terrain.GetSeasonalTemperature(cell.X, cell.Z)
+                        + SubsystemWeather.GetTemperatureAdjustmentAtHeight(cell.Y);
+                    Light = (int)MathUtils.Lerp(lowerLight, upperLight ?? lowerLight, verticalBlend);
                 }
                 DrawBlockEnvironmentData().Light = Light;
                 DrawBlockEnvironmentData().BillboardDirection = Position - camera.ViewPosition;

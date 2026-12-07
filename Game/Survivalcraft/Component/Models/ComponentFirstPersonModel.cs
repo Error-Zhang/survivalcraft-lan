@@ -118,13 +118,8 @@ namespace Game {
 
                     //每隔一段时间重新计算光照。这两段原本分别在对应的绘制前面，为避免被接口跳过所以移到前面来
                     if (m_value != 0 && !ForceDrawHandOnly) {
-                        if (num5 >= 0
-                            && num5 <= 255) {
-                            TerrainColumn chunkAtCell = m_subsystemTerrain.Terrain.GetColumnAtCell(x, z);
-                            if (chunkAtCell != null
-                                && chunkAtCell.State >= TerrainColumnState.InvalidVertices1) {
-                                m_itemLight = m_subsystemTerrain.Terrain.GetCellLightFast(x, num5, z);
-                            }
+                        if (TerrainLightSampler.TryReadShaft(m_subsystemTerrain.Terrain, new Point3(x, num5, z), num5, out int light, out _)) {
+                            m_itemLight = light;
                         }
                     }
                     else {
