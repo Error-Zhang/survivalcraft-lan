@@ -126,6 +126,10 @@ public sealed class RegionFileStorageTest : IDisposable {
         using RegionFileStorage storage = new(files);
 
         Assert.Throws<InvalidDataException>(() => storage.Load(Point2.Zero, new byte[8]));
+
+        File.WriteAllBytes(files.PathFor("Region 0,2,0.dat"), region);
+        using VoxelSectionStorage sections = new(files);
+        Assert.Throws<InvalidDataException>(() => sections.HasSectionRecord(new Point3(0, 2, 0)));
     }
 
     [Fact]
@@ -137,22 +141,57 @@ public sealed class RegionFileStorageTest : IDisposable {
         VoxelValue value = new(4095, 15, VoxelValue.MaximumData);
         using (VoxelSectionStorage storage = new(files, maxOpenFiles: 1)) {
             Assert.False(storage.TryLoad(below, out _));
+            Assert.False(storage.HasSectionRecord(below));
             storage.Save(below, new VoxelChunk(below, value));
+            Assert.True(storage.HasSectionRecord(below));
             Assert.True(files.LatestStreams["Region -1,-4,-2.dat"].CanRead);
             storage.Save(above, null);
+            Assert.True(storage.HasSectionRecord(above));
             Assert.False(files.LatestStreams["Region -1,-4,-2.dat"].CanRead);
             Assert.True(files.LatestStreams["Region -1,8,-2.dat"].CanRead);
         }
 
         using (VoxelSectionStorage reopened = new(files, maxOpenFiles: 1)) {
+            Assert.True(reopened.HasSectionRecord(below));
             Assert.True(reopened.TryLoad(below, out VoxelChunk? section));
             Assert.NotNull(section);
             Assert.Equal(below, section.Coordinates);
             Assert.Equal(new VoxelValue(4095, 0, VoxelValue.MaximumData), section.GetCell(0));
+            Assert.True(reopened.HasSectionRecord(above));
+            Assert.False(reopened.HasSectionRecord(new Point3(-2, above.Y, above.Z)));
             Assert.True(reopened.TryLoad(above, out VoxelChunk? empty));
             Assert.Null(empty);
+            Assert.False(reopened.HasSectionRecord(untouched));
             Assert.False(reopened.TryLoad(untouched, out _));
         }
+    }
+
+    [Fact]
+    public void SectionPresenceDoesNotReadTheChunkPayload() {
+        TestFiles files = new(m_directory);
+        Point3 coordinates = new(0, 2, 0);
+        using (VoxelSectionStorage storage = new(files)) {
+            storage.Save(coordinates, null);
+        }
+        string path = files.PathFor("Region 0,2,0.dat");
+        byte[] region = File.ReadAllBytes(path);
+        int payloadOffset = BinaryPrimitives.ReadInt32LittleEndian(region.AsSpan(sizeof(uint)));
+        region[payloadOffset] = 0;
+        File.WriteAllBytes(path, region);
+
+        using VoxelSectionStorage reopened = new(files);
+        Assert.True(reopened.HasSectionRecord(coordinates));
+        Assert.Throws<InvalidDataException>(() => reopened.TryLoad(coordinates, out _));
+    }
+
+    [Fact]
+    public void SectionPresencePropagatesOpenFailures() {
+        TestFiles files = new(m_directory);
+        using VoxelSectionStorage storage = new(files);
+        IOException error = new("Region could not be opened.");
+        files.OpenFailure = error;
+
+        Assert.Same(error, Assert.Throws<IOException>(() => storage.HasSectionRecord(Point3.Zero)));
     }
 
     [Fact]
@@ -271,9 +310,15 @@ public sealed class RegionFileStorageTest : IDisposable {
         public readonly Dictionary<string, Stream> LatestStreams = [];
         public int MovedReplacements;
         public bool? FailInitialHeaderOnFlush;
+        public IOException? OpenFailure;
         public IOException HeaderFailure { get; } = new("Initial region header failure.");
 
-        public Stream? OpenExisting(string name) => Exists(name) ? Open(name, FileMode.Open) : null;
+        public Stream? OpenExisting(string name) {
+            if (OpenFailure != null) {
+                throw OpenFailure;
+            }
+            return Exists(name) ? Open(name, FileMode.Open) : null;
+        }
 
         public Stream Create(string name) {
             if (FailInitialHeaderOnFlush is not bool failOnFlush) {

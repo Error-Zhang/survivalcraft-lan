@@ -9,6 +9,9 @@ public sealed class VoxelSectionStorage(IRegionFileSystem files, int maxOpenFile
     readonly byte[] m_buffer = new byte[VoxelChunkCodec.MaximumEncodedSize];
     readonly Lock m_lock = new();
 
+    // 查询区域目录项。明确保存的空气也有记录，具体内容由载入阶段验证。
+    public bool HasSectionRecord(Point3 coordinates) => m_regions.HasRecord(coordinates);
+
     // 返回 true 且分段为空表示已保存全空气。返回 false 表示该坐标尚无存档。
     public bool TryLoad(Point3 coordinates, out VoxelChunk? section) {
         lock (m_lock) {

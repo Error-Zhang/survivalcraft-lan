@@ -56,6 +56,14 @@ public sealed class RegionFileStorage : IDisposable {
     public int Load(Point3 section, Span<byte> buffer) =>
         Load(GetRegion(section.X, section.Z, section.Y), GetChunkIndex(section.X, section.Z), buffer);
 
+    internal bool HasRecord(Point3 section) {
+        lock (m_lock) {
+            ObjectDisposedException.ThrowIf(m_disposed, this);
+            Stream? stream = Open(GetRegion(section.X, section.Z, section.Y), create: false);
+            return stream != null && ReadEntry(stream, GetChunkIndex(section.X, section.Z)).Offset != 0;
+        }
+    }
+
     int Load(RegionKey region, int index, Span<byte> buffer) {
         lock (m_lock) {
             ObjectDisposedException.ThrowIf(m_disposed, this);
@@ -63,10 +71,7 @@ public sealed class RegionFileStorage : IDisposable {
             if (stream == null) {
                 return -1;
             }
-            Span<byte> entryBytes = stackalloc byte[EntryBytes];
-            stream.Position = GetEntryPosition(index);
-            stream.ReadExactly(entryBytes);
-            Entry entry = ReadEntry(entryBytes, stream.Length);
+            Entry entry = ReadEntry(stream, index);
             if (entry.Offset == 0) {
                 return -1;
             }
@@ -291,6 +296,13 @@ public sealed class RegionFileStorage : IDisposable {
     static int GetBoundedLength(long length) => length <= MaxRegionBytes
         ? (int)length
         : throw new InvalidOperationException("Region file too large.");
+
+    static Entry ReadEntry(Stream stream, int index) {
+        Span<byte> bytes = stackalloc byte[EntryBytes];
+        stream.Position = GetEntryPosition(index);
+        stream.ReadExactly(bytes);
+        return ReadEntry(bytes, stream.Length);
+    }
 
     static Entry ReadEntry(ReadOnlySpan<byte> bytes, long fileLength) {
         int offset = BinaryPrimitives.ReadInt32LittleEndian(bytes);
