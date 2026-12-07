@@ -5,8 +5,15 @@ using Engine;
 using Engine.Media;
 using SharpAstro.Fonts;
 
+using System.Runtime.CompilerServices;
+
 namespace Engine.Media {
-    public static partial class FontLocator {
+    sealed class AndroidSystemFonts : ISystemFontProvider {
+#pragma warning disable CA2255
+        [ModuleInitializer]
+        internal static void Register() => FontLocator.SetProvider(new AndroidSystemFonts());
+#pragma warning restore CA2255
+
         // /system/fonts 世界可读（API 23→36 核验）；/system/product/fonts、/vendor/fonts 部分设备存在（存在性探测）
         static readonly string[] FontDirectories = ["/system/fonts", "/system/product/fonts", "/vendor/fonts"];
 
@@ -26,7 +33,7 @@ namespace Engine.Media {
             (["DroidSansMono.ttf", "NotoSansMono-Regular.ttf", "RobotoMono-Regular.ttf", "CutiveMono.ttf"], "Mono", VectorFontStyle.Regular),
         ];
 
-        public static List<SystemFontFace> Discover(string languageName) {
+        public List<SystemFontFace> Discover(string languageName) {
             List<SystemFontFace> result = [];
             // 主路线（API 29+）：系统级 AFontMatcher 按 通用族+文本+语言+字重 选字体——
             // fonts.xml/font_fallback.xml/font_customization.xml 的合并结果由系统内部消化
@@ -63,10 +70,6 @@ namespace Engine.Media {
         }
 
         /// <summary>每次重建即系统发现尝试（RebuildChainsCore 系统槽位回退前置门）。</summary>
-        public static bool IsSupported => true;
-
-        public static bool SystemFontsScanAttempted => true;
-
         // AFontMatcher（libandroid，API 29+）：body=CJK 探针字（拉丁已由 Pericles 链头供给，
         // 不依赖系统），mono=拉丁探针。bold 请求在系统无真 bold 文件时 matcher 返回 Regular
         // 面（getWeight<600）→ 丢弃，由 Stroked1 兜底；OEM 有 bold（MiSans 等）则自动命中。
@@ -192,7 +195,7 @@ namespace Engine.Media {
                     if (!files.TryGetValue(name, out string fullPath)) {
                         continue;
                     }
-                    SystemFontFace face = ProbeFontFile(fullPath, family, style, mono);
+                    SystemFontFace face = FontLocator.ProbeFontFile(fullPath, family, style, mono);
                     if (face != null) {
                         result.Add(face);
                         break; // 组内首个可用候选即止（候选组=同角色的降级序列）

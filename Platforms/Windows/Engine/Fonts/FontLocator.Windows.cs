@@ -4,8 +4,15 @@ using Engine;
 using Engine.Media;
 using Microsoft.Win32;
 
+using System.Runtime.CompilerServices;
+
 namespace Engine.Media {
-    public static partial class FontLocator {
+    sealed class WindowsSystemFonts : ISystemFontProvider {
+#pragma warning disable CA2255
+        [ModuleInitializer]
+        internal static void Register() => FontLocator.SetProvider(new WindowsSystemFonts());
+#pragma warning restore CA2255
+
         // 各语言系统默认正文字体打表（Win7~11 文件名统计恒定）：zh-CN 雅黑 / zh-TW 正黑 /
         // ja Meiryo / ko Malgun Gothic / en Segoe UI。注册表键=文件名去扩展名（各语言 Windows
         // 均附带全套，存在性不分流），序=链内回退优先序：雅黑垫 CJK 首位，Segoe UI 无 CJK
@@ -33,7 +40,7 @@ namespace Engine.Media {
             ("Courier New", "courbd", VectorFontStyle.Bold),
         ];
 
-        public static List<SystemFontFace> Discover(string languageName) {
+        public List<SystemFontFace> Discover(string languageName) {
             List<SystemFontFace> result = [];
             try {
                 Dictionary<string, string> files = EnumerateFontFiles();
@@ -47,10 +54,6 @@ namespace Engine.Media {
         }
 
         /// <summary>每次重建即系统发现尝试（RebuildChainsCore 系统槽位回退前置门）。</summary>
-        public static bool IsSupported => true;
-
-        public static bool SystemFontsScanAttempted => true;
-
         // HKLM+HKCU ...\Microsoft\Windows NT\CurrentVersion\Fonts：值名（如
         // "Microsoft YaHei & Microsoft YaHei UI (TrueType)"）→ 值数据（文件名或 per-user 绝对路径）。
         // 文件解析：绝对路径直接用；相对名先探测 %WINDIR%\Fonts 再退 C:\Windows\Fonts（双路径 File.Exists）。
@@ -95,7 +98,7 @@ namespace Engine.Media {
                 if (!files.TryGetValue(pattern, out string fullPath)) {
                     continue;
                 }
-                SystemFontFace face = ProbeFontFile(fullPath, family, style, mono);
+                SystemFontFace face = FontLocator.ProbeFontFile(fullPath, family, style, mono);
                 if (face != null) {
                     result.Add(face);
                 }

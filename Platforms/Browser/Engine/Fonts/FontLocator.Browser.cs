@@ -15,8 +15,15 @@ using Engine.Browser;
 using Engine.Media;
 using SharpAstro.Fonts;
 
+using System.Runtime.CompilerServices;
+
 namespace Engine.Media {
-    public static partial class FontLocator {
+    sealed class BrowserSystemFonts : ISystemFontProvider {
+#pragma warning disable CA2255
+        [ModuleInitializer]
+        internal static void Register() => FontLocator.SetProvider(new BrowserSystemFonts());
+#pragma warning restore CA2255
+
         // 候选表（序=链内回退优先序，游戏默认 zh-CN 故 CJK 简体垫首位；拉丁已由 Pericles 链头
         // 供给，尾部拉丁仅作"原版英文风格关闭"后的回落）。FontData 只有 family/style 文本
         // （style 串如 "Regular"/"Bold"/"Semibold"/"Bold Italic"），无 lang——与 Windows 注册表
@@ -73,15 +80,15 @@ namespace Engine.Media {
         /// <summary>W/A/L 每次重建即系统发现尝试恒 true；浏览器=至少发起过一次扫描。</summary>
         static bool? m_supported;
 
-        public static bool IsSupported => m_supported ??= BrowserInterop.IsLocalFontsSupported();
+        public bool IsSupported => m_supported ??= BrowserInterop.IsLocalFontsSupported();
 
-        public static bool SystemFontsScanAttempted => m_scanAttempted;
+        public bool ScanAttempted => m_scanAttempted;
 
         /// <summary>本会话扫描是否已成功过（m_cachedFaces 非空）——设置屏扫描门：
         /// 已有结果时 Enter/ApplySlot 直接消费缓存，不再借手势重扫（每轮全量 blob 重取 ~250MB）。</summary>
-        public static bool SystemFontsScanSucceeded => m_cachedFaces != null;
+        public bool ScanSucceeded => m_cachedFaces != null;
 
-        public static List<SystemFontFace> Discover(string languageName) {
+        public List<SystemFontFace> Discover(string languageName) {
             List<SystemFontFace> faces = m_cachedFaces;
             return faces ?? [];
         }
@@ -93,7 +100,7 @@ namespace Engine.Media {
         /// 只拉一次、LoadAll 一次、多面各取 face 序）→ SystemFontFace.Data 内存持有不落盘。<br/>
         /// 拒绝/不支持/枚举空/解析异常 = m_cachedFaces 不动（保持上一轮，首次则恒空）。
         /// </summary>
-        public static async Task ScanLocalFontsAsync() {
+        public async Task ScanAsync() {
             m_scanAttempted = true;
             if (!BrowserInterop.IsLocalFontsSupported()) {
                 Log.Information("[FontLocator] local font access API unavailable.");
@@ -185,7 +192,7 @@ namespace Engine.Media {
                     // 面序定位：postscriptName 精确匹配 → 退样式位匹配 → 退首面
                     int index = Array.FindIndex(parsed, font => font.Name?.PostScriptName == meta.Ps);
                     if (index < 0) {
-                        index = Array.FindIndex(parsed, font => MapFaceStyle(font) == style);
+                        index = Array.FindIndex(parsed, font => FontLocator.MapFaceStyle(font) == style);
                     }
                     if (index < 0) {
                         index = 0;

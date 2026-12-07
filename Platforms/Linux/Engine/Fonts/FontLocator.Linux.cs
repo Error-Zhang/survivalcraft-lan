@@ -8,8 +8,15 @@ using System.Runtime.InteropServices;
 using Engine;
 using Engine.Media;
 
+using System.Runtime.CompilerServices;
+
 namespace Engine.Media {
-    public static partial class FontLocator {
+    sealed class LinuxSystemFonts : ISystemFontProvider {
+#pragma warning disable CA2255
+        [ModuleInitializer]
+        internal static void Register() => FontLocator.SetProvider(new LinuxSystemFonts());
+#pragma warning restore CA2255
+
         // XDG 标准目录（~ 前缀 Discover 时展开）+ Flatpak 宿主字体挂载点；
         // 发行版字体树为多级目录（/usr/share/fonts/truetype/noto/...），须递归枚举
         static readonly string[] FontDirectories = [
@@ -37,7 +44,7 @@ namespace Engine.Media {
             (["DejaVuSansMono-Bold.ttf", "LiberationMono-Bold.ttf", "NotoSansMono-Bold.ttf", "UbuntuMono-B.ttf"], "Mono", VectorFontStyle.Bold),
         ];
 
-        public static List<SystemFontFace> Discover(string languageName) {
+        public List<SystemFontFace> Discover(string languageName) {
             List<SystemFontFace> result = [];
             if (TryDiscoverViaFontconfig(result, languageName)) {
                 return result;
@@ -55,10 +62,6 @@ namespace Engine.Media {
         }
 
         /// <summary>每次重建即系统发现尝试（RebuildChainsCore 系统槽位回退前置门）。</summary>
-        public static bool IsSupported => true;
-
-        public static bool SystemFontsScanAttempted => true;
-
         // fontconfig 主路线：body=sans-serif+游戏语言 lang（跟 LanguageControl 而非系统
         // locale，两者可不同；lang 失配只重罚评分不排除候选，纯英文装机求 zh 仍回系统默认
         // sans，语义正确），mono=monospace 不带 lang（等宽取系统默认族）。无斜体请求：
@@ -253,7 +256,7 @@ namespace Engine.Media {
                     if (!files.TryGetValue(name, out string fullPath)) {
                         continue;
                     }
-                    SystemFontFace face = ProbeFontFile(fullPath, family, style, mono);
+                    SystemFontFace face = FontLocator.ProbeFontFile(fullPath, family, style, mono);
                     if (face != null) {
                         result.Add(face);
                         break; // 组内首个可用候选即止（候选组=同角色的降级序列）

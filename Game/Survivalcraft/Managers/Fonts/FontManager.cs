@@ -493,16 +493,11 @@ namespace Game {
             return true;
         }
 
-        /// <summary>双链构建本体（Discover/读盘/解析）。失败项逐级降级并记日志，正常不抛出。<br/>
-        /// 返回值=被换下的上一代链（暂存，不经此 Dispose）：RebuildChains 在 onCompleted
-        /// （宿主屏重建回调）跑完后统一释放，修复热切换旧图集纹理泄漏。<br/>
-        /// 平台说明：链构建全平台执行——系统发现 WINDOWS/ANDROID/LINUX 编译期实现、BROWSER 运行时
-        /// 探测（设置屏手势扫描后 Discover 有结果，未扫描恒空=链回落 builtin 头+槽位），其余平台
-        /// （IOS/裸 API 构建，同 FontLocator.None.cs 反集口径）Discover
-        /// 恒空：系统尾部无条目、"system" 槽位解析 null（该平台加载期已迁移为内置字体，见
-        /// MigrateSystemSlotsToBuiltin），链由内置头/槽位/模组/用户字体构成，全空时才退位图路径。</summary>
+        // 返回被替换的字体链，等界面完成重建后再释放旧图集。
+        // 桌面和 Android 的宿主可直接枚举系统字体。Browser 在用户触发扫描后提供结果。
+        // 没有系统字体来源时继续使用内置、模组和用户字体，全部不可用时回退到位图字体。
         static List<VectorFont> RebuildChainsCore() {
-            List<SystemFontFace> systemFaces = FontLocator.Discover(LanguageControl.CurrentLanguageName) ?? [];
+            List<SystemFontFace> systemFaces = FontLocator.Discover(LanguageControl.CurrentLanguageName);
             m_lastSystemFaces = systemFaces;
             // 系统槽位回退在链构建前：本次重建直接按回退后的槽位语义出链，无需二次重建
             RevertSystemSlotsIfUnavailable(systemFaces);
