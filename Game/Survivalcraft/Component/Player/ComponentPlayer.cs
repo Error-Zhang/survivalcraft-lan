@@ -252,8 +252,10 @@ namespace Game {
                 if (NetworkManager.IsServerRunning) {
                     Pickable pickable = m_subsystemPickables.CreatePickable(slotValue, num, position, velocity, null, Entity);
                     if (pickable != null) {
-                        m_subsystemPickables.AddPickable(pickable);
-                        NetworkManager.QueuePickableCreate(pickable);
+                        Pickable registered = m_subsystemPickables.AddPickable(pickable);
+                        if (registered != null) {
+                            NetworkManager.QueuePickableCreate(registered);
+                        }
                     }
                 }
                 else {

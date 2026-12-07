@@ -67,15 +67,13 @@ namespace Game {
             m_subsystemAudio.PlayRandomSound(directory, volume, pitch, position, minDistance, autoDelay);
         }
 
-        public HashSet<int> useMaps = [];
+        readonly Dictionary<int, Pickable> m_pickablesById = [];
 
         public bool PickableAction(int id, Action<Pickable> action, bool requestSync = true) {
             lock (m_lock) {
-                foreach (Pickable pickable in m_pickables) {
-                    if (pickable.Id == id) {
-                        action?.Invoke(pickable);
-                        return true;
-                    }
+                if (m_pickablesById.TryGetValue(id, out Pickable pickable) && pickable != null) {
+                    action?.Invoke(pickable);
+                    return true;
                 }
             }
             if (requestSync
@@ -102,49 +100,100 @@ namespace Game {
         readonly Lock m_lock = new();
 
         public virtual Pickable AddPickable(Pickable pickable) {
-            if (pickable == null) {
-                return null;
-            }
-            if (pickable.Id == 0) {
-                pickable.Id = FindAvailableId();
-            }
-            else {
-                useMaps.Add(pickable.Id);
-            }
-            //如果掉落物创建时间没有初始化，就初始化一下
-            if (pickable.CreationTime == 0) {
-                pickable.CreationTime = m_subsystemGameInfo.TotalElapsedGameTime;
-            }
-            ModsManager.HookAction(
-                "OnPickableAdded",
-                loader => {
-                    loader.OnPickableAdded(this, ref pickable, null);
-                    return false;
+            pickable = RegisterPickable(pickable, null, out bool added);
+            if (added) {
+                PickableAdded?.Invoke(pickable);
+                if (!NetworkManager.IsClientRunning) {
+                    ModsManager.HookAction("OnNetworkPickableCreated", loader => loader.OnNetworkPickableCreated(pickable));
                 }
-            );
-            lock (m_lock) {
-                BookDrawDemand(pickable);
-                m_pickables.Add(pickable);
-            }
-            PickableAdded?.Invoke(pickable);
-            if (!NetworkManager.IsClientRunning) {
-                ModsManager.HookAction("OnNetworkPickableCreated", loader => loader.OnNetworkPickableCreated(pickable));
             }
             return pickable;
         }
 
-        public bool RemovePickable(Pickable pickable) {
+        Pickable RegisterPickable(Pickable pickable, ValuesDictionary savedValues, out bool added) {
+            added = false;
+            if (pickable == null) {
+                return null;
+            }
+            int requestedId = pickable.Id;
             lock (m_lock) {
-                if (!m_pickables.Remove(pickable)) {
+                if (pickable.RegistrationOwner != null) {
+                    return pickable.RegistrationOwner == this ? pickable : null;
+                }
+            }
+            if (savedValues == null && pickable.CreationTime == 0) {
+                pickable.CreationTime = m_subsystemGameInfo.TotalElapsedGameTime;
+            }
+            Pickable original = pickable;
+            ModsManager.HookAction(
+                "OnPickableAdded",
+                loader => {
+                    loader.OnPickableAdded(this, ref pickable, savedValues);
+                    return pickable == null;
+                }
+            );
+            if (pickable == null) {
+                return null;
+            }
+
+            lock (m_lock) {
+                if (pickable.RegistrationOwner != null) {
+                    return ReferenceEquals(pickable, original) && pickable.RegistrationOwner == this ? pickable : null;
+                }
+                // 服务器同步和存档提供的编号属于这次登记，即使模组替换了掉落物。
+                int id = requestedId != 0 ? requestedId : pickable.Id;
+                if (id == 0 || (savedValues != null && m_pickablesById.ContainsKey(id))) {
+                    id = FindAvailableId();
+                }
+                if (id == 0 || m_pickablesById.ContainsKey(id)) {
+                    return null;
+                }
+                if (savedValues == null && pickable.CreationTime == 0) {
+                    pickable.CreationTime = original.CreationTime;
+                }
+                BookDrawDemand(pickable);
+                pickable.Id = id;
+                pickable.RegistrationOwner = this;
+                m_pickablesById.Add(id, pickable);
+                m_pickables.Add(pickable);
+                added = true;
+                return pickable;
+            }
+        }
+
+        public bool RemovePickable(Pickable pickable) => RemovePickable(pickable, publishRemoval: false);
+
+        bool RemovePickable(Pickable pickable, bool publishRemoval) {
+            int id;
+            lock (m_lock) {
+                if (pickable?.RegistrationOwner != this) {
                     return false;
                 }
+                int index = m_pickables.FindIndex(item => ReferenceEquals(item, pickable));
+                if (index < 0) {
+                    return false;
+                }
+                id = pickable.Id;
+                m_pickables.RemoveAt(index);
                 // 用入场时记录的需求冲销，物品值可能在腐烂或同步时变过。
                 m_blockDemandLedger.Book(pickable.BookedDrawDemand, -1);
                 pickable.BookedDrawDemand = null;
-                useMaps.Remove(pickable.Id);
-                PickableRemoved?.Invoke(pickable);
-                return true;
+                // 发布删除期间保留编号，查询已不再返回这个掉落物。
+                m_pickablesById[id] = null;
             }
+            try {
+                if (publishRemoval) {
+                    ModsManager.HookAction("OnNetworkPickableDeleted", loader => loader.OnNetworkPickableDeleted(pickable));
+                }
+            }
+            finally {
+                lock (m_lock) {
+                    m_pickablesById.Remove(id);
+                    pickable.RegistrationOwner = null;
+                }
+            }
+            PickableRemoved?.Invoke(pickable);
+            return true;
         }
 
         void BookDrawDemand(Pickable pickable) {
@@ -184,10 +233,7 @@ namespace Game {
                     () => m_primitivesRenderer
                 );
                 pickable.Initialize(value, count, position, velocity, stuckMatrix, owner);
-                pickable.Id = id.HasValue
-                    ? id.Value
-                    : FindAvailableId();
-                useMaps.Add(pickable.Id);
+                pickable.Id = id.GetValueOrDefault();
                 pickable.CreationTime = m_subsystemGameInfo.TotalElapsedGameTime;
                 return pickable;
             }
@@ -242,6 +288,7 @@ namespace Game {
 
         public virtual void Update(float dt) {
             m_soundPlaysInFrame = 0;
+            Pickable[] removals;
             lock (m_lock) {
                 foreach (Pickable pickable in m_pickables) {
                     if (pickable.ToRemove) {
@@ -258,12 +305,13 @@ namespace Game {
                         }
                     }
                 }
-                foreach (Pickable item in m_pickablesToRemove) {
-                    if (RemovePickable(item) && !NetworkManager.IsClientRunning) {
-                        ModsManager.HookAction("OnNetworkPickableDeleted", loader => loader.OnNetworkPickableDeleted(item));
-                    }
-                }
+                removals = m_pickablesToRemove.ToArray();
                 m_pickablesToRemove.Clear();
+            }
+            foreach (Pickable item in removals) {
+                RemovePickable(item, publishRemoval: !NetworkManager.IsClientRunning);
+            }
+            lock (m_lock) {
                 if (NetworkManager.IsServerRunning
                     && Time.PeriodicEvent(0.1, 0.0)
                     && m_pickables.Count > 0) {
@@ -310,25 +358,7 @@ namespace Game {
                             () => m_primitivesRenderer
                         );
                         pickable.Load(item);
-                        if (pickable.Id == 0) {
-                            pickable.Id = FindAvailableId();
-                        }
-                        else {
-                            useMaps.Add(pickable.Id);
-                        }
-                        ModsManager.HookAction(
-                            "OnPickableAdded",
-                            loader => {
-                                loader.OnPickableAdded(this, ref pickable, item);
-                                return false;
-                            }
-                        );
-                        lock (m_lock) {
-                            // 存档恢复的实体也要入账：否则其移除时 Book(-1) 会抵掉同键已记账实体的容量。
-                            // 家具设计若此时未加载会自报 null（Book 跳过），与其后续移除侧的 null 跳过对称，无漂移。
-                            BookDrawDemand(pickable);
-                            m_pickables.Add(pickable);
-                        }
+                        RegisterPickable(pickable, item, out _);
                     }
                 }
                 catch (Exception ex) {
@@ -366,12 +396,14 @@ namespace Game {
         public float DefaultCalcVisibilityRange() => Math.Min(m_subsystemSky.VisibilityRange, 30);
 
         public virtual ushort FindAvailableId() {
-            for (ushort i = 1; i < ushort.MaxValue; i++) {
-                if (useMaps.Add(i)) {
-                    return i;
+            lock (m_lock) {
+                for (ushort i = 1; i < ushort.MaxValue; i++) {
+                    if (!m_pickablesById.ContainsKey(i)) {
+                        return i;
+                    }
                 }
+                return 0;
             }
-            return 0;
         }
     }
 }

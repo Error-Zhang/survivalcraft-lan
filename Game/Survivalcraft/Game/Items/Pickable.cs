@@ -77,7 +77,19 @@ namespace Game {
             }
         }
 
-        public int Id { get; set; }
+        int m_id;
+
+        internal SubsystemPickables RegistrationOwner { get; set; }
+
+        public int Id {
+            get => m_id;
+            set {
+                if (RegistrationOwner != null && value != m_id) {
+                    throw new InvalidOperationException("不能修改已登记掉落物的编号。");
+                }
+                m_id = value;
+            }
+        }
 
         #endregion
 
