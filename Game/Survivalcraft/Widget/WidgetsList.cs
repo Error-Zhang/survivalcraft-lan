@@ -109,10 +109,11 @@ namespace Game {
                 throw new InvalidOperationException("Widget index out of range.");
             }
             Widget widget = m_widgets[index];
-            widget.ChangeParent(null);
+            // UpdateCeases 可以同步移除同一容器的其他子控件。
             m_widgets.RemoveAt(index);
-            m_containerWidget.WidgetRemoved(widget);
             m_version--;
+            widget.ChangeParent(null);
+            m_containerWidget.WidgetRemoved(widget);
         }
 
         public void Clear() {

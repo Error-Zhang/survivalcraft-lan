@@ -28,6 +28,7 @@ public class GameWidget : CanvasWidget {
     public CanvasWidget m_vrGuiRoot;
     public bool m_vrGuiActive;
     public WidgetInput m_vrWidgetInput;
+    bool m_disposed;
 
     public ViewWidget ViewWidget { get; set; }
 
@@ -396,11 +397,23 @@ public class GameWidget : CanvasWidget {
     }
 
     public override void Dispose() {
-        if (m_vrGuiActive) {
-            DetachGuiFromVrRoot();
+        if (m_disposed) {
+            return;
         }
-        base.Dispose();
-        Utilities.Dispose(ref m_vrGuiRenderTarget);
-        m_vrGuiRoot?.Dispose();
+        m_disposed = true;
+        try {
+            if (m_vrGuiActive) {
+                DetachGuiFromVrRoot();
+            }
+            base.Dispose();
+        }
+        finally {
+            try {
+                Utilities.Dispose(ref m_vrGuiRenderTarget);
+            }
+            finally {
+                Utilities.Dispose(ref m_vrGuiRoot);
+            }
+        }
     }
 }
