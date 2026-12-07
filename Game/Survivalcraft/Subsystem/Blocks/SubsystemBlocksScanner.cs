@@ -8,6 +8,7 @@ namespace Game {
     [SubsystemTemplate("BlocksScanner")]
     public class SubsystemBlocksScanner : Subsystem, IUpdateable {
         const int ShaftsPerColumn = TerrainColumn.Size * TerrainColumn.Size;
+        const uint AllSections = (1u << TerrainColumn.SlicesCount) - 1;
 
         public float ScanPeriod = 60f;
 
@@ -56,10 +57,7 @@ namespace Game {
                 m_pollZ = 0;
             }
             while (m_pollShaftsCount >= 1f) {
-                bool canPoll = terrainChunk.UsesLocalSectionStreaming
-                    ? terrainChunk.ResidentSectionMask != 0
-                    : terrainChunk.State > TerrainColumnState.InvalidContents4;
-                if (!canPoll) {
+                if (GetPollSectionMask(terrainChunk) == 0) {
                     m_pollShaftsCount -= ShaftsPerColumn;
                 }
                 else {
@@ -90,10 +88,24 @@ namespace Game {
             }
         }
 
+        static uint GetPollSectionMask(TerrainColumn column) {
+            if (column.Shafts == null) {
+                return 0;
+            }
+            if (column.UsesLocalSectionStreaming) {
+                return column.ResidentSectionMask & AllSections;
+            }
+            return column.State > TerrainColumnState.InvalidContents4 ? AllSections : 0;
+        }
+
+        bool HasPotentialPolls(VoxelChunk section) => section != null
+            && (!section.TryGetUniformValue(out VoxelValue uniform)
+                || (uniform.BlockId != BuiltInBlocks.Air && m_pollableBehaviorsByContents[uniform.BlockId].Length != 0));
+
         void PollShaft(TerrainColumn column, int localX, int localZ) {
             uint sections;
             lock (column.SectionMutationLock) {
-                sections = column.UsesLocalSectionStreaming ? column.ResidentSectionMask : (1u << TerrainColumn.SlicesCount) - 1;
+                sections = GetPollSectionMask(column);
             }
             int x = column.Origin.X + localX;
             int z = column.Origin.Y + localZ;
@@ -103,7 +115,7 @@ namespace Game {
                 uint sectionBit = 1u << sectionY;
                 sections &= ~sectionBit;
                 VoxelChunk section = column.GetStoredVoxelChunk(sectionY);
-                if (section == null || (section.TryGetUniformValue(out VoxelValue uniform) && uniform.BlockId == BuiltInBlocks.Air)) {
+                if (!HasPotentialPolls(section)) {
                     continue;
                 }
 
@@ -116,10 +128,11 @@ namespace Game {
 
                     // 回调可以修改地形或同步更新，采样完成后立即释放分段锁。
                     lock (column.SectionMutationLock) {
-                        if ((column.UsesLocalSectionStreaming && (column.ResidentSectionMask & sectionBit) == 0)
-                            || !ReferenceEquals(section, column.GetStoredVoxelChunk(sectionY))) {
+                        if ((GetPollSectionMask(column) & sectionBit) == 0
+                            || column.GetStoredVoxelChunk(sectionY) is not VoxelChunk current) {
                             break;
                         }
+                        section = current;
                         value = section.GetCell(index);
                     }
                     if (value.BlockId == BuiltInBlocks.Air) {
@@ -136,6 +149,18 @@ namespace Game {
                                 $"{behavior} Poll {m_subsystemTerrain.RuntimeServices.BlockRegistry.Blocks[value.BlockId]?.GetType().Name} {value.Packed} at ({x},{y},{z}) \n{e}"
                             );
                         }
+                    }
+
+                    // 回调可能换掉分段，继续扫描该高度之后的新数据。
+                    if (localY == VoxelChunk.Size - 1) {
+                        break;
+                    }
+                    VoxelChunk updated = column.GetStoredVoxelChunk(sectionY);
+                    if (!ReferenceEquals(section, updated)) {
+                        if (!HasPotentialPolls(updated)) {
+                            break;
+                        }
+                        section = updated;
                     }
                 }
             }
