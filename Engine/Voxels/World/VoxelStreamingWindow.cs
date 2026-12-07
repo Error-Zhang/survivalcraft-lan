@@ -28,7 +28,10 @@ namespace Engine.Voxels {
         }
 
         public static bool ContainsColumn(Vector2 center, Point2 column, float radius) =>
-            GetSquaredColumnDistance(center, column.X, column.Y) <= (double)radius * radius;
+            GetSquaredColumnDistance(center, column) <= (double)radius * radius;
+
+        public static double GetSquaredColumnDistance(Vector2 center, Point2 column) =>
+            GetSquaredColumnDistance(center, column.X, column.Y);
 
         public static ColumnEnumerator EnumerateColumns(Vector2 center, float radius) =>
             new(center, radius, includeAnchor: false);

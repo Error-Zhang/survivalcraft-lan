@@ -223,40 +223,45 @@ namespace Game {
             return mask;
         }
 
+        readonly record struct SectionDemand(Vector2 Center, double VisibilityRadiusSquared, double ContentRadiusSquared,
+            uint VisibleSections, uint ContentSections);
+
         void UpdateSectionDemand(ReadOnlySpan<UpdateLocation> locations) {
             ReadOnlySpan<TerrainColumn> columns = m_terrain.AllocatedColumns;
-            Span<uint> visibleSections = locations.Length <= 32 ? stackalloc uint[locations.Length] : new uint[locations.Length];
-            Span<uint> contentSections = locations.Length <= 32 ? stackalloc uint[locations.Length] : new uint[locations.Length];
+            Span<SectionDemand> demands = locations.Length <= 32 ? stackalloc SectionDemand[locations.Length] : new SectionDemand[locations.Length];
             for (int index = 0; index < locations.Length; index++) {
                 UpdateLocation location = locations[index];
                 float verticalDistance = Math.Clamp(location.VisibilityDistance, VoxelChunk.Size, MaximumVerticalGeometryDistance);
-                visibleSections[index] = GetRequestedSectionMask(location.Position, location.VisibilityDistance, verticalDistance);
-                contentSections[index] = GetRequestedSectionMask(location.Position, location.ContentDistance,
+                uint visibleSections = GetRequestedSectionMask(location.Position, location.VisibilityDistance, verticalDistance);
+                uint contentSections = GetRequestedSectionMask(location.Position, location.ContentDistance,
                     GetVerticalContentDistance(location.ContentDistance));
+                demands[index] = new SectionDemand(location.Center, (double)location.VisibilityDistance * location.VisibilityDistance,
+                    (double)location.ContentDistance * location.ContentDistance, visibleSections, contentSections);
             }
 
+            bool client = NetworkManager.IsClientRunning;
             foreach (TerrainColumn column in columns) {
                 uint requested = 0;
                 uint content = 0;
-                for (int index = 0; index < locations.Length; index++) {
-                    UpdateLocation location = locations[index];
-                    if (VoxelStreamingWindow.ContainsColumn(location.Center, column.Coords, location.VisibilityDistance)) {
-                        requested |= visibleSections[index];
+                foreach (ref readonly SectionDemand demand in demands) {
+                    double distanceSquared = VoxelStreamingWindow.GetSquaredColumnDistance(demand.Center, column.Coords);
+                    if (distanceSquared <= demand.VisibilityRadiusSquared) {
+                        requested |= demand.VisibleSections;
                     }
-                    if (VoxelStreamingWindow.ContainsColumn(location.Center, column.Coords, location.ContentDistance)) {
-                        content |= contentSections[index];
+                    if (distanceSquared <= demand.ContentRadiusSquared) {
+                        content |= demand.ContentSections;
                     }
                 }
                 uint previousContent = column.RequestedSectionMask;
                 column.RequestedSectionMask = content;
-                if (column.UsesLocalSectionStreaming || NetworkManager.IsClientRunning) {
+                if (column.UsesLocalSectionStreaming || client) {
                     column.NotifiedSectionMask &= content;
                 }
                 if (column.UsesLocalSectionStreaming && previousContent != content) {
                     column.State = TerrainColumnState.NotLoaded;
                     column.WasDowngraded = true;
                 }
-                if (NetworkManager.IsClientRunning) {
+                if (client) {
                     uint expired = column.NetworkSectionMask & ~content;
                     for (int section = 0; section < TerrainColumn.SlicesCount && expired != 0; section++) {
                         uint bit = 1u << section;
@@ -290,7 +295,7 @@ namespace Game {
                         column.NewGeometryData = true;
                     }
                 }
-                if ((requested & ~previous) != 0 && (!NetworkManager.IsClientRunning || column.IsLoaded)) {
+                if ((requested & ~previous) != 0 && (!client || column.IsLoaded)) {
                     if (column.State > TerrainColumnState.InvalidVertices1) {
                         column.State = TerrainColumnState.InvalidVertices1;
                     }
