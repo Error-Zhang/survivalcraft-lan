@@ -68,8 +68,8 @@ namespace Game {
         Dictionary<int, Cell> m_cellsDictionary = [];
 
         Cell[] m_cells;
-        int m_minimumCellY;
-        int m_maximumCellY;
+        Point3 m_minimumCell;
+        Point3 m_maximumCell;
 
         public ReadOnlySpan<Cell> Cells => m_cells;
 
@@ -77,13 +77,14 @@ namespace Game {
 
         public void Compile() {
             m_cells = new Cell[m_cellsDictionary.Values.Count];
-            m_minimumCellY = int.MaxValue;
-            m_maximumCellY = int.MinValue;
+            m_minimumCell = new Point3(int.MaxValue);
+            m_maximumCell = new Point3(int.MinValue);
             int num = 0;
             foreach (Cell value in m_cellsDictionary.Values) {
                 m_cells[num++] = value;
-                m_minimumCellY = Math.Min(m_minimumCellY, value.Y);
-                m_maximumCellY = Math.Max(m_maximumCellY, value.Y);
+                Point3 position = new(value.X, value.Y, value.Z);
+                m_minimumCell = Point3.Min(m_minimumCell, position);
+                m_maximumCell = Point3.Max(m_maximumCell, position);
             }
             Array.Sort(m_cells);
             m_cellsDictionary = null;
@@ -224,7 +225,7 @@ namespace Game {
             PaintFastSelective(chunk, x, y, z, onlyInValue, 0, TerrainColumn.Height);
 
         internal void PaintFastSelective(TerrainColumn chunk, int x, int y, int z, long onlyInValue, int minY, int maxY) {
-            if (!OverlapsHeight(y, minY, maxY)) {
+            if (!OverlapsColumn(chunk.Origin, x, y, z, minY, maxY)) {
                 return;
             }
             x -= chunk.Origin.X;
@@ -288,7 +289,7 @@ namespace Game {
             PaintFastAvoidWater(chunk, x, y, z, waterContents, 0, TerrainColumn.Height);
 
         internal void PaintFastAvoidWater(TerrainColumn chunk, int x, int y, int z, int waterContents, int minY, int maxY) {
-            if (!OverlapsHeight(y, minY, maxY)) {
+            if (!OverlapsColumn(chunk.Origin, x, y, z, minY, maxY)) {
                 return;
             }
             x -= chunk.Origin.X;
@@ -361,7 +362,7 @@ namespace Game {
             PaintFast(chunk, x, y, z, 0, TerrainColumn.Height);
 
         internal void PaintFast(TerrainColumn chunk, int x, int y, int z, int minY, int maxY) {
-            if (!OverlapsHeight(y, minY, maxY)) {
+            if (!OverlapsColumn(chunk.Origin, x, y, z, minY, maxY)) {
                 return;
             }
             x -= chunk.Origin.X;
@@ -421,8 +422,13 @@ namespace Game {
             }
         }
 
-        bool OverlapsHeight(int originY, int minY, int maxY) => !Cells.IsEmpty
-            && (long)originY + m_maximumCellY >= minY
-            && (long)originY + m_minimumCellY < maxY;
+        bool OverlapsColumn(Point2 columnOrigin, int x, int y, int z, int minY, int maxY) {
+            long localX = (long)x - columnOrigin.X;
+            long localZ = (long)z - columnOrigin.Y;
+            return !Cells.IsEmpty
+                && localX + m_maximumCell.X >= 0 && localX + m_minimumCell.X < TerrainColumn.Size
+                && localZ + m_maximumCell.Z >= 0 && localZ + m_minimumCell.Z < TerrainColumn.Size
+                && (long)y + m_maximumCell.Y >= minY && (long)y + m_minimumCell.Y < maxY;
+        }
     }
 }

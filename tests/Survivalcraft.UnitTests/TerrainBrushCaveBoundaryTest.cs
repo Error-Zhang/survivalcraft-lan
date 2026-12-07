@@ -107,6 +107,23 @@ public sealed class TerrainBrushCaveBoundaryTest {
         Assert.Equal(Stone, terrain.GetCellValueFast(origin + aboveMask));
     }
 
+    [Fact]
+    public void BrushOnTheOppositeWorldEdgeCannotWrapIntoTheTargetColumn() {
+        using Terrain terrain = new();
+        TerrainColumn target = terrain.AllocateColumn(VoxelChunk.MaximumChunkCoordinate, 0);
+        const int localX = TerrainColumn.SizeMinusOne;
+        const int y = 18;
+        const int z = 5;
+        target.SetCellValueFast(localX, y, z, Stone);
+        TerrainBrush brush = CreateCarvingBrush(new Point3(-1, 0, 0));
+
+        brush.PaintFast(target, int.MinValue, y, z);
+        brush.PaintFastSelective(target, int.MinValue, y, z, Stone);
+        brush.PaintFastAvoidWater(target, int.MinValue, y, z, WaterContents);
+
+        Assert.Equal(Stone, target.GetCellValueFast(localX, y, z));
+    }
+
     static TerrainBrush CreateCarvingBrush(params Point3[] offsets) {
         TerrainBrush brush = new();
         foreach (Point3 offset in offsets) {
