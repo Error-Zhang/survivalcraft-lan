@@ -59,7 +59,7 @@ namespace Game {
             IReadOnlyList<LanRoomInfo> rooms = NetworkManager.LanRooms;
             m_lanEmpty.IsVisible = rooms.Count == 0;
             m_lanEmpty.Text = LanguageControl.GetContentWidgets("LanMultiplayer", Time.RealTime - m_searchStarted < 3 ? "Searching" : "NoRooms");
-            if (rooms.SequenceEqual(m_previousRooms)) {
+            if (ReferenceEquals(rooms, m_previousRooms) || rooms.SequenceEqual(m_previousRooms)) {
                 return;
             }
             Guid selectedId = (m_lanRooms.SelectedItem as LanRoomInfo)?.Id ?? Guid.Empty;

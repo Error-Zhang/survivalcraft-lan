@@ -31,6 +31,7 @@ public sealed record LanRoomInfo(Guid Id, IPEndPoint EndPoint, string WorldName,
 
 public static class NetworkManager {
     public static bool CanHostLan => StartServerAction != null;
+    public static bool CanJoinMultiplayer => ConnectServerAction != null || ConnectRelayAction != null;
     internal static bool HasActiveConnection => NetworkClient != null || NetworkServer != null || RelayClient != null || RelayHost != null;
     public static Action StartLanDiscoveryAction { get; set; }
     public static Action StopLanDiscoveryAction { get; set; }

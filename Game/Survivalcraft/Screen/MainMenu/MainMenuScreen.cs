@@ -39,7 +39,7 @@ namespace Game {
                 }
             );
 
-            if (!NetworkManager.CanHostLan) {
+            if (!NetworkManager.CanJoinMultiplayer) {
                 return;
             }
 

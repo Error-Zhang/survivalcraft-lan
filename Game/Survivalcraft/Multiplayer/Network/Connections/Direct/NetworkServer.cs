@@ -18,7 +18,7 @@ public class NetworkServer : INetEventListener {
     public IReadOnlyCollection<ClientSession> Sessions => _sessions.Connections;
 
     public NetworkServer() {
-        _transport = new(this, NetworkChannels.Count, 10000, maxConnectAttempts: 6, unconnectedMessagesEnabled: true);
+        _transport = new(this, NetworkChannels.Count, 10000, maxConnectAttempts: 6);
     }
 
     public void Start() => Start(SettingsManager.ServerPort, null);
@@ -139,9 +139,7 @@ public class NetworkServer : INetEventListener {
         }
     }
 
-    public void OnNetworkReceiveUnconnected(IPEndPoint remoteEndPoint, NetPacketReader reader, UnconnectedMessageType messageType) {
-        Log.Information($"Unconnected receive by: {remoteEndPoint}");
-    }
+    public void OnNetworkReceiveUnconnected(IPEndPoint remoteEndPoint, NetPacketReader reader, UnconnectedMessageType messageType) { }
 
     public void OnPeerConnected(NetPeer peer) {
         if (_transport.ShutdownRequested) {

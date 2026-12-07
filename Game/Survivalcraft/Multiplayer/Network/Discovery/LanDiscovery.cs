@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net;
 using System.Net.NetworkInformation;
 using System.Net.Sockets;
@@ -17,13 +18,27 @@ internal sealed class LanDiscovery {
     private readonly Func<LanAdvertisement> m_createAdvertisement;
     private Guid m_roomId;
     private double m_nextProbe;
+    private IReadOnlyList<LanRoomInfo> m_roomSnapshot;
+    private CultureInfo m_snapshotCulture;
 
     public LanDiscovery() => m_createAdvertisement = CreateAdvertisement;
 
-    public IReadOnlyList<LanRoomInfo> Rooms => m_rooms.Values.Select(entry => entry.Room)
-        .OrderBy(room => room.WorldName, StringComparer.CurrentCulture)
-        .ThenBy(room => room.Id)
-        .ToArray();
+    public IReadOnlyList<LanRoomInfo> Rooms {
+        get {
+            if (m_rooms.Count == 0) {
+                return Array.Empty<LanRoomInfo>();
+            }
+            CultureInfo culture = CultureInfo.CurrentCulture;
+            if (m_roomSnapshot == null || !Equals(m_snapshotCulture, culture)) {
+                m_snapshotCulture = culture;
+                m_roomSnapshot = Array.AsReadOnly(m_rooms.Values.Select(entry => entry.Room)
+                    .OrderBy(room => room.WorldName, StringComparer.Create(culture, ignoreCase: false))
+                    .ThenBy(room => room.Id)
+                    .ToArray());
+            }
+            return m_roomSnapshot;
+        }
+    }
 
     public void StartHosting() {
         try {
@@ -51,6 +66,7 @@ internal sealed class LanDiscovery {
     public void StopBrowsing() {
         m_transport.StopBrowsing();
         m_rooms.Clear();
+        m_roomSnapshot = null;
     }
 
     public void Update() {
@@ -90,27 +106,38 @@ internal sealed class LanDiscovery {
         }
         Span<LanDiscoveryReply> replies = m_replies.AsSpan(0, m_transport.ReadAdvertisements(m_replies));
         foreach (LanDiscoveryReply reply in replies) {
-            AddRoom(reply.Advertisement, reply.Address, now);
+            RecordAdvertisement(reply.Advertisement, reply.Address, now);
         }
         replies.Clear();
-        foreach (var entry in m_rooms) {
-            if (now - entry.Value.LastSeen > RoomTimeout) {
-                m_rooms.Remove(entry.Key);
+        ExpireRooms(now);
+    }
+
+    internal void ExpireRooms(double now) {
+        foreach (Guid roomId in m_rooms.Where(pair => now - pair.Value.LastSeen > RoomTimeout).Select(pair => pair.Key).ToArray()) {
+            if (m_rooms.Remove(roomId)) {
+                m_roomSnapshot = null;
             }
         }
     }
 
-    private void AddRoom(LanAdvertisement info, IPAddress address, double now) {
-        if (m_rooms.Count >= MaxRooms && !m_rooms.ContainsKey(info.Id)) {
+    internal void RecordAdvertisement(LanAdvertisement info, IPAddress address, double now) {
+        bool exists = m_rooms.TryGetValue(info.Id, out var previous);
+        if (!exists && m_rooms.Count >= MaxRooms) {
             return;
         }
         IPEndPoint endPoint = new(address, info.Port);
-        if (m_rooms.TryGetValue(info.Id, out var previous)
+        if (exists
             && IPAddress.IsLoopback(previous.Room.EndPoint.Address) && !IPAddress.IsLoopback(address)
             && now - previous.LastSeen < RoomTimeout) {
             endPoint = previous.Room.EndPoint;
         }
-        m_rooms[info.Id] = (new LanRoomInfo(info.Id, endPoint, Limit(info.WorldName), Limit(info.HostName), info.PlayerCount, info.Capacity), now);
+        LanRoomInfo room = new(info.Id, endPoint, Limit(info.WorldName), Limit(info.HostName), info.PlayerCount, info.Capacity);
+        if (room == previous.Room) {
+            m_rooms[info.Id] = (previous.Room, now);
+            return;
+        }
+        m_rooms[info.Id] = (room, now);
+        m_roomSnapshot = null;
     }
 
     private static string Limit(string text) {
