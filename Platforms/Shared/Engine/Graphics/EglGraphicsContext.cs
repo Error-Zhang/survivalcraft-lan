@@ -2,7 +2,8 @@ using Silk.NET.OpenGLES;
 
 namespace Engine.Graphics;
 
-sealed class EglGraphicsContext(nint display, bool manualPresentation, bool supportsDebugOutput) : IGraphicsContext {
+sealed class EglGraphicsContext(nint display, bool manualPresentation, bool supportsDebugOutput,
+    bool supportsTextureLodParameters) : IGraphicsContext {
     nint m_display = display;
     nint m_surface;
     nint m_context;
@@ -11,10 +12,12 @@ sealed class EglGraphicsContext(nint display, bool manualPresentation, bool supp
 
     public bool SupportsDebugOutput { get; } = supportsDebugOutput;
 
+    public bool SupportsTextureLodParameters { get; } = supportsTextureLodParameters;
+
     internal static EglGraphicsContext CreateWindow(nint windowHandle, bool manualPresentation, bool supportsDebugOutput,
-        Action configureBindings = null) =>
+        bool supportsTextureLodParameters = true, Action configureBindings = null) =>
         Open(Egl.WindowBit, (display, config) => Egl.CreateWindowSurface(display, config, windowHandle, [Egl.None]),
-            manualPresentation, supportsDebugOutput, configureBindings);
+            manualPresentation, supportsDebugOutput, supportsTextureLodParameters, configureBindings);
 
     internal static EglGraphicsContext CreateHeadless(int width, int height) {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(width);
@@ -25,7 +28,7 @@ sealed class EglGraphicsContext(nint display, bool manualPresentation, bool supp
     }
 
     static EglGraphicsContext Open(int surfaceType, Func<nint, nint, nint> createSurface, bool manualPresentation,
-        bool supportsDebugOutput, Action configureBindings = null) {
+        bool supportsDebugOutput, bool supportsTextureLodParameters = true, Action configureBindings = null) {
         nint display = Egl.GetDisplay(0);
         if (display == 0) {
             throw EglFailure("eglGetDisplay");
@@ -34,7 +37,7 @@ sealed class EglGraphicsContext(nint display, bool manualPresentation, bool supp
             throw EglFailure("eglInitialize");
         }
 
-        EglGraphicsContext graphics = new(display, manualPresentation, supportsDebugOutput);
+        EglGraphicsContext graphics = new(display, manualPresentation, supportsDebugOutput, supportsTextureLodParameters);
         try {
             nint config = ChooseEglConfig(display, surfaceType);
             graphics.m_surface = createSurface(display, config);

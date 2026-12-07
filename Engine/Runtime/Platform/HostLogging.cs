@@ -7,20 +7,20 @@ static class HostLogging {
     [ModuleInitializer]
     internal static void Initialize() {
         Log.AddLogSink(new ConsoleLogSink());
-#if !BROWSER
-        Log.AddLogSink(new NetworkLogSink());
-#endif
-#if !MOBILE
-        Log.StringErrorHandler = static message => {
-            if (Window.IsCreated) {
-                Dispatcher.TryDispatch(() => {
-                    if (Window.IsCreated) {
-                        Window.TitleSuffix = $" #{message}";
-                    }
-                });
-            }
-        };
-#endif
+        if (!OperatingSystem.IsBrowser()) {
+            Log.AddLogSink(new NetworkLogSink());
+        }
+        if (!OperatingSystem.IsAndroid() && !OperatingSystem.IsIOS()) {
+            Log.StringErrorHandler = static message => {
+                if (Window.IsCreated) {
+                    Dispatcher.TryDispatch(() => {
+                        if (Window.IsCreated) {
+                            Window.TitleSuffix = $" #{message}";
+                        }
+                    });
+                }
+            };
+        }
     }
 #pragma warning restore CA2255
 }

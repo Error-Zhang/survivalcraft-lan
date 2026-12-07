@@ -7,5 +7,6 @@ public static class BrowserGraphicsContext {
         0,
         manualPresentation: false,
         supportsDebugOutput: false,
+        supportsTextureLodParameters: false,
         configureBindings: TrampolineFuncs.ApplyWorkaroundFixingInvocations);
 }

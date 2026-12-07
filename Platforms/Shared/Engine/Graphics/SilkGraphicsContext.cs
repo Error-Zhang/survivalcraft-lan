@@ -8,6 +8,12 @@ sealed class SilkGraphicsContext(IView view) : IGraphicsContext {
 
     public bool SupportsDebugOutput => true;
 
+#if ANDROID
+    public bool SupportsTextureLodParameters => false;
+
+    public bool RequiresPackedDepthStencilExtension => true;
+#endif
+
     public void Present() => view.SwapBuffers();
 
     public void SetSwapInterval(int interval) => view.GLContext?.SwapInterval(interval);

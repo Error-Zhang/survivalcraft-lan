@@ -60,6 +60,8 @@ namespace Engine.Graphics {
         public static int GL_MAX_COMBINED_TEXTURE_IMAGE_UNITS;
         public static int GL_MAX_TEXTURE_SIZE;
         public static int GL_MAX_VERTEX_UNIFORM_VECTORS;
+        static bool s_supportsTextureLod = true;
+        static bool s_requiresPackedDepthStencilExtension;
         internal static void Initialize(Func<IGraphicsContext> createContext) {
             ArgumentNullException.ThrowIfNull(createContext);
             if (s_context != null) {
@@ -69,6 +71,8 @@ namespace Engine.Graphics {
             s_context = createContext() ?? throw new InvalidOperationException("The host did not provide a graphics context.");
             try {
                 GL = s_context.Api ?? throw new InvalidOperationException("The graphics context did not provide an OpenGL ES API.");
+                s_supportsTextureLod = s_context.SupportsTextureLodParameters;
+                s_requiresPackedDepthStencilExtension = s_context.RequiresPackedDepthStencilExtension;
                 m_mainFramebuffer = s_context.DefaultFramebuffer;
                 m_mainDepthbuffer = s_context.DefaultRenderbuffer;
                 InitializeDebugOutput();
@@ -103,6 +107,8 @@ namespace Engine.Graphics {
             IGraphicsContext context = s_context;
             s_context = null;
             GL = null;
+            s_supportsTextureLod = true;
+            s_requiresPackedDepthStencilExtension = false;
             m_mainFramebuffer = 0;
             m_mainDepthbuffer = 0;
             m_lastShader = null;
@@ -586,14 +592,6 @@ namespace Engine.Graphics {
             int arrayBuffer,
             int? elementArrayBuffer) {
 
-#if IOS && DEBUG
-            string log = GL.GetProgramInfoLog((uint)shader.m_program);
-            if(!string.IsNullOrEmpty(log)) Console.WriteLine("Program Link Error: " + log);
-            log = GL.GetShaderInfoLog((uint)shader.m_program);
-            if (!string.IsNullOrEmpty(log))  Console.WriteLine("Shader Compile Error: " + log);
-#endif
-
-
             shader.PrepareForDrawing();
             BindBuffer(BufferTargetARB.ArrayBuffer, arrayBuffer);
             if (elementArrayBuffer.HasValue) {
@@ -731,10 +729,10 @@ namespace Engine.Graphics {
                                 TextureParameterName.TextureWrapT,
                                 (int)TranslateTextureAddressMode(samplerState.AddressModeV)
                             );
-#if !MOBILE && !BROWSER
-                            GL.TexParameter(TextureTarget.Texture2D, TextureParameterName.TextureMinLod, samplerState.MinLod);
-                            GL.TexParameter(TextureTarget.Texture2D, TextureParameterName.TextureMaxLod, samplerState.MaxLod);
-#endif
+                            if (s_supportsTextureLod) {
+                                GL.TexParameter(TextureTarget.Texture2D, TextureParameterName.TextureMinLod, samplerState.MinLod);
+                                GL.TexParameter(TextureTarget.Texture2D, TextureParameterName.TextureMaxLod, samplerState.MaxLod);
+                            }
                             m_textureSamplerStates[texture2D.m_texture] = samplerState;
                         }
                     }
@@ -792,10 +790,10 @@ namespace Engine.Graphics {
                                 TextureParameterName.TextureWrapT,
                                 (int)TranslateTextureAddressMode(samplerState.AddressModeV)
                             );
-#if !MOBILE && !BROWSER
-                            GL.TexParameter(TextureTarget.Texture2DArray, TextureParameterName.TextureMinLod, samplerState.MinLod);
-                            GL.TexParameter(TextureTarget.Texture2DArray, TextureParameterName.TextureMaxLod, samplerState.MaxLod);
-#endif
+                            if (s_supportsTextureLod) {
+                                GL.TexParameter(TextureTarget.Texture2DArray, TextureParameterName.TextureMinLod, samplerState.MinLod);
+                                GL.TexParameter(TextureTarget.Texture2DArray, TextureParameterName.TextureMaxLod, samplerState.MaxLod);
+                            }
                             m_textureSamplerStates[textureArray.m_texture] = samplerState;
                         }
                     }
@@ -1106,11 +1104,9 @@ namespace Engine.Graphics {
         public static InternalFormat TranslateDepthFormat(DepthFormat depthFormat) {
             return depthFormat switch {
                 DepthFormat.Depth16 => InternalFormat.DepthComponent16,
-#if MOBILE
-                DepthFormat.Depth24Stencil8 => GL_OES_packed_depth_stencil ? InternalFormat.Depth24Stencil8 : InternalFormat.DepthComponent16,
-#else
+                DepthFormat.Depth24Stencil8 when s_requiresPackedDepthStencilExtension && !GL_OES_packed_depth_stencil
+                    => InternalFormat.DepthComponent16,
                 DepthFormat.Depth24Stencil8 => InternalFormat.Depth24Stencil8,
-#endif
                 _ => throw new InvalidOperationException("Unsupported DepthFormat.")
             };
         }

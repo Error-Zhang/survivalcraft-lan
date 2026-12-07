@@ -12,6 +12,10 @@ sealed class IosGraphicsContext : IGraphicsContext {
     public int DefaultFramebuffer { get; }
     public int DefaultRenderbuffer { get; }
 
+    public bool SupportsTextureLodParameters => false;
+
+    public bool RequiresPackedDepthStencilExtension => true;
+
     internal IosGraphicsContext(IView view) {
         m_view = view;
         Api = GL.GetApi(GetGlesProcAddress);

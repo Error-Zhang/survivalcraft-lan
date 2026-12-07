@@ -1,13 +1,11 @@
-#if !MOBILE && !BROWSER
 using System.Text;
-#endif
 
 namespace Engine {
     public class ConsoleLogSink : ILogSink {
         public ConsoleLogSink() {
-#if !MOBILE && !BROWSER
-            Console.OutputEncoding = Encoding.UTF8;
-#endif
+            if (!OperatingSystem.IsAndroid() && !OperatingSystem.IsIOS() && !OperatingSystem.IsBrowser()) {
+                Console.OutputEncoding = Encoding.UTF8;
+            }
         }
 
         public LogType MinimumLogType { get; set; }

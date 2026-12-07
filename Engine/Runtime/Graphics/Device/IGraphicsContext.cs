@@ -11,6 +11,10 @@ public interface IGraphicsContext : IDisposable {
 
     bool SupportsDebugOutput => false;
 
+    bool SupportsTextureLodParameters => true;
+
+    bool RequiresPackedDepthStencilExtension => false;
+
     void Present();
 
     void SetSwapInterval(int interval) { }
