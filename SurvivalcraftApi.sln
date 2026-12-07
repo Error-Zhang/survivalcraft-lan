@@ -88,6 +88,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Survivalcraft.Transport.Lit
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Survivalcraft.Networking.Matchmaking", "Networking\Matchmaking\Survivalcraft.Networking.Matchmaking.csproj", "{BF334650-6063-4425-9BE7-6EF564E704E2}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Survivalcraft.Scripting", "Game\Survivalcraft.Scripting\Survivalcraft.Scripting.csproj", "{1EAE20DD-52C7-4DE7-8866-348E4C0EF1B7}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -431,6 +433,18 @@ Global
 		{BF334650-6063-4425-9BE7-6EF564E704E2}.Release|x64.Build.0 = Release|Any CPU
 		{BF334650-6063-4425-9BE7-6EF564E704E2}.Release|x86.ActiveCfg = Release|Any CPU
 		{BF334650-6063-4425-9BE7-6EF564E704E2}.Release|x86.Build.0 = Release|Any CPU
+		{1EAE20DD-52C7-4DE7-8866-348E4C0EF1B7}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{1EAE20DD-52C7-4DE7-8866-348E4C0EF1B7}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{1EAE20DD-52C7-4DE7-8866-348E4C0EF1B7}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{1EAE20DD-52C7-4DE7-8866-348E4C0EF1B7}.Debug|x64.Build.0 = Debug|Any CPU
+		{1EAE20DD-52C7-4DE7-8866-348E4C0EF1B7}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{1EAE20DD-52C7-4DE7-8866-348E4C0EF1B7}.Debug|x86.Build.0 = Debug|Any CPU
+		{1EAE20DD-52C7-4DE7-8866-348E4C0EF1B7}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{1EAE20DD-52C7-4DE7-8866-348E4C0EF1B7}.Release|Any CPU.Build.0 = Release|Any CPU
+		{1EAE20DD-52C7-4DE7-8866-348E4C0EF1B7}.Release|x64.ActiveCfg = Release|Any CPU
+		{1EAE20DD-52C7-4DE7-8866-348E4C0EF1B7}.Release|x64.Build.0 = Release|Any CPU
+		{1EAE20DD-52C7-4DE7-8866-348E4C0EF1B7}.Release|x86.ActiveCfg = Release|Any CPU
+		{1EAE20DD-52C7-4DE7-8866-348E4C0EF1B7}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

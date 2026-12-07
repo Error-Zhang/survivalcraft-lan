@@ -134,7 +134,6 @@ namespace Game {
             catch (Exception ex) {
                 Log.Error($"[FontManager] initial chain build failed: {ex}");
             }
-#if BROWSER
             // 浏览器 boot 自动扫描：local-fonts 权限跨会话持久，已授权时 queryLocalFonts 免手势
             // （IAB 实证 2026-10-11：刷新后全新文档零激活态直调成功），系统字体加载即生效，
             // 主菜单不再是内置回退。未授权此处 NotAllowedError 静默落日志，回调重建触发
@@ -144,16 +143,14 @@ namespace Game {
             // 重建回调经 BootScanRebuildAfterLoading 排到启动排空后（时序见其注释）；
             // preserve LoadingScreen 保留为兜底（扫描完成时启动若仍在进行，屏表里的 Loading 是
             // 带加载动作的活屏，换新实例=启动中断；保留原实例 SwitchScreen 同屏早退）。
-            if (SystemFontsSupported
+            if (OperatingSystem.IsBrowser()
+                && SystemFontsSupported
                 && !FontLocator.SystemFontsScanAttempted
-                && (IsSystemSlot(SettingsManager.FontBody)
-                    || IsSystemSlot(SettingsManager.FontMono))) {
+                && (IsSystemSlot(SettingsManager.FontBody) || IsSystemSlot(SettingsManager.FontMono))) {
                 ScanSystemFontsAsync(BootScanRebuildAfterLoading);
             }
-#endif
         }
 
-#if BROWSER
         /// <summary>boot 扫描完成回调：启动未完（CurrentScreen 仍是带加载动作的活 Loading 屏）时
         /// 逐帧重排队，加载动作排空后再重建——线程池 RebuildChainsCore 若在启动期并发，与分帧
         /// 加载动作存在 ModHooks 无锁 Dictionary 竞态（二轮审查 P2-2；后果有界但自愈代价是回退/
@@ -166,7 +163,6 @@ namespace Game {
             RebuildChains(
                 static () => ScreensManager.RebuildAllScreens(static s => s is GameScreen or LoadingScreen, "MainMenu"));
         }
-#endif
 
         /// <summary>
         /// 同步重建双链（语言切换专用）：ChangeLanguage 本身同步重建全屏，新屏 ctor 逐个捕获
@@ -198,7 +194,10 @@ namespace Game {
         /// 不支持照常回调（链回落 builtin 头+槽位，等同未扫描）。非浏览器平台无扫描语义，直调回调。
         /// </summary>
         public static void ScanSystemFontsAsync(Action onCompleted) {
-#if BROWSER
+            if (!OperatingSystem.IsBrowser()) {
+                onCompleted?.Invoke();
+                return;
+            }
             lock (m_pendingScanCallbacks) {
                 if (m_scanInFlight) {
                     // 在飞去重：进行中的扫描完成后统一回调（防 Enter 静默扫描与点击应用并发
@@ -211,12 +210,8 @@ namespace Game {
                 m_scanInFlight = true;
             }
             _ = ScanSystemFontsCoreAsync(onCompleted);
-#else
-            onCompleted?.Invoke();
-#endif
         }
 
-#if BROWSER
         static bool m_scanInFlight;
 
         static readonly List<Action> m_pendingScanCallbacks = [];
@@ -256,7 +251,6 @@ namespace Game {
                 }
             }
         }
-#endif
 
         /// <summary>OnFontChainsRebuilt 钩子派发（主线程调用面）：仅链确实换入后调用
         /// （Core 失败路径 retired=null 不派发）。异常经 ModsManager.TryInvoke 捕获记日志。</summary>

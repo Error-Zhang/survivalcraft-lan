@@ -6,6 +6,7 @@ $runtime = 'Engine/Runtime/Engine.csproj'
 $voxels = 'Engine/Voxels/Engine.Voxels.csproj'
 $entitySystem = 'EntitySystem/EntitySystem/EntitySystem.csproj'
 $game = 'Game/Survivalcraft/Survivalcraft.csproj'
+$scripting = 'Game/Survivalcraft.Scripting/Survivalcraft.Scripting.csproj'
 $transport = 'Networking/Transport/Survivalcraft.Transport.csproj'
 $allowedReferences = [ordered]@{
     $mathematics = @()
@@ -14,6 +15,7 @@ $allowedReferences = [ordered]@{
     $voxels = @($mathematics)
     $entitySystem = @($core, $mathematics)
     $game = @($runtime, $voxels, $entitySystem, 'build/ResourceBindingGenerator/ResourceBindingGenerator.csproj')
+    $scripting = @($game)
     $transport = @()
     'Networking/LiteNetLib/Survivalcraft.Transport.LiteNetLib.csproj' = @($transport)
     'Networking/Matchmaking/Survivalcraft.Networking.Matchmaking.csproj' = @()
@@ -57,19 +59,23 @@ foreach ($project in $allowedReferences.Keys) {
 
 Write-Output "已检查 $($allowedReferences.Count) 个无宿主项目的项目引用和平台源码链接。"
 
-$desktopApplications = @{
-    Windows = @('build/BlockTextureBuilder/BlockTextureBuilder.csproj')
-    Linux = @()
+$gameHosts = [ordered]@{
+    Windows = @{ Suffix = 'Windows'; ExtraReferences = @($scripting, 'build/BlockTextureBuilder/BlockTextureBuilder.csproj') }
+    Linux = @{ Suffix = 'Linux'; ExtraReferences = @($scripting) }
+    Android = @{ Suffix = 'Android'; ExtraReferences = @($scripting) }
+    Browser = @{ Suffix = 'Browser'; ExtraReferences = @() }
+    iOS = @{ Suffix = 'IOS'; ExtraReferences = @() }
 }
-foreach ($platform in $desktopApplications.Keys) {
-    $engineHost = "Platforms/$platform/Engine/Engine.$platform.csproj"
-    $application = "Platforms/$platform/Game/Survivalcraft.$platform.csproj"
-    $raw = & dotnet msbuild (Join-Path $repository $application) -nologo '-getItem:ProjectReference,Compile' -getProperty:AssemblyName
+foreach ($platform in $gameHosts.Keys) {
+    $suffix = $gameHosts[$platform].Suffix
+    $engineHost = "Platforms/$platform/Engine/Engine.$suffix.csproj"
+    $application = "Platforms/$platform/Game/Survivalcraft.$suffix.csproj"
+    $raw = & dotnet msbuild (Join-Path $repository $application) -nologo '-getItem:ProjectReference,Compile' -getProperty:AssemblyName -p:MSBuildEnableWorkloadResolver=false
     if ($LASTEXITCODE -ne 0) {
         throw "无法读取游戏宿主依赖：$application"
     }
     $evaluation = ConvertFrom-Json -InputObject ($raw -join [Environment]::NewLine)
-    if ($evaluation.Properties.AssemblyName -ne "Survivalcraft.$platform") {
+    if ($evaluation.Properties.AssemblyName -cne "Survivalcraft.$suffix") {
         throw "$application 必须使用独立的宿主程序集名称。"
     }
     $references = $evaluation.Items.ProjectReference | ForEach-Object {
@@ -78,7 +84,7 @@ foreach ($platform in $desktopApplications.Keys) {
     if ($game -notin $references -or $engineHost -notin $references) {
         throw "$application 缺少共享游戏库或对应的引擎宿主引用。"
     }
-    $allowed = @($game, $engineHost) + $desktopApplications[$platform]
+    $allowed = @($game, $engineHost) + $gameHosts[$platform].ExtraReferences
     foreach ($reference in $references) {
         if ($reference -notin $allowed) {
             throw "$application 直接引用了宿主层之外的项目：$reference"
@@ -92,4 +98,4 @@ foreach ($platform in $desktopApplications.Keys) {
     }
 }
 
-Write-Output "已检查 Windows 和 Linux 游戏宿主的程序集名称、项目引用和源码归属。"
+Write-Output "已检查 $($gameHosts.Count) 个游戏宿主的程序集名称、项目引用和源码归属。"

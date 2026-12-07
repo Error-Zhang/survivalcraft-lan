@@ -103,7 +103,14 @@ namespace Game {
                 base.HandleAssembly(assembly);
                 return;
             }
-            foreach (ModLoader modLoader in ResourceBindings.CreateModLoaders()) {
+            IEnumerable<ModLoader> loaders = ResourceBindings.CreateModLoaders();
+            if (GameScripts.Runtime is { } runtime) {
+                ModLoader scriptLoader = runtime.CreateLoader();
+                if (!loaders.Any(loader => loader.GetType() == scriptLoader.GetType())) {
+                    loaders = loaders.Append(scriptLoader);
+                }
+            }
+            foreach (ModLoader modLoader in loaders) {
                 modLoader.Entity = this;
                 modLoader.__ModInitialize();
                 Loaders.Add(modLoader);

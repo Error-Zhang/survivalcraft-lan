@@ -96,7 +96,7 @@ dotnet test tests/Engine.Voxels.Tests/Engine.Voxels.Tests.csproj -c Release
 
 宿主可在启动时注册浏览器、剪贴板、文件关联、文件对话框和存储后端。游戏和模组通过引擎入口使用这些能力。自定义存储后端须在第一次文件操作前注册，首次使用时会固定后端，让同一进程的读写始终落在一致的位置。 [平台能力](../Engine/Runtime/Platform/)
 
-五个平台的引擎适配器各自生成程序集，并引用同一份共享 `Engine.dll`。共享引擎工程可以独立构建，分层检查会拦截直接编译进来的平台源码。Windows 和 Linux 的游戏启动器分别引用共享 `Survivalcraft.dll` 和对应的引擎适配器。分层检查同时核对桌面游戏宿主的程序集名称、依赖和源码归属。Windows 集成测试从独立的 `GameHost/` 创建运行副本，使用当次构建的运行时和模组包。 [分层检查](../build/Check-LayerDependencies.ps1)
+五个平台的引擎适配器各自生成程序集，并引用同一份共享 `Engine.dll`。共享引擎工程可以独立构建。各平台的游戏启动器引用共享 `Survivalcraft.dll` 和对应的引擎适配器，各自提供入口、资源来源和打包配置。Windows、Linux 与 Android 通过 `Survivalcraft.Scripting` 安装脚本运行时。分层检查核对宿主的程序集名称、项目依赖和源码归属。Windows 集成测试从独立的 `GameHost/` 创建运行副本，使用当次构建的运行时和模组包。 [分层检查](../build/Check-LayerDependencies.ps1) · [脚本模块](../Game/Survivalcraft.Scripting/)
 
 窗口宿主通过 `IWindowHost` 驱动原生窗口循环，提供逻辑尺寸、实际帧缓冲尺寸和图形上下文。引擎控制帧调度和共享设备的关闭顺序。无窗口工具可提供自己的 OpenGL ES 上下文。音频宿主提供 `IOpenAlDevice` 工厂，`Mixer` 负责音源和 PCM 缓冲区。输入宿主提交设备采样，共享层维护按键、指针、手柄槽位和断线清理。 [窗口宿主](../Engine/Runtime/Services/IWindowHost.cs) · [渲染上下文](../Engine/Runtime/Graphics/Device/IGraphicsContext.cs) · [音频设备](../Engine/Runtime/Audio/IOpenAlDevice.cs)
 

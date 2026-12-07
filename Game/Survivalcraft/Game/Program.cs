@@ -1,21 +1,9 @@
-#if ANDROID
-using Android.Content;
-using SC4Android;
-#elif BROWSER
-using System.Runtime.Versioning;
-using Engine.Browser;
-#else
-using Engine.Input;
-#endif
 using System.Globalization;
+using Engine.Input;
 using Engine;
 using Engine.Graphics;
-using Silk.NET.OpenGLES;
 
 
-#if BROWSER
-[assembly: SupportedOSPlatform("browser")]
-#endif
 namespace Game {
     public static partial class Program {
         public static double m_frameBeginTime;
@@ -29,48 +17,9 @@ namespace Game {
         public static Dictionary<string, string> StartupParameters = [];
 
         public static event Action<Uri> HandleUri;
-#if ANDROID || BROWSER
-        public static bool m_firstFramePrepared;
-#endif
-
-#if !ANDROID
-        // ReSharper disable UnusedMember.Local
-#if BROWSER
-        //浏览器运行最小测试
-        public static async Task Main2(string[] args) {
-            Display.Initialize(BrowserGraphicsContext.Create, Window.Size);
-            BrowserInterop.Initialize(InputBridge.Initialize());
-            Display.Resize(Window.Size);
-            unsafe {
-                Emscripten.RequestAnimationFrameLoop((delegate* unmanaged<double, nint, int>)&Frame, nint.Zero);
-            }
-        }
-
-        public static int Counter;
-        [System.Runtime.InteropServices.UnmanagedCallersOnly]
-        public static int Frame(double time, nint userData)
-        {
-            InputBridge.BeforeFrame();
-            Display.Clear(Color.White);
-            PrimitivesRenderer2D primitivesRenderer2D = new PrimitivesRenderer2D();
-            FlatBatch2D flatBatch2D = primitivesRenderer2D.FlatBatch();
-            Point2 size = Display.BackbufferSize;
-            flatBatch2D.QueueLine(new Vector2(Counter, 0f), new Vector2(size.X - Counter, size.Y), 0f, Color.Black);
-            primitivesRenderer2D.Flush();
-            if (++Counter >= size.X) {
-                Counter = 0;
-            }
-            return 1;
-        }
-
-        public static Task Main(string[] args) {
-            EntryPoint();
-            return Task.CompletedTask;
-        }
-#elif IOS
-        static void Main(string[] args) => EntryPoint();
-#endif
-#endif // !ANDROID
+        static bool m_firstFramePrepared;
+        public static bool IsFirstFramePrepared => Volatile.Read(ref m_firstFramePrepared);
+        public static event Action FirstFramePrepared;
 
         public static void DisableVrCameras() {
             if (GameManager.Project == null) return;
@@ -84,18 +33,7 @@ namespace Game {
 
         [STAThread]
         public static void EntryPoint() {
-#if BROWSER
-            SystemLanguage = BrowserInterop.GetLanguage();
-#else
-            SystemLanguage = CultureInfo.CurrentUICulture.Name;
-#endif
-#if ANDROID
-            if (MainActivity.m_startupParameters != null) {
-                foreach ((string key, string value) in MainActivity.m_startupParameters) {
-                    StartupParameters.Add(key, value);
-                }
-            }
-#endif
+            SystemLanguage ??= CultureInfo.CurrentUICulture.Name;
             if (string.IsNullOrEmpty(SystemLanguage)) {
                 SystemLanguage = RegionInfo.CurrentRegion.DisplayName != "United States" ? "zh-CN" : "en-US";
             }
@@ -103,9 +41,6 @@ namespace Game {
             Storage.Initialize();
             Window.HandleUri += HandleUriHandler;
             Window.Frame += FrameHandler;
-#if ANDROID
-            Window.ToRestart += ToRestartHandler;
-#endif
             Window.FileDropped += FileDropHandler;
             CultureInfo.DefaultThreadCurrentCulture = CultureInfo.InvariantCulture;
             CultureInfo.DefaultThreadCurrentUICulture = CultureInfo.InvariantCulture;
@@ -148,9 +83,6 @@ namespace Game {
                 MusicManager.Initialize();
                 ScreensManager.Initialize();
                 NetworkManager.Initialize();
-#if ANDROID
-                VrManager.SetBackend(new Engine.VR.AndroidOpenXrVrBackend());
-#endif
                 VrManager.Initialize();
                 Log.Information("Program Initialize Success");
             }
@@ -164,12 +96,11 @@ namespace Game {
             LastCpuFrameTime = (float)(m_cpuEndTime - m_frameBeginTime);
             m_frameBeginTime = Time.RealTime;
             bool vrFrame = VrManager.IsVrStarted && VrManager.BeginFrame();
-#if !MOBILE && !BROWSER
-            if (Keyboard.IsKeyDownOnce(Key.F11)) {
+            if ((OperatingSystem.IsWindows() || OperatingSystem.IsLinux())
+                && Keyboard.IsKeyDownOnce(Key.F11)) {
                 SettingsManager.WindowMode = SettingsManager.WindowMode == WindowMode.Fullscreen ? WindowMode.Resizable : WindowMode.Fullscreen;
                 Mouse.m_lastMousePosition = null;
             }
-#endif
             try {
                 if (ExceptionManager.Error == null) {
                     foreach (Uri obj in m_urisToHandle) {
@@ -181,9 +112,7 @@ namespace Game {
                     MusicManager.Update();
                     ScreensManager.Update();
                     DialogsManager.Update();
-#if !IOS && !BROWSER
-                    JsInterface.Update();
-#endif
+                    GameScripts.Runtime?.Update();
                     NetworkManager.Update();
                 }
                 else {
@@ -230,32 +159,16 @@ namespace Game {
                 ScreensManager.SwitchScreen("MainMenu");
             }
             finally {
-#if ANDROID
-                if (LoadingScreen.m_isContentLoaded) {
-                    m_firstFramePrepared = true;
-                }
-#elif BROWSER
-                if (!m_firstFramePrepared && LoadingScreen.m_isContentLoaded) {
-                    m_firstFramePrepared = true;
-                    BrowserInterop.FirstFramePrepared();
-                }
-#endif
                 if (vrFrame) {
                     VrManager.EndFrame();
                     VrManager.Update();
                 }
+                if (!m_firstFramePrepared && LoadingScreen.m_isContentLoaded) {
+                    Volatile.Write(ref m_firstFramePrepared, true);
+                    FirstFramePrepared?.Invoke();
+                }
             }
         }
-
-#if ANDROID
-        public static void ToRestartHandler() {
-#pragma warning disable CA1416
-            Intent intent = new Intent(EngineActivity.Current, EngineActivity.Current.Class);
-            intent.AddFlags(ActivityFlags.NewTask | ActivityFlags.ClearTask);
-            EngineActivity.Current.ApplicationContext.StartActivity(intent);
-            Java.Lang.JavaSystem.Exit(0);
-        }
-#endif
 
         public static void FileDropHandler(List<(Stream stream, string fileName)> files) {
             if (ScreensManager.CurrentScreen is LoadingScreen) {

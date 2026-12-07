@@ -31,24 +31,26 @@ namespace Game {
         /// <summary>
         ///     语言标识符、与相应的CultureInfo
         /// </summary>
-#if BROWSER
-        public static HashSet<string> LanguageTypes = [];
-#else
         public static Dictionary<string, CultureInfo> LanguageTypes = [];
 
-        public static CultureInfo CurrentLanguageCultureInfo { get; set; } = new("en-US", false);
-#endif
+        public static CultureInfo CurrentLanguageCultureInfo { get; set; } =
+            OperatingSystem.IsBrowser() ? CultureInfo.InvariantCulture : new("en-US", false);
 
         public static string CurrentLanguageName { get; set; } = "en-US";
 
         public static string CurrentLanguageSimpleEnglishName => CurrentLanguageName == "zh-CN" ? "Chinese" : "English";
 
+        public static event Action<string> LanguageChanged;
+
+        internal static void RegisterBuiltInLanguages() {
+            LanguageTypes.Clear();
+            foreach (string language in new[] { "en-US", "zh-CN" }) {
+                LanguageTypes.Add(language, OperatingSystem.IsBrowser() ? CultureInfo.InvariantCulture : new CultureInfo(language, false));
+            }
+        }
+
         public static void Initialize(string languageType) {
-#if BROWSER
-            if (!LanguageTypes.Contains(languageType)) {
-#else
             if (!LanguageTypes.TryGetValue(languageType, out CultureInfo cultureInfo)) {
-#endif
                 throw new Exception($"Language {languageType} not supported.");
             }
             Ok = null;
@@ -74,11 +76,8 @@ namespace Game {
             jsonNode = null;
             ModsManager.SetConfig("Language", languageType);
             CurrentLanguageName = languageType;
-#if BROWSER
-            Engine.Browser.BrowserInterop.SetDocumentLang(languageType);
-#else
             CurrentLanguageCultureInfo = cultureInfo;
-#endif
+            LanguageChanged?.Invoke(languageType);
         }
 
         public static void loadJson(Stream stream) {
@@ -373,13 +372,13 @@ namespace Game {
                 }
                 SetUsual(true);
             }
-#if !MOBILE
-            string title = $"{(SettingsManager.SafeMode ? $"[{LanguageControl.Get("Usual", "safeMode")}]" : "")}{Get("Usual", "gameName")} {ModsManager.ShortGameVersion} - API {ModsManager.APIVersionString}";
+            if (!OperatingSystem.IsAndroid() && !OperatingSystem.IsIOS()) {
+                string title = $"{(SettingsManager.SafeMode ? $"[{LanguageControl.Get("Usual", "safeMode")}]" : "")}{Get("Usual", "gameName")} {ModsManager.ShortGameVersion} - API {ModsManager.APIVersionString}";
 #if DEBUG
-            title = $"[{Get("Usual", "debug")}]{title}";
+                title = $"[{Get("Usual", "debug")}]{title}";
 #endif
-            Window.TitlePrefix = title;
-#endif
+                Window.TitlePrefix = title;
+            }
             // 矢量字体链按新语言同步重建（AFontMatcher 按语言选 CJK 面，如 zh-CN→NotoSansCJK
             // 的 SC 面）：必须在屏重建前——新屏 ctor 逐个捕获链引用，异步重建会让新屏捕到旧
             // locale 的链。平台门外此调用为空转（链恒 null）
@@ -400,31 +399,29 @@ namespace Game {
 
         public static void CreateLanguageSelectionDialog(Widget parent) {
             if (CachedLanguageFullNames.Count == 0) {
-#if BROWSER
-                foreach (string name in LanguageTypes) {
-                    CachedLanguageFullNames.Add(
-                        name,
-                        name switch {
+                if (OperatingSystem.IsBrowser()) {
+                    foreach (string name in LanguageTypes.Keys) {
+                        CachedLanguageFullNames.Add(name, name switch {
                             "en-US" => "English (United States)",
                             "zh-CN" => "简体中文",
-                            _ => $"{name}"
-                        }
-                    );
-                }
-#else
-                CultureInfo oldUICulture = Thread.CurrentThread.CurrentUICulture;
-                try {
-                    Thread.CurrentThread.CurrentUICulture = CurrentLanguageCultureInfo;
-                    foreach ((string name, CultureInfo cultureInfo) in LanguageTypes) {
-                        string nativeName = cultureInfo.NativeName;
-                        string displayName = cultureInfo.DisplayName;
-                        CachedLanguageFullNames.Add(name, nativeName == displayName ? nativeName : $"{nativeName} - {displayName}");
+                            _ => name
+                        });
                     }
                 }
-                finally {
-                    Thread.CurrentThread.CurrentUICulture = oldUICulture;
+                else {
+                    CultureInfo oldUICulture = Thread.CurrentThread.CurrentUICulture;
+                    try {
+                        Thread.CurrentThread.CurrentUICulture = CurrentLanguageCultureInfo;
+                        foreach ((string name, CultureInfo cultureInfo) in LanguageTypes) {
+                            string nativeName = cultureInfo.NativeName;
+                            string displayName = cultureInfo.DisplayName;
+                            CachedLanguageFullNames.Add(name, nativeName == displayName ? nativeName : $"{nativeName} - {displayName}");
+                        }
+                    }
+                    finally {
+                        Thread.CurrentThread.CurrentUICulture = oldUICulture;
+                    }
                 }
-#endif
             }
             IOrderedEnumerable<KeyValuePair<string, string>> sorted = CachedLanguageFullNames.OrderBy(item => item.Key switch {
                     "en-US" => 0,

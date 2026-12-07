@@ -1,5 +1,4 @@
 using System.Diagnostics;
-using System.Globalization;
 using System.Net;
 using System.Reflection;
 using System.Text;
@@ -432,14 +431,7 @@ namespace Game {
             );
             AddLoadAction(
                 delegate { // 初始化所有ModEntity的语言包
-                    LanguageControl.LanguageTypes.Clear();
-                    foreach (string language in new[] { "en-US", "zh-CN" }) {
-#if BROWSER
-                        LanguageControl.LanguageTypes.Add(language);
-#else
-                        LanguageControl.LanguageTypes.Add(language, new CultureInfo(language, false));
-#endif
-                    }
+                    LanguageControl.RegisterBuiltInLanguages();
                     if (!ModsManager.Configs.TryGetValue("Language", out string savedLanguage)
                         || savedLanguage is not ("en-US" or "zh-CN")) {
                         string systemLanguage = Program.SystemLanguage?.Split('-', '_')[0];
@@ -448,27 +440,21 @@ namespace Game {
                     LanguageControl.Initialize(savedLanguage);
                     ModsManager.ModListAllDo(modEntity => { modEntity.LoadLauguage(); });
                     LanguageControl.SetUsual();
-#if !MOBILE
-                    string title =
-                        $"{(SettingsManager.SafeMode ? $"[{LanguageControl.Get("Usual", "safeMode")}]" : "")}{LanguageControl.Get("Usual", "gameName")} {ModsManager.ShortGameVersion} - {LanguageControl.Get("Usual", "api")} {ModsManager.APIVersionString}";
+                    if (!OperatingSystem.IsAndroid() && !OperatingSystem.IsIOS()) {
+                        string title =
+                            $"{(SettingsManager.SafeMode ? $"[{LanguageControl.Get("Usual", "safeMode")}]" : "")}{LanguageControl.Get("Usual", "gameName")} {ModsManager.ShortGameVersion} - {LanguageControl.Get("Usual", "api")} {ModsManager.APIVersionString}";
 #if DEBUG
-                    title = $"[{LanguageControl.Get("Usual", "debug")}]{title}";
+                        title = $"[{LanguageControl.Get("Usual", "debug")}]{title}";
 #endif
-                    Window.TitlePrefix = title;
-#endif
+                        Window.TitlePrefix = title;
+                    }
                 }
             );
             AddLoadAction(FontManager.Initialize); //默认矢量链同步构建：必须在语言初始化之后（Android AFontMatcher 按 CurrentLanguageName 选 CJK 面）且先于全部屏构建
             AddLoadAction(ModsManager.ParseAllModSettings); //语言已加载（日志可国际化）+ 模组 dll 已加载（类型可解析）
-#if !IOS && !BROWSER
-            AddLoadAction(
-                delegate { // 读取所有的ModEntity的JavaScript
-                    JsInterface.Initiate();
-                    ModsManager.ModListAllDo(modEntity => { modEntity.LoadJs(); });
-                    JsInterface.RegisterEvent();
-                }
-            );
-#endif
+            if (GameScripts.Runtime is { } scripting) {
+                AddLoadAction(scripting.Initialize);
+            }
             AddLoadAction(ModsManager.DealWithTempModHooks);
             AddLoadAction(
                 delegate {

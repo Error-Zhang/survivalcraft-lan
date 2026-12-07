@@ -110,7 +110,23 @@ namespace SC4Android {
                 }
             }
             AndroidGamePlatformUi.Register();
+            GameScripts.Runtime = new JintScriptRuntime();
+            if (m_startupParameters != null) {
+                foreach ((string key, string value) in m_startupParameters) {
+                    Program.StartupParameters[key] = value;
+                }
+            }
+            VrManager.SetBackend(new Engine.VR.AndroidOpenXrVrBackend());
+            Engine.Window.ToRestart += RestartActivity;
             Program.EntryPoint();
+        }
+
+        static void RestartActivity() {
+            EngineActivity activity = EngineActivity.Current;
+            using Intent intent = new(activity, activity.Class);
+            intent.AddFlags(ActivityFlags.NewTask | ActivityFlags.ClearTask);
+            activity.ApplicationContext.StartActivity(intent);
+            Java.Lang.JavaSystem.Exit(0);
         }
 
         static bool RunRequired { get; set; }
@@ -149,7 +165,7 @@ namespace SC4Android {
         }
 
         public class ViewTreeObserverListener : Java.Lang.Object, ViewTreeObserver.IOnPreDrawListener {
-            public bool OnPreDraw() => Program.m_firstFramePrepared;
+            public bool OnPreDraw() => Program.IsFirstFramePrepared;
         }
 
         public class SplashScreenOnExitAnimationListener : Java.Lang.Object, ISplashScreenOnExitAnimationListener {

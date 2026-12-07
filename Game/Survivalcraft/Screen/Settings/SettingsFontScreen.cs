@@ -240,24 +240,19 @@ namespace Game {
                     }
                 );
             }
-#if BROWSER
             // 浏览器系统字体跟随：基础槽取"系统默认"时借本次点击手势现场扫描（queryLocalFonts
             // 权限弹窗→枚举→命中面字节内存缓存，不落盘），完成后续走既有探测锁定+重建路径。
             // 未扫描/拒绝时 Discover 恒空，链回落 builtin 头+槽位。
             // 本会话扫描已成功过则直接用内存缓存应用（全量 blob 重取 ~250MB 免了）；
             // 未成功过（含此前拒绝）重借手势扫描=人工点击触发，无自动反馈环
-            if (FontManager.SystemFontsSupported
+            if (OperatingSystem.IsBrowser()
+                && FontManager.SystemFontsSupported
                 && IsBaseSlot(slot)
-                && value == "system") {
-                if (FontLocator.SystemFontsScanSucceeded) {
-                    ApplyBaseSlot();
-                }
-                else {
-                    FontManager.ScanSystemFontsAsync(ApplyBaseSlot);
-                }
+                && value == "system"
+                && !FontLocator.SystemFontsScanSucceeded) {
+                FontManager.ScanSystemFontsAsync(ApplyBaseSlot);
                 return;
             }
-#endif
             if (IsBaseSlot(slot)) {
                 ApplyBaseSlot();
             }

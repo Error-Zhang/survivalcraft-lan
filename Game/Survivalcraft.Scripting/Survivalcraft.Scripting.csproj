@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <Import Project="..\..\build\Common.props" />
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <RootNamespace>Game</RootNamespace>
+        <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
+    </PropertyGroup>
+    <ItemGroup>
+        <Compile Include="Runtime\*.cs;Dialogs\*.cs" />
+        <ProjectReference Include="..\Survivalcraft\Survivalcraft.csproj"
+                          GlobalPropertiesToRemove="TargetFramework;RuntimeIdentifier;SelfContained;PublishTrimmed;RunAOTCompilation;IsAotCompatible" />
+        <PackageReference Include="Jint" Version="4.17.0" />
+        <PackageReference Include="HarmonyX" Version="2.16.1" />
+    </ItemGroup>
+</Project>

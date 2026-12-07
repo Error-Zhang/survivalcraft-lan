@@ -1,4 +1,3 @@
-#if !IOS && !BROWSER
 using System.Net;
 using System.Xml.Linq;
 
@@ -82,10 +81,3 @@ namespace Game {
         }
     }
 }
-#else
-namespace Game {
-    public class RemoteControlDialog : Dialog {
-
-    }
-}
-#endif

@@ -33,16 +33,14 @@ public static class ModsManager {
 
     [Obsolete("使用ApiVersionString")] public const ApiVersionEnum ApiVersion = ApiVersionEnum.Version180;
 
-#if !ANDROID
-    public static string ExternalPath => "app:";
-    public static string DocPath = "app:/doc";
+    static readonly GameModStorage.Options s_storage = GameModStorage.TakeSnapshot();
+
+    // 等宿主配置完成后，首次使用时才解析应用路径。
+    static ModsManager() { }
+
+    public static string ExternalPath => s_storage.ExternalPath;
+    public static string DocPath = s_storage.DocPath;
     public static string WorldsDirectoryName = $"{DocPath}/Worlds";
-#endif
-#if ANDROID
-    public static string ExternalPath => EngineActivity.BasePath;
-    public static string DocPath = EngineActivity.BasePath;
-    public static string WorldsDirectoryName = $"{ExternalPath}/Worlds";
-#endif
     public static string ProcessModListPath = $"{ExternalPath}/ProcessModLists";
     public static string ModCachePath = $"{ExternalPath}/ModsCache";
 
@@ -61,11 +59,7 @@ public static class ModsManager {
     public static string LogPath { get; } = $"{ExternalPath}/Bugs";
     public static string ModsPath = $"{ExternalPath}/Mods";
     public static string FontsPath { get; } = $"{DocPath}/Fonts";
-#if ANDROID
-    public static string InternalModsPath => "app:/Mods";
-#else
-    public static string InternalModsPath => ModsPath;
-#endif
+    public static string InternalModsPath => s_storage.BundledModsPath ?? ModsPath;
     public static bool IsAndroid => OperatingSystem.IsAndroid();
     //public static bool IsAndroid => VersionsManager.Platform == Platform.Android;
 
@@ -519,10 +513,12 @@ public static class ModsManager {
         ModLoaders.Clear();
         SurvivalCraftModEntity = new SurvivalCraftModEntity();
         ModListAll.Add(SurvivalCraftModEntity);
-#if !BROWSER
-#if ANDROID
-        GetScmods(InternalModsPath, true);
-#endif
+        if (!s_storage.DiscoverDynamicMods) {
+            return;
+        }
+        if (s_storage.BundledModsPath is string bundledModsPath) {
+            GetScmods(bundledModsPath, true);
+        }
         FastDebugModEntity = new FastDebugModEntity();
         ModListAll.Add(FastDebugModEntity);
         GetScmods(ModsPath);
@@ -559,7 +555,6 @@ public static class ModsManager {
         }
         SortModListAll();
         EnsureAssemblyResolver();
-#endif
     }
 
     private static readonly Lock s_assemblyResolverLock = new();
@@ -684,6 +679,7 @@ public static class ModsManager {
         }
     }
 
+    private static readonly Lock s_rescanLock = new();
     private static Task s_rescanTask;
 
     /// <summary>
@@ -705,22 +701,24 @@ public static class ModsManager {
     ///     合入（Add/排序/释放未启用流/事件）全部主线程。进行中重复调用复用现有任务。
     /// </summary>
     public static Task RescanModsAsync() {
-        if (s_rescanTask != null) {
+        if (!s_storage.DiscoverDynamicMods) {
+            return Task.CompletedTask;
+        }
+
+        lock (s_rescanLock) {
+            if (s_rescanTask is { IsCompleted: false }) {
+                return s_rescanTask;
+            }
+            s_rescanTask = Task.Run(delegate {
+                try {
+                    RunRescan();
+                }
+                catch (Exception e) {
+                    Log.Error($"Rescan mods failed: {e}");
+                }
+            });
             return s_rescanTask;
         }
-        s_rescanTask = Task.Run(delegate {
-            try {
-                RunRescan();
-            }
-            catch (Exception e) {
-                // rescan 是后台兜底对账，失败只记日志：吞掉异常避免未观察任务异常，s_rescanTask 照常复位允许下轮重试
-                Log.Error($"Rescan mods failed: {e}");
-            }
-            finally {
-                s_rescanTask = null;
-            }
-        });
-        return s_rescanTask;
     }
 
     private static void RunRescan() {
@@ -850,6 +848,9 @@ public static class ModsManager {
     /// <param name="path">文件路径</param>
     /// <param name="isSystemMod">是否将扫描到的模组标记为系统模组</param>
     public static void GetScmods(string path, bool isSystemMod = false) {
+        if (!s_storage.DiscoverDynamicMods) {
+            return;
+        }
         foreach (string item in Storage.ListFileNames(path)) {
             if (Storage.GetExtension(item).ToLowerInvariant() == ModSuffix) {
                 string filePath = Storage.CombinePaths(path, item);
@@ -935,16 +936,15 @@ public static class ModsManager {
 
     [Obsolete("Use GetSha256 instead.")]
     public static string GetMd5(string input) {
-#if BROWSER
-        throw new NotSupportedException("MD5 is not supported on browser. Use GetSha256 instead.");
-#else
+        if (OperatingSystem.IsBrowser()) {
+            throw new NotSupportedException("MD5 is not supported on browser. Use GetSha256 instead.");
+        }
         byte[] data = MD5.HashData(Encoding.Default.GetBytes(input));
         StringBuilder sBuilder = new();
         for (int i = 0; i < data.Length; i++) {
             sBuilder.Append(data[i].ToString("x2"));
         }
         return sBuilder.ToString();
-#endif
     }
 
     public static string GetSha256(string input) {

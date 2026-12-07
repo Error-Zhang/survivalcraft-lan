@@ -63,6 +63,7 @@ internal static partial class WindowsProgram {
     }
 
     static void RunGame() {
+        GameScripts.Runtime = new JintScriptRuntime();
         VrManager.SetBackend(new WindowsOpenXrVrBackend());
         GameLogSink.ReportLogFileFailure = ShowLogConsole;
         Window.ToRestart += DesktopProcess.Restart;

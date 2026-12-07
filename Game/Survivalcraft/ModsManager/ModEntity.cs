@@ -515,7 +515,10 @@ namespace Game {
         }
 
         public virtual void LoadJs() {
-#if !IOS && !BROWSER
+            IGameScriptRuntime scripting = GameScripts.Runtime;
+            if (scripting == null) {
+                return;
+            }
             bool flag = true;
             GetFiles(
                 ".js",
@@ -524,10 +527,10 @@ namespace Game {
                         LoadingScreen.Info($"[{modInfo.Name}] {LanguageControl.Get(fName, "5")}");
                         flag = false;
                     }
-                    JsInterface.Execute(new StreamReader(stream).ReadToEnd());
+                    using StreamReader reader = new(stream, leaveOpen: true);
+                    scripting.Execute(reader.ReadToEnd());
                 }
             );
-#endif
         }
 
         /// <summary>

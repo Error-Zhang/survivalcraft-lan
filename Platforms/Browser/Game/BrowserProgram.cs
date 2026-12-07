@@ -1,12 +1,19 @@
 using System.Runtime.CompilerServices;
+using System.Runtime.Versioning;
 using Engine.Browser;
+
+[assembly: SupportedOSPlatform("browser")]
 
 namespace Game;
 
 static class BrowserProgram {
-    static Task Main(string[] args) {
+    static void Main() {
         // 在共享应用入口读取平台服务前，先执行浏览器宿主的注册。
         RuntimeHelpers.RunModuleConstructor(typeof(BrowserInterop).Module.ModuleHandle);
-        return Program.Main(args);
+        GameModStorage.Configure("app:", "app:/doc", discoverDynamicMods: false);
+        LanguageControl.LanguageChanged += BrowserInterop.SetDocumentLang;
+        Program.SystemLanguage = BrowserInterop.GetLanguage();
+        Program.FirstFramePrepared += BrowserInterop.FirstFramePrepared;
+        Program.EntryPoint();
     }
 }

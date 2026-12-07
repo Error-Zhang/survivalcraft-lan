@@ -47,22 +47,18 @@ namespace Game {
                 Dismiss(false);
             }
             else if (m_serverButton.IsClicked) {
-#if !IOS && !BROWSER
                 DialogsManager.ShowDialog(ParentWidget, new RemoteControlDialog());
-#endif
             }
         }
 
         public void Dismiss(bool flag) {
             if (flag) {
-#if !IOS && !BROWSER
                 Stopwatch stopwatch = Stopwatch.StartNew();
                 string result = JsInterface.Evaluate(m_inputBox.Text);
                 stopwatch.Stop();
                 TimeSpan timeCosted = stopwatch.Elapsed;
                 m_outputBox.Text = result;
                 m_timeCostedLabel.Text = $"{Math.Floor(timeCosted.TotalSeconds)}s {timeCosted.Milliseconds}ms";
-#endif
             }
             else {
                 DialogsManager.HideDialog(this);

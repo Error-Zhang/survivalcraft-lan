@@ -1,11 +1,10 @@
 # 共享游戏本体
 
-包含跨平台游戏逻辑、UI、模组支持和内置资源。各平台项目通过 `Survivalcraft.props` 引入共享 C# 源码。
+包含跨平台游戏逻辑、UI、模组支持和内置资源。各平台宿主引用同一份游戏库 `Survivalcraft.dll`，并在启动前接入系统服务、内置内容来源及可选模块。
 
 ## 文件说明
 
 - [`Survivalcraft.csproj`](Survivalcraft.csproj) · 通用 .NET 游戏项目，引用共享实体系统。
-- [`Survivalcraft.props`](Survivalcraft.props) · 共享编译设置，声明游戏程序集、依赖包及所有平台共享的源码通配符。
 - [`init.js`](init.js) · 初始化 JavaScript 模组环境，导入游戏命名空间并暴露事件处理列表。
 
 ## 相关入口

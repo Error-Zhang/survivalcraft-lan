@@ -463,17 +463,16 @@ namespace Game {
                     && (VrManager.IsControllerPresent(VrController.Left) || VrManager.IsControllerPresent(VrController.Right))) {
                     list.Add(new Tuple<string, Action>(LanguageControl.Get(fName, "106"), delegate { ScreensManager.SwitchScreen("VrControllerMapping"); }));
                 }
-#if !BROWSER
-                list.Add(
-                    new Tuple<string, Action>(
-                        LanguageControl.Get(fName, 95),
-                        delegate { DialogsManager.ShowDialog(ParentWidget, new RunJsDialog()); }
-                    )
-                );
-#endif
-#if BROWSER
-                list.Add(new Tuple<string, Action>(LanguageControl.Get(fName, "104"), () => Window.WindowMode = Window.WindowMode == WindowMode.Fullscreen ? WindowMode.Fixed : WindowMode.Fullscreen));
-#endif
+                if (GameScripts.Runtime is { } scripting) {
+                    list.Add(new Tuple<string, Action>(LanguageControl.Get(fName, 95), () => {
+                        DialogsManager.ShowDialog(ParentWidget, scripting.CreateConsole());
+                    }));
+                }
+                if (Window.IsWindowModeManagedByHost) {
+                    list.Add(new Tuple<string, Action>(LanguageControl.Get(fName, "104"), () => {
+                        Window.WindowMode = Window.WindowMode == WindowMode.Fullscreen ? WindowMode.Fixed : WindowMode.Fullscreen;
+                    }));
+                }
                 ListSelectionDialog dialog = new(
                     LanguageControl.Get(fName, 92),
                     list,
