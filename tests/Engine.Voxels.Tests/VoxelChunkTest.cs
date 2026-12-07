@@ -113,6 +113,22 @@ namespace Engine.Voxels.Tests {
             Assert.Equal(replacement, chunk.GetCell(24));
         }
 
+        [Fact]
+        public void FindsLocalTopmostBlockAndSkipsLitAir() {
+            VoxelValue litAir = new(0, VoxelValue.MaximumLight);
+            VoxelChunk chunk = new(new Point3(-3, -2, -1), litAir);
+            Assert.Equal(-1, chunk.FindTopmostBlock(3, 5));
+
+            chunk.SetCell(3, 0, 5, new VoxelValue(1));
+            Assert.Equal(0, chunk.FindTopmostBlock(3, 5));
+            chunk.SetCell(3, 7, 5, new VoxelValue(VoxelValue.MaximumBlockId));
+            chunk.SetCell(4, 15, 5, new VoxelValue(1));
+            Assert.Equal(7, chunk.FindTopmostBlock(3, 5));
+            Assert.Equal(-1, chunk.FindTopmostBlock(5, 3));
+            Assert.Throws<ArgumentOutOfRangeException>("localX", () => chunk.FindTopmostBlock(-1, 5));
+            Assert.Throws<ArgumentOutOfRangeException>("localZ", () => chunk.FindTopmostBlock(3, VoxelChunk.Size));
+        }
+
         [Theory]
         [InlineData(-1, 0, 0, "localX")]
         [InlineData(16, 0, 0, "localX")]

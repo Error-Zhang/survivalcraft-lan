@@ -54,6 +54,9 @@ namespace Engine.Voxels {
 
         public VoxelValue GetCell(int localX, int localY, int localZ) => GetCell(GetCellIndex(localX, localY, localZ));
 
+        // 返回竖列内最高非空气方块的局部 Y。整列为空时返回 -1。
+        public int FindTopmostBlock(int localX, int localZ) => FindTopmostBlock(GetCellIndex(localX, 0, localZ));
+
         internal int FindTopmostBlock(int columnStart) {
             object storage = Volatile.Read(ref m_storage);
             if (storage is UniformCells uniform) {
