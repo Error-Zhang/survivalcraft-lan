@@ -1,5 +1,6 @@
 using Engine;
 using Engine.Graphics;
+using Engine.Voxels;
 using GameEntitySystem;
 using TemplatesDatabase;
 
@@ -163,25 +164,44 @@ namespace Game {
                 ? SubsystemTerrain.Raycast(CurrnetTerrain(), start, end, useInteractionBoxes, skipAirBlocks, action)
                 : m_subsystemTerrain.Raycast(start, end, useInteractionBoxes, skipAirBlocks, action);
 
+        bool TryRaycastCollision(Vector3 start, Vector3 end, out TerrainRaycastResult? hit) {
+            if (SubsystemTerrain is SubsystemTerrain subsystem) {
+                return subsystem.TryRaycastCollision(start, end, true, IsCollidable, out hit);
+            }
+            hit = WrappedRaycast(start, end, false, true, IsCollidable);
+            return true;
+        }
+
+        static bool IsCollidable(long value, float _) => BlockRegistry.Current.Blocks[Terrain.ExtractContents(value)].IsCollidable_(value);
+
         public virtual void Update(float dt) {
-            bool toRemove = UpdateTimeToRemove();
-            if (toRemove) {
+            if (UpdateTimeToRemove()) {
                 ToRemove = true;
+                return;
+            }
+
+            TerrainUpdater updater = SubsystemTerrain?.TerrainUpdater;
+            Point3 cell = Terrain.ToCell(Position);
+            bool positionReady = updater != null && Terrain.WorldHeight.ContainsCell(cell.Y)
+                ? updater.IsCollisionSectionLoaded(VoxelChunk.GetChunkCoordinates(cell))
+                : CurrnetTerrain().GetColumnAtCell(cell.X, cell.Z)?.State > TerrainColumnState.InvalidContents4;
+            if (!positionReady) {
+                return;
+            }
+
+            Vector3 positionAtdt = Position + Velocity * dt;
+            if (FlyToPosition.HasValue) {
+                // 吸附移动不做碰撞响应，但仍要等路径上的地形分段可用。
+                BoundingBox sweptBounds = new(Vector3.Min(Position, positionAtdt), Vector3.Max(Position, positionAtdt));
+                if (updater != null && !updater.AreCollisionSectionsLoaded(sweptBounds)) {
+                    return;
+                }
+                UpdateMovementWithTarget(FlyToGatherer, dt);
             }
             else {
-                TerrainColumn chunkAtCell = CurrnetTerrain().GetColumnAtCell(Terrain.ToCell(Position.X), Terrain.ToCell(Position.Z));
-                if (chunkAtCell != null
-                    && chunkAtCell.State > TerrainColumnState.InvalidContents4) {
-                    Vector3 positionAtdt = Position + Velocity * dt;
-                    if (FlyToPosition.HasValue) {
-                        UpdateMovementWithTarget(FlyToGatherer, dt);
-                    }
-                    else {
-                        UpdateMovement(dt, ref positionAtdt);
-                    }
-                    Position = positionAtdt;
-                }
+                UpdateMovement(dt, ref positionAtdt);
             }
+            Position = positionAtdt;
         }
 
         public virtual bool UpdateTimeToRemove() //更新移除逻辑
@@ -209,9 +229,47 @@ namespace Game {
         }
 
         public virtual void UpdateMovement(float dt, ref Vector3 positionAtdt) {
+            Block block = BlockRegistry.Current.Blocks[Terrain.ExtractContents(Value)];
+            TerrainRaycastResult? terrainRaycastResult;
+            bool startsInTerrain = false;
+            if (StuckMatrix is Matrix stuck) {
+                Vector3 tip = stuck.Translation + stuck.Up * block.Properties.Combat.ProjectileTipOffset;
+                BoundingBox sweptBounds = new(Vector3.Min(Position, positionAtdt), Vector3.Max(Position, positionAtdt));
+                if ((positionAtdt != Position && SubsystemTerrain?.TerrainUpdater is TerrainUpdater stuckUpdater
+                        && !stuckUpdater.AreCollisionSectionsLoaded(sweptBounds))
+                    || !TryRaycastCollision(tip, tip, out terrainRaycastResult)) {
+                    positionAtdt = Position;
+                    return;
+                }
+            }
+            else {
+                if (!TryRaycastCollision(Position, positionAtdt, out terrainRaycastResult)) {
+                    positionAtdt = Position;
+                    return;
+                }
+                if (terrainRaycastResult.HasValue) {
+                    if (!TryRaycastCollision(Position, Position, out TerrainRaycastResult? startHit)) {
+                        positionAtdt = Position;
+                        return;
+                    }
+                    startsInTerrain = startHit.HasValue;
+                    if (startsInTerrain && SubsystemTerrain?.TerrainUpdater is TerrainUpdater updater) {
+                        Vector3 startCell = (Vector3)Terrain.ToCell(Position);
+                        Vector3 searchRadius = new(3f);
+                        BoundingBox recoveryBounds = new(
+                            Vector3.Min(startCell - searchRadius, positionAtdt),
+                            Vector3.Max(startCell + searchRadius, positionAtdt)
+                        );
+                        if (!updater.AreCollisionSectionsLoaded(recoveryBounds)) {
+                            positionAtdt = Position;
+                            return;
+                        }
+                    }
+                }
+            }
+
             FluidBlock surfaceBlock = null;
             float? surfaceHeight = null;
-            Block block = BlockRegistry.Current.Blocks[Terrain.ExtractContents(Value)];
             Vector2? vector2 = SubsystemPickables?.m_subsystemFluidBlockBehavior.CalculateFlowSpeed(
                 Terrain.ToCell(Position.X),
                 Terrain.ToCell(Position.Y + 0.1f),
@@ -220,18 +278,11 @@ namespace Game {
                 out surfaceHeight
             );
             if (!StuckMatrix.HasValue) {
-                TerrainRaycastResult? terrainRaycastResult = WrappedRaycast(
-                    Position,
-                    positionAtdt,
-                    false,
-                    true,
-                    (value, _) => BlockRegistry.Current.Blocks[Terrain.ExtractContents(value)].IsCollidable_(value)
-                );
                 MovingBlocksRaycastResult? movingBlocksRaycastResult = SubsystemMovingBlocks?.Raycast(
                     Position + new Vector3(0f, 0.25f, 0f),
                     positionAtdt + new Vector3(0f, 0.25f, 0f),
                     true,
-                    (value, _) => BlockRegistry.Current.Blocks[Terrain.ExtractContents(value)].IsCollidable_(value)
+                    IsCollidable
                 );
                 bool isMovingRaycastDominant = false;
                 long cellValue = 0;
@@ -264,14 +315,7 @@ namespace Game {
                     }
                 }
                 if (terrainRaycastResult.HasValue) {
-                    if (WrappedRaycast(
-                            Position,
-                            Position,
-                            false,
-                            true,
-                            (value2, _) => BlockRegistry.Current.Blocks[Terrain.ExtractContents(value2)].IsCollidable_(value2)
-                        )
-                        .HasValue) {
+                    if (startsInTerrain) {
                         int num8 = Terrain.ToCell(Position.X);
                         int num9 = Terrain.ToCell(Position.Y);
                         int num10 = Terrain.ToCell(Position.Z);
@@ -325,20 +369,10 @@ namespace Game {
                     }
                 }
             }
-            else {
-                Vector3 vector3 = StuckMatrix.Value.Translation + StuckMatrix.Value.Up * block.Properties.Combat.ProjectileTipOffset;
-                if (!WrappedRaycast(
-                        vector3,
-                        vector3,
-                        false,
-                        true,
-                        (value, _) => BlockRegistry.Current.Blocks[Terrain.ExtractContents(value)].IsCollidable_(value)
-                    )
-                    .HasValue) {
-                    Position = StuckMatrix.Value.Translation;
-                    Velocity = Vector3.Zero;
-                    StuckMatrix = null;
-                }
+            else if (!terrainRaycastResult.HasValue) {
+                Position = StuckMatrix.Value.Translation;
+                Velocity = Vector3.Zero;
+                StuckMatrix = null;
             }
             if (surfaceBlock != null
                 && !SplashGenerated
