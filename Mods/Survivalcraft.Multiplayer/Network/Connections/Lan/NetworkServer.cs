@@ -55,9 +55,18 @@ public class NetworkServer : INetEventListener {
             Send(packet, packet.To);
             return;
         }
+        byte[][] encoded = null;
         foreach (ClientSession session in Sessions) {
-            if (session != packet.Except) {
-                Send(packet, session);
+            if (session == packet.Except || !CanSend(packet, session, out NetPeer peer)) {
+                continue;
+            }
+            // 通用广播仅在首个接收端通过门槛后编码。各接收端按原分片顺序发送。
+            try {
+                encoded ??= PacketManager.EncodePacket(packet).ToArray();
+                SendEncoded(packet, peer, encoded);
+            }
+            catch (Exception error) {
+                Log.Warning(error);
             }
         }
     }
@@ -65,11 +74,23 @@ public class NetworkServer : INetEventListener {
     public void Send(Packet packet, ClientSession session) => TrySend(packet, session);
 
     internal bool TrySend(Packet packet, ClientSession session) {
-        if (_transport.ShutdownRequested || session is not PacketReceiveSession receiveSession || packet.MinNeedState > session.NetworkState
-            || !_sessions.TryGetId(receiveSession, out NetPeer peer) || peer.ConnectionState != ConnectionState.Connected) {
+        if (!CanSend(packet, session, out NetPeer peer)) {
             return false;
         }
-        foreach (byte[] chunk in PacketManager.EncodePacket(packet)) {
+        return SendEncoded(packet, peer, PacketManager.EncodePacket(packet));
+    }
+
+    bool CanSend(Packet packet, ClientSession session, out NetPeer peer) {
+        peer = null;
+        if (_transport.ShutdownRequested || session is not PacketReceiveSession receiveSession || packet.MinNeedState > session.NetworkState
+            || !_sessions.TryGetId(receiveSession, out peer) || peer.ConnectionState != ConnectionState.Connected) {
+            return false;
+        }
+        return true;
+    }
+
+    static bool SendEncoded(Packet packet, NetPeer peer, IEnumerable<byte[]> encoded) {
+        foreach (byte[] chunk in encoded) {
             if (peer.ConnectionState != ConnectionState.Connected) {
                 return false;
             }

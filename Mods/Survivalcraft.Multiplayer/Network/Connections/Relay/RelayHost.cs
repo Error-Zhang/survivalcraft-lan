@@ -49,19 +49,48 @@ public sealed class RelayHost : INetEventListener {
     }
 
     public void Board(Packet packet) {
-        if (packet.To != null) Send(packet, packet.To);
-        else foreach (ClientSession session in Sessions.ToArray()) if (session != packet.Except) Send(packet, session);
+        if (packet.To != null) {
+            Send(packet, packet.To);
+            return;
+        }
+        byte[][] encoded = null;
+        foreach (ClientSession session in Sessions.ToArray()) {
+            if (session == packet.Except || !CanSend(packet, session, out int connectionId, out NetPeer peer)) {
+                continue;
+            }
+            // 分片在接收端之间共用。中继转发表头仍写入各自的连接编号。
+            try {
+                encoded ??= PacketManager.EncodePacket(packet).ToArray();
+                SendEncoded(packet, peer, connectionId, encoded);
+            }
+            catch (Exception error) {
+                Log.Warning(error);
+            }
+        }
     }
 
     public void Send(Packet packet, ClientSession session) => TrySend(packet, session);
 
     internal bool TrySend(Packet packet, ClientSession session) {
-        if (_transport.ShutdownRequested || session is not PacketReceiveSession receiveSession || packet.MinNeedState > session.NetworkState
-            || !_sessions.TryGetId(receiveSession, out int connectionId) || connectionId == 0
-            || _relayPeer is not { ConnectionState: ConnectionState.Connected } relayPeer) {
+        if (!CanSend(packet, session, out int connectionId, out NetPeer peer)) {
             return false;
         }
-        foreach (byte[] chunk in PacketManager.EncodePacket(packet)) {
+        return SendEncoded(packet, peer, connectionId, PacketManager.EncodePacket(packet));
+    }
+
+    bool CanSend(Packet packet, ClientSession session, out int connectionId, out NetPeer peer) {
+        connectionId = 0;
+        peer = _relayPeer;
+        if (_transport.ShutdownRequested || session is not PacketReceiveSession receiveSession || packet.MinNeedState > session.NetworkState
+            || !_sessions.TryGetId(receiveSession, out connectionId) || connectionId == 0
+            || peer is not { ConnectionState: ConnectionState.Connected }) {
+            return false;
+        }
+        return true;
+    }
+
+    static bool SendEncoded(Packet packet, NetPeer relayPeer, int connectionId, IEnumerable<byte[]> encoded) {
+        foreach (byte[] chunk in encoded) {
             if (relayPeer.ConnectionState != ConnectionState.Connected) {
                 return false;
             }
