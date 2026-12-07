@@ -51,11 +51,14 @@ public sealed class NetworkBodyInterpolationBatchTest : IDisposable {
             body, false, Vector3.Zero, false, Quaternion.Identity, false, Vector3.Zero,
             0.0, 0.1, firstState, [
                 new NetworkBehaviorEvent { Time = 0.0, Sequence = 1, Type = NetworkBehaviorEventType.HumanRow },
-                new NetworkBehaviorEvent { Time = 0.1, Sequence = 2, Type = NetworkBehaviorEventType.HumanRow }
+                new NetworkBehaviorEvent { Time = 0.09, Sequence = 2, Type = NetworkBehaviorEventType.HumanRow }
             ], 1);
         NetworkBodyInterpolation.PushSnapshot(
             body, false, Vector3.Zero, false, Quaternion.Identity, false, Vector3.Zero,
-            0.2, 0.1, secondState, sequence: 2);
+            0.05, 0.1, secondState, sequence: 2);
+        NetworkBodyInterpolation.PushSnapshot(
+            body, false, Vector3.Zero, false, Quaternion.Identity, false, Vector3.Zero,
+            0.2, 0.1, sequence: 3);
 
         NetworkBodyInterpolation.Update(body, 0.2f);
 
@@ -63,7 +66,7 @@ public sealed class NetworkBodyInterpolationBatchTest : IDisposable {
             NetworkBodyInterpolation.GetOrCreateState(body, 0.1);
         Assert.Empty(state.BehaviorSnapshots);
         Assert.Empty(state.BehaviorEvents);
-        Assert.Equal(0.1, state.LastBehaviorEventTime, 10);
+        Assert.Equal(0.09, state.LastBehaviorEventTime, 10);
         Assert.Equal(2, state.LastBehaviorEventSequence);
     }
 }
