@@ -11,9 +11,7 @@ sealed class AndroidGamePlatformUi : IGameScreenshotPublisher {
     internal static void Register() {
         GamePlatformUi.ScreenshotPublisher = new AndroidGamePlatformUi();
         GamePlatformUi.ConfirmLoadingExit = ConfirmLoadingExit;
-        ExternalContentManager.SetLocalProvider(
-            static () => new AndroidSdCardExternalContentProvider(),
-            AndroidSdCardExternalContentProvider.GetInitialDirectory);
+        ExternalContentManager.SetLocalProvider(static () => new AndroidSdCardExternalContentProvider());
     }
 
     public bool IsSupported => SupportsNativeUi;

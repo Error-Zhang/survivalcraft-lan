@@ -20,6 +20,11 @@ namespace Game {
 
         public string Description => LanguageControl.Get(fName, "Description");
 
+        public string GetDirectoryPath(string path) => Path.TrimEndingDirectorySeparator(
+            Path.GetFullPath(string.IsNullOrEmpty(path) ? Storage.ProcessPath(LocalPath, false, false) : path));
+
+        public string GetParentDirectory(string path) => !string.IsNullOrEmpty(path) ? Path.GetDirectoryName(GetDirectoryPath(path)) : null;
+
         public DiskExternalContentProvider() {
             if (!Storage.DirectoryExists(LocalPath)) {
                 Storage.CreateDirectory(LocalPath);

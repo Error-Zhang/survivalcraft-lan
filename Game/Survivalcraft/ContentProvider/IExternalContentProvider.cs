@@ -18,6 +18,17 @@ namespace Game {
 
         bool IsLocalProvider { get; }
 
+        string GetDirectoryPath(string path) => "/" + (path ?? string.Empty).Replace('\\', '/').Trim('/');
+
+        string GetParentDirectory(string path) {
+            string directory = GetDirectoryPath(path);
+            if (directory == "/") {
+                return null;
+            }
+            int separator = directory.LastIndexOf('/');
+            return separator == 0 ? "/" : directory[..separator];
+        }
+
         void Login(CancellableProgress progress, Action success, Action<Exception> failure);
 
         void Logout();

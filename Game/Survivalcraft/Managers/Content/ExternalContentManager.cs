@@ -13,19 +13,12 @@ namespace Game {
 
         public static ReadOnlyList<IExternalContentProvider> Providers => new(m_providers);
 
-        sealed record LocalProviderRegistration(Func<IExternalContentProvider> CreateProvider, Func<string> GetInitialDirectory);
+        static Func<IExternalContentProvider> s_createLocalProvider = static () => new DiskExternalContentProvider();
 
-        static LocalProviderRegistration s_localProvider = new(
-            static () => new DiskExternalContentProvider(),
-            static () => Storage.ProcessPath(DiskExternalContentProvider.LocalPath, false, false));
-
-        public static void SetLocalProvider(Func<IExternalContentProvider> createProvider, Func<string> getInitialDirectory) {
+        public static void SetLocalProvider(Func<IExternalContentProvider> createProvider) {
             ArgumentNullException.ThrowIfNull(createProvider);
-            ArgumentNullException.ThrowIfNull(getInitialDirectory);
-            s_localProvider = new(createProvider, getInitialDirectory);
+            s_createLocalProvider = createProvider;
         }
-
-        internal static string GetLocalInitialDirectory() => s_localProvider.GetInitialDirectory();
 
         internal static void ShowExportDialog(ContainerWidget parent, string title, string message, string filePath,
             string shareLabel, string dismissLabel) {
@@ -50,7 +43,7 @@ namespace Game {
 
         public static void Initialize() {
             m_providers = [
-                s_localProvider.CreateProvider(),
+                s_createLocalProvider(),
                 new ChineseCommunityExternalContentProvider(),
                 new DropboxExternalContentProvider()
             ];

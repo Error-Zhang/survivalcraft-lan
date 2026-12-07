@@ -15,6 +15,7 @@ namespace Game {
         public ButtonWidget m_copyLinkButton;
 
         public string m_path;
+        private string m_parentPath;
         public bool m_listDirty;
         public Dictionary<string, bool> m_downloadedFiles = [];
         public IExternalContentProvider m_externalContentProvider = ExternalContentManager.DefaultProvider;
@@ -100,10 +101,7 @@ namespace Game {
                 ? string.Format(LanguageControl.Get(fName, 3), m_path)
                 : LanguageControl.Get(fName, 4);
             m_providerNameLabel.Text = m_externalContentProvider.DisplayName;
-            bool isRootPath = OperatingSystem.IsWindows()
-                ? m_path is [_, ':']
-                : m_path == (OperatingSystem.IsAndroid() ? "/storage/emulated/0" : "/");
-            m_upDirectoryButton.IsEnabled = m_externalContentProvider.IsLoggedIn && !isRootPath;
+            m_upDirectoryButton.IsEnabled = m_externalContentProvider.IsLoggedIn && m_parentPath != null;
             m_loginLogoutButton.Text = m_externalContentProvider.IsLoggedIn ? LanguageControl.Get(fName, 5) : LanguageControl.Get(fName, 6);
             m_loginLogoutButton.IsVisible = m_externalContentProvider.RequiresLogin;
             m_copyLinkButton.IsVisible = m_externalContentProvider.SupportsLinks;
@@ -129,9 +127,8 @@ namespace Game {
                     )
                 );
             }
-            if (m_upDirectoryButton.IsClicked) {
-                string directoryName = Storage.GetDirectoryName(m_path);
-                SetPath(directoryName);
+            if (m_upDirectoryButton.IsClicked && m_parentPath != null) {
+                SetPath(m_parentPath);
             }
             if (m_actionButton.IsClicked
                 && externalContentEntry != null) {
@@ -208,13 +205,8 @@ namespace Game {
         }
 
         public void SetPath(string path) {
-            if (string.IsNullOrEmpty(path)) {
-                path = ExternalContentManager.GetLocalInitialDirectory();
-            }
-            path = path.Replace('\\', '/');
-            if (path.Length > 1 && path.EndsWith("/")) {
-                path = path.Substring(0, path.Length - 1);
-            }
+            path = m_externalContentProvider.GetDirectoryPath(path);
+            m_parentPath = m_externalContentProvider.GetParentDirectory(path);
             if (path != m_path) {
                 m_path = path;
                 m_listDirty = true;
@@ -223,15 +215,19 @@ namespace Game {
 
         public virtual void UpdateList() {
             m_directoryList.ClearItems();
-            if (m_externalContentProvider != null
-                && m_externalContentProvider.IsLoggedIn) {
+            IExternalContentProvider provider = m_externalContentProvider;
+            string path = m_path;
+            if (provider?.IsLoggedIn == true) {
                 CancellableBusyDialog busyDialog = new(LanguageControl.Get(fName, 9), false);
                 DialogsManager.ShowDialog(null, busyDialog);
-                m_externalContentProvider.List(
-                    m_path,
+                provider.List(
+                    path,
                     busyDialog.Progress,
                     delegate(ExternalContentEntry entry) {
                         DialogsManager.HideDialog(busyDialog);
+                        if (provider != m_externalContentProvider || path != m_path) {
+                            return;
+                        }
                         List<ExternalContentEntry> list = new(entry.ChildEntries.Where(EntryFilter).Take(1000));
                         m_directoryList.ClearItems();
                         list.Sort((e1, e2) => e1.Type == ExternalContentType.Directory && e2.Type != ExternalContentType.Directory ? -1 :
@@ -244,7 +240,9 @@ namespace Game {
                     },
                     delegate(Exception error) {
                         DialogsManager.HideDialog(busyDialog);
-                        DialogsManager.ShowDialog(null, new MessageDialog(LanguageControl.Error, error.Message, LanguageControl.Ok, null, null));
+                        if (provider == m_externalContentProvider && path == m_path) {
+                            DialogsManager.ShowDialog(null, new MessageDialog(LanguageControl.Error, error.Message, LanguageControl.Ok, null, null));
+                        }
                     }
                 );
             }

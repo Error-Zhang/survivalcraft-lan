@@ -7,7 +7,20 @@ public class AndroidSdCardExternalContentProvider : IExternalContentProvider {
     string m_rootDirectory;
     static string RootDirectory => $"{RunPath.AndroidFilePath}/files";
 
-    internal static string GetInitialDirectory() => Storage.GetSystemPath(RootDirectory);
+    public string GetDirectoryPath(string path) => Path.TrimEndingDirectorySeparator(
+        Path.GetFullPath(string.IsNullOrEmpty(path) ? Storage.GetSystemPath(RootDirectory) : path));
+
+    public string GetParentDirectory(string path) =>
+        !string.IsNullOrEmpty(path) ? GetParentWithinRoot(path, Storage.GetSystemPath("android:")) : null;
+
+    internal static string GetParentWithinRoot(string path, string root) {
+        string relative = Path.GetRelativePath(root, path);
+        if (relative is "." or ".." || Path.IsPathRooted(relative)
+            || relative.StartsWith(".." + Path.DirectorySeparatorChar, StringComparison.Ordinal)) {
+            return null;
+        }
+        return Path.GetDirectoryName(Path.TrimEndingDirectorySeparator(Path.GetFullPath(path)));
+    }
 
     public static string fName = "AndroidSdCardExternalContentProvider";
     public string DisplayName => LanguageControl.Get(fName, 1);
