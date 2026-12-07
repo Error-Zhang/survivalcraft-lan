@@ -1,7 +1,5 @@
 using System;
-using System.Collections.Generic;
 using System.Linq;
-using System.Text;
 using Engine;
 using GameEntitySystem;
 using TemplatesDatabase;
@@ -29,42 +27,31 @@ public class ConnectPacket : Packet {
     }
 
     public override void Handle(bool isServer) {
-        if (isServer) {
-            if (From == null) {
-                return;
-            }
-
-            if (m_protocolVersion != NetworkProtocol.Version) {
-                NetworkManager.Queue(new ProjectPacket([]) { To = From });
-                Log.Warning($"联机协议版本不匹配。客户端为 {m_protocolVersion}，主机为 {NetworkProtocol.Version}。");
-                return;
-            }
-
-            var existing = NetworkManager.ServerSessions
-                .FirstOrDefault(s => s != null && s != From && s.NetworkGuid == playerGuid);
-            if (playerGuid != Guid.Empty && existing != null) {
-                const string reason = "该 GUID 已经在游戏中，禁止重复进入。";
-                (NetworkManager.NetworkServer as NetworkServer)?.Disconnect(From);
-                existing.NetworkState = NetworkState.NotConnected; // 断开已有会话
-                From.NetworkState = NetworkState.NotConnected;     // 同时拒绝当前连接
-                Log.Warning($"拒绝重复网络 GUID {playerGuid}。{reason}");
-                return;
-            }
-
-            // 前置拦截如校验黑名单
-            From.NetworkGuid = playerGuid;
-            if (From.NetworkState == NetworkState.NotConnected) {
-                From.NetworkState = NetworkState.Connected;
-            }
-            SubsystemNetwork subsystemNetwork = GameManager.Project.FindSubsystem<SubsystemNetwork>();
-            if (subsystemNetwork.MakePlayerOnline(From.NetworkGuid, out PlayerData playerData)) {
-                From.PlayerIndex = playerData.PlayerIndex;
-                NetworkManager.Queue(new PlayerAddPacket(playerData) { Except = From });
-                NetworkManager.Queue(new IndexPacket(From.PlayerIndex) { To = From });
-            }
-            byte[] data = GetNowProject(GameManager.Project);
-            NetworkManager.Queue(new ProjectPacket(data) { To = From });
+        if (!isServer || From is not { NetworkState: NetworkState.NotConnected } session || GameManager.Project is not Project project) {
+            return;
         }
+
+        if (m_protocolVersion != NetworkProtocol.Version) {
+            NetworkManager.Queue(new ProjectPacket([]) { To = session });
+            Log.Warning($"联机协议版本不匹配。客户端为 {m_protocolVersion}，主机为 {NetworkProtocol.Version}。");
+            return;
+        }
+
+        if (playerGuid != Guid.Empty && NetworkManager.ServerSessions.Any(active => active != null && active != session && active.NetworkGuid == playerGuid)) {
+            (NetworkManager.NetworkServer as NetworkServer)?.Disconnect(session);
+            Log.Warning($"拒绝重复网络 GUID {playerGuid}。该玩家已经在游戏中。");
+            return;
+        }
+
+        session.NetworkGuid = playerGuid;
+        session.NetworkState = NetworkState.Connected;
+        SubsystemNetwork subsystemNetwork = project.FindSubsystem<SubsystemNetwork>(throwOnError: true);
+        if (subsystemNetwork.MakePlayerOnline(session.NetworkGuid, out PlayerData playerData)) {
+            session.PlayerIndex = playerData.PlayerIndex;
+            NetworkManager.Queue(new PlayerAddPacket(playerData) { Except = session });
+            NetworkManager.Queue(new IndexPacket(session.PlayerIndex) { To = session });
+        }
+        NetworkManager.Queue(new ProjectPacket(GetNowProject(project)) { To = session });
     }
 
     public static byte[] GetNowProject(Project project) {

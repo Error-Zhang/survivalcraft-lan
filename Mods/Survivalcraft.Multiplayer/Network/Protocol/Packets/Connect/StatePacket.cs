@@ -1,4 +1,3 @@
-using Engine;
 using GameEntitySystem;
 
 namespace Game.Network;
@@ -22,70 +21,45 @@ public class StatePacket : ClientPacketBase {
     }
 
     public override void Handle(bool isServer) {
-        if (!isServer || From == null) {
+        if (!isServer || From is not ClientSession session || GameManager.Project is not Project project
+            || !CanChangeState(session.NetworkState, m_state)) {
             return;
         }
-        From.NetworkState = m_state;
-        if (isServer && From != null) {
-            var subsystemPlayers = GameManager.Project.FindSubsystem<SubsystemPlayers>();
-            var subsystemGameInfo = GameManager.Project.FindSubsystem<SubsystemGameInfo>();
 
-            NetworkManager.Queue(new StatePacket(From.PlayerIndex, From.NetworkState) { Except = From });
+        session.NetworkState = m_state;
+        NetworkManager.Queue(new StatePacket(session.PlayerIndex, m_state) { Except = session });
 
-            switch (From.NetworkState) {
-                case NetworkState.Connected: {
-                        /*
-                        byte[] textureData = null;
-                        SubsystemNetwork subsystemNetwork = GameManager.Project.FindSubsystem<SubsystemNetwork>();
-                        if (subsystemNetwork.MakePlayerOnline(client.NetworkGuid, out PlayerData playerData)) {
-                            NetworkManager.Queue(new PlayerAddPacket(playerData) { Except = client });
-                        }
-                        if (!string.IsNullOrEmpty(subsystemGameInfo.WorldSettings.BlocksTextureName)) {
-                            using var s = Storage.OpenFile(BlocksTexturesManager.GetFileName(subsystemGameInfo.WorldSettings.BlocksTextureName), OpenFileMode.Read);
-                            textureData = ModsManager.StreamToBytes(s);
-                        }
-                        byte[] data = NetworkManager.GetNowProject(GameManager.Project);
-                        NetworkManager.Queue(new ProjectPacket(data) { To = client });
-                        */
-                        break;
+        if (m_state == NetworkState.ProjectLoaded) {
+            // 主机每次加入只同步一份完整实体快照。
+            NetworkManager.Queue(new EntityLoadPacket([..project.Entities]) { To = session });
+            project.FindSubsystem<SubsystemNetwork>(throwOnError: true).MakePlayerEntityOnline(session, out _);
+            return;
+        }
+
+        SubsystemGameInfo gameInfo = project.FindSubsystem<SubsystemGameInfo>(throwOnError: true);
+        ComponentPlayer player = session.GetPlayerData()?.ComponentPlayer;
+        if (player != null && gameInfo.WorldSettings.GameMode != GameMode.Creative) {
+            player.ComponentHealth.IsInvulnerable = m_state == NetworkState.LoadTerrain;
+        }
+        if (m_state == NetworkState.Playing) {
+            foreach (Entity entity in project.Entities) {
+                foreach (IInventory inventory in entity.FindComponents<IInventory>()) {
+                    if (inventory is ComponentClothing clothing) {
+                        NetworkManager.Queue(new ClothingSyncPacket(clothing) { To = session });
                     }
-                case NetworkState.NotConnected:
-                    // GameManager.Project.FindSubsystem<SubsystemNetwork>().MakePlayerOffline(client);
-                    break;
-                case NetworkState.ProjectLoaded: {
-                        List<Entity> sendList = [.. GameManager.Project.Entities];
-                        NetworkManager.Queue(new EntityLoadPacket(sendList) { To = From });
-                        SubsystemNetwork subsystemNetwork = GameManager.Project.FindSubsystem<SubsystemNetwork>();
-                        subsystemNetwork.MakePlayerEntityOnline(From, out _);
-                        break;
+                    else {
+                        NetworkManager.Queue(new InventorySyncPacket(inventory) { To = session });
                     }
-                case NetworkState.LoadTerrain:
-                    if (From.GetPlayerData()?.ComponentPlayer != null
-                        && subsystemGameInfo.WorldSettings.GameMode != GameMode.Creative) {
-                        From.GetPlayerData().ComponentPlayer.ComponentHealth.IsInvulnerable = true;
-                    }
-                    break;
-                case NetworkState.Playing:
-                    if (From.GetPlayerData() == null) {
-                        //NetworkManager.Server.RemoveClient(From, "错误:该Client没有对应PlayerData");
-                    }
-                    else if (From.GetPlayerData().ComponentPlayer != null
-                        && subsystemGameInfo.WorldSettings.GameMode != GameMode.Creative) {
-                        From.GetPlayerData().ComponentPlayer.ComponentHealth.IsInvulnerable = false;
-                    }
-                    foreach (Entity entity in GameManager.Project.Entities) {
-                        foreach (IInventory inventory in entity.FindComponents<IInventory>()) {
-                            if (inventory is ComponentClothing clothing) {
-                                NetworkManager.Queue(new ClothingSyncPacket(clothing) { To = From });
-                            }
-                            else {
-                                NetworkManager.Queue(new InventorySyncPacket(inventory) { To = From });
-                            }
-                        }
-                    }
-                    break;
+                }
             }
         }
     }
-}
 
+    static bool CanChangeState(NetworkState current, NetworkState requested) => requested switch {
+        NetworkState.ProjectLoaded => current == NetworkState.Connected,
+        // 重生时客户端可以重新进入等待地形状态，然后回到游戏。
+        NetworkState.LoadTerrain => current is NetworkState.ProjectLoaded or NetworkState.Playing,
+        NetworkState.Playing => current is NetworkState.ProjectLoaded or NetworkState.LoadTerrain or NetworkState.Playing,
+        _ => false
+    };
+}
