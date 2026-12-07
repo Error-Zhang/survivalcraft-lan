@@ -195,6 +195,89 @@ public sealed class RegionFileStorageTest : IDisposable {
     }
 
     [Fact]
+    public void OpenRegionReusesDirectoryEntriesAcrossPresenceLoadAndSave() {
+        TestFiles files = new(m_directory);
+        Point3 coordinates = new(0, 2, 0);
+        using (VoxelSectionStorage storage = new(files)) {
+            storage.Save(coordinates, null);
+        }
+
+        files.Reads.Clear();
+        using VoxelSectionStorage reopened = new(files);
+        Assert.True(reopened.HasSectionRecord(coordinates));
+        Assert.True(reopened.HasSectionRecord(coordinates));
+        Assert.False(reopened.HasSectionRecord(new Point3(1, 2, 0)));
+        Assert.False(reopened.HasSectionRecord(new Point3(1, 2, 0)));
+        Assert.Equal(new (long, int)[] { (0, 4), (4, 8), (12, 8) }, files.Reads);
+
+        files.Reads.Clear();
+        Assert.True(reopened.TryLoad(coordinates, out VoxelChunk? air));
+        Assert.Null(air);
+        Assert.Equal(new (long, int)[] { (2052, 4), (2056, 1) }, files.Reads);
+
+        files.Reads.Clear();
+        reopened.Save(coordinates, null);
+        reopened.Save(new Point3(1, 2, 0), null);
+        Assert.True(reopened.HasSectionRecord(new Point3(1, 2, 0)));
+        Assert.Equal((4L, 2048), Assert.Single(files.Reads));
+    }
+
+    [Fact]
+    public void DirectoryCorruptionIsReportedForTheRequestedEntryUntilSaveValidatesEveryEntry() {
+        TestFiles files = new(m_directory);
+        Point3 valid = new(0, 2, 0);
+        Point3 corrupt = new(1, 2, 0);
+        using (VoxelSectionStorage storage = new(files)) {
+            storage.Save(valid, null);
+        }
+        string path = files.PathFor("Region 0,2,0.dat");
+        byte[] region = File.ReadAllBytes(path);
+        BinaryPrimitives.WriteInt32LittleEndian(region.AsSpan(12), region.Length);
+        BinaryPrimitives.WriteInt32LittleEndian(region.AsSpan(16), 1);
+        File.WriteAllBytes(path, region);
+
+        using (VoxelSectionStorage reopened = new(files)) {
+            Assert.True(reopened.HasSectionRecord(valid));
+            Assert.Throws<InvalidDataException>(() => reopened.HasSectionRecord(corrupt));
+            Assert.True(reopened.TryLoad(valid, out _));
+            Assert.Throws<InvalidDataException>(() => reopened.Save(valid, null));
+            Assert.True(reopened.HasSectionRecord(valid));
+        }
+        Assert.Equal(region, File.ReadAllBytes(path));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void FailedWritesInvalidateCachedDirectoryWithoutReopeningTheRegion(bool failOnFlush) {
+        TestFiles files = new(m_directory);
+        Point3 existing = new(0, 2, 0);
+        Point3 attempted = new(1, 2, 0);
+        using VoxelSectionStorage storage = new(files);
+        storage.Save(existing, null);
+        Assert.False(storage.HasSectionRecord(attempted));
+        Stream handle = files.LatestStreams["Region 0,2,0.dat"];
+
+        files.FailOnWritePosition = failOnFlush ? null : 12;
+        files.FailNextFlush = failOnFlush;
+        Assert.Same(files.WriteFailure, Assert.Throws<IOException>(() => storage.Save(attempted, null)));
+
+        files.Reads.Clear();
+        if (failOnFlush) {
+            Assert.True(storage.HasSectionRecord(attempted));
+            Assert.True(storage.TryLoad(attempted, out VoxelChunk? air));
+            Assert.Null(air);
+        }
+        else {
+            Assert.Throws<InvalidDataException>(() => storage.HasSectionRecord(attempted));
+        }
+        Assert.Contains((12L, 8), files.Reads);
+        Assert.True(storage.HasSectionRecord(existing));
+        Assert.Contains((4L, 8), files.Reads);
+        Assert.Same(handle, files.LatestStreams["Region 0,2,0.dat"]);
+    }
+
+    [Fact]
     public void VerticalStoreRejectsTrailingData() {
         TestFiles files = new(m_directory);
         Point3 coordinates = new(3, -1, 33);
@@ -308,10 +391,14 @@ public sealed class RegionFileStorageTest : IDisposable {
 
     sealed class TestFiles(DirectoryInfo directory) : IRegionFileSystem {
         public readonly Dictionary<string, Stream> LatestStreams = [];
+        public readonly List<(long Offset, int Count)> Reads = [];
         public int MovedReplacements;
         public bool? FailInitialHeaderOnFlush;
         public IOException? OpenFailure;
+        public long? FailOnWritePosition;
+        public bool FailNextFlush;
         public IOException HeaderFailure { get; } = new("Initial region header failure.");
+        public IOException WriteFailure { get; } = new("Region write failure.");
 
         public Stream? OpenExisting(string name) {
             if (OpenFailure != null) {
@@ -346,9 +433,36 @@ public sealed class RegionFileStorageTest : IDisposable {
         public string PathFor(string name) => Path.Combine(directory.FullName, name);
 
         Stream Open(string name, FileMode mode) {
-            Stream stream = File.Open(PathFor(name), mode, FileAccess.ReadWrite, FileShare.Read);
+            Stream stream = new TrackedStream(PathFor(name), mode, this);
             LatestStreams[name] = stream;
             return stream;
+        }
+    }
+
+    sealed class TrackedStream(string path, FileMode mode, TestFiles files)
+        : FileStream(path, mode, FileAccess.ReadWrite, FileShare.Read) {
+        public override int Read(Span<byte> buffer) {
+            long offset = Position;
+            int count = base.Read(buffer);
+            files.Reads.Add((offset, count));
+            return count;
+        }
+
+        public override void Write(ReadOnlySpan<byte> buffer) {
+            if (Position == files.FailOnWritePosition) {
+                files.FailOnWritePosition = null;
+                base.Write(buffer[..sizeof(int)]);
+                throw files.WriteFailure;
+            }
+            base.Write(buffer);
+        }
+
+        public override void Flush() {
+            base.Flush();
+            if (files.FailNextFlush) {
+                files.FailNextFlush = false;
+                throw files.WriteFailure;
+            }
         }
     }
 

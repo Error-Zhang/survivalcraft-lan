@@ -33,7 +33,68 @@ public sealed class RegionFileStorage : IDisposable {
 
     readonly record struct Entry(int Offset, int Size);
     readonly record struct RegionKey(int X, int? Layer, int Z);
-    readonly record struct OpenRegion(RegionKey Key, Stream Stream);
+
+    sealed class OpenRegion {
+        static readonly Entry s_unreadEntry = new(-1, 0);
+
+        public RegionKey Key { get; }
+        public Stream Stream { get; }
+        public Entry[] Entries { get; } = new Entry[EntryCount];
+        int m_unreadEntries;
+        long m_fileLength;
+
+        public OpenRegion(RegionKey key, Stream stream, long length, bool created) {
+            Key = key;
+            Stream = stream;
+            m_fileLength = length;
+            if (!created) {
+                MarkDirectoryUnread();
+            }
+        }
+
+        public long Length => m_fileLength >= 0 ? m_fileLength : m_fileLength = Stream.Length;
+
+        public Entry GetEntry(int index) {
+            ref Entry entry = ref Entries[index];
+            if (entry.Offset < 0) {
+                Span<byte> bytes = stackalloc byte[EntryBytes];
+                Stream.Position = GetEntryPosition(index);
+                Stream.ReadExactly(bytes);
+                entry = ReadEntry(bytes, Length);
+                m_unreadEntries--;
+            }
+            return entry;
+        }
+
+        public void ReadDirectory() {
+            if (m_unreadEntries == 0) {
+                return;
+            }
+            Span<byte> bytes = stackalloc byte[DirectoryBytes];
+            Stream.Position = sizeof(uint);
+            Stream.ReadExactly(bytes);
+            long fileLength = Length;
+            for (int index = 0; index < Entries.Length; index++) {
+                Entries[index] = ReadEntry(bytes[(index * EntryBytes)..], fileLength);
+            }
+            m_unreadEntries = 0;
+        }
+
+        public void UpdateEntry(int index, Entry entry, long newLength) {
+            Entries[index] = entry;
+            m_fileLength = newLength;
+        }
+
+        public void InvalidateDirectory() {
+            m_fileLength = -1;
+            MarkDirectoryUnread();
+        }
+
+        void MarkDirectoryUnread() {
+            Entries.AsSpan().Fill(s_unreadEntry);
+            m_unreadEntries = Entries.Length;
+        }
+    }
 
     readonly Lock m_lock = new();
     readonly Dictionary<RegionKey, LinkedListNode<OpenRegion>> m_opened = [];
@@ -59,23 +120,23 @@ public sealed class RegionFileStorage : IDisposable {
     internal bool HasRecord(Point3 section) {
         lock (m_lock) {
             ObjectDisposedException.ThrowIf(m_disposed, this);
-            Stream? stream = Open(GetRegion(section.X, section.Z, section.Y), create: false);
-            return stream != null && ReadEntry(stream, GetChunkIndex(section.X, section.Z)).Offset != 0;
+            OpenRegion? region = Open(GetRegion(section.X, section.Z, section.Y), create: false);
+            return region != null && region.GetEntry(GetChunkIndex(section.X, section.Z)).Offset != 0;
         }
     }
 
     int Load(RegionKey region, int index, Span<byte> buffer) {
         lock (m_lock) {
             ObjectDisposedException.ThrowIf(m_disposed, this);
-            Stream? stream = Open(region, create: false);
-            if (stream == null) {
+            OpenRegion? opened = Open(region, create: false);
+            if (opened == null) {
                 return -1;
             }
-            Entry entry = ReadEntry(stream, index);
+            Entry entry = opened.GetEntry(index);
             if (entry.Offset == 0) {
                 return -1;
             }
-            ReadData(stream, entry, buffer);
+            ReadData(opened.Stream, entry, buffer);
             return entry.Size;
         }
     }
@@ -92,43 +153,55 @@ public sealed class RegionFileStorage : IDisposable {
         }
         lock (m_lock) {
             ObjectDisposedException.ThrowIf(m_disposed, this);
-            Stream stream = Open(region, create: true)!;
-            Span<Entry> entries = stackalloc Entry[EntryCount];
-            ReadEntries(stream, entries);
-            int offset = entries[index].Offset;
-            long length = stream.Length;
-            if (offset == 0) {
-                offset = GetBoundedLength(length);
-                Resize(stream, length + GetReservedBytes(data.Length));
-            }
-            else {
-                int nextOffset = FindNextOffset(entries, offset);
-                if (nextOffset > 0) {
-                    if ((long)offset + sizeof(uint) + data.Length > nextOffset) {
-                        Repack(region, stream, entries, index, data);
-                        return;
+            OpenRegion opened = Open(region, create: true)!;
+            Stream stream = opened.Stream;
+            try {
+                opened.ReadDirectory();
+                ReadOnlySpan<Entry> entries = opened.Entries;
+                int offset = entries[index].Offset;
+                long length = opened.Length;
+                if (offset == 0) {
+                    offset = GetBoundedLength(length);
+                    length = Resize(stream, length + GetReservedBytes(data.Length));
+                }
+                else {
+                    int nextOffset = FindNextOffset(entries, offset);
+                    if (nextOffset > 0) {
+                        if ((long)offset + sizeof(uint) + data.Length > nextOffset) {
+                            Repack(region, stream, entries, index, data);
+                            return;
+                        }
+                    }
+                    else if ((long)offset + sizeof(uint) + data.Length > length) {
+                        length = Resize(stream, (long)offset + GetReservedBytes(data.Length));
                     }
                 }
-                else if ((long)offset + sizeof(uint) + data.Length > length) {
-                    Resize(stream, (long)offset + GetReservedBytes(data.Length));
-                }
+                Entry entry = new(offset, data.Length);
+                WriteData(stream, offset, data);
+                WriteEntry(stream, index, entry);
+                stream.Flush();
+                opened.UpdateEntry(index, entry, length);
             }
-            WriteData(stream, offset, data);
-            WriteEntry(stream, index, new(offset, data.Length));
-            stream.Flush();
+            catch {
+                // 部分写入或刷新失败后，从磁盘重新读取目录和长度。
+                opened.InvalidateDirectory();
+                throw;
+            }
         }
     }
 
-    Stream? Open(RegionKey region, bool create) {
+    OpenRegion? Open(RegionKey region, bool create) {
         if (m_opened.TryGetValue(region, out LinkedListNode<OpenRegion>? node)) {
             if (node != m_recent.First) {
                 m_recent.Remove(node);
                 m_recent.AddFirst(node);
             }
-            return node.Value.Stream;
+            return node.Value;
         }
         string name = GetRegionName(region);
         Stream? stream = m_files.OpenExisting(name);
+        bool created = stream == null;
+        long length = HeaderBytes;
         if (stream == null) {
             if (!create) {
                 return null;
@@ -159,7 +232,8 @@ public sealed class RegionFileStorage : IDisposable {
         else {
             try {
                 Span<byte> magic = stackalloc byte[sizeof(uint)];
-                if (stream.Length is < HeaderBytes or > MaxRegionBytes) {
+                length = stream.Length;
+                if (length is < HeaderBytes or > MaxRegionBytes) {
                     throw new InvalidDataException($"Invalid region file length for {name}.");
                 }
                 stream.Position = 0;
@@ -177,8 +251,9 @@ public sealed class RegionFileStorage : IDisposable {
             if (m_opened.Count == m_maxOpen) {
                 Close(m_recent.Last!.Value.Key);
             }
-            m_opened.Add(region, m_recent.AddFirst(new OpenRegion(region, stream)));
-            return stream;
+            OpenRegion opened = new(region, stream, length, created);
+            m_opened.Add(region, m_recent.AddFirst(opened));
+            return opened;
         }
         catch {
             stream.Dispose();
@@ -291,18 +366,15 @@ public sealed class RegionFileStorage : IDisposable {
         return nextOffset;
     }
 
-    static void Resize(Stream stream, long length) => stream.SetLength(GetBoundedLength(length));
+    static int Resize(Stream stream, long length) {
+        int boundedLength = GetBoundedLength(length);
+        stream.SetLength(boundedLength);
+        return boundedLength;
+    }
 
     static int GetBoundedLength(long length) => length <= MaxRegionBytes
         ? (int)length
         : throw new InvalidOperationException("Region file too large.");
-
-    static Entry ReadEntry(Stream stream, int index) {
-        Span<byte> bytes = stackalloc byte[EntryBytes];
-        stream.Position = GetEntryPosition(index);
-        stream.ReadExactly(bytes);
-        return ReadEntry(bytes, stream.Length);
-    }
 
     static Entry ReadEntry(ReadOnlySpan<byte> bytes, long fileLength) {
         int offset = BinaryPrimitives.ReadInt32LittleEndian(bytes);
@@ -314,16 +386,6 @@ public sealed class RegionFileStorage : IDisposable {
             throw new InvalidDataException("Region file entry range is out of bounds.");
         }
         return new Entry(offset, size);
-    }
-
-    static void ReadEntries(Stream stream, Span<Entry> entries) {
-        Span<byte> bytes = stackalloc byte[DirectoryBytes];
-        stream.Position = sizeof(uint);
-        stream.ReadExactly(bytes);
-        long fileLength = stream.Length;
-        for (int index = 0; index < entries.Length; index++) {
-            entries[index] = ReadEntry(bytes[(index * EntryBytes)..], fileLength);
-        }
     }
 
     static void ReadData(Stream stream, Entry entry, Span<byte> buffer) {
