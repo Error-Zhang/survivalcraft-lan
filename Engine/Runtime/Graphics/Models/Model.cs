@@ -16,6 +16,9 @@ namespace Engine.Graphics {
 
         public List<ModelBone> m_bones = [];
 
+        readonly Dictionary<string, ModelBone> m_bonesByName = new(StringComparer.Ordinal);
+        bool m_boneLookupReady;
+
         public List<ModelMesh> m_meshes = [];
 
         public ModelBone RootBone => m_rootBone;
@@ -244,22 +247,40 @@ namespace Engine.Graphics {
         }
 
         public ModelBone FindBone(string name, bool throwIfNotFound = true) {
-            // 1. 精确匹配（原逻辑，dae 模型 BoneAliases==null 时零行为变化）
-            foreach (ModelBone bone in m_bones) {
-                if (bone.Name == name) {
-                    return bone;
-                }
+            EnsureBoneLookup();
+            if (name != null
+                && m_bonesByName.TryGetValue(name, out ModelBone bone)) {
+                return bone;
             }
-            // 2. 别名回退：别名表存在且含此名时，用真实骨骼名再查一次
-            if (BoneAliases != null && BoneAliases.TryGetValue(name, out string realName)) {
-                foreach (ModelBone bone in m_bones) {
-                    if (bone.Name == realName) {
-                        return bone;
+            // 别名回退：别名表存在且含此名时，用真实骨骼名再查一次。
+            if (name != null
+                && BoneAliases != null
+                && BoneAliases.TryGetValue(name, out string realName)
+                && realName != null
+                && m_bonesByName.TryGetValue(realName, out bone)) {
+                return bone;
+            }
+            if (name == null) {
+                foreach (ModelBone candidate in m_bones) {
+                    if (candidate.Name == null) {
+                        return candidate;
                     }
                 }
             }
-            // 3. 原 throw/null 逻辑
             return throwIfNotFound ? throw new InvalidOperationException("ModelBone not found.") : null;
+        }
+
+        void EnsureBoneLookup() {
+            if (m_boneLookupReady) {
+                return;
+            }
+            m_bonesByName.Clear();
+            foreach (ModelBone bone in m_bones) {
+                if (bone.Name != null && !m_bonesByName.ContainsKey(bone.Name)) {
+                    m_bonesByName.Add(bone.Name, bone);
+                }
+            }
+            m_boneLookupReady = true;
         }
 
         public ModelMesh FindMesh(string name, bool throwIfNotFound = true) {
@@ -284,6 +305,7 @@ namespace Engine.Graphics {
             ModelBone modelBone = new() { Model = this, Index = m_bones.Count };
             m_bones.Add(modelBone);
             modelBone.Name = name;
+            m_boneLookupReady = false;
             modelBone.Transform = transform;
             if (parentBone != null) {
                 modelBone.ParentBone = parentBone;
@@ -469,6 +491,8 @@ namespace Engine.Graphics {
         public void InternalDispose() {
             m_rootBone = null;
             m_bones.Clear();
+            m_bonesByName.Clear();
+            m_boneLookupReady = false;
             Utilities.DisposeCollection(m_meshes);
             // 清理缓存的纹理
             foreach (var texture in m_loadedTextures.Values) {
