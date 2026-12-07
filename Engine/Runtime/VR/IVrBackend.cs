@@ -23,8 +23,9 @@ namespace Engine {
 
         // Frame loop
         bool BeginFrame();
-        EyeFrame GetEyeFrame(VrEye eye);
-        void ReleaseEye(VrEye eye);
+        // 只有成功取得图像后，调用方才负责释放。
+        bool TryGetEyeFrame(VrEye eye, out EyeFrame frame);
+        bool ReleaseEye(VrEye eye);
         void EndFrame();
         void EndFrameEmpty();
 

@@ -1,8 +1,10 @@
 using System.Reflection;
 using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 using Engine;
 using Engine.Graphics;
 using Game;
+using Silk.NET.OpenGLES;
 using Xunit;
 
 namespace Survivalcraft.UnitTests;
@@ -45,25 +47,83 @@ public sealed class ViewWidgetRenderStateTest {
         display.SetCustomState();
         TestView view = CreateView();
         view.WidgetsHierarchyInput = new WidgetInput(WidgetInputDevice.VrControllers);
-        InvalidOperationException failure = new("Test eye acquisition failure.");
         FieldInfo backendField = typeof(VrManager).GetField("_backend", BindingFlags.NonPublic | BindingFlags.Static)!;
         IVrBackend previousBackend = (IVrBackend)backendField.GetValue(null);
-        IVrBackend failingBackend = DispatchProxy.Create<IVrBackend, FailingEyeBackend>();
-        ((FailingEyeBackend)(object)failingBackend).Failure = failure;
+        IVrBackend failingBackend = DispatchProxy.Create<IVrBackend, TestEyeBackend>();
+        TestEyeBackend fake = (TestEyeBackend)(object)failingBackend;
+        fake.UnavailableEye = Engine.VrEye.Left;
         int cachedFramebuffer = GLWrapper.m_framebuffer;
         // 眼睛纹理获取失败发生在绘制之前，保留已有帧缓冲绑定。
         GLWrapper.m_framebuffer = GLWrapper.m_mainFramebuffer;
         VrManager.SetBackend(failingBackend);
         try {
             Assert.True(VrManager.BeginFrame());
-            Assert.Same(failure, Assert.Throws<InvalidOperationException>(() => view.DrawToScreen(null)));
+            view.DrawToScreen(null);
             display.AssertCustomState();
             Assert.False(view.Composited);
+            VrManager.EndFrame();
+            Assert.Equal(["get Left", "end empty"], fake.Calls);
         }
         finally {
             VrManager.EndFrame();
             VrManager.SetBackend(previousBackend);
             GLWrapper.m_framebuffer = cachedFramebuffer;
+        }
+    }
+
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    [InlineData(true, true)]
+    public void IncompleteStereoFrameIsEmptyAndNextFrameCanSubmit(bool failRelease, bool unknownFramebuffer) {
+        using DisplayFixture display = new();
+        display.SetCustomState();
+        using EyeGraphicsFixture graphics = new(unknownFramebuffer);
+        FieldInfo backendField = typeof(VrManager).GetField("_backend", BindingFlags.NonPublic | BindingFlags.Static)!;
+        IVrBackend previousBackend = (IVrBackend)backendField.GetValue(null);
+        IVrBackend backend = DispatchProxy.Create<IVrBackend, TestEyeBackend>();
+        TestEyeBackend fake = (TestEyeBackend)(object)backend;
+        if (failRelease) {
+            fake.UnreleasedEye = Engine.VrEye.Left;
+        }
+        else {
+            fake.UnavailableEye = Engine.VrEye.Right;
+        }
+
+        VrManager.SetBackend(backend);
+        List<Game.VrEye> drawn = [];
+        try {
+            Assert.True(VrManager.BeginFrame());
+            VrManager.RenderToEyes((eye, _) => drawn.Add(eye));
+            VrManager.EndFrame();
+            display.AssertCustomState();
+            graphics.AssertFramebufferRestored();
+            Assert.Equal(
+                failRelease
+                    ? ["get Left", "get Right", "release Left", "release Right", "end empty"]
+                    : new[] { "get Left", "get Right", "release Left", "end empty" },
+                fake.Calls
+            );
+            Assert.Equal(failRelease ? [Game.VrEye.Left, Game.VrEye.Right] : new[] { Game.VrEye.Left }, drawn);
+            fake.Calls.Clear();
+            drawn.Clear();
+            fake.UnavailableEye = null;
+            fake.UnreleasedEye = null;
+
+            Assert.True(VrManager.BeginFrame());
+            VrManager.RenderToEyes((eye, _) => drawn.Add(eye));
+            VrManager.EndFrame();
+            VrManager.EndFrame();
+
+            display.AssertCustomState();
+            graphics.AssertFramebufferRestored();
+            Assert.Equal(["get Left", "get Right", "release Left", "release Right", "end stereo"], fake.Calls);
+            Assert.Equal([Game.VrEye.Left, Game.VrEye.Right], drawn);
+        }
+        finally {
+            VrManager.EndFrame();
+            VrManager.SetBackend(previousBackend);
         }
     }
 
@@ -121,17 +181,122 @@ public sealed class ViewWidgetRenderStateTest {
         }
     }
 
-    public class FailingEyeBackend : DispatchProxy {
-        public InvalidOperationException Failure;
+    public class TestEyeBackend : DispatchProxy {
+        public Engine.VrEye? UnavailableEye;
+        public Engine.VrEye? UnreleasedEye;
+        public readonly List<string> Calls = [];
 
-        protected override object Invoke(MethodInfo targetMethod, object[] args) => targetMethod.Name switch {
-            nameof(IVrBackend.BeginFrame) => true,
-            nameof(IVrBackend.GetEyeFrame) => throw Failure,
-            nameof(IVrBackend.ReleaseEye) or nameof(IVrBackend.EndFrame) => null,
-            "get_ControllerType" => VrControllerType.Unknown,
-            "get_HasCompanionWindow" => false,
-            "get_SwapchainWidth" or "get_SwapchainHeight" => 64,
-            _ => throw new NotSupportedException(targetMethod.Name)
-        };
+        protected override object Invoke(MethodInfo targetMethod, object[] args) {
+            switch (targetMethod.Name) {
+                case nameof(IVrBackend.BeginFrame):
+                    return true;
+                case nameof(IVrBackend.TryGetEyeFrame):
+                    Engine.VrEye requestedEye = (Engine.VrEye)args[0];
+                    Calls.Add($"get {requestedEye}");
+                    args[1] = new EyeFrame { Fbo = GLWrapper.m_mainFramebuffer };
+                    return requestedEye != UnavailableEye;
+                case nameof(IVrBackend.ReleaseEye):
+                    Engine.VrEye releasedEye = (Engine.VrEye)args[0];
+                    Calls.Add($"release {releasedEye}");
+                    return releasedEye != UnreleasedEye;
+                case nameof(IVrBackend.EndFrame):
+                    Calls.Add("end stereo");
+                    return null;
+                case nameof(IVrBackend.EndFrameEmpty):
+                    Calls.Add("end empty");
+                    return null;
+                case "get_ControllerType":
+                    return VrControllerType.Unknown;
+                case "get_HasCompanionWindow":
+                    return false;
+                case "get_SwapchainWidth":
+                case "get_SwapchainHeight":
+                    return 64;
+                default:
+                    throw new NotSupportedException(targetMethod.Name);
+            }
+        }
+    }
+
+    sealed unsafe class EyeGraphicsFixture : IDisposable {
+        const int MainFramebuffer = 11;
+        const int CustomFramebuffer = 27;
+        const int RenderTargetFramebuffer = 31;
+        static int s_boundFramebuffer;
+        readonly int m_expectedFramebuffer;
+        readonly GL m_previousApi = GLWrapper.GL;
+        readonly int m_previousMainFramebuffer = GLWrapper.m_mainFramebuffer;
+        readonly int m_previousFramebuffer = GLWrapper.m_framebuffer;
+        readonly Viewport? m_previousViewport = GLWrapper.m_viewport;
+        readonly Rectangle? m_previousScissor = GLWrapper.m_scissorRectangle;
+        readonly Vector4? m_previousClearColor = GLWrapper.m_clearColor;
+        readonly float? m_previousClearDepth = GLWrapper.m_clearDepth;
+        readonly int? m_previousColorMask = GLWrapper.m_colorMask;
+        readonly bool? m_previousDepthMask = GLWrapper.m_depthMask;
+        readonly Dictionary<EnableCap, bool> m_previousStates = GLWrapper.m_enableDisableStates;
+        readonly GL m_api = GL.GetApi(name => name switch {
+            "glBindFramebuffer" => (nint)(delegate* unmanaged<uint, uint, void>)&RecordFramebuffer,
+            "glBindRenderbuffer" => (nint)(delegate* unmanaged<uint, uint, void>)&IgnoreRenderbuffer,
+            "glClear" => (nint)(delegate* unmanaged<uint, void>)&IgnoreClear,
+            "glViewport" or "glScissor" => (nint)(delegate* unmanaged<int, int, uint, uint, void>)&IgnoreRectangle,
+            "glDepthRangef" => (nint)(delegate* unmanaged<float, float, void>)&IgnoreDepthRange,
+            _ => throw new NotSupportedException(name)
+        });
+
+        public EyeGraphicsFixture(bool unknownFramebuffer) {
+            SetApi(m_api);
+            Display.RenderTarget.m_frameBuffer = RenderTargetFramebuffer;
+            m_expectedFramebuffer = unknownFramebuffer ? RenderTargetFramebuffer : CustomFramebuffer;
+            s_boundFramebuffer = m_expectedFramebuffer;
+            GLWrapper.m_mainFramebuffer = MainFramebuffer;
+            GLWrapper.m_framebuffer = unknownFramebuffer ? -1 : CustomFramebuffer;
+            GLWrapper.m_viewport = new Viewport(0, 0, 64, 64);
+            GLWrapper.m_scissorRectangle = new Rectangle(0, 0, 64, 64);
+            GLWrapper.m_clearColor = new Vector4(0, 0, 0, 1);
+            GLWrapper.m_clearDepth = 1f;
+            GLWrapper.m_colorMask = 0xF;
+            GLWrapper.m_depthMask = true;
+            GLWrapper.m_enableDisableStates = new Dictionary<EnableCap, bool> {
+                [EnableCap.FramebufferSrgb] = false,
+                [EnableCap.ScissorTest] = false
+            };
+        }
+
+        public void AssertFramebufferRestored() {
+            Assert.Equal(MainFramebuffer, GLWrapper.m_mainFramebuffer);
+            Assert.Equal(m_expectedFramebuffer, GLWrapper.m_framebuffer);
+            Assert.Equal(m_expectedFramebuffer, s_boundFramebuffer);
+        }
+
+        public void Dispose() {
+            GLWrapper.m_mainFramebuffer = m_previousMainFramebuffer;
+            GLWrapper.m_framebuffer = m_previousFramebuffer;
+            GLWrapper.m_viewport = m_previousViewport;
+            GLWrapper.m_scissorRectangle = m_previousScissor;
+            GLWrapper.m_clearColor = m_previousClearColor;
+            GLWrapper.m_clearDepth = m_previousClearDepth;
+            GLWrapper.m_colorMask = m_previousColorMask;
+            GLWrapper.m_depthMask = m_previousDepthMask;
+            GLWrapper.m_enableDisableStates = m_previousStates;
+            SetApi(m_previousApi);
+            m_api.Dispose();
+        }
+
+        static void SetApi(GL api) => typeof(GLWrapper).GetProperty(nameof(GLWrapper.GL))!.SetValue(null, api);
+
+        [UnmanagedCallersOnly]
+        static void RecordFramebuffer(uint target, uint framebuffer) => s_boundFramebuffer = (int)framebuffer;
+
+        [UnmanagedCallersOnly]
+        static void IgnoreRenderbuffer(uint target, uint buffer) { }
+
+        [UnmanagedCallersOnly]
+        static void IgnoreClear(uint mask) { }
+
+        [UnmanagedCallersOnly]
+        static void IgnoreRectangle(int x, int y, uint width, uint height) { }
+
+        [UnmanagedCallersOnly]
+        static void IgnoreDepthRange(float near, float far) { }
     }
 }

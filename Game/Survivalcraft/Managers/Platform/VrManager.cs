@@ -196,20 +196,25 @@ namespace Game {
         }
 
         public static bool BeginFrame() {
+            if (m_frameActive) return false;
             m_eyesRendered = false;
             m_frameActive = _backend?.BeginFrame() ?? false;
-            if (m_frameActive && !m_vrMappingDefaultsEnsured && ControllerType != VrControllerType.Unknown) {
-                SettingsManager.EnsureVrMappingDefaults(ControllerType);
-                m_vrMappingDefaultsEnsured = true;
+            try {
+                if (m_frameActive && !m_vrMappingDefaultsEnsured && ControllerType != VrControllerType.Unknown) {
+                    SettingsManager.EnsureVrMappingDefaults(ControllerType);
+                    m_vrMappingDefaultsEnsured = true;
+                }
+                return m_frameActive;
             }
-            return m_frameActive;
+            catch {
+                EndFrame();
+                throw;
+            }
         }
 
-        public static EyeFrame GetEyeFrame(VrEye eye) => _backend?.GetEyeFrame((Engine.VrEye)eye) ?? default;
-
-        public static void ReleaseEye(VrEye eye) => _backend?.ReleaseEye((Engine.VrEye)eye);
-
         public static void EndFrame() {
+            if (!m_frameActive) return;
+            m_frameActive = false;
             if (m_eyesRendered) {
                 _backend?.EndFrame();
             }
@@ -219,7 +224,6 @@ namespace Game {
                 // (e.g. VR background from a previous menu frame).
                 _backend?.EndFrameEmpty();
             }
-            m_frameActive = false;
         }
 
         public static void Update() => _backend?.Update();
@@ -241,20 +245,33 @@ namespace Game {
         public static int SwapchainHeight => _backend?.SwapchainHeight ?? 0;
 
         public static void RenderToEyes(Action<VrEye, EyeFrame> renderAction) {
-            if (!m_frameActive) return;
-            m_eyesRendered = true;
+            IVrBackend backend = _backend;
+            if (!m_frameActive || backend == null) return;
+            m_eyesRendered = false;
             int vrW = SwapchainWidth;
             int vrH = SwapchainHeight;
-            int origFbo = GLWrapper.m_mainFramebuffer;
+            int origMainFramebuffer = GLWrapper.m_mainFramebuffer;
+            int origFramebuffer = GLWrapper.m_framebuffer;
             Point2? origOverride = Display.BackbufferSizeOverride;
             Viewport origViewport = Display.Viewport;
             Rectangle origScissor = Display.ScissorRectangle;
             RenderTarget2D origRenderTarget = Display.RenderTarget;
+            bool leftAcquired = false;
+            bool rightAcquired = false;
+            bool rendered = false;
 
             try {
                 for (int eye = 0; eye < 2; eye++) {
                     VrEye vrEye = (VrEye)eye;
-                    EyeFrame eyeFrame = GetEyeFrame(vrEye);
+                    if (!backend.TryGetEyeFrame((Engine.VrEye)eye, out EyeFrame eyeFrame)) {
+                        return;
+                    }
+                    if (vrEye == VrEye.Left) {
+                        leftAcquired = true;
+                    }
+                    else {
+                        rightAcquired = true;
+                    }
 
                     Display.BackbufferSizeOverride = new Point2(vrW, vrH);
                     GLWrapper.m_mainFramebuffer = eyeFrame.Fbo;
@@ -274,17 +291,31 @@ namespace Game {
 
                     renderAction(vrEye, eyeFrame);
                 }
+                rendered = true;
             }
             finally {
-                GLWrapper.m_mainFramebuffer = origFbo;
-                GLWrapper.BindFramebuffer(origFbo);
-                Display.BackbufferSizeOverride = origOverride;
-                Display.Viewport = origViewport;
-                Display.ScissorRectangle = origScissor;
-                Display.RenderTarget = origRenderTarget;
-
-                for (int eye = 0; eye < 2; eye++) {
-                    ReleaseEye((VrEye)eye);
+                try {
+                    GLWrapper.m_mainFramebuffer = origMainFramebuffer;
+                    Display.BackbufferSizeOverride = origOverride;
+                    Display.RenderTarget = origRenderTarget;
+                    Display.Viewport = origViewport;
+                    Display.ScissorRectangle = origScissor;
+                    // 缓存失效时按调用方的渲染目标恢复，避免绑定到眼睛的帧缓冲。
+                    GLWrapper.BindFramebuffer(origFramebuffer == -1
+                        ? origRenderTarget?.m_frameBuffer ?? origMainFramebuffer
+                        : origFramebuffer);
+                }
+                finally {
+                    bool leftReleased = false;
+                    bool rightReleased = false;
+                    try {
+                        leftReleased = !leftAcquired || backend.ReleaseEye(Engine.VrEye.Left);
+                    }
+                    finally {
+                        rightReleased = !rightAcquired || backend.ReleaseEye(Engine.VrEye.Right);
+                    }
+                    // 两眼都绘制并归还成功，才允许提交合成层。
+                    m_eyesRendered = rendered && leftReleased && rightReleased;
                 }
             }
         }

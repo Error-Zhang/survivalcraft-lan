@@ -37,10 +37,23 @@ namespace Engine {
         uint[][] m_swapchainImages = [[], []];
         uint[] m_swapchainFbos = [0, 0];
         uint[] m_swapchainDepthRbs = [0, 0];
-        uint m_acquiredImageIndex;
+        readonly SwapchainImage[] m_eyeImages = new SwapchainImage[2];
+
+        enum ImageState {
+            Available,
+            Acquired,
+            Waited
+        }
+
+        struct SwapchainImage {
+            public ImageState State;
+            public uint Index;
+        }
 
         // Frame state
         FrameState m_frameState;
+        bool m_frameWaited;
+        bool m_frameBegun;
         View[] m_views;
         CompositionLayerProjectionView[] m_layerViews;
 
@@ -363,6 +376,9 @@ namespace Engine {
             if (!IsAvailable || IsStarted) return;
 
             try {
+                if (m_session.Handle != 0) {
+                    StopVr();
+                }
                 if (m_instance.Handle == 0) {
                     DoInitialize();
                 }
@@ -1027,7 +1043,7 @@ namespace Engine {
         // --- Frame loop ---
 
         public bool BeginFrame() {
-            if (!IsStarted) return false;
+            if (!IsStarted || m_frameBegun) return false;
 
             PollEvents();
 
@@ -1042,13 +1058,44 @@ namespace Engine {
                 return false;
             }
 
-            FrameWaitInfo waitInfo = new() { Type = StructureType.FrameWaitInfo };
-            m_frameState = new() { Type = StructureType.FrameState };
-            Result result = m_xr.WaitFrame(m_session, ref waitInfo, ref m_frameState);
-            if (result != Result.Success) return false;
+            if (!m_frameWaited) {
+                FrameWaitInfo waitInfo = new() { Type = StructureType.FrameWaitInfo };
+                m_frameState = new() { Type = StructureType.FrameState };
+                if (!CheckFrameResult(m_xr.WaitFrame(m_session, ref waitInfo, ref m_frameState), "xrWaitFrame")) {
+                    return false;
+                }
+                m_frameWaited = true;
+            }
 
             FrameBeginInfo beginInfo = new() { Type = StructureType.FrameBeginInfo };
-            m_xr.BeginFrame(m_session, ref beginInfo);
+            Result beginResult = m_xr.BeginFrame(m_session, ref beginInfo);
+            if (!CheckFrameResult(beginResult, "xrBeginFrame")) {
+                if (beginResult is Result.ErrorCallOrderInvalid or Result.ErrorSessionNotRunning) {
+                    m_frameWaited = false;
+                }
+                return false;
+            }
+            m_frameWaited = false;
+            m_frameBegun = true;
+            try {
+                return PrepareBegunFrame();
+            }
+            catch {
+                EndFrameEmpty();
+                throw;
+            }
+        }
+
+        bool PrepareBegunFrame() {
+            // 上一帧释放失败时，先归还已就绪的图像，再尝试获取新图像。
+            for (int eye = 0; eye < m_eyeImages.Length; eye++) {
+                if (m_eyeImages[eye].State == ImageState.Waited && !ReleaseEye((VrEye)eye)) {
+                    m_frameState.ShouldRender = 0;
+                }
+            }
+            if (!m_frameBegun) {
+                return false;
+            }
 
             if (m_frameState.ShouldRender == 0) {
                 return true;
@@ -1064,7 +1111,13 @@ namespace Engine {
 
             ViewState viewState = new() { Type = StructureType.ViewState };
             uint viewCount = 2;
-            m_xr.LocateView(m_session, ref viewLocateInfo, ref viewState, viewCount, ref viewCount, ref m_views[0]);
+            if (!CheckFrameResult(
+                m_xr.LocateView(m_session, ref viewLocateInfo, ref viewState, viewCount, ref viewCount, ref m_views[0]),
+                "xrLocateViews"
+            ) || viewCount != 2) {
+                m_frameState.ShouldRender = 0;
+                return m_frameBegun;
+            }
 
             // Update HMD state
             UpdateHmdState();
@@ -1087,23 +1140,56 @@ namespace Engine {
             return true;
         }
 
-        public EyeFrame GetEyeFrame(VrEye eye) {
-            int eyeIndex = (int)eye;
+        public bool TryGetEyeFrame(VrEye eye, out EyeFrame frame) {
+            frame = default;
+            if (!m_frameBegun || m_frameState.ShouldRender == 0) {
+                return false;
+            }
 
-            SwapchainImageAcquireInfo acquireInfo = new() { Type = StructureType.SwapchainImageAcquireInfo };
-            m_xr.AcquireSwapchainImage(m_swapchains[eyeIndex], ref acquireInfo, ref m_acquiredImageIndex);
+            int eyeIndex = (int)eye;
+            ref SwapchainImage image = ref m_eyeImages[eyeIndex];
+            if (image.State == ImageState.Waited) {
+                return false;
+            }
+
+            if (image.State == ImageState.Available) {
+                SwapchainImageAcquireInfo acquireInfo = new() { Type = StructureType.SwapchainImageAcquireInfo };
+                if (!CheckFrameResult(
+                    m_xr.AcquireSwapchainImage(m_swapchains[eyeIndex], ref acquireInfo, ref image.Index),
+                    "xrAcquireSwapchainImage"
+                )) {
+                    return false;
+                }
+                image.State = ImageState.Acquired;
+            }
 
             SwapchainImageWaitInfo waitInfo = new() {
                 Type = StructureType.SwapchainImageWaitInfo,
                 Timeout = 1000000000
             };
-            m_xr.WaitSwapchainImage(m_swapchains[eyeIndex], ref waitInfo);
+            Result waitResult = m_xr.WaitSwapchainImage(m_swapchains[eyeIndex], ref waitInfo);
+            // 超时时保留取得的索引，下一帧继续等待同一张图像。
+            if (waitResult == Result.TimeoutExpired || !CheckFrameResult(waitResult, "xrWaitSwapchainImage")) {
+                return false;
+            }
+            image.State = ImageState.Waited;
 
-            // Re-attach the acquired texture to the FBO
-            GL gl = Graphics.GLWrapper.GL;
-            uint texture = m_swapchainImages[eyeIndex][m_acquiredImageIndex];
-            gl.BindFramebuffer(FramebufferTarget.Framebuffer, m_swapchainFbos[eyeIndex]);
-            gl.FramebufferTexture2D(FramebufferTarget.Framebuffer, FramebufferAttachment.ColorAttachment0, TextureTarget.Texture2D, texture, 0);
+            try {
+                frame = AttachEyeFrame(eyeIndex, image.Index);
+                return true;
+            }
+            catch {
+                ReleaseEye(eye);
+                throw;
+            }
+        }
+
+        EyeFrame AttachEyeFrame(int eyeIndex, uint imageIndex) {
+            uint texture = m_swapchainImages[eyeIndex][imageIndex];
+            Graphics.GLWrapper.BindFramebuffer((int)m_swapchainFbos[eyeIndex]);
+            Graphics.GLWrapper.GL.FramebufferTexture2D(
+                FramebufferTarget.Framebuffer, FramebufferAttachment.ColorAttachment0, TextureTarget.Texture2D, texture, 0
+            );
 
             // Build view and projection matrices
             Matrix viewMatrix = CreateViewMatrix(m_views[eyeIndex].Pose);
@@ -1129,13 +1215,22 @@ namespace Engine {
             };
         }
 
-        public void ReleaseEye(VrEye eye) {
+        public bool ReleaseEye(VrEye eye) {
+            int eyeIndex = (int)eye;
+            ref SwapchainImage image = ref m_eyeImages[eyeIndex];
+            if (!IsStarted || image.State != ImageState.Waited) {
+                return false;
+            }
             SwapchainImageReleaseInfo releaseInfo = new() { Type = StructureType.SwapchainImageReleaseInfo };
-            m_xr.ReleaseSwapchainImage(m_swapchains[(int)eye], ref releaseInfo);
+            if (!CheckFrameResult(m_xr.ReleaseSwapchainImage(m_swapchains[eyeIndex], ref releaseInfo), "xrReleaseSwapchainImage")) {
+                return false;
+            }
+            image = default;
+            return true;
         }
 
         public void EndFrame() {
-            if (!IsStarted) return;
+            if (!m_frameBegun) return;
 
             if (m_frameState.ShouldRender != 0) {
                 for (int i = 0; i < 2; i++) {
@@ -1178,7 +1273,7 @@ namespace Engine {
                         LayerCount = 1,
                         Layers = &pLayer
                     };
-                    m_xr.EndFrame(m_session, ref endInfo);
+                    SubmitFrame(ref endInfo);
                 }
             }
             else {
@@ -1187,7 +1282,7 @@ namespace Engine {
         }
 
         public void EndFrameEmpty() {
-            if (!IsStarted) return;
+            if (!m_frameBegun) return;
             FrameEndInfo endInfo = new() {
                 Type = StructureType.FrameEndInfo,
                 DisplayTime = m_frameState.PredictedDisplayTime,
@@ -1195,7 +1290,26 @@ namespace Engine {
                 LayerCount = 0,
                 Layers = null
             };
-            m_xr.EndFrame(m_session, ref endInfo);
+            SubmitFrame(ref endInfo);
+        }
+
+        void SubmitFrame(ref FrameEndInfo endInfo) {
+            m_frameBegun = false;
+            CheckFrameResult(m_xr.EndFrame(m_session, ref endInfo), "xrEndFrame");
+        }
+
+        bool CheckFrameResult(Result result, string operation) {
+            // XR_FRAME_DISCARDED 等非负结果仍表示当前调用已经完成。
+            if ((int)result >= 0) {
+                return true;
+            }
+            Log.Warning($"OpenXR {operation} failed: {result}");
+            if (result is Result.ErrorSessionLost or Result.ErrorInstanceLost) {
+                m_frameWaited = false;
+                m_frameBegun = false;
+                IsStarted = false;
+            }
+            return false;
         }
 
         // --- HMD state ---
@@ -1514,6 +1628,8 @@ namespace Engine {
 
         void EndSession() {
             m_xr.EndSession(m_session);
+            m_frameWaited = false;
+            m_frameBegun = false;
         }
 
         void CreatePlaySpace() {
@@ -1600,8 +1716,10 @@ namespace Engine {
         // --- Lifecycle ---
 
         public virtual void StopVr() {
-            if (!IsStarted) return;
-
+            // 桌面异步初始化还在使用加载器时，等待它交回资源再销毁。
+            try { m_initTask?.Wait(); }
+            catch (Exception error) { Log.Warning($"OpenXR initialization did not finish during shutdown: {error.Message}"); }
+            EndFrameEmpty();
             DestroyGraphicsResources();
 
             DestroySessionResources();
@@ -1611,15 +1729,24 @@ namespace Engine {
                 m_instance = default;
             }
             m_glExt?.Dispose();
+            m_glExt = null;
             m_xr?.Dispose();
+            m_xr = null;
 
             IsStarted = false;
+            m_frameWaited = false;
+            m_frameBegun = false;
             // Keep IsAvailable true so StartVr can reinitialize
         }
 
         void DestroyGraphicsResources() {
             GL gl = Graphics.GLWrapper.GL;
+            if (m_swapchainFbos[0] != 0 || m_swapchainFbos[1] != 0) {
+                // 交换链销毁前必须等待引用其纹理的渲染命令完成。
+                gl?.Finish();
+            }
             for (int i = 0; i < 2; i++) {
+                m_eyeImages[i] = default;
                 if (m_swapchains[i].Handle != 0) {
                     m_xr?.DestroySwapchain(m_swapchains[i]);
                     m_swapchains[i] = default;
@@ -1636,10 +1763,6 @@ namespace Engine {
         }
 
         public void Dispose() {
-            // If background init (Windows) is still in flight, wait for it so we
-            // don't tear down while DoInitialize is calling into the OpenXR loader.
-            try { m_initTask?.Wait(); }
-            catch (Exception e) { Log.Warning($"[VR] background init wait error on dispose: {e.Message}"); }
             StopVr();
             IsAvailable = false;
             GC.SuppressFinalize(this);
