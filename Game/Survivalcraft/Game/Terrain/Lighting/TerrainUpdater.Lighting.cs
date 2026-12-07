@@ -373,9 +373,13 @@ namespace Game {
                         int firstSection = newTop >> VoxelChunk.SizeBits;
                         int lastSection = originalTop >> VoxelChunk.SizeBits;
                         uint required = (uint.MaxValue >> (31 - (lastSection - firstSection))) << firstSection;
-                        if ((residentSections & required) != required) {
+                        if ((residentSections & required) != required
+                            && !TryFindTopAcrossParkedSections(column.ParkedSections, residentSections, highestResidentBlock, x, z, out newTop)) {
                             continue;
                         }
+                    }
+                    if (newTop == originalTop) {
+                        continue;
                     }
                     if (trackShaftChanges) {
                         RecordNetworkShaftChange(column, x, z);
@@ -383,6 +387,30 @@ namespace Game {
                     column.SetTopHeightFast(x, z, newTop);
                 }
             }
+        }
+
+        static bool TryFindTopAcrossParkedSections(VoxelSectionArchive archive, uint residentSections,
+            int highestResidentBlock, int localX, int localZ, out int topHeight) {
+            topHeight = Math.Max(highestResidentBlock, 0);
+            if (archive == null) {
+                return false;
+            }
+
+            // 暂存记录也能证明更高的区块是否为空。遇到未知区块时保留旧顶高。
+            int highestResidentSection = highestResidentBlock >> VoxelChunk.SizeBits;
+            for (int section = TerrainColumn.SlicesCount - 1; section > highestResidentSection; section--) {
+                if ((residentSections & (1u << section)) != 0) {
+                    continue;
+                }
+                if (!archive.TryFindTopmostBlock(section, localX, localZ, out int localY)) {
+                    return false;
+                }
+                if (localY >= 0) {
+                    topHeight = (section << VoxelChunk.SizeBits) + localY;
+                    return true;
+                }
+            }
+            return true;
         }
 
     }

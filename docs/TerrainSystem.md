@@ -282,6 +282,8 @@ flowchart TD
 
 本地的独立分段生成器按请求掩码优先读取存档，并生成没有存档记录的分段。标准世界首次准备一个 XZ 列时运行四个整列生成阶段，再应用已验证的存档编辑。首次光照完成后，当前请求范围外的高度分段进入压缩暂存，随后按需恢复。联机客户端应用服务器提供的体素、光照和列元数据，收齐请求分段后进入网格阶段。 [本地流送](../Game/Survivalcraft/Game/Terrain/Streaming/TerrainUpdater.LocalStreaming.cs) · [联机分段应用](../Game/Survivalcraft/Game/Terrain/Streaming/TerrainUpdater.Network.cs#L135)
 
+移除地表方块后，光照更新需要确认下一块最高方块的位置。标准世界可以直接查询压缩暂存中每个竖直格列的最高方块，跨越整个当前驻留窗口更新顶高。缺少中间分段的记录时保留上次确认的顶高。 [顶高更新](../Game/Survivalcraft/Game/Terrain/Lighting/TerrainUpdater.Lighting.cs) · [归档查询](../Engine/Voxels/Storage/VoxelSectionArchive.cs)
+
 实体移动用 `AreCollisionSectionsLoaded` 检查包围盒扫掠范围覆盖的区块。体素引擎按世界高度裁切范围，游戏按列查询分段驻留掩码。所需分段缺失时暂停移动，全列渲染状态可以仍在准备中。游戏子系统的射线查询用 `IsLocalSectionLoaded`，要求对应分段驻留且列已经推进到 `InvalidVertices1`，遇到尚未就绪的分段会结束查询。 [碰撞检查](../Game/Survivalcraft/Component/Movement/ComponentBody.cs#L825) · [碰撞分段掩码](../Game/Survivalcraft/Game/Terrain/Streaming/TerrainUpdater.Residency.cs#L18) · [射线查询](../Game/Survivalcraft/Subsystem/Terrain/SubsystemTerrain.cs#L106)
 
 运动射线调用 `TryRaycastCollision`，沿路径按实际经过的区块检查驻留。它可以命中已加载的方块，即使路径更远处的区块仍在加载。先遇到缺失区块时返回 `false`，调用方在下一帧重试。弹射物和掉落物用它保持原位置与速度，直至所需地形就绪。 [运动射线](../Game/Survivalcraft/Subsystem/Terrain/SubsystemTerrain.cs)

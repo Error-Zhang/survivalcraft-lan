@@ -42,6 +42,37 @@ public class TerrainShaftHeightTest {
     }
 
     [Fact]
+    public void TopMovesDownToParkedBlocksOutsideTheEntireResidentWindow() {
+        using LightingFixture fixture = new();
+        TerrainColumn column = fixture.Column;
+        column.SetTopHeightFast(LocalX, LocalZ, 241);
+        column.ResidentSectionMask = 0b111111u << 10;
+        VoxelSectionArchive archive = new(column.Coords, 0, TerrainColumn.SlicesCount);
+        byte[] scratch = new byte[VoxelChunkCodec.MaximumEncodedSizeWithLight];
+        VoxelChunk buried = new(new Point3(column.Coords.X, 2, column.Coords.Y));
+        buried.SetCell(LocalX, 8, LocalZ, new VoxelValue(SolidBlockId));
+        const int unknownSection = 4;
+        for (int section = 0; section < 10; section++) {
+            if (section != unknownSection) {
+                archive.Park(section, section == 2 ? buried : null, scratch);
+            }
+        }
+        column.ParkedSections = archive;
+
+        fixture.Recalculate();
+        Assert.Equal(241, column.GetTopHeightFast(LocalX, LocalZ));
+
+        archive.Park(unknownSection, null, scratch);
+        fixture.Recalculate();
+
+        Assert.Equal(40, column.GetTopHeightFast(LocalX, LocalZ));
+        Assert.Equal(0b111111u << 10, column.ResidentSectionMask);
+        Assert.Null(column.GetStoredVoxelChunk(2));
+        Assert.True(archive.TryRestore(2, out VoxelChunk restored));
+        Assert.Equal(new VoxelValue(SolidBlockId), restored.GetCell(LocalX, 8, LocalZ));
+    }
+
+    [Fact]
     public void EmptyShaftResetsOnlyAfterTheColumnBottomIsConfirmed() {
         using LightingFixture fixture = new();
         TerrainColumn column = fixture.Column;
