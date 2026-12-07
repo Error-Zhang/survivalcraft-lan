@@ -52,6 +52,36 @@ public class TerrainBaseGenerationTest {
         }
     }
 
+    [Fact]
+    public void MaskedFluidPropagationCarriesThroughUnselectedAirAndStopsAtUnselectedSolid() {
+        StandardTerrainGenerator generator = CreateGenerator(71983);
+        using TerrainColumn original = new(null, 0, 0);
+        using TerrainColumn whole = new(null, 0, 0);
+        using TerrainColumn masked = new(null, 0, 0);
+        const uint selectedSections = (1u << 2) | 1u;
+        long water = Terrain.MakeBlockValue(BaseMaterialIds.Water, 12, 1 << 17);
+        long magma = Terrain.MakeBlockValue(BaseMaterialIds.Magma, 3, 1 << 18);
+        foreach (TerrainColumn column in new[] { original, whole, masked }) {
+            column.SetCellValueFast(0, 83, 0, water);
+            column.SetCellValueFast(1, 83, 0, water);
+            column.SetCellValueFast(2, 83, 0, water);
+            column.SetCellValueFast(0, 24, 0, magma);
+            column.SetCellValueFast(1, 31, 0, BaseMaterialIds.Granite);
+            column.SetCellValueFast(0, 45, 0, Terrain.MakeBlockValue(BuiltInBlocks.Air, 15, 1 << 17));
+        }
+
+        generator.PropagateFluidsDownwards(whole);
+        generator.PropagateFluidsDownwards(masked, selectedSections | (1u << 31));
+
+        AssertMaskedCellsMatch(original, whole, masked, selectedSections);
+        Assert.Equal((long)BaseMaterialIds.Magma, masked.GetCellValueFast(0, 15, 0));
+        Assert.Equal(0L, masked.GetCellValueFast(1, 15, 0));
+        Assert.Equal((long)BaseMaterialIds.Water, masked.GetCellValueFast(2, 15, 0));
+        Assert.Equal((long)BaseMaterialIds.Water, masked.GetCellValueFast(0, 45, 0));
+        Assert.Null(masked.GetStoredVoxelChunk(3));
+        Assert.Null(masked.GetStoredVoxelChunk(4));
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -92,6 +122,47 @@ public class TerrainBaseGenerationTest {
             Assert.Equal(BaseMaterialIds.Granite, block);
         }
         Assert.Equal(-1, carry[^1]);
+    }
+
+    [Fact]
+    public void MaskedFluidTopUsesExactlyTheCellAboveWithoutWritingSkippedSections() {
+        StandardTerrainGenerator generator = CreateGenerator(71983);
+        using TerrainColumn original = new(null, 0, 0);
+        using TerrainColumn whole = new(null, 0, 0);
+        using TerrainColumn masked = new(null, 0, 0);
+        const uint selectedSections = (1u << 2) | 1u;
+        const int data = 1 << 18;
+        long water = Terrain.MakeBlockValue(BaseMaterialIds.Water, 12, data);
+        long magma = Terrain.MakeBlockValue(BaseMaterialIds.Magma, 3, data);
+        foreach (TerrainColumn column in new[] { original, whole, masked }) {
+            column.SetCellValueFast(0, 47, 0, water);
+            column.SetCellValueFast(0, 49, 0, magma);
+            column.SetCellValueFast(1, 47, 0, magma);
+            column.SetCellValueFast(1, 48, 0, water);
+            column.SetCellValueFast(0, 15, 0, water);
+            column.SetCellValueFast(1, 15, 0, water);
+            column.SetCellValueFast(1, 16, 0, magma);
+        }
+
+        generator.UpdateFluidIsTop(whole);
+        generator.UpdateFluidIsTop(masked, selectedSections);
+
+        AssertMaskedCellsMatch(original, whole, masked, selectedSections);
+        long waterTop = Terrain.MakeBlockValue(BaseMaterialIds.Water, 0, FluidBlock.SetIsTop(data, true));
+        Assert.Equal(waterTop, masked.GetCellValueFast(0, 47, 0));
+        Assert.Equal(magma, masked.GetCellValueFast(1, 47, 0));
+        Assert.Equal(waterTop, masked.GetCellValueFast(0, 15, 0));
+        Assert.Equal(water, masked.GetCellValueFast(1, 15, 0));
+        Assert.Equal(magma, masked.GetCellValueFast(1, 16, 0));
+        Assert.Equal(water, masked.GetCellValueFast(1, 48, 0));
+    }
+
+    static void AssertMaskedCellsMatch(TerrainColumn original, TerrainColumn whole, TerrainColumn masked, uint sectionMask) {
+        for (int index = 0; index < TerrainColumn.CellCount; index++) {
+            int sectionY = (index & TerrainColumn.HeightMinusOne) >> VoxelChunk.SizeBits;
+            long expected = (sectionMask & (1u << sectionY)) != 0 ? whole.GetCellValueFast(index) : original.GetCellValueFast(index);
+            Assert.Equal(expected, masked.GetCellValueFast(index));
+        }
     }
 
     [Theory]

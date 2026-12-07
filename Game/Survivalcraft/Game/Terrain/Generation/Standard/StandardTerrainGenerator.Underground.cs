@@ -129,6 +129,12 @@ namespace Game {
                     }
                 }
             }
+
+            public void PlaceAvoidingWater(TerrainBrush brush, int x, int y, int z, int waterContents) {
+                foreach ((int minY, int maxY) in m_bands) {
+                    brush.PaintFastAvoidWater(m_column, x, y, z, waterContents, minY, maxY);
+                }
+            }
         }
 
         void EmitPockets(UndergroundPlacementTarget target, Point2 coordinates) {
@@ -228,15 +234,42 @@ namespace Game {
             }
         }
 
-        public virtual void GenerateCaves(TerrainColumn chunk) => GenerateCaves(chunk, 0, TerrainColumn.Height);
+        public virtual void GenerateCaves(TerrainColumn chunk) => TryGenerateCaves(chunk, AllBaseSections);
 
-        internal void GenerateCaves(TerrainColumn chunk, int minY, int maxY) {
-            if (!TGCavesAndPockets || minY >= maxY) {
-                return;
+        // 掩码只裁切写入。当前列和邻列仍需提供洞穴阶段的水体数据。
+        internal bool TryGenerateCaves(TerrainColumn chunk, uint sectionMask) {
+            sectionMask &= AllBaseSections;
+            if (!TGCavesAndPockets || sectionMask == 0) {
+                return true;
             }
+            int waterContents = BlockIds.Water;
+            if (sectionMask != AllBaseSections && CaveBrushesWriteWater(waterContents)) {
+                return false;
+            }
+            Span<(int MinY, int MaxY)> bands = stackalloc (int, int)[TerrainColumn.SlicesCount];
+            int bandCount = CollectUndergroundHeightBands(sectionMask, bands);
+            EmitCaves(new UndergroundPlacementTarget(chunk, bands[..bandCount]), chunk.Coords, waterContents);
+            return true;
+        }
+
+        bool CaveBrushesWriteWater(int waterContents) {
+            // 刷子不会挖掉已有水体。自定义刷子若能新增水体，后续刷子就可能依赖上一次写入。
+            foreach (List<TerrainBrush> brushes in m_brushes.CaveBrushesByType) {
+                foreach (TerrainBrush brush in brushes) {
+                    foreach (TerrainBrush.Cell cell in brush.Cells) {
+                        if (Terrain.ExtractContents(cell.Value) == waterContents) {
+                            return true;
+                        }
+                    }
+                }
+            }
+            return false;
+        }
+
+        void EmitCaves(UndergroundPlacementTarget target, Point2 coordinates, int waterContents) {
             List<CavePoint> list = [];
-            int x = chunk.Coords.X;
-            int y = chunk.Coords.Y;
+            int x = coordinates.X;
+            int y = coordinates.Y;
             for (int i = x - 2; i <= x + 2; i++) {
                 for (int j = y - 2; j <= y + 2; j++) {
                     list.Clear();
@@ -263,16 +296,13 @@ namespace Game {
                     while (num8 < list.Count) {
                         CavePoint cavePoint = list[num8];
                         List<TerrainBrush> list2 = m_brushes.CaveBrushesByType[cavePoint.BrushType];
-                        list2[random.Int(0, list2.Count - 1)]
-                            .PaintFastAvoidWater(
-                                chunk,
-                                Terrain.ToCell(cavePoint.Position.X),
-                                Terrain.ToCell(cavePoint.Position.Y),
-                                Terrain.ToCell(cavePoint.Position.Z),
-                                BlockIds.Water,
-                                minY,
-                                maxY
-                            );
+                        target.PlaceAvoidingWater(
+                            list2[random.Int(0, list2.Count - 1)],
+                            Terrain.ToCell(cavePoint.Position.X),
+                            Terrain.ToCell(cavePoint.Position.Y),
+                            Terrain.ToCell(cavePoint.Position.Z),
+                            waterContents
+                        );
                         cavePoint.Position += 2f * cavePoint.Direction;
                         cavePoint.StepsTaken += 2;
                         float num9 = cavePoint.Position.X - num6;

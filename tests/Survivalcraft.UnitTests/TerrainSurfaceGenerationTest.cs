@@ -14,6 +14,8 @@ public class TerrainSurfaceGenerationTest {
     const int Ice = 3;
     const int Snow = 4;
     const int Dirt = 5;
+    const int Grass = 6;
+    const int TallGrass = 7;
 
     [Fact]
     public void SnowAndIceFindsSurfacesBelowEmptySectionsAndTheReservedCeiling() {
@@ -78,6 +80,44 @@ public class TerrainSurfaceGenerationTest {
         }
     }
 
+    [Fact]
+    public void SectionMaskKeepsTheWholeColumnPlantSequenceAcrossHeightBoundaries() {
+        const int targetSection = 5;
+        StandardTerrainGenerator generator = CreateGenerator();
+        using BlockRegistryFixture registry = BlockRegistryFixture.Install(generator.m_subsystemTerrain.RuntimeServices.BlockRegistry);
+        using TerrainColumn substrate = CreatePlantSubstrate();
+        using TerrainColumn whole = CreatePlantSubstrate();
+        using TerrainColumn selected = CreatePlantSubstrate();
+
+        generator.GenerateGrassAndPlants(whole);
+        generator.GenerateGrassAndPlants(selected, (1u << targetSection) | (1u << 31));
+
+        Assert.Equal(Grass, whole.GetCellContentsFast(1, 79, 0));
+        Assert.Equal(Dirt, selected.GetCellContentsFast(1, 79, 0));
+        Assert.Equal(Grass, selected.GetCellContentsFast(2, 95, 0));
+        bool foundCrossingPlant = false;
+        for (int index = 0; index < TerrainColumn.CellCount; index++) {
+            int y = index & TerrainColumn.HeightMinusOne;
+            bool inTarget = y >> VoxelChunk.SizeBits == targetSection;
+            long expected = (inTarget ? whole : substrate).GetCellValueFast(index);
+            Assert.Equal(expected, selected.GetCellValueFast(index));
+            foundCrossingPlant |= y == 80 && Terrain.ExtractContents(expected) == TallGrass;
+        }
+        Assert.True(foundCrossingPlant);
+    }
+
+    static TerrainColumn CreatePlantSubstrate() {
+        TerrainColumn column = new(null, -1, 2);
+        for (int x = 0; x < TerrainColumn.Size; x++) {
+            for (int z = 0; z < TerrainColumn.Size; z++) {
+                int groundY = ((x + z) % 3) switch { 0 => 63, 1 => 79, _ => 95 };
+                column.SetCellValueFast(x, groundY, z, Terrain.MakeBlockValue(Dirt, 8, 23));
+                column.SetHumidityFast(x, z, 15);
+            }
+        }
+        return column;
+    }
+
     static StandardTerrainGenerator CreateGenerator(Terrain terrainStore = null, AirBlock air = null) {
         BlockRegistrySnapshot empty = BlockRegistrySnapshot.Empty;
         WaterBlock water = new();
@@ -101,7 +141,9 @@ public class TerrainSurfaceGenerationTest {
             empty.FluidBlocks.SetItem(Water, water),
             FrozenDictionary<string, int>.Empty, FrozenDictionary<Type, int>.Empty, empty.BlockTypeToOriginalIndex,
             FrozenDictionary<string, int>.Empty, empty.BlockIdsByIndex, empty.Categories, empty.Recipes,
-            new BuiltInBlocks.Indices(new MaterialIds { ["water"] = Water, ["ice"] = Ice, ["snow"] = Snow, ["dirt"] = Dirt }));
+            new BuiltInBlocks.Indices(new MaterialIds {
+                ["water"] = Water, ["ice"] = Ice, ["snow"] = Snow, ["dirt"] = Dirt, ["grass"] = Grass, ["tall_grass"] = TallGrass
+            }));
         BlockRegistryFixture.TestProject project = new(registry);
         WorldSettings settings = (WorldSettings)RuntimeHelpers.GetUninitializedObject(typeof(WorldSettings));
         settings.TerrainGenerationMode = TerrainGenerationMode.Continent;

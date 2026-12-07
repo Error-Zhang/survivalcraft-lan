@@ -232,10 +232,15 @@ namespace Game {
                 m_registry.Blocks[GetFeatureBlock(chunk, plan, x, y, z)].Properties.Physics.IsCollidable;
         }
 
-        public virtual void GenerateGrassAndPlants(TerrainColumn chunk) {
-            if (!TGExtras) {
+        public virtual void GenerateGrassAndPlants(TerrainColumn chunk) => GenerateGrassAndPlants(chunk, AllBaseSections);
+
+        // Для каждого прогона нужен исходный рельеф до размещения травы и растений.
+        internal void GenerateGrassAndPlants(TerrainColumn chunk, uint sectionMask) {
+            sectionMask &= AllBaseSections;
+            if (!TGExtras || sectionMask == 0) {
                 return;
             }
+            bool wholeColumn = sectionMask == AllBaseSections;
             Random random = new(m_seed + chunk.Coords.X + 3943 * chunk.Coords.Y);
             for (int x = 0; x < TerrainColumn.Size; x++) {
                 for (int z = 0; z < TerrainColumn.Size; z++) {
@@ -248,11 +253,13 @@ namespace Game {
 
                     int temperature = chunk.GetTemperatureFast(x, z);
                     int humidity = chunk.GetHumidityFast(x, z);
-                    long plant = PlantsManager.GenerateRandomPlantValue(random, surfaceValue, temperature, humidity, surfaceY + 1);
-                    if (plant != BuiltInBlocks.Air) {
-                        chunk.SetCellValueFast(x, surfaceY + 1, z, plant);
+                    // 即使当前高度不写入，仍按原顺序消耗随机数。
+                    int plantY = surfaceY + 1;
+                    long plant = PlantsManager.GenerateRandomPlantValue(random, surfaceValue, temperature, humidity, plantY);
+                    if (plant != BuiltInBlocks.Air && (wholeColumn || (sectionMask & (1u << (plantY >> VoxelChunk.SizeBits))) != 0)) {
+                        chunk.SetCellValueFast(x, plantY, z, plant);
                     }
-                    if (contents == BlockIds.Dirt) {
+                    if (contents == BlockIds.Dirt && (wholeColumn || (sectionMask & (1u << (surfaceY >> VoxelChunk.SizeBits))) != 0)) {
                         chunk.SetCellValueFast(x, surfaceY, z, Terrain.MakeBlockValue(BlockIds.Grass));
                     }
                 }
