@@ -1,11 +1,10 @@
-using System.IO.Compression;
 using System.Xml.Linq;
 using Engine;
 using TemplatesDatabase;
 using XmlUtilities;
 
 namespace Game {
-    public static class WorldsManager {
+    public static partial class WorldsManager {
         public static List<WorldInfo> m_worldInfos = [];
 
         public static ReadOnlyList<string> m_newWorldNames;
@@ -36,36 +35,13 @@ namespace Game {
             Loaded = true;
         }
 
-        public static string ImportWorld(Stream sourceStream) {
-            if (MarketplaceManager.IsTrialMode) {
-                throw new InvalidOperationException("Cannot import worlds in trial mode.");
-            }
-            using ZipArchive archive = new(sourceStream, ZipArchiveMode.Read, leaveOpen: true);
-            List<(ZipArchiveEntry Entry, string Path)> entries = ReadWorldArchiveEntries(archive);
-            ValidateArchivedProject(entries);
-            string unusedWorldDirectoryName = GetUnusedWorldDirectoryName();
-            Storage.CreateDirectory(unusedWorldDirectoryName);
-            UnpackWorld(unusedWorldDirectoryName, entries, true);
-            if (!IsCurrentProject(ReadProjectFile(Storage.CombinePaths(unusedWorldDirectoryName, "Project.xml")))) {
-                try {
-                    DeleteWorld(unusedWorldDirectoryName);
-                }
-                catch {
-                    // ignored
-                }
-                throw new InvalidOperationException("Cannot import world because it does not contain valid world data.");
-            }
-            return unusedWorldDirectoryName;
-        }
-
-        public static void ExportWorld(string directoryName, Stream targetStream) {
-            PackWorld(directoryName, targetStream, null, true);
-        }
-
         public static void DeleteWorld(string directoryName) {
-            if (Storage.DirectoryExists(directoryName)) {
-                DeleteWorldContents(directoryName, null);
-                Storage.DeleteDirectory(directoryName);
+            GameManager.WaitForProjectSave(directoryName);
+            lock (s_worldArchiveLock) {
+                if (Storage.DirectoryExists(directoryName)) {
+                    DeleteWorldContents(directoryName, null);
+                    Storage.DeleteDirectory(directoryName);
+                }
             }
             WorldDeleted?.Invoke(directoryName);
         }
@@ -103,36 +79,12 @@ namespace Game {
             }
         }
 
-        public static bool SnapshotExists(string directoryName, string snapshotName) =>
-            Storage.FileExists(MakeSnapshotFilename(directoryName, snapshotName));
-
-        public static void TakeWorldSnapshot(string directoryName, string snapshotName) {
-            using (Stream targetStream = Storage.OpenFile(MakeSnapshotFilename(directoryName, snapshotName), OpenFileMode.Create)) {
-                PackWorld(directoryName, targetStream, fn => Path.GetExtension(fn).ToLower() != ".snapshot", false);
-            }
-        }
-
-        public static void RestoreWorldFromSnapshot(string directoryName, string snapshotName) {
-            if (SnapshotExists(directoryName, snapshotName)) {
-                using Stream sourceStream = Storage.OpenFile(MakeSnapshotFilename(directoryName, snapshotName), OpenFileMode.Read);
-                using ZipArchive archive = new(sourceStream, ZipArchiveMode.Read, leaveOpen: true);
-                List<(ZipArchiveEntry Entry, string Path)> entries = ReadWorldArchiveEntries(archive);
-                ValidateArchivedProject(entries);
-                DeleteWorldContents(directoryName, fn => Storage.GetExtension(fn).ToLower() != ".snapshot");
-                UnpackWorld(directoryName, entries, false);
-            }
-        }
-
-        public static void DeleteWorldSnapshot(string directoryName, string snapshotName) {
-            string path = MakeSnapshotFilename(directoryName, snapshotName);
-            if (Storage.FileExists(path)) {
-                Storage.DeleteFile(path);
-            }
-        }
-
         public static void UpdateWorldsList() {
             m_worldInfos.Clear();
             foreach (string item in Storage.ListDirectoryNames(WorldsDirectoryName)) {
+                if (item.StartsWith(ArchiveStagingPrefix, StringComparison.Ordinal)) {
+                    continue;
+                }
                 WorldInfo worldInfo = GetWorldInfo(Storage.CombinePaths(WorldsDirectoryName, item));
                 if (worldInfo != null) {
                     m_worldInfos.Add(worldInfo);
@@ -151,6 +103,9 @@ namespace Game {
         }
 
         public static WorldInfo GetWorldInfo(string directoryName) {
+            if (Storage.FileExists(Storage.CombinePaths(directoryName, ArchivePublishingMarker))) {
+                return null;
+            }
             WorldInfo worldInfo = new() { DirectoryName = directoryName, LastSaveTime = DateTime.MinValue };
             List<string> list = new();
             RecursiveEnumerateDirectory(directoryName, list, null, null);
@@ -270,6 +225,7 @@ namespace Game {
         }
 
         public static void ChangeWorld(string directoryName, WorldSettings worldSettings) {
+            GameManager.WaitForProjectSave(directoryName);
             string path = Storage.CombinePaths(directoryName, "Project.xml");
             if (!Storage.FileExists(path)) {
                 return;
@@ -298,8 +254,10 @@ namespace Game {
             }
         }
 
-        public static string GetUnusedWorldDirectoryName() {
-            string text = Storage.CombinePaths(WorldsDirectoryName, "World");
+        public static string GetUnusedWorldDirectoryName() => GetUnusedWorldDirectoryName(WorldsDirectoryName);
+
+        static string GetUnusedWorldDirectoryName(string worldsDirectory) {
+            string text = Storage.CombinePaths(worldsDirectory, "World");
             for (int i = 0; i < 1000; i++) {
                 string arg = Storage.CombinePaths(Storage.GetDirectoryName(text), Storage.GetFileNameWithoutExtension(text));
                 string extension = Storage.GetExtension(text);
@@ -391,124 +349,6 @@ namespace Game {
             }
         }
 
-        public static void PackWorld(string directoryName, Stream targetStream, Func<string, bool> filter, bool embedExternalContent) {
-            List<string> files = [];
-            RecursiveEnumerateDirectory(directoryName, files, null, null);
-            if (files.Count == 0) {
-                throw new InvalidOperationException("Directory does not contain a world.");
-            }
-
-            using ZipArchive zipArchive = new(targetStream, ZipArchiveMode.Create, leaveOpen: true);
-            string prefix = directoryName.Replace('\\', '/').TrimEnd('/') + "/";
-            foreach (string item in files) {
-                if (filter != null && !filter(item)) {
-                    continue;
-                }
-
-                using Stream source = Storage.OpenFile(item, OpenFileMode.Read);
-                string normalized = item.Replace('\\', '/');
-                if (!normalized.StartsWith(prefix, StringComparison.Ordinal)) {
-                    throw new InvalidDataException($"World file is outside {directoryName}.");
-                }
-                WriteArchiveEntry(zipArchive, normalized[prefix.Length..], source);
-            }
-            if (embedExternalContent) {
-                WorldInfo worldInfo = GetWorldInfo(directoryName);
-                if (!BlocksTexturesManager.IsBuiltIn(worldInfo.WorldSettings.BlocksTextureName)) {
-                    try {
-                        using Stream source2 = Storage.OpenFile(
-                            BlocksTexturesManager.GetFileName(worldInfo.WorldSettings.BlocksTextureName),
-                            OpenFileMode.Read
-                        );
-                        string filenameInZip = Storage.CombinePaths(
-                            "EmbeddedContent",
-                            $"{Storage.GetFileNameWithoutExtension(worldInfo.WorldSettings.BlocksTextureName)}.scbtex"
-                        );
-                        WriteArchiveEntry(zipArchive, filenameInZip, source2);
-                    }
-                    catch (Exception ex) {
-                        Log.Warning($"Failed to embed blocks texture \"{worldInfo.WorldSettings.BlocksTextureName}\". Reason: {ex.Message}");
-                    }
-                }
-                foreach (PlayerInfo playerInfo in worldInfo.PlayerInfos) {
-                    if (!CharacterSkinsManager.IsBuiltIn(playerInfo.CharacterSkinName)) {
-                        try {
-                            using Stream source3 = Storage.OpenFile(
-                                CharacterSkinsManager.GetFileName(playerInfo.CharacterSkinName),
-                                OpenFileMode.Read
-                            );
-                            string filenameInZip2 = Storage.CombinePaths(
-                                "EmbeddedContent",
-                                $"{Storage.GetFileNameWithoutExtension(playerInfo.CharacterSkinName)}.scskin"
-                            );
-                            WriteArchiveEntry(zipArchive, filenameInZip2, source3);
-                        }
-                        catch (Exception ex2) {
-                            Log.Warning($"Failed to embed character skin \"{playerInfo.CharacterSkinName}\". Reason: {ex2.Message}");
-                        }
-                    }
-                }
-            }
-        }
-
-        static void WriteArchiveEntry(ZipArchive archive, string path, Stream source) {
-            ZipArchiveEntry entry = archive.CreateEntry(path.Replace('\\', '/'));
-            using Stream destination = entry.Open();
-            source.CopyTo(destination);
-        }
-
-        public static void UnpackWorld(string directoryName, Stream sourceStream, bool importEmbeddedExternalContent) {
-            using ZipArchive archive = new(sourceStream, ZipArchiveMode.Read, leaveOpen: true);
-            UnpackWorld(directoryName, ReadWorldArchiveEntries(archive), importEmbeddedExternalContent);
-        }
-
-        static List<(ZipArchiveEntry Entry, string Path)> ReadWorldArchiveEntries(ZipArchive archive) {
-            List<(ZipArchiveEntry Entry, string Path)> files = new(archive.Entries.Count);
-            foreach (ZipArchiveEntry entry in archive.Entries) {
-                string path = entry.FullName.Replace('\\', '/');
-                bool isDirectory = path.EndsWith('/') && entry.Length == 0;
-                string relativePath = isDirectory ? path[..^1] : path;
-                if (relativePath.Contains(':') || relativePath.Contains('\0')
-                    || relativePath.Split('/').Any(segment => segment.Length == 0 || segment.EndsWith('.') || segment.EndsWith(' '))) {
-                    throw new InvalidDataException($"Invalid world archive entry \"{path}\".");
-                }
-                if (!isDirectory) {
-                    files.Add((entry, relativePath));
-                }
-            }
-            return files;
-        }
-
-        static void UnpackWorld(string directoryName, List<(ZipArchiveEntry Entry, string Path)> entries, bool importEmbeddedExternalContent) {
-            if (!Storage.DirectoryExists(directoryName)) {
-                throw new InvalidOperationException($"Cannot import world into \"{directoryName}\" because this directory does not exist.");
-            }
-            foreach ((ZipArchiveEntry entry, string path) in entries) {
-                if (path.StartsWith("EmbeddedContent/", StringComparison.Ordinal)) {
-                    try {
-                        if (importEmbeddedExternalContent) {
-                            using Stream source = entry.Open();
-                            using MemoryStream content = new();
-                            source.CopyTo(content);
-                            content.Position = 0;
-                            ExternalContentType type = ExternalContentManager.ExtensionToType(Storage.GetExtension(path));
-                            ExternalContentManager.ImportExternalContentSync(content, type, Storage.GetFileNameWithoutExtension(path));
-                        }
-                    }
-                    catch (Exception ex) {
-                        Log.Warning($"Failed to import embedded content \"{path}\". Reason: {ex.Message}");
-                    }
-                }
-                else {
-                    string filePath = Storage.CombinePaths(directoryName, path);
-                    Storage.CreateDirectory(Storage.GetDirectoryName(filePath));
-                    using Stream source = entry.Open();
-                    using Stream destination = Storage.OpenFile(filePath, OpenFileMode.Create);
-                    source.CopyTo(destination);
-                }
-            }
-        }
-
         public static void DeleteWorldContents(string directoryName, Func<string, bool> filter) {
             List<string> list = new();
             List<string> list2 = new();
@@ -519,20 +359,6 @@ namespace Game {
             foreach (string item2 in list2) {
                 Storage.DeleteDirectory(item2);
             }
-        }
-
-        public static string MakeSnapshotFilename(string directoryName, string snapshotName) =>
-            Storage.CombinePaths(directoryName, $"{snapshotName}.snapshot");
-
-        static void ValidateArchivedProject(List<(ZipArchiveEntry Entry, string Path)> entries) {
-            ZipArchiveEntry entry = entries.SingleOrDefault(
-                file => string.Equals(file.Path, "Project.xml", StringComparison.OrdinalIgnoreCase)).Entry;
-            if (entry == null) {
-                throw new InvalidDataException("The world archive does not contain Project.xml.");
-            }
-
-            using Stream projectStream = entry.Open();
-            ValidateProjectFormat(XmlUtils.LoadXmlFromStream(projectStream, null, false));
         }
 
         static XElement ReadProjectFile(string fileName) {

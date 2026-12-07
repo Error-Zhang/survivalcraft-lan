@@ -99,6 +99,112 @@ public class WorldRecoveryTest : IDisposable {
         Assert.Equal("original", File.ReadAllText(marker));
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void RestoreKeepsCurrentWorldAndSnapshotsWhenAnEntryIsDamaged(bool supportsDirectoryMove) {
+        string world = m_directory.CreateSubdirectory("World").FullName;
+        string project = Path.Combine(world, "Project.xml");
+        string region = Path.Combine(world, "original.dat");
+        string snapshot = WorldsManager.MakeSnapshotFilename(world, "AdventureRestart");
+        File.WriteAllText(project, CurrentProject("original"));
+        File.WriteAllText(region, "original region");
+        byte[] corrupt = CreateWorldArchive(corruptRegion: true);
+        File.WriteAllBytes(snapshot, corrupt);
+
+        Assert.Throws<InvalidDataException>(() => WorldsManager.RestoreWorldFromSnapshot(world, "AdventureRestart", supportsDirectoryMove));
+
+        Assert.Equal(CurrentProject("original"), File.ReadAllText(project));
+        Assert.Equal("original region", File.ReadAllText(region));
+        Assert.Equal(corrupt, File.ReadAllBytes(snapshot));
+        Assert.Equal(world, Assert.Single(Directory.GetDirectories(m_directory.FullName)));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void RestorePublishesCompleteWorldAndKeepsExistingSnapshots(bool supportsDirectoryMove) {
+        string world = m_directory.CreateSubdirectory("World").FullName;
+        string project = Path.Combine(world, "Project.xml");
+        string oldRegion = Path.Combine(world, "original.dat");
+        string snapshot = WorldsManager.MakeSnapshotFilename(world, "AdventureRestart");
+        string nested = Directory.CreateDirectory(Path.Combine(world, "backups")).FullName;
+        string other = WorldsManager.MakeSnapshotFilename(nested, "Older");
+        File.WriteAllText(project, CurrentProject("original"));
+        File.WriteAllText(oldRegion, "original region");
+        File.WriteAllText(other, "original nested snapshot");
+        byte[] archive = CreateWorldArchive(corruptRegion: false);
+        File.WriteAllBytes(snapshot, archive);
+
+        WorldsManager.RestoreWorldFromSnapshot(world, "AdventureRestart", supportsDirectoryMove);
+
+        Assert.Equal(CurrentProject("restored"), File.ReadAllText(project));
+        Assert.Equal("prepared region", File.ReadAllText(Path.Combine(world, "Regions3D", "region.dat")));
+        Assert.Equal("original nested snapshot", File.ReadAllText(other));
+        Assert.Equal(archive, File.ReadAllBytes(snapshot));
+        Assert.False(File.Exists(oldRegion));
+        Assert.Equal(world, Assert.Single(Directory.GetDirectories(m_directory.FullName)));
+    }
+
+    [Fact]
+    public void CopyRestoreKeepsACompleteBackupWhenPublishingAndRollbackFail() {
+        if (!OperatingSystem.IsWindows()) {
+            return;
+        }
+        string world = m_directory.CreateSubdirectory("World").FullName;
+        string project = Path.Combine(world, "Project.xml");
+        string locked = Path.Combine(world, "locked.dat");
+        string marker = Path.Combine(world, ".scdev-world-publishing");
+        string snapshot = WorldsManager.MakeSnapshotFilename(world, "AdventureRestart");
+        File.WriteAllText(project, CurrentProject("original"));
+        File.WriteAllText(locked, "original region");
+        byte[] archive = CreateWorldArchive(corruptRegion: false);
+        File.WriteAllBytes(snapshot, archive);
+        using FileStream open = File.Open(locked, FileMode.Open, FileAccess.Read, FileShare.Read);
+
+        IOException error = Assert.Throws<IOException>(() => WorldsManager.RestoreWorldFromSnapshot(world, "AdventureRestart", false));
+
+        string backup = File.ReadAllText(marker);
+        Assert.Contains(backup, error.Message);
+        Assert.Equal(CurrentProject("original"), File.ReadAllText(Path.Combine(backup, "Project.xml")));
+        Assert.Equal("original region", File.ReadAllText(Path.Combine(backup, "locked.dat")));
+        Assert.Equal(archive, File.ReadAllBytes(Path.Combine(backup, "AdventureRestart.snapshot")));
+        Assert.Null(WorldsManager.GetWorldInfo(world));
+    }
+
+    [Theory]
+    [InlineData(true, true)]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    [InlineData(false, false)]
+    public void ImportPublishesOnlyACompleteWorldAndKeepsTheSourceOpen(bool corruptRegion, bool supportsDirectoryMove) {
+        using ForwardOnlyStream input = new(CreateWorldArchive(corruptRegion));
+
+        if (corruptRegion) {
+            Assert.Throws<InvalidDataException>(() => WorldsManager.ImportWorld(input, m_directory.FullName, supportsDirectoryMove));
+            Assert.Empty(Directory.GetFileSystemEntries(m_directory.FullName));
+        }
+        else {
+            string world = WorldsManager.ImportWorld(input, m_directory.FullName, supportsDirectoryMove);
+            Assert.Equal(CurrentProject("restored"), File.ReadAllText(Path.Combine(world, "Project.xml")));
+            Assert.Equal("prepared region", File.ReadAllText(Path.Combine(world, "Regions3D", "region.dat")));
+            Assert.Equal(Path.GetFullPath(world), Assert.Single(Directory.GetDirectories(m_directory.FullName)));
+        }
+        Assert.True(input.CanRead);
+    }
+
+    [Fact]
+    public void TakeWorldSnapshotKeepsThePreviousSnapshotWhenPackingFails() {
+        const string snapshotName = "AdventureRestart";
+        string snapshot = WorldsManager.MakeSnapshotFilename(m_directory.FullName, snapshotName);
+        File.WriteAllText(snapshot, "previous snapshot");
+
+        Assert.Throws<InvalidOperationException>(() => WorldsManager.TakeWorldSnapshot(m_directory.FullName, snapshotName));
+
+        Assert.Equal("previous snapshot", File.ReadAllText(snapshot));
+        Assert.Equal(Path.GetFullPath(snapshot), Assert.Single(Directory.GetFiles(m_directory.FullName)));
+    }
+
     [Fact]
     public void PackWritesRelativeRegionPathsAndKeepsTheOutputOpen() {
         string directory = Path.Combine(m_directory.FullName, "Regions3D");
@@ -118,6 +224,29 @@ public class WorldRecoveryTest : IDisposable {
     }
 
     string ProjectPath => Path.Combine(m_directory.FullName, "Project.xml");
+
+    static string CurrentProject(string name) => $"<Project Name=\"{name}\" Version=\"{WorldsManager.ProjectFormatVersion}\" />";
+
+    static byte[] CreateWorldArchive(bool corruptRegion) {
+        using MemoryStream stream = new();
+        using (ZipArchive archive = new(stream, ZipArchiveMode.Create, leaveOpen: true)) {
+            using (StreamWriter writer = new(archive.CreateEntry("Project.xml").Open())) {
+                writer.Write(CurrentProject("restored"));
+            }
+            using (Stream region = archive.CreateEntry("Regions3D/region.dat", CompressionLevel.NoCompression).Open()) {
+                region.Write("prepared region"u8);
+            }
+            using Stream nestedSnapshot = archive.CreateEntry("backups/Older.snapshot").Open();
+            nestedSnapshot.Write("archive copy"u8);
+        }
+        byte[] bytes = stream.ToArray();
+        if (corruptRegion) {
+            int offset = bytes.AsSpan().IndexOf("prepared region"u8);
+            Assert.True(offset >= 0);
+            bytes[offset] ^= 1;
+        }
+        return bytes;
+    }
 
     public void Dispose() => m_directory.Delete(recursive: true);
 

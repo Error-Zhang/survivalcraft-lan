@@ -51,6 +51,8 @@ namespace Engine.Platform {
 
         protected internal virtual bool UsesAppAssets => false;
 
+        protected internal virtual bool SupportsDirectoryMove => true;
+
         protected internal virtual void Initialize() { }
 
         protected internal virtual string GetAppDirectory(bool failIfApp) {

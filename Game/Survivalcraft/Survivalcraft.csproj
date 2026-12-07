@@ -26,6 +26,7 @@
         <PackageReference Include="HtmlAgilityPack" Version="1.13.1" />
         <PackageReference Include="Markdig" Version="1.4.0" />
         <PackageReference Include="YamlDotNet" Version="18.1.0" />
+        <PackageReference Include="System.IO.Hashing" Version="10.0.15" />
     </ItemGroup>
     <ItemGroup>
         <!-- YAML 模板、界面定义与模组按名称发现这些程序集中的运行时类型。 -->

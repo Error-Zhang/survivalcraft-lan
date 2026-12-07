@@ -15,6 +15,8 @@ namespace Engine {
 
         public static long FreeSpace => Backend.GetFreeSpace();
 
+        public static bool SupportsDirectoryMove => Backend.SupportsDirectoryMove;
+
         public static bool FileExists(string path) {
             StorageLocation location = Backend.ResolvePath(path, false, false);
             return location.IsAsset ? Backend.AssetFileExists(location.Path) : File.Exists(location.Path);

@@ -12,6 +12,7 @@
 - [`PlantsManager.cs`](PlantsManager.cs) · 管理植物。主要入口包括 `GetTreeTrunkValue`、`GetTreeLeavesValue`、`GetTreeBrushes`。
 - [`VersionsManager.cs`](VersionsManager.cs) · 管理`Versions`。包含 `VersionsManager`、`Platform`。
 - [`WorldsManager.cs`](WorldsManager.cs) · 枚举存档并负责世界的创建、修改、导入与导出。
+- [`WorldsManager.Archives.cs`](WorldsManager.Archives.cs) · 导入和导出压缩包、写入快照、校验并恢复世界。
 
 ## 相关入口
 
