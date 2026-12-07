@@ -489,7 +489,9 @@ namespace Survivalcraft.Multiplayer {
     }
 
     public override void OnNetworkManualWeatherChange(ComponentGui gui, int type) {
-        NetworkManager.Queue(new SubsystemWeatherPacket(type));
+        if (NetworkManager.IsClientRunning) {
+            NetworkManager.Queue(new SubsystemWeatherPacket(type));
+        }
     }
 
     public override void OnNetworkPlayerCreativeFly(ComponentGui gui, ComponentPlayer player) {
@@ -846,8 +848,8 @@ namespace Survivalcraft.Multiplayer {
             NetworkManager.Queue(new TruthTableDataPacket(id, data));
     }
 
-    public override void OnNetworkFogChanged(double startTime, float rampTime, double endTime) {
-        NetworkManager.Queue(new SubsystemWeatherPacket(startTime, rampTime, endTime));
+    public override void OnNetworkFogChanged(double startTime, float rampTime, double endTime, float progress) {
+        NetworkManager.Queue(new SubsystemWeatherPacket(startTime, rampTime, endTime, progress));
     }
 
     public override void OnNetworkPrecipitationChanged(double startTime, double endTime, float intensity, float rampTime) {

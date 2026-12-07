@@ -149,28 +149,6 @@ namespace Game {
             }
         }
 
-        public virtual void ManualPrecipitationStart() {
-            m_precipitationStartTime = m_subsystemGameInfo.TotalElapsedGameTime;
-            m_precipitationEndTime = double.PositiveInfinity;
-            m_precipitationRampTime = 1f;
-        }
-
-        public virtual void ManualPrecipitationEnd() {
-            m_precipitationRampTime = 1f;
-            m_precipitationEndTime = m_subsystemGameInfo.TotalElapsedGameTime + m_precipitationRampTime;
-        }
-
-        public virtual void ManualFogStart() {
-            m_fogStartTime = m_subsystemGameInfo.TotalElapsedGameTime;
-            m_fogEndTime = double.PositiveInfinity;
-            m_fogRampTime = 3f;
-        }
-
-        public virtual void ManualFogEnd() {
-            m_fogRampTime = 3f;
-            m_fogEndTime = m_subsystemGameInfo.TotalElapsedGameTime + m_fogRampTime;
-        }
-
         public virtual void Draw(Camera camera, int drawOrder) {
             int num = SettingsManager.VisibilityRange > 128 ? 9 :
                 SettingsManager.VisibilityRange <= 64 ? 7 : 8;
@@ -233,102 +211,6 @@ namespace Game {
                 // 客户端不生成天气，但需要根据服务端同步的时间参数更新强度
                 UpdatePrecipitationIntensity(dt);
                 UpdateFogIntensity(dt);
-            }
-        }
-
-        public virtual void UpdatePrecipitation(float dt) {
-            if (m_subsystemGameInfo.TotalElapsedGameTime > m_precipitationEndTime) {
-                float num = 0f;
-                float num2 = 0f;
-                float probability = 0f;
-                switch (m_subsystemSeasons.Season) {
-                    case Season.Summer:
-                        num = 1f;
-                        num2 = 1f;
-                        probability = 0.5f;
-                        break;
-                    case Season.Autumn:
-                        num = 1.5f;
-                        num2 = 1f;
-                        probability = 0.5f;
-                        break;
-                    case Season.Winter:
-                        num = 1f;
-                        num2 = 0f;
-                        probability = 0f;
-                        break;
-                    case Season.Spring:
-                        num = 1.5f;
-                        num2 = 2f;
-                        probability = 1f;
-                        break;
-                }
-                if (m_precipitationEndTime == 0.0) {
-                    if (m_subsystemGameInfo.WorldSettings.StartingPositionMode == StartingPositionMode.Hard) {
-                        m_precipitationStartTime = m_subsystemGameInfo.TotalElapsedGameTime + 60f * m_random.Float(0f, 2f);
-                        m_lightningIntensity = m_random.Float(0.66f, 1f) * num2;
-                    }
-                    else {
-                        m_precipitationStartTime = m_subsystemGameInfo.TotalElapsedGameTime + 60f * m_random.Float(3f, 6f);
-                        m_lightningIntensity = m_random.Float(0.33f, 0.66f) * num2;
-                    }
-                }
-                else {
-                    m_precipitationStartTime = m_subsystemGameInfo.TotalElapsedGameTime + 60f * m_random.Float(5f, 45f) / num;
-                    m_lightningIntensity = m_random.Bool(probability) ? MathUtils.Saturate(m_random.Float(0.33f, 1f) * num2) : 0f;
-                }
-                m_precipitationEndTime = m_precipitationStartTime + 60f * m_random.Float(3f, 6f);
-                m_precipitationRampTime = m_random.Float(10f, 30f);
-                ModsManager.HookAction("OnNetworkPrecipitationChanged", loader => loader.OnNetworkPrecipitationChanged(m_precipitationStartTime, m_precipitationEndTime, m_lightningIntensity, m_precipitationRampTime));
-            }
-            AdvancePrecipitationAndAudio(dt);
-        }
-
-        public virtual void UpdatePrecipitationIntensity(float dt) => AdvancePrecipitationAndAudio(dt);
-
-        public virtual void UpdateFogIntensity(float dt) {
-            FogSeed = MathUtils.Hash((int)MathUtils.Remainder(m_fogStartTime, 1000000.0));
-            if (m_subsystemGameInfo.WorldSettings.AreWeatherEffectsEnabled) {
-                if (IsFogStarted) {
-                    FogIntensity = MathUtils.Saturate(FogIntensity + dt / m_fogRampTime);
-                    FogProgress += dt / (float)(m_fogEndTime - m_fogStartTime);
-                }
-                else {
-                    FogIntensity = MathUtils.Saturate(FogIntensity - dt / m_fogRampTime);
-                }
-            }
-            else {
-                FogIntensity = 0f;
-            }
-        }
-
-        public virtual void UpdateFog(float dt) {
-            if (m_subsystemGameInfo.TotalElapsedGameTime > m_fogEndTime) {
-                float num = m_subsystemSeasons.Season == Season.Autumn || m_subsystemSeasons.Season == Season.Winter ? 1.75f : 1f;
-                if (m_fogEndTime == 0.0
-                    && m_subsystemGameInfo.WorldSettings.StartingPositionMode == StartingPositionMode.Hard) {
-                    m_fogStartTime = m_subsystemGameInfo.TotalElapsedGameTime + 60f * m_random.Float(1f, 10f) / num;
-                }
-                else {
-                    m_fogStartTime = m_subsystemGameInfo.TotalElapsedGameTime + 60f * m_random.Float(10f, 40f) / num;
-                }
-                m_fogEndTime = m_fogStartTime + 60f * m_random.Float(4f, 7f) * num;
-                m_fogRampTime = m_random.Float(20f, 40f);
-                FogProgress = 0f;
-                ModsManager.HookAction("OnNetworkFogChanged", loader => loader.OnNetworkFogChanged(m_fogStartTime, m_fogRampTime, m_fogEndTime));
-            }
-            FogSeed = MathUtils.Hash((int)MathUtils.Remainder(m_fogStartTime, 1000000.0));
-            if (m_subsystemGameInfo.WorldSettings.AreWeatherEffectsEnabled) {
-                if (IsFogStarted) {
-                    FogIntensity = MathUtils.Saturate(FogIntensity + dt / m_fogRampTime);
-                    FogProgress += dt / (float)(m_fogEndTime - m_fogStartTime);
-                }
-                else {
-                    FogIntensity = MathUtils.Saturate(FogIntensity - dt / m_fogRampTime);
-                }
-            }
-            else {
-                FogIntensity = 0f;
             }
         }
 

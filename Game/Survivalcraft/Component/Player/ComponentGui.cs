@@ -674,35 +674,35 @@ namespace Game {
                 }
                 else ModsManager.HookAction("OnNetworkManualLightingStrike", loader => loader.OnNetworkManualLightingStrike(this, m_componentPlayer.ComponentCreatureModel.EyePosition, matrix.Forward));
             }
-            int? type = null;
             if (m_precipitationButtonWidget.IsVisible
                 && (m_precipitationButtonWidget.IsClicked || playerInput.Precipitation)) {
+                int weatherType;
                 if (m_subsystemWeather.IsPrecipitationStarted) {
                     m_subsystemWeather.ManualPrecipitationEnd();
                     DisplaySmallMessage(LanguageControl.Get(fName, 20), Color.White, false, false);
-                    type = 1;
+                    weatherType = 1;
                 }
                 else {
                     m_subsystemWeather.ManualPrecipitationStart();
                     DisplaySmallMessage(LanguageControl.Get(fName, 21), Color.White, false, false);
-                    type = 2;
+                    weatherType = 2;
                 }
+                ModsManager.HookAction(nameof(ModLoader.OnNetworkManualWeatherChange), loader => loader.OnNetworkManualWeatherChange(this, weatherType));
             }
             if (m_fogButtonWidget.IsVisible
                 && (m_fogButtonWidget.IsClicked || playerInput.Fog)) {
+                int weatherType;
                 if (m_subsystemWeather.IsFogStarted) {
                     m_subsystemWeather.ManualFogEnd();
                     DisplaySmallMessage(LanguageControl.Get(fName, 22), Color.White, false, false);
-                    type = 3;
+                    weatherType = 3;
                 }
                 else {
                     m_subsystemWeather.ManualFogStart();
                     DisplaySmallMessage(LanguageControl.Get(fName, 23), Color.White, false, false);
-                    type = 4;
+                    weatherType = 4;
                 }
-            }
-            if (type.HasValue) {
-                ModsManager.HookAction("OnNetworkManualWeatherChange", loader => loader.OnNetworkManualWeatherChange(this, type.Value));
+                ModsManager.HookAction(nameof(ModLoader.OnNetworkManualWeatherChange), loader => loader.OnNetworkManualWeatherChange(this, weatherType));
             }
             if (m_timeOfDayButtonWidget.IsVisible
                 && (m_timeOfDayButtonWidget.IsClicked || playerInput.TimeOfDay)) {

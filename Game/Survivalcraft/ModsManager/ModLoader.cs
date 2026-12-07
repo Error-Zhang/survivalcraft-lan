@@ -2406,7 +2406,7 @@ namespace Game {
         public virtual void OnNetworkTruthTableBlockEdited(SubsystemTruthTableCircuitBlockBehavior subsystem, CellFace cell, TruthTableData data) { }
         public virtual void OnNetworkTruthTableItemEdited(SubsystemTruthTableCircuitBlockBehavior subsystem, int inventoryId, int slotIndex, TruthTableData data) { }
         public virtual void OnNetworkTruthTableDataHarvested(int id, TruthTableData data) { }
-        public virtual void OnNetworkFogChanged(double startTime, float rampTime, double endTime) { }
+        public virtual void OnNetworkFogChanged(double startTime, float rampTime, double endTime, float progress) { }
         public virtual void OnNetworkPrecipitationChanged(double startTime, double endTime, float intensity, float rampTime) { }
         public virtual void OnNetworkTerrainSyncSections(TerrainUpdater updater, int playerIndex, IReadOnlyList<Point3> coordinates) { }
 
