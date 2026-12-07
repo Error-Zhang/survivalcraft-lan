@@ -13,7 +13,6 @@ namespace Game {
 
         internal int PrepareSurface(TerrainColumn chunk, Span<SurfacePlacement> placements) {
             ArgumentOutOfRangeException.ThrowIfLessThan(placements.Length, TerrainColumn.Size * TerrainColumn.Size);
-            Terrain terrain = m_subsystemTerrain.Terrain;
             Random random = new(m_seed + chunk.Coords.X + 101 * chunk.Coords.Y);
             Block air = m_registry.Blocks[BuiltInBlocks.Air];
             // 内置空气的透明性与单元格无关。模组空气仍逐格判断透明性。
@@ -34,8 +33,9 @@ namespace Game {
                         }
 
                         float mountainRange = CalculateMountainRangeFactor(worldX, worldZ);
-                        int temperature = terrain.GetTemperature(worldX, worldZ);
-                        int humidity = terrain.GetHumidity(worldX, worldZ);
+                        int shaft = chunk.GetShaftValueFast(x, z);
+                        int temperature = Terrain.ExtractTemperature(shaft);
+                        int humidity = Terrain.ExtractHumidity(shaft);
                         int surfaceBlock;
                         if (blockId == BlockIds.Sandstone) {
                             surfaceBlock = temperature > 4 && temperature < 7 ? BlockIds.Gravel : BlockIds.Sand;

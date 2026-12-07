@@ -16,6 +16,8 @@ public class TerrainSurfaceGenerationTest {
     const int Dirt = 5;
     const int Grass = 6;
     const int TallGrass = 7;
+    const int Limestone = 8;
+    const int Clay = 9;
 
     [Fact]
     public void SnowAndIceFindsSurfacesBelowEmptySectionsAndTheReservedCeiling() {
@@ -81,6 +83,35 @@ public class TerrainSurfaceGenerationTest {
     }
 
     [Fact]
+    public void DetachedSurfaceUsesTheSamePreparedClimateAsAnAttachedColumn() {
+        using Terrain terrain = new();
+        TerrainColumn attached = terrain.AllocateColumn(-2, 3);
+        using TerrainColumn detached = new(null, -2, 3);
+        StandardTerrainGenerator attachedGenerator = CreateGenerator(terrain, new AirBlock());
+        StandardTerrainGenerator detachedGenerator = CreateGenerator(air: new AirBlock());
+
+        foreach (TerrainColumn column in new[] { attached, detached }) {
+            column.SetCellValueFast(1, 60, 14, Stone);
+            column.SetTemperatureFast(1, 14, 1);
+            column.SetHumidityFast(1, 14, 9);
+            column.SetCellValueFast(14, 70, 1, Stone);
+            column.SetCellValueFast(14, 71, 1, Water);
+            column.SetTemperatureFast(14, 1, 6);
+            column.SetHumidityFast(14, 1, 10);
+        }
+
+        attachedGenerator.GenerateSurface(attached);
+        detachedGenerator.GenerateSurface(detached);
+
+        Assert.Equal(Limestone, attached.GetCellContentsFast(1, 60, 14));
+        Assert.Equal(Clay, attached.GetCellContentsFast(14, 70, 1));
+        Assert.Equal(Water, attached.GetCellContentsFast(14, 71, 1));
+        for (int index = 0; index < TerrainColumn.CellCount; index++) {
+            Assert.Equal(attached.GetCellValueFast(index), detached.GetCellValueFast(index));
+        }
+    }
+
+    [Fact]
     public void SectionMaskKeepsTheWholeColumnPlantSequenceAcrossHeightBoundaries() {
         const int targetSection = 5;
         StandardTerrainGenerator generator = CreateGenerator();
@@ -142,7 +173,8 @@ public class TerrainSurfaceGenerationTest {
             FrozenDictionary<string, int>.Empty, FrozenDictionary<Type, int>.Empty, empty.BlockTypeToOriginalIndex,
             FrozenDictionary<string, int>.Empty, empty.BlockIdsByIndex, empty.Categories, empty.Recipes,
             new BuiltInBlocks.Indices(new MaterialIds {
-                ["water"] = Water, ["ice"] = Ice, ["snow"] = Snow, ["dirt"] = Dirt, ["grass"] = Grass, ["tall_grass"] = TallGrass
+                ["water"] = Water, ["ice"] = Ice, ["snow"] = Snow, ["dirt"] = Dirt, ["grass"] = Grass, ["tall_grass"] = TallGrass,
+                ["limestone"] = Limestone, ["clay"] = Clay
             }));
         BlockRegistryFixture.TestProject project = new(registry);
         WorldSettings settings = (WorldSettings)RuntimeHelpers.GetUninitializedObject(typeof(WorldSettings));
