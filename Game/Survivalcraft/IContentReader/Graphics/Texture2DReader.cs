@@ -12,11 +12,11 @@ namespace Game.IContentReader {
                 return Texture2D.Load(ContentManager.Get<Image>(contentInfo.ContentPath, contentInfo.ContentSuffix), 3);
             }
             string suffix = contentInfo.ContentSuffix.ToLower();
-            return suffix switch {
-                ".astc" => CompressedTexture2D.Load(contentInfo.Duplicate()),
-                ".astcsrgb" => CompressedTexture2D.Load(contentInfo.Duplicate(), false),
-                _ => Texture2D.Load(ContentManager.Get<Image>(contentInfo.ContentPath, suffix))
-            };
+            if (suffix is ".astc" or ".astcsrgb") {
+                using Stream stream = contentInfo.OpenRead();
+                return suffix == ".astcsrgb" ? CompressedTexture2D.Load(stream, false) : CompressedTexture2D.Load(stream);
+            }
+            return Texture2D.Load(ContentManager.Get<Image>(contentInfo.ContentPath, suffix));
         }
     }
 }

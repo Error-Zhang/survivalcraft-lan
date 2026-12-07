@@ -11,6 +11,6 @@ public class NESFileReader : IContentReader
 
 	public override object Get(ContentInfo[] contents)
 	{
-		return new NESFile(ModsManager.StreamToBytes(contents[0].Duplicate()), contents[0].Filename);
+		return new NESFile(contents[0].CopyBytes(), contents[0].Filename);
 	}
 }

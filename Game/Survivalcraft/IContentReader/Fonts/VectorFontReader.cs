@@ -15,7 +15,7 @@ namespace Game.IContentReader {
                 throw new Exception("VectorFont expects exactly 1 content (ttc/ttf/otf)");
             }
             // FallbackBitmapFont 留空，由 FontManager 注入
-            return new VectorFont(BuildEntries(contents[0].ContentStream.ToArray(), contents[0].Filename), null);
+            return new VectorFont(BuildEntries(contents[0].CopyBytes(), contents[0].Filename), null);
         }
 
         /// <summary>

@@ -633,10 +633,10 @@ namespace Game {
             return entry;
         }
 
-        /// <summary>内置字体内容字节（PericlesPro 按后缀探测；ContentInfo 注册期共享流只读不释放，ToArray 与 VectorFontReader.Get 同口径）。</summary>
+        // 按字体读取器的后缀顺序探测 PericlesPro，读取后关闭自己的流。
         static byte[] LoadPericlesContentData() {
             foreach (string suffix in new VectorFontReader().DefaultSuffix) {
-                Stream stream = ContentManager.GetStream($"Fonts/PericlesPro.{suffix}");
+                using Stream stream = ContentManager.GetStream($"Fonts/PericlesPro.{suffix}");
                 if (stream == null) {
                     continue;
                 }

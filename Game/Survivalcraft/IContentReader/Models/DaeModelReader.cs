@@ -15,8 +15,11 @@ namespace Game.IContentReader {
             return Model.Load(ReadModelData(content), true);
         }
 
-        internal static ModelData ReadModelData(ContentInfo content) => GltfLoader.IsGltfFile(content.ContentSuffix)
-            ? GltfLoader.Load(content.Duplicate(), Path.GetDirectoryName(content.AbsolutePath))
-            : ModelData.Load(content.Duplicate());
+        internal static ModelData ReadModelData(ContentInfo content) {
+            using Stream stream = content.OpenRead();
+            return GltfLoader.IsGltfFile(content.ContentSuffix)
+                ? GltfLoader.Load(stream, Path.GetDirectoryName(content.AbsolutePath))
+                : ModelData.Load(stream);
+        }
     }
 }

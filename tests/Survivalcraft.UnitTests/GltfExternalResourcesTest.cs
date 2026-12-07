@@ -64,7 +64,7 @@ public sealed class GltfExternalResourcesTest {
     }
 
     [Fact]
-    public void StreamLoadBorrowsResourcesAndHandlesShortForwardReadsAndOffsets() {
+    public void StreamLoadClosesExternalResourcesAndHandlesShortForwardReadsAndOffsets() {
         using ForwardReadStream document = new(System.Text.Encoding.UTF8.GetBytes(Document));
         using ForwardReadStream geometry = new(MakeGeometry());
         using MemoryStream texture = new([9, 8, 7, 6, .. s_png]);
@@ -82,9 +82,8 @@ public sealed class GltfExternalResourcesTest {
 
             VerifyTriangle(model);
             Assert.True(document.CanRead);
-            Assert.True(geometry.CanRead);
-            Assert.True(texture.CanRead);
-            Assert.Equal(4, texture.Position);
+            Assert.False(geometry.CanRead);
+            Assert.False(texture.CanRead);
         }
         finally {
             GltfLoader.LoadExternalStreamCallback = prior;

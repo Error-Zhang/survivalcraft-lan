@@ -5,48 +5,6 @@ using Engine.Media;
 // ReSharper disable MethodOverloadWithOptionalParameter
 
 namespace Game {
-    public class ContentInfo {
-        public MemoryStream ContentStream;
-        public string AbsolutePath;
-        public string ContentPath;
-        public string ContentSuffix;
-        public string Filename;
-        public Lock InUse = new();
-
-        public ContentInfo(string AbsolutePath_) {
-            AbsolutePath = AbsolutePath_;
-            int pos = AbsolutePath_.LastIndexOf('.');
-            ContentPath = pos > -1 ? AbsolutePath_.Substring(0, pos) : AbsolutePath_;
-            ContentSuffix = pos > -1 ? AbsolutePath.Substring(pos) : null;
-            Filename = Path.GetFileName(AbsolutePath);
-        }
-
-        public void SetContentStream(Stream stream) {
-            if (stream is MemoryStream memoryStream) {
-                ContentStream = memoryStream;
-                ContentStream.Position = 0L;
-            }
-            else {
-                throw new Exception($"Can't set ContentStream width type {stream.GetType().Name}");
-            }
-        }
-
-        // 确认不需要此步也能正常运行，现仅作检测和设置Position为0用
-        public Stream Duplicate() {
-            if (ContentStream == null
-                || !ContentStream.CanRead
-                || !ContentStream.CanWrite) {
-                throw new Exception("ContentStream has been disposed");
-            }
-            ContentStream.Position = 0L;
-            return ContentStream;
-        }
-
-        public void Dispose() {
-            ContentStream?.Dispose();
-        }
-    }
-
     public static class ContentManager {
         internal static ConcurrentDictionary<string, ContentInfo> Resources = [];
         internal static Dictionary<string, IContentReader.IContentReader> ReaderList = [];
@@ -128,7 +86,7 @@ namespace Game {
             return obj;
         }
 
-        public static Stream GetStream(string path) => Resources.TryGetValue(path, out ContentInfo contentInfo) ? contentInfo.Duplicate() : null;
+        public static Stream GetStream(string path) => Resources.TryGetValue(path, out ContentInfo contentInfo) ? contentInfo.OpenRead() : null;
 
         public static void Add(ContentInfo contentInfo) {
             Resources.AddOrUpdate(contentInfo.AbsolutePath, contentInfo, (_, _) => contentInfo);

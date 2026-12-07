@@ -18,7 +18,7 @@ public static class CreditsCsvLoader
 
 	public static List<CreditsEntry> LoadFromContent(string absolutePath)
 	{
-		Stream stream = ContentManager.GetStream(absolutePath);
+		using Stream stream = ContentManager.GetStream(absolutePath);
 		if (stream == null)
 		{
 			Log.Warning("[IECredits] Content not found: " + absolutePath);

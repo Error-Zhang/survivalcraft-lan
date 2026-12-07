@@ -56,7 +56,7 @@ namespace Game {
                     MemoryStream memoryStream = new();
                     using (Stream stream = fileInfo.Open(FileMode.Open)) {
                         stream.CopyTo(memoryStream);
-                        contentInfo.SetContentStream(memoryStream);
+                        contentInfo.SetContentStream(memoryStream, takeBufferOwnership: true);
                         ContentManager.Add(contentInfo);
                     }
                 }

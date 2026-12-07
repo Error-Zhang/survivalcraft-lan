@@ -157,9 +157,7 @@ namespace Game {
                     contentTexture = GetContentTexture(url);
                 }
                 catch (Exception ex) {
-                    // 损坏内容会从 ContentManager.Get 同步抛出（流已 dispose 时
-                    // ContentInfo.Duplicate 抛、坏图数据 Texture2D.Load 抛）：与异步管线失败
-                    // 口径对齐——记同格式日志，置 null 落失败字，异常不穿出崩溃
+                    // 内容读取或纹理加载失败时记录日志，并显示统一的失败提示。
                     Log.Information(
                         string.Format(
                             CultureInfo.InvariantCulture,
@@ -535,9 +533,7 @@ namespace Game {
         // "content:<path>" 拆后缀：最后一个 '.' 在最后一个 '/' 之后 → Get(name, suffix)
         //（suffix 不带点，ContentManager 内部拼 name + "." + suffix 精确查 Resources）；
         // 无后缀 → Get(name, null) 按 Texture2DReader.DefaultSuffix 逐个探测。
-        // throwOnNotFound:false，未命中返回 null；命中但内容损坏可抛（流已 dispose 时
-        // ContentInfo.Duplicate 抛、坏图数据 Texture2D.Load 抛），由调用方 catch 记日志置
-        // null——未命中或加载异常均落失败字，不向 CreateImageBlock 外穿出
+        // 未命中返回 null，加载异常由调用方记录后显示失败提示。
         static Texture2D GetContentTexture(string url) {
             string path = url[ContentScheme.Length..];
             int dot = path.LastIndexOf('.');

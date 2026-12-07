@@ -7,11 +7,10 @@ namespace Game.IContentReader {
 
         public override object Get(ContentInfo[] contents) {
             ContentInfo contentInfo = contents[0];
-            string suffix = contentInfo.ContentSuffix.ToLower();
-            return suffix switch {
-                ".astcsrgb" => CompressedTexture2D.Load(contentInfo.Duplicate(), false),
-                _ => CompressedTexture2D.Load(contentInfo.Duplicate())
-            };
+            using Stream stream = contentInfo.OpenRead();
+            return string.Equals(contentInfo.ContentSuffix, ".astcsrgb", StringComparison.OrdinalIgnoreCase)
+                ? CompressedTexture2D.Load(stream, false)
+                : CompressedTexture2D.Load(stream);
         }
     }
 }

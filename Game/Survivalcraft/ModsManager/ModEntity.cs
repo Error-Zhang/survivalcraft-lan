@@ -408,7 +408,7 @@ namespace Game {
                     MemoryStream memoryStream = new();
                     ContentInfo contentInfo = new(filename.Substring(7));
                     ExtractModFile(filename, entry, memoryStream);
-                    contentInfo.SetContentStream(memoryStream);
+                    contentInfo.SetContentStream(memoryStream, takeBufferOwnership: true);
                     ContentManager.Add(contentInfo);
                 }
             }

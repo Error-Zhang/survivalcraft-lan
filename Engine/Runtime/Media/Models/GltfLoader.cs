@@ -4,7 +4,7 @@ using BYTES = System.ArraySegment<byte>;
 
 namespace Engine.Media {
     public static class GltfLoader {
-        // 内容仓库保留流所有权，加载器读取回调返回的资源。
+        // 回调打开独立资源流，由加载器在读取结束时释放。
         public static Func<string, Stream> LoadExternalStreamCallback { get; set; }
 
         public static bool IsGltfFile(string filePath) {
@@ -38,23 +38,17 @@ namespace Engine.Media {
             BYTES ReadResource(string assetName) {
                 string assetPath = Uri.UnescapeDataString(assetName);
                 string path = resourceDirectory == null ? assetPath : Storage.CombinePaths(resourceDirectory, assetPath);
-                Stream resource = loadResource?.Invoke(path) ?? throw new FileNotFoundException($"Missing glTF resource: {path}", path);
+                using Stream resource = loadResource?.Invoke(path) ?? throw new FileNotFoundException($"Missing glTF resource: {path}", path);
                 if (!resource.CanSeek) {
                     using MemoryStream copy = new();
                     resource.CopyTo(copy);
                     return new BYTES(copy.GetBuffer(), 0, checked((int)copy.Length));
                 }
 
-                long start = resource.Position;
-                try {
-                    int length = checked((int)(resource.Length - start));
-                    byte[] bytes = GC.AllocateUninitializedArray<byte>(length);
-                    resource.ReadExactly(bytes);
-                    return new BYTES(bytes);
-                }
-                finally {
-                    resource.Position = start;
-                }
+                int length = checked((int)(resource.Length - resource.Position));
+                byte[] bytes = GC.AllocateUninitializedArray<byte>(length);
+                resource.ReadExactly(bytes);
+                return new BYTES(bytes);
             }
         }
         static ModelData ConvertToModelData(ModelRoot modelRoot) {

@@ -6,7 +6,8 @@ namespace Game.IContentReader {
         public override string[] DefaultSuffix => ["json"];
 
         public override object Get(ContentInfo[] contents) {
-            JsonElement element = JsonDocument.Parse(new StreamReader(contents[0].Duplicate()).ReadToEnd(), JsonDocumentReader.DefaultJsonOptions).RootElement;
+            using StreamReader reader = new(contents[0].OpenRead());
+            JsonElement element = JsonDocument.Parse(reader.ReadToEnd(), JsonDocumentReader.DefaultJsonOptions).RootElement;
             return element.ValueKind == JsonValueKind.Array ? element : throw new InvalidDataException($"{contents[0].Filename}is not Json array");
         }
     }
@@ -14,7 +15,10 @@ namespace Game.IContentReader {
     public class JsonModelReader : IContentReader {
         public override string Type => "Game.JsonModel";
         public override string[] DefaultSuffix => ["json"];
-        public override object Get(ContentInfo[] contents) => Game.JsonModelReader.Load(contents[0].Duplicate());
+        public override object Get(ContentInfo[] contents) {
+            using Stream stream = contents[0].OpenRead();
+            return Game.JsonModelReader.Load(stream);
+        }
     }
 
     public class JsonObjectReader : IContentReader {
@@ -22,7 +26,8 @@ namespace Game.IContentReader {
         public override string[] DefaultSuffix => ["json"];
 
         public override object Get(ContentInfo[] contents) {
-            JsonElement element = JsonDocument.Parse(new StreamReader(contents[0].Duplicate()).ReadToEnd(), JsonDocumentReader.DefaultJsonOptions).RootElement;
+            using StreamReader reader = new(contents[0].OpenRead());
+            JsonElement element = JsonDocument.Parse(reader.ReadToEnd(), JsonDocumentReader.DefaultJsonOptions).RootElement;
             return element.ValueKind == JsonValueKind.Object ? element : throw new InvalidDataException($"{contents[0].Filename}is not Json object");
         }
     }
@@ -34,6 +39,9 @@ namespace Game.IContentReader {
         };
         public override string Type => "System.Text.Json.JsonDocument";
         public override string[] DefaultSuffix => ["json"];
-        public override object Get(ContentInfo[] contents) => JsonDocument.Parse(new StreamReader(contents[0].Duplicate()).ReadToEnd(), DefaultJsonOptions);
+        public override object Get(ContentInfo[] contents) {
+            using StreamReader reader = new(contents[0].OpenRead());
+            return JsonDocument.Parse(reader.ReadToEnd(), DefaultJsonOptions);
+        }
     }
 }

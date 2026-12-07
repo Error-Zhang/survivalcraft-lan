@@ -19,7 +19,7 @@ public static class AmpkContentRegistrar
 				? IndustrialPanoramaPath + ".webp"
 				: entry.VirtualPath;
 			ContentInfo contentInfo = new ContentInfo(contentPath);
-			contentInfo.SetContentStream(new AmpkLazyMemoryStream(store, entry));
+			contentInfo.SetContentStream(new AmpkLazyMemoryStream(store, entry), takeBufferOwnership: true);
 			ContentManager.Add(contentInfo);
 		}
 	}
