@@ -36,6 +36,7 @@ namespace Game {
             internal ReadOnlySpan<DensityColumn> Density => density;
             internal ReadOnlySpan<SurfaceMaterials> Materials => materials;
             internal float HighestSampledTerrain { get; } = highestSampledTerrain;
+            internal SectionMaterialBounds MaterialBounds { get; } = SectionMaterialBounds.Measure(materials);
         }
 
         void GenerateLowerBaseSections(TerrainColumn chunk) {
@@ -153,7 +154,7 @@ namespace Game {
                 bool reuseBottomPlane = sectionY == previousSection + 1 && settings == previousSettings;
                 SampleBaseSectionDensity(chunk.Origin, bottomY, prepared.Density, settings, densityPlanes, reuseBottomPlane, s_fullDensityArea);
                 VoxelChunk section = MaterializeBaseSection(new Point3(chunk.Coords.X, sectionY, chunk.Coords.Y),
-                    densityPlanes, prepared.Materials, oceanLevel);
+                    densityPlanes, prepared, oceanLevel);
                 chunk.SetGeneratedSection(sectionY, section);
                 previousSection = sectionY;
                 previousSettings = settings;
@@ -185,9 +186,13 @@ namespace Game {
             }
         }
 
-        VoxelChunk MaterializeBaseSection(Point3 coordinates, ReadOnlySpan<float> densityPlanes, ReadOnlySpan<SurfaceMaterials> materials,
+        internal VoxelChunk MaterializeBaseSection(Point3 coordinates, ReadOnlySpan<float> densityPlanes, PreparedColumn prepared,
             int oceanLevel) {
-            SectionDensitySource source = new(this, coordinates.Y * VoxelChunk.Size, densityPlanes, materials, oceanLevel);
+            int bottomY = coordinates.Y * VoxelChunk.Size;
+            if (TryClassifyUniformSection(bottomY, oceanLevel, densityPlanes, prepared.MaterialBounds, out VoxelValue uniform)) {
+                return uniform == default ? null : new VoxelChunk(coordinates, uniform);
+            }
+            SectionDensitySource source = new(this, bottomY, densityPlanes, prepared.Materials, oceanLevel);
             return VoxelDensityGenerator.Generate(coordinates, HorizontalSampleStep, VerticalSampleStep, ref source);
         }
 
