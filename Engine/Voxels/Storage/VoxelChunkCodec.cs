@@ -121,8 +121,11 @@ namespace Engine.Voxels {
 
         static int SeekRun(ReadOnlySpan<byte> runs, ref int cellIndex, out VoxelValue value, out int count, bool includeLight) {
             int offset = 0;
+            int runEnd = 0;
             while (offset < runs.Length) {
                 offset += VoxelRunCodec.Read(runs[offset..], out value, out count, includeLight);
+                runEnd += count;
+                ValidateRunEnd(runEnd);
                 if (cellIndex < count) {
                     return offset;
                 }
@@ -151,11 +154,16 @@ namespace Engine.Voxels {
         }
 
         internal static void CopyCellsFromRuns(ReadOnlySpan<byte> runs, int firstCell, Span<VoxelValue> cells, bool includeLight) {
+            int requestedCell = firstCell;
             int offset = SeekRun(runs, ref firstCell, out VoxelValue value, out int count, includeLight);
+            int runEnd = requestedCell - firstCell + count;
+            ValidateRunEnd(runEnd);
             int written = Math.Min(count - firstCell, cells.Length);
             cells[..written].Fill(value);
             while (written < cells.Length) {
                 offset += VoxelRunCodec.Read(runs[offset..], out value, out count, includeLight);
+                runEnd += count;
+                ValidateRunEnd(runEnd);
                 int next = Math.Min(written + count, cells.Length);
                 cells[written..next].Fill(value);
                 written = next;
@@ -178,6 +186,7 @@ namespace Engine.Voxels {
             while (runStart < columnEnd) {
                 int size = VoxelRunCodec.Read(runs, out VoxelValue value, out int count, includeLight);
                 int runEnd = runStart + count;
+                ValidateRunEnd(runEnd);
                 if (runEnd > columnStart && value.BlockId != 0) {
                     highest = Math.Min(runEnd, columnEnd) - columnStart - 1;
                 }
