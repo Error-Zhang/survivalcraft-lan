@@ -95,9 +95,6 @@ public sealed class SandPhysicsLagTest : IClassFixture<GameFixture> {
 
     [Fact, TestOrder(Priority = 4)]
     public async Task TestClientDigSandLeavesNoGhostSand() {
-        // DiamondShovelBlock index, no data/light bits.
-        const int diamondShovelValue = 113;
-
         if (await server.PushCommandAsync("FUNC return Game.GameManager.Project != null;") is not true) {
             await GameTools.CreateTestWorld(server, "sand-physics-clientdig");
         }
@@ -115,6 +112,7 @@ public sealed class SandPhysicsLagTest : IClassFixture<GameFixture> {
         }
         Assert.True(playerIndex >= 0, "Client player index was not assigned.");
         Assert.True(await SandPhysicsTools.WaitForMainPlayerAsync(client), "Client main player was not ready.");
+        long diamondShovelValue = await GameTools.FindBlockIndexAsync(client, "diamond_shovel");
 
         SandPhysicsTools.SandTarget target = await SandPhysicsTools.SetupClientSandColumnAsync(server, playerIndex);
         output.WriteLine($"Target: {target.Raw}");

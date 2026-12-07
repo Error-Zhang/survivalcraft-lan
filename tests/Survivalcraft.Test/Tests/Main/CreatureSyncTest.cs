@@ -20,6 +20,8 @@ public sealed class CreatureSyncTest : IClassFixture<GameFixture> {
     [Fact, TestOrder(Priority = 1)]
     public async Task TestExistingEntitiesSyncWhenClientJoinsGame() {
         await GameTools.CreateTestWorld(server);
+        Assert.True(await server.WaitLogAsync("Player into playing. Index: 0"),
+            $"Server player did not enter the playing state.{Environment.NewLine}{server.GetRecentLogText()}");
 
         int liveEntityId = await EntitySyncTools.CreateBoatAsync(server, 4f, 2f, 4f);
         Assert.True(liveEntityId > 0, "Server did not create the pre-existing entity.");
@@ -27,15 +29,21 @@ public sealed class CreatureSyncTest : IClassFixture<GameFixture> {
         int removedEntityId = await EntitySyncTools.CreateAndRemoveBoatImmediatelyAsync(server, 6f, 2f, 4f);
         Assert.True(removedEntityId > 0, "Server did not create the pre-removed entity.");
         Assert.True(await EntitySyncTools.WaitForEntityMissingAsync(server, removedEntityId), $"Server still has pre-removed entity {removedEntityId}.");
+        EntitySyncState beforeJoin = await EntitySyncTools.GetEntityStateAsync(server, liveEntityId);
+        Assert.True(beforeJoin.Exists && beforeJoin.Id == liveEntityId && beforeJoin.HasBoat
+            && beforeJoin.HasBody && beforeJoin.HasDamage && beforeJoin.Hitpoints == 1f,
+            $"Server boat {liveEntityId} was missing or damaged before the client joined. Server={beforeJoin}.");
 
         await GameTools.ConnectTestServer(client, server.GamePort);
 
         (EntitySyncState serverState, EntitySyncState clientState) =
             await EntitySyncTools.WaitForEntityStatesMatchAsync(server, client, liveEntityId);
 
+        Assert.True(EntitySyncTools.StatesMatch(beforeJoin, serverState),
+            $"Server boat {liveEntityId} changed during initial join. Before={beforeJoin}, After={serverState}.");
         Assert.True(
-            EntitySyncTools.StatesMatch(serverState, clientState),
-            $"Client did not receive the pre-existing entity during initial entity load. Server={serverState}, Client={clientState}.");
+            EntitySyncTools.StatesMatch(beforeJoin, clientState),
+            $"Client did not receive the pre-existing boat {liveEntityId} during initial entity load. Server={serverState}, Client={clientState}.");
         Assert.True(
             await EntitySyncTools.EntityStaysMissingOrNotBoatAsync(client, removedEntityId),
             $"Client received removed Boat entity {removedEntityId} during initial entity load.");

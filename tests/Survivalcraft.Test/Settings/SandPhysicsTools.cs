@@ -75,7 +75,7 @@ public static class SandPhysicsTools {
         int attempts = timeoutMs / intervalMs;
         for (int i = 0; i < attempts; i++) {
             state = await GetSandPhysicsStateAsync(context, target);
-            if (state.LandContents == state.SandIndex) {
+            if (state.SandIndex != 0 && state.LandContents == state.SandIndex && state.OrigContents == 0) {
                 return state;
             }
             await Task.Delay(intervalMs);
