@@ -64,12 +64,7 @@ public partial class TerrainUpdater {
     }
 
     static void SetLocalSection(TerrainColumn column, int sectionY, VoxelChunk section) {
-        if (section == null) {
-            column.ClearGeneratedSection(sectionY);
-        }
-        else {
-            column.WriteGeneratedSection(section);
-        }
+        column.SetGeneratedSection(sectionY, section);
         column.ResidentSectionMask |= 1u << sectionY;
         column.GeneratedSliceContentsHashes[sectionY] = 0;
     }
@@ -94,20 +89,6 @@ public partial class TerrainUpdater {
             }
             column.ClearGeneratedSection(sectionY);
             column.ResidentSectionMask &= ~bit;
-        }
-    }
-
-    void RestoreColumnEdits(TerrainColumn column) {
-        TerrainStore serializer = m_subsystemTerrain.TerrainSerializer;
-        if (!serializer.TryLoadColumnMetadata(column)) {
-            return;
-        }
-        for (int sectionY = 0; sectionY < TerrainColumn.SlicesCount; sectionY++) {
-            Point3 coordinates = new(column.Coords.X, sectionY, column.Coords.Y);
-            if (serializer.TryLoadSection(coordinates, out VoxelChunk section)) {
-                SetLocalSection(column, sectionY, section);
-                column.RestoredSectionMask |= 1u << sectionY;
-            }
         }
     }
 

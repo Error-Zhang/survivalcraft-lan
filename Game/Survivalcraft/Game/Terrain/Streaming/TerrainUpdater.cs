@@ -824,6 +824,7 @@ namespace Game {
                 case TerrainColumnState.InvalidContents3: {
                         double realTime13 = Time.RealTime;
                         ((IColumnTerrainContentsGenerator)generator).GenerateChunkContentsPass3(chunk);
+                        chunk.PendingColumnEdits = false;
                         chunk.ThreadState = TerrainColumnState.InvalidContents4;
                         chunk.WasUpgraded = true;
                         double realTime14 = Time.RealTime;
@@ -833,15 +834,20 @@ namespace Game {
                     }
                 case TerrainColumnState.InvalidContents4: {
                         double realTime7 = Time.RealTime;
-                        ((IColumnTerrainContentsGenerator)generator).GenerateChunkContentsPass4(chunk);
-                        ModsManager.HookAction(
-                            "OnTerrainContentsGenerated",
-                            modLoader => {
-                                modLoader.OnTerrainContentsGenerated(chunk);
-                                return false;
-                            }
-                        );
-                        RestoreColumnEdits(chunk);
+                        if (!chunk.PendingColumnEdits) {
+                            ((IColumnTerrainContentsGenerator)generator).GenerateChunkContentsPass4(chunk);
+                            ModsManager.HookAction(
+                                "OnTerrainContentsGenerated",
+                                modLoader => {
+                                    modLoader.OnTerrainContentsGenerated(chunk);
+                                    return false;
+                                }
+                            );
+                            // 读取存档失败时保留生成进度，下一次只重试恢复编辑。
+                            chunk.PendingColumnEdits = true;
+                        }
+                        m_subsystemTerrain.TerrainSerializer.RestoreColumnEdits(chunk);
+                        chunk.PendingColumnEdits = false;
                         chunk.ThreadState = TerrainColumnState.InvalidLight;
                         chunk.WasUpgraded = true;
                         double realTime8 = Time.RealTime;

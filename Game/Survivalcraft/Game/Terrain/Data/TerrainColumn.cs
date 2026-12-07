@@ -77,6 +77,7 @@ namespace Game {
         internal uint NetworkSectionMask { get; set; }
         internal bool TracksNetworkShaftChanges { get; set; }
         internal bool UsesLocalSectionStreaming { get; set; }
+        internal bool PendingColumnEdits { get; set; }
         internal VoxelSectionArchive ParkedSections { get; set; }
         internal uint ResidentSectionMask { get; set; }
         internal uint RestoredSectionMask { get; set; }
@@ -203,6 +204,15 @@ namespace Game {
         public void SetCellValueFast(int index, long value) => WriteCell(index, value);
 
         internal VoxelChunk GetStoredVoxelChunk(int chunkY) => m_sections.GetChunk(chunkY);
+
+        internal void SetGeneratedSection(int sectionY, VoxelChunk section) {
+            if (section == null) {
+                ClearGeneratedSection(sectionY);
+            }
+            else {
+                WriteGeneratedSection(section);
+            }
+        }
 
         internal int GetGenerationBlock(int localX, int y, int localZ) {
             int section = y >> VoxelChunk.SizeBits;

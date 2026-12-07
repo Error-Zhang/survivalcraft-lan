@@ -44,7 +44,15 @@ public sealed class TerrainStore : IDisposable {
         }
     }
 
-    public bool LoadChunkData(TerrainColumn chunk) {
+    public bool LoadChunkData(TerrainColumn chunk) => LoadColumnData(chunk, restoreEdits: false);
+
+    internal void RestoreColumnEdits(TerrainColumn chunk) {
+        lock (chunk.SectionMutationLock) {
+            LoadColumnData(chunk, restoreEdits: true);
+        }
+    }
+
+    bool LoadColumnData(TerrainColumn chunk, bool restoreEdits) {
         try {
             lock (m_lock) {
                 Span<byte> metadata = stackalloc byte[ColumnMetadataSize];
@@ -52,21 +60,30 @@ public sealed class TerrainStore : IDisposable {
                     return false;
                 }
                 SectionBuffer sections = default;
+                uint storedSections = 0;
                 for (int sectionY = 0; sectionY < TerrainColumn.SlicesCount; sectionY++) {
                     Point3 coordinates = new(chunk.Coords.X, sectionY, chunk.Coords.Y);
-                    m_storage.TryLoad(coordinates, out sections[sectionY]);
+                    if (m_storage.TryLoad(coordinates, out sections[sectionY])) {
+                        storedSections |= 1u << sectionY;
+                    }
                 }
 
                 // 全部记录通过验证后再发布，避免区块因读到坏分段只更新一部分。
                 ApplyColumnMetadata(chunk, metadata);
                 for (int sectionY = 0; sectionY < TerrainColumn.SlicesCount; sectionY++) {
-                    VoxelChunk section = sections[sectionY];
-                    if (section == null) {
-                        chunk.ClearGeneratedSection(sectionY);
+                    uint bit = 1u << sectionY;
+                    // 恢复编辑时保留缺失记录对应的生成结果，已保存的空气照常覆盖。
+                    if (restoreEdits && (storedSections & bit) == 0) {
+                        continue;
                     }
-                    else {
-                        chunk.WriteGeneratedSection(section);
+                    chunk.SetGeneratedSection(sectionY, sections[sectionY]);
+                    if (restoreEdits) {
+                        chunk.GeneratedSliceContentsHashes[sectionY] = 0;
                     }
+                }
+                if (restoreEdits) {
+                    chunk.ResidentSectionMask |= storedSections;
+                    chunk.RestoredSectionMask |= storedSections;
                 }
                 return true;
             }

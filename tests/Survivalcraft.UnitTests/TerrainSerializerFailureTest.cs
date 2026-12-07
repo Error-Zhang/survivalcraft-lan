@@ -7,6 +7,7 @@ using Xunit;
 
 namespace Survivalcraft.UnitTests;
 
+[Collection("World block table")]
 public class TerrainSerializerFailureTest : IDisposable {
     readonly DirectoryInfo m_directory = Directory.CreateTempSubdirectory("scdev-terrain-load-");
 
@@ -83,6 +84,107 @@ public class TerrainSerializerFailureTest : IDisposable {
     }
 
     [Fact]
+    public void SecondSectionWriteFailureKeepsBothEditsPendingForRetry() {
+        FaultingRegionFiles files = new(m_directory) { FailNextWrite = true };
+        using TerrainStore store = new(files);
+        using TerrainColumn column = new(null, 0, 0) {
+            UsesLocalSectionStreaming = true,
+            ResidentSectionMask = 3,
+            DirtySectionMask = 3
+        };
+        column.SetCellValueFast(0, 0, 0, 5);
+        column.SetCellValueFast(0, VoxelChunk.Size, 0, 6);
+        column.SetShaftValueFast(0, 0, 123);
+
+        Assert.Same(files.Failure, Assert.Throws<IOException>(() => store.SaveChunk(column)));
+        Assert.Equal(3u, column.DirtySectionMask);
+        Assert.True(store.TryLoadSection(Point3.Zero, out _));
+        Assert.False(store.TryLoadSection(Point3.UnitY, out _));
+        using TerrainColumn restored = new(null, 0, 0);
+        Assert.False(store.TryLoadColumnMetadata(restored));
+
+        store.SaveChunk(column);
+        Assert.Equal(0u, column.DirtySectionMask);
+        Assert.True(store.LoadChunkData(restored));
+        Assert.Equal(5L, restored.GetCellValueFast(0, 0, 0));
+        Assert.Equal(6L, restored.GetCellValueFast(0, VoxelChunk.Size, 0));
+        Assert.Equal(123, restored.GetShaftValueFast(0, 0));
+    }
+
+    [Fact]
+    public void SecondSectionReadFailureRetriesEditsWithoutRegeneratingOrNotifying() {
+        FaultingRegionFiles files = new(m_directory);
+        VoxelValue savedValue = new(4095, data: 262143);
+        using (TerrainStore writer = new(files))
+        using (TerrainColumn saved = new(null, 0, 0)) {
+            saved.SetShaftValueFast(0, 0, 321);
+            writer.SaveColumnMetadata(saved);
+            writer.SaveSection(Point3.Zero, new VoxelChunk(Point3.Zero, savedValue));
+            writer.SaveSection(Point3.UnitY, null);
+        }
+
+        files.FailNextRead = true;
+        using TerrainStore store = new(files);
+        using TerrainColumn column = new(null, 0, 0) { ThreadState = TerrainColumnState.InvalidContents4 };
+        column.GeneratedSliceContentsHashes[0] = 11;
+        column.GeneratedSliceContentsHashes[1] = 12;
+        column.GeneratedSliceContentsHashes[2] = 13;
+        CountingColumnGenerator generator = new();
+        BlockRegistryFixture.TestProject project = new(BlockRegistrySnapshot.Empty);
+        project.RegisterSubsystem(new SubsystemGameInfo());
+        project.RegisterSubsystem(new SubsystemSky());
+        project.RegisterSubsystem(new SubsystemSeasons());
+        project.RegisterSubsystem(new SubsystemBlockBehaviors());
+        project.RegisterSubsystem(new SubsystemAnimatedTextures());
+        SubsystemTerrain terrain = new() { m_project = project, TerrainSerializer = store };
+        typeof(SubsystemTerrain).GetProperty(nameof(SubsystemTerrain.TerrainContentsGenerator))!
+            .SetValue(terrain, generator);
+        TerrainUpdater updater = new(terrain);
+
+        const string hookName = nameof(ModLoader.OnTerrainContentsGenerated);
+        CountingGenerationMod mod = new();
+        ModsManager.ModHooks.TryGetValue(hookName, out ModsManager.ModHook previousHook);
+        ModsManager.ModHook hook = new(hookName);
+        hook.Add(mod);
+        ModsManager.ModHooks[hookName] = hook;
+        try {
+            Assert.Same(files.Failure, Assert.Throws<IOException>(() => updater.UpdateChunkSingleStep(column, 0)));
+            Assert.Equal(TerrainColumnState.InvalidContents4, column.ThreadState);
+            Assert.Equal(1, generator.Pass4Calls);
+            Assert.Equal(1, mod.Calls);
+            Assert.Equal(123, column.GetShaftValueFast(0, 0));
+            Assert.Equal(5L, column.GetCellValueFast(0, 0, 0));
+            Assert.Equal(6L, column.GetCellValueFast(0, VoxelChunk.Size, 0));
+            Assert.Equal(0u, column.RestoredSectionMask);
+            Assert.Equal(0u, column.ResidentSectionMask);
+            Assert.Equal(11, column.GeneratedSliceContentsHashes[0]);
+
+            updater.UpdateChunkSingleStep(column, 0);
+            Assert.Equal(TerrainColumnState.InvalidLight, column.ThreadState);
+            Assert.Equal(1, generator.Pass4Calls);
+            Assert.Equal(1, mod.Calls);
+            Assert.Equal(321, column.GetShaftValueFast(0, 0));
+            Assert.Equal((long)savedValue.Packed, column.GetCellValueFast(0, 0, 0));
+            Assert.Equal(0L, column.GetCellValueFast(0, VoxelChunk.Size, 0));
+            Assert.Equal(7L, column.GetCellValueFast(0, 2 * VoxelChunk.Size, 0));
+            Assert.Equal(3u, column.RestoredSectionMask);
+            Assert.Equal(3u, column.ResidentSectionMask);
+            Assert.Equal(0, column.GeneratedSliceContentsHashes[0]);
+            Assert.Equal(0, column.GeneratedSliceContentsHashes[1]);
+            Assert.Equal(13, column.GeneratedSliceContentsHashes[2]);
+        }
+        finally {
+            updater.Dispose();
+            if (previousHook == null) {
+                ModsManager.ModHooks.Remove(hookName);
+            }
+            else {
+                ModsManager.ModHooks[hookName] = previousHook;
+            }
+        }
+    }
+
+    [Fact]
     public void OldRegionFormatIsRejectedBeforeReadingDirectoryEntries() {
         using TerrainStore serializer = new(m_directory.FullName);
         using TerrainColumn chunk = new(null, 0, 0);
@@ -115,5 +217,69 @@ public class TerrainSerializerFailureTest : IDisposable {
         public bool Exists(string name) => false;
         public void Delete(string name) { }
         public void Move(string sourceName, string destinationName) => throw new NotSupportedException();
+    }
+
+    sealed class FaultingRegionFiles(DirectoryInfo directory) : IRegionFileSystem {
+        const string SecondSectionRegion = "Region 0,1,0.dat";
+
+        public IOException Failure { get; } = new("Second section I/O failure.");
+        public bool FailNextRead { get; set; }
+        public bool FailNextWrite { get; set; }
+
+        public Stream OpenExisting(string name) {
+            if (name == SecondSectionRegion && FailNextRead) {
+                FailNextRead = false;
+                throw Failure;
+            }
+            string path = Path.Combine(directory.FullName, name);
+            return File.Exists(path) ? File.Open(path, FileMode.Open, FileAccess.ReadWrite) : null;
+        }
+
+        public Stream Create(string name) {
+            string path = Path.Combine(directory.FullName, name);
+            if (name == SecondSectionRegion && FailNextWrite) {
+                FailNextWrite = false;
+                return new WriteFailureFile(path, Failure);
+            }
+            return File.Open(path, FileMode.CreateNew, FileAccess.ReadWrite);
+        }
+
+        public IEnumerable<string> ListFiles() => directory.EnumerateFiles().Select(file => file.Name);
+        public bool Exists(string name) => File.Exists(Path.Combine(directory.FullName, name));
+        public void Delete(string name) => File.Delete(Path.Combine(directory.FullName, name));
+        public void Move(string sourceName, string destinationName) =>
+            File.Move(Path.Combine(directory.FullName, sourceName), Path.Combine(directory.FullName, destinationName));
+    }
+
+    sealed class WriteFailureFile(string path, IOException failure) : FileStream(path, FileMode.CreateNew, FileAccess.ReadWrite) {
+        public override void Write(ReadOnlySpan<byte> buffer) => throw failure;
+    }
+
+    sealed class CountingColumnGenerator : IColumnTerrainContentsGenerator {
+        public int Pass4Calls { get; private set; }
+        public int OceanLevel => 0;
+        public Vector3 FindCoarseSpawnPosition() => default;
+        public float CalculateOceanShoreDistance(float x, float z) => 0;
+        public float CalculateHeight(float x, float z) => 0;
+        public int CalculateTemperature(float x, float z) => 0;
+        public int CalculateHumidity(float x, float z) => 0;
+        public float CalculateMountainRangeFactor(float x, float z) => 0;
+        public void GenerateChunkContentsPass1(TerrainColumn column) { }
+        public void GenerateChunkContentsPass2(TerrainColumn column) { }
+        public void GenerateChunkContentsPass3(TerrainColumn column) { }
+
+        public void GenerateChunkContentsPass4(TerrainColumn column) {
+            Pass4Calls++;
+            column.SetShaftValueFast(0, 0, 123);
+            column.SetCellValueFast(0, 0, 0, 5);
+            column.SetCellValueFast(0, VoxelChunk.Size, 0, 6);
+            column.SetCellValueFast(0, 2 * VoxelChunk.Size, 0, 7);
+        }
+    }
+
+    sealed class CountingGenerationMod : ModLoader {
+        public int Calls { get; private set; }
+
+        public override void OnTerrainContentsGenerated(TerrainColumn chunk) => Calls++;
     }
 }
