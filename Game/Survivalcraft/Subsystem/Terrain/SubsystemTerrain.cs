@@ -50,6 +50,18 @@ namespace Game {
 
         public UpdateOrder UpdateOrder => UpdateOrder.Terrain;
 
+        internal event Action<Point3> SectionReady;
+
+        internal void NotifySectionReady(Point3 coordinates) {
+            foreach (Action<Point3> handler in Delegate.EnumerateInvocationList(SectionReady)) {
+                try {
+                    handler(coordinates);
+                }
+                catch (Exception error) {
+                    Log.Error($"地形区段 {coordinates} 的就绪回调 {handler.Method.Name} 失败：{error}");
+                }
+            }
+        }
 
         public virtual void Draw(Camera camera, int drawOrder) {
             if (TerrainRenderingEnabled) {

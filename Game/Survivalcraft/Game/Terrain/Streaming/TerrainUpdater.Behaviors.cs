@@ -18,12 +18,13 @@ public partial class TerrainUpdater {
             }
             column.NotifiedSectionMask |= sectionBit;
             VoxelChunk stored = column.GetStoredVoxelChunk(section);
-            if (stored == null || (stored.TryGetUniformValue(out VoxelValue uniform) && uniform.BlockId == BuiltInBlocks.Air)) {
-                continue;
+            if (stored != null && (!stored.TryGetUniformValue(out VoxelValue uniform) || uniform.BlockId != BuiltInBlocks.Air)) {
+                bool restored = column.UsesLocalSectionStreaming ? (column.RestoredSectionMask & sectionBit) != 0 : column.IsLoaded;
+                NotifySectionBlocks(column, section, restored);
             }
 
-            bool restored = column.UsesLocalSectionStreaming ? (column.RestoredSectionMask & sectionBit) != 0 : column.IsLoaded;
-            NotifySectionBlocks(column, section, restored);
+            // 明确驻留的空气分段同样就绪。方块生成回调完成后再通知区段订阅者。
+            m_subsystemTerrain.NotifySectionReady(new Point3(column.Coords.X, section, column.Coords.Y));
         }
     }
 
