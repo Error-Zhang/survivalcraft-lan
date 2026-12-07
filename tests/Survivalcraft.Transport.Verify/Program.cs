@@ -109,6 +109,11 @@ static void VerifyPacketFragments() {
     }
 
     Verify(!reassembler.TryReceive(legacyFirst, 1, fragmentSize, 8, out _), "收到第一片应继续等待。");
+    PacketReassembler<int> limited = new(TimeSpan.FromSeconds(15), TimeSpan.FromSeconds(1), maximumPendingMessages: 1, maximumPendingBytes: 10_000);
+    Verify(!limited.TryReceive(frames[0], 7, fragmentSize, 8, out _), "受限组包器应接受首个未完成消息。");
+    Verify(!limited.TryReceive(frames[0], 8, fragmentSize, 8, out _), "超过并发消息数的分片不应继续申请内存。");
+    Verify(limited.TryReceive(frames[1], 7, fragmentSize, 8, out byte[]? limitedPayload)
+        && limitedPayload.AsSpan().SequenceEqual(data), "受限组包器仍应完成允许的消息。");
     byte[] oversizedHeader = legacyFirst.ToArray();
     BinaryPrimitives.WriteInt32LittleEndian(oversizedHeader.AsSpan(9), PacketFragmenter.MaximumMessageLength + 1);
     Verify(!reassembler.TryReceive(oversizedHeader, 5, fragmentSize, 8, out _), "超过传输层上限的分片不应申请内存。");
