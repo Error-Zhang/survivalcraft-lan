@@ -23,16 +23,27 @@ namespace Engine.Voxels {
             int sourceLight,
             VoxelWorldHeight height
         ) where TNeighborhood : struct, IVoxelLightNeighborhood {
-            neighborhood.SpreadInto(source.X - 1, source.Y, source.Z, sourceLight);
-            neighborhood.SpreadInto(source.X + 1, source.Y, source.Z, sourceLight);
+            if (!height.ContainsCell(source.Y)) {
+                return;
+            }
+            if (source.X > int.MinValue) {
+                neighborhood.SpreadInto(source.X - 1, source.Y, source.Z, sourceLight);
+            }
+            if (source.X < int.MaxValue) {
+                neighborhood.SpreadInto(source.X + 1, source.Y, source.Z, sourceLight);
+            }
+            if (source.Z > int.MinValue) {
+                neighborhood.SpreadInto(source.X, source.Y, source.Z - 1, sourceLight);
+            }
+            if (source.Z < int.MaxValue) {
+                neighborhood.SpreadInto(source.X, source.Y, source.Z + 1, sourceLight);
+            }
             if (source.Y > height.MinY) {
                 neighborhood.SpreadInto(source.X, source.Y - 1, source.Z, sourceLight);
             }
             if (source.Y < height.MaxY) {
                 neighborhood.SpreadInto(source.X, source.Y + 1, source.Z, sourceLight);
             }
-            neighborhood.SpreadInto(source.X, source.Y, source.Z - 1, sourceLight);
-            neighborhood.SpreadInto(source.X, source.Y, source.Z + 1, sourceLight);
         }
     }
 }
