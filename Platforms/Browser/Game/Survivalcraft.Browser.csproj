@@ -11,6 +11,18 @@
         <WasmMainJSPath>wwwroot\main.js</WasmMainJSPath>
         <StartupObject>Game.BrowserProgram</StartupObject>
     </PropertyGroup>
+    <!-- .NET 10.0.15 的多线程 WASM 运行时会给每个线程返回相同的系统线程 ID。
+         升级目标框架或运行时修复此问题时，检查是否应移除补丁。https://github.com/dotnet/runtime/issues/129900 -->
+    <Choose>
+        <When Condition="'$(TargetFramework)' == 'net10.0' and '$(WasmEnableThreads)' == 'true' and '$(WasmBuildNative)' == 'true'">
+            <PropertyGroup>
+                <EmccExtraLDFlags>$(EmccExtraLDFlags) -Wl,--wrap=SystemNative_TryGetUInt32OSThreadId</EmccExtraLDFlags>
+            </PropertyGroup>
+            <ItemGroup>
+                <NativeFileReference Include="Native/wasmThreadId.c" ScanForPInvokes="false" />
+            </ItemGroup>
+        </When>
+    </Choose>
     <ItemGroup>
         <ProjectReference Include="..\Engine\Engine.Browser.csproj" />
         <ProjectReference Include="..\..\..\Game\Survivalcraft\Survivalcraft.csproj"
