@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text;
 using Engine;
 using Engine.Serialization;
+using Engine.Voxels;
 using GameEntitySystem;
 using TemplatesDatabase;
 
@@ -32,9 +33,8 @@ namespace Game {
 
         public Dictionary<ComponentSpawn, bool> m_spawns = [];
 
-        // ReSharper disable CollectionNeverQueried.Global
-        public Dictionary<int, SpawnEntityData> m_spawnEntityDatas = new();
-        // ReSharper restore CollectionNeverQueried.Global
+        readonly HashSet<Point2> m_spawnedColumns = [];
+        bool m_spawnPassActive;
 
         public float MaxChunkAge = 76800f;
 
@@ -177,62 +177,86 @@ namespace Game {
         }
 
         public virtual void SpawnChunks() {
-            //List<SpawnChunk> list = new();
-            foreach (GameWidget gameWidget in m_subsystemViews.GameWidgets) {
-                Vector2 v = new(gameWidget.ActiveCamera.ViewPosition.X, gameWidget.ActiveCamera.ViewPosition.Z);
-                Vector2 p = v - new Vector2(SpawnRadius);
-                Vector2 p2 = v + new Vector2(SpawnRadius);
-                Point2 point = Terrain.ToChunk(p);
-                Point2 point2 = Terrain.ToChunk(p2);
-                for (int i = point.X; i <= point2.X; i++) {
-                    for (int j = point.Y; j <= point2.Y; j++) {
-                        Vector2 v2 = new((i + 0.5f) * 16f, (j + 0.5f) * 16f);
-                        if (Vector2.DistanceSquared(v, v2) < SpawnRadius * SpawnRadius) {
-                            TerrainColumn chunkAtCell = m_subsystemTerrain.Terrain.GetColumnAtCell(Terrain.ToCell(v2.X), Terrain.ToCell(v2.Y));
-                            if (chunkAtCell != null
-                                && chunkAtCell.State > TerrainColumnState.InvalidPropagatedLight) {
-                                Point2 point3 = new(i, j);
-                                SpawnChunk orCreateSpawnChunk = GetOrCreateSpawnChunk(point3);
-                                foreach (SpawnEntityData spawnsDatum in orCreateSpawnChunk.SpawnsData) {
-                                    SpawnEntity(spawnsDatum);
-                                }
-                                orCreateSpawnChunk.SpawnsData.Clear();
-                                SpawningChunk?.Invoke(orCreateSpawnChunk);
-                                orCreateSpawnChunk.IsSpawned = true;
-                            }
+            float spawnRadius = SpawnRadius;
+            if (m_spawnPassActive || !float.IsFinite(spawnRadius) || spawnRadius <= 0f) {
+                return;
+            }
+
+            m_spawnPassActive = true;
+            try {
+                Terrain terrain = m_subsystemTerrain.Terrain;
+                TerrainUpdater updater = m_subsystemTerrain.TerrainUpdater;
+                double radiusSquared = (double)spawnRadius * spawnRadius;
+                foreach (GameWidget view in m_subsystemViews.GameWidgets) {
+                    Vector2 center = view.ActiveCamera.ViewPosition.XZ;
+                    if (!float.IsFinite(center.X) || !float.IsFinite(center.Y)) {
+                        continue;
+                    }
+                    foreach (Point2 point in VoxelStreamingWindow.EnumerateColumns(center, spawnRadius)) {
+                        // 同一列可能出现在多个分屏中。每轮只通知一次生成规则。
+                        if (VoxelStreamingWindow.GetSquaredColumnDistance(center, point) >= radiusSquared
+                            || !m_spawnedColumns.Add(point)
+                            || terrain.GetColumnAtCoords(point) is not { State: >= TerrainColumnState.InvalidVertices1 }) {
+                            continue;
                         }
+
+                        SpawnChunk chunk = GetOrCreateSpawnChunk(point);
+                        RestoreSpawnChunk(chunk, updater);
+                        SpawningChunk?.Invoke(chunk);
+                        chunk.IsSpawned = true;
                     }
                 }
             }
-            /*foreach (SpawnChunk item in list)
-            {
-                foreach (SpawnEntityData spawnsDatum2 in item.SpawnsData)
-                {
-                    SpawnEntity(spawnsDatum2);
+            finally {
+                m_spawnedColumns.Clear();
+                m_spawnPassActive = false;
+            }
+        }
+
+        internal void RestoreSpawnChunk(SpawnChunk chunk, TerrainUpdater updater) {
+            List<SpawnEntityData> pending = chunk.SpawnsData;
+            int count = pending.Count;
+            int retained = 0;
+            int next = 0;
+            try {
+                for (; next < count; next++) {
+                    SpawnEntityData data = pending[next];
+                    Point3 coordinates = VoxelChunk.GetChunkCoordinates(Terrain.ToCell(data.Position));
+                    // 活体可能还在播放退场动画。缺少对应高度的地形时也保留休眠记录。
+                    if (!updater.IsLocalSectionLoaded(coordinates)
+                        || data.EntityId != 0 && Project.FindEntity(data.EntityId) != null
+                        || SpawnEntity(data) == null) {
+                        pending[retained++] = data;
+                    }
                 }
-                item.SpawnsData.Clear();
-            }*/
+            }
+            finally {
+                // 已成功恢复的记录即使遇到后续失败也要移除，避免重试时再生成一次。
+                pending.RemoveRange(retained, next - retained);
+            }
         }
 
         public virtual void DespawnChunks() {
             List<ComponentSpawn> list = new(0);
             foreach (ComponentSpawn key in m_spawns.Keys) {
-                if (key.AutoDespawn
-                    && !key.IsDespawning) {
-                    bool flag = true;
-                    Vector3 position = key.ComponentFrame.Position;
-                    Vector2 v = new(position.X, position.Z);
-                    foreach (GameWidget gameWidget in m_subsystemViews.GameWidgets) {
-                        Vector3 viewPosition = gameWidget.ActiveCamera.ViewPosition;
-                        Vector2 v2 = new(viewPosition.X, viewPosition.Z);
-                        if (Vector2.DistanceSquared(v, v2) <= DespawnRadius * DespawnRadius) {
-                            flag = false;
+                if (!key.AutoDespawn || key.IsDespawning) {
+                    continue;
+                }
+
+                Vector3 position = key.ComponentFrame.Position;
+                bool keepActive = false;
+                Point3 coordinates = VoxelChunk.GetChunkCoordinates(Terrain.ToCell(position));
+                if (m_subsystemTerrain.TerrainUpdater.IsCollisionSectionLoaded(coordinates)) {
+                    foreach (GameWidget view in m_subsystemViews.GameWidgets) {
+                        if (Vector2.DistanceSquared(position.XZ, view.ActiveCamera.ViewPosition.XZ) <= DespawnRadius * DespawnRadius) {
+                            keepActive = true;
                             break;
                         }
                     }
-                    if (flag) {
-                        list.Add(key);
-                    }
+                }
+
+                if (!keepActive) {
+                    list.Add(key);
                 }
             }
             foreach (ComponentSpawn item in list) {
@@ -251,9 +275,10 @@ namespace Game {
                         return false;
                     }
                 );
-                GetOrCreateSpawnChunk(point).SpawnsData.Add(data);
-                m_spawnEntityDatas[data.EntityId] = data;
                 item.Despawn();
+                SpawnChunk chunk = GetOrCreateSpawnChunk(point);
+                chunk.LastVisitedTime = m_subsystemGameInfo.TotalElapsedGameTime;
+                chunk.SpawnsData.Add(data);
             }
         }
 
@@ -329,7 +354,6 @@ namespace Game {
                     spawnEntityData.EntityId = int.Parse(array2[6]);
                 }
                 creaturesData.Add(spawnEntityData);
-                m_spawnEntityDatas[spawnEntityData.EntityId] = spawnEntityData;
             }
         }
 
