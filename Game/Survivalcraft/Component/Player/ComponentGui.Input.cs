@@ -233,38 +233,20 @@ namespace Game {
         }
 
         void HandleTimeInput(in PlayerInput playerInput) {
-            if (m_timeOfDayButtonWidget.IsVisible
-                && (m_timeOfDayButtonWidget.IsClicked || playerInput.TimeOfDay)) {
-                float num2 = UnitCycle.ForwardDistance(m_subsystemTimeOfDay.TimeOfDay, m_subsystemTimeOfDay.Middawn);
-                float num3 = UnitCycle.ForwardDistance(m_subsystemTimeOfDay.TimeOfDay, m_subsystemTimeOfDay.Midday);
-                float num4 = UnitCycle.ForwardDistance(m_subsystemTimeOfDay.TimeOfDay, m_subsystemTimeOfDay.Middusk);
-                float num5 = UnitCycle.ForwardDistance(m_subsystemTimeOfDay.TimeOfDay, m_subsystemTimeOfDay.Midnight);
-                float num6 = MathUtils.Min(num2, num3, num4, num5);
-                byte? type1 = null;
-                if (num2 == num6) {
-                    m_subsystemTimeOfDay.TimeOfDayOffset += num2;
-                    DisplaySmallMessage(LanguageControl.Get(fName, 15), Color.White, false, false);
-                    type1 = 0;
-                }
-                else if (num3 == num6) {
-                    m_subsystemTimeOfDay.TimeOfDayOffset += num3;
-                    DisplaySmallMessage(LanguageControl.Get(fName, 16), Color.White, false, false);
-                    type1 = 1;
-                }
-                else if (num4 == num6) {
-                    m_subsystemTimeOfDay.TimeOfDayOffset += num4;
-                    DisplaySmallMessage(LanguageControl.Get(fName, 17), Color.White, false, false);
-                    type1 = 2;
-                }
-                else if (num5 == num6) {
-                    m_subsystemTimeOfDay.TimeOfDayOffset += num5;
-                    DisplaySmallMessage(LanguageControl.Get(fName, 18), Color.White, false, false);
-                    type1 = 3;
-                }
-                if (type1.HasValue) {
-                    ModsManager.HookAction("OnNetworkManualTimeChange", loader => loader.OnNetworkManualTimeChange(this, m_subsystemTimeOfDay.m_subsystemGameInfo.TotalElapsedGameTime, m_subsystemTimeOfDay.TimeOfDayOffset));
-                }
+            if (!m_timeOfDayButtonWidget.IsVisible || (!m_timeOfDayButtonWidget.IsClicked && !playerInput.TimeOfDay)
+                || m_subsystemTimeOfDay.AdvanceToNextPhase() is not TimeOfDayMode phase) {
+                return;
             }
+
+            int message = phase switch {
+                TimeOfDayMode.Sunrise => 15,
+                TimeOfDayMode.Day => 16,
+                TimeOfDayMode.Sunset => 17,
+                _ => 18
+            };
+            DisplaySmallMessage(LanguageControl.Get(fName, message), Color.White, false, false);
+            ModsManager.HookAction(nameof(ModLoader.OnNetworkManualTimeChange),
+                loader => loader.OnNetworkManualTimeChange(this, m_subsystemTimeOfDay.TimeOfDayOffset));
         }
 
         void HandleBackInput(WidgetInput input) {

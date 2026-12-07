@@ -2336,7 +2336,7 @@ namespace Game {
         public virtual void OnNetworkFluImpulse(ComponentFlu flu, Vector3 impulse) { }
         public virtual void OnNetworkFurnaceUpdate(ComponentFurnace furnace) { }
         public virtual void OnNetworkManualLightingStrike(ComponentGui gui, Vector3 position, Vector3 direction) { }
-        public virtual void OnNetworkManualTimeChange(ComponentGui gui, double totalElapsedGameTime, double timeOfDayOffset) { }
+        public virtual void OnNetworkManualTimeChange(ComponentGui gui, double timeOfDayOffset) { }
         public virtual void OnNetworkManualWeatherChange(ComponentGui gui, int type) { }
         public virtual void OnNetworkPlayerCreativeFly(ComponentGui gui, ComponentPlayer player) { }
         public virtual void OnNetworkCreatureDied(ComponentHealth health) { }

@@ -484,8 +484,13 @@ namespace Survivalcraft.Multiplayer {
         NetworkManager.Queue(new SubsystemSkyPacket(position, direction));
     }
 
-    public override void OnNetworkManualTimeChange(ComponentGui gui, double totalElapsedGameTime, double timeOfDayOffset) {
-        NetworkManager.Queue(new SubsystemTimePacket(totalElapsedGameTime, timeOfDayOffset));
+    public override void OnNetworkManualTimeChange(ComponentGui gui, double timeOfDayOffset) {
+        if (NetworkManager.IsClientRunning) {
+            NetworkManager.Queue(SubsystemTimePacket.CreatePhaseRequest());
+        }
+        else if (NetworkManager.IsServerRunning) {
+            NetworkManager.Queue(SubsystemTimePacket.CreatePhaseOffset(timeOfDayOffset));
+        }
     }
 
     public override void OnNetworkManualWeatherChange(ComponentGui gui, int type) {
@@ -750,7 +755,9 @@ namespace Survivalcraft.Multiplayer {
     }
 
     public override void OnNetworkTimeUpdate(double totalElapsedGameTime, double timeOfDayOffset) {
-        NetworkManager.Queue(new SubsystemTimePacket(totalElapsedGameTime, timeOfDayOffset));
+        if (NetworkManager.IsServerRunning && GameManager.Project?.FindSubsystem<SubsystemGameInfo>() is SubsystemGameInfo gameInfo) {
+            NetworkManager.Queue(SubsystemTimePacket.CreateClockSnapshot(totalElapsedGameTime, timeOfDayOffset, gameInfo.WorldSettings.TimeOfYear));
+        }
     }
 
     public override void OnNetworkMemoryBankBlockEdited(SubsystemMemoryBankBlockBehavior subsystem, CellFace cell, MemoryBankData data) {
