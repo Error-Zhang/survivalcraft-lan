@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text;
 using System.Xml.Linq;
 using Engine;
+using Engine.Platform;
 
 using TemplatesDatabase;
 
@@ -77,7 +78,7 @@ namespace Game {
             m_worldsListWidget.ScrollSpeed = 0f;
             m_worldsListWidget.ItemClicked += OnWorldsListWidgetItemClicked;
             m_modTipsTime = -10000000f;
-            m_cultureInfo = OperatingSystem.IsBrowser() || Program.SystemLanguage == null
+            m_cultureInfo = PlatformInfo.Current == PlatformKind.Browser || Program.SystemLanguage == null
                 ? CultureInfo.CurrentCulture
                 : new CultureInfo(Program.SystemLanguage);
         }

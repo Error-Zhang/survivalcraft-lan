@@ -1,6 +1,7 @@
 using System.Xml.Linq;
 using Engine;
 using Engine.Media;
+using Engine.Platform;
 
 namespace Game {
     /// <summary>字体设置屏槽位标识（8 槽位，与 SettingsManager.Font* 设置一一对应）。</summary>
@@ -245,7 +246,7 @@ namespace Game {
             // 未扫描/拒绝时 Discover 恒空，链回落 builtin 头+槽位。
             // 本会话扫描已成功过则直接用内存缓存应用（全量 blob 重取 ~250MB 免了）；
             // 未成功过（含此前拒绝）重借手势扫描=人工点击触发，无自动反馈环
-            if (OperatingSystem.IsBrowser()
+            if (PlatformInfo.Current == PlatformKind.Browser
                 && FontManager.SystemFontsSupported
                 && IsBaseSlot(slot)
                 && value == "system"
@@ -289,10 +290,10 @@ namespace Game {
             Task.Run(async () => {
                 try {
                     KeyValuePair<string, string[]>[] filters = null;
-                    if (OperatingSystem.IsWindows() || OperatingSystem.IsLinux()) {
+                    if (PlatformInfo.Current is PlatformKind.Windows or PlatformKind.Linux) {
                         filters = [new("Font", ["*.ttf", "*.otf", "*.ttc", "*.woff", "*.woff2"])];
                     }
-                    else if (OperatingSystem.IsBrowser()) {
+                    else if (PlatformInfo.Current == PlatformKind.Browser) {
                         filters = [new("Font", [".ttf", ".otf", ".ttc", ".woff", ".woff2"])];
                     }
                     (Stream stream, string fileName) = await Storage.ChooseFile(null, filters);

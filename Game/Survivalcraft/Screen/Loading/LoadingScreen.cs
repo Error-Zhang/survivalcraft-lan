@@ -5,6 +5,7 @@ using System.Text;
 using Engine;
 using Engine.Graphics;
 using Engine.Media;
+using Engine.Platform;
 using Game.Animation;
 using NCalc;
 using Survivalcraft.Multiplayer;
@@ -447,7 +448,7 @@ namespace Game {
                     LanguageControl.Initialize(savedLanguage);
                     ModsManager.ModListAllDo(modEntity => { modEntity.LoadLauguage(); });
                     LanguageControl.SetUsual();
-                    if (!OperatingSystem.IsAndroid() && !OperatingSystem.IsIOS()) {
+                    if (PlatformInfo.Current is not (PlatformKind.Android or PlatformKind.IOS)) {
                         string title =
                             $"{(SettingsManager.SafeMode ? $"[{LanguageControl.Get("Usual", "safeMode")}]" : "")}{LanguageControl.Get("Usual", "gameName")} {ModsManager.ShortGameVersion} - {LanguageControl.Get("Usual", "api")} {ModsManager.APIVersionString}";
 #if DEBUG

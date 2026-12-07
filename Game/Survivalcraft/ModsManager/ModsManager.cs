@@ -9,6 +9,7 @@ using System.Xml.Linq;
 using Engine;
 using Engine.Graphics;
 using Engine.Serialization;
+using Engine.Platform;
 using Game;
 using Game.IContentReader;
 using NuGet.Versioning;
@@ -60,7 +61,7 @@ public static class ModsManager {
     public static string ModsPath = $"{ExternalPath}/Mods";
     public static string FontsPath { get; } = $"{DocPath}/Fonts";
     public static string InternalModsPath => s_storage.BundledModsPath ?? ModsPath;
-    public static bool IsAndroid => OperatingSystem.IsAndroid();
+    public static bool IsAndroid => PlatformInfo.Current == PlatformKind.Android;
     //public static bool IsAndroid => VersionsManager.Platform == Platform.Android;
 
     internal static SurvivalCraftModEntity SurvivalCraftModEntity;
@@ -953,7 +954,7 @@ public static class ModsManager {
 
     [Obsolete("Use GetSha256 instead.")]
     public static string GetMd5(string input) {
-        if (OperatingSystem.IsBrowser()) {
+        if (PlatformInfo.Current == PlatformKind.Browser) {
             throw new NotSupportedException("MD5 is not supported on browser. Use GetSha256 instead.");
         }
         byte[] data = MD5.HashData(Encoding.Default.GetBytes(input));

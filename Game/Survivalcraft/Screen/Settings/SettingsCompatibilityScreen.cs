@@ -34,7 +34,7 @@ namespace Game {
             m_resetDefaultsButton = Children.Find<ButtonWidget>("ResetDefaultsButton");
             m_descriptionLabel = Children.Find<LabelWidget>("Description");
             m_fileAssociationEnabledButton.IsEnabled = FileAssociations.IsSupported;
-            if (OperatingSystem.IsAndroid()) {
+            if (PlatformInfo.Current == PlatformKind.Android) {
                 m_shareGameLogButtonPanel.IsVisible = true;
             }
             m_safeModeButton.Text = SettingsManager.SafeMode ? LanguageControl.Enable : LanguageControl.Disable;
@@ -56,7 +56,7 @@ namespace Game {
                 DialogsManager.ShowDialog(null, new ViewGameLogDialog());
             }
             if (m_openGameLogButton.IsClicked) {
-                if (OperatingSystem.IsBrowser()) {
+                if (PlatformInfo.Current == PlatformKind.Browser) {
                     DialogsManager.ShowDialog(null, new MessageDialog(LanguageControl.Warning, LanguageControl.Get(fName, "5"), LanguageControl.Ok, null, null));
                 }
                 else {
