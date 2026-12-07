@@ -208,12 +208,12 @@ public class RailBlock : Block
 		return boundingBoxes[GetRailType(Terrain.ExtractData(value))];
 	}
 
-	public override void DrawBlock(PrimitivesRenderer3D primitivesRenderer, int value, Color color, float size, ref Matrix matrix, DrawBlockEnvironmentData environmentData)
+	public override void DrawBlock(PrimitivesRenderer3D primitivesRenderer, long value, Color color, float size, ref Matrix matrix, DrawBlockEnvironmentData environmentData)
 	{
 		BlockRenderer.DrawFlatBlock(primitivesRenderer, value, size, ref matrix, IndustrialModLoader.IETexture, color, isEmissive: false, environmentData);
 	}
 
-	public override void GenerateTerrainVertices(BlockGeometryGenerator generator, TerrainGeometry geometry, int value, int x, int y, int z)
+	public override void GenerateTerrainVertices(BlockGeometryGenerator generator, TerrainGeometry geometry, long value, int x, int y, int z)
 	{
 		generator.GenerateMeshVertices(this, x, y, z, m_blockMeshes[GetRailType(Terrain.ExtractData(value))], Color.White, null, geometry.GetGeometry(IndustrialModLoader.IETexture).SubsetAlphaTest);
 	}

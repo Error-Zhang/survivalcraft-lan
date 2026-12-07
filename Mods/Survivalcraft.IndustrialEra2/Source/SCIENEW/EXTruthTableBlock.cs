@@ -21,12 +21,12 @@ public class EXTruthTableBlock : RotateableMountedElectricElementBlock
 		m_texture = ContentManager.Get<Texture2D>("Textures/EXTruthTable");
 	}
 
-	public override ElectricElement CreateElectricElement(SubsystemElectricity subsystemElectricity, int value, int x, int y, int z)
+	public override ElectricElement CreateElectricElement(SubsystemElectricity subsystemElectricity, long value, int x, int y, int z)
 	{
 		return new EXTruthTableElectricElement(subsystemElectricity, new CellFace(x, y, z, GetFace(value)));
 	}
 
-	public override ElectricConnectorType? GetConnectorType(SubsystemTerrain terrain, int value, int face, int connectorFace, int x, int y, int z)
+	public override ElectricConnectorType? GetConnectorType(SubsystemTerrain terrain, long value, int face, int connectorFace, int x, int y, int z)
 	{
 		int data = Terrain.ExtractData(value);
 		if (GetFace(value) == face)
