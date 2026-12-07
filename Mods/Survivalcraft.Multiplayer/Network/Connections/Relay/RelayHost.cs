@@ -44,7 +44,7 @@ public sealed class RelayHost : INetEventListener {
             _transport.Stop();
         }
         finally {
-            ClearSessions();
+            ClearConnection();
         }
     }
 
@@ -56,7 +56,7 @@ public sealed class RelayHost : INetEventListener {
     public void Send(Packet packet, ClientSession session) => TrySend(packet, session);
 
     internal bool TrySend(Packet packet, ClientSession session) {
-        if (session is not PacketReceiveSession receiveSession || packet.MinNeedState > session.NetworkState
+        if (_transport.ShutdownRequested || session is not PacketReceiveSession receiveSession || packet.MinNeedState > session.NetworkState
             || !_sessions.TryGetId(receiveSession, out int connectionId) || connectionId == 0
             || _relayPeer is not { ConnectionState: ConnectionState.Connected } relayPeer) {
             return false;
@@ -74,12 +74,17 @@ public sealed class RelayHost : INetEventListener {
     }
 
     public void OnPeerConnected(NetPeer peer) {
+        if (_transport.ShutdownRequested || !ReferenceEquals(NetworkManager.RelayHost, this)) {
+            return;
+        }
         _relayPeer = peer;
         peer.Send(RelayFrameAdapter.Begin(RelayMessageType.CreateRoom), DeliveryMethod.ReliableOrdered);
     }
 
     public void OnNetworkReceive(NetPeer peer, NetPacketReader reader, byte channelNumber, DeliveryMethod deliveryMethod) {
-        if (!RelayFrameAdapter.TryReadHeader(reader, out RelayMessageType type)) return;
+        if (!IsCurrentPeer(peer) || !RelayFrameAdapter.TryReadHeader(reader, out RelayMessageType type)) {
+            return;
+        }
         if (type == RelayMessageType.RoomCreated) {
             RoomCode = reader.GetString();
             GlobalCode = reader.AvailableBytes > 0 ? reader.GetString() : null;
@@ -88,7 +93,6 @@ public sealed class RelayHost : INetEventListener {
             Log.Information(string.IsNullOrWhiteSpace(GlobalCode)
                 ? $"Relay room created: {RoomCode}"
                 : $"Relay room created: {RoomCode}, global={GlobalCode}");
-            NetworkManager.RelayHost = this;
             NetworkManager.RelayHostCodeStatus = RelayHostCodeStatus.Ready;
         }
         else if (type == RelayMessageType.PeerJoined) {
@@ -99,10 +103,7 @@ public sealed class RelayHost : INetEventListener {
         else if (type == RelayMessageType.PeerLeft) {
             int id = reader.GetInt();
             if (_sessions.Remove(id, out PacketReceiveSession session)) {
-                session.DiscardFragments();
-                PlayerBodyUpdatePacket.RemoveSnapshotsForSession(session);
-                EntityBodyUpdatePacket.RemoveSnapshotsForSession(session);
-                GameManager.Project?.FindSubsystem<SubsystemNetwork>().MakePlayerOffline(session);
+                session.RetireServerSession();
             }
         }
         else if (type == RelayMessageType.DataToHost) {
@@ -112,6 +113,10 @@ public sealed class RelayHost : INetEventListener {
             byte[] data = reader.GetBytesWithLength();
             if (session.TryReassemble(data, out byte[] payload)) {
                 foreach (Packet packet in PacketManager.DecodePackets(payload)) {
+                    if (!IsCurrentPeer(peer) || !_sessions.TryGetConnection(id, out PacketReceiveSession current)
+                        || !ReferenceEquals(current, session)) {
+                        break;
+                    }
                     if (session.NetworkState == NetworkState.NotConnected && packet is not ConnectPacket) {
                         continue;
                     }
@@ -123,6 +128,9 @@ public sealed class RelayHost : INetEventListener {
             }
         }
     }
+
+    bool IsCurrentPeer(NetPeer peer) => !_transport.ShutdownRequested
+        && ReferenceEquals(peer, _relayPeer) && ReferenceEquals(NetworkManager.RelayHost, this);
 
     private PacketReceiveSession GetOrCreateSession(int id) {
         if (!_sessions.TryGetConnection(id, out PacketReceiveSession session)) {
@@ -137,16 +145,16 @@ public sealed class RelayHost : INetEventListener {
     }
 
     public void OnPeerDisconnected(NetPeer peer, DisconnectInfo disconnectInfo) {
-        _relayPeer = null;
-        IsConnected = false;
-
-        PlayerBodyUpdatePacket.ClearSnapshots();
-        ClearSessions();
-        GameManager.Project?.FindSubsystem<SubsystemNetwork>().MakeAllPlayersOffline();
-
-        NetworkManager.RelayHostCodeStatus = RelayHostCodeStatus.Failed;
+        if (_relayPeer != null && !ReferenceEquals(_relayPeer, peer)) {
+            return;
+        }
+        ClearConnection();
         Log.Information($"Relay disconnected: {peer.Address}, Reason: {disconnectInfo.Reason}");
 
+        if (!ReferenceEquals(NetworkManager.RelayHost, this)) {
+            return;
+        }
+        NetworkManager.RelayHostCodeStatus = RelayHostCodeStatus.Failed;
         if (!_transport.ShutdownRequested) {
             bool retry = !_hasRetried;
             _hasRetried = true;
@@ -159,11 +167,12 @@ public sealed class RelayHost : INetEventListener {
         }
     }
 
-    private void ClearSessions() {
-        foreach (PacketReceiveSession session in _sessions.Connections) {
-            session.DiscardFragments();
-        }
-        _sessions.Clear();
+    private void ClearConnection() {
+        _relayPeer = null;
+        IsConnected = false;
+        RoomCode = null;
+        GlobalCode = null;
+        PacketReceiveSession.RetireServerSessions(_sessions);
     }
 
     private async Task FinishDisconnectAsync(int generation, bool retry) {

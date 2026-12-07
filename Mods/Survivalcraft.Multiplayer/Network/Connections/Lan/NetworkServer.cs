@@ -40,10 +40,7 @@ public class NetworkServer : INetEventListener {
             _transport.Stop();
         }
         finally {
-            foreach (PacketReceiveSession session in _sessions.Connections) {
-                session.DiscardFragments();
-            }
-            _sessions.Clear();
+            PacketReceiveSession.RetireServerSessions(_sessions);
         }
         Log.Information("Server stopped.");
     }
@@ -68,7 +65,7 @@ public class NetworkServer : INetEventListener {
     public void Send(Packet packet, ClientSession session) => TrySend(packet, session);
 
     internal bool TrySend(Packet packet, ClientSession session) {
-        if (session is not PacketReceiveSession receiveSession || packet.MinNeedState > session.NetworkState
+        if (_transport.ShutdownRequested || session is not PacketReceiveSession receiveSession || packet.MinNeedState > session.NetworkState
             || !_sessions.TryGetId(receiveSession, out NetPeer peer) || peer.ConnectionState != ConnectionState.Connected) {
             return false;
         }
@@ -82,6 +79,9 @@ public class NetworkServer : INetEventListener {
     }
 
     public void OnConnectionRequest(ConnectionRequest request) {
+        if (_transport.ShutdownRequested) {
+            return;
+        }
         Log.Information($"Connection request by: {request.RemoteEndPoint}");
         request.AcceptIfKey(ConnectPacket.LanConnectionKey);
     }
@@ -95,13 +95,15 @@ public class NetworkServer : INetEventListener {
     }
 
     public void OnNetworkReceive(NetPeer peer, NetPacketReader reader, byte channelNumber, DeliveryMethod deliveryMethod) {
-        if (!_sessions.TryGetConnection(peer, out PacketReceiveSession session)
+        if (_transport.ShutdownRequested || peer.ConnectionState != ConnectionState.Connected
+            || !_sessions.TryGetConnection(peer, out PacketReceiveSession session)
             || !session.TryReassemble(reader.GetRemainingBytesSpan(), out byte[] payload)) {
             return;
         }
 
         foreach (Packet packet in PacketManager.DecodePackets(payload)) {
-            if (!_sessions.TryGetConnection(peer, out PacketReceiveSession current) || current != session) {
+            if (_transport.ShutdownRequested || peer.ConnectionState != ConnectionState.Connected
+                || !_sessions.TryGetConnection(peer, out PacketReceiveSession current) || !ReferenceEquals(current, session)) {
                 break;
             }
             if (packet.MinNeedState <= session.NetworkState) {
@@ -116,6 +118,9 @@ public class NetworkServer : INetEventListener {
     }
 
     public void OnPeerConnected(NetPeer peer) {
+        if (_transport.ShutdownRequested) {
+            return;
+        }
         PacketReceiveSession session = new() {
             PlayerIndex = -1,
             NetworkGuid = Guid.Empty,
@@ -127,17 +132,8 @@ public class NetworkServer : INetEventListener {
     }
 
     public void OnPeerDisconnected(NetPeer peer, DisconnectInfo disconnectInfo) {
-        if (_sessions.TryGetConnection(peer, out PacketReceiveSession session)) {
-            try {
-                GameManager.Project?.FindSubsystem<SubsystemNetwork>().MakePlayerOffline(session);
-                PlayerBodyUpdatePacket.RemoveSnapshotsForSession(session);
-                EntityBodyUpdatePacket.RemoveSnapshotsForSession(session);
-            }
-            finally {
-                _sessions.Remove(peer, out _);
-                session.DiscardFragments();
-                session.NetworkState = NetworkState.NotConnected;
-            }
+        if (_sessions.Remove(peer, out PacketReceiveSession session)) {
+            session.RetireServerSession();
         }
 
         if (!_transport.ShutdownRequested) {

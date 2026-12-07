@@ -19,6 +19,43 @@ internal sealed class PacketReceiveSession : ClientSession {
 
     public void DiscardFragments() => m_fragments = null;
 
+    public void RetireServerSession() {
+        Revoke();
+        CompleteServerRetirement(GameManager.Project?.FindSubsystem<SubsystemNetwork>());
+    }
+
+    public static void RetireServerSessions<TId>(ConnectionRegistry<TId, PacketReceiveSession> sessions) where TId : notnull {
+        if (sessions.Connections.Count == 0) {
+            return;
+        }
+        PacketReceiveSession[] retired = sessions.Connections.ToArray();
+        sessions.Clear();
+        // 离线回调可能同步发包或再次关闭连接，对外先撤销本端的全部会话。
+        foreach (PacketReceiveSession session in retired) {
+            session.Revoke();
+        }
+        SubsystemNetwork network = GameManager.Project?.FindSubsystem<SubsystemNetwork>();
+        foreach (PacketReceiveSession session in retired) {
+            session.CompleteServerRetirement(network);
+        }
+    }
+
+    void Revoke() {
+        NetworkState = NetworkState.NotConnected;
+        DiscardFragments();
+    }
+
+    void CompleteServerRetirement(SubsystemNetwork network) {
+        PlayerBodyUpdatePacket.RemoveSnapshotsForSession(this);
+        EntityBodyUpdatePacket.RemoveSnapshotsForSession(this);
+        try {
+            network?.MakePlayerOffline(this);
+        }
+        catch (Exception error) {
+            Log.Error($"关闭玩家会话 {PlayerIndex} 时离线处理失败：{error}");
+        }
+    }
+
     public void DispatchClientPackets(List<Packet> packets) {
         foreach (Packet packet in packets) {
             // 上一个包的回调可能同步断开连接或切换当前客户端。
