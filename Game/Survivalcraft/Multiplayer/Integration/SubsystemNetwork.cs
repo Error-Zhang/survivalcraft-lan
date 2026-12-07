@@ -79,9 +79,10 @@ public partial class SubsystemNetwork : Subsystem {
         ValuesDictionary savedPlayer = LoadSavedPlayerDictionary(entityFilePath).GetValue<ValuesDictionary>("Data")
             ?? throw new InvalidDataException("离线玩家存档没有有效的玩家数据。");
         PlayerData candidate = new(Project);
+        bool activatedSnapshot = false;
         try {
             candidate.Load(savedPlayer);
-            GameRuntimeServices.ForProject(Project)?.LocalPlayerSnapshots?.ActivatePlayer(candidate.PlayerIndex);
+            activatedSnapshot = GameRuntimeServices.ForProject(Project)?.LocalPlayerSnapshots?.ActivatePlayer(candidate.PlayerIndex) == true;
             RemoveStalePlayerData(candidate.PlayerIndex);
             m_subsystemPlayers.AddPlayerData(candidate, true);
             PlayerColors.EnsurePlayer(candidate);
@@ -89,6 +90,9 @@ public partial class SubsystemNetwork : Subsystem {
         }
         catch (Exception error) {
             if (!m_subsystemPlayers.PlayersData.Contains(candidate)) {
+                if (activatedSnapshot) {
+                    GameRuntimeServices.ForProject(Project)?.LocalPlayerSnapshots?.DeactivatePlayer(candidate.PlayerIndex);
+                }
                 DisposeUnpublishedPlayer(candidate, error);
             }
             throw;
