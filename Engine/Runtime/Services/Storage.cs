@@ -108,7 +108,7 @@ namespace Engine {
         public static void MoveFile(string sourcePath, string destinationPath) {
             string source = Path.GetFullPath(ProcessPath(sourcePath, true, Backend.UsesAppAssets));
             string destination = Path.GetFullPath(ProcessPath(destinationPath, true, Backend.UsesAppAssets));
-            StringComparison pathComparison = OperatingSystem.IsWindows()
+            StringComparison pathComparison = PlatformInfo.IsWindowsFamily
                 ? StringComparison.OrdinalIgnoreCase
                 : StringComparison.Ordinal;
             if (string.Equals(source, destination, pathComparison) && File.Exists(source)) {

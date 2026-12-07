@@ -1,4 +1,5 @@
 using System.Runtime.CompilerServices;
+using Engine.Platform;
 
 namespace Engine;
 
@@ -7,10 +8,10 @@ static class HostLogging {
     [ModuleInitializer]
     internal static void Initialize() {
         Log.AddLogSink(new ConsoleLogSink());
-        if (!OperatingSystem.IsBrowser()) {
+        if (!PlatformInfo.IsBrowser) {
             Log.AddLogSink(new NetworkLogSink());
         }
-        if (!OperatingSystem.IsAndroid() && !OperatingSystem.IsIOS()) {
+        if (!PlatformInfo.IsMobile) {
             Log.StringErrorHandler = static message => {
                 if (Window.IsCreated) {
                     Dispatcher.TryDispatch(() => {

@@ -4,6 +4,7 @@ using Engine;
 using Engine.Graphics;
 using Engine.Input;
 using Engine.Media;
+using Engine.Platform;
 
 namespace Game {
     /// <summary>
@@ -46,7 +47,7 @@ namespace Game {
         public string Description {
             get => field;
             set {
-                if (OperatingSystem.IsIOS()) {
+                if (PlatformInfo.Current == PlatformKind.IOS) {
                     field = value;
                 }
                 else if (field != value && value != null) {
@@ -66,7 +67,7 @@ namespace Game {
         public string Title {
             get => field;
             set {
-                if (OperatingSystem.IsIOS()) {
+                if (PlatformInfo.Current == PlatformKind.IOS) {
                     field = value;
                 }
                 else if (field != value && value != null) {
@@ -847,7 +848,7 @@ namespace Game {
                 }
                 SelectionLength = 0;
             }
-            if (OperatingSystem.IsAndroid()) {
+            if (PlatformInfo.Current == PlatformKind.Android) {
                 return;
             }
 

@@ -1,9 +1,10 @@
 using System.Text;
+using Engine.Platform;
 
 namespace Engine {
     public class ConsoleLogSink : ILogSink {
         public ConsoleLogSink() {
-            if (!OperatingSystem.IsAndroid() && !OperatingSystem.IsIOS() && !OperatingSystem.IsBrowser()) {
+            if (!PlatformInfo.IsMobile && !PlatformInfo.IsBrowser) {
                 Console.OutputEncoding = Encoding.UTF8;
             }
         }

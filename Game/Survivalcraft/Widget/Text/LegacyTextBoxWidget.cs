@@ -2,6 +2,7 @@ using Engine;
 using Engine.Graphics;
 using Engine.Input;
 using Engine.Media;
+using Engine.Platform;
 
 namespace Game {
     [Obsolete($"LegacyTextBoxWidget is obsolete, please use {nameof(LegacyTextBoxWidget)} instead.")]
@@ -66,7 +67,7 @@ namespace Game {
                 if (value != m_hasFocus) {
                     m_hasFocus = value;
                     if (value) {
-                        if (!OperatingSystem.IsAndroid() && m_hasFocus && Text == string.Empty) {
+                        if (PlatformInfo.Current != PlatformKind.Android && m_hasFocus && Text == string.Empty) {
                             //清空之前的输入
                             KeyboardInput.GetInput();
                         }
@@ -136,7 +137,7 @@ namespace Game {
 
         public override void Update() {
             if (HasFocus) {
-                if (OperatingSystem.IsAndroid()) {
+                if (PlatformInfo.Current == PlatformKind.Android) {
                     if (Input.LastChar.HasValue
                         && !Input.IsKeyDown(Key.Control)
                         && !char.IsControl(Input.LastChar.Value)) {
