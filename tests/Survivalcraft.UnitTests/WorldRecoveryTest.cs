@@ -164,12 +164,84 @@ public class WorldRecoveryTest : IDisposable {
 
         IOException error = Assert.Throws<IOException>(() => WorldsManager.RestoreWorldFromSnapshot(world, "AdventureRestart", false));
 
-        string backup = File.ReadAllText(marker);
-        Assert.Contains(backup, error.Message);
+        string transactionName = File.ReadAllText(marker);
+        string transaction = Path.Combine(m_directory.FullName, transactionName);
+        string backup = Path.Combine(transaction, "original");
+        Assert.Contains($"{transactionName}/original", error.Message);
         Assert.Equal(CurrentProject("original"), File.ReadAllText(Path.Combine(backup, "Project.xml")));
         Assert.Equal("original region", File.ReadAllText(Path.Combine(backup, "locked.dat")));
         Assert.Equal(archive, File.ReadAllBytes(Path.Combine(backup, "AdventureRestart.snapshot")));
         Assert.Null(WorldsManager.GetWorldInfo(world));
+
+        open.Dispose();
+        WorldsManager.RecoverInterruptedWorldRestores(m_directory.FullName, supportsDirectoryMove: false);
+
+        Assert.Equal(CurrentProject("original"), File.ReadAllText(project));
+        Assert.Equal("original region", File.ReadAllText(locked));
+        Assert.Equal(archive, File.ReadAllBytes(snapshot));
+        Assert.False(File.Exists(marker));
+        Assert.False(Directory.Exists(transaction));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void MoveRecoveryOnlyPublishesTheValidOldWorldWhenItsPathIsFree(bool alreadyPublished) {
+        string world = Path.Combine(m_directory.FullName, "World");
+        string transaction = CreateInterruptedRestore("World", "move");
+        Directory.CreateDirectory(Path.Combine(transaction, "prepared"));
+        File.WriteAllText(Path.Combine(transaction, "prepared", "Project.xml"), CurrentProject("new"));
+        if (alreadyPublished) {
+            Directory.CreateDirectory(world);
+            File.WriteAllText(Path.Combine(world, "Project.xml"), CurrentProject("already published"));
+        }
+
+        WorldsManager.RecoverInterruptedWorldRestores(m_directory.FullName, supportsDirectoryMove: true);
+        WorldsManager.RecoverInterruptedWorldRestores(m_directory.FullName, supportsDirectoryMove: true);
+
+        Assert.Equal(CurrentProject(alreadyPublished ? "already published" : "original"), File.ReadAllText(Path.Combine(world, "Project.xml")));
+        Assert.Equal(alreadyPublished, Directory.Exists(transaction));
+    }
+
+    [Fact]
+    public void RecoveryLeavesUnrelatedStagingAndAmbiguousOrInvalidWorldsAlone() {
+        CreateInterruptedRestore("World", "move");
+        CreateInterruptedRestore("World", "move");
+        string damaged = CreateInterruptedRestore("Damaged", "move");
+        File.WriteAllText(Path.Combine(damaged, "original", "Project.xml"), "<invalid");
+        string import = CreateInterruptedRestore("Import", "move", ".scdev-world-archive-");
+
+        WorldsManager.RecoverInterruptedWorldRestores(m_directory.FullName, supportsDirectoryMove: true);
+
+        Assert.False(Directory.Exists(Path.Combine(m_directory.FullName, "World")));
+        Assert.False(Directory.Exists(Path.Combine(m_directory.FullName, "Damaged")));
+        Assert.False(Directory.Exists(Path.Combine(m_directory.FullName, "Import")));
+        Assert.True(Directory.Exists(import));
+        Assert.Equal(4, Directory.GetDirectories(m_directory.FullName).Length);
+    }
+
+    [Fact]
+    public void CopyRecoveryRequiresTheWorldAndMarkerToMatchTheSameTransaction() {
+        string world = m_directory.CreateSubdirectory("World").FullName;
+        string project = Path.Combine(world, "Project.xml");
+        string marker = Path.Combine(world, ".scdev-world-publishing");
+        string ownTransaction = CreateInterruptedRestore("World", "copy");
+        string otherTransaction = CreateInterruptedRestore("OtherWorld", "copy");
+        File.WriteAllText(project, CurrentProject("partial"));
+        File.WriteAllText(marker, Path.GetFileName(otherTransaction));
+
+        WorldsManager.RecoverInterruptedWorldRestores(m_directory.FullName, supportsDirectoryMove: false);
+
+        Assert.Equal(CurrentProject("partial"), File.ReadAllText(project));
+        Assert.Equal(Path.GetFileName(otherTransaction), File.ReadAllText(marker));
+        File.WriteAllText(marker, Path.GetFileName(ownTransaction));
+
+        WorldsManager.RecoverInterruptedWorldRestores(m_directory.FullName, supportsDirectoryMove: false);
+
+        Assert.Equal(CurrentProject("original"), File.ReadAllText(project));
+        Assert.False(File.Exists(marker));
+        Assert.False(Directory.Exists(ownTransaction));
+        Assert.True(Directory.Exists(otherTransaction));
     }
 
     [Theory]
@@ -226,6 +298,14 @@ public class WorldRecoveryTest : IDisposable {
     string ProjectPath => Path.Combine(m_directory.FullName, "Project.xml");
 
     static string CurrentProject(string name) => $"<Project Name=\"{name}\" Version=\"{WorldsManager.ProjectFormatVersion}\" />";
+
+    string CreateInterruptedRestore(string world, string operation, string prefix = ".scdev-world-restore-") {
+        string transaction = m_directory.CreateSubdirectory(prefix + Guid.NewGuid().ToString("N")).FullName;
+        string backup = Directory.CreateDirectory(Path.Combine(transaction, "original")).FullName;
+        File.WriteAllText(Path.Combine(transaction, "world-restore"), $"{operation}\n{world}");
+        File.WriteAllText(Path.Combine(backup, "Project.xml"), CurrentProject("original"));
+        return transaction;
+    }
 
     static byte[] CreateWorldArchive(bool corruptRegion) {
         using MemoryStream stream = new();

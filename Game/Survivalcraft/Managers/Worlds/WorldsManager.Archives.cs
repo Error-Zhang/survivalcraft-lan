@@ -90,7 +90,8 @@ public static partial class WorldsManager {
             if (parent.Length == 0 && directoryName.Length > 0 && directoryName[0] is '/' or '\\') {
                 parent = "/";
             }
-            string transaction = Storage.CombinePaths(parent, ArchiveStagingPrefix + Guid.NewGuid().ToString("N"));
+            string transactionName = RestoreStagingPrefix + Guid.NewGuid().ToString("N");
+            string transaction = Storage.CombinePaths(parent, transactionName);
             string resolvedTransaction = Path.GetFullPath(Storage.ProcessPath(transaction, true, true));
             if (!string.Equals(Path.GetDirectoryName(resolved), Path.GetDirectoryName(resolvedTransaction), StringComparison.Ordinal)) {
                 throw new InvalidOperationException("快照恢复的暂存目录必须与世界目录同级。");
@@ -100,6 +101,7 @@ public static partial class WorldsManager {
             bool preserveBackup = false;
             try {
                 Storage.CreateDirectory(prepared);
+                WriteWorldRestoreRecord(transaction, Path.GetFileName(resolved), supportsDirectoryMove);
                 using (Stream sourceStream = Storage.OpenFile(snapshotPath, OpenFileMode.Read))
                 using (ZipArchive archive = new(sourceStream, ZipArchiveMode.Read, leaveOpen: true)) {
                     PrepareWorldFromArchive(prepared, ReadWorldArchiveEntries(archive), preserveSnapshots: true);
@@ -109,7 +111,7 @@ public static partial class WorldsManager {
                     ReplaceWorldByMove(prepared, directoryName, original, ref preserveBackup);
                 }
                 else {
-                    ReplaceWorldByCopy(prepared, directoryName, original, ref preserveBackup);
+                    ReplaceWorldByCopy(prepared, directoryName, original, transactionName, ref preserveBackup);
                 }
             }
             finally {
@@ -157,10 +159,10 @@ public static partial class WorldsManager {
         }
     }
 
-    static void ReplaceWorldByCopy(string prepared, string destination, string original, ref bool preserveBackup) {
+    static void ReplaceWorldByCopy(string prepared, string destination, string original, string transactionName, ref bool preserveBackup) {
         // 不支持目录重命名的存储先复制完整旧世界，并隐藏正在逐文件替换的目录。
         CopyWorldDirectory(destination, original);
-        string marker = MarkWorldPublishing(destination, original);
+        string marker = MarkWorldPublishing(destination, transactionName);
         try {
             ReplaceMarkedWorldContents(prepared, destination, marker);
         }

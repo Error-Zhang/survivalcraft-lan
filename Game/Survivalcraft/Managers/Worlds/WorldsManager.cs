@@ -30,6 +30,7 @@ namespace Game {
                 return;
             }
             Storage.CreateDirectory(WorldsDirectoryName);
+            RecoverInterruptedWorldRestores(WorldsDirectoryName, Storage.SupportsDirectoryMove);
             string text = runtime.GetContent<string>("NewWorldNames");
             m_newWorldNames = new ReadOnlyList<string>(text.Split(['\n', '\r'], StringSplitOptions.RemoveEmptyEntries));
             Loaded = true;
@@ -80,9 +81,10 @@ namespace Game {
         }
 
         public static void UpdateWorldsList() {
+            RecoverInterruptedWorldRestores(WorldsDirectoryName, Storage.SupportsDirectoryMove);
             m_worldInfos.Clear();
             foreach (string item in Storage.ListDirectoryNames(WorldsDirectoryName)) {
-                if (item.StartsWith(ArchiveStagingPrefix, StringComparison.Ordinal)) {
+                if (IsWorldArchiveStagingName(item)) {
                     continue;
                 }
                 WorldInfo worldInfo = GetWorldInfo(Storage.CombinePaths(WorldsDirectoryName, item));
@@ -169,8 +171,11 @@ namespace Game {
         public static WorldInfo CreateWorld(WorldSettings worldSettings) => CreateWorld(worldSettings, GameRuntimeServices.Application);
 
         internal static WorldInfo CreateWorld(WorldSettings worldSettings, GameRuntimeServices runtime) {
-            string unusedWorldDirectoryName = GetUnusedWorldDirectoryName();
-            Storage.CreateDirectory(unusedWorldDirectoryName);
+            string unusedWorldDirectoryName;
+            lock (s_worldArchiveLock) {
+                unusedWorldDirectoryName = GetUnusedWorldDirectoryName();
+                Storage.CreateDirectory(unusedWorldDirectoryName);
+            }
             if (!ValidateWorldName(worldSettings.Name)) {
                 throw new InvalidOperationException($"World name \"{worldSettings.Name}\" is invalid.");
             }
