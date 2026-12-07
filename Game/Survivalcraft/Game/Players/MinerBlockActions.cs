@@ -83,138 +83,94 @@ namespace Game.Gameplay {
             return true;
         }
 
-        internal bool Place(TerrainRaycastResult raycastResult, long value) {
-            int contents = Terrain.ExtractContents(value);
-            Block block = miner.RuntimeServices.BlockRegistry.Blocks[contents];
-            if (block.IsPlaceable_(value)) {
-                BlockPlacementData placementData = block.GetPlacementValue(miner.m_subsystemTerrain, miner, value, raycastResult);
-                if (placementData.Value != 0) {
-                    Point3 point = CellFace.FaceToPoint3(placementData.CellFace.Face);
-                    int x = placementData.CellFace.X + point.X;
-                    int y = placementData.CellFace.Y + point.Y;
-                    int z = placementData.CellFace.Z + point.Z;
-                    bool placed = false;
-                    bool placementNotAllowed_ = false;
-                    ModsManager.HookAction(
-                        "BeforeMinerPlace",
-                        loader => {
-                            // ReSharper disable AccessToModifiedClosure
-                            loader.BeforeMinerPlace(
-                                miner,
-                                raycastResult,
-                                x,
-                                y,
-                                z,
-                                placementData,
-                                out bool placementNotAllowed
-                            );
-                            // ReSharper restore AccessToModifiedClosure
-                            placementNotAllowed_ |= placementNotAllowed;
-                            return false;
-                        }
-                    );
-                    if (placementNotAllowed_) {
-                        return false;
-                    }
-                    ModsManager.HookAction(
-                        "OnMinerPlace",
-                        modLoader => {
-#pragma warning disable CS0618 // 类型或成员已过时
-                            modLoader.OnMinerPlace(
-                                miner,
-                                raycastResult,
-                                x,
-                                y,
-                                z,
-                                value,
-                                out bool Placed
-                            );
-#pragma warning restore CS0618 // 类型或成员已过时
-                            placed |= Placed;
-                            return false;
-                        }
-                    );
-                    ModsManager.HookAction(
-                        "OnMinerPlace",
-                        modLoader => {
-                            modLoader.OnMinerPlace(
-                                miner,
-                                raycastResult,
-                                x,
-                                y,
-                                z,
-                                value,
-                                placementData,
-                                out bool Placed
-                            );
-                            placed |= Placed;
-                            return false;
-                        }
-                    );
-                    if (placed) {
-                        return true;
-                    }
-                    if (!miner.m_canSqueezeBlock) {
-                        if (miner.m_subsystemTerrain.Terrain.GetCellContents(x, y, z) != BuiltInBlocks.Air) {
-                            return false;
-                        }
-                    }
-                    if (y > 0
-                        && y < TerrainColumn.HeightMinusOne
-                        && (miner.m_canJumpToPlace
-                            || ComponentMiner.IsBlockPlacingAllowed(miner.ComponentCreature.ComponentBody)
-                            || miner.m_subsystemGameInfo.WorldSettings.GameMode <= GameMode.Survival)) {
-                        bool flag = false;
-                        if (block.GetIsCollidable(miner.ComponentCreature.ComponentBody, value)) {
-                            BoundingBox boundingBox = miner.ComponentCreature.ComponentBody.BoundingBox;
-                            boundingBox.Min += new Vector3(0.2f);
-                            boundingBox.Max -= new Vector3(0.2f);
-                            BoundingBox[] customCollisionBoxes = block.GetCustomCollisionBoxes(miner.m_subsystemTerrain, placementData.Value);
-                            for (int i = 0; i < customCollisionBoxes.Length; i++) {
-                                BoundingBox box = customCollisionBoxes[i];
-                                box.Min += new Vector3(x, y, z);
-                                box.Max += new Vector3(x, y, z);
-                                if (boundingBox.Intersection(box)) {
-                                    flag = true;
-                                    break;
-                                }
-                            }
-                        }
-                        if (!flag) {
-                            SubsystemBlockBehavior[] blockBehaviors =
-                                miner.m_subsystemBlockBehaviors.GetBlockBehaviors(Terrain.ExtractContents(placementData.Value));
-                            for (int i = 0; i < blockBehaviors.Length; i++) {
-                                blockBehaviors[i].OnItemPlaced(x, y, z, ref placementData, value);
-                            }
-                            long oldValue = miner.m_subsystemTerrain.Terrain.GetCellValue(x, y, z);
-                            bool isClientPredictedPlace = NetworkManager.IsClientRunning
-                                && !NetworkManager.IsServerRunning
-                                && miner.ComponentPlayer?.PlayerData?.IsMainPlayer == true;
-                            Point3 target = new(x, y, z);
-                            if (!miner.m_subsystemTerrain.TryDestroyCell(0, target, placementData.Value, noDrop: isClientPredictedPlace,
-                                noParticleSystem: false, expectedValue: oldValue)) {
-                                return false;
-                            }
-                            miner.LastPlacementOperation = new ComponentMiner.PlacementOperation {
-                                CellFace = new CellFace(x, y, z, placementData.CellFace.Face),
-                                OldValue = oldValue,
-                                Value = miner.m_subsystemTerrain.Terrain.GetCellValue(target)
-                            };
-                            miner.m_subsystemAudio.PlaySound(
-                                "Audio/BlockPlaced",
-                                1f,
-                                0f,
-                                new Vector3(placementData.CellFace.X, placementData.CellFace.Y, placementData.CellFace.Z),
-                                5f,
-                                false
-                            );
-                            miner.Poke(false);
-                            if (miner.ComponentCreature.PlayerStats != null) {
-                                miner.ComponentCreature.PlayerStats.BlocksPlaced++;
-                            }
-                            return true;
-                        }
-                    }
+        internal bool Place(TerrainRaycastResult hit, long heldValue) {
+            Block block = miner.RuntimeServices.BlockRegistry.Blocks[Terrain.ExtractContents(heldValue)];
+            if (!block.IsPlaceable_(heldValue)) {
+                return false;
+            }
+
+            SubsystemTerrain terrain = miner.m_subsystemTerrain;
+            BlockPlacementData placement = block.GetPlacementValue(terrain, miner, heldValue, hit);
+            if (placement.Value == 0 || !placement.CellFace.TryGetAdjacentPoint(out Point3 target)
+                || IsPlacementVetoed(hit, target, placement)) {
+                return false;
+            }
+            if (PlaceThroughMods(hit, target, heldValue, placement)) {
+                return true;
+            }
+
+            if ((!miner.m_canSqueezeBlock && terrain.Terrain.GetCellContents(target) != BuiltInBlocks.Air)
+                || target.Y <= 0 || target.Y >= TerrainColumn.HeightMinusOne) {
+                return false;
+            }
+            ComponentBody body = miner.ComponentCreature.ComponentBody;
+            if (!miner.m_canJumpToPlace && !ComponentMiner.IsBlockPlacingAllowed(body)
+                && miner.m_subsystemGameInfo.WorldSettings.GameMode > GameMode.Survival) {
+                return false;
+            }
+            if (block.GetIsCollidable(body, heldValue) && PlacementIntersectsMiner(terrain, block, placement.Value, target, body)) {
+                return false;
+            }
+
+            foreach (SubsystemBlockBehavior behavior in miner.m_subsystemBlockBehaviors.GetBlockBehaviors(Terrain.ExtractContents(placement.Value))) {
+                behavior.OnItemPlaced(target.X, target.Y, target.Z, ref placement, heldValue);
+            }
+            long oldValue = terrain.Terrain.GetCellValue(target);
+            bool predicted = NetworkManager.IsClientRunning && !NetworkManager.IsServerRunning
+                && miner.ComponentPlayer?.PlayerData?.IsMainPlayer == true;
+            if (!terrain.TryDestroyCell(0, target, placement.Value, noDrop: predicted, noParticleSystem: false, expectedValue: oldValue)) {
+                return false;
+            }
+
+            miner.LastPlacementOperation = new ComponentMiner.PlacementOperation {
+                CellFace = new CellFace(target, placement.CellFace.Face),
+                OldValue = oldValue,
+                Value = terrain.Terrain.GetCellValue(target)
+            };
+            miner.m_subsystemAudio.PlaySound("Audio/BlockPlaced", 1f, 0f, (Vector3)placement.CellFace.Point, 5f, false);
+            miner.Poke(false);
+            if (miner.ComponentCreature.PlayerStats != null) {
+                miner.ComponentCreature.PlayerStats.BlocksPlaced++;
+            }
+            return true;
+        }
+
+        bool IsPlacementVetoed(TerrainRaycastResult hit, Point3 target, BlockPlacementData placement) {
+            bool vetoed = false;
+            ModsManager.HookAction(nameof(ModLoader.BeforeMinerPlace), loader => {
+                loader.BeforeMinerPlace(miner, hit, target.X, target.Y, target.Z, placement, out bool veto);
+                vetoed |= veto;
+                return false;
+            });
+            return vetoed;
+        }
+
+        bool PlaceThroughMods(TerrainRaycastResult hit, Point3 target, long heldValue, BlockPlacementData placement) {
+            bool placed = false;
+            ModsManager.HookAction(nameof(ModLoader.OnMinerPlace), loader => {
+#pragma warning disable CS0618
+                loader.OnMinerPlace(miner, hit, target.X, target.Y, target.Z, heldValue, out bool handled);
+#pragma warning restore CS0618
+                placed |= handled;
+                return false;
+            });
+            ModsManager.HookAction(nameof(ModLoader.OnMinerPlace), loader => {
+                loader.OnMinerPlace(miner, hit, target.X, target.Y, target.Z, heldValue, placement, out bool handled);
+                placed |= handled;
+                return false;
+            });
+            return placed;
+        }
+
+        static bool PlacementIntersectsMiner(SubsystemTerrain terrain, Block block, long placedValue, Point3 target, ComponentBody body) {
+            BoundingBox playerBounds = body.BoundingBox;
+            playerBounds.Min += new Vector3(0.2f);
+            playerBounds.Max -= new Vector3(0.2f);
+            Vector3 translation = (Vector3)target;
+            foreach (BoundingBox bounds in block.GetCustomCollisionBoxes(terrain, placedValue)) {
+                BoundingBox worldBounds = new(bounds.Min + translation, bounds.Max + translation);
+                if (playerBounds.Intersection(worldBounds)) {
+                    return true;
                 }
             }
             return false;

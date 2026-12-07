@@ -34,6 +34,24 @@ namespace Game {
             Face = face;
         }
 
+        public readonly bool TryGetAdjacentPoint(out Point3 adjacent) {
+            adjacent = default;
+            if (unchecked((uint)Face) >= VoxelFace.Count) {
+                return false;
+            }
+
+            Point3 offset = VoxelFace.GetOffset(Face);
+            long x = (long)X + offset.X;
+            long y = (long)Y + offset.Y;
+            long z = (long)Z + offset.Z;
+            if (x is < int.MinValue or > int.MaxValue || y is < int.MinValue or > int.MaxValue || z is < int.MinValue or > int.MaxValue) {
+                return false;
+            }
+
+            adjacent = new Point3((int)x, (int)y, (int)z);
+            return true;
+        }
+
         public static int OppositeFace(int face) => VoxelFace.GetOpposite(face);
 
         public static Point3 FaceToPoint3(int face) => VoxelFace.GetOffset(face);

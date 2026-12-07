@@ -9,6 +9,17 @@ namespace Survivalcraft.UnitTests;
 [Collection("World block table")]
 public class TerrainRaycastTest {
     [Fact]
+    public void AdjacentCellDoesNotWrapAtAWorldCoordinateLimit() {
+        Assert.False(new CellFace(int.MaxValue, 64, 0, 1).TryGetAdjacentPoint(out _));
+        Assert.False(new CellFace(int.MinValue, 64, 0, 3).TryGetAdjacentPoint(out _));
+        Assert.False(new CellFace(0, 64, int.MaxValue, 0).TryGetAdjacentPoint(out _));
+        Assert.False(new CellFace(0, int.MaxValue, 0, 4).TryGetAdjacentPoint(out _));
+        Assert.False(new CellFace(0, 64, 0, -1).TryGetAdjacentPoint(out _));
+        Assert.True(new CellFace(int.MaxValue, 64, 0, 3).TryGetAdjacentPoint(out Point3 adjacent));
+        Assert.Equal(new Point3(int.MaxValue - 1, 64, 0), adjacent);
+    }
+
+    [Fact]
     public void GameRaycastPreservesBoxesFaceFilterAndPackedValue() {
         const int blockId = VoxelValue.MaximumBlockId;
         using BlockRegistryFixture registry = BlockRegistryFixture.Install((blockId, new OffsetInteractionBlock()));
