@@ -12,7 +12,7 @@
 
 `SCIENEW.GEN.dll`、原始资源及第三方依赖取自发布包。打包时会使用本项目编译的 `SCIENEW.dll`。
 
-## 在 Windows 上构建
+## 构建
 
 `Packages/` 需要这两个作者发布包。首次配置时可从[作者发布页](https://gitee.com/LX__LX/scie-publish-page/releases/tag/1.0.0.2)下载。
 
@@ -21,14 +21,13 @@
 | 工业时代2-1.0.0.2.scmod | `Packages/IndustrialEra2-1.0.0.2.scmod` |
 | RecipaediaEX-2.0.0.0.scmod | `Packages/RecipaediaEX-2.0.0.0.scmod` |
 
-用 .NET 10 SDK 在仓库根目录运行。已有 Windows 构建产物时直接执行第二条命令。
+用 .NET 10 SDK 在仓库根目录运行。项目直接引用共享游戏库和联机模组。
 
 ```powershell
-dotnet build .\Platforms\Windows\Game\Survivalcraft.Windows.csproj -c Release -m:1
-dotnet build .\Mods\Survivalcraft.IndustrialEra2\Survivalcraft.IndustrialEra2.csproj -c Release -m:1 -p:SkipNetworkModPackage=true -p:SkipCompatibilityModPackage=true -p:SkipContentZip=true
+dotnet build .\Mods\Survivalcraft.IndustrialEra2\Survivalcraft.IndustrialEra2.csproj -c Release -m:1
 ```
 
-构建后的两个 `.scmod` 位于本项目的 `bin/Release/net10.0-windows/win-x64/scmod/`。房主和客机使用同一套编译产物。可用 `-p:InstallModPath=...` 在构建完成后复制到指定游戏目录的 `Mods`。工业时代原版和此构建使用同一个包 ID，游戏目录中只需放一份工业时代。
+源码仍在迁移到当前的 64 位方块值 API，RecipaediaEX 2.0.0.0 程序集也引用旧版签名。构建成功后，两个 `.scmod` 位于本项目的 `bin/Release/net10.0/scmod/`。房主和客机使用同一套编译产物。可用 `-p:InstallModPath=...` 在构建完成后复制到指定游戏目录的 `Mods`。工业时代原版和此构建使用同一个包 ID，游戏目录中只需放一份工业时代。
 
 ## 局域网覆盖范围
 
