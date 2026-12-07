@@ -6,7 +6,6 @@ namespace Game;
 public readonly record struct TerrainShaftChange(Point2 Column, byte Index, int Value);
 
 public partial class TerrainUpdater {
-    const int MaximumVerticalContentDistance = MaximumVerticalGeometryDistance + VoxelChunk.Size;
     const int NetworkSectionsPerPlayer = 48;
 
     sealed class PlayerSectionSync {
@@ -16,19 +15,6 @@ public partial class TerrainUpdater {
 
     readonly Dictionary<int, PlayerSectionSync> m_playerSectionSync = [];
     readonly Dictionary<TerrainColumn, HashSet<byte>> m_networkShaftChanges = new(ReferenceEqualityComparer.Instance);
-
-    static float GetVerticalContentDistance(float distance) =>
-        Math.Clamp(distance + VoxelChunk.Size, 2 * VoxelChunk.Size, MaximumVerticalContentDistance);
-
-    static uint GetRequestedSectionMask(Vector3 position, float distance, float verticalDistance) {
-        VoxelStreamingWindow window = new(position, distance, verticalDistance);
-        window.GetVerticalBounds(Terrain.WorldHeight, out int first, out int last);
-        uint mask = 0;
-        for (int section = first; section <= last; section++) {
-            mask |= 1u << section;
-        }
-        return mask;
-    }
 
     public void SetPlayerChunkSyncLocation(int playerIndex, Vector3 position, float contentDistance) {
         if (contentDistance <= 0f) {

@@ -169,6 +169,7 @@ namespace Game {
         public const float m_updateHysteresis = 8f;
 
         const int MaximumVerticalGeometryDistance = 4 * VoxelChunk.Size;
+        const int MaximumVerticalContentDistance = MaximumVerticalGeometryDistance + VoxelChunk.Size;
 
         public SubsystemTerrain m_subsystemTerrain;
 
@@ -560,6 +561,19 @@ namespace Game {
             );
             UpdateSectionGeometryDemand(locations);
             return result;
+        }
+
+        static float GetVerticalContentDistance(float distance) =>
+            Math.Clamp(distance + VoxelChunk.Size, 2 * VoxelChunk.Size, MaximumVerticalContentDistance);
+
+        static uint GetRequestedSectionMask(Vector3 position, float distance, float verticalDistance) {
+            VoxelStreamingWindow window = new(position, distance, verticalDistance);
+            window.GetVerticalBounds(Terrain.WorldHeight, out int first, out int last);
+            uint mask = 0;
+            for (int section = first; section <= last; section++) {
+                mask |= 1u << section;
+            }
+            return mask;
         }
 
         void UpdateSectionGeometryDemand(ReadOnlySpan<UpdateLocation> locations) {
