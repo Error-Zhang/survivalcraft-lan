@@ -49,12 +49,50 @@ public class TerrainPersistenceLifecycleTest {
         column.SetCellValueFast(0, 0, 0, 1);
 
         Assert.Same(failure, Assert.Throws<IOException>(() => subsystem.Save(new ValuesDictionary())));
-        Assert.Equal(players.GlobalSpawnPosition, updater.PreparedLocation?.Position);
-        Assert.Equal(96f, updater.PreparedLocation?.ContentDistance);
+        TerrainUpdater.UpdateLocation location = Assert.Single(updater.PreparedLocations).Value;
+        Assert.Equal(players.GlobalSpawnPosition, location.Position);
+        Assert.Equal(96f, location.ContentDistance);
         Assert.Null(Assert.Single(updater.m_pendingLocations).Value);
         Assert.Equal(1u, column.DirtySectionMask);
         Assert.True(updater.UpdateEvent.WaitOne(0));
         updater.UpdateEvent.Set();
+    }
+
+    [Fact]
+    public void SaveDeduplicatesPositionsInFirstOccurrenceOrder() {
+        using SubsystemTerrain subsystem = CreateSubsystem(new Terrain());
+        Vector3 global = new(8f, 24f, 8f);
+        Vector3 firstPlayerSpawn = new(24f, 40f, 8f);
+        Vector3 secondPlayerSpawn = new(8f, 56f, 8f);
+        SubsystemPlayers players = new() { GlobalSpawnPosition = global };
+        players.m_playersData.AddRange([
+            new PlayerData { PlayerIndex = 9, SpawnPosition = secondPlayerSpawn },
+            new PlayerData { PlayerIndex = 6, SpawnPosition = global },
+            new PlayerData { PlayerIndex = 3, SpawnPosition = firstPlayerSpawn }
+        ]);
+        subsystem.Project.RegisterSubsystem(players);
+        TrackingUpdater updater = new(subsystem, []);
+        subsystem.TerrainUpdater = updater;
+
+        subsystem.Save(new ValuesDictionary());
+
+        Assert.Equal(1, updater.PreparationCount);
+        Assert.Equal(new[] { global, firstPlayerSpawn, secondPlayerSpawn }, updater.PreparedLocations.Select(location => location.Value.Position));
+        Assert.Equal(new[] { -1000000, -999999, -999998 }, updater.PreparedLocations.Select(location => location.Key));
+        Assert.All(updater.m_pendingLocations, location => Assert.Null(location.Value));
+    }
+
+    [Fact]
+    public void EmptyWorldWithNoInitializedSpawnDoesNotPrepareTemporaryTerrain() {
+        using SubsystemTerrain subsystem = CreateSubsystem(new Terrain());
+        subsystem.Project.RegisterSubsystem(new SubsystemPlayers());
+        TrackingUpdater updater = new(subsystem, []);
+        subsystem.TerrainUpdater = updater;
+
+        subsystem.Save(new ValuesDictionary());
+
+        Assert.Equal(0, updater.PreparationCount);
+        Assert.Empty(updater.m_pendingLocations);
     }
 
     static SubsystemTerrain CreateSubsystem(Terrain terrain) {
@@ -68,9 +106,17 @@ public class TerrainPersistenceLifecycleTest {
     }
 
     sealed class TrackingUpdater(SubsystemTerrain subsystem, List<string> released) : TerrainUpdater(subsystem) {
-        public UpdateLocation? PreparedLocation { get; private set; }
+        public KeyValuePair<int, UpdateLocation>[] PreparedLocations { get; private set; } = [];
+        public int PreparationCount { get; private set; }
 
-        public override void UpdateFullySynchronously() => PreparedLocation = Assert.Single(m_pendingLocations).Value;
+        public override void UpdateFullySynchronously() {
+            PreparationCount++;
+            PreparedLocations = m_pendingLocations
+                .Where(location => location.Value.HasValue)
+                .OrderBy(location => location.Key)
+                .Select(location => new KeyValuePair<int, UpdateLocation>(location.Key, location.Value.Value))
+                .ToArray();
+        }
 
         public override void Dispose() {
             released.Add("updater");

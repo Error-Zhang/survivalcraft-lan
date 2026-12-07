@@ -23,6 +23,13 @@ namespace Game {
             int nextLocation = FirstSaveLocation;
             try {
                 AddDeterministicSaveUpdateLocations(updater, ref nextLocation);
+                if (nextLocation == FirstSaveLocation
+                    && Terrain.AllocatedColumns.Length == 0
+                    && updater.UpdateLocations.Count == 0
+                    && updater.m_pendingLocations.Count == 0) {
+                    return;
+                }
+
                 updater.UpdateFullySynchronously();
                 AutoResetEvent updateEvent = updater.UpdateEvent;
                 updateEvent.WaitOne();
@@ -49,11 +56,26 @@ namespace Game {
                 return;
             }
 
-            updater.SetUpdateLocation(location++, players.GlobalSpawnPosition, 0f, SaveContentDistance);
-            foreach (PlayerData player in players.PlayersData.OrderBy(player => player.PlayerIndex)) {
-                updater.SetUpdateLocation(location++, player.SpawnPosition, 0f, SaveContentDistance);
+            ReadOnlyList<PlayerData> playersData = players.PlayersData;
+            if (playersData.Count == 0) {
+                if (players.GlobalSpawnPosition != Vector3.Zero) {
+                    updater.SetUpdateLocation(location++, players.GlobalSpawnPosition, 0f, SaveContentDistance);
+                }
+                return;
+            }
+
+            HashSet<Vector3> positions = [];
+            AddPosition(players.GlobalSpawnPosition, ref location);
+            foreach (PlayerData player in playersData.OrderBy(player => player.PlayerIndex)) {
+                AddPosition(player.SpawnPosition, ref location);
                 Vector3 position = player.ComponentPlayer?.ComponentBody.Position ?? player.SpawnPosition;
-                updater.SetUpdateLocation(location++, position, 0f, SaveContentDistance);
+                AddPosition(position, ref location);
+            }
+
+            void AddPosition(Vector3 position, ref int index) {
+                if (positions.Add(position)) {
+                    updater.SetUpdateLocation(index++, position, 0f, SaveContentDistance);
+                }
             }
         }
 
