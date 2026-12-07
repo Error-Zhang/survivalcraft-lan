@@ -168,8 +168,6 @@ namespace Game {
                     ContentManager.Initialize();
                     ModsManager.Initialize();
                     NetworkManager.Stop();
-                    new NetworkGameplayHooks().Register();
-                    multiplayerModIntegration.Register();
                 }
             );
             AddLoadAction(delegate {
@@ -254,6 +252,8 @@ namespace Game {
             AddLoadAction(() => {
                 ModsManager.ModHooks.Clear();
                 ModsManager.m_tempModHooks.Clear();
+                new NetworkGameplayHooks().Register();
+                multiplayerModIntegration.Register();
 
                 Dictionary<ModEntity, List<ModAssemblyImage>> assemblyImages =
                     new(ReferenceEqualityComparer.Instance);
