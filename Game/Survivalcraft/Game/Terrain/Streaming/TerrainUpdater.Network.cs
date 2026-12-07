@@ -318,6 +318,7 @@ public partial class TerrainUpdater {
         Dictionary<Point2, TerrainShaftChange[]> ready = null;
         try {
             lock (m_networkShaftChangesLock) {
+                List<TerrainColumn> completed = null;
                 foreach ((TerrainColumn column, HashSet<byte> shafts) in m_networkShaftChanges) {
                     if (column.ThreadState < TerrainColumnState.InvalidPropagatedLight || column.WasDowngraded
                         || column.DowngradedState.HasValue) {
@@ -330,7 +331,12 @@ public partial class TerrainUpdater {
                         changes[offset++] = new TerrainShaftChange(column.Coords, index, column.Shafts[index]);
                     }
                     (ready ??= []).Add(column.Coords, changes);
-                    m_networkShaftChanges.Remove(column);
+                    (completed ??= []).Add(column);
+                }
+                if (completed != null) {
+                    foreach (TerrainColumn column in completed) {
+                        m_networkShaftChanges.Remove(column);
+                    }
                 }
             }
         }
