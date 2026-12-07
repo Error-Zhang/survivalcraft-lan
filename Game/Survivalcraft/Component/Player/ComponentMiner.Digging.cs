@@ -163,6 +163,13 @@ namespace Game {
         bool MatchesDigTarget(CellFace target, long value) => DigCellFace is CellFace current && current.Point == target.Point
             && m_digTargetValue == Terrain.ReplaceLight(value, 0);
 
+        internal bool TryReadCurrentDigTarget(CellFace target, out long value) {
+            value = 0;
+            return m_subsystemTerrain.TerrainUpdater.TryGetResidentCell(target.Point, out value)
+                && Terrain.ExtractContents(value) != BuiltInBlocks.Air
+                && MatchesDigTarget(target, value);
+        }
+
         // 光照变化保留进度。同一格换成其它方块或状态后重新计时。
         void SetDigTarget(CellFace target, long value) {
             m_digStartTime = m_subsystemTime.GameTime;

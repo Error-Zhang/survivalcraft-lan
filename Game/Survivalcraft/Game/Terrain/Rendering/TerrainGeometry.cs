@@ -99,5 +99,19 @@ namespace Game {
                 }
             }
         }
+
+        internal void ReturnOwnedBuffers() {
+            foreach (TerrainGeometrySubset subset in Subsets) {
+                subset?.Vertices.Dispose();
+                subset?.Indices.Dispose();
+            }
+            if (Draws != null) {
+                foreach (TerrainGeometry draw in Draws.Values) {
+                    if (draw != this) {
+                        draw.ReturnOwnedBuffers();
+                    }
+                }
+            }
+        }
     }
 }

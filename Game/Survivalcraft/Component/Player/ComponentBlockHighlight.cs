@@ -332,22 +332,8 @@ namespace Game {
             }
 
             public override void Dispose() {
-                ReleaseGeometryBuffers(this);
+                ReturnOwnedBuffers();
                 base.Dispose();
-            }
-
-            static void ReleaseGeometryBuffers(TerrainGeometry geometry) {
-                foreach (TerrainGeometrySubset subset in geometry.Subsets) {
-                    subset?.Vertices.Dispose();
-                    subset?.Indices.Dispose();
-                }
-                if (geometry.Draws != null) {
-                    foreach (TerrainGeometry draw in geometry.Draws.Values) {
-                        if (draw != geometry) {
-                            ReleaseGeometryBuffers(draw);
-                        }
-                    }
-                }
             }
         }
 
