@@ -106,6 +106,9 @@ public class NetworkServer : INetEventListener {
                 || !_sessions.TryGetConnection(peer, out PacketReceiveSession current) || !ReferenceEquals(current, session)) {
                 break;
             }
+            if (session.NetworkState == NetworkState.NotConnected && packet is not ConnectPacket) {
+                continue;
+            }
             if (packet.MinNeedState <= session.NetworkState) {
                 packet.From = session;
                 packet.Handle(true);
@@ -124,7 +127,7 @@ public class NetworkServer : INetEventListener {
         PacketReceiveSession session = new() {
             PlayerIndex = -1,
             NetworkGuid = Guid.Empty,
-            NetworkState = NetworkState.Connected
+            NetworkState = NetworkState.NotConnected
         };
         _sessions.TryAdd(peer, session);
 
