@@ -171,11 +171,13 @@ public class YamlGameDatabaseTest {
         DatabaseObject root = database.Database.Root;
         Assert.Equal(83, root.GetExplicitNestingChildren(database.EntityTemplateType, true).Count());
         Assert.Equal(91, root.GetExplicitNestingChildren(database.ComponentTemplateType, true).Count());
-        Assert.Equal(115, root.GetExplicitNestingChildren(database.SubsystemTemplateType, true).Count());
+        Assert.Equal(116, root.GetExplicitNestingChildren(database.SubsystemTemplateType, true).Count());
         DatabaseObject project = Assert.Single(root.GetExplicitNestingChildren(database.ProjectTemplateType, true));
         Assert.Equal(WorldsManager.WorldProjectTemplateName, project.Name);
         ValuesDictionary projectValues = new();
         projectValues.PopulateFromDatabaseObject(project);
+        ValuesDictionary network = projectValues.GetValue<ValuesDictionary>("Network");
+        Assert.Equal(typeof(Game.Network.SubsystemNetwork).FullName, network.GetValue<string>("Class"));
         Assert.Equal(new[] { "GameInfo", "Terrain" },
             projectValues.GetValue<ValuesDictionary>("Players").GetValue<string[]>("Dependencies"));
         ValuesDictionary sign = projectValues.GetValue<ValuesDictionary>("SignBlockBehavior");
