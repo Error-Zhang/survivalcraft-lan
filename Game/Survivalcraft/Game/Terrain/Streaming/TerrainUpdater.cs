@@ -560,50 +560,6 @@ namespace Game {
             return false;
         }
 
-        public virtual void NotifyBlockBehaviors(TerrainColumn chunk) {
-            if (!chunk.AreBehaviorsNotified) {
-                chunk.AreBehaviorsNotified = true;
-                ChunkInitialized?.Invoke(chunk);
-                foreach (SubsystemBlockBehavior blockBehavior in m_subsystemBlockBehaviors.BlockBehaviors) {
-                    blockBehavior.OnChunkInitialized(chunk);
-                }
-            }
-
-            uint pendingSections = GetResidentSectionMask(chunk) & ~chunk.NotifiedSectionMask;
-            for (int section = 0; section < TerrainColumn.SlicesCount; section++) {
-                uint bit = 1u << section;
-                if ((pendingSections & bit) == 0) {
-                    continue;
-                }
-                chunk.NotifiedSectionMask |= bit;
-                VoxelChunk stored = chunk.GetStoredVoxelChunk(section);
-                if (stored == null || (stored.TryGetUniformValue(out VoxelValue uniform) && uniform.BlockId == BuiltInBlocks.Air)) {
-                    continue;
-                }
-
-                bool isLoaded = chunk.UsesLocalSectionStreaming ? (chunk.RestoredSectionMask & bit) != 0 : chunk.IsLoaded;
-                int bottom = section * VoxelChunk.Size;
-                int top = bottom + VoxelChunk.Size;
-                for (int localX = 0; localX < TerrainColumn.Size; localX++) {
-                    for (int localZ = 0; localZ < TerrainColumn.Size; localZ++) {
-                        int x = localX + chunk.Origin.X;
-                        int z = localZ + chunk.Origin.Y;
-                        int index = TerrainColumn.CalculateCellIndex(localX, bottom, localZ);
-                        for (int y = bottom; y < top; y++) {
-                            long cellValue = chunk.GetCellValueFast(index++);
-                            int contents = Terrain.ExtractContents(cellValue);
-                            if (contents == BuiltInBlocks.Air) {
-                                continue;
-                            }
-                            foreach (SubsystemBlockBehavior behavior in m_subsystemBlockBehaviors.GetBlockBehaviors(contents)) {
-                                behavior.OnBlockGenerated(cellValue, x, y, z, isLoaded);
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
         public virtual void UnpauseUpdateThread() {
             lock (m_unpauseLock) {
                 m_unpauseUpdateThread = true;
