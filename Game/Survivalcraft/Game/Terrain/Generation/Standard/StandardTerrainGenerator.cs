@@ -124,6 +124,7 @@ namespace Game {
         static readonly Lock s_brushLock = new();
         readonly BlockRegistrySnapshot m_registry;
         readonly BrushSet m_brushes;
+        readonly CaveWaterBoundary.SampleFace m_sampleCaveWaterFace;
         BuiltInBlocks.Indices BlockIds => m_registry.BuiltIn;
 
         sealed class BrushSet {
@@ -174,6 +175,7 @@ namespace Game {
             m_subsystemTerrain = subsystemTerrain;
             m_registry = subsystemTerrain.RuntimeServices.BlockRegistry;
             m_brushes = InitializeBrushes(BlockIds);
+            m_sampleCaveWaterFace = CopyBaseWaterFace;
             m_subsystemBottomSuckerBlockBehavior = subsystemTerrain.Project.FindSubsystem<SubsystemBottomSuckerBlockBehavior>(true);
             SubsystemGameInfo subsystemGameInfo = subsystemTerrain.Project.FindSubsystem<SubsystemGameInfo>(true);
             m_worldSettings = subsystemGameInfo.WorldSettings;

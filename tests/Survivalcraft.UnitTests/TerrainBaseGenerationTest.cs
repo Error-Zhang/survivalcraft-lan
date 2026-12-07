@@ -240,6 +240,56 @@ public class TerrainBaseGenerationTest {
         Assert.Equal(before, GetFingerprint(column));
     }
 
+    [Fact]
+    public void CaveGenerationUsesTheSameNaturalBoundaryWithLiveAndParkedNeighborEdits() {
+        StandardTerrainGenerator generator = CreateGenerator(71983, slopedCaves: true);
+        using TerrainColumn detached = new(null, -13, 7);
+        using Terrain terrain = new();
+        TerrainColumn attached = terrain.AllocateColumn(-13, 7);
+        for (int section = 0; section < TerrainColumn.SlicesCount; section++) {
+            Point3 coordinates = new(-13, section, 7);
+            detached.WriteGeneratedSection(new VoxelChunk(coordinates, new VoxelValue(BaseMaterialIds.Granite)));
+            attached.WriteGeneratedSection(new VoxelChunk(coordinates, new VoxelValue(BaseMaterialIds.Granite)));
+        }
+
+        byte[] archiveScratch = new byte[VoxelChunkCodec.MaximumEncodedSizeWithLight];
+        for (int face = 0; face < CaveWaterBoundary.FaceCount; face++) {
+            Point3 offset = VoxelFace.GetOffset(face);
+            TerrainColumn neighbor = terrain.AllocateColumn(attached.Coords.X + offset.X, attached.Coords.Y + offset.Z);
+            bool parkEdits = (face & 1) == 0;
+            if (parkEdits) {
+                neighbor.ParkedSections = new VoxelSectionArchive(neighbor.Coords, 0, TerrainColumn.SlicesCount);
+            }
+            for (int section = 0; section <= generator.OceanLevel / VoxelChunk.Size; section++) {
+                VoxelChunk flooded = new(new Point3(neighbor.Coords.X, section, neighbor.Coords.Y), new VoxelValue(BaseMaterialIds.Water));
+                if (parkEdits) {
+                    neighbor.ParkedSections.Park(section, flooded, archiveScratch);
+                }
+                else {
+                    neighbor.WriteGeneratedSection(flooded);
+                }
+            }
+        }
+
+        generator.GenerateCaves(detached);
+        generator.GenerateCaves(attached);
+
+        int carvedBoundaryCells = 0;
+        for (int z = 0; z < TerrainColumn.Size; z++) {
+            for (int x = 0; x < TerrainColumn.Size; x++) {
+                bool boundary = x is 0 or TerrainColumn.SizeMinusOne || z is 0 or TerrainColumn.SizeMinusOne;
+                for (int y = 0; y < TerrainColumn.Height; y++) {
+                    long expected = detached.GetCellValueFast(x, y, z);
+                    Assert.Equal(expected, attached.GetCellValueFast(x, y, z));
+                    if (boundary && y <= generator.OceanLevel && Terrain.ExtractContents(expected) == BuiltInBlocks.Air) {
+                        carvedBoundaryCells++;
+                    }
+                }
+            }
+        }
+        Assert.True(carvedBoundaryCells > 0);
+    }
+
     static ulong GenerateFingerprint(StandardTerrainGenerator generator, Point2 coordinates) {
         using TerrainColumn chunk = new(generator.m_subsystemTerrain.Terrain, coordinates.X, coordinates.Y);
         generator.GenerateChunkContentsPass1(chunk);
@@ -259,7 +309,7 @@ public class TerrainBaseGenerationTest {
         return hash;
     }
 
-    static StandardTerrainGenerator CreateGenerator(int seed, TerrainGenerationMode mode = TerrainGenerationMode.Continent) {
+    static StandardTerrainGenerator CreateGenerator(int seed, TerrainGenerationMode mode = TerrainGenerationMode.Continent, bool slopedCaves = false) {
         BlockRegistrySnapshot empty = BlockRegistrySnapshot.Empty;
         ImmutableArray<FluidBlock> fluidBlocks = empty.FluidBlocks.SetItem(BaseMaterialIds.Water, new WaterBlock())
             .SetItem(BaseMaterialIds.Magma, new MagmaBlock());
@@ -278,7 +328,13 @@ public class TerrainBaseGenerationTest {
         SubsystemTerrain terrain = new() { m_project = project };
         terrain.BindDependencies();
         // 抬高岩层，确保上下两次生成都写入体素。
-        return new StandardTerrainGenerator(terrain) { TGDensityBias = 180f };
+        StandardTerrainGenerator generator = slopedCaves ? new SlopedCaveTerrainGenerator(terrain) : new StandardTerrainGenerator(terrain);
+        generator.TGDensityBias = 180f;
+        return generator;
+    }
+
+    sealed class SlopedCaveTerrainGenerator(SubsystemTerrain terrain) : StandardTerrainGenerator(terrain) {
+        public override float CalculateHeight(float x, float z) => 64f + 2f * (x + 208f);
     }
 
     sealed class BaseMaterialIds : Dictionary<string, int>, IReadOnlyDictionary<string, int> {

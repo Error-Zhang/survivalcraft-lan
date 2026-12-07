@@ -130,9 +130,9 @@ namespace Game {
                 }
             }
 
-            public void PlaceAvoidingWater(TerrainBrush brush, int x, int y, int z, int waterContents) {
+            public void PlaceAvoidingWater(TerrainBrush brush, int x, int y, int z, int waterContents, scoped ref CaveWaterBoundary boundary) {
                 foreach ((int minY, int maxY) in m_bands) {
-                    brush.PaintFastAvoidWater(m_column, x, y, z, waterContents, minY, maxY);
+                    brush.PaintFastAvoidWater(m_column, x, y, z, waterContents, minY, maxY, ref boundary);
                 }
             }
         }
@@ -236,7 +236,7 @@ namespace Game {
 
         public virtual void GenerateCaves(TerrainColumn chunk) => TryGenerateCaves(chunk, AllBaseSections);
 
-        // 掩码只裁切写入。当前列和邻列仍需提供洞穴阶段的水体数据。
+        // 掩码只裁切写入。当前列须保留洞穴阶段的水体数据，邻接面按天然地形计算。
         internal bool TryGenerateCaves(TerrainColumn chunk, uint sectionMask) {
             sectionMask &= AllBaseSections;
             if (!TGCavesAndPockets || sectionMask == 0) {
@@ -248,7 +248,9 @@ namespace Game {
             }
             Span<(int MinY, int MaxY)> bands = stackalloc (int, int)[TerrainColumn.SlicesCount];
             int bandCount = CollectUndergroundHeightBands(sectionMask, bands);
-            EmitCaves(new UndergroundPlacementTarget(chunk, bands[..bandCount]), chunk.Coords, waterContents);
+            Span<ulong> waterFaces = stackalloc ulong[CaveWaterBoundary.FaceCount * CaveWaterBoundary.WordsPerFace];
+            CaveWaterBoundary boundary = new(waterFaces, m_sampleCaveWaterFace, OceanLevel);
+            EmitCaves(new UndergroundPlacementTarget(chunk, bands[..bandCount]), chunk.Coords, waterContents, ref boundary);
             return true;
         }
 
@@ -274,7 +276,7 @@ namespace Game {
             public int StepsTaken;
         }
 
-        void EmitCaves(UndergroundPlacementTarget target, Point2 coordinates, int waterContents) {
+        void EmitCaves(UndergroundPlacementTarget target, Point2 coordinates, int waterContents, scoped ref CaveWaterBoundary boundary) {
             const int maximumBranches = 12;
             Span<CaveBranch> branches = stackalloc CaveBranch[maximumBranches];
             for (int sourceX = coordinates.X - 2; sourceX <= coordinates.X + 2; sourceX++) {
@@ -309,7 +311,8 @@ namespace Game {
                             Terrain.ToCell(branch.Position.X),
                             Terrain.ToCell(branch.Position.Y),
                             Terrain.ToCell(branch.Position.Z),
-                            waterContents
+                            waterContents,
+                            ref boundary
                         );
                         branch.Position += 2f * branch.Direction;
                         branch.StepsTaken += 2;

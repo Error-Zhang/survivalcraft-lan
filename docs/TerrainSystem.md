@@ -282,6 +282,8 @@ flowchart TD
 
 本地的独立分段生成器按请求掩码优先读取存档，并生成没有存档记录的分段。标准世界首次准备一个 XZ 列时运行四个整列生成阶段，再应用已验证的存档编辑。首次光照完成后，当前请求范围外的高度分段进入压缩暂存，随后按需恢复。联机客户端应用服务器提供的体素、光照和列元数据，收齐请求分段后进入网格阶段。 [本地流送](../Game/Survivalcraft/Game/Terrain/Streaming/TerrainUpdater.LocalStreaming.cs) · [联机分段应用](../Game/Survivalcraft/Game/Terrain/Streaming/TerrainUpdater.Network.cs#L135)
 
+本地切换高度时先完成新分段的读取和生成，再保存并卸载离开窗口的分段。读取和生成失败时保留原驻留窗口，下一次更新可重新准备该批分段。 [换段提交](../Game/Survivalcraft/Game/Terrain/Streaming/TerrainUpdater.LocalStreaming.cs)
+
 移除地表方块后，光照更新需要确认下一块最高方块的位置。标准世界可以直接查询压缩暂存中每个竖直格列的最高方块，跨越整个当前驻留窗口更新顶高。缺少中间分段的记录时保留上次确认的顶高。 [顶高更新](../Game/Survivalcraft/Game/Terrain/Lighting/TerrainUpdater.Lighting.cs) · [归档查询](../Engine/Voxels/Storage/VoxelSectionArchive.cs)
 
 平坦世界在重新打开编辑过的地形列时，从压缩存档和生成规则重算顶高。移除最高方块时，只重算受影响的竖直格列，已驻留的方块优先，缺少存档记录的分段按生成规则计算。明确保存的空气覆盖原来的自然地形。高处新增方块时，顶高和方块在同一次写入生效。 [分段顶高合并](../Game/Survivalcraft/Game/Terrain/Streaming/TerrainUpdater.LocalStreaming.cs) · [存档查询](../Engine/Voxels/Storage/VoxelSectionStorage.cs)
@@ -312,7 +314,7 @@ flowchart TD
 | 4 | GenerateBedrockAndAir | 生成基岩和空气 |
 | 4 | UpdateFluidIsTop | 标记流体顶面 |
 
-[标准生成阶段注册](../Game/Survivalcraft/Game/Terrain/Generation/Standard/StandardTerrainGenerator.cs#L235) · [基础体素生成](../Game/Survivalcraft/Game/Terrain/Generation/Standard/StandardTerrainGenerator.Density.cs#L33)
+洞穴在生成列内读取当前阶段的方块。到达边缘时按需采样邻列的天然水体，使同一种子的洞穴接缝稳定，邻列的加载时机和后续建造均独立于这次计算。 [洞穴边界](../Game/Survivalcraft/Game/Terrain/Generation/CaveWaterBoundary.cs) · [标准生成阶段注册](../Game/Survivalcraft/Game/Terrain/Generation/Standard/StandardTerrainGenerator.Pipeline.cs) · [基础体素生成](../Game/Survivalcraft/Game/Terrain/Generation/Standard/StandardTerrainGenerator.Density.cs)
 
 ### 3.6 光照系统
 

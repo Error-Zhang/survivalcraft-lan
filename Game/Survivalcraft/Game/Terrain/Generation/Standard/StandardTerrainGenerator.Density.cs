@@ -11,10 +11,15 @@ namespace Game {
         const int PlanesPerSection = VoxelChunk.Size / VerticalSampleStep + 1;
         const uint AllBaseSections = (1u << TerrainColumn.SlicesCount) - 1;
         const uint LowerBaseSections = (1u << (TerrainColumn.SlicesCount / 2)) - 1;
+        const int WaterFaceWordsPerShaft = TerrainColumn.Height / 64;
+        const int WaterFaceWordCount = VoxelChunk.Size * WaterFaceWordsPerShaft;
+
+        static readonly DensitySampleArea s_fullDensityArea = new(0, HorizontalSampleCount, 0, HorizontalSampleCount);
 
         internal readonly record struct DensityColumn(float Height, float Turbulence);
         internal readonly record struct SurfaceMaterials(float SandstoneDepth, float BasaltDepth);
         readonly record struct DensitySettings(float Bias, int InitialSpacing, int Octaves, float Persistence);
+        readonly record struct DensitySampleArea(int FirstX, int EndX, int FirstZ, int EndZ);
 
         // 弱键允许第一阶段之后被卸载的区块释放准备数据。
         readonly ConditionalWeakTable<TerrainColumn, PreparedColumn> m_preparedColumns = new();
@@ -49,18 +54,7 @@ namespace Game {
 
         internal PreparedColumn PrepareColumn(TerrainColumn chunk) {
             DensityColumn[] columns = new DensityColumn[SamplesPerPlane];
-            float highestSampledTerrain = float.NegativeInfinity;
-            for (int z = 0; z < HorizontalSampleCount; z++) {
-                int worldZ = chunk.Origin.Y + z * HorizontalSampleStep;
-                for (int x = 0; x < HorizontalSampleCount; x++) {
-                    int worldX = chunk.Origin.X + x * HorizontalSampleStep;
-                    float mountains = CalculateMountainRangeFactor(worldX, worldZ);
-                    float turbulence = TGTurbulenceStrength * MathUtils.Lerp(TGMinTurbulence, 1f, Squish(mountains, TGTurbulenceZero, 1f));
-                    float height = CalculateHeight(worldX, worldZ);
-                    columns[x + z * HorizontalSampleCount] = new DensityColumn(height, turbulence);
-                    highestSampledTerrain = MathF.Max(highestSampledTerrain, height);
-                }
-            }
+            float highestSampledTerrain = PrepareDensityColumns(chunk.Origin, columns, s_fullDensityArea);
 
             SurfaceMaterials[] materials = new SurfaceMaterials[VoxelChunk.Size * VoxelChunk.Size];
             for (int z = 0; z < VoxelChunk.Size; z++) {
@@ -80,6 +74,59 @@ namespace Game {
             }
 
             return new PreparedColumn(this, chunk.Coords, columns, materials, highestSampledTerrain);
+        }
+
+        float PrepareDensityColumns(Point2 origin, Span<DensityColumn> columns, DensitySampleArea area) {
+            float highestSampledTerrain = float.NegativeInfinity;
+            for (int z = area.FirstZ; z < area.EndZ; z++) {
+                int worldZ = unchecked(origin.Y + z * HorizontalSampleStep);
+                for (int x = area.FirstX; x < area.EndX; x++) {
+                    int worldX = unchecked(origin.X + x * HorizontalSampleStep);
+                    float mountains = CalculateMountainRangeFactor(worldX, worldZ);
+                    float turbulence = TGTurbulenceStrength * MathUtils.Lerp(TGMinTurbulence, 1f, Squish(mountains, TGTurbulenceZero, 1f));
+                    float height = CalculateHeight(worldX, worldZ);
+                    columns[x + z * HorizontalSampleCount] = new DensityColumn(height, turbulence);
+                    highestSampledTerrain = MathF.Max(highestSampledTerrain, height);
+                }
+            }
+            return highestSampledTerrain;
+        }
+
+        // 每条竖列使用四个 64 位字。位 y 表示该高度在基础生成中为水。
+        internal void CopyBaseWaterFace(Point2 coordinates, int face, Span<ulong> destination) {
+            ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(unchecked((uint)face), 4u, nameof(face));
+            ArgumentOutOfRangeException.ThrowIfLessThan(destination.Length, WaterFaceWordCount, nameof(destination));
+            ArgumentOutOfRangeException.ThrowIfLessThan(coordinates.X, VoxelChunk.MinimumChunkCoordinate, nameof(coordinates));
+            ArgumentOutOfRangeException.ThrowIfGreaterThan(coordinates.X, VoxelChunk.MaximumChunkCoordinate, nameof(coordinates));
+            ArgumentOutOfRangeException.ThrowIfLessThan(coordinates.Y, VoxelChunk.MinimumChunkCoordinate, nameof(coordinates));
+            ArgumentOutOfRangeException.ThrowIfGreaterThan(coordinates.Y, VoxelChunk.MaximumChunkCoordinate, nameof(coordinates));
+            destination[..WaterFaceWordCount].Clear();
+
+            int maximumY = Math.Min(OceanLevel, TerrainColumn.HeightMinusOne);
+            if (maximumY < 0 || BlockIds.Water == BuiltInBlocks.Air) {
+                return;
+            }
+
+            Point3 normal = VoxelFace.GetOffset(face);
+            int edgeSample = normal.X > 0 || normal.Z > 0 ? HorizontalSampleCount - 2 : 0;
+            // 两个相邻粗采样点决定面内插值，仅准备该面的采样条带。
+            DensitySampleArea area = normal.X != 0
+                ? new DensitySampleArea(edgeSample, edgeSample + 2, 0, HorizontalSampleCount)
+                : new DensitySampleArea(0, HorizontalSampleCount, edgeSample, edgeSample + 2);
+            Point2 origin = coordinates * VoxelChunk.Size;
+            Span<DensityColumn> columns = stackalloc DensityColumn[SamplesPerPlane];
+            PrepareDensityColumns(origin, columns, area);
+            DensitySettings settings = GetDensitySettings();
+            Span<float> densityPlanes = stackalloc float[SamplesPerPlane * PlanesPerSection];
+            Span<ushort> sectionBits = stackalloc ushort[VoxelChunk.Size];
+            for (int bottomY = 0; bottomY <= maximumY; bottomY += VoxelChunk.Size) {
+                SampleBaseSectionDensity(origin, bottomY, columns, settings, densityPlanes, bottomY != 0, area);
+                int height = Math.Min(VoxelChunk.Size, maximumY - bottomY + 1);
+                VoxelDensityGenerator.CopyNegativeDensityFace(densityPlanes, HorizontalSampleStep, VerticalSampleStep, face, height, sectionBits);
+                for (int shaft = 0; shaft < VoxelChunk.Size; shaft++) {
+                    destination[shaft * WaterFaceWordsPerShaft + (bottomY >> 6)] |= (ulong)sectionBits[shaft] << (bottomY & 63);
+                }
+            }
         }
 
         internal void GenerateBaseSections(TerrainColumn chunk, uint mask, PreparedColumn prepared) {
@@ -102,11 +149,9 @@ namespace Game {
                 }
 
                 int oceanLevel = OceanLevel;
-                int spacing = TGTurbulenceFreq > 0f && TGTurbulenceOctaves > 0
-                    ? (int)Math.Clamp(MathF.Round(1f / TGTurbulenceFreq), 1f, 1_000_000_000f) : 0;
-                DensitySettings settings = new(TGDensityBias, spacing, TGTurbulenceOctaves, TGTurbulencePersistence);
+                DensitySettings settings = GetDensitySettings();
                 bool reuseBottomPlane = sectionY == previousSection + 1 && settings == previousSettings;
-                SampleBaseSectionDensity(chunk.Origin, bottomY, prepared.Density, settings, densityPlanes, reuseBottomPlane);
+                SampleBaseSectionDensity(chunk.Origin, bottomY, prepared.Density, settings, densityPlanes, reuseBottomPlane, s_fullDensityArea);
                 VoxelChunk section = MaterializeBaseSection(new Point3(chunk.Coords.X, sectionY, chunk.Coords.Y),
                     densityPlanes, prepared.Materials, oceanLevel);
                 chunk.SetGeneratedSection(sectionY, section);
@@ -115,20 +160,26 @@ namespace Game {
             }
         }
 
+        DensitySettings GetDensitySettings() {
+            int spacing = TGTurbulenceFreq > 0f && TGTurbulenceOctaves > 0
+                ? (int)Math.Clamp(MathF.Round(1f / TGTurbulenceFreq), 1f, 1_000_000_000f) : 0;
+            return new DensitySettings(TGDensityBias, spacing, TGTurbulenceOctaves, TGTurbulencePersistence);
+        }
+
         void SampleBaseSectionDensity(Point2 origin, int bottomY, ReadOnlySpan<DensityColumn> columns, DensitySettings settings,
-            Span<float> planes, bool reuseBottomPlane) {
+            Span<float> planes, bool reuseBottomPlane, DensitySampleArea area) {
             if (reuseBottomPlane) {
                 // 相邻高度分段共用上一段的最高采样面。跨过未请求的分段后重新采样。
                 planes[^SamplesPerPlane..].CopyTo(planes);
             }
             for (int plane = reuseBottomPlane ? 1 : 0; plane < PlanesPerSection; plane++) {
                 int worldY = bottomY + plane * VerticalSampleStep;
-                int index = plane * SamplesPerPlane;
-                for (int z = 0; z < HorizontalSampleCount; z++) {
-                    int worldZ = origin.Y + z * HorizontalSampleStep;
-                    for (int x = 0; x < HorizontalSampleCount; x++) {
-                        int worldX = origin.X + x * HorizontalSampleStep;
-                        planes[index++] = SampleDensity(columns[x + z * HorizontalSampleCount], worldX, worldY, worldZ, settings);
+                for (int z = area.FirstZ; z < area.EndZ; z++) {
+                    int worldZ = unchecked(origin.Y + z * HorizontalSampleStep);
+                    int row = z * HorizontalSampleCount;
+                    for (int x = area.FirstX; x < area.EndX; x++) {
+                        int worldX = unchecked(origin.X + x * HorizontalSampleStep);
+                        planes[plane * SamplesPerPlane + row + x] = SampleDensity(columns[row + x], worldX, worldY, worldZ, settings);
                     }
                 }
             }

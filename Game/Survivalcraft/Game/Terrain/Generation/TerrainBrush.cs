@@ -289,6 +289,12 @@ namespace Game {
             PaintFastAvoidWater(chunk, x, y, z, waterContents, 0, TerrainColumn.Height);
 
         internal void PaintFastAvoidWater(TerrainColumn chunk, int x, int y, int z, int waterContents, int minY, int maxY) {
+            CaveWaterBoundary boundary = default;
+            PaintFastAvoidWater(chunk, x, y, z, waterContents, minY, maxY, ref boundary);
+        }
+
+        internal void PaintFastAvoidWater(TerrainColumn chunk, int x, int y, int z, int waterContents, int minY, int maxY,
+            scoped ref CaveWaterBoundary boundary) {
             if (!OverlapsColumn(chunk.Origin, x, y, z, minY, maxY)) {
                 return;
             }
@@ -307,22 +313,15 @@ namespace Game {
                     && num3 >= 0
                     && num3 < TerrainColumn.Size) {
                     if (chunk.GetCellContentsFast(num, num2, num3) != waterContents
-                        && SampleNeighborBlock(chunk, num - 1, num2, num3) != waterContents
-                        && SampleNeighborBlock(chunk, num + 1, num2, num3) != waterContents
-                        && SampleNeighborBlock(chunk, num, num2, num3 - 1) != waterContents
-                        && SampleNeighborBlock(chunk, num, num2, num3 + 1) != waterContents
+                        && !boundary.ContainsWater(chunk, num - 1, num2, num3, waterContents)
+                        && !boundary.ContainsWater(chunk, num + 1, num2, num3, waterContents)
+                        && !boundary.ContainsWater(chunk, num, num2, num3 - 1, waterContents)
+                        && !boundary.ContainsWater(chunk, num, num2, num3 + 1, waterContents)
                         && (num2 == TerrainColumn.HeightMinusOne || chunk.GetCellContentsFast(num, num2 + 1, num3) != waterContents)) {
                         chunk.SetCellValueFast(num, num2, num3, cell.Value);
                     }
                 }
             }
-        }
-
-        static int SampleNeighborBlock(TerrainColumn column, int x, int y, int z) {
-            if (TerrainColumn.IsShaftValid(x, z)) {
-                return column.GetCellContentsFast(x, y, z);
-            }
-            return column.Terrain?.GetGenerationBlock(column.Origin.X + x, y, column.Origin.Y + z) ?? BuiltInBlocks.Air;
         }
 
         public void PaintFastAvoidWater(Terrain terrain,

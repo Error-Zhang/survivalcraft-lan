@@ -52,7 +52,52 @@ public sealed class StandardTerrainDensityBandTest {
         Assert.Null(masked.GetStoredVoxelChunk(15));
     }
 
-    static StandardTerrainGenerator CreateGenerator(TerrainGenerationMode mode, int seed) {
+    [Theory]
+    [InlineData(0, -60, -50, true)]
+    [InlineData(-1, -60, -50, true)]
+    [InlineData(-65, -60, -50, false)]
+    [InlineData(191, VoxelChunk.MaximumChunkCoordinate, VoxelChunk.MinimumChunkCoordinate, true)]
+    public void NaturalWaterFacesMatchMaterializedDensityAtEachHeight(int seaLevelOffset, int x, int z, bool expectWater) {
+        StandardTerrainGenerator generator = CreateGenerator(TerrainGenerationMode.Island, 9201, seaLevelOffset);
+        generator.TGDensityBias = 1f;
+        using TerrainColumn full = new(null, x, z);
+        generator.GenerateChunkContentsPass1(full);
+        generator.GenerateChunkContentsPass2(full);
+
+        Span<ulong> water = stackalloc ulong[65];
+        int waterCells = 0;
+        for (int face = 0; face < 4; face++) {
+            water.Fill(ulong.MaxValue);
+            generator.CopyBaseWaterFace(full.Coords, face, water);
+            Assert.Equal(ulong.MaxValue, water[^1]);
+            for (int shaft = 0; shaft < TerrainColumn.Size; shaft++) {
+                int localX = face == 1 ? TerrainColumn.SizeMinusOne : face == 3 ? 0 : shaft;
+                int localZ = face == 0 ? TerrainColumn.SizeMinusOne : face == 2 ? 0 : shaft;
+                for (int y = 0; y < TerrainColumn.Height; y++) {
+                    bool expected = full.GetCellContentsFast(localX, y, localZ) == 1;
+                    bool found = (water[shaft * 4 + (y >> 6)] & (1UL << (y & 63))) != 0;
+                    Assert.Equal(expected, found);
+                    if (found) {
+                        Assert.True(y <= generator.OceanLevel);
+                        waterCells++;
+                    }
+                }
+            }
+        }
+        Assert.Equal(expectWater, waterCells != 0);
+    }
+
+    [Fact]
+    public void NaturalWaterFaceRejectsInvalidBounds() {
+        StandardTerrainGenerator generator = CreateGenerator(TerrainGenerationMode.Continent, 71983);
+        ulong[] water = new ulong[64];
+        Assert.Throws<ArgumentOutOfRangeException>("face", () => generator.CopyBaseWaterFace(Point2.Zero, 4, water));
+        Assert.Throws<ArgumentOutOfRangeException>("destination", () => generator.CopyBaseWaterFace(Point2.Zero, 0, water.AsSpan(1)));
+        Point2 invalid = new(VoxelChunk.MaximumChunkCoordinate + 1, 0);
+        Assert.Throws<ArgumentOutOfRangeException>("coordinates", () => generator.CopyBaseWaterFace(invalid, 0, water));
+    }
+
+    static StandardTerrainGenerator CreateGenerator(TerrainGenerationMode mode, int seed, int seaLevelOffset = 0) {
         BlockRegistrySnapshot empty = BlockRegistrySnapshot.Empty;
         BlockRegistrySnapshot registry = new(empty.Blocks, empty.FluidBlocks, FrozenDictionary<string, int>.Empty,
             FrozenDictionary<Type, int>.Empty, empty.BlockTypeToOriginalIndex, FrozenDictionary<string, int>.Empty,
@@ -62,6 +107,7 @@ public sealed class StandardTerrainDensityBandTest {
         settings.TerrainGenerationMode = mode;
         settings.IslandSize = new Vector2(400f);
         settings.BiomeSize = 1f;
+        settings.SeaLevelOffset = seaLevelOffset;
         project.RegisterSubsystem(new SubsystemGameInfo { WorldSeed = seed, WorldSettings = settings });
         project.RegisterSubsystem(new SubsystemBottomSuckerBlockBehavior());
         SubsystemTerrain subsystem = new() { m_project = project };
