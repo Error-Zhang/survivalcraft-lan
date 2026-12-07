@@ -134,6 +134,31 @@ namespace Engine.Voxels {
             throw new InvalidDataException("区块记录未覆盖指定格子。");
         }
 
+        internal static int FindTopmostBlock(ReadOnlySpan<byte> source, int columnStart, bool includeLight) {
+            if (source[0] == Uniform) {
+                VoxelRunCodec.Read(source[1..], out VoxelValue uniform, out _, includeLight);
+                return uniform.BlockId == 0 ? -1 : VoxelChunk.Size - 1;
+            }
+
+            return FindTopmostBlockFromRuns(source[1..], columnStart, includeLight);
+        }
+
+        internal static int FindTopmostBlockFromRuns(ReadOnlySpan<byte> runs, int columnStart, bool includeLight) {
+            int highest = -1;
+            int columnEnd = columnStart + VoxelChunk.Size;
+            int runStart = 0;
+            while (runStart < columnEnd) {
+                int size = VoxelRunCodec.Read(runs, out VoxelValue value, out int count, includeLight);
+                int runEnd = runStart + count;
+                if (runEnd > columnStart && value.BlockId != 0) {
+                    highest = Math.Min(runEnd, columnEnd) - columnStart - 1;
+                }
+                runStart = runEnd;
+                runs = runs[size..];
+            }
+            return highest;
+        }
+
         static void ValidateRunEnd(int end) {
             if (end > VoxelChunk.CellCount) {
                 throw new InvalidDataException("Invalid voxel chunk run length.");

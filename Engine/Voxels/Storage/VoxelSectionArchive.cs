@@ -46,12 +46,44 @@ public sealed class VoxelSectionArchive(Point2 column, int firstSectionY, int se
         }
 
         VoxelChunk.CheckIndex(cellIndex);
+        ReadOnlySpan<byte> encodedRuns = GetIndexedRuns(record, cellIndex, out int relativeCellIndex);
+        return VoxelChunkCodec.ReadCellFromRuns(encodedRuns, relativeCellIndex, includeLight: true);
+    }
+
+    // 未停放返回 false。已停放的全空气列返回 true，且 localY 为 -1。
+    public bool TryFindTopmostBlock(int sectionY, int localX, int localZ, out int localY) {
+        long slot = (long)sectionY - firstSectionY;
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(unchecked((ulong)slot), (ulong)m_sections.Length, nameof(sectionY));
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(unchecked((uint)localX), (uint)VoxelChunk.Size, nameof(localX));
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(unchecked((uint)localZ), (uint)VoxelChunk.Size, nameof(localZ));
+
+        byte[] record = Volatile.Read(ref m_sections[(int)slot]);
+        localY = -1;
+        if (record == null) {
+            return false;
+        }
+        if (record.Length == 0) {
+            return true;
+        }
+
+        int columnStart = (localZ * VoxelChunk.Size + localX) * VoxelChunk.Size;
+        if (record[0] == IndexedRecord) {
+            ReadOnlySpan<byte> encodedRuns = GetIndexedRuns(record, columnStart, out int relativeColumnStart);
+            localY = VoxelChunkCodec.FindTopmostBlockFromRuns(encodedRuns, relativeColumnStart, includeLight: true);
+        }
+        else {
+            localY = VoxelChunkCodec.FindTopmostBlock(record, columnStart, includeLight: true);
+        }
+        return true;
+    }
+
+    static ReadOnlySpan<byte> GetIndexedRuns(byte[] record, int cellIndex, out int relativeCellIndex) {
         int indexStart = record.Length - IndexBytes;
         int entryOffset = indexStart + (cellIndex / CellsPerIndexEntry) * IndexEntryBytes;
         int runOffset = BinaryPrimitives.ReadUInt16LittleEndian(record.AsSpan(entryOffset));
         int cellsBeforeIndex = BinaryPrimitives.ReadUInt16LittleEndian(record.AsSpan(entryOffset + sizeof(ushort)));
-        ReadOnlySpan<byte> encodedRuns = record.AsSpan(1 + runOffset, indexStart - 1 - runOffset);
-        return VoxelChunkCodec.ReadCellFromRuns(encodedRuns, cellIndex % CellsPerIndexEntry + cellsBeforeIndex, includeLight: true);
+        relativeCellIndex = cellIndex % CellsPerIndexEntry + cellsBeforeIndex;
+        return record.AsSpan(1 + runOffset, indexStart - 1 - runOffset);
     }
 
     static byte[] CreateRecord(ReadOnlySpan<byte> encoded) {

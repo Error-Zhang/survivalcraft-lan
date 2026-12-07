@@ -58,12 +58,24 @@ namespace Engine.Voxels.Tests {
             VoxelChunk chunk = new(new Point3(-2, -1, 4));
             VoxelValue block = new(4095, 13, 131_081);
             chunk.SetCell(71, block);
+            chunk.SetCell(4, 15, 0, new VoxelValue(0, 15));
+            chunk.SetCell(5, 15, 0, block);
             Assert.False(archive.TryRestore(-1, out _));
+            Assert.False(archive.TryFindTopmostBlock(-1, 4, 0, out int top));
+            Assert.Equal(-1, top);
 
             archive.Park(-1, chunk, scratch);
             archive.Park(0, null, scratch);
 
             Assert.Equal(block, archive.ReadCell(-1, 71));
+            Assert.True(archive.TryFindTopmostBlock(-1, 4, 0, out top));
+            Assert.Equal(7, top);
+            Assert.True(archive.TryFindTopmostBlock(-1, 5, 0, out top));
+            Assert.Equal(15, top);
+            Assert.True(archive.TryFindTopmostBlock(-1, 3, 0, out top));
+            Assert.Equal(-1, top);
+            Assert.True(archive.TryFindTopmostBlock(0, 4, 0, out top));
+            Assert.Equal(-1, top);
             Assert.True(archive.TryRestore(-1, out VoxelChunk restored));
             Assert.Equal(block, restored.GetCell(71));
             Assert.True(archive.TryRestore(0, out VoxelChunk air));
@@ -71,6 +83,11 @@ namespace Engine.Voxels.Tests {
 
             archive.Release(-1);
             Assert.False(archive.TryRestore(-1, out _));
+            Assert.False(archive.TryFindTopmostBlock(-1, 4, 0, out _));
+
+            archive.Park(0, new VoxelChunk(new Point3(-2, 0, 4), new VoxelValue(0, 15)), scratch);
+            Assert.True(archive.TryFindTopmostBlock(0, 4, 0, out top));
+            Assert.Equal(-1, top);
         }
 
         [Fact]
@@ -85,6 +102,9 @@ namespace Engine.Voxels.Tests {
             for (int index = 270; index < VoxelChunk.CellCount; index++) {
                 source.SetCell(index, new VoxelValue(random.Next(4096), random.Next(16), random.Next(262144)));
             }
+            for (int index = 270; index < 288; index++) {
+                source.SetCell(index, new VoxelValue(0, 15));
+            }
 
             archive.Park(coordinates.Y, source, scratch);
             Assert.Equal(first, archive.ReadCell(coordinates.Y, 256));
@@ -96,10 +116,35 @@ namespace Engine.Voxels.Tests {
                 Assert.Equal(expected, archive.ReadCell(coordinates.Y, cell));
                 Assert.Equal(expected, restored.GetCell(cell));
             }
+            for (int z = 0; z < VoxelChunk.Size; z++) {
+                for (int x = 0; x < VoxelChunk.Size; x++) {
+                    int highest = VoxelChunk.Size - 1;
+                    while (highest >= 0 && source.GetCell(x, highest, z).BlockId == 0) {
+                        highest--;
+                    }
+                    Assert.True(archive.TryFindTopmostBlock(coordinates.Y, x, z, out int top));
+                    Assert.Equal(highest, top);
+                }
+            }
 
             archive.Release(coordinates.Y);
             archive.Park(coordinates.Y, new VoxelChunk(coordinates, first), scratch);
             Assert.Equal(first, archive.ReadCell(coordinates.Y, VoxelChunk.CellCount - 1));
+            Assert.True(archive.TryFindTopmostBlock(coordinates.Y, 15, 15, out int uniformTop));
+            Assert.Equal(15, uniformTop);
+        }
+
+        [Theory]
+        [InlineData(-2, 0, 0, "sectionY")]
+        [InlineData(int.MaxValue, 0, 0, "sectionY")]
+        [InlineData(-1, -1, 0, "localX")]
+        [InlineData(-1, 16, 0, "localX")]
+        [InlineData(-1, 0, -1, "localZ")]
+        [InlineData(-1, 0, 16, "localZ")]
+        public void ArchiveTopmostBlockRejectsInvalidCoordinates(int section, int x, int z, string parameter) {
+            VoxelSectionArchive archive = new(new Point2(0, 0), -1, 1);
+
+            Assert.Throws<ArgumentOutOfRangeException>(parameter, () => archive.TryFindTopmostBlock(section, x, z, out _));
         }
     }
 }
