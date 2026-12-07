@@ -121,6 +121,14 @@ namespace GameEntitySystem {
             m_subsystems.Clear();
             m_subsystemsByName.Clear();
             InvalidateSubsystemViews();
+            if (RuntimeServices is IDisposable services) {
+                try {
+                    services.Dispose();
+                }
+                catch (Exception error) {
+                    (errors ??= []).Add(error);
+                }
+            }
             RuntimeServices = null;
             BeforeEntityAdded = null;
             EntityRemoved = null;

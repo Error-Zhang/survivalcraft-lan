@@ -1,9 +1,10 @@
+using Engine;
 using GameEntitySystem;
 
 namespace Game {
     internal readonly record struct PlayerInteractionSettings(float CreativeReach, float VisibilityRange, float CreativeDigTime);
 
-    internal sealed class GameRuntimeServices(Project project) {
+    internal sealed class GameRuntimeServices(Project project) : IDisposable {
         private volatile BlockRegistrySnapshot m_worldBlockRegistry;
 
         internal static GameRuntimeServices Application { get; } = new(null);
@@ -22,5 +23,19 @@ namespace Game {
         internal void CaptureBlockRegistry(BlockRegistrySnapshot snapshot) => m_worldBlockRegistry = snapshot;
 
         internal static GameRuntimeServices ForProject(Project project) => (GameRuntimeServices)project.RuntimeServices;
+
+        internal static void QueueEntityRealTimeExecution(Entity entity, double time, Action action) {
+            Time.QueueTimeDelayedExecution(time, () => {
+                if (entity.IsAddedToProject) {
+                    action();
+                }
+            }, owner: entity.Project);
+        }
+
+        public void Dispose() {
+            if (Project != null) {
+                Time.CancelDelayedExecutions(Project);
+            }
+        }
     }
 }

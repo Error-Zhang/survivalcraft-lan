@@ -2,19 +2,16 @@ using System.Diagnostics;
 
 namespace Engine {
     public static class Time {
-        struct DelayedExecutionRequest {
-            public double Time;
-
-            // ReSharper disable MemberHidesStaticFromOuterClass
-            public int FrameIndex;
-            // ReSharper restore MemberHidesStaticFromOuterClass
-
-            public Action Action;
+        readonly record struct DelayedExecutionRequest(double Time, int Frame, Action Action, object Owner) {
+            public bool IsDue(double time, int frame) =>
+                Action != null && ((Time >= 0.0 && time >= Time) || (Frame >= 0 && frame >= Frame));
         }
 
         static long? m_startTicks;
 
-        static List<DelayedExecutionRequest> m_delayedExecutionsRequests = [];
+        static readonly Lock m_delayedExecutionLock = new();
+        static readonly List<DelayedExecutionRequest> m_delayedExecutions = [];
+        static bool m_executingDelayedActions;
 
         static int m_fpsStartFrameIndex;
 
@@ -66,12 +63,33 @@ namespace Engine {
             return num >= num2 && num - FrameDuration < num2;
         }
 
-        public static void QueueTimeDelayedExecution(double time, Action action) {
-            m_delayedExecutionsRequests.Add(new DelayedExecutionRequest { Time = time, FrameIndex = -1, Action = action });
+        public static void QueueTimeDelayedExecution(double time, Action action, object owner = null) {
+            ArgumentNullException.ThrowIfNull(action);
+            lock (m_delayedExecutionLock) {
+                m_delayedExecutions.Add(new DelayedExecutionRequest(time, -1, action, owner));
+            }
         }
 
-        public static void QueueFrameIndexDelayedExecution(int frameIndex, Action action) {
-            m_delayedExecutionsRequests.Add(new DelayedExecutionRequest { Time = -1.0, FrameIndex = frameIndex, Action = action });
+        public static void QueueFrameIndexDelayedExecution(int frameIndex, Action action, object owner = null) {
+            ArgumentNullException.ThrowIfNull(action);
+            lock (m_delayedExecutionLock) {
+                m_delayedExecutions.Add(new DelayedExecutionRequest(-1.0, frameIndex, action, owner));
+            }
+        }
+
+        public static void CancelDelayedExecutions(object owner) {
+            ArgumentNullException.ThrowIfNull(owner);
+            lock (m_delayedExecutionLock) {
+                for (int index = 0; index < m_delayedExecutions.Count; index++) {
+                    if (ReferenceEquals(m_delayedExecutions[index].Owner, owner)) {
+                        // 立即释放闭包，执行中的帧继续使用原来的队列索引。
+                        m_delayedExecutions[index] = default;
+                    }
+                }
+                if (!m_executingDelayedActions) {
+                    m_delayedExecutions.RemoveAll(static request => request.Action == null);
+                }
+            }
         }
 
         internal static void BeforeFrame() {
@@ -88,16 +106,43 @@ namespace Engine {
                 m_fpsCpuTime = 0f;
                 m_fpsStartFrameIndex = FrameIndex;
             }
-            int num2 = 0;
-            while (num2 < m_delayedExecutionsRequests.Count) {
-                DelayedExecutionRequest delayedExecutionRequest = m_delayedExecutionsRequests[num2];
-                if ((delayedExecutionRequest.Time >= 0.0 && FrameStartTime >= delayedExecutionRequest.Time)
-                    || (delayedExecutionRequest.FrameIndex >= 0 && FrameIndex >= delayedExecutionRequest.FrameIndex)) {
-                    m_delayedExecutionsRequests.RemoveAt(num2);
-                    delayedExecutionRequest.Action();
+            ExecuteDelayedActions(FrameStartTime, FrameIndex);
+        }
+
+        static void ExecuteDelayedActions(double time, int frame) {
+            int count;
+            lock (m_delayedExecutionLock) {
+                if (m_executingDelayedActions || m_delayedExecutions.Count == 0) {
+                    return;
                 }
-                else {
-                    num2++;
+                m_executingDelayedActions = true;
+                // 本帧只处理推进时已在队列中的请求。
+                count = m_delayedExecutions.Count;
+            }
+
+            try {
+                int index = 0;
+                while (index < count) {
+                    Action nextAction = null;
+                    lock (m_delayedExecutionLock) {
+                        while (index < count) {
+                            DelayedExecutionRequest request = m_delayedExecutions[index];
+                            if (request.IsDue(time, frame)) {
+                                // 取出即进入执行阶段，回调在锁外运行。
+                                nextAction = request.Action;
+                                m_delayedExecutions[index++] = default;
+                                break;
+                            }
+                            index++;
+                        }
+                    }
+                    nextAction?.Invoke();
+                }
+            }
+            finally {
+                lock (m_delayedExecutionLock) {
+                    m_delayedExecutions.RemoveAll(static request => request.Action == null);
+                    m_executingDelayedActions = false;
                 }
             }
         }

@@ -689,7 +689,8 @@ namespace Game {
             for (int i = 0; i < 3; i++) {
                 Time.QueueTimeDelayedExecution(
                     Time.FrameStartTime + i * 0.25f,
-                    delegate { m_subsystemSoundMaterials.PlayImpactSound(startValue, new Vector3(start.Point), 1f); }
+                    () => m_subsystemSoundMaterials.PlayImpactSound(startValue, new Vector3(start.Point), 1f),
+                    owner: Project
                 );
             }
             if (componentMiner.ComponentCreature.PlayerStats != null) {

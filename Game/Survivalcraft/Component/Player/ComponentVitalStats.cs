@@ -663,7 +663,8 @@ namespace Game {
                 && m_subsystemGameInfo.WorldSettings.AreAdventureSurvivalMechanicsEnabled) {
                 if (Wetness > 0.8f
                     && m_lastWetness <= 0.8f) {
-                    Time.QueueTimeDelayedExecution(
+                    GameRuntimeServices.QueueEntityRealTimeExecution(
+                        Entity,
                         Time.FrameStartTime + 2.0,
                         delegate {
                             if (Wetness > 0.8f) {
@@ -674,7 +675,8 @@ namespace Game {
                 }
                 else if (Wetness > 0.2f
                     && m_lastWetness <= 0.2f) {
-                    Time.QueueTimeDelayedExecution(
+                    GameRuntimeServices.QueueEntityRealTimeExecution(
+                        Entity,
                         Time.FrameStartTime + 2.0,
                         delegate {
                             if (Wetness > 0.2f
@@ -687,7 +689,8 @@ namespace Game {
                 }
                 else if (Wetness <= 0f
                     && m_lastWetness > 0f) {
-                    Time.QueueTimeDelayedExecution(
+                    GameRuntimeServices.QueueEntityRealTimeExecution(
+                        Entity,
                         Time.FrameStartTime + 2.0,
                         delegate {
                             if (Wetness <= 0f) {

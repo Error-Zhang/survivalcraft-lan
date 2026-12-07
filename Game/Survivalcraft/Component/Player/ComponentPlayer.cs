@@ -564,7 +564,8 @@ namespace Game {
                             }
                             else if (!m_aimHintIssued
                                 && Time.PeriodicEvent(1.0, 0.0)) {
-                                Time.QueueTimeDelayedExecution(
+                                GameRuntimeServices.QueueEntityRealTimeExecution(
+                                    Entity,
                                     Time.RealTime + 3.0,
                                     delegate {
                                         if (!m_aimHintIssued
