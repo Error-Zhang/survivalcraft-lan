@@ -18,7 +18,7 @@ public class PlayerAddPacket : Packet {
 
     public override void Serialize(PacketSerializer archive) {
         byte[] messagePack = archive.IsWriting ? m_vd.ToMessagePack() : null;
-        archive.Buffer(ref messagePack);
+        archive.Buffer(ref messagePack, PlayerPacketBase.MaximumPlayerDataBytes);
         if (archive.IsReading) {
             m_vd = new ValuesDictionary();
             m_vd.ApplyOverridesUseMessagePack(messagePack);

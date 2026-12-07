@@ -5,6 +5,7 @@ using System.Text;
 namespace Game.Network;
 
 public abstract class PlayerPacketBase : Packet {
+    public const int MaximumPlayerDataBytes = 1024 * 1024;
     public static Func<int, bool> ShouldApplyHealthSync { get; set; }
     public static Func<int, bool> ShouldApplyVitalStatsSync { get; set; }
     public static Func<int, bool> ShouldApplyCreatureHealthSync { get; set; }

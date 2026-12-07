@@ -15,7 +15,7 @@ public class PlayerStatSyncPacket : PlayerPacketBase {
     public override void Serialize(PacketSerializer archive) {
         SerializePlayerId(archive, archive.IsWriting ? ResolvePlayer(m_fromPlayerIndex) : null);
         byte[] messagePack = archive.IsWriting ? m_stat.ToMessagePack() : null;
-        archive.Buffer(ref messagePack);
+        archive.Buffer(ref messagePack, MaximumPlayerDataBytes);
         if (archive.IsReading) {
             m_stat = new ValuesDictionary();
             m_stat.ApplyOverridesUseMessagePack(messagePack);
