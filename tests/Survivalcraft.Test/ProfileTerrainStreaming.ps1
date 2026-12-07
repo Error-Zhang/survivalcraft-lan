@@ -31,8 +31,6 @@ double elapsedCpu = 0;
 float peakFrame = 0;
 var cpuFrames = new List<float>();
 var wallFrames = new List<float>();
-Engine.Point2 minimum = default;
-Engine.Point2 maximum = default;
 Action sample = null;
 sample = () => {
     var project = Game.GameManager.Project;
@@ -51,7 +49,6 @@ sample = () => {
         startFrame = frame;
         startTime = elapsed;
         center = location.Center;
-        Engine.Voxels.VoxelStreamingWindow.GetColumnBounds(center, radius, out minimum, out maximum);
     } else if (meshFrame < 0) {
         elapsedCpu += Engine.Time.CpuFrameDuration;
         peakFrame = MathF.Max(peakFrame, Engine.Time.FrameDuration);
@@ -63,22 +60,17 @@ sample = () => {
     int generated = 0;
     int valid = 0;
     expected = 0;
-    for (int x = minimum.X; x <= maximum.X; x++) {
-        for (int z = minimum.Y; z <= maximum.Y; z++) {
-            var chunkCenter = Engine.Voxels.VoxelStreamingWindow.GetColumnCenter(x, z);
-            if (!Engine.Voxels.VoxelStreamingWindow.ContainsColumn(center, chunkCenter, radius))
-                continue;
-            expected++;
-            var chunk = terrain.Terrain.GetColumnAtCoords(x, z);
-            if (chunk == null)
-                continue;
-            allocated++;
-            var state = chunk.ThreadState;
-            if (state > Game.TerrainColumnState.InvalidContents4)
-                generated++;
-            if (state >= Game.TerrainColumnState.Valid)
-                valid++;
-        }
+    foreach (var coordinates in Engine.Voxels.VoxelStreamingWindow.EnumerateColumns(center, radius)) {
+        expected++;
+        var chunk = terrain.Terrain.GetColumnAtCoords(coordinates.X, coordinates.Y);
+        if (chunk == null)
+            continue;
+        allocated++;
+        var state = chunk.ThreadState;
+        if (state > Game.TerrainColumnState.InvalidContents4)
+            generated++;
+        if (state >= Game.TerrainColumnState.Valid)
+            valid++;
     }
     if (frame == startFrame)
         Mark("started");
@@ -105,7 +97,7 @@ sample = () => {
         int windowAbsent = 0, windowUniform = 0, windowDense = 0;
         if (phase is "mesh" or "settled") {
             foreach (var chunk in terrain.Terrain.AllocatedColumns) {
-                bool inWindow = Engine.Voxels.VoxelStreamingWindow.ContainsColumn(center, chunk.Center, radius);
+                bool inWindow = Engine.Voxels.VoxelStreamingWindow.ContainsColumn(center, chunk.Coords, radius);
                 var column = (Engine.Voxels.VoxelChunkColumn)sectionField.GetValue(chunk);
                 for (int y = 0; y < Game.TerrainColumn.SlicesCount; y++) {
                     var section = column.GetChunk(y);
@@ -136,7 +128,7 @@ return true;
 '@
 
 for ($reportRun = 1; $reportRun -le $Runs; $reportRun++) {
-    if (Get-Process Survivalcraft -ErrorAction SilentlyContinue) {
+    if (Get-Process 'Survivalcraft.Windows' -ErrorAction SilentlyContinue) {
         throw 'Close other Survivalcraft instances before a benchmark run.'
     }
 
