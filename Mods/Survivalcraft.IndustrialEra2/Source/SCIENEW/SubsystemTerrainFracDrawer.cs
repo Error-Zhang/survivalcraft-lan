@@ -81,7 +81,7 @@ public class SubsystemTerrainFracDrawer : Subsystem, IUpdateable, IDrawable
 				continue;
 			}
 			Vector3 position = body.Position;
-			TerrainChunk chunk = m_subsystemTerrain.Terrain.GetChunkAtCell(Terrain.ToCell(position.X), Terrain.ToCell(position.Z));
+			TerrainColumn chunk = m_subsystemTerrain.Terrain.GetColumnAtCell(Terrain.ToCell(position.X), Terrain.ToCell(position.Z));
 			if (chunk == null)
 			{
 				continue;

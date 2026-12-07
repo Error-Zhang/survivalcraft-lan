@@ -21,7 +21,7 @@ public class FluidTankDeviceBehavior : EntityDeviceBehavior<ComponentFluidTank>
 		{
 			return;
 		}
-		if (m_subsystemTerrain.Terrain.GetChunkAtCell(x, z) != null)
+		if (m_subsystemTerrain.Terrain.GetColumnAtCell(x, z) != null)
 		{
 			int cellValueFast = m_subsystemTerrain.Terrain.GetCellValueFast(x, y - 1, z);
 			if (BlockRegistry.Current.Blocks[Terrain.ExtractContents(cellValueFast)].IsTransparent_(cellValueFast) && (!(BlockRegistry.Current.Blocks[Terrain.ExtractContents(cellValueFast)] is BaseDeviceBlock) || !(DevicesBlockManager.GetDevice(cellValueFast) is FluidTankDevice)))

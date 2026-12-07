@@ -129,12 +129,12 @@ public class ComponentFractionalTower : ComponentTankBase, IUpdateable, IDrawabl
 
 	public void Update(float dt)
 	{
-		TerrainChunk chunkAtCell = m_subsystemTerrain.Terrain.GetChunkAtCell(m_componentBlockEntity.Coordinates.X, m_componentBlockEntity.Coordinates.Z);
+		TerrainColumn chunkAtCell = m_subsystemTerrain.Terrain.GetColumnAtCell(m_componentBlockEntity.Coordinates.X, m_componentBlockEntity.Coordinates.Z);
 		bool flag;
 		if (chunkAtCell != null)
 		{
-			TerrainChunkState state = chunkAtCell.State;
-			if ((uint)(state - 5) <= 1u || state == TerrainChunkState.Valid)
+			TerrainColumnState state = chunkAtCell.State;
+			if ((uint)(state - 5) <= 1u || state == TerrainColumnState.Valid)
 			{
 				flag = true;
 				goto IL_004c;

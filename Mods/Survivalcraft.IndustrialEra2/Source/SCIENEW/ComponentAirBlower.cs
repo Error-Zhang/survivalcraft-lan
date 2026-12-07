@@ -54,7 +54,7 @@ public class ComponentAirBlower : Component, IUpdateable, IAirBlowerComponent
 
 	public virtual void ReplaceFurnace(Point3 coordinates)
 	{
-		if (m_subsystemTerrain.Terrain.GetChunkAtCell(coordinates.X, coordinates.Z).IsValid())
+		if (m_subsystemTerrain.Terrain.GetColumnAtCell(coordinates.X, coordinates.Z).IsValid())
 		{
 			int direction_Static = IlluminableDevice.GetDirection_Static(m_subsystemTerrain.Terrain.GetCellValue(coordinates.X, coordinates.Y, coordinates.Z));
 			int deviceValueByType = DevicesBlockManager.GetDeviceValueByType<AirBlowerDevice>(IsWorking() ? (4 | direction_Static) : direction_Static);

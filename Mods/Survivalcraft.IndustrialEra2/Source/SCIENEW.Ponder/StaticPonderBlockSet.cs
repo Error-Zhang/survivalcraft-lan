@@ -15,7 +15,7 @@ public class StaticPonderBlockSet : IPonderBlockSet<StaticPonderBlock>, IPonderS
 
 	public Terrain m_terrain;
 
-	public DynamicArray<TerrainChunkGeometry.Buffer> Buffers;
+	public DynamicArray<TerrainColumnGeometry.Buffer> Buffers;
 
 	public TerrainGeometry Geometry;
 
@@ -42,7 +42,7 @@ public class StaticPonderBlockSet : IPonderBlockSet<StaticPonderBlock>, IPonderS
 		m_subsystemAnimatedTextures = project.FindSubsystem<SubsystemAnimatedTextures>(throwOnError: true);
 		Blocks = new List<StaticPonderBlock>();
 		m_shader = new Shader(ShaderCodeManager.GetFast("Shaders/PonderDisplayer.vsh"), ShaderCodeManager.GetFast("Shaders/PonderDisplayer.psh"), new ShaderMacro("ALPHATESTED"));
-		Buffers = new DynamicArray<TerrainChunkGeometry.Buffer>();
+		Buffers = new DynamicArray<TerrainColumnGeometry.Buffer>();
 		m_needsUpdate = true;
 		Geometry = new TerrainGeometry(m_subsystemAnimatedTextures.AnimatedBlocksTexture);
 	}
@@ -84,14 +84,14 @@ public class StaticPonderBlockSet : IPonderBlockSet<StaticPonderBlock>, IPonderS
 				{
 					for (int j = -1; j <= 1; j++)
 					{
-						m_blockGeometryGenerator.Terrain.AllocateChunk(i, j);
+						m_blockGeometryGenerator.Terrain.AllocateColumn(i, j);
 					}
 				}
 			}
-			TerrainChunk[] allocatedChunks = m_blockGeometryGenerator.Terrain.AllocatedChunks;
+			TerrainColumn[] allocatedChunks = m_blockGeometryGenerator.Terrain.AllocatedColumns;
 			for (int k = 0; k < allocatedChunks.Length; k++)
 			{
-				allocatedChunks[k].State = TerrainChunkState.Valid;
+				allocatedChunks[k].State = TerrainColumnState.Valid;
 			}
 			Point3 zero = Point3.Zero;
 			Point3 point = new Point3(16, 255, 16);
@@ -152,7 +152,7 @@ public class StaticPonderBlockSet : IPonderBlockSet<StaticPonderBlock>, IPonderS
 
 	public void Draw(Camera camera)
 	{
-		foreach (TerrainChunkGeometry.Buffer buffer2 in Buffers)
+		foreach (TerrainColumnGeometry.Buffer buffer2 in Buffers)
 		{
 			buffer2.Dispose();
 		}
@@ -165,7 +165,7 @@ public class StaticPonderBlockSet : IPonderBlockSet<StaticPonderBlock>, IPonderS
 		TerrainRenderer.CompileDrawSubsets(new TerrainGeometry[1] { Geometry }, Buffers, (TerrainVertex item) => item);
 		for (int num = 0; num < Buffers.Count; num++)
 		{
-			TerrainChunkGeometry.Buffer buffer = Buffers[num];
+			TerrainColumnGeometry.Buffer buffer = Buffers[num];
 			Display.BlendState = BlendState.AlphaBlend;
 			Display.DepthStencilState = DepthStencilState.Default;
 			Display.RasterizerState = RasterizerState.CullCounterClockwiseScissor;

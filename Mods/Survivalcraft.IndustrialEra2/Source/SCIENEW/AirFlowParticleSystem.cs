@@ -100,8 +100,8 @@ public class AirFlowParticleSystem : ParticleSystem<AirFlowParticleSystem.Partic
 				int x = Terrain.ToCell(particle.Position.X);
 				int y = Terrain.ToCell(particle.Position.Y);
 				int z = Terrain.ToCell(particle.Position.Z);
-				TerrainChunk chunkAtCell = terrain.GetChunkAtCell(x, z);
-				if (chunkAtCell != null && chunkAtCell.State >= TerrainChunkState.InvalidVertices1)
+				TerrainColumn chunkAtCell = terrain.GetColumnAtCell(x, z);
+				if (chunkAtCell != null && chunkAtCell.State >= TerrainColumnState.InvalidVertices1)
 				{
 					particle.LightLevel = terrain.GetCellLight(x, y, z);
 				}

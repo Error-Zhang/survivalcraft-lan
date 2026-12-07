@@ -106,12 +106,12 @@ public class ComponentFluidTank : ComponentTankBase, IUpdateable
 			return;
 		}
 		Point3 coordinates = m_componentBlockEntity.Coordinates;
-		TerrainChunk chunkAtCell = m_subsystemTerrain.Terrain.GetChunkAtCell(coordinates.X, coordinates.Z);
+		TerrainColumn chunkAtCell = m_subsystemTerrain.Terrain.GetColumnAtCell(coordinates.X, coordinates.Z);
 		bool flag;
 		if (chunkAtCell != null)
 		{
-			TerrainChunkState state = chunkAtCell.State;
-			if ((uint)(state - 5) <= 1u || state == TerrainChunkState.Valid)
+			TerrainColumnState state = chunkAtCell.State;
+			if ((uint)(state - 5) <= 1u || state == TerrainColumnState.Valid)
 			{
 				flag = true;
 				goto IL_0104;
@@ -180,7 +180,7 @@ public class ComponentFluidTank : ComponentTankBase, IUpdateable
 	public bool TryResolveCapacity(bool isFast = true)
 	{
 		Point3 coordinates = m_componentBlockEntity.Coordinates;
-		if (m_subsystemTerrain.Terrain.GetChunkAtCell(coordinates.X, coordinates.Z) == null)
+		if (m_subsystemTerrain.Terrain.GetColumnAtCell(coordinates.X, coordinates.Z) == null)
 		{
 			return false;
 		}

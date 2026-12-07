@@ -14,11 +14,11 @@ public abstract class ItemBehavior : IDisposable
 		Project = project;
 	}
 
-	public virtual void OnChunkInitialized(TerrainChunk chunk)
+	public virtual void OnChunkInitialized(TerrainColumn chunk)
 	{
 	}
 
-	public virtual void OnChunkDiscarding(TerrainChunk chunk)
+	public virtual void OnChunkDiscarding(TerrainColumn chunk)
 	{
 	}
 

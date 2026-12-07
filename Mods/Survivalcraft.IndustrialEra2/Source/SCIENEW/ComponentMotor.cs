@@ -59,7 +59,7 @@ public class ComponentMotor : ComponentEngine, IUpdateable, IRotatableDeviceComp
 		if (m_type == EngineType.Block)
 		{
 			Point3 coordinates = m_componentBlockEntity.Coordinates;
-			if (m_subsystemTerrain.Terrain.GetChunkAtCell(coordinates.X, coordinates.Z).IsValid() && !m_isAddedToSubsystem && m_type == EngineType.Block)
+			if (m_subsystemTerrain.Terrain.GetColumnAtCell(coordinates.X, coordinates.Z).IsValid() && !m_isAddedToSubsystem && m_type == EngineType.Block)
 			{
 				AddEngine();
 				m_isAddedToSubsystem = true;

@@ -16,8 +16,8 @@ public static class BlockEnvExtensions
 		int num = Terrain.ToCell(position.Y);
 		int z = Terrain.ToCell(position.Z);
 		environmentData.SubsystemTerrain = subsystemTerrain;
-		TerrainChunk chunkAtCell = subsystemTerrain.Terrain.GetChunkAtCell(x, z);
-		if (chunkAtCell != null && chunkAtCell.State >= TerrainChunkState.InvalidVertices1 && num >= 0 && num < 255)
+		TerrainColumn chunkAtCell = subsystemTerrain.Terrain.GetColumnAtCell(x, z);
+		if (chunkAtCell != null && chunkAtCell.State >= TerrainColumnState.InvalidVertices1 && num >= 0 && num < 255)
 		{
 			environmentData.Humidity = subsystemTerrain.Terrain.GetSeasonalHumidity(x, z);
 			environmentData.Temperature = subsystemTerrain.Terrain.GetSeasonalTemperature(x, z) + SubsystemWeather.GetTemperatureAdjustmentAtHeight(num);

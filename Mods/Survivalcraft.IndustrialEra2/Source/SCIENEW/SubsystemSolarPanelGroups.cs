@@ -222,7 +222,7 @@ public class SubsystemSolarPanelGroups : Subsystem, IDrawable, IUpdateable
 		return hashSet.Count;
 	}
 
-	public void UpdateLightInChunk(TerrainChunk chunk)
+	public void UpdateLightInChunk(TerrainColumn chunk)
 	{
 		foreach (KeyValuePair<Point2, HashSet<Base>> item in m_chunkToBase)
 		{

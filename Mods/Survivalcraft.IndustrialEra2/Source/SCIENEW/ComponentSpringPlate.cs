@@ -58,7 +58,7 @@ public class ComponentSpringPlate : Component, IUpdateable
 
 	private void ReplaceFurnace(Point3 coordinates)
 	{
-		if (m_subsystemTerrain.Terrain.GetChunkAtCell(coordinates.X, coordinates.Z).IsValid())
+		if (m_subsystemTerrain.Terrain.GetColumnAtCell(coordinates.X, coordinates.Z).IsValid())
 		{
 			int deviceValueByType = DevicesBlockManager.GetDeviceValueByType<SpringPlateDevice>(m_isMoving ? 1 : 0);
 			m_subsystemTerrain.ChangeCell(coordinates.X, coordinates.Y, coordinates.Z, deviceValueByType);

@@ -17,11 +17,11 @@ public sealed class DrawingLightSampler
 		int x = Terrain.ToCell(position.X);
 		int num = Terrain.ToCell(position.Y);
 		int z = Terrain.ToCell(position.Z);
-		TerrainChunk chunkAtCell = m_subsystemTerrain.Terrain.GetChunkAtCell(x, z);
+		TerrainColumn chunkAtCell = m_subsystemTerrain.Terrain.GetColumnAtCell(x, z);
 		bool flag;
 		if (chunkAtCell != null)
 		{
-			TerrainChunkState state = chunkAtCell.State;
+			TerrainColumnState state = chunkAtCell.State;
 			if ((uint)(state - 5) <= 4u)
 			{
 				flag = true;

@@ -461,7 +461,7 @@ public abstract class SubsystemFocalorsFluidBlockBehavior : SubsystemBlockBehavi
 	public void UpdateIsTop(int value, int x, int y, int z)
 	{
 		Terrain terrain = SubsystemTerrain.Terrain;
-		if (terrain.GetChunkAtCell(x, z) != null)
+		if (terrain.GetColumnAtCell(x, z) != null)
 		{
 			int data = Terrain.ExtractData(value);
 			bool isTop = y >= 255 || terrain.GetCellContentsFast(x, y + 1, z) != m_handleBlock || FocalorsFluidBlock.GetLevel(data) > 0f;

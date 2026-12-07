@@ -240,7 +240,7 @@ public class IndustrialModLoader : ModLoader
 		}
 	}
 
-	public override void ToFreeChunks(TerrainUpdater terrainUpdater, TerrainChunk chunk, out bool KeepWorking)
+	public override void ToFreeChunks(TerrainUpdater terrainUpdater, TerrainColumn chunk, out bool KeepWorking)
 	{
 		KeepWorking = terrainUpdater.m_subsystemTerrain.Project.FindSubsystem<Subsystem996Chunks>().m_terrainChunks996.ContainsKey(chunk.Coords);
 	}
@@ -251,17 +251,17 @@ public class IndustrialModLoader : ModLoader
 		foreach (KeyValuePair<Point2, bool> item in terrainUpdater.m_subsystemTerrain.Project.FindSubsystem<Subsystem996Chunks>().m_terrainChunks996)
 		{
 			Point2 key = item.Key;
-			TerrainChunk terrainChunk = terrainUpdater.m_terrain.GetChunkAtCoords(key.X, key.Y);
+			TerrainColumn terrainChunk = terrainUpdater.m_terrain.GetColumnAtCoords(key.X, key.Y);
 			if (terrainChunk == null)
 			{
 				result = true;
-				terrainChunk = terrainUpdater.m_terrain.AllocateChunk(key.X, key.Y);
+				terrainChunk = terrainUpdater.m_terrain.AllocateColumn(key.X, key.Y);
 			}
 			do
 			{
 				terrainUpdater.UpdateChunkSingleStep(terrainChunk, terrainUpdater.m_subsystemSky.SkyLightValue);
 			}
-			while (terrainChunk.ThreadState < TerrainChunkState.InvalidVertices1);
+			while (terrainChunk.ThreadState < TerrainColumnState.InvalidVertices1);
 			if (!terrainChunk.AreBehaviorsNotified)
 			{
 				terrainChunk.AreBehaviorsNotified = true;
@@ -308,7 +308,7 @@ public class IndustrialModLoader : ModLoader
 		return base.GetMaxInstancesCount();
 	}
 
-	public override void GenerateChunkVertices(TerrainChunk chunk, bool even)
+	public override void GenerateChunkVertices(TerrainColumn chunk, bool even)
 	{
 		if (m_project != null)
 		{
@@ -316,11 +316,11 @@ public class IndustrialModLoader : ModLoader
 		}
 	}
 
-	public override void OnTerrainContentsGenerated(TerrainChunk chunk)
+	public override void OnTerrainContentsGenerated(TerrainColumn chunk)
 	{
 	}
 
-	public override void GenerateChunkLightSources(DynamicArray<TerrainUpdater.LightSource> lightSources, TerrainChunk chunk)
+	public override void GenerateChunkLightSources(DynamicArray<TerrainUpdater.LightSource> lightSources, TerrainColumn chunk)
 	{
 	}
 

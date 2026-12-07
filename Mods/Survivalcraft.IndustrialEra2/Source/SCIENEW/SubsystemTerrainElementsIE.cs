@@ -97,7 +97,7 @@ public class SubsystemTerrainElementsIE : Subsystem
 		CreateBrushesIE();
 	}
 
-	public void GenerateMineralsIE(TerrainChunk chunk)
+	public void GenerateMineralsIE(TerrainColumn chunk)
 	{
 		if (!TGCavesAndPockets)
 		{
@@ -224,7 +224,7 @@ public class SubsystemTerrainElementsIE : Subsystem
 		}
 	}
 
-	public void GeneratePocketsIE(TerrainChunk chunk)
+	public void GeneratePocketsIE(TerrainColumn chunk)
 	{
 		if (!TGCavesAndPockets || terrainContentsGenerator.CalculateOceanShoreDistance(chunk.Origin.X, chunk.Origin.Y) <= 50f)
 		{
@@ -263,7 +263,7 @@ public class SubsystemTerrainElementsIE : Subsystem
 		}
 	}
 
-	public void GenerateFlax(TerrainChunk chunk)
+	public void GenerateFlax(TerrainColumn chunk)
 	{
 		if (!TGExtras)
 		{
@@ -299,7 +299,7 @@ public class SubsystemTerrainElementsIE : Subsystem
 		}
 	}
 
-	private void GenerateFlaxAtPoint(TerrainChunk chunk, float temperature, float humidity, Game.Random random, Point3 point)
+	private void GenerateFlaxAtPoint(TerrainColumn chunk, float temperature, float humidity, Game.Random random, Point3 point)
 	{
 		float num = random.Float(0f, 1f);
 		float num2 = temperature / 15f;
@@ -312,7 +312,7 @@ public class SubsystemTerrainElementsIE : Subsystem
 		}
 	}
 
-	public void GeneratePolymetallicNodule(TerrainChunk chunk)
+	public void GeneratePolymetallicNodule(TerrainColumn chunk)
 	{
 		if (!TGExtras)
 		{

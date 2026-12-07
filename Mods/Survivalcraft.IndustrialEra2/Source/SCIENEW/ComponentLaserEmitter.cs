@@ -41,7 +41,7 @@ public class ComponentLaserEmitter : Component, IUpdateable, ILaserHandler
 	public void GetDirection()
 	{
 		Point3 coordinates = m_componentBlockEntity.Coordinates;
-		if (!m_direction.HasValue && m_subsystemTerrain.Terrain.GetChunkAtCell(coordinates.X, coordinates.Z).IsValid())
+		if (!m_direction.HasValue && m_subsystemTerrain.Terrain.GetColumnAtCell(coordinates.X, coordinates.Z).IsValid())
 		{
 			int cellValueFast = m_subsystemTerrain.Terrain.GetCellValueFast(m_componentBlockEntity.Coordinates.X, m_componentBlockEntity.Coordinates.Y, m_componentBlockEntity.Coordinates.Z);
 			m_direction = SixDirectionModelDevice.GetDirection_Static(cellValueFast);

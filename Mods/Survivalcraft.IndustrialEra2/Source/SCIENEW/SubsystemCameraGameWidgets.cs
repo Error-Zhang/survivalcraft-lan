@@ -77,10 +77,10 @@ public class SubsystemCameraGameWidgets : Subsystem
 		{
 			m_subsystemTerrain.TerrainUpdater.SetUpdateLocation(camera.GameWidget.PlayerData.PlayerIndex, viewPosition.XZ, MathUtils.Min(m_subsystemTerrain.m_subsystemsky.VisibilityRange, 64f), 64f);
 		}
-		TerrainChunk[] allocatedChunks = m_subsystemTerrain.Terrain.AllocatedChunks;
-		foreach (TerrainChunk terrainChunk in allocatedChunks)
+		TerrainColumn[] allocatedChunks = m_subsystemTerrain.Terrain.AllocatedColumns;
+		foreach (TerrainColumn terrainChunk in allocatedChunks)
 		{
-			if (camera.ViewPosition.XZ.DistanceSquared(terrainChunk.Center) <= MathUtils.Sqr(m_subsystemSky.VisibilityRange) && terrainChunk.State == TerrainChunkState.Valid)
+			if (camera.ViewPosition.XZ.DistanceSquared(terrainChunk.Center) <= MathUtils.Sqr(m_subsystemSky.VisibilityRange) && terrainChunk.State == TerrainColumnState.Valid)
 			{
 				terrainChunk.HazeEnds[0] = float.MaxValue;
 			}

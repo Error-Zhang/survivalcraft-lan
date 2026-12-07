@@ -88,7 +88,7 @@ public class ComponentCRTMonitor : Component, IScreenContainerComponent, IUpdate
 			return;
 		}
 		m_workState = voltElement.CurrentWorkState;
-		if (!m_direction.HasValue && m_subsystemTerrain.Terrain.GetChunkAtCell(coordinates.X, coordinates.Z).IsValid())
+		if (!m_direction.HasValue && m_subsystemTerrain.Terrain.GetColumnAtCell(coordinates.X, coordinates.Z).IsValid())
 		{
 			int cellValueFast = m_subsystemTerrain.Terrain.GetCellValueFast(m_componentBlockEntity.Coordinates.X, m_componentBlockEntity.Coordinates.Y, m_componentBlockEntity.Coordinates.Z);
 			m_direction = FourDirectionalDevice.GetDirection_Static(cellValueFast);

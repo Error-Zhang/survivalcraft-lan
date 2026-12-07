@@ -106,7 +106,7 @@ public class ComponentElectricAirBlower : Component, IUpdateable, IAirBlowerComp
 
 	public virtual void ReplaceFurnace(Point3 coordinates)
 	{
-		if (m_subsystemTerrain.Terrain.GetChunkAtCell(coordinates.X, coordinates.Z).IsValid())
+		if (m_subsystemTerrain.Terrain.GetColumnAtCell(coordinates.X, coordinates.Z).IsValid())
 		{
 			int deviceValueByType = DevicesBlockManager.GetDeviceValueByType<ElectricAirBlowerDevice>((m_workState == WorkState.Active) ? 1 : 0);
 			m_subsystemTerrain.ChangeCell(coordinates.X, coordinates.Y, coordinates.Z, deviceValueByType);

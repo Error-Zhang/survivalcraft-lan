@@ -113,12 +113,12 @@ public class ComponentBlastFurnace : ComponentInventoryTankBase, IUpdateable, IB
 
 	public void Update(float dt)
 	{
-		TerrainChunk chunkAtCell = m_subsystemTerrain.Terrain.GetChunkAtCell(m_componentBlockEntity.Coordinates.X, m_componentBlockEntity.Coordinates.Z);
+		TerrainColumn chunkAtCell = m_subsystemTerrain.Terrain.GetColumnAtCell(m_componentBlockEntity.Coordinates.X, m_componentBlockEntity.Coordinates.Z);
 		bool flag;
 		if (chunkAtCell != null)
 		{
-			TerrainChunkState state = chunkAtCell.State;
-			if ((uint)(state - 5) <= 1u || state == TerrainChunkState.Valid)
+			TerrainColumnState state = chunkAtCell.State;
+			if ((uint)(state - 5) <= 1u || state == TerrainColumnState.Valid)
 			{
 				flag = true;
 				goto IL_004c;
@@ -390,7 +390,7 @@ public class ComponentBlastFurnace : ComponentInventoryTankBase, IUpdateable, IB
 
 	private void ReplaceFurnace(Point3 coordinates)
 	{
-		if (m_subsystemTerrain.Terrain.GetChunkAtCell(coordinates.X, coordinates.Z).IsValid())
+		if (m_subsystemTerrain.Terrain.GetColumnAtCell(coordinates.X, coordinates.Z).IsValid())
 		{
 			int direction_Static = IlluminableDevice.GetDirection_Static(m_subsystemTerrain.Terrain.GetCellValue(coordinates.X, coordinates.Y, coordinates.Z));
 			int deviceValueByType = DevicesBlockManager.GetDeviceValueByType<BlastFurnaceDevice>(IsWorking ? (4 | direction_Static) : direction_Static);
@@ -401,12 +401,12 @@ public class ComponentBlastFurnace : ComponentInventoryTankBase, IUpdateable, IB
 	private void UpdateMoltenIron(bool placeMode)
 	{
 		Point3 coordinates = m_componentBlockEntity.Coordinates;
-		TerrainChunk chunkAtCell = m_subsystemTerrain.Terrain.GetChunkAtCell(coordinates.X, coordinates.Z);
+		TerrainColumn chunkAtCell = m_subsystemTerrain.Terrain.GetColumnAtCell(coordinates.X, coordinates.Z);
 		bool flag;
 		if (chunkAtCell != null)
 		{
-			TerrainChunkState state = chunkAtCell.State;
-			if ((uint)(state - 5) <= 1u || state == TerrainChunkState.Valid)
+			TerrainColumnState state = chunkAtCell.State;
+			if ((uint)(state - 5) <= 1u || state == TerrainColumnState.Valid)
 			{
 				flag = true;
 				goto IL_0044;
