@@ -100,8 +100,6 @@ namespace GameEntitySystem {
 
         public Entity(Project project, ValuesDictionary valuesDictionary, int id) : this(project, valuesDictionary) => Id = id;
 
-        public static event Action<Entity, List<KeyValuePair<int, Component>>> EntityComponentsInitialized;
-
         public Entity(Project project, ValuesDictionary valuesDictionary) {
             if (valuesDictionary.DatabaseObject.Type != project.GameDatabase.EntityTemplateType) {
                 throw new InvalidOperationException("ValuesDictionary was not created from EntityTemplate.");
@@ -130,7 +128,7 @@ namespace GameEntitySystem {
                     list.Add(new KeyValuePair<int, Component>(adjustedLoadOrder, component));
                 }
             }
-            EntityComponentsInitialized?.Invoke(this, list);
+            project.NotifyEntityComponentsInitialized(this, list);
             // 按调整后的 LoadOrder 排序
             list.Sort((x, y) => x.Key - y.Key);
             m_components = new List<Component>(list.Select(x => x.Value));

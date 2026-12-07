@@ -29,18 +29,15 @@ namespace GameEntitySystem {
 
         public IReadOnlyCollection<Entity> Entities => m_entitiesById.Values;
 
-        /// <summary>Application-layer services registered for this project.</summary>
+        // 应用通过项目实例注册自己的运行时服务。
         public virtual object RuntimeServices { get; private set; }
 
         public event EventHandler<EntityAddRemoveEventArgs> BeforeEntityAdded;
-
-        public static event EventHandler<EntityAddRemoveEventArgs> EntityAdded;
-
-        public static event EventHandler<EntityAddRemoveEventArgs> EntityRemoved;
-
-        public static event Action<Project> OnProjectLoad;
-
-        public static event Action<Project> BeforeSubsystemsAndEntitiesLoad;
+        public event EventHandler<EntityAddRemoveEventArgs> EntityAdded;
+        public event EventHandler<EntityAddRemoveEventArgs> EntityRemoved;
+        public event Action<Entity, List<KeyValuePair<int, Component>>> EntityComponentsInitialized;
+        public event Action<Project> BeforeSubsystemsAndEntitiesLoad;
+        public event Action<Project> Loaded;
 
         public ProjectData m_projectData;
 
@@ -95,7 +92,7 @@ namespace GameEntitySystem {
                 foreach (Subsystem subsystem in declaredSubsystems) {
                     subsystem.OnProjectReady();
                 }
-                OnProjectLoad?.Invoke(this);
+                Loaded?.Invoke(this);
             }
             catch (Exception e) {
                 try {
@@ -113,6 +110,9 @@ namespace GameEntitySystem {
                 throw;
             }
         }
+
+        internal void NotifyEntityComponentsInitialized(Entity entity, List<KeyValuePair<int, Component>> components) =>
+            EntityComponentsInitialized?.Invoke(entity, components);
 
         public void RegisterSubsystem(Subsystem subsystem) {
             ObjectDisposedException.ThrowIf(m_disposed, this);
@@ -443,9 +443,11 @@ namespace GameEntitySystem {
             InvalidateSubsystemViews();
             RuntimeServices = null;
             BeforeEntityAdded = null;
-            OnProjectLoad = null;
             EntityRemoved = null;
             EntityAdded = null;
+            EntityComponentsInitialized = null;
+            BeforeSubsystemsAndEntitiesLoad = null;
+            Loaded = null;
             GC.SuppressFinalize(this);
             if (errors is { Count: 1 }) {
                 ExceptionDispatchInfo.Throw(errors[0]);

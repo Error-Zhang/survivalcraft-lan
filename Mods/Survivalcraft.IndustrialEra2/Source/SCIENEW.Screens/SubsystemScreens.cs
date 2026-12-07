@@ -63,7 +63,7 @@ public class SubsystemScreens : Subsystem, IDrawable
 		m_pendingLinks = ParsePendingLinks(valuesDictionary, null);
 		if (m_pendingLinks.Count > 0)
 		{
-			Project.OnProjectLoad += OnProjectLoadedRestoreLinks;
+			Project.Loaded += OnProjectLoadedRestoreLinks;
 		}
 	}
 
@@ -94,7 +94,7 @@ public class SubsystemScreens : Subsystem, IDrawable
 
 	private void OnProjectLoadedRestoreLinks(Project project)
 	{
-		Project.OnProjectLoad -= OnProjectLoadedRestoreLinks;
+		Project.Loaded -= OnProjectLoadedRestoreLinks;
 		foreach (PendingScreenLink pendingLink in m_pendingLinks)
 		{
 			TryRestoreLink(pendingLink);

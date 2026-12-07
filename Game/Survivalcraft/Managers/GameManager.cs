@@ -1,31 +1,24 @@
 using System.Runtime.ExceptionServices;
 using Engine;
-
 using GameEntitySystem;
 
 namespace Game {
     public static partial class GameManager {
-        public static WorldInfo m_worldInfo;
-
-        public static Project m_project;
-
-        public static SubsystemUpdate m_subsystemUpdate;
-
+        internal static WorldInfo m_worldInfo;
+        internal static Project m_project;
+        internal static SubsystemUpdate m_subsystemUpdate;
 
         public static Project Project => m_project;
 
         public static WorldInfo WorldInfo => m_worldInfo;
 
         public static bool IsProjectAutoUpdateEnabled { get; set; } = true;
-
-
         public static bool IsNetworkProject { get; private set; }
 
         public static event Action<Project> ProjectDisposed;
 
         public const string fName = "GameManager";
 
-        static bool s_processProjectHooksBound;
         static bool m_disposingProject;
 
         public static void UpdateProjectFixed(int ticks, float dt) {
@@ -120,62 +113,5 @@ namespace Game {
                 (errors ??= []).Add(error);
             }
         }
-
-        static void BindModProjectHooks() {
-            // Project.Dispose 会清除这三个事件，每次加载都要重新绑定。
-            Project.OnProjectLoad += delegate (Project project) {
-                PlayedTimeTracker.StartProject(project);
-                ModsManager.HookAction(
-                    "OnProjectLoaded",
-                    loader => {
-                        loader.OnProjectLoaded(project);
-                        return false;
-                    }
-                );
-            };
-            Project.EntityAdded += (_, arg) => {
-                ModsManager.HookAction(
-                    "OnEntityAdd",
-                    loader => {
-                        loader.OnEntityAdd(arg.Entity);
-                        return false;
-                    }
-                );
-            };
-            Project.EntityRemoved += (_, arg) => {
-                ModsManager.HookAction(
-                    "OnEntityRemove",
-                    loader => {
-                        loader.OnEntityRemove(arg.Entity);
-                        return false;
-                    }
-                );
-            };
-            // 这两个事件会跨世界保留，每个进程只绑定一次。
-            if (s_processProjectHooksBound) {
-                return;
-            }
-            Entity.EntityComponentsInitialized += (entity, componentList) => {
-                ModsManager.HookAction(
-                    "EntityComponentsInitialized",
-                    loader => {
-                        loader.EntityComponentsInitialized(entity, componentList);
-                        return false;
-                    }
-                );
-            };
-            Project.BeforeSubsystemsAndEntitiesLoad += project => {
-                ModsManager.HookAction(
-                    "ProjectBeforeSubsystemsAndEntitiesLoad",
-                    loader => {
-                        loader.ProjectBeforeSubsystemsAndEntitiesLoad(project);
-                        return false;
-                    }
-                );
-            };
-            s_processProjectHooksBound = true;
-        }
     }
 }
-
-

@@ -44,12 +44,12 @@ public class SubsystemLEDScreenControllers : Subsystem, IDrawable, IUpdateable
 		m_subsystemTerrain = Project.FindSubsystem<SubsystemTerrain>(throwOnError: true);
 		m_flatBatch = m_primitivesRenderer3D.FlatBatch(0, DepthStencilState.None);
 		m_textBatch = m_primitivesRenderer3D.FontBatch(BitmapFont.DebugFont, 0, DepthStencilState.None);
-		Project.OnProjectLoad += OnProjectLoad;
+		Project.Loaded += OnProjectLoad;
 	}
 
 	private void OnProjectLoad(Project project)
 	{
-		Project.OnProjectLoad -= OnProjectLoad;
+		Project.Loaded -= OnProjectLoad;
 		foreach (Entity entity in Project.Entities)
 		{
 			ComponentLEDScreen componentLEDScreen = entity.FindComponent<ComponentLEDScreen>();

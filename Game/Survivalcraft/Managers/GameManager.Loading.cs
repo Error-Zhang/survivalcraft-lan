@@ -11,10 +11,9 @@ public static partial class GameManager {
 
     public static void LoadProject(byte[] messagePackData, ContainerWidget gamesWidget) {
         LoadWorld(networkProject: true, new WorldInfo(), () => {
-            BindModProjectHooks();
             GameDatabase database = GameRuntimeServices.Application.Database;
             ProjectData data = new(database, messagePackData, CreateWorldOverrides("NetWorld", gamesWidget), ignoreInvalidEntities: true);
-            return new Project(database, data, GameRuntimeServices.CreateForProject);
+            return new Project(database, data, ConfigureProject);
         });
         Log.Information("Loading network project...");
     }
@@ -49,10 +48,25 @@ public static partial class GameManager {
             loader.ProjectXmlLoad(projectNode, world, gamesWidget);
             return false;
         });
-        BindModProjectHooks();
         GameDatabase database = GameRuntimeServices.Application.Database;
         ProjectData data = new(database, projectNode, CreateWorldOverrides(world.DirectoryName, gamesWidget), ignoreInvalidEntities: true);
-        return new Project(database, data, GameRuntimeServices.CreateForProject);
+        return new Project(database, data, ConfigureProject);
+    }
+
+    static GameRuntimeServices ConfigureProject(Project project) {
+        project.Loaded += static loaded => {
+            PlayedTimeTracker.StartProject(loaded);
+            ModsManager.HookAction(nameof(ModLoader.OnProjectLoaded), loader => loader.OnProjectLoaded(loaded));
+        };
+        project.EntityAdded += static (_, args) =>
+            ModsManager.HookAction(nameof(ModLoader.OnEntityAdd), loader => loader.OnEntityAdd(args.Entity));
+        project.EntityRemoved += static (_, args) =>
+            ModsManager.HookAction(nameof(ModLoader.OnEntityRemove), loader => loader.OnEntityRemove(args.Entity));
+        project.EntityComponentsInitialized += static (entity, components) =>
+            ModsManager.HookAction(nameof(ModLoader.EntityComponentsInitialized), loader => loader.EntityComponentsInitialized(entity, components));
+        project.BeforeSubsystemsAndEntitiesLoad += static loading =>
+            ModsManager.HookAction(nameof(ModLoader.ProjectBeforeSubsystemsAndEntitiesLoad), loader => loader.ProjectBeforeSubsystemsAndEntitiesLoad(loading));
+        return GameRuntimeServices.CreateForProject(project);
     }
 
     static ValuesDictionary CreateWorldOverrides(string directory, ContainerWidget gamesWidget) {

@@ -198,7 +198,95 @@ public class ProjectAttachmentTest {
     }
 
     [Fact]
+    public void EntityAttachmentObserversRemainIsolatedWhenAnotherProjectIsDisposed() {
+        using Project first = new() { PostponeFireEntityAddedEvents = false };
+        using Project second = new() { PostponeFireEntityAddedEvents = false };
+        List<(object Sender, Entity Entity)> firstAdded = [];
+        List<(object Sender, Entity Entity)> firstRemoved = [];
+        List<(object Sender, Entity Entity)> secondAdded = [];
+        List<(object Sender, Entity Entity)> secondRemoved = [];
+        first.EntityAdded += (sender, args) => firstAdded.Add((sender, args.Entity));
+        first.EntityRemoved += (sender, args) => firstRemoved.Add((sender, args.Entity));
+        second.EntityAdded += (sender, args) => secondAdded.Add((sender, args.Entity));
+        second.EntityRemoved += (sender, args) => secondRemoved.Add((sender, args.Entity));
+        Entity firstEntity = new() { m_project = first, m_components = [] };
+        Entity secondEntity = new() { m_project = second, m_components = [] };
+
+        first.AddEntity(firstEntity);
+        second.AddEntity(secondEntity);
+        first.RemoveEntity(firstEntity, disposeEntity: true);
+
+        Assert.Equal((first, firstEntity), Assert.Single(firstAdded));
+        Assert.Equal((first, firstEntity), Assert.Single(firstRemoved));
+        Assert.Equal((second, secondEntity), Assert.Single(secondAdded));
+        Assert.Empty(secondRemoved);
+
+        first.Dispose();
+        Entity next = new() { m_project = second, m_components = [] };
+        second.AddEntity(next);
+        second.RemoveEntity(secondEntity, disposeEntity: true);
+        second.RemoveEntity(next, disposeEntity: true);
+
+        Assert.Single(firstAdded);
+        Assert.Single(firstRemoved);
+        Assert.Equal([(second, secondEntity), (second, next)], secondAdded);
+        Assert.Equal([(second, secondEntity), (second, next)], secondRemoved);
+    }
+
+    [Fact]
+    public void ConstructionAndLoadCallbacksBelongToTheProjectThatRegisteredThem() {
+        GameDatabase database = CreateDatabase();
+        DatabaseObject projectTemplate = new(database.ProjectTemplateType, "TestProject");
+        DatabaseObject entityTemplate = new(database.EntityTemplateType, "TestEntity");
+        List<(string Stage, Project Project)> firstLoad = [];
+        List<(string Stage, Project Project)> secondLoad = [];
+        List<Entity> firstInitialized = [];
+        List<Entity> secondInitialized = [];
+        using Project first = CreateProject(firstLoad, firstInitialized);
+        using Project second = CreateProject(secondLoad, secondInitialized);
+
+        Assert.Equal([("before", first), ("loaded", first)], firstLoad);
+        Assert.Equal([("before", second), ("loaded", second)], secondLoad);
+
+        Entity firstEntity = first.CreateEntity(new ValuesDictionary { DatabaseObject = entityTemplate });
+        Entity secondEntity = second.CreateEntity(new ValuesDictionary { DatabaseObject = entityTemplate });
+        first.AddEntity(firstEntity);
+        second.AddEntity(secondEntity);
+        Assert.Same(firstEntity, Assert.Single(firstInitialized));
+        Assert.Same(secondEntity, Assert.Single(secondInitialized));
+
+        first.Dispose();
+        Entity next = second.CreateEntity(new ValuesDictionary { DatabaseObject = entityTemplate });
+        second.AddEntity(next);
+
+        Assert.Single(firstInitialized);
+        Assert.Equal([secondEntity, next], secondInitialized);
+        Assert.Same(second, next.Project);
+
+        Project CreateProject(List<(string Stage, Project Project)> loading, List<Entity> initialized) =>
+            new(database, new ProjectData { ValuesDictionary = new ValuesDictionary { DatabaseObject = projectTemplate } }, project => {
+                project.BeforeSubsystemsAndEntitiesLoad += owner => loading.Add(("before", owner));
+                project.Loaded += owner => loading.Add(("loaded", owner));
+                project.EntityComponentsInitialized += (entity, _) => initialized.Add(entity);
+                return null;
+            });
+    }
+
+    [Fact]
     public void TolerantEntityLoadingSkipsNonDictionaryValuesAndContinues() {
+        GameDatabase database = CreateDatabase();
+        _ = new DatabaseObject(database.EntityTemplateType, "Entity") { NestingParent = database.Database.Root };
+        ValuesDictionary values = new() {
+            { "1", 7 },
+            { "2", new ValuesDictionary { { "Id", 71 }, { "Name", "Entity" }, { "Overrides", new ValuesDictionary() } } }
+        };
+
+        EntityData result = Assert.Single(new EntityDataList(database, values, ignoreInvalidEntities: true).EntitiesData);
+        Assert.Equal(71, result.Id);
+        Assert.Throws<InvalidDataException>(() => new EntityDataList(database, values, ignoreInvalidEntities: false));
+    }
+
+    static GameDatabase CreateDatabase() {
         string[] typeNames = ["ProjectTemplate", "MemberSubsystemTemplate", "SubsystemTemplate", "EntityTemplate",
             "MemberComponentTemplate", "ComponentTemplate", "ParameterSet", "Parameter"];
         DatabaseObjectType rootType = new("Root", false);
@@ -208,17 +296,7 @@ public class ProjectAttachmentTest {
             type.InitializeRelations([rootType], null, null);
         }
         Database root = new(new DatabaseObject(rootType, "Root"), [rootType, .. types]);
-        GameDatabase database = new(root);
-        _ = new DatabaseObject(database.EntityTemplateType, "Entity") { NestingParent = root.Root };
-        ValuesDictionary values = new() {
-            { "1", 7 },
-            { "2", new ValuesDictionary { { "Id", 71 }, { "Name", "Entity" }, { "Overrides", new ValuesDictionary() } } }
-        };
-
-        EntityData result = Assert.Single(new EntityDataList(database, values, ignoreInvalidEntities: true).EntitiesData);
-
-        Assert.Equal(71, result.Id);
-        Assert.Throws<InvalidDataException>(() => new EntityDataList(database, values, ignoreInvalidEntities: false));
+        return new GameDatabase(root);
     }
 
     [Fact]
