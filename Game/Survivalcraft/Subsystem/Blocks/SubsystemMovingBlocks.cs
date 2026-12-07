@@ -9,7 +9,7 @@ using TemplatesDatabase;
 
 namespace Game {
     [SubsystemTemplate("MovingBlocks")]
-    public class SubsystemMovingBlocks : Subsystem, IUpdateable, IDrawable {
+    public partial class SubsystemMovingBlocks : Subsystem, IUpdateable, IDrawable {
         public class MovingBlockSet : IMovingBlockSet, IDisposable {
             public string Id;
 
@@ -320,13 +320,14 @@ namespace Game {
                     boundsDistance = entryDistance;
                 }
 
+                Vector3 setRayOrigin = start - blockSet.Position;
                 foreach (MovingBlock movingBlock in blockSet.Blocks) {
                     long value = movingBlock.Value;
                     Block block = blocks[Terrain.ExtractContents(value)];
                     if (block == null || (requireCollidable && !block.IsCollidable_(value))) {
                         continue;
                     }
-                    Ray3 localRay = new(start - blockSet.Position - (Vector3)movingBlock.Offset, ray.Direction);
+                    Ray3 localRay = new(setRayOrigin - (Vector3)movingBlock.Offset, ray.Direction);
                     float? intersection = BlockCollision.Raycast(block, localRay, m_subsystemTerrain, value,
                         useInteractionBoxes: !requireCollidable, out int boxIndex, out BoundingBox box);
                     if (intersection is not float distance || distance > hitDistance || (nearestHit.HasValue && distance == hitDistance)
@@ -607,115 +608,6 @@ namespace Game {
                     }
                 }
             }
-        }
-
-        public void GenerateGeometry(MovingBlockSet movingBlockSet) {
-            Point3 point = default;
-            point.X = movingBlockSet.CurrentVelocity.X > 0f
-                ? (int)MathF.Floor(movingBlockSet.Position.X)
-                : (int)MathF.Ceiling(movingBlockSet.Position.X);
-            point.Y = movingBlockSet.CurrentVelocity.Y > 0f
-                ? (int)MathF.Floor(movingBlockSet.Position.Y)
-                : (int)MathF.Ceiling(movingBlockSet.Position.Y);
-            point.Z = movingBlockSet.CurrentVelocity.Z > 0f
-                ? (int)MathF.Floor(movingBlockSet.Position.Z)
-                : (int)MathF.Ceiling(movingBlockSet.Position.Z);
-            if (!(point != movingBlockSet.GeometryGenerationPosition)) {
-                return;
-            }
-            Point3 p = new(movingBlockSet.Box.Left, movingBlockSet.Box.Top, movingBlockSet.Box.Near);
-            Point3 point2 = new(movingBlockSet.Box.Width, movingBlockSet.Box.Height, movingBlockSet.Box.Depth);
-            int num = point.Y + p.Y;
-            point2.Y = MathUtils.Min(point2.Y, 254);
-            if (m_blockGeometryGenerator == null) {
-                int x = 2;
-                x = (int)MathUtils.NextPowerOf2((uint)x);
-                Terrain canvasTerrain = new Terrain();
-                SubsystemFurnitureBlockBehavior canvasFurniture = Project.FindSubsystem<SubsystemFurnitureBlockBehavior>(true);
-                SubsystemPalette canvasPalette = Project.FindSubsystem<SubsystemPalette>(true);
-                BlockGeometryGenerator canvasGenerator = null;
-                ModsManager.HookAction(
-                    "OnBlockGeometryGeneratorCreated",
-                    loader => {
-                        loader.OnBlockGeometryGeneratorCreated(
-                            m_subsystemTerrain,
-                            canvasTerrain,
-                            null,
-                            canvasFurniture,
-                            null,
-                            canvasPalette,
-                            ref canvasGenerator
-                        );
-                        return false;
-                    }
-                );
-                m_blockGeometryGenerator = canvasGenerator
-                    ?? new BlockGeometryGenerator(canvasTerrain, m_subsystemTerrain, null, canvasFurniture, null, canvasPalette);
-                for (int i = 0; i < x; i++) {
-                    for (int j = 0; j < x; j++) {
-                        m_blockGeometryGenerator.Terrain.AllocateColumn(i, j);
-                    }
-                }
-            }
-            Terrain terrain = m_subsystemTerrain.Terrain;
-            for (int k = 0; k < point2.X + 2; k++) {
-                for (int l = 0; l < point2.Z + 2; l++) {
-                    int x2 = k + p.X + point.X - 1;
-                    int z = l + p.Z + point.Z - 1;
-                    int shaftValue = terrain.GetShaftValue(x2, z);
-                    m_blockGeometryGenerator.Terrain.SetTemperature(k, l, Terrain.ExtractTemperature(shaftValue));
-                    m_blockGeometryGenerator.Terrain.SetHumidity(k, l, Terrain.ExtractHumidity(shaftValue));
-                    for (int m = 0; m < point2.Y + 2; m++) {
-                        if (m_blockGeometryGenerator.Terrain.IsCellValid(k, m + num, l)) {
-                            int y = m + p.Y + point.Y - 1;
-                            long cellValue = terrain.GetCellValue(x2, y, z);
-                            int num2 = Terrain.ExtractContents(cellValue);
-                            int light = Terrain.ExtractLight(cellValue);
-                        BlockRegistrySnapshot registry = m_subsystemTerrain.RuntimeServices.BlockRegistry;
-                        int shadowStrength = registry.Blocks[num2].GetShadowStrength(cellValue);
-                        long value = Terrain.MakeBlockValue(registry.BuiltIn.Shadow, light, ShadowBlock.SetShadowStrength(0, shadowStrength));
-                            m_blockGeometryGenerator.Terrain.SetCellValueFast(k, m + num, l, value);
-                        }
-                    }
-                }
-            }
-            m_blockGeometryGenerator.Terrain.SeasonTemperature = terrain.SeasonTemperature;
-            m_blockGeometryGenerator.Terrain.SeasonHumidity = terrain.SeasonHumidity;
-            foreach (MovingBlock block in movingBlockSet.Blocks) {
-                int x3 = block.Offset.X - p.X + 1;
-                int num3 = block.Offset.Y - p.Y + 1;
-                int z2 = block.Offset.Z - p.Z + 1;
-                if (m_blockGeometryGenerator.Terrain.IsCellValid(x3, num3 + num, z2)) {
-                    int cellLightFast = m_blockGeometryGenerator.Terrain.GetCellLightFast(x3, num3 + num, z2);
-                    long value2 = Terrain.ReplaceLight(block.Value, cellLightFast);
-                    m_blockGeometryGenerator.Terrain.SetCellValueFast(x3, num3 + num, z2, value2);
-                }
-            }
-            m_blockGeometryGenerator.ResetCache();
-            movingBlockSet.Geometry.ClearGeometry();
-            for (int n = 1; n < point2.X + 1; n++) {
-                for (int num4 = 1; num4 < point2.Y + 1; num4++) {
-                    for (int num5 = 1; num5 < point2.Z + 1; num5++) {
-                        if (num4 + num > 0
-                            && num4 + num < TerrainColumn.HeightMinusOne) {
-                            long cellValueFast = m_blockGeometryGenerator.Terrain.GetCellValueFast(n, num4 + num, num5);
-                            int num6 = Terrain.ExtractContents(cellValueFast);
-                            if (num6 != BuiltInBlocks.Air) {
-                                if (m_blockGeometryGenerator.Terrain.GetColumnAtCell(n + 1, num5) == null) {
-                                    m_blockGeometryGenerator.Terrain.AllocateColumn((n + 1) >> 4, num5 >> 4);
-                                }
-                                if (m_blockGeometryGenerator.Terrain.GetColumnAtCell(n, num5 + 1) == null) {
-                                    m_blockGeometryGenerator.Terrain.AllocateColumn(n >> 4, (num5 + 1) >> 4);
-                                }
-                                m_subsystemTerrain.RuntimeServices.BlockRegistry.Blocks[num6]
-                                    .GenerateTerrainVertices(m_blockGeometryGenerator, movingBlockSet.Geometry, cellValueFast, n, num4 + num, num5);
-                            }
-                        }
-                    }
-                }
-            }
-            movingBlockSet.GeometryOffset = new Vector3(p) + new Vector3(0f, -num, 0f) - new Vector3(1f);
-            movingBlockSet.GeometryGenerationPosition = point;
         }
 
         void PrepareDrawBuffers(Camera camera) {
