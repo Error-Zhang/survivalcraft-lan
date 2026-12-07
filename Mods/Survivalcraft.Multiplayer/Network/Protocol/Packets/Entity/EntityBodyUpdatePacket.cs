@@ -7,7 +7,7 @@ public class EntityBodyUpdatePacket : Packet {
     public override byte ID => (byte)PacketType.EntityBodyUpdate;
     public override NetworkState MinNeedState => NetworkState.Playing;
 
-    public const float CreatureBodySyncRangeMultiplier = 2f;
+    public const float BodySyncRangeMultiplier = 2f;
 
     public struct EntityBodySyncItem {
         public int EntityId;
@@ -23,7 +23,9 @@ public class EntityBodyUpdatePacket : Packet {
         public List<NetworkBehaviorEvent> BehaviorEvents;
     }
 
-    public readonly record struct BodyState(Vector3 Position, Quaternion Rotation, Vector3 Velocity);
+    public readonly record struct BodyState(Vector3 Position, Quaternion Rotation, Vector3 Velocity) {
+        public double BoatPendingUntil { get; init; }
+    }
 
     public List<EntityBodySyncItem> m_items = [];
     public double SendTime;
@@ -47,11 +49,19 @@ public class EntityBodyUpdatePacket : Packet {
             s_lastBodyStates[session] = lastStates;
         }
         foreach (ComponentBody body in bodies) {
-            EntityBodySyncItem item = CreateItem(body, lastStates);
+            bool isBoat = body.Entity.FindComponent<ComponentBoat>() != null;
+            // 收集与发送之间，船可能已经交给了登船玩家。
+            if (isBoat && !ShouldSyncBody(body)) {
+                lastStates.Remove(body.Entity.Id);
+                continue;
+            }
+
+            EntityBodySyncItem item = CreateItem(body, lastStates, SendTime, isBoat, out bool isBoatFinalSample);
             if (item.PositionChanged
                 || item.RotationChanged
                 || item.VelocityChanged
-                || item.HasBehavior) {
+                || item.HasBehavior
+                || isBoatFinalSample) {
                 m_items.Add(item);
             }
         }
@@ -103,6 +113,10 @@ public class EntityBodyUpdatePacket : Packet {
             if (body == null) {
                 continue;
             }
+            bool isBoat = entity.FindComponent<ComponentBoat>() != null;
+            if (isBoat && !ShouldSyncBody(body)) {
+                continue;
+            }
 
             NetworkBodyInterpolation.PushSnapshot(
                 body,
@@ -116,7 +130,8 @@ public class EntityBodyUpdatePacket : Packet {
                 NetworkBodyInterpolation.RemoteBodyDelay,
                 item.HasBehavior ? item.Behavior : null,
                 item.BehaviorEvents,
-                Sequence);
+                Sequence,
+                sparseMotion: isBoat);
         }
 
         if (missingEntities.Count > 0) {
@@ -125,23 +140,30 @@ public class EntityBodyUpdatePacket : Packet {
     }
 
     public static void CollectBodyForSync(ComponentBody body, float dt) {
-        if (!NetworkManager.IsServerRunning || !ShouldSyncBody(body)) {
+        if (!NetworkManager.IsServerRunning || (s_entityBodySyncFrame != Time.FrameIndex && !Time.PeriodicEvent(0.2f, 0.0))) {
+            return;
+        }
+        bool isBoat = body.Entity.FindComponent<ComponentBoat>() != null;
+        if (!ShouldSyncBody(body)) {
+            if (isBoat) {
+                ForgetBody(body.Entity.Id);
+            }
             return;
         }
         if (s_entityBodySyncFrame != Time.FrameIndex) {
-            if (!Time.PeriodicEvent(0.2f, 0.0)) {
-                return;
-            }
             BeginBodySyncFrame();
         }
         if (s_entityBodySyncLists.Count == 0) {
             return;
         }
-        float creatureSyncRange = SettingsManager.VisibilityRange * CreatureBodySyncRangeMultiplier;
-        float creatureSyncRangeSquared = MathUtils.Sqr(creatureSyncRange);
+        float bodySyncRange = SettingsManager.VisibilityRange * BodySyncRangeMultiplier;
+        float bodySyncRangeSquared = MathUtils.Sqr(bodySyncRange);
         foreach (KeyValuePair<ClientSession, TerrainUpdater.UpdateLocation> pair in s_entityBodySyncLocations) {
-            if (Vector2.DistanceSquared(body.Position.XZ, pair.Value.Center) <= creatureSyncRangeSquared) {
+            if (Vector2.DistanceSquared(body.Position.XZ, pair.Value.Center) <= bodySyncRangeSquared) {
                 s_entityBodySyncLists[pair.Key].Add(body);
+            }
+            else if (isBoat && s_lastBodyStates.TryGetValue(pair.Key, out var lastStates)) {
+                lastStates.Remove(body.Entity.Id);
             }
         }
     }
@@ -209,7 +231,10 @@ public class EntityBodyUpdatePacket : Packet {
                 if (pair.Value.Count > 0
                     && pair.Key.NetworkState != NetworkState.NotConnected
                     && pair.Key.NetworkState >= NetworkState.Playing) {
-                    NetworkManager.Queue(new EntityBodyUpdatePacket(pair.Value, pair.Key) { To = pair.Key });
+                    EntityBodyUpdatePacket packet = new(pair.Value, pair.Key) { To = pair.Key };
+                    if (packet.m_items.Count > 0) {
+                        NetworkManager.Queue(packet);
+                    }
                 }
             }
         }
@@ -235,9 +260,15 @@ public class EntityBodyUpdatePacket : Packet {
         }
     }
 
+    internal static void ForgetBody(int entityId) {
+        foreach (Dictionary<int, BodyState> lastStates in s_lastBodyStates.Values) {
+            lastStates.Remove(entityId);
+        }
+    }
+
     public static bool ShouldSyncBody(ComponentBody body) {
         if (body == null
-            || body.Entity.FindComponent<ComponentCreature>() == null
+            || !NetworkBodySyncHelpers.IsServerSimulatedWorldBody(body)
             || body.Entity.FindComponent<ComponentPlayer>() != null) {
             return false;
         }
@@ -249,12 +280,8 @@ public class EntityBodyUpdatePacket : Packet {
         return true;
     }
 
-    public static EntityBodySyncItem CreateItem(ComponentBody body, Dictionary<int, BodyState> lastStates) {
-        EntityBodySyncItem item = new() {
-            EntityId = body.Entity.Id,
-            Behavior = new NetworkBehaviorState(),
-            BehaviorEvents = []
-        };
+    private static EntityBodySyncItem CreateItem(ComponentBody body, Dictionary<int, BodyState> lastStates, double sendTime, bool isBoat, out bool isBoatFinalSample) {
+        EntityBodySyncItem item = new() { EntityId = body.Entity.Id };
 
         if (lastStates.TryGetValue(item.EntityId, out BodyState last)) {
             item.PositionChanged = NetworkBodySyncHelpers.HasVector3Changed(body.Position, last.Position, NetworkBodySyncHelpers.PositionEpsilonSquared);
@@ -275,7 +302,17 @@ public class EntityBodyUpdatePacket : Packet {
         if (item.VelocityChanged) {
             item.Velocity = body.Velocity;
         }
-        lastStates[item.EntityId] = new BodyState(body.Position, body.Rotation, body.Velocity);
+        bool motionChanged = item.PositionChanged || item.RotationChanged || item.VelocityChanged;
+        // 停船后补发一个时间点，让客户端的播放进度到达最后一个姿态。
+        isBoatFinalSample = isBoat && !motionChanged && last.BoatPendingUntil > 0 && sendTime >= last.BoatPendingUntil;
+        if (motionChanged || isBoatFinalSample) {
+            lastStates[item.EntityId] = new BodyState(
+                item.PositionChanged ? item.Position : last.Position,
+                item.RotationChanged ? item.Rotation : last.Rotation,
+                item.VelocityChanged ? item.Velocity : last.Velocity) {
+                BoatPendingUntil = isBoat && motionChanged ? sendTime + NetworkBodyInterpolation.RemoteBodyDelay : 0
+            };
+        }
 
         FillBehaviorItem(body, ref item);
         return item;
@@ -289,6 +326,7 @@ public class EntityBodyUpdatePacket : Packet {
         ComponentLocomotion locomotion = body.Entity.FindComponent<ComponentLocomotion>();
 
         item.HasBehavior = true;
+        item.Behavior = new NetworkBehaviorState();
         item.Behavior.HasLocomotion = locomotion != null;
 
         if (locomotion != null) {

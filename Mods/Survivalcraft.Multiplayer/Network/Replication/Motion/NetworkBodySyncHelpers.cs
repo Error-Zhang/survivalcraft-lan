@@ -16,10 +16,12 @@ public static class NetworkBodySyncHelpers {
         ComponentPlayer componentPlayer = body.Entity.FindComponent<ComponentPlayer>();
         bool isMainPlayer = componentPlayer?.PlayerData?.IsMainPlayer == true;
 
+        bool hasChildPlayer = false;
         bool hasNonMainChildPlayer = false;
         for (int i = 0; i < body.ChildBodies.Count; i++) {
             GameEntitySystem.Entity childEntity = body.ChildBodies[i]?.Entity;
             ComponentPlayer childPlayer = childEntity?.FindComponent<ComponentPlayer>();
+            hasChildPlayer |= childPlayer != null;
             if (childPlayer?.PlayerData?.IsMainPlayer == false) {
                 hasNonMainChildPlayer = true;
                 break;
@@ -29,25 +31,15 @@ public static class NetworkBodySyncHelpers {
         if (NetworkManager.IsClientRunning) {
             return (componentPlayer != null && !isMainPlayer && body.ParentBody == null)
                 || hasNonMainChildPlayer
-                || (componentPlayer == null && HasSyncableCreatureBody(body));
+                || (componentPlayer == null && !hasChildPlayer && IsServerSimulatedWorldBody(body));
         }
 
         return (componentPlayer != null && !isMainPlayer && body.ParentBody == null)
             || (componentPlayer == null && hasNonMainChildPlayer);
     }
 
-    private static bool HasSyncableCreatureBody(ComponentBody body) {
-        if (body == null || body.Entity == null || body.Entity.FindComponent<ComponentCreature>() == null) {
-            return false;
-        }
-        for (int i = 0; i < body.ChildBodies.Count; i++) {
-            GameEntitySystem.Entity childEntity = body.ChildBodies[i]?.Entity;
-            if (childEntity != null && childEntity.FindComponent<ComponentPlayer>() != null) {
-                return false;
-            }
-        }
-        return true;
-    }
+    internal static bool IsServerSimulatedWorldBody(ComponentBody body) =>
+        body.Entity.FindComponent<ComponentCreature>() != null || body.Entity.FindComponent<ComponentBoat>() != null;
 
     public static bool HasVector3Changed(Vector3 current, Vector3 previous, float epsilonSquared) {
         return (current - previous).LengthSquared() > epsilonSquared;

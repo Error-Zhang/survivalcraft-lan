@@ -64,6 +64,7 @@ public class ComponentMountPacket : Packet {
                         var mount = entity2.FindComponent<ComponentMount>();
                         if (mount != null && rider != null) {
                             rider.StartMounting(mount, true);
+                            ResetMountedBoatMotion(rider, mount);
                         }
                     });
                 });
@@ -75,11 +76,21 @@ public class ComponentMountPacket : Packet {
                         var mount = entity2.FindComponent<ComponentMount>();
                         if (mount != null && rider != null) {
                             rider.StartMounting(mount, true);
+                            ResetMountedBoatMotion(rider, mount);
                             NetworkManager.Queue(new ComponentMountPacket(rider, mount));
                         }
                     });
                 });
                 break;
+        }
+    }
+
+    internal static void ResetMountedBoatMotion(ComponentRider rider, ComponentMount mount) {
+        if (rider.Mount == mount
+            && rider.Entity.FindComponent<ComponentPlayer>() != null
+            && mount.Entity.FindComponent<ComponentBoat>() != null) {
+            NetworkBodyInterpolation.RemoveTarget(mount.ComponentBody);
+            EntityBodyUpdatePacket.ForgetBody(mount.Entity.Id);
         }
     }
 }

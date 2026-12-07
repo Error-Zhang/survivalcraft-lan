@@ -42,6 +42,7 @@ namespace Survivalcraft.Multiplayer {
                 "OnNetworkManualWeatherChange",
                 "OnNetworkPlayerCreativeFly",
                 "OnNetworkCreatureDied",
+                "OnNetworkCreatureSound",
                 "OnNetworkHealthFallDamage",
                 "OnNetworkHealthHealUpdate",
                 "OnNetworkHealthInjured",
@@ -503,6 +504,23 @@ namespace Survivalcraft.Multiplayer {
             NetworkManager.Queue(new HealthSyncPacket(health));
     }
 
+    public override void OnNetworkCreatureSound(ComponentCreatureSounds sounds, ComponentCreatureSounds.SoundKind kind, float minDistance) {
+        if (!NetworkManager.IsServerRunning || !sounds.Entity.IsAddedToProject) {
+            return;
+        }
+
+        Vector3 source = sounds.m_componentCreature.ComponentBody.Position;
+        float range = MathF.Max(SettingsManager.VisibilityRange * EntityBodyUpdatePacket.BodySyncRangeMultiplier, minDistance);
+        float rangeSquared = range * range;
+        foreach (ClientSession session in NetworkManager.ServerSessions) {
+            if (session.NetworkState >= NetworkState.Playing
+                && session.GetPlayerData()?.ComponentPlayer?.ComponentBody is { } listener
+                && Vector3.DistanceSquared(listener.Position, source) <= rangeSquared) {
+                NetworkManager.Queue(new CreatureSoundPacket(sounds.Entity.Id, kind) { To = session });
+            }
+        }
+    }
+
     public override void OnNetworkHealthFallDamage(ComponentHealth health, float fallDamage, string cause) {
         InjureRequestPacket.SendFallDamage(health, fallDamage, cause);
     }
@@ -515,7 +533,7 @@ namespace Survivalcraft.Multiplayer {
     public override void OnNetworkHealthInjured(ComponentHealth health, Injury injury, float amount) {
         if (!NetworkManager.IsClientRunning && amount > 0f)
             NetworkManager.Queue(new InjureEventPacket(health, injury.Attacker, amount, injury.Cause, injury.IgnoreInvulnerability) {
-                PlayHammerPain = injury is AttackInjury { Attackment: HammerAttackment }
+                PlayHammerPain = health.m_componentPlayer != null && injury is AttackInjury { Attackment: HammerAttackment }
             });
     }
 
@@ -673,6 +691,9 @@ namespace Survivalcraft.Multiplayer {
     }
 
     public override void OnNetworkRiderMounting(ComponentRider rider, ComponentMount mount, bool isRequest) {
+        if (!isRequest) {
+            ComponentMountPacket.ResetMountedBoatMotion(rider, mount);
+        }
         NetworkManager.Queue(new ComponentMountPacket(rider, mount, isRequest));
     }
 
@@ -1051,6 +1072,7 @@ namespace Survivalcraft.Multiplayer {
     public override void OnNetworkBodyRemoved(ComponentBody body) {
         NetworkBodyInterpolation.RemoveTarget(body);
         NetworkBodyHistory.RemoveTarget(body);
+        EntityBodyUpdatePacket.ForgetBody(body.Entity.Id);
     }
 
     public override void OnNetworkBodyUpdated(ComponentBody body, float dt) {

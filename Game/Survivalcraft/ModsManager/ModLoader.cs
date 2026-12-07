@@ -2340,6 +2340,7 @@ namespace Game {
         public virtual void OnNetworkManualWeatherChange(ComponentGui gui, int type) { }
         public virtual void OnNetworkPlayerCreativeFly(ComponentGui gui, ComponentPlayer player) { }
         public virtual void OnNetworkCreatureDied(ComponentHealth health) { }
+        public virtual void OnNetworkCreatureSound(ComponentCreatureSounds sounds, ComponentCreatureSounds.SoundKind kind, float minDistance) { }
         public virtual void OnNetworkHealthFallDamage(ComponentHealth health, float fallDamage, string cause) { }
         public virtual void OnNetworkHealthHealUpdate(ComponentHealth health) { }
         public virtual void OnNetworkHealthInjured(ComponentHealth health, Injury injury, float amount) { }

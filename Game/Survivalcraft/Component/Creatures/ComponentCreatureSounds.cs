@@ -5,6 +5,17 @@ using TemplatesDatabase;
 namespace Game {
     [ComponentTemplate("CreatureSounds")]
     public class ComponentCreatureSounds : Component {
+        public enum SoundKind : byte {
+            Idle,
+            RareIdle,
+            Pain,
+            Moan,
+            Sneeze,
+            Cough,
+            Puke,
+            Attack
+        }
+
         public SubsystemTime m_subsystemTime;
 
         public SubsystemAudio m_subsystemAudio;
@@ -59,21 +70,8 @@ namespace Game {
         }
 
         public virtual void PlayIdleSound(bool skipIfRecentlyPlayed, bool fromNetwork) {
-            bool flag = !string.IsNullOrEmpty(m_rareIdleSound) && m_random.Bool(m_rareIdleSoundProbability);
-            string text = (flag ? m_rareIdleSound : m_idleSound);
-            float num = (flag ? m_rareIdleSoundMinDistance : m_idleSoundMinDistance);
-            if (!string.IsNullOrEmpty(text)
-                && m_subsystemTime.GameTime > m_lastSoundTime + (double)(skipIfRecentlyPlayed ? 12f : 1f)) {
-                m_lastSoundTime = m_subsystemTime.GameTime;
-                m_subsystemAudio.PlayRandomSound(
-                    text,
-                    1f,
-                    m_random.Float(-0.1f, 0.1f),
-                    m_componentCreature.ComponentBody.Position,
-                    num,
-                    false
-                );
-            }
+            bool rare = !string.IsNullOrEmpty(m_rareIdleSound) && m_random.Bool(m_rareIdleSoundProbability);
+            PlaySound(rare ? SoundKind.RareIdle : SoundKind.Idle, fromNetwork, skipIfRecentlyPlayed ? 12.0 : 1.0);
         }
 
         public virtual void PlayPainSound() {
@@ -81,10 +79,7 @@ namespace Game {
         }
 
         public virtual void PlayPainSound(bool fromNetwork) {
-            if (!string.IsNullOrEmpty(m_painSound) && m_subsystemTime.GameTime > m_lastSoundTime + 1.0) {
-                m_lastSoundTime = m_subsystemTime.GameTime;
-                m_subsystemAudio.PlayRandomSound(m_painSound, 1f, m_random.Float(-0.1f, 0.1f), m_componentCreature.ComponentBody.Position, m_painSoundMinDistance, autoDelay: false);
-            }
+            PlaySound(SoundKind.Pain, fromNetwork);
         }
 
         public virtual void PlayMoanSound() {
@@ -92,10 +87,7 @@ namespace Game {
         }
 
         public virtual void PlayMoanSound(bool fromNetwork) {
-            if (!string.IsNullOrEmpty(m_moanSound) && m_subsystemTime.GameTime > m_lastSoundTime + 1.0) {
-                m_lastSoundTime = m_subsystemTime.GameTime;
-                m_subsystemAudio.PlayRandomSound(m_moanSound, 1f, m_random.Float(-0.1f, 0.1f), m_componentCreature.ComponentBody.Position, m_moanSoundMinDistance, autoDelay: false);
-            }
+            PlaySound(SoundKind.Moan, fromNetwork);
         }
 
         public virtual void PlaySneezeSound() {
@@ -103,10 +95,7 @@ namespace Game {
         }
 
         public virtual void PlaySneezeSound(bool fromNetwork) {
-            if (!string.IsNullOrEmpty(m_sneezeSound) && m_subsystemTime.GameTime > m_lastSoundTime + 1.0) {
-                m_lastSoundTime = m_subsystemTime.GameTime;
-                m_subsystemAudio.PlayRandomSound(m_sneezeSound, 1f, m_random.Float(-0.1f, 0.1f), m_componentCreature.ComponentBody.Position, m_sneezeSoundMinDistance, autoDelay: false);
-            }
+            PlaySound(SoundKind.Sneeze, fromNetwork);
         }
 
         public void PlayCoughSound() {
@@ -114,10 +103,7 @@ namespace Game {
         }
 
         public void PlayCoughSound(bool fromNetwork) {
-            if (!string.IsNullOrEmpty(m_coughSound) && m_subsystemTime.GameTime > m_lastCoughingSoundTime + 1.0) {
-                m_lastCoughingSoundTime = m_subsystemTime.GameTime;
-                m_subsystemAudio.PlayRandomSound(m_coughSound, 1f, m_random.Float(-0.1f, 0.1f), m_componentCreature.ComponentBody.Position, m_coughSoundMinDistance, autoDelay: false);
-            }
+            PlaySound(SoundKind.Cough, fromNetwork);
         }
 
         public virtual void PlayPukeSound() {
@@ -125,10 +111,7 @@ namespace Game {
         }
 
         public virtual void PlayPukeSound(bool fromNetwork) {
-            if (!string.IsNullOrEmpty(m_pukeSound) && m_subsystemTime.GameTime > m_lastPukeSoundTime + 1.0) {
-                m_lastPukeSoundTime = m_subsystemTime.GameTime;
-                m_subsystemAudio.PlayRandomSound(m_pukeSound, 1f, m_random.Float(-0.1f, 0.1f), m_componentCreature.ComponentBody.Position, m_pukeSoundMinDistance, autoDelay: false);
-            }
+            PlaySound(SoundKind.Puke, fromNetwork);
         }
 
         public virtual void PlayAttackSound() {
@@ -136,9 +119,43 @@ namespace Game {
         }
 
         public virtual void PlayAttackSound(bool fromNetwork) {
-            if (!string.IsNullOrEmpty(m_attackSound) && m_subsystemTime.GameTime > m_lastSoundTime + 1.0) {
-                m_lastSoundTime = m_subsystemTime.GameTime;
-                m_subsystemAudio.PlayRandomSound(m_attackSound, 1f, m_random.Float(-0.1f, 0.1f), m_componentCreature.ComponentBody.Position, m_attackSoundMinDistance, autoDelay: false);
+            PlaySound(SoundKind.Attack, fromNetwork);
+        }
+
+        public void PlayReplicatedSound(SoundKind kind) {
+            PlaySound(kind, fromNetwork: true);
+        }
+
+        private void PlaySound(SoundKind kind, bool fromNetwork, double cooldown = 1.0) {
+            bool isPlayer = m_componentCreature is ComponentPlayer;
+            if (!isPlayer && NetworkManager.IsClientRunning && !fromNetwork) {
+                return;
+            }
+
+            (string directory, float minDistance) = kind switch {
+                SoundKind.Idle => (m_idleSound, m_idleSoundMinDistance),
+                SoundKind.RareIdle => (m_rareIdleSound, m_rareIdleSoundMinDistance),
+                SoundKind.Pain => (m_painSound, m_painSoundMinDistance),
+                SoundKind.Moan => (m_moanSound, m_moanSoundMinDistance),
+                SoundKind.Sneeze => (m_sneezeSound, m_sneezeSoundMinDistance),
+                SoundKind.Cough => (m_coughSound, m_coughSoundMinDistance),
+                SoundKind.Puke => (m_pukeSound, m_pukeSoundMinDistance),
+                SoundKind.Attack => (m_attackSound, m_attackSoundMinDistance),
+                _ => default
+            };
+            ref double lastSoundTime = ref (kind == SoundKind.Cough
+                ? ref m_lastCoughingSoundTime
+                : ref kind == SoundKind.Puke ? ref m_lastPukeSoundTime : ref m_lastSoundTime);
+            double now = m_subsystemTime.GameTime;
+            // 服务端已检查生物声音的冷却。多个事件连续抵达时仍各自播放。
+            if (string.IsNullOrEmpty(directory) || ((!fromNetwork || isPlayer) && !(now > lastSoundTime + cooldown))) {
+                return;
+            }
+
+            lastSoundTime = now;
+            m_subsystemAudio.PlayRandomSound(directory, 1f, m_random.Float(-0.1f, 0.1f), m_componentCreature.ComponentBody.Position, minDistance, autoDelay: false);
+            if (!fromNetwork && !isPlayer && NetworkManager.IsServerRunning) {
+                ModsManager.HookAction("OnNetworkCreatureSound", loader => loader.OnNetworkCreatureSound(this, kind, minDistance));
             }
         }
 

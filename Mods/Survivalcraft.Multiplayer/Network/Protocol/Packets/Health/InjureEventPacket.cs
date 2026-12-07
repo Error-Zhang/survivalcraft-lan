@@ -43,7 +43,7 @@ public class InjureEventPacket : Packet {
             var health = entity.FindComponent<ComponentHealth>();
             if (health == null) return;
             if (PlayerPacketBase.ShouldApplyCreatureHealthSync?.Invoke(m_targetId) == false) return;
-            if (PlayHammerPain) {
+            if (PlayHammerPain && health.m_componentPlayer != null) {
                 entity.FindComponent<ComponentCreatureSounds>()?.PlayPainSound(fromNetwork: true);
             }
             if (m_attackerId == 0) {

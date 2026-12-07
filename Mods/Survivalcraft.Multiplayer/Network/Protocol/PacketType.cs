@@ -105,5 +105,6 @@ public enum PacketType : byte {
     PlayerHammerCharge,
     VersionedConnectInfo,
     VersionedProjectInfo,
-    TerrainSyncShafts
+    TerrainSyncShafts,
+    CreatureSound
 }

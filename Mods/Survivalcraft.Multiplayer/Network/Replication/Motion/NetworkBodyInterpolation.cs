@@ -70,7 +70,8 @@ public static class NetworkBodyInterpolation {
         double playbackDelay,
         NetworkBehaviorState behaviorState = null,
         IReadOnlyList<NetworkBehaviorEvent> behaviorEvents = null,
-        int sequence = 0) {
+        int sequence = 0,
+        bool sparseMotion = false) {
         if (body == null) {
             return;
         }
@@ -83,7 +84,8 @@ public static class NetworkBodyInterpolation {
         if (behaviorEvents != null) {
             QueueBehaviorEvents(state, behaviorEvents);
         }
-        if (!positionChanged && !rotationChanged && !velocityChanged) {
+        bool motionChanged = positionChanged || rotationChanged || velocityChanged;
+        if (!motionChanged && (!sparseMotion || state.Snapshots.Count == 0)) {
             return;
         }
 
@@ -120,6 +122,11 @@ public static class NetworkBodyInterpolation {
                 state.PlaybackTime = snapshot.Time;
                 state.HasPlaybackTime = true;
                 ApplySnapshot(body, snapshot);
+            }
+            else if (sparseMotion && motionChanged && snapshot.Time - latest.Time > 2 * DefaultSnapshotInterval) {
+                // 空闲期结束时，从最新间隔开始插值，停船期间保持原位。
+                latest.Time = snapshot.Time - DefaultSnapshotInterval;
+                state.Snapshots.Add(latest);
             }
         }
         else {

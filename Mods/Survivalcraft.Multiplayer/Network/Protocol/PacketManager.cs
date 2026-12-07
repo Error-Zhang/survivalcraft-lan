@@ -22,6 +22,7 @@ public static class PacketManager {
 
         // Entity
         RegisterPacket<BodyCollisionPacket>();
+        RegisterPacket<CreatureSoundPacket>();
         RegisterPacket<EntityLoadPacket>();
         RegisterPacket<EntityRemovePacket>();
         RegisterPacket<EntitySyncRequestPacket>();
