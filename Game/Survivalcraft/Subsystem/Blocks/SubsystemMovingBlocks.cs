@@ -127,7 +127,11 @@ namespace Game {
 
         public List<MovingBlockSet> m_removing = [];
 
-        public DynamicArray<TerrainColumnGeometry.Buffer> Buffers;
+        public DynamicArray<TerrainColumnGeometry.Buffer> Buffers = [];
+
+        readonly TerrainMeshCompiler m_meshCompiler = new();
+
+        DynamicArray<TerrainColumnGeometry.Buffer> m_pendingBuffers = [];
 
         public DynamicArray<IMovingBlockSet> m_result = [];
         public static DynamicArray<int> m_tmpIndices = [];
@@ -449,25 +453,7 @@ namespace Game {
         }
 
         public virtual void Draw(Camera camera, int drawOrder) {
-            foreach (TerrainColumnGeometry.Buffer buffer in Buffers) {
-                buffer.Dispose();
-            }
-            Buffers.Clear();
-            foreach (MovingBlockSet movingBlockSet2 in m_movingBlockSets) {
-                DrawMovingBlockSet(camera, movingBlockSet2);
-            }
-            int num = 0;
-            while (num < m_removing.Count) {
-                MovingBlockSet movingBlockSet = m_removing[num];
-                if (movingBlockSet.RemainCounter-- > 0) {
-                    DrawMovingBlockSet(camera, movingBlockSet);
-                    num++;
-                }
-                else {
-                    m_removing.RemoveAt(num);
-                    movingBlockSet.Dispose();
-                }
-            }
+            PrepareDrawBuffers(camera);
             for (int i = 0; i < Buffers.Count; i++) {
                 TerrainColumnGeometry.Buffer buffer = Buffers[i];
                 Vector3 viewPosition = camera.ViewPosition;
@@ -504,7 +490,6 @@ namespace Game {
             m_subsystemSky = Project.FindSubsystem<SubsystemSky>(true);
             m_subsystemAnimatedTextures = Project.FindSubsystem<SubsystemAnimatedTextures>(true);
             m_shader = ContentManager.Get<Shader>("Shaders/AlphaTested");
-            Buffers = [];
             foreach (ValuesDictionary value9 in valuesDictionary.GetValue<ValuesDictionary>("MovingBlockSets").Values) {
                 Vector3 value = value9.GetValue<Vector3>("Position");
                 Vector3 value2 = value9.GetValue<Vector3>("TargetPosition");
@@ -578,6 +563,8 @@ namespace Game {
         }
 
         public override void Dispose() {
+            TerrainMeshCompiler.DisposeBuffers(Buffers);
+            TerrainMeshCompiler.DisposeBuffers(m_pendingBuffers);
             if (m_blockGeometryGenerator != null
                 && m_blockGeometryGenerator.Terrain != null) {
                 m_blockGeometryGenerator.Terrain.Dispose();
@@ -731,20 +718,40 @@ namespace Game {
             movingBlockSet.GeometryGenerationPosition = point;
         }
 
+        void PrepareDrawBuffers(Camera camera) {
+            DynamicArray<TerrainColumnGeometry.Buffer> previous = Buffers;
+            // 扩展方法仍通过 Buffers 追加当帧的网格，上一帧保留到全部上传完成。
+            Buffers = m_pendingBuffers;
+            try {
+                foreach (MovingBlockSet movingBlockSet in m_movingBlockSets) {
+                    DrawMovingBlockSet(camera, movingBlockSet);
+                }
+                int index = 0;
+                while (index < m_removing.Count) {
+                    MovingBlockSet movingBlockSet = m_removing[index];
+                    if (movingBlockSet.RemainCounter-- > 0) {
+                        DrawMovingBlockSet(camera, movingBlockSet);
+                        index++;
+                    }
+                    else {
+                        m_removing.RemoveAt(index);
+                        movingBlockSet.Dispose();
+                    }
+                }
+            }
+            catch {
+                Buffers = previous;
+                TerrainMeshCompiler.DisposeBuffers(m_pendingBuffers);
+                throw;
+            }
+            m_pendingBuffers = previous;
+            TerrainMeshCompiler.DisposeBuffers(m_pendingBuffers);
+        }
+
         public virtual void DrawMovingBlockSet(Camera camera, MovingBlockSet movingBlockSet) {
             if (camera.ViewFrustum.Intersection(movingBlockSet.BoundingBox(false))) {
                 GenerateGeometry(movingBlockSet);
-                Vector3 vector = movingBlockSet.Position + movingBlockSet.GeometryOffset;
-                TerrainRenderer.CompileDrawSubsets(
-                    [movingBlockSet.Geometry],
-                    Buffers,
-                    item => {
-                        item.X += vector.X;
-                        item.Y += vector.Y;
-                        item.Z += vector.Z;
-                        return item;
-                    }
-                );
+                m_meshCompiler.Append(movingBlockSet.Geometry, Buffers, movingBlockSet.Position + movingBlockSet.GeometryOffset);
             }
         }
 

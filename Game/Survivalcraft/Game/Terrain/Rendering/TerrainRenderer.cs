@@ -31,9 +31,7 @@ namespace Game {
 
         public DynamicArray<TerrainColumn> m_chunksToDraw = [];
 
-        public static DynamicArray<int> m_tmpIndices = [];
-        public static DynamicArray<ushort> m_tmpIndices16 = [];
-        public static DynamicArray<TerrainVertex> m_tmpVertices = [];
+        readonly TerrainMeshCompiler m_meshCompiler = new();
 
         public static bool DrawChunksMap;
 
@@ -97,8 +95,8 @@ namespace Game {
                 if (mesh.HasNewMesh) {
                     lock (mesh) {
                         if (mesh.HasNewMesh) {
-                            mesh.HasNewMesh = false;
                             SetupTerrainColumnGeometryVertexIndexBuffers(terrainChunk);
+                            mesh.HasNewMesh = false;
                         }
                     }
                 }
@@ -274,139 +272,8 @@ namespace Game {
             if (chunk.Geometry is not TerrainColumnGeometry mesh) {
                 return;
             }
-            DisposeTerrainColumnGeometryVertexIndexBuffers(chunk);
-            CompileDrawSubsets(mesh.Sections, mesh.Buffers);
+            m_meshCompiler.Replace(mesh.Sections, mesh.Buffers);
             mesh.ContentsHashes.CopyTo(mesh.GeneratedContentsHashes, 0);
-        }
-
-        public class SubsetStat {
-            public int[] subsetTotalIndexCount = new int[7];
-            public int[] subsetTotalVertexCount = new int[7];
-            public int[] subsetSettedIndexCount = new int[7];
-            public int[] subsetSettedVertexCount = new int[7];
-            public int totalIndexCount;
-            public int totalVertextCount;
-            public TerrainColumnGeometry.Buffer Buffer;
-        }
-
-        public static Dictionary<Texture2D, SubsetStat> stat = new();
-
-        public static void CompileDrawSubsets(TerrainGeometry[] chunkSliceGeometries,
-            DynamicArray<TerrainColumnGeometry.Buffer> buffers,
-            Func<TerrainVertex, TerrainVertex> vertexTransform = null) {
-            stat.Clear();
-            //按贴图进行分组统计Subset的顶点数与索引数
-            for (int k = 0; k < chunkSliceGeometries.Length; k++) {
-                TerrainGeometry geometry = chunkSliceGeometries[k];
-                if (geometry?.Draws == null) {
-                    continue;
-                }
-                //统计每个subset的indexCount与VertexCount
-                foreach (KeyValuePair<Texture2D, TerrainGeometry> drawItem in geometry.Draws) {
-                    TerrainGeometry subGeometry = drawItem.Value;
-                    for (int i = 0; i < subGeometry.Subsets.Length; i++) {
-                        if (!stat.TryGetValue(drawItem.Key, out SubsetStat subsetStat)) {
-                            subsetStat = new SubsetStat();
-                            stat.Add(drawItem.Key, subsetStat);
-                        }
-                        int ic = subGeometry.Subsets[i].Indices.Count;
-                        int vc = subGeometry.Subsets[i].Vertices.Count;
-                        subsetStat.subsetTotalIndexCount[i] += ic;
-                        subsetStat.subsetTotalVertexCount[i] += vc;
-                        subsetStat.totalIndexCount += ic;
-                        subsetStat.totalVertextCount += vc;
-                    }
-                }
-            }
-            //按贴图分组完成，生成buffer
-            foreach (KeyValuePair<Texture2D, SubsetStat> statItem in stat) {
-                if (statItem.Value.totalIndexCount == 0) {
-                    continue;
-                }
-                TerrainColumnGeometry.Buffer buffer = new();
-                buffer.IndexBuffer = new IndexBuffer(IndexBuffer.FormatForVertexCount(statItem.Value.totalVertextCount), statItem.Value.totalIndexCount);
-                buffer.VertexBuffer = new VertexBuffer(TerrainVertex.VertexDeclaration, statItem.Value.totalVertextCount);
-                buffer.Texture = statItem.Key;
-                statItem.Value.Buffer = buffer;
-                buffers.Add(buffer);
-                int subsetSettedIndexCount = 0;
-                int subsetSettedVertexCount = 0;
-                for (int i = 0; i < 7; i++) {
-                    if (i == 0) {
-                        buffer.SubsetIndexBufferStarts[i] = 0;
-                        buffer.SubsetIndexBufferEnds[i] = statItem.Value.subsetTotalIndexCount[i];
-                        buffer.SubsetVertexBufferStarts[i] = 0;
-                        buffer.SubsetVertexBufferEnds[i] = statItem.Value.subsetTotalVertexCount[i];
-                        subsetSettedIndexCount = statItem.Value.subsetTotalIndexCount[i];
-                        subsetSettedVertexCount = statItem.Value.subsetTotalVertexCount[i];
-                    }
-                    else {
-                        buffer.SubsetIndexBufferStarts[i] = subsetSettedIndexCount;
-                        buffer.SubsetIndexBufferEnds[i] = statItem.Value.subsetTotalIndexCount[i] + buffer.SubsetIndexBufferStarts[i];
-                        buffer.SubsetVertexBufferStarts[i] = subsetSettedVertexCount;
-                        buffer.SubsetVertexBufferEnds[i] = statItem.Value.subsetTotalVertexCount[i] + buffer.SubsetVertexBufferStarts[i];
-                        subsetSettedIndexCount += statItem.Value.subsetTotalIndexCount[i];
-                        subsetSettedVertexCount += statItem.Value.subsetTotalVertexCount[i];
-                    }
-                }
-            }
-            //将顶点列表与索引列表写入buffer
-            for (int k = 0; k < chunkSliceGeometries.Length; k++) {
-                TerrainGeometry geometry = chunkSliceGeometries[k];
-                if (geometry?.Draws == null) {
-                    continue;
-                }
-                //统计每个subset的indexCount与VertexCount
-                foreach (KeyValuePair<Texture2D, TerrainGeometry> drawItem in geometry.Draws) {
-                    TerrainGeometry subGeometry = drawItem.Value;
-                    for (int i = 0; i < subGeometry.Subsets.Length; i++) {
-                        if (stat.TryGetValue(drawItem.Key, out SubsetStat subsetStat)) {
-                            if (subsetStat.totalIndexCount == 0) {
-                                continue;
-                            }
-                            PooledDynamicArray<int> indices = subGeometry.Subsets[i].Indices;
-                            PooledDynamicArray<TerrainVertex> vertices = subGeometry.Subsets[i].Vertices;
-                            if (indices.Count > 0) {
-                                TerrainColumnGeometry.Buffer buffer = subsetStat.Buffer;
-                                int shift = buffer.SubsetVertexBufferStarts[i] + subsetStat.subsetSettedVertexCount[i];
-                                int subsetStart = buffer.SubsetIndexBufferStarts[i] + subsetStat.subsetSettedIndexCount[i];
-                                if (buffer.IndexBuffer.IndexFormat == IndexFormat.SixteenBits) {
-                                    m_tmpIndices16.Count = indices.Count;
-                                    ShiftIndices(indices.Array, m_tmpIndices16.Array, shift, indices.Count);
-                                    buffer.IndexBuffer.SetData(m_tmpIndices16.Array, 0, indices.Count, subsetStart);
-                                }
-                                else {
-                                    m_tmpIndices.Count = indices.Count;
-                                    ShiftIndices(indices.Array, m_tmpIndices.Array, shift, indices.Count);
-                                    buffer.IndexBuffer.SetData(m_tmpIndices.Array, 0, indices.Count, subsetStart);
-                                }
-                                if (vertexTransform != null) {
-                                    m_tmpVertices.Count = vertices.Count;
-                                    for (int j = 0; j < vertices.Count; j++) {
-                                        m_tmpVertices[j] = vertexTransform(vertices[j]);
-                                    }
-                                    buffer.VertexBuffer.SetData(
-                                        m_tmpVertices.Array,
-                                        0,
-                                        vertices.Count,
-                                        buffer.SubsetVertexBufferStarts[i] + subsetStat.subsetSettedVertexCount[i]
-                                    );
-                                }
-                                else {
-                                    buffer.VertexBuffer.SetData(
-                                        vertices.Array,
-                                        0,
-                                        vertices.Count,
-                                        buffer.SubsetVertexBufferStarts[i] + subsetStat.subsetSettedVertexCount[i]
-                                    );
-                                }
-                                subsetStat.subsetSettedIndexCount[i] += indices.Count;
-                                subsetStat.subsetSettedVertexCount[i] += vertices.Count;
-                            }
-                        }
-                    }
-                }
-            }
         }
 
         public virtual void DrawTerrainColumnGeometrySubsets(Shader shader, TerrainColumn chunk, int subsetsMask, bool ApplyTexture = true) {

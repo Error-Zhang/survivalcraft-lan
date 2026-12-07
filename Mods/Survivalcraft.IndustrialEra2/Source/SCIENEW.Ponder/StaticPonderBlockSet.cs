@@ -17,6 +17,8 @@ public class StaticPonderBlockSet : IPonderBlockSet<StaticPonderBlock>, IPonderS
 
 	public DynamicArray<TerrainColumnGeometry.Buffer> Buffers;
 
+	readonly TerrainMeshCompiler m_meshCompiler = new();
+
 	public TerrainGeometry Geometry;
 
 	public Shader m_shader;
@@ -49,6 +51,7 @@ public class StaticPonderBlockSet : IPonderBlockSet<StaticPonderBlock>, IPonderS
 
 	public void Dispose()
 	{
+		TerrainMeshCompiler.DisposeBuffers(Buffers);
 		m_terrain.Dispose();
 		Geometry.ClearGeometry();
 	}
@@ -152,17 +155,12 @@ public class StaticPonderBlockSet : IPonderBlockSet<StaticPonderBlock>, IPonderS
 
 	public void Draw(Camera camera)
 	{
-		foreach (TerrainColumnGeometry.Buffer buffer2 in Buffers)
-		{
-			buffer2.Dispose();
-		}
-		Buffers.Clear();
 		if (m_needsUpdate)
 		{
 			GenerateGeometry();
 			m_needsUpdate = false;
 		}
-		TerrainRenderer.CompileDrawSubsets(new TerrainGeometry[1] { Geometry }, Buffers, (TerrainVertex item) => item);
+		m_meshCompiler.Replace([Geometry], Buffers);
 		for (int num = 0; num < Buffers.Count; num++)
 		{
 			TerrainColumnGeometry.Buffer buffer = Buffers[num];
