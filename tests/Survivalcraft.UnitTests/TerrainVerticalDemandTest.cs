@@ -77,6 +77,53 @@ public class TerrainVerticalDemandTest {
         Assert.Equal(1f, updater.GetUpdateProgress(0, 23f, 23f));
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ProgressUsesEachPlayersPendingHeightAndChecksItsResidentAndVisibleBands(bool client) {
+        using DemandFixture fixture = new(client);
+        TerrainUpdater updater = fixture.Updater;
+        TerrainColumn column = fixture.World.AllocateColumn(-1, 0);
+        column.UsesLocalSectionStreaming = !client;
+        column.State = TerrainColumnState.Valid;
+        column.VisibleSectionMask = 0b111u << 1;
+        column.ResidentSectionMask = 0b11111u;
+        column.NetworkSectionMask = 0b11111u;
+        TerrainUpdater.UpdateLocation lower = Location(-7.5f, 40f, 16f, 16f);
+        updater.UpdateLocations[0] = lower;
+        updater.UpdateLocations[1] = lower;
+        Assert.Equal(1f, updater.GetUpdateProgress(0, 16f, 16f));
+
+        updater.SetUpdateLocation(0, new Vector3(-7.5f, 104f, 8f), 16f, 16f);
+
+        Assert.Equal(0f, updater.GetUpdateProgress(0, 16f, 16f));
+        Assert.Equal(1f, updater.GetUpdateProgress(1, 16f, 16f));
+        column.ResidentSectionMask |= 0b11111u << 4;
+        column.NetworkSectionMask |= 0b11111u << 4;
+        Assert.Equal(0f, updater.GetUpdateProgress(0, 16f, 16f));
+
+        column.State = TerrainColumnState.InvalidLight;
+        Assert.Equal(1f, updater.GetUpdateProgress(0, 0f, 16f));
+        column.VisibleSectionMask |= 0b111u << 5;
+        Assert.Equal(0f, updater.GetUpdateProgress(0, 16f, 16f));
+        column.State = TerrainColumnState.Valid;
+        Assert.Equal(1f, updater.GetUpdateProgress(0, 16f, 16f));
+    }
+
+    [Theory]
+    [InlineData(int.MinValue + 128)]
+    [InlineData(int.MaxValue - 255)]
+    public void ProgressUsesSignedColumnCentersAtLargeWorldCoordinates(int boundaryX) {
+        using DemandFixture fixture = new();
+        TerrainUpdater updater = fixture.Updater;
+        int rightX = boundaryX >> VoxelChunk.SizeBits;
+        TerrainColumn left = fixture.World.AllocateColumn(rightX - 1, 0);
+        left.State = TerrainColumnState.InvalidLight;
+        updater.UpdateLocations[0] = Location(boundaryX, 40f, 0f, 17f);
+
+        Assert.Equal(0.5f, updater.GetUpdateProgress(0, 0f, 17f));
+    }
+
     [Fact]
     public void AModCanKeepTheColumnObjectWhileExpiredSectionsAreParked() {
         using DemandFixture fixture = new();

@@ -110,50 +110,50 @@ namespace Game {
         }
 
         public virtual float GetUpdateProgress(int locationIndex, float visibilityDistance, float contentDistance) {
-            int num = 0;
-            int num2 = 0;
-            if (m_updateParameters.Locations.TryGetValue(locationIndex, out UpdateLocation value)) {
-                if (GetContentSectionMask(value.Position.Y, value.ContentDistance) == 0) {
-                    return 1f;
-                }
-                bool needsGeometry = GetVisibleSectionMask(value.Position.Y, value.VisibilityDistance) != 0;
-                visibilityDistance = MathUtils.Max(MathUtils.Min(visibilityDistance, value.VisibilityDistance) - m_updateHysteresis - 0.1f, 0f);
-                contentDistance = MathUtils.Max(MathUtils.Min(contentDistance, value.ContentDistance) - m_updateHysteresis - 0.1f, 0f);
-                float num3 = MathUtils.Sqr(visibilityDistance);
-                float num4 = MathUtils.Sqr(contentDistance);
-                float v = MathUtils.Max(visibilityDistance, contentDistance);
-                Point2 point = Terrain.ToChunk(value.Center - new Vector2(v));
-                Point2 point2 = Terrain.ToChunk(value.Center + new Vector2(v));
-                for (int i = point.X; i <= point2.X; i++) {
-                    for (int j = point.Y; j <= point2.Y; j++) {
-                        TerrainColumn chunkAtCoords = m_terrain.GetColumnAtCoords(i, j);
-                        float num5 = Vector2.DistanceSquared(
-                            v2: new Vector2((i + 0.5f) * TerrainColumn.Size, (j + 0.5f) * TerrainColumn.Size),
-                            v1: value.Center
-                        );
-                        if (needsGeometry && num5 <= num3) {
-                            if (chunkAtCoords == null
-                                || chunkAtCoords.State < TerrainColumnState.Valid) {
-                                num2++;
-                            }
-                            else {
-                                num++;
-                            }
-                        }
-                        else if (num5 <= num4) {
-                            if (chunkAtCoords == null
-                                || chunkAtCoords.State < TerrainColumnState.InvalidLight) {
-                                num2++;
-                            }
-                            else {
-                                num++;
-                            }
-                        }
+            UpdateLocation? location = m_pendingLocations.TryGetValue(locationIndex, out UpdateLocation? pending)
+                ? pending
+                : m_updateParameters.Locations.TryGetValue(locationIndex, out UpdateLocation committed) ? committed : null;
+            if (location is not UpdateLocation target) {
+                return 0f;
+            }
+
+            uint contentSections = GetContentSectionMask(target.Position.Y, target.ContentDistance);
+            if (contentSections == 0) {
+                return 1f;
+            }
+            uint visibleSections = GetVisibleSectionMask(target.Position.Y, target.VisibilityDistance);
+
+            visibilityDistance = MathF.Max(MathF.Min(visibilityDistance, target.VisibilityDistance) - m_updateHysteresis - 0.1f, 0f);
+            contentDistance = MathF.Max(MathF.Min(contentDistance, target.ContentDistance) - m_updateHysteresis - 0.1f, 0f);
+            double visibilityRadiusSquared = (double)visibilityDistance * visibilityDistance;
+            double contentRadiusSquared = (double)contentDistance * contentDistance;
+            float radius = visibleSections == 0 ? contentDistance : MathF.Max(visibilityDistance, contentDistance);
+            VoxelStreamingWindow.GetColumnBounds(target.Center, radius, out Point2 first, out Point2 last);
+
+            int requested = 0;
+            int ready = 0;
+            for (int x = first.X; x <= last.X; x++) {
+                for (int z = first.Y; z <= last.Y; z++) {
+                    Point2 coordinates = new(x, z);
+                    double distanceSquared = VoxelStreamingWindow.GetSquaredColumnDistance(target.Center, coordinates);
+                    uint renderMask = distanceSquared <= visibilityRadiusSquared ? visibleSections : 0;
+                    uint contentMask = distanceSquared <= contentRadiusSquared ? contentSections : 0;
+                    uint required = contentMask | renderMask;
+                    if (required == 0) {
+                        continue;
+                    }
+
+                    requested++;
+                    TerrainColumn column = m_terrain.GetColumnAtCoords(coordinates);
+                    TerrainColumnState minimumState = renderMask != 0 ? TerrainColumnState.Valid : TerrainColumnState.InvalidLight;
+                    if (column != null && column.State >= minimumState
+                        && (GetResidentSectionMask(column) & required) == required
+                        && (column.VisibleSectionMask & renderMask) == renderMask) {
+                        ready++;
                     }
                 }
-                return num2 <= 0 ? 1f : num / (float)(num2 + num);
             }
-            return 0f;
+            return requested == 0 ? 1f : ready / (float)requested;
         }
 
         public static bool IsChunkInRange(Point2 column, in UpdateLocation location) =>
