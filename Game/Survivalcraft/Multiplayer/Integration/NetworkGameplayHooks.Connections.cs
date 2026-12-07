@@ -4,6 +4,7 @@ using System.Linq;
 using System.Net;
 using System.Runtime.ExceptionServices;
 using Engine;
+using Engine.Platform;
 using Game;
 using Game.Network;
 
@@ -15,7 +16,7 @@ internal sealed partial class NetworkGameplayHooks {
 
     void ConfigureConnections() {
         PacketManager.Initialize();
-        if (OperatingSystem.IsBrowser()) {
+        if (PlatformInfo.Current == PlatformKind.Browser) {
             return;
         }
         NetworkManager.StartLanDiscoveryAction = m_lanDiscovery.StartBrowsing;
