@@ -4,7 +4,6 @@ using Silk.NET.Windowing;
 using Engine.Audio;
 using Engine.Graphics;
 using Engine.Input;
-using Silk.NET.Core.Contexts;
 using Silk.NET.Maths;
 using Display = Engine.Graphics.Display;
 using Environment = System.Environment;
@@ -18,9 +17,6 @@ namespace Engine {
         }
 
         static State m_state;
-#if !BROWSER
-        public static IView m_view;
-#endif
 
         static bool m_closing;
         static bool m_closingRequested;
@@ -113,25 +109,15 @@ namespace Engine {
             }
         }
 
-#if !BROWSER
-        public static Point2 Size {
-            get {
-                VerifyWindowOpened();
-                return new Point2(m_view.FramebufferSize.X, m_view.FramebufferSize.Y);
-            }
-            // ReSharper disable ValueParameterNotUsed
-            set
-            // ReSharper restore ValueParameterNotUsed
-            {
-#if !MOBILE
-                if (!IsWindowOpened()) {
-                    return;
-                }
-                m_gameWindow.Size = new Vector2D<int>(value.X, value.Y);
-#endif
-            }
+        public static WindowMetrics Metrics => GetPlatformMetrics();
+
+        // 渲染和输入使用帧缓冲区的物理像素。
+        public static Point2 Size => Metrics.FramebufferSize;
+
+        public static Point2 LogicalSize {
+            get => Metrics.LogicalSize;
+            set => SetPlatformLogicalSize(value);
         }
-#endif
 
         public static float Scale { get; set; } = 1.0f;
 
@@ -248,29 +234,7 @@ namespace Engine {
             }
         }
 
-        public static IntPtr Handle {
-            get {
-#if !BROWSER
-                INativeWindow native = m_view.Native;
-                if (native != null) {
-                    NativeWindowFlags kind = native.Kind;
-                    if (kind.HasFlag(NativeWindowFlags.Win32)) {
-                        return native.Win32?.Hwnd ?? IntPtr.Zero;
-                    }
-                    if (kind.HasFlag(NativeWindowFlags.Android)) {
-                        return native.Android?.Window ?? IntPtr.Zero;
-                    }
-                    if (kind.HasFlag(NativeWindowFlags.X11)) {
-                        return (IntPtr)(native.X11?.Window.ToUInt64() ?? 0UL);
-                    }
-                    if (kind.HasFlag(NativeWindowFlags.Wayland)) {
-                        return native.Wayland?.Surface ?? IntPtr.Zero;
-                    }
-                }
-#endif
-                return IntPtr.Zero;
-            }
-        }
+        public static nint Handle => GetPlatformHandle();
 
         public static bool IsCreated => m_state != State.Uncreated;
         public static bool IsActive => m_state == State.Active;
@@ -298,12 +262,6 @@ namespace Engine {
         public static event Action LowMemory;
 
         public static event Action<List<(Stream stream, string fileName)>> FileDropped;
-
-#if MOBILE
-        static bool m_mobileWindowingConfigured;
-
-        public const string WindowingLibrary = "Silk.NET.Windowing.Sdl";
-#endif
 
         public static void Run(int width = 0, int height = 0, WindowMode windowMode = WindowMode.Resizable, string title = "") {
 #if !BROWSER
@@ -347,38 +305,6 @@ namespace Engine {
                 Environment.Exit(1);
             }
         }
-
-#if MOBILE
-        static void RunMobile() {
-            if (!m_mobileWindowingConfigured) {
-                Silk.NET.Windowing.Window.ShouldLoadFirstPartyPlatforms(false);
-                Silk.NET.Windowing.Window.TryAdd(WindowingLibrary);
-                m_mobileWindowingConfigured = true;
-            }
-#if ANDROID
-            CreateAndroidView();
-            PrepareViewForRun(() => new SilkGraphicsContext(m_view));
-#elif IOS
-            // SDL 在 iOS 未实现 GL_SetSwapInterval，关闭 Silk 的上下文控制后由引擎交换缓冲区。
-            GraphicsAPI api = new(ContextAPI.OpenGLES, ContextProfile.Core, ContextFlags.Default, new APIVersion(3, 0));
-            ViewOptions options = ViewOptions.Default with { API = api, IsContextControlDisabled = true };
-            // SDL 默认允许所有方向。显式应用横屏设置，使其与 Info.plist 一致。
-            Silk.NET.SDL.SdlProvider.SDL.Value.SetHint(Silk.NET.SDL.Sdl.HintOrientations, "LandscapeLeft LandscapeRight");
-            m_view = Silk.NET.Windowing.Window.GetView(options);
-            PrepareViewForRun(() => new IosGraphicsContext(m_view));
-#endif
-            try {
-                m_view.Run();
-            }
-            catch (Exception exception) {
-                Log.Error(exception);
-                throw;
-            }
-            finally {
-                DisposeViewAfterRun();
-            }
-        }
-#endif
 
 #if !BROWSER
         static void PrepareViewForRun(Func<IGraphicsContext> createContext) {
@@ -456,7 +382,7 @@ namespace Engine {
             Created?.Invoke();
             if (m_state == State.Inactive) {
                 m_state = State.Active;
-                ResizeHandler(default);
+                ResizeHandler();
                 Activated?.Invoke();
             }
         }
@@ -526,11 +452,12 @@ namespace Engine {
             }
         }
 
-        internal static void ResizeHandler(Vector2D<int> _) {
+        internal static void ResizeHandler() {
             if (m_state != State.Uncreated) {
-                Display.Resize(Size);
+                WindowMetrics metrics = Metrics;
+                Display.Resize(metrics.FramebufferSize);
 #if !BROWSER
-                Scale = m_view.Size.X > 0 ? (float)m_view.FramebufferSize.X / m_view.Size.X : 1f;
+                Scale = metrics.Scale.X;
 #endif
                 Resized?.Invoke();
             }
@@ -586,32 +513,6 @@ namespace Engine {
             if (m_view == null) {
                 throw new InvalidOperationException("Window is not opened.");
             }
-#endif
-        }
-
-#if !BROWSER
-        static bool IsWindowOpened() => m_view != null;
-
-        static void SubscribeToEvents() {
-            m_view.FocusChanged += FocusedChangedHandler;
-            m_view.Closing += ClosedHandler;
-            m_view.Resize += ResizeHandler;
-            m_view.Render += RenderFrameHandler;
-#if !MOBILE
-            m_gameWindow.FileDrop += FileDropHandler;
-#endif
-        }
-#endif
-
-        static void UnsubscribeFromEvents() {
-#if !BROWSER
-            m_view.FocusChanged -= FocusedChangedHandler;
-            m_view.Closing -= ClosedHandler;
-            m_view.Resize -= ResizeHandler;
-            m_view.Render -= RenderFrameHandler;
-#if !MOBILE
-            m_gameWindow.FileDrop -= FileDropHandler;
-#endif
 #endif
         }
 

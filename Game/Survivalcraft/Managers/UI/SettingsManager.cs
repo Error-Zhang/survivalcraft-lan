@@ -213,21 +213,21 @@ namespace Game {
             set {
                 if (value != m_windowMode) {
                     if (value == WindowMode.Borderless) {
-                        m_resizableWindowSize = Window.Size;
+                        m_resizableWindowSize = Window.LogicalSize;
                         m_resizableWindowPosition = Window.Position;
                         Window.Position = Point2.Zero;
-                        Window.Size = Window.ScreenSize;
+                        Window.LogicalSize = Window.ScreenSize;
                     }
                     else if (value == WindowMode.Fullscreen
                         && m_windowMode != WindowMode.Borderless) {
-                        m_resizableWindowSize = Window.Size;
+                        m_resizableWindowSize = Window.LogicalSize;
                         m_resizableWindowPosition = Window.Position;
                     }
                     Window.WindowMode = value;
                     m_windowMode = value;
                     if (value == WindowMode.Resizable) {
                         Window.Position = m_resizableWindowPosition;
-                        Window.Size = m_resizableWindowSize;
+                        Window.LogicalSize = m_resizableWindowSize;
                     }
                 }
                 ModsManager.HookAction(

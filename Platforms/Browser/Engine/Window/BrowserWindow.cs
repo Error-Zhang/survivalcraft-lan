@@ -15,10 +15,9 @@ public static partial class Window {
         }
     }
 
-    public static Point2 Size {
-        get => InputBridge.CanvasSize;
-        set { }
-    }
+    static WindowMetrics GetPlatformMetrics() => InputBridge.CanvasMetrics;
+    static void SetPlatformLogicalSize(Point2 size) { }
+    static nint GetPlatformHandle() => 0;
 
     public static string Title {
         get => BrowserInterop.GetTitle();
@@ -47,6 +46,8 @@ public static partial class Window {
 
     static unsafe void SubscribeToEvents() =>
         Emscripten.RequestAnimationFrameLoop((delegate* unmanaged<double, nint, int>)&BrowserRenderFrameHandler, nint.Zero);
+
+    static void UnsubscribeFromEvents() { }
 
     [UnmanagedCallersOnly]
     public static int BrowserRenderFrameHandler(double time, nint userData) {

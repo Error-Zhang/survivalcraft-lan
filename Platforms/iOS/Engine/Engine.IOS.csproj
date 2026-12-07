@@ -3,6 +3,7 @@
     <Import Project="..\..\..\build\IOS.props" />
     <ItemGroup>
         <Compile Include="..\..\Shared\Engine\Audio\SilkAudioContext.cs" Link="Audio\SilkAudioContext.cs" />
+        <Compile Include="..\..\Shared\Engine\Window\SilkWindow.cs" Link="Window\SilkWindow.cs" />
         <PackageReference Include="Silk.NET.OpenAL" Version="2.23.0" />
     </ItemGroup>
     <ItemGroup>

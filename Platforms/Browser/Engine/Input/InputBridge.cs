@@ -7,6 +7,11 @@ namespace Engine.Browser {
         static InputBuffer* _currentReadBuffer;
 
         public static Point2 CanvasSize = Point2.One;
+        static float s_devicePixelRatio = 1f;
+
+        // 浏览器输入桥已把绝对指针位置转换为物理像素。
+        internal static WindowMetrics CanvasMetrics => new(
+            Point2.Round(CanvasSize.X / s_devicePixelRatio, CanvasSize.Y / s_devicePixelRatio), CanvasSize);
         public static bool IsFullscreen = false;
 
         public static IntPtr Initialize() {
@@ -38,11 +43,15 @@ namespace Engine.Browser {
         }
 
         static void ProcessStates() {
+            float pixelRatio = _currentReadBuffer->DevicePixelRatio;
+            if (float.IsFinite(pixelRatio) && pixelRatio > 0f) {
+                s_devicePixelRatio = pixelRatio;
+            }
             float newCanvasWidth = _currentReadBuffer->CanvasWidth;
             float newCanvasHeight = _currentReadBuffer->CanvasHeight;
             if (CanvasSize.X != newCanvasWidth || CanvasSize.Y != newCanvasHeight) {
                 CanvasSize = new Point2((int)newCanvasWidth, (int)newCanvasHeight);
-                Window.ResizeHandler(default);
+                Window.ResizeHandler();
             }
             float mousePositionX = _currentReadBuffer->MousePositionX;
             float mousePositionY = _currentReadBuffer->MousePositionY;
