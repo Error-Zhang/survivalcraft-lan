@@ -23,11 +23,17 @@ namespace Game {
         static readonly HashSet<PendingDecode> s_pendingDecodes = [];
         static readonly ConditionalWeakTable<IDisposable, object> s_retiredValues = new();
         static readonly object s_retiredMarker = new();
+        static readonly ManualResetEventSlim s_resourcesReady = new(true);
+        static int s_replacementThreadId;
 
         public static void Initialize() {
+            WaitForResourceRegistry();
             List<IDisposable> retired;
             lock (s_cacheLock) {
                 ReaderList.Clear();
+                foreach (ContentInfo content in Resources.Values) {
+                    content.Dispose();
+                }
                 Resources.Clear();
                 retired = DetachCachedValues(static _ => true, includeAliases: false);
             }
@@ -52,6 +58,7 @@ namespace Game {
         public static object Get(Type type, string name, string suffix = null, bool throwOnNotFound = true) {
             ArgumentNullException.ThrowIfNull(type);
             ArgumentNullException.ThrowIfNull(name);
+            WaitForResourceRegistry();
             if (type == typeof(Subtexture)) {
                 return TextureAtlasManager.GetSubtexture(name, throwOnNotFound);
             }
@@ -145,11 +152,44 @@ namespace Game {
             }
         }
 
-        public static Stream GetStream(string path) => Resources.TryGetValue(path, out ContentInfo contentInfo) ? contentInfo.OpenRead() : null;
+        public static Stream GetStream(string path) {
+            WaitForResourceRegistry();
+            return Resources.TryGetValue(path, out ContentInfo contentInfo) ? contentInfo.OpenRead() : null;
+        }
+
+        internal static void ReplaceResources(Action populate) {
+            ArgumentNullException.ThrowIfNull(populate);
+            WaitForResourceRegistry();
+            List<ContentInfo> previous;
+            List<IDisposable> retired;
+            int threadId = Environment.CurrentManagedThreadId;
+            s_resourcesReady.Reset();
+            Volatile.Write(ref s_replacementThreadId, threadId);
+            try {
+                lock (s_cacheLock) {
+                    previous = Resources.Values.ToList();
+                    Resources.Clear();
+                    retired = DetachCachedValues(static _ => true, includeAliases: false);
+                }
+                DisposeValues(retired);
+                foreach (ContentInfo content in previous) {
+                    content.Dispose();
+                }
+                populate();
+            }
+            finally {
+                Volatile.Write(ref s_replacementThreadId, 0);
+                s_resourcesReady.Set();
+            }
+        }
 
         public static void Add(ContentInfo contentInfo) {
+            ArgumentNullException.ThrowIfNull(contentInfo);
+            WaitForResourceRegistry();
+            ContentInfo replaced;
             List<IDisposable> retired;
             lock (s_cacheLock) {
+                Resources.TryGetValue(contentInfo.AbsolutePath, out replaced);
                 Resources[contentInfo.AbsolutePath] = contentInfo;
                 retired = s_cache.Count > 0 || s_pendingDecodes.Count > 0
                     ? DetachCachedValues(key => key.Path == contentInfo.AbsolutePath
@@ -157,6 +197,15 @@ namespace Game {
                     : null;
             }
             DisposeValues(retired);
+            if (replaced != null && !ReferenceEquals(replaced, contentInfo)) {
+                replaced.Dispose();
+            }
+        }
+
+        static void WaitForResourceRegistry() {
+            if (Volatile.Read(ref s_replacementThreadId) != Environment.CurrentManagedThreadId) {
+                s_resourcesReady.Wait();
+            }
         }
 
         /// <summary>
@@ -195,7 +244,10 @@ namespace Game {
         }
 
         /// <param name="key">全路径，需要带后缀</param>
-        public static bool ContainsKey(string key) => Resources.ContainsKey(key);
+        public static bool ContainsKey(string key) {
+            WaitForResourceRegistry();
+            return Resources.ContainsKey(key);
+        }
 
         public static bool IsContent(object content) {
             lock (s_cacheLock) {
@@ -274,9 +326,13 @@ namespace Game {
             }
         }
 
-        public static ReadOnlyList<ContentInfo> List() => new(Resources.Values.ToDynamicArray());
+        public static ReadOnlyList<ContentInfo> List() {
+            WaitForResourceRegistry();
+            return new(Resources.Values.ToDynamicArray());
+        }
 
         public static ReadOnlyList<ContentInfo> List(string directory) {
+            WaitForResourceRegistry();
             List<ContentInfo> contents = [];
             if (!directory.EndsWith('/')) {
                 directory += "/";
@@ -290,6 +346,7 @@ namespace Game {
         }
 
         public static void AddContentReader(IContentReader.IContentReader reader) {
+            WaitForResourceRegistry();
             lock (s_cacheLock) {
                 ReaderList.TryAdd(reader.Type, reader);
             }

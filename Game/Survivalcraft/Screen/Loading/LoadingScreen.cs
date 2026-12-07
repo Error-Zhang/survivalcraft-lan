@@ -372,10 +372,11 @@ namespace Game {
                             .ToList();
                         if (patchedAssetPaths.Count > 0) {
                             // Rebuild in load order to apply replacements and remove deleted resources.
-                            ContentManager.Resources.Clear();
-                            foreach (ModEntity modEntity in ModsManager.ModList) {
-                                modEntity.CombineContent();
-                            }
+                            ContentManager.ReplaceResources(() => {
+                                foreach (ModEntity modEntity in ModsManager.ModList) {
+                                    modEntity.CombineContent();
+                                }
+                            });
                             foreach (string assetPath in patchedAssetPaths) {
                                 ContentManager.InvalidateResourceCache(assetPath);
                             }

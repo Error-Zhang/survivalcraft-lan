@@ -72,6 +72,30 @@ public sealed class ContentDecodedCacheTest {
         Assert.Null(ContentManager.Get<Stream>(name, "missing", false));
     }
 
+    [Fact]
+    public async Task ResourceReplacementDoesNotExposeAnEmptyRegistryToReaders() {
+        using ContentTestAssets assets = new();
+        string name = NewAssetName();
+        assets.AddReader(new Reader<Asset>(["txt"], contents => new Asset(contents[0].ContentPath)));
+        assets.Add(name + ".txt", "old");
+        Assert.Equal(name, ContentManager.Get<Asset>(name).Content);
+
+        using ManualResetEventSlim added = new();
+        using ManualResetEventSlim release = new();
+        Task replacement = Task.Run(() => ContentManager.ReplaceResources(() => {
+            assets.Add(name + ".txt", "new");
+            added.Set();
+            Assert.True(release.Wait(s_timeout));
+        }));
+        Assert.True(added.Wait(s_timeout));
+        Task<Asset> read = Task.Run(() => ContentManager.Get<Asset>(name));
+        Assert.False(read.Wait(TimeSpan.FromMilliseconds(50)));
+        release.Set();
+
+        await replacement.WaitAsync(s_timeout);
+        Assert.Equal(name, (await read.WaitAsync(s_timeout)).Content);
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
