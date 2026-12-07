@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Engine;
 using Engine.Graphics;
+using Engine.Voxels;
 
 namespace Game {
     public class PrecipitationShaftParticleSystem : ParticleSystemBase {
@@ -64,6 +65,9 @@ namespace Game {
 
         public long m_topmostBelowValue;
 
+        bool m_topReady;
+        bool m_belowReady;
+
         public double m_lastUpdateTime = -1.7976931348623157E+308;
 
         public float m_lastSkylightIntensity = -3.40282347E+38f;
@@ -103,22 +107,22 @@ namespace Game {
         }
 
         public override bool Simulate(float dt) {
+            bool sampledSurface = false;
             if (m_subsystemWeather.SubsystemTime.GameTime - m_lastUpdateTime > 1.0
                 || MathF.Abs(m_lastSkylightIntensity - m_subsystemWeather.SubsystemSky.SkyLightIntensity) > 0.1f) {
                 m_lastUpdateTime = m_subsystemWeather.SubsystemTime.GameTime;
                 m_lastSkylightIntensity = m_subsystemWeather.SubsystemSky.SkyLightIntensity;
                 PrecipitationShaftInfo precipitationShaftInfo = m_subsystemWeather.GetPrecipitationShaftInfo(Point.X, Point.Y);
                 m_intensity = precipitationShaftInfo.Intensity;
-                m_yLimit = precipitationShaftInfo.YLimit;
-                m_topmostValue = m_subsystemWeather.SubsystemTerrain.Terrain.GetCellValue(Point.X, precipitationShaftInfo.YLimit - 1, Point.Y);
-                m_topmostBelowValue = m_subsystemWeather.SubsystemTerrain.Terrain.GetCellValue(Point.X, precipitationShaftInfo.YLimit - 2, Point.Y);
+                SampleImpactSurface(precipitationShaftInfo.YLimit);
+                sampledSurface = true;
                 if (precipitationShaftInfo.Type != m_precipitationType) {
                     m_needsInitialize = true;
                 }
             }
             Camera activeCamera = m_gameWidget.ActiveCamera;
             if (!m_isEmpty
-                || (m_intensity > 0f && m_yLimit < activeCamera.ViewPosition.Y + 5f)) {
+                || (m_intensity > 0f && (!m_topReady || m_yLimit < activeCamera.ViewPosition.Y + 5f))) {
                 Vector2 v = Vector2.Normalize(new Vector2(activeCamera.ViewDirection.X, activeCamera.ViewDirection.Z));
                 Vector2 v2 = Vector2.Normalize(
                     new Vector2(Point.X + 0.5f - activeCamera.ViewPosition.X + 0.7f * v.X, Point.Y + 0.5f - activeCamera.ViewPosition.Z + 0.7f * v.Y)
@@ -158,8 +162,12 @@ namespace Game {
                     for (int i = 0; i < m_particles.Length; i++) {
                         Particle particle = m_particles[i];
                         if (particle.IsActive) {
-                            if (particle.YLimit == 0f
-                                && particle.Position.Y <= m_yLimit + num8) {
+                            if (!sampledSurface && m_topReady && particle.Position.Y <= (particle.YLimit != 0f ? particle.YLimit : m_yLimit) + num8) {
+                                // 落点使用当帧的驻留数据。数个粒子共享同一次采样。
+                                SampleImpactSurface(m_yLimit);
+                                sampledSurface = true;
+                            }
+                            if (m_topReady && particle.YLimit == 0f && particle.Position.Y <= m_yLimit + num8) {
                                 RaycastParticle(particle);
                             }
                             bool flag = particle.YLimit != 0f && particle.Position.Y <= particle.YLimit + num8;
@@ -172,9 +180,11 @@ namespace Game {
                             }
                             particle.IsActive = false;
                             if (particle.GenerateSplash && flag) {
+                                Block surfaceBlock = m_subsystemWeather.SubsystemTerrain.RuntimeServices.BlockRegistry.Blocks[Terrain.ExtractContents(m_topmostValue)];
                                 if (m_precipitationType == PrecipitationType.Rain
                                     && m_random.Bool(0.5f)) {
                                     m_subsystemWeather.RainSplashParticleSystem.AddSplash(
+                                        surfaceBlock,
                                         m_topmostValue,
                                         new Vector3(particle.Position.X, particle.YLimit + num8, particle.Position.Z),
                                         m_subsystemWeather.RainColor
@@ -182,6 +192,7 @@ namespace Game {
                                 }
                                 if (m_precipitationType == PrecipitationType.Snow) {
                                     m_subsystemWeather.SnowSplashParticleSystem.AddSplash(
+                                        surfaceBlock,
                                         m_topmostValue,
                                         new Vector3(particle.Position.X, particle.YLimit + num8, particle.Position.Z),
                                         m_size,
@@ -195,7 +206,7 @@ namespace Game {
                             particle.Position.X = Point.X + m_random.Float(0f, 1f);
                             particle.Position.Y = m_random.Float(num4, num5);
                             particle.Position.Z = Point.Y + m_random.Float(0f, 1f);
-                            particle.IsActive = particle.Position.Y >= m_yLimit;
+                            particle.IsActive = !m_topReady || particle.Position.Y >= m_yLimit;
                             particle.YLimit = 0f;
                             num7--;
                         }
@@ -203,7 +214,7 @@ namespace Game {
                             particle.Position.X = Point.X + m_random.Float(0f, 1f);
                             particle.Position.Y = m_random.Float(num3 - m_averageSpeed * dt, num3);
                             particle.Position.Z = Point.Y + m_random.Float(0f, 1f);
-                            particle.IsActive = particle.Position.Y >= m_yLimit;
+                            particle.IsActive = !m_topReady || particle.Position.Y >= m_yLimit;
                             particle.YLimit = 0f;
                             m_toCreate -= 1f;
                         }
@@ -289,23 +300,70 @@ namespace Game {
             }
         }
 
+        internal void SampleImpactSurface(int yLimit) {
+            Terrain terrain = m_subsystemWeather.SubsystemTerrain.Terrain;
+            int topY = yLimit - 1;
+            int belowY = yLimit - 2;
+            bool topReady = false;
+            bool belowReady = false;
+            long top = 0;
+            long below = 0;
+            if (Terrain.WorldHeight.ContainsCell(topY) && terrain.GetColumnAtCell(Point.X, Point.Y) is TerrainColumn column) {
+                int localX = Point.X & TerrainColumn.SizeMinusOne;
+                int localZ = Point.Y & TerrainColumn.SizeMinusOne;
+                lock (column.SectionMutationLock) {
+                    uint resident = TerrainUpdater.GetCollisionSectionMask(column);
+                    topReady = (resident & (1u << (topY >> VoxelChunk.SizeBits))) != 0;
+                    bool belowInWorld = Terrain.WorldHeight.ContainsCell(belowY);
+                    belowReady = !belowInWorld || (resident & (1u << (belowY >> VoxelChunk.SizeBits))) != 0;
+                    if (topReady) {
+                        top = column.GetCellValueFast(localX, topY, localZ);
+                    }
+                    if (belowReady && belowInWorld) {
+                        below = column.GetCellValueFast(localX, belowY, localZ);
+                    }
+                }
+            }
+
+            if (yLimit != m_yLimit || topReady != m_topReady || belowReady != m_belowReady
+                || Terrain.ReplaceLight(top, 0) != Terrain.ReplaceLight(m_topmostValue, 0)
+                || Terrain.ReplaceLight(below, 0) != Terrain.ReplaceLight(m_topmostBelowValue, 0)) {
+                foreach (Particle particle in m_particles) {
+                    particle.YLimit = 0;
+                    particle.GenerateSplash = false;
+                }
+            }
+            m_yLimit = yLimit;
+            m_topReady = topReady;
+            m_belowReady = belowReady;
+            m_topmostValue = top;
+            m_topmostBelowValue = below;
+        }
+
         public void RaycastParticle(Particle particle) {
-            particle.YLimit = m_yLimit;
-            particle.GenerateSplash = true;
-            Block block = BlockRegistry.Current.Blocks[Terrain.ExtractContents(m_topmostValue)];
+            particle.YLimit = 0;
+            particle.GenerateSplash = false;
+            if (!m_topReady) {
+                return;
+            }
+
+            SubsystemTerrain terrain = m_subsystemWeather.SubsystemTerrain;
+            var blocks = terrain.RuntimeServices.BlockRegistry.Blocks;
+            Block block = blocks[Terrain.ExtractContents(m_topmostValue)];
             if (!block.IsTransparent_(m_topmostValue)) {
+                particle.YLimit = m_yLimit;
+                particle.GenerateSplash = true;
                 return;
             }
             Ray3 ray = new(new Vector3(particle.Position.X - Point.X, 1f, particle.Position.Z - Point.Y), -Vector3.UnitY);
-            float? num = BlockCollision.Raycast(block, ray, m_subsystemWeather.SubsystemTerrain, m_topmostValue, false, out _, out _);
-            if (num.HasValue) {
-                particle.YLimit -= num.Value;
+            if (BlockCollision.Raycast(block, ray, terrain, m_topmostValue, false, out _, out _) is float distance) {
+                particle.YLimit = m_yLimit - distance;
+                particle.GenerateSplash = true;
                 return;
             }
-            particle.YLimit -= 1f;
-            if (BlockRegistry.Current.Blocks[Terrain.ExtractContents(m_topmostBelowValue)]
-                .IsFaceTransparent(m_subsystemWeather.SubsystemTerrain, 4, m_topmostBelowValue)) {
-                particle.GenerateSplash = false;
+            if (m_belowReady) {
+                particle.YLimit = m_yLimit - 1f;
+                particle.GenerateSplash = !blocks[Terrain.ExtractContents(m_topmostBelowValue)].IsFaceTransparent(terrain, 4, m_topmostBelowValue);
             }
         }
 

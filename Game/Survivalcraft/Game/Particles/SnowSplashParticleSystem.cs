@@ -20,11 +20,10 @@ namespace Game {
             TextureSlotsCount = 4;
         }
 
-        public void AddSplash(long value, Vector3 position, Vector2 size, Color color, int textureSlot) {
+        public void AddSplash(Block block, long value, Vector3 position, Vector2 size, Color color, int textureSlot) {
             for (int i = 0; i < Particles.Length; i++) {
                 Particle particle = Particles[i];
                 if (!particle.IsActive) {
-                    Block block = BlockRegistry.Current.Blocks[Terrain.ExtractContents(value)];
                     particle.IsActive = true;
                     particle.Position = position;
                     particle.BaseColor = color;
