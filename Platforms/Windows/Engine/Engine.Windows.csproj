@@ -17,7 +17,7 @@
         <PackageReference Include="Silk.NET.OpenAL" Version="2.23.0" />
     </ItemGroup>
     <ItemGroup>
-        <Compile Include="Fonts\*.cs;Shell\*.cs;Storage\*.cs" />
+        <Compile Include="Fonts\*.cs;Network\*.cs;Shell\*.cs;Storage\*.cs" />
         <Compile Include="..\..\Shared\Engine\Browser\*.cs" Link="Browser\%(Filename).cs" />
         <Compile Include="..\..\Shared\Engine\Clipboard\*.cs" Link="Clipboard\%(Filename).cs" />
         <PackageReference Include="TextCopy" Version="6.2.1" />

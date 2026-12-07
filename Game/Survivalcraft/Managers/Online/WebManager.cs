@@ -1,14 +1,8 @@
-#if ANDROID
-using Android.OS;
-using Android.Net;
-#elif WINDOWS
-using System.Runtime.InteropServices;
-#endif
 using System.Net;
-using System.Net.NetworkInformation;
 using System.Net.Http;
 using System.Text;
 using Engine;
+using Engine.Platform;
 using Uri = System.Uri;
 
 namespace Game {
@@ -56,44 +50,7 @@ namespace Game {
                 }
             }
         }
-#if WINDOWS
-        [DllImport("wininet.dll")]
-        internal static extern bool InternetGetConnectedState(out int Description, int ReservedValue);
-#elif ANDROID
-#pragma warning disable CA1416
-#pragma warning disable CA1422
-        internal static ConnectivityManager m_connectivityManager { get; } = GetConnectivityManager();
-#endif
-        public static bool IsInternetConnectionAvailable() {
-            try {
-#if ANDROID
-                switch (Build.VERSION.SdkInt) {
-                    case >= (BuildVersionCodes)29:
-                        return m_connectivityManager?.GetNetworkCapabilities(m_connectivityManager.ActiveNetwork)
-                                ?.HasCapability(NetCapability.Validated)
-                            ?? false;
-                    case >= (BuildVersionCodes)21: return m_connectivityManager?.ActiveNetworkInfo?.IsConnected ?? false;
-                    default: return true;
-                }
-#elif WINDOWS
-                return InternetGetConnectedState(out int _, 0);
-#else
-                return !OperatingSystem.IsLinux() || NetworkInterface.GetIsNetworkAvailable();
-#endif
-            }
-            catch (Exception e) {
-                Log.Warning(ExceptionManager.MakeFullErrorMessage("Could not check internet connection availability.", e));
-            }
-            return true;
-        }
-
-#if ANDROID
-        static ConnectivityManager GetConnectivityManager() => Build.VERSION.SdkInt >= (BuildVersionCodes)21
-            ? (ConnectivityManager)EngineActivity.Current.GetSystemService("connectivity")
-            : null;
-#pragma warning restore CA1416
-#pragma warning restore CA1422
-#endif
+        public static bool IsInternetConnectionAvailable() => NetworkConnectivity.IsAvailable();
 
         public static void Get(string address,
             Dictionary<string, string> parameters,
