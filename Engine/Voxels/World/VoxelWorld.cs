@@ -30,6 +30,24 @@ namespace Engine.Voxels {
         public bool TryGetChunk(Point3 coordinates, [NotNullWhen(true)] out VoxelChunk? chunk) =>
             m_chunks.TryGetValue(coordinates, out chunk);
 
+        // 已加载的全空气区块也满足驻留要求。世界高度之外没有需要等待的区块。
+        public bool AreChunksLoaded(Point3 minCell, Point3 maxCell) {
+            if (!Height.TryGetChunkBounds(minCell, maxCell, out Point3 minChunk, out Point3 maxChunk)) {
+                return true;
+            }
+
+            for (int x = minChunk.X; x <= maxChunk.X; x++) {
+                for (int z = minChunk.Z; z <= maxChunk.Z; z++) {
+                    for (int y = minChunk.Y; y <= maxChunk.Y; y++) {
+                        if (!m_chunks.ContainsKey(new Point3(x, y, z))) {
+                            return false;
+                        }
+                    }
+                }
+            }
+            return true;
+        }
+
         public bool TryRemoveChunk(Point3 coordinates, [NotNullWhen(true)] out VoxelChunk? chunk) {
             EnsureNotStreaming();
             return m_chunks.Remove(coordinates, out chunk);

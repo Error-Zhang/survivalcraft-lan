@@ -63,6 +63,68 @@ namespace Engine.Voxels.Tests {
         }
 
         [Fact]
+        public void ChunkBoundsClipToPlayableCellsBeforeRounding() {
+            VoxelWorldHeight height = new(-17, 5);
+            Assert.True(height.TryGetChunkBounds(new Point3(-17, -20, -1), new Point3(16, 14, 16),
+                out Point3 minChunk, out Point3 maxChunk));
+            Assert.Equal(new Point3(-2, -2, -1), minChunk);
+            Assert.Equal(new Point3(1, 0, 1), maxChunk);
+            Assert.False(height.TryGetChunkBounds(new Point3(0, -18, 0), new Point3(0, -18, 0), out _, out _));
+            Assert.False(height.TryGetChunkBounds(new Point3(0, 6, 0), new Point3(0, 6, 0), out _, out _));
+        }
+
+        [Theory]
+        [InlineData(-1, 0, 0)]
+        [InlineData(0, -1, 0)]
+        [InlineData(0, 0, -1)]
+        public void ChunkBoundsRejectInvertedRanges(int x, int y, int z) {
+            VoxelWorldHeight height = new(-17, 5);
+            Point3 maxCell = new(x, y, z);
+            Assert.Throws<ArgumentOutOfRangeException>("maxCell",
+                () => height.TryGetChunkBounds(Point3.Zero, maxCell, out _, out _));
+        }
+
+        [Fact]
+        public void ChunkBoundsCoverTheFullIntegerCellRange() {
+            VoxelWorldHeight height = new(int.MinValue, int.MaxValue);
+            Point3 minCell = new(int.MinValue, int.MinValue, int.MinValue);
+            Point3 maxCell = new(int.MaxValue, int.MaxValue, int.MaxValue);
+            Assert.True(height.TryGetChunkBounds(minCell, maxCell, out Point3 minChunk, out Point3 maxChunk));
+            Assert.Equal(new Point3(VoxelChunk.MinimumChunkCoordinate, VoxelChunk.MinimumChunkCoordinate,
+                VoxelChunk.MinimumChunkCoordinate), minChunk);
+            Assert.Equal(new Point3(VoxelChunk.MaximumChunkCoordinate, VoxelChunk.MaximumChunkCoordinate,
+                VoxelChunk.MaximumChunkCoordinate), maxChunk);
+
+            VoxelWorld world = new(height);
+            Assert.True(world.TryAddChunk(new VoxelChunk(maxChunk)));
+            Assert.True(world.AreChunksLoaded(maxCell, maxCell));
+            Assert.False(world.AreChunksLoaded(minCell, maxCell));
+        }
+
+        [Fact]
+        public void ChunkCoverageRequiresAllInteriorChunksAndCountsLoadedAir() {
+            VoxelWorld world = new(new VoxelWorldHeight(-17, 5));
+            Point3 minCell = new(-1, -20, 0);
+            Point3 maxCell = new(0, 6, 0);
+            Point3 missingChunk = new(0, -1, 0);
+            for (int x = -1; x <= 0; x++) {
+                for (int y = -2; y <= 0; y++) {
+                    Point3 coordinates = new(x, y, 0);
+                    if (coordinates != missingChunk) {
+                        Assert.True(world.TryAddChunk(new VoxelChunk(coordinates)));
+                    }
+                }
+            }
+
+            Assert.False(world.AreChunksLoaded(minCell, maxCell));
+            Assert.True(world.AreChunksLoaded(new Point3(16, 6, 0), new Point3(16, 6, 0)));
+            Assert.True(world.TryAddChunk(new VoxelChunk(missingChunk)));
+            Assert.True(world.AreChunksLoaded(minCell, maxCell));
+            Assert.True(world.TryRemoveChunk(missingChunk, out _));
+            Assert.False(world.AreChunksLoaded(minCell, maxCell));
+        }
+
+        [Fact]
         public void StreamingMovesVerticallyWithoutReloadingTheSharedChunk() {
             VoxelWorld world = new(new VoxelWorldHeight(-17, 255));
             List<Point3> loaded = [];
