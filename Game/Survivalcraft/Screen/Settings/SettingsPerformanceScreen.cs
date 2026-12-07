@@ -81,16 +81,12 @@ namespace Game {
             m_lowFPSToTimeDecelerationSlider.MaxValue = 20f;
             m_lowFPSToTimeDecelerationSlider.Value = SettingsManager.LowFPSToTimeDeceleration;
             m_animatedTextureRefreshLimitSlider = Children.Find<SliderWidget>("AnimatedTextureRefreshLimitSlider");
-#if ANDROID
-            m_framerateLimitSlider.MinValue = 1;
-#elif BROWSER
-            m_framerateLimitSlider.MinValue = 1;
-            m_framerateLimitSlider.MaxValue = 1;
-#else
             if (!Window.SupportsPresentationInterval(2)) {
                 m_framerateLimitSlider.MinValue = 1;
             }
-#endif
+            if (!Window.SupportsPresentationInterval(0)) {
+                m_framerateLimitSlider.MaxValue = 1;
+            }
         }
 
         public override void Enter(object[] parameters) {

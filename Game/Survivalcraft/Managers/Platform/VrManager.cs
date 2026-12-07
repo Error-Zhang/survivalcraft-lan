@@ -1,9 +1,6 @@
 using Engine;
 using Engine.Graphics;
 using Silk.NET.OpenGLES;
-#if ANDROID
-using Engine.Input;
-#endif
 
 namespace Game {
     public class VrManager {
@@ -30,6 +27,7 @@ namespace Game {
         public static void SetBackend(IVrBackend backend) => _backend = backend;
 
         public static bool IsVrAvailable => _backend?.IsAvailable ?? false;
+        internal static bool ShouldAutoStart => _backend is { ShouldAutoStart: true, IsAvailable: true };
 
         public static bool IsVrStarted => _backend?.IsStarted ?? false;
         internal static bool HasCompanionWindow => _backend?.HasCompanionWindow ?? false;
@@ -66,9 +64,6 @@ namespace Game {
             m_vrMappingDefaultsEnsured = false;
             _backend?.StartVr();
             if (IsVrStarted) {
-#if ANDROID
-                AndroidSoftwareKeyboard.IsDialogAvailable = false;
-#endif
                 // VR 运行时控制帧节奏，桌面镜像不应受显示器刷新率限制。
                 if (HasCompanionWindow) {
                     m_savedPresentationInterval ??= Window.PresentationInterval;
@@ -82,9 +77,6 @@ namespace Game {
             _backend?.StopVr();
             m_frameActive = false;
             m_vrMappingDefaultsEnsured = false;
-#if ANDROID
-            AndroidSoftwareKeyboard.IsDialogAvailable = true;
-#endif
             if (m_savedPresentationInterval is int interval) {
                 Window.PresentationInterval = interval;
                 m_savedPresentationInterval = null;

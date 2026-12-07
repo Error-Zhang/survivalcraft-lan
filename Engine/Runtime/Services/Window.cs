@@ -61,6 +61,8 @@ namespace Engine {
             set => Host.PresentationInterval = value;
         }
 
+        public static bool IsWindowModeManagedByHost => m_host?.IsWindowModeManagedByHost ?? false;
+
         public static bool SupportsPresentationInterval(int interval) => m_host?.SupportsPresentationInterval(interval) ?? true;
         public static int ScreenRefreshRate => Host.ScreenRefreshRate;
 

@@ -22,6 +22,8 @@ namespace Engine.Input {
 
         public static char? LastChar => m_lastChar;
 
+        public static bool HasSoftwareKeyboard => m_softwareBackend != null;
+
         public static bool IsKeyboardVisible { get; private set; }
 
         public static bool BackButtonQuitsApp { get; set; }

@@ -1,9 +1,24 @@
 using System.Runtime.InteropServices;
 using Engine;
+using Engine.Input;
 using Silk.NET.OpenXR;
 
 namespace Engine.VR {
     public unsafe class AndroidOpenXrVrBackend : OpenXrVrBackend {
+        public override bool ShouldAutoStart => true;
+
+        public override void StartVr() {
+            base.StartVr();
+            if (IsStarted) {
+                AndroidSoftwareKeyboard.Instance.CanShow = false;
+            }
+        }
+
+        public override void StopVr() {
+            base.StopVr();
+            AndroidSoftwareKeyboard.Instance.CanShow = true;
+        }
+
         protected override StructureType GraphicsBindingType => StructureType.GraphicsBindingOpenglESAndroidKhr;
 
         protected override int GetGraphicsBindingSize() => sizeof(GraphicsBindingOpenGLESAndroidKHR);

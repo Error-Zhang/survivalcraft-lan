@@ -30,6 +30,13 @@ public sealed partial class SilkWindowHost : IWindowHost {
 
 #if MOBILE
     public Point2 ScreenSize => Metrics.LogicalSize;
+
+    public bool SupportsPresentationInterval(int interval) =>
+#if IOS
+        interval == 1;
+#else
+        interval <= 1;
+#endif
 #endif
 
     public bool CanSetTitle {

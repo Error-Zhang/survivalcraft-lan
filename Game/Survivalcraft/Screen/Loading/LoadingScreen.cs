@@ -185,12 +185,9 @@ namespace Game {
             });
             AddLoadAction(
                 delegate {
-#if ANDROID
-                    // On Android VR headsets, force enable VR when available
-                    if (VrManager.IsVrAvailable && !SettingsManager.UseVr) {
+                    if (VrManager.ShouldAutoStart) {
                         SettingsManager.UseVr = true;
                     }
-#endif
                     if (SettingsManager.UseVr) {
                         // StartVr waits for the background init (Windows) to finish
                         // and returns false if VR ended up unavailable. Don't gate on
@@ -681,12 +678,9 @@ namespace Game {
 
         public override void Leave() {
             LogList?.ClearItems();
-#if ANDROID
-            // 当前Android端SDL不支持半垂直同步
-            if (SettingsManager.PresentationInterval > 1) {
+            if (!Window.SupportsPresentationInterval(SettingsManager.PresentationInterval)) {
                 SettingsManager.PresentationInterval = 1;
             }
-#endif
             Window.PresentationInterval = SettingsManager.PresentationInterval;
             ContentManager.Dispose("Textures/Gui/CandyRufusLogo");
             ContentManager.Dispose("Textures/Gui/EngineLogo");

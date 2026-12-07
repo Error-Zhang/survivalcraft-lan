@@ -9,6 +9,7 @@ public interface IWindowHost {
     Point2 ScreenSize { get; }
     Point2 Position { get; set; }
     WindowMode Mode { get; set; }
+    bool IsWindowModeManagedByHost => false;
     int PresentationInterval { get; set; }
     bool SupportsPresentationInterval(int interval) => true;
     int ScreenRefreshRate { get; }

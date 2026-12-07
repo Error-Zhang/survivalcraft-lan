@@ -114,13 +114,7 @@ namespace Engine.Input {
         };
     }
 
-    public sealed class AndroidSoftwareKeyboard : ISoftwareKeyboardBackend {
-        // VR 会话暂停系统输入对话框，由游戏处理取消。
-        public static bool IsDialogAvailable {
-            get => Instance.CanShow;
-            set => Instance.CanShow = value;
-        }
-
+    sealed class AndroidSoftwareKeyboard : ISoftwareKeyboardBackend {
         internal static AndroidSoftwareKeyboard Instance { get; } = new();
         public bool CanShow { get; set; } = true;
 

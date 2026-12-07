@@ -16,6 +16,8 @@ internal sealed class BrowserWindowHost : IWindowHost {
     internal static void Register() => Window.SetHost(Instance);
 #pragma warning restore CA2255
 
+    public bool IsWindowModeManagedByHost => true;
+
     public WindowMode Mode {
         get => InputBridge.IsFullscreen ? WindowMode.Fullscreen : WindowMode.Fixed;
         set {
@@ -47,6 +49,8 @@ internal sealed class BrowserWindowHost : IWindowHost {
         get => 1;
         set { }
     }
+
+    public bool SupportsPresentationInterval(int interval) => interval == 1;
 
     public int ScreenRefreshRate => 60;
 

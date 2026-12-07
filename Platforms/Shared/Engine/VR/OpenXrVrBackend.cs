@@ -12,6 +12,7 @@ using XrAction = Silk.NET.OpenXR.Action;
 namespace Engine {
     public abstract unsafe class OpenXrVrBackend : IVrBackend {
         public virtual bool HasCompanionWindow => false;
+        public virtual bool ShouldAutoStart => false;
 
         XR m_xr;
         Instance m_instance;
@@ -349,7 +350,7 @@ namespace Engine {
             IsAvailable = true;
         }
 
-        public void StartVr() {
+        public virtual void StartVr() {
             // Wait for any background initialization (Windows) to finish so the
             // IsAvailable check below sees the final result. When init already
             // completed (the common case — it is kicked off early in
@@ -1598,7 +1599,7 @@ namespace Engine {
 
         // --- Lifecycle ---
 
-        public void StopVr() {
+        public virtual void StopVr() {
             if (!IsStarted) return;
 
             DestroyGraphicsResources();

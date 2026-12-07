@@ -4,6 +4,7 @@ namespace Engine {
     public interface IVrBackend : IDisposable {
         // Lifecycle
         bool IsAvailable { get; }
+        bool ShouldAutoStart => false;
         void Initialize();
         void StartVr();
         void StopVr();

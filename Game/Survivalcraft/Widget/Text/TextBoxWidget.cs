@@ -43,21 +43,17 @@ namespace Game {
         ///         This is the description of android text box.
         ///     </para>
         /// </summary>
-#if IOS
-        public string Description { get; set; }
-#else
-
         public string Description {
             get => field;
             set {
-                if (field != value
-                    && value != null) {
+                if (OperatingSystem.IsIOS()) {
+                    field = value;
+                }
+                else if (field != value && value != null) {
                     field = GetLocalizedText(value);
                 }
             }
         }
-
-#endif
 
         /// <summary>
         ///     <para>
@@ -67,20 +63,17 @@ namespace Game {
         ///         This is the title of android text box.
         ///     </para>
         /// </summary>
-#if IOS
-        public string Title { get; set; }
-
-#else
         public string Title {
             get => field;
             set {
-                if (field != value
-                    && value != null) {
+                if (OperatingSystem.IsIOS()) {
+                    field = value;
+                }
+                else if (field != value && value != null) {
                     field = GetLocalizedText(value);
                 }
             }
         }
-#endif
         /// <summary>
         ///     <para>
         ///         旧版文本框的光标位置，现版本不再使用。
@@ -824,8 +817,7 @@ namespace Game {
                     if (TextComposition.IsSupported) {
                         ShowInputMethod();
                     }
-#if ANDROID || BROWSER
-                    else {
+                    else if (Keyboard.HasSoftwareKeyboard) {
                         Keyboard.ShowKeyboard(
                             Title ?? "",
                             Description ?? "",
@@ -838,7 +830,6 @@ namespace Game {
                             () => HasFocus = false
                         );
                     }
-#endif
                     HasFocus = true;
                     Caret = CalculateClickedCharacterIndex(
                         Font,
@@ -856,7 +847,10 @@ namespace Game {
                 }
                 SelectionLength = 0;
             }
-#if !ANDROID
+            if (OperatingSystem.IsAndroid()) {
+                return;
+            }
+
             if (Input.MousePosition.HasValue
                 && HitTestGlobal(Input.MousePosition.Value) == this) {
                 if (GetMaxVerticalScroll() > 0f) {
@@ -955,7 +949,6 @@ namespace Game {
                 Escape?.Invoke(this);
             }
 
-            //#if !ANDROID
             // 处理 Delete 键。
             if (HasFocus
                 && Caret != Text.Length
@@ -977,7 +970,6 @@ namespace Game {
                     CloseInputMethod();
                 }
             }
-            //#endif
 
             // 处理键盘输入。
             // 如果输入法已开启，就跳过。
@@ -1043,7 +1035,6 @@ namespace Game {
             }
 
             return;
-#endif
 
             // ReSharper disable UnusedLocalFunction
             static List<TextBoxWidget> FindTextBoxWidgets(ContainerWidget widget)

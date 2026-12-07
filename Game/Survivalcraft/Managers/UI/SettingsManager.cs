@@ -202,16 +202,15 @@ namespace Game {
         }
 
         public static WindowMode WindowMode {
-#if BROWSER
-            get => Window.WindowMode;
+            get => Window.IsWindowModeManagedByHost ? Window.WindowMode : m_windowMode;
             set {
-                value = value == WindowMode.Fullscreen ? WindowMode.Fullscreen : WindowMode.Fixed;
-                Window.WindowMode = value;
-                m_windowMode = value;
-            }
-#else
-            get => m_windowMode;
-            set {
+                if (Window.IsWindowModeManagedByHost) {
+                    value = value == WindowMode.Fullscreen ? WindowMode.Fullscreen : WindowMode.Fixed;
+                    Window.WindowMode = value;
+                    m_windowMode = value;
+                    return;
+                }
+
                 if (value != m_windowMode) {
                     if (value == WindowMode.Borderless) {
                         m_resizableWindowSize = Window.LogicalSize;
@@ -239,7 +238,6 @@ namespace Game {
                     }
                 );
             }
-#endif
         }
 
         #region 绠€鍗曡缃」
@@ -418,15 +416,15 @@ namespace Game {
                     && Window.WindowMode == WindowMode.Fullscreen) {
                     Window.WindowMode = WindowMode.Resizable;
                 }
-#if !BROWSER
-                ModsManager.HookAction(
-                    "WindowModeChanged",
-                    loader => {
-                        loader.WindowModeChanged(WindowMode);
-                        return false;
-                    }
-                );
-#endif
+                if (!Window.IsWindowModeManagedByHost) {
+                    ModsManager.HookAction(
+                        "WindowModeChanged",
+                        loader => {
+                            loader.WindowModeChanged(WindowMode);
+                            return false;
+                        }
+                    );
+                }
             }
         }
 
@@ -590,13 +588,9 @@ namespace Game {
                 BlocksTextureFileName = string.Empty;
                 LookControlMode = LookControlMode.EntireScreen;
                 FlipVerticalAxis = false;
-#if ANDROID || BROWSER
-                UIScale = 0.9f;
-                AutoJump = true;
-#else
-                UIScale = 0.75f;
-                AutoJump = false;
-#endif
+                bool useTouchDefaults = OperatingSystem.IsAndroid() || OperatingSystem.IsBrowser();
+                UIScale = useTouchDefaults ? 0.9f : 0.75f;
+                AutoJump = useTouchDefaults;
                 VrGuiSize = 1f;
                 VrEyeHeightOffset = 0f;
                 MoveSensitivity = 0.5f;
@@ -641,11 +635,8 @@ namespace Game {
                 MoveWidgetMarginX = 0f;
                 MoveWidgetMarginY = 0f;
                 OnlineAccessToken = Guid.NewGuid().ToString();
-#if BROWSER
-                AnimatedTextureRefreshLimit = 2;
-#else
-                AnimatedTextureRefreshLimit = 7;
-#endif
+                bool isBrowser = OperatingSystem.IsBrowser();
+                AnimatedTextureRefreshLimit = isBrowser ? 2 : 7;
                 FileAssociationEnabled = true;
                 SafeMode = false;
                 ForceThirtyTwoBitsIndexFormat = false;
@@ -653,20 +644,12 @@ namespace Game {
                 FontVanilaEnglish = true;
                 // 浏览器基础槽默认内置字体（用户裁定）：系统字体须经 queryLocalFonts 权限弹窗+
                 // 手势扫描才可得，"system" 槽在扫描前恒解析 null（链退化），默认落 builtin 显式语义
-#if BROWSER
-                FontBody = "builtin";
-#else
-                FontBody = "system";
-#endif
+                FontBody = isBrowser ? "builtin" : "system";
                 // 样式槽默认"基于正文字体/基于等宽字体"（引用基础槽），跟随之联动，不再满屏"系统默认"
                 FontBodyBold = "ref:body";
                 FontBodyItalic = "ref:body";
                 FontBodyBoldItalic = "ref:body";
-#if BROWSER
-                FontMono = "builtin";
-#else
-                FontMono = "system";
-#endif
+                FontMono = isBrowser ? "builtin" : "system";
                 FontMonoBold = "ref:mono";
                 FontMonoItalic = "ref:mono";
                 FontMonoBoldItalic = "ref:mono";
