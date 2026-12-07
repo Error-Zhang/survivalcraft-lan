@@ -38,6 +38,8 @@ foreach (string hex in new[] { "4C52435301", "005243530101", "4C5243530201" }) {
     Verify(!RelayFrameCodec.TryReadFrame(Convert.FromHexString(hex), out _, out _), "帧头不完整或版本、标识不匹配时应拒绝读取。");
 }
 
+VerifyRelayMessageCodec();
+
 Console.WriteLine($"中继协议验证通过，共 {legacyFrames.Length} 个现有帧向量。");
 
 LanDiscoveryVerification.Run();
@@ -162,4 +164,25 @@ static void Verify(bool condition, string message) {
     if (!condition) {
         throw new InvalidOperationException(message);
     }
+}
+
+static void VerifyRelayMessageCodec() {
+    byte[] frame = RelayMessageCodec.EncodeFrame(RelayMessageType.DataToHost, [0x88, 0x01, 0x77]);
+    Verify(RelayFrameCodec.TryReadFrame(frame, out RelayMessageType type, out ReadOnlySpan<byte> body)
+        && type == RelayMessageType.DataToHost
+        && body.SequenceEqual(new byte[] { 0x88, 0x01, 0x77 }), "无宿主中继帧编码未保留帧头和载荷。");
+
+    byte[] roomCode = RelayMessageCodec.EncodeString("A41F", RelayMessageCodec.MaximumRoomCodeBytes);
+    Verify(roomCode.AsSpan().SequenceEqual(Convert.FromHexString("050041343146")), "房间码编码未保留现有长度格式。");
+    Verify(RelayMessageCodec.TryReadString(roomCode, out string decodedRoomCode, out int roomCodeBytes)
+        && decodedRoomCode == "A41F"
+        && roomCodeBytes == roomCode.Length, "房间码解码未恢复原字符串。");
+
+    byte[] peerPayload = RelayMessageCodec.EncodePeerPayload(2, [0x88, 0x01, 0x77]);
+    Verify(RelayMessageCodec.TryReadPeerPayload(peerPayload, out int connectionId, out ReadOnlySpan<byte> payload, out int peerBytes)
+        && connectionId == 2
+        && payload.SequenceEqual(new byte[] { 0x88, 0x01, 0x77 })
+        && peerBytes == peerPayload.Length, "带连接编号的中继载荷未恢复。");
+
+    Verify(!RelayMessageCodec.TryReadString(Convert.FromHexString("0200FF"), out _, out _), "无效 UTF-8 房间码不应被接受。");
 }
