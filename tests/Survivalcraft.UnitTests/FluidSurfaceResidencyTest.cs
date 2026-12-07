@@ -64,6 +64,24 @@ public sealed class FluidSurfaceResidencyTest {
         Assert.Equal(0.75f, fixture.WaterBehavior.CalculateDistanceToFluid(listener, radius: 0, flowingFluidOnly: false));
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void SurfaceProbeDistinguishesUnknownFromVerifiedDryAir(bool client) {
+        using Fixture fixture = new(client);
+        Point3 start = new(X, LowerY, Z);
+        fixture.SetLoadedSections(1);
+
+        Assert.False(fixture.WaterBehavior.TryProbeSurfaceHeight(start, out FluidBlock fluid, out float? height));
+        Assert.Null(fluid);
+        Assert.Null(height);
+
+        fixture.SetLoadedSections(3);
+        Assert.True(fixture.WaterBehavior.TryProbeSurfaceHeight(start, out fluid, out height));
+        Assert.Null(fluid);
+        Assert.Null(height);
+    }
+
     static void AssertUpperSurface(Fixture fixture) {
         float? height = fixture.WaterBehavior.GetSurfaceHeight(X, LowerY, Z, out FluidBlock surface);
         Assert.Same(fixture.Water, surface);

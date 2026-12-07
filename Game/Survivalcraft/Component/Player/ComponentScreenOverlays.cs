@@ -56,11 +56,6 @@ namespace Game {
         public int[] DrawOrders => m_drawOrders;
 
         public virtual void Update(float dt) {
-            bool flag = m_subsystemSky.ViewUnderWaterDepth > 0f;
-            if (flag != m_isUnderWater) {
-                m_isUnderWater = flag;
-                m_waterSurfaceCrossTime = m_subsystemTime.GameTime;
-            }
             BlackoutFactor = 0f;
             RedoutFactor = 0f;
             GreenoutFactor = 0f;
@@ -75,23 +70,7 @@ namespace Game {
             if (m_componentPlayer.GameWidget != camera.GameWidget) {
                 return;
             }
-            if (m_waterSurfaceCrossTime.HasValue) {
-                float num = (float)(m_subsystemTime.GameTime - m_waterSurfaceCrossTime.Value);
-                float num2 = 0.66f * MathUtils.Sqr(MathUtils.Saturate(1f - 0.75f * num));
-                if (num2 > 0.01f) {
-                    Matrix matrix = default;
-                    matrix.Translation = Vector3.Zero;
-                    matrix.Forward = camera.ViewDirection;
-                    matrix.Right = Vector3.Normalize(Vector3.Cross(camera.ViewUp, matrix.Forward));
-                    matrix.Up = Vector3.Normalize(Vector3.Cross(matrix.Right, matrix.Forward));
-                    Vector3 vector = matrix.ToYawPitchRoll();
-                    Vector2 zero = Vector2.Zero;
-                    zero.X -= 2f * vector.X / (float)Math.PI + 0.05f * MathF.Sin(5f * num);
-                    zero.Y += 2f * vector.Y / (float)Math.PI + (m_isUnderWater ? 0.75f * num : -0.75f * num);
-                    Texture2D texture = ContentManager.Get<Texture2D>("Textures/SplashOverlay");
-                    DrawTexturedOverlay(camera, texture, new Color(156, 206, 210), num2, num2, zero);
-                }
-            }
+            DrawWaterSurfaceEffect(camera);
             if (IceFactor > 0f) {
                 DrawIceOverlay(camera, IceFactor);
             }
@@ -120,6 +99,47 @@ namespace Game {
                 && MessageFactor > 0.01f) {
                 DrawMessage(camera, Message, MessageFactor);
             }
+        }
+
+        internal bool ObserveWaterSurface(Camera camera, double gameTime) {
+            if (!m_subsystemSky.TryGetViewWaterDepth(camera, out float depth)) {
+                return false;
+            }
+            if (camera.Eye != VrEye.Right) {
+                bool underwater = depth > 0f;
+                if (underwater != m_isUnderWater) {
+                    m_isUnderWater = underwater;
+                    m_waterSurfaceCrossTime = gameTime;
+                }
+            }
+            return true;
+        }
+
+        void DrawWaterSurfaceEffect(Camera camera) {
+            if (camera != camera.GameWidget.ActiveCamera) {
+                return;
+            }
+            double gameTime = m_subsystemTime.GameTime;
+            if (!ObserveWaterSurface(camera, gameTime) || m_waterSurfaceCrossTime is not double crossingTime) {
+                return;
+            }
+            float elapsed = (float)(gameTime - crossingTime);
+            float strength = 0.66f * MathUtils.Sqr(MathUtils.Saturate(1f - 0.75f * elapsed));
+            if (strength <= 0.01f) {
+                m_waterSurfaceCrossTime = null;
+                return;
+            }
+
+            Matrix orientation = default;
+            orientation.Forward = camera.ViewDirection;
+            orientation.Right = Vector3.Normalize(Vector3.Cross(camera.ViewUp, orientation.Forward));
+            orientation.Up = Vector3.Normalize(Vector3.Cross(orientation.Right, orientation.Forward));
+            Vector3 angles = orientation.ToYawPitchRoll();
+            Vector2 offset = new(
+                -2f * angles.X / MathF.PI - 0.05f * MathF.Sin(5f * elapsed),
+                2f * angles.Y / MathF.PI + (m_isUnderWater ? 0.75f * elapsed : -0.75f * elapsed));
+            Texture2D texture = ContentManager.Get<Texture2D>("Textures/SplashOverlay");
+            DrawTexturedOverlay(camera, texture, new Color(156, 206, 210), strength, strength, offset);
         }
 
         public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap) {

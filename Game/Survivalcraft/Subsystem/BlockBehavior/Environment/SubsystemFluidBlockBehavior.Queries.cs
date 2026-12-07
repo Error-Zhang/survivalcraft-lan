@@ -7,13 +7,18 @@ namespace Game {
         double m_flowSampleTime = double.NaN;
 
         public float? GetSurfaceHeight(int x, int y, int z, out FluidBlock surfaceFluidBlock) =>
-            GetSurfaceHeight(x, y, z, out surfaceFluidBlock, out _);
+            FindFluidSurface(x, y, z, out surfaceFluidBlock, out _, out _);
 
-        float? GetSurfaceHeight(int x, int y, int z, out FluidBlock surfaceFluidBlock, out long surfaceValue) {
+        internal bool TryProbeSurfaceHeight(Point3 cell, out FluidBlock surfaceFluidBlock, out float? height) {
+            height = FindFluidSurface(cell.X, cell.Y, cell.Z, out surfaceFluidBlock, out _, out bool known);
+            return known;
+        }
+
+        float? FindFluidSurface(int x, int y, int z, out FluidBlock surfaceFluidBlock, out long surfaceValue, out bool known) {
             surfaceFluidBlock = null;
             surfaceValue = 0;
-            if (unchecked((uint)y) >= TerrainColumn.HeightMinusOne
-                || SubsystemTerrain.Terrain.GetColumnAtCell(x, z) is not TerrainColumn column) {
+            known = unchecked((uint)y) >= TerrainColumn.HeightMinusOne;
+            if (known || SubsystemTerrain.Terrain.GetColumnAtCell(x, z) is not TerrainColumn column) {
                 return null;
             }
 
@@ -33,6 +38,7 @@ namespace Game {
                     }
                     long above = column.GetCellValueFast(shaft + aboveY);
                     if (fluids[Terrain.ExtractContents(above)] == null) {
+                        known = true;
                         surfaceFluidBlock = fluids[Terrain.ExtractContents(current)];
                         if (surfaceFluidBlock == null) {
                             return null;
@@ -49,7 +55,7 @@ namespace Game {
         public float? GetSurfaceHeight(int x, int y, int z) => GetSurfaceHeight(x, y, z, out FluidBlock _);
 
         public Vector2? CalculateFlowSpeed(int x, int y, int z, out FluidBlock surfaceBlock, out float? surfaceHeight) {
-            surfaceHeight = GetSurfaceHeight(x, y, z, out surfaceBlock, out long surfaceValue);
+            surfaceHeight = FindFluidSurface(x, y, z, out surfaceBlock, out long surfaceValue, out _);
             if (surfaceHeight is not float height) {
                 return null;
             }

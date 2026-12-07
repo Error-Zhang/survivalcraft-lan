@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Runtime.CompilerServices;
 using Engine;
 using Engine.Graphics;
 
@@ -8,6 +9,29 @@ using TemplatesDatabase;
 namespace Game {
     [SubsystemTemplate("Sky")]
     public class SubsystemSky : Subsystem, IDrawable, IUpdateable {
+        sealed class CameraWaterSample {
+            public float? Depth;
+            public int Frame;
+        }
+
+        readonly ConditionalWeakTable<Camera, CameraWaterSample> m_cameraWaterSamples = new();
+
+        internal bool TryGetViewWaterDepth(Camera camera, out float depth) {
+            if (m_cameraWaterSamples.TryGetValue(camera, out CameraWaterSample sample) && sample.Frame == Time.FrameIndex
+                && sample.Depth is float measured) {
+                depth = measured;
+                return true;
+            }
+            depth = 0f;
+            return false;
+        }
+
+        internal void SetViewWaterDepth(Camera camera, float? depth) {
+            CameraWaterSample sample = m_cameraWaterSamples.GetValue(camera, static _ => new CameraWaterSample());
+            sample.Depth = depth;
+            sample.Frame = Time.FrameIndex;
+        }
+
         public struct SkyVertex {
             public Vector3 Position;
 
@@ -307,7 +331,8 @@ namespace Game {
                 int x = Terrain.ToCell(viewPosition.X);
                 int y = Terrain.ToCell(viewPosition.Y);
                 int z = Terrain.ToCell(viewPosition.Z);
-                float? surfaceHeight = m_subsystemFluidBlockBehavior.GetSurfaceHeight(x, y, z, out FluidBlock surfaceFluidBlock);
+                bool waterSampleKnown = m_subsystemFluidBlockBehavior.TryProbeSurfaceHeight(new Point3(x, y, z),
+                    out FluidBlock surfaceFluidBlock, out float? surfaceHeight);
                 if (surfaceHeight.HasValue) {
                     if (surfaceFluidBlock is WaterBlock) {
                         ViewUnderWaterDepth = surfaceHeight.Value + 0.1f - viewPosition.Y;
@@ -316,6 +341,7 @@ namespace Game {
                         ViewUnderMagmaDepth = surfaceHeight.Value + 1f - viewPosition.Y;
                     }
                 }
+                SetViewWaterDepth(camera, waterSampleKnown ? ViewUnderWaterDepth : null);
                 if (ViewUnderWaterDepth > 0f) {
                     int seasonalHumidity = m_subsystemTerrain.Terrain.GetSeasonalHumidity(x, z);
                     int temperature = m_subsystemTerrain.Terrain.GetSeasonalTemperature(x, z) + SubsystemWeather.GetTemperatureAdjustmentAtHeight(y);
