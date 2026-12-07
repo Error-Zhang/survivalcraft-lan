@@ -285,7 +285,14 @@ namespace Game {
             return null;
         }
 
-        public MovingBlocksRaycastResult? Raycast(Vector3 start, Vector3 end, bool extendToFillCells, Func<long, float, bool> action = null) {
+        public MovingBlocksRaycastResult? Raycast(Vector3 start, Vector3 end, bool extendToFillCells, Func<long, float, bool> action = null) =>
+            Raycast(start, end, extendToFillCells, action, requireCollidable: false);
+
+        internal MovingBlocksRaycastResult? RaycastCollidable(Vector3 start, Vector3 end, bool extendToFillCells) =>
+            Raycast(start, end, extendToFillCells, action: null, requireCollidable: true);
+
+        private MovingBlocksRaycastResult? Raycast(Vector3 start, Vector3 end, bool extendToFillCells,
+            Func<long, float, bool> action, bool requireCollidable) {
             Ray3 ray = new(start, Vector3.Normalize(end - start));
             BoundingBox boundingBox = new(Vector3.Min(start, end), Vector3.Max(start, end));
             m_result.Clear();
@@ -318,6 +325,9 @@ namespace Game {
                 foreach (MovingBlock movingBlock in movingBlockSet.Blocks) {
                     long blockValue = movingBlock.Value;
                     Block block = m_subsystemTerrain.RuntimeServices.BlockRegistry.Blocks[Terrain.ExtractContents(blockValue)];
+                    if (requireCollidable && block?.IsCollidable_(blockValue) != true) {
+                        continue;
+                    }
                     Ray3 equalRay = new(
                         ray.Position - movingBlockSet.Position - new Vector3(movingBlock.Offset.X, movingBlock.Offset.Y, movingBlock.Offset.Z),
                         ray.Direction

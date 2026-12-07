@@ -148,6 +148,21 @@ public sealed class PickableSectionReadinessTest {
         Assert.True(pickable.ToRemove);
     }
 
+    [Fact]
+    public void PickableUsesItsWorldRegistryWhenAnotherRegistryIsActive() {
+        using Fixture fixture = new();
+        fixture.Column.ResidentSectionMask = 1;
+        fixture.Terrain.SetCellValueFast(5, 15, 5, Terrain.MakeBlockValue(1));
+        Vector3 position = new(5.5f, 14.5f, 5.5f);
+        Pickable pickable = fixture.CreatePickable(position, 4 * Vector3.UnitY);
+        using BlockRegistryFixture otherRegistry = BlockRegistryFixture.Install();
+
+        pickable.Update(0.25f);
+
+        Assert.Equal(position, pickable.Position);
+        Assert.True(pickable.Velocity.Y < 0);
+    }
+
     sealed class TestAirBlock : AirBlock {
         public override bool IsCollidable_(long value) => false;
     }
@@ -157,6 +172,7 @@ public sealed class PickableSectionReadinessTest {
         readonly TerrainUpdater m_updater;
 
         public Fixture() {
+            Project = new BlockRegistryFixture.TestProject(BlockRegistry.Current);
             Column = Terrain.AllocateColumn(0, 0);
             Column.UsesLocalSectionStreaming = true;
             Project.RegisterSubsystem(new SubsystemGameInfo());
@@ -166,11 +182,12 @@ public sealed class PickableSectionReadinessTest {
             Project.RegisterSubsystem((SubsystemAnimatedTextures)RuntimeHelpers.GetUninitializedObject(typeof(SubsystemAnimatedTextures)));
             SubsystemTerrain subsystemTerrain = new() { Terrain = Terrain };
             Project.RegisterSubsystem(subsystemTerrain);
+            subsystemTerrain.BindDependencies();
             m_updater = new TerrainUpdater(subsystemTerrain);
             subsystemTerrain.TerrainUpdater = m_updater;
         }
 
-        public Project Project { get; } = new();
+        public Project Project { get; }
         public Terrain Terrain { get; } = new();
         public TerrainColumn Column { get; }
 

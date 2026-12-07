@@ -156,7 +156,7 @@ namespace Game {
                 maxTimeExist = MaxTimeExist.Value;
             }
             else {
-                Block block = BlockRegistry.Current.Blocks[Terrain.ExtractContents(Value)];
+                Block block = Registry.Blocks[Terrain.ExtractContents(Value)];
                 string category = block.GetCategory(Value);
                 int remainPickables = SubsystemPickables.m_pickables.Count - SubsystemPickables.m_pickablesToRemove.Count;
                 maxTimeExist = category == "Terrain" ? remainPickables > 80 ? 60 : 120 :
@@ -171,7 +171,8 @@ namespace Game {
         }
 
         public virtual void UpdateMovement(float dt, ref Vector3 positionAtdt) {
-            Block block = BlockRegistry.Current.Blocks[Terrain.ExtractContents(Value)];
+            var blocks = Registry.Blocks;
+            Block block = blocks[Terrain.ExtractContents(Value)];
             TerrainRaycastResult? terrainRaycastResult;
             bool startsInTerrain = false;
             if (StuckMatrix is Matrix stuck) {
@@ -220,11 +221,10 @@ namespace Game {
                 out surfaceHeight
             );
             if (!StuckMatrix.HasValue) {
-                MovingBlocksRaycastResult? movingBlocksRaycastResult = SubsystemMovingBlocks?.Raycast(
+                MovingBlocksRaycastResult? movingBlocksRaycastResult = SubsystemMovingBlocks?.RaycastCollidable(
                     Position + new Vector3(0f, 0.25f, 0f),
                     positionAtdt + new Vector3(0f, 0.25f, 0f),
-                    true,
-                    static (value, _) => BlockRegistry.Current.Blocks[Terrain.ExtractContents(value)].IsCollidable_(value)
+                    true
                 );
                 bool isMovingRaycastDominant = false;
                 long cellValue = 0;
@@ -268,8 +268,8 @@ namespace Game {
                         for (int j = -3; j <= 3; j++) {
                             for (int k = -3; k <= 3; k++) {
                                 for (int l = -3; l <= 3; l++) {
-                                    int value = CurrentTerrain().GetCellContents(j + num8, k + num9, l + num10);
-                                    if (!BlockRegistry.Current.Blocks[Terrain.ExtractContents(value)].IsCollidable_(value)) {
+                                    long value = CurrentTerrain().GetCellValue(j + num8, k + num9, l + num10);
+                                    if (!blocks[Terrain.ExtractContents(value)].IsCollidable_(value)) {
                                         int num15 = j * j + k * k + l * l;
                                         if (!num14.HasValue
                                             || num15 < num14.Value) {
@@ -434,7 +434,7 @@ namespace Game {
             if (IsExplosionProof) {
                 return;
             }
-            Block block = BlockRegistry.Current.Blocks[Terrain.ExtractContents(Value)];
+            Block block = Registry.Blocks[Terrain.ExtractContents(Value)];
             if (damage / block.GetExplosionResilience(Value) > 0.1f) {
                 SubsystemExplosions.TryExplodeBlock(Terrain.ToCell(Position.X), Terrain.ToCell(Position.Y), Terrain.ToCell(Position.Z), Value);
                 ToRemove = true;
@@ -476,7 +476,7 @@ namespace Game {
             float num3 = v.Length();
             if (!(num3 > num)) {
                 int num4 = Terrain.ExtractContents(Value);
-                Block block = BlockRegistry.Current.Blocks[num4];
+                Block block = Registry.Blocks[num4];
                 float num5 = (float)(totalElapsedGameTime - CreationTime);
                 if (!StuckMatrix.HasValue) {
                     position.Y += 0.25f * MathUtils.Saturate(3f * num5);
