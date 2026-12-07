@@ -55,11 +55,11 @@ namespace Game {
 
         public float TGMountainsPercentage;
 
-        public static float TGMountainsDetailFreq;
+        public float TGMountainsDetailFreq;
 
-        public static int TGMountainsDetailOctaves;
+        public int TGMountainsDetailOctaves;
 
-        public static float TGMountainsDetailPersistence;
+        public float TGMountainsDetailPersistence;
 
         public float TGRiversStrength;
 
@@ -75,7 +75,7 @@ namespace Game {
 
         public float TGTurbulenceZero;
 
-        public static float TGSurfaceMultiplier;
+        public float TGSurfaceMultiplier;
 
         public bool TGWater;
 

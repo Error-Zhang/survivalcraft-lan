@@ -26,6 +26,25 @@ public class TerrainBaseGenerationTest {
     }
 
     [Fact]
+    public void OpeningAnotherWorldKeepsLocalTerrainSettings() {
+        StandardTerrainGenerator first = CreateGenerator(71983);
+        first.TGMountainsDetailFreq = 0.02f;
+        first.TGMountainsDetailOctaves = 2;
+        first.TGMountainsDetailPersistence = 0.25f;
+        first.TGSurfaceMultiplier = 5f;
+        Point2 column = new(-13, 7);
+        ulong before = GenerateFingerprint(first, column);
+
+        StandardTerrainGenerator second = CreateGenerator(71983);
+
+        Assert.Equal(2, first.TGMountainsDetailOctaves);
+        Assert.Equal(5f, first.TGSurfaceMultiplier);
+        Assert.Equal(3, second.TGMountainsDetailOctaves);
+        Assert.Equal(2f, second.TGSurfaceMultiplier);
+        Assert.Equal(before, GenerateFingerprint(first, column));
+    }
+
+    [Fact]
     public void CompiledBrushesAreSharedWithinARegistryAndUseEachWorldsBlockIds() {
         const int seed = 71983;
         const int idOffset = 100;
@@ -112,6 +131,48 @@ public class TerrainBaseGenerationTest {
         Assert.Equal((long)BaseMaterialIds.Water, masked.GetCellValueFast(0, 45, 0));
         Assert.Null(masked.GetStoredVoxelChunk(3));
         Assert.Null(masked.GetStoredVoxelChunk(4));
+    }
+
+    [Fact]
+    public void FluidCarrySurvivesSkippedBandsAndStopsAtUniformSolid() {
+        StandardTerrainGenerator generator = CreateGenerator(71983);
+        using TerrainColumn whole = new(null, -2, 3);
+        using TerrainColumn staged = new(null, -2, 3);
+        VoxelValue water = new(BaseMaterialIds.Water, 8, 1 << 17);
+        VoxelValue air = new(BuiltInBlocks.Air, 12, 3);
+        VoxelValue rock = new(BaseMaterialIds.Granite, 0, 9);
+        long magma = Terrain.MakeBlockValue(BaseMaterialIds.Magma, 11, 1 << 16);
+        foreach (TerrainColumn column in new[] { whole, staged }) {
+            column.WriteGeneratedSection(new VoxelChunk(new Point3(-2, 5, 3), water));
+            column.WriteGeneratedSection(new VoxelChunk(new Point3(-2, 4, 3), air));
+            column.WriteGeneratedSection(new VoxelChunk(new Point3(-2, 2, 3), rock));
+            column.SetCellValueFast(1, 60, 0, magma);
+        }
+
+        const uint selected = (1u << 3) | (1u << 1);
+        generator.PropagateFluidsDownwards(whole, selected);
+        Span<int> carry = stackalloc int[TerrainColumn.Size * TerrainColumn.Size + 1];
+        carry.Clear();
+        carry[^1] = -1;
+        generator.PropagateFluidsDownwards(staged, 4, 6, carry, selected);
+        foreach (int block in carry[..^1]) {
+            Assert.Equal(BaseMaterialIds.Water, block);
+        }
+        generator.PropagateFluidsDownwards(staged, 3, 4, carry, selected);
+        Assert.Equal(BaseMaterialIds.Water, carry[0]);
+        Assert.Equal(BaseMaterialIds.Magma, carry[1]);
+        generator.PropagateFluidsDownwards(staged, 1, 3, carry, selected);
+        foreach (int block in carry[..^1]) {
+            Assert.Equal(BuiltInBlocks.Air, block);
+        }
+        Assert.Equal(-1, carry[^1]);
+        Assert.Equal((long)water.Packed, staged.GetCellValueFast(0, 80, 0));
+        Assert.Equal((long)air.Packed, staged.GetCellValueFast(0, 64, 0));
+        Assert.Equal(magma, staged.GetCellValueFast(1, 60, 0));
+        Assert.Equal((long)BaseMaterialIds.Magma, staged.GetCellValueFast(1, 48, 0));
+        Assert.Equal((long)rock.Packed, staged.GetCellValueFast(0, 47, 0));
+        Assert.Null(staged.GetStoredVoxelChunk(1));
+        Assert.Equal(GetFingerprint(whole), GetFingerprint(staged));
     }
 
     [Theory]

@@ -1,4 +1,5 @@
 using System.Numerics;
+using Engine;
 using Engine.Voxels;
 
 namespace Game {
@@ -21,42 +22,32 @@ namespace Game {
                     return;
                 }
 
-                PropagateFluidsDownwards(chunk, firstSection * VoxelChunk.Size, (sectionY + 1) * VoxelChunk.Size, sectionMask);
+                Span<int> carry = stackalloc int[TerrainColumn.Size * TerrainColumn.Size];
+                carry.Clear();
+                PropagateSectionRange(chunk, firstSection, sectionY + 1, carry, sectionMask);
             }
         }
 
-        void PropagateFluidsDownwards(TerrainColumn chunk, int bottomY, int topYExclusive, uint sectionMask) {
-            for (int x = 0; x < TerrainColumn.Size; x++) {
-                for (int z = 0; z < TerrainColumn.Size; z++) {
-                    FluidColumn column = new(chunk, TerrainColumn.CalculateCellIndex(x, 0, z), m_registry);
-                    if (sectionMask == AllBaseSections) {
-                        VoxelFluid.PropagateDown(ref column, bottomY, topYExclusive, BuiltInBlocks.Air);
-                    }
-                    else {
-                        // 跳过区段时只传递流体状态，使更低的区段与整列生成结果一致。
-                        MaskedFluidColumn masked = new(column, sectionMask);
-                        VoxelFluid.PropagateDown(ref masked, bottomY, topYExclusive, BuiltInBlocks.Air);
-                    }
-                }
+        // 调用方按从高到低的顺序交接 carry。区段掩码只控制写入。
+        internal void PropagateFluidsDownwards(TerrainColumn chunk, int firstSection, int lastSectionExclusive, Span<int> carry, uint sectionMask) {
+            ArgumentOutOfRangeException.ThrowIfNegative(firstSection);
+            ArgumentOutOfRangeException.ThrowIfLessThan(lastSectionExclusive, firstSection);
+            ArgumentOutOfRangeException.ThrowIfGreaterThan(lastSectionExclusive, TerrainColumn.SlicesCount);
+            ArgumentOutOfRangeException.ThrowIfLessThan(carry.Length, TerrainColumn.Size * TerrainColumn.Size, nameof(carry));
+            lock (chunk.SectionMutationLock) {
+                PropagateSectionRange(chunk, firstSection, lastSectionExclusive, carry, sectionMask);
             }
         }
 
-        readonly struct FluidColumn(TerrainColumn chunk, int start, BlockRegistrySnapshot registry) : IVoxelFluidColumn {
-            public int GetBlockId(int y) => Terrain.ExtractContents(chunk.GetCellValueFast(start + y));
-
-            public bool IsFluid(int blockId) => registry.FluidBlocks[blockId] != null;
-
-            public void Fill(int y, int fluidBlockId) => chunk.SetCellValueFast(start + y, fluidBlockId);
-        }
-
-        readonly struct MaskedFluidColumn(FluidColumn column, uint sectionMask) : IVoxelFluidColumn {
-            public int GetBlockId(int y) => column.GetBlockId(y);
-
-            public bool IsFluid(int blockId) => column.IsFluid(blockId);
-
-            public void Fill(int y, int fluidBlockId) {
-                if ((sectionMask & (1u << (y >> VoxelChunk.SizeBits))) != 0) {
-                    column.Fill(y, fluidBlockId);
+        void PropagateSectionRange(TerrainColumn chunk, int firstSection, int lastSectionExclusive, Span<int> carry, uint sectionMask) {
+            ReadOnlySpan<FluidBlock> fluidKinds = m_registry.FluidBlocks.AsSpan();
+            for (int sectionY = lastSectionExclusive - 1; sectionY >= firstSection; sectionY--) {
+                Point3 coordinates = new(chunk.Coords.X, sectionY, chunk.Coords.Y);
+                VoxelChunk previous = chunk.GetStoredVoxelChunk(sectionY);
+                bool writeCells = (sectionMask & (1u << sectionY)) != 0;
+                VoxelChunk current = VoxelFluid.PropagateSectionDown(coordinates, previous, fluidKinds, carry, writeCells);
+                if (!ReferenceEquals(previous, current)) {
+                    chunk.SetGeneratedSection(sectionY, current);
                 }
             }
         }

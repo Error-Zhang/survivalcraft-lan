@@ -10,7 +10,6 @@ namespace Game {
             if (!TGExtras || sectionMask == 0) {
                 return;
             }
-            _ = m_subsystemTerrain.Terrain;
             Random random = new(m_seed + chunk.Coords.X + 2113 * chunk.Coords.Y);
             if (!random.Bool(0.15f)
                 || !(CalculateOceanShoreDistance(chunk.Origin.X, chunk.Origin.Y) > 50f)) {
