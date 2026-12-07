@@ -5,7 +5,7 @@ using TemplatesDatabase;
 
 namespace Game {
     [ComponentTemplate("BlockHighlight")]
-    public class ComponentBlockHighlight : Component, IDrawable, IUpdateable {
+    public partial class ComponentBlockHighlight : Component, IDrawable, IUpdateable {
         public SubsystemTerrain m_subsystemTerrain;
 
         public SubsystemAnimatedTextures m_subsystemAnimatedTextures;
@@ -16,19 +16,9 @@ namespace Game {
 
         public PrimitivesRenderer3D m_primitivesRenderer3D = new();
 
-        public Shader m_shader;
-
-        public CellFace m_cellFace;
-
-        public long m_value;
-
         public object m_highlightRaycastResult;
 
-        public Geometry m_geometry;
-
         public static int[] m_drawOrders = [1, 2000];
-
-        public Point3? NearbyEditableCell { get; set; }
 
         public UpdateOrder UpdateOrder => UpdateOrder.BlockHighlight;
 
@@ -39,7 +29,6 @@ namespace Game {
             Ray3? ray = m_componentPlayer.ComponentInput.IsControlledByVr
                 ? m_componentPlayer.ComponentInput.CalculateVrHandRay()
                 : new Ray3(activeCamera.ViewPosition, activeCamera.ViewDirection);
-            NearbyEditableCell = null;
             if (ray == null) {
                 m_highlightRaycastResult = null;
                 return;
@@ -48,30 +37,20 @@ namespace Game {
             if (!(m_highlightRaycastResult is TerrainRaycastResult terrainRaycastResult)) {
                 return;
             }
-            if (terrainRaycastResult.Distance < 3f) {
-                CellFace cellFace = terrainRaycastResult.CellFace;
-                Point3 point = cellFace.Point;
-                long cellValue = m_subsystemTerrain.Terrain.GetCellValue(point.X, point.Y, point.Z);
-                Block obj = m_subsystemTerrain.RuntimeServices.BlockRegistry.Blocks[Terrain.ExtractContents(cellValue)];
-                if (obj is CrossBlock) {
-                    terrainRaycastResult.Distance = MathUtils.Max(terrainRaycastResult.Distance, 0.1f);
-                    m_highlightRaycastResult = terrainRaycastResult;
-                }
-                if (obj.IsEditable_(cellValue)) {
-                    NearbyEditableCell = cellFace.Point;
-                }
+            if (terrainRaycastResult.Distance < 3f && GetBlock(terrainRaycastResult.Value) is CrossBlock) {
+                terrainRaycastResult.Distance = MathUtils.Max(terrainRaycastResult.Distance, 0.1f);
+                m_highlightRaycastResult = terrainRaycastResult;
             }
 #if DEBUG
             if (m_componentPlayer.GameWidget.GameWidgetIndex == 0) {
                 CellFace cellFace = terrainRaycastResult.CellFace;
-                long cellValue = m_subsystemTerrain.Terrain.GetCellValue(cellFace.X, cellFace.Y, cellFace.Z);
-                PerformanceManager.AddExtraStat($"Block Value: {cellValue}, CellFace: ({cellFace.X},{cellFace.Y},{cellFace.Z},{cellFace.Face}), Distance: {terrainRaycastResult.Distance:F1}");
+                PerformanceManager.AddExtraStat($"Block Value: {terrainRaycastResult.Value}, CellFace: ({cellFace.X},{cellFace.Y},{cellFace.Z},{cellFace.Face}), Distance: {terrainRaycastResult.Distance:F1}");
             }
 #endif
         }
 
         public virtual void Draw(Camera camera, int drawOrder) {
-            if (camera.GameWidget.PlayerData == m_componentPlayer.PlayerData) {
+            if (!m_disposed && camera.GameWidget.PlayerData == m_componentPlayer.PlayerData) {
                 if (drawOrder == m_drawOrders[0]) {
                     DrawFillHighlight(camera);
                     DrawOutlineHighlight(camera);
@@ -104,7 +83,7 @@ namespace Game {
             float num;
             if (m_highlightRaycastResult is TerrainRaycastResult terrainRaycastResult) {
                 ray = terrainRaycastResult.Ray;
-                num = MathUtils.Min(terrainRaycastResult.Distance, 2f);
+                num = TryReadTerrainHit(terrainRaycastResult, out _) ? MathUtils.Min(terrainRaycastResult.Distance, 2f) : 2f;
             }
             else if (m_highlightRaycastResult is BodyRaycastResult bodyRaycastResult) {
                 ray = bodyRaycastResult.Ray;
@@ -130,12 +109,12 @@ namespace Game {
 
         public virtual void DrawReticleHighlight(Camera camera) {
             if (camera.Eye != null) {
-                if (!(m_highlightRaycastResult is TerrainRaycastResult result)) {
+                if (!TryGetTerrainHit(out TerrainRaycastResult result, out long value)) {
                     return;
                 }
                 Vector3 vector = result.HitPoint();
                 Vector3 vector2;
-                if (m_subsystemTerrain.RuntimeServices.BlockRegistry.Blocks[Terrain.ExtractContents(result.Value)] is CrossBlock) {
+                if (GetBlock(value) is CrossBlock) {
                     vector2 = -result.Ray.Direction;
                 }
                 else {
@@ -182,29 +161,11 @@ namespace Game {
 
         public virtual void DrawFillHighlight(Camera camera) {
             if (camera.Eye != null
-                && m_highlightRaycastResult is TerrainRaycastResult result) {
-                CellFace cellFace = result.CellFace;
-                long cellValue = m_subsystemTerrain.Terrain.GetCellValue(cellFace.X, cellFace.Y, cellFace.Z);
-                int num = Terrain.ExtractContents(cellValue);
-                Block block = m_subsystemTerrain.RuntimeServices.BlockRegistry.Blocks[num];
-                if (m_geometry == null
-                    || cellValue != m_value
-                    || cellFace != m_cellFace) {
-                    Utilities.Dispose(ref m_geometry);
-                    m_geometry = new Geometry(Project.FindSubsystem<SubsystemAnimatedTextures>().AnimatedBlocksTexture);
-                    block.GenerateTerrainVertices(
-                        m_subsystemTerrain.BlockGeometryGenerator,
-                        m_geometry,
-                        cellValue,
-                        cellFace.X,
-                        cellFace.Y,
-                        cellFace.Z
-                    );
-                    m_cellFace = cellFace;
-                    m_value = cellValue;
-                }
-                DynamicArray<TerrainVertex> vertices = m_geometry.SubsetOpaque.Vertices;
-                DynamicArray<int> indices = m_geometry.SubsetOpaque.Indices;
+                && m_shader != null
+                && TryGetTerrainHit(out TerrainRaycastResult result, out long value)
+                && GetOrBuildGeometry(result, value, m_subsystemAnimatedTextures.AnimatedBlocksTexture) is Geometry geometry) {
+                DynamicArray<TerrainVertex> vertices = geometry.SubsetOpaque.Vertices;
+                DynamicArray<int> indices = geometry.SubsetOpaque.Indices;
                 Vector3 translation = camera.InvertedViewMatrix.Translation;
                 Vector3 vector = new Vector3(MathUtils.Floor(translation.X), 0f, MathUtils.Floor(translation.Z));
                 Matrix matrix = Matrix.CreateTranslation(vector - translation) * camera.ViewMatrix.OrientationMatrix * camera.ProjectionMatrix;
@@ -214,7 +175,7 @@ namespace Game {
                 m_shader.GetParameter("u_origin").SetValue(vector.XZ);
                 m_shader.GetParameter("u_viewProjectionMatrix").SetValue(matrix);
                 m_shader.GetParameter("u_viewPosition").SetValue(translation);
-                m_shader.GetParameter("u_texture").SetValue(m_subsystemAnimatedTextures.AnimatedBlocksTexture);
+                m_shader.GetParameter("u_texture").SetValue(geometry.DefaultTexture);
                 m_shader.GetParameter("u_samplerState").SetValue(SamplerState.PointWrap);
                 m_shader.GetParameter("u_fogYMultiplier").SetValue(m_subsystemSky.VisibilityRangeYMultiplier);
                 m_shader.GetParameter("u_fogColor").SetValue(new Vector3(m_subsystemSky.ViewFogColor));
@@ -232,9 +193,9 @@ namespace Game {
                     0,
                     indices.Count
                 );
-                if (m_geometry.Draws != null) {
-                    foreach (KeyValuePair<Texture2D, TerrainGeometry> kvp in m_geometry.Draws) {
-                        if (kvp.Value == m_geometry) continue;
+                if (geometry.Draws != null) {
+                    foreach (KeyValuePair<Texture2D, TerrainGeometry> kvp in geometry.Draws) {
+                        if (kvp.Value == geometry) continue;
                         m_shader.GetParameter("u_texture").SetValue(kvp.Key);
                         foreach (TerrainGeometrySubset subset in kvp.Value.Subsets) {
                             if (subset.Vertices.Count == 0) continue;
@@ -261,40 +222,43 @@ namespace Game {
                 || !m_componentPlayer.ComponentGui.ControlsContainerWidget.IsVisible) {
                 return;
             }
-            if (m_componentPlayer.ComponentMiner.DigCellFace.HasValue) {
-                CellFace value = m_componentPlayer.ComponentMiner.DigCellFace.Value;
-                BoundingBox cellFaceBoundingBox = GetCellFaceBoundingBox(value.Point);
+            if (m_componentPlayer.ComponentMiner.DigCellFace is CellFace diggingFace) {
+                if (!TryReadDigTarget(diggingFace, out long diggingValue)) {
+                    return;
+                }
+                BoundingBox cellFaceBoundingBox = GetCellFaceBoundingBox(diggingFace.Point, diggingValue);
                 float num = m_subsystemSky.CalculateFog(camera.ViewPosition, cellFaceBoundingBox.Center());
                 Color color = Color.MultiplyNotSaturated(Color.Black, 1f - num);
                 DrawBoundingBoxFace(
                     m_primitivesRenderer3D.FlatBatch(0, DepthStencilState.None),
-                    value.Face,
+                    diggingFace.Face,
                     cellFaceBoundingBox.Min,
                     cellFaceBoundingBox.Max,
                     color
                 );
             }
-            else {
+            else if (TryGetTerrainHit(out TerrainRaycastResult result, out long value)) {
+                CellFace cellFace = result.CellFace;
+                BoundingBox? bounds = null;
                 if (!m_componentPlayer.ComponentAimingSights.IsSightsVisible
-                    && (SettingsManager.LookControlMode == LookControlMode.SplitTouch || !m_componentPlayer.ComponentInput.IsControlledByTouch)
-                    && m_highlightRaycastResult is TerrainRaycastResult terrainRaycastResult) {
-                    CellFace cellFace = terrainRaycastResult.CellFace;
-                    BoundingBox cellFaceBoundingBox2 = GetCellFaceBoundingBox(cellFace.Point);
-                    float num2 = m_subsystemSky.CalculateFog(camera.ViewPosition, cellFaceBoundingBox2.Center());
+                    && (SettingsManager.LookControlMode == LookControlMode.SplitTouch || !m_componentPlayer.ComponentInput.IsControlledByTouch)) {
+                    BoundingBox cellFaceBoundingBox = GetCellFaceBoundingBox(cellFace.Point, value);
+                    bounds = cellFaceBoundingBox;
+                    float num2 = m_subsystemSky.CalculateFog(camera.ViewPosition, cellFaceBoundingBox.Center());
                     Color color2 = Color.MultiplyNotSaturated(Color.Black, 1f - num2);
                     DrawBoundingBoxFace(
                         m_primitivesRenderer3D.FlatBatch(0, DepthStencilState.None),
                         cellFace.Face,
-                        cellFaceBoundingBox2.Min,
-                        cellFaceBoundingBox2.Max,
+                        cellFaceBoundingBox.Min,
+                        cellFaceBoundingBox.Max,
                         color2
                     );
                 }
-                if (NearbyEditableCell.HasValue) {
-                    BoundingBox cellFaceBoundingBox3 = GetCellFaceBoundingBox(NearbyEditableCell.Value);
-                    float num3 = m_subsystemSky.CalculateFog(camera.ViewPosition, cellFaceBoundingBox3.Center());
+                if (result.Distance < 3f && GetBlock(value).IsEditable_(value)) {
+                    BoundingBox editableBounds = bounds ?? GetCellFaceBoundingBox(cellFace.Point, value);
+                    float num3 = m_subsystemSky.CalculateFog(camera.ViewPosition, editableBounds.Center());
                     Color color3 = Color.MultiplyNotSaturated(Color.Black, 1f - num3);
-                    m_primitivesRenderer3D.FlatBatch(0, DepthStencilState.None).QueueBoundingBox(cellFaceBoundingBox3, color3);
+                    m_primitivesRenderer3D.FlatBatch(0, DepthStencilState.None).QueueBoundingBox(editableBounds, color3);
                 }
             }
             m_primitivesRenderer3D.Flush(camera.ViewProjectionMatrix);
@@ -341,10 +305,8 @@ namespace Game {
             }
         }
 
-        public BoundingBox GetCellFaceBoundingBox(Point3 point) {
-            long cellValue = m_subsystemTerrain.Terrain.GetCellValue(point.X, point.Y, point.Z);
-            BoundingBox[] customCollisionBoxes = m_subsystemTerrain.RuntimeServices.BlockRegistry.Blocks[Terrain.ExtractContents(cellValue)]
-                .GetCustomCollisionBoxes(m_subsystemTerrain, cellValue);
+        BoundingBox GetCellFaceBoundingBox(Point3 point, long value) {
+            BoundingBox[] customCollisionBoxes = GetBlock(value).GetCustomCollisionBoxes(m_subsystemTerrain, value);
             Vector3 vector = new(point.X, point.Y, point.Z);
             if (customCollisionBoxes.Length != 0) {
                 BoundingBox? boundingBox = null;
@@ -360,27 +322,31 @@ namespace Game {
         }
 
         public class Geometry : TerrainGeometry {
-            public Geometry(Texture2D texture2D) : base(texture2D) {
-                for (int l = 0; l < Subsets.Length; l++) {
-                    Utilities.Dispose(ref Subsets[l]);
+            public Geometry(Texture2D texture) : base(texture) { }
+
+            public override void InitSubsets() {
+                TerrainGeometrySubset subset = new();
+                SubsetOpaque = SubsetAlphaTest = SubsetTransparent = subset;
+                OpaqueSubsetsByFace = AlphaTestSubsetsByFace = TransparentSubsetsByFace = [subset, subset, subset, subset, subset, subset];
+                Subsets = [subset, subset, subset, subset, subset, subset, subset];
+            }
+
+            public override void Dispose() {
+                ReleaseGeometryBuffers(this);
+                base.Dispose();
+            }
+
+            static void ReleaseGeometryBuffers(TerrainGeometry geometry) {
+                foreach (TerrainGeometrySubset subset in geometry.Subsets) {
+                    subset?.Vertices.Dispose();
+                    subset?.Indices.Dispose();
                 }
-                TerrainGeometrySubset terrainGeometrySubset = new();
-                TerrainGeometrySubset[] array = new[] {
-                    terrainGeometrySubset,
-                    terrainGeometrySubset,
-                    terrainGeometrySubset,
-                    terrainGeometrySubset,
-                    terrainGeometrySubset,
-                    terrainGeometrySubset
-                };
-                SubsetOpaque = terrainGeometrySubset;
-                SubsetAlphaTest = terrainGeometrySubset;
-                SubsetTransparent = terrainGeometrySubset;
-                OpaqueSubsetsByFace = array;
-                AlphaTestSubsetsByFace = array;
-                TransparentSubsetsByFace = array;
-                for (int i = 0; i < 7; i++) {
-                    Subsets[i] = terrainGeometrySubset;
+                if (geometry.Draws != null) {
+                    foreach (TerrainGeometry draw in geometry.Draws.Values) {
+                        if (draw != geometry) {
+                            ReleaseGeometryBuffers(draw);
+                        }
+                    }
                 }
             }
         }
