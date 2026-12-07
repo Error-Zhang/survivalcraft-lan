@@ -11,9 +11,35 @@ namespace Game {
             if (!TGCavesAndPockets || sectionMask == 0) {
                 return;
             }
+            sectionMask = FindMineralHostSections(chunk, sectionMask);
+            if (sectionMask == 0) {
+                return;
+            }
             Span<(int MinY, int MaxY)> bands = stackalloc (int, int)[TerrainColumn.SlicesCount];
             int bandCount = CollectUndergroundHeightBands(sectionMask, bands);
             EmitMinerals(new UndergroundPlacementTarget(chunk, bands[..bandCount]), chunk.Coords);
+        }
+
+        uint FindMineralHostSections(TerrainColumn chunk, uint sectionMask) {
+            long granite = BlockIds.Granite;
+            long basalt = BlockIds.Basalt;
+            long sandstone = BlockIds.Sandstone;
+            for (int sectionY = 0; sectionY < TerrainColumn.SlicesCount; sectionY++) {
+                uint bit = 1u << sectionY;
+                if ((sectionMask & bit) == 0) {
+                    continue;
+                }
+                VoxelValue uniform = default;
+                if (chunk.GetStoredVoxelChunk(sectionY) is VoxelChunk section && !section.TryGetUniformValue(out uniform)) {
+                    continue;
+                }
+                // 矿物笔刷只替换匹配的完整体素值。同质区段若没有宿主岩石，本阶段也无法产生宿主岩石。
+                long value = (long)uniform.Packed;
+                if (value != granite && value != basalt && value != sandstone) {
+                    sectionMask &= ~bit;
+                }
+            }
+            return sectionMask;
         }
 
         void EmitMinerals(UndergroundPlacementTarget target, Point2 coordinates) {

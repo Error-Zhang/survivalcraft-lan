@@ -12,6 +12,7 @@ public sealed class TerrainMineralGenerationTest {
     const int Granite = 1;
     const int Basalt = 2;
     const int Sandstone = 3;
+    const int Water = 12;
     static readonly VoxelValue s_packedGranite = new(Granite, 9, VoxelValue.MaximumData);
 
     [Theory]
@@ -88,11 +89,55 @@ public sealed class TerrainMineralGenerationTest {
         }
     }
 
-    static CountingGenerator CreateGenerator(TerrainGenerationMode mode, int seed) {
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void MineralGenerationSkipsOnlyUniformSectionsWithoutExactHost(bool graniteMissing) {
+        CountingGenerator generator = CreateGenerator(TerrainGenerationMode.Continent, 71983, graniteMissing);
+        const int columnX = -13;
+        const int columnZ = 7;
+        const int packedRockSection = 2;
+        const int waterSection = 3;
+        VoxelValue water = new(Water);
+        using TerrainColumn column = new(null, columnX, columnZ);
+        column.WriteGeneratedSection(new VoxelChunk(new Point3(columnX, packedRockSection, columnZ), s_packedGranite));
+        column.WriteGeneratedSection(new VoxelChunk(new Point3(columnX, waterSection, columnZ), water));
+
+        generator.GenerateMinerals(column);
+
+        int changedAir = 0;
+        for (int index = 0; index < TerrainColumn.CellCount; index++) {
+            int sectionY = (index & TerrainColumn.HeightMinusOne) >> VoxelChunk.SizeBits;
+            long actual = column.GetCellValueFast(index);
+            if (sectionY == packedRockSection) {
+                Assert.Equal((long)s_packedGranite.Packed, actual);
+            }
+            else if (sectionY == waterSection) {
+                Assert.Equal((long)water.Packed, actual);
+            }
+            else if (actual != 0L) {
+                changedAir++;
+            }
+        }
+        if (graniteMissing) {
+            Assert.Equal(9, generator.MountainSamples);
+            Assert.True(changedAir > 0);
+        }
+        else {
+            Assert.Equal(0, generator.MountainSamples);
+            Assert.Equal(0, changedAir);
+        }
+    }
+
+    static CountingGenerator CreateGenerator(TerrainGenerationMode mode, int seed, bool graniteMissing = false) {
         BlockRegistrySnapshot empty = BlockRegistrySnapshot.Empty;
+        MaterialIds ids = new();
+        if (graniteMissing) {
+            ids.Remove("granite");
+        }
         BlockRegistrySnapshot registry = new(empty.Blocks, empty.FluidBlocks, FrozenDictionary<string, int>.Empty,
             FrozenDictionary<Type, int>.Empty, empty.BlockTypeToOriginalIndex, FrozenDictionary<string, int>.Empty,
-            empty.BlockIdsByIndex, empty.Categories, empty.Recipes, new BuiltInBlocks.Indices(new MaterialIds()));
+            empty.BlockIdsByIndex, empty.Categories, empty.Recipes, new BuiltInBlocks.Indices(ids));
         BlockRegistryFixture.TestProject project = new(registry);
         WorldSettings settings = (WorldSettings)RuntimeHelpers.GetUninitializedObject(typeof(WorldSettings));
         settings.TerrainGenerationMode = mode;
@@ -127,6 +172,7 @@ public sealed class TerrainMineralGenerationTest {
             Add("sulphur_ore", 9);
             Add("diamond_ore", 10);
             Add("germanium_ore", 11);
+            Add("water", Water);
         }
 
         int IReadOnlyDictionary<string, int>.this[string id] => this.GetValueOrDefault(id);
