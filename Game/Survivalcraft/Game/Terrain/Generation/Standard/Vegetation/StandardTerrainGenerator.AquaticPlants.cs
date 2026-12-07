@@ -1,5 +1,4 @@
 using Engine;
-using Engine.Voxels;
 
 namespace Game {
     public partial class StandardTerrainGenerator {
@@ -31,6 +30,8 @@ namespace Game {
             }
             random.Seed(m_seed + x + 850 * y);
             int num4 = random.Int(0, MathUtils.Max((int)(256f * num), 1));
+            // 海带和海草的写入高度受水格数量限制。夹层有空气时也不会超过原来的最高水格。
+            int searchCeiling = FindSurfaceSearchCeiling(chunk);
             for (int j = 0; j < num4; j++) {
                 int num5 = random.Int(2, 13);
                 int num6 = random.Int(2, 13);
@@ -50,7 +51,7 @@ namespace Game {
                     int x2 = num5 + random.Int(-2, 2);
                     int z = num6 + random.Int(-2, 2);
                     int num11 = 0;
-                    int waterSearchTop = chunk.CalculateTopmostCellHeight(x2, z, TerrainColumn.HeightMinusOne - 1);
+                    int waterSearchTop = chunk.CalculateTopmostCellHeight(x2, z, searchCeiling);
                     for (int num12 = waterSearchTop; num12 >= 0; num12--) {
                         int num13 = vegetation.GetBlock(x2, num12, z);
                         Block block = m_registry.Blocks[num13];
@@ -82,8 +83,8 @@ namespace Game {
             if (!TGExtras || sectionMask == 0) {
                 return;
             }
-            bool wholeColumn = sectionMask == AllBaseSections;
-            TerrainBrush skippedWrites = null;
+            MaskedVegetationWrites vegetation = new(chunk, sectionMask);
+            int searchCeiling = FindSurfaceSearchCeiling(chunk);
             int x = chunk.Coords.X;
             int y = chunk.Coords.Y;
             Random random = new(m_seed + x + 378 * y);
@@ -98,9 +99,9 @@ namespace Game {
                     int x2 = num + random.Int(-1, 1);
                     int z = num2 + random.Int(-1, 1);
                     int num6 = 0;
-                    int waterSearchTop = chunk.CalculateTopmostCellHeight(x2, z, TerrainColumn.HeightMinusOne - 1);
+                    int waterSearchTop = chunk.CalculateTopmostCellHeight(x2, z, searchCeiling);
                     for (int num7 = waterSearchTop; num7 >= 0; num7--) {
-                        int num8 = GetFeatureBlock(chunk, skippedWrites, x2, num7, z);
+                        int num8 = vegetation.GetBlock(x2, num7, z);
                         switch (num8) {
                             case int blockIndex when blockIndex == BlockIds.Water:
                                 num6++;
@@ -115,14 +116,7 @@ namespace Game {
                                     x3 = flag ? MathUtils.Min(x3, num6 - 1) : MathUtils.Min(x3, num6);
                                     long value = Terrain.MakeBlockValue(BlockIds.Seagrass);
                                     for (int k = 0; k < x3; k++) {
-                                        int plantY = num7 + 1 + k;
-                                        if (wholeColumn || (sectionMask & (1u << (plantY >> VoxelChunk.SizeBits))) != 0) {
-                                            chunk.SetCellValueFast(x2, plantY, z, value);
-                                        }
-                                        else {
-                                            // 同一竖列可能再次被抽中，仍要读到先前放置的海草。
-                                            (skippedWrites ??= new()).AddCell(x2, plantY - FeatureBrushOriginY, z, value);
-                                        }
+                                        vegetation.SetValue(x2, num7 + 1 + k, z, value);
                                     }
                                 }
                                 break;
@@ -142,6 +136,7 @@ namespace Game {
                 return;
             }
             MaskedVegetationWrites vegetation = new(chunk, sectionMask);
+            int searchCeiling = FindSurfaceSearchCeiling(chunk);
             Random random = new(m_seed + chunk.Coords.X + 2210 * chunk.Coords.Y);
             for (int i = 0; i < 16; i++) {
                 for (int j = 0; j < 16; j++) {
@@ -155,7 +150,7 @@ namespace Game {
                         continue;
                     }
                     int num3 = 0;
-                    int waterSearchTop = chunk.CalculateTopmostCellHeight(i, j, TerrainColumn.HeightMinusOne - 1);
+                    int waterSearchTop = chunk.CalculateTopmostCellHeight(i, j, searchCeiling);
                     for (int num4 = waterSearchTop; num4 >= 0; num4--) {
                         if (vegetation.GetBlock(i, num4, j) == BlockIds.Water) {
                             num3++;

@@ -18,6 +18,7 @@ public sealed class TerrainShortVegetationTest {
     const int Cactus = 7;
     const int Pumpkin = 8;
     const int RottenPumpkin = 9;
+    const int Seagrass = 10;
 
     [Theory]
     [InlineData("kelp", 71983)]
@@ -63,6 +64,59 @@ public sealed class TerrainShortVegetationTest {
             }
         }
         Assert.True(lowerChanges > 0 && upperChanges > 0, $"{feature} planted {lowerChanges} lower and {upperChanges} upper cells for seed {seed}.");
+    }
+
+    [Theory]
+    [InlineData("kelp", 4438925397778948584UL)]
+    [InlineData("seagrass", 6448017914667464462UL)]
+    [InlineData("bottom suckers", 5282514975559996353UL)]
+    public void AquaticGenerationPreservesSeedOrderAcrossSeparatedWaterLayers(string feature, ulong expected) {
+        StandardTerrainGenerator generator = CreateGenerator(71983);
+        (Action<TerrainColumn> Full, Action<TerrainColumn, uint> Masked) generation = feature switch {
+            "kelp" => (generator.GenerateKelp, generator.GenerateKelp),
+            "seagrass" => (generator.GenerateSeagrass, generator.GenerateSeagrass),
+            "bottom suckers" => (generator.GenerateBottomSuckers, generator.GenerateBottomSuckers),
+            _ => throw new ArgumentOutOfRangeException(nameof(feature))
+        };
+        using TerrainColumn original = CreateSeparatedWaterColumn();
+        using TerrainColumn whole = CreateSeparatedWaterColumn();
+        using TerrainColumn masked = CreateSeparatedWaterColumn();
+        const uint requested = (1u << 2) | (1u << 4);
+
+        generation.Full(whole);
+        generation.Masked(masked, requested);
+
+        ulong fingerprint = 14695981039346656037UL;
+        int changed = 0;
+        for (int index = 0; index < TerrainColumn.CellCount; index++) {
+            int section = (index & TerrainColumn.HeightMinusOne) >> VoxelChunk.SizeBits;
+            long before = original.GetCellValueFast(index);
+            long after = whole.GetCellValueFast(index);
+            Assert.Equal((requested & (1u << section)) != 0 ? after : before, masked.GetCellValueFast(index));
+            fingerprint = unchecked((fingerprint ^ (ulong)after) * 1099511628211UL);
+            changed += before != after ? 1 : 0;
+        }
+        Assert.True(changed > 0);
+        Assert.Equal(expected, fingerprint);
+    }
+
+    static TerrainColumn CreateSeparatedWaterColumn() {
+        TerrainColumn column = new(null, -3, 2);
+        column.WriteGeneratedSection(new VoxelChunk(new Point3(-3, 12, 2), new VoxelValue(BuiltInBlocks.Air, 11, 7)));
+        for (int z = 0; z < TerrainColumn.Size; z++) {
+            for (int x = 0; x < TerrainColumn.Size; x++) {
+                int floor = 45 + ((x / 3 + z / 3) & 1);
+                column.SetCellValueFast(x, floor, z, Sand);
+                column.SetTemperatureFast(x, z, 12);
+                for (int y = floor + 1; y <= 47; y++) {
+                    column.SetCellValueFast(x, y, z, Terrain.MakeBlockValue(Water, 8, 1 << 17));
+                }
+                for (int y = 64; y <= 67; y++) {
+                    column.SetCellValueFast(x, y, z, Terrain.MakeBlockValue(Water, 9, 1 << 16));
+                }
+            }
+        }
+        return column;
     }
 
     static TerrainColumn CreateSubstrate(string feature) {
@@ -119,6 +173,7 @@ public sealed class TerrainShortVegetationTest {
             Add("sea_urchin", SeaUrchin);
             Add("starfish", Starfish);
             Add("kelp", Kelp);
+            Add("seagrass", Seagrass);
             Add("cactus", Cactus);
             Add("pumpkin", Pumpkin);
             Add("rotten_pumpkin", RottenPumpkin);
