@@ -3,9 +3,6 @@ using System.Reflection;
 using System.Xml.Linq;
 using Game.IContentReader;
 using StringReader = Game.IContentReader.StringReader;
-#if !BROWSER
-using Engine;
-#endif
 
 namespace Game {
     public class SurvivalCraftModEntity : ModEntity {
@@ -41,29 +38,9 @@ namespace Game {
             for (int i = 0; i < readers.Count; i++) {
                 ContentManager.ReaderList.Add(readers[i].Type, readers[i]);
             }
-#if BROWSER
-            Engine.Browser.BrowserInterop.SetContentPtr(ContentFileBridge.Initialize());
-            while (!ContentFileBridge.GetIsDownloaded()) {
-                Thread.Sleep(100);
-            }
-            UnmanagedMemoryStream memoryStream = ContentFileBridge.GetStream();
-            Size = memoryStream.Length;
-            ModArchive = new ZipArchive(memoryStream, ZipArchiveMode.Read);
-#else
-            if (content == null) {
-                const string contentPath = "app:/Content.zip";
-                using Stream source = Storage.FileExists(contentPath)
-                    ? Storage.OpenFile(contentPath, OpenFileMode.Read)
-                    : Assembly.GetExecutingAssembly().GetManifestResourceStream("Game.Content.zip")
-                        ?? throw new FileNotFoundException("Unable to load Content.zip.");
-                MemoryStream buffer = new();
-                source.CopyTo(buffer);
-                buffer.Position = 0;
-                content = buffer;
-            }
+            content ??= BuiltInContent.OpenArchive();
             Size = content.Length;
             ModArchive = new ZipArchive(content, ZipArchiveMode.Read);
-#endif
             InitResources();
             if (modInfo != null) {
                 modInfo.LoadOrder = (int)LoadOrder.Survivalcraft;

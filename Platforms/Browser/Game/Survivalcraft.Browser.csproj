@@ -24,6 +24,7 @@
         <NativeFileReference Include="Native/wasmfsHelper.c" ScanForPInvokes="true" />
     </ItemGroup>
     <ItemGroup>
+        <Compile Include="BrowserContentArchive.cs" />
         <Compile Include="ContentFileBridge.cs" />
         <Compile Include="ContentFileInfo.g.cs" />
         <Compile Include="BrowserProgram.cs" />

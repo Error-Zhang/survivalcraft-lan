@@ -34,6 +34,8 @@ unsafe {
 
         // 先注册 iOS 宿主，游戏入口随后初始化存储和窗口。
         RuntimeHelpers.RunModuleConstructor(typeof(Engine.SilkWindowHost).Module.ModuleHandle);
+        Game.BuiltInContent.SetArchiveSource(static () => Game.BuiltInContent.OpenAppArchive(
+            static () => typeof(TouchView).Assembly.GetManifestResourceStream("Game.Content.zip")));
         Engine.Window.Created += () => {
             var window = ObjCRuntime.Runtime.GetNSObject<UIWindow>(Engine.SilkWindowHost.UIKitWindowHandle);
             var uiView = window.RootViewController.View;
