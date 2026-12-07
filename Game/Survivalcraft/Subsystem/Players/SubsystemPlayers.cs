@@ -166,6 +166,10 @@ namespace Game {
                 ScreensManager.SwitchScreen("Player", PlayerScreen.Mode.Initial, Project);
             }
             foreach (PlayerData playersDatum in m_playersData) {
+                if (GameRuntimeServices.IsHeadless && m_localPlayerSnapshots?.ReservesPlayerIndex(playersDatum.PlayerIndex) == true) {
+                    // 专用服务端只保留本地玩家数据，等待原所有者联机，不在服务端生成临时玩家实体。
+                    continue;
+                }
                 playersDatum.Update();
             }
         }

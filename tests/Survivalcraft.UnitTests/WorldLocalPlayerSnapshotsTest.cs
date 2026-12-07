@@ -40,6 +40,8 @@ public sealed class WorldLocalPlayerSnapshotsTest {
         Assert.True(snapshot.ReservesPlayerIndex(2));
         Assert.True(snapshot.ReservesPlayerIndex(5));
         Assert.False(snapshot.ReservesPlayerIndex(1));
+        snapshot.ActivatePlayer(5);
+        Assert.False(snapshot.ReservesPlayerIndex(5));
         Assert.Equal(43, snapshot.GetNextEntityId(35));
         Assert.Empty(imported.Element("Subsystems").Element("Values").Elements());
         Assert.Single(imported.Element("Entities").Elements());

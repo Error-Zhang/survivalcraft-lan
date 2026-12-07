@@ -23,6 +23,8 @@ internal sealed class WorldLocalPlayerSnapshots {
 
     internal bool ReservesPlayerIndex(int index) => m_playerIndices.Contains(index);
 
+    internal void ActivatePlayer(int index) => m_playerIndices.Remove(index);
+
     internal static WorldLocalPlayerSnapshots Detach(XElement project) {
         XElement playersSubsystem = FindValues(project.Element("Subsystems"), "Players");
         XElement players = FindValues(playersSubsystem, "Players");

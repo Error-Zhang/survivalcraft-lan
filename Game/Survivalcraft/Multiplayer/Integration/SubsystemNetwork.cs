@@ -81,6 +81,7 @@ public partial class SubsystemNetwork : Subsystem {
         PlayerData candidate = new(Project);
         try {
             candidate.Load(savedPlayer);
+            GameRuntimeServices.ForProject(Project)?.LocalPlayerSnapshots?.ActivatePlayer(candidate.PlayerIndex);
             RemoveStalePlayerData(candidate.PlayerIndex);
             m_subsystemPlayers.AddPlayerData(candidate, true);
             PlayerColors.EnsurePlayer(candidate);
