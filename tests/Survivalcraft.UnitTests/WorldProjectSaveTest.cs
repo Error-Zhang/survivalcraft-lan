@@ -1,6 +1,8 @@
 using System.Xml.Linq;
 using Engine;
 using Game;
+using GameEntitySystem;
+using TemplatesDatabase;
 using Xunit;
 
 namespace Survivalcraft.UnitTests;
@@ -9,7 +11,8 @@ namespace Survivalcraft.UnitTests;
 public class WorldProjectSaveTest : IDisposable {
     readonly DirectoryInfo m_directory = Directory.CreateTempSubdirectory("scdev-project-save-");
 
-    string ProjectPath => "system:" + Path.Combine(m_directory.FullName, "Project.xml").Replace('\\', '/');
+    string WorldDirectory => "system:" + m_directory.FullName.Replace('\\', '/');
+    string ProjectPath => Storage.CombinePaths(WorldDirectory, "Project.xml");
 
     [Fact]
     public void XmlFailurePreservesThePreviousProjectAndRemovesTheStagedFile() {
@@ -48,5 +51,127 @@ public class WorldProjectSaveTest : IDisposable {
         Assert.Equal("existing", File.ReadAllText(Path.Combine(existing, "marker")));
     }
 
+    [Fact]
+    public void SnapshotKeepsTheOriginalDirectoryAndSuppressesRecursiveSave() {
+        string otherDirectory = Storage.CombinePaths(WorldDirectory, "other");
+        SaveGameInfo gameInfo = new() { DirectoryName = WorldDirectory, Marker = "original" };
+        using SaveScope scope = new(gameInfo);
+        gameInfo.OnCapture = () => {
+            if (gameInfo.CaptureCount == 1) {
+                gameInfo.DirectoryName = otherDirectory;
+                GameManager.SaveProject(waitForCompletion: false, showErrorDialog: false);
+            }
+        };
+
+        try {
+            GameManager.SaveProject(waitForCompletion: false, showErrorDialog: false);
+            GameManager.WaitForProjectSave(WorldDirectory);
+
+            Assert.Equal(1, gameInfo.CaptureCount);
+            Assert.Equal("original", ReadMarker(ProjectPath));
+            Assert.False(Storage.FileExists(Storage.CombinePaths(otherDirectory, "Project.xml")));
+        }
+        finally {
+            GameManager.WaitForProjectSave(otherDirectory);
+        }
+    }
+
+    [Fact]
+    public void FailedQueuedSnapshotPreservesTheFileAndLaterSnapshotStillWrites() {
+        const string previous = "<Project Name=\"previous\" />";
+        Storage.WriteAllText(ProjectPath, previous);
+        SaveGameInfo gameInfo = new() { DirectoryName = WorldDirectory, Marker = "invalid" };
+        using SaveScope scope = new(gameInfo);
+        List<string> writes = [];
+        string beforeSecondWrite = null;
+        RecordingXmlHook observer = new(xml => {
+            string marker = ReadMarker(xml);
+            writes.Add(marker);
+            if (marker == "invalid") {
+                xml.SetAttributeValue("Invalid", "\u0001");
+            }
+            else {
+                beforeSecondWrite = Storage.ReadAllText(ProjectPath);
+            }
+        });
+        const string hookName = nameof(ModLoader.OnProjectXmlSaved);
+        ModsManager.ModHooks.TryGetValue(hookName, out ModsManager.ModHook previousHook);
+        ModsManager.ModHook hook = new(hookName);
+        hook.Add(observer);
+        ModsManager.ModHooks[hookName] = hook;
+        try {
+            GameManager.SaveProject(waitForCompletion: false, showErrorDialog: false);
+            gameInfo.Marker = "complete";
+            GameManager.SaveProject(waitForCompletion: false, showErrorDialog: false);
+            GameManager.WaitForProjectSave(WorldDirectory);
+
+            Assert.Equal(["invalid", "complete"], writes);
+            Assert.Equal(previous, beforeSecondWrite);
+            Assert.Equal("complete", ReadMarker(ProjectPath));
+            Assert.Empty(m_directory.EnumerateFiles("*.tmp"));
+        }
+        finally {
+            try {
+                GameManager.WaitForProjectSave(WorldDirectory);
+            }
+            finally {
+                if (previousHook == null) {
+                    ModsManager.ModHooks.Remove(hookName);
+                }
+                else {
+                    ModsManager.ModHooks[hookName] = previousHook;
+                }
+            }
+        }
+    }
+
     public void Dispose() => m_directory.Delete(recursive: true);
+
+    static string ReadMarker(string path) => ReadMarker(XElement.Parse(Storage.ReadAllText(path)));
+
+    static string ReadMarker(XElement xml) => (string)xml.Element("Subsystems")?.Element("Values")?.Element("Value")?.Attribute("Value");
+
+    static DatabaseObject CreateTemplate(string name) {
+        DatabaseObjectType type = new("SaveTestTemplate", false);
+        type.InitializeRelations(null, null, null);
+        return new DatabaseObject(type, name);
+    }
+
+    sealed class SaveScope : IDisposable {
+        readonly Project m_previousProject = GameManager.m_project;
+        readonly Func<bool> m_previousServer = NetworkManager.IsServerRunningFunc;
+
+        public SaveScope(SaveGameInfo gameInfo) {
+            SaveProject project = new();
+            gameInfo.m_valuesDictionary = new ValuesDictionary { DatabaseObject = CreateTemplate("GameInfo") };
+            project.RegisterSubsystem(gameInfo);
+            GameManager.m_project = project;
+            NetworkManager.IsServerRunningFunc = static () => false;
+        }
+
+        public void Dispose() {
+            GameManager.m_project = m_previousProject;
+            NetworkManager.IsServerRunningFunc = m_previousServer;
+        }
+    }
+
+    sealed class SaveProject : Project {
+        public override DatabaseObject ProjectTemplate { get; } = CreateTemplate("SaveTest");
+    }
+
+    sealed class SaveGameInfo : SubsystemGameInfo {
+        public string Marker { get; set; }
+        public Action OnCapture { get; set; }
+        public int CaptureCount { get; private set; }
+
+        public override void Save(ValuesDictionary valuesDictionary) {
+            CaptureCount++;
+            valuesDictionary.SetValue("Marker", Marker);
+            OnCapture?.Invoke();
+        }
+    }
+
+    sealed class RecordingXmlHook(Action<XElement> onSave) : ModLoader {
+        public override void OnProjectXmlSaved(XElement xElement) => onSave(xElement);
+    }
 }

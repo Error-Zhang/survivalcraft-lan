@@ -1,11 +1,7 @@
-using System.Xml.Linq;
-using System.Reflection;
 using System.Runtime.ExceptionServices;
 using Engine;
 
 using GameEntitySystem;
-using TemplatesDatabase;
-using XmlUtilities;
 
 namespace Game {
     public static partial class GameManager {
@@ -15,7 +11,6 @@ namespace Game {
 
         public static SubsystemUpdate m_subsystemUpdate;
 
-        public static ManualResetEvent m_saveCompleted = new(true);
 
         public static Project Project => m_project;
 
@@ -23,7 +18,6 @@ namespace Game {
 
         public static bool IsProjectAutoUpdateEnabled { get; set; } = true;
 
-        public static bool IsSavingProjectToStorage { get; private set; }
 
         public static bool IsNetworkProject { get; private set; }
 
@@ -33,131 +27,6 @@ namespace Game {
 
         static bool s_processProjectHooksBound;
         static bool m_disposingProject;
-
-        public static void SaveProject(bool waitForCompletion, bool showErrorDialog) =>
-            SaveProject(waitForCompletion, showErrorDialog, TerrainSavePurpose.Deterministic);
-
-        internal static void SaveProject(bool waitForCompletion, bool showErrorDialog, TerrainSavePurpose purpose) {
-            if (m_project != null && !IsNetworkProject) {
-                double realTime = Time.RealTime;
-                ProjectData projectData;
-                IsSavingProjectToStorage = true;
-                try {
-                    projectData = CaptureProjectDataForSave(m_project, purpose);
-                    RemoveRemotePlayerEntitiesFromStorageSave(projectData);
-                }
-                finally {
-                    IsSavingProjectToStorage = false;
-                }
-                m_saveCompleted.WaitOne();
-                m_saveCompleted.Reset();
-                SubsystemGameInfo subsystemGameInfo = m_project.FindSubsystem<SubsystemGameInfo>(true);
-                Task.Run(() => InternalSaveProject(projectData, subsystemGameInfo.DirectoryName, showErrorDialog));
-                if (waitForCompletion) {
-                    m_saveCompleted.WaitOne();
-                }
-                Log.Verbose(string.Format(LanguageControl.Get(fName, "4"), Math.Round((Time.RealTime - realTime) * 1000.0)));
-            }
-        }
-
-        internal static ProjectData CaptureProjectDataForSave(Project project, TerrainSavePurpose purpose) {
-            SubsystemTerrain terrain = project.FindSubsystem<SubsystemTerrain>();
-            if (terrain == null) {
-                return project.Save();
-            }
-
-            TerrainSavePurpose previous = terrain.SavePurpose;
-            terrain.SavePurpose = purpose;
-            try {
-                return project.Save();
-            }
-            finally {
-                terrain.SavePurpose = previous;
-            }
-        }
-
-        public static void InternalSaveProject(ProjectData projectData, string directoryName, bool showErrorDialog) {
-            try {
-                string projectFileName = Storage.CombinePaths(directoryName, "Project.xml");
-                WorldsManager.MakeQuickWorldBackup(directoryName);
-                XElement xElement = new("Project");
-                ModsManager.HookAction(
-                    "ProjectXmlSave",
-                    loader => {
-                        loader.ProjectXmlSave(xElement);
-                        return false;
-                    }
-                );
-                projectData.Save(xElement);
-                XmlUtils.SetAttributeValue(xElement, "Version", WorldsManager.ProjectFormatVersion);
-                XmlUtils.SetAttributeValue(xElement, "APIVersion", ModsManager.APIVersionString);
-                Storage.CreateDirectory(directoryName);
-                PlayedTimeTracker.OnProjectXmlSaved();
-                ModsManager.HookAction(
-                    "OnProjectXmlSaved",
-                    loader => {
-                        loader.OnProjectXmlSaved(xElement);
-                        return false;
-                    }
-                );
-                WriteProjectXml(projectFileName, xElement);
-            }
-            catch (Exception ex) {
-                if (showErrorDialog) {
-                    Dispatcher.Dispatch(
-                        delegate {
-                            DialogsManager.ShowDialog(
-                                null,
-                                new MessageDialog(
-                                    LanguageControl.Get(fName, "2"),
-                                    $"{ex.Message}\n{LanguageControl.Get(fName, "3")}",
-                                    LanguageControl.Ok,
-                                    null,
-                                    null
-                                )
-                            );
-                        }
-                    );
-                }
-                Log.Error($"{LanguageControl.Get(fName, "2")}\n{ex}");
-            }
-            finally {
-                m_saveCompleted.Set();
-            }
-        }
-
-        internal static void WriteProjectXml(string projectFileName, XElement project) {
-            string pendingFileName = $"{projectFileName}.{Guid.NewGuid():N}.tmp";
-            try {
-                // 写完并关闭同目录临时文件后，再替换上一份完整存档。
-                using (Stream stream = Storage.OpenFile(pendingFileName, OpenFileMode.Create)) {
-                    XmlUtils.SaveXmlToStream(project, stream, null, true);
-                }
-                Storage.MoveFile(pendingFileName, projectFileName);
-            }
-            finally {
-                Storage.TryDeleteFile(pendingFileName);
-            }
-        }
-
-        public static void RemoveRemotePlayerEntitiesFromStorageSave(ProjectData projectData) {
-            if (!NetworkManager.IsServerRunning || projectData?.EntityDataList?.EntitiesData == null || m_project == null) {
-                return;
-            }
-            SubsystemPlayers subsystemPlayers = m_project.FindSubsystem<SubsystemPlayers>();
-            HashSet<int> localPlayerIndexes = subsystemPlayers.PlayersData
-                .Where(playerData => playerData.IsMainPlayer)
-                .Select(playerData => playerData.PlayerIndex)
-                .ToHashSet();
-            projectData.EntityDataList.EntitiesData.RemoveAll(entityData => {
-                ValuesDictionary playerComponentValues = entityData.ValuesDictionary.GetValue<ValuesDictionary>("Player", null);
-                if (playerComponentValues == null) {
-                    return false;
-                }
-                int playerIndex = playerComponentValues.GetValue("PlayerIndex", -1);
-                return playerIndex >= 0 && !localPlayerIndexes.Contains(playerIndex);
-            });
-        }
 
         public static void UpdateProjectFixed(int ticks, float dt) {
             if (ticks < 0) {

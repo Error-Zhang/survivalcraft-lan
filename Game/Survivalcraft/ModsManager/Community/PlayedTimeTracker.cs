@@ -32,6 +32,7 @@ namespace Game {
 
         // 读取失败置位：后续保存全部跳过，防止用空台账覆盖磁盘上的完好历史。
         static bool s_loadFailed;
+        static Project s_project;
         static string s_worldKey;
         static double s_lastProjectSettlementRealTime;
 
@@ -44,16 +45,15 @@ namespace Game {
         static bool s_pendingReportsLoaded;
         static bool s_reportLoopRunning;
 
-        /// <summary>
-        /// 项目销毁（退出世界）时结算剩余时长并上报，随后清空会话与结算基准。
-        /// 没有这一步，主菜单的驻留墙钟会在下次 StartProject 被当作上个项目的游玩时间收割。
-        /// </summary>
+        // 退出世界时结算剩余时长，然后清空会话与时钟基准。
         public static void StopProject() {
             AuthSessionManager.Instance.EnsureStoredAuthLoaded();
             RefreshReportIdentitySnapshot();
             List<ModPlayRecordItem> reports;
             lock (s_lock) {
+                s_project = null;
                 if (s_projectSessions.Count == 0) {
+                    s_worldKey = null;
                     s_lastProjectSettlementRealTime = 0.0;
                     return;
                 }
@@ -82,6 +82,7 @@ namespace Game {
                     SaveLocked();
                 }
                 s_projectSessions.Clear();
+                s_project = project;
                 s_worldKey = GetWorldKey(project);
                 s_lastProjectSettlementRealTime = Time.RealTime;
                 foreach (ModEntity entity in EnumerateTrackableMods()) {
@@ -95,12 +96,11 @@ namespace Game {
             QueueReports(carryOverReports);
         }
 
-        /// <summary>项目 XML 保存完成时结算项目内模组时间，落盘并把自上次上报以来的增量排队上报。</summary>
-        /// <remarks>引擎经 Task.Run 在线程池调用本方法；认证恢复由主线程的 StartProject 保证先行完成。</remarks>
-        public static void OnProjectXmlSaved() {
+        // 退出、切换或重新打开同一存档时，旧快照完成也不能结算新项目的会话。
+        public static void OnProjectXmlSaved(Project project) {
             List<ModPlayRecordItem> reports;
             lock (s_lock) {
-                if (s_projectSessions.Count == 0) {
+                if (!ReferenceEquals(project, s_project) || s_projectSessions.Count == 0) {
                     return;
                 }
                 SettleProjectLocked(Time.RealTime);

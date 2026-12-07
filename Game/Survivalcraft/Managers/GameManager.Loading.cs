@@ -32,6 +32,7 @@ public static partial class GameManager {
     }
 
     static Project ReadLocalProject(WorldInfo world, ContainerWidget gamesWidget) {
+        WaitForProjectSave(world.DirectoryName);
         WorldsManager.RepairWorldIfNeeded(world.DirectoryName);
         using Stream stream = Storage.OpenFile(Storage.CombinePaths(world.DirectoryName, "Project.xml"), OpenFileMode.Read);
         XElement projectNode = XmlUtils.LoadXmlFromStream(stream, null, true);
@@ -66,8 +67,8 @@ public static partial class GameManager {
     }
 
     internal static void LoadWorld(bool networkProject, WorldInfo world, Func<Project> createProject) {
-        if (m_disposingProject || m_loadingProject) {
-            throw new InvalidOperationException("当前世界正在切换，不能从切换回调内加载另一个世界。");
+        if (m_disposingProject || m_loadingProject || IsSavingProjectToStorage || m_writingProjectSave) {
+            throw new InvalidOperationException("当前世界正在切换或存档，不能从回调内加载另一个世界。");
         }
 
         m_loadingProject = true;
