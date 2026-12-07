@@ -2,7 +2,7 @@ using Engine;
 using TemplatesDatabase;
 
 namespace Game {
-    public abstract class SubsystemFluidBlockBehavior : SubsystemBlockBehavior {
+    public abstract partial class SubsystemFluidBlockBehavior : SubsystemBlockBehavior {
         public static Point2[] m_sideNeighbors = [new(-1, 0), new(1, 0), new(0, -1), new(0, 1)];
 
         public FluidBlock m_fluidBlock;
@@ -12,9 +12,6 @@ namespace Game {
         public Dictionary<Point3, long> m_toSet = [];
 
         public Dictionary<Point3, int> m_visited = [];
-
-        readonly Dictionary<Point2, Vector2> m_flowOffsets = [];
-        double m_flowSampleTime = double.NaN;
 
         public bool m_generateSources;
 
@@ -62,89 +59,6 @@ namespace Game {
             newBlockValue = Terrain.MakeBlockValue(m_fluidBlock.BlockIndex);
             dropValue.Value = 0;
             dropValue.Count = 0;
-        }
-
-        public float? GetSurfaceHeight(int x, int y, int z, out FluidBlock surfaceFluidBlock) {
-            if (y >= 0
-                && y < 255) {
-                TerrainColumn chunkAtCell = SubsystemTerrain.Terrain.GetColumnAtCell(x, z);
-                if (chunkAtCell != null) {
-                    int num = TerrainColumn.CalculateCellIndex(x & 0xF, 0, z & 0xF);
-                    while (y < 255) {
-                        int num2 = Terrain.ExtractContents(chunkAtCell.GetCellValueFast(num + y + 1));
-                        if (Registry.FluidBlocks[num2] == null) {
-                            long cellValueFast = chunkAtCell.GetCellValueFast(num + y);
-                            int num3 = Terrain.ExtractContents(cellValueFast);
-                            FluidBlock fluidBlock = Registry.FluidBlocks[num3];
-                            if (fluidBlock != null) {
-                                surfaceFluidBlock = fluidBlock;
-                                int level = FluidBlock.GetLevel(Terrain.ExtractData(cellValueFast));
-                                return y + surfaceFluidBlock.GetLevelHeight(level);
-                            }
-                            surfaceFluidBlock = null;
-                            return null;
-                        }
-                        y++;
-                    }
-                }
-            }
-            surfaceFluidBlock = null;
-            return null;
-        }
-
-        public float? GetSurfaceHeight(int x, int y, int z) => GetSurfaceHeight(x, y, z, out FluidBlock _);
-
-        public Vector2? CalculateFlowSpeed(int x, int y, int z, out FluidBlock surfaceBlock, out float? surfaceHeight) {
-            surfaceHeight = GetSurfaceHeight(x, y, z, out surfaceBlock);
-            if (surfaceHeight.HasValue) {
-                y = (int)surfaceHeight.Value;
-                long cellValue = SubsystemTerrain.Terrain.GetCellValue(x, y, z);
-                int num = Terrain.ExtractContents(cellValue);
-                if (Registry.Blocks[num] is FluidBlock) {
-                    long cellValue2 = SubsystemTerrain.Terrain.GetCellValue(x - 1, y, z);
-                    long cellValue3 = SubsystemTerrain.Terrain.GetCellValue(x + 1, y, z);
-                    long cellValue4 = SubsystemTerrain.Terrain.GetCellValue(x, y, z - 1);
-                    long cellValue5 = SubsystemTerrain.Terrain.GetCellValue(x, y, z + 1);
-                    int num2 = Terrain.ExtractContents(cellValue2);
-                    int num3 = Terrain.ExtractContents(cellValue3);
-                    int num4 = Terrain.ExtractContents(cellValue4);
-                    int num5 = Terrain.ExtractContents(cellValue5);
-                    int level = FluidBlock.GetLevel(Terrain.ExtractData(cellValue));
-                    int num6 = num2 == num ? FluidBlock.GetLevel(Terrain.ExtractData(cellValue2)) : level;
-                    int num7 = num3 == num ? FluidBlock.GetLevel(Terrain.ExtractData(cellValue3)) : level;
-                    int num8 = num4 == num ? FluidBlock.GetLevel(Terrain.ExtractData(cellValue4)) : level;
-                    int num9 = num5 == num ? FluidBlock.GetLevel(Terrain.ExtractData(cellValue5)) : level;
-                    Vector2 vector = default;
-                    vector.X = Math.Sign(level - num6) - Math.Sign(level - num7);
-                    vector.Y = Math.Sign(level - num8) - Math.Sign(level - num9);
-                    Vector2 v = vector;
-                    if (v.LengthSquared() > 1f) {
-                        v = Vector2.Normalize(v);
-                    }
-                    return (v + GetFlowOffset(x, z)) * 2f;
-                }
-            }
-            return null;
-        }
-
-        public Vector2? CalculateFlowSpeed(int x, int y, int z) => CalculateFlowSpeed(x, y, z, out FluidBlock _, out float? _);
-
-        Vector2 GetFlowOffset(int x, int z) {
-            double gameTime = SubsystemTime.GameTime;
-            if (m_flowSampleTime != gameTime) {
-                m_flowSampleTime = gameTime;
-                m_flowOffsets.Clear();
-            }
-            Point2 cell = new(x, z);
-            if (!m_flowOffsets.TryGetValue(cell, out Vector2 offset)) {
-                float sampleX = x + 0.2f * (float)gameTime;
-                offset.X = 0.05f * (2f * SimplexNoise.OctavedNoise(sampleX, z, 0.1f, 1, 1f, 1f) - 1f);
-                offset.Y = 0.05f * (2f * SimplexNoise.OctavedNoise(sampleX + 100f, z, 0.1f, 1, 1f, 1f) - 1f);
-                if (m_flowOffsets.Count < 1000) {
-                    m_flowOffsets.Add(cell, offset);
-                }
-            }
-            return offset;
         }
 
         public override void Load(ValuesDictionary valuesDictionary) {
@@ -287,53 +201,6 @@ namespace Game {
                 return true;
             }
             return false;
-        }
-
-        public float? CalculateDistanceToFluid(Vector3 p, int radius, bool flowingFluidOnly) {
-            float num = float.MaxValue;
-            Terrain terrain = SubsystemTerrain.Terrain;
-            int num2 = Terrain.ToCell(p.X) - radius;
-            int num3 = Terrain.ToCell(p.X) + radius;
-            int num4 = Math.Clamp(Terrain.ToCell(p.Y) - radius, 0, 254);
-            int num5 = Math.Clamp(Terrain.ToCell(p.Y) + radius, 0, 254);
-            int num6 = Terrain.ToCell(p.Z) - radius;
-            int num7 = Terrain.ToCell(p.Z) + radius;
-            for (int i = num6; i <= num7; i++) {
-                for (int j = num2; j <= num3; j++) {
-                    TerrainColumn chunkAtCell = terrain.GetColumnAtCell(j, i);
-                    if (chunkAtCell == null) {
-                        continue;
-                    }
-                    int k = TerrainColumn.CalculateCellIndex(j & 0xF, num4, i & 0xF);
-                    for (int l = num4; l <= num5; l++, k++) {
-                        long cellValueFast = chunkAtCell.GetCellValueFast(k);
-                        int contents = Terrain.ExtractContents(cellValueFast);
-                        if (!m_fluidBlock.IsTheSameFluid(contents)) {
-                            continue;
-                        }
-                        if (flowingFluidOnly) {
-                            if (FluidBlock.GetLevel(Terrain.ExtractData(cellValueFast)) == 0) {
-                                continue;
-                            }
-                            int contents2 = Terrain.ExtractContents(chunkAtCell.GetCellValueFast(k + 1));
-                            if (m_fluidBlock.IsTheSameFluid(contents2)) {
-                                continue;
-                            }
-                        }
-                        float num8 = p.X - (j + 0.5f);
-                        float num9 = p.Y - (l + 1f);
-                        float num10 = p.Z - (i + 0.5f);
-                        float num11 = num8 * num8 + num9 * num9 + num10 * num10;
-                        if (num11 < num) {
-                            num = num11;
-                        }
-                    }
-                }
-            }
-            if (num == float.MaxValue) {
-                return null;
-            }
-            return MathF.Sqrt(num);
         }
 
         public void Set(int x, int y, int z, long value) {

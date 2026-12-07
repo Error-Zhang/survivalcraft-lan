@@ -57,7 +57,7 @@ public partial class TerrainUpdater {
         }
     }
 
-    static uint GetCollisionSectionMask(TerrainColumn column) {
+    internal static uint GetCollisionSectionMask(TerrainColumn column) {
         if (!NetworkManager.IsClientRunning && !column.UsesLocalSectionStreaming && column.State < TerrainColumnState.InvalidLight) {
             return 0;
         }
