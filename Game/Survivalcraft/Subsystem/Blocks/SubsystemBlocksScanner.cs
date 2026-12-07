@@ -1,10 +1,14 @@
+using System.Numerics;
 using Engine;
+using Engine.Voxels;
 using GameEntitySystem;
 using TemplatesDatabase;
 
 namespace Game {
     [SubsystemTemplate("BlocksScanner")]
     public class SubsystemBlocksScanner : Subsystem, IUpdateable {
+        const int ShaftsPerColumn = TerrainColumn.Size * TerrainColumn.Size;
+
         public float ScanPeriod = 60f;
 
         public SubsystemPollableBlockBehavior[][] m_pollableBehaviorsByContents;
@@ -32,6 +36,7 @@ namespace Game {
 
         public UpdateOrder UpdateOrder => UpdateOrder.BlocksScanner;
 
+        // 每次访问地形列完成时通知一次，跳过未生成的列也占用一次扫描节拍。
         public virtual Action<TerrainColumn> ScanningChunkCompleted { get; set; }
 
         public virtual void Update(float dt) {
@@ -39,55 +44,40 @@ namespace Game {
                 return;
             }
             Terrain terrain = m_subsystemTerrain.Terrain;
-            m_pollShaftsCount += terrain.AllocatedColumns.Length * 16 * 16 * dt / ScanPeriod;
+            m_pollShaftsCount += terrain.AllocatedColumns.Length * ShaftsPerColumn * dt / ScanPeriod;
             m_pollShaftsCount = Math.Clamp(m_pollShaftsCount, 0f, MaxShaftsToPollPerFrame);
             TerrainColumn terrainChunk = terrain.LoopColumns(m_pollChunkCoordinates.X, m_pollChunkCoordinates.Y, false);
             if (terrainChunk == null) {
                 return;
             }
+            if (terrainChunk.Coords != m_pollChunkCoordinates) {
+                m_pollChunkCoordinates = terrainChunk.Coords;
+                m_pollX = 0;
+                m_pollZ = 0;
+            }
             while (m_pollShaftsCount >= 1f) {
-                if (terrainChunk.State <= TerrainColumnState.InvalidContents4) {
-                    m_pollShaftsCount -= 256f;
+                bool canPoll = terrainChunk.UsesLocalSectionStreaming
+                    ? terrainChunk.ResidentSectionMask != 0
+                    : terrainChunk.State > TerrainColumnState.InvalidContents4;
+                if (!canPoll) {
+                    m_pollShaftsCount -= ShaftsPerColumn;
                 }
                 else {
-                    while (m_pollX < 16) {
-                        while (m_pollZ < 16) {
+                    while (m_pollX < TerrainColumn.Size) {
+                        while (m_pollZ < TerrainColumn.Size) {
                             if (m_pollShaftsCount < 1f) {
                                 return;
                             }
                             m_pollShaftsCount -= 1f;
-                            int topHeightFast = terrainChunk.GetTopHeightFast(m_pollX, m_pollZ);
-                            int num = TerrainColumn.CalculateCellIndex(m_pollX, 0, m_pollZ);
-                            int num2 = 0;
-                            while (num2 <= topHeightFast) {
-                                long cellValueFast = terrainChunk.GetCellValueFast(num);
-                                int num3 = Terrain.ExtractContents(cellValueFast);
-                                if (num3 != BuiltInBlocks.Air) {
-                                    SubsystemPollableBlockBehavior[] array = m_pollableBehaviorsByContents[num3];
-                                    for (int i = 0; i < array.Length; i++) {
-                                        int x = terrainChunk.Origin.X + m_pollX;
-                                        int y = num2;
-                                        int z = terrainChunk.Origin.Y + m_pollZ;
-                                        try {
-                                            array[i].OnPoll(cellValueFast, x, y, z, m_pollPass);
-                                        }
-                                        catch (Exception e) {
-                                            Log.Error(
-                                                $"{array[i]} Poll {m_subsystemTerrain.RuntimeServices.BlockRegistry.Blocks[num3]?.GetType().Name} {cellValueFast} at ({x},{y},{z}) \n{e}"
-                                            );
-                                        }
-                                    }
-                                }
-                                num2++;
-                                num++;
-                            }
+                            PollShaft(terrainChunk, m_pollX, m_pollZ);
                             m_pollZ++;
                         }
                         m_pollZ = 0;
                         m_pollX++;
                     }
-                    m_pollX = 0;
                 }
+                m_pollX = 0;
+                m_pollZ = 0;
                 ScanningChunkCompleted?.Invoke(terrainChunk);
                 terrainChunk = terrain.LoopColumns(terrainChunk.Coords.X, terrainChunk.Coords.Y, true, out bool hasLooped);
                 if (terrainChunk == null) {
@@ -97,6 +87,57 @@ namespace Game {
                     m_pollPass++;
                 }
                 m_pollChunkCoordinates = terrainChunk.Coords;
+            }
+        }
+
+        void PollShaft(TerrainColumn column, int localX, int localZ) {
+            uint sections;
+            lock (column.SectionMutationLock) {
+                sections = column.UsesLocalSectionStreaming ? column.ResidentSectionMask : (1u << TerrainColumn.SlicesCount) - 1;
+            }
+            int x = column.Origin.X + localX;
+            int z = column.Origin.Y + localZ;
+            int firstCell = (localZ * TerrainColumn.Size + localX) * VoxelChunk.Size;
+            while (sections != 0) {
+                int sectionY = BitOperations.TrailingZeroCount(sections);
+                uint sectionBit = 1u << sectionY;
+                sections &= ~sectionBit;
+                VoxelChunk section = column.GetStoredVoxelChunk(sectionY);
+                if (section == null || (section.TryGetUniformValue(out VoxelValue uniform) && uniform.BlockId == BuiltInBlocks.Air)) {
+                    continue;
+                }
+
+                for (int localY = 0; localY < VoxelChunk.Size; localY++) {
+                    int index = firstCell + localY;
+                    VoxelValue value = section.GetCell(index);
+                    if (value.BlockId == BuiltInBlocks.Air || m_pollableBehaviorsByContents[value.BlockId].Length == 0) {
+                        continue;
+                    }
+
+                    // 回调可以修改地形或同步更新，采样完成后立即释放分段锁。
+                    lock (column.SectionMutationLock) {
+                        if ((column.UsesLocalSectionStreaming && (column.ResidentSectionMask & sectionBit) == 0)
+                            || !ReferenceEquals(section, column.GetStoredVoxelChunk(sectionY))) {
+                            break;
+                        }
+                        value = section.GetCell(index);
+                    }
+                    if (value.BlockId == BuiltInBlocks.Air) {
+                        continue;
+                    }
+
+                    int y = (sectionY << VoxelChunk.SizeBits) + localY;
+                    foreach (SubsystemPollableBlockBehavior behavior in m_pollableBehaviorsByContents[value.BlockId]) {
+                        try {
+                            behavior.OnPoll((long)value.Packed, x, y, z, m_pollPass);
+                        }
+                        catch (Exception e) {
+                            Log.Error(
+                                $"{behavior} Poll {m_subsystemTerrain.RuntimeServices.BlockRegistry.Blocks[value.BlockId]?.GetType().Name} {value.Packed} at ({x},{y},{z}) \n{e}"
+                            );
+                        }
+                    }
+                }
             }
         }
 
