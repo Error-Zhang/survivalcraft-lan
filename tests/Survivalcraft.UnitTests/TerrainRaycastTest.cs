@@ -57,12 +57,12 @@ public class TerrainRaycastTest {
         Vector3 start = new(2.5f, 14.5f, 2.5f);
         Vector3 end = new(2.5f, 18.5f, 2.5f);
 
-        Assert.False(fixture.Subsystem.TryRaycastCollision(start, end, true, null, out TerrainRaycastResult? blocked));
+        Assert.False(fixture.Subsystem.TryRaycastCollision(start, end, out TerrainRaycastResult? blocked));
         Assert.Null(blocked);
 
         fixture.Terrain.SetCellValueFast(2, 15, 2, Terrain.MakeBlockValue(1));
         Assert.Null(fixture.Subsystem.Raycast(start, end, false, true, null));
-        Assert.True(fixture.Subsystem.TryRaycastCollision(start, end, true, null, out TerrainRaycastResult? hit));
+        Assert.True(fixture.Subsystem.TryRaycastCollision(start, end, out TerrainRaycastResult? hit));
         Assert.Equal(new Point3(2, 15, 2), hit?.CellFace.Point);
     }
 
@@ -118,7 +118,7 @@ public class TerrainRaycastTest {
     private sealed class TestProjectile : Projectile {
         public TestProjectile(SubsystemTerrain terrain) {
             m_subsystemTerrain = terrain;
-            CurrnetTerrain = () => terrain.Terrain;
+            CurrentTerrain = () => terrain.Terrain;
         }
 
         public Point3? Hit { get; private set; }

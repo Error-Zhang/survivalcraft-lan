@@ -37,25 +37,7 @@ namespace Game {
 
         public bool IsExplosionProof = false;
 
-        #region 必选参数
-
-        public Func<Terrain> CurrnetTerrain;
-
-        public Func<float> CalcVisibilityRange;
-
-        public Func<DrawBlockEnvironmentData> DrawBlockEnvironmentData;
-
-        public Func<SubsystemSky.CalculateFogDelegate> CalculateFog;
-
-        public Func<PrimitivesRenderer3D> PrimitivesRenderer;
-
-        #endregion
-
         #region 可选
-
-        public Project Project;
-
-        public Entity OwnerEntity;
 
         public ComponentPickableGatherer FlyToGatherer;
 
@@ -68,18 +50,6 @@ namespace Game {
                     m_subsystemPickables = Project.FindSubsystem<SubsystemPickables>();
                 }
                 return m_subsystemPickables;
-            }
-        }
-
-        protected SubsystemTerrain m_subsystemTerrain;
-
-        public SubsystemTerrain SubsystemTerrain {
-            get {
-                if (m_subsystemTerrain == null
-                    && Project != null) {
-                    m_subsystemTerrain = Project.FindSubsystem<SubsystemTerrain>();
-                }
-                return m_subsystemTerrain;
             }
         }
 
@@ -128,18 +98,6 @@ namespace Game {
             }
         }
 
-        public virtual void InitializeData(Func<Terrain> terrain,
-            Func<DrawBlockEnvironmentData> drawBlockEnvironmentData,
-            Func<float> calcVisibilityRange,
-            Func<SubsystemSky.CalculateFogDelegate> calculateFog,
-            Func<PrimitivesRenderer3D> primitivesRenderer) {
-            CurrnetTerrain = terrain;
-            DrawBlockEnvironmentData = drawBlockEnvironmentData;
-            CalculateFog = calculateFog;
-            CalcVisibilityRange = calcVisibilityRange;
-            PrimitivesRenderer = primitivesRenderer;
-        }
-
         public virtual void Initialize(long value, int count, Vector3 position, Vector3? velocity, Matrix? stuckMatrix, Entity owner) {
             Value = value;
             Count = count;
@@ -158,22 +116,6 @@ namespace Game {
             }
         }
 
-        protected TerrainRaycastResult?
-            WrappedRaycast(Vector3 start, Vector3 end, bool useInteractionBoxes, bool skipAirBlocks, Func<long, float, bool> action) =>
-            m_subsystemTerrain == null
-                ? SubsystemTerrain.Raycast(CurrnetTerrain(), start, end, useInteractionBoxes, skipAirBlocks, action)
-                : m_subsystemTerrain.Raycast(start, end, useInteractionBoxes, skipAirBlocks, action);
-
-        bool TryRaycastCollision(Vector3 start, Vector3 end, out TerrainRaycastResult? hit) {
-            if (SubsystemTerrain is SubsystemTerrain subsystem) {
-                return subsystem.TryRaycastCollision(start, end, true, IsCollidable, out hit);
-            }
-            hit = WrappedRaycast(start, end, false, true, IsCollidable);
-            return true;
-        }
-
-        static bool IsCollidable(long value, float _) => BlockRegistry.Current.Blocks[Terrain.ExtractContents(value)].IsCollidable_(value);
-
         public virtual void Update(float dt) {
             if (UpdateTimeToRemove()) {
                 ToRemove = true;
@@ -184,7 +126,7 @@ namespace Game {
             Point3 cell = Terrain.ToCell(Position);
             bool positionReady = updater != null && Terrain.WorldHeight.ContainsCell(cell.Y)
                 ? updater.IsCollisionSectionLoaded(VoxelChunk.GetChunkCoordinates(cell))
-                : CurrnetTerrain().GetColumnAtCell(cell.X, cell.Z)?.State > TerrainColumnState.InvalidContents4;
+                : CurrentTerrain().GetColumnAtCell(cell.X, cell.Z)?.State > TerrainColumnState.InvalidContents4;
             if (!positionReady) {
                 return;
             }
@@ -237,18 +179,18 @@ namespace Game {
                 BoundingBox sweptBounds = new(Vector3.Min(Position, positionAtdt), Vector3.Max(Position, positionAtdt));
                 if ((positionAtdt != Position && SubsystemTerrain?.TerrainUpdater is TerrainUpdater stuckUpdater
                         && !stuckUpdater.AreCollisionSectionsLoaded(sweptBounds))
-                    || !TryRaycastCollision(tip, tip, out terrainRaycastResult)) {
+                    || !TryRaycastTerrain(tip, tip, out terrainRaycastResult)) {
                     positionAtdt = Position;
                     return;
                 }
             }
             else {
-                if (!TryRaycastCollision(Position, positionAtdt, out terrainRaycastResult)) {
+                if (!TryRaycastTerrain(Position, positionAtdt, out terrainRaycastResult)) {
                     positionAtdt = Position;
                     return;
                 }
                 if (terrainRaycastResult.HasValue) {
-                    if (!TryRaycastCollision(Position, Position, out TerrainRaycastResult? startHit)) {
+                    if (!TryRaycastTerrain(Position, Position, out TerrainRaycastResult? startHit)) {
                         positionAtdt = Position;
                         return;
                     }
@@ -282,7 +224,7 @@ namespace Game {
                     Position + new Vector3(0f, 0.25f, 0f),
                     positionAtdt + new Vector3(0f, 0.25f, 0f),
                     true,
-                    IsCollidable
+                    static (value, _) => BlockRegistry.Current.Blocks[Terrain.ExtractContents(value)].IsCollidable_(value)
                 );
                 bool isMovingRaycastDominant = false;
                 long cellValue = 0;
@@ -295,7 +237,7 @@ namespace Game {
                 else if (terrainRaycastResult.HasValue
                     && (!movingBlocksRaycastResult.HasValue || terrainRaycastResult.Value.Distance < movingBlocksRaycastResult.Value.Distance)) {
                     //isMovingRaycastDominant = false;
-                    cellValue = CurrnetTerrain()
+                    cellValue = CurrentTerrain()
                         .GetCellValue(
                             terrainRaycastResult.Value.CellFace.X,
                             terrainRaycastResult.Value.CellFace.Y,
@@ -326,7 +268,7 @@ namespace Game {
                         for (int j = -3; j <= 3; j++) {
                             for (int k = -3; k <= 3; k++) {
                                 for (int l = -3; l <= 3; l++) {
-                                    int value = CurrnetTerrain().GetCellContents(j + num8, k + num9, l + num10);
+                                    int value = CurrentTerrain().GetCellContents(j + num8, k + num9, l + num10);
                                     if (!BlockRegistry.Current.Blocks[Terrain.ExtractContents(value)].IsCollidable_(value)) {
                                         int num15 = j * j + k * k + l * l;
                                         if (!num14.HasValue
@@ -542,16 +484,16 @@ namespace Game {
                 int x = Terrain.ToCell(position.X);
                 int num6 = Terrain.ToCell(position.Y);
                 int z = Terrain.ToCell(position.Z);
-                TerrainColumn chunkAtCell = CurrnetTerrain().GetColumnAtCell(x, z);
+                TerrainColumn chunkAtCell = CurrentTerrain().GetColumnAtCell(x, z);
                 if (chunkAtCell != null
                     && chunkAtCell.State >= TerrainColumnState.InvalidVertices1
                     && num6 >= 0
                     && num6 < TerrainColumn.HeightMinusOne) {
-                    DrawBlockEnvironmentData().Humidity = CurrnetTerrain().GetSeasonalHumidity(x, z);
-                    DrawBlockEnvironmentData().Temperature = CurrnetTerrain().GetSeasonalTemperature(x, z)
+                    DrawBlockEnvironmentData().Humidity = CurrentTerrain().GetSeasonalHumidity(x, z);
+                    DrawBlockEnvironmentData().Temperature = CurrentTerrain().GetSeasonalTemperature(x, z)
                         + SubsystemWeather.GetTemperatureAdjustmentAtHeight(num6);
                     float f = MathUtils.Max(position.Y - num6 - 0.75f, 0f) / 0.25f;
-                    Light = (int)MathUtils.Lerp(CurrnetTerrain().GetCellLightFast(x, num6, z), CurrnetTerrain().GetCellLightFast(x, num6 + 1, z), f);
+                    Light = (int)MathUtils.Lerp(CurrentTerrain().GetCellLightFast(x, num6, z), CurrentTerrain().GetCellLightFast(x, num6 + 1, z), f);
                 }
                 DrawBlockEnvironmentData().Light = Light;
                 DrawBlockEnvironmentData().BillboardDirection = Position - camera.ViewPosition;

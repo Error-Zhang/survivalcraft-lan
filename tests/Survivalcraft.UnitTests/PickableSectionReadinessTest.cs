@@ -176,7 +176,7 @@ public sealed class PickableSectionReadinessTest {
 
         public Pickable CreatePickable(Vector3 position, Vector3 velocity) => new() {
             Project = Project,
-            CurrnetTerrain = () => Terrain,
+            CurrentTerrain = () => Terrain,
             Value = 1,
             Position = position,
             Velocity = velocity

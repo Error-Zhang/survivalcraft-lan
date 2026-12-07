@@ -62,25 +62,7 @@ namespace Game {
 
         public delegate float CalcVisibilityRangeDelegate();
 
-        #region 必选参数
-
-        public Func<Terrain> CurrnetTerrain;
-
-        public Func<float> CalcVisibilityRange;
-
-        public Func<DrawBlockEnvironmentData> DrawBlockEnvironmentData;
-
-        public Func<SubsystemSky.CalculateFogDelegate> CalculateFog;
-
-        public Func<PrimitivesRenderer3D> PrimitivesRenderer;
-
-        #endregion
-
         #region 可选参数
-
-        public Project Project;
-
-        public Entity OwnerEntity;
 
         public ComponentCreature Owner {
             get => OwnerEntity?.FindComponent<ComponentCreature>();
@@ -103,20 +85,6 @@ namespace Game {
                 return m_subsystemProjectiles;
             }
         }
-
-        protected SubsystemTerrain m_subsystemTerrain;
-
-        public SubsystemTerrain SubsystemTerrain {
-            get {
-                if (m_subsystemTerrain == null
-                    && Project != null) {
-                    m_subsystemTerrain = Project.FindSubsystem<SubsystemTerrain>();
-                }
-                return m_subsystemTerrain;
-            }
-        }
-
-        BlockRegistrySnapshot Registry => (SubsystemTerrain?.RuntimeServices ?? GameRuntimeServices.Application).BlockRegistry;
 
         protected SubsystemPickables SubsystemPickables => SubsystemProjectiles?.m_subsystemPickables;
         protected SubsystemParticles SubsystemParticles => SubsystemProjectiles?.m_subsystemParticles;
@@ -165,18 +133,6 @@ namespace Game {
             set => m_attackPower = value;
         }
 
-        public virtual void InitializeData(Func<Terrain> terrain,
-            Func<DrawBlockEnvironmentData> drawBlockEnvironmentData,
-            Func<float> calcVisibilityRange,
-            Func<SubsystemSky.CalculateFogDelegate> calculateFog,
-            Func<PrimitivesRenderer3D> primitivesRenderer) {
-            CurrnetTerrain = terrain;
-            DrawBlockEnvironmentData = drawBlockEnvironmentData;
-            CalculateFog = calculateFog;
-            CalcVisibilityRange = calcVisibilityRange;
-            PrimitivesRenderer = primitivesRenderer;
-        }
-
         public virtual void Initialize(long value, Vector3 position, Vector3 velocity, Vector3 angularVelocity, Entity owner) {
             Block block = Registry.Blocks[Terrain.ExtractContents(value)];
             Value = value;
@@ -200,16 +156,8 @@ namespace Game {
             Vector3 v = block.Properties.Combat.ProjectileTipOffset * Vector3.Normalize(Velocity);
             bodyRaycastResult = null;
             terrainRaycastResult = null;
-            if (TerrainCollidable) {
-                bool IsCollidable(long value, float _) => Registry.Blocks[Terrain.ExtractContents(value)].IsCollidable_(value);
-                if (SubsystemTerrain is SubsystemTerrain terrain) {
-                    if (!terrain.TryRaycastCollision(position + v, positionAtdt + v, true, IsCollidable, out terrainRaycastResult)) {
-                        return false;
-                    }
-                }
-                else {
-                    terrainRaycastResult = SubsystemTerrain.Raycast(CurrnetTerrain(), position + v, positionAtdt + v, false, true, IsCollidable);
-                }
+            if (TerrainCollidable && !TryRaycastTerrain(position + v, positionAtdt + v, out terrainRaycastResult)) {
+                return false;
             }
             if (BodyCollidable && Project != null) {
                 Func<ComponentBody, BoundingBox> boundingBoxProvider = null;
@@ -271,7 +219,7 @@ namespace Game {
             if (SubsystemTerrain?.TerrainUpdater is TerrainUpdater updater) {
                 return updater.TryGetResidentCell(cell, out _);
             }
-            TerrainColumn column = CurrnetTerrain().GetColumnAtCell(cell.X, cell.Z);
+            TerrainColumn column = CurrentTerrain().GetColumnAtCell(cell.X, cell.Z);
             return column?.State >= TerrainColumnState.InvalidLight;
         }
 
@@ -372,7 +320,7 @@ namespace Game {
             ref Vector3 positionAtdt,
             ref Vector3? pickableStuckMatrix) {
             Block block = Registry.Blocks[Terrain.ExtractContents(Value)];
-            long cellValue = CurrnetTerrain().GetCellValue(cellFace.X, cellFace.Y, cellFace.Z);
+            long cellValue = CurrentTerrain().GetCellValue(cellFace.X, cellFace.Y, cellFace.Z);
             Block blockHitted = Registry.Blocks[Terrain.ExtractContents(cellValue)];
             float velocityLength = Velocity.Length();
             Vector3 velocityAfterHit = Velocity;
@@ -562,7 +510,7 @@ namespace Game {
             AngularVelocity *= friction;
             Position = positionAtdt;
             Rotation += AngularVelocity * dt;
-            int cellContents = CurrnetTerrain().GetCellContents(Terrain.ToCell(Position.X), Terrain.ToCell(Position.Y), Terrain.ToCell(Position.Z));
+            int cellContents = CurrentTerrain().GetCellContents(Terrain.ToCell(Position.X), Terrain.ToCell(Position.Y), Terrain.ToCell(Position.Z));
             Block blockTheProjectileIn = Registry.Blocks[cellContents];
             bool isProjectileInFluid = blockTheProjectileIn is FluidBlock;
             if (TrailParticleSystem != null) {
@@ -679,15 +627,15 @@ namespace Game {
                 int z = Terrain.ToCell(position.Z);
                 int num3 = Terrain.ExtractContents(Value);
                 Block block = Registry.Blocks[num3];
-                TerrainColumn chunkAtCell = CurrnetTerrain().GetColumnAtCell(x, z);
+                TerrainColumn chunkAtCell = CurrentTerrain().GetColumnAtCell(x, z);
                 if (chunkAtCell != null
                     && chunkAtCell.State >= TerrainColumnState.InvalidVertices1
                     && num2 >= 0
                     && num2 < 255) {
-                    DrawBlockEnvironmentData().Humidity = CurrnetTerrain().GetSeasonalHumidity(x, z);
-                    DrawBlockEnvironmentData().Temperature = CurrnetTerrain().GetSeasonalTemperature(x, z)
+                    DrawBlockEnvironmentData().Humidity = CurrentTerrain().GetSeasonalHumidity(x, z);
+                    DrawBlockEnvironmentData().Temperature = CurrentTerrain().GetSeasonalTemperature(x, z)
                         + SubsystemWeather.GetTemperatureAdjustmentAtHeight(num2);
-                    Light = CurrnetTerrain().GetCellLightFast(x, num2, z);
+                    Light = CurrentTerrain().GetCellLightFast(x, num2, z);
                 }
                 DrawBlockEnvironmentData().Light = Light;
                 DrawBlockEnvironmentData().BillboardDirection = block.GetAlignToVelocity(Value) ? null : new Vector3?(camera.ViewDirection);

@@ -93,7 +93,7 @@ namespace Game {
             bool skipAirBlocks,
             Func<long, float, bool> action) {
             TryRaycastCore(Terrain, RuntimeServices.BlockRegistry, this, start, end, useInteractionBoxes, skipAirBlocks, action,
-                requireInitializedColumn: true, out TerrainRaycastResult? hit);
+                forMotion: false, out TerrainRaycastResult? hit);
             return hit;
         }
 
@@ -105,14 +105,18 @@ namespace Game {
             bool skipAirBlocks,
             Func<long, float, bool> action) {
             TryRaycastCore(terrain, GameRuntimeServices.Application.BlockRegistry, null, start, end, useInteractionBoxes, skipAirBlocks, action,
-                requireInitializedColumn: true, out TerrainRaycastResult? hit);
+                forMotion: false, out TerrainRaycastResult? hit);
             return hit;
         }
 
         // 运动射线可使用已驻留的区块。遇到缺失区块时返回 false，让调用方等待加载。
-        internal bool TryRaycastCollision(Vector3 start, Vector3 end, bool skipAirBlocks, Func<long, float, bool> action, out TerrainRaycastResult? hit) =>
-            TryRaycastCore(Terrain, RuntimeServices.BlockRegistry, this, start, end, useInteractionBoxes: false, skipAirBlocks, action,
-                requireInitializedColumn: false, out hit);
+        internal bool TryRaycastCollision(Vector3 start, Vector3 end, out TerrainRaycastResult? hit) =>
+            TryRaycastCore(Terrain, RuntimeServices.BlockRegistry, this, start, end, useInteractionBoxes: false, skipAirBlocks: true, action: null,
+                forMotion: true, out hit);
+
+        internal static bool TryRaycastCollision(Terrain terrain, Vector3 start, Vector3 end, out TerrainRaycastResult? hit) =>
+            TryRaycastCore(terrain, GameRuntimeServices.Application.BlockRegistry, null, start, end,
+                useInteractionBoxes: false, skipAirBlocks: true, action: null, forMotion: true, out hit);
 
         static bool TryRaycastCore(Terrain terrain,
             BlockRegistrySnapshot registry,
@@ -122,7 +126,7 @@ namespace Game {
             bool useInteractionBoxes,
             bool skipAirBlocks,
             Func<long, float, bool> action,
-            bool requireInitializedColumn,
+            bool forMotion,
             out TerrainRaycastResult? hit) {
             hit = null;
             VoxelRayTraversal traversal = new(start, end, maximumDistance: 1000f);
@@ -134,7 +138,7 @@ namespace Game {
                 if (updater != null && Terrain.WorldHeight.ContainsCell(cell.Y)) {
                     Point3 section = VoxelChunk.GetChunkCoordinates(cell);
                     if (section != lastSection) {
-                        bool ready = requireInitializedColumn ? updater.IsLocalSectionLoaded(section) : updater.IsCollisionSectionLoaded(section);
+                        bool ready = forMotion ? updater.IsCollisionSectionLoaded(section) : updater.IsLocalSectionLoaded(section);
                         if (!ready) {
                             return false;
                         }
@@ -154,6 +158,9 @@ namespace Game {
                     continue;
                 }
 
+                if (forMotion && !registry.Blocks[contents].IsCollidable_(value)) {
+                    continue;
+                }
                 Vector3 localHit = localRay.Position + ray.Direction * hitDistance;
                 hit = new TerrainRaycastResult {
                     Ray = ray,

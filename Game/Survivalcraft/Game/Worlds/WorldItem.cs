@@ -1,4 +1,6 @@
 using Engine;
+using Engine.Graphics;
+using GameEntitySystem;
 using TemplatesDatabase;
 
 namespace Game {
@@ -25,10 +27,45 @@ namespace Game {
 
         public bool LogDrawError = true;
 
-        /// <summary>
-        ///     模组可以向Dictionary里面添加内容，另一个模组可以从Dictionary读取内容，以实现模组联动效果
-        /// </summary>
+        public Project Project;
+
+        public Entity OwnerEntity;
+
+        public Func<Terrain> CurrentTerrain;
+
+        public Func<float> CalcVisibilityRange;
+
+        public Func<DrawBlockEnvironmentData> DrawBlockEnvironmentData;
+
+        public Func<SubsystemSky.CalculateFogDelegate> CalculateFog;
+
+        public Func<PrimitivesRenderer3D> PrimitivesRenderer;
+
+        protected SubsystemTerrain m_subsystemTerrain;
+
+        public SubsystemTerrain SubsystemTerrain => m_subsystemTerrain ??= Project?.FindSubsystem<SubsystemTerrain>();
+
+        protected BlockRegistrySnapshot Registry => (SubsystemTerrain?.RuntimeServices ?? GameRuntimeServices.Application).BlockRegistry;
+
+        // 模组可通过这个字典交换世界物件上的数据。
         public ValuesDictionary DictionaryForOtherMods = new();
+
+        public virtual void InitializeData(Func<Terrain> terrain,
+            Func<DrawBlockEnvironmentData> drawBlockEnvironmentData,
+            Func<float> calcVisibilityRange,
+            Func<SubsystemSky.CalculateFogDelegate> calculateFog,
+            Func<PrimitivesRenderer3D> primitivesRenderer) {
+            CurrentTerrain = terrain;
+            DrawBlockEnvironmentData = drawBlockEnvironmentData;
+            CalculateFog = calculateFog;
+            CalcVisibilityRange = calcVisibilityRange;
+            PrimitivesRenderer = primitivesRenderer;
+        }
+
+        protected bool TryRaycastTerrain(Vector3 start, Vector3 end, out TerrainRaycastResult? hit) =>
+            SubsystemTerrain is SubsystemTerrain terrain
+                ? terrain.TryRaycastCollision(start, end, out hit)
+                : SubsystemTerrain.TryRaycastCollision(CurrentTerrain(), start, end, out hit);
 
         protected int StableHash(int salt = 0) {
             unchecked {
