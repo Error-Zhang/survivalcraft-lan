@@ -154,12 +154,35 @@ namespace Game {
 
         bool IsAboveTerrain(int sectionY) => sectionY * VoxelChunk.Size > Math.Max(1, Math.Max(m_worldSettings.TerrainLevel, OceanLevel));
 
-        void SampleLand(Point2 origin, Span<bool> land) {
+        internal void SampleLand(Point2 origin, Span<bool> land) {
             for (int z = 0; z < TerrainColumn.Size; z++) {
                 for (int x = 0; x < TerrainColumn.Size; x++) {
                     land[x + z * TerrainColumn.Size] = CalculateOceanShoreDistance(origin.X + x, origin.Y + z) >= 0f;
                 }
             }
+        }
+
+        internal void CopyNaturalTopmostBlockOffsets(int sectionY, ReadOnlySpan<bool> land, Span<byte> destination) {
+            if (IsAboveTerrain(sectionY)) {
+                destination.Clear();
+                return;
+            }
+
+            byte landTop = FindNaturalTopmostBlockOffset(sectionY, isLand: true);
+            byte oceanTop = FindNaturalTopmostBlockOffset(sectionY, isLand: false);
+            for (int index = 0; index < destination.Length; index++) {
+                destination[index] = land[index] ? landTop : oceanTop;
+            }
+        }
+
+        byte FindNaturalTopmostBlockOffset(int sectionY, bool isLand) {
+            int bottomY = sectionY * VoxelChunk.Size;
+            for (int localY = VoxelChunk.Size - 1; localY >= 0; localY--) {
+                if (BlockAtHeight(bottomY + localY, isLand) != BuiltInBlocks.Air) {
+                    return (byte)(localY + 1);
+                }
+            }
+            return 0;
         }
 
         VoxelChunk GenerateSection(Point3 coordinates, ReadOnlySpan<bool> land) {

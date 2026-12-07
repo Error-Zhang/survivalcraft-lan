@@ -141,6 +141,18 @@ public sealed class TerrainStore : IDisposable {
         }
     }
 
+    internal bool TryCopySectionTopOffsets(Point3 coordinates, Span<byte> offsets) {
+        try {
+            lock (m_lock) {
+                return m_storage.TryCopyTopmostBlockOffsets(coordinates, offsets);
+            }
+        }
+        catch (Exception error) {
+            ReportLoadError(new Point2(coordinates.X, coordinates.Z), error);
+            throw;
+        }
+    }
+
     public void SaveSection(Point3 coordinates, VoxelChunk section) {
         lock (m_lock) {
             m_storage.Save(coordinates, section);

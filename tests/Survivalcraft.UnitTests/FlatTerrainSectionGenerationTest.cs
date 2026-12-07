@@ -17,27 +17,8 @@ public sealed class FlatTerrainSectionGenerationTest {
 
     [Fact]
     public void GeneratesArbitraryHeightsInAnyOrderWithMatchingClimateAndFluidSurface() {
-        BlockRegistrySnapshot empty = BlockRegistrySnapshot.Empty;
-        WaterBlock water = new TransparentWaterBlock();
-        ImmutableArray<FluidBlock> fluids = empty.FluidBlocks.SetItem(Water, water);
-        BlockRegistrySnapshot registry = new(
-            empty.Blocks.SetItem(Water, water), fluids, FrozenDictionary<string, int>.Empty, FrozenDictionary<Type, int>.Empty,
-            empty.BlockTypeToOriginalIndex, FrozenDictionary<string, int>.Empty, empty.BlockIdsByIndex,
-            empty.Categories, empty.Recipes, new BuiltInBlocks.Indices(new FlatMaterialIds())
-        );
-        BlockRegistryFixture.TestProject project = new(registry);
-        WorldSettings settings = (WorldSettings)RuntimeHelpers.GetUninitializedObject(typeof(WorldSettings));
-        settings.TerrainGenerationMode = TerrainGenerationMode.FlatContinent;
-        settings.TerrainLevel = 29;
-        settings.TerrainBlockIndex = Grass;
-        settings.TerrainOceanBlockIndex = Water;
-        settings.SeaLevelOffset = 3;
-        settings.HumidityOffset = -4;
-        settings.TemperatureOffset = 2;
-        project.RegisterSubsystem(new SubsystemGameInfo { WorldSeed = 7182, WorldSettings = settings });
-        SubsystemTerrain terrain = new() { m_project = project };
-        terrain.BindDependencies();
-        FlatTerrainGenerator generator = new(terrain);
+        using Terrain model = new();
+        (SubsystemTerrain terrain, FlatTerrainGenerator generator) = CreateFlatTerrain(model);
         Point2 column = new(-13, -13);
         VoxelChunk upper = generator.GenerateSection(new Point3(column.X, 2, column.Y));
         VoxelChunk lower = generator.GenerateSection(new Point3(column.X, 1, column.Y));
@@ -81,6 +62,76 @@ public sealed class FlatTerrainSectionGenerationTest {
                 }
             }
         }
+    }
+
+    [Fact]
+    public void ReopeningAnEditedFlatColumnMergesStoredAirAndGeneratedSectionsIntoShaftTops() {
+        DirectoryInfo directory = Directory.CreateTempSubdirectory("scdev-flat-shaft-top-");
+        try {
+            using Terrain model = new();
+            (SubsystemTerrain terrain, FlatTerrainGenerator generator) = CreateFlatTerrain(model);
+            using TerrainStore serializer = new(directory.FullName);
+            terrain.TerrainSerializer = serializer;
+            terrain.Project.RegisterSubsystem(new SubsystemSky());
+            terrain.Project.RegisterSubsystem(new SubsystemSeasons());
+            terrain.Project.RegisterSubsystem(new SubsystemBlockBehaviors());
+            terrain.Project.RegisterSubsystem((SubsystemAnimatedTextures)RuntimeHelpers.GetUninitializedObject(typeof(SubsystemAnimatedTextures)));
+            typeof(SubsystemTerrain).GetProperty(nameof(SubsystemTerrain.TerrainContentsGenerator))!.SetValue(terrain, generator);
+            TerrainUpdater updater = new(terrain);
+            terrain.TerrainUpdater = updater;
+
+            try {
+                TerrainColumn column = model.AllocateColumn(-13, -13);
+                generator.GenerateColumnMetadata(column);
+                column.SetTopHeightFast(0, 0, 251);
+                serializer.SaveColumnMetadata(column);
+                serializer.SaveSection(new Point3(-13, 2, -13), null);
+                VoxelChunk highEdit = new(new Point3(-13, 15, -13));
+                highEdit.SetCell(0, 1, 0, new VoxelValue(Grass));
+                serializer.SaveSection(highEdit.Coordinates, highEdit);
+                column.RequestedSectionMask = 1u << 8;
+
+                updater.UpdateChunkSingleStep(column, 0);
+
+                Assert.Equal(TerrainColumnState.InvalidLight, column.ThreadState);
+                Assert.Equal(241, column.GetTopHeightFast(0, 0));
+                Assert.Equal(31, column.GetTopHeightFast(1, 0));
+                Assert.Equal(14, column.GetTemperatureFast(0, 0));
+                Assert.Equal(1u << 8, column.ResidentSectionMask);
+                Assert.Null(column.GetStoredVoxelChunk(2));
+                Assert.Null(column.GetStoredVoxelChunk(15));
+            }
+            finally {
+                updater.Dispose();
+            }
+        }
+        finally {
+            directory.Delete(recursive: true);
+        }
+    }
+
+    private static (SubsystemTerrain Terrain, FlatTerrainGenerator Generator) CreateFlatTerrain(Terrain model) {
+        BlockRegistrySnapshot empty = BlockRegistrySnapshot.Empty;
+        WaterBlock water = new TransparentWaterBlock();
+        ImmutableArray<FluidBlock> fluids = empty.FluidBlocks.SetItem(Water, water);
+        BlockRegistrySnapshot registry = new(
+            empty.Blocks.SetItem(Water, water), fluids, FrozenDictionary<string, int>.Empty, FrozenDictionary<Type, int>.Empty,
+            empty.BlockTypeToOriginalIndex, FrozenDictionary<string, int>.Empty, empty.BlockIdsByIndex,
+            empty.Categories, empty.Recipes, new BuiltInBlocks.Indices(new FlatMaterialIds())
+        );
+        BlockRegistryFixture.TestProject project = new(registry);
+        WorldSettings settings = (WorldSettings)RuntimeHelpers.GetUninitializedObject(typeof(WorldSettings));
+        settings.TerrainGenerationMode = TerrainGenerationMode.FlatContinent;
+        settings.TerrainLevel = 29;
+        settings.TerrainBlockIndex = Grass;
+        settings.TerrainOceanBlockIndex = Water;
+        settings.SeaLevelOffset = 3;
+        settings.HumidityOffset = -4;
+        settings.TemperatureOffset = 2;
+        project.RegisterSubsystem(new SubsystemGameInfo { WorldSeed = 7182, WorldSettings = settings });
+        SubsystemTerrain terrain = new() { m_project = project, Terrain = model };
+        terrain.BindDependencies();
+        return (terrain, new FlatTerrainGenerator(terrain));
     }
 
     sealed class TransparentWaterBlock : WaterBlock {

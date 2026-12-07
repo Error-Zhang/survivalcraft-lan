@@ -19,6 +19,9 @@ public partial class TerrainUpdater {
                 if (!serializer.TryLoadColumnMetadata(column)) {
                     generator.GenerateColumnMetadata(column);
                 }
+                else if (generator is FlatTerrainGenerator flatGenerator) {
+                    RestoreSavedFlatShaftTops(column, serializer, flatGenerator);
+                }
                 column.UsesLocalSectionStreaming = true;
             }
 
@@ -54,6 +57,43 @@ public partial class TerrainUpdater {
                 column.ResidentSectionMask |= toGenerate;
             }
             return true;
+        }
+    }
+
+    static void RestoreSavedFlatShaftTops(TerrainColumn column, TerrainStore serializer, FlatTerrainGenerator generator) {
+        const int shaftCount = TerrainColumn.Size * TerrainColumn.Size;
+        Span<ushort> highestBlocks = stackalloc ushort[shaftCount];
+        highestBlocks.Clear();
+        Span<byte> offsets = stackalloc byte[shaftCount];
+        Span<bool> land = stackalloc bool[shaftCount];
+        bool landSampled = false;
+        int remaining = shaftCount;
+        for (int section = TerrainColumn.SlicesCount - 1; section >= 0 && remaining > 0; section--) {
+            Point3 coordinates = new(column.Coords.X, section, column.Coords.Y);
+            if (!serializer.TryCopySectionTopOffsets(coordinates, offsets)) {
+                if (!landSampled) {
+                    generator.SampleLand(column.Origin, land);
+                    landSampled = true;
+                }
+                // 缺记录才用生成规则。存档明确保存的空气仍然是空气。
+                generator.CopyNaturalTopmostBlockOffsets(section, land, offsets);
+            }
+
+            int bottomY = section * VoxelChunk.Size;
+            for (int index = 0; index < shaftCount; index++) {
+                if (highestBlocks[index] == 0 && offsets[index] != 0) {
+                    highestBlocks[index] = (ushort)(bottomY + offsets[index]);
+                    remaining--;
+                }
+            }
+        }
+
+        // 全部候选分段验证通过后，才发布顶高。存档故障可保留原值并重试。
+        for (int z = 0; z < TerrainColumn.Size; z++) {
+            for (int x = 0; x < TerrainColumn.Size; x++) {
+                int top = Math.Max(0, highestBlocks[x + z * TerrainColumn.Size] - 1);
+                column.SetTopHeightFast(x, z, top);
+            }
         }
     }
 
