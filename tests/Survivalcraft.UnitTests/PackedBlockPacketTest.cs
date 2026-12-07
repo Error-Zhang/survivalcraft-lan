@@ -3,6 +3,7 @@ using Engine;
 using Engine.Voxels;
 using Game;
 using Game.Network;
+using Survivalcraft.Multiplayer;
 using Xunit;
 
 namespace Survivalcraft.UnitTests;
@@ -19,6 +20,38 @@ public class PackedBlockPacketTest {
 
         Assert.Equal(new Point3(-128, 240, 65536), new Point3(received.X, received.Y, received.Z));
         Assert.Equal(s_packedValue, received.Value);
+    }
+
+    [Fact]
+    public void TerrainChangesPendingAtHostDisconnectAreDiscardedBeforeTheNextFlush() {
+        Func<bool> previousHost = NetworkManager.IsServerRunningFunc;
+        Action<object> previousQueue = NetworkManager.QueueAction;
+        bool hosting = true;
+        List<object> queued = [];
+        TerrainChangeBatchRuntime.Clear();
+        try {
+            NetworkManager.IsServerRunningFunc = () => hosting;
+            NetworkManager.QueueAction = queued.Add;
+            TerrainChangeBatchRuntime.Enqueue(4, 5, 6, s_packedValue);
+
+            hosting = false;
+            NetworkModLoader.FlushTerrainChanges();
+            hosting = true;
+            NetworkModLoader.FlushTerrainChanges();
+            Assert.Empty(queued);
+
+            TerrainChangeBatchRuntime.Enqueue(7, 8, 9, s_packedValue);
+            NetworkModLoader.FlushTerrainChanges();
+            TerrainChangeCellListPacket packet = Assert.IsType<TerrainChangeCellListPacket>(Assert.Single(queued));
+            CellChange change = Assert.Single(packet.cellChanges);
+            Assert.Equal(new Point3(7, 8, 9), new Point3(change.X, change.Y, change.Z));
+            Assert.Equal(s_packedValue, change.Value);
+        }
+        finally {
+            TerrainChangeBatchRuntime.Clear();
+            NetworkManager.IsServerRunningFunc = previousHost;
+            NetworkManager.QueueAction = previousQueue;
+        }
     }
 
     [Fact]

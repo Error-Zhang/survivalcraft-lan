@@ -3,16 +3,14 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net;
-using System.Runtime.InteropServices;
 using System.Xml.Linq;
 using Game;
 using Engine;
-using Engine.Voxels;
 using Game.Network;
 using GameEntitySystem;
 
 namespace Survivalcraft.Multiplayer {
-    public class NetworkModLoader : ModLoader {
+    public partial class NetworkModLoader : ModLoader {
         private const double FurnaceStateSyncPeriod = 0.1;
         private readonly LanDiscovery m_lanDiscovery = new();
 
@@ -156,7 +154,7 @@ namespace Survivalcraft.Multiplayer {
                 (NetworkManager.RelayClient as RelayClient)?.Update();
                 NetworkDigConfirmationRuntime.Tick();
                 NetworkPlaceConfirmationRuntime.Tick();
-                TerrainChangeBatchRuntime.Flush();
+                FlushTerrainChanges();
                 InventoryPacketHelpers.FlushPendingSync();
             };
             NetworkManager.StopAction = () => {
@@ -871,11 +869,6 @@ namespace Survivalcraft.Multiplayer {
             NetworkManager.Queue(new SwitchVoltagePacket(default, true, inventoryId, slotIndex, newVoltageLevel));
     }
 
-    public override void OnNetworkTerrainCellChanged(SubsystemTerrain subsystem, int x, int y, int z, long value) {
-        if (NetworkManager.IsServerRunning)
-            TerrainChangeBatchRuntime.Enqueue(x, y, z, value);
-    }
-
     public override void OnNetworkTruthTableBlockEdited(SubsystemTruthTableCircuitBlockBehavior subsystem, CellFace cell, TruthTableData data) {
         if (NetworkManager.IsClientRunning)
             NetworkManager.Queue(new TruthTableDataPacket(cell, false, default, default, data));
@@ -897,37 +890,6 @@ namespace Survivalcraft.Multiplayer {
 
     public override void OnNetworkPrecipitationChanged(double startTime, double endTime, float intensity, float rampTime) {
         NetworkManager.Queue(new SubsystemWeatherPacket(startTime, endTime, intensity, rampTime));
-    }
-
-    public override void OnNetworkTerrainSyncSections(TerrainUpdater updater, int playerIndex, IReadOnlyList<Point3> coordinates) {
-        ClientSession session = NetworkManager.ServerSessions.FirstOrDefault(c => c.PlayerIndex == playerIndex);
-        if (session == null || session.NetworkState < NetworkState.ProjectLoaded) {
-            return;
-        }
-
-        Point3[] requested = coordinates as Point3[] ?? coordinates.ToArray();
-        List<TerrainNetworkSectionSnapshot> snapshots = updater.CreateNetworkSectionSnapshots(requested);
-        int packetSize = TerrainSyncSectionListPacket.MaximumSections;
-        for (int offset = 0; offset < snapshots.Count; offset += packetSize) {
-            int count = Math.Min(packetSize, snapshots.Count - offset);
-            TerrainSyncSectionListPacket packet = new(CollectionsMarshal.AsSpan(snapshots).Slice(offset, count)) { To = session };
-            bool sent = (NetworkManager.NetworkServer as NetworkServer)?.TrySend(packet, session) == true
-                || (NetworkManager.RelayHost as RelayHost)?.TrySend(packet, session) == true;
-            if (sent) {
-                updater.MarkNetworkSectionsSent(playerIndex, packet.Sections.Select(section => section.Coordinates));
-            }
-        }
-    }
-
-    public override void OnNetworkTerrainSyncShafts(TerrainUpdater updater, int playerIndex, IReadOnlyList<TerrainShaftChange> changes) {
-        ClientSession session = NetworkManager.ServerSessions.FirstOrDefault(c => c.PlayerIndex == playerIndex);
-        if (session == null || session.NetworkState < NetworkState.ProjectLoaded) {
-            return;
-        }
-
-        foreach (TerrainShaftChange[] batch in changes.Chunk(TerrainSyncShaftsPacket.MaximumChanges)) {
-            NetworkManager.Queue(new TerrainSyncShaftsPacket(batch) { To = session });
-        }
     }
 
     public override void OnNetworkPlayerRestart(PlayerData playerData) {
@@ -1035,11 +997,6 @@ namespace Survivalcraft.Multiplayer {
                 m_sentSprint = sprinting;
             }
         }
-    }
-
-    public override void OnNetworkTerrainPlayerLocationUpdate(TerrainUpdater updater, TerrainUpdater.UpdateLocation location) {
-        if (NetworkManager.IsClientRunning && NetworkManager.PlayerIndex >= 0)
-            NetworkManager.Queue(new TerrainViewDistancePacket(location));
     }
 
     public override void OnNetworkBodyUpdate(ComponentBody body, float dt) {
