@@ -3,6 +3,8 @@
 namespace Engine.Voxels;
 
 public sealed class VoxelSectionStorage(IRegionFileSystem files, int maxOpenFiles = 100) : IDisposable {
+    const int ShaftCount = VoxelChunk.Size * VoxelChunk.Size;
+
     readonly RegionFileStorage m_regions = new(files, maxOpenFiles);
     readonly byte[] m_buffer = new byte[VoxelChunkCodec.MaximumEncodedSize];
     readonly Lock m_lock = new();
@@ -16,10 +18,26 @@ public sealed class VoxelSectionStorage(IRegionFileSystem files, int maxOpenFile
                 return false;
             }
             int consumed = VoxelChunkCodec.Read(m_buffer.AsSpan(0, size), coordinates, out VoxelChunk decodedSection);
-            if (consumed != size) {
-                throw new InvalidDataException($"Trailing voxel section data at {coordinates}.");
-            }
+            ValidateRecordLength(coordinates, consumed, size);
             section = decodedSection;
+            return true;
+        }
+    }
+
+    // 按 Z、X 顺序写入竖列顶高。0 表示空气，其它值为分段内 Y 加一。
+    // 缺少记录时返回 false，读取失败时保留调用方缓冲区的原值。
+    public bool TryCopyTopmostBlockOffsets(Point3 coordinates, Span<byte> destination) {
+        ArgumentOutOfRangeException.ThrowIfLessThan(destination.Length, ShaftCount, nameof(destination));
+        lock (m_lock) {
+            int size = m_regions.Load(coordinates, m_buffer);
+            if (size < 0) {
+                return false;
+            }
+
+            Span<byte> offsets = stackalloc byte[ShaftCount];
+            int consumed = VoxelChunkCodec.CopyTopmostBlockOffsets(m_buffer.AsSpan(0, size), offsets);
+            ValidateRecordLength(coordinates, consumed, size);
+            offsets.CopyTo(destination);
             return true;
         }
     }
@@ -37,6 +55,12 @@ public sealed class VoxelSectionStorage(IRegionFileSystem files, int maxOpenFile
     public int LoadColumnMetadata(Point2 column, Span<byte> destination) => m_regions.Load(column, destination);
 
     public void SaveColumnMetadata(Point2 column, ReadOnlySpan<byte> metadata) => m_regions.Save(column, metadata);
+
+    static void ValidateRecordLength(Point3 coordinates, int consumed, int size) {
+        if (consumed != size) {
+            throw new InvalidDataException($"Trailing voxel section data at {coordinates}.");
+        }
+    }
 
     public void Dispose() {
         lock (m_lock) {

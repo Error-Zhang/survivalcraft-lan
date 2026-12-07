@@ -63,23 +63,15 @@ namespace Engine.Voxels {
             Read(source, coordinates, out chunk, includeLight: false);
 
         public static int Read(ReadOnlySpan<byte> source, Point3 coordinates, out VoxelChunk chunk, bool includeLight) {
-            if (source.IsEmpty) {
-                throw new InvalidDataException("Truncated voxel chunk.");
-            }
-            if (source[0] == Empty) {
+            byte encoding = ReadEncoding(source);
+            if (encoding == Empty) {
                 chunk = null;
                 return 1;
             }
-            if (source[0] == Uniform) {
-                int size = VoxelRunCodec.Read(source[1..], out VoxelValue value, out int length, includeLight);
-                if (length != 1) {
-                    throw new InvalidDataException("Invalid uniform voxel chunk.");
-                }
+            if (encoding == Uniform) {
+                int size = ReadUniform(source, out VoxelValue value, includeLight);
                 chunk = new VoxelChunk(coordinates, value);
-                return 1 + size;
-            }
-            if (source[0] != Runs) {
-                throw new InvalidDataException("Unknown voxel chunk encoding.");
+                return size;
             }
 
             int offset = 1 + VoxelRunCodec.Read(source[1..], out VoxelValue first, out int filled, includeLight);
@@ -157,6 +149,59 @@ namespace Engine.Voxels {
                 runs = runs[size..];
             }
             return highest;
+        }
+
+        internal static int CopyTopmostBlockOffsets(ReadOnlySpan<byte> source, Span<byte> destination) {
+            byte encoding = ReadEncoding(source);
+            if (encoding == Empty) {
+                destination.Clear();
+                return 1;
+            }
+            if (encoding == Uniform) {
+                int size = ReadUniform(source, out VoxelValue value, includeLight: false);
+                destination.Fill(value.BlockId == 0 ? (byte)0 : (byte)VoxelChunk.Size);
+                return size;
+            }
+
+            destination.Clear();
+            int offset = 1;
+            int runStart = 0;
+            while (runStart < VoxelChunk.CellCount) {
+                offset += VoxelRunCodec.Read(source[offset..], out VoxelValue value, out int length);
+                int runEnd = runStart + length;
+                ValidateRunEnd(runEnd);
+                if (value.BlockId != 0) {
+                    // 跨竖列的游程覆盖前面各列的顶部，末列记录它实际到达的高度。
+                    int firstShaft = runStart >> VoxelChunk.SizeBits;
+                    int lastCell = runEnd - 1;
+                    int lastShaft = lastCell >> VoxelChunk.SizeBits;
+                    if (firstShaft != lastShaft) {
+                        destination[firstShaft..lastShaft].Fill(VoxelChunk.Size);
+                    }
+                    destination[lastShaft] = (byte)((lastCell & (VoxelChunk.Size - 1)) + 1);
+                }
+                runStart = runEnd;
+            }
+            return offset;
+        }
+
+        static byte ReadEncoding(ReadOnlySpan<byte> source) {
+            if (source.IsEmpty) {
+                throw new InvalidDataException("Truncated voxel chunk.");
+            }
+            byte encoding = source[0];
+            if (encoding > Runs) {
+                throw new InvalidDataException("Unknown voxel chunk encoding.");
+            }
+            return encoding;
+        }
+
+        static int ReadUniform(ReadOnlySpan<byte> source, out VoxelValue value, bool includeLight) {
+            int size = VoxelRunCodec.Read(source[1..], out value, out int length, includeLight);
+            if (length != 1) {
+                throw new InvalidDataException("Invalid uniform voxel chunk.");
+            }
+            return 1 + size;
         }
 
         static void ValidateRunEnd(int end) {

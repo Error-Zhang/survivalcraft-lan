@@ -165,6 +165,98 @@ public sealed class RegionFileStorageTest : IDisposable {
         using VoxelSectionStorage storage = new(files);
 
         Assert.Throws<InvalidDataException>(() => storage.TryLoad(coordinates, out _));
+        byte[] offsets = new byte[VoxelChunk.Size * VoxelChunk.Size];
+        Array.Fill(offsets, (byte)255);
+        Assert.Throws<InvalidDataException>(() => storage.TryCopyTopmostBlockOffsets(coordinates, offsets));
+        Assert.All(offsets, value => Assert.Equal((byte)255, value));
+    }
+
+    [Fact]
+    public void VerticalStoreCopiesTopmostOffsetsFromMixedRuns() {
+        TestFiles files = new(m_directory);
+        Point3 coordinates = new(-3, 14, 9);
+        VoxelChunk section = new(coordinates);
+        VoxelValue block = new(4095, 13, VoxelValue.MaximumData);
+        for (int index = 5; index < 19 * VoxelChunk.Size + 6; index++) {
+            section.SetCell(index, block);
+        }
+        section.SetCell(3, 14, 1, new VoxelValue(0, 15, 7));
+        section.SetCell(4, 0, 1, block);
+        section.SetCell(15, 15, 15, block);
+        using (VoxelSectionStorage storage = new(files)) {
+            storage.Save(coordinates, section);
+        }
+
+        const int shaftCount = VoxelChunk.Size * VoxelChunk.Size;
+        byte[] offsets = new byte[shaftCount + 1];
+        Array.Fill(offsets, (byte)255);
+        using VoxelSectionStorage reopened = new(files);
+        Assert.True(reopened.TryCopyTopmostBlockOffsets(coordinates, offsets));
+
+        for (int shaft = 0; shaft < shaftCount; shaft++) {
+            int localY = VoxelChunk.Size - 1;
+            while (localY >= 0 && section.GetCell(shaft * VoxelChunk.Size + localY).BlockId == 0) {
+                localY--;
+            }
+            Assert.Equal(localY + 1, offsets[shaft]);
+        }
+        Assert.Equal((byte)255, offsets[shaftCount]);
+    }
+
+    [Fact]
+    public void VerticalStoreDistinguishesMissingAndSavedAirTopmostOffsets() {
+        TestFiles files = new(m_directory);
+        Point3 solid = new(2, 10, 3);
+        Point3 empty = new(3, 10, 3);
+        Point3 airWithData = new(4, 10, 3);
+        Point3 missing = new(5, 10, 3);
+        byte[] offsets = new byte[VoxelChunk.Size * VoxelChunk.Size];
+        Array.Fill(offsets, (byte)255);
+        using VoxelSectionStorage storage = new(files);
+        storage.Save(solid, new VoxelChunk(solid, new VoxelValue(4095, 0, 15)));
+        storage.Save(empty, null);
+        storage.Save(airWithData, new VoxelChunk(airWithData, new VoxelValue(0, 15, 7)));
+
+        Assert.False(storage.TryCopyTopmostBlockOffsets(missing, offsets));
+        Assert.All(offsets, value => Assert.Equal((byte)255, value));
+        Assert.True(storage.TryCopyTopmostBlockOffsets(solid, offsets));
+        Assert.All(offsets, value => Assert.Equal((byte)VoxelChunk.Size, value));
+        Assert.True(storage.TryCopyTopmostBlockOffsets(empty, offsets));
+        Assert.All(offsets, value => Assert.Equal((byte)0, value));
+        Array.Fill(offsets, (byte)255);
+        Assert.True(storage.TryCopyTopmostBlockOffsets(airWithData, offsets));
+        Assert.All(offsets, value => Assert.Equal((byte)0, value));
+        Assert.Throws<ArgumentOutOfRangeException>("destination",
+            () => storage.TryCopyTopmostBlockOffsets(empty, new byte[offsets.Length - 1]));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void VerticalStoreRejectsIncompleteOrOversizedRunsWithoutPublishingTopmostOffsets(bool oversized) {
+        TestFiles files = new(m_directory);
+        Point3 coordinates = new(1, -1, 0);
+        byte[] encoded = new byte[VoxelChunkCodec.MaximumEncodedSize];
+        encoded[0] = 2;
+        int size = 1 + VoxelRunCodec.Write(encoded.AsSpan(1), new VoxelValue(4095), 1);
+        int remaining = VoxelChunk.CellCount + (oversized ? 1 : -1) - 1;
+        while (remaining > 0) {
+            int count = Math.Min(remaining, VoxelRunCodec.MaximumRunLength);
+            size += VoxelRunCodec.Write(encoded.AsSpan(size), default, count);
+            remaining -= count;
+        }
+        using (RegionFileStorage rawStorage = new(files)) {
+            rawStorage.Save(coordinates, encoded.AsSpan(0, size));
+        }
+
+        using VoxelSectionStorage storage = new(files);
+        byte[] offsets = new byte[VoxelChunk.Size * VoxelChunk.Size];
+        Array.Fill(offsets, (byte)255);
+        InvalidDataException loadError = Assert.Throws<InvalidDataException>(() => storage.TryLoad(coordinates, out _));
+        InvalidDataException summaryError = Assert.Throws<InvalidDataException>(
+            () => storage.TryCopyTopmostBlockOffsets(coordinates, offsets));
+        Assert.Equal(loadError.Message, summaryError.Message);
+        Assert.All(offsets, value => Assert.Equal((byte)255, value));
     }
 
     public void Dispose() => m_directory.Delete(recursive: true);
