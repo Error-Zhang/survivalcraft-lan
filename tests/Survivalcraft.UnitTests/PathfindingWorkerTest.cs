@@ -35,7 +35,7 @@ public class PathfindingWorkerTest {
     }
 
     [Fact]
-    public async Task WorldDisposalFinishesQueuedAndActiveRequestsAndRejectsLaterSubmissions() {
+    public async Task StoppingTheWorkerFinishesQueuedAndActiveRequestsAndRejectsLaterSubmissions() {
         TaskCompletionSource entered = new(TaskCreationOptions.RunContinuationsAsynchronously);
         using ManualResetEventSlim release = new();
         using TerrainFixture fixture = new(new ProbeBlock(() => {
@@ -59,7 +59,7 @@ public class PathfindingWorkerTest {
             Queue(fixture.Pathfinding, s_clearStart, declined);
             Assert.Equal(SearchStatus.Declined, declined.Status);
 
-            shutdown = Task.Run(fixture.Pathfinding.Dispose);
+            shutdown = Task.Run(fixture.Pathfinding.StopWorker);
             await WaitForCompletion(queued[^1]);
             Assert.All(queued, result => Assert.Equal(SearchStatus.Cancelled, result.Status));
             Assert.False(shutdown.IsCompleted);

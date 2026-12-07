@@ -174,19 +174,9 @@ namespace Game {
 
         public UpdateStatistics m_statistics = new();
 
-        public Task m_task;
-
-        public AutoResetEvent m_updateEvent = new(true);
-
-        public ManualResetEvent m_pauseEvent = new(true);
-
-        public volatile bool m_quitUpdateThread;
-
-        public bool m_unpauseUpdateThread;
+        readonly AutoResetEvent m_updateEvent = new(true);
 
         public object m_updateParametersLock = new();
-
-        public object m_unpauseLock = new();
 
         public UpdateParameters m_updateParameters;
 
@@ -207,6 +197,8 @@ namespace Game {
         public event Action<TerrainColumn> ChunkInitialized;
 
         public TerrainUpdater(SubsystemTerrain subsystemTerrain) {
+            m_workerWake = [m_workerStop, m_pauseEvent];
+            m_workerTurn = [m_workerStop, m_updateEvent];
             ChunkUpdates = 0;
             m_subsystemTerrain = subsystemTerrain;
             m_subsystemGameInfo = m_subsystemTerrain.Project.FindSubsystem<SubsystemGameInfo>(true);
@@ -222,24 +214,14 @@ namespace Game {
             SettingsManager.SettingChanged += SettingsManager_SettingChanged;
         }
 
-        public virtual void Dispose() {
-            SettingsManager.SettingChanged -= SettingsManager_SettingChanged;
-            m_quitUpdateThread = true;
-            UnpauseUpdateThread();
-            m_updateEvent.Set();
-            if (m_task != null) {
-                m_task.Wait();
-                m_task = null;
-            }
-            m_pauseEvent.Dispose();
-            m_updateEvent.Dispose();
-        }
-
         public virtual void RequestSynchronousUpdate() {
             m_synchronousUpdateFrame = Time.FrameIndex;
         }
 
         public virtual void Update() {
+            if (m_workerStopped) {
+                return;
+            }
             if (m_subsystemSky.SkyLightValue != m_lastSkylightValue) {
                 m_lastSkylightValue = m_subsystemSky.SkyLightValue;
                 DowngradeAllChunksState(TerrainColumnState.InvalidLight, false);
@@ -253,23 +235,21 @@ namespace Game {
                 DowngradeAllChunksState(TerrainColumnState.InvalidVertices1, false);
             }
             if (!SettingsManager.MultithreadedTerrainUpdate || !GameManager.IsProjectAutoUpdateEnabled) {
-                if (m_task != null) {
-                    m_quitUpdateThread = true;
-                    UnpauseUpdateThread();
-                    m_updateEvent.Set();
-                    m_task.Wait();
-                    m_task = null;
+                StopUpdateThread();
+                if (m_updateEvent.WaitOne(0)) {
+                    try {
+                        double realTime = Time.RealTime;
+                        int steps = 0;
+                        while (!SynchronousUpdateFunction()
+                            && (GameManager.IsProjectAutoUpdateEnabled ? Time.RealTime - realTime < 0.01f : ++steps < 8)) { }
+                    }
+                    finally {
+                        m_updateEvent.Set();
+                    }
                 }
-                double realTime = Time.RealTime;
-                int steps = 0;
-                while (!SynchronousUpdateFunction()
-                    && (GameManager.IsProjectAutoUpdateEnabled ? Time.RealTime - realTime < 0.0099999997764825821 : ++steps < 8)) { }
             }
-            else if (m_task == null) {
-                m_quitUpdateThread = false;
-                m_task = Task.Run(ThreadUpdateFunction);
-                UnpauseUpdateThread();
-                m_updateEvent.Set();
+            else {
+                StartUpdateThread();
             }
             if (m_pendingLocations.Count > 0) {
                 m_pauseEvent.Reset();
@@ -305,13 +285,8 @@ namespace Game {
         }
 
         public virtual void UpdateFullySynchronously() {
-            if (m_task != null) {
-                m_quitUpdateThread = true;
-                UnpauseUpdateThread();
-                m_updateEvent.Set();
-                m_task.Wait();
-                m_task = null;
-            }
+            ObjectDisposedException.ThrowIf(m_workerStopped, this);
+            StopUpdateThread();
             m_updateEvent.WaitOne();
             List<UpdateLocation> networkLocations;
             try {
@@ -408,29 +383,6 @@ namespace Game {
         public virtual void SendReceiveChunkStatesThread() {
             foreach (TerrainColumn column in m_threadUpdateParameters.Chunks) {
                 ExchangeThreadColumnState(column);
-            }
-        }
-
-        public virtual void ThreadUpdateFunction() {
-            while (!m_quitUpdateThread) {
-                m_pauseEvent.WaitOne();
-                m_updateEvent.WaitOne();
-                try {
-                    if (SynchronousUpdateFunction()) {
-                        lock (m_unpauseLock) {
-                            if (!m_unpauseUpdateThread) {
-                                m_pauseEvent.Reset();
-                            }
-                            m_unpauseUpdateThread = false;
-                        }
-                    }
-                }
-                catch (Exception e) {
-                    Log.Error(e.ToString());
-                }
-                finally {
-                    m_updateEvent.Set();
-                }
             }
         }
 
@@ -571,15 +523,8 @@ namespace Game {
             return false;
         }
 
-        public virtual void UnpauseUpdateThread() {
-            lock (m_unpauseLock) {
-                m_unpauseUpdateThread = true;
-                m_pauseEvent.Set();
-            }
-        }
-
         public virtual void SettingsManager_SettingChanged(string name) {
-            if (name == "Brightness") {
+            if (!m_workerStopped && name == "Brightness") {
                 DowngradeAllChunksState(TerrainColumnState.InvalidVertices1, true);
             }
         }

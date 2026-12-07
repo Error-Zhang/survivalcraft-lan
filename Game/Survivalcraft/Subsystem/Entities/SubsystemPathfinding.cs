@@ -199,6 +199,7 @@ namespace Game {
         readonly object m_searchLock = new();
         readonly CancellationTokenSource m_stop = new();
         bool m_stopped;
+        bool m_stopDisposed;
         bool m_workerScheduled;
         World m_searchWorld;
         AStar<Vector3> m_search;
@@ -248,7 +249,10 @@ namespace Game {
             }
         }
 
-        public override void Dispose() {
+        internal void StopWorker() {
+            if (Monitor.IsEntered(m_searchLock)) {
+                throw new InvalidOperationException("寻路线程不能等待自身退出。");
+            }
             lock (m_requests) {
                 if (!m_stopped) {
                     m_stopped = true;
@@ -259,9 +263,18 @@ namespace Game {
                 }
             }
 
-            // 等正在访问地形的计算退出。空队列或两次请求之间的延时无需等待。
+            // 已停止接收请求。取得搜索锁表示正在访问地形的计算也已退出。
             lock (m_searchLock) {
-                m_stop.Dispose();
+            }
+        }
+
+        public override void Dispose() {
+            StopWorker();
+            lock (m_searchLock) {
+                if (!m_stopDisposed) {
+                    m_stop.Dispose();
+                    m_stopDisposed = true;
+                }
             }
         }
 
