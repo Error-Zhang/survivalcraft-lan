@@ -528,6 +528,10 @@ namespace Engine.Animation {
         /// 将二维混合结果写入预分配缓冲区，供每帧采样复用。
         /// </summary>
         int FindBlendSamples2DIntoBuffers(float paramX, float paramY) {
+            if (m_definition2D?.Samples == null
+                || m_sources == null) {
+                return 0;
+            }
             AnimationBlendSample2D[] samples = m_definition2D.Samples;
             int sampleCount = samples.Length;
 
