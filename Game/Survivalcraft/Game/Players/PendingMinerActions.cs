@@ -17,9 +17,34 @@ namespace Game.Gameplay {
         public void Require(PendingAction action) => m_required |= action;
         public void Unrequire(PendingAction action) => m_required &= ~action;
         public bool Contains(PendingAction action) => (m_pending & action) != PendingAction.None;
-        public void Clear(PendingAction action) => m_pending &= ~action;
-        public void ClearAll() => m_pending = PendingAction.None;
-        public void ClearAimRay() => AimRay = null;
+        public void Clear(PendingAction action) {
+            m_pending &= ~action;
+            if ((action & PendingAction.Attack) != 0) {
+                Attack = default;
+            }
+            if ((action & PendingAction.Place) != 0) {
+                Placement = default;
+            }
+            if ((action & PendingAction.Use) != 0) {
+                UseRay = default;
+            }
+            if ((action & PendingAction.Interact) != 0) {
+                Interaction = default;
+            }
+            if ((action & PendingAction.Aim) != 0) {
+                AimRay = null;
+            }
+        }
+
+        public void ClearAll() => Clear(m_pending);
+
+        public bool TryConsume(PendingAction action) {
+            if (!Contains(action)) {
+                return false;
+            }
+            Clear(action);
+            return true;
+        }
 
         public void DeferAttack(ComponentBody body, Vector3 point, Vector3 direction) {
             Attack = new(body, point, direction);

@@ -6,6 +6,18 @@ namespace Survivalcraft.UnitTests;
 
 public sealed class PlayerBlockInteractionTest {
     [Fact]
+    public void AnimationCallbacksWithoutAPendingActionDoNothing() {
+        ComponentMiner miner = new();
+        const ComponentMiner.TargetMode mode = ComponentMiner.TargetMode.Reraycast;
+
+        miner.ExecuteHit(mode);
+        Assert.False(miner.ExecuteAim(mode));
+        Assert.False(miner.ExecutePlace(mode));
+        Assert.False(miner.ExecuteUse(mode));
+        Assert.False(miner.ExecuteInteract(mode));
+    }
+
+    [Fact]
     public void PlacingThrottlesOnlyTheNextInteraction() {
         InteractionPlayer player = new() {
             m_subsystemTime = new SubsystemTime { m_gameTime = 12 },
@@ -62,6 +74,10 @@ public sealed class PlayerBlockInteractionTest {
 
         Assert.Equal(canInteract, miner.ExecuteInteract(ComponentMiner.TargetMode.Pending));
         Assert.False(miner.IsPending(ComponentMiner.PendingAction.Interact));
+        Assert.Equal(0L, miner.InteractPendingValue);
+        Assert.False(miner.ExecuteInteract(ComponentMiner.TargetMode.Pending));
+        Assert.False(miner.ExecuteInteract(ComponentMiner.TargetMode.Reraycast));
+        Assert.Equal(canInteract ? 1 : 0, behavior.Calls);
         if (canInteract) {
             Assert.NotNull(behavior.Hit);
             Assert.Equal(currentValue, behavior.Hit.Value.Value);
@@ -74,9 +90,11 @@ public sealed class PlayerBlockInteractionTest {
 
     sealed class RecordingBlockBehavior : SubsystemBlockBehavior {
         public TerrainRaycastResult? Hit { get; private set; }
+        public int Calls { get; private set; }
 
         public override bool OnInteract(TerrainRaycastResult raycastResult, ComponentMiner componentMiner) {
             Hit = raycastResult;
+            Calls++;
             return true;
         }
     }
