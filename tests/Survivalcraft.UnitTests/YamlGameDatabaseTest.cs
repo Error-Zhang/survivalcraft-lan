@@ -25,11 +25,57 @@ public class YamlGameDatabaseTest {
     }
 
     [Fact]
+    public void PublishedEntityNamesFindTheSameBuiltInTemplatesAsTheDatabase() {
+        GameDatabase database = new(BuildBuiltInDatabase());
+        DatabaseObject[] templates = database.Database.Root.GetExplicitNestingChildren(database.EntityTemplateType, true).ToArray();
+        Assert.NotEmpty(templates);
+        foreach (DatabaseObject template in templates) {
+            Assert.Same(template, database.FindEntityTemplate(template.Name, true));
+        }
+
+        database.PublishTemplates();
+
+        foreach (DatabaseObject template in templates) {
+            Assert.Same(database.Database.FindDatabaseObject(template.Name, database.EntityTemplateType, true),
+                database.FindEntityTemplate(template.Name, true));
+        }
+        foreach (string missing in new[] { "maleplayer", WorldsManager.WorldProjectTemplateName, null }) {
+            Assert.Null(database.FindEntityTemplate(missing, false));
+            InvalidOperationException expected = Assert.Throws<InvalidOperationException>(() =>
+                database.Database.FindDatabaseObject(missing, database.EntityTemplateType, true));
+            InvalidOperationException actual = Assert.Throws<InvalidOperationException>(() => database.FindEntityTemplate(missing, true));
+            Assert.Equal(expected.Message, actual.Message);
+        }
+    }
+
+    [Fact]
+    public void PublishedEntityNamesReflectRenamedReplacedAndDetachedTemplates() {
+        const string originalName = "MalePlayer";
+        const string renamed = "RenamedPlayer";
+        GameDatabase database = new(BuildBuiltInDatabase());
+        database.PublishTemplates();
+        DatabaseObject player = database.FindEntityTemplate(originalName, true);
+
+        player.Name = renamed;
+
+        Assert.Null(database.FindEntityTemplate(originalName, false));
+        Assert.Same(player, database.FindEntityTemplate(renamed, true));
+
+        DatabaseObject replacement = new(database.EntityTemplateType, originalName) { NestingParent = database.Database.Root };
+        Assert.Same(replacement, database.FindEntityTemplate(originalName, true));
+        database.PublishTemplates();
+        replacement.NestingParent = null;
+
+        Assert.Null(database.FindEntityTemplate(originalName, false));
+        Assert.Same(player, database.FindEntityTemplate(renamed, true));
+    }
+
+    [Fact]
     public void PublishedDefaultsAreIsolatedFromEntityAndProjectOverrides() {
         GameDatabase database = new(BuildBuiltInDatabase());
         database.PublishTemplates();
         TemplateCaptureProject project = new() { m_gameDatabase = database };
-        DatabaseObject player = database.Database.FindDatabaseObject("MalePlayer", database.EntityTemplateType, true);
+        DatabaseObject player = database.FindEntityTemplate("MalePlayer", true);
         float defaultMass = database.CreateEntityTemplateValues(player).GetValue<ValuesDictionary>("Body").GetValue<float>("Mass");
         ValuesDictionary body = new();
         body.SetValue("Mass", defaultMass + 10f);

@@ -249,7 +249,7 @@ namespace Game {
 
             try {
                 GameDatabase database = Project.GameDatabase;
-                DatabaseObject template = database.Database.FindDatabaseObject(data.TemplateName, database.EntityTemplateType, true);
+                DatabaseObject template = database.FindEntityTemplate(data.TemplateName, true);
                 ValuesDictionary valuesDictionary = database.CreateEntityTemplateValues(template);
                 Entity entity = Project.CreateEntity(valuesDictionary, data.EntityId);
                 ModsManager.HookAction(

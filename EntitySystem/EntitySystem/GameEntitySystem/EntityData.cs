@@ -13,7 +13,7 @@ namespace GameEntitySystem {
         public EntityData(GameDatabase gameDatabase, XElement entityNode) {
             Id = XmlUtils.GetAttributeValue<int>(entityNode, "Id");
             string templateName = XmlUtils.GetAttributeValue<string>(entityNode, "Name");
-            DatabaseObject databaseObject = gameDatabase.Database.FindDatabaseObject(templateName, gameDatabase.EntityTemplateType, true);
+            DatabaseObject databaseObject = gameDatabase.FindEntityTemplate(templateName, true);
             ValuesDictionary = gameDatabase.CreateEntityTemplateValues(databaseObject);
             ValuesDictionary.ApplyOverrides(entityNode);
         }
@@ -21,7 +21,7 @@ namespace GameEntitySystem {
         public EntityData(GameDatabase gameDatabase, ValuesDictionary valuesDictionary) {
             Id = valuesDictionary.GetValue<int>("Id");
             string templateName = valuesDictionary.GetValue<string>("Name");
-            DatabaseObject databaseObject = gameDatabase.Database.FindDatabaseObject(templateName, gameDatabase.EntityTemplateType, true);
+            DatabaseObject databaseObject = gameDatabase.FindEntityTemplate(templateName, true);
             ValuesDictionary = gameDatabase.CreateEntityTemplateValues(databaseObject);
             ValuesDictionary.ApplyOverrides(valuesDictionary.GetValue<ValuesDictionary>("Overrides"));
         }

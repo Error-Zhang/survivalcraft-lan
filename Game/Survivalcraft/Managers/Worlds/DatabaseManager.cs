@@ -1,21 +1,14 @@
-using System.Reflection;
+using System.Collections.Frozen;
 using GameEntitySystem;
 using TemplatesDatabase;
 
 namespace Game {
     public static class DatabaseManager {
-        public static GameDatabase m_gameDatabase;
+        static volatile DatabasePublication m_publication;
 
-        public static Dictionary<string, ValuesDictionary> m_valueDictionaries = [];
+        public static GameDatabase GameDatabase => m_publication?.Database ?? throw new InvalidOperationException("Database not loaded.");
 
-        public static GameDatabase GameDatabase {
-            get {
-                return System.Threading.Volatile.Read(ref m_gameDatabase)
-                    ?? throw new InvalidOperationException("Database not loaded.");
-            }
-        }
-
-        public static ICollection<ValuesDictionary> EntitiesValuesDictionaries => m_valueDictionaries.Values;
+        public static IReadOnlyList<ValuesDictionary> EntitiesValuesDictionaries => m_publication?.OrderedPreviews ?? [];
 
         public static void Load(Database database) {
             GameDatabase gameDatabase = new(database, ResourceBindings.TemplateBindings) {
@@ -32,22 +25,29 @@ namespace Game {
                 )) {
                 entityValues.Add(explicitNestingChild.Name, gameDatabase.CreateEntityTemplateValues(explicitNestingChild));
             }
-            m_valueDictionaries = entityValues;
-            System.Threading.Volatile.Write(ref m_gameDatabase, gameDatabase);
+            m_publication = new DatabasePublication(
+                gameDatabase,
+                entityValues.ToFrozenDictionary(StringComparer.Ordinal),
+                Array.AsReadOnly(entityValues.Values.ToArray())
+            );
         }
 
         public static ValuesDictionary FindEntityValuesDictionary(string entityTemplateName, bool throwIfNotFound) {
-            if (!m_valueDictionaries.TryGetValue(entityTemplateName, out ValuesDictionary value) && throwIfNotFound) {
+            if (m_publication is { } publication && publication.Previews.TryGetValue(entityTemplateName, out ValuesDictionary value)) {
+                return value;
+            }
+            if (throwIfNotFound) {
                 throw new InvalidOperationException($"EntityTemplate \"{entityTemplateName}\" not found.");
             }
-            return value;
+            return null;
         }
 
         public static ValuesDictionary FindValuesDictionaryForComponent(ValuesDictionary entityVd, Type componentType) {
-            foreach (ValuesDictionary item in entityVd.Values.OfType<ValuesDictionary>()) {
-                if (item.DatabaseObject.Type == GameDatabase.MemberComponentTemplateType) {
-                    Type type = GameDatabase.ResolveTemplateType(item.GetValue<string>("Class"), true, true);
-                    if (componentType.GetTypeInfo().IsAssignableFrom(type.GetTypeInfo())) {
+            GameDatabase database = GameDatabase;
+            foreach (object value in entityVd.Values) {
+                if (value is ValuesDictionary item && item.DatabaseObject?.Type == database.MemberComponentTemplateType) {
+                    Type type = database.ResolveTemplateType(item.GetValue<string>("Class"), true, true);
+                    if (componentType.IsAssignableFrom(type)) {
                         return item;
                     }
                 }
@@ -74,7 +74,7 @@ namespace Game {
 
         public static Entity CreateEntity(Project project, string entityTemplateName, ValuesDictionary overrides, bool throwIfNotFound) {
             GameDatabase database = project.GameDatabase;
-            DatabaseObject template = database.Database.FindDatabaseObject(entityTemplateName, database.EntityTemplateType, false);
+            DatabaseObject template = database.FindEntityTemplate(entityTemplateName, false);
             if (template == null) {
                 if (throwIfNotFound) {
                     throw new InvalidOperationException($"EntityTemplate \"{entityTemplateName}\" not found.");
@@ -87,5 +87,11 @@ namespace Game {
             }
             return project.CreateEntity(valuesDictionary);
         }
+
+        sealed record DatabasePublication(
+            GameDatabase Database,
+            FrozenDictionary<string, ValuesDictionary> Previews,
+            IReadOnlyList<ValuesDictionary> OrderedPreviews
+        );
     }
 }

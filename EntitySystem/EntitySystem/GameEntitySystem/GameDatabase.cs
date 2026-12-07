@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
 using System.Reflection;
+using System.Runtime.ExceptionServices;
 using Engine.Serialization;
 using TemplatesDatabase;
 
@@ -12,37 +13,44 @@ namespace GameEntitySystem {
 
     public class GameDatabase {
         readonly FrozenDictionary<string, TemplateTypeBinding> m_builtinTemplateTypes;
-        volatile FrozenDictionary<DatabaseObject, TemplateValues> m_templates = FrozenDictionary<DatabaseObject, TemplateValues>.Empty;
+        volatile TemplateCatalog m_templates = new(FrozenDictionary<string, DatabaseObject>.Empty, FrozenDictionary<DatabaseObject, TemplateValues>.Empty);
 
-        public Database Database { get; set; }
+        public Database Database { get; }
 
 
-        public DatabaseObjectType ProjectTemplateType { get; set; }
+        public DatabaseObjectType ProjectTemplateType { get; }
 
-        public DatabaseObjectType MemberSubsystemTemplateType { get; set; }
+        public DatabaseObjectType MemberSubsystemTemplateType { get; }
 
-        public DatabaseObjectType SubsystemTemplateType { get; set; }
+        public DatabaseObjectType SubsystemTemplateType { get; }
 
-        public DatabaseObjectType EntityTemplateType { get; set; }
+        public DatabaseObjectType EntityTemplateType { get; }
 
-        public DatabaseObjectType MemberComponentTemplateType { get; set; }
+        public DatabaseObjectType MemberComponentTemplateType { get; }
 
-        public DatabaseObjectType ComponentTemplateType { get; set; }
+        public DatabaseObjectType ComponentTemplateType { get; }
 
-        public DatabaseObjectType ParameterSetType { get; set; }
+        public DatabaseObjectType ParameterSetType { get; }
 
-        public DatabaseObjectType ParameterType { get; set; }
+        public DatabaseObjectType ParameterType { get; }
 
         public Action<ValuesDictionary> ApplyEntityTemplateDefaults { get; set; }
 
-        public ValuesDictionary CreateEntityTemplateValues(DatabaseObject template) {
-            return m_templates.TryGetValue(template, out TemplateValues snapshot)
-                ? snapshot.CreateValues()
-                : BuildEntityTemplateValues(template);
+        public DatabaseObject FindEntityTemplate(string name, bool throwIfNotFound) {
+            if (name != null && m_templates.Entities.TryGetValue(name, out DatabaseObject template)
+                && ReferenceEquals(template.NestingParent, Database.Root) && template.Name == name) {
+                return template;
+            }
+            return Database.FindDatabaseObject(name, EntityTemplateType, throwIfNotFound);
         }
 
+        public ValuesDictionary CreateEntityTemplateValues(DatabaseObject template) =>
+            m_templates.Values.TryGetValue(template, out TemplateValues snapshot)
+                ? snapshot.CreateValues()
+                : BuildEntityTemplateValues(template);
+
         internal ValuesDictionary CreateProjectTemplateValues(DatabaseObject template) {
-            if (m_templates.TryGetValue(template, out TemplateValues snapshot)) {
+            if (m_templates.Values.TryGetValue(template, out TemplateValues snapshot)) {
                 return snapshot.CreateValues();
             }
             ValuesDictionary values = new();
@@ -51,8 +59,10 @@ namespace GameEntitySystem {
         }
 
         public void PublishTemplates() {
+            Dictionary<string, DatabaseObject> entities = new(StringComparer.Ordinal);
             Dictionary<DatabaseObject, TemplateValues> templates = [];
             foreach (DatabaseObject template in Database.Root.GetExplicitNestingChildren(EntityTemplateType, true)) {
+                entities.Add(template.Name, template);
                 templates.Add(template, new TemplateValues(BuildEntityTemplateValues(template)));
             }
             foreach (DatabaseObject template in Database.Root.GetExplicitNestingChildren(ProjectTemplateType, true)) {
@@ -62,8 +72,10 @@ namespace GameEntitySystem {
                     .Where(member => member.DatabaseObject?.Type == MemberSubsystemTemplateType));
                 templates.Add(template, new TemplateValues(values));
             }
-            m_templates = templates.ToFrozenDictionary();
+            m_templates = new TemplateCatalog(entities.ToFrozenDictionary(StringComparer.Ordinal), templates.ToFrozenDictionary());
         }
+
+        sealed record TemplateCatalog(FrozenDictionary<string, DatabaseObject> Entities, FrozenDictionary<DatabaseObject, TemplateValues> Values);
 
         ValuesDictionary BuildEntityTemplateValues(DatabaseObject template) {
             ValuesDictionary values = new();
@@ -118,7 +130,8 @@ namespace GameEntitySystem {
 #pragma warning restore IL2072
             }
             catch (TargetInvocationException exception) when (exception.InnerException != null) {
-                throw exception.InnerException;
+                ExceptionDispatchInfo.Throw(exception.InnerException);
+                throw;
             }
         }
 
