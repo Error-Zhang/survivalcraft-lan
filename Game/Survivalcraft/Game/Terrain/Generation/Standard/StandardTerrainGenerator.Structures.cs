@@ -114,187 +114,162 @@ namespace Game {
             if (!TGExtras || sectionMask == 0) {
                 return;
             }
-            int x = chunk.Coords.X;
-            int y = chunk.Coords.Y;
-            Random random = new((int)MathUtils.Hash((uint)(m_seed + x + 10323 * y)));
-            if (!(random.Float(0f, 1f) < 0.033f)
-                || !(CalculateOceanShoreDistance(chunk.Origin.X, chunk.Origin.Y) > 10f)) {
+
+            Random random = new((int)MathUtils.Hash((uint)(m_seed + chunk.Coords.X + 10323 * chunk.Coords.Y)));
+            if (!(random.Float(0f, 1f) < 0.033f) || !(CalculateOceanShoreDistance(chunk.Origin.X, chunk.Origin.Y) > 10f)) {
                 return;
             }
+
             GraveColumn column = new(chunk, sectionMask);
-            int num = random.Int(0, MathUtils.Max(1, 1));
-            for (int i = 0; i < num; i++) {
-                int num2 = random.Int(6, 9);
-                int num3 = random.Int(6, 9);
-                int num4 = random.Bool(0.2f) ? random.Int(6, 20) : random.Int(1, 5);
-                bool flag = random.Bool(0.5f);
-                for (int j = 0; j < num4; j++) {
-                    int num5 = num2 + random.Int(-4, 4);
-                    int num6 = num3 + random.Int(-4, 4);
-                    int num7 = column.GetTopmostHeight(num5, num6);
-                    if (num7 < 10
-                        || num7 > 246) {
+            if (random.Int(0, 1) == 0) {
+                return;
+            }
+
+            int centerX = random.Int(6, 9);
+            int centerZ = random.Int(6, 9);
+            int attempts = random.Bool(0.2f) ? random.Int(6, 20) : random.Int(1, 5);
+            bool plainGraves = random.Bool(0.5f);
+            for (int attempt = 0; attempt < attempts; attempt++) {
+                int x = centerX + random.Int(-4, 4);
+                int z = centerZ + random.Int(-4, 4);
+                int surfaceY = column.GetTopmostHeight(x, z);
+                if (surfaceY is < 10 or > 246) {
+                    continue;
+                }
+
+                int startingFace = random.Int(0, 3);
+                for (int direction = 0; direction < 4; direction++) {
+                    int face = (direction + startingFace) % 4;
+                    Point3 forward = CellFace.FaceToPoint3(face);
+                    if (!CanPlaceGrave(in column, x, surfaceY, z, forward)) {
                         continue;
                     }
-                    int num8 = random.Int(0, 3);
-                    for (int k = 0; k < 4; k++) {
-                        int num9 = (k + num8) % 4;
-                        Point3 p = CellFace.FaceToPoint3(num9);
-                        Point3 p2 = new(-p.Z, p.Y, p.X);
-                        int num10 = p.X < 0 ? num5 - 2 : num5 - 1;
-                        int num11 = p.X > 0 ? num5 + 2 : num5 + 1;
-                        int num12 = p.Z < 0 ? num6 - 2 : num6 - 1;
-                        int num13 = p.Z > 0 ? num6 + 2 : num6 + 1;
-                        for (int l = num10; l <= num11; l++) {
-                            for (int m = num7 - 2; m <= num7 + 2; m++) {
-                                for (int n = num12; n <= num13; n++) {
-                                    int num14 = column.GetContents(l, m, n);
-                                    Block block = m_registry.Blocks[num14];
-                                    if (m > num7) {
-                                        if (!block.Properties.Physics.IsCollidable) {
-                                            continue;
-                                        }
-                                    }
-                                    else if (num14 == BlockIds.Grass
-                                        || num14 == BlockIds.Dirt
-                                        || num14 == BlockIds.Sand
-                                        || num14 == BlockIds.Granite
-                                        || num14 == BlockIds.Sandstone) {
-                                        continue;
-                                    }
-                                    goto IL_06ac;
-                                }
+
+                    column.TrackOmittedWrites = attempt + 1 < attempts;
+                    PlaceGrave(ref column, random, x, surfaceY, z, face, forward, plainGraves);
+                    break;
+                }
+            }
+        }
+
+        bool CanPlaceGrave(in GraveColumn column, int x, int surfaceY, int z, Point3 forward) {
+            int minX = x - (forward.X < 0 ? 2 : 1);
+            int maxX = x + (forward.X > 0 ? 2 : 1);
+            int minZ = z - (forward.Z < 0 ? 2 : 1);
+            int maxZ = z + (forward.Z > 0 ? 2 : 1);
+            for (int checkX = minX; checkX <= maxX; checkX++) {
+                for (int y = surfaceY - 2; y <= surfaceY + 2; y++) {
+                    for (int checkZ = minZ; checkZ <= maxZ; checkZ++) {
+                        int contents = column.GetContents(checkX, y, checkZ);
+                        bool obstructed = y > surfaceY
+                            ? m_registry.Blocks[contents].Properties.Physics.IsCollidable
+                            : contents != BlockIds.Grass && contents != BlockIds.Dirt && contents != BlockIds.Sand
+                                && contents != BlockIds.Granite && contents != BlockIds.Sandstone;
+                        if (obstructed) {
+                            return false;
+                        }
+                    }
+                }
+            }
+
+            return true;
+        }
+
+        void PlaceGrave(ref GraveColumn column, Random random, int x, int surfaceY, int z, int face, Point3 forward, bool plainGraves) {
+            int variant = random.Int(0, 7);
+            int gravestoneData = GravestoneBlock.SetVariant(GravestoneBlock.SetRotation(0, face % 2), variant);
+            long? lining = null;
+            int stairs = BlockIds.StoneStairs;
+            int slab = BlockIds.StoneSlab;
+            if (variant >= 4 && !plainGraves) {
+                int support = column.GetContents(x, surfaceY, z);
+                if (support == BlockIds.Sand || support == BlockIds.Sandstone) {
+                    lining = Terrain.MakeBlockValue(BlockIds.Sandstone);
+                    stairs = BlockIds.SandstoneStairs;
+                    slab = BlockIds.SandstoneSlab;
+                }
+                else if (random.Float(0f, 1f) < 0.5f) {
+                    lining = Terrain.MakeBlockValue(BlockIds.Granite);
+                }
+                else {
+                    lining = Terrain.MakeBlockValue(BlockIds.Basalt);
+                    stairs = BlockIds.BasaltStairs;
+                    slab = BlockIds.BasaltSlab;
+                }
+            }
+
+            bool raised = lining.HasValue && random.Bool(0.33f);
+            float borderRoll = random.Float(0f, 1f);
+            float decorationRoll = random.Float(0f, 1f);
+            int firstOffset = random.Int(-1, 0);
+            int lastOffset = random.Int(1, 2);
+            int gravestoneY = surfaceY + (raised ? 2 : 1);
+            int liningY = gravestoneY - 1;
+            int treasureY = gravestoneY - 2;
+            Point3 side = new(-forward.Z, 0, forward.X);
+            int sideFace = CellFace.Point3ToFace(side);
+            column.SetCell(x, gravestoneY, z, Terrain.MakeBlockValue(BlockIds.Gravestone, 0, gravestoneData));
+
+            for (int offset = firstOffset; offset <= lastOffset; offset++) {
+                int graveX = x + forward.X * offset;
+                int graveZ = z + forward.Z * offset;
+                bool middle = offset is 0 or 1;
+                if (middle) {
+                    column.SetCell(graveX, treasureY, graveZ, Terrain.MakeBlockValue(BlockIds.TreasureGenerator));
+                    if (lining.HasValue) {
+                        column.SetCell(graveX, liningY, graveZ, lining.Value);
+                        if (offset == 1) {
+                            long decoration = GetGraveDecoration(decorationRoll, face);
+                            if (decoration != BuiltInBlocks.Air) {
+                                column.SetCell(graveX, gravestoneY, graveZ, decoration);
                             }
                         }
-                        int num15 = random.Int(0, 7);
-                        int data = GravestoneBlock.SetVariant(GravestoneBlock.SetRotation(0, num9 % 2), num15);
-                        long? num16 = null;
-                        int contents = BlockIds.StoneStairs;
-                        int contents2 = BlockIds.StoneSlab;
-                        if (num15 >= 4
-                            && !flag) {
-                            int cellContentsFast = column.GetContents(num5, num7, num6);
-                            if (cellContentsFast == BlockIds.Sand
-                                || cellContentsFast == BlockIds.Sandstone) {
-                                num16 = Terrain.MakeBlockValue(BlockIds.Sandstone);
-                                contents = BlockIds.SandstoneStairs;
-                                contents2 = BlockIds.SandstoneSlab;
-                            }
-                            else if (random.Float(0f, 1f) < 0.5f) {
-                                num16 = Terrain.MakeBlockValue(BlockIds.Granite);
-                                contents = BlockIds.StoneStairs;
-                                contents2 = BlockIds.StoneSlab;
-                            }
-                            else {
-                                num16 = Terrain.MakeBlockValue(BlockIds.Basalt);
-                                contents = BlockIds.BasaltStairs;
-                                contents2 = BlockIds.BasaltSlab;
-                            }
-                        }
-                        bool flag2 = num16.HasValue && random.Bool(0.33f);
-                        float num17 = random.Float(0f, 1f);
-                        float num18 = random.Float(0f, 1f);
-                        int num19 = random.Int(-1, 0);
-                        int num20 = random.Int(1, 2);
-                        int num21 = flag2 ? num7 + 2 : num7 + 1;
-                        column.TrackOmittedWrites = j + 1 < num4;
-                        column.SetCell(num5, num21, num6, Terrain.MakeBlockValue(BlockIds.Gravestone, 0, data));
-                        for (int num22 = num19; num22 <= num20; num22++) {
-                            int num23 = num5 + p.X * num22;
-                            int num24 = num6 + p.Z * num22;
-                            if (num22 == 0
-                                || num22 == 1) {
-                                column.SetCell(num23, num21 - 2, num24, Terrain.MakeBlockValue(BlockIds.TreasureGenerator));
-                                if (num16.HasValue) {
-                                    column.SetCell(num23, num21 - 1, num24, num16.Value);
-                                    if (num22 == 1) {
-                                        long num25 = BuiltInBlocks.Air;
-                                        if (num18 < 0.2f) {
-                                            num25 = Terrain.MakeBlockValue(BlockIds.RedFlower);
-                                        }
-                                        else if (num18 < 0.3f) {
-                                            num25 = Terrain.MakeBlockValue(BlockIds.PurpleFlower);
-                                        }
-                                        else if (num18 < 0.4f) {
-                                            num25 = Terrain.MakeBlockValue(BlockIds.WhiteFlower);
-                                        }
-                                        else if (num18 < 0.5f) {
-                                            num25 = Terrain.MakeBlockValue(BlockIds.Torch, 0, 4);
-                                        }
-                                        else if (num18 < 0.6f) {
-                                            num25 = Terrain.MakeBlockValue(BlockIds.JackOLantern, 0, CellFace.OppositeFace(num9));
-                                        }
-                                        if (num25 != BuiltInBlocks.Air) {
-                                            column.SetCell(num23, num21, num24, num25);
-                                        }
-                                    }
-                                }
-                            }
-                            if (!flag2) {
-                                continue;
-                            }
-                            if (num17 < 0.3f) {
-                                long value = Terrain.MakeBlockValue(contents, 0, StairsBlock.SetRotation(0, CellFace.Point3ToFace(p2)));
-                                long value2 = Terrain.MakeBlockValue(
-                                    contents,
-                                    0,
-                                    StairsBlock.SetRotation(0, CellFace.OppositeFace(CellFace.Point3ToFace(p2)))
-                                );
-                                column.SetCell(num23 + p2.X, num21 - 1, num24 + p2.Z, value);
-                                column.SetCell(num23 - p2.X, num21 - 1, num24 - p2.Z, value2);
-                                if (num22 == -1) {
-                                    long value3 = Terrain.MakeBlockValue(
-                                        contents,
-                                        0,
-                                        StairsBlock.SetRotation(0, CellFace.OppositeFace(CellFace.Point3ToFace(p)))
-                                    );
-                                    column.SetCell(num23, num21 - 1, num24, value3);
-                                }
-                                if (num22 == 2) {
-                                    long value4 = Terrain.MakeBlockValue(contents, 0, StairsBlock.SetRotation(0, CellFace.Point3ToFace(p)));
-                                    column.SetCell(num23, num21 - 1, num24, value4);
-                                }
-                            }
-                            else if (num17 < 0.4f) {
-                                column.SetCell(num23 + p2.X, num21 - 1, num24 + p2.Z, Terrain.MakeBlockValue(contents2));
-                                column.SetCell(num23 - p2.X, num21 - 1, num24 - p2.Z, Terrain.MakeBlockValue(contents2));
-                                if (num22 == -1) {
-                                    column.SetCell(num23, num21 - 1, num24, Terrain.MakeBlockValue(contents2));
-                                }
-                                if (num22 == 2) {
-                                    column.SetCell(num23, num21 - 1, num24, Terrain.MakeBlockValue(contents2));
-                                }
-                            }
-                            else if (num17 < 0.6f) {
-                                if (num22 == 0
-                                    || num22 == 1) {
-                                    column.SetCell(
-                                        num23 + p2.X,
-                                        num21 - 1,
-                                        num24 + p2.Z,
-                                        Terrain.MakeBlockValue(BlockIds.Torch, 0, CellFace.Point3ToFace(p2))
-                                    );
-                                    column.SetCell(
-                                        num23 - p2.X,
-                                        num21 - 1,
-                                        num24 - p2.Z,
-                                        Terrain.MakeBlockValue(BlockIds.Torch, 0, CellFace.OppositeFace(CellFace.Point3ToFace(p2)))
-                                    );
-                                }
-                                if (num22 == -1) {
-                                    column.SetCell(num23, num21 - 1, num24, Terrain.MakeBlockValue(BlockIds.Torch, 0, CellFace.OppositeFace(num9)));
-                                }
-                                if (num22 == 2) {
-                                    column.SetCell(num23, num21 - 1, num24, Terrain.MakeBlockValue(BlockIds.Torch, 0, num9));
-                                }
-                            }
-                        }
-                        break;
-                    IL_06ac:;
+                    }
+                }
+
+                if (!raised) {
+                    continue;
+                }
+
+                int endFace = offset == -1 ? CellFace.OppositeFace(face) : face;
+                if (borderRoll < 0.3f) {
+                    long left = Terrain.MakeBlockValue(stairs, 0, StairsBlock.SetRotation(0, sideFace));
+                    long right = Terrain.MakeBlockValue(stairs, 0, StairsBlock.SetRotation(0, CellFace.OppositeFace(sideFace)));
+                    column.SetCell(graveX + side.X, liningY, graveZ + side.Z, left);
+                    column.SetCell(graveX - side.X, liningY, graveZ - side.Z, right);
+                    if (!middle) {
+                        column.SetCell(graveX, liningY, graveZ, Terrain.MakeBlockValue(stairs, 0, StairsBlock.SetRotation(0, endFace)));
+                    }
+                }
+                else if (borderRoll < 0.4f) {
+                    long slabValue = Terrain.MakeBlockValue(slab);
+                    column.SetCell(graveX + side.X, liningY, graveZ + side.Z, slabValue);
+                    column.SetCell(graveX - side.X, liningY, graveZ - side.Z, slabValue);
+                    if (!middle) {
+                        column.SetCell(graveX, liningY, graveZ, slabValue);
+                    }
+                }
+                else if (borderRoll < 0.6f) {
+                    if (middle) {
+                        column.SetCell(graveX + side.X, liningY, graveZ + side.Z, Terrain.MakeBlockValue(BlockIds.Torch, 0, sideFace));
+                        column.SetCell(graveX - side.X, liningY, graveZ - side.Z,
+                            Terrain.MakeBlockValue(BlockIds.Torch, 0, CellFace.OppositeFace(sideFace)));
+                    }
+                    else {
+                        column.SetCell(graveX, liningY, graveZ, Terrain.MakeBlockValue(BlockIds.Torch, 0, endFace));
                     }
                 }
             }
         }
+
+        long GetGraveDecoration(float roll, int face) => roll switch {
+            < 0.2f => Terrain.MakeBlockValue(BlockIds.RedFlower),
+            < 0.3f => Terrain.MakeBlockValue(BlockIds.PurpleFlower),
+            < 0.4f => Terrain.MakeBlockValue(BlockIds.WhiteFlower),
+            < 0.5f => Terrain.MakeBlockValue(BlockIds.Torch, 0, 4),
+            < 0.6f => Terrain.MakeBlockValue(BlockIds.JackOLantern, 0, CellFace.OppositeFace(face)),
+            _ => BuiltInBlocks.Air
+        };
 
         struct GraveColumn {
             readonly TerrainColumn m_chunk;
