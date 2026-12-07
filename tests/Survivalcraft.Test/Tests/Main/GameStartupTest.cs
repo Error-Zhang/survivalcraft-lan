@@ -53,26 +53,38 @@ public sealed class GameStartupTest : IClassFixture<GameFixture> {
             """);
         Assert.True(Assert.IsType<bool>(playerComponents));
 
-        object? doorInteraction = await server.PushCommandAsync("FUNC " + """
+        const string doorInteractionScript = "FUNC " + """
             var player = GameManager.Project.FindSubsystem<SubsystemPlayers>().ComponentPlayers.First();
             var terrain = GameManager.Project.FindSubsystem<SubsystemTerrain>();
             Engine.Vector3 position = player.ComponentBody.Position;
-            int x = Terrain.ToCell(position.X);
-            int y = Terrain.ToCell(position.Y) + 8;
-            int z = Terrain.ToCell(position.Z) + 4;
-            long door = Terrain.MakeBlockValue(BuiltInBlocks.WoodenDoor);
-            terrain.ChangeCell(x, y - 1, z, Terrain.MakeBlockValue(BuiltInBlocks.Granite));
-            terrain.ChangeCell(x, y, z, door);
-            terrain.ChangeCell(x, y + 1, z, door);
+            var section = new Engine.Point3(
+                Terrain.ToCell(position.X) >> TerrainColumn.SizeBits,
+                Terrain.ToCell(position.Y) >> TerrainColumn.SizeBits,
+                Terrain.ToCell(position.Z) >> TerrainColumn.SizeBits);
+            if (!terrain.TerrainUpdater.IsLocalSectionLoaded(section)) {
+                return "Waiting for terrain";
+            }
+
+            // 门、支撑块和射线路径都在玩家所在分段的内部。
+            int x = (section.X << TerrainColumn.SizeBits) + 6;
+            int y = (section.Y << TerrainColumn.SizeBits) + 6;
+            int z = (section.Z << TerrainColumn.SizeBits) + 6;
+            terrain.ChangeCell(x, y, z, BuiltInBlocks.Air);
+            terrain.ChangeCell(x, y + 1, z, BuiltInBlocks.Air);
             terrain.ChangeCell(x, y, z + 1, BuiltInBlocks.Air);
             terrain.ChangeCell(x, y, z + 2, BuiltInBlocks.Air);
-            int contents = terrain.Terrain.GetCellContents(x, y, z);
-            if (contents != BuiltInBlocks.WoodenDoor) return $"Door fixture at ({x}, {y}, {z}) contains block {contents}.";
+            terrain.ChangeCell(x, y - 1, z, Terrain.MakeBlockValue(BuiltInBlocks.Granite));
+            long door = Terrain.MakeBlockValue(BuiltInBlocks.WoodenDoor);
+            terrain.ChangeCell(x, y, z, door);
+            int lower = terrain.Terrain.GetCellContents(x, y, z);
+            int upper = terrain.Terrain.GetCellContents(x, y + 1, z);
+            if (lower != BuiltInBlocks.WoodenDoor || upper != BuiltInBlocks.WoodenDoor) {
+                return $"Door fixture at ({x}, {y}, {z}) has lower={lower}, upper={upper}.";
+            }
             try {
                 player.ComponentBody.Position = new Engine.Vector3(x + 0.5f, y, z + 2.5f);
-                player.ComponentCreatureModel.Update(0f);
-                var ray = new Engine.Ray3(new Engine.Vector3(x + 0.5f, y + 0.5f, z + 2f), -Engine.Vector3.UnitZ);
-                var hit = player.ComponentMiner.Raycast<TerrainRaycastResult>(ray, RaycastMode.Interaction);
+                var ray = new Engine.Ray3(new Engine.Vector3(x + 0.5f, y + 0.5f, z + 2.5f), -Engine.Vector3.UnitZ);
+                var hit = player.ComponentMiner.Raycast<TerrainRaycastResult>(ray, RaycastMode.Interaction, raycastBodies: false, raycastMovingBlocks: false);
                 if (!hit.HasValue || hit.Value.CellFace.X != x || hit.Value.CellFace.Y != y || hit.Value.CellFace.Z != z) {
                     return $"Door ray at {ray.Position} missed ({x}, {y}, {z}); hit={hit?.CellFace}, eye={player.ComponentCreatureModel.EyePosition}.";
                 }
@@ -85,8 +97,13 @@ public sealed class GameStartupTest : IClassFixture<GameFixture> {
             finally {
                 player.ComponentBody.Position = position;
             }
-            """);
-        Assert.Equal("Opened", Assert.IsType<string>(doorInteraction));
+            """;
+        string doorInteraction = await TestWaiter.UntilAsync(
+            async () => Assert.IsType<string>(await server.PushCommandAsync(doorInteractionScript)),
+            result => result != "Waiting for terrain",
+            TestTimeouts.LongEventually,
+            "The player's terrain section was not ready for the door fixture.");
+        Assert.True(doorInteraction == "Opened", doorInteraction);
 
         object? configuredBehavior = await server.PushCommandAsync("FUNC " + """
             var miner = GameManager.Project.FindSubsystem<SubsystemPlayers>().ComponentPlayers.First().ComponentMiner;
