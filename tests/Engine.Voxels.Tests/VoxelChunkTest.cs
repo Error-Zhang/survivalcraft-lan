@@ -129,6 +129,55 @@ namespace Engine.Voxels.Tests {
             Assert.Throws<ArgumentOutOfRangeException>("localZ", () => chunk.FindTopmostBlock(3, VoxelChunk.Size));
         }
 
+        [Fact]
+        public void CopiesTopmostOffsetsForUniformAndDenseShaftsInZxOrder() {
+            VoxelChunk chunk = new(new Point3(-3, -2, -1), new VoxelValue(0, 15, VoxelValue.MaximumData));
+            byte[] offsets = new byte[VoxelChunk.Size * VoxelChunk.Size + 1];
+            Array.Fill(offsets, byte.MaxValue);
+            chunk.CopyTopmostBlockOffsets(offsets);
+            Assert.All(offsets[..^1], offset => Assert.Equal((byte)0, offset));
+            Assert.Equal(byte.MaxValue, offsets[^1]);
+
+            VoxelValue block = new(VoxelValue.MaximumBlockId, 12, VoxelValue.MaximumData);
+            chunk.SetCell(3, 0, 5, block);
+            chunk.SetCell(4, 7, 6, block);
+            chunk.SetCell(15, 15, 15, block);
+            chunk.CopyTopmostBlockOffsets(offsets);
+            for (int z = 0; z < VoxelChunk.Size; z++) {
+                for (int x = 0; x < VoxelChunk.Size; x++) {
+                    Assert.Equal(chunk.FindTopmostBlock(x, z) + 1, offsets[z * VoxelChunk.Size + x]);
+                }
+            }
+            Assert.Equal((byte)1, offsets[5 * VoxelChunk.Size + 3]);
+            Assert.Equal((byte)8, offsets[6 * VoxelChunk.Size + 4]);
+            Assert.Equal((byte)VoxelChunk.Size, offsets[^2]);
+            Assert.Equal(byte.MaxValue, offsets[^1]);
+
+            VoxelChunk solid = new(Point3.Zero, block);
+            solid.CopyTopmostBlockOffsets(offsets);
+            Assert.All(offsets[..^1], offset => Assert.Equal((byte)VoxelChunk.Size, offset));
+            Assert.Throws<ArgumentOutOfRangeException>("destination", () => chunk.CopyTopmostBlockOffsets(offsets.AsSpan(2)));
+        }
+
+        [Fact]
+        public void UniformSnapshotStaysIndependentWhenEitherChunkChanges() {
+            VoxelValue original = new(VoxelValue.MaximumBlockId, 15, VoxelValue.MaximumData);
+            VoxelChunk chunk = new(new Point3(-3, -2, -1), original);
+            VoxelChunk snapshot = chunk.CreateSnapshot();
+
+            VoxelValue replacement = new(24, 2, 1);
+            Assert.True(chunk.TryReplaceUniform(original, replacement));
+            Assert.True(snapshot.TryGetUniformValue(out VoxelValue snapshotValue));
+            Assert.Equal(original, snapshotValue);
+            snapshot.SetCell(0, new VoxelValue(7));
+
+            Assert.Equal(chunk.Coordinates, snapshot.Coordinates);
+            Assert.Equal(replacement, chunk.GetCell(0));
+            Assert.Equal(replacement, chunk.GetCell(1));
+            Assert.Equal(new VoxelValue(7), snapshot.GetCell(0));
+            Assert.Equal(original, snapshot.GetCell(1));
+        }
+
         [Theory]
         [InlineData(-1, 0, 0, "localX")]
         [InlineData(16, 0, 0, "localX")]

@@ -112,11 +112,18 @@ public partial class TerrainUpdater {
         Span<bool> land = stackalloc bool[shaftCount];
         bool landSampled = false;
         for (int section = TerrainColumn.SlicesCount - 1; section >= 0 && remaining > 0; section--) {
-            VoxelChunk resident = null;
+            VoxelChunk sparseResident = null;
             if ((column.ResidentSectionMask & (1u << section)) != 0) {
-                resident = column.GetStoredVoxelChunk(section);
+                VoxelChunk resident = column.GetStoredVoxelChunk(section);
                 if (resident == null) {
                     continue;
+                }
+                if (remaining == shaftCount || resident.TryGetUniformValue(out _)) {
+                    resident.CopyTopmostBlockOffsets(offsets);
+                }
+                else {
+                    // 单次编辑通常只需查询一条竖列，避免扫描其它稠密竖列。
+                    sparseResident = resident;
                 }
             }
             else {
@@ -141,7 +148,9 @@ public partial class TerrainUpdater {
                 if (highestBlocks[index] != 0) {
                     continue;
                 }
-                int offset = resident == null ? offsets[index] : resident.FindTopmostBlock(index % TerrainColumn.Size, index / TerrainColumn.Size) + 1;
+                int offset = sparseResident == null
+                    ? offsets[index]
+                    : sparseResident.FindTopmostBlock(index % TerrainColumn.Size, index / TerrainColumn.Size) + 1;
                 if (offset != 0) {
                     highestBlocks[index] = (short)(bottomY + offset);
                     remaining--;

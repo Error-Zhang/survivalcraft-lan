@@ -27,7 +27,7 @@ namespace Engine.Voxels {
             object storage = Volatile.Read(ref m_storage);
             return storage is VoxelValue[] cells
                 ? FromDenseStorage(Coordinates, (VoxelValue[])cells.Clone())
-                : new VoxelChunk(Coordinates, ((UniformCells)storage).Value);
+                : new VoxelChunk(Coordinates) { m_storage = storage };
         }
 
         internal static VoxelChunk FromDenseStorage(Point3 coordinates, VoxelValue[] cells) =>
@@ -63,7 +63,28 @@ namespace Engine.Voxels {
                 return uniform.Value.BlockId == 0 ? -1 : maximumLocalY;
             }
 
+            return FindDenseTopmostBlock((VoxelValue[])storage, columnStart, maximumLocalY);
+        }
+
+        // 按 Z、X 顺序写入竖列顶高。0 表示空气，其它值为局部 Y 加一。
+        // 每格原子读取。需要整段一致时调用方须停止写入。
+        public void CopyTopmostBlockOffsets(Span<byte> destination) {
+            const int shaftCount = Size * Size;
+            ArgumentOutOfRangeException.ThrowIfLessThan(destination.Length, shaftCount, nameof(destination));
+            destination = destination[..shaftCount];
+            object storage = Volatile.Read(ref m_storage);
+            if (storage is UniformCells uniform) {
+                destination.Fill(uniform.Value.BlockId == 0 ? (byte)0 : (byte)Size);
+                return;
+            }
+
             VoxelValue[] cells = (VoxelValue[])storage;
+            for (int shaft = 0; shaft < destination.Length; shaft++) {
+                destination[shaft] = (byte)(FindDenseTopmostBlock(cells, shaft * Size, Size - 1) + 1);
+            }
+        }
+
+        static int FindDenseTopmostBlock(VoxelValue[] cells, int columnStart, int maximumLocalY) {
             for (int localY = maximumLocalY; localY >= 0; localY--) {
                 ref ulong packed = ref Unsafe.As<VoxelValue, ulong>(ref cells[columnStart + localY]);
                 if ((Volatile.Read(ref packed) & VoxelValue.MaximumBlockId) != 0) {
