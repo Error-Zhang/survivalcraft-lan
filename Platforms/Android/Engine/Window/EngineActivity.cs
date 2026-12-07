@@ -21,7 +21,7 @@ using Uri = Android.Net.Uri;
 
 namespace Engine {
     public class EngineActivity : SilkActivity {
-        internal static EngineActivity m_activity;
+        public static EngineActivity Current { get; private set; }
 
         public event Action Paused;
 
@@ -48,7 +48,7 @@ namespace Engine {
             }
         }
 
-        public EngineActivity() => m_activity = this;
+        public EngineActivity() => Current = this;
 
         protected override void OnCreate(Bundle savedInstanceState) {
             RequestWindowFeature(WindowFeatures.NoTitle);

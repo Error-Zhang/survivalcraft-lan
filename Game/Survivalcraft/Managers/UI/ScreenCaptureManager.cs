@@ -145,7 +145,7 @@ namespace Game {
                     }
                     Intent intent = new("android.intent.action.MEDIA_SCANNER_SCAN_FILE");
                     intent.SetData(Android.Net.Uri.FromFile(new Java.IO.File(Storage.GetSystemPath(path))));
-                    Window.Activity.SendBroadcast(intent);
+                    EngineActivity.Current.SendBroadcast(intent);
 #pragma warning restore CA1416
 #endif
                 }

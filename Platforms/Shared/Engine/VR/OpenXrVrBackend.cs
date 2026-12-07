@@ -1,4 +1,3 @@
-#if WINDOWS || ANDROID
 using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 using Engine.Graphics;
@@ -194,7 +193,7 @@ namespace Engine {
                     Type = StructureType.LoaderInitInfoAndroidKhr,
                     ApplicationVM = (void*)JniRuntime.CurrentRuntime.InvocationPointer,
 #pragma warning disable CA1416
-                    ApplicationContext = (void*)Window.Activity.Handle
+                    ApplicationContext = (void*)EngineActivity.Current.Handle
 #pragma warning restore CA1416
                 };
                 var initLoader = (delegate* unmanaged[Cdecl]<LoaderInitInfoBaseHeaderKHR*, Result>)initLoaderPtr.Handle;
@@ -262,7 +261,7 @@ namespace Engine {
                     Type = StructureType.InstanceCreateInfoAndroidKhr,
                     ApplicationVM = (void*)JniRuntime.CurrentRuntime.InvocationPointer,
 #pragma warning disable CA1416
-                    ApplicationActivity = (void*)Window.Activity.Handle
+                    ApplicationActivity = (void*)EngineActivity.Current.Handle
 #pragma warning restore CA1416
                 };
                 createInfo.Next = &androidInfo;
@@ -1688,4 +1687,3 @@ namespace Engine {
         }
     }
 }
-#endif

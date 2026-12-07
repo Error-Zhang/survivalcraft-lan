@@ -8,5 +8,5 @@ sealed class AndroidWebBrowser : IWebBrowserLauncher {
     internal static void Register() => WebBrowserManager.SetLauncher(new AndroidWebBrowser());
 #pragma warning restore CA2255
 
-    public void Open(Uri address) => Window.Activity?.OpenLink(address.AbsoluteUri);
+    public void Open(Uri address) => EngineActivity.Current?.OpenLink(address.AbsoluteUri);
 }

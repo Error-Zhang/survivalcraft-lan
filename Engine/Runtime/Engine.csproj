@@ -4,9 +4,6 @@
         <TargetFramework>net10.0</TargetFramework>
     </PropertyGroup>
     <ItemGroup>
-        <Compile Include="..\..\Platforms\Shared\Engine\Input\*.cs" Link="Input\%(Filename).cs" />
-        <Compile Include="..\..\Platforms\Shared\Engine\Browser\*.cs" Link="Browser\%(Filename).cs" />
-        <Compile Include="..\..\Platforms\Shared\Engine\Graphics\SilkGraphicsContext*.cs" Link="Graphics\%(Filename).cs" />
-        <Compile Include="..\..\Platforms\Shared\Engine\Window\*.cs" Link="Window\%(Filename).cs" />
+        <PackageReference Remove="Silk.NET.Windowing;Silk.NET.Input" />
     </ItemGroup>
 </Project>

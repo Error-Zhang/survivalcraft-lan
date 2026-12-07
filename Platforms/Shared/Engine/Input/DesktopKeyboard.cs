@@ -15,7 +15,7 @@ namespace Engine.Input {
 #pragma warning restore CA2255
 
         public void Initialize() {
-            if (Window.m_inputContext is not { Keyboards.Count: > 0 } input) {
+            if (SilkWindowHost.Instance.InputContext is not { Keyboards.Count: > 0 } input) {
                 return;
             }
             m_keyboard = input.Keyboards[0];

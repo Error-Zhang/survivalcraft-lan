@@ -12,7 +12,7 @@ namespace Engine.Platform {
 
         protected internal override bool UsesAppAssets => true;
 
-        static AssetManager Assets => EngineActivity.m_activity?.ApplicationContext?.Assets;
+        static AssetManager Assets => EngineActivity.Current?.ApplicationContext?.Assets;
 
         protected internal override string GetDataDirectory(bool writeAccess) =>
             System.Environment.GetFolderPath(System.Environment.SpecialFolder.MyDocuments);
@@ -74,7 +74,7 @@ namespace Engine.Platform {
 
         // APK 里的资源使用 APK 文件自身的修改时间。
         protected internal override DateTime GetAssetLastWriteTime() {
-            string apkPath = EngineActivity.m_activity?.ApplicationContext?.ApplicationInfo?.SourceDir;
+            string apkPath = EngineActivity.Current?.ApplicationContext?.ApplicationInfo?.SourceDir;
             return string.IsNullOrEmpty(apkPath) ? DateTime.MinValue : File.GetLastWriteTimeUtc(apkPath);
         }
 

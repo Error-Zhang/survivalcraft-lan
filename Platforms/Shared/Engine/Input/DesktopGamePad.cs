@@ -12,8 +12,8 @@ namespace Engine.Input {
 #pragma warning restore CA2255
 
         public void Initialize() {
-            m_gamepads = Window.m_inputContext?.Gamepads;
-            m_joysticks = Window.m_inputContext?.Joysticks;
+            m_gamepads = SilkWindowHost.Instance.InputContext?.Gamepads;
+            m_joysticks = SilkWindowHost.Instance.InputContext?.Joysticks;
         }
 
         public void Dispose() {

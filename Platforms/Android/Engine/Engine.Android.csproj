@@ -19,5 +19,6 @@
     <ItemGroup>
         <Compile Include="Window\*.cs" />
         <Compile Include="VR\*.cs" Link="VR\%(Filename).cs" />
+        <Compile Include="..\..\Shared\Engine\VR\OpenXrVrBackend.cs" Link="VR\OpenXrVrBackend.cs" />
     </ItemGroup>
 </Project>

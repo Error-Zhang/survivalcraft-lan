@@ -53,7 +53,7 @@ namespace Engine.Input {
 
         public void Initialize() {
             if (Build.VERSION.SdkInt >= (BuildVersionCodes)26) {
-                Window.m_surface.SetOnCapturedPointerListener(new Mouse.OnCapturedPointerListener());
+                SilkWindowHost.Surface?.SetOnCapturedPointerListener(new Mouse.OnCapturedPointerListener());
             }
         }
 
@@ -77,7 +77,7 @@ namespace Engine.Input {
                 if (m_pointerCaptureRequested) {
                     m_pointerCaptureRequested = false;
                     if (Build.VERSION.SdkInt >= (BuildVersionCodes)26) {
-                        Window.m_surface?.ReleasePointerCapture();
+                        SilkWindowHost.Surface?.ReleasePointerCapture();
                     }
                     Mouse.Clear();
                 }
@@ -88,7 +88,7 @@ namespace Engine.Input {
                 if (!m_pointerCaptureRequested) {
                     m_pointerCaptureRequested = true;
                     if (Build.VERSION.SdkInt >= (BuildVersionCodes)26) {
-                        Window.m_surface?.RequestPointerCapture();
+                        SilkWindowHost.Surface?.RequestPointerCapture();
                     }
                 }
                 if (Mouse.m_lastMousePosition.HasValue) {
@@ -176,7 +176,7 @@ namespace Engine.Input {
 
         public void SetCursorType(CursorType cursorType) {
             if (Build.VERSION.SdkInt >= (BuildVersionCodes)24) {
-                Window.m_surface?.PointerIcon = PointerIcon.GetSystemIcon(Application.Context, TranslateCursorType(cursorType));
+                SilkWindowHost.Surface?.PointerIcon = PointerIcon.GetSystemIcon(Application.Context, TranslateCursorType(cursorType));
             }
         }
 

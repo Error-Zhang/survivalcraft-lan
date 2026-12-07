@@ -92,7 +92,7 @@ namespace Game {
 
 #if ANDROID
         static ConnectivityManager GetConnectivityManager() => Build.VERSION.SdkInt >= (BuildVersionCodes)21
-            ? (ConnectivityManager)Window.Activity.GetSystemService("connectivity")
+            ? (ConnectivityManager)EngineActivity.Current.GetSystemService("connectivity")
             : null;
 #pragma warning restore CA1416
 #pragma warning restore CA1422

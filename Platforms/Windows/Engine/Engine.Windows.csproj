@@ -28,6 +28,7 @@
     </ItemGroup>
     <ItemGroup>
         <Compile Include="VR\*.cs" Link="VR\%(Filename).cs" />
+        <Compile Include="..\..\Shared\Engine\VR\OpenXrVrBackend.cs" Link="VR\OpenXrVrBackend.cs" />
     </ItemGroup>
     <ItemGroup>
         <!-- 原生 DLL 时间戳旧于输出目录（ANGLE 构建产物），必须 Always 强制覆盖。

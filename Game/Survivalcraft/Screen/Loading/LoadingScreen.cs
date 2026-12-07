@@ -762,8 +762,8 @@ namespace Game {
                 Window.Close();
                 return;
             }
-            Window.Activity.RunOnUiThread(() => {
-                    new AlertDialog.Builder(Window.Activity).SetMessage("Exit 退出?")
+            EngineActivity.Current.RunOnUiThread(() => {
+                    new AlertDialog.Builder(EngineActivity.Current).SetMessage("Exit 退出?")
                         ?.SetPositiveButton("Yes 是", (_, _) => { Window.Close(); })
                         ?.SetNegativeButton("No 否", (_, _) => { })
                         ?.Show();

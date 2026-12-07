@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using Engine.Graphics;
 using Silk.NET.Core.Contexts;
 using Silk.NET.Maths;
@@ -5,18 +6,32 @@ using Silk.NET.Windowing;
 
 namespace Engine;
 
-public static partial class Window {
-    public static IView m_view;
+public sealed partial class SilkWindowHost : IWindowHost {
+    internal static SilkWindowHost Instance { get; } = new();
+
+    private SilkWindowHost() { }
+
+#pragma warning disable CA2255
+    [ModuleInitializer]
+    internal static void Register() => Window.SetHost(Instance);
+#pragma warning restore CA2255
+
+    IView m_view;
+#if IOS
+    public static nint UIKitWindowHandle => Instance.m_view.Native.UIKit.Value.Window;
+    public static void RenderIosView() => Instance.m_view.DoRender();
+#endif
+    Window.HostCallbacks m_callbacks;
 
 #if !IOS
-    static int? m_swapInterval;
+    int? m_swapInterval;
 #endif
 
 #if MOBILE
-    public static Point2 ScreenSize => LogicalSize;
+    public Point2 ScreenSize => Metrics.LogicalSize;
 #endif
 
-    static bool CanSetPlatformTitle {
+    public bool CanSetTitle {
         get {
 #if MOBILE
             return false;
@@ -26,60 +41,41 @@ public static partial class Window {
         }
     }
 
-#if MOBILE
-    static void SetPlatformTitle(string title) { }
-#endif
-
-    static void VerifyWindowOpened() {
+    void VerifyWindowOpened() {
         if (!IsWindowOpened()) {
             throw new InvalidOperationException("Window is not opened.");
         }
     }
 
-    static partial void VerifyWindowMayOpen() {
-        if (IsWindowOpened()) {
-            throw new InvalidOperationException("Window is already opened.");
+    public void Run(int width, int height, WindowMode mode, string title, Window.HostCallbacks callbacks) {
+        m_callbacks = callbacks;
+        try {
+#if MOBILE
+            RunMobile();
+#else
+            RunDesktop(width, height, mode, title);
+#endif
+        }
+        finally {
+            m_callbacks = null;
+            callbacks.Complete();
         }
     }
 
-    static void RunPlatformWindow(int width, int height, WindowMode mode, string title) {
-#if MOBILE
-        RunMobile();
-#else
-        RunDesktop(width, height, mode, title);
-#endif
-    }
+    public float GetInputScale(WindowMetrics metrics) => metrics.Scale.X;
 
-    static partial void PreparePlatformView() {
-#if ANDROID
-        FindAndroidSurface();
-#elif !MOBILE
-        InitializeDesktopView();
-#endif
-    }
-
-    static partial void ApplyPlatformInputScale(WindowMetrics metrics) => Scale = metrics.Scale.X;
-
-    static bool TryBeginPlatformClose() {
-#if ANDROID
-        return TryBeginAndroidWindowCleanup();
-#else
-        return true;
-#endif
-    }
-
-    static void ClosePlatformWindow(bool restart) {
-        ClosedHandler();
+    public void Close(bool restart) {
+        OnViewClosing();
 #if ANDROID
         FinishAndroidActivity();
 #endif
         m_view.Close();
         if (restart) {
-            ToRestart?.Invoke();
+            m_callbacks.NotifyRestart();
         }
     }
 
-    public static WindowMode WindowMode {
+    public WindowMode Mode {
         get {
 #if MOBILE
             return WindowMode.Fullscreen;
@@ -126,7 +122,7 @@ public static partial class Window {
         }
     }
 
-    public static Point2 Position {
+    public Point2 Position {
         get {
             VerifyWindowOpened();
 #if MOBILE
@@ -148,7 +144,7 @@ public static partial class Window {
         }
     }
 
-    public static string Title {
+    public string Title {
         get {
 #if MOBILE
             return string.Empty;
@@ -165,18 +161,12 @@ public static partial class Window {
             if (!IsWindowOpened()) {
                 return;
             }
-            m_titlePrefix = value;
-            m_titleSuffix = string.Empty;
-            SetPlatformTitle(value);
+            m_gameWindow.Title = value;
 #endif
         }
     }
 
-#if !MOBILE
-    static void SetPlatformTitle(string title) => m_gameWindow.Title = title;
-#endif
-
-    public static int PresentationInterval {
+    public int PresentationInterval {
 #if IOS
         get => 1;
         set { }
@@ -199,7 +189,7 @@ public static partial class Window {
 #endif
     }
 
-    public static int ScreenRefreshRate {
+    public int ScreenRefreshRate {
         get {
             if (!IsWindowOpened()) {
                 return 0;
@@ -214,36 +204,45 @@ public static partial class Window {
         }
     }
 
-    static void PrepareViewForRun(Func<IGraphicsContext> createContext) {
+    void PrepareViewForRun(Func<IGraphicsContext> createContext) {
         m_view.ShouldSwapAutomatically = false;
-        m_view.Load += () => LoadHandler(createContext);
+        m_view.Load += () => {
+#if ANDROID
+            FindAndroidSurface();
+#elif !MOBILE
+            InitializeDesktopView();
+#endif
+            m_callbacks.Load(createContext, subscribeEvents: SubscribeToEvents);
+        };
     }
 
-    static void DisposeViewAfterRun() {
+    void DisposeViewAfterRun() {
         try {
             // 帧循环异常退出时，原生窗口可能没有发送关闭事件。
-            ClosedHandler();
+            OnViewClosing();
         }
         catch (Exception exception) {
             ReportWindowCleanupFailure("Error closing window", exception);
         }
-        Dispatcher.Shutdown();
         try {
-            DisposeWindowDisplay();
+            m_callbacks.ReleaseResources();
         }
         catch (Exception exception) {
             ReportWindowCleanupFailure("Error disposing graphics context", exception);
         }
 #if !MOBILE
         try {
-            m_inputContext?.Dispose();
+            InputContext?.Dispose();
         }
         catch (Exception exception) {
             ReportWindowCleanupFailure("Error disposing window input context", exception);
         }
         finally {
-            m_inputContext = null;
+            InputContext = null;
         }
+#endif
+#if ANDROID
+        UnsubscribeAndroidEvents();
 #endif
         try {
             m_view?.Dispose();
@@ -271,15 +270,17 @@ public static partial class Window {
             // 标准错误也可能已经关闭。
         }
     }
-    static WindowMetrics GetPlatformMetrics() {
-        VerifyWindowOpened();
-        return new WindowMetrics(
-            new Point2(m_view.Size.X, m_view.Size.Y),
-            new Point2(m_view.FramebufferSize.X, m_view.FramebufferSize.Y)
-        );
+
+    public WindowMetrics Metrics {
+        get {
+            VerifyWindowOpened();
+            return new WindowMetrics(
+                new Point2(m_view.Size.X, m_view.Size.Y), new Point2(m_view.FramebufferSize.X, m_view.FramebufferSize.Y)
+            );
+        }
     }
 
-    static void SetPlatformLogicalSize(Point2 size) {
+    public void SetLogicalSize(Point2 size) {
 #if !MOBILE
         if (IsWindowOpened()) {
             m_gameWindow.Size = new Vector2D<int>(size.X, size.Y);
@@ -287,45 +288,67 @@ public static partial class Window {
 #endif
     }
 
-    static nint GetPlatformHandle() {
-        INativeWindow native = m_view.Native;
-        if (native != null) {
-            NativeWindowFlags kind = native.Kind;
-            if (kind.HasFlag(NativeWindowFlags.Win32)) {
-                return native.Win32?.Hwnd ?? nint.Zero;
+    public nint Handle {
+        get {
+            INativeWindow native = m_view?.Native;
+            if (native != null) {
+                NativeWindowFlags kind = native.Kind;
+                if (kind.HasFlag(NativeWindowFlags.Win32)) {
+                    return native.Win32?.Hwnd ?? nint.Zero;
+                }
+                if (kind.HasFlag(NativeWindowFlags.Android)) {
+                    return native.Android?.Window ?? nint.Zero;
+                }
+                if (kind.HasFlag(NativeWindowFlags.X11)) {
+                    return (nint)(native.X11?.Window.ToUInt64() ?? 0UL);
+                }
+                if (kind.HasFlag(NativeWindowFlags.Wayland)) {
+                    return native.Wayland?.Surface ?? nint.Zero;
+                }
             }
-            if (kind.HasFlag(NativeWindowFlags.Android)) {
-                return native.Android?.Window ?? nint.Zero;
-            }
-            if (kind.HasFlag(NativeWindowFlags.X11)) {
-                return (nint)(native.X11?.Window.ToUInt64() ?? 0UL);
-            }
-            if (kind.HasFlag(NativeWindowFlags.Wayland)) {
-                return native.Wayland?.Surface ?? nint.Zero;
-            }
+            return 0;
         }
-        return 0;
     }
 
-    static bool IsWindowOpened() => m_view != null;
+    bool IsWindowOpened() => m_view != null;
+    bool m_eventsSubscribed;
+    Action m_unsubscribeEvents;
 
-    static void OnViewResize(Vector2D<int> _) => ResizeHandler();
+    void OnViewResize(Vector2D<int> _) => m_callbacks.Resize();
+    void OnViewFocusChanged(bool focused) => m_callbacks.FocusChanged(focused);
+    void OnViewRender(double delta) => m_callbacks.RenderFrame(delta);
 
-    static void SubscribeToEvents() {
-        m_view.FocusChanged += FocusedChangedHandler;
-        m_view.Closing += ClosedHandler;
+    void OnViewClosing() {
+        try {
+            m_callbacks.Close(m_unsubscribeEvents);
+        }
+        finally {
+            UnsubscribeFromEvents();
+        }
+    }
+
+    void SubscribeToEvents() {
+        m_unsubscribeEvents = UnsubscribeFromEvents;
+        m_eventsSubscribed = true;
+        m_view.FocusChanged += OnViewFocusChanged;
+        m_view.Closing += OnViewClosing;
         m_view.Resize += OnViewResize;
-        m_view.Render += RenderFrameHandler;
+        m_view.Render += OnViewRender;
 #if !MOBILE
         m_gameWindow.FileDrop += FileDropHandler;
 #endif
     }
 
-    static void UnsubscribeFromEvents() {
-        m_view.FocusChanged -= FocusedChangedHandler;
-        m_view.Closing -= ClosedHandler;
+    void UnsubscribeFromEvents() {
+        if (!m_eventsSubscribed) {
+            return;
+        }
+        m_eventsSubscribed = false;
+        m_unsubscribeEvents = null;
+        m_view.FocusChanged -= OnViewFocusChanged;
+        m_view.Closing -= OnViewClosing;
         m_view.Resize -= OnViewResize;
-        m_view.Render -= RenderFrameHandler;
+        m_view.Render -= OnViewRender;
 #if !MOBILE
         m_gameWindow.FileDrop -= FileDropHandler;
 #endif
@@ -334,29 +357,29 @@ public static partial class Window {
 #if MOBILE
     static bool m_mobileWindowingConfigured;
 
-    public const string WindowingLibrary = "Silk.NET.Windowing.Sdl";
+    const string WindowingLibrary = "Silk.NET.Windowing.Sdl";
 #endif
 
 #if MOBILE
-    static void RunMobile() {
+    void RunMobile() {
         if (!m_mobileWindowingConfigured) {
             Silk.NET.Windowing.Window.ShouldLoadFirstPartyPlatforms(false);
             Silk.NET.Windowing.Window.TryAdd(WindowingLibrary);
             m_mobileWindowingConfigured = true;
         }
-#if ANDROID
-        CreateAndroidView();
-        PrepareViewForRun(() => new SilkGraphicsContext(m_view));
-#elif IOS
-        // SDL 在 iOS 未实现 GL_SetSwapInterval，关闭 Silk 的上下文控制后由引擎交换缓冲区。
-        GraphicsAPI api = new(ContextAPI.OpenGLES, ContextProfile.Core, ContextFlags.Default, new APIVersion(3, 0));
-        ViewOptions options = ViewOptions.Default with { API = api, IsContextControlDisabled = true };
-        // SDL 默认允许所有方向。显式应用横屏设置，使其与 Info.plist 一致。
-        Silk.NET.SDL.SdlProvider.SDL.Value.SetHint(Silk.NET.SDL.Sdl.HintOrientations, "LandscapeLeft LandscapeRight");
-        m_view = Silk.NET.Windowing.Window.GetView(options);
-        PrepareViewForRun(() => new IosGraphicsContext(m_view));
-#endif
         try {
+#if ANDROID
+            CreateAndroidView();
+            PrepareViewForRun(() => new SilkGraphicsContext(m_view));
+#elif IOS
+            // SDL 在 iOS 未实现 GL_SetSwapInterval，关闭 Silk 的上下文控制后由引擎交换缓冲区。
+            GraphicsAPI api = new(ContextAPI.OpenGLES, ContextProfile.Core, ContextFlags.Default, new APIVersion(3, 0));
+            ViewOptions options = ViewOptions.Default with { API = api, IsContextControlDisabled = true };
+            // SDL 默认允许所有方向。显式应用横屏设置，使其与 Info.plist 一致。
+            Silk.NET.SDL.SdlProvider.SDL.Value.SetHint(Silk.NET.SDL.Sdl.HintOrientations, "LandscapeLeft LandscapeRight");
+            m_view = Silk.NET.Windowing.Window.GetView(options);
+            PrepareViewForRun(() => new IosGraphicsContext(m_view));
+#endif
             m_view.Run();
         }
         catch (Exception exception) {

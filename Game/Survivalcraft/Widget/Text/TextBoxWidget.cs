@@ -759,7 +759,7 @@ namespace Game {
                 }
             };
 /*#elif ANDROID
-        Window.Activity.OnDispatchKeyEvent += keyEvent =>
+        EngineActivity.Current.OnDispatchKeyEvent += keyEvent =>
         {
             if (FocusedTextBox == null)
             {

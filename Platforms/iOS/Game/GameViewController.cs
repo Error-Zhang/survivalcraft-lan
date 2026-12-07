@@ -20,7 +20,7 @@ namespace SurvivalCraft.IOS {
             EAGLContext.SetCurrentContext(gLKView.Context);
         }
         public override void Update() {
-            Engine.Window.m_view.DoRender();
+            SilkWindowHost.RenderIosView();
         }
     }
 }

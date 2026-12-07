@@ -7,15 +7,6 @@ $voxels = 'Engine/Voxels/Engine.Voxels.csproj'
 $entitySystem = 'EntitySystem/EntitySystem/EntitySystem.csproj'
 $game = 'Game/Survivalcraft/Survivalcraft.csproj'
 $transport = 'Networking/Transport/Survivalcraft.Transport.csproj'
-$desktopRuntimeSources = @(
-    'Platforms/Shared/Engine/Browser/DesktopWebBrowser.cs',
-    'Platforms/Shared/Engine/Graphics/SilkGraphicsContext.cs',
-    'Platforms/Shared/Engine/Input/DesktopGamePad.cs',
-    'Platforms/Shared/Engine/Input/DesktopKeyboard.cs',
-    'Platforms/Shared/Engine/Input/DesktopMouse.cs',
-    'Platforms/Shared/Engine/Window/DesktopWindow.cs',
-    'Platforms/Shared/Engine/Window/SilkWindow.cs'
-)
 $allowedReferences = [ordered]@{
     $mathematics = @()
     $core = @($mathematics)
@@ -56,11 +47,9 @@ foreach ($project in $allowedReferences.Keys) {
         }
     }
 
-    # 共享运行时尚有桌面窗口入口，其余无宿主项目只通过项目引用使用其他层。
     foreach ($source in $evaluation.Items.Compile) {
         $relative = [IO.Path]::GetRelativePath($repository, $source.FullPath).Replace('\', '/')
-        if ($relative.StartsWith('Platforms/', [StringComparison]::OrdinalIgnoreCase) -and
-            ($project -ne $runtime -or $relative -notin $desktopRuntimeSources)) {
+        if ($relative.StartsWith('Platforms/', [StringComparison]::OrdinalIgnoreCase)) {
             throw "$project 直接编译了平台源码：$relative"
         }
     }

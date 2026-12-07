@@ -113,10 +113,10 @@ namespace Game {
                                 string fileName = Storage.GetFileName(path);
                                 try {
                                     ExternalContentManager.ImportExternalContentSync(fileStream, type, fileName);
-                                    Window.MessageBox(IntPtr.Zero, $"Successfully imported {fileName}.\n导入 {fileName} 成功", "Success 成功", 0x40u);
+                                    SilkWindowHost.MessageBox(IntPtr.Zero, $"Successfully imported {fileName}.\n导入 {fileName} 成功", "Success 成功", 0x40u);
                                 }
                                 catch (Exception e) {
-                                    Window.MessageBox(IntPtr.Zero, $"Failed to import {fileName}, reason:\n导入 {fileName} 失败，原因：\n{e}", null, 0x10u);
+                                    SilkWindowHost.MessageBox(IntPtr.Zero, $"Failed to import {fileName}, reason:\n导入 {fileName} 失败，原因：\n{e}", null, 0x10u);
                                 }
                             }
                         }
@@ -179,7 +179,7 @@ namespace Game {
 
                 string str =
                     "This game is already running! If you cannot find the window, please stop it from the Task Manager, and check the log file in Bugs directory.\n游戏已经在运行！如果找不到游戏窗口，请从任务管理器终止它，并检查 Bugs 目录中的日志文件。";
-                Window.MessageBox(IntPtr.Zero, str, null, 0x10u);
+                SilkWindowHost.MessageBox(IntPtr.Zero, str, null, 0x10u);
                 return;
             }
 #endif
@@ -395,9 +395,9 @@ namespace Game {
         public static void ToRestartHandler() {
 #if ANDROID
 #pragma warning disable CA1416
-            Intent intent = new Intent(Window.Activity, Window.Activity.Class);
+            Intent intent = new Intent(EngineActivity.Current, EngineActivity.Current.Class);
             intent.AddFlags(ActivityFlags.NewTask | ActivityFlags.ClearTask);
-            Window.Activity.ApplicationContext.StartActivity(intent);
+            EngineActivity.Current.ApplicationContext.StartActivity(intent);
             Java.Lang.JavaSystem.Exit(0);
 #elif !BROWSER
             Process current = Process.GetCurrentProcess();

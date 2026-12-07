@@ -52,7 +52,7 @@ public static class WindowsGraphicsContext {
     }
 
     static void ShowAngleFatalError(string message) {
-        Window.MessageBox(IntPtr.Zero, message, null, 0x10u);
+        SilkWindowHost.MessageBox(IntPtr.Zero, message, null, 0x10u);
         Environment.Exit(1);
     }
 

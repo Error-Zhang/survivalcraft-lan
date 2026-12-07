@@ -5,8 +5,8 @@ using Silk.NET.GLFW;
 
 namespace Engine;
 
-public static partial class Window {
-    static void RunWindowsDesktop(int width, int height, WindowMode mode, string title) {
+public sealed partial class SilkWindowHost {
+    void RunWindowsDesktop(int width, int height, WindowMode mode, string title) {
         WindowsGraphicsContext.BeginWindowAttempt();
         try {
             RunDesktopView(width, height, mode, title);

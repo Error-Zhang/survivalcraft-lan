@@ -51,7 +51,7 @@ namespace Engine.Browser {
             float newCanvasHeight = _currentReadBuffer->CanvasHeight;
             if (CanvasSize.X != newCanvasWidth || CanvasSize.Y != newCanvasHeight) {
                 CanvasSize = new Point2((int)newCanvasWidth, (int)newCanvasHeight);
-                Window.ResizeHandler();
+                BrowserWindowHost.ActiveCallbacks?.Resize();
             }
             float mousePositionX = _currentReadBuffer->MousePositionX;
             float mousePositionY = _currentReadBuffer->MousePositionY;
@@ -122,7 +122,7 @@ namespace Engine.Browser {
                     }
                     break;
                 case InputEventType.FocusChange:
-                    Window.FocusedChangedHandler(e->Param == 1);
+                    BrowserWindowHost.ActiveCallbacks?.FocusChanged(e->Param == 1);
                     break;
                 case InputEventType.FullscreenChange:
                     IsFullscreen = e->Param == 1;

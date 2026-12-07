@@ -10,13 +10,13 @@ sealed class AndroidFileDialogs : IPlatformFileDialogs {
 #pragma warning restore CA2255
 
     public void OpenExternal(string path, string chooserTitle, string mimeType) =>
-        Window.Activity.OpenFile(path, chooserTitle, mimeType);
+        EngineActivity.Current.OpenFile(path, chooserTitle, mimeType);
 
     public Task ShareFileAsync(string path, string chooserTitle, string mimeType) {
-        Window.Activity.ShareFile(Storage.ProcessPath(path, false, false), chooserTitle, mimeType);
+        EngineActivity.Current.ShareFile(Storage.ProcessPath(path, false, false), chooserTitle, mimeType);
         return Task.CompletedTask;
     }
 
     public Task<(Stream, string)> ChooseFileAsync(string title, KeyValuePair<string, string[]>[] filters,
-        string defaultPath, OpenFileMode mode) => Window.Activity.ChooseFileAsync(title);
+        string defaultPath, OpenFileMode mode) => EngineActivity.Current.ChooseFileAsync(title);
 }

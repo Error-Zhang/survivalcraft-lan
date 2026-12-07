@@ -12,7 +12,7 @@ using Monitor = Silk.NET.Windowing.Monitor;
 
 namespace Engine;
 
-public static partial class Window {
+public sealed partial class SilkWindowHost {
     static bool m_desktopWindowingConfigured;
     static bool m_desktopInputConfigured;
 
@@ -20,16 +20,16 @@ public static partial class Window {
     static GlfwCallbacks.ErrorCallback m_glfwErrorCallback;
 #endif
 
-    public static IWindow m_gameWindow;
+    IWindow m_gameWindow;
 
-    public static IInputContext m_inputContext;
+    internal IInputContext InputContext { get; private set; }
 
-    public const string WindowingLibrary = "Silk.NET.Windowing.Glfw";
-    public const string InputLibrary = "Silk.NET.Input.Glfw";
+    const string WindowingLibrary = "Silk.NET.Windowing.Glfw";
+    const string InputLibrary = "Silk.NET.Input.Glfw";
 
-    internal static bool CanCaptureDesktopCursor => IsActive && !m_closing && m_view is { IsClosing: false };
+    internal bool CanCaptureDesktopCursor => m_callbacks?.CanCaptureCursor == true && m_view is { IsClosing: false };
 
-    public static Point2 ScreenSize {
+    public Point2 ScreenSize {
         get {
             IMonitor monitor = m_gameWindow?.Monitor;
             if (monitor == null) {
@@ -58,7 +58,7 @@ public static partial class Window {
         }
     }
 
-    static void RunDesktop(int width, int height, WindowMode mode, string title) {
+    void RunDesktop(int width, int height, WindowMode mode, string title) {
         if (!m_desktopWindowingConfigured) {
             Silk.NET.Windowing.Window.ShouldLoadFirstPartyPlatforms(false);
             Silk.NET.Windowing.Window.TryAdd(WindowingLibrary);
@@ -77,7 +77,7 @@ public static partial class Window {
 #endif
     }
 
-    static void RunDesktopView(int width, int height, WindowMode mode, string title) {
+    void RunDesktopView(int width, int height, WindowMode mode, string title) {
         Point2 screenSize = ScreenSize;
         if (screenSize == Point2.Zero) {
             return;
@@ -94,9 +94,8 @@ public static partial class Window {
         try {
             m_gameWindow = Silk.NET.Windowing.Window.Create(options);
             m_view = m_gameWindow;
-            m_titlePrefix = title;
             Position = new Point2(Math.Max((screenSize.X - m_gameWindow.Size.X) / 2, 0), Math.Max((screenSize.Y - m_gameWindow.Size.Y) / 2, 0));
-            WindowMode = mode;
+            Mode = mode;
 #if WINDOWS
             PrepareViewForRun(() => WindowsGraphicsContext.CreateWindow(m_view));
 #else
@@ -169,7 +168,7 @@ public static partial class Window {
     }
 #endif
 
-    static void InitializeDesktopView() {
+    void InitializeDesktopView() {
         using (Stream iconStream = typeof(Window).Assembly.GetManifestResourceStream("Engine.Resources.icon.png")) {
             if (iconStream != null) {
                 using Image<Rgba32> image = SixLabors.ImageSharp.Image.Load<Rgba32>(Media.Image.DefaultImageSharpDecoderOptions, iconStream);
@@ -183,12 +182,11 @@ public static partial class Window {
             InputWindowExtensions.TryAdd(InputLibrary);
             m_desktopInputConfigured = true;
         }
-        m_inputContext = m_view.CreateInput();
+        InputContext = m_view.CreateInput();
     }
 
-    static void FileDropHandler(string[] paths) {
-        Action<List<(Stream stream, string fileName)>> handler = FileDropped;
-        if (handler == null) {
+    void FileDropHandler(string[] paths) {
+        if (!m_callbacks.HasFileDropHandler) {
             return;
         }
         List<(Stream stream, string fileName)> files = new(paths.Length);
@@ -202,6 +200,6 @@ public static partial class Window {
                 Log.Error($"{exception}");
             }
         }
-        handler(files);
+        m_callbacks.DropFiles(files);
     }
 }

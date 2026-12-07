@@ -5,57 +5,91 @@ using Display = Engine.Graphics.Display;
 using Environment = System.Environment;
 
 namespace Engine {
-    public static partial class Window {
+    public static class Window {
         enum State {
             Uncreated,
             Inactive,
             Active
         }
 
-        static State m_state;
-
-        static bool m_closing;
-        static bool m_closingRequested;
-        static bool m_restarting;
-        static bool m_ownsGraphicsContext;
+        static readonly Lock m_sessionLock = new();
+        static volatile State m_state;
+        static volatile IWindowHost m_host;
+        static volatile HostCallbacks m_session;
         static bool m_registeredUnhandledException;
-        public static string m_titlePrefix = string.Empty;
-
-        public static string m_titleSuffix = string.Empty;
+        static string m_titlePrefix = string.Empty;
+        static string m_titleSuffix = string.Empty;
 
         public static float m_lastRenderDelta;
 
-        public static WindowMetrics Metrics => GetPlatformMetrics();
+        static IWindowHost Host => m_host ?? throw new InvalidOperationException("No window host is registered.");
+
+        public static void SetHost(IWindowHost host) {
+            ArgumentNullException.ThrowIfNull(host);
+            lock (m_sessionLock) {
+                if (m_session != null) {
+                    throw new InvalidOperationException("A window session is running.");
+                }
+                m_host = host;
+            }
+        }
+
+        public static WindowMetrics Metrics => Host.Metrics;
 
         // 渲染和输入使用帧缓冲区的物理像素。
         public static Point2 Size => Metrics.FramebufferSize;
 
         public static Point2 LogicalSize {
             get => Metrics.LogicalSize;
-            set => SetPlatformLogicalSize(value);
+            set => Host.SetLogicalSize(value);
         }
+
+        public static Point2 ScreenSize => Host.ScreenSize;
+
+        public static Point2 Position {
+            get => Host.Position;
+            set => Host.Position = value;
+        }
+
+        public static WindowMode WindowMode {
+            get => Host.Mode;
+            set => Host.Mode = value;
+        }
+
+        public static int PresentationInterval {
+            get => Host.PresentationInterval;
+            set => Host.PresentationInterval = value;
+        }
+
+        public static int ScreenRefreshRate => Host.ScreenRefreshRate;
 
         public static float Scale { get; set; } = 1.0f;
 
         public static bool HasWideNotch { get; set; }
 
-        /// <summary>
-        /// 刘海/水滴/挖孔在屏幕边缘的宽度。X: 左边，Y: 顶部，Z: 右边，W: 底部
-        /// </summary>
+        // 刘海等屏幕边缘区域的宽度，依次为左、上、右、下。
         public static Vector4 DisplayCutoutInsets { get; set; } = Vector4.Zero;
+
+        public static string Title {
+            get => Host.Title;
+            set {
+                if (Host.CanSetTitle) {
+                    m_titlePrefix = value;
+                    m_titleSuffix = string.Empty;
+                    Host.Title = value;
+                }
+            }
+        }
 
         public static string TitlePrefix {
             get {
                 VerifyWindowOpened();
                 return m_titlePrefix;
             }
-            // ReSharper disable ValueParameterNotUsed
-            set
-            // ReSharper restore ValueParameterNotUsed
-            {
-                if (CanSetPlatformTitle) {
+            set {
+                if (Host.CanSetTitle) {
                     m_titlePrefix = value;
-                    SetPlatformTitle($"{m_titlePrefix}{m_titleSuffix}");
+                    Host.Title = $"{m_titlePrefix}{m_titleSuffix}";
                 }
             }
         }
@@ -65,18 +99,15 @@ namespace Engine {
                 VerifyWindowOpened();
                 return m_titleSuffix;
             }
-            // ReSharper disable ValueParameterNotUsed
-            set
-            // ReSharper restore ValueParameterNotUsed
-            {
-                if (CanSetPlatformTitle) {
+            set {
+                if (Host.CanSetTitle) {
                     m_titleSuffix = value;
-                    SetPlatformTitle($"{m_titlePrefix}{m_titleSuffix}");
+                    Host.Title = $"{m_titlePrefix}{m_titleSuffix}";
                 }
             }
         }
 
-        public static nint Handle => GetPlatformHandle();
+        public static nint Handle => Host.Handle;
 
         public static bool IsCreated => m_state != State.Uncreated;
         public static bool IsActive => m_state == State.Active;
@@ -106,7 +137,6 @@ namespace Engine {
         public static event Action<List<(Stream stream, string fileName)>> FileDropped;
 
         public static void Run(int width = 0, int height = 0, WindowMode windowMode = WindowMode.Resizable, string title = "") {
-            VerifyWindowMayOpen();
             width = Math.Max(width, 0);
             height = Math.Max(height, 0);
             if (width > 0
@@ -117,14 +147,29 @@ namespace Engine {
                 && height > 0) {
                 throw new ArgumentOutOfRangeException(nameof(width));
             }
-            m_closing = false;
-            m_closingRequested = false;
-            m_restarting = false;
-            if (!m_registeredUnhandledException) {
-                AppDomain.CurrentDomain.UnhandledException += ReportUnhandledException;
-                m_registeredUnhandledException = true;
+            IWindowHost host;
+            HostCallbacks session;
+            lock (m_sessionLock) {
+                if (m_session != null) {
+                    throw new InvalidOperationException("A window session is already running.");
+                }
+                host = Host;
+                session = new(host);
+                m_session = session;
+                m_titlePrefix = title;
+                m_titleSuffix = string.Empty;
+                if (!m_registeredUnhandledException) {
+                    AppDomain.CurrentDomain.UnhandledException += ReportUnhandledException;
+                    m_registeredUnhandledException = true;
+                }
             }
-            RunPlatformWindow(width, height, windowMode, title);
+            try {
+                host.Run(width, height, windowMode, title, session);
+            }
+            catch {
+                session.Complete();
+                throw;
+            }
         }
 
         static void ReportUnhandledException(object _, UnhandledExceptionEventArgs args) {
@@ -138,67 +183,203 @@ namespace Engine {
             }
         }
 
-        public static void Close() {
-            VerifyWindowOpened();
-            m_closing = true;
-        }
+        public static void Close() => VerifyWindowOpened().RequestClose(false);
 
-        public static void Restart() {
-            VerifyWindowOpened();
-            m_closing = true;
-            m_restarting = true;
-        }
+        public static void Restart() => VerifyWindowOpened().RequestClose(true);
 
-        static void LoadHandler(Func<IGraphicsContext> createContext) {
-            InitializeAll(createContext);
-            SubscribeToEvents();
-            m_state = State.Inactive;
-            Created?.Invoke();
-            if (m_state == State.Inactive) {
-                m_state = State.Active;
-                ResizeHandler();
-                Activated?.Invoke();
+        static HostCallbacks VerifyWindowOpened() =>
+            m_session ?? throw new InvalidOperationException("Window is not opened.");
+
+        public sealed class HostCallbacks {
+            readonly IWindowHost m_host;
+            volatile bool m_closing;
+            bool m_closeRequested;
+            bool m_restart;
+            bool m_ownsGraphicsContext;
+            int m_closed;
+
+            internal HostCallbacks(IWindowHost host) => m_host = host;
+
+            bool IsCurrent => m_session == this;
+
+            internal bool CanCaptureCursor => IsCurrent && IsActive && !m_closing;
+
+            internal void RequestClose(bool restart) {
+                if (restart) {
+                    m_restart = true;
+                }
+                m_closing = true;
             }
-        }
 
-        internal static void FocusedChangedHandler(bool focused) {
-            if (focused) {
+            // 宿主在图形上下文可用的线程上初始化并推进帧循环。
+            public void Load(Func<IGraphicsContext> createContext, Action initializeInput = null, Action subscribeEvents = null) {
+                ArgumentNullException.ThrowIfNull(createContext);
+                if (!IsCurrent || IsCreated) {
+                    throw new InvalidOperationException("The window session cannot load another window.");
+                }
+                Dispatcher.Initialize();
+                Display.Initialize(createContext, Size);
+                m_ownsGraphicsContext = true;
+                try {
+                    initializeInput?.Invoke();
+                    Keyboard.Initialize();
+                    Mouse.Initialize();
+                    Touch.Initialize();
+                    GamePad.Initialize();
+                    Mixer.Initialize();
+                }
+                catch (Exception ex) {
+                    Log.Error($"Error occurs in Window initialization: {ex}");
+                }
+                subscribeEvents?.Invoke();
+                m_state = State.Inactive;
+                Created?.Invoke();
                 if (m_state == State.Inactive) {
                     m_state = State.Active;
+                    Resize();
                     Activated?.Invoke();
                 }
-                return;
             }
-            Mouse.ReleaseCapture();
-            if (m_state == State.Active) {
-                m_state = State.Inactive;
-                Deactivated?.Invoke();
-            }
-            Keyboard.Clear();
-            Mouse.Clear();
-            Touch.Clear();
-        }
 
-        static void ClosedHandler() {
-            if (!IsCreated || !TryBeginPlatformClose()) {
-                return;
+            public void FocusChanged(bool focused) {
+                if (!IsCurrent) {
+                    return;
+                }
+                if (focused) {
+                    if (m_state == State.Inactive) {
+                        m_state = State.Active;
+                        Activated?.Invoke();
+                    }
+                    return;
+                }
+                Mouse.ReleaseCapture();
+                if (m_state == State.Active) {
+                    m_state = State.Inactive;
+                    Deactivated?.Invoke();
+                }
+                Keyboard.Clear();
+                Mouse.Clear();
+                Touch.Clear();
             }
-            Dispatcher.BeginShutdown();
-            try {
+
+            public void Suspend() {
+                if (IsCurrent && m_state == State.Active) {
+                    m_state = State.Inactive;
+                    Keyboard.Clear();
+                    Deactivated?.Invoke();
+                }
+            }
+
+            public void Resume(Action beforeActivation) {
+                if (IsCurrent && m_state == State.Inactive) {
+                    m_state = State.Active;
+                    beforeActivation?.Invoke();
+                    Activated?.Invoke();
+                }
+            }
+
+            public void Resize() {
+                if (IsCurrent && IsCreated) {
+                    WindowMetrics metrics = m_host.Metrics;
+                    Display.Resize(metrics.FramebufferSize);
+                    Scale = m_host.GetInputScale(metrics);
+                    Resized?.Invoke();
+                }
+            }
+
+            public void Close(Action unsubscribeEvents = null) {
+                if (!IsCurrent || !IsCreated || Interlocked.Exchange(ref m_closed, 1) != 0) {
+                    return;
+                }
+                Dispatcher.BeginShutdown();
                 try {
-                    Mouse.ReleaseCapture();
+                    try {
+                        Mouse.ReleaseCapture();
+                    }
+                    finally {
+                        NotifyWindowClosed();
+                    }
                 }
                 finally {
-                    NotifyWindowClosed();
+                    try {
+                        unsubscribeEvents?.Invoke();
+                    }
+                    finally {
+                        DisposeAll();
+                    }
                 }
             }
-            finally {
+
+            // 必须在销毁原生视图之前，由持有图形上下文的线程调用。
+            public void ReleaseResources() {
+                if (!IsCurrent) {
+                    return;
+                }
                 try {
-                    UnsubscribeFromEvents();
+                    Close();
                 }
                 finally {
-                    DisposeAll();
+                    Dispatcher.Shutdown();
+                    if (m_ownsGraphicsContext) {
+                        m_ownsGraphicsContext = false;
+                        Display.Dispose();
+                    }
                 }
+            }
+
+            // 同步宿主离开循环后结束会话，异步宿主在停止自己的循环时调用。
+            public void Complete() {
+                lock (m_sessionLock) {
+                    if (IsCurrent) {
+                        m_session = null;
+                    }
+                }
+            }
+
+            public void NotifyRestart() {
+                if (IsCurrent) {
+                    ToRestart?.Invoke();
+                }
+            }
+
+            public void NotifyUri(Uri uri) {
+                if (IsCurrent) {
+                    HandleUri?.Invoke(uri);
+                }
+            }
+
+            public void DropFiles(List<(Stream stream, string fileName)> files) {
+                Action<List<(Stream stream, string fileName)>> handler = IsCurrent ? FileDropped : null;
+                if (handler != null) {
+                    handler(files);
+                }
+                else {
+                    foreach (var (stream, _) in files) {
+                        stream.Dispose();
+                    }
+                }
+            }
+
+            internal bool HasFileDropHandler => FileDropped != null;
+
+            // 返回是否继续调度帧。Browser 使用此结果控制 RAF 回调。
+            public bool RenderFrame(double lastRenderDelta) {
+                if (!IsCurrent || !IsCreated || m_closeRequested) {
+                    return false;
+                }
+                m_lastRenderDelta = (float)lastRenderDelta;
+
+                BeforeFrameAll(m_host);
+                Frame?.Invoke();
+                AfterFrameAll();
+
+                if (!m_closing) {
+                    GLWrapper.Present();
+                    return true;
+                }
+                m_closeRequested = true;
+                m_host.Close(m_restart);
+                return false;
             }
         }
 
@@ -215,15 +396,6 @@ namespace Engine {
             }
         }
 
-        internal static void ResizeHandler() {
-            if (m_state != State.Uncreated) {
-                WindowMetrics metrics = Metrics;
-                Display.Resize(metrics.FramebufferSize);
-                ApplyPlatformInputScale(metrics);
-                Resized?.Invoke();
-            }
-        }
-
         public static void DisplayCutoutInsetsChangedHandler(Vector4 insets, bool hasWideNotch) {
             if (HasWideNotch == hasWideNotch && DisplayCutoutInsets == insets) {
                 return;
@@ -231,46 +403,6 @@ namespace Engine {
             HasWideNotch = hasWideNotch;
             DisplayCutoutInsets = insets;
             DisplayCutoutInsetsChanged?.Invoke(insets, hasWideNotch);
-        }
-
-        static void RenderFrameHandler(double lastRenderDelta) {
-            m_lastRenderDelta = (float)lastRenderDelta;
-
-            BeforeFrameAll();
-            Frame?.Invoke();
-            AfterFrameAll();
-
-            if (!m_closing) {
-                GLWrapper.Present();
-            }
-            else if (!m_closingRequested) {
-                m_closingRequested = true;
-                ClosePlatformWindow(m_restarting);
-            }
-        }
-
-        static partial void VerifyWindowMayOpen();
-        static partial void PreparePlatformView();
-        static partial void InitializePlatformInput();
-        static partial void ReadPlatformInput();
-        static partial void ApplyPlatformInputScale(WindowMetrics metrics);
-
-        static void InitializeAll(Func<IGraphicsContext> createContext) {
-            PreparePlatformView();
-            Dispatcher.Initialize();
-            Display.Initialize(createContext, Size);
-            m_ownsGraphicsContext = true;
-            try {
-                InitializePlatformInput();
-                Keyboard.Initialize();
-                Mouse.Initialize();
-                Touch.Initialize();
-                GamePad.Initialize();
-                Mixer.Initialize();
-            }
-            catch (Exception ex) {
-                Log.Error($"Error occupies in InitializeAll: {ex}");
-            }
         }
 
         static void DisposeAll() {
@@ -283,17 +415,10 @@ namespace Engine {
             Log.Dispose();
         }
 
-        static void DisposeWindowDisplay() {
-            if (m_ownsGraphicsContext) {
-                m_ownsGraphicsContext = false;
-                Display.Dispose();
-            }
-        }
-
-        static void BeforeFrameAll() {
+        static void BeforeFrameAll(IWindowHost host) {
             Time.BeforeFrame();
             Dispatcher.ExecuteActionsOnCurrentThread();
-            ReadPlatformInput();
+            host.ReadInput();
             Display.BeforeFrame();
             Keyboard.BeforeFrame();
             Mouse.BeforeFrame();

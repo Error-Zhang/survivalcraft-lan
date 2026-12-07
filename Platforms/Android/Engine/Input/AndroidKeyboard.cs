@@ -137,11 +137,11 @@ namespace Engine.Input {
         public void Show(
             string title, string description, string defaultText, bool passwordMode, Action<string> enter, Action cancel
         ) {
-            Window.Activity.RunOnUiThread(() => {
-                using AlertDialog.Builder builder = new(Window.Activity);
+            EngineActivity.Current.RunOnUiThread(() => {
+                using AlertDialog.Builder builder = new(EngineActivity.Current);
                 builder.SetTitle(title);
                 builder.SetMessage(description);
-                EditText editText = new(Window.Activity) { Text = defaultText };
+                EditText editText = new(EngineActivity.Current) { Text = defaultText };
                 if (passwordMode) {
                     editText.InputType = Android.Text.InputTypes.ClassText | Android.Text.InputTypes.TextVariationPassword;
                 }

@@ -1,11 +1,22 @@
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using Engine.Browser;
 using Engine.Graphics;
 
 namespace Engine;
 
-public static partial class Window {
-    public static WindowMode WindowMode {
+internal sealed class BrowserWindowHost : IWindowHost {
+    static BrowserWindowHost Instance { get; } = new();
+    Window.HostCallbacks m_callbacks;
+
+    internal static Window.HostCallbacks ActiveCallbacks => Instance.m_callbacks;
+
+#pragma warning disable CA2255
+    [ModuleInitializer]
+    internal static void Register() => Window.SetHost(Instance);
+#pragma warning restore CA2255
+
+    public WindowMode Mode {
         get => InputBridge.IsFullscreen ? WindowMode.Fullscreen : WindowMode.Fixed;
         set {
             bool fullscreen = value == WindowMode.Fullscreen;
@@ -15,82 +26,81 @@ public static partial class Window {
         }
     }
 
-    static WindowMetrics GetPlatformMetrics() => InputBridge.CanvasMetrics;
-    static void SetPlatformLogicalSize(Point2 size) { }
-    static nint GetPlatformHandle() => 0;
+    public WindowMetrics Metrics => InputBridge.CanvasMetrics;
+    public void SetLogicalSize(Point2 size) { }
+    public nint Handle => 0;
+    public bool CanSetTitle => true;
 
-    public static string Title {
+    public string Title {
         get => BrowserInterop.GetTitle();
-        set {
-            m_titlePrefix = value;
-            m_titleSuffix = string.Empty;
-            SetPlatformTitle(value);
-        }
+        set => BrowserInterop.SetTitle(value);
     }
 
-    public static Point2 ScreenSize => Size;
+    public Point2 ScreenSize => Metrics.FramebufferSize;
 
-    public static Point2 Position {
+    public Point2 Position {
         get => Point2.Zero;
         set { }
     }
 
-    public static int PresentationInterval {
+    public int PresentationInterval {
         get => 1;
         set { }
     }
 
-    public static int ScreenRefreshRate => 60;
+    public int ScreenRefreshRate => 60;
 
-    static bool CanSetPlatformTitle => true;
-
-    static void VerifyWindowOpened() { }
-
-    static bool TryBeginPlatformClose() => true;
-
-    static void SetPlatformTitle(string title) => BrowserInterop.SetTitle(title);
-
-    static void RunPlatformWindow(int width, int height, WindowMode mode, string title) {
-        Title = title;
+    public void Run(int width, int height, WindowMode mode, string title, Window.HostCallbacks callbacks) {
+        m_callbacks = callbacks;
         try {
-            LoadHandler(BrowserGraphicsContext.Create);
+            Title = title;
+            callbacks.Load(BrowserGraphicsContext.Create, InitializeInput, StartAnimationFrames);
         }
         catch {
-            DisposeWindowDisplay();
-            Dispatcher.Shutdown();
+            try {
+                callbacks.ReleaseResources();
+            }
+            finally {
+                m_callbacks = null;
+                callbacks.Complete();
+            }
             throw;
         }
     }
 
-    static unsafe void SubscribeToEvents() =>
+    static void InitializeInput() => BrowserInterop.Initialize(InputBridge.Initialize());
+
+    static unsafe void StartAnimationFrames() =>
         Emscripten.RequestAnimationFrameLoop((delegate* unmanaged<double, nint, int>)&BrowserRenderFrameHandler, nint.Zero);
 
-    static void UnsubscribeFromEvents() { }
-
     [UnmanagedCallersOnly]
-    public static int BrowserRenderFrameHandler(double time, nint userData) {
-        RenderFrameHandler(time);
-        return m_closingRequested ? 0 : 1;
-    }
+    public static int BrowserRenderFrameHandler(double time, nint userData) => ActiveCallbacks?.RenderFrame(time) == true ? 1 : 0;
 
-    static partial void InitializePlatformInput() => BrowserInterop.Initialize(InputBridge.Initialize());
+    public void ReadInput() => InputBridge.BeforeFrame();
 
-    static partial void ReadPlatformInput() => InputBridge.BeforeFrame();
+    public void Close(bool restart) {
+        Window.HostCallbacks callbacks = m_callbacks;
+        if (callbacks == null) {
+            return;
+        }
 
-    internal static void FileDropHandler(Stream stream, string fileName) => FileDropped?.Invoke([(stream, fileName)]);
-
-    static void ClosePlatformWindow(bool restart) {
         try {
-            ClosedHandler();
+            try {
+                callbacks.Close();
+            }
+            finally {
+                callbacks.ReleaseResources();
+            }
+            if (restart) {
+                BrowserInterop.Reload();
+            }
+            else {
+                BrowserInterop.Close();
+            }
         }
         finally {
-            DisposeWindowDisplay();
-        }
-        if (restart) {
-            BrowserInterop.Reload();
-        }
-        else {
-            BrowserInterop.Close();
+            m_callbacks = null;
+            callbacks.Complete();
         }
     }
 }

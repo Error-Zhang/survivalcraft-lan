@@ -17,7 +17,7 @@ namespace Engine.Input {
 #pragma warning restore CA2255
 
         public void Initialize() {
-            if (Window.m_inputContext is not { Mice.Count: > 0 } input) {
+            if (SilkWindowHost.Instance.InputContext is not { Mice.Count: > 0 } input) {
                 return;
             }
             m_mouse = input.Mice[0];
@@ -70,7 +70,7 @@ namespace Engine.Input {
         }
 
         public void AfterFrame() {
-            if (m_desktopCaptureEnabled && !Mouse.IsMouseVisible && Window.CanCaptureDesktopCursor) {
+            if (m_desktopCaptureEnabled && !Mouse.IsMouseVisible && SilkWindowHost.Instance.CanCaptureDesktopCursor) {
                 SetDesktopCursorMode(m_desktopCaptureMode);
             }
             else {

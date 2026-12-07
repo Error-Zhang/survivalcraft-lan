@@ -1,6 +1,5 @@
 #pragma warning disable CA1416
 using System.Runtime.InteropServices.JavaScript;
-using Engine.Input;
 
 namespace Engine.Browser {
     public static partial class BrowserInterop {
@@ -78,9 +77,7 @@ namespace Engine.Browser {
 
         [JSExport]
         public static async Task OnDrop(byte[] data, string fileName) {
-            Stream stream = new MemoryStream(data);
-            stream.Position = 0;
-            Window.FileDropHandler(stream, fileName);
+            BrowserWindowHost.ActiveCallbacks?.DropFiles([(new MemoryStream(data), fileName)]);
         }
     }
 }

@@ -31,8 +31,7 @@ unsafe {
             throw new Exception("BASS_PluginLoad(bassflac) failed: " + Bass.BASS_ErrorGetCode());
 
         Engine.Window.Created += () => {
-            var kitValue = Engine.Window.m_view.Native.UIKit.Value;
-            var window = ObjCRuntime.Runtime.GetNSObject<UIWindow>(kitValue.Window);
+            var window = ObjCRuntime.Runtime.GetNSObject<UIWindow>(Engine.SilkWindowHost.UIKitWindowHandle);
             var uiView = window.RootViewController.View;
             uiView.Add(new TouchView(uiView));
         };
