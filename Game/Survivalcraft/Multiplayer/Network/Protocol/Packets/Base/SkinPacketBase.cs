@@ -6,6 +6,7 @@ using Engine;
 namespace Game.Network;
 
 public abstract class SkinPacketBase : Packet {
+    public const int MaximumSkinBytes = 64 * 1024 * 1024;
     public static byte[] LoadSkinData(string skinName) {
         if (!CharacterSkinsManager.HasSkinRes(skinName)) {
             return null;
@@ -16,6 +17,9 @@ public abstract class SkinPacketBase : Packet {
 
     public static void SerializeSkinData(PacketSerializer archive, ref byte[] skinData) {
         int len = archive.IsWriting ? skinData.Length : 0;
+        if (len < 0 || len > MaximumSkinBytes) {
+            throw new InvalidDataException($"皮肤数据超过大小限制：{len}。");
+        }
         archive.Value(ref len);
         byte[] data = archive.IsWriting ? skinData : null;
         archive.Raw(ref data, len);
