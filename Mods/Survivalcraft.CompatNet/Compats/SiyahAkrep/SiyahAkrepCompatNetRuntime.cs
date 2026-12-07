@@ -95,26 +95,26 @@ public static class SiyahAkrepCompatNetRuntime {
     /// Direct SAProjectile paths call FireProjectileFast and otherwise bypass
     /// the engine's OnNetworkProjectileFired hook.
     /// </summary>
-    public static void FireProjectileFastBridge(
+    public static Projectile FireProjectileFastBridge(
         SubsystemProjectiles subsystemProjectiles,
         Projectile projectile) {
         if (projectile == null) {
-            return;
+            return null;
         }
 
         if (!NetworkManager.IsClientRunning) {
-            subsystemProjectiles.FireProjectileFast(projectile);
-            if (NetworkManager.IsServerRunning && IsTargetProjectile(projectile)) {
-                QueueProjectileBroadcast(projectile);
+            Projectile fired = subsystemProjectiles.FireProjectileFast(projectile);
+            if (fired != null && NetworkManager.IsServerRunning && IsTargetProjectile(fired)) {
+                QueueProjectileBroadcast(fired);
             }
-            return;
+            return fired;
         }
 
         ComponentPlayer player = FindLocalPlayer(projectile.Owner);
         if (player == null) {
             // The server owns AI, vehicle and turret projectiles. Suppressing
             // the client-side copy prevents duplicate bullets and explosions.
-            return;
+            return null;
         }
 
         SiyahAkrepProjectilePayload payload = CreateProjectilePayload(projectile);
@@ -123,6 +123,7 @@ public static class SiyahAkrepCompatNetRuntime {
             SiyahAkrepCompatNetAdapter.StableAdapterId,
             (ushort)SiyahAkrepCompatNetOperation.ProjectileRequest,
             SiyahAkrepCompatNetPayloads.Write(payload));
+        return null;
     }
 
     /// <summary>
@@ -309,8 +310,10 @@ public static class SiyahAkrepCompatNetRuntime {
                 return;
             }
 
-            subsystem.FireProjectileFast(projectile);
-            QueueProjectileBroadcast(projectile);
+            Projectile fired = subsystem.FireProjectileFast(projectile);
+            if (fired != null) {
+                QueueProjectileBroadcast(fired);
+            }
             return;
         }
 
@@ -404,8 +407,7 @@ public static class SiyahAkrepCompatNetRuntime {
             return null;
         }
 
-        subsystem.FireProjectileFast(projectile);
-        return projectile;
+        return subsystem.FireProjectileFast(projectile);
     }
 
     public static void PublishState(

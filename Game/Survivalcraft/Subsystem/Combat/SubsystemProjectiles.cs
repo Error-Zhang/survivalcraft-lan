@@ -77,9 +77,12 @@ namespace Game {
                 "OnProjectileAdded",
                 loader => {
                     loader.OnProjectileAdded(this, ref projectile, null);
-                    return false;
+                    return projectile == null;
                 }
             );
+            if (projectile == null) {
+                return null;
+            }
             lock (m_lock) {
                 m_blockDemandLedger.Book(BlockRenderer.GetBlockDrawDemand(projectile.Value, m_subsystemTerrain), 1);
                 m_projectiles.Add(projectile);
@@ -130,12 +133,10 @@ namespace Game {
             }
         }
 
-        public virtual T AddProjectile<T>(long value, Vector3 position, Vector3 velocity, Vector3 angularVelocity, ComponentCreature owner)
+        public virtual Projectile AddProjectile<T>(long value, Vector3 position, Vector3 velocity, Vector3 angularVelocity, ComponentCreature owner)
             where T : Projectile, new() {
             try {
-                T projectile = CreateProjectile<T>(value, position, velocity, angularVelocity, owner);
-                Projectile projectile2 = AddProjectile(projectile);
-                return projectile2 as T;
+                return AddProjectile(CreateProjectile<T>(value, position, velocity, angularVelocity, owner));
             }
             catch (Exception ex) {
                 Log.Error($"Projectile add error: {ex}");
@@ -189,25 +190,24 @@ namespace Game {
                 .HasValue;
         }
 
-        public virtual T FireProjectile<T>(long value, Vector3 position, Vector3 velocity, Vector3 angularVelocity, ComponentCreature owner)
+        public virtual Projectile FireProjectile<T>(long value, Vector3 position, Vector3 velocity, Vector3 angularVelocity, ComponentCreature owner)
             where T : Projectile, new() {
             if (CanFireProjectile(value, position, velocity, owner, out Vector3 firePosition)) {
-                T projectile = CreateProjectile<T>(value, firePosition, velocity, angularVelocity, owner);
-                FireProjectileFast(projectile);
-                return projectile;
+                return FireProjectileFast(CreateProjectile<T>(value, firePosition, velocity, angularVelocity, owner));
             }
             return null;
         }
 
-        public virtual void FireProjectileFast(Projectile projectile) {
+        public virtual Projectile FireProjectileFast(Projectile projectile) {
             projectile = AddProjectile(projectile);
             if (projectile == null) {
-                return;
+                return null;
             }
             SubsystemBlockBehavior[] blockBehaviors = m_subsystemBlockBehaviors.GetBlockBehaviors(Terrain.ExtractContents(projectile.Value));
             for (int i = 0; i < blockBehaviors.Length; i++) {
                 blockBehaviors[i].OnFiredAsProjectile(projectile);
             }
+            return projectile;
         }
 
 
@@ -328,9 +328,12 @@ namespace Game {
                         "OnProjectileAdded",
                         loader => {
                             loader.OnProjectileAdded(this, ref projectile, item);
-                            return false;
+                            return projectile == null;
                         }
                     );
+                    if (projectile == null) {
+                        continue;
+                    }
                     // 存档恢复的实体也要入账：否则其移除时 Book(-1) 会抵掉同键已记账实体的容量。
                     m_blockDemandLedger.Book(BlockRenderer.GetBlockDrawDemand(projectile.Value, m_subsystemTerrain), 1);
                     m_projectiles.Add(projectile);

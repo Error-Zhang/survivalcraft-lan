@@ -223,6 +223,9 @@ public sealed class SiyahAkrepCompatNetAdapter : ICompatNetAdapter {
                             && reference.Parameters.Count == 1) {
                             instruction.OpCode = OpCodes.Call;
                             instruction.Operand = projectileFastBridge;
+                            if (reference.ReturnType.MetadataType == MetadataType.Void) {
+                                il.InsertAfter(instruction, Instruction.Create(OpCodes.Pop));
+                            }
                             changed = true;
                         }
                     }
