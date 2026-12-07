@@ -10,7 +10,8 @@ internal sealed record DedicatedServerOptions(string World, string DataDirectory
         string localData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
         string dataDirectory = Path.Combine(string.IsNullOrEmpty(localData) ? AppContext.BaseDirectory : localData,
             "Survivalcraft.DedicatedServer");
-        IPAddress address = IPAddress.Loopback;
+        // 独立服务端默认监听所有 IPv4 网卡，部署到远程主机后无需额外参数才能接收外部连接。
+        IPAddress address = IPAddress.Any;
         int port = 28887;
 
         for (int index = 0; index < args.Length; index += 2) {
