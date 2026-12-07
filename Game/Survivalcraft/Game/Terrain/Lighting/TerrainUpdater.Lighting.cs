@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using System.Numerics;
 using Engine;
 using Engine.Voxels;
 
@@ -130,9 +131,19 @@ namespace Game {
 
     
         void RefreshSectionSunlight(TerrainColumn column, uint residentSections, int skyLight) {
+            if (residentSections == 0) {
+                return;
+            }
             var blocks = Registry.Blocks;
             bool trackShaftChanges = column.TracksNetworkShaftChanges && NetworkManager.IsServerRunning;
-            int highestUnbatchedSection = BatchOpenSkySections(column, residentSections, skyLight, blocks[BuiltInBlocks.Air]);
+            VoxelSectionArchive archive = column.ParkedSections;
+            Block air = blocks[BuiltInBlocks.Air];
+            bool plainAirTransmitsSky = air?.GetType() == typeof(AirBlock) && air.Properties.Appearance.IsTransparent
+                && air.Properties.Lighting.LightAttenuation == 0;
+            uint archivedAirSections = plainAirTransmitsSky ? GetParkedAirSections(archive, residentSections) : 0;
+            int highestUnbatchedSection = BatchOpenSkySections(column, residentSections, skyLight, plainAirTransmitsSky, archivedAirSections);
+            int lowestResidentSection = BitOperations.TrailingZeroCount(residentSections);
+            Span<VoxelValue> archivedShaft = stackalloc VoxelValue[VoxelChunk.Size];
             for (int x = 0; x < TerrainColumn.Size; x++) {
                 for (int z = 0; z < TerrainColumn.Size; z++) {
                     int originalSunlight = column.GetSunlightHeightFast(x, z);
@@ -140,11 +151,24 @@ namespace Game {
                     int firstCell = TerrainColumn.CalculateCellIndex(x, 0, z);
                     int incomingLight = skyLight;
                     int highestResidentBlock = -1;
-                    for (int section = highestUnbatchedSection; section >= 0; section--) {
+                    for (int section = highestUnbatchedSection; section >= lowestResidentSection; section--) {
                         int bottom = section << VoxelChunk.SizeBits;
                         int top = bottom + VoxelChunk.Size - 1;
-                        if ((residentSections & (1u << section)) == 0) {
-                            if (bottom < originalSunlight) {
+                        uint bit = 1u << section;
+                        if ((residentSections & bit) == 0) {
+                            if ((archivedAirSections & bit) != 0) {
+                                continue;
+                            }
+                            if (archive != null && archive.TryCopyShaft(section, x, z, archivedShaft)) {
+                                // 暂存的分段仍会吸收天光。只读当前竖列，无需恢复整个区段。
+                                for (int y = VoxelChunk.Size - 1; y >= 0; y--) {
+                                    VoxelValue value = archivedShaft[y];
+                                    Block block = blocks[value.BlockId];
+                                    incomingLight = VoxelLight.AttenuateSkyLight(incomingLight, block.IsTransparent_((long)value.Packed),
+                                        block.Properties.Lighting.LightAttenuation);
+                                }
+                            }
+                            else if (bottom < originalSunlight) {
                                 incomingLight = 0;
                             }
                             continue;
@@ -189,21 +213,43 @@ namespace Game {
             }
         }
 
-        static int BatchOpenSkySections(TerrainColumn column, uint residentSections, int skyLight, Block air) {
+        static uint GetParkedAirSections(VoxelSectionArchive archive, uint residentSections) {
+            if (archive == null) {
+                return 0;
+            }
+
+            uint airSections = 0;
+            for (int section = TerrainColumn.SlicesCount - 1; section >= 0; section--) {
+                uint bit = 1u << section;
+                if ((residentSections & bit) == 0 && archive.TryGetUniformValue(section, out VoxelValue value)
+                    && value.BlockId == BuiltInBlocks.Air && value.Data == 0) {
+                    airSections |= bit;
+                }
+            }
+            return airSections;
+        }
+
+        static int BatchOpenSkySections(TerrainColumn column, uint residentSections, int skyLight, bool plainAirTransmitsSky,
+            uint archivedAirSections) {
             int section = TerrainColumn.SlicesCount - 1;
-            if (residentSections == 0 || unchecked((uint)skyLight) > VoxelValue.MaximumLight
-                || air?.GetType() != typeof(AirBlock) || !air.Properties.Appearance.IsTransparent
-                || air.Properties.Lighting.LightAttenuation != 0) {
+            if (unchecked((uint)skyLight) > VoxelValue.MaximumLight || !plainAirTransmitsSky) {
                 return section;
             }
 
             int maximumSunlightHeight = -1;
             for (; section >= 0; section--) {
-                if ((residentSections & (1u << section)) != 0) {
+                uint bit = 1u << section;
+                if ((residentSections & bit) != 0) {
                     if (!column.TrySetUniformAirLight(section, skyLight)) {
                         break;
                     }
                     continue;
+                }
+                if ((archivedAirSections & bit) != 0) {
+                    continue;
+                }
+                if (column.ParkedSections != null) {
+                    break;
                 }
                 if (skyLight == 0) {
                     continue;

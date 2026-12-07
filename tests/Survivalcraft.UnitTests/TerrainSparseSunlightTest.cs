@@ -114,6 +114,31 @@ public class TerrainSparseSunlightTest {
         Assert.Equal(litAir, unchanged);
     }
 
+    [Fact]
+    public void ParkedBlocksFilterDaylightWithoutRestoringTheirSection() {
+        using LightingFixture fixture = new(new AirBlock());
+        TerrainColumn column = fixture.Column;
+        const int parkedSection = 10;
+        int activeY = parkedSection * VoxelChunk.Size - 1;
+        VoxelChunk parked = new(new Point3(0, parkedSection, 0));
+        VoxelValue filter = new(LightFilter, 1, 37);
+        parked.SetCell(1, 4, 2, filter);
+        parked.SetCell(2, 5, 2, new VoxelValue(Stone));
+        column.SetTopHeightFast(1, 2, activeY + 5);
+        column.SetTopHeightFast(2, 2, activeY + 6);
+        column.ClearGeneratedSection(parkedSection);
+        column.ParkedSections = new VoxelSectionArchive(column.Coords, 0, TerrainColumn.SlicesCount);
+        column.ParkedSections.Park(parkedSection, parked, new byte[VoxelChunkCodec.MaximumEncodedSizeWithLight]);
+
+        fixture.Refresh(VoxelValue.MaximumLight);
+
+        Assert.Equal(VoxelValue.MaximumLight - 3, column.GetCellLightFast(1, activeY, 2));
+        Assert.Equal(0, column.GetCellLightFast(2, activeY, 2));
+        Assert.Equal(VoxelValue.MaximumLight, column.GetCellLightFast(3, activeY, 2));
+        Assert.Equal(filter, column.ParkedSections.ReadCell(parkedSection, (2 * VoxelChunk.Size + 1) * VoxelChunk.Size + 4));
+        Assert.Null(column.GetStoredVoxelChunk(parkedSection));
+    }
+
     sealed class CountingAirBlock : AirBlock {
         public int Calls { get; private set; }
 
