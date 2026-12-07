@@ -14,6 +14,7 @@ public class StateMachine {
     State m_current;
     State m_previous;
     bool m_transitioning;
+    bool m_updating;
 
     public string PreviousState => m_previous?.Name;
 
@@ -58,7 +59,20 @@ public class StateMachine {
         }
     }
 
-    public virtual void Update() => m_current?.Update?.Invoke();
+    public virtual void Update() {
+        // 回调不能在一次更新或状态转换尚未完成时插入新的更新。
+        if (m_transitioning || m_updating || m_current?.Update is not Action update) {
+            return;
+        }
+
+        m_updating = true;
+        try {
+            update();
+        }
+        finally {
+            m_updating = false;
+        }
+    }
 
     public State FindState(string name) {
         if (string.IsNullOrEmpty(name)) {
