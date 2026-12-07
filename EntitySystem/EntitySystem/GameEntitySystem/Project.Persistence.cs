@@ -86,18 +86,21 @@ public partial class Project {
     }
 
     public virtual ProjectData Save() {
-        ProjectData projectData = new() { ValuesDictionary = [] };
-        projectData.ValuesDictionary.DatabaseObject = ProjectTemplate;
-        foreach (Subsystem subsystem in Subsystems) {
-            ValuesDictionary valuesDictionary = [];
-            subsystem.Save(valuesDictionary);
-            if (valuesDictionary.Count > 0) {
-                projectData.ValuesDictionary.SetValue(subsystem.ValuesDictionary.DatabaseObject.Name, valuesDictionary);
-            }
-        }
-        projectData.NextEntityID = NextEntityID;
+        ProjectData projectData = SaveSubsystems();
         projectData.EntityDataList = SaveEntities(Entities.OrderBy(entity => entity.Id));
         return projectData;
+    }
+
+    public ProjectData SaveSubsystems() {
+        ValuesDictionary subsystemValues = new() { DatabaseObject = ProjectTemplate };
+        foreach (Subsystem subsystem in Subsystems) {
+            ValuesDictionary values = [];
+            subsystem.Save(values);
+            if (values.Count > 0) {
+                subsystemValues.SetValue(subsystem.ValuesDictionary.DatabaseObject.Name, values);
+            }
+        }
+        return new ProjectData { ValuesDictionary = subsystemValues, NextEntityID = NextEntityID };
     }
 
     public virtual List<Entity> InitializeAndLoadEntities(EntityDataList entityDataList) {

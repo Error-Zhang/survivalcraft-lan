@@ -9,7 +9,7 @@ namespace GameEntitySystem {
     public partial class Project : IDisposable {
         public GameDatabase m_gameDatabase;
 
-        public DatabaseObject m_projectTemplate;
+        DatabaseObject m_projectTemplate;
 
         bool m_disposed;
 

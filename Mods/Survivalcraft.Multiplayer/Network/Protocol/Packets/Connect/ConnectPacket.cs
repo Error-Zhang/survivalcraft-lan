@@ -59,22 +59,9 @@ public class ConnectPacket : Packet {
         foreach (PlayerData player in project.FindSubsystem<SubsystemPlayers>(true).PlayersData) {
             network?.PlayerColors.EnsurePlayer(player);
         }
-        ProjectData projectData = new ProjectData {
-            NextEntityID = project.NextEntityID,
-            ValuesDictionary = new ValuesDictionary {
-                DatabaseObject = project.m_projectTemplate
-            }
-        };
-        // 方块管理子系统随世界数据发送主机分配的方块编号。
-        foreach (Subsystem subsystem in project.Subsystems) {
-            ValuesDictionary valuesDictionary = new ValuesDictionary();
-            subsystem.Save(valuesDictionary);
-            if (valuesDictionary.Count > 0) {
-                projectData.ValuesDictionary.SetValue(subsystem.ValuesDictionary.DatabaseObject.Name, valuesDictionary);
-            }
-        }
-        ValuesDictionary rootNode = new ValuesDictionary();
-        projectData.Save(rootNode);
+        ValuesDictionary rootNode = new();
+        // 主机的方块编号随子系统数据发送。实体等客户端加载世界后再同步。
+        project.SaveSubsystems().Save(rootNode);
         return rootNode.ToMessagePack();
     }
 }

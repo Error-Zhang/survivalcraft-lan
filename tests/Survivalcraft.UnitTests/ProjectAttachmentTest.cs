@@ -340,6 +340,28 @@ public class ProjectAttachmentTest {
         }
     }
 
+    [Fact]
+    public void SubsystemSnapshotKeepsTheTemplateAndNextIdWithoutSavingAttachedEntities() {
+        GameDatabase database = CreateDatabase();
+        DatabaseObject template = new(database.ProjectTemplateType, "SubsystemSnapshot");
+        using Project project = new(database, new ProjectData { ValuesDictionary = new ValuesDictionary { DatabaseObject = template } });
+        project.RegisterSubsystem(new SnapshotSubsystem {
+            m_valuesDictionary = new ValuesDictionary { DatabaseObject = new DatabaseObject(database.MemberSubsystemTemplateType, "Probe") }
+        });
+        project.AddEntity(new Entity { Id = 237, m_project = project, m_components = [] });
+
+        ProjectData snapshot = project.SaveSubsystems();
+
+        Assert.Same(template, snapshot.ValuesDictionary.DatabaseObject);
+        Assert.Equal(238, snapshot.NextEntityID);
+        Assert.Equal(42, snapshot.ValuesDictionary.GetValue<ValuesDictionary>("Probe").GetValue<int>("Value"));
+        Assert.Null(snapshot.EntityDataList);
+    }
+
+    sealed class SnapshotSubsystem : Subsystem {
+        public override void Save(ValuesDictionary valuesDictionary) => valuesDictionary.SetValue("Value", 42);
+    }
+
     sealed class SaveProbeComponent(List<int> savedIds) : Component {
         public override void Save(ValuesDictionary valuesDictionary) {
             savedIds.Add(Entity.Id);
