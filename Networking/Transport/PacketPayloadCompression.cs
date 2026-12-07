@@ -17,11 +17,9 @@ public static class PacketPayloadCompression {
     }
 
     public static MemoryStream DecompressToStream(byte[] input) {
-        using MemoryStream source = new(input);
-        using DeflateStream decompressor = new(source, CompressionMode.Decompress);
         MemoryStream output = new();
         try {
-            decompressor.CopyTo(output);
+            Decompress(input, output);
             output.Position = 0;
             return output;
         }
@@ -29,5 +27,11 @@ public static class PacketPayloadCompression {
             output.Dispose();
             throw;
         }
+    }
+
+    public static void Decompress(byte[] input, Stream output) {
+        using MemoryStream source = new(input, writable: false);
+        using DeflateStream decompressor = new(source, CompressionMode.Decompress);
+        decompressor.CopyTo(output);
     }
 }

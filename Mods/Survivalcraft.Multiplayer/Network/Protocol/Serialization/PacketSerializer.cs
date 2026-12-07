@@ -1,3 +1,4 @@
+using System.Text;
 using Engine;
 using GameEntitySystem;
 using Survivalcraft.Transport;
@@ -321,7 +322,7 @@ public sealed class PacketSerializer {
 
     public void Raw(Span<byte> bytes) {
         if (IsWriting) m_writer.Write(bytes);
-        else m_reader.BaseStream.ReadExactly(bytes);
+        else if (m_reader.Read(bytes) != bytes.Length) throw new EndOfStreamException();
     }
 
     public bool TryValue(ref bool value) {
@@ -358,12 +359,35 @@ public sealed class PacketSerializer {
     }
 }
 
-public sealed class PacketStreamReader(byte[] compressedData)
-    : BinaryReader(PacketPayloadCompression.DecompressToStream(compressedData)) {
+public sealed class PacketStreamReader : BinaryReader {
+    public PacketStreamReader(byte[] compressedData) : base(PacketPayloadCompression.DecompressToStream(compressedData)) { }
+
+    internal PacketStreamReader(MemoryStream buffer) : base(buffer, Encoding.UTF8, leaveOpen: true) { }
 }
 
 public sealed class PacketStreamWriter : BinaryWriter {
-    public PacketStreamWriter() : base(new MemoryStream()) {
+    static readonly Stream s_closedStream = CreateClosedStream();
+    readonly bool m_borrowedBuffer;
+
+    public PacketStreamWriter() : base(new MemoryStream()) { }
+
+    internal PacketStreamWriter(MemoryStream buffer) : base(buffer, Encoding.UTF8, leaveOpen: true) {
+        m_borrowedBuffer = true;
+    }
+
+    protected override void Dispose(bool disposing) {
+        if (disposing && m_borrowedBuffer) {
+            // 模组若保留序列化器，也不能在本次写入结束后访问池里的缓冲区。
+            OutStream = s_closedStream;
+            return;
+        }
+        base.Dispose(disposing);
+    }
+
+    static Stream CreateClosedStream() {
+        MemoryStream stream = new();
+        stream.Dispose();
+        return stream;
     }
 
     public byte[] Data() {
