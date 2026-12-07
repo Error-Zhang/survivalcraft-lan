@@ -9,10 +9,15 @@ public static class PacketFragmenter {
     private const int FragmentHeaderSize = sizeof(uint) + sizeof(byte) + 3 * sizeof(int) + 2 * LengthSize;
     private const int MinFragmentSize = 256;
     private const int MaxFragmentSize = 60 * 1024;
+    public const int MaximumMessageLength = 64 * 1024 * 1024;
 
     private static int s_messageId = 1;
 
     public static IEnumerable<byte[]> Fragment(ReadOnlyMemory<byte> payload, int configuredFragmentSize) {
+        if (payload.Length > MaximumMessageLength) {
+            throw new ArgumentOutOfRangeException(nameof(payload), $"载荷不能超过 {MaximumMessageLength} 字节。");
+        }
+
         int fragmentSize = ClampSize(configuredFragmentSize);
         if (payload.Length <= fragmentSize) {
             yield return EncodeDirect(payload.Span);
@@ -60,7 +65,8 @@ public static class PacketFragmenter {
         int length = BinaryPrimitives.ReadUInt16LittleEndian(frame[17..]);
         int bodyLength = BinaryPrimitives.ReadUInt16LittleEndian(frame[19..]);
         if (length == 0 || length != bodyLength || length > frame.Length - FragmentHeaderSize
-            || offset < 0 || totalLength < length || offset > totalLength - length) {
+            || offset < 0 || totalLength < length || totalLength > MaximumMessageLength
+            || offset > totalLength - length) {
             return false;
         }
 

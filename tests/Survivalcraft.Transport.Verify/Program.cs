@@ -1,3 +1,4 @@
+using System.Buffers.Binary;
 using Survivalcraft.Transport;
 
 // 固定字节由现有 LiteNetLib 2.0.1 发送路径生成，包含两种数据转发方向。
@@ -108,6 +109,9 @@ static void VerifyPacketFragments() {
     }
 
     Verify(!reassembler.TryReceive(legacyFirst, 1, fragmentSize, 8, out _), "收到第一片应继续等待。");
+    byte[] oversizedHeader = legacyFirst.ToArray();
+    BinaryPrimitives.WriteInt32LittleEndian(oversizedHeader.AsSpan(9), PacketFragmenter.MaximumMessageLength + 1);
+    Verify(!reassembler.TryReceive(oversizedHeader, 5, fragmentSize, 8, out _), "超过传输层上限的分片不应申请内存。");
     reassembler.Cleanup(23);
     reassembler.Cleanup(23.5);
     Verify(reassembler.TryReceive(legacyLast, 1, fragmentSize, 23.5, out byte[]? deadline) && deadline.AsSpan().SequenceEqual(data),
