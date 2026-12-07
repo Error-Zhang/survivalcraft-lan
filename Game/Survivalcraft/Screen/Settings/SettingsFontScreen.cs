@@ -293,13 +293,13 @@ namespace Game {
         void ImportFontFlow(FontSlot slot) {
             Task.Run(async () => {
                 try {
-#if WINDOWS || LINUX
-                    KeyValuePair<string, string[]>[] filters = [new("Font", ["*.ttf", "*.otf", "*.ttc", "*.woff", "*.woff2"])];
-#elif BROWSER
-                    KeyValuePair<string, string[]>[] filters = [new("Font", [".ttf", ".otf", ".ttc", ".woff", ".woff2"])];
-#else
-                    KeyValuePair<string, string[]>[] filters = null; // 安卓：系统选择器忽略过滤器
-#endif
+                    KeyValuePair<string, string[]>[] filters = null;
+                    if (OperatingSystem.IsWindows() || OperatingSystem.IsLinux()) {
+                        filters = [new("Font", ["*.ttf", "*.otf", "*.ttc", "*.woff", "*.woff2"])];
+                    }
+                    else if (OperatingSystem.IsBrowser()) {
+                        filters = [new("Font", [".ttf", ".otf", ".ttc", ".woff", ".woff2"])];
+                    }
                     (Stream stream, string fileName) = await Storage.ChooseFile(null, filters);
                     if (stream == null) {
                         return; // 用户取消（或选择器不可用且无文件名）

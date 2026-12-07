@@ -6,11 +6,24 @@ namespace Engine.Platform {
     public class StorageBackend {
         static readonly Lock s_selectionLock = new();
         static readonly Assembly s_entryAssembly = Assembly.GetEntryAssembly() ?? typeof(StorageBackend).Assembly;
+        static readonly string s_defaultDataDirectoryName = s_entryAssembly.GetName().Name;
         static StorageBackend s_configuredBackend;
         static bool s_backendSelected;
 
         readonly Lock m_dataDirectoryLock = new();
+        readonly string m_dataDirectoryName = s_defaultDataDirectoryName;
         bool m_dataDirectoryCreated;
+
+        public StorageBackend() { }
+
+        // 宿主可以为应用的数据目录指定独立于可执行程序集的名称。
+        public StorageBackend(string dataDirectoryName) {
+            ArgumentException.ThrowIfNullOrWhiteSpace(dataDirectoryName);
+            if (dataDirectoryName is "." or ".." || dataDirectoryName.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0) {
+                throw new ArgumentException("数据目录名称必须是单个目录名。", nameof(dataDirectoryName));
+            }
+            m_dataDirectoryName = dataDirectoryName;
+        }
 
         internal static StorageBackend Current => Selection.Backend;
 
@@ -52,7 +65,7 @@ namespace Engine.Platform {
 
         protected internal virtual string GetDataDirectory(bool writeAccess) {
             string path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                s_entryAssembly.GetName().Name);
+                m_dataDirectoryName);
             if (writeAccess) {
                 lock (m_dataDirectoryLock) {
                     if (!m_dataDirectoryCreated) {

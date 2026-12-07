@@ -3,10 +3,9 @@ using Android.OS;
 using Android.Net;
 #elif WINDOWS
 using System.Runtime.InteropServices;
-#elif LINUX
-using System.Net.NetworkInformation;
 #endif
 using System.Net;
+using System.Net.NetworkInformation;
 using System.Net.Http;
 using System.Text;
 using Engine;
@@ -78,10 +77,8 @@ namespace Game {
                 }
 #elif WINDOWS
                 return InternetGetConnectedState(out int _, 0);
-#elif LINUX
-                return NetworkInterface.GetIsNetworkAvailable();
 #else
-                return true;
+                return !OperatingSystem.IsLinux() || NetworkInterface.GetIsNetworkAvailable();
 #endif
             }
             catch (Exception e) {

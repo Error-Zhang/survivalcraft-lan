@@ -12,19 +12,12 @@ namespace Game {
 
         public static Platform CurrentPlatform {
             get {
-#if WINDOWS
-                return Platform.Windows;
-#elif ANDROID
-                return Platform.Android;
-#elif LINUX
-                return Platform.Linux;
-#elif BROWSER
-                return Platform.Browser;
-#elif IOS
-                return Platform.IOS;
-#else
+                if (OperatingSystem.IsWindows()) return Platform.Windows;
+                if (OperatingSystem.IsAndroid()) return Platform.Android;
+                if (OperatingSystem.IsLinux()) return Platform.Linux;
+                if (OperatingSystem.IsBrowser()) return Platform.Browser;
+                if (OperatingSystem.IsIOS()) return Platform.IOS;
                 return Platform.Other;
-#endif
             }
         }
 

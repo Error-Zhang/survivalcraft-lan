@@ -1,12 +1,19 @@
 <Project Sdk="Microsoft.NET.Sdk">
-    <Import Project="..\..\..\Game\Survivalcraft\Survivalcraft.props" />
+    <Import Project="..\..\..\build\Common.props" />
     <Import Project="..\..\..\build\Linux.props" />
     <PropertyGroup>
-        <StartupObject>Game.LinuxProgram</StartupObject>
+        <OutputType>Exe</OutputType>
+        <Product>Survivalcraft</Product>
+        <JsonSerializerIsReflectionEnabledByDefault>true</JsonSerializerIsReflectionEnabledByDefault>
     </PropertyGroup>
     <ItemGroup>
         <Compile Include="LinuxProgram.cs" />
         <ProjectReference Include="..\Engine\Engine.Linux.csproj" />
+        <ProjectReference Include="..\..\..\Game\Survivalcraft\Survivalcraft.csproj"
+                          GlobalPropertiesToRemove="TargetFramework;RuntimeIdentifier;SelfContained;PublishTrimmed;RunAOTCompilation;IsAotCompatible" />
+        <!-- 模组和资源模板按名称查找这些程序集。 -->
+        <TrimmerRootAssembly Include="Survivalcraft;Engine;Engine.Core;Engine.Mathematics;Engine.Voxels;EntitySystem" />
+        <RuntimeHostConfigurationOption Include="MessagePack.Security.UseNonReflectiveObjectComparer" Value="true" Trim="true" />
         <!-- Silk 按名称加载窗口和输入提供程序。 -->
         <TrimmerRootAssembly Include="Engine.Linux;Silk.NET.Windowing.Glfw;Silk.NET.Input.Glfw" />
     </ItemGroup>
