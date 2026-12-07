@@ -61,6 +61,8 @@ dotnet test tests/Engine.Voxels.Tests/Engine.Voxels.Tests.csproj -c Release
 
 体素模块的目录按职责划分。`Chunks/` 管理体素数据与索引，`World/` 管理世界高度和驻留窗口，`Storage/` 封装区块编码和存储。`Generation/` 接收宿主提供的材料和密度规则，`Queries/` 提供射线遍历，`Simulation/` 提供光照和流体通用操作，`Meshing/` 输出供渲染器使用的方块面。
 
+外部网格生成器和导出器可通过 `GetDenseCells` 借用稠密区块的只读跨度。同质区块返回空跨度和统一值，需要完整数据时用 `CopyCellsTo` 写入自备缓冲区。两种读取方式都要求调用方在读取期间暂停该区块的写入。 [区块数据接口](../Engine/Voxels/Chunks/VoxelChunk.cs)
+
 独立宿主可将 `VoxelSectionStorage.TryLoad` 直接接到 `VoxelWorld.UpdateStreaming`，也可以提供生成器或异步任务的查询回调。回调返回 `false` 时该区块仍不可用，可在后续更新重新查询。返回 `true` 且区块为空时，世界将其登记为可编辑的全空气区块。释放回调可以先保存区块，保存抛出异常时区块会保留。
 
 ### 联机、服务端与测试

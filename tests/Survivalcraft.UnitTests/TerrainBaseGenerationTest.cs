@@ -32,7 +32,7 @@ public class TerrainBaseGenerationTest {
 
         ulong hash = 14695981039346656037UL;
         for (int index = 0; index < TerrainColumn.CellCount; index++) {
-            hash = unchecked((hash ^ (uint)chunk.GetCellValueFast(index)) * 1099511628211UL);
+            hash = unchecked((hash ^ (ulong)chunk.GetCellValueFast(index)) * 1099511628211UL);
         }
         return hash;
     }
