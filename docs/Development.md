@@ -54,6 +54,26 @@ dotnet ./server/Survivalcraft.DedicatedServer.dll --data-dir ./server-data --wor
 
 独立服务端当前只加载内置游戏内容。输入 `stop` 或按 Ctrl+C 会保存世界并退出，Linux 服务管理器也可用 SIGTERM 停止服务。
 
+## 中心服务与中继服务
+
+需要跨公网穿透时，先部署中心服务，再部署一个或多个中继服务。中心服务使用 ASP.NET Core 的 `ASPNETCORE_URLS` 监听 HTTP，生产环境应配置 `CenterServer__RelayToken`，并让中继使用相同令牌。
+
+```powershell
+dotnet publish Servers/Survivalcraft.CenterServer/Survivalcraft.CenterServer.csproj -c Release -o ./center
+$env:ASPNETCORE_URLS = "http://0.0.0.0:28900"
+$env:CenterServer__RelayToken = "change-this-token"
+dotnet ./center/Survivalcraft.CenterServer.dll
+```
+
+中继服务的参数依次为监听 UDP 端口、中心服务地址、中继令牌、公网主机名或地址、公网 UDP 端口和中继标识。公网防火墙需要放行中心服务的 HTTP 端口和中继服务的 UDP 端口。
+
+```powershell
+dotnet publish Servers/Survivalcraft.RelayServer/Survivalcraft.RelayServer.csproj -c Release -o ./relay
+dotnet ./relay/Survivalcraft.RelayServer.dll 28888 http://center.example:28900 change-this-token relay.example.com 28888 relay-1
+```
+
+客户端通过中心服务获取中继候选，房主和加入者再使用中继 UDP 端口交换游戏数据。中心服务和中继服务可以部署在不同主机上。
+
 ## Windows 测试
 
 ```powershell
