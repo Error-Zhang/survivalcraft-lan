@@ -58,6 +58,10 @@ public sealed class MechanicsSyncTest : IClassFixture<GameFixture> {
         MechanicsSyncTools.MountState clientMounted = await MechanicsSyncTools.WaitForMountStateAsync(client, playerIndex, boatId);
         Assert.Equal(boatId, serverMounted.MountId);
         Assert.Equal(boatId, clientMounted.MountId);
+        await Task.WhenAll(
+            AssertRemainsMountedAsync(server),
+            AssertRemainsMountedAsync(client)
+        );
 
         MechanicsSyncTools.MountState dismountRequested = await MechanicsSyncTools.StartDismountingAsync(client, playerIndex);
         Assert.True(dismountRequested.Exists, $"Client did not request dismounting. State={dismountRequested.Raw}");
@@ -66,6 +70,13 @@ public sealed class MechanicsSyncTest : IClassFixture<GameFixture> {
         MechanicsSyncTools.MountState clientDismounted = await MechanicsSyncTools.WaitForMountStateAsync(client, playerIndex, 0);
         Assert.Equal(0, serverDismounted.MountId);
         Assert.Equal(0, clientDismounted.MountId);
+
+        Task AssertRemainsMountedAsync(GameContext game) => TestWaiter.AssertRemainsAsync(
+            () => MechanicsSyncTools.GetMountStateAsync(game, playerIndex),
+            state => state.Exists && state.MountId == boatId && !state.IsAnimating && !state.IsDismounting,
+            TestTimeouts.ShortObservation,
+            $"{game.RoleName} started dismounting before the client requested it."
+        );
     }
 
     [Fact, TestOrder(Priority = 5)]

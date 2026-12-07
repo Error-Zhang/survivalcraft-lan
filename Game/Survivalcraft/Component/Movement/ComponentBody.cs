@@ -490,11 +490,13 @@ namespace Game {
             }
             UpdateCrouchFactor(dt);
             Vector3 position = Position;
-            TerrainColumn chunkAtCell = m_subsystemTerrain.Terrain.GetColumnAtCell(Terrain.ToCell(position.X), Terrain.ToCell(position.Z));
-            if (chunkAtCell == null
-                || chunkAtCell.State <= TerrainColumnState.InvalidContents4
-                || ((NetworkManager.IsClientRunning || chunkAtCell.UsesLocalSectionStreaming)
-                    && !m_subsystemTerrain.TerrainUpdater.AreCollisionSectionsLoaded(BoundingBox))) {
+            TerrainColumn column = m_subsystemTerrain.Terrain.GetColumnAtCell(Terrain.ToCell(position.X), Terrain.ToCell(position.Z));
+            // 分段加载时，碰撞只需要实体覆盖的区块。列的渲染状态仍可能在等待其他高度。
+            bool collisionReady = column != null
+                && (NetworkManager.IsClientRunning || column.UsesLocalSectionStreaming
+                    ? m_subsystemTerrain.TerrainUpdater.AreCollisionSectionsLoaded(BoundingBox)
+                    : column.State > TerrainColumnState.InvalidContents4);
+            if (!collisionReady) {
                 Velocity = Vector3.Zero;
                 return;
             }
