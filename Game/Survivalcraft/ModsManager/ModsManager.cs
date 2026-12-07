@@ -512,6 +512,7 @@ public static class ModsManager {
             Storage.CreateDirectory(ModsPath);
         }
         ModHooks.Clear();
+        m_hookBugLogged.Clear();
         m_tempModHooks.Clear();
         m_registerHookTimes = 0;
         ModListAll.Clear();
