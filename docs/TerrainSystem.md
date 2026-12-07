@@ -87,7 +87,7 @@ graph TB
 
 ### 1.3 地形列状态机
 
-`TerrainUpdater` 推进地形列的状态。分段是否驻留另有掩码记录。 [状态推进入口](../Game/Survivalcraft/Game/Terrain/Streaming/TerrainUpdater.cs#L780)
+`TerrainUpdater` 先推进地形内容，再处理光照和网格。分段是否驻留另有掩码记录。 [内容阶段](../Game/Survivalcraft/Game/Terrain/Streaming/TerrainUpdater.Generation.cs)
 
 ```mermaid
 stateDiagram-v2

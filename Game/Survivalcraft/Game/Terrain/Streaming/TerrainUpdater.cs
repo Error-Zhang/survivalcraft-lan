@@ -821,85 +821,13 @@ namespace Game {
             return list;
         }
 
-        // Server-owned terrain streaming state, derived solely from TerrainViewDistance.
         public virtual void UpdateChunkSingleStep(TerrainColumn chunk, int skylightValue) {
-            ITerrainContentsGenerator generator = m_subsystemTerrain.TerrainContentsGenerator;
+            if (chunk.ThreadState <= TerrainColumnState.InvalidContents4) {
+                AdvanceTerrainContents(chunk);
+                return;
+            }
+
             switch (chunk.ThreadState) {
-                case TerrainColumnState.NotLoaded: {
-                        double realTime19 = Time.RealTime;
-                        if (NetworkManager.IsClientRunning) {
-                            chunk.WasUpgraded = true;
-                        }
-                        else {
-                            if (TryLoadLocalSections(chunk)) {
-                                chunk.ThreadState = TerrainColumnState.InvalidLight;
-                                chunk.WasUpgraded = true;
-                                double realTime20 = Time.RealTime;
-                                chunk.IsLoaded = true;
-                                m_statistics.LoadingCount++;
-                                m_statistics.LoadingTime += realTime20 - realTime19;
-                            }
-                            else {
-                                chunk.ThreadState = TerrainColumnState.InvalidContents1;
-                                chunk.WasUpgraded = true;
-                            }
-                        }
-                        break;
-                    }
-                case TerrainColumnState.InvalidContents1: {
-                        double realTime17 = Time.RealTime;
-                        ((IColumnTerrainContentsGenerator)generator).GenerateChunkContentsPass1(chunk);
-                        chunk.ThreadState = TerrainColumnState.InvalidContents2;
-                        chunk.WasUpgraded = true;
-                        double realTime18 = Time.RealTime;
-                        m_statistics.ContentsCount1++;
-                        m_statistics.ContentsTime1 += realTime18 - realTime17;
-                        break;
-                    }
-                case TerrainColumnState.InvalidContents2: {
-                        double realTime15 = Time.RealTime;
-                        ((IColumnTerrainContentsGenerator)generator).GenerateChunkContentsPass2(chunk);
-                        chunk.ThreadState = TerrainColumnState.InvalidContents3;
-                        chunk.WasUpgraded = true;
-                        double realTime16 = Time.RealTime;
-                        m_statistics.ContentsCount2++;
-                        m_statistics.ContentsTime2 += realTime16 - realTime15;
-                        break;
-                    }
-                case TerrainColumnState.InvalidContents3: {
-                        double realTime13 = Time.RealTime;
-                        ((IColumnTerrainContentsGenerator)generator).GenerateChunkContentsPass3(chunk);
-                        chunk.PendingColumnEdits = false;
-                        chunk.ThreadState = TerrainColumnState.InvalidContents4;
-                        chunk.WasUpgraded = true;
-                        double realTime14 = Time.RealTime;
-                        m_statistics.ContentsCount3++;
-                        m_statistics.ContentsTime3 += realTime14 - realTime13;
-                        break;
-                    }
-                case TerrainColumnState.InvalidContents4: {
-                        double realTime7 = Time.RealTime;
-                        if (!chunk.PendingColumnEdits) {
-                            ((IColumnTerrainContentsGenerator)generator).GenerateChunkContentsPass4(chunk);
-                            ModsManager.HookAction(
-                                "OnTerrainContentsGenerated",
-                                modLoader => {
-                                    modLoader.OnTerrainContentsGenerated(chunk);
-                                    return false;
-                                }
-                            );
-                            // 读取存档失败时保留生成进度，下一次只重试恢复编辑。
-                            chunk.PendingColumnEdits = true;
-                        }
-                        m_subsystemTerrain.TerrainSerializer.RestoreColumnEdits(chunk);
-                        chunk.PendingColumnEdits = false;
-                        chunk.ThreadState = TerrainColumnState.InvalidLight;
-                        chunk.WasUpgraded = true;
-                        double realTime8 = Time.RealTime;
-                        m_statistics.ContentsCount4++;
-                        m_statistics.ContentsTime4 += realTime8 - realTime7;
-                        break;
-                    }
                 case TerrainColumnState.InvalidLight: {
                         double realTime3 = Time.RealTime;
                         lock (chunk.SectionMutationLock) {
