@@ -276,7 +276,8 @@ namespace Game {
                 }
             };
             SubsystemTerrain.TerrainUpdater.ChunkInitialized += delegate (TerrainColumn chunk) {
-                if (m_subsystemGameInfo.WorldSettings.EnvironmentBehaviorMode == EnvironmentBehaviorMode.Living) {
+                if (!NetworkManager.IsClientRunning
+                    && m_subsystemGameInfo.WorldSettings.EnvironmentBehaviorMode == EnvironmentBehaviorMode.Living) {
                     FreezeThawAndDepositSnow(chunk, 1f, 1f, m_subsystemGameInfo.WorldSettings.AreWeatherEffectsEnabled);
                     FreezeThawAndDepositSnow(chunk, 0.66f, 0.66f, m_subsystemGameInfo.WorldSettings.AreWeatherEffectsEnabled);
                 }
@@ -534,92 +535,80 @@ namespace Game {
         }
 
         public virtual void FreezeThawAndDepositSnow(TerrainColumn chunk, float freezeProbability, float thawProbability, bool forceDepositSnow) {
-            if (m_shuffledOrder == null) {
-                m_shuffledOrder = Enumerable.Range(0, 256).ToArray();
+            if (NetworkManager.IsClientRunning) {
+                return;
             }
+            m_shuffledOrder ??= Enumerable.Range(0, TerrainColumn.Size * TerrainColumn.Size).ToArray();
             m_shuffledOrder.RandomShuffle(i => m_random.Int(i));
-            Terrain terrain = SubsystemTerrain.Terrain;
+            TerrainUpdater updater = SubsystemTerrain.TerrainUpdater;
             BlockRegistrySnapshot registry = SubsystemTerrain.RuntimeServices.BlockRegistry;
-            for (int j = 0; j < m_shuffledOrder.Length; j++) {
-                int num = m_shuffledOrder[j] & 0xF;
-                int num2 = m_shuffledOrder[j] >> 4;
-                int num3 = chunk.GetTopHeightFast(num, num2);
-                long cellValueFast = chunk.GetCellValueFast(num, num3, num2);
-                int num4 = Terrain.ExtractContents(cellValueFast);
-                int num5 = chunk.Origin.X + num;
-                int num6 = num3;
-                int num7 = chunk.Origin.Y + num2;
-                PrecipitationShaftInfo precipitationShaftInfo = GetPrecipitationShaftInfo(num5, num7);
-                if (precipitationShaftInfo.Type == PrecipitationType.Snow) {
-                    if (!m_random.Bool(freezeProbability)) {
-                        continue;
+            foreach (int shaft in m_shuffledOrder) {
+                int localX = shaft & TerrainColumn.SizeMinusOne;
+                int localZ = shaft >> TerrainColumn.SizeBits;
+                Point3 surface = new(chunk.Origin.X + localX, chunk.GetTopHeightFast(localX, localZ), chunk.Origin.Y + localZ);
+                PrecipitationShaftInfo precipitation = GetPrecipitationShaftInfo(surface.X, surface.Z);
+                bool frozen = precipitation.Type == PrecipitationType.Snow;
+                // 区块暂时缺失时也消耗该地表列本轮的概率判定。
+                if (!m_random.Bool(frozen ? freezeProbability : thawProbability)
+                    || !updater.TryGetResidentCell(surface, out long surfaceValue)) {
+                    continue;
+                }
+
+                if (!frozen) {
+                    ThawSurface(updater, registry, surface, surfaceValue);
+                    continue;
+                }
+
+                int contents = Terrain.ExtractContents(surfaceValue);
+                if (contents == registry.BuiltIn.Water
+                    && SubsystemTerrain.TerrainContentsGenerator.CalculateOceanShoreDistance(surface.X, surface.Z) > -35f) {
+                    if (HasResidentIceSupport(updater, registry, surface)) {
+                        SubsystemTerrain.ChangeCell(surface.X, surface.Y, surface.Z, Terrain.MakeBlockValue(registry.BuiltIn.Ice));
                     }
-                    if (num4 == registry.BuiltIn.Water
-                        && SubsystemTerrain.TerrainContentsGenerator.CalculateOceanShoreDistance(num5, num7) > -35f) {
-                        int cellContents = terrain.GetCellContents(num5 + 1, num6, num7);
-                        int cellContents2 = terrain.GetCellContents(num5 - 1, num6, num7);
-                        int cellContents3 = terrain.GetCellContents(num5, num6, num7 - 1);
-                        int cellContents4 = terrain.GetCellContents(num5, num6, num7 + 1);
-                        bool num8 = registry.FluidBlocks[cellContents] == null && cellContents != BuiltInBlocks.Air;
-                        bool flag = registry.FluidBlocks[cellContents2] == null && cellContents2 != BuiltInBlocks.Air;
-                        bool flag2 = registry.FluidBlocks[cellContents3] == null && cellContents3 != BuiltInBlocks.Air;
-                        bool flag3 = registry.FluidBlocks[cellContents4] == null && cellContents4 != BuiltInBlocks.Air;
-                        if (num8
-                            || flag
-                            || flag2
-                            || flag3) {
-                            SubsystemTerrain.ChangeCell(num5, num6, num7, Terrain.MakeBlockValue(registry.BuiltIn.Ice));
-                        }
-                    }
-                    else {
-                        if ((!forceDepositSnow && !(precipitationShaftInfo.Intensity > 0.5f))
-                            || num6 + 1 >= 255) {
-                            continue;
-                        }
-                        if (SubsystemSnowBlockBehavior.CanSupportSnow(registry, cellValueFast)) {
-                            if (num4 != registry.BuiltIn.Ice
-                                || ShaftHasSnowOnIce(num5, num7)) {
-                                SubsystemTerrain.ChangeCell(num5, num6 + 1, num7, Terrain.MakeBlockValue(registry.BuiltIn.Snow));
-                            }
-                        }
-                        else if (SubsystemSnowBlockBehavior.CanBeReplacedBySnow(registry, cellValueFast)) {
-                            SubsystemTerrain.ChangeCell(num5, num6, num7, Terrain.MakeBlockValue(registry.BuiltIn.Snow));
-                        }
+                    continue;
+                }
+
+                Point3 above = surface + Point3.UnitY;
+                if ((!forceDepositSnow && !(precipitation.Intensity > 0.5f)) || above.Y >= TerrainColumn.HeightMinusOne) {
+                    continue;
+                }
+                long snow = Terrain.MakeBlockValue(registry.BuiltIn.Snow);
+                if (SubsystemSnowBlockBehavior.CanSupportSnow(registry, surfaceValue)) {
+                    if ((contents != registry.BuiltIn.Ice || ShaftHasSnowOnIce(surface.X, surface.Z))
+                        && updater.TryGetResidentCell(above, out long aboveValue)
+                        && Terrain.ExtractContents(aboveValue) == BuiltInBlocks.Air) {
+                        SubsystemTerrain.ChangeCell(above.X, above.Y, above.Z, snow);
                     }
                 }
-                else {
-                    if (!m_random.Bool(thawProbability)) {
-                        continue;
+                else if (SubsystemSnowBlockBehavior.CanBeReplacedBySnow(registry, surfaceValue)) {
+                    SubsystemTerrain.ChangeCell(surface.X, surface.Y, surface.Z, snow);
+                }
+            }
+        }
+
+        private static bool HasResidentIceSupport(TerrainUpdater updater, BlockRegistrySnapshot registry, Point3 surface) {
+            for (int face = 0; face < 4; face++) {
+                if (updater.TryGetResidentCell(surface + CellFace.FaceToPoint3(face), out long value)) {
+                    int contents = Terrain.ExtractContents(value);
+                    if (contents != BuiltInBlocks.Air && registry.FluidBlocks[contents] == null) {
+                        return true;
                     }
-                    for (;
-                        num6 > 0;
-                        num3--, num6--, cellValueFast = chunk.GetCellValueFast(num, num3, num2), num4 = Terrain.ExtractContents(cellValueFast)) {
-                        switch (num4) {
-                            case int blockIndex when blockIndex == registry.BuiltIn.Snow:
-                                SubsystemTerrain.DestroyCell(
-                                    0,
-                                    num5,
-                                    num6,
-                                    num7,
-                                    0,
-                                    true,
-                                    true
-                                );
-                                continue;
-                            case int blockIndex when blockIndex == registry.BuiltIn.Ice:
-                                SubsystemTerrain.DestroyCell(
-                                    0,
-                                    num5,
-                                    num6,
-                                    num7,
-                                    0,
-                                    false,
-                                    true
-                                );
-                                continue;
-                        }
-                        break;
-                    }
+                }
+            }
+            return false;
+        }
+
+        private void ThawSurface(TerrainUpdater updater, BlockRegistrySnapshot registry, Point3 surface, long value) {
+            while (surface.Y > 0) {
+                int contents = Terrain.ExtractContents(value);
+                bool isSnow = contents == registry.BuiltIn.Snow;
+                if (!isSnow && contents != registry.BuiltIn.Ice) {
+                    return;
+                }
+                SubsystemTerrain.DestroyCell(0, surface.X, surface.Y, surface.Z, 0, isSnow, true);
+                surface -= Point3.UnitY;
+                if (surface.Y <= 0 || !updater.TryGetResidentCell(surface, out value)) {
+                    return;
                 }
             }
         }
