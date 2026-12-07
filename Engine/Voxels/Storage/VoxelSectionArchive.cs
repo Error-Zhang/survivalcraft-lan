@@ -22,6 +22,18 @@ public sealed class VoxelSectionArchive(Point2 column, int firstSectionY, int se
         Volatile.Write(ref m_sections[GetSlotIndex(sectionY)], record);
     }
 
+    public void ParkUniform(int sectionY, VoxelValue value) {
+        int slot = GetSlotIndex(sectionY);
+        if (value == default) {
+            Volatile.Write(ref m_sections[slot], []);
+            return;
+        }
+
+        Span<byte> scratch = stackalloc byte[2 + VoxelRunCodec.RecordSize];
+        int length = VoxelChunkCodec.WriteUniform(scratch, value.Packed, includeLight: true);
+        Volatile.Write(ref m_sections[slot], CreateRecord(scratch[..length], includeLight: true));
+    }
+
     internal void ParkStored(Point3 coordinates, ReadOnlySpan<byte> encoded) {
         if (coordinates.X != column.X || coordinates.Z != column.Y) {
             throw new ArgumentException("存档区块坐标与暂存列不匹配。", nameof(coordinates));
