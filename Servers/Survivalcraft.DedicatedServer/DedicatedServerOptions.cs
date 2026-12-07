@@ -33,7 +33,9 @@ internal sealed record DedicatedServerOptions(string World, string DataDirectory
                         ? parsed : throw new ArgumentException($"无效的监听 IPv4 地址 {value}。");
                     break;
                 case "--port":
-                    if (!int.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out port) || port > ushort.MaxValue) {
+                    if (!int.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out port)
+                        || port < 0
+                        || port > ushort.MaxValue) {
                         throw new ArgumentException($"监听端口必须介于 0 和 {ushort.MaxValue} 之间。");
                     }
                     break;
