@@ -167,9 +167,7 @@ namespace Game {
                         return false;
                     }
                 );
-                using (Stream stream = Storage.OpenFile(projectFileName, OpenFileMode.Create)) {
-                    XmlUtils.SaveXmlToStream(xElement, stream, null, true);
-                }
+                WriteProjectXml(projectFileName, xElement);
             }
             catch (Exception ex) {
                 if (showErrorDialog) {
@@ -192,6 +190,20 @@ namespace Game {
             }
             finally {
                 m_saveCompleted.Set();
+            }
+        }
+
+        internal static void WriteProjectXml(string projectFileName, XElement project) {
+            string pendingFileName = $"{projectFileName}.{Guid.NewGuid():N}.tmp";
+            try {
+                // 写完并关闭同目录临时文件后，再替换上一份完整存档。
+                using (Stream stream = Storage.OpenFile(pendingFileName, OpenFileMode.Create)) {
+                    XmlUtils.SaveXmlToStream(project, stream, null, true);
+                }
+                Storage.MoveFile(pendingFileName, projectFileName);
+            }
+            finally {
+                Storage.TryDeleteFile(pendingFileName);
             }
         }
 
