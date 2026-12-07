@@ -145,6 +145,12 @@ static void VerifyPacketFragments() {
     Verify(reassembler.TryReceive(compressedFrames[1], 1, fragmentSize, 42, out byte[]? assembled)
         && PacketPayloadCompression.Decompress(assembled).AsSpan().SequenceEqual(upperLayerPacket),
         "组包并解压后，游戏包标记、编号和载荷应完全恢复。");
+    try {
+        PacketPayloadCompression.Decompress(assembled!, new MemoryStream(), upperLayerPacket.Length - 1);
+        throw new InvalidOperationException("超过解压上限的载荷不应继续写出。");
+    }
+    catch (InvalidDataException) {
+    }
 }
 
 static void Verify(bool condition, string message) {
