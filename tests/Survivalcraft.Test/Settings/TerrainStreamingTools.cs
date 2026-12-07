@@ -54,7 +54,7 @@ public static class TerrainStreamingTools {
         ChunkLoadSnapshot snapshot = default;
         for (int i = 0; i < attempts; i++) {
             snapshot = await GetChunkLoadSnapshotAsync(context, playerIndex, visibilityDistance);
-            if (snapshot.Ready && snapshot.AllocatedChunkCount > 0 && snapshot.LoadedChunkCount == snapshot.AllocatedChunkCount) {
+            if (IsFullyLoadedRadius(snapshot, visibilityDistance)) {
                 return snapshot;
             }
 
@@ -99,6 +99,12 @@ public static class TerrainStreamingTools {
         && Vector2Dto.DistanceSquared(
             new Vector2Dto(snapshot.BodyPosition.X, snapshot.BodyPosition.Z),
             snapshot.UpdateCenter) < 1f;
+
+    public static bool IsFullyLoadedRadius(ChunkLoadSnapshot snapshot, float visibilityDistance = VisibilityDistance) =>
+        snapshot.Ready
+        && IsAtExpectedLocation(snapshot, visibilityDistance)
+        && snapshot.AllocatedChunkCount > 0
+        && snapshot.LoadedChunkCount == snapshot.AllocatedChunkCount;
 
     public static (int X, int Z) GetForwardEdgeChunk(ChunkLoadSnapshot snapshot, float visibilityDistance = VisibilityDistance) {
         int chunkX = (int)MathF.Floor((snapshot.BodyPosition.X + visibilityDistance - 16f) / 16f);

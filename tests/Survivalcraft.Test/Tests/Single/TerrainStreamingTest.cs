@@ -34,20 +34,23 @@ public sealed class TerrainStreamingTest : IClassFixture<GameFixture> {
         await Task.Delay(TimeSpan.FromSeconds(12));
 
         serverBeforeClientJoin = await TerrainStreamingTools.WaitForFullyLoadedRadiusAsync(server);
-        Assert.True(TerrainStreamingTools.IsAtExpectedLocation(serverBeforeClientJoin),
+        Assert.True(TerrainStreamingTools.IsFullyLoadedRadius(serverBeforeClientJoin),
             $"Server did not load a 64-block radius 12 seconds after terrain drawing began. Total={serverBeforeClientJoin.TotalAllocatedChunkCount}/{serverBeforeClientJoin.TotalLoadedChunkCount}; InRange={serverBeforeClientJoin.AllocatedChunkCount}/{serverBeforeClientJoin.LoadedChunkCount}; State={serverBeforeClientJoin.Raw}");
 
         await GameTools.ConnectTestServer(client, server.GamePort);
         clientPlayerIndex = await PlayerSyncTools.WaitForClientPlayerIndexAsync(client);
         Assert.True(clientPlayerIndex >= 0, "Client player index was not assigned.");
 
-        serverInitialSnapshot = await TerrainStreamingTools.WaitForFullyLoadedRadiusAsync(server, clientPlayerIndex);
-        clientInitialSnapshot = await TerrainStreamingTools.WaitForFullyLoadedRadiusAsync(client, clientPlayerIndex);
+        Task<ChunkLoadSnapshot> serverLoad = TerrainStreamingTools.WaitForFullyLoadedRadiusAsync(server, clientPlayerIndex);
+        Task<ChunkLoadSnapshot> clientLoad = TerrainStreamingTools.WaitForFullyLoadedRadiusAsync(client, clientPlayerIndex);
+        await Task.WhenAll(serverLoad, clientLoad);
+        serverInitialSnapshot = await serverLoad;
+        clientInitialSnapshot = await clientLoad;
 
-        Assert.True(TerrainStreamingTools.IsAtExpectedLocation(serverInitialSnapshot),
-            $"Server did not receive the client's 64-block terrain update location. State={serverInitialSnapshot.Raw}");
-        Assert.True(TerrainStreamingTools.IsAtExpectedLocation(clientInitialSnapshot),
-            $"Client did not maintain a 64-block terrain update location. State={clientInitialSnapshot.Raw}");
+        Assert.True(TerrainStreamingTools.IsFullyLoadedRadius(serverInitialSnapshot),
+            $"Server did not finish loading the client's 64-block terrain demand. State={serverInitialSnapshot.Raw}");
+        Assert.True(TerrainStreamingTools.IsFullyLoadedRadius(clientInitialSnapshot),
+            $"Client did not finish loading its 64-block terrain demand. State={clientInitialSnapshot.Raw}");
         Assert.True(serverInitialSnapshot.LoadedChunkCount == clientInitialSnapshot.LoadedChunkCount,
             $"Initial effective chunk count differs. Server={serverInitialSnapshot.LoadedChunkCount} at {serverInitialSnapshot.UpdateCenter}; Client={clientInitialSnapshot.LoadedChunkCount} at {clientInitialSnapshot.UpdateCenter}.");
         Assert.True(serverInitialSnapshot.LoadedChunkCoordinates.SetEquals(clientInitialSnapshot.LoadedChunkCoordinates),
@@ -113,6 +116,10 @@ public sealed class TerrainStreamingTest : IClassFixture<GameFixture> {
             ChunkLoadSnapshot serverLoaded = await serverLoadedTask;
             ChunkLoadSnapshot clientLoaded = await clientLoadedTask;
 
+            Assert.True(TerrainStreamingTools.IsFullyLoadedRadius(serverLoaded, clientVisibilityDistance),
+                $"Server did not finish loading the client's {clientVisibilityDistance}-block terrain demand. State={serverLoaded.Raw}");
+            Assert.True(TerrainStreamingTools.IsFullyLoadedRadius(clientLoaded, clientVisibilityDistance),
+                $"Client did not finish loading its {clientVisibilityDistance}-block terrain demand. State={clientLoaded.Raw}");
             Assert.True(serverLoaded.LoadedChunkCoordinates.SetEquals(clientLoaded.LoadedChunkCoordinates),
                 $"Server-driven {clientVisibilityDistance}-block chunk coordinates differ. Server={serverLoaded.Raw}; Client={clientLoaded.Raw}");
 
