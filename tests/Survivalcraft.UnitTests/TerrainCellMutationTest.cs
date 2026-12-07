@@ -1,6 +1,7 @@
 using System.Runtime.CompilerServices;
 using Engine;
 using Game;
+using Game.Gameplay;
 using Xunit;
 
 namespace Survivalcraft.UnitTests;
@@ -37,7 +38,9 @@ public sealed class TerrainCellMutationTest {
         hook.Add(guard);
         ModsManager.ModHooks[hookName] = hook;
         try {
-            terrain.DestroyCell(1, target.X, target.Y, target.Z, 0, noDrop: false, noParticleSystem: true);
+            CellFace hit = new(target, 4);
+            MinerBlockActions actions = new(new ComponentMiner { m_subsystemTerrain = terrain });
+            Assert.False(actions.CompleteDig(hit, original, new BlockPlacementData { CellFace = hit, Value = 0 }, 1));
             Assert.Equal(original, world.GetCellValue(target));
             Assert.Empty(pickables.Spawned);
 
@@ -48,7 +51,7 @@ public sealed class TerrainCellMutationTest {
             Assert.Empty(pickables.Spawned);
 
             guard.Replacement = null;
-            terrain.DestroyCell(1, target.X, target.Y, target.Z, 0, noDrop: false, noParticleSystem: true);
+            Assert.True(terrain.TryDestroyCell(1, target, 0, noDrop: false, noParticleSystem: true));
             Assert.Equal(0L, world.GetCellValue(target));
             Assert.Equal((1L, 2), Assert.Single(pickables.Spawned));
         }

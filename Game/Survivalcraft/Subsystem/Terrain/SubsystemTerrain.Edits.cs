@@ -97,7 +97,7 @@ namespace Game {
                     return false;
                 }
             );
-            if (skip || !Terrain.IsCellValid(position)) {
+            if (skip || !Terrain.IsCellValid(x, y, z)) {
                 return false;
             }
             TerrainColumn chunkAtCell = Terrain.GetColumnAtCell(x, z);
@@ -188,12 +188,18 @@ namespace Game {
 
         public virtual void DestroyCell(int toolLevel, int x, int y, int z, long newValue, bool noDrop, bool noParticleSystem,
             MovingBlock movingBlock = null) {
-            Point3 cell = new(x, y, z);
+            TryDestroyCell(toolLevel, new Point3(x, y, z), newValue, noDrop, noParticleSystem, movingBlock);
+        }
+
+        public virtual bool TryDestroyCell(int toolLevel, Point3 cell, long newValue, bool noDrop, bool noParticleSystem,
+            MovingBlock movingBlock = null, long? expectedValue = null) {
             long originalValue = Terrain.GetCellValue(cell);
+            if (expectedValue is long expected && Terrain.ReplaceLight(expected, 0) != Terrain.ReplaceLight(originalValue, 0)) {
+                return false;
+            }
             int contents = Terrain.ExtractContents(originalValue);
             if (contents == BuiltInBlocks.Air) {
-                TryChangeCell(cell, newValue, movingBlock: movingBlock, expectedValue: originalValue);
-                return;
+                return TryChangeCell(cell, newValue, movingBlock: movingBlock, expectedValue: originalValue);
             }
 
             Block block = RuntimeServices.BlockRegistry.Blocks[contents];
@@ -207,10 +213,10 @@ namespace Game {
 
                 // 方块被模组保留或已被其它操作替换时，不释放预先算出的掉落物。
                 if (!TryChangeCell(cell, newValue, movingBlock: movingBlock, expectedValue: originalValue)) {
-                    return;
+                    return false;
                 }
 
-                Vector3 worldPosition = new(x, y, z);
+                Vector3 worldPosition = (Vector3)cell;
                 Vector3 center = worldPosition + new Vector3(0.5f);
                 if (drops != null) {
                     foreach (BlockDropValue drop in drops) {
@@ -222,6 +228,7 @@ namespace Game {
                 if (showDebris && !noParticleSystem && m_subsystemViews.CalculateDistanceFromNearestView(worldPosition) < 16f) {
                     m_subsystemParticles.AddParticleSystem(block.CreateDebrisParticleSystem(this, center, originalValue, 1f));
                 }
+                return true;
             }
             finally {
                 if (drops != null) {

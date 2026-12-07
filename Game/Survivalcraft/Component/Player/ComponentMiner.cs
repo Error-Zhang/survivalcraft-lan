@@ -338,8 +338,7 @@ namespace Game {
                         Poke(true);
                     }
                     BlockPlacementData digValue = cellBlock.GetDigValue(m_subsystemTerrain, this, cellValue, activeBlockValue, raycastResult);
-                    m_blockActions.CompleteDig(cellFace, cellValue, digValue, activeBlock.GetToolLevel(activeBlockValue));
-                    result = true;
+                    result = m_blockActions.CompleteDig(cellFace, cellValue, digValue, activeBlock.GetToolLevel(activeBlockValue));
                 }
                 else {
                     m_subsystemSoundMaterials.PlayImpactSound(cellValue, new Vector3(cellFace.X, cellFace.Y, cellFace.Z), 1f);

@@ -50,20 +50,16 @@ namespace Game.Gameplay {
                 CellFace = cellFace,
                 Value = newValue
             };
-            CompleteDig(cellFace, cellValue, digValue, activeBlock.GetToolLevel(activeBlockValue));
-            return true;
+            return CompleteDig(cellFace, cellValue, digValue, activeBlock.GetToolLevel(activeBlockValue));
         }
 
-        internal void CompleteDig(CellFace hitFace, long cellValue, BlockPlacementData digValue, int toolLevel) {
-            miner.m_subsystemTerrain.DestroyCell(
-                toolLevel,
-                digValue.CellFace.X,
-                digValue.CellFace.Y,
-                digValue.CellFace.Z,
-                digValue.Value,
-                false,
-                false
-            );
+        internal bool CompleteDig(CellFace hitFace, long cellValue, BlockPlacementData digValue, int toolLevel) {
+            Point3 target = digValue.CellFace.Point;
+            long? expected = target == hitFace.Point ? cellValue : null;
+            if (!miner.m_subsystemTerrain.TryDestroyCell(toolLevel, target, digValue.Value, noDrop: false, noParticleSystem: false,
+                expectedValue: expected)) {
+                return false;
+            }
 
             int durabilityReduction = 1;
             int playerDataAdd = 1;
@@ -84,6 +80,7 @@ namespace Game.Gameplay {
             if (miner.ComponentCreature.PlayerStats != null) {
                 miner.ComponentCreature.PlayerStats.BlocksDug += playerDataAdd;
             }
+            return true;
         }
 
         internal bool Place(TerrainRaycastResult raycastResult, long value) {
@@ -193,19 +190,15 @@ namespace Game.Gameplay {
                             bool isClientPredictedPlace = NetworkManager.IsClientRunning
                                 && !NetworkManager.IsServerRunning
                                 && miner.ComponentPlayer?.PlayerData?.IsMainPlayer == true;
-                            miner.m_subsystemTerrain.DestroyCell(
-                                0,
-                                x,
-                                y,
-                                z,
-                                placementData.Value,
-                                isClientPredictedPlace,
-                                false
-                            );
+                            Point3 target = new(x, y, z);
+                            if (!miner.m_subsystemTerrain.TryDestroyCell(0, target, placementData.Value, noDrop: isClientPredictedPlace,
+                                noParticleSystem: false, expectedValue: oldValue)) {
+                                return false;
+                            }
                             miner.LastPlacementOperation = new ComponentMiner.PlacementOperation {
                                 CellFace = new CellFace(x, y, z, placementData.CellFace.Face),
                                 OldValue = oldValue,
-                                Value = placementData.Value
+                                Value = miner.m_subsystemTerrain.Terrain.GetCellValue(target)
                             };
                             miner.m_subsystemAudio.PlaySound(
                                 "Audio/BlockPlaced",
