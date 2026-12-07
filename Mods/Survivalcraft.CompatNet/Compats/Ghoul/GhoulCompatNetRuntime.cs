@@ -19,7 +19,7 @@ public static class GhoulCompatNetRuntime {
     /// network project is constructed after that screen has been replaced.
     /// </summary>
     public static string GetWorldPathDefault() {
-        string path = ScreensManager.FindScreen<GameLoadingScreen>("GameLoading")?.m_worldInfo?.DirectoryName;
+        string path = ScreensManager.FindScreen<GameLoadingScreen>("GameLoading")?.PendingLocalWorld?.DirectoryName;
         if (!string.IsNullOrEmpty(path)) {
             return path;
         }

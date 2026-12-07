@@ -160,13 +160,10 @@ namespace Survivalcraft.Multiplayer {
                 m_lanDiscovery.StopBrowsing();
                 m_lanDiscovery.StopHosting();
                 (NetworkManager.NetworkServer as NetworkServer)?.Stop();
-                (NetworkManager.NetworkClient as NetworkClient)?.Disconnect();
+                DisconnectClients();
                 (NetworkManager.RelayHost as RelayHost)?.Disconnect();
-                (NetworkManager.RelayClient as RelayClient)?.Disconnect();
                 NetworkManager.NetworkServer = null;
-                NetworkManager.NetworkClient = null;
                 NetworkManager.RelayHost = null;
-                NetworkManager.RelayClient = null;
                 NetworkBodyInterpolation.Clear();
                 NetworkBodyHistory.Clear();
                 PlayerBodyUpdatePacket.ClearSnapshots();
@@ -207,8 +204,9 @@ namespace Survivalcraft.Multiplayer {
                 NetworkManager.NetworkServer = server;
                 m_lanDiscovery.StartHosting();
             };
-            NetworkManager.ConnectServerAction = (endPoint) => {
-                var client = new NetworkClient();
+            NetworkManager.ConnectServerAction = endPoint => {
+                DisconnectClients();
+                NetworkClient client = new();
                 NetworkManager.NetworkClient = client;
                 client.Connect(endPoint);
             };
@@ -254,7 +252,8 @@ namespace Survivalcraft.Multiplayer {
                 host.Start(relayEndPoint);
             };
             NetworkManager.ConnectRelayAction = (relayEndPoint, roomCode) => {
-                var client = new RelayClient(roomCode);
+                DisconnectClients();
+                RelayClient client = new(roomCode);
                 NetworkManager.RelayClient = client;
                 client.Connect(relayEndPoint);
             };
@@ -270,6 +269,20 @@ namespace Survivalcraft.Multiplayer {
             NetworkManager.QueuePickableUpdateAction = (pickables) => NetworkManager.Queue(new PickableUpdatePacket(pickables));
 
             NetworkManager.Initialize();
+        }
+
+        static void DisconnectClients() {
+            NetworkClient client = NetworkManager.NetworkClient as NetworkClient;
+            RelayClient relay = NetworkManager.RelayClient as RelayClient;
+            // 断开传输会分发队列中的最后一批消息，先撤掉两种连接的活动身份。
+            NetworkManager.NetworkClient = null;
+            NetworkManager.RelayClient = null;
+            try {
+                client?.Disconnect();
+            }
+            finally {
+                relay?.Disconnect();
+            }
         }
 
         public override void GuiUpdate(ComponentGui componentGui) {

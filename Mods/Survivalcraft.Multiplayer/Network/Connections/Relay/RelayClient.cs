@@ -17,7 +17,7 @@ public sealed class RelayClient : INetEventListener {
     private PacketReceiveSession _receiveSession;
     private double _projectReplyDeadline;
 
-    public ClientSession MySession { get; private set; }
+    public ClientSession MySession => IsConnected && !_transport.ShutdownRequested ? _receiveSession : null;
     public bool IsConnected { get; private set; }
     public bool IsRunning => _transport.IsRunning;
 
@@ -38,7 +38,9 @@ public sealed class RelayClient : INetEventListener {
         LatencyProbe.Update();
         _transport.PollEvents();
         _receiveSession?.CleanupFragments(Time.RealTime);
-        if (IsConnected && MySession?.NetworkState == NetworkState.NotConnected && Time.RealTime >= _projectReplyDeadline) {
+        ClientSession session = MySession;
+        if (session?.NetworkState == NetworkState.NotConnected && ReferenceEquals(NetworkManager.MySession, session)
+            && Time.RealTime >= _projectReplyDeadline) {
             NetworkManager.Stop();
             ScreensManager.SwitchScreen("MainMenu");
             DialogsManager.Alert("连接世界超时", "房主未返回世界数据，请确认双方使用同一版本。");
@@ -50,8 +52,7 @@ public sealed class RelayClient : INetEventListener {
             _transport.Stop();
         }
         finally {
-            _receiveSession?.DiscardFragments();
-            _receiveSession = null;
+            ClearConnection();
         }
     }
 
@@ -64,7 +65,10 @@ public sealed class RelayClient : INetEventListener {
     }
 
     public void OnPeerConnected(NetPeer peer) {
-        _receiveSession?.DiscardFragments();
+        if (_transport.ShutdownRequested || !ReferenceEquals(NetworkManager.RelayClient, this)) {
+            return;
+        }
+        ClearConnection();
         _relayPeer = peer;
         _receiveSession = new PacketReceiveSession { PlayerIndex = -1, NetworkState = NetworkState.NotConnected };
         Log.Information($"Relay connected: {peer.Address}, joining room={_roomCode}");
@@ -74,15 +78,15 @@ public sealed class RelayClient : INetEventListener {
     }
 
     public void OnNetworkReceive(NetPeer peer, NetPacketReader reader, byte channelNumber, DeliveryMethod deliveryMethod) {
-        if (!ReferenceEquals(peer, _relayPeer) || _receiveSession == null
+        if (_transport.ShutdownRequested || !ReferenceEquals(NetworkManager.RelayClient, this)
+            || !ReferenceEquals(peer, _relayPeer) || _receiveSession is not PacketReceiveSession session
             || !RelayFrameAdapter.TryReadHeader(reader, out RelayMessageType type)) {
             return;
         }
         if (type == RelayMessageType.JoinAccepted) {
             _ = reader.GetInt();
             Log.Information($"Relay room joined: {_roomCode}");
-            _receiveSession.NetworkGuid = Guid.Parse(SettingsManager.OnlineAccessToken);
-            MySession = _receiveSession;
+            session.NetworkGuid = Guid.Parse(SettingsManager.OnlineAccessToken);
             _projectReplyDeadline = Time.RealTime + ProjectReplyTimeout;
             IsConnected = true;
             Send(new ConnectPacket(MySession.NetworkGuid));
@@ -93,30 +97,42 @@ public sealed class RelayClient : INetEventListener {
             NetworkManager.Stop();
         }
         else if (type == RelayMessageType.DataToPeer) {
-            byte[] data = reader.GetBytesWithLength();
-            if (_receiveSession.TryReassemble(data, out byte[] payload)) {
-                foreach (Packet packet in PacketManager.DecodePackets(payload)) {
-                    if (packet.MinNeedState < NetworkState.ProjectLoaded || GameManager.Project != null)
-                        packet.Handle(false);
-                }
+            if (ReferenceEquals(NetworkManager.MySession, session)
+                && session.TryReassemble(reader.GetBytesWithLength(), out byte[] payload)) {
+                session.DispatchClientPackets(PacketManager.DecodePackets(payload));
             }
         }
     }
 
     public void OnPeerDisconnected(NetPeer peer, DisconnectInfo disconnectInfo) {
-        _relayPeer = null;
-        _receiveSession?.DiscardFragments();
-        _receiveSession = null;
-        IsConnected = false;
-        MySession?.NetworkState = NetworkState.NotConnected;
+        if (_relayPeer != null && !ReferenceEquals(peer, _relayPeer)) {
+            return;
+        }
+        ClientSession activeSession = NetworkManager.MySession;
+        bool ownsConnection = ReferenceEquals(NetworkManager.RelayClient, this)
+            && (activeSession == null || ReferenceEquals(activeSession, _receiveSession));
+        ClearConnection();
 
-        LatencyProbe.Reset();
         Log.Information($"Relay disconnected: {peer.Address}, Reason: {disconnectInfo.Reason}");
 
+        if (!ownsConnection) {
+            return;
+        }
+        LatencyProbe.Reset();
         if (!_transport.ShutdownRequested) {
             GameManager.DisposeProject();
             ScreensManager.SwitchScreen("MainMenu");
             DialogsManager.Alert($"Relay disconnected: {peer.Address}", $"Reason: {disconnectInfo.Reason}");
+        }
+    }
+
+    private void ClearConnection() {
+        _relayPeer = null;
+        IsConnected = false;
+        if (_receiveSession != null) {
+            _receiveSession.DiscardFragments();
+            _receiveSession.NetworkState = NetworkState.NotConnected;
+            _receiveSession = null;
         }
     }
 

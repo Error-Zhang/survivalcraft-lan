@@ -19,6 +19,19 @@ internal sealed class PacketReceiveSession : ClientSession {
 
     public void DiscardFragments() => m_fragments = null;
 
+    public void DispatchClientPackets(List<Packet> packets) {
+        foreach (Packet packet in packets) {
+            // 上一个包的回调可能同步断开连接或切换当前客户端。
+            if (!ReferenceEquals(NetworkManager.MySession, this)) {
+                break;
+            }
+            if (packet.MinNeedState < NetworkState.ProjectLoaded || GameManager.Project != null) {
+                packet.From = this;
+                packet.Handle(false);
+            }
+        }
+    }
+
     public static void CleanupSessions(IReadOnlyCollection<PacketReceiveSession> sessions, ref double lastCleanupTime) {
         double now = Time.RealTime;
         if (now - lastCleanupTime < s_cleanupInterval.TotalSeconds) {

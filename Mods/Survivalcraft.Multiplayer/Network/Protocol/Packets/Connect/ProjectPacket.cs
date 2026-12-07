@@ -28,20 +28,28 @@ public class ProjectPacket : Packet {
     }
 
     public override void Handle(bool isServer) {
-        if (isServer) {
+        ClientSession session = From;
+        if (isServer || !IsWaitingForProject(session)) {
             return;
         }
         if (m_protocolVersion != NetworkProtocol.Version) {
             string message = $"联机协议版本不匹配。客户端为 {NetworkProtocol.Version}，主机为 {m_protocolVersion}。";
             Dispatcher.Dispatch(() => {
+                if (!IsWaitingForProject(session)) {
+                    return;
+                }
                 NetworkManager.Stop();
                 ScreensManager.SwitchScreen("MainMenu");
                 DialogsManager.Alert("联机协议版本不匹配", message);
             });
             return;
         }
-        NetworkManager.SetState(NetworkState.Connected);
-        ScreensManager.FindScreen<GameLoadingScreen>("GameLoading").ReplyCall(m_projectData);
+        if (ScreensManager.FindScreen<GameLoadingScreen>("GameLoading")?.ReplyCall(session, m_projectData) == true) {
+            session.NetworkState = NetworkState.Connected;
+        }
     }
+
+    static bool IsWaitingForProject(ClientSession session) =>
+        session?.NetworkState == NetworkState.NotConnected && ReferenceEquals(NetworkManager.MySession, session);
 }
 

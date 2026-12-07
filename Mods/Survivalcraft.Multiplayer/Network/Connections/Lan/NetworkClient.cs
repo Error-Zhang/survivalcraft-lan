@@ -13,7 +13,7 @@ public class NetworkClient : INetEventListener {
     private readonly LiteNetEndpoint _transport;
     private IPEndPoint _serverAddress;
     private PacketReceiveSession _receiveSession;
-    public ClientSession MySession => _receiveSession;
+    public ClientSession MySession => IsConnected && !_transport.ShutdownRequested ? _receiveSession : null;
     public bool IsConnected { get; set; }
     public bool IsRunning => _transport.IsRunning;
 
@@ -37,7 +37,7 @@ public class NetworkClient : INetEventListener {
             _transport.Stop();
         }
         finally {
-            _receiveSession?.DiscardFragments();
+            ClearConnection();
         }
     }
 
@@ -66,16 +66,12 @@ public class NetworkClient : INetEventListener {
     }
 
     public void OnNetworkReceive(NetPeer peer, NetPacketReader reader, byte channelNumber, DeliveryMethod deliveryMethod) {
-        if (!ReferenceEquals(peer, _serverPeer) || _receiveSession == null
-            || !_receiveSession.TryReassemble(reader.GetRemainingBytesSpan(), out byte[] payload)) {
+        if (!ReferenceEquals(peer, _serverPeer) || MySession is not PacketReceiveSession session
+            || !ReferenceEquals(NetworkManager.MySession, session)
+            || !session.TryReassemble(reader.GetRemainingBytesSpan(), out byte[] payload)) {
             return;
         }
-
-        foreach (Packet packet in PacketManager.DecodePackets(payload)) {
-            if (packet.MinNeedState < NetworkState.ProjectLoaded || GameManager.Project != null) {
-                packet.Handle(false);
-            }
-        }
+        session.DispatchClientPackets(PacketManager.DecodePackets(payload));
     }
 
     public void OnNetworkReceiveUnconnected(IPEndPoint remoteEndPoint, NetPacketReader reader, UnconnectedMessageType messageType) {
@@ -83,7 +79,10 @@ public class NetworkClient : INetEventListener {
     }
 
     public void OnPeerConnected(NetPeer peer) {
-        _receiveSession?.DiscardFragments();
+        if (_transport.ShutdownRequested || !ReferenceEquals(NetworkManager.NetworkClient, this)) {
+            return;
+        }
+        ClearConnection();
         _serverPeer = peer;
         Log.Information($"Connected: {_serverAddress}");
 
@@ -97,14 +96,20 @@ public class NetworkClient : INetEventListener {
     }
 
     public void OnPeerDisconnected(NetPeer peer, DisconnectInfo disconnectInfo) {
-        _serverPeer = null;
-        IsConnected = false;
-        _receiveSession?.DiscardFragments();
-        _receiveSession?.NetworkState = NetworkState.NotConnected;
+        if (_serverPeer != null && !ReferenceEquals(peer, _serverPeer)) {
+            return;
+        }
+        ClientSession activeSession = NetworkManager.MySession;
+        bool ownsConnection = ReferenceEquals(NetworkManager.NetworkClient, this)
+            && (activeSession == null || ReferenceEquals(activeSession, _receiveSession));
+        ClearConnection();
 
-        LatencyProbe.Reset();
         Log.Information($"Disconnected: {_serverAddress}, Reason: {disconnectInfo.Reason}");
 
+        if (!ownsConnection) {
+            return;
+        }
+        LatencyProbe.Reset();
         if (!_transport.ShutdownRequested) {
             GameManager.DisposeProject();
             ScreensManager.SwitchScreen("MainMenu");
@@ -114,6 +119,16 @@ public class NetworkClient : INetEventListener {
                     NetworkManager.Stop();
                 }
             });
+        }
+    }
+
+    private void ClearConnection() {
+        _serverPeer = null;
+        IsConnected = false;
+        if (_receiveSession != null) {
+            _receiveSession.DiscardFragments();
+            _receiveSession.NetworkState = NetworkState.NotConnected;
+            _receiveSession = null;
         }
     }
 }
