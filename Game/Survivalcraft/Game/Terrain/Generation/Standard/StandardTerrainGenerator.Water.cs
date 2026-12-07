@@ -3,9 +3,20 @@ using Engine.Voxels;
 namespace Game {
     public partial class StandardTerrainGenerator {
         public virtual void PropagateFluidsDownwards(TerrainColumn chunk) {
-            Span<int> blockAbove = stackalloc int[TerrainColumn.Size * TerrainColumn.Size];
-            blockAbove.Clear();
-            PropagateFluidsDownwards(chunk, 0, TerrainColumn.Height, blockAbove);
+            lock (chunk.SectionMutationLock) {
+                // 列顶没有流体输入，可以跳过连续的空分段。下方空分段仍可能被流体填充。
+                int sectionY = TerrainColumn.SlicesCount - 1;
+                while (sectionY >= 0 && chunk.GetStoredVoxelChunk(sectionY) == null) {
+                    sectionY--;
+                }
+                if (sectionY < 0) {
+                    return;
+                }
+
+                Span<int> blockAbove = stackalloc int[TerrainColumn.Size * TerrainColumn.Size];
+                blockAbove.Clear();
+                PropagateFluidsDownwards(chunk, 0, (sectionY + 1) * VoxelChunk.Size, blockAbove);
+            }
         }
 
         internal void PropagateFluidsDownwards(TerrainColumn chunk, int bottomY, int topYExclusive, Span<int> blockAbove) {

@@ -24,6 +24,34 @@ public class TerrainBaseGenerationTest {
         Assert.Equal(firstFingerprint, GenerateFingerprint(secondWorld, first));
     }
 
+    [Fact]
+    public void FluidPropagationFillsAbsentSectionsBelowASource() {
+        StandardTerrainGenerator generator = CreateGenerator(71983);
+        using TerrainColumn column = new(null, 0, 0);
+        long water = Terrain.MakeBlockValue(BaseMaterialIds.Water, 12, (1 << 17) | 3);
+        long magma = Terrain.MakeBlockValue(BaseMaterialIds.Magma, 3, (1 << 17) | 5);
+        long litAir = Terrain.MakeBlockValue(BuiltInBlocks.Air, 15, 1 << 17);
+        column.SetCellValueFast(0, 50, 0, water);
+        column.SetCellValueFast(1, 50, 0, magma);
+        column.SetCellValueFast(0, 49, 0, litAir);
+        column.SetCellValueFast(2, 49, 0, litAir);
+        column.SetCellValueFast(0, 14, 0, BaseMaterialIds.Granite);
+
+        generator.PropagateFluidsDownwards(column);
+
+        Assert.Null(column.GetStoredVoxelChunk(4));
+        Assert.Equal(0L, column.GetCellValueFast(0, 51, 0));
+        Assert.Equal(water, column.GetCellValueFast(0, 50, 0));
+        Assert.Equal(magma, column.GetCellValueFast(1, 50, 0));
+        Assert.Equal(litAir, column.GetCellValueFast(2, 49, 0));
+        Assert.Equal(0L, column.GetCellValueFast(0, 13, 0));
+        Assert.Equal((long)BaseMaterialIds.Granite, column.GetCellValueFast(0, 14, 0));
+        for (int y = 15; y < 50; y++) {
+            Assert.Equal((long)BaseMaterialIds.Water, column.GetCellValueFast(0, y, 0));
+            Assert.Equal((long)BaseMaterialIds.Magma, column.GetCellValueFast(1, y, 0));
+        }
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
