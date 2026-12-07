@@ -15,6 +15,14 @@ public partial class TerrainUpdater {
 
         TerrainStore serializer = m_subsystemTerrain.TerrainSerializer;
         lock (column.SectionMutationLock) {
+            uint requested = column.RequestedSectionMask;
+            uint incoming = requested & ~column.ResidentSectionMask;
+            TerrainColumn.SectionBuffer sections = default;
+            uint stored = parked == null ? serializer.LoadSections(column.Coords, incoming, sections) : 0;
+            if (parked != null) {
+                ReadParkedSections(parked, incoming, sections);
+            }
+
             if (!column.UsesLocalSectionStreaming) {
                 if (!serializer.TryLoadColumnMetadata(column)) {
                     generator.GenerateColumnMetadata(column);
@@ -22,42 +30,49 @@ public partial class TerrainUpdater {
                 else if (generator is FlatTerrainGenerator flatGenerator) {
                     ResolveFlatShaftTops(column, serializer, flatGenerator, pending: null);
                 }
-                column.UsesLocalSectionStreaming = true;
+            }
+            RefreshPendingFlatShaftTops(column);
+
+            uint toGenerate = parked == null ? incoming & ~stored : 0;
+            try {
+                if (toGenerate != 0) {
+                    generator.GenerateSections(column, toGenerate);
+                }
+                EvictLocalSections(column, serializer, requested);
+            }
+            catch {
+                // 生成器可能已填充部分槽位。失败时撤回未发布的分段，保留原驻留区段。
+                for (int sectionY = 0; sectionY < TerrainColumn.SlicesCount; sectionY++) {
+                    if ((toGenerate & (1u << sectionY)) != 0) {
+                        column.ClearGeneratedSection(sectionY);
+                    }
+                }
+                throw;
             }
 
-            uint requested = column.RequestedSectionMask;
-            uint incoming = requested & ~column.ResidentSectionMask;
-            RefreshPendingFlatShaftTops(column);
-            EvictLocalSections(column, serializer, requested);
-            uint toGenerate = 0;
             for (int sectionY = 0; sectionY < TerrainColumn.SlicesCount; sectionY++) {
                 uint bit = 1u << sectionY;
                 if ((incoming & bit) == 0) {
                     continue;
                 }
-
-                if (parked != null) {
-                    if (!parked.TryRestore(sectionY, out VoxelChunk cached)) {
-                        throw new InvalidOperationException("地形列缺少已准备的高度分段。");
-                    }
-                    SetLocalSection(column, sectionY, cached);
-                    parked.Release(sectionY);
+                if ((toGenerate & bit) == 0) {
+                    column.SetGeneratedSection(sectionY, sections[sectionY]);
+                    parked?.Release(sectionY);
                 }
-                else {
-                    Point3 coordinates = new(column.Coords.X, sectionY, column.Coords.Y);
-                    if (!serializer.TryLoadSection(coordinates, out VoxelChunk stored)) {
-                        toGenerate |= bit;
-                        continue;
-                    }
-                    SetLocalSection(column, sectionY, stored);
-                    column.RestoredSectionMask |= bit;
-                }
+                column.GeneratedSliceContentsHashes[sectionY] = 0;
             }
-            if (toGenerate != 0) {
-                generator.GenerateSections(column, toGenerate);
-                column.ResidentSectionMask |= toGenerate;
-            }
+            column.ResidentSectionMask |= incoming;
+            column.RestoredSectionMask |= stored;
+            column.UsesLocalSectionStreaming = true;
             return true;
+        }
+    }
+
+    static void ReadParkedSections(VoxelSectionArchive parked, uint incoming, Span<VoxelChunk> sections) {
+        for (int sectionY = 0; sectionY < TerrainColumn.SlicesCount; sectionY++) {
+            if ((incoming & (1u << sectionY)) != 0 && !parked.TryRestore(sectionY, out sections[sectionY])) {
+                throw new InvalidOperationException("地形列缺少已准备的高度分段。");
+            }
         }
     }
 
@@ -134,12 +149,6 @@ public partial class TerrainUpdater {
                 }
             }
         }
-    }
-
-    static void SetLocalSection(TerrainColumn column, int sectionY, VoxelChunk section) {
-        column.SetGeneratedSection(sectionY, section);
-        column.ResidentSectionMask |= 1u << sectionY;
-        column.GeneratedSliceContentsHashes[sectionY] = 0;
     }
 
     void EvictLocalSections(TerrainColumn column, TerrainStore serializer, uint requested) {

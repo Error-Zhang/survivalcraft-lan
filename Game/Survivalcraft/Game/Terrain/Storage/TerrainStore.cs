@@ -1,5 +1,4 @@
 using System.Buffers.Binary;
-using System.Runtime.CompilerServices;
 using Engine;
 using Engine.Voxels;
 
@@ -7,11 +6,6 @@ namespace Game;
 
 public sealed class TerrainStore : IDisposable {
     const int ColumnMetadataSize = TerrainColumn.Size * TerrainColumn.Size * sizeof(int);
-
-    [InlineArray(TerrainColumn.SlicesCount)]
-    struct SectionBuffer {
-        VoxelChunk m_firstSection;
-    }
 
     readonly Lock m_lock = new();
     readonly VoxelSectionStorage m_storage;
@@ -59,14 +53,8 @@ public sealed class TerrainStore : IDisposable {
                 if (!ReadColumnMetadata(chunk.Coords, metadata)) {
                     return false;
                 }
-                SectionBuffer sections = default;
-                uint storedSections = 0;
-                for (int sectionY = 0; sectionY < TerrainColumn.SlicesCount; sectionY++) {
-                    Point3 coordinates = new(chunk.Coords.X, sectionY, chunk.Coords.Y);
-                    if (m_storage.TryLoad(coordinates, out sections[sectionY])) {
-                        storedSections |= 1u << sectionY;
-                    }
-                }
+                TerrainColumn.SectionBuffer sections = default;
+                uint storedSections = ReadSections(chunk.Coords, (1u << TerrainColumn.SlicesCount) - 1, sections);
 
                 // 全部记录通过验证后再发布，避免区块因读到坏分段只更新一部分。
                 ApplyColumnMetadata(chunk, metadata);
@@ -139,6 +127,34 @@ public sealed class TerrainStore : IDisposable {
             ReportLoadError(new Point2(coordinates.X, coordinates.Z), error);
             throw;
         }
+    }
+
+    // 读取分段到调用方的临时缓冲区。返回掩码区分已保存的空气和缺失记录。
+    internal uint LoadSections(Point2 column, uint requested, Span<VoxelChunk> sections) {
+        if (requested == 0) {
+            return 0;
+        }
+
+        try {
+            lock (m_lock) {
+                return ReadSections(column, requested, sections);
+            }
+        }
+        catch (Exception error) {
+            ReportLoadError(column, error);
+            throw;
+        }
+    }
+
+    uint ReadSections(Point2 column, uint requested, Span<VoxelChunk> sections) {
+        uint loaded = 0;
+        for (int sectionY = 0; sectionY < TerrainColumn.SlicesCount; sectionY++) {
+            uint bit = 1u << sectionY;
+            if ((requested & bit) != 0 && m_storage.TryLoad(new Point3(column.X, sectionY, column.Y), out sections[sectionY])) {
+                loaded |= bit;
+            }
+        }
+        return loaded;
     }
 
     internal bool TryCopySectionTopOffsets(Point3 coordinates, Span<byte> offsets) {

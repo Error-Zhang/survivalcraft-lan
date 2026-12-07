@@ -1,4 +1,5 @@
 using System.Buffers;
+using System.Runtime.CompilerServices;
 using Engine;
 using Engine.Graphics;
 using Engine.Voxels;
@@ -22,6 +23,11 @@ namespace Game {
         public const int SliceHeight = VoxelChunk.Size;
 
         public const int SlicesCount = Height / SliceHeight;
+
+        [InlineArray(SlicesCount)]
+        internal struct SectionBuffer {
+            VoxelChunk m_firstSection;
+        }
 
         public Terrain Terrain;
 
