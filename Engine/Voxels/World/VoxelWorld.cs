@@ -62,8 +62,14 @@ namespace Engine.Voxels {
             HashSet<Point3>? pendingLoads = windows.Length > 1 ? m_pendingLoads : null;
 
             try {
+                List<(Point3 Coordinates, VoxelChunk? Chunk)>? releases = null;
                 foreach ((Point3 coordinates, VoxelChunk? chunk) in m_chunks) {
                     if (!IsRequested(coordinates, windows)) {
+                        (releases ??= []).Add((coordinates, chunk));
+                    }
+                }
+                if (releases != null) {
+                    foreach ((Point3 coordinates, VoxelChunk? chunk) in releases) {
                         release(coordinates, chunk);
                         m_chunks.Remove(coordinates);
                     }
