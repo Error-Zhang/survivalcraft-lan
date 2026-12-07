@@ -58,10 +58,15 @@ namespace Game {
             return new Vector3(m_oceanCorner.X, CalculateHeight(m_oceanCorner.X, m_oceanCorner.Y), m_oceanCorner.Y);
         }
 
-        public void GenerateColumnMetadata(TerrainColumn chunk) {
+        public void GenerateColumnMetadata(TerrainColumn chunk) => GenerateColumnMetadataAndSections(chunk, 0);
+
+        internal void GenerateColumnMetadataAndSections(TerrainColumn chunk, uint mask) {
             Span<bool> land = stackalloc bool[TerrainColumn.Size * TerrainColumn.Size];
             SampleLand(chunk.Origin, land);
             GenerateColumnMetadata(chunk, land);
+            if (mask != 0) {
+                GenerateSections(chunk, mask, land);
+            }
         }
 
         void GenerateColumnMetadata(TerrainColumn chunk, ReadOnlySpan<bool> land) {
@@ -152,7 +157,7 @@ namespace Game {
             return GenerateSection(coordinates, land);
         }
 
-        bool IsAboveTerrain(int sectionY) => sectionY * VoxelChunk.Size > Math.Max(1, Math.Max(m_worldSettings.TerrainLevel, OceanLevel));
+        internal bool IsAboveTerrain(int sectionY) => sectionY * VoxelChunk.Size > Math.Max(1, Math.Max(m_worldSettings.TerrainLevel, OceanLevel));
 
         internal void SampleLand(Point2 origin, Span<bool> land) {
             for (int z = 0; z < TerrainColumn.Size; z++) {
@@ -163,11 +168,6 @@ namespace Game {
         }
 
         internal void CopyNaturalTopmostBlockOffsets(int sectionY, ReadOnlySpan<bool> land, Span<byte> destination) {
-            if (IsAboveTerrain(sectionY)) {
-                destination.Clear();
-                return;
-            }
-
             byte landTop = FindNaturalTopmostBlockOffset(sectionY, isLand: true);
             byte oceanTop = FindNaturalTopmostBlockOffset(sectionY, isLand: false);
             for (int index = 0; index < destination.Length; index++) {

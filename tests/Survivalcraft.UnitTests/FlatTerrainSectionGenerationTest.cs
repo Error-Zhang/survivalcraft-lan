@@ -65,20 +65,62 @@ public sealed class FlatTerrainSectionGenerationTest {
     }
 
     [Fact]
+    public void FirstLocalLoadWithoutMetadataRestoresSavedSectionsAndGeneratesOnlyMissingSections() {
+        DirectoryInfo directory = Directory.CreateTempSubdirectory("scdev-flat-first-load-");
+        try {
+            using Terrain model = new();
+            (SubsystemTerrain terrain, FlatTerrainGenerator generator) = CreateFlatTerrain(model);
+            using TerrainStore serializer = new(directory.FullName);
+            TerrainUpdater updater = CreateUpdater(terrain, generator, serializer);
+            try {
+                TerrainColumn column = model.AllocateColumn(-13, -13);
+                const uint generated = (1u << 1) | (1u << 9);
+                const uint restored = (1u << 0) | (1u << 2);
+                column.RequestedSectionMask = generated | restored;
+                VoxelChunk edited = new(new Point3(-13, 0, -13));
+                VoxelValue edit = new(Grass, data: 27);
+                edited.SetCell(0, 7, 0, edit);
+                serializer.SaveSection(edited.Coordinates, edited);
+                serializer.SaveSection(new Point3(-13, 2, -13), null);
+
+                using TerrainColumn expected = new(model, -13, -13);
+                generator.GenerateColumnMetadata(expected);
+                generator.GenerateSections(expected, generated);
+
+                updater.UpdateChunkSingleStep(column, 0);
+
+                Assert.Equal(TerrainColumnState.InvalidLight, column.ThreadState);
+                Assert.Equal(generated | restored, column.ResidentSectionMask);
+                Assert.Equal(restored, column.RestoredSectionMask);
+                Assert.Equal((long)edit.Packed, column.GetCellValueFast(0, 7, 0));
+                Assert.Null(column.GetStoredVoxelChunk(2));
+                Assert.Null(column.GetStoredVoxelChunk(9));
+                for (int z = 0; z < TerrainColumn.Size; z++) {
+                    for (int x = 0; x < TerrainColumn.Size; x++) {
+                        Assert.Equal(expected.GetShaftValueFast(x, z), column.GetShaftValueFast(x, z));
+                        for (int y = VoxelChunk.Size; y < 2 * VoxelChunk.Size; y++) {
+                            Assert.Equal(expected.GetCellValueFast(x, y, z), column.GetCellValueFast(x, y, z));
+                        }
+                    }
+                }
+            }
+            finally {
+                updater.Dispose();
+            }
+        }
+        finally {
+            directory.Delete(recursive: true);
+        }
+    }
+
+    [Fact]
     public void FlatColumnKeepsExactTopsWhenOpenedAndWhenTheHighestBlockIsRemovedBeforeEviction() {
         DirectoryInfo directory = Directory.CreateTempSubdirectory("scdev-flat-shaft-top-");
         try {
             using Terrain model = new();
             (SubsystemTerrain terrain, FlatTerrainGenerator generator) = CreateFlatTerrain(model);
             using TerrainStore serializer = new(directory.FullName);
-            terrain.TerrainSerializer = serializer;
-            terrain.Project.RegisterSubsystem(new SubsystemSky());
-            terrain.Project.RegisterSubsystem(new SubsystemSeasons());
-            terrain.Project.RegisterSubsystem(new SubsystemBlockBehaviors());
-            terrain.Project.RegisterSubsystem((SubsystemAnimatedTextures)RuntimeHelpers.GetUninitializedObject(typeof(SubsystemAnimatedTextures)));
-            typeof(SubsystemTerrain).GetProperty(nameof(SubsystemTerrain.TerrainContentsGenerator))!.SetValue(terrain, generator);
-            TerrainUpdater updater = new(terrain);
-            terrain.TerrainUpdater = updater;
+            TerrainUpdater updater = CreateUpdater(terrain, generator, serializer);
 
             try {
                 TerrainColumn column = model.AllocateColumn(-13, -13);
@@ -124,6 +166,18 @@ public sealed class FlatTerrainSectionGenerationTest {
         finally {
             directory.Delete(recursive: true);
         }
+    }
+
+    private static TerrainUpdater CreateUpdater(SubsystemTerrain terrain, FlatTerrainGenerator generator, TerrainStore serializer) {
+        terrain.TerrainSerializer = serializer;
+        terrain.Project.RegisterSubsystem(new SubsystemSky());
+        terrain.Project.RegisterSubsystem(new SubsystemSeasons());
+        terrain.Project.RegisterSubsystem(new SubsystemBlockBehaviors());
+        terrain.Project.RegisterSubsystem((SubsystemAnimatedTextures)RuntimeHelpers.GetUninitializedObject(typeof(SubsystemAnimatedTextures)));
+        typeof(SubsystemTerrain).GetProperty(nameof(SubsystemTerrain.TerrainContentsGenerator))!.SetValue(terrain, generator);
+        TerrainUpdater updater = new(terrain);
+        terrain.TerrainUpdater = updater;
+        return updater;
     }
 
     private static (SubsystemTerrain Terrain, FlatTerrainGenerator Generator) CreateFlatTerrain(Terrain model) {

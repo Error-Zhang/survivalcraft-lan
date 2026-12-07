@@ -23,19 +23,27 @@ public partial class TerrainUpdater {
                 ReadParkedSections(parked, incoming, sections);
             }
 
-            if (!column.UsesLocalSectionStreaming) {
-                if (!serializer.TryLoadColumnMetadata(column)) {
+            uint toGenerate = parked == null ? incoming & ~stored : 0;
+            FlatTerrainGenerator flatGenerator = column.UsesLocalSectionStreaming ? null : generator as FlatTerrainGenerator;
+            bool needsMetadata = !column.UsesLocalSectionStreaming && !serializer.TryLoadColumnMetadata(column);
+            // 派生生成器仍走接口分派。等待修正的顶高在生成分段前照常处理。
+            bool generateFlatColumn = needsMetadata && toGenerate != 0 && flatGenerator?.GetType() == typeof(FlatTerrainGenerator)
+                && column.PendingFlatTopShafts is not { Count: > 0 };
+            if (needsMetadata) {
+                if (!generateFlatColumn) {
                     generator.GenerateColumnMetadata(column);
                 }
-                else if (generator is FlatTerrainGenerator flatGenerator) {
-                    ResolveFlatShaftTops(column, serializer, flatGenerator, pending: null);
-                }
+            }
+            else if (flatGenerator != null) {
+                ResolveFlatShaftTops(column, serializer, flatGenerator, pending: null);
             }
             RefreshPendingFlatShaftTops(column);
 
-            uint toGenerate = parked == null ? incoming & ~stored : 0;
             try {
-                if (toGenerate != 0) {
+                if (generateFlatColumn) {
+                    flatGenerator.GenerateColumnMetadataAndSections(column, toGenerate);
+                }
+                else if (toGenerate != 0) {
                     generator.GenerateSections(column, toGenerate);
                 }
                 EvictLocalSections(column, serializer, requested);
@@ -114,12 +122,17 @@ public partial class TerrainUpdater {
             else {
                 Point3 coordinates = new(column.Coords.X, section, column.Coords.Y);
                 if (!serializer.TryCopySectionTopOffsets(coordinates, offsets)) {
-                    if (!landSampled) {
-                        generator.SampleLand(column.Origin, land);
-                        landSampled = true;
+                    if (generator.IsAboveTerrain(section)) {
+                        offsets.Clear();
                     }
-                    // 缺记录才用生成规则。存档明确保存的空气仍然是空气。
-                    generator.CopyNaturalTopmostBlockOffsets(section, land, offsets);
+                    else {
+                        if (!landSampled) {
+                            generator.SampleLand(column.Origin, land);
+                            landSampled = true;
+                        }
+                        // 缺记录才用生成规则。存档明确保存的空气仍然是空气。
+                        generator.CopyNaturalTopmostBlockOffsets(section, land, offsets);
+                    }
                 }
             }
 
