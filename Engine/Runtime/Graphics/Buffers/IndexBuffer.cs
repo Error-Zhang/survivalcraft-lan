@@ -9,6 +9,7 @@ public class IndexBuffer : GraphicsResource {
     const int StackConversionElements = 256;
     readonly int m_capacity;
     readonly int m_stride;
+    readonly bool m_gpuBacked;
     internal int m_buffer;
 
     public IndexFormat IndexFormat { get; }
@@ -24,13 +25,21 @@ public class IndexBuffer : GraphicsResource {
         : IndexFormat.SixteenBits;
 
     public IndexBuffer(IndexFormat indexFormat, int indicesCount)
-        : this(indexFormat, indicesCount, GetCapacity(indexFormat, indicesCount)) { }
+        : this(indexFormat, indicesCount, allocateGpuBuffer: true) { }
 
-    IndexBuffer(IndexFormat indexFormat, int indicesCount, int capacity) {
+    internal IndexBuffer(IndexFormat indexFormat, int indicesCount, bool allocateGpuBuffer)
+        : this(indexFormat, indicesCount, GetCapacity(indexFormat, indicesCount), allocateGpuBuffer) { }
+
+    IndexBuffer(IndexFormat indexFormat, int indicesCount, int capacity, bool allocateGpuBuffer)
+        : base(registerForDeviceEvents: allocateGpuBuffer) {
         IndexFormat = indexFormat;
         IndicesCount = indicesCount;
         m_capacity = capacity;
         m_stride = indexFormat.GetSize();
+        m_gpuBacked = allocateGpuBuffer;
+        if (!allocateGpuBuffer) {
+            return;
+        }
         try {
             AllocateBuffer();
         }
@@ -108,7 +117,7 @@ public class IndexBuffer : GraphicsResource {
     public override void HandleDeviceLost() => GraphicsBuffer.Release(BufferTargetARB.ElementArrayBuffer, ref m_buffer);
 
     public override void HandleDeviceReset() {
-        if (!m_isDisposed && m_buffer == 0) {
+        if (m_gpuBacked && !m_isDisposed && m_buffer == 0) {
             AllocateBuffer();
         }
     }
@@ -121,5 +130,5 @@ public class IndexBuffer : GraphicsResource {
         base.Dispose();
     }
 
-    public override int GetGpuMemoryUsage() => m_capacity;
+    public override int GetGpuMemoryUsage() => m_gpuBacked ? m_capacity : 0;
 }

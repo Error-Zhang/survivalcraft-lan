@@ -7,6 +7,7 @@ public class VertexBuffer : GraphicsResource {
     internal int m_buffer;
     readonly int m_capacity;
     readonly int m_vertexStride;
+    readonly bool m_gpuBacked;
 
     public VertexDeclaration VertexDeclaration { get; }
     public int VerticesCount { get; }
@@ -14,13 +15,21 @@ public class VertexBuffer : GraphicsResource {
     public string DebugName { get; set; } = string.Empty;
 
     public VertexBuffer(VertexDeclaration declaration, int verticesCount)
-        : this(declaration, verticesCount, GetCapacity(declaration, verticesCount)) { }
+        : this(declaration, verticesCount, allocateGpuBuffer: true) { }
 
-    VertexBuffer(VertexDeclaration declaration, int verticesCount, int capacity) {
+    internal VertexBuffer(VertexDeclaration declaration, int verticesCount, bool allocateGpuBuffer)
+        : this(declaration, verticesCount, GetCapacity(declaration, verticesCount), allocateGpuBuffer) { }
+
+    VertexBuffer(VertexDeclaration declaration, int verticesCount, int capacity, bool allocateGpuBuffer)
+        : base(registerForDeviceEvents: allocateGpuBuffer) {
         VertexDeclaration = declaration;
         VerticesCount = verticesCount;
         m_capacity = capacity;
         m_vertexStride = declaration.VertexStride;
+        m_gpuBacked = allocateGpuBuffer;
+        if (!allocateGpuBuffer) {
+            return;
+        }
         try {
             AllocateBuffer();
         }
@@ -55,7 +64,7 @@ public class VertexBuffer : GraphicsResource {
     public override void HandleDeviceLost() => GraphicsBuffer.Release(BufferTargetARB.ArrayBuffer, ref m_buffer);
 
     public override void HandleDeviceReset() {
-        if (!m_isDisposed && m_buffer == 0) {
+        if (m_gpuBacked && !m_isDisposed && m_buffer == 0) {
             AllocateBuffer();
         }
     }
@@ -68,5 +77,5 @@ public class VertexBuffer : GraphicsResource {
         base.Dispose();
     }
 
-    public override int GetGpuMemoryUsage() => m_capacity;
+    public override int GetGpuMemoryUsage() => m_gpuBacked ? m_capacity : 0;
 }

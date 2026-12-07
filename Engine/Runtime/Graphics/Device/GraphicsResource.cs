@@ -4,8 +4,12 @@ namespace Engine.Graphics {
 
         public bool m_isDisposed;
 
-        public GraphicsResource() {
-            m_resources.Add(this);
+        public GraphicsResource() : this(registerForDeviceEvents: true) { }
+
+        protected GraphicsResource(bool registerForDeviceEvents) {
+            if (registerForDeviceEvents) {
+                m_resources.Add(this);
+            }
         }
 
         public virtual void Dispose() {

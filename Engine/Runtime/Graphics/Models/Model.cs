@@ -357,30 +357,48 @@ namespace Engine.Graphics {
             return model;
         }
 
+        public static Model LoadCpu(ModelData modelData) {
+            Model model = new();
+            model.Initialize(modelData, keepSourceVertexDataInTags: true, uploadToGpu: false);
+            return model;
+        }
+
         public static Model Load(Stream stream, bool keepSourceVertexDataInTags = false) => Load(ModelData.Load(stream), keepSourceVertexDataInTags);
 
         public static Model Load(string fileName, bool keepSourceVertexDataInTags = false) =>
             Load(ModelData.Load(fileName), keepSourceVertexDataInTags);
 
-        public void Initialize(ModelData modelData, bool keepSourceVertexDataInTags) {
+        public void Initialize(ModelData modelData, bool keepSourceVertexDataInTags) =>
+            Initialize(modelData, keepSourceVertexDataInTags, uploadToGpu: true);
+
+        void Initialize(ModelData modelData, bool keepSourceVertexDataInTags, bool uploadToGpu) {
+            ArgumentNullException.ThrowIfNull(modelData);
             ModelData = modelData;
             Skin = modelData.Skin;
             Animations = modelData.Animations;
-            ArgumentNullException.ThrowIfNull(modelData);
             InternalDispose();
             // 纹理延迟加载，不在初始化时创建
             VertexBuffer[] array = new VertexBuffer[modelData.Buffers.Count];
             IndexBuffer[] array2 = new IndexBuffer[modelData.Buffers.Count];
             for (int i = 0; i < modelData.Buffers.Count; i++) {
                 ModelBuffersData modelBuffersData = modelData.Buffers[i];
-                array[i] = new VertexBuffer(
-                    modelBuffersData.VertexDeclaration,
-                    modelBuffersData.Vertices.Length / modelBuffersData.VertexDeclaration.VertexStride
-                );
-                array[i].SetData(modelBuffersData.Vertices, 0, modelBuffersData.Vertices.Length);
                 int vertexCount = modelBuffersData.Vertices.Length / modelBuffersData.VertexDeclaration.VertexStride;
                 int indexCount = modelBuffersData.Indices.Length / 4;
-                array2[i] = new IndexBuffer(IndexBuffer.FormatForVertexCount(vertexCount), indexCount);
+                array[i] = new VertexBuffer(
+                    modelBuffersData.VertexDeclaration,
+                    vertexCount,
+                    allocateGpuBuffer: uploadToGpu
+                );
+                array2[i] = new IndexBuffer(IndexBuffer.FormatForVertexCount(vertexCount), indexCount, allocateGpuBuffer: uploadToGpu);
+                if (keepSourceVertexDataInTags) {
+                    array[i].Tag = modelBuffersData.Vertices;
+                    // 保留原始 int 索引，供 CPU 端的方块碰撞和网格读取。
+                    array2[i].Tag = modelBuffersData.Indices;
+                }
+                if (!uploadToGpu) {
+                    continue;
+                }
+                array[i].SetData(modelBuffersData.Vertices, 0, modelBuffersData.Vertices.Length);
                 if (array2[i].IndexFormat == IndexFormat.SixteenBits) {
                     // 16 位缓冲：将 4 字节小端索引流收窄为 ushort 上传，畸形索引（超出 16 位范围）直接报错而非静默回绕
                     var indices16 = new ushort[indexCount];
@@ -401,11 +419,6 @@ namespace Engine.Graphics {
                 }
                 else {
                     array2[i].SetData(modelBuffersData.Indices, 0, modelBuffersData.Indices.Length);
-                }
-                if (keepSourceVertexDataInTags) {
-                    array[i].Tag = modelBuffersData.Vertices;
-                    // Tag 保持原始 int 字节流，与 GPU 格式无关，GetIndexData<int> 读回语义不变
-                    array2[i].Tag = modelBuffersData.Indices;
                 }
             }
             foreach (ModelBoneData bone in modelData.Bones) {
