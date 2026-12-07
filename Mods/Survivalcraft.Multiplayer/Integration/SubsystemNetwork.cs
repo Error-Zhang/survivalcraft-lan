@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Text;
 using Engine;
 using GameEntitySystem;
 using Survivalcraft.Multiplayer;
@@ -8,7 +7,7 @@ using TemplatesDatabase;
 
 namespace Game.Network;
 
-public class SubsystemNetwork : Subsystem {
+public partial class SubsystemNetwork : Subsystem {
     public SubsystemPlayers m_subsystemPlayers;
     public SubsystemTerrain m_subsystemTerrain;
     public SubsystemGameInfo m_subsystemGameInfo;
@@ -70,29 +69,30 @@ public class SubsystemNetwork : Subsystem {
         }
     }
 
-    public bool CheckPlayerDataExists(Guid guid, out string entityFilePath) {
-        var entityFileDir = Storage.CombinePaths(m_subsystemGameInfo.DirectoryName, $"PlayerEntities/");
-        entityFilePath = Storage.CombinePaths(entityFileDir, $"{guid}.json");
-        if (!Storage.FileExists(entityFilePath)) {
-            entityFilePath = Storage.CombinePaths(entityFileDir, $"{guid}.dat");
-        }
-        return Storage.FileExists(entityFilePath);
-    }
-
     public bool MakePlayerOnline(Guid guid, out PlayerData playerData) {
-        if (CheckPlayerDataExists(guid, out string entityFilePath) && !NetworkManager.IsClientRunning) {
-            playerData = new PlayerData(Project);
-            ValuesDictionary dict = LoadSavedPlayerDictionary(entityFilePath);
-            playerData.Load(dict.GetValue<ValuesDictionary>("Data"));
-            RemoveStalePlayerData(playerData.PlayerIndex);
-            m_subsystemPlayers.AddPlayerData(playerData, true);
-            PlayerColors.EnsurePlayer(playerData);
-            playerData.WaitEntityAdded();
-            return true;
+        playerData = null;
+        if (NetworkManager.IsClientRunning || !CheckPlayerDataExists(guid, out string entityFilePath)) {
+            return false;
         }
 
-        playerData = null;
-        return false;
+        ValuesDictionary savedPlayer = LoadSavedPlayerDictionary(entityFilePath).GetValue<ValuesDictionary>("Data")
+            ?? throw new InvalidDataException("离线玩家存档没有有效的玩家数据。");
+        PlayerData candidate = new(Project);
+        try {
+            candidate.Load(savedPlayer);
+            RemoveStalePlayerData(candidate.PlayerIndex);
+            m_subsystemPlayers.AddPlayerData(candidate, true);
+            PlayerColors.EnsurePlayer(candidate);
+            candidate.WaitEntityAdded();
+        }
+        catch (Exception error) {
+            if (!m_subsystemPlayers.PlayersData.Contains(candidate)) {
+                DisposeUnpublishedPlayer(candidate, error);
+            }
+            throw;
+        }
+        playerData = candidate;
+        return true;
     }
 
     public bool MakePlayerEntityOnline(ClientSession session, out Entity entity) {
@@ -104,7 +104,7 @@ public class SubsystemNetwork : Subsystem {
             return false;
         }
 
-        PlayerData playerData = session.GetPlayerData();
+        PlayerData playerData = m_subsystemPlayers.FindPlayerData(player => player.PlayerIndex == session.PlayerIndex);
         if (playerData == null || playerData.ComponentPlayer != null) {
             return false;
         }
@@ -112,27 +112,32 @@ public class SubsystemNetwork : Subsystem {
         ValuesDictionary dict = LoadSavedPlayerDictionary(entityFilePath);
         EntityData data = new(Project.GameDatabase, dict.GetValue<ValuesDictionary>("Entity"));
         // 由当前世界分配新编号，避免使用保存时的历史身份加载组件。
-        entity = Project.CreateEntity(data.ValuesDictionary);
-        Project.AttachEntities([entity], fireAddedEvents: true);
+        Entity candidate = Project.CreateEntity(data.ValuesDictionary);
+        try {
+            Project.AttachEntities([candidate], fireAddedEvents: true);
+        }
+        catch (Exception error) {
+            // 挂接事件可能在实体已加入项目后失败，此时仍由项目持有实体。
+            if (!candidate.IsAddedToProject) {
+                DisposeUnpublishedPlayer(candidate, error);
+            }
+            throw;
+        }
+        if (!candidate.IsAddedToProject) {
+            candidate.Dispose();
+            return false;
+        }
+        entity = candidate;
         return true;
     }
 
-    public ValuesDictionary LoadSavedPlayerDictionary(string entityFilePath) {
-        ValuesDictionary dict = new ValuesDictionary();
-        using (Stream s = Storage.OpenFile(entityFilePath, OpenFileMode.Read)) {
-            if (entityFilePath.EndsWith(".json")) {
-                StreamReader reader = new StreamReader(s);
-                string jsonText = reader.ReadToEnd();
-                reader.Dispose();
-                dict.ApplyOverridesUseJson(jsonText, out byte[] data);
-            }
-            else if (entityFilePath.EndsWith(".dat")) {
-                byte[] d = new byte[s.Length];
-                s.ReadExactly(d, 0, d.Length);
-                dict.ApplyOverridesUseMessagePack(d);
-            }
+    static void DisposeUnpublishedPlayer(IDisposable candidate, Exception reason) {
+        try {
+            candidate.Dispose();
         }
-        return dict;
+        catch (Exception cleanupError) {
+            throw new AggregateException(reason, cleanupError);
+        }
     }
 
     public void RemoveStalePlayerData(int playerIndex) {
@@ -154,41 +159,4 @@ public class SubsystemNetwork : Subsystem {
         }
     }
 
-    public virtual void SavePlayerEntity(ComponentPlayer componentPlayer, Guid guid) {
-        try {
-            EntityData data = Project.SaveEntities([componentPlayer.Entity]).EntitiesData[0];
-            WritePlayerEntity(data, componentPlayer.PlayerData, guid);
-        }
-        catch (Exception e) {
-            Log.Warning($"保存玩家 {guid} 失败。{e.Message}");
-        }
-    }
-
-    void TryWritePlayerEntity(EntityData entity, PlayerData player, Guid guid) {
-        try {
-            WritePlayerEntity(entity, player, guid);
-        }
-        catch (Exception error) {
-            Log.Warning($"保存玩家 {guid} 失败。{error.Message}");
-        }
-    }
-
-    void WritePlayerEntity(EntityData entity, PlayerData player, Guid guid) {
-        ValuesDictionary entityValues = new();
-        ValuesDictionary playerValues = new();
-        entity.Save(entityValues);
-        player.Save(playerValues);
-        ValuesDictionary snapshot = new() { { "Entity", entityValues }, { "Data", playerValues } };
-        string directory = Storage.CombinePaths(m_subsystemGameInfo.DirectoryName, "PlayerEntities");
-        Storage.CreateDirectory(directory);
-        string destination = Storage.CombinePaths(directory, $"{guid}.json");
-        string pending = $"{destination}.{Guid.NewGuid():N}.tmp";
-        try {
-            Storage.WriteAllText(pending, snapshot.ToJsonText());
-            Storage.MoveFile(pending, destination);
-        }
-        finally {
-            Storage.TryDeleteFile(pending);
-        }
-    }
 }
