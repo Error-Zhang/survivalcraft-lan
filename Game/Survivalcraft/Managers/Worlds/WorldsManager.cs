@@ -116,58 +116,59 @@ namespace Game {
             if (Storage.FileExists(Storage.CombinePaths(directoryName, ArchivePublishingMarker))) {
                 return null;
             }
-            WorldInfo worldInfo = new() { DirectoryName = directoryName, LastSaveTime = DateTime.MinValue };
-            List<string> list = new();
-            RecursiveEnumerateDirectory(directoryName, list, null, null);
-            if (list.Count > 0) {
-                foreach (string item in list) {
-                    DateTime fileLastWriteTime = Storage.GetFileLastWriteTime(item);
-                    if (fileLastWriteTime > worldInfo.LastSaveTime) {
-                        worldInfo.LastSaveTime = fileLastWriteTime;
+            bool hasFiles = false;
+            long size = 0;
+            DateTime newestFile = DateTime.MinValue;
+            try {
+                foreach ((long fileSize, DateTime lastWrite) in Storage.EnumerateFileTreeMetadata(directoryName)) {
+                    hasFiles = true;
+                    size += fileSize;
+                    if (lastWrite > newestFile) {
+                        newestFile = lastWrite;
                     }
-                    try {
-                        worldInfo.Size += Storage.GetFileSize(item);
-                    }
-                    catch (Exception e2) {
-                        Log.Error(ExceptionManager.MakeFullErrorMessage($"Error getting size of file \"{item}\".", e2));
-                    }
-                }
-                string text = Storage.CombinePaths(directoryName, "Project.xml");
-                try {
-                    if (Storage.FileExists(text)) {
-                        using (Stream stream = Storage.OpenFile(text, OpenFileMode.Read)) {
-                            XElement xElement = XmlUtils.LoadXmlFromStream(stream, null, true);
-                            worldInfo.SerializationVersion = XmlUtils.GetAttributeValue(xElement, "Version", string.Empty);
-                            worldInfo.APIVersion = XmlUtils.GetAttributeValue(xElement, "APIVersion", string.Empty);
-                            ValidateProjectFormat(xElement);
-                            XElement gameInfoNode = GetGameInfoNode(xElement);
-                            ValuesDictionary valuesDictionary = new();
-                            valuesDictionary.ApplyOverrides(gameInfoNode);
-                            worldInfo.WorldSettings.Load(valuesDictionary);
-                            foreach (XElement item2 in (from e in GetPlayersNode(xElement).Elements()
-                                                        where XmlUtils.GetAttributeValue<string>(e, "Name") == "Players"
-                                                        select e).First()
-                                .Elements()) {
-                                PlayerInfo playerInfo = new();
-                                worldInfo.PlayerInfos.Add(playerInfo);
-                                XElement xElement2 = (from e in item2.Elements()
-                                                      where XmlUtils.GetAttributeValue(e, "Name", string.Empty) == "CharacterSkinName"
-                                                      select e).FirstOrDefault();
-                                if (xElement2 != null) {
-                                    playerInfo.CharacterSkinName = XmlUtils.GetAttributeValue(xElement2, "Value", string.Empty);
-                                }
-                            }
-                            return worldInfo;
-                        }
-                    }
-                    return worldInfo;
-                }
-                catch (Exception e3) {
-                    Log.Error(ExceptionManager.MakeFullErrorMessage($"Error getting data from project file \"{text}\".", e3));
-                    return worldInfo;
                 }
             }
-            return null;
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException) {
+                Log.Error(ExceptionManager.MakeFullErrorMessage($"Error enumerating world files in \"{directoryName}\".", error));
+            }
+
+            string projectPath = Storage.CombinePaths(directoryName, "Project.xml");
+            bool hasProject = Storage.FileExists(projectPath);
+            if (!hasFiles && !hasProject) {
+                return null;
+            }
+
+            WorldInfo worldInfo = new() { DirectoryName = directoryName, Size = size, LastSaveTime = newestFile };
+            if (hasProject) {
+                try {
+                    ReadWorldProjectInfo(worldInfo, projectPath);
+                }
+                catch (Exception error) {
+                    Log.Error(ExceptionManager.MakeFullErrorMessage($"Error getting data from project file \"{projectPath}\".", error));
+                }
+            }
+            return worldInfo;
+        }
+
+        static void ReadWorldProjectInfo(WorldInfo worldInfo, string projectPath) {
+            using Stream stream = Storage.OpenFile(projectPath, OpenFileMode.Read);
+            XElement project = XmlUtils.LoadXmlFromStream(stream, null, true);
+            worldInfo.SerializationVersion = XmlUtils.GetAttributeValue(project, "Version", string.Empty);
+            worldInfo.APIVersion = XmlUtils.GetAttributeValue(project, "APIVersion", string.Empty);
+            ValidateProjectFormat(project);
+
+            ValuesDictionary settings = new();
+            settings.ApplyOverrides(GetGameInfoNode(project));
+            worldInfo.WorldSettings.Load(settings);
+            XElement players = GetPlayersNode(project).Elements().First(element => XmlUtils.GetAttributeValue<string>(element, "Name") == "Players");
+            foreach (XElement player in players.Elements()) {
+                XElement skin = player.Elements().FirstOrDefault(element => XmlUtils.GetAttributeValue(element, "Name", string.Empty) == "CharacterSkinName");
+                PlayerInfo playerInfo = new();
+                worldInfo.PlayerInfos.Add(playerInfo);
+                if (skin != null) {
+                    playerInfo.CharacterSkinName = XmlUtils.GetAttributeValue(skin, "Value", string.Empty);
+                }
+            }
         }
 
         public static WorldSettings CreateNewWorldSettings(string name) {

@@ -27,6 +27,36 @@ public sealed class WorldListRefreshTest {
     }
 
     [Fact]
+    public void WorldSummaryIncludesDeepRegionsAndSnapshotsEvenWithDamagedProjectXml() {
+        using Fixture fixture = new();
+        string world = fixture.CreateWorld("World");
+        string regionDirectory = Directory.CreateDirectory(Path.Combine(world, "Regions3D", "bands", "2", "files")).FullName;
+        string snapshotDirectory = Directory.CreateDirectory(Path.Combine(world, "backups", "archive")).FullName;
+        string project = Path.Combine(world, "Project.xml");
+        string region = Path.Combine(regionDirectory, "Region -1,3,2.dat");
+        string snapshot = Path.Combine(snapshotDirectory, "previous.snapshot");
+        string empty = Path.Combine(snapshotDirectory, ".latest.snapshot");
+        File.WriteAllText(project, "<Project");
+        File.WriteAllBytes(region, new byte[4096]);
+        File.WriteAllBytes(snapshot, new byte[128]);
+        File.WriteAllBytes(empty, []);
+        DateTime newest = DateTime.UtcNow.AddHours(2);
+        File.SetLastWriteTimeUtc(empty, newest);
+        if (OperatingSystem.IsWindows()) {
+            File.SetAttributes(empty, File.GetAttributes(empty) | FileAttributes.Hidden);
+        }
+
+        string logicalWorld = "system:" + world.Replace('\\', '/');
+        WorldInfo info = WorldsManager.GetWorldInfo(logicalWorld);
+
+        Assert.NotNull(info);
+        Assert.Equal(logicalWorld, info.DirectoryName);
+        Assert.Equal(4096 + 128 + new FileInfo(project).Length + new FileInfo(Path.Combine(world, "region.dat")).Length, info.Size);
+        Assert.Equal(File.GetLastWriteTimeUtc(empty), info.LastSaveTime);
+        Assert.Equal(string.Empty, info.SerializationVersion);
+    }
+
+    [Fact]
     public void EnterKeepsTheCapturedSelectionAndDiscardsTheResultWhenNavigatingAway() {
         using Fixture fixture = new();
         fixture.CreateWorld("World");
@@ -129,7 +159,11 @@ public sealed class WorldListRefreshTest {
                 """);
         }
 
-        public void CreateWorld(string name) => File.WriteAllText(Path.Combine(m_worlds.CreateSubdirectory(name).FullName, "region.dat"), name);
+        public string CreateWorld(string name) {
+            string directory = m_worlds.CreateSubdirectory(name).FullName;
+            File.WriteAllText(Path.Combine(directory, "region.dat"), name);
+            return directory;
+        }
 
         void AddAsset(string path, string source) {
             ContentManager.Caches.TryGetValue(path, out List<object> existing);

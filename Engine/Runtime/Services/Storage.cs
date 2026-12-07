@@ -1,3 +1,4 @@
+using System.IO.Enumeration;
 using System.Text;
 using Engine.Platform;
 
@@ -234,6 +235,35 @@ namespace Engine {
             return location.IsAsset
                 ? Backend.ListAssetNames(location.Path, files: false)
                 : Directory.EnumerateDirectories(location.Path).Select(Path.GetFileName).Where(Backend.IncludeDirectory);
+        }
+
+        public static IEnumerable<(long Size, DateTime LastWriteTimeUtc)> EnumerateFileTreeMetadata(string path) {
+            StorageBackend backend = Backend;
+            StorageLocation location = backend.ResolvePath(path, false, false);
+            if (location.IsAsset) {
+                return EnumerateAssetTreeMetadata(path);
+            }
+
+            EnumerationOptions options = new() { RecurseSubdirectories = true, IgnoreInaccessible = true, AttributesToSkip = 0 };
+            // 在文件枚举时直接读元数据，避免为每个结果解析路径和重复查询属性。
+            return new FileSystemEnumerable<(long Size, DateTime LastWriteTimeUtc)>(location.Path,
+                static (ref FileSystemEntry entry) => (entry.Length, entry.LastWriteTimeUtc.UtcDateTime), options) {
+                ShouldIncludePredicate = static (ref FileSystemEntry entry) => !entry.IsDirectory,
+                ShouldRecursePredicate = (ref FileSystemEntry entry) => backend.IncludeDirectory(entry.FileName.ToString())
+            };
+        }
+
+        static IEnumerable<(long Size, DateTime LastWriteTimeUtc)> EnumerateAssetTreeMetadata(string path) {
+            foreach (string subdirectory in ListDirectoryNames(path)) {
+                foreach (var metadata in EnumerateAssetTreeMetadata(CombinePaths(path, subdirectory))) {
+                    yield return metadata;
+                }
+            }
+            foreach (string name in ListFileNames(path)) {
+                string file = CombinePaths(path, name);
+                TryGetFileSize(file, out long size);
+                yield return (size, GetFileLastWriteTime(file));
+            }
         }
 
         public static string ReadAllText(string path) => ReadAllText(path, Encoding.UTF8);
