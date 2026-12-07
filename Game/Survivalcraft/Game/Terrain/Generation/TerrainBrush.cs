@@ -3,15 +3,15 @@ using Engine;
 namespace Game {
     public class TerrainBrush {
         public struct Cell : IComparable<Cell> {
-            public sbyte X;
+            public short X;
 
-            public sbyte Y;
+            public short Y;
 
-            public sbyte Z;
+            public short Z;
 
             public long Value;
 
-            public int CompareTo(Cell other) => Key(X, Y, Z) - Key(other.X, other.Y, other.Z);
+            public int CompareTo(Cell other) => PackKey(X, Y, Z).CompareTo(PackKey(other.X, other.Y, other.Z));
         }
 
         public class Brush {
@@ -65,7 +65,12 @@ namespace Game {
             }
         }
 
-        Dictionary<int, Cell> m_cellsDictionary = [];
+        readonly record struct BrushKey(long Value) {
+            // 乘法混合 Z，避免规则体积中 Y 与 Z 的低位异或产生碰撞。
+            public override int GetHashCode() => unchecked((int)((uint)Value + (uint)(Value >> 32) * 0x9E3779B9u));
+        }
+
+        Dictionary<BrushKey, Cell> m_cellsDictionary = [];
 
         Cell[] m_cells;
         Point3 m_minimumCell;
@@ -73,20 +78,39 @@ namespace Game {
 
         public ReadOnlySpan<Cell> Cells => m_cells;
 
-        public static int Key(int x, int y, int z) => y + 128 + ((x + 128) << 8) + ((z + 128) << 16);
+        public static long Key(int x, int y, int z) {
+            ValidateCoordinates(x, y, z);
+            return PackKey(x, y, z);
+        }
+
+        static long PackKey(int x, int y, int z) =>
+            ((long)(z - short.MinValue) << 32) | ((long)(x - short.MinValue) << 16) | (uint)(y - short.MinValue);
+
+        static bool IsCoordinateValid(int coordinate) => coordinate is >= short.MinValue and <= short.MaxValue;
+
+        static void ValidateCoordinates(int x, int y, int z) {
+            if (!IsCoordinateValid(x)) {
+                throw new ArgumentOutOfRangeException(nameof(x), x, "刷子坐标必须在 Int16 范围内。");
+            }
+            if (!IsCoordinateValid(y)) {
+                throw new ArgumentOutOfRangeException(nameof(y), y, "刷子坐标必须在 Int16 范围内。");
+            }
+            if (!IsCoordinateValid(z)) {
+                throw new ArgumentOutOfRangeException(nameof(z), z, "刷子坐标必须在 Int16 范围内。");
+            }
+        }
+
+        Dictionary<BrushKey, Cell> EditableCells => m_cellsDictionary ?? throw new InvalidOperationException("已编译的刷子不能修改。");
 
         public void Compile() {
-            m_cells = new Cell[m_cellsDictionary.Values.Count];
-            m_minimumCell = new Point3(int.MaxValue);
-            m_maximumCell = new Point3(int.MinValue);
-            int num = 0;
-            foreach (Cell value in m_cellsDictionary.Values) {
-                m_cells[num++] = value;
-                Point3 position = new(value.X, value.Y, value.Z);
-                m_minimumCell = Point3.Min(m_minimumCell, position);
-                m_maximumCell = Point3.Max(m_maximumCell, position);
+            if (m_cellsDictionary == null) {
+                return;
             }
-            Array.Sort(m_cells);
+            Cell[] compiled = new Cell[m_cellsDictionary.Count];
+            m_cellsDictionary.Values.CopyTo(compiled, 0);
+            CalculateBounds(out m_minimumCell, out m_maximumCell);
+            Array.Sort(compiled);
+            m_cells = compiled;
             m_cellsDictionary = null;
         }
 
@@ -106,10 +130,13 @@ namespace Game {
             int sizeZ,
             Counter counter) {
             int num = 0;
-            for (int i = x; i < x + sizeX; i++) {
-                for (int j = y; j < y + sizeY; j++) {
-                    for (int k = z; k < z + sizeZ; k++) {
-                        num += counter.Count(this, new Point3(i, j, k));
+            long endX = Math.Min((long)x + sizeX, (long)int.MaxValue + 1);
+            long endY = Math.Min((long)y + sizeY, (long)int.MaxValue + 1);
+            long endZ = Math.Min((long)z + sizeZ, (long)int.MaxValue + 1);
+            for (long i = x; i < endX; i++) {
+                for (long j = y; j < endY; j++) {
+                    for (long k = z; k < endZ; k++) {
+                        num += counter.Count(this, new Point3((int)i, (int)j, (int)k));
                     }
                 }
             }
@@ -117,8 +144,9 @@ namespace Game {
         }
 
         public void Replace(long oldValue, long newValue) {
-            Dictionary<int, Cell> dictionary = new();
-            foreach (KeyValuePair<int, Cell> item in m_cellsDictionary) {
+            Dictionary<BrushKey, Cell> cells = EditableCells;
+            Dictionary<BrushKey, Cell> dictionary = new(cells.Count);
+            foreach (KeyValuePair<BrushKey, Cell> item in cells) {
                 Cell value = item.Value;
                 if (value.Value == oldValue) {
                     value.Value = newValue;
@@ -126,10 +154,14 @@ namespace Game {
                 dictionary[item.Key] = value;
             }
             m_cellsDictionary = dictionary;
-            m_cells = null;
         }
 
         public void CalculateBounds(out Point3 min, out Point3 max) {
+            if (m_cellsDictionary == null) {
+                min = m_minimumCell;
+                max = m_maximumCell;
+                return;
+            }
             min = Point3.Zero;
             max = Point3.Zero;
             bool flag = true;
@@ -154,23 +186,51 @@ namespace Game {
         public long? GetValue(Point3 p) => GetValue(p.X, p.Y, p.Z);
 
         public long? GetValue(int x, int y, int z) {
-            int key = Key(x, y, z);
-            if (m_cellsDictionary.TryGetValue(key, out Cell value)) {
-                return value.Value;
+            if (!IsCoordinateValid(x) || !IsCoordinateValid(y) || !IsCoordinateValid(z)) {
+                return null;
+            }
+            long key = PackKey(x, y, z);
+            if (m_cellsDictionary != null) {
+                return m_cellsDictionary.TryGetValue(new BrushKey(key), out Cell value) ? value.Value : null;
+            }
+
+            int low = 0;
+            int high = m_cells.Length - 1;
+            while (low <= high) {
+                int middle = low + (high - low) / 2;
+                ref readonly Cell cell = ref m_cells[middle];
+                long cellKey = PackKey(cell.X, cell.Y, cell.Z);
+                if (cellKey == key) {
+                    return cell.Value;
+                }
+                if (cellKey < key) {
+                    low = middle + 1;
+                }
+                else {
+                    high = middle - 1;
+                }
             }
             return null;
         }
 
         public void AddCell(int x, int y, int z, Brush brush) {
-            long? num = brush.Paint(this, new Point3(x, y, z));
-            if (num.HasValue) {
-                AddCell(x, y, z, num.Value);
-            }
+            ValidateCoordinates(x, y, z);
+            _ = EditableCells;
+            AddBrushedCell(x, y, z, brush);
         }
 
         public void AddCell(int x, int y, int z, long value) {
-            m_cellsDictionary[Key(x, y, z)] = new Cell { X = (sbyte)x, Y = (sbyte)y, Z = (sbyte)z, Value = value };
-            m_cells = null;
+            ValidateCoordinates(x, y, z);
+            SetCell(x, y, z, value);
+        }
+
+        void SetCell(int x, int y, int z, long value) =>
+            EditableCells[new BrushKey(PackKey(x, y, z))] = new Cell { X = (short)x, Y = (short)y, Z = (short)z, Value = value };
+
+        void AddBrushedCell(int x, int y, int z, Brush brush) {
+            if (brush.Paint(this, new Point3(x, y, z)) is long value) {
+                SetCell(x, y, z, value);
+            }
         }
 
         public void AddBox(int x,
@@ -180,10 +240,30 @@ namespace Game {
             int sizeY,
             int sizeZ,
             Brush brush) {
-            for (int i = x; i < x + sizeX; i++) {
-                for (int j = y; j < y + sizeY; j++) {
-                    for (int k = z; k < z + sizeZ; k++) {
-                        AddCell(i, j, k, brush);
+            if (sizeX <= 0 || sizeY <= 0 || sizeZ <= 0) {
+                return;
+            }
+            _ = EditableCells;
+            ValidateCoordinates(x, y, z);
+            int endX = GetBoxEnd(x, sizeX, nameof(sizeX));
+            int endY = GetBoxEnd(y, sizeY, nameof(sizeY));
+            int endZ = GetBoxEnd(z, sizeZ, nameof(sizeZ));
+            AddBoxCells(x, y, z, endX, endY, endZ, brush);
+        }
+
+        static int GetBoxEnd(int origin, int size, string parameterName) {
+            long end = (long)origin + size;
+            if (end > short.MaxValue + 1) {
+                throw new ArgumentOutOfRangeException(parameterName, size, "刷子的末端坐标超出 Int16 范围。");
+            }
+            return (int)end;
+        }
+
+        void AddBoxCells(int x, int y, int z, int endX, int endY, int endZ, Brush brush) {
+            for (int i = x; i < endX; i++) {
+                for (int j = y; j < endY; j++) {
+                    for (int k = z; k < endZ; k++) {
+                        AddBrushedCell(i, j, k, brush);
                     }
                 }
             }
@@ -199,24 +279,32 @@ namespace Game {
             int sizeY,
             int sizeZ,
             Brush brush) {
+            if (sizeX <= 0 || sizeY <= 0 || sizeZ <= 0) {
+                return;
+            }
+            _ = EditableCells;
+            ValidateCoordinates(x1, y1, z1);
+            ValidateCoordinates(x2, y2, z2);
+            int minX = Math.Min(x1, x2);
+            int minY = Math.Min(y1, y2);
+            int minZ = Math.Min(z1, z2);
+            int maxX = Math.Max(x1, x2);
+            int maxY = Math.Max(y1, y2);
+            int maxZ = Math.Max(z1, z2);
+            GetBoxEnd(maxX, sizeX, nameof(sizeX));
+            GetBoxEnd(maxY, sizeY, nameof(sizeY));
+            GetBoxEnd(maxZ, sizeZ, nameof(sizeZ));
             Vector3 vector = new Vector3(x1, y1, z1) + new Vector3(0.5f);
             Vector3 vector2 = new Vector3(x2, y2, z2) + new Vector3(0.5f);
             Vector3 vector3 = 0.33f * Vector3.Normalize(vector2 - vector);
             int num = (int)MathF.Round(3f * Vector3.Distance(vector, vector2));
             Vector3 vector4 = vector;
             for (int i = 0; i < num; i++) {
-                int x3 = Terrain.ToCell(vector4.X);
-                int y3 = Terrain.ToCell(vector4.Y);
-                int z3 = Terrain.ToCell(vector4.Z);
-                AddBox(
-                    x3,
-                    y3,
-                    z3,
-                    sizeX,
-                    sizeY,
-                    sizeZ,
-                    brush
-                );
+                // 长射线累积舍入时仍限定在已校验的采样范围内。
+                int x3 = Math.Clamp(Terrain.ToCell(vector4.X), minX, maxX);
+                int y3 = Math.Clamp(Terrain.ToCell(vector4.Y), minY, maxY);
+                int z3 = Math.Clamp(Terrain.ToCell(vector4.Z), minZ, maxZ);
+                AddBoxCells(x3, y3, z3, x3 + sizeX, y3 + sizeY, z3 + sizeZ, brush);
                 vector4 += vector3;
             }
         }
@@ -265,18 +353,18 @@ namespace Game {
             ReadOnlySpan<Cell> cells = Cells;
             for (int i = 0; i < cells.Length; i++) {
                 Cell cell = cells[i];
-                int num = cell.X + x;
-                int num2 = cell.Y + y;
-                int num3 = cell.Z + z;
+                long num = (long)x + cell.X;
+                long num2 = (long)y + cell.Y;
+                long num3 = (long)z + cell.Z;
                 if (num >= minX
                     && num < maxX
                     && num2 >= minY
                     && num2 < maxY
                     && num3 >= minZ
                     && num3 < maxZ) {
-                    long cellValueFast = terrain.GetCellValueFast(num, num2, num3);
+                    long cellValueFast = terrain.GetCellValueFast((int)num, (int)num2, (int)num3);
                     if (onlyInValue == cellValueFast) {
-                        terrain.SetCellValueFast(num, num2, num3, cell.Value);
+                        terrain.SetCellValueFast((int)num, (int)num2, (int)num3, cell.Value);
                     }
                 }
             }
@@ -337,25 +425,32 @@ namespace Game {
             ReadOnlySpan<Cell> cells = Cells;
             for (int i = 0; i < cells.Length; i++) {
                 Cell cell = cells[i];
-                int num = cell.X + x;
-                int num2 = cell.Y + y;
-                int num3 = cell.Z + z;
+                long num = (long)x + cell.X;
+                long num2 = (long)y + cell.Y;
+                long num3 = (long)z + cell.Z;
                 if (num >= minX
                     && num < maxX
                     && num2 >= minY
                     && num2 < maxY
                     && num3 >= minZ
                     && num3 < maxZ
-                    && terrain.GetCellContentsFast(num, num2, num3) != BuiltInBlocks.Water
-                    && terrain.GetCellContents(num - 1, num2, num3) != BuiltInBlocks.Water
-                    && terrain.GetCellContents(num + 1, num2, num3) != BuiltInBlocks.Water
-                    && terrain.GetCellContents(num, num2, num3 - 1) != BuiltInBlocks.Water
-                    && terrain.GetCellContents(num, num2, num3 + 1) != BuiltInBlocks.Water
-                    && terrain.GetCellContents(num, num2 + 1, num3) != BuiltInBlocks.Water) {
-                    terrain.SetCellValueFast(num, num2, num3, cell.Value);
+                    && terrain.GetCellContentsFast((int)num, (int)num2, (int)num3) != BuiltInBlocks.Water
+                    && GetNeighborContents(terrain, num - 1, num2, num3) != BuiltInBlocks.Water
+                    && GetNeighborContents(terrain, num + 1, num2, num3) != BuiltInBlocks.Water
+                    && GetNeighborContents(terrain, num, num2, num3 - 1) != BuiltInBlocks.Water
+                    && GetNeighborContents(terrain, num, num2, num3 + 1) != BuiltInBlocks.Water
+                    && GetNeighborContents(terrain, num, num2 + 1, num3) != BuiltInBlocks.Water) {
+                    terrain.SetCellValueFast((int)num, (int)num2, (int)num3, cell.Value);
                 }
             }
         }
+
+        static bool IsWorldCoordinateValid(long coordinate) => coordinate is >= int.MinValue and <= int.MaxValue;
+
+        static int GetNeighborContents(Terrain terrain, long x, long y, long z) =>
+            IsWorldCoordinateValid(x) && IsWorldCoordinateValid(y) && IsWorldCoordinateValid(z)
+                ? terrain.GetCellContents((int)x, (int)y, (int)z)
+                : BuiltInBlocks.Air;
 
         public void PaintFast(TerrainColumn chunk, int x, int y, int z) =>
             PaintFast(chunk, x, y, z, 0, TerrainColumn.Height);
@@ -396,16 +491,16 @@ namespace Game {
             ReadOnlySpan<Cell> cells = Cells;
             for (int i = 0; i < cells.Length; i++) {
                 Cell cell = cells[i];
-                int num = cell.X + x;
-                int num2 = cell.Y + y;
-                int num3 = cell.Z + z;
+                long num = (long)x + cell.X;
+                long num2 = (long)y + cell.Y;
+                long num3 = (long)z + cell.Z;
                 if (num >= minX
                     && num < maxX
                     && num2 >= minY
                     && num2 < maxY
                     && num3 >= minZ
                     && num3 < maxZ) {
-                    terrain.SetCellValueFast(num, num2, num3, cell.Value);
+                    terrain.SetCellValueFast((int)num, (int)num2, (int)num3, cell.Value);
                 }
             }
         }
@@ -414,10 +509,12 @@ namespace Game {
             ReadOnlySpan<Cell> cells = Cells;
             for (int i = 0; i < cells.Length; i++) {
                 Cell cell = cells[i];
-                int x2 = cell.X + x;
-                int y2 = cell.Y + y;
-                int z2 = cell.Z + z;
-                terrain.ChangeCell(x2, y2, z2, cell.Value);
+                long worldX = (long)x + cell.X;
+                long worldY = (long)y + cell.Y;
+                long worldZ = (long)z + cell.Z;
+                if (IsWorldCoordinateValid(worldX) && IsWorldCoordinateValid(worldY) && IsWorldCoordinateValid(worldZ)) {
+                    terrain.ChangeCell((int)worldX, (int)worldY, (int)worldZ, cell.Value);
+                }
             }
         }
 
