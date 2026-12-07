@@ -47,6 +47,17 @@ namespace Engine {
 
         public static Point2 ScreenSize => Host.ScreenSize;
 
+        public static float ApproximateScreenDpi => Metrics.ApproximateDpi;
+
+        public static float ApproximateScreenInches {
+            get {
+                Point2 size = ScreenSize;
+                float width = Math.Max(size.X, 0);
+                float height = Math.Max(size.Y, 0);
+                return MathF.Sqrt(width * width + height * height) / ApproximateScreenDpi;
+            }
+        }
+
         public static Point2 Position {
             get => Host.Position;
             set => Host.Position = value;
