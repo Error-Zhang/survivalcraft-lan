@@ -47,7 +47,7 @@ dotnet publish Platforms/Windows/Game/Survivalcraft.Windows.csproj -c Release
 
 ```powershell
 dotnet publish Servers/Survivalcraft.DedicatedServer/Survivalcraft.DedicatedServer.csproj -c Release -o ./server
-dotnet ./server/Survivalcraft.DedicatedServer.dll --data-dir ./server-data --world "My World" --listen-address 127.0.0.1 --port 28887
+dotnet ./server/Survivalcraft.DedicatedServer.dll --data-dir ./server-data --world "My World" --port 28887
 ```
 
 启动成功后，服务端会输出 `READY` 和实际 UDP 端口。使用支持 UDP 的原生游戏客户端，在直接连接入口输入服务端的 IPv4 地址和端口。服务端默认在所有 IPv4 网卡的 `28887` 端口监听。仅需本机访问时可用 `--listen-address 127.0.0.1` 收窄监听范围。跨机器部署时在防火墙放行 UDP 28887。服务端在路由器后由公网访问时，将公网 IPv4 的 UDP 28887 转发到服务端。自定义端口时使用相应的 UDP 端口。
