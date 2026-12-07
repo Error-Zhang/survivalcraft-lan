@@ -111,9 +111,9 @@ public class ComponentFluidInserter : ComponentTankBase
 		return false;
 	}
 
-	public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
+	public override void Load(ValuesDictionary valuesDictionary)
 	{
-		base.Load(valuesDictionary, idToEntityMap);
+		base.Load(valuesDictionary);
 		m_subsystemTerrain = Project.FindSubsystem<SubsystemTerrain>(throwOnError: true);
 		m_componentBlockEntity = Entity.FindComponent<ComponentBlockEntity>(throwOnError: true);
 		m_subsystemFluidTransfer = Project.FindSubsystem<SubsystemFluidTransfer>(throwOnError: true);
@@ -121,9 +121,9 @@ public class ComponentFluidInserter : ComponentTankBase
 		m_outIndex = valuesDictionary.GetValue("OutIndex", 0);
 	}
 
-	public override void Save(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap)
+	public override void Save(ValuesDictionary valuesDictionary)
 	{
-		base.Save(valuesDictionary, entityToIdMap);
+		base.Save(valuesDictionary);
 		valuesDictionary.SetValue("InIndex", m_inIndex);
 		valuesDictionary.SetValue("OutIndex", m_outIndex);
 	}

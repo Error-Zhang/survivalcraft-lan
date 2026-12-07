@@ -79,7 +79,7 @@ namespace Game {
             }
         }
 
-        public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap) {
+        public override void Load(ValuesDictionary valuesDictionary) {
             m_subsystemGameInfo = Project.FindSubsystem<SubsystemGameInfo>(true);
             m_subsystemPickables = Project.FindSubsystem<SubsystemPickables>(true);
             m_componentCreature = Entity.FindComponent<ComponentCreature>(true);
@@ -93,7 +93,7 @@ namespace Game {
                 : ParseLootList(valuesDictionary.GetValue<ValuesDictionary>("LootOnFire", null));
         }
 
-        public override void Save(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap) {
+        public override void Save(ValuesDictionary valuesDictionary) {
             valuesDictionary.SetValue("LootDropped", m_lootDropped);
         }
 

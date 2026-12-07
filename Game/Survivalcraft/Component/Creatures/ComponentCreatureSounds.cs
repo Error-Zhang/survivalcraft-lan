@@ -162,7 +162,7 @@ namespace Game {
         public virtual bool PlayFootstepSound(float loudnessMultiplier) =>
             m_subsystemSoundMaterials.PlayFootstepSound(m_componentCreature, loudnessMultiplier);
 
-        public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap) {
+        public override void Load(ValuesDictionary valuesDictionary) {
             m_subsystemTime = Project.FindSubsystem<SubsystemTime>(true);
             m_subsystemAudio = Project.FindSubsystem<SubsystemAudio>(true);
             m_subsystemSoundMaterials = Project.FindSubsystem<SubsystemSoundMaterials>(true);

@@ -37,9 +37,9 @@ public class ComponentElectricAirBlower : Component, IUpdateable, IAirBlowerComp
 
 	public AirBlowerPressureClass PressureClass => AirBlowerPressureClass.Turbo;
 
-	public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
+	public override void Load(ValuesDictionary valuesDictionary)
 	{
-		base.Load(valuesDictionary, idToEntityMap);
+		base.Load(valuesDictionary);
 		m_componentBlockEntity = Entity.FindComponent<ComponentBlockEntity>(throwOnError: true);
 		m_subsystemTerrain = Project.FindSubsystem<SubsystemTerrain>(throwOnError: true);
 		m_subsystemVoltNet = Project.FindSubsystem<SubsystemVoltNet>(throwOnError: true);

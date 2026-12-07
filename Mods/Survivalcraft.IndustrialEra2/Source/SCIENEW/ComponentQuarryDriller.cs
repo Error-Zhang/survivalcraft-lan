@@ -36,9 +36,9 @@ public class ComponentQuarryDriller : ComponentIEModel, IUpdateable
 
 	public int ID { get; set; }
 
-	public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
+	public override void Load(ValuesDictionary valuesDictionary)
 	{
-		base.Load(valuesDictionary, idToEntityMap);
+		base.Load(valuesDictionary);
 		m_componentFrame = Entity.FindComponent<ComponentFrame>(throwOnError: true);
 		m_componentBody = Entity.FindComponent<ComponentBody>(throwOnError: true);
 		m_componentBody.IsGravityEnabled = false;
@@ -57,9 +57,9 @@ public class ComponentQuarryDriller : ComponentIEModel, IUpdateable
 		SetTexture(ContentManager.Get<Texture2D>("Textures/QuarryDriller"));
 	}
 
-	public override void Save(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap)
+	public override void Save(ValuesDictionary valuesDictionary)
 	{
-		base.Save(valuesDictionary, entityToIdMap);
+		base.Save(valuesDictionary);
 		valuesDictionary.SetValue("ID", ID);
 		valuesDictionary.SetValue("Length", Length);
 		valuesDictionary.SetValue("Depth", Depth);

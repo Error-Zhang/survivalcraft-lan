@@ -47,9 +47,9 @@ public class ComponentRadar : Component, IScreenProviderComponent, IUpdateable
 
 	public UpdateOrder UpdateOrder => UpdateOrder.Default;
 
-	public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
+	public override void Load(ValuesDictionary valuesDictionary)
 	{
-		base.Load(valuesDictionary, idToEntityMap);
+		base.Load(valuesDictionary);
 		m_componentBlockEntity = Entity.FindComponent<ComponentBlockEntity>();
 		if (m_componentBlockEntity == null)
 		{
@@ -80,9 +80,9 @@ public class ComponentRadar : Component, IScreenProviderComponent, IUpdateable
 		}
 	}
 
-	public override void Save(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap)
+	public override void Save(ValuesDictionary valuesDictionary)
 	{
-		base.Save(valuesDictionary, entityToIdMap);
+		base.Save(valuesDictionary);
 		valuesDictionary.SetValue("Radius", m_radius);
 	}
 

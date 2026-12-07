@@ -124,7 +124,7 @@ namespace Game {
             DropSlotItems(this, slotIndex, position, velocity);
         }
 
-        public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap) {
+        public override void Load(ValuesDictionary valuesDictionary) {
             RuntimeServices = GameRuntimeServices.ForProject(Project);
             Id = valuesDictionary.GetValue("Id", -1);
             SubsystemInventories subsystemInventories = Project.FindSubsystem<SubsystemInventories>();
@@ -149,7 +149,7 @@ namespace Game {
             }
         }
 
-        public override void Save(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap) {
+        public override void Save(ValuesDictionary valuesDictionary) {
             ValuesDictionary valuesDictionary2 = new();
             valuesDictionary.SetValue("Slots", valuesDictionary2);
             valuesDictionary.SetValue("Id", Id);

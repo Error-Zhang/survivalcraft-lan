@@ -49,9 +49,9 @@ public class ComponentCreativeFluidTank : ComponentTankBase
 		return m_fluidValue;
 	}
 
-	public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
+	public override void Load(ValuesDictionary valuesDictionary)
 	{
-		base.Load(valuesDictionary, idToEntityMap);
+		base.Load(valuesDictionary);
 		m_componentBlockEntity = Entity.FindComponent<ComponentBlockEntity>(throwOnError: true);
 		m_subsystemTerrain = Project.FindSubsystem<SubsystemTerrain>(throwOnError: true);
 		m_subsystemDrawingElements = Project.FindSubsystem<SubsystemDrawingElements>(throwOnError: true);
@@ -67,9 +67,9 @@ public class ComponentCreativeFluidTank : ComponentTankBase
 		}
 	}
 
-	public override void Save(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap)
+	public override void Save(ValuesDictionary valuesDictionary)
 	{
-		base.Save(valuesDictionary, entityToIdMap);
+		base.Save(valuesDictionary);
 		valuesDictionary.SetValue("FluidValue", FluidValue);
 	}
 

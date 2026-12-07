@@ -63,10 +63,10 @@ namespace Game {
             SetBoneTransform(Model.RootBone.Index, m_componentFrame.Matrix);
         }
 
-        public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap) {
+        public override void Load(ValuesDictionary valuesDictionary) {
             m_subsystemGameInfo = Project.FindSubsystem<SubsystemGameInfo>(true);
             m_componentSpawn = Entity.FindComponent<ComponentSpawn>();
-            base.Load(valuesDictionary, idToEntityMap);
+            base.Load(valuesDictionary);
         }
     }
 }

@@ -13,17 +13,17 @@ public class ComponentElectricBlastFurnace_Induction : ComponentInductionFurnace
 
 	public override float Speed => 1f;
 
-	public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
+	public override void Load(ValuesDictionary valuesDictionary)
 	{
-		base.Load(valuesDictionary, idToEntityMap);
+		base.Load(valuesDictionary);
 		m_alloyFurnace = Entity.FindComponent<ComponentElectricBlastFurnace_Alloy>(throwOnError: true);
 		m_tankIndex = valuesDictionary.GetValue<int>("TankIndex");
 		m_tanks[0].Capacity = 32f;
 	}
 
-	public override void Save(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap)
+	public override void Save(ValuesDictionary valuesDictionary)
 	{
-		base.Save(valuesDictionary, entityToIdMap);
+		base.Save(valuesDictionary);
 		valuesDictionary.SetValue("TankIndex", m_tankIndex);
 	}
 

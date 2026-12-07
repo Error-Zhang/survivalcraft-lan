@@ -275,25 +275,10 @@ namespace GameEntitySystem {
             Dispose();
         }
 
-        internal List<Entity> InternalGetOwnedEntities() {
-            List<Entity> list = null;
-            foreach (Component component in m_components) {
-                IEnumerable<Entity> ownedEntities = component.GetOwnedEntities();
-                ArgumentNullException.ThrowIfNull(ownedEntities, "collection");
-                if (ownedEntities.TryGetNonEnumeratedCount(out int count) && count == 0) {
-                    continue;
-                }
-                foreach (Entity ownedEntity in ownedEntities) {
-                    (list ??= []).Add(ownedEntity);
-                }
-            }
-            return list;
-        }
-
-        public void InternalLoadEntity(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap) {
+        internal void InternalLoadEntity() {
             foreach (Component component in m_components) {
                 try {
-                    component.Load(component.ValuesDictionary, idToEntityMap);
+                    component.Load(component.ValuesDictionary);
                 }
                 catch (Exception innerException) {
                     throw new InvalidOperationException($"Error loading component {component.GetType().FullName}.", innerException);
@@ -301,12 +286,12 @@ namespace GameEntitySystem {
             }
         }
 
-        public void InternalSaveEntity(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap) {
+        internal void InternalSaveEntity(ValuesDictionary valuesDictionary) {
             foreach (Component component in Components) {
-                ValuesDictionary valuesDictionary2 = [];
-                component.Save(valuesDictionary2, entityToIdMap);
-                if (valuesDictionary2.Count > 0) {
-                    valuesDictionary.SetValue(component.ValuesDictionary.DatabaseObject.Name, valuesDictionary2);
+                ValuesDictionary componentValues = [];
+                component.Save(componentValues);
+                if (componentValues.Count > 0) {
+                    valuesDictionary.SetValue(component.ValuesDictionary.DatabaseObject.Name, componentValues);
                 }
             }
         }

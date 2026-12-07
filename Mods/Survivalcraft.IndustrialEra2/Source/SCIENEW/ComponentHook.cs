@@ -82,9 +82,9 @@ public class ComponentHook : Component, IUpdateable, IDrawable
 		}
 	}
 
-	public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
+	public override void Load(ValuesDictionary valuesDictionary)
 	{
-		base.Load(valuesDictionary, idToEntityMap);
+		base.Load(valuesDictionary);
 		m_componentPlayer = Entity.FindComponent<ComponentPlayer>(throwOnError: true);
 		m_componentBody = m_componentPlayer.ComponentBody;
 		m_hookItem = DamageableItemManager.GetItem<HookDItem>();

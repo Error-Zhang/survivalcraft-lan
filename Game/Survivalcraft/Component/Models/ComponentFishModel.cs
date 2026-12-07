@@ -142,8 +142,8 @@ namespace Game {
             // 如果没有配置 AnimationController，生物将不会动画
         }
 
-        public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap) {
-            base.Load(valuesDictionary, idToEntityMap);
+        public override void Load(ValuesDictionary valuesDictionary) {
+            base.Load(valuesDictionary);
             m_hasVerticalTail = valuesDictionary.GetValue<bool>("HasVerticalTail");
             m_swimAnimationSpeed = valuesDictionary.GetValue<float>("SwimAnimationSpeed");
         }

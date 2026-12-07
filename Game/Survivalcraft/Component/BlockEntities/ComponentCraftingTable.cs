@@ -113,8 +113,8 @@ namespace Game {
             }
         }
 
-        public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap) {
-            base.Load(valuesDictionary, idToEntityMap);
+        public override void Load(ValuesDictionary valuesDictionary) {
+            base.Load(valuesDictionary);
             m_craftingGridSize = (int)MathF.Sqrt(SlotsCount - 2);
             UpdateCraftingResult(true);
             m_recipeRefindNeeded = false;

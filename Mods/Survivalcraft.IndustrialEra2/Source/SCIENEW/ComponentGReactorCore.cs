@@ -70,9 +70,9 @@ public class ComponentGReactorCore : ComponentInventoryBase, IUpdateable, IDrawa
 
 	public int[] DrawOrders => new int[1];
 
-	public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
+	public override void Load(ValuesDictionary valuesDictionary)
 	{
-		base.Load(valuesDictionary, idToEntityMap);
+		base.Load(valuesDictionary);
 		m_subsystemTime = Project.FindSubsystem<SubsystemTime>(throwOnError: true);
 		m_componentBlockEntity = Entity.FindComponent<ComponentBlockEntity>(throwOnError: true);
 		m_subsystemExplosions = Project.FindSubsystem<SubsystemExplosions>(throwOnError: true);
@@ -85,9 +85,9 @@ public class ComponentGReactorCore : ComponentInventoryBase, IUpdateable, IDrawa
 		m_updateRods = true;
 	}
 
-	public override void Save(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap)
+	public override void Save(ValuesDictionary valuesDictionary)
 	{
-		base.Save(valuesDictionary, entityToIdMap);
+		base.Save(valuesDictionary);
 		valuesDictionary.SetValue("FireTimeRemaining", m_fireTimeRemaining);
 		valuesDictionary.SetValue("HeatLevel", m_heatLevel);
 	}

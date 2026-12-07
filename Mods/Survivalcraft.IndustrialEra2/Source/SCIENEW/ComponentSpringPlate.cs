@@ -25,9 +25,9 @@ public class ComponentSpringPlate : Component, IUpdateable
 
 	public UpdateOrder UpdateOrder => UpdateOrder.Default;
 
-	public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
+	public override void Load(ValuesDictionary valuesDictionary)
 	{
-		base.Load(valuesDictionary, idToEntityMap);
+		base.Load(valuesDictionary);
 		m_componentIEModel = Entity.FindComponent<ComponentIEModel>(throwOnError: true);
 		m_componentBlockEntity = Entity.FindComponent<ComponentBlockEntity>(throwOnError: true);
 		m_subsystemTerrain = Project.FindSubsystem<SubsystemTerrain>(throwOnError: true);

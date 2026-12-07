@@ -8,7 +8,7 @@ namespace Game {
 
         public string Name => m_name;
 
-        public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap) {
+        public override void Load(ValuesDictionary valuesDictionary) {
             m_name = valuesDictionary.GetValue<string>("Name");
         }
     }

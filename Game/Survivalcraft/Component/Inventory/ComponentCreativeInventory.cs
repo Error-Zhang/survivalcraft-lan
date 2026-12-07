@@ -77,7 +77,7 @@ namespace Game {
             }
         }
 
-        public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap) {
+        public override void Load(ValuesDictionary valuesDictionary) {
             m_runtime = GameRuntimeServices.ForProject(Project);
             m_activeSlotIndex = valuesDictionary.GetValue<int>("ActiveSlotIndex");
             OpenSlotsCount = valuesDictionary.GetValue<int>("OpenSlotsCount");
@@ -116,7 +116,7 @@ namespace Game {
             }
         }
 
-        public override void Save(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap) {
+        public override void Save(ValuesDictionary valuesDictionary) {
             valuesDictionary.SetValue("ActiveSlotIndex", m_activeSlotIndex);
             valuesDictionary.SetValue("CategoryIndex", CategoryIndex);
             valuesDictionary.SetValue("PageIndex", PageIndex);

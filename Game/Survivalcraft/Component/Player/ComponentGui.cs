@@ -221,7 +221,7 @@ namespace Game {
             );
         }
 
-        public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap) {
+        public override void Load(ValuesDictionary valuesDictionary) {
             m_subsystemGameInfo = Project.FindSubsystem<SubsystemGameInfo>(true);
             m_subsystemAudio = Project.FindSubsystem<SubsystemAudio>(true);
             m_subsystemTimeOfDay = Project.FindSubsystem<SubsystemTimeOfDay>(true);
@@ -295,7 +295,7 @@ namespace Game {
             LevelLabelWidget.IsVisible = !isCreative && adventureEnabled;
         }
 
-        public override void Save(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap) {
+        public override void Save(ValuesDictionary valuesDictionary) {
             valuesDictionary.SetValue("KeyboardHelpMessageShown", m_keyboardHelpMessageShown);
             valuesDictionary.SetValue("GamepadHelpMessageShown", m_gamepadHelpMessageShown);
         }

@@ -70,9 +70,9 @@ public class ComponentAdvancedCrusher : ComponentInventoryBase, IUpdateable, IIn
 
 	public int ResultSlotIndex => 1;
 
-	public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
+	public override void Load(ValuesDictionary valuesDictionary)
 	{
-		base.Load(valuesDictionary, idToEntityMap);
+		base.Load(valuesDictionary);
 		m_subsystemTerrain = Project.FindSubsystem<SubsystemTerrain>(throwOnError: true);
 		m_componentBlockEntity = Entity.FindComponent<ComponentBlockEntity>(throwOnError: true);
 		m_componentModel = Entity.FindComponent<ComponentIEModel>(throwOnError: true);

@@ -245,7 +245,7 @@ namespace Game {
             m_jumpOrder = 0f;
         }
 
-        public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap) {
+        public override void Load(ValuesDictionary valuesDictionary) {
             m_subsystemTime = Project.FindSubsystem<SubsystemTime>(true);
             m_subsystemBodies = Project.FindSubsystem<SubsystemBodies>(true);
             m_subsystemTerrain = Project.FindSubsystem<SubsystemTerrain>(true);

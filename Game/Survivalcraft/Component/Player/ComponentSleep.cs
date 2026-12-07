@@ -167,7 +167,7 @@ namespace Game {
             }
         }
 
-        public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap) {
+        public override void Load(ValuesDictionary valuesDictionary) {
             m_subsystemPlayers = Project.FindSubsystem<SubsystemPlayers>(true);
             m_subsystemSky = Project.FindSubsystem<SubsystemSky>(true);
             m_subsystemTime = Project.FindSubsystem<SubsystemTime>(true);
@@ -253,7 +253,7 @@ namespace Game {
             );
         }
 
-        public override void Save(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap) {
+        public override void Save(ValuesDictionary valuesDictionary) {
             valuesDictionary.SetValue("SleepStartTime", m_sleepStartTime ?? 0.0);
             valuesDictionary.SetValue("AllowManualWakeUp", m_allowManualWakeUp);
         }

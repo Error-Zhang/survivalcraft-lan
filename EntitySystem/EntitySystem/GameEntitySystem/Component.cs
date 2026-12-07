@@ -1,12 +1,8 @@
 using System;
-using System.Collections.Generic;
-using Engine;
 using TemplatesDatabase;
 
 namespace GameEntitySystem {
     public abstract class Component : IDisposable {
-        static readonly IEnumerable<Entity> s_noOwnedEntities = ReadOnlyList<Entity>.Empty;
-
         public Entity m_entity;
 
         public ValuesDictionary m_valuesDictionary;
@@ -18,8 +14,6 @@ namespace GameEntitySystem {
         public Project Project => m_entity.Project;
 
         public bool IsAddedToProject => m_entity.IsAddedToProject;
-
-        public virtual IEnumerable<Entity> GetOwnedEntities() => s_noOwnedEntities;
 
         protected int StableHash(int salt = 0) {
             unchecked {
@@ -40,9 +34,9 @@ namespace GameEntitySystem {
 
         public virtual void OnEntityRemoved() { }
 
-        public virtual void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap) { }
+        public virtual void Load(ValuesDictionary valuesDictionary) { }
 
-        public virtual void Save(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap) { }
+        public virtual void Save(ValuesDictionary valuesDictionary) { }
 
         public virtual void Dispose() { }
 

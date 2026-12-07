@@ -121,7 +121,7 @@ public sealed class ProjectEntityLoadFailureTest {
             fixture.Created.Add(this);
         }
 
-        public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap) {
+        public override void Load(ValuesDictionary valuesDictionary) {
             fixture.LoadedIds.Add(Entity.Id);
             if (Entity.Id == fixture.LoadFailureId) {
                 throw fixture.LoadFailure;

@@ -15,9 +15,9 @@ public class ComponentEntityOpener : Component, IUpdateable
 
 	public UpdateOrder UpdateOrder => UpdateOrder.Default;
 
-	public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
+	public override void Load(ValuesDictionary valuesDictionary)
 	{
-		base.Load(valuesDictionary, idToEntityMap);
+		base.Load(valuesDictionary);
 		m_componentRider = Entity.FindComponent<ComponentRider>(throwOnError: true);
 		m_componentGui = Entity.FindComponent<ComponentGui>(throwOnError: true);
 	}

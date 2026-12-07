@@ -565,7 +565,7 @@ namespace Game {
             }
         }
 
-        public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap) {
+        public override void Load(ValuesDictionary valuesDictionary) {
             RuntimeServices = GameRuntimeServices.ForProject(Project);
             m_subsystemTerrain = Project.FindSubsystem<SubsystemTerrain>(true);
             m_subsystemBodies = Project.FindSubsystem<SubsystemBodies>(true);
@@ -593,7 +593,7 @@ namespace Game {
             }
         }
 
-        public override void Save(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap) {
+        public override void Save(ValuesDictionary valuesDictionary) {
             valuesDictionary.SetValue("AttackPower", AttackPower);
         }
 

@@ -161,9 +161,9 @@ public class ComponentSifter : ComponentInventoryBase, IUpdateable, IInventoryPr
 		throw new NotImplementedException();
 	}
 
-	public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
+	public override void Load(ValuesDictionary valuesDictionary)
 	{
-		base.Load(valuesDictionary, idToEntityMap);
+		base.Load(valuesDictionary);
 		m_componentBlockEntity = Entity.FindComponent<ComponentBlockEntity>(throwOnError: true);
 		m_subsystemAudio = Project.FindSubsystem<SubsystemAudio>(throwOnError: true);
 		m_subsystemSoundMaterials = Project.FindSubsystem<SubsystemSoundMaterials>(throwOnError: true);
@@ -175,9 +175,9 @@ public class ComponentSifter : ComponentInventoryBase, IUpdateable, IInventoryPr
 		m_drawRequest = true;
 	}
 
-	public override void Save(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap)
+	public override void Save(ValuesDictionary valuesDictionary)
 	{
-		base.Save(valuesDictionary, entityToIdMap);
+		base.Save(valuesDictionary);
 		valuesDictionary.SetValue("Progress", m_progress);
 	}
 

@@ -33,9 +33,9 @@ public class ComponentHeatExchanger : ComponentTankBase, IUpdateable
 		return base.GetTankCapacity(tankIndex, value);
 	}
 
-	public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
+	public override void Load(ValuesDictionary valuesDictionary)
 	{
-		base.Load(valuesDictionary, idToEntityMap);
+		base.Load(valuesDictionary);
 		m_componentBlockEntity = Entity.FindComponent<ComponentBlockEntity>(throwOnError: true);
 		m_subsystemTerrain = Project.FindSubsystem<SubsystemTerrain>(throwOnError: true);
 		m_subsystemTime = Project.FindSubsystem<SubsystemTime>(throwOnError: true);
@@ -43,9 +43,9 @@ public class ComponentHeatExchanger : ComponentTankBase, IUpdateable
 		m_tanks[0].Capacity = 64f;
 	}
 
-	public override void Save(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap)
+	public override void Save(ValuesDictionary valuesDictionary)
 	{
-		base.Save(valuesDictionary, entityToIdMap);
+		base.Save(valuesDictionary);
 		valuesDictionary.SetValue("Direction", Direction);
 	}
 

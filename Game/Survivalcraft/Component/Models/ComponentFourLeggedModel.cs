@@ -191,7 +191,7 @@ namespace Game {
             // 如果没有配置 AnimationController，生物将不会动画
         }
 
-        public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap) {
+        public override void Load(ValuesDictionary valuesDictionary) {
             m_walkAnimationSpeed = valuesDictionary.GetValue<float>("WalkAnimationSpeed");
             m_walkFrontLegsAngle = valuesDictionary.GetValue<float>("WalkFrontLegsAngle");
             m_walkHindLegsAngle = valuesDictionary.GetValue<float>("WalkHindLegsAngle");
@@ -201,7 +201,7 @@ namespace Game {
             m_canCanter = valuesDictionary.GetValue<bool>("CanCanter");
             m_canTrot = valuesDictionary.GetValue<bool>("CanTrot");
             m_useCanterSound = valuesDictionary.GetValue<bool>("UseCanterSound");
-            base.Load(valuesDictionary, idToEntityMap);
+            base.Load(valuesDictionary);
             m_subsystemAudio = Project.FindSubsystem<SubsystemAudio>(true);
             m_subsystemSoundMaterials = Project.FindSubsystem<SubsystemSoundMaterials>(true);
         }

@@ -76,9 +76,9 @@ public class ComponentCondenser : Component, ICondenserComponent
 		return m_portFaces.Contains(hostFace);
 	}
 
-	public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
+	public override void Load(ValuesDictionary valuesDictionary)
 	{
-		base.Load(valuesDictionary, idToEntityMap);
+		base.Load(valuesDictionary);
 		StoredEnergy = valuesDictionary.GetValue("StoredEnergy", 0f);
 		CurrentMode = valuesDictionary.GetValue("Mode", Mode.Charge);
 		ElectricalControl = valuesDictionary.GetValue("ElectricalControl", defaultValue: false);
@@ -87,9 +87,9 @@ public class ComponentCondenser : Component, ICondenserComponent
 		RebindPorts();
 	}
 
-	public override void Save(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap)
+	public override void Save(ValuesDictionary valuesDictionary)
 	{
-		base.Save(valuesDictionary, entityToIdMap);
+		base.Save(valuesDictionary);
 		valuesDictionary.SetValue("StoredEnergy", StoredEnergy);
 		valuesDictionary.SetValue("Mode", CurrentMode);
 		valuesDictionary.SetValue("ElectricalControl", ElectricalControl);

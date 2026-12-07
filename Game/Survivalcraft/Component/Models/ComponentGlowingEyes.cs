@@ -22,7 +22,7 @@ namespace Game {
 
         public int[] DrawOrders => m_drawOrders;
 
-        public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap) {
+        public override void Load(ValuesDictionary valuesDictionary) {
             m_subsystemGlow = Project.FindSubsystem<SubsystemGlow>(true);
             m_subsystemTerrain = Project.FindSubsystem<SubsystemTerrain>(true);
             m_componentCreatureModel = Entity.FindComponent<ComponentCreatureModel>(true);

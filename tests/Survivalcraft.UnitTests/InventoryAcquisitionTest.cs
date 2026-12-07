@@ -65,7 +65,7 @@ public class InventoryAcquisitionTest {
             m_slots = [new() { Value = fullValue, Count = 5 }, new() { Value = smallValue, Count = 3 }]
         };
         ValuesDictionary saved = new();
-        source.Save(saved, null);
+        source.Save(saved);
 
         ValuesDictionary loaded = new() { { "SlotsCount", 2 } };
         if (messagePack) {
@@ -80,7 +80,7 @@ public class InventoryAcquisitionTest {
         using BlockRegistryFixture.TestProject project = new(BlockRegistrySnapshot.Empty);
         project.RegisterSubsystem(new SubsystemInventories());
         ComponentInventory restored = new() { m_entity = new Entity { m_project = project } };
-        restored.Load(loaded, null);
+        restored.Load(loaded);
 
         Assert.Equal(fullValue, restored.GetSlotValue(0));
         Assert.Equal(5, restored.GetSlotCount(0));

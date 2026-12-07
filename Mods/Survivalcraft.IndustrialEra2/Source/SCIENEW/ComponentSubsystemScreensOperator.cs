@@ -15,9 +15,9 @@ public class ComponentSubsystemScreensOperator : Component, IUpdateable
 
 	public UpdateOrder UpdateOrder => UpdateOrder.Default;
 
-	public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
+	public override void Load(ValuesDictionary valuesDictionary)
 	{
-		base.Load(valuesDictionary, idToEntityMap);
+		base.Load(valuesDictionary);
 		m_componentMiner = Entity.FindComponent<ComponentMiner>(throwOnError: true);
 		m_subsystemScreens = Project.FindSubsystem<SubsystemScreens>(throwOnError: true);
 		m_linkerId = ItemsBlockManager.GetItemID("MonitorLinker");

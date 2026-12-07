@@ -74,9 +74,9 @@ public class ComponentTrain : Component, IUpdateable
 
 	public UpdateOrder UpdateOrder => UpdateOrder.Default;
 
-	public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
+	public override void Load(ValuesDictionary valuesDictionary)
 	{
-		base.Load(valuesDictionary, idToEntityMap);
+		base.Load(valuesDictionary);
 		m_subsystemBodies = Project.FindSubsystem<SubsystemBodies>(throwOnError: true);
 		m_subsystemTerrain = Project.FindSubsystem<SubsystemTerrain>(throwOnError: true);
 		m_componentBody = Entity.FindComponent<ComponentBody>(throwOnError: true);
@@ -89,20 +89,20 @@ public class ComponentTrain : Component, IUpdateable
 		}
 		else
 		{
-			ParentBody = valuesDictionary.GetValue<EntityReference>("ParentBody", default).GetComponent<ComponentTrain>(Entity, idToEntityMap, throwIfNotFound: false);
+			ParentBody = valuesDictionary.GetValue<EntityReference>("ParentBody", default).GetComponent<ComponentTrain>(Entity, throwIfNotFound: false);
 		}
 		Direction = valuesDictionary.GetValue("Direction", 0);
 		m_forwardDirection = Direction;
 		m_previousPosition = m_componentBody.Position;
 	}
 
-	public override void Save(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap)
+	public override void Save(ValuesDictionary valuesDictionary)
 	{
 		if (m_forwardDirection != 0)
 		{
 			valuesDictionary.SetValue("Direction", m_forwardDirection);
 		}
-		EntityReference value = EntityReference.FromId(ParentBody, entityToIdMap);
+		EntityReference value = EntityReference.FromId(ParentBody);
 		if (!value.IsNullOrEmpty())
 		{
 			valuesDictionary.SetValue("ParentBody", value);

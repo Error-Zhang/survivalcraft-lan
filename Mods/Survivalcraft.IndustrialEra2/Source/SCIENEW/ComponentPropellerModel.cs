@@ -50,14 +50,14 @@ public class ComponentPropellerModel : ComponentModel
 		m_headAngleY %= (float)Math.PI * 2f;
 	}
 
-	public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
+	public override void Load(ValuesDictionary valuesDictionary)
 	{
 		m_subsystemGameInfo = Project.FindSubsystem<SubsystemGameInfo>(throwOnError: true);
 		m_componentSpawn = Entity.FindComponent<ComponentSpawn>();
 		m_baseMeshName = valuesDictionary.GetValue<string>("BaseMeshName");
 		m_rotorMeshesName = valuesDictionary.GetValue<string>("RotorMeshesName");
 		m_rotateAxis = valuesDictionary.GetValue("RotateAxis", Vector3.UnitZ);
-		base.Load(valuesDictionary, idToEntityMap);
+		base.Load(valuesDictionary);
 	}
 
 	public override void SetModel(Model model)

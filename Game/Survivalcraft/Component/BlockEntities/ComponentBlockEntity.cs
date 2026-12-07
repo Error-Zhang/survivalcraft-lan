@@ -75,7 +75,7 @@ namespace Game {
             }
         }
 
-        public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap) {
+        public override void Load(ValuesDictionary valuesDictionary) {
             m_subsystemMovingBlocks = Project.FindSubsystem<SubsystemMovingBlocks>(true);
             m_subsystemTerrain = Project.FindSubsystem<SubsystemTerrain>(true);
             m_subsystemAudio = Project.FindSubsystem<SubsystemAudio>(true);
@@ -83,7 +83,7 @@ namespace Game {
             MovingBlock = MovingBlock.LoadFromValuesDictionary(Project, valuesDictionary);
         }
 
-        public override void Save(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap) {
+        public override void Save(ValuesDictionary valuesDictionary) {
             valuesDictionary.SetValue("Coordinates", Coordinates);
             MovingBlock?.SetValuesDicionary(valuesDictionary);
         }

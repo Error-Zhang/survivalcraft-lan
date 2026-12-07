@@ -231,8 +231,8 @@ namespace Game {
             }
         }
 
-        public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap) {
-            base.Load(valuesDictionary, idToEntityMap);
+        public override void Load(ValuesDictionary valuesDictionary) {
+            base.Load(valuesDictionary);
             m_subsystemTerrain = Project.FindSubsystem<SubsystemTerrain>(true);
             m_subsystemExplosions = Project.FindSubsystem<SubsystemExplosions>(true);
             m_componentBlockEntity = Entity.FindComponent<ComponentBlockEntity>(true);
@@ -246,8 +246,8 @@ namespace Game {
             m_fireParticleSystem = new FireParticleSystem(m_componentBlockEntity.Position + new Vector3(0.5f, 0.2f, 0.5f), 0.15f, 16f);
         }
 
-        public override void Save(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap) {
-            base.Save(valuesDictionary, entityToIdMap);
+        public override void Save(ValuesDictionary valuesDictionary) {
+            base.Save(valuesDictionary);
             valuesDictionary.SetValue("FireTimeRemaining", m_fireTimeRemaining);
             valuesDictionary.SetValue("HeatLevel", m_heatLevel);
         }

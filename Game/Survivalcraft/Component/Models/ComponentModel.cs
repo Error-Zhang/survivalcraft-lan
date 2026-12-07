@@ -337,7 +337,7 @@ namespace Game {
             );
         }
 
-        public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap) {
+        public override void Load(ValuesDictionary valuesDictionary) {
             m_subsystemSky = Project.FindSubsystem<SubsystemSky>(true);
             m_componentFrame = Entity.FindComponent<ComponentFrame>(true);
             m_componentBody = Entity.FindComponent<ComponentBody>();

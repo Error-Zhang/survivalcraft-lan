@@ -176,8 +176,8 @@ namespace Game {
 
         public abstract void AnimateCreature();
 
-        public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap) {
-            base.Load(valuesDictionary, idToEntityMap);
+        public override void Load(ValuesDictionary valuesDictionary) {
+            base.Load(valuesDictionary);
             m_subsystemTime = Project.FindSubsystem<SubsystemTime>(true);
             m_subsystemSky = Project.FindSubsystem<SubsystemSky>(true);
             m_subsystemGameInfo = Project.FindSubsystem<SubsystemGameInfo>(true);

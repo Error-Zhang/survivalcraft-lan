@@ -35,9 +35,9 @@ public class ComponentLens : Component, IFocus, ILaserHandler, IUpdateable
 
 	public UpdateOrder UpdateOrder => UpdateOrder.Default;
 
-	public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
+	public override void Load(ValuesDictionary valuesDictionary)
 	{
-		base.Load(valuesDictionary, idToEntityMap);
+		base.Load(valuesDictionary);
 		m_subsystemLaser = Project.FindSubsystem<SubsystemLaser>(throwOnError: true);
 		m_componentBlockEntity = Entity.FindComponent<ComponentBlockEntity>(throwOnError: true);
 		m_componentIEModel = Entity.FindComponent<ComponentIEModel>(throwOnError: true);
@@ -51,9 +51,9 @@ public class ComponentLens : Component, IFocus, ILaserHandler, IUpdateable
 		}
 	}
 
-	public override void Save(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap)
+	public override void Save(ValuesDictionary valuesDictionary)
 	{
-		base.Save(valuesDictionary, entityToIdMap);
+		base.Save(valuesDictionary);
 		valuesDictionary.SetValue("Normal", m_normal);
 	}
 

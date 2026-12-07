@@ -157,7 +157,7 @@ namespace Game {
             );
         }
 
-        public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap) {
+        public override void Load(ValuesDictionary valuesDictionary) {
             m_subsystemGameInfo = Project.FindSubsystem<SubsystemGameInfo>(true);
             m_subsystemTerrain = Project.FindSubsystem<SubsystemTerrain>(true);
             m_subsystemTime = Project.FindSubsystem<SubsystemTime>(true);
@@ -168,7 +168,7 @@ namespace Game {
             m_fluOnset = valuesDictionary.GetValue<float>("FluOnset");
         }
 
-        public override void Save(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap) {
+        public override void Save(ValuesDictionary valuesDictionary) {
             valuesDictionary.SetValue("FluDuration", m_fluDuration);
             valuesDictionary.SetValue("FluOnset", m_fluOnset);
         }

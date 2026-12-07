@@ -28,9 +28,9 @@ public class ComponentMGun : ComponentBoat, IUpdateable
 
 	private Dictionary<string, string> m_bulletMap = new Dictionary<string, string>();
 
-	public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
+	public override void Load(ValuesDictionary valuesDictionary)
 	{
-		base.Load(valuesDictionary, idToEntityMap);
+		base.Load(valuesDictionary);
 		m_componentChest = Entity.FindComponent<ComponentChest>();
 		m_subsystemTime = Project.FindSubsystem<SubsystemTime>();
 		m_subsystemProjectiles = Project.FindSubsystem<SubsystemProjectiles>();

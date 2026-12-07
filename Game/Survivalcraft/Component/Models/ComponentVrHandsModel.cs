@@ -183,7 +183,7 @@ namespace Game {
             ItemRotationOrder = Vector3.Zero;
         }
 
-        public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap) {
+        public override void Load(ValuesDictionary valuesDictionary) {
             m_subsystemTerrain = Project.FindSubsystem<SubsystemTerrain>(true);
             m_componentPlayer = Entity.FindComponent<ComponentPlayer>(true);
             m_componentMiner = Entity.FindComponent<ComponentMiner>(true);

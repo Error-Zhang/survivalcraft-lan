@@ -32,9 +32,9 @@ public class ComponentGasFurnace : ComponentIEFurnace, IUpdateable
 		m_componentBlockEntity.BlockValue = deviceValueByType;
 	}
 
-	public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
+	public override void Load(ValuesDictionary valuesDictionary)
 	{
-		base.Load(valuesDictionary, idToEntityMap);
+		base.Load(valuesDictionary);
 		m_furnaceSize = SlotsCount - 2;
 		m_tank = Entity.FindComponent<ITank>();
 	}

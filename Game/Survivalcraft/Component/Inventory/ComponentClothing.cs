@@ -282,7 +282,7 @@ namespace Game {
             return MathF.Max(attackPowerAfterProtection, 0f);
         }
 
-        public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap) {
+        public override void Load(ValuesDictionary valuesDictionary) {
             m_subsystemGameInfo = Project.FindSubsystem<SubsystemGameInfo>(true);
             m_subsystemParticles = Project.FindSubsystem<SubsystemParticles>(true);
             m_subsystemAudio = Project.FindSubsystem<SubsystemAudio>(true);
@@ -364,7 +364,7 @@ namespace Game {
             Display.DeviceReset += Display_DeviceReset;
         }
 
-        public override void Save(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap) {
+        public override void Save(ValuesDictionary valuesDictionary) {
             ValuesDictionary clothesValues = [];
             valuesDictionary.SetValue("Clothes", clothesValues);
             foreach (ClothingSlot slot in ClothingSlot.ClothingSlots.Values.OrderBy(s => s.StableId)) {

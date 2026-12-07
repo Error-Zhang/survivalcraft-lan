@@ -56,9 +56,9 @@ public class ComponentCreativeChest : ComponentInventoryBase, IUpdateable
 		base.AddSlotItems(slotIndex, value, count);
 	}
 
-	public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
+	public override void Load(ValuesDictionary valuesDictionary)
 	{
-		base.Load(valuesDictionary, idToEntityMap);
+		base.Load(valuesDictionary);
 		m_mode = valuesDictionary.GetValue("Mode", CreativeChestDevice.Mode.Dispense);
 		m_subsystemPickables = Project.FindSubsystem<SubsystemPickables>(throwOnError: true);
 		m_subsystemProjectiles = Project.FindSubsystem<SubsystemProjectiles>(throwOnError: true);
@@ -67,9 +67,9 @@ public class ComponentCreativeChest : ComponentInventoryBase, IUpdateable
 		m_componentBlockEntity = Entity.FindComponent<ComponentBlockEntity>(throwOnError: true);
 	}
 
-	public override void Save(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap)
+	public override void Save(ValuesDictionary valuesDictionary)
 	{
-		base.Save(valuesDictionary, entityToIdMap);
+		base.Save(valuesDictionary);
 		valuesDictionary.SetValue("Mode", m_mode);
 	}
 

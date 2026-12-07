@@ -36,13 +36,13 @@ namespace Game {
             }
         }
 
-        public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap) {
-            base.Load(valuesDictionary, idToEntityMap);
+        public override void Load(ValuesDictionary valuesDictionary) {
+            base.Load(valuesDictionary);
             ActiveSlotIndex = valuesDictionary.GetValue<int>("ActiveSlotIndex");
         }
 
-        public override void Save(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap) {
-            base.Save(valuesDictionary, entityToIdMap);
+        public override void Save(ValuesDictionary valuesDictionary) {
+            base.Save(valuesDictionary);
             valuesDictionary.SetValue("ActiveSlotIndex", ActiveSlotIndex);
         }
 

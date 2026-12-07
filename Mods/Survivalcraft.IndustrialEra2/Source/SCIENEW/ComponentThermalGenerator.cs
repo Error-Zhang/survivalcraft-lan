@@ -42,9 +42,9 @@ public class ComponentThermalGenerator : ComponentInventoryTankBase, IUpdateable
 		return base.GetTankCapacity(tankIndex, value);
 	}
 
-	public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
+	public override void Load(ValuesDictionary valuesDictionary)
 	{
-		base.Load(valuesDictionary, idToEntityMap);
+		base.Load(valuesDictionary);
 		m_tanks[0].Capacity = 24f;
 		m_subsystemTerrain = Project.FindSubsystem<SubsystemTerrain>(throwOnError: true);
 		m_subsystemExplosions = Project.FindSubsystem<SubsystemExplosions>(throwOnError: true);
@@ -52,9 +52,9 @@ public class ComponentThermalGenerator : ComponentInventoryTankBase, IUpdateable
 		m_consumedMagma = valuesDictionary.GetValue("ConsumedMagma", 0f);
 	}
 
-	public override void Save(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap)
+	public override void Save(ValuesDictionary valuesDictionary)
 	{
-		base.Save(valuesDictionary, entityToIdMap);
+		base.Save(valuesDictionary);
 		valuesDictionary.SetValue("ConsumedMagma", m_consumedMagma);
 	}
 

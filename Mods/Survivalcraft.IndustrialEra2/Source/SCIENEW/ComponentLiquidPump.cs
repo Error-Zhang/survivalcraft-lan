@@ -22,9 +22,9 @@ public class ComponentLiquidPump : ComponentInventoryTankBase, IUpdateable
 		return 0;
 	}
 
-	public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
+	public override void Load(ValuesDictionary valuesDictionary)
 	{
-		base.Load(valuesDictionary, idToEntityMap);
+		base.Load(valuesDictionary);
 		m_componentBlockEntity = Entity.FindComponent<ComponentBlockEntity>(throwOnError: true);
 		m_subsystemEnginePower = Project.FindSubsystem<SubsystemEnginePower>(throwOnError: true);
 		m_tanks[0].Capacity = (m_tanks[1].Capacity = (m_tanks[2].Capacity = (m_tanks[3].Capacity = 12f)));

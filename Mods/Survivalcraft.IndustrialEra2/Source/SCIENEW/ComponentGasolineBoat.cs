@@ -14,9 +14,9 @@ public class ComponentGasolineBoat : ComponentBoat, IUpdateable
 
 	private float m_propellerRotateSpeed;
 
-	public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
+	public override void Load(ValuesDictionary valuesDictionary)
 	{
-		base.Load(valuesDictionary, idToEntityMap);
+		base.Load(valuesDictionary);
 		m_componentEngine = Entity.FindComponent<ComponentCombustionEngine>(throwOnError: true);
 		m_componentPropellerModel = Entity.FindComponent<ComponentPropellerModel>(throwOnError: true);
 	}

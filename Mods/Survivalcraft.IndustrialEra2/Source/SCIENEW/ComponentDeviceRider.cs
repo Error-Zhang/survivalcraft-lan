@@ -169,7 +169,7 @@ public class ComponentDeviceRider : Component, IUpdateable
 		}
 	}
 
-	public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
+	public override void Load(ValuesDictionary valuesDictionary)
 	{
 		m_subsystemBodies = Project.FindSubsystem<SubsystemBodies>(throwOnError: true);
 		m_subsystemTerrain = Project.FindSubsystem<SubsystemTerrain>(throwOnError: true);

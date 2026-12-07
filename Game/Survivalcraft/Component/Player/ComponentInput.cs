@@ -219,7 +219,7 @@ namespace Game {
             m_sprintKeyHeld = false;
         }
 
-        public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap) {
+        public override void Load(ValuesDictionary valuesDictionary) {
             m_subsystemTime = Project.FindSubsystem<SubsystemTime>(true);
             m_componentGui = Entity.FindComponent<ComponentGui>(true);
             m_componentPlayer = Entity.FindComponent<ComponentPlayer>(true);

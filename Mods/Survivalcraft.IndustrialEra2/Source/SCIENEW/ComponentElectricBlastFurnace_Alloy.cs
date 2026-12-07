@@ -79,9 +79,9 @@ public class ComponentElectricBlastFurnace_Alloy : ComponentAlloyFurnace, IUpdat
 		return m_inductionFurnaces.AsValueEnumerable().First((ComponentElectricBlastFurnace_Induction x) => x.m_tankIndex == tankIndex);
 	}
 
-	public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
+	public override void Load(ValuesDictionary valuesDictionary)
 	{
-		base.Load(valuesDictionary, idToEntityMap);
+		base.Load(valuesDictionary);
 		m_subsystemTime = Project.FindSubsystem<SubsystemTime>(throwOnError: true);
 		m_inductionFurnaces = Entity.FindComponents<ComponentElectricBlastFurnace_Induction>().AsValueEnumerable().ToArray();
 	}

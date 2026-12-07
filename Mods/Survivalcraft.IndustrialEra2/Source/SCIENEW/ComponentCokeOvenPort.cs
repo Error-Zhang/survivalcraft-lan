@@ -34,9 +34,9 @@ public class ComponentCokeOvenPort : ComponentTankBase
 		m_componentCokeOven = null;
 	}
 
-	public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
+	public override void Load(ValuesDictionary valuesDictionary)
 	{
-		base.Load(valuesDictionary, idToEntityMap);
+		base.Load(valuesDictionary);
 		m_tanks[0].Capacity = 64f;
 		m_coalTarIndex = FluidsManager.GetFluidID("C:CoalTar", 0);
 	}

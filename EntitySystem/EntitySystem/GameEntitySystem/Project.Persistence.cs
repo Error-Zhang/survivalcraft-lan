@@ -60,7 +60,7 @@ public partial class Project {
             throw new ArgumentException("待加载实体数量与保存数据不一致。", nameof(entityList));
         }
         for (int index = 0; index < entries.Count; index++) {
-            entityList[index].InternalLoadEntity(entries[index].ValuesDictionary, null);
+            entityList[index].InternalLoadEntity();
         }
     }
 
@@ -75,18 +75,11 @@ public partial class Project {
     }
 
     public virtual EntityDataList SaveEntities(IEnumerable<Entity> entities) {
-        Entity[] snapshot = entities as Entity[] ?? entities.ToArray();
-        Dictionary<Entity, bool> roots = DetermineNotOwnedEntities(snapshot);
-        Dictionary<Entity, int> ids = new(roots.Count);
-        int nextId = 1;
-        foreach (Entity entity in roots.Keys) {
-            ids.Add(entity, nextId++);
-        }
-        EntityToIdMap map = new(ids);
-        EntityDataList result = new() { EntitiesData = new List<EntityData>(snapshot.Length), Entities = [..snapshot] };
+        List<Entity> snapshot = entities.ToList();
+        EntityDataList result = new() { EntitiesData = new List<EntityData>(snapshot.Count), Entities = snapshot };
         foreach (Entity entity in snapshot) {
             ValuesDictionary values = new() { DatabaseObject = entity.ValuesDictionary.DatabaseObject };
-            entity.InternalSaveEntity(values, map);
+            entity.InternalSaveEntity(values);
             result.EntitiesData.Add(new EntityData { Id = entity.Id, ValuesDictionary = values });
         }
         return result;
@@ -105,32 +98,6 @@ public partial class Project {
         projectData.NextEntityID = NextEntityID;
         projectData.EntityDataList = SaveEntities(Entities.OrderBy(entity => entity.Id));
         return projectData;
-    }
-
-    public static Dictionary<Entity, bool> DetermineNotOwnedEntities(IEnumerable<Entity> entities) {
-        Dictionary<Entity, bool> roots = [];
-        List<Entity> pending = null;
-        foreach (Entity entity in entities) {
-            roots.Add(entity, true);
-            List<Entity> owned = entity.InternalGetOwnedEntities();
-            if (owned != null) {
-                (pending ??= []).AddRange(owned);
-            }
-        }
-        if (pending == null) {
-            return roots;
-        }
-
-        // 根实体已经展开过，拥有关系中的环与重复边都无需重复展开。
-        HashSet<Entity> expanded = new(roots.Keys);
-        for (int index = 0; index < pending.Count; index++) {
-            Entity entity = pending[index];
-            roots.Remove(entity);
-            if (expanded.Add(entity) && entity.InternalGetOwnedEntities() is { } owned) {
-                pending.AddRange(owned);
-            }
-        }
-        return roots;
     }
 
     public virtual List<Entity> InitializeAndLoadEntities(EntityDataList entityDataList) {

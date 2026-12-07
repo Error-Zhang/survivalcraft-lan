@@ -24,7 +24,7 @@ namespace Game {
             }
         }
 
-        public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap) {
+        public override void Load(ValuesDictionary valuesDictionary) {
             ComponentBody = Entity.FindComponent<ComponentBody>(true);
             MountOffset = valuesDictionary.GetValue<Vector3>("MountOffset");
             DismountOffset = valuesDictionary.GetValue<Vector3>("DismountOffset");

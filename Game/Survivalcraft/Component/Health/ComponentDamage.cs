@@ -88,7 +88,7 @@ namespace Game {
             m_lastHitpoints = Hitpoints;
         }
 
-        public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap) {
+        public override void Load(ValuesDictionary valuesDictionary) {
             m_subsystemTerrain = Project.FindSubsystem<SubsystemTerrain>(true);
             m_subsystemAudio = Project.FindSubsystem<SubsystemAudio>(true);
             m_subsystemParticles = Project.FindSubsystem<SubsystemParticles>(true);
@@ -104,7 +104,7 @@ namespace Game {
             DamageSoundName = valuesDictionary.GetValue<string>("DestructionSoundName");
         }
 
-        public override void Save(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap) {
+        public override void Save(ValuesDictionary valuesDictionary) {
             valuesDictionary.SetValue("Hitpoints", Hitpoints);
         }
     }

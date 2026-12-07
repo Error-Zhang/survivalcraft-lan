@@ -39,7 +39,7 @@ namespace Game {
 
         public ReadOnlyList<string> KillVerbs => new(m_killVerbs);
 
-        public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap) {
+        public override void Load(ValuesDictionary valuesDictionary) {
             ComponentBody = Entity.FindComponent<ComponentBody>(true);
             ComponentHealth = Entity.FindComponent<ComponentHealth>(true);
             ComponentSpawn = Entity.FindComponent<ComponentSpawn>(true);
@@ -64,7 +64,7 @@ namespace Game {
             }
         }
 
-        public override void Save(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap) {
+        public override void Save(ValuesDictionary valuesDictionary) {
             valuesDictionary.SetValue("ConstantSpawn", ConstantSpawn);
         }
     }

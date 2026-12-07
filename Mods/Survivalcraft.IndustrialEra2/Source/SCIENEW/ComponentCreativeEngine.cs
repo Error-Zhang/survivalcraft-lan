@@ -19,15 +19,15 @@ public class ComponentCreativeEngine : ComponentEngine
 		return ComponentEngine.m_emptyTankIndices;
 	}
 
-	public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
+	public override void Load(ValuesDictionary valuesDictionary)
 	{
-		base.Load(valuesDictionary, idToEntityMap);
+		base.Load(valuesDictionary);
 		m_isPowering = valuesDictionary.GetValue("IsPowering", defaultValue: true);
 	}
 
-	public override void Save(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap)
+	public override void Save(ValuesDictionary valuesDictionary)
 	{
-		base.Save(valuesDictionary, entityToIdMap);
+		base.Save(valuesDictionary);
 		valuesDictionary.SetValue("IsPowering", m_isPowering);
 	}
 

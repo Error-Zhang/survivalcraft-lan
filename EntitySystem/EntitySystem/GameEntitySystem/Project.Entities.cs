@@ -30,8 +30,7 @@ public partial class Project {
         Entity entity = null;
         try {
             entity = new Entity(this, valuesDictionary, entityId);
-            IdToEntityMap idToEntityMap = new([]);
-            entity.InternalLoadEntity(valuesDictionary, idToEntityMap);
+            entity.InternalLoadEntity();
             return entity;
         }
         catch (Exception loadError) {

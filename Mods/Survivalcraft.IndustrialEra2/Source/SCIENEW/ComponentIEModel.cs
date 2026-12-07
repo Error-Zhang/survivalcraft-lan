@@ -70,7 +70,7 @@ public class ComponentIEModel : ComponentModel
 		return BonesIndexMap[name];
 	}
 
-	public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
+	public override void Load(ValuesDictionary valuesDictionary)
 	{
 		m_subsystemSky = Project.FindSubsystem<SubsystemSky>(throwOnError: true);
 		CastsShadow = valuesDictionary.GetValue<bool>("CastsShadow");

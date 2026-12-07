@@ -57,8 +57,8 @@ namespace Game {
             base.Update(dt);
         }
 
-        public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap) {
-            base.Load(valuesDictionary, idToEntityMap);
+        public override void Load(ValuesDictionary valuesDictionary) {
+            base.Load(valuesDictionary);
             m_componentPlayer = Entity.FindComponent<ComponentPlayer>(true);
             m_experienceBlockIndex = GameRuntimeServices.ForProject(Project).BlockRegistry.GetBlockIndex<ExperienceBlock>(true);
             m_componentHealth = Entity.FindComponent<ComponentHealth>(true);

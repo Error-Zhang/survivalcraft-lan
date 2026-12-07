@@ -107,7 +107,7 @@ namespace Game {
             m_primitivesRenderer3D.Flush(camera.ProjectionMatrix);
         }
 
-        public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap) {
+        public override void Load(ValuesDictionary valuesDictionary) {
             m_componentPlayer = Entity.FindComponent<ComponentPlayer>(true);
         }
     }

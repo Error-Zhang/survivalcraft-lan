@@ -241,9 +241,9 @@ public class ComponentOilPlant : ComponentInventoryTankBase, IUpdateable, IInven
 		m_craftingRecipe = petrochemicalEquationRecipe;
 	}
 
-	public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
+	public override void Load(ValuesDictionary valuesDictionary)
 	{
-		base.Load(valuesDictionary, idToEntityMap);
+		base.Load(valuesDictionary);
 		m_componentBlockEntity = Entity.FindComponent<ComponentBlockEntity>(throwOnError: true);
 		m_subsystemEnginePower = Project.FindSubsystem<SubsystemEnginePower>(throwOnError: true);
 		m_subsystemTerrain = Project.FindSubsystem<SubsystemTerrain>(throwOnError: true);
@@ -254,9 +254,9 @@ public class ComponentOilPlant : ComponentInventoryTankBase, IUpdateable, IInven
 		m_updateCraftingRecipe = true;
 	}
 
-	public override void Save(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap)
+	public override void Save(ValuesDictionary valuesDictionary)
 	{
-		base.Save(valuesDictionary, entityToIdMap);
+		base.Save(valuesDictionary);
 		valuesDictionary.SetValue("CraftingProgress", m_craftingProgress);
 	}
 

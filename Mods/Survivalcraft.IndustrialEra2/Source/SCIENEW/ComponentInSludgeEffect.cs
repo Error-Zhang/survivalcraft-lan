@@ -35,9 +35,9 @@ public class ComponentInSludgeEffect : Component, IDrawable, IUpdateable
 		}
 	}
 
-	public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
+	public override void Load(ValuesDictionary valuesDictionary)
 	{
-		base.Load(valuesDictionary, idToEntityMap);
+		base.Load(valuesDictionary);
 		m_subsystemTerrain = Project.FindSubsystem<SubsystemTerrain>(throwOnError: true);
 		m_sludgeBlockID = NormalBlockManager.GetNormalBlockID("OilSludge");
 		m_componentPlayer = Entity.FindComponent<ComponentPlayer>(throwOnError: false);

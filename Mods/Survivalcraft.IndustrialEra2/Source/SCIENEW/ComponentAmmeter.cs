@@ -30,7 +30,7 @@ public class ComponentAmmeter : Component, IUpdateable
 
 	public float DisplayCurrent { get; private set; }
 
-	public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
+	public override void Load(ValuesDictionary valuesDictionary)
 	{
 		m_componentBlockEntity = Entity.FindComponent<ComponentBlockEntity>(throwOnError: true);
 		m_subsystemTerrain = Project.FindSubsystem<SubsystemTerrain>(throwOnError: true);
@@ -41,7 +41,7 @@ public class ComponentAmmeter : Component, IUpdateable
 		m_displayPointerAngle = AmmeterDevice.CalcPointerAngle(DisplayCurrent, Range);
 	}
 
-	public override void Save(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap)
+	public override void Save(ValuesDictionary valuesDictionary)
 	{
 		valuesDictionary.SetValue("Range", Range);
 		valuesDictionary.SetValue("DisplayCurrent", DisplayCurrent);

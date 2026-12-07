@@ -470,7 +470,7 @@ namespace Game {
             }
         }
 
-        public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap) {
+        public override void Load(ValuesDictionary valuesDictionary) {
             m_subsystemTime = Project.FindSubsystem<SubsystemTime>(true);
             m_subsystemTimeOfDay = Project.FindSubsystem<SubsystemTimeOfDay>(true);
             m_subsystemTerrain = Project.FindSubsystem<SubsystemTerrain>(true);
@@ -511,7 +511,7 @@ namespace Game {
             }
         }
 
-        public override void Save(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap) {
+        public override void Save(ValuesDictionary valuesDictionary) {
             valuesDictionary.SetValue("Health", Health);
             valuesDictionary.SetValue("Air", Air);
             if (DeathTime.HasValue) {

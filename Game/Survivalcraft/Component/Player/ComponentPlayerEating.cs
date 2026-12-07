@@ -22,7 +22,7 @@ namespace Game {
         private SubsystemTerrain m_subsystemTerrain;
         private SubsystemParticles m_subsystemParticles;
 
-        public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap) {
+        public override void Load(ValuesDictionary valuesDictionary) {
             m_player = Entity.FindComponent<ComponentPlayer>(true);
             m_miner = Entity.FindComponent<ComponentMiner>(true);
             m_input = Entity.FindComponent<ComponentInput>(true);

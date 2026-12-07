@@ -49,12 +49,12 @@ namespace Game {
         public virtual Action<ComponentFrame> PositionChanged { get; set; }
         public virtual Action<ComponentFrame> RotationChanged { get; set; }
 
-        public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap) {
+        public override void Load(ValuesDictionary valuesDictionary) {
             Position = valuesDictionary.GetValue<Vector3>("Position").FixNaN();
             Rotation = valuesDictionary.GetValue<Quaternion>("Rotation").FixNaN();
         }
 
-        public override void Save(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap) {
+        public override void Save(ValuesDictionary valuesDictionary) {
             valuesDictionary.SetValue("Position", Position.FixNaN());
             valuesDictionary.SetValue("Rotation", Rotation.FixNaN());
         }

@@ -17,9 +17,9 @@ public class ComponentRadiationDamage : Component, IUpdateable
 
 	public UpdateOrder UpdateOrder => UpdateOrder.Default;
 
-	public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
+	public override void Load(ValuesDictionary valuesDictionary)
 	{
-		base.Load(valuesDictionary, idToEntityMap);
+		base.Load(valuesDictionary);
 		m_subsystemTime = Project.FindSubsystem<SubsystemTime>(throwOnError: true);
 		m_componentHealth = Entity.FindComponent<ComponentHealth>(throwOnError: true);
 		m_componentBody = Entity.FindComponent<ComponentBody>(throwOnError: true);

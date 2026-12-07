@@ -27,7 +27,7 @@ namespace Game {
             m_stateMachine.Update();
         }
 
-        public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap) {
+        public override void Load(ValuesDictionary valuesDictionary) {
             m_componentCreature = Entity.FindComponent<ComponentCreature>(true);
             m_componentPathfinding = Entity.FindComponent<ComponentPathfinding>(true);
             m_componentCreature.ComponentBody.CollidedWithBody += delegate (ComponentBody body) {

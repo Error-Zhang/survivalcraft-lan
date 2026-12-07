@@ -391,7 +391,7 @@ namespace Game {
             LookOrder = new Vector2(m_lookAutoLevelX ? -10f * LookAngles.X / LookSpeed : 0f, m_lookAutoLevelY ? -10f * LookAngles.Y / LookSpeed : 0f);
         }
 
-        public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap) {
+        public override void Load(ValuesDictionary valuesDictionary) {
             m_subsystemTime = Project.FindSubsystem<SubsystemTime>(true);
             m_subsystemNoise = Project.FindSubsystem<SubsystemNoise>(true);
             m_subsystemTerrain = Project.FindSubsystem<SubsystemTerrain>(true);
@@ -445,7 +445,7 @@ namespace Game {
             }
         }
 
-        public override void Save(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap) {
+        public override void Save(ValuesDictionary valuesDictionary) {
             valuesDictionary.SetValue("IsCreativeFlyEnabled", IsCreativeFlyEnabled);
         }
 

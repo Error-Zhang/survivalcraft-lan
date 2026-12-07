@@ -343,8 +343,8 @@ namespace Game {
             ModsManager.HookAction("OnLevelUpdate", m_onLevelUpdateAction);
         }
 
-        public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap) {
-            base.Load(valuesDictionary, idToEntityMap);
+        public override void Load(ValuesDictionary valuesDictionary) {
+            base.Load(valuesDictionary);
             m_componentPlayer = Entity.FindComponent<ComponentPlayer>(true);
             m_componentVitalStats = Entity.FindComponent<ComponentVitalStats>(true);
             OtherFactors["Wetness"] = new List<Factor>();

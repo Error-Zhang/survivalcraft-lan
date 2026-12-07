@@ -33,9 +33,9 @@ public class ComponentMirror : Component, ILaserHandler, IFocus, IUpdateable
 
 	public UpdateOrder UpdateOrder => UpdateOrder.Default;
 
-	public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
+	public override void Load(ValuesDictionary valuesDictionary)
 	{
-		base.Load(valuesDictionary, idToEntityMap);
+		base.Load(valuesDictionary);
 		m_componentBlockEntity = Entity.FindComponent<ComponentBlockEntity>(throwOnError: true);
 		m_componentIEModel = Entity.FindComponent<ComponentIEModel>(throwOnError: true);
 		m_subsystemLaser = Project.FindSubsystem<SubsystemLaser>(throwOnError: true);
@@ -50,9 +50,9 @@ public class ComponentMirror : Component, ILaserHandler, IFocus, IUpdateable
 		}
 	}
 
-	public override void Save(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap)
+	public override void Save(ValuesDictionary valuesDictionary)
 	{
-		base.Save(valuesDictionary, entityToIdMap);
+		base.Save(valuesDictionary);
 		valuesDictionary.SetValue("Normal", m_normal);
 	}
 

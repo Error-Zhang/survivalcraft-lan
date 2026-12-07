@@ -10,9 +10,9 @@ public class ComponentSubMarine : ComponentBoat, IUpdateable
 {
 	private ComponentSteamEngineV componentEngine;
 
-	public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
+	public override void Load(ValuesDictionary valuesDictionary)
 	{
-		base.Load(valuesDictionary, idToEntityMap);
+		base.Load(valuesDictionary);
 		componentEngine = Entity.FindComponent<ComponentSteamEngineV>();
 	}
 

@@ -26,9 +26,9 @@ public sealed class EntityReferenceTest {
         EntityReference reference = EntityReference.FromReferenceString(EntityReference.FromName(name).ReferenceString);
 
         Assert.Equal("name:Bridge:Name", reference.ReferenceString);
-        Assert.Same(name, reference.GetComponent<ComponentName>(local, null, throwIfNotFound: true));
-        Assert.Same(target, EntityReference.FromReferenceString("name:Bridge").GetEntity(local, null, throwIfNotFound: true));
-        Assert.Same(target, EntityReference.FromReferenceString(EntityReference.FromId(target).ReferenceString).GetEntity(local, null, true));
+        Assert.Same(name, reference.GetComponent<ComponentName>(local, throwIfNotFound: true));
+        Assert.Same(target, EntityReference.FromReferenceString("name:Bridge").GetEntity(local, throwIfNotFound: true));
+        Assert.Same(target, EntityReference.FromReferenceString(EntityReference.FromId(target).ReferenceString).GetEntity(local, throwIfNotFound: true));
     }
 
     [Theory]

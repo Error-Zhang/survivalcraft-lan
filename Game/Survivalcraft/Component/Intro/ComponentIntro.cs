@@ -44,7 +44,7 @@ namespace Game {
             m_stateMachine.Update();
         }
 
-        public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap) {
+        public override void Load(ValuesDictionary valuesDictionary) {
             m_subsystemTime = Project.FindSubsystem<SubsystemTime>(true);
             m_subsystemTerrain = Project.FindSubsystem<SubsystemTerrain>(true);
             m_subsystemGameInfo = Project.FindSubsystem<SubsystemGameInfo>(true);
@@ -53,7 +53,7 @@ namespace Game {
             m_stateMachine.AddState("ShipView", ShipView_Enter, ShipView_Update, null);
         }
 
-        public override void Save(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap) {
+        public override void Save(ValuesDictionary valuesDictionary) {
             valuesDictionary.SetValue("PlayIntro", m_playIntro);
         }
 

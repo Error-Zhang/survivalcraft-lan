@@ -1,4 +1,3 @@
-using System.Reflection;
 using GameEntitySystem;
 using TemplatesDatabase;
 using Xunit;
@@ -286,7 +285,7 @@ public class ProjectAttachmentTest {
         Assert.Throws<InvalidDataException>(() => new EntityDataList(database, values, ignoreInvalidEntities: false));
     }
 
-    static GameDatabase CreateDatabase() {
+    static GameDatabase CreateDatabase(IReadOnlyDictionary<string, TemplateTypeBinding> bindings = null) {
         string[] typeNames = ["ProjectTemplate", "MemberSubsystemTemplate", "SubsystemTemplate", "EntityTemplate",
             "MemberComponentTemplate", "ComponentTemplate", "ParameterSet", "Parameter"];
         DatabaseObjectType rootType = new("Root", false);
@@ -296,41 +295,57 @@ public class ProjectAttachmentTest {
             type.InitializeRelations([rootType], null, null);
         }
         Database root = new(new DatabaseObject(rootType, "Root"), [rootType, .. types]);
-        return new GameDatabase(root);
+        return bindings == null ? new GameDatabase(root) : new GameDatabase(root, bindings);
     }
 
     [Fact]
-    public void SaveOwnershipTraversalTerminatesForCyclesAndDuplicateEdges() {
-        Entity unrelatedFirst = new() { m_components = [] };
-        Entity unrelatedLast = new() { m_components = [] };
-        Entity root = new();
-        Entity first = new();
-        Entity second = new();
-        OwnedComponent rootComponent = new(root, first, first);
-        OwnedComponent firstComponent = new(first, second);
-        OwnedComponent secondComponent = new(second, root);
-        root.m_components = [rootComponent];
-        first.m_components = [firstComponent];
-        second.m_components = [secondComponent];
+    public void SavingEntitiesPreservesTheActualIdsAndInputOrder() {
+        const string componentClass = "Test.SaveProbe";
+        List<int> savedIds = [];
+        GameDatabase database = CreateDatabase(new Dictionary<string, TemplateTypeBinding> {
+            [componentClass] = new(typeof(SaveProbeComponent), () => new SaveProbeComponent(savedIds))
+        });
+        DatabaseObject projectTemplate = new(database.ProjectTemplateType, "TestProject");
+        DatabaseObject entityTemplate = new(database.EntityTemplateType, "TestEntity");
+        DatabaseObject memberTemplate = new(database.MemberComponentTemplateType, "SaveProbe");
+        ValuesDictionary templateValues = new() { DatabaseObject = entityTemplate };
+        ValuesDictionary memberValues = new() { DatabaseObject = memberTemplate };
+        memberValues.SetValue("Class", componentClass);
+        memberValues.SetValue("IsOptional", false);
+        memberValues.SetValue("LoadOrder", 0);
+        templateValues.SetValue(memberTemplate.Name, memberValues);
+        using Project project = new(database, new ProjectData { ValuesDictionary = new ValuesDictionary { DatabaseObject = projectTemplate } });
+        Entity first = project.CreateEntity(templateValues, 972);
+        Entity second = project.CreateEntity(templateValues, 13);
+        Entity third = project.CreateEntity(templateValues, 431);
+        project.AddEntities([second, third, first]);
+        int enumerations = 0;
 
-        Dictionary<Entity, bool> notOwned = Project.DetermineNotOwnedEntities([unrelatedFirst, root, unrelatedLast]);
+        EntityDataList save = project.SaveEntities(Enumerate());
+        ValuesDictionary encoded = new();
+        save.Save(encoded);
 
-        Assert.Equal(new[] { unrelatedFirst, unrelatedLast }, notOwned.Keys);
-        Assert.Equal(1, rootComponent.ReadCount);
-        Assert.Equal(1, firstComponent.ReadCount);
-        Assert.Equal(1, secondComponent.ReadCount);
+        Assert.Equal([first, second, third], save.Entities);
+        Assert.Equal([972, 13, 431], savedIds);
+        Assert.Equal(savedIds, save.EntitiesData.Select(data => data.Id));
+        Assert.Equal(savedIds, encoded.Values.Cast<ValuesDictionary>().Select(data => data.GetValue<int>("Id")));
+        Assert.Equal(savedIds, save.EntitiesData.Select(data =>
+            data.ValuesDictionary.GetValue<ValuesDictionary>(memberTemplate.Name).GetValue<int>("PersistedValue")));
+
+        IEnumerable<Entity> Enumerate() {
+            Assert.Equal(1, ++enumerations);
+            yield return first;
+            yield return second;
+            yield return third;
+        }
     }
 
-    [Fact]
-    public void EmptyOwnershipDoesNotCreateAnOwnedEntityList() {
-        Entity entity = new();
-        entity.m_components = [new EmptyComponent(), new OwnedComponent(entity)];
-
-        var getOwned = typeof(Entity).GetMethod("InternalGetOwnedEntities", BindingFlags.Instance | BindingFlags.NonPublic)!;
-        Assert.Null(getOwned.Invoke(entity, null));
+    sealed class SaveProbeComponent(List<int> savedIds) : Component {
+        public override void Save(ValuesDictionary valuesDictionary) {
+            savedIds.Add(Entity.Id);
+            valuesDictionary.SetValue("PersistedValue", Entity.Id);
+        }
     }
-
-    sealed class EmptyComponent : Component { }
 
     sealed class CallbackComponent : Component {
         public Action Added { get; init; }
@@ -358,18 +373,4 @@ public class ProjectAttachmentTest {
         }
     }
 
-    sealed class OwnedComponent : Component {
-        readonly Entity[] m_owned;
-        public int ReadCount { get; private set; }
-
-        public OwnedComponent(Entity entity, params Entity[] owned) {
-            m_entity = entity;
-            m_owned = owned;
-        }
-
-        public override IEnumerable<Entity> GetOwnedEntities() {
-            Assert.Equal(1, ++ReadCount);
-            return m_owned;
-        }
-    }
 }

@@ -33,9 +33,9 @@ public class ComponentTurretTargeting : Component
 
 	public IReadOnlyList<string> TrustedPlayers => m_trustedPlayers;
 
-	public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
+	public override void Load(ValuesDictionary valuesDictionary)
 	{
-		base.Load(valuesDictionary, idToEntityMap);
+		base.Load(valuesDictionary);
 		m_subsystemBodies = Project.FindSubsystem<SubsystemBodies>(throwOnError: true);
 		m_subsystemMovingBlocks = Project.FindSubsystem<SubsystemMovingBlocks>(throwOnError: true);
 		m_subsystemTerrain = Project.FindSubsystem<SubsystemTerrain>(throwOnError: true);
@@ -48,9 +48,9 @@ public class ComponentTurretTargeting : Component
 		m_trustedPlayers = ParseTrustedPlayers(valuesDictionary.GetValue("TrustedPlayers", ""));
 	}
 
-	public override void Save(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap)
+	public override void Save(ValuesDictionary valuesDictionary)
 	{
-		base.Save(valuesDictionary, entityToIdMap);
+		base.Save(valuesDictionary);
 		valuesDictionary.SetValue("OwnerName", OwnerName ?? "");
 		valuesDictionary.SetValue("AttackCreatures", AttackCreatures);
 		valuesDictionary.SetValue("AttackPlayers", AttackPlayers);

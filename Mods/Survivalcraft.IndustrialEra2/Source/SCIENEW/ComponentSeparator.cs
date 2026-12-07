@@ -44,9 +44,9 @@ public class ComponentSeparator : ComponentInventoryBase, IUpdateable, IInventor
 
 	public float CraftingProgress => m_craftingProgress;
 
-	public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
+	public override void Load(ValuesDictionary valuesDictionary)
 	{
-		base.Load(valuesDictionary, idToEntityMap);
+		base.Load(valuesDictionary);
 		m_subsystemVoltNet = Project.FindSubsystem<SubsystemVoltNet>(throwOnError: true);
 		m_componentBlockEntity = Entity.FindComponent<ComponentBlockEntity>(throwOnError: true);
 		m_subsystemPickables = Project.FindSubsystem<SubsystemPickables>(throwOnError: true);
@@ -54,9 +54,9 @@ public class ComponentSeparator : ComponentInventoryBase, IUpdateable, IInventor
 		m_craftingProgress = valuesDictionary.GetValue("CraftingProgress", 0f);
 	}
 
-	public override void Save(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap)
+	public override void Save(ValuesDictionary valuesDictionary)
 	{
-		base.Save(valuesDictionary, entityToIdMap);
+		base.Save(valuesDictionary);
 		valuesDictionary.SetValue("CraftingProgress", m_craftingProgress);
 	}
 

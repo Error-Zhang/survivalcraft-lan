@@ -32,7 +32,7 @@ namespace Game {
             }
         }
 
-        public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap) {
+        public override void Load(ValuesDictionary valuesDictionary) {
             m_subsystemGameInfo = Project.FindSubsystem<SubsystemGameInfo>(true);
             ComponentFrame = Entity.FindComponent<ComponentFrame>(true);
             ComponentCreature = Entity.FindComponent<ComponentCreature>();
@@ -45,7 +45,7 @@ namespace Game {
             DespawnTime = value2 >= 0.0 ? new double?(value2) : null;
         }
 
-        public override void Save(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap) {
+        public override void Save(ValuesDictionary valuesDictionary) {
             valuesDictionary.SetValue("SpawnTime", SpawnTime);
             if (DespawnTime.HasValue) {
                 valuesDictionary.SetValue("DespawnTime", DespawnTime.Value);

@@ -72,16 +72,16 @@ public class ComponentCharger : ComponentInventoryBase
 		return power;
 	}
 
-	public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
+	public override void Load(ValuesDictionary valuesDictionary)
 	{
-		base.Load(valuesDictionary, idToEntityMap);
+		base.Load(valuesDictionary);
 		Mode = valuesDictionary.GetValue("Mode", ComponentCondenser.Mode.Charge);
 		ElectricalControl = valuesDictionary.GetValue("ElectricalControl", defaultValue: false);
 	}
 
-	public override void Save(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap)
+	public override void Save(ValuesDictionary valuesDictionary)
 	{
-		base.Save(valuesDictionary, entityToIdMap);
+		base.Save(valuesDictionary);
 		valuesDictionary.SetValue("Mode", Mode);
 		valuesDictionary.SetValue("ElectricalControl", ElectricalControl);
 	}

@@ -364,8 +364,8 @@ namespace Game {
             }
         }
 
-        public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap) {
-            base.Load(valuesDictionary, idToEntityMap);
+        public override void Load(ValuesDictionary valuesDictionary) {
+            base.Load(valuesDictionary);
             m_subsystemTime = Project.FindSubsystem<SubsystemTime>(true);
             m_subsystemTerrain = Project.FindSubsystem<SubsystemTerrain>(true);
             m_subsystemBodies = Project.FindSubsystem<SubsystemBodies>(true);
@@ -393,7 +393,7 @@ namespace Game {
                 Velocity = Vector3.Zero;
             }
             MaxSmoothRiseHeight = valuesDictionary.GetValue<float>("MaxSmoothRiseHeight");
-            ParentBody = valuesDictionary.GetValue<EntityReference>("ParentBody").GetComponent<ComponentBody>(Entity, idToEntityMap, false);
+            ParentBody = valuesDictionary.GetValue<EntityReference>("ParentBody").GetComponent<ComponentBody>(Entity, false);
             ParentBodyPositionOffset = valuesDictionary.GetValue<Vector3>("ParentBodyPositionOffset");
             ParentBodyRotationOffset = valuesDictionary.GetValue<Quaternion>("ParentBodyRotationOffset");
             IsSmoothRiseEnabled = true;
@@ -403,8 +403,8 @@ namespace Game {
 
         }
 
-        public override void Save(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap) {
-            base.Save(valuesDictionary, entityToIdMap);
+        public override void Save(ValuesDictionary valuesDictionary) {
+            base.Save(valuesDictionary);
             if (Velocity != Vector3.Zero) {
                 valuesDictionary.SetValue("Velocity", Velocity.FixNaN());
             }

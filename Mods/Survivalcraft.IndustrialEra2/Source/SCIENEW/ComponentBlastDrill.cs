@@ -95,9 +95,9 @@ public class ComponentBlastDrill : ComponentInventoryBase, IUpdateable, IDrawabl
 		return base.GetSlotCapacity(slotIndex, value);
 	}
 
-	public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
+	public override void Load(ValuesDictionary valuesDictionary)
 	{
-		base.Load(valuesDictionary, idToEntityMap);
+		base.Load(valuesDictionary);
 		m_subsystemBeacons = Project.FindSubsystem<SubsystemBeacons>(throwOnError: true);
 		m_componentBlockEntity = Entity.FindComponent<ComponentBlockEntity>(throwOnError: true);
 		m_subsystemTerrain = Project.FindSubsystem<SubsystemTerrain>(throwOnError: true);
@@ -125,9 +125,9 @@ public class ComponentBlastDrill : ComponentInventoryBase, IUpdateable, IDrawabl
 		m_displayArea = valuesDictionary.GetValue("DisplayArea", defaultValue: true);
 	}
 
-	public override void Save(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap)
+	public override void Save(ValuesDictionary valuesDictionary)
 	{
-		base.Save(valuesDictionary, entityToIdMap);
+		base.Save(valuesDictionary);
 		if (m_area.HasValue)
 		{
 			valuesDictionary.SetValue("AreaP1", m_area.Value.Point1);

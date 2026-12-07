@@ -55,7 +55,7 @@ namespace Game {
             }
         }
 
-        public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap) {
+        public override void Load(ValuesDictionary valuesDictionary) {
             m_subsystemTime = Project.FindSubsystem<SubsystemTime>(true);
             m_subsystemGameInfo = Project.FindSubsystem<SubsystemGameInfo>(true);
             m_componentCreature = Entity.FindComponent<ComponentCreature>(true);
@@ -98,7 +98,7 @@ namespace Game {
             m_stateMachine.TransitionTo("Inactive");
         }
 
-        public override void Save(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap) {
+        public override void Save(ValuesDictionary valuesDictionary) {
             valuesDictionary.SetValue("StubbornEndTime", m_stubbornEndTime);
         }
     }

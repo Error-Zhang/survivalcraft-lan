@@ -456,9 +456,9 @@ public class ComponentFoxStareBehavior : ComponentStareBehavior
     private AnimationController m_controller;
     private bool m_ikRegistered;
 
-    public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
+    public override void Load(ValuesDictionary valuesDictionary)
     {
-        base.Load(valuesDictionary, idToEntityMap);
+        base.Load(valuesDictionary);
         // 依赖自取（不依赖基类缓存）
     }
 

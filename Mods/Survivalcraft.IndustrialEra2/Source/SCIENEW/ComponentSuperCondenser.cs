@@ -13,15 +13,15 @@ public class ComponentSuperCondenser : ComponentCondenser, ICondenserComponent
 
 	public new float OutputPower { get; set; }
 
-	public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
+	public override void Load(ValuesDictionary valuesDictionary)
 	{
-		base.Load(valuesDictionary, idToEntityMap);
+		base.Load(valuesDictionary);
 		OutputPower = valuesDictionary.GetValue("OutputPower", 1f);
 	}
 
-	public override void Save(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap)
+	public override void Save(ValuesDictionary valuesDictionary)
 	{
-		base.Save(valuesDictionary, entityToIdMap);
+		base.Save(valuesDictionary);
 		valuesDictionary.SetValue("OutputPower", OutputPower);
 	}
 }

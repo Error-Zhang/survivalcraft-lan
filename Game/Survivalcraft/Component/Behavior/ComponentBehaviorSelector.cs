@@ -41,7 +41,7 @@ namespace Game {
             }
         }
 
-        public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap) {
+        public override void Load(ValuesDictionary valuesDictionary) {
             m_componentCreature = Entity.FindComponent<ComponentCreature>(true);
             foreach (ComponentBehavior item in Entity.FindComponents<ComponentBehavior>()) {
                 m_behaviors.Add(item);

@@ -86,14 +86,8 @@ namespace Game {
             set;
         } = 1f;
 
-        /// <summary>
-        ///     AttackSpeed: 生物攻速
-        ///     DigSpeed: 挖掘速度
-        ///     ChaseRange: 非玩家生物的仇恨距离
-        /// </summary>
-        /// <param name="valuesDictionary"></param>
-        /// <param name="idToEntityMap"></param>
-        public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap) {
+        // AttackSpeed 表示生物攻速，DigSpeed 表示挖掘速度，ChaseRange 表示非玩家生物的仇恨距离。
+        public override void Load(ValuesDictionary valuesDictionary) {
             m_subsystemGameInfo = Project.FindSubsystem<SubsystemGameInfo>(true);
             m_subsystemTime = Project.FindSubsystem<SubsystemTime>(true);
             m_subsystemAudio = Project.FindSubsystem<SubsystemAudio>(true);

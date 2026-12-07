@@ -50,9 +50,9 @@ public class ComponentCamera : Component, IUpdateable, IScreenProviderComponent
 
 	public int Pitch { get; set; }
 
-	public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
+	public override void Load(ValuesDictionary valuesDictionary)
 	{
-		base.Load(valuesDictionary, idToEntityMap);
+		base.Load(valuesDictionary);
 		m_subsystemTerrain = Project.FindSubsystem<SubsystemTerrain>(throwOnError: true);
 		m_subsystemVoltNet = Project.FindSubsystem<SubsystemVoltNet>(throwOnError: true);
 		m_subsystemCameraGameWidgets = Project.FindSubsystem<SubsystemCameraGameWidgets>(throwOnError: true);
@@ -69,9 +69,9 @@ public class ComponentCamera : Component, IUpdateable, IScreenProviderComponent
 		}
 	}
 
-	public override void Save(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap)
+	public override void Save(ValuesDictionary valuesDictionary)
 	{
-		base.Save(valuesDictionary, entityToIdMap);
+		base.Save(valuesDictionary);
 		valuesDictionary.SetValue("Yaw", Yaw);
 		valuesDictionary.SetValue("Pitch", Pitch);
 	}

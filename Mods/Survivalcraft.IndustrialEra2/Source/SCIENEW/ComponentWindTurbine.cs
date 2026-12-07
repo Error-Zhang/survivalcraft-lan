@@ -56,9 +56,9 @@ public class ComponentWindTurbine : ComponentInventoryBase, IUpdateable
 		return Math.Max(MathUtils.Lerp(m_deltaTemperature, m_deltaTemperature * 2f, num), 0f);
 	}
 
-	public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
+	public override void Load(ValuesDictionary valuesDictionary)
 	{
-		base.Load(valuesDictionary, idToEntityMap);
+		base.Load(valuesDictionary);
 		m_deltaTemperature = valuesDictionary.GetValue("DeltaTemperature", 0f);
 		m_workingTime = valuesDictionary.GetValue("WorkingTime", 0f);
 		m_componentBlockEntity = Entity.FindComponent<ComponentBlockEntity>(throwOnError: true);
@@ -67,9 +67,9 @@ public class ComponentWindTurbine : ComponentInventoryBase, IUpdateable
 		m_componentIEModel = Entity.FindComponent<ComponentIEModel>(throwOnError: true);
 	}
 
-	public override void Save(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap)
+	public override void Save(ValuesDictionary valuesDictionary)
 	{
-		base.Save(valuesDictionary, entityToIdMap);
+		base.Save(valuesDictionary);
 		valuesDictionary.SetValue("DeltaTemperature", m_deltaTemperature);
 		valuesDictionary.SetValue("WorkingTime", m_workingTime);
 	}

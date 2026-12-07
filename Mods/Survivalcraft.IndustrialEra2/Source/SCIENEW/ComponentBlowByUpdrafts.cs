@@ -12,9 +12,9 @@ public class ComponentBlowByUpdrafts : Component, IUpdateable
 
 	public UpdateOrder UpdateOrder => UpdateOrder.Default;
 
-	public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
+	public override void Load(ValuesDictionary valuesDictionary)
 	{
-		base.Load(valuesDictionary, idToEntityMap);
+		base.Load(valuesDictionary);
 		m_componentBody = Entity.FindComponent<ComponentBody>(throwOnError: true);
 		m_subsystemUpdrafts = Project.FindSubsystem<SubsystemUpdrafts>(throwOnError: true);
 	}

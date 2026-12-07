@@ -37,9 +37,9 @@ public class ComponentUThickener : ComponentInventoryTankBase, IUpdateable, IInv
 
 	public int ResultSlotIndex => SlotsCount - 1;
 
-	public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
+	public override void Load(ValuesDictionary valuesDictionary)
 	{
-		base.Load(valuesDictionary, idToEntityMap);
+		base.Load(valuesDictionary);
 		m_updateCraftingRecipe = true;
 		m_tanks[0].Capacity = 16f;
 		m_componentBlockEntity = Entity.FindComponent<ComponentBlockEntity>(throwOnError: true);
@@ -47,9 +47,9 @@ public class ComponentUThickener : ComponentInventoryTankBase, IUpdateable, IInv
 		m_craftingProgress = valuesDictionary.GetValue("CraftingProgress", 0f);
 	}
 
-	public override void Save(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap)
+	public override void Save(ValuesDictionary valuesDictionary)
 	{
-		base.Save(valuesDictionary, entityToIdMap);
+		base.Save(valuesDictionary);
 		valuesDictionary.SetValue("CraftingProgress", m_craftingProgress);
 	}
 

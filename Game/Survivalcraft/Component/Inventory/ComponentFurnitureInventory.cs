@@ -62,7 +62,7 @@ namespace Game {
             m_slots.Clear();
         }
 
-        public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap) {
+        public override void Load(ValuesDictionary valuesDictionary) {
             m_runtime = GameRuntimeServices.ForProject(Project);
             Id = valuesDictionary.GetValue("Id", -1);
             SubsystemInventories subsystemInventories = Project.FindSubsystem<SubsystemInventories>();
@@ -77,7 +77,7 @@ namespace Game {
             FurnitureSet = m_subsystemFurnitureBlockBehavior.FurnitureSets.FirstOrDefault(f => f.Name == furnitureSetName);
         }
 
-        public override void Save(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap) {
+        public override void Save(ValuesDictionary valuesDictionary) {
             valuesDictionary.SetValue("FurnitureSet", FurnitureSet != null ? FurnitureSet.Name : string.Empty);
             valuesDictionary.SetValue("Id", Id);
         }

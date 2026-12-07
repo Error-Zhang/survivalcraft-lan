@@ -9,8 +9,8 @@ namespace Game {
 
         public ComponentCreature m_componentCreature;
 
-        public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap) {
-            base.Load(valuesDictionary, idToEntityMap);
+        public override void Load(ValuesDictionary valuesDictionary) {
+            base.Load(valuesDictionary);
             m_subsystemSky = Project.FindSubsystem<SubsystemSky>(true);
             m_componentHumanModel = Entity.FindComponent<ComponentHumanModel>(true);
             m_componentCreature = Entity.FindComponent<ComponentCreature>(true);

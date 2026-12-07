@@ -170,9 +170,9 @@ public class ComponentYourJumpController : ComponentAnimationParticipant
 {
     private ComponentCreature m_creature;
 
-    public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
+    public override void Load(ValuesDictionary valuesDictionary)
     {
-        base.Load(valuesDictionary, idToEntityMap);
+        base.Load(valuesDictionary);
         m_creature = Entity.FindComponent<ComponentCreature>(true); // 依赖自取
     }
 

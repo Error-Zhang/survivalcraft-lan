@@ -20,9 +20,9 @@ public class ComponentAirBlower : Component, IUpdateable, IAirBlowerComponent
 
 	public AirBlowerPressureClass PressureClass => AirBlowerPressureClass.Blast;
 
-	public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
+	public override void Load(ValuesDictionary valuesDictionary)
 	{
-		base.Load(valuesDictionary, idToEntityMap);
+		base.Load(valuesDictionary);
 		m_subsystemEnginePower = Project.FindSubsystem<SubsystemEnginePower>(throwOnError: true);
 		m_subsystemAirBlowers = Project.FindSubsystem<SubsystemAirBlowers>(throwOnError: true);
 		m_componentBlockEntity = Entity.FindComponent<ComponentBlockEntity>(throwOnError: true);

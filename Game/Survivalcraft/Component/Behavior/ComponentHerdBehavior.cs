@@ -110,7 +110,7 @@ namespace Game {
             m_stateMachine.Update();
         }
 
-        public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap) {
+        public override void Load(ValuesDictionary valuesDictionary) {
             m_subsystemTime = Project.FindSubsystem<SubsystemTime>(true);
             m_subsystemCreatureSpawn = Project.FindSubsystem<SubsystemCreatureSpawn>(true);
             m_componentCreature = Entity.FindComponent<ComponentCreature>(true);

@@ -857,8 +857,8 @@ namespace Game {
             return true;
         }
 
-        public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap) {
-            base.Load(valuesDictionary, idToEntityMap);
+        public override void Load(ValuesDictionary valuesDictionary) {
+            base.Load(valuesDictionary);
             m_subsystemGameInfo = Project.FindSubsystem<SubsystemGameInfo>(true);
             m_subsystemTime = Project.FindSubsystem<SubsystemTime>(true);
             m_subsystemAudio = Project.FindSubsystem<SubsystemAudio>(true);
@@ -902,8 +902,8 @@ namespace Game {
             }
         }
 
-        public override void Save(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap) {
-            base.Save(valuesDictionary, entityToIdMap);
+        public override void Save(ValuesDictionary valuesDictionary) {
+            base.Save(valuesDictionary);
             valuesDictionary.SetValue("PlayerIndex", PlayerData.PlayerIndex);
         }
     }

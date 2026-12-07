@@ -42,9 +42,9 @@ public class ComponentHydrogenGenerator : ComponentInventoryTankBase, IUpdateabl
 		return base.GetTankCapacity(tankIndex, value);
 	}
 
-	public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
+	public override void Load(ValuesDictionary valuesDictionary)
 	{
-		base.Load(valuesDictionary, idToEntityMap);
+		base.Load(valuesDictionary);
 		m_tanks[0].Capacity = 24f;
 		m_subsystemTerrain = Project.FindSubsystem<SubsystemTerrain>(throwOnError: true);
 		m_subsystemExplosions = Project.FindSubsystem<SubsystemExplosions>(throwOnError: true);
@@ -52,9 +52,9 @@ public class ComponentHydrogenGenerator : ComponentInventoryTankBase, IUpdateabl
 		m_start = valuesDictionary.GetValue("Start", defaultValue: true);
 	}
 
-	public override void Save(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap)
+	public override void Save(ValuesDictionary valuesDictionary)
 	{
-		base.Save(valuesDictionary, entityToIdMap);
+		base.Save(valuesDictionary);
 		valuesDictionary.SetValue("Start", m_start);
 	}
 

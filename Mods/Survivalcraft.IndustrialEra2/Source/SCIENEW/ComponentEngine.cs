@@ -37,9 +37,9 @@ public abstract class ComponentEngine : ComponentInventoryTankBase, IEngineCompo
 
 	public EngineType m_type;
 
-	public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
+	public override void Load(ValuesDictionary valuesDictionary)
 	{
-		base.Load(valuesDictionary, idToEntityMap);
+		base.Load(valuesDictionary);
 		m_componentBlockEntity = Entity.FindComponent<ComponentBlockEntity>(throwOnError: false);
 		m_componentBody = Entity.FindComponent<ComponentBody>(throwOnError: false);
 		m_subsystemEnginePower = Project.FindSubsystem<SubsystemEnginePower>(throwOnError: true);

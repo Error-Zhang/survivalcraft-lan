@@ -137,7 +137,7 @@ public abstract class ComponentTankBase : Component, ITank
 		}
 	}
 
-	public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
+	public override void Load(ValuesDictionary valuesDictionary)
 	{
 		int value = valuesDictionary.GetValue<int>("TanksCount");
 		for (int i = 0; i < value; i++)
@@ -157,7 +157,7 @@ public abstract class ComponentTankBase : Component, ITank
 		}
 	}
 
-	public override void Save(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap)
+	public override void Save(ValuesDictionary valuesDictionary)
 	{
 		ValuesDictionary valuesDictionary2 = new ValuesDictionary();
 		valuesDictionary.SetValue("Tanks", valuesDictionary2);

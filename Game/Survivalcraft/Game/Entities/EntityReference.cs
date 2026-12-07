@@ -31,7 +31,7 @@ public readonly struct EntityReference {
 
     public static EntityReference Null => default;
 
-    public Entity GetEntity(Entity localEntity, IdToEntityMap idToEntityMap, bool throwIfNotFound) {
+    public Entity GetEntity(Entity localEntity, bool throwIfNotFound) {
         Entity entity = m_type switch {
             ReferenceType.Null => null,
             ReferenceType.Local => localEntity,
@@ -42,8 +42,8 @@ public readonly struct EntityReference {
         return entity ?? (throwIfNotFound ? throw new InvalidOperationException($"找不到实体引用 {ReferenceString}。") : null);
     }
 
-    public T GetComponent<T>(Entity localEntity, IdToEntityMap idToEntityMap, bool throwIfNotFound) where T : class =>
-        GetEntity(localEntity, idToEntityMap, throwIfNotFound)?.FindComponent<T>(m_component, throwIfNotFound);
+    public T GetComponent<T>(Entity localEntity, bool throwIfNotFound) where T : class =>
+        GetEntity(localEntity, throwIfNotFound)?.FindComponent<T>(m_component, throwIfNotFound);
 
     public bool IsNullOrEmpty() => m_type switch {
         ReferenceType.Null => true,
@@ -60,10 +60,6 @@ public readonly struct EntityReference {
         CreateIdReference(component?.Entity, GetComponentName(component));
 
     public static EntityReference FromId(Entity entity) => CreateIdReference(entity, null);
-
-    public static EntityReference FromId(Entity entity, EntityToIdMap entityToIdMap) => FromId(entity);
-
-    public static EntityReference FromId(Component component, EntityToIdMap entityToIdMap) => FromId(component);
 
     static EntityReference CreateIdReference(Entity entity, string component) => entity == null
         ? Null

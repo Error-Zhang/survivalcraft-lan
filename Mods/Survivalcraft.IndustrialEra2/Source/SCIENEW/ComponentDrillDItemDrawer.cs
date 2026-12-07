@@ -36,9 +36,9 @@ public class ComponentDrillDItemDrawer : Component, IDrawable, IUpdateable
 		}
 	}
 
-	public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
+	public override void Load(ValuesDictionary valuesDictionary)
 	{
-		base.Load(valuesDictionary, idToEntityMap);
+		base.Load(valuesDictionary);
 		m_componentPlayer = Entity.FindComponent<ComponentPlayer>(throwOnError: true);
 		m_subsystemTime = Project.FindSubsystem<SubsystemTime>(throwOnError: true);
 	}

@@ -34,14 +34,14 @@ namespace Game {
             return false;
         }
 
-        public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap) {
+        public override void Load(ValuesDictionary valuesDictionary) {
             m_subsystemGameInfo = Project.FindSubsystem<SubsystemGameInfo>(true);
             m_componentCreature = Entity.FindComponent<ComponentCreature>(true);
             m_milkRegenerationTime = valuesDictionary.GetValue<float>("MilkRegenerationTime");
             m_lastMilkingTime = valuesDictionary.GetValue<double>("LastMilkingTime");
         }
 
-        public override void Save(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap) {
+        public override void Save(ValuesDictionary valuesDictionary) {
             valuesDictionary.SetValue("LastMilkingTime", m_lastMilkingTime);
         }
     }

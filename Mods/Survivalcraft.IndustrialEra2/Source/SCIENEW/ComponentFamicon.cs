@@ -62,9 +62,9 @@ public class ComponentFamicon : Component, IScreenProviderComponent, IUpdateable
 
 	public SurvivalcraftNESController InputController { get; protected set; } = new SurvivalcraftNESController();
 
-	public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
+	public override void Load(ValuesDictionary valuesDictionary)
 	{
-		base.Load(valuesDictionary, idToEntityMap);
+		base.Load(valuesDictionary);
 		m_componentBlockEntity = Entity.FindComponent<ComponentBlockEntity>(throwOnError: true);
 		m_subsystemVoltNet = Project.FindSubsystem<SubsystemVoltNet>(throwOnError: true);
 		string value = valuesDictionary.GetValue("CurrentGame", string.Empty);
@@ -80,9 +80,9 @@ public class ComponentFamicon : Component, IScreenProviderComponent, IUpdateable
 		}
 	}
 
-	public override void Save(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap)
+	public override void Save(ValuesDictionary valuesDictionary)
 	{
-		base.Save(valuesDictionary, entityToIdMap);
+		base.Save(valuesDictionary);
 		if (CurrentGame != null)
 		{
 			valuesDictionary.SetValue("CurrentGame", CurrentGame.FileName);

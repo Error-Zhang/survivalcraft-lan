@@ -77,7 +77,7 @@ public class ComponentIEModelDiggingCracks : Component, IDrawable
 		}
 	}
 
-	public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
+	public override void Load(ValuesDictionary valuesDictionary)
 	{
 		m_subsystemTerrain = Project.FindSubsystem<SubsystemTerrain>(throwOnError: true);
 		m_subsystemSky = Project.FindSubsystem<SubsystemSky>(throwOnError: true);
@@ -100,9 +100,9 @@ public class ComponentIEModelDiggingCracks : Component, IDrawable
 		return value;
 	}
 
-	public override void Save(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap)
+	public override void Save(ValuesDictionary valuesDictionary)
 	{
-		base.Save(ValuesDictionary, entityToIdMap);
+		base.Save(ValuesDictionary);
 		foreach (InstancedModelData value in m_cache.Values)
 		{
 			value.VertexBuffer.Dispose();

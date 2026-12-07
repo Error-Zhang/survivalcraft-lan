@@ -12,9 +12,9 @@ public class ComponentMGunOperator : Component, IUpdateable
 
 	public UpdateOrder UpdateOrder => UpdateOrder.Default;
 
-	public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
+	public override void Load(ValuesDictionary valuesDictionary)
 	{
-		base.Load(valuesDictionary, idToEntityMap);
+		base.Load(valuesDictionary);
 		m_componentPlayer = Entity.FindComponent<ComponentPlayer>(throwOnError: true);
 	}
 

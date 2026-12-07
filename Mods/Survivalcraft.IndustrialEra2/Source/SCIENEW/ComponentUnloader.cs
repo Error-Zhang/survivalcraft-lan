@@ -69,17 +69,17 @@ public class ComponentUnloader : ComponentInventoryBase
 		return false;
 	}
 
-	public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
+	public override void Load(ValuesDictionary valuesDictionary)
 	{
-		base.Load(valuesDictionary, idToEntityMap);
+		base.Load(valuesDictionary);
 		m_componentBlockEntity = Entity.FindComponent<ComponentBlockEntity>(throwOnError: true);
 		SubsystemPlayers = Project.FindSubsystem<SubsystemPlayers>(throwOnError: true);
 		SubsystemTerrain = Project.FindSubsystem<SubsystemTerrain>(throwOnError: true);
 		SubsystemPickables = Project.FindSubsystem<SubsystemPickables>(throwOnError: true);
 	}
 
-	public override void Save(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap)
+	public override void Save(ValuesDictionary valuesDictionary)
 	{
-		base.Save(valuesDictionary, entityToIdMap);
+		base.Save(valuesDictionary);
 	}
 }

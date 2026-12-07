@@ -62,9 +62,9 @@ public abstract class ComponentInventoryTankBase : ComponentInventoryBase, ITank
 		ComponentTankBase.EmitTankFluid(tank, tankIndex, position, velocity);
 	}
 
-	public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
+	public override void Load(ValuesDictionary valuesDictionary)
 	{
-		base.Load(valuesDictionary, idToEntityMap);
+		base.Load(valuesDictionary);
 		int value = valuesDictionary.GetValue<int>("TanksCount");
 		for (int i = 0; i < value; i++)
 		{
@@ -83,9 +83,9 @@ public abstract class ComponentInventoryTankBase : ComponentInventoryBase, ITank
 		}
 	}
 
-	public override void Save(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap)
+	public override void Save(ValuesDictionary valuesDictionary)
 	{
-		base.Save(valuesDictionary, entityToIdMap);
+		base.Save(valuesDictionary);
 		ValuesDictionary valuesDictionary2 = new ValuesDictionary();
 		valuesDictionary.SetValue("Tanks", valuesDictionary2);
 		for (int i = 0; i < m_tanks.Count; i++)

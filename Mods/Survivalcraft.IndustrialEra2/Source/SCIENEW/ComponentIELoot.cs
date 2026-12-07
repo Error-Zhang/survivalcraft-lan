@@ -70,7 +70,7 @@ public class ComponentIELoot : Component, IUpdateable
 		}
 	}
 
-	public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
+	public override void Load(ValuesDictionary valuesDictionary)
 	{
 		m_subsystemGameInfo = Project.FindSubsystem<SubsystemGameInfo>(throwOnError: true);
 		m_subsystemPickables = Project.FindSubsystem<SubsystemPickables>(throwOnError: true);
@@ -80,7 +80,7 @@ public class ComponentIELoot : Component, IUpdateable
 		m_lootOnFireList = ParseLootList(valuesDictionary.GetValue<ValuesDictionary>("LootOnFire"));
 	}
 
-	public override void Save(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap)
+	public override void Save(ValuesDictionary valuesDictionary)
 	{
 		valuesDictionary.SetValue("LootDropped", m_lootDropped);
 	}

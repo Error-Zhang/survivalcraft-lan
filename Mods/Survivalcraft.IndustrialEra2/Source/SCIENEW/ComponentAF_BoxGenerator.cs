@@ -44,9 +44,9 @@ public class ComponentAF_BoxGenerator : ComponentInventoryBase, IUpdateable
 
 	public UpdateOrder UpdateOrder => UpdateOrder.Default;
 
-	public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
+	public override void Load(ValuesDictionary valuesDictionary)
 	{
-		base.Load(valuesDictionary, idToEntityMap);
+		base.Load(valuesDictionary);
 		Pool.Add(new GachaResult
 		{
 			Level = 2,

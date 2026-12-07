@@ -34,9 +34,9 @@ public class ComponentRadarBackpack : ComponentIEModel, IUpdateable
 
 	public UpdateOrder UpdateOrder => UpdateOrder.Default;
 
-	public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
+	public override void Load(ValuesDictionary valuesDictionary)
 	{
-		base.Load(valuesDictionary, idToEntityMap);
+		base.Load(valuesDictionary);
 		m_componentPlayer = Entity.FindComponent<ComponentPlayer>(throwOnError: true);
 		m_subsystemDetectingEntities = Project.FindSubsystem<SubsystemDetectingEntities>(throwOnError: true);
 		m_subsystemTime = Project.FindSubsystem<SubsystemTime>(throwOnError: true);

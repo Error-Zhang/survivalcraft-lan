@@ -18,9 +18,9 @@ public class ComponentGReactorControllerScreenProvider : Component, IScreenProvi
 
 	public FontBatch3D m_fontBatch3D;
 
-	public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
+	public override void Load(ValuesDictionary valuesDictionary)
 	{
-		base.Load(valuesDictionary, idToEntityMap);
+		base.Load(valuesDictionary);
 		m_componentBlockEntity = Entity.FindComponent<ComponentBlockEntity>(throwOnError: true);
 		m_componentGReactorController = Entity.FindComponent<ComponentGReactorController>(throwOnError: true);
 		m_fontBatch3D = m_primitivesRenderer3D.FontBatch(IndustrialModLoader.PixelFont, 0, null, SCIENEW.Screens.Screen.FontRasterizerState);

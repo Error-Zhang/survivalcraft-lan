@@ -49,7 +49,7 @@ public class ComponentFireflySurround : Component, IDrawable
 
 	public int[] DrawOrders => new int[1] { 10 };
 
-	public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
+	public override void Load(ValuesDictionary valuesDictionary)
 	{
 		m_componentCreature = Entity.FindComponent<ComponentCreature>(throwOnError: true);
 		m_subsystemTime = Project.FindSubsystem<SubsystemTime>(throwOnError: true);

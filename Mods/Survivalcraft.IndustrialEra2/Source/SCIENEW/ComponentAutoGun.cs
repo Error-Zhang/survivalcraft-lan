@@ -38,9 +38,9 @@ public class ComponentAutoGun : ComponentInventoryBase, IUpdateable
 
 	public Vector3 CurrentDirection { get; protected set; } = Vector3.UnitZ;
 
-	public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
+	public override void Load(ValuesDictionary valuesDictionary)
 	{
-		base.Load(valuesDictionary, idToEntityMap);
+		base.Load(valuesDictionary);
 		m_subsystemTime = Project.FindSubsystem<SubsystemTime>(throwOnError: true);
 		m_subsystemProjectiles = Project.FindSubsystem<SubsystemProjectiles>(throwOnError: true);
 		m_subsystemTerrain = Project.FindSubsystem<SubsystemTerrain>(throwOnError: true);
@@ -65,9 +65,9 @@ public class ComponentAutoGun : ComponentInventoryBase, IUpdateable
 		}
 	}
 
-	public override void Save(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap)
+	public override void Save(ValuesDictionary valuesDictionary)
 	{
-		base.Save(valuesDictionary, entityToIdMap);
+		base.Save(valuesDictionary);
 		valuesDictionary.SetValue("TargetDirection", TargetDirection);
 		valuesDictionary.SetValue("CurrentDirection", CurrentDirection);
 	}

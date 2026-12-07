@@ -9,16 +9,16 @@ public class ComponentCreativeGenerator : Component
 
 	public float m_power;
 
-	public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
+	public override void Load(ValuesDictionary valuesDictionary)
 	{
-		base.Load(valuesDictionary, idToEntityMap);
+		base.Load(valuesDictionary);
 		m_voltage = valuesDictionary.GetValue("Voltage", 1f);
 		m_power = valuesDictionary.GetValue("Power", 3f);
 	}
 
-	public override void Save(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap)
+	public override void Save(ValuesDictionary valuesDictionary)
 	{
-		base.Save(valuesDictionary, entityToIdMap);
+		base.Save(valuesDictionary);
 		valuesDictionary.SetValue("Voltage", m_voltage);
 		valuesDictionary.SetValue("Power", m_power);
 	}

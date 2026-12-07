@@ -74,7 +74,7 @@ namespace Game {
             TurnOrder = 0f;
         }
 
-        public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap) {
+        public override void Load(ValuesDictionary valuesDictionary) {
             m_subsystemTime = Project.FindSubsystem<SubsystemTime>(true);
             m_subsystemAudio = Project.FindSubsystem<SubsystemAudio>(true);
             m_componentMount = Entity.FindComponent<ComponentMount>(true);

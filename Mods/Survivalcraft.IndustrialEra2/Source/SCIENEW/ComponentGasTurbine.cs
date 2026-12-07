@@ -39,9 +39,9 @@ public class ComponentGasTurbine : ComponentEngine, IUpdateable, IEngineComponen
 		return base.GetSlotCapacity(slotIndex, value);
 	}
 
-	public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
+	public override void Load(ValuesDictionary valuesDictionary)
 	{
-		base.Load(valuesDictionary, idToEntityMap);
+		base.Load(valuesDictionary);
 		m_tanks[0].Capacity = 16f;
 		m_fireTimeRemaining = valuesDictionary.GetValue("FireTimeRemaining", 0f);
 		m_heatLevel = valuesDictionary.GetValue("HeatLevel", 0f);
@@ -62,9 +62,9 @@ public class ComponentGasTurbine : ComponentEngine, IUpdateable, IEngineComponen
 		}
 	}
 
-	public override void Save(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap)
+	public override void Save(ValuesDictionary valuesDictionary)
 	{
-		base.Save(valuesDictionary, entityToIdMap);
+		base.Save(valuesDictionary);
 		valuesDictionary.SetValue("FireTimeRemaining", m_fireTimeRemaining);
 		valuesDictionary.SetValue("HeatLevel", m_heatLevel);
 		valuesDictionary.SetValue("Start", start);
