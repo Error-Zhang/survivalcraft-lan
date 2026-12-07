@@ -4,14 +4,21 @@ using Engine.Voxels;
 
 namespace Game {
     public partial class StandardTerrainGenerator {
-        public virtual void GenerateMinerals(TerrainColumn chunk) => GenerateMinerals(chunk, 0, TerrainColumn.Height);
+        public virtual void GenerateMinerals(TerrainColumn chunk) => GenerateMinerals(chunk, AllBaseSections);
 
-        internal void GenerateMinerals(TerrainColumn chunk, int minY, int maxY) {
-            if (!TGCavesAndPockets || minY >= maxY) {
+        internal void GenerateMinerals(TerrainColumn chunk, uint sectionMask) {
+            sectionMask &= AllBaseSections;
+            if (!TGCavesAndPockets || sectionMask == 0) {
                 return;
             }
-            int x = chunk.Coords.X;
-            int y = chunk.Coords.Y;
+            Span<(int MinY, int MaxY)> bands = stackalloc (int, int)[TerrainColumn.SlicesCount];
+            int bandCount = CollectUndergroundHeightBands(sectionMask, bands);
+            EmitMinerals(new UndergroundPlacementTarget(chunk, bands[..bandCount]), chunk.Coords);
+        }
+
+        void EmitMinerals(UndergroundPlacementTarget target, Point2 coordinates) {
+            int x = coordinates.X;
+            int y = coordinates.Y;
             for (int i = x - 1; i <= x + 1; i++) {
                 for (int j = y - 1; j <= y + 1; j++) {
                     Random random = new(m_seed + i + 119 * j);
@@ -25,64 +32,110 @@ namespace Game {
                         int x2 = i * 16 + random.Int(0, 15);
                         int y2 = random.Int(5, 200);
                         int z = j * 16 + random.Int(0, 15);
-                        m_brushes.CoalBrushes[random.Int(0, m_brushes.CoalBrushes.Count - 1)].PaintFastSelective(chunk, x2, y2, z, BlockIds.Granite, minY, maxY);
+                        target.Place(m_brushes.CoalBrushes[random.Int(0, m_brushes.CoalBrushes.Count - 1)], x2, y2, z, BlockIds.Granite);
                     }
                     int num4 = (int)(6f + 2f * num2 * SimplexNoise.OctavedNoise(i + 1211, j + 396, 0.33f, 1, 1f, 1f));
                     for (int m = 0; m < num4; m++) {
                         int x3 = i * 16 + random.Int(0, 15);
                         int y3 = random.Int(20, 65);
                         int z2 = j * 16 + random.Int(0, 15);
-                        m_brushes.CopperBrushes[random.Int(0, m_brushes.CopperBrushes.Count - 1)].PaintFastSelective(chunk, x3, y3, z2, BlockIds.Granite, minY, maxY);
+                        target.Place(m_brushes.CopperBrushes[random.Int(0, m_brushes.CopperBrushes.Count - 1)], x3, y3, z2, BlockIds.Granite);
                     }
                     int num5 = (int)(5f + 2f * num2 * SimplexNoise.OctavedNoise(i + 713, j + 211, 0.33f, 1, 1f, 1f));
                     for (int n = 0; n < num5; n++) {
                         int x4 = i * 16 + random.Int(0, 15);
                         int y4 = random.Int(2, 40);
                         int z3 = j * 16 + random.Int(0, 15);
-                        m_brushes.IronBrushes[random.Int(0, m_brushes.IronBrushes.Count - 1)].PaintFastSelective(chunk, x4, y4, z3, BlockIds.Basalt, minY, maxY);
+                        target.Place(m_brushes.IronBrushes[random.Int(0, m_brushes.IronBrushes.Count - 1)], x4, y4, z3, BlockIds.Basalt);
                     }
                     int num6 = (int)(3f + 3f * num2 * SimplexNoise.OctavedNoise(i + 915, j + 272, 0.33f, 1, 1f, 1f));
                     for (int num7 = 0; num7 < num6; num7++) {
                         int x5 = i * 16 + random.Int(0, 15);
                         int y5 = random.Int(50, 90);
                         int z4 = j * 16 + random.Int(0, 15);
-                        m_brushes.SaltpeterBrushes[random.Int(0, m_brushes.SaltpeterBrushes.Count - 1)].PaintFastSelective(chunk, x5, y5, z4, BlockIds.Sandstone, minY, maxY);
+                        target.Place(m_brushes.SaltpeterBrushes[random.Int(0, m_brushes.SaltpeterBrushes.Count - 1)], x5, y5, z4, BlockIds.Sandstone);
                     }
                     int num8 = (int)(3f + 2f * num2 * SimplexNoise.OctavedNoise(i + 711, j + 1194, 0.33f, 1, 1f, 1f));
                     for (int num9 = 0; num9 < num8; num9++) {
                         int x6 = i * 16 + random.Int(0, 15);
                         int y6 = random.Int(2, 40);
                         int z5 = j * 16 + random.Int(0, 15);
-                        m_brushes.SulphurBrushes[random.Int(0, m_brushes.SulphurBrushes.Count - 1)].PaintFastSelective(chunk, x6, y6, z5, BlockIds.Basalt, minY, maxY);
+                        target.Place(m_brushes.SulphurBrushes[random.Int(0, m_brushes.SulphurBrushes.Count - 1)], x6, y6, z5, BlockIds.Basalt);
                     }
                     int num10 = (int)(0.5f + 2f * num2 * SimplexNoise.OctavedNoise(i + 432, j + 907, 0.33f, 1, 1f, 1f));
                     for (int num11 = 0; num11 < num10; num11++) {
                         int x7 = i * 16 + random.Int(0, 15);
                         int y7 = random.Int(2, 15);
                         int z6 = j * 16 + random.Int(0, 15);
-                        m_brushes.DiamondBrushes[random.Int(0, m_brushes.DiamondBrushes.Count - 1)].PaintFastSelective(chunk, x7, y7, z6, BlockIds.Basalt, minY, maxY);
+                        target.Place(m_brushes.DiamondBrushes[random.Int(0, m_brushes.DiamondBrushes.Count - 1)], x7, y7, z6, BlockIds.Basalt);
                     }
                     int num12 = (int)(3f + 2f * num2 * SimplexNoise.OctavedNoise(i + 799, j + 131, 0.33f, 1, 1f, 1f));
                     for (int num13 = 0; num13 < num12; num13++) {
                         int x8 = i * 16 + random.Int(0, 15);
                         int y8 = random.Int(2, 50);
                         int z7 = j * 16 + random.Int(0, 15);
-                        m_brushes.GermaniumBrushes[random.Int(0, m_brushes.GermaniumBrushes.Count - 1)].PaintFastSelective(chunk, x8, y8, z7, BlockIds.Basalt, minY, maxY);
+                        target.Place(m_brushes.GermaniumBrushes[random.Int(0, m_brushes.GermaniumBrushes.Count - 1)], x8, y8, z7, BlockIds.Basalt);
                     }
                 }
             }
         }
 
-        public virtual void GeneratePockets(TerrainColumn chunk) => GeneratePockets(chunk, 0, TerrainColumn.Height);
+        public virtual void GeneratePockets(TerrainColumn chunk) => GeneratePockets(chunk, AllBaseSections);
 
-        internal void GeneratePockets(TerrainColumn chunk, int minY, int maxY) {
-            if (!TGCavesAndPockets || minY >= maxY) {
+        internal void GeneratePockets(TerrainColumn chunk, uint sectionMask) {
+            sectionMask &= AllBaseSections;
+            if (!TGCavesAndPockets || sectionMask == 0) {
                 return;
             }
+            Span<(int MinY, int MaxY)> bands = stackalloc (int, int)[TerrainColumn.SlicesCount];
+            int bandCount = CollectUndergroundHeightBands(sectionMask, bands);
+            EmitPockets(new UndergroundPlacementTarget(chunk, bands[..bandCount]), chunk.Coords);
+        }
+
+        static int CollectUndergroundHeightBands(uint sectionMask, Span<(int MinY, int MaxY)> bands) {
+            int bandCount = 0;
+            for (int firstSection = 0; firstSection < TerrainColumn.SlicesCount;) {
+                if ((sectionMask & (1u << firstSection)) == 0) {
+                    firstSection++;
+                    continue;
+                }
+                int endSection = firstSection + 1;
+                while (endSection < TerrainColumn.SlicesCount && (sectionMask & (1u << endSection)) != 0) {
+                    endSection++;
+                }
+                bands[bandCount++] = (firstSection * TerrainColumn.SliceHeight, endSection * TerrainColumn.SliceHeight);
+                firstSection = endSection;
+            }
+            return bandCount;
+        }
+
+        readonly ref struct UndergroundPlacementTarget {
+            readonly TerrainColumn m_column;
+            readonly ReadOnlySpan<(int MinY, int MaxY)> m_bands;
+
+            public UndergroundPlacementTarget(TerrainColumn column, ReadOnlySpan<(int MinY, int MaxY)> bands) {
+                m_column = column;
+                m_bands = bands;
+            }
+
+            public void Place(TerrainBrush brush, int x, int y, int z, long? onlyInValue = null) {
+                // 先选定刷子，再裁切高度，确保每个区段保持原有的随机顺序。
+                foreach ((int minY, int maxY) in m_bands) {
+                    if (onlyInValue is long value) {
+                        brush.PaintFastSelective(m_column, x, y, z, value, minY, maxY);
+                    }
+                    else {
+                        brush.PaintFast(m_column, x, y, z, minY, maxY);
+                    }
+                }
+            }
+        }
+
+        void EmitPockets(UndergroundPlacementTarget target, Point2 coordinates) {
             for (int i = -1; i <= 1; i++) {
                 for (int j = -1; j <= 1; j++) {
-                    int num = i + chunk.Coords.X;
-                    int num2 = j + chunk.Coords.Y;
+                    int num = i + coordinates.X;
+                    int num2 = j + coordinates.Y;
                     Random random = new(m_seed + num + 71 * num2);
                     int num3 = random.Int(0, 10);
                     for (int k = 0; k < num3; k++) {
@@ -93,55 +146,55 @@ namespace Game {
                         int x = num * 16 + random.Int(0, 15);
                         int y = random.Int(50, 150);
                         int z = num2 * 16 + random.Int(0, 15);
-                        m_brushes.DirtPocketBrushes[random.Int(0, m_brushes.DirtPocketBrushes.Count - 1)].PaintFastSelective(chunk, x, y, z, BlockIds.Granite, minY, maxY);
+                        target.Place(m_brushes.DirtPocketBrushes[random.Int(0, m_brushes.DirtPocketBrushes.Count - 1)], x, y, z, BlockIds.Granite);
                     }
                     for (int m = 0; m < 20; m++) {
                         int x2 = num * 16 + random.Int(0, 15);
                         int y2 = random.Int(20, 120);
                         int z2 = num2 * 16 + random.Int(0, 15);
-                        m_brushes.GravelPocketBrushes[random.Int(0, m_brushes.GravelPocketBrushes.Count - 1)].PaintFastSelective(chunk, x2, y2, z2, BlockIds.Granite, minY, maxY);
+                        target.Place(m_brushes.GravelPocketBrushes[random.Int(0, m_brushes.GravelPocketBrushes.Count - 1)], x2, y2, z2, BlockIds.Granite);
                     }
                     for (int n = 0; n < 5; n++) {
                         int x3 = num * 16 + random.Int(0, 15);
                         int y3 = random.Int(10, 200);
                         int z3 = num2 * 16 + random.Int(0, 15);
-                        m_brushes.LimestonePocketBrushes[random.Int(0, m_brushes.LimestonePocketBrushes.Count - 1)].PaintFastSelective(chunk, x3, y3, z3, BlockIds.Granite, minY, maxY);
+                        target.Place(m_brushes.LimestonePocketBrushes[random.Int(0, m_brushes.LimestonePocketBrushes.Count - 1)], x3, y3, z3, BlockIds.Granite);
                     }
                     for (int num5 = 0; num5 < 1; num5++) {
                         int x4 = num * 16 + random.Int(0, 15);
                         int y4 = random.Int(50, 70);
                         int z4 = num2 * 16 + random.Int(0, 15);
-                        m_brushes.ClayPocketBrushes[random.Int(0, m_brushes.ClayPocketBrushes.Count - 1)].PaintFastSelective(chunk, x4, y4, z4, BlockIds.Granite, minY, maxY);
+                        target.Place(m_brushes.ClayPocketBrushes[random.Int(0, m_brushes.ClayPocketBrushes.Count - 1)], x4, y4, z4, BlockIds.Granite);
                     }
                     for (int num6 = 0; num6 < 20; num6++) {
                         int x5 = num * 16 + random.Int(0, 15);
                         int y5 = random.Int(20, 120);
                         int z5 = num2 * 16 + random.Int(0, 15);
-                        m_brushes.SandPocketBrushes[random.Int(0, m_brushes.SandPocketBrushes.Count - 1)].PaintFastSelective(chunk, x5, y5, z5, BlockIds.Sandstone, minY, maxY);
+                        target.Place(m_brushes.SandPocketBrushes[random.Int(0, m_brushes.SandPocketBrushes.Count - 1)], x5, y5, z5, BlockIds.Sandstone);
                     }
                     for (int num7 = 0; num7 < 4; num7++) {
                         int x6 = num * 16 + random.Int(0, 15);
                         int y6 = random.Int(40, 60);
                         int z6 = num2 * 16 + random.Int(0, 15);
-                        m_brushes.BasaltPocketBrushes[random.Int(0, m_brushes.BasaltPocketBrushes.Count - 1)].PaintFastSelective(chunk, x6, y6, z6, BlockIds.Sandstone, minY, maxY);
+                        target.Place(m_brushes.BasaltPocketBrushes[random.Int(0, m_brushes.BasaltPocketBrushes.Count - 1)], x6, y6, z6, BlockIds.Sandstone);
                     }
                     for (int num8 = 0; num8 < 3; num8++) {
                         int x7 = num * 16 + random.Int(0, 15);
                         int y7 = random.Int(20, 40);
                         int z7 = num2 * 16 + random.Int(0, 15);
-                        m_brushes.BasaltPocketBrushes[random.Int(0, m_brushes.BasaltPocketBrushes.Count - 1)].PaintFastSelective(chunk, x7, y7, z7, BlockIds.Granite, minY, maxY);
+                        target.Place(m_brushes.BasaltPocketBrushes[random.Int(0, m_brushes.BasaltPocketBrushes.Count - 1)], x7, y7, z7, BlockIds.Granite);
                     }
                     for (int num9 = 0; num9 < 6; num9++) {
                         int x8 = num * 16 + random.Int(0, 15);
                         int y8 = random.Int(4, 50);
                         int z8 = num2 * 16 + random.Int(0, 15);
-                        m_brushes.GranitePocketBrushes[random.Int(0, m_brushes.GranitePocketBrushes.Count - 1)].PaintFastSelective(chunk, x8, y8, z8, BlockIds.Basalt, minY, maxY);
+                        target.Place(m_brushes.GranitePocketBrushes[random.Int(0, m_brushes.GranitePocketBrushes.Count - 1)], x8, y8, z8, BlockIds.Basalt);
                     }
                     for (int num10 = 0; num10 < 20; num10++) {
                         int x9 = num * 16 + random.Int(0, 15);
                         int y9 = random.Int(4, 120);
                         int z9 = num2 * 16 + random.Int(0, 15);
-                        m_brushes.GravelPocketBrushes[random.Int(0, m_brushes.GravelPocketBrushes.Count - 1)].PaintFastSelective(chunk, x9, y9, z9, BlockIds.Basalt, minY, maxY);
+                        target.Place(m_brushes.GravelPocketBrushes[random.Int(0, m_brushes.GravelPocketBrushes.Count - 1)], x9, y9, z9, BlockIds.Basalt);
                     }
                     if (random.Bool(0.02f + 0.01f * num4)) {
                         int num11 = num * 16;
@@ -153,8 +206,8 @@ namespace Game {
                             int num16 = 8 + (int)MathF.Round(vector.X);
                             int num17 = 0;
                             int num18 = 8 + (int)MathF.Round(vector.Y);
-                            m_brushes.WaterPocketBrushes[random.Int(0, m_brushes.WaterPocketBrushes.Count - 1)]
-                                .PaintFast(chunk, num11 + num16, num12 + num17, num13 + num18, minY, maxY);
+                            target.Place(m_brushes.WaterPocketBrushes[random.Int(0, m_brushes.WaterPocketBrushes.Count - 1)],
+                                num11 + num16, num12 + num17, num13 + num18);
                         }
                     }
                     if (random.Bool(0.06f + 0.05f * num4)) {
@@ -167,8 +220,8 @@ namespace Game {
                             int num24 = 8 + (int)MathF.Round(vector2.X);
                             int num25 = random.Int(0, 1);
                             int num26 = 8 + (int)MathF.Round(vector2.Y);
-                            m_brushes.MagmaPocketBrushes[random.Int(0, m_brushes.MagmaPocketBrushes.Count - 1)]
-                                .PaintFast(chunk, num19 + num24, num20 + num25, num21 + num26, minY, maxY);
+                            target.Place(m_brushes.MagmaPocketBrushes[random.Int(0, m_brushes.MagmaPocketBrushes.Count - 1)],
+                                num19 + num24, num20 + num25, num21 + num26);
                         }
                     }
                 }

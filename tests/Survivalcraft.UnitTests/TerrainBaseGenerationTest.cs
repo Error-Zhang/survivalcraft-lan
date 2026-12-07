@@ -94,6 +94,81 @@ public class TerrainBaseGenerationTest {
         Assert.Equal(-1, carry[^1]);
     }
 
+    [Theory]
+    [InlineData(TerrainGenerationMode.Continent, 71983, -13, 7, 0x44D33339DC08861CUL)]
+    [InlineData(TerrainGenerationMode.Continent, -32650, 4, -6, 0x5F75C72D9B415603UL)]
+    [InlineData(TerrainGenerationMode.Island, 9201, -10, -10, 0x6D53F798569EEE75UL)]
+    public void PocketGenerationMatchesLegacyColumnAcrossUnorderedHeightBands(
+        TerrainGenerationMode mode, int seed, int columnX, int columnZ, ulong legacyFingerprint) {
+        StandardTerrainGenerator generator = CreateGenerator(seed, mode);
+        using TerrainColumn whole = new(null, columnX, columnZ);
+        using TerrainColumn split = new(null, columnX, columnZ);
+        using TerrainColumn selectedOnly = new(null, columnX, columnZ);
+        const uint firstBands = 0b10010110u;
+        uint remaining = ((1u << TerrainColumn.SlicesCount) - 1) & ~firstBands;
+        generator.GenerateChunkContentsPass1(whole);
+        generator.GenerateChunkContentsPass2(whole);
+        generator.GenerateCaves(whole);
+        for (int y = 0; y < TerrainColumn.SlicesCount; y++) {
+            if (whole.GetStoredVoxelChunk(y) is VoxelChunk section) {
+                split.WriteGeneratedSection(section.CreateSnapshot());
+                if ((firstBands & (1u << y)) != 0) {
+                    selectedOnly.WriteGeneratedSection(section.CreateSnapshot());
+                }
+            }
+        }
+        long[] substrate = new long[TerrainColumn.CellCount];
+        for (int index = 0; index < substrate.Length; index++) {
+            substrate[index] = whole.GetCellValueFast(index);
+        }
+
+        generator.GeneratePockets(whole);
+        Assert.Equal(legacyFingerprint, GetFingerprint(whole));
+        generator.GeneratePockets(split, firstBands);
+        generator.GeneratePockets(selectedOnly, firstBands | (1u << 31));
+
+        int changed = 0;
+        for (int index = 0; index < substrate.Length; index++) {
+            int sectionY = (index & TerrainColumn.HeightMinusOne) >> VoxelChunk.SizeBits;
+            bool selected = (firstBands & (1u << sectionY)) != 0;
+            long expected = selected ? whole.GetCellValueFast(index) : substrate[index];
+            Assert.Equal(expected, split.GetCellValueFast(index));
+            Assert.Equal(selected ? expected : 0L, selectedOnly.GetCellValueFast(index));
+            if (selected && expected != substrate[index]) {
+                changed++;
+            }
+        }
+        Assert.True(changed > 0);
+        for (int y = 0; y < TerrainColumn.SlicesCount; y++) {
+            if ((firstBands & (1u << y)) == 0) {
+                Assert.Null(selectedOnly.GetStoredVoxelChunk(y));
+            }
+        }
+
+        generator.GeneratePockets(split, remaining);
+
+        for (int index = 0; index < substrate.Length; index++) {
+            Assert.Equal(whole.GetCellValueFast(index), split.GetCellValueFast(index));
+        }
+    }
+
+    [Fact]
+    public void PocketGenerationSkipsEmptyAndDisabledMasks() {
+        StandardTerrainGenerator generator = CreateGenerator(71983);
+        using TerrainColumn column = new(null, -13, 7);
+        generator.GenerateChunkContentsPass1(column);
+        generator.GenerateChunkContentsPass2(column);
+        ulong before = GetFingerprint(column);
+
+        generator.GeneratePockets(column, 0);
+        generator.GeneratePockets(column, 1u << 31);
+        Assert.Equal(before, GetFingerprint(column));
+
+        generator.TGCavesAndPockets = false;
+        generator.GeneratePockets(column);
+        Assert.Equal(before, GetFingerprint(column));
+    }
+
     static ulong GenerateFingerprint(StandardTerrainGenerator generator, Point2 coordinates) {
         using TerrainColumn chunk = new(generator.m_subsystemTerrain.Terrain, coordinates.X, coordinates.Y);
         generator.GenerateChunkContentsPass1(chunk);
@@ -102,6 +177,10 @@ public class TerrainBaseGenerationTest {
         generator.GenerateChunkContentsPass2(chunk);
         Assert.NotEqual(BuiltInBlocks.Air, chunk.GetCellContentsFast(0, 128, 0));
 
+        return GetFingerprint(chunk);
+    }
+
+    static ulong GetFingerprint(TerrainColumn chunk) {
         ulong hash = 14695981039346656037UL;
         for (int index = 0; index < TerrainColumn.CellCount; index++) {
             hash = unchecked((hash ^ (ulong)chunk.GetCellValueFast(index)) * 1099511628211UL);
@@ -109,7 +188,7 @@ public class TerrainBaseGenerationTest {
         return hash;
     }
 
-    static StandardTerrainGenerator CreateGenerator(int seed) {
+    static StandardTerrainGenerator CreateGenerator(int seed, TerrainGenerationMode mode = TerrainGenerationMode.Continent) {
         BlockRegistrySnapshot empty = BlockRegistrySnapshot.Empty;
         ImmutableArray<FluidBlock> fluidBlocks = empty.FluidBlocks.SetItem(BaseMaterialIds.Water, new WaterBlock())
             .SetItem(BaseMaterialIds.Magma, new MagmaBlock());
@@ -120,8 +199,9 @@ public class TerrainBaseGenerationTest {
 
         // 基础地形只需要生成参数，无需加载调色板的语言资源。
         WorldSettings settings = (WorldSettings)RuntimeHelpers.GetUninitializedObject(typeof(WorldSettings));
-        settings.TerrainGenerationMode = TerrainGenerationMode.Continent;
+        settings.TerrainGenerationMode = mode;
         settings.BiomeSize = 1f;
+        settings.IslandSize = new Vector2(400f);
         project.RegisterSubsystem(new SubsystemGameInfo { WorldSeed = seed, WorldSettings = settings });
         project.RegisterSubsystem(new SubsystemBottomSuckerBlockBehavior());
         SubsystemTerrain terrain = new() { m_project = project };
@@ -133,14 +213,20 @@ public class TerrainBaseGenerationTest {
     sealed class BaseMaterialIds : Dictionary<string, int>, IReadOnlyDictionary<string, int> {
         internal const int Water = 1;
         internal const int Granite = 3;
+        internal const int Basalt = 4;
         internal const int Magma = 5;
 
         public BaseMaterialIds() {
             Add("water", Water);
             Add("sandstone", 2);
             Add("granite", Granite);
-            Add("basalt", 4);
+            Add("basalt", Basalt);
             Add("magma", Magma);
+            Add("dirt", 6);
+            Add("gravel", 7);
+            Add("limestone", 8);
+            Add("clay", 9);
+            Add("sand", 10);
         }
 
         int IReadOnlyDictionary<string, int>.this[string id] => this.GetValueOrDefault(id);
