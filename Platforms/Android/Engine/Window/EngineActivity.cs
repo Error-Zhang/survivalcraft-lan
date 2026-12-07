@@ -11,6 +11,7 @@ using Android.Runtime;
 using Android.Views;
 using AndroidX.Core.View;
 using Engine.Input;
+using Engine.Platform;
 using Silk.NET.Windowing.Sdl.Android;
 using Environment = System.Environment;
 using Insets = AndroidX.Core.Graphics.Insets;
@@ -37,7 +38,7 @@ namespace Engine {
         public static string ConfigPath = RunPath.AndroidFilePath;
 
         const int PickFileRequestCode = 1001;
-        TaskCompletionSource<(System.IO.Stream Stream, string FileName)> filePickTcs;
+        readonly AndroidFilePicker m_filePicker = new();
 
         AudioManager AudioManager {
             get {
@@ -121,31 +122,30 @@ namespace Engine {
             StartActivity(Intent.CreateChooser(intent, chooserTitle ?? Storage.GetFileName(path)));
         }
 
-        public Task<(System.IO.Stream Stream, string FileName)> ChooseFileAsync(string chooserTitle = null) {
-            Intent intent = new(Intent.ActionOpenDocument);
-            intent.AddCategory(Intent.CategoryOpenable);
-            intent.SetType("*/*");
-            filePickTcs = new TaskCompletionSource<(System.IO.Stream, string)>();
-            StartActivityForResult(string.IsNullOrEmpty(chooserTitle) ? intent : Intent.CreateChooser(intent, chooserTitle), PickFileRequestCode);
-            return filePickTcs.Task;
-        }
+        public Task<(System.IO.Stream Stream, string FileName)> ChooseFileAsync(string chooserTitle = null) =>
+            m_filePicker.Choose(action => RunOnUiThread(action), () => {
+                using Intent intent = new(Intent.ActionOpenDocument);
+                intent.AddCategory(Intent.CategoryOpenable);
+                intent.SetType("*/*");
+                if (string.IsNullOrEmpty(chooserTitle)) {
+                    StartActivityForResult(intent, PickFileRequestCode);
+                }
+                else {
+                    using Intent chooser = Intent.CreateChooser(intent, chooserTitle);
+                    StartActivityForResult(chooser, PickFileRequestCode);
+                }
+            });
 
         protected override void OnActivityResult(int requestCode, [GeneratedEnum] Result resultCode, Intent data) {
             base.OnActivityResult(requestCode, resultCode, data);
             if (requestCode == PickFileRequestCode) {
-                if (resultCode == Result.Ok
-                    && data != null) {
-                    try {
-                        System.IO.Stream stream = GetStreamFromUri(data.Data, out string fileName);
-                        filePickTcs?.TrySetResult((stream, fileName));
+                m_filePicker.Complete(() => {
+                    if (resultCode == Result.Ok && data?.Data is Uri uri) {
+                        System.IO.Stream stream = GetStreamFromUri(uri, out string fileName);
+                        return (stream, fileName);
                     }
-                    catch (Exception ex) {
-                        filePickTcs?.TrySetException(ex);
-                    }
-                }
-                else {
-                    filePickTcs?.TrySetResult((null, null));
-                }
+                    return (null, null);
+                });
             }
         }
 
@@ -168,6 +168,7 @@ namespace Engine {
 
         protected override void OnDestroy() {
             try {
+                m_filePicker.Close();
                 base.OnDestroy();
                 Destroyed?.Invoke();
             }

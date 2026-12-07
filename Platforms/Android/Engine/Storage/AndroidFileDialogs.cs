@@ -20,5 +20,6 @@ sealed class AndroidFileDialogs : IPlatformFileDialogs {
     }
 
     public Task<(Stream, string)> ChooseFileAsync(string title, KeyValuePair<string, string[]>[] filters,
-        string defaultPath, OpenFileMode mode) => EngineActivity.Current.ChooseFileAsync(title);
+        string defaultPath, OpenFileMode mode) => EngineActivity.Current?.ChooseFileAsync(title)
+            ?? Task.FromResult<(Stream, string)>((null, null));
 }
