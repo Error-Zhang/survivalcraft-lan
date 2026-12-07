@@ -42,7 +42,7 @@ namespace Engine.Animation {
                     return;
                 }
                 if (source is ClipAnimationSource clipSource) {
-                    clipSource.Reset();
+                    clipSource.ReleaseForPool();
                     m_clipPool.Push(clipSource);
                 }
                 // DriverAnimationSource 通常绑定到层，不需要池化

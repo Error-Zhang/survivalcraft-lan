@@ -385,6 +385,27 @@ namespace Engine.Animation {
             }
         }
 
+        /// <summary>
+        /// 清理对象池中不应跨动画生命周期保留的引用和回调。
+        /// </summary>
+        public void ReleaseForPool() {
+            Reset();
+            OnAnimationEvent = null;
+            m_evaluator = null;
+            m_model = null;
+            m_animation = null;
+            m_config = null;
+            m_events = null;
+            m_boneRemapping = null;
+            m_boneRemappingIndices.Clear();
+            m_swappedTransforms.Clear();
+            m_cachedRootBoneModel = null;
+            m_cachedRootBoneName = null;
+            m_cachedRootBone = null;
+            m_rootBoneResolved = false;
+            m_player.ClearAnimation();
+        }
+
         ModelBone FindRootBone(Model model) {
             if (model == null || string.IsNullOrEmpty(m_rootBoneName)) {
                 return null;

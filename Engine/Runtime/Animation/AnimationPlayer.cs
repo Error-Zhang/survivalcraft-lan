@@ -255,6 +255,20 @@ namespace Engine.Animation {
         }
 
         /// <summary>
+        /// 释放当前动画和模型引用，供动画来源对象池归还对象时使用。
+        /// </summary>
+        public void ClearAnimation() {
+            Stop();
+            m_model = null;
+            m_animation = null;
+            m_boneNameToIndex.Clear();
+            m_events.Clear();
+            m_lastEventIndex = -1;
+            m_weightBuffer = null;
+            m_boneSamples?.Clear();
+        }
+
+        /// <summary>
         /// 设置归一化时间 (0-1)
         /// </summary>
         public void SetNormalizedTime(float normalizedTime) {

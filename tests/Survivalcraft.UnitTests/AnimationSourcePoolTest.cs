@@ -12,7 +12,14 @@ public sealed class AnimationSourcePoolTest {
         ModelAnimation animation = new() { Duration = 1f, Name = "test" };
 
         ClipAnimationSource first = AnimationSourcePool.RentClip(model, animation);
+        first.OnAnimationEvent += static (_, _) => { };
         AnimationSourcePool.Return(first);
+
+        Assert.Null(first.m_model);
+        Assert.Null(first.m_animation);
+        Assert.Null(first.m_config);
+        Assert.False(first.IsPlaying);
+
         ClipAnimationSource second = AnimationSourcePool.RentClip(model, animation);
 
         Assert.Same(first, second);
