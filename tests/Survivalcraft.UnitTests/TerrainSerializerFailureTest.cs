@@ -222,9 +222,10 @@ public class TerrainSerializerFailureTest : IDisposable {
         files.FailNextRead = true;
         using TerrainStore store = new(files);
         using TerrainColumn column = new(null, 0, 0) { ThreadState = TerrainColumnState.InvalidContents4 };
-        column.GeneratedSliceContentsHashes[0] = 11;
-        column.GeneratedSliceContentsHashes[1] = 12;
-        column.GeneratedSliceContentsHashes[2] = 13;
+        TerrainColumnGeometry mesh = column.GetOrCreateGeometry();
+        mesh.GeneratedContentsHashes[0] = 11;
+        mesh.GeneratedContentsHashes[1] = 12;
+        mesh.GeneratedContentsHashes[2] = 13;
         CountingColumnGenerator generator = new();
         TerrainUpdater updater = CreateUpdater(store, generator);
 
@@ -244,7 +245,7 @@ public class TerrainSerializerFailureTest : IDisposable {
             Assert.Equal(6L, column.GetCellValueFast(0, VoxelChunk.Size, 0));
             Assert.Equal(0u, column.RestoredSectionMask);
             Assert.Equal(0u, column.ResidentSectionMask);
-            Assert.Equal(11, column.GeneratedSliceContentsHashes[0]);
+            Assert.Equal(11, mesh.GeneratedContentsHashes[0]);
             Assert.False(column.HasTerrainEdits);
 
             updater.UpdateChunkSingleStep(column, 0);
@@ -258,9 +259,9 @@ public class TerrainSerializerFailureTest : IDisposable {
             Assert.Equal(3u, column.RestoredSectionMask);
             Assert.Equal(3u, column.ResidentSectionMask);
             Assert.True(column.HasTerrainEdits);
-            Assert.Equal(0, column.GeneratedSliceContentsHashes[0]);
-            Assert.Equal(0, column.GeneratedSliceContentsHashes[1]);
-            Assert.Equal(13, column.GeneratedSliceContentsHashes[2]);
+            Assert.Equal(0, mesh.GeneratedContentsHashes[0]);
+            Assert.Equal(0, mesh.GeneratedContentsHashes[1]);
+            Assert.Equal(13, mesh.GeneratedContentsHashes[2]);
         }
         finally {
             updater.Dispose();
@@ -290,7 +291,8 @@ public class TerrainSerializerFailureTest : IDisposable {
             RequestedSectionMask = 3
         };
         column.SetCellValueFast(0, 2 * VoxelChunk.Size, 0, 7);
-        column.GeneratedSliceContentsHashes[0] = 11;
+        TerrainColumnGeometry mesh = column.GetOrCreateGeometry();
+        mesh.GeneratedContentsHashes[0] = 11;
         CountingSectionGenerator generator = new();
         TerrainUpdater updater = CreateUpdater(store, generator);
         try {
@@ -299,7 +301,7 @@ public class TerrainSerializerFailureTest : IDisposable {
             Assert.Equal(4u, column.ResidentSectionMask);
             Assert.Equal(4u, column.DirtySectionMask);
             Assert.Equal(0u, column.RestoredSectionMask);
-            Assert.Equal(11, column.GeneratedSliceContentsHashes[0]);
+            Assert.Equal(11, mesh.GeneratedContentsHashes[0]);
             Assert.Equal(7L, column.GetCellValueFast(0, 2 * VoxelChunk.Size, 0));
             Assert.Equal(0L, column.GetCellValueFast(0, 0, 0));
             Assert.False(store.TryLoadSection(new Point3(0, 2, 0), out _));
@@ -309,7 +311,7 @@ public class TerrainSerializerFailureTest : IDisposable {
             Assert.Equal(3u, column.ResidentSectionMask);
             Assert.Equal(3u, column.RestoredSectionMask);
             Assert.Equal(0u, column.DirtySectionMask);
-            Assert.Equal(0, column.GeneratedSliceContentsHashes[0]);
+            Assert.Equal(0, mesh.GeneratedContentsHashes[0]);
             Assert.Equal(4095, column.GetCellContentsFast(0, 0, 0));
             Assert.Null(column.GetStoredVoxelChunk(1));
             Assert.Null(column.GetStoredVoxelChunk(2));

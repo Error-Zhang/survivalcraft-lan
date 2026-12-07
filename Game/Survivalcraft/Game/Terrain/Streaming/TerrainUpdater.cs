@@ -366,7 +366,7 @@ namespace Game {
                     if (chunkAtCoords.State > state) {
                         chunkAtCoords.State = state;
                         if (forceGeometryRegeneration) {
-                            chunkAtCoords.InvalidateSliceContentsHashes();
+                            chunkAtCoords.Geometry?.InvalidateContents();
                         }
                     }
                     chunkAtCoords.WasDowngraded = true;
@@ -380,7 +380,7 @@ namespace Game {
                 if (terrainChunk.State > state) {
                     terrainChunk.State = state;
                     if (forceGeometryRegeneration) {
-                        terrainChunk.InvalidateSliceContentsHashes();
+                        terrainChunk.Geometry?.InvalidateContents();
                     }
                 }
                 terrainChunk.WasDowngraded = true;

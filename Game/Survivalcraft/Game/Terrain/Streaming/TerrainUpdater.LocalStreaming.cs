@@ -59,7 +59,7 @@ public partial class TerrainUpdater {
                     column.SetGeneratedSection(sectionY, sections[sectionY]);
                     parked?.Release(sectionY);
                 }
-                column.GeneratedSliceContentsHashes[sectionY] = 0;
+                column.InvalidateSectionGeometry(sectionY);
             }
             column.ResidentSectionMask |= incoming;
             column.RestoredSectionMask |= stored;

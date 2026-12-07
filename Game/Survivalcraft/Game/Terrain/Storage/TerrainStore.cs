@@ -66,7 +66,7 @@ public sealed class TerrainStore : IDisposable {
                     }
                     chunk.SetGeneratedSection(sectionY, sections[sectionY]);
                     if (restoreEdits) {
-                        chunk.GeneratedSliceContentsHashes[sectionY] = 0;
+                        chunk.InvalidateSectionGeometry(sectionY);
                     }
                 }
                 if (restoreEdits) {

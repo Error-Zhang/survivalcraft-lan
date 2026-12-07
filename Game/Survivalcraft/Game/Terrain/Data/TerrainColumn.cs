@@ -1,7 +1,6 @@
 using System.Buffers;
 using System.Runtime.CompilerServices;
 using Engine;
-using Engine.Graphics;
 using Engine.Voxels;
 
 namespace Game {
@@ -53,30 +52,20 @@ namespace Game {
 
         public int ModificationCounter;
 
-        public float[] HazeEnds = new float[4];
-
         public bool AreBehaviorsNotified;
 
         public bool IsLoaded;
 
-        public volatile bool NewGeometryData;
-
-        public TerrainColumnGeometry Geometry = new();
-
         readonly VoxelChunkColumn m_sections;
+        volatile TerrainColumnGeometry m_geometry;
         volatile bool m_hasPersistedTerrainEdits;
 
         public int[] Shafts;
 
         internal Span<int> ShaftValues => Shafts.AsSpan(0, Size * Size);
 
-        public TerrainGeometry[] ChunkSliceGeometries = new TerrainGeometry[SlicesCount];
-
-        public DynamicArray<TerrainColumnGeometry.Buffer> Buffers = [];
-
-        public int[] SliceContentsHashes = new int[SlicesCount];
-
-        public int[] GeneratedSliceContentsHashes = new int[SlicesCount];
+        public TerrainColumnGeometry Geometry => m_geometry;
+        public float[] HazeEnds => GetOrCreateGeometry().HazeEnds;
 
         public bool IsRequested { get; set; }
         internal uint VisibleSectionMask { get; set; }
@@ -105,8 +94,6 @@ namespace Game {
         internal void MarkTerrainEditsPersisted() => m_hasPersistedTerrainEdits = true;
 
         public int LightPropagationMask { get; set; }
-
-        public Dictionary<Texture2D, TerrainGeometry> Draws = [];
 
         public TerrainColumn(Terrain terrain, int x, int z) {
             ArgumentOutOfRangeException.ThrowIfLessThan(x, VoxelChunk.MinimumChunkCoordinate);
@@ -139,39 +126,34 @@ namespace Game {
             }
         }
 
-        public void DisposeVertexIndexBuffers() {
-            foreach (TerrainColumnGeometry.Buffer b in Buffers) {
-                b.Dispose();
+        internal TerrainColumnGeometry GetOrCreateGeometry() {
+            if (m_geometry is TerrainColumnGeometry geometry) {
+                return geometry;
             }
-            Buffers.Clear();
-        }
-
-        public void InvalidateSliceContentsHashes() {
-            for (int i = 0; i < GeneratedSliceContentsHashes.Length; i++) {
-                GeneratedSliceContentsHashes[i] = 0;
+            lock (SectionMutationLock) {
+                ObjectDisposedException.ThrowIf(Shafts == null, this);
+                return m_geometry ??= new TerrainColumnGeometry();
             }
         }
 
-        public void CopySliceContentsHashes() {
-            for (int i = 0; i < GeneratedSliceContentsHashes.Length; i++) {
-                GeneratedSliceContentsHashes[i] = SliceContentsHashes[i];
-            }
-        }
+        internal void InvalidateSectionGeometry(int section) => m_geometry?.InvalidateSection(section);
 
         public void Dispose() {
-            if (Geometry == null) {
-                return;
+            TerrainColumnGeometry geometry;
+            int[] shafts;
+            lock (SectionMutationLock) {
+                shafts = Shafts;
+                if (shafts == null) {
+                    return;
+                }
+                geometry = m_geometry;
+                m_geometry = null;
+                m_sections.Clear();
+                ParkedSections = null;
+                Shafts = null;
             }
-            DisposeVertexIndexBuffers();
-            for (int section = 0; section < ChunkSliceGeometries.Length; section++) {
-                Utilities.Dispose(ref ChunkSliceGeometries[section]);
-            }
-            Geometry = null;
-            m_sections.Clear();
-            ParkedSections = null;
-            int[] shafts = Shafts;
-            Shafts = null;
             ArrayPool<int>.Shared.Return(shafts);
+            geometry?.Dispose();
         }
 
         public static bool IsCellValid(int x, int y, int z) {

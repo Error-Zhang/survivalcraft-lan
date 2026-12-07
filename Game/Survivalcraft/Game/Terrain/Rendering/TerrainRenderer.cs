@@ -48,8 +48,8 @@ namespace Game {
                 long num = 0L;
                 TerrainColumn[] allocatedChunks = m_subsystemTerrain.Terrain.AllocatedColumns;
                 foreach (TerrainColumn terrainChunk in allocatedChunks) {
-                    if (terrainChunk.Geometry != null) {
-                        foreach (TerrainColumnGeometry.Buffer buffer in terrainChunk.Buffers) {
+                    if (terrainChunk.Geometry is TerrainColumnGeometry mesh) {
+                        foreach (TerrainColumnGeometry.Buffer buffer in mesh.Buffers) {
                             num += buffer.VertexBuffer?.GetGpuMemoryUsage() ?? 0;
                             num += buffer.IndexBuffer?.GetGpuMemoryUsage() ?? 0;
                         }
@@ -91,15 +91,18 @@ namespace Game {
             m_chunksToDraw.Clear();
             TerrainColumn[] allocatedChunks = m_subsystemTerrain.Terrain.AllocatedColumns;
             foreach (TerrainColumn terrainChunk in allocatedChunks) {
-                if (terrainChunk.NewGeometryData) {
-                    lock (terrainChunk.Geometry) {
-                        if (terrainChunk.NewGeometryData) {
-                            terrainChunk.NewGeometryData = false;
+                if (terrainChunk.Geometry is not TerrainColumnGeometry mesh) {
+                    continue;
+                }
+                if (mesh.HasNewMesh) {
+                    lock (mesh) {
+                        if (mesh.HasNewMesh) {
+                            mesh.HasNewMesh = false;
                             SetupTerrainColumnGeometryVertexIndexBuffers(terrainChunk);
                         }
                     }
                 }
-                if (terrainChunk.Buffers.Count > 0
+                if (mesh.Buffers.Count > 0
                     && Vector2.DistanceSquared(xZ, terrainChunk.Center) <= (double)num) {
                     if (viewFrustum.Intersection(terrainChunk.BoundingBox)) {
                         m_chunksToDraw.Add(terrainChunk);
@@ -107,7 +110,7 @@ namespace Game {
                     if (terrainChunk.State != TerrainColumnState.Valid) {
                         continue;
                     }
-                    float num2 = terrainChunk.HazeEnds[gameWidgetIndex];
+                    float num2 = mesh.HazeEnds[gameWidgetIndex];
                     if (num2 != 3.40282347E+38f) {
                         if (num2 == 0f) {
                             StartChunkFadeIn(camera, terrainChunk);
@@ -118,7 +121,7 @@ namespace Game {
                     }
                 }
                 else {
-                    terrainChunk.HazeEnds[gameWidgetIndex] = 0f;
+                    mesh.HazeEnds[gameWidgetIndex] = 0f;
                 }
             }
             ChunksDrawn = 0;
@@ -256,22 +259,24 @@ namespace Game {
             m_subsystemTerrain.TerrainUpdater.DowngradeAllChunksState(TerrainColumnState.InvalidVertices1, false);
             TerrainColumn[] allocatedChunks = m_subsystemTerrain.Terrain.AllocatedColumns;
             foreach (TerrainColumn terrainChunk in allocatedChunks) {
-                terrainChunk.DisposeVertexIndexBuffers();
+                terrainChunk.Geometry?.DisposeBuffers();
             }
         }
 
         public virtual void DisposeTerrainColumnGeometryVertexIndexBuffers(TerrainColumn chunk) {
-            foreach (TerrainColumnGeometry.Buffer buffer in chunk.Buffers) {
-                buffer.Dispose();
+            if (chunk.Geometry is TerrainColumnGeometry mesh) {
+                mesh.DisposeBuffers();
+                mesh.InvalidateContents();
             }
-            chunk.Buffers.Clear();
-            chunk.InvalidateSliceContentsHashes();
         }
 
         public virtual void SetupTerrainColumnGeometryVertexIndexBuffers(TerrainColumn chunk) {
+            if (chunk.Geometry is not TerrainColumnGeometry mesh) {
+                return;
+            }
             DisposeTerrainColumnGeometryVertexIndexBuffers(chunk);
-            CompileDrawSubsets(chunk.ChunkSliceGeometries, chunk.Buffers);
-            chunk.CopySliceContentsHashes();
+            CompileDrawSubsets(mesh.Sections, mesh.Buffers);
+            mesh.ContentsHashes.CopyTo(mesh.GeneratedContentsHashes, 0);
         }
 
         public class SubsetStat {
@@ -405,7 +410,10 @@ namespace Game {
         }
 
         public virtual void DrawTerrainColumnGeometrySubsets(Shader shader, TerrainColumn chunk, int subsetsMask, bool ApplyTexture = true) {
-            foreach (TerrainColumnGeometry.Buffer buffer in chunk.Buffers) {
+            if (chunk.Geometry is not TerrainColumnGeometry mesh) {
+                return;
+            }
+            foreach (TerrainColumnGeometry.Buffer buffer in mesh.Buffers) {
                 int num = 2147483647;
                 int num2 = 0;
                 for (int i = 0; i < 8; i++) {

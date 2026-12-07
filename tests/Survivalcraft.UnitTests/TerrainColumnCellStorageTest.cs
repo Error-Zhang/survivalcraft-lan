@@ -6,6 +6,29 @@ using Xunit;
 namespace Survivalcraft.UnitTests;
 
 public class TerrainColumnCellStorageTest {
+    [Fact]
+    public void ContentOnlyColumnsDoNotCreateRenderStateUntilMeshingRequestsIt() {
+        using Terrain terrain = new();
+        TerrainColumn column = terrain.AllocateColumn(-2, 3);
+        TerrainRenderer renderer = new() { m_subsystemTerrain = new SubsystemTerrain { Terrain = terrain } };
+
+        column.SetCellValueFast(3, 21, 1, 4095);
+        column.InvalidateSectionGeometry(1);
+        renderer.DisposeTerrainColumnGeometryVertexIndexBuffers(column);
+        Assert.Null(column.Geometry);
+
+        TerrainColumnGeometry mesh = column.GetOrCreateGeometry();
+        Assert.Same(mesh, column.GetOrCreateGeometry());
+        mesh.GeneratedContentsHashes[1] = 123;
+        column.InvalidateSectionGeometry(1);
+        Assert.Equal(0, mesh.GeneratedContentsHashes[1]);
+        Assert.Equal(4095, column.GetCellContentsFast(3, 21, 1));
+
+        terrain.FreeColumn(column);
+        Assert.Null(column.Geometry);
+        Assert.Throws<ObjectDisposedException>(() => column.GetOrCreateGeometry());
+    }
+
     [Theory]
     [InlineData(int.MinValue, int.MaxValue)]
     [InlineData(int.MaxValue, int.MinValue)]

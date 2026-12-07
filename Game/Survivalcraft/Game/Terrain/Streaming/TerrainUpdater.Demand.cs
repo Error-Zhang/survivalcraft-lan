@@ -284,16 +284,7 @@ namespace Game {
                 column.VisibleSectionMask = requested;
                 uint evicted = previous & ~requested;
                 if (evicted != 0) {
-                    lock (column.Geometry) {
-                        for (int section = 0; section < TerrainColumn.SlicesCount; section++) {
-                            if ((evicted & (1u << section)) != 0) {
-                                Utilities.Dispose(ref column.ChunkSliceGeometries[section]);
-                                column.SliceContentsHashes[section] = 0;
-                                column.GeneratedSliceContentsHashes[section] = 0;
-                            }
-                        }
-                        column.NewGeometryData = true;
-                    }
+                    column.Geometry?.RemoveSections(evicted);
                 }
                 if ((requested & ~previous) != 0 && (!client || column.IsLoaded)) {
                     if (column.State > TerrainColumnState.InvalidVertices1) {

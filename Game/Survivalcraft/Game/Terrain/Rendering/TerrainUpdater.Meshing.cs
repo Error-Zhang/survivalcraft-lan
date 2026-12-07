@@ -9,21 +9,23 @@ namespace Game {
                 if (AdvanceNeighborBefore(column, TerrainColumnState.InvalidVertices1, skylightValue)) {
                     return;
                 }
-                CalculateChunkSliceContentsHashes(column);
             }
 
-            double startedAt = Time.RealTime;
-            lock (column.Geometry) {
+            double startedAt;
+            TerrainColumnGeometry mesh = column.GetOrCreateGeometry();
+            lock (mesh) {
                 if (!publish) {
-                    column.NewGeometryData = false;
+                    CalculateChunkSliceContentsHashes(column);
+                    mesh.HasNewMesh = false;
                 }
+                startedAt = Time.RealTime;
                 GenerateChunkVertices(column, publish ? 1 : 0);
                 ModsManager.HookAction("GenerateChunkVertices", loader => {
                     loader.GenerateChunkVertices(column, true);
                     return !publish;
                 });
                 if (publish) {
-                    column.NewGeometryData = true;
+                    mesh.HasNewMesh = true;
                 }
             }
 
@@ -42,6 +44,7 @@ namespace Game {
         }
 
         public virtual void GenerateChunkVertices(TerrainColumn chunk, int stage) {
+            TerrainColumnGeometry mesh = chunk.GetOrCreateGeometry();
             ImmutableArray<Block> blocks = Registry.Blocks;
             m_subsystemTerrain.BlockGeometryGenerator.ResetCache();
             TerrainColumn chunkAtCoords1 = m_terrain.GetColumnAtCoords(chunk.Coords.X - 1, chunk.Coords.Y - 1);
@@ -70,18 +73,18 @@ namespace Game {
             }
             for (int index = 0; index < TerrainColumn.SlicesCount; ++index) {
                 if (index % 2 == stage && (chunk.VisibleSectionMask & (1u << index)) != 0) {
-                    int generateHash = chunk.GeneratedSliceContentsHashes[index];
+                    int generateHash = mesh.GeneratedContentsHashes[index];
                     if (generateHash != 0
-                        && generateHash == chunk.SliceContentsHashes[index]) {
+                        && generateHash == mesh.ContentsHashes[index]) {
                         m_statistics.SkippedSlices++;
                         continue;
                     }
-                    chunk.GeneratedSliceContentsHashes[index] = 0;
+                    mesh.InvalidateSection(index);
                     ++m_statistics.GeneratedSlices;
-                    TerrainGeometry geometry = chunk.ChunkSliceGeometries[index];
+                    TerrainGeometry geometry = mesh.Sections[index];
                     if (geometry == null) {
                         geometry = new TerrainGeometry(m_subsystemAnimatedTextures.AnimatedBlocksTexture);
-                        chunk.ChunkSliceGeometries[index] = geometry;
+                        mesh.Sections[index] = geometry;
                     }
                     geometry.ClearGeometry();
                     for (int x1 = num1; x1 < num3; ++x1) {
@@ -134,20 +137,21 @@ namespace Game {
                             }
                         }
                     }
-                    chunk.GeneratedSliceContentsHashes[index] = chunk.SliceContentsHashes[index];
+                    mesh.GeneratedContentsHashes[index] = mesh.ContentsHashes[index];
                 }
             }
         }
 
         public virtual void CalculateChunkSliceContentsHashes(TerrainColumn chunk) {
             double realTime = Time.RealTime;
+            int[] sectionHashes = chunk.GetOrCreateGeometry().ContentsHashes;
             int hash1 = 1;
             hash1 += m_terrain.SeasonTemperature;
             hash1 *= 31;
             hash1 += m_terrain.SeasonHumidity;
             hash1 *= 31;
             for (int i = 0; i < TerrainColumn.SlicesCount; i++) {
-                chunk.SliceContentsHashes[i] = (chunk.VisibleSectionMask & (1u << i)) != 0 ? hash1 : 0;
+                sectionHashes[i] = (chunk.VisibleSectionMask & (1u << i)) != 0 ? hash1 : 0;
             }
             int startOriginX = chunk.Origin.X - 1;
             int endOriginX = chunk.Origin.X + TerrainColumn.Size + 1;
@@ -203,7 +207,7 @@ namespace Game {
                             }
                             hash3 += startY;
                             hash3 *= 31;
-                            chunk.SliceContentsHashes[slice] += hash3;
+                            sectionHashes[slice] += hash3;
                         }
                     }
                 }
