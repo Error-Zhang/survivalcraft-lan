@@ -222,8 +222,9 @@ namespace Game {
             long cellValueFast;
             lock (chunkAtCell.SectionMutationLock) {
                 uint section = 1u << (y >> VoxelChunk.SizeBits);
+                bool isClient = NetworkManager.IsClientRunning;
                 if ((chunkAtCell.UsesLocalSectionStreaming && (chunkAtCell.ResidentSectionMask & section) == 0)
-                    || (NetworkManager.IsClientRunning && (chunkAtCell.NetworkSectionMask & section) == 0)) {
+                    || (isClient && (chunkAtCell.NetworkSectionMask & section) == 0)) {
                     return;
                 }
                 int localX = x & TerrainColumn.SizeMinusOne;
@@ -234,6 +235,18 @@ namespace Game {
                     return;
                 }
                 chunkAtCell.SetCellValueFast(localX, y, localZ, value);
+                // 新顶高随方块一起提交，分段可能在光照更新前就被保存并移出。
+                if (!isClient && Terrain.ExtractContents(value) != BuiltInBlocks.Air && y > chunkAtCell.GetTopHeightFast(localX, localZ)) {
+                    chunkAtCell.SetTopHeightFast(localX, localZ, y);
+                    if (chunkAtCell.TracksNetworkShaftChanges && NetworkManager.IsServerRunning) {
+                        TerrainUpdater.RecordNetworkShaftChange(chunkAtCell, localX, localZ);
+                    }
+                }
+                else if (!isClient && y > 0 && Terrain.ExtractContents(value) == BuiltInBlocks.Air
+                    && y == chunkAtCell.GetTopHeightFast(localX, localZ) && TerrainContentsGenerator is FlatTerrainGenerator) {
+                    // 在分段移出或下次光照前合并同一格列的顶高修改。
+                    (chunkAtCell.PendingFlatTopShafts ??= []).Add((byte)(localX + localZ * TerrainColumn.Size));
+                }
                 if (updateModificationCounter) {
                     chunkAtCell.DirtySectionMask |= section;
                     if (!chunkAtCell.UsesLocalSectionStreaming) {

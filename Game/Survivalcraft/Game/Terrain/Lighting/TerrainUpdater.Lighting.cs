@@ -7,6 +7,7 @@ namespace Game {
     public partial class TerrainUpdater {
         public virtual void GenerateChunkSunLightAndHeight(TerrainColumn chunk, int skylightValue) {
             if (NetworkManager.IsClientRunning || chunk.UsesLocalSectionStreaming) {
+                RefreshPendingFlatShaftTops(chunk);
                 RefreshSectionSunlight(chunk, GetResidentSectionMask(chunk), skylightValue);
                 return;
             }

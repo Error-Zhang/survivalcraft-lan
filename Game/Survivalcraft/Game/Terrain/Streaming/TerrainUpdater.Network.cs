@@ -14,6 +14,8 @@ public partial class TerrainUpdater {
     }
 
     readonly Dictionary<int, PlayerSectionSync> m_playerSectionSync = [];
+    // 方块编辑和更新线程都可能登记。发布持有更新令牌，再获取此锁。
+    readonly Lock m_networkShaftChangesLock = new();
     readonly Dictionary<TerrainColumn, HashSet<byte>> m_networkShaftChanges = new(ReferenceEqualityComparer.Instance);
 
     public void SetPlayerChunkSyncLocation(int playerIndex, Vector3 position, float contentDistance) {
@@ -104,14 +106,19 @@ public partial class TerrainUpdater {
         m_updateEvent.WaitOne();
         try {
             TerrainColumn column = m_terrain.GetColumnAtCoords(coordinates.X, coordinates.Z);
-            if (column == null || column.ThreadState < TerrainColumnState.InvalidVertices1
-                || (GetResidentSectionMask(column) & (1u << coordinates.Y)) == 0) {
+            if (column == null) {
                 return false;
             }
-            column.ShaftValues.CopyTo(shafts);
-            section = column.GetStoredVoxelChunk(coordinates.Y)?.CreateSnapshot() ?? new VoxelChunk(coordinates);
-            column.TracksNetworkShaftChanges = true;
-            return true;
+            lock (column.SectionMutationLock) {
+                if (column.ThreadState < TerrainColumnState.InvalidVertices1
+                    || (GetResidentSectionMask(column) & (1u << coordinates.Y)) == 0) {
+                    return false;
+                }
+                column.ShaftValues.CopyTo(shafts);
+                section = column.GetStoredVoxelChunk(coordinates.Y)?.CreateSnapshot() ?? new VoxelChunk(coordinates);
+                column.TracksNetworkShaftChanges = true;
+                return true;
+            }
         }
         finally {
             m_updateEvent.Set();
@@ -151,13 +158,17 @@ public partial class TerrainUpdater {
         }
     }
 
-    void RecordNetworkShaftChange(TerrainColumn column, int x, int z) {
-        // 光照线程持有更新令牌。同步更新与发送都在游戏线程执行。
-        if (!m_networkShaftChanges.TryGetValue(column, out HashSet<byte> shafts)) {
-            shafts = [];
-            m_networkShaftChanges.Add(column, shafts);
+    internal void RecordNetworkShaftChange(TerrainColumn column, int x, int z) {
+        lock (m_networkShaftChangesLock) {
+            if (!column.TracksNetworkShaftChanges) {
+                return;
+            }
+            if (!m_networkShaftChanges.TryGetValue(column, out HashSet<byte> shafts)) {
+                shafts = [];
+                m_networkShaftChanges.Add(column, shafts);
+            }
+            shafts.Add((byte)(x + z * TerrainColumn.Size));
         }
-        shafts.Add((byte)(x + z * TerrainColumn.Size));
     }
 
     void SendNetworkShaftChanges() {
@@ -167,19 +178,21 @@ public partial class TerrainUpdater {
 
         Dictionary<Point2, TerrainShaftChange[]> ready = null;
         try {
-            foreach ((TerrainColumn column, HashSet<byte> shafts) in m_networkShaftChanges) {
-                if (column.ThreadState < TerrainColumnState.InvalidPropagatedLight || column.WasDowngraded
-                    || column.DowngradedState.HasValue) {
-                    continue;
-                }
+            lock (m_networkShaftChangesLock) {
+                foreach ((TerrainColumn column, HashSet<byte> shafts) in m_networkShaftChanges) {
+                    if (column.ThreadState < TerrainColumnState.InvalidPropagatedLight || column.WasDowngraded
+                        || column.DowngradedState.HasValue) {
+                        continue;
+                    }
 
-                TerrainShaftChange[] changes = new TerrainShaftChange[shafts.Count];
-                int offset = 0;
-                foreach (byte index in shafts) {
-                    changes[offset++] = new TerrainShaftChange(column.Coords, index, column.Shafts[index]);
+                    TerrainShaftChange[] changes = new TerrainShaftChange[shafts.Count];
+                    int offset = 0;
+                    foreach (byte index in shafts) {
+                        changes[offset++] = new TerrainShaftChange(column.Coords, index, column.Shafts[index]);
+                    }
+                    (ready ??= []).Add(column.Coords, changes);
+                    m_networkShaftChanges.Remove(column);
                 }
-                (ready ??= []).Add(column.Coords, changes);
-                m_networkShaftChanges.Remove(column);
             }
         }
         finally {

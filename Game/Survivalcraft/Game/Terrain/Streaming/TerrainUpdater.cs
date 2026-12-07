@@ -565,8 +565,11 @@ namespace Game {
                         blockBehavior.OnChunkDiscarding(terrainChunk);
                     }
                     m_subsystemTerrain.TerrainSerializer.SaveChunk(terrainChunk);
-                    m_networkShaftChanges.Remove(terrainChunk);
                     m_terrain.FreeColumn(terrainChunk);
+                    lock (m_networkShaftChangesLock) {
+                        terrainChunk.TracksNetworkShaftChanges = false;
+                        m_networkShaftChanges.Remove(terrainChunk);
+                    }
                 }
             }
             foreach (UpdateLocation location in locations) {
@@ -899,7 +902,9 @@ namespace Game {
                     }
                 case TerrainColumnState.InvalidLight: {
                         double realTime3 = Time.RealTime;
-                        GenerateChunkSunLightAndHeight(chunk, skylightValue);
+                        lock (chunk.SectionMutationLock) {
+                            GenerateChunkSunLightAndHeight(chunk, skylightValue);
+                        }
                         chunk.ThreadState = TerrainColumnState.InvalidPropagatedLight;
                         chunk.WasUpgraded = true;
                         double realTime4 = Time.RealTime;

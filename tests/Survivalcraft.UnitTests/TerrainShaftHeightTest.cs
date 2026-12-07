@@ -1,3 +1,4 @@
+using System.Reflection;
 using System.Runtime.CompilerServices;
 using Engine;
 using Engine.Voxels;
@@ -104,33 +105,128 @@ public class TerrainShaftHeightTest {
         Assert.Equal(65, column.GetTopHeightFast(LocalX, LocalZ));
     }
 
+    [Fact]
+    public void AboveTopEditSurvivesParkingAndReloadBeforeLightingRuns() {
+        using LightingFixture fixture = new();
+        TerrainColumn column = fixture.Column;
+        const int height = 65;
+        const uint lowerSection = 1u << 1;
+        column.SetTopHeightFast(LocalX, LocalZ, 20);
+        column.SetTemperatureFast(LocalX, LocalZ, 7);
+        column.ResidentSectionMask = lowerSection | (1u << 4);
+        column.RequestedSectionMask = lowerSection;
+        column.ParkedSections = new VoxelSectionArchive(column.Coords, 0, TerrainColumn.SlicesCount);
+        DirectoryInfo directory = Directory.CreateTempSubdirectory("scdev-shaft-eviction-");
+        try {
+            using TerrainStore store = new(directory.FullName);
+            fixture.Subsystem.TerrainSerializer = store;
+
+            fixture.PlaceBlock(height);
+            fixture.Updater.UpdateChunkSingleStep(column, 0);
+
+            Assert.Equal(TerrainColumnState.InvalidLight, column.ThreadState);
+            Assert.Equal(lowerSection, column.ResidentSectionMask);
+            Assert.Null(column.GetStoredVoxelChunk(4));
+            Assert.Equal(height, column.GetTopHeightFast(LocalX, LocalZ));
+            using TerrainColumn reloaded = new(null, column.Coords.X, column.Coords.Y);
+            Assert.True(store.LoadChunkData(reloaded));
+            Assert.Equal(height, reloaded.GetTopHeightFast(LocalX, LocalZ));
+            Assert.Equal(SolidBlockId, reloaded.GetCellContentsFast(LocalX, height, LocalZ));
+            Assert.Equal(7, reloaded.GetTemperatureFast(LocalX, LocalZ));
+        }
+        finally {
+            directory.Delete(recursive: true);
+        }
+    }
+
+    [Fact]
+    public void AboveTopEditIsPublishedAfterShaftsBecomeReady() {
+        using LightingFixture fixture = new();
+        TerrainColumn column = fixture.Column;
+        const int height = 65;
+        const int playerIndex = 1;
+        Point3 coordinates = new(column.Coords.X, 4, column.Coords.Y);
+        column.SetTopHeightFast(LocalX, LocalZ, 20);
+        column.ResidentSectionMask = 1u << 4;
+        column.State = column.ThreadState = TerrainColumnState.Valid;
+        Span<int> shafts = stackalloc int[TerrainColumn.Size * TerrainColumn.Size];
+        Assert.True(fixture.Updater.TryCreateNetworkSectionSnapshot(coordinates, out _, shafts));
+        fixture.Updater.SetPlayerChunkSyncLocation(playerIndex, ((Vector3)coordinates + new Vector3(0.5f)) * VoxelChunk.Size, 30f);
+        fixture.Updater.MarkNetworkSectionsSent(playerIndex, [coordinates]);
+        MethodInfo send = typeof(TerrainUpdater).GetMethod("SendNetworkShaftChanges", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        const string hookName = nameof(ModLoader.OnNetworkTerrainSyncShafts);
+        ModsManager.ModHooks.TryGetValue(hookName, out ModsManager.ModHook previousHook);
+        Func<bool> previousServer = NetworkManager.IsServerRunningFunc;
+        RecordingShaftsMod mod = new();
+        ModsManager.ModHook hook = new(hookName);
+        hook.Add(mod);
+        try {
+            NetworkManager.IsServerRunningFunc = static () => true;
+            ModsManager.ModHooks[hookName] = hook;
+
+            fixture.PlaceBlock(height);
+            send.Invoke(fixture.Updater, null);
+            Assert.Empty(mod.Changes);
+
+            column.ThreadState = TerrainColumnState.InvalidLight;
+            column.WasDowngraded = false;
+            fixture.Updater.UpdateChunkSingleStep(column, 0);
+            send.Invoke(fixture.Updater, null);
+            TerrainShaftChange change = Assert.Single(mod.Changes);
+            Assert.Equal(column.Coords, change.Column);
+            Assert.Equal(LocalX + LocalZ * TerrainColumn.Size, change.Index);
+            Assert.Equal(height, Terrain.ExtractTopHeight(change.Value));
+        }
+        finally {
+            NetworkManager.IsServerRunningFunc = previousServer;
+            if (previousHook == null) {
+                ModsManager.ModHooks.Remove(hookName);
+            }
+            else {
+                ModsManager.ModHooks[hookName] = previousHook;
+            }
+        }
+    }
+
+    sealed class RecordingShaftsMod : ModLoader {
+        public List<TerrainShaftChange> Changes { get; } = [];
+
+        public override void OnNetworkTerrainSyncShafts(TerrainUpdater updater, int playerIndex, IReadOnlyList<TerrainShaftChange> changes) =>
+            Changes.AddRange(changes);
+    }
+
     sealed class LightingFixture : IDisposable {
         readonly BlockRegistryFixture m_registry = BlockRegistryFixture.Install(
             (BuiltInBlocks.Air, new AirBlock()),
             (SolidBlockId, new CubeBlock()));
         readonly Terrain m_terrain = new();
-        readonly TerrainUpdater m_updater;
 
         public LightingFixture() {
             BlockRegistryFixture.TestProject project = new(BlockRegistry.Current);
             project.RegisterSubsystem(new SubsystemGameInfo());
             project.RegisterSubsystem(new SubsystemSky());
             project.RegisterSubsystem(new SubsystemSeasons());
-            project.RegisterSubsystem(new SubsystemBlockBehaviors());
+            SubsystemBlockBehaviors behaviors = new() { m_blockBehaviorsByContents = [[], []] };
+            project.RegisterSubsystem(behaviors);
             project.RegisterSubsystem((SubsystemAnimatedTextures)RuntimeHelpers.GetUninitializedObject(typeof(SubsystemAnimatedTextures)));
-            SubsystemTerrain subsystem = new() { m_project = project, Terrain = m_terrain };
-            subsystem.BindDependencies();
-            m_updater = new TerrainUpdater(subsystem);
+            Subsystem = new() { m_project = project, Terrain = m_terrain, m_subsystemBlockBehaviors = behaviors };
+            Subsystem.BindDependencies();
+            Updater = new TerrainUpdater(Subsystem);
+            Subsystem.TerrainUpdater = Updater;
             Column = m_terrain.AllocateColumn(-1, -2);
             Column.UsesLocalSectionStreaming = true;
         }
 
         public TerrainColumn Column { get; }
+        public TerrainUpdater Updater { get; }
+        public SubsystemTerrain Subsystem { get; }
 
-        public void Recalculate() => m_updater.GenerateChunkSunLightAndHeight(Column, 0);
+        public void PlaceBlock(int height) => Subsystem.ChangeCell(Column.Origin.X + LocalX, height, Column.Origin.Y + LocalZ, SolidBlockId);
+
+        public void Recalculate() => Updater.GenerateChunkSunLightAndHeight(Column, 0);
 
         public void Dispose() {
-            m_updater.Dispose();
+            Updater.Dispose();
             m_terrain.Dispose();
             m_registry.Dispose();
         }

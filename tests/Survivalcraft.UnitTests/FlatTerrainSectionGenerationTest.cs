@@ -65,7 +65,7 @@ public sealed class FlatTerrainSectionGenerationTest {
     }
 
     [Fact]
-    public void ReopeningAnEditedFlatColumnMergesStoredAirAndGeneratedSectionsIntoShaftTops() {
+    public void FlatColumnKeepsExactTopsWhenOpenedAndWhenTheHighestBlockIsRemovedBeforeEviction() {
         DirectoryInfo directory = Directory.CreateTempSubdirectory("scdev-flat-shaft-top-");
         try {
             using Terrain model = new();
@@ -100,6 +100,22 @@ public sealed class FlatTerrainSectionGenerationTest {
                 Assert.Equal(1u << 8, column.ResidentSectionMask);
                 Assert.Null(column.GetStoredVoxelChunk(2));
                 Assert.Null(column.GetStoredVoxelChunk(15));
+
+                column.RequestedSectionMask = 1u << 15;
+                column.ThreadState = TerrainColumnState.NotLoaded;
+                updater.UpdateChunkSingleStep(column, 0);
+                terrain.ChangeCell(column.Origin.X, 241, column.Origin.Y, 0);
+                Assert.Equal(241, column.GetTopHeightFast(0, 0));
+
+                column.RequestedSectionMask = 1u << 8;
+                column.ThreadState = TerrainColumnState.NotLoaded;
+                updater.UpdateChunkSingleStep(column, 0);
+
+                Assert.Equal(31, column.GetTopHeightFast(0, 0));
+                Assert.Equal(1u << 8, column.ResidentSectionMask);
+                Assert.Null(column.GetStoredVoxelChunk(15));
+                Assert.True(serializer.TryLoadSection(highEdit.Coordinates, out VoxelChunk saved));
+                Assert.Null(saved);
             }
             finally {
                 updater.Dispose();
@@ -129,9 +145,13 @@ public sealed class FlatTerrainSectionGenerationTest {
         settings.HumidityOffset = -4;
         settings.TemperatureOffset = 2;
         project.RegisterSubsystem(new SubsystemGameInfo { WorldSeed = 7182, WorldSettings = settings });
-        SubsystemTerrain terrain = new() { m_project = project, Terrain = model };
+        SubsystemTerrain terrain = new SubsystemTestTerrain { m_project = project, Terrain = model };
         terrain.BindDependencies();
         return (terrain, new FlatTerrainGenerator(terrain));
+    }
+
+    private sealed class SubsystemTestTerrain : SubsystemTerrain {
+        public override void ChangeCellToBehavior(int x, int y, int z, long oldValue, long newValue, MovingBlock movingBlock) { }
     }
 
     sealed class TransparentWaterBlock : WaterBlock {
