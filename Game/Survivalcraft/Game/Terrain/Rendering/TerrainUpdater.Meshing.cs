@@ -4,6 +4,43 @@ using Engine.Voxels;
 
 namespace Game {
     public partial class TerrainUpdater {
+        void AdvanceGeometry(TerrainColumn column, int skylightValue, bool publish) {
+            if (!publish) {
+                if (AdvanceNeighborBefore(column, TerrainColumnState.InvalidVertices1, skylightValue)) {
+                    return;
+                }
+                CalculateChunkSliceContentsHashes(column);
+            }
+
+            double startedAt = Time.RealTime;
+            lock (column.Geometry) {
+                if (!publish) {
+                    column.NewGeometryData = false;
+                }
+                GenerateChunkVertices(column, publish ? 1 : 0);
+                ModsManager.HookAction("GenerateChunkVertices", loader => {
+                    loader.GenerateChunkVertices(column, true);
+                    return !publish;
+                });
+                if (publish) {
+                    column.NewGeometryData = true;
+                }
+            }
+
+            column.ThreadState = publish ? TerrainColumnState.Valid : TerrainColumnState.InvalidVertices2;
+            column.WasUpgraded = true;
+            double elapsed = Time.RealTime - startedAt;
+            if (publish) {
+                ChunkUpdates++;
+                m_statistics.VerticesCount2++;
+                m_statistics.VerticesTime2 += elapsed;
+            }
+            else {
+                m_statistics.VerticesCount1++;
+                m_statistics.VerticesTime1 += elapsed;
+            }
+        }
+
         public virtual void GenerateChunkVertices(TerrainColumn chunk, int stage) {
             ImmutableArray<Block> blocks = Registry.Blocks;
             m_subsystemTerrain.BlockGeometryGenerator.ResetCache();

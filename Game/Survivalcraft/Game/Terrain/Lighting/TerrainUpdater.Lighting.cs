@@ -5,6 +5,43 @@ using Engine.Voxels;
 
 namespace Game {
     public partial class TerrainUpdater {
+        void AdvanceSunlight(TerrainColumn column, int skylightValue) {
+            double startedAt = Time.RealTime;
+            lock (column.SectionMutationLock) {
+                GenerateChunkSunLightAndHeight(column, skylightValue);
+            }
+            column.ThreadState = TerrainColumnState.InvalidPropagatedLight;
+            column.WasUpgraded = true;
+            m_statistics.LightCount++;
+            m_statistics.LightTime += Time.RealTime - startedAt;
+        }
+
+        void AdvancePropagatedLight(TerrainColumn column, int skylightValue) {
+            if (AdvanceNeighborBefore(column, TerrainColumnState.InvalidPropagatedLight, skylightValue)) {
+                return;
+            }
+
+            double startedAt = Time.RealTime;
+            m_lightSources.Count = 0;
+            GenerateChunkLightSources(column);
+            for (int edge = 0; edge < 4; edge++) {
+                GenerateChunkEdgeLightSources(column, edge);
+            }
+            m_statistics.LightSourcesCount++;
+            m_statistics.LightSourcesTime += Time.RealTime - startedAt;
+
+            startedAt = Time.RealTime;
+            PropagateLightSources();
+            if (!NetworkManager.IsClientRunning) {
+                ParkSectionsAfterGeneration(column);
+            }
+            column.ThreadState = TerrainColumnState.InvalidVertices1;
+            column.WasUpgraded = true;
+            m_statistics.LightPropagateCount++;
+            m_statistics.LightSourceInstancesCount += m_lightSources.Count;
+            m_statistics.LightPropagateTime += Time.RealTime - startedAt;
+        }
+
         public virtual void GenerateChunkSunLightAndHeight(TerrainColumn chunk, int skylightValue) {
             if (NetworkManager.IsClientRunning || chunk.UsesLocalSectionStreaming) {
                 RefreshPendingFlatShaftTops(chunk);
