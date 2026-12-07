@@ -15,51 +15,55 @@ namespace Game {
             ArgumentOutOfRangeException.ThrowIfLessThan(placements.Length, TerrainColumn.Size * TerrainColumn.Size);
             Terrain terrain = m_subsystemTerrain.Terrain;
             Random random = new(m_seed + chunk.Coords.X + 101 * chunk.Coords.Y);
+            Block air = m_registry.Blocks[BuiltInBlocks.Air];
+            // 内置空气的透明性与单元格无关。模组空气仍逐格判断透明性。
+            bool skipAir = air?.GetType() == typeof(AirBlock) && air.Properties.Appearance.IsTransparent;
+            const int maximumSurfaceY = TerrainColumn.HeightMinusOne - 1;
             int count = 0;
-            for (int i = 0; i < 16; i++) {
-                for (int j = 0; j < 16; j++) {
-                    int num = i + chunk.Origin.X;
-                    int num2 = j + chunk.Origin.Y;
-                    int num3 = TerrainColumn.CalculateCellIndex(i, 254, j);
-                    int num4 = 254;
-                    while (num4 >= 0) {
-                        long cellValue = chunk.GetCellValueFast(num3);
-                        int num5 = Terrain.ExtractContents(cellValue);
-                        if (!m_registry.Blocks[num5].IsTransparent_(cellValue)) {
-                            float num6 = CalculateMountainRangeFactor(num, num2);
-                            int temperature = terrain.GetTemperature(num, num2);
-                            int humidity = terrain.GetHumidity(num, num2);
-                            int num7;
-                            if (num5 == BlockIds.Sandstone) {
-                                num7 = temperature > 4 && temperature < 7 ? BlockIds.Gravel : BlockIds.Sand;
-                            }
-                            else {
-                                int num8 = temperature / 4;
-                                int num9 = num4 + 1 < 255 ? chunk.GetCellContentsFast(i, num4 + 1, j) : BuiltInBlocks.Air;
-                                num7 = num4 > 120 && SubsystemWeather.IsPlaceFrozen(temperature, num4) ? BlockIds.Ice :
-                                    (num4 < 66 || num4 == 84 + num8 || num4 == 103 + num8) && humidity == 9 && temperature % 6 == 1 ? BlockIds.Limestone :
-                                    num9 != BlockIds.Water || humidity <= 8 || humidity % 2 != 0 || temperature % 3 != 0 ? BlockIds.Dirt : BlockIds.Clay;
-                            }
-                            int num10;
-                            if (num7 == BlockIds.Ice) {
-                                num10 = (int)Math.Clamp(1f * -temperature, 1f, 7f);
-                            }
-                            else {
-                                float num11 = MathUtils.Saturate((num4 - 100f) * 0.05f);
-                                float f = MathUtils.Saturate(
-                                    MathUtils.Saturate((num6 - 0.9f) / 0.1f) - MathUtils.Saturate((humidity - 3f) / 12f) + TGSurfaceMultiplier * num11
-                                );
-                                int min = (int)MathUtils.Lerp(4f, 0f, f);
-                                int max = (int)MathUtils.Lerp(7f, 0f, f);
-                                num10 = MathUtils.Min(random.Int(min, max), num4);
-                            }
-                            if (num10 > 0) {
-                                placements[count++] = new SurfacePlacement(i, j, num4 + 1 - num10, num4, Terrain.ReplaceContents(num7));
-                            }
-                            break;
+            for (int x = 0; x < TerrainColumn.Size; x++) {
+                for (int z = 0; z < TerrainColumn.Size; z++) {
+                    int worldX = x + chunk.Origin.X;
+                    int worldZ = z + chunk.Origin.Y;
+                    int startY = skipAir ? chunk.CalculateTopmostCellHeight(x, z, maximumSurfaceY) : maximumSurfaceY;
+                    int index = TerrainColumn.CalculateCellIndex(x, startY, z);
+                    for (int y = startY; y >= 0; y--, index--) {
+                        long cellValue = chunk.GetCellValueFast(index);
+                        int blockId = Terrain.ExtractContents(cellValue);
+                        if (m_registry.Blocks[blockId].IsTransparent_(cellValue)) {
+                            continue;
                         }
-                        num4--;
-                        num3--;
+
+                        float mountainRange = CalculateMountainRangeFactor(worldX, worldZ);
+                        int temperature = terrain.GetTemperature(worldX, worldZ);
+                        int humidity = terrain.GetHumidity(worldX, worldZ);
+                        int surfaceBlock;
+                        if (blockId == BlockIds.Sandstone) {
+                            surfaceBlock = temperature > 4 && temperature < 7 ? BlockIds.Gravel : BlockIds.Sand;
+                        }
+                        else {
+                            int temperatureBand = temperature / 4;
+                            int blockAbove = y < maximumSurfaceY ? chunk.GetCellContentsFast(x, y + 1, z) : BuiltInBlocks.Air;
+                            surfaceBlock = y > 120 && SubsystemWeather.IsPlaceFrozen(temperature, y) ? BlockIds.Ice :
+                                (y < 66 || y == 84 + temperatureBand || y == 103 + temperatureBand) && humidity == 9 && temperature % 6 == 1 ? BlockIds.Limestone :
+                                blockAbove != BlockIds.Water || humidity <= 8 || humidity % 2 != 0 || temperature % 3 != 0 ? BlockIds.Dirt : BlockIds.Clay;
+                        }
+                        int thickness;
+                        if (surfaceBlock == BlockIds.Ice) {
+                            thickness = (int)Math.Clamp(1f * -temperature, 1f, 7f);
+                        }
+                        else {
+                            float heightFactor = MathUtils.Saturate((y - 100f) * 0.05f);
+                            float surfaceFactor = MathUtils.Saturate(
+                                MathUtils.Saturate((mountainRange - 0.9f) / 0.1f) - MathUtils.Saturate((humidity - 3f) / 12f) + TGSurfaceMultiplier * heightFactor
+                            );
+                            int minThickness = (int)MathUtils.Lerp(4f, 0f, surfaceFactor);
+                            int maxThickness = (int)MathUtils.Lerp(7f, 0f, surfaceFactor);
+                            thickness = MathUtils.Min(random.Int(minThickness, maxThickness), y);
+                        }
+                        if (thickness > 0) {
+                            placements[count++] = new SurfacePlacement(x, z, y + 1 - thickness, y, Terrain.ReplaceContents(surfaceBlock));
+                        }
+                        break;
                     }
                 }
             }

@@ -1,0 +1,137 @@
+using System.Collections.Frozen;
+using System.Runtime.CompilerServices;
+using Engine;
+using Engine.Voxels;
+using Game;
+using Xunit;
+
+namespace Survivalcraft.UnitTests;
+
+[Collection("World block table")]
+public class TerrainSurfaceGenerationTest {
+    const int Stone = 1;
+    const int Water = 2;
+    const int Ice = 3;
+    const int Snow = 4;
+    const int Dirt = 5;
+
+    [Fact]
+    public void SnowAndIceFindsSurfacesBelowEmptySectionsAndTheReservedCeiling() {
+        StandardTerrainGenerator generator = CreateGenerator();
+        using TerrainColumn column = new(null, -1, 2);
+        VoxelValue litAir = new(BuiltInBlocks.Air, 9);
+        column.WriteGeneratedSection(new VoxelChunk(new Point3(-1, 12, 2), litAir));
+        column.SetCellValueFast(1, 79, 0, Stone);
+        column.SetCellValueFast(2, 96, 0, Stone);
+        column.SetCellValueFast(2, 255, 0, Stone);
+        column.SetCellValueFast(3, 254, 0, Stone);
+        column.SetCellValueFast(4, 64, 0, Water);
+        column.SetCellValueFast(4, 63, 0, Water);
+        column.SetCellValueFast(5, 255, 0, Stone);
+
+        generator.GenerateSnowAndIce(column);
+
+        Assert.Equal(Snow, column.GetCellContentsFast(1, 80, 0));
+        Assert.Equal(Snow, column.GetCellContentsFast(2, 97, 0));
+        Assert.Equal(Stone, column.GetCellContentsFast(2, 255, 0));
+        Assert.Equal(Snow, column.GetCellContentsFast(3, 255, 0));
+        Assert.Equal(Ice, column.GetCellContentsFast(4, 64, 0));
+        Assert.Equal(Stone, column.GetCellContentsFast(5, 255, 0));
+        Assert.Equal(BuiltInBlocks.Air, column.GetCellContentsFast(5, 1, 0));
+        Assert.Equal((long)litAir.Packed, column.GetCellValueFast(6, 200, 0));
+        Assert.Null(column.GetStoredVoxelChunk(11));
+    }
+
+    [Fact]
+    public void BuiltInAirAndCustomTransparentAirProduceIdenticalSurfaceCells() {
+        using Terrain terrain = new();
+        using Terrain referenceTerrain = new();
+        CountingAirBlock customAir = new();
+        StandardTerrainGenerator generator = CreateGenerator(terrain, new AirBlock());
+        StandardTerrainGenerator referenceGenerator = CreateGenerator(referenceTerrain, customAir);
+        TerrainColumn column = terrain.AllocateColumn(-1, 2);
+        TerrainColumn reference = referenceTerrain.AllocateColumn(-1, 2);
+
+        long litAir = Terrain.MakeBlockValue(BuiltInBlocks.Air, 12, 17);
+        long layeredStone = Terrain.MakeBlockValue(Stone, 8, 23);
+        foreach (TerrainColumn source in new[] { column, reference }) {
+            for (int y = 30; y <= 40; y++) {
+                source.SetCellValueFast(1, y, 1, layeredStone);
+                source.SetCellValueFast(2, y + 20, 1, layeredStone);
+            }
+            source.SetCellValueFast(1, 41, 1, Water);
+            source.SetCellValueFast(1, 210, 1, litAir);
+            source.SetCellValueFast(2, 255, 1, layeredStone);
+        }
+
+        generator.GenerateSurface(column);
+        referenceGenerator.GenerateSurface(reference);
+
+        Assert.True(customAir.SawLitAir);
+        Assert.Equal((long)Dirt, column.GetCellValueFast(1, 40, 1));
+        Assert.Equal((long)Water, column.GetCellValueFast(1, 41, 1));
+        Assert.Equal((long)Dirt, column.GetCellValueFast(2, 60, 1));
+        Assert.Equal(layeredStone, column.GetCellValueFast(2, 255, 1));
+
+        for (int index = 0; index < TerrainColumn.CellCount; index++) {
+            Assert.Equal(reference.GetCellValueFast(index), column.GetCellValueFast(index));
+        }
+    }
+
+    static StandardTerrainGenerator CreateGenerator(Terrain terrainStore = null, AirBlock air = null) {
+        BlockRegistrySnapshot empty = BlockRegistrySnapshot.Empty;
+        WaterBlock water = new();
+        var blocks = empty.Blocks.SetItem(Stone, new SolidBlock()).SetItem(Water, water);
+        if (air != null) {
+            const string properties = """
+                transparent:
+                  Appearance:
+                    IsTransparent: true
+                """;
+            YamlBlockDefinition definition = YamlBlockDefinition.Read(properties, "test", "terrain", 0).Single();
+            YamlCraftingRecipes recipes = new();
+            YamlBlockDrops drops = new(_ => 0);
+            YamlEggTypes eggs = new();
+            definition.Apply(air, ["terrain"], recipes, drops, eggs, FrozenDictionary<string, Type>.Empty);
+            definition.Apply(water, ["terrain"], recipes, drops, eggs, FrozenDictionary<string, Type>.Empty);
+            blocks = blocks.SetItem(BuiltInBlocks.Air, air);
+        }
+        BlockRegistrySnapshot registry = new(
+            blocks,
+            empty.FluidBlocks.SetItem(Water, water),
+            FrozenDictionary<string, int>.Empty, FrozenDictionary<Type, int>.Empty, empty.BlockTypeToOriginalIndex,
+            FrozenDictionary<string, int>.Empty, empty.BlockIdsByIndex, empty.Categories, empty.Recipes,
+            new BuiltInBlocks.Indices(new MaterialIds { ["water"] = Water, ["ice"] = Ice, ["snow"] = Snow, ["dirt"] = Dirt }));
+        BlockRegistryFixture.TestProject project = new(registry);
+        WorldSettings settings = (WorldSettings)RuntimeHelpers.GetUninitializedObject(typeof(WorldSettings));
+        settings.TerrainGenerationMode = TerrainGenerationMode.Continent;
+        settings.BiomeSize = 1f;
+        project.RegisterSubsystem(new SubsystemGameInfo { WorldSettings = settings });
+        project.RegisterSubsystem(new SubsystemBottomSuckerBlockBehavior());
+        SubsystemTerrain terrain = new() { m_project = project, Terrain = terrainStore };
+        terrain.BindDependencies();
+        return new NearShoreGenerator(terrain);
+    }
+
+    sealed class MaterialIds : Dictionary<string, int>, IReadOnlyDictionary<string, int> {
+        int IReadOnlyDictionary<string, int>.this[string id] => this.GetValueOrDefault(id);
+    }
+
+    sealed class SolidBlock : CubeBlock {
+        public override bool IsNonAttachable(long value) => false;
+    }
+
+    sealed class CountingAirBlock : AirBlock {
+        public bool SawLitAir { get; private set; }
+
+        public override bool IsTransparent_(long value) {
+            SawLitAir |= Terrain.ExtractLight(value) != 0;
+            return base.IsTransparent_(value);
+        }
+    }
+
+    sealed class NearShoreGenerator(SubsystemTerrain terrain) : StandardTerrainGenerator(terrain) {
+        public override float CalculateOceanShoreDistance(float x, float z) => 0f;
+        public override float CalculateMountainRangeFactor(float x, float z) => 0f;
+    }
+}
