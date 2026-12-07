@@ -26,7 +26,9 @@ namespace Game {
     }
 
     public abstract class ParticleSystemBase {
-        public SubsystemParticles SubsystemParticles;
+        public SubsystemParticles SubsystemParticles { get; internal set; }
+
+        internal long RegistrationSequence { get; set; }
 
         public abstract void Draw(Camera camera);
 
@@ -36,12 +38,14 @@ namespace Game {
 
         public virtual void OnRemoved() { }
 
+        internal virtual void ClearRenderBatches() { }
+
         /// <summary>
         /// 粒子系统自报容量需求：本系统在场上时最多会向哪个纹理批次入队多少 quad。
         /// SubsystemParticles 在系统增删时据此记账，绘制前对共享批次一次性精确预扩容
         /// （避免大批量入队在 DynamicArray 精确扩容策略下触发逐 quad O(N²) 整段拷贝）。
         /// 返回 null 纹理表示不参与预扩容（走原生逐 quad 扩容行为）。
-        /// 契约：纹理与容量需求在系统生命周期内须恒定（注册后运行中改动会导致账本增删不对称）。
+        /// 纹理与容量需求应覆盖当前登记的整个运行期。
         /// 便捷面：仅覆盖"单纹理、Additive/Alpha 两标准批次"的粒子系统（如 ParticleSystem&lt;T&gt;）。
         /// </summary>
         public virtual Texture2D QuadDemandTexture => null;
@@ -51,7 +55,7 @@ namespace Game {
 
         /// <summary>
         /// 批次容量需求主自报口：把本系统对全部共享批次的容量上界追加进 <paramref name="demands"/>。
-        /// SubsystemParticles 在系统增删时调用本方法记账，绘制前按条目批次身份一次性精确预扩容。
+        /// SubsystemParticles 加入系统时调用本方法记账，移除时撤回该次登记的条目。
         /// 默认实现把 <see cref="QuadDemandTexture"/>/<see cref="MaxQuadDemand"/> 翻译成两标准批次条目；
         /// 多纹理、非 quad 拓扑或非标准批次状态的系统直接 override 本方法
         /// （契约同上：条目集合在系统生命周期内须恒定，纹理会运行中切换的系统应对全部可能纹理恒报上界）。

@@ -67,7 +67,7 @@ public sealed class WeatherLifecycleTest {
         Assert.False(particles.ContainsParticleSystem(first));
         Assert.Same(second, weather.m_activeShafts[secondView][sharedPosition]);
         Assert.Equal(new Vector2(4f, 8f), weather.m_lastShaftsUpdatePositions[secondView]);
-        Assert.Same(second, Assert.Single(particles.m_particleSystems.Keys));
+        Assert.Same(second, Assert.Single(particles.ParticleSystems));
 
         weather.m_toRemove.Add(first);
         weather.Dispose();
@@ -75,7 +75,7 @@ public sealed class WeatherLifecycleTest {
         Assert.Empty(weather.m_activeShafts);
         Assert.Empty(weather.m_lastShaftsUpdatePositions);
         Assert.Empty(weather.m_toRemove);
-        Assert.Empty(particles.m_particleSystems);
+        Assert.Empty(particles.ParticleSystems);
         Assert.Null(first.SubsystemParticles);
         Assert.Null(second.SubsystemParticles);
     }

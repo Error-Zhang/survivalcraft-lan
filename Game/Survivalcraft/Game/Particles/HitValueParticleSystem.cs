@@ -58,6 +58,12 @@ namespace Game {
             return !flag;
         }
 
+        internal override void ClearRenderBatches() {
+            base.ClearRenderBatches();
+            m_batch = null;
+            m_sink = null;
+        }
+
         public override void Draw(Camera camera) {
             if (HammerStunDuration > 0f) {
                 return; // Transport marker; the attached star orbit is the visual.

@@ -8,14 +8,17 @@ namespace Game {
     public class SubsystemParticles : Subsystem, IDrawable, IUpdateable {
         public SubsystemTime m_subsystemTime;
 
-        public Dictionary<ParticleSystemBase, bool> m_particleSystems = [];
+        readonly record struct Registration(ParticleSystemBase System, long Sequence, bool Ready = false, List<BatchDemandEntry> Demands = null);
 
-        /// <summary>各批次身份（纹理+状态组合）的容量需求账本（粒子系统增删时自报累计），绘制前据此预扩容。</summary>
-        public readonly Dictionary<TexturedBatchKey, (int VertexCount, int IndexCount)> m_batchDemand = [];
-
-        /// <summary>记账暂存列表（增删时逐系统求值自报条目，避免每次分配）。
-        /// 契约：仅在主线程增删路径使用；GetBatchDemands 实现不得重入 Add/RemoveParticleSystem。</summary>
-        private static readonly List<BatchDemandEntry> s_demandEntries = [];
+        readonly Dictionary<ParticleSystemBase, Registration> m_particleSystems = new(ReferenceEqualityComparer.Instance);
+        readonly Dictionary<TexturedBatchKey, (int VertexCount, int IndexCount)> m_batchDemand = [];
+        readonly Stack<List<BatchDemandEntry>> m_spareDemands = [];
+        readonly List<Registration> m_frameSnapshot = [];
+        readonly List<Registration> m_endedParticleSystems = [];
+        long m_registrationSequence;
+        bool m_frameSnapshotDirty;
+        bool m_processingFrame;
+        bool m_disposed;
 
         public PrimitivesRenderer3D PrimitivesRenderer = new();
 
@@ -25,7 +28,8 @@ namespace Game {
 
         public int[] m_drawOrders = [300];
 
-        public List<ParticleSystemBase> m_endedParticleSystems = [];
+        public IReadOnlyCollection<ParticleSystemBase> ParticleSystems => m_particleSystems.Keys;
+        internal IReadOnlyDictionary<TexturedBatchKey, (int VertexCount, int IndexCount)> BatchDemand => m_batchDemand;
 
         public UpdateOrder UpdateOrder => UpdateOrder.Default;
 
@@ -34,26 +38,61 @@ namespace Game {
         public int[] DrawOrders => m_drawOrders;
 
         public void AddParticleSystem(ParticleSystemBase particleSystem, bool throwOnAlreadyAdded = false) {
-            if (particleSystem.SubsystemParticles == null) {
-                m_particleSystems.Add(particleSystem, true);
-                particleSystem.SubsystemParticles = this;
-                particleSystem.OnAdded();
-                BookBatchDemand(particleSystem, 1);
-                ModsManager.HookAction("OnNetworkParticleSystemAdded", loader => loader.OnNetworkParticleSystemAdded(particleSystem));
+            ObjectDisposedException.ThrowIf(m_disposed, this);
+            if (particleSystem.SubsystemParticles != null) {
+                if (throwOnAlreadyAdded) {
+                    throw new InvalidOperationException("Particle system is already added.");
+                }
                 return;
             }
-            if (throwOnAlreadyAdded) {
-                throw new InvalidOperationException("Particle system is already added.");
+
+            Registration registration = new(particleSystem, ++m_registrationSequence);
+            m_particleSystems.Add(particleSystem, registration);
+            particleSystem.SubsystemParticles = this;
+            particleSystem.RegistrationSequence = registration.Sequence;
+            InvalidateFrameSnapshot();
+            List<BatchDemandEntry> demands = null;
+            try {
+                particleSystem.OnAdded();
+                if (!IsCurrent(registration)) {
+                    return;
+                }
+                if (!m_spareDemands.TryPop(out demands)) {
+                    demands = [];
+                }
+                particleSystem.GetBatchDemands(demands);
+                if (!IsCurrent(registration)) {
+                    return;
+                }
+                demands.RemoveAll(static entry => entry.Key == null || entry.VertexCount <= 0 || entry.IndexCount <= 0);
+                if (demands.Count != 0) {
+                    // 只撤回当次登记时记录的容量，回调可以改变后续报告。
+                    AdjustBatchDemand(demands, 1);
+                    m_particleSystems[particleSystem] = registration with { Ready = true, Demands = demands };
+                    demands = null;
+                }
+                else {
+                    m_particleSystems[particleSystem] = registration with { Ready = true };
+                }
+                InvalidateFrameSnapshot();
             }
+            catch {
+                if (IsCurrent(registration)) {
+                    Detach(particleSystem);
+                }
+                throw;
+            }
+            finally {
+                if (demands != null) {
+                    RecycleDemands(demands);
+                }
+            }
+            ModsManager.HookAction("OnNetworkParticleSystemAdded", loader => loader.OnNetworkParticleSystemAdded(particleSystem));
         }
 
         public void RemoveParticleSystem(ParticleSystemBase particleSystem, bool throwOnNotFound = false) {
-            if (particleSystem.SubsystemParticles == this) {
+            if (Detach(particleSystem)) {
                 particleSystem.OnRemoved();
-                m_particleSystems.Remove(particleSystem);
-                particleSystem.SubsystemParticles = null;
-                BookBatchDemand(particleSystem, -1);
-
                 return;
             }
             if (throwOnNotFound) {
@@ -61,14 +100,32 @@ namespace Game {
             }
         }
 
-        /// <summary>粒子系统增删时按其自报的批次条目维护容量需求账本，绘制前据此一次性精确预扩容。</summary>
-        private void BookBatchDemand(ParticleSystemBase particleSystem, int sign) {
-            s_demandEntries.Clear();
-            particleSystem.GetBatchDemands(s_demandEntries);
-            foreach (BatchDemandEntry entry in s_demandEntries) {
-                if (entry.Key == null || entry.VertexCount <= 0 || entry.IndexCount <= 0) {
-                    continue;
-                }
+        bool IsCurrent(Registration registration) =>
+            registration.System.SubsystemParticles == this && registration.System.RegistrationSequence == registration.Sequence;
+
+        bool Detach(ParticleSystemBase particleSystem) {
+            if (!m_particleSystems.Remove(particleSystem, out Registration registration)) {
+                return false;
+            }
+            particleSystem.SubsystemParticles = null;
+            particleSystem.ClearRenderBatches();
+            InvalidateFrameSnapshot();
+            if (registration.Demands != null) {
+                AdjustBatchDemand(registration.Demands, -1);
+                RecycleDemands(registration.Demands);
+            }
+            return true;
+        }
+
+        void RecycleDemands(List<BatchDemandEntry> demands) {
+            demands.Clear();
+            if (!m_disposed) {
+                m_spareDemands.Push(demands);
+            }
+        }
+
+        void AdjustBatchDemand(List<BatchDemandEntry> demands, int sign) {
+            foreach (BatchDemandEntry entry in demands) {
                 TexturedBatchKey key = entry.Key;
                 int vertexCount = m_batchDemand.TryGetValue(key, out (int VertexCount, int IndexCount) value) ? value.VertexCount : 0;
                 int indexCount = value.IndexCount;
@@ -91,27 +148,40 @@ namespace Game {
         }
 
         public virtual void Update(float dt) {
-            if (ParticleSystemsSimulate) {
-                m_endedParticleSystems.Clear();
-                foreach (ParticleSystemBase key in m_particleSystems.Keys) {
+            if (!ParticleSystemsSimulate || !TryBeginFrame()) {
+                return;
+            }
+            try {
+                float gameTimeDelta = m_subsystemTime.GameTimeDelta;
+                foreach (Registration registration in m_frameSnapshot) {
+                    if (!registration.Ready || !IsCurrent(registration)) {
+                        continue;
+                    }
                     try {
-                        if (key.Simulate(m_subsystemTime.GameTimeDelta)) {
-                            m_endedParticleSystems.Add(key);
+                        if (registration.System.Simulate(gameTimeDelta)) {
+                            m_endedParticleSystems.Add(registration);
                         }
                     }
                     catch (Exception e) {
                         Log.Error(e);
-                        m_endedParticleSystems.Add(key);
+                        m_endedParticleSystems.Add(registration);
                     }
                 }
-                foreach (ParticleSystemBase endedParticleSystem in m_endedParticleSystems) {
-                    RemoveParticleSystem(endedParticleSystem);
+                foreach (Registration ended in m_endedParticleSystems) {
+                    RemoveIfCurrent(ended);
                 }
+            }
+            finally {
+                m_endedParticleSystems.Clear();
+                EndFrame();
             }
         }
 
         public virtual void Draw(Camera camera, int drawOrder) {
-            if (ParticleSystemsDraw) {
+            if (!ParticleSystemsDraw || !TryBeginFrame()) {
+                return;
+            }
+            try {
                 // 按账本（粒子系统增删时自报容量的累计）一次性精确预扩容共享批次：
                 // 消除逐 quad/逐系统扩容爬坡（DynamicArray 精确扩容下大批量入队是 O(N²) 拷贝）
                 foreach (KeyValuePair<TexturedBatchKey, (int VertexCount, int IndexCount)> entry in m_batchDemand) {
@@ -125,13 +195,19 @@ namespace Game {
                         entry.Key.SamplerState
                     ).EnsureCapacity(entry.Value.VertexCount, entry.Value.IndexCount);
                 }
-                foreach (ParticleSystemBase key in m_particleSystems.Keys) {
+                foreach (Registration registration in m_frameSnapshot) {
+                    if (!registration.Ready || !IsCurrent(registration)) {
+                        continue;
+                    }
                     try {
-                        key.Draw(camera);
+                        registration.System.Draw(camera);
                     }
                     catch (Exception e) {
                         Log.Error(e);
                     }
+                }
+                if (m_disposed) {
+                    return;
                 }
                 Shader shader = ContentManager.Get<Shader>("Shaders/AlphaTested");
                 shader.GetParameter("u_origin").SetValue(Vector2.Zero);
@@ -155,6 +231,59 @@ namespace Game {
                 }
                 PrimitivesRenderer.Flush(camera.ViewProjectionMatrix);
             }
+            finally {
+                EndFrame();
+            }
+        }
+
+        bool TryBeginFrame() {
+            if (m_processingFrame || m_disposed) {
+                return false;
+            }
+            if (m_frameSnapshotDirty) {
+                // 登记未变时复用快照，回调新增的系统从下次遍历开始生效。
+                m_frameSnapshot.AddRange(m_particleSystems.Values);
+                m_frameSnapshotDirty = false;
+            }
+            m_processingFrame = true;
+            return true;
+        }
+
+        void EndFrame() {
+            m_processingFrame = false;
+            if (m_frameSnapshotDirty) {
+                m_frameSnapshot.Clear();
+            }
+        }
+
+        void InvalidateFrameSnapshot() {
+            m_frameSnapshotDirty = true;
+            if (!m_processingFrame) {
+                m_frameSnapshot.Clear();
+            }
+        }
+
+        void RemoveIfCurrent(Registration registration) {
+            if (IsCurrent(registration)) {
+                try {
+                    RemoveParticleSystem(registration.System);
+                }
+                catch (Exception error) {
+                    Log.Error(error);
+                }
+            }
+        }
+
+        public override void Dispose() {
+            if (m_disposed) {
+                return;
+            }
+            m_disposed = true;
+            foreach (Registration registration in m_particleSystems.Values.ToArray()) {
+                RemoveIfCurrent(registration);
+            }
+            m_spareDemands.Clear();
+            PrimitivesRenderer.Clear();
         }
     }
 }

@@ -24,8 +24,7 @@ namespace Game {
             set {
                 if (value != m_texture) {
                     m_texture = value;
-                    AdditiveBatch = null;
-                    AlphaBlendedBatch = null;
+                    ClearRenderBatches();
                 }
             }
         }
@@ -45,6 +44,11 @@ namespace Game {
 
         // per-particle UseAdditiveBlending 运行时可变，按容量上界两侧各报一份：纯 alpha 系统的 additive 侧预留不会入队（仅容量占用）
         public override QuadDemandByBlend MaxQuadDemand => new QuadDemandByBlend { Additive = m_particles.Length, Alpha = m_particles.Length };
+
+        internal override void ClearRenderBatches() {
+            AdditiveBatch = null;
+            AlphaBlendedBatch = null;
+        }
 
         public override void Draw(Camera camera) {
             if (AdditiveBatch == null
