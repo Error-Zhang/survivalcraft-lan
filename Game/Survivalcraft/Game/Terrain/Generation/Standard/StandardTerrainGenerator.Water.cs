@@ -85,7 +85,8 @@ namespace Game {
         void UpdateFluidIsTop(TerrainColumn chunk, int bottomY, int topYExclusive, Span<int> shafts, uint sectionMask) {
             int firstSection = bottomY >> VoxelChunk.SizeBits;
             int lastSection = (topYExclusive - 1) >> VoxelChunk.SizeBits;
-            // 跳过同质分段时依赖其方块类型稳定，与普通方块修改使用同一把锁。
+            ReadOnlySpan<FluidBlock> fluids = m_registry.FluidBlocks.AsSpan();
+            // 调用方持有分段写锁，可以直接读取稠密缓冲区。
             for (int sectionY = lastSection; sectionY >= firstSection; sectionY--) {
                 if ((sectionMask & (1u << sectionY)) == 0) {
                     if (sectionY > firstSection && (sectionMask & (1u << (sectionY - 1))) != 0) {
@@ -98,32 +99,48 @@ namespace Game {
                     shafts.Clear();
                     continue;
                 }
-                bool uniform = section.TryGetUniformValue(out VoxelValue uniformValue);
-                if (uniform && m_registry.FluidBlocks[uniformValue.BlockId] == null) {
-                    shafts.Fill(uniformValue.BlockId);
+                int sectionBottom = sectionY * VoxelChunk.Size;
+                int lastCellY = Math.Min(topYExclusive - sectionBottom, VoxelChunk.Size) - 1;
+                ReadOnlySpan<VoxelValue> cells = section.GetDenseCells(out VoxelValue uniform);
+                if (cells.IsEmpty) {
+                    // 同质流体只有所处理区间的最上层可能接触非流体。
+                    if (fluids[uniform.BlockId] != null) {
+                        VoxelValue surface = new(uniform.BlockId, data: FluidBlock.SetIsTop(uniform.Data, true));
+                        for (int shaft = 0; shaft < shafts.Length; shaft++) {
+                            if (fluids[shafts[shaft]] == null) {
+                                section.SetCell(shaft * VoxelChunk.Size + lastCellY, surface);
+                            }
+                        }
+                    }
+                    shafts.Fill(uniform.BlockId);
                     continue;
                 }
 
-                int sectionBottom = sectionY * VoxelChunk.Size;
-                int lastCellY = Math.Min(topYExclusive - sectionBottom, VoxelChunk.Size) - 1;
-                // 同质流体只有所处理区间的最上层可能接触非流体。
-                int firstCellY = uniform ? lastCellY : Math.Max(bottomY - sectionBottom, 0);
-                for (int shaft = 0; shaft < shafts.Length; shaft++) {
-                    int above = shafts[shaft];
-                    int cellIndex = shaft * VoxelChunk.Size + lastCellY;
-                    int endCellIndex = shaft * VoxelChunk.Size + firstCellY;
-                    while (cellIndex >= endCellIndex) {
-                        VoxelValue value = section.GetCell(cellIndex);
-                        int block = value.BlockId;
-                        if (block != above && m_registry.FluidBlocks[block] != null && m_registry.FluidBlocks[above] == null) {
-                            int data = FluidBlock.SetIsTop(value.Data, true);
-                            section.SetCell(cellIndex, new VoxelValue(block, data: data));
-                        }
-                        above = block;
-                        cellIndex--;
+                int firstCellY = Math.Max(bottomY - sectionBottom, 0);
+                MarkDenseFluidTops(section, cells, firstCellY, lastCellY, shafts, fluids);
+            }
+        }
+
+        static void MarkDenseFluidTops(VoxelChunk section, ReadOnlySpan<VoxelValue> cells, int firstCellY, int lastCellY,
+            Span<int> shafts, ReadOnlySpan<FluidBlock> fluids) {
+            for (int shaft = 0; shaft < shafts.Length; shaft++) {
+                int above = shafts[shaft];
+                bool? fluidAbove = null;
+                int start = shaft * VoxelChunk.Size;
+                for (int index = start + lastCellY; index >= start + firstCellY; index--) {
+                    VoxelValue value = cells[index];
+                    int block = value.BlockId;
+                    if (block == above) {
+                        continue;
                     }
-                    shafts[shaft] = above;
+                    bool fluid = fluids[block] != null;
+                    if (fluid && !(fluidAbove ?? fluids[above] != null)) {
+                        section.SetCell(index, new VoxelValue(block, data: FluidBlock.SetIsTop(value.Data, true)));
+                    }
+                    above = block;
+                    fluidAbove = fluid;
                 }
+                shafts[shaft] = above;
             }
         }
 
@@ -132,13 +149,16 @@ namespace Game {
             VoxelChunk section = sectionY < TerrainColumn.SlicesCount ? chunk.GetStoredVoxelChunk(sectionY) : null;
             if (section == null) {
                 shafts.Clear();
+                return;
             }
-            else if (section.TryGetUniformValue(out VoxelValue uniform)) {
+
+            ReadOnlySpan<VoxelValue> cells = section.GetDenseCells(out VoxelValue uniform);
+            if (cells.IsEmpty) {
                 shafts.Fill(uniform.BlockId);
             }
             else {
                 for (int shaft = 0; shaft < shafts.Length; shaft++) {
-                    shafts[shaft] = section.GetCell(shaft * VoxelChunk.Size).BlockId;
+                    shafts[shaft] = cells[shaft * VoxelChunk.Size].BlockId;
                 }
             }
         }
