@@ -5,7 +5,7 @@ using XmlUtilities;
 
 namespace Game {
     public static partial class WorldsManager {
-        public static List<WorldInfo> m_worldInfos = [];
+        static WorldInfo[] m_worldInfos = [];
 
         public static ReadOnlyList<string> m_newWorldNames;
 
@@ -18,7 +18,7 @@ namespace Game {
 
         public static ReadOnlyList<string> NewWorldNames => m_newWorldNames;
 
-        public static ReadOnlyList<WorldInfo> WorldInfos => new(m_worldInfos);
+        public static ReadOnlyList<WorldInfo> WorldInfos => new(Volatile.Read(ref m_worldInfos));
 
         public static event Action<string> WorldDeleted;
         public static bool Loaded;
@@ -80,19 +80,27 @@ namespace Game {
             }
         }
 
-        public static void UpdateWorldsList() {
-            RecoverInterruptedWorldRestores(WorldsDirectoryName, Storage.SupportsDirectoryMove);
-            m_worldInfos.Clear();
-            foreach (string item in Storage.ListDirectoryNames(WorldsDirectoryName)) {
+        public static void UpdateWorldsList() => PublishWorldInfos(ReadWorldInfos());
+
+        internal static WorldInfo[] ReadWorldInfos(CancellationToken cancellation = default) {
+            cancellation.ThrowIfCancellationRequested();
+            string worldsDirectory = WorldsDirectoryName;
+            RecoverInterruptedWorldRestores(worldsDirectory, Storage.SupportsDirectoryMove);
+            List<WorldInfo> worlds = [];
+            foreach (string item in Storage.ListDirectoryNames(worldsDirectory)) {
+                cancellation.ThrowIfCancellationRequested();
                 if (IsWorldArchiveStagingName(item)) {
                     continue;
                 }
-                WorldInfo worldInfo = GetWorldInfo(Storage.CombinePaths(WorldsDirectoryName, item));
+                WorldInfo worldInfo = GetWorldInfo(Storage.CombinePaths(worldsDirectory, item));
                 if (worldInfo != null) {
-                    m_worldInfos.Add(worldInfo);
+                    worlds.Add(worldInfo);
                 }
             }
+            return worlds.ToArray();
         }
+
+        internal static void PublishWorldInfos(WorldInfo[] worlds) => Volatile.Write(ref m_worldInfos, worlds);
 
         public static bool ValidateWorldName(string name) {
             if (string.IsNullOrEmpty(name)

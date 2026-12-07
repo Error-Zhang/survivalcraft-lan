@@ -18,6 +18,12 @@ namespace Game {
         public CultureInfo m_cultureInfo;
         public static string fName = "PlayScreen";
 
+        sealed record WorldListRefresh(BusyDialog Dialog, string SelectedDirectory, string RequestedWorld) {
+            public CancellationTokenSource Cancellation { get; } = new();
+        }
+
+        WorldListRefresh m_worldListRefresh;
+
         public virtual void OnWorldsListWidgetItemClicked(object item) {
             if (item != null
                 && m_worldsListWidget.SelectedItem == item) {
@@ -77,49 +83,95 @@ namespace Game {
         }
 
         public override void Enter(object[] parameters) {
-            BusyDialog dialog = new(LanguageControl.GetContentWidgets(fName, 5), null);
-            DialogsManager.ShowDialog(null, dialog);
-            Task.Run(
-                delegate {
-                    WorldInfo selectedItem = (WorldInfo)m_worldsListWidget.SelectedItem;
-                    WorldsManager.UpdateWorldsList();
-                    List<WorldInfo> worldInfos = new(WorldsManager.WorldInfos);
-                    worldInfos.Sort((w1, w2) => DateTime.Compare(w2.LastSaveTime, w1.LastSaveTime));
-                    Dispatcher.Dispatch(
-                        delegate {
-                            m_worldsListWidget.ClearItems();
-                            foreach (WorldInfo item in worldInfos) {
-                                m_worldsListWidget.AddItem(item);
-                            }
-                            m_totalWorldsSize = worldInfos.Sum(wi => wi.Size);
-                            if (selectedItem != null) {
-                                m_worldsListWidget.SelectedItem = worldInfos.FirstOrDefault(wi => wi.DirectoryName == selectedItem.DirectoryName);
-                            }
-                            DialogsManager.HideDialog(dialog);
-                            if (parameters.Length > 0 && parameters[0] is string str) {
-                                WorldInfo info = WorldsManager.WorldInfos.FirstOrDefault(wi => Storage.GetFileName(wi.DirectoryName) == str);
-                                if (info != null) {
-                                    Play(info);
-                                }
-                                else {
-                                    DialogsManager.ShowDialog(
-                                        null,
-                                        new MessageDialog(LanguageControl.Error, string.Format(LanguageControl.Get(fName, "12"), str), LanguageControl.Ok, null, null)
-                                    );
-                                }
-                            }
-                        }
-                    );
+            CancelWorldListRefresh();
+            string selectedDirectory = (m_worldsListWidget.SelectedItem as WorldInfo)?.DirectoryName;
+            string requestedWorld = parameters is { Length: > 0 } ? parameters[0] as string : null;
+            WorldListRefresh request = new(new BusyDialog(LanguageControl.GetContentWidgets(fName, 5), null), selectedDirectory, requestedWorld);
+            m_worldListRefresh = request;
+            CancellationToken cancellation = request.Cancellation.Token;
+            DialogsManager.ShowDialog(this, request.Dialog);
+            _ = Task.Run(() => RefreshWorldList(request, cancellation));
+        }
+
+        public override void Leave() => CancelWorldListRefresh();
+
+        public override void Dispose() {
+            CancelWorldListRefresh();
+            base.Dispose();
+        }
+
+        void RefreshWorldList(WorldListRefresh request, CancellationToken cancellation) {
+            try {
+                WorldInfo[] worlds = WorldsManager.ReadWorldInfos(cancellation);
+                cancellation.ThrowIfCancellationRequested();
+                Dispatcher.TryDispatch(() => CompleteWorldListRefresh(request, worlds, null));
+            }
+            catch (OperationCanceledException) when (cancellation.IsCancellationRequested) { }
+            catch (Exception error) {
+                Log.Error(error);
+                Dispatcher.TryDispatch(() => CompleteWorldListRefresh(request, null, error));
+            }
+        }
+
+        void CompleteWorldListRefresh(WorldListRefresh request, WorldInfo[] worlds, Exception error) {
+            if (!ReferenceEquals(m_worldListRefresh, request) || !ReferenceEquals(ScreensManager.CurrentScreen, this)) {
+                return;
+            }
+            m_worldListRefresh = null;
+            request.Cancellation.Dispose();
+            if (error != null) {
+                DialogsManager.HideDialog(request.Dialog);
+                if (ReferenceEquals(ScreensManager.CurrentScreen, this) && m_worldListRefresh == null) {
+                    DialogsManager.Alert(LanguageControl.Error, error.Message, this);
                 }
-            );
+                return;
+            }
+
+            WorldsManager.PublishWorldInfos(worlds);
+            m_worldsListWidget.ClearItems();
+            m_worldsListWidget.AddItems(worlds.OrderByDescending(world => world.LastSaveTime));
+            m_totalWorldsSize = worlds.Sum(world => world.Size);
+            if (request.SelectedDirectory != null) {
+                m_worldsListWidget.SelectedItem = Array.Find(worlds, world => world.DirectoryName == request.SelectedDirectory);
+            }
+            DialogsManager.HideDialog(request.Dialog);
+            if (request.RequestedWorld == null || !ReferenceEquals(ScreensManager.CurrentScreen, this) || m_worldListRefresh != null) {
+                return;
+            }
+            WorldInfo requested = Array.Find(worlds, world => Storage.GetFileName(world.DirectoryName) == request.RequestedWorld);
+            if (requested != null) {
+                Play(requested);
+            }
+            else {
+                DialogsManager.Alert(LanguageControl.Error, string.Format(LanguageControl.Get(fName, "12"), request.RequestedWorld), this);
+            }
+        }
+
+        void CancelWorldListRefresh() {
+            if (m_worldListRefresh is not { } request) {
+                return;
+            }
+            m_worldListRefresh = null;
+            request.Cancellation.Cancel();
+            request.Cancellation.Dispose();
+            DialogsManager.HideDialog(request.Dialog);
+        }
+
+        static bool ContainsWorld(string directoryName) {
+            foreach (WorldInfo world in WorldsManager.WorldInfos) {
+                if (world.DirectoryName == directoryName) {
+                    return true;
+                }
+            }
+            return false;
         }
 
         public override void Update() {
             Vector2 size = SettingsManager.UIScale > 1f ? new Vector2(250, 60) : new Vector2(310, 60);
             m_playButton.Size = size;
             m_newWorldButton.Size = size;
-            if (m_worldsListWidget.SelectedItem != null
-                && WorldsManager.WorldInfos.IndexOf((WorldInfo)m_worldsListWidget.SelectedItem) < 0) {
+            if (m_worldsListWidget.SelectedItem is WorldInfo selected
+                && !ContainsWorld(selected.DirectoryName)) {
                 m_worldsListWidget.SelectedItem = null;
             }
             if (m_worldsListWidget.Items.Count > 0) {
