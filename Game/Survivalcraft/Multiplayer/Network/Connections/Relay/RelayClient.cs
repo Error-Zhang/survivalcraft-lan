@@ -123,6 +123,11 @@ public sealed class RelayClient : INetEventListener {
             GameManager.DisposeProject();
             ScreensManager.SwitchScreen("MainMenu");
             DialogsManager.Alert($"Relay disconnected: {peer.Address}", $"Reason: {disconnectInfo.Reason}");
+            Dispatcher.Dispatch(() => {
+                if (ReferenceEquals(NetworkManager.RelayClient, this)) {
+                    NetworkManager.Stop();
+                }
+            });
         }
     }
 
