@@ -7,10 +7,8 @@
         <PackageReference Include="Silk.NET.OpenAL" Version="2.23.0" />
     </ItemGroup>
     <ItemGroup>
-        <Compile Include="Browser\*.cs;Graphics\*.cs;Storage\*.cs" />
-    </ItemGroup>
-    <ItemGroup>
-        <PackageReference Remove="NAudio.Flac.Unknown.Mod" />
+        <Compile Include="Audio\*.cs;Browser\*.cs;Graphics\*.cs;Storage\*.cs" />
+        <PackageReference Update="NAudio.Flac.Unknown.Mod" PrivateAssets="none" />
     </ItemGroup>
     <ItemGroup>
         <Reference Include="Bass.Net" HintPath="Bass.Net.dll" />

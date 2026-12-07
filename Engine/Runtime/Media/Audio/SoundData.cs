@@ -174,28 +174,10 @@ public class SoundData {
     static StreamingSource OpenDecoder(Stream stream, SoundFileFormat format) => format switch {
         SoundFileFormat.Wav => Wav.Stream(stream),
         SoundFileFormat.Ogg => Ogg.Stream(stream),
-        SoundFileFormat.Flac => OpenFlac(stream),
+        SoundFileFormat.Flac => Flac.Stream(stream),
         SoundFileFormat.Mp3 => Mp3.Stream(stream),
         _ => throw UnsupportedFormat()
     };
-
-    static StreamingSource OpenFlac(Stream stream) {
-#if IOS
-        // iOS 解码源保留底层流以支持 Duplicate，传入独立的副本。
-        MemoryStream owned = new();
-        try {
-            stream.CopyTo(owned);
-            owned.Position = 0;
-            return Flac.Stream(owned);
-        }
-        catch {
-            owned.Dispose();
-            throw;
-        }
-#else
-        return Flac.Stream(stream);
-#endif
-    }
 
     static SoundData Decode(Stream stream, SoundFileFormat format) {
         if (format == SoundFileFormat.Wav) {
@@ -203,6 +185,10 @@ public class SoundData {
         }
 
         using StreamingSource source = OpenDecoder(stream, format);
+        return DecodePcm(source);
+    }
+
+    internal static SoundData DecodePcm(StreamingSource source) {
         if (source.BytesCount < 0 || source.BytesCount > int.MaxValue) {
             throw new InvalidDataException("Decoded sound exceeds the supported buffer size.");
         }

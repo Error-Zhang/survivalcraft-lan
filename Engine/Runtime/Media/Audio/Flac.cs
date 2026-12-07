@@ -1,253 +1,140 @@
-#if IOS
-
-using Foundation;
-using ObjCRuntime;
-using System.Runtime.InteropServices;
-using Un4seen.Bass;
-using Un4seen.Bass.AddOn.Flac;
-
-namespace Engine.Media {
-    public static class Flac {
-        public class FlacStreamingSource : StreamingSource {
-
-            public Stream m_stream;
-
-            private static Dictionary<nint, Stream> streamMap = new();
-
-            private static nint globalStreamId;
-
-            int m_channels;
-
-            int m_sampleRate;
-
-            MemoryStream pcm_stream;
-            
-            public override int ChannelsCount => m_channels;
-
-            public override int SamplingFrequency => m_sampleRate;
-
-            public override long Position => pcm_stream.Position;
-
-            public override long BytesCount => pcm_stream.Length;
-            
-            public FlacStreamingSource(Stream stream) {
-                m_stream = stream;
-                pcm_stream = new MemoryStream();//解码后的pcm数据
-                BASS_FILEPROCS fileProcs = new BASS_FILEPROCS(CloseProc, LengthProc, ReadProc, SeekProc);
-                ++globalStreamId;
-                m_stream.Position = 0L;
-                streamMap[globalStreamId] = m_stream;
-
-                int streamID = BassFlac.BASS_FLAC_StreamCreateFileUser(BASSStreamSystem.STREAMFILE_BUFFER, BASSFlag.BASS_STREAM_DECODE, fileProcs, globalStreamId);
-                if (streamID == 0) throw new Exception("BASS_FLAC_StreamCreateFileUser failed: " + Bass.BASS_ErrorGetCode());
-                BASS_CHANNELINFO info = Bass.BASS_ChannelGetInfo(streamID);
-                m_channels = info.chans;
-                m_sampleRate = info.freq;
-                byte[] buffer = new byte[4096];
-                int bytesRead;
-                while ((bytesRead = Bass.BASS_ChannelGetData(streamID, buffer, buffer.Length)) > 0) {
-                    pcm_stream.Write(buffer, 0, bytesRead);
-                }
-                pcm_stream.Position = 0L;
-                Bass.BASS_StreamFree(streamID);
-            }
-
-            [MonoPInvokeCallback(typeof(FILELENPROC))]
-            private static long LengthProc(IntPtr user) {
-                var stream = streamMap[user];
-                return stream.Length;
-            }
-
-            [MonoPInvokeCallback(typeof(FILESEEKPROC))]
-            private static bool SeekProc(long offset, IntPtr user) {
-                var stream = streamMap[user];
-                stream.Seek(offset,SeekOrigin.Begin);
-                return true;
-            }
-
-            [MonoPInvokeCallback(typeof(FILEREADPROC))]
-            private static int ReadProc(IntPtr buffer, int length, IntPtr user) {
-                var stream = streamMap[user];
-                byte[] readBuffer = new byte[length];
-                int bytesRead = stream.Read(readBuffer, 0, length);
-                Marshal.Copy(readBuffer, 0, buffer, bytesRead);
-                return bytesRead;
-            }
-
-            [MonoPInvokeCallback(typeof(FILECLOSEPROC))]
-            private static void CloseProc(IntPtr user) {
-                var stream = streamMap[user];
-                stream.Position = 0L;
-            }
-
-            public override void Dispose() {
-                m_stream.Dispose();
-                pcm_stream.Dispose();
-            }
-
-            public override int Read(byte[] buffer, int offset, int count) {
-                ArgumentNullException.ThrowIfNull(buffer);
-                if (offset < 0
-                    || count < 0
-                    || offset + count > buffer.Length) {
-                    throw new InvalidOperationException("Invalid range.");
-                }
-                int num = pcm_stream.Read(buffer, offset, (int)Math.Min(count, BytesCount - Position));
-                return num;
-            }
-
-            /// <summary>
-            ///     复制出一个新的流
-            /// </summary>
-            /// <returns></returns>
-            public override StreamingSource Duplicate() {
-                MemoryStream memoryStream = new();
-                m_stream.Position = 0L;
-                m_stream.CopyTo(memoryStream);
-                memoryStream.Position = 0L;
-                return new FlacStreamingSource(memoryStream);
-            }
-        }
-
-        public static bool IsFlacStream(Stream stream) {
-            ArgumentNullException.ThrowIfNull(stream);
-            long position = stream.Position;
-            stream.Position = 0;
-            byte[] beginSync = new byte[4];
-            int read = stream.Read(beginSync, 0, beginSync.Length);
-            stream.Position = position;
-            return read < beginSync.Length
-                ? throw new EndOfStreamException("Can not read \"fLaC\" sync.")
-                : beginSync[0] == 0x66 && beginSync[1] == 0x4C && beginSync[2] == 0x61 && beginSync[3] == 0x43;
-        }
-
-        public static StreamingSource Stream(Stream stream) {
-            ArgumentNullException.ThrowIfNull(stream);
-            return new FlacStreamingSource(stream);
-        }
-
-        public static SoundData Load(Stream stream) {
-            using (StreamingSource streamingSource = new FlacStreamingSource(stream)) {
-                if (streamingSource.BytesCount > int.MaxValue) {
-                    throw new InvalidOperationException("Sound data too long.");
-                }
-                byte[] array = new byte[(int)streamingSource.BytesCount];
-                streamingSource.Read(array, 0, array.Length);
-                SoundData soundData = new(streamingSource.ChannelsCount, streamingSource.SamplingFrequency, array.Length);
-                Buffer.BlockCopy(array, 0, soundData.Data, 0, array.Length);
-                return soundData;
-            }
-        }
-    }
-}
-
-
-
-#else
-
+using System.Buffers;
 using NAudio.Flac;
 
-namespace Engine.Media {
-    public static class Flac {
-        public class FlacStreamingSource : StreamingSource {
-            public FlacReader m_reader;
+namespace Engine.Media;
 
-            public Stream m_stream;
+public static class Flac {
+    static volatile Func<Stream, StreamingSource> s_openDecoder = static stream => new FlacStreamingSource(stream);
 
-            long m_position;
+    // 宿主在打开期间借用输入流，返回的解码源必须独立于输入流。
+    public static void SetDecoder(Func<Stream, StreamingSource> openDecoder) {
+        ArgumentNullException.ThrowIfNull(openDecoder);
+        s_openDecoder = openDecoder;
+    }
 
-            public override int ChannelsCount => m_reader.WaveFormat.Channels;
-
-            public override int SamplingFrequency => m_reader.WaveFormat.SampleRate;
-
-            public override long Position {
-                get => m_position;
-                set {
-                    if (!m_reader.CanSeek) {
-                        throw new NotSupportedException("Underlying stream cannot be seeked.");
-                    }
-                    int frameSize = ChannelsCount * 2;
-                    if (value < 0 || value > BytesCount / frameSize) {
-                        throw new ArgumentOutOfRangeException(nameof(value));
-                    }
-                    m_reader.Position = value * frameSize;
-                    m_position = m_reader.Position / frameSize;
-                }
-            }
-
-            public override long BytesCount => m_reader.Length;
-
-            public FlacStreamingSource(Stream stream) {
-                m_stream = new MemoryStream();
-                stream.Position = 0L;
-                stream.CopyTo(m_stream);
-                m_stream.Position = 0L;
-                m_reader = new FlacReader(m_stream);
-            }
-
-            public override void Dispose() {
-                m_reader.Dispose();
-                m_stream.Dispose();
-            }
-
-            public override int Read(byte[] buffer, int offset, int count) {
-                ArgumentNullException.ThrowIfNull(buffer);
-                if (offset < 0
-                    || count < 0
-                    || offset + count > buffer.Length) {
-                    throw new InvalidOperationException("Invalid range.");
-                }
-                int frameSize = ChannelsCount * 2;
-                long remaining = BytesCount - m_position * frameSize;
-                int bytesRead = m_reader.Read(buffer, offset, (int)Math.Min(count, remaining));
-                m_position += bytesRead / frameSize;
-                return bytesRead;
-            }
-
-            /// <summary>
-            ///     复制出一个新的流
-            /// </summary>
-            /// <returns></returns>
-            public override StreamingSource Duplicate() {
-                MemoryStream memoryStream = new();
-                m_stream.Position = 0L;
-                m_stream.CopyTo(memoryStream);
-                memoryStream.Position = 0L;
-                return new FlacStreamingSource(memoryStream);
-            }
-        }
-
-        public static bool IsFlacStream(Stream stream) {
-            ArgumentNullException.ThrowIfNull(stream);
-            long position = stream.Position;
+    public static bool IsFlacStream(Stream stream) {
+        ArgumentNullException.ThrowIfNull(stream);
+        long position = stream.Position;
+        try {
             stream.Position = 0;
             ID3v2.SkipTag(stream);
-            byte[] beginSync = new byte[4];
-            int read = stream.Read(beginSync, 0, beginSync.Length);
+            Span<byte> signature = stackalloc byte[4];
+            stream.ReadExactly(signature);
+            return signature.SequenceEqual("fLaC"u8);
+        }
+        finally {
             stream.Position = position;
-            return read < beginSync.Length
-                ? throw new EndOfStreamException("Can not read \"fLaC\" sync.")
-                : beginSync[0] == 0x66 && beginSync[1] == 0x4C && beginSync[2] == 0x61 && beginSync[3] == 0x43;
         }
+    }
 
-        public static StreamingSource Stream(Stream stream) {
-            ArgumentNullException.ThrowIfNull(stream);
-            return new FlacStreamingSource(stream);
-        }
+    public static StreamingSource Stream(Stream stream) {
+        ArgumentNullException.ThrowIfNull(stream);
+        stream.Position = 0;
+        return s_openDecoder(stream);
+    }
 
-        public static SoundData Load(Stream stream) {
-            using (StreamingSource streamingSource = Stream(stream)) {
-                if (streamingSource.BytesCount > int.MaxValue) {
-                    throw new InvalidOperationException("Sound data too long.");
+    public static SoundData Load(Stream stream) {
+        using StreamingSource source = Stream(stream);
+        return SoundData.DecodePcm(source);
+    }
+
+    public class FlacStreamingSource : StreamingSource {
+        const int MaximumBlockFrames = ushort.MaxValue;
+
+        readonly MemoryStream m_encoded;
+        readonly FlacReader m_reader;
+        long m_bytePosition;
+
+        public override int ChannelsCount => m_reader.WaveFormat.Channels;
+        public override int SamplingFrequency => m_reader.WaveFormat.SampleRate;
+        public override long BytesCount => m_reader.Length;
+        int FrameSize => ChannelsCount * sizeof(short);
+
+        public override long Position {
+            get => m_bytePosition / FrameSize;
+            set {
+                if (!m_reader.CanSeek) {
+                    throw new NotSupportedException("Underlying stream cannot be seeked.");
                 }
-                byte[] array = new byte[(int)streamingSource.BytesCount];
-                streamingSource.Read(array, 0, array.Length);
-                SoundData soundData = new(streamingSource.ChannelsCount, streamingSource.SamplingFrequency, array.Length);
-                Buffer.BlockCopy(array, 0, soundData.Data, 0, array.Length);
-                return soundData;
+                if (value < 0 || value > BytesCount / FrameSize) {
+                    throw new ArgumentOutOfRangeException(nameof(value));
+                }
+                long target = value * FrameSize;
+                // 托管解码器向上取块边界，先选一个 FLAC 块以内一定可达的位置。
+                m_reader.Position = Math.Max(0, value - MaximumBlockFrames) * FrameSize;
+                m_bytePosition = m_reader.Position;
+                if (m_bytePosition > target) {
+                    throw new InvalidDataException("FLAC block offset exceeds the requested sample.");
+                }
+                if (m_bytePosition < target) {
+                    // 托管解码器先定位到 FLAC 块，再跳过块内的 PCM 字节。
+                    byte[] buffer = ArrayPool<byte>.Shared.Rent(4096);
+                    try {
+                        while (m_bytePosition < target) {
+                            int read = Read(buffer, 0, (int)Math.Min(buffer.Length, target - m_bytePosition));
+                            if (read == 0) {
+                                throw new EndOfStreamException("FLAC seek reached the end before the requested sample.");
+                            }
+                        }
+                    }
+                    finally {
+                        ArrayPool<byte>.Shared.Return(buffer);
+                    }
+                }
+            }
+        }
+
+        public FlacStreamingSource(Stream stream) : this(CopyEncodedStream(stream)) { }
+
+        FlacStreamingSource(MemoryStream encoded) {
+            m_encoded = encoded;
+            try {
+                m_reader = new FlacReader(encoded);
+            }
+            catch {
+                encoded.Dispose();
+                throw;
+            }
+        }
+
+        public override int Read(byte[] buffer, int offset, int count) {
+            ArgumentNullException.ThrowIfNull(buffer);
+            if (offset < 0 || count < 0 || offset > buffer.Length - count) {
+                throw new InvalidOperationException("Invalid range.");
+            }
+
+            int bytesRead = m_reader.Read(buffer, offset, (int)Math.Min(count, BytesCount - m_bytePosition));
+            m_bytePosition += bytesRead;
+            return bytesRead;
+        }
+
+        public override StreamingSource Duplicate() {
+            m_encoded.TryGetBuffer(out ArraySegment<byte> encoded);
+            return new FlacStreamingSource(new MemoryStream(encoded.Array, encoded.Offset, encoded.Count, writable: false, publiclyVisible: true));
+        }
+
+        public override void Dispose() {
+            try {
+                m_reader.Dispose();
+            }
+            finally {
+                m_encoded.Dispose();
+            }
+        }
+
+        static MemoryStream CopyEncodedStream(Stream stream) {
+            ArgumentNullException.ThrowIfNull(stream);
+            MemoryStream encoded = new();
+            try {
+                stream.Position = 0;
+                stream.CopyTo(encoded);
+                encoded.Position = 0;
+                return encoded;
+            }
+            catch {
+                encoded.Dispose();
+                throw;
             }
         }
     }
 }
-
-#endif
