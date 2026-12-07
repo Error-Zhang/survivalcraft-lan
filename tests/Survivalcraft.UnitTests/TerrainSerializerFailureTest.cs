@@ -19,6 +19,7 @@ public class TerrainSerializerFailureTest : IDisposable {
 
         WriteRegionDirectoryEntry(0, 0);
         Assert.False(serializer.LoadChunkData(chunk));
+        Assert.False(chunk.HasTerrainEdits);
     }
 
     [Theory]
@@ -84,6 +85,45 @@ public class TerrainSerializerFailureTest : IDisposable {
     }
 
     [Fact]
+    public void FailedMetadataWriteDoesNotMarkColumnAsEdited() {
+        using TerrainStore store = new(new TestFiles());
+        using TerrainColumn column = new(null, 0, 0);
+
+        Assert.Throws<NotSupportedException>(() => store.SaveColumnMetadata(column));
+        Assert.False(column.HasTerrainEdits);
+    }
+
+    [Fact]
+    public void TerrainEditHistorySurvivesSaveAndMetadataReload() {
+        using TerrainColumn column = new(null, 0, 0) {
+            UsesLocalSectionStreaming = true,
+            ResidentSectionMask = 2,
+            IsLoaded = true
+        };
+        column.WriteGeneratedSection(new VoxelChunk(Point3.UnitY, new VoxelValue(1)));
+        using (TerrainStore store = new(m_directory.FullName)) {
+            Assert.False(column.HasTerrainEdits);
+            store.SaveChunk(column);
+            Assert.False(store.TryLoadColumnMetadata(column));
+            Assert.False(column.HasTerrainEdits);
+
+            column.ClearGeneratedSection(1);
+            column.DirtySectionMask = 2;
+            Assert.True(column.HasTerrainEdits);
+            store.SaveChunk(column);
+            Assert.Equal(0u, column.DirtySectionMask);
+            Assert.True(column.HasTerrainEdits);
+        }
+
+        using TerrainStore reopened = new(m_directory.FullName);
+        using TerrainColumn restored = new(null, 0, 0);
+        Assert.True(reopened.TryLoadColumnMetadata(restored));
+        Assert.True(restored.HasTerrainEdits);
+        Assert.True(reopened.TryLoadSection(Point3.UnitY, out VoxelChunk stored));
+        Assert.Null(stored);
+    }
+
+    [Fact]
     public void SecondSectionWriteFailureKeepsBothEditsPendingForRetry() {
         FaultingRegionFiles files = new(m_directory) { FailNextWrite = true };
         using TerrainStore store = new(files);
@@ -102,10 +142,13 @@ public class TerrainSerializerFailureTest : IDisposable {
         Assert.False(store.TryLoadSection(Point3.UnitY, out _));
         using TerrainColumn restored = new(null, 0, 0);
         Assert.False(store.TryLoadColumnMetadata(restored));
+        Assert.False(restored.HasTerrainEdits);
 
         store.SaveChunk(column);
         Assert.Equal(0u, column.DirtySectionMask);
+        Assert.True(column.HasTerrainEdits);
         Assert.True(store.LoadChunkData(restored));
+        Assert.True(restored.HasTerrainEdits);
         Assert.Equal(5L, restored.GetCellValueFast(0, 0, 0));
         Assert.Equal(6L, restored.GetCellValueFast(0, VoxelChunk.Size, 0));
         Assert.Equal(123, restored.GetShaftValueFast(0, 0));
@@ -158,6 +201,7 @@ public class TerrainSerializerFailureTest : IDisposable {
             Assert.Equal(0u, column.RestoredSectionMask);
             Assert.Equal(0u, column.ResidentSectionMask);
             Assert.Equal(11, column.GeneratedSliceContentsHashes[0]);
+            Assert.False(column.HasTerrainEdits);
 
             updater.UpdateChunkSingleStep(column, 0);
             Assert.Equal(TerrainColumnState.InvalidLight, column.ThreadState);
@@ -169,6 +213,7 @@ public class TerrainSerializerFailureTest : IDisposable {
             Assert.Equal(7L, column.GetCellValueFast(0, 2 * VoxelChunk.Size, 0));
             Assert.Equal(3u, column.RestoredSectionMask);
             Assert.Equal(3u, column.ResidentSectionMask);
+            Assert.True(column.HasTerrainEdits);
             Assert.Equal(0, column.GeneratedSliceContentsHashes[0]);
             Assert.Equal(0, column.GeneratedSliceContentsHashes[1]);
             Assert.Equal(13, column.GeneratedSliceContentsHashes[2]);

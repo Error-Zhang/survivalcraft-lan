@@ -85,6 +85,7 @@ public sealed class TerrainStore : IDisposable {
                     chunk.ResidentSectionMask |= storedSections;
                     chunk.RestoredSectionMask |= storedSections;
                 }
+                chunk.MarkTerrainEditsPersisted();
                 return true;
             }
         }
@@ -154,6 +155,7 @@ public sealed class TerrainStore : IDisposable {
                     return false;
                 }
                 ApplyColumnMetadata(chunk, metadata);
+                chunk.MarkTerrainEditsPersisted();
                 return true;
             }
         }
@@ -191,6 +193,7 @@ public sealed class TerrainStore : IDisposable {
             }
         }
         m_storage.SaveColumnMetadata(chunk.Coords, metadata);
+        chunk.MarkTerrainEditsPersisted();
     }
 
     static void ApplyColumnMetadata(TerrainColumn chunk, ReadOnlySpan<byte> metadata) {

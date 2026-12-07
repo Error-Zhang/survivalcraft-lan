@@ -58,6 +58,7 @@ namespace Game {
         public TerrainColumnGeometry Geometry = new();
 
         readonly VoxelChunkColumn m_sections;
+        volatile bool m_hasPersistedTerrainEdits;
 
         public int[] Shafts;
 
@@ -84,6 +85,18 @@ namespace Game {
         internal uint NotifiedSectionMask { get; set; }
         internal uint DirtySectionMask { get; set; }
         internal Lock SectionMutationLock { get; } = new();
+
+        // 编辑历史来自当前脏分段或已保存的列记录，与区块加载状态相互独立。
+        internal bool HasTerrainEdits {
+            get {
+                lock (SectionMutationLock) {
+                    return DirtySectionMask != 0 || m_hasPersistedTerrainEdits;
+                }
+            }
+        }
+
+        internal void MarkTerrainEditsPersisted() => m_hasPersistedTerrainEdits = true;
+
         public int LightPropagationMask { get; set; }
 
         public Dictionary<Texture2D, TerrainGeometry> Draws = [];
