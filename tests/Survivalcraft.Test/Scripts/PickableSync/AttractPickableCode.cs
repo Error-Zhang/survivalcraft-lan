@@ -1,10 +1,11 @@
 var project = Game.GameManager.Project;
             var sub = project.FindSubsystem<Game.SubsystemPickables>();
             var players = project.FindSubsystem<Game.SubsystemPlayers>();
-            var player = players.ComponentPlayers.FirstOrDefault();
+            var player = players.ComponentPlayers.FirstOrDefault(p => p.PlayerData.IsMainPlayer);
             var gatherer = player?.Entity.FindComponent<Game.ComponentPickableGathererPlayer>();
             var pickable = sub.Pickables.FirstOrDefault(p => p.Id == __PICKABLE_ID__);
-            if (player == null || gatherer == null || pickable == null) return "missing";
+            if (gatherer == null) throw new InvalidOperationException("The host player must have a pickable gatherer before attracting the pickable.");
+            if (pickable == null) throw new InvalidOperationException("The host lost pickable __PICKABLE_ID__ before the explicit attract command.");
             var gathererPosition = player.ComponentBody.Position + new Engine.Vector3(0f, 0.75f, 0f);
             pickable.Position = gathererPosition + new Engine.Vector3(1.25f, 0f, 0f);
             pickable.Velocity = Engine.Vector3.Zero;
