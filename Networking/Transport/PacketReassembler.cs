@@ -60,10 +60,17 @@ public sealed class PacketReassembler<TSource>(TimeSpan idleTimeout, TimeSpan cl
         }
 
         m_lastCleanupTime = nowSeconds;
-        // 目标框架允许在遍历字典时删除条目。
+        List<(TSource Source, int MessageId)>? expiredKeys = null;
         foreach (var (key, message) in m_messages) {
             if (nowSeconds - message.LastUpdateTime > idleTimeout.TotalSeconds) {
-                m_messages.Remove(key);
+                expiredKeys ??= [];
+                expiredKeys.Add(key);
+            }
+        }
+
+        if (expiredKeys is not null) {
+            foreach ((TSource source, int messageId) in expiredKeys) {
+                m_messages.Remove((source, messageId));
             }
         }
     }

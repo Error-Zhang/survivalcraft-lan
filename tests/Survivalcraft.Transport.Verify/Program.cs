@@ -120,6 +120,13 @@ static void VerifyPacketFragments() {
     Verify(reassembler.TryReceive(legacyLast, 2, fragmentSize, 41, out byte[]? refreshed) && refreshed.AsSpan().SequenceEqual(data),
         "仍有分片活动的消息应继续完成组装。");
 
+    // 同一次清扫可能淘汰多个来源的过期消息，清扫期间不能修改字典枚举器。
+    Verify(!reassembler.TryReceive(legacyFirst, 3, fragmentSize, 50, out _), "第三个来源应开始组装。");
+    Verify(!reassembler.TryReceive(legacyFirst, 4, fragmentSize, 50, out _), "第四个来源应开始组装。");
+    reassembler.Cleanup(66);
+    Verify(!reassembler.TryReceive(legacyLast, 3, fragmentSize, 66, out _), "过期消息不应在清扫后恢复。");
+    Verify(!reassembler.TryReceive(legacyLast, 4, fragmentSize, 66, out _), "多个过期消息都应在清扫后清除。");
+
     byte[] upperLayerPacket = new byte[fragmentSize * 3 + 123];
     new Random(3891).NextBytes(upperLayerPacket);
     upperLayerPacket[0] = 0x88;
