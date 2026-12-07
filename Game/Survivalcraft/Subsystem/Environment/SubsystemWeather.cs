@@ -2,7 +2,6 @@ using Engine;
 using Engine.Audio;
 
 using GameEntitySystem;
-using TemplatesDatabase;
 
 namespace Game {
     [SubsystemTemplate("Weather")]
@@ -235,66 +234,6 @@ namespace Game {
                 UpdatePrecipitationIntensity(dt);
                 UpdateFogIntensity(dt);
             }
-        }
-
-        public override void Load(ValuesDictionary valuesDictionary) {
-            m_subsystemGameInfo = Project.FindSubsystem<SubsystemGameInfo>(true);
-            SubsystemTerrain = Project.FindSubsystem<SubsystemTerrain>(true);
-            m_subsystemBlocksScanner = Project.FindSubsystem<SubsystemBlocksScanner>(true);
-            SubsystemSky = Project.FindSubsystem<SubsystemSky>(true);
-            m_subsystemParticles = Project.FindSubsystem<SubsystemParticles>(true);
-            SubsystemTime = Project.FindSubsystem<SubsystemTime>(true);
-            m_subsystemAudio = Project.FindSubsystem<SubsystemAudio>(true);
-            m_subsystemSeasons = Project.FindSubsystem<SubsystemSeasons>(true);
-            m_precipitationStartTime = valuesDictionary.GetValue<double>("WeatherStartTime");
-            m_precipitationEndTime = valuesDictionary.GetValue<double>("WeatherEndTime");
-            m_precipitationRampTime = valuesDictionary.GetValue("WeatherRampTime", 25f);
-            PrecipitationIntensity = valuesDictionary.GetValue("PrecipitationIntensity", 0f);
-            m_lightningIntensity = valuesDictionary.GetValue<float>("LightningIntensity");
-            m_fogStartTime = valuesDictionary.GetValue<double>("FogStartTime");
-            m_fogEndTime = valuesDictionary.GetValue<double>("FogEndTime");
-            m_fogRampTime = valuesDictionary.GetValue("FogRampTime", 25f);
-            FogIntensity = valuesDictionary.GetValue("FogIntensity", 0f);
-            FogProgress = valuesDictionary.GetValue("FogProgress", 0f);
-            m_rainSound = m_subsystemAudio.CreateSound("Audio/Rain");
-            m_rainSound.IsLooped = true;
-            m_rainSound.Volume = 0f;
-            RainSplashParticleSystem = new RainSplashParticleSystem();
-            m_subsystemParticles.AddParticleSystem(RainSplashParticleSystem);
-            SnowSplashParticleSystem = new SnowSplashParticleSystem();
-            m_subsystemParticles.AddParticleSystem(SnowSplashParticleSystem);
-            m_rainVolumeFactor = 0f;
-            for (int i = -7; i <= 7; i++) {
-                for (int j = -7; j <= 7; j++) {
-                    float distance = MathF.Sqrt(i * i + j * j);
-                    m_rainVolumeFactor += m_subsystemAudio.CalculateVolume(distance, 1f);
-                }
-            }
-            m_subsystemBlocksScanner.ScanningChunkCompleted += delegate (TerrainColumn chunk) {
-                if (m_subsystemGameInfo.WorldSettings.EnvironmentBehaviorMode == EnvironmentBehaviorMode.Living) {
-                    FreezeThawAndDepositSnow(chunk, 0.66f, 0.66f, false);
-                }
-            };
-            SubsystemTerrain.TerrainUpdater.ChunkInitialized += delegate (TerrainColumn chunk) {
-                if (!NetworkManager.IsClientRunning
-                    && m_subsystemGameInfo.WorldSettings.EnvironmentBehaviorMode == EnvironmentBehaviorMode.Living) {
-                    FreezeThawAndDepositSnow(chunk, 1f, 1f, m_subsystemGameInfo.WorldSettings.AreWeatherEffectsEnabled);
-                    FreezeThawAndDepositSnow(chunk, 0.66f, 0.66f, m_subsystemGameInfo.WorldSettings.AreWeatherEffectsEnabled);
-                }
-            };
-        }
-
-        public override void Save(ValuesDictionary valuesDictionary) {
-            valuesDictionary.SetValue("WeatherStartTime", m_precipitationStartTime);
-            valuesDictionary.SetValue("WeatherEndTime", m_precipitationEndTime);
-            valuesDictionary.SetValue("WeatherRampTime", m_precipitationRampTime);
-            valuesDictionary.SetValue("WeatherIntensity", PrecipitationIntensity);
-            valuesDictionary.SetValue("LightningIntensity", m_lightningIntensity);
-            valuesDictionary.SetValue("FogStartTime", m_fogStartTime);
-            valuesDictionary.SetValue("FogEndTime", m_fogEndTime);
-            valuesDictionary.SetValue("FogRampTime", m_fogRampTime);
-            valuesDictionary.SetValue("FogIntensity", FogIntensity);
-            valuesDictionary.SetValue("FogProgress", FogProgress);
         }
 
         public virtual void UpdatePrecipitation(float dt) {

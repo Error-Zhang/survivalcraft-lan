@@ -31,6 +31,8 @@ public class SubsystemGameWidgets : Subsystem, IUpdateable {
         set;
     }
 
+    internal event Action<GameWidget> GameWidgetRemoved;
+
     public UpdateOrder UpdateOrder => UpdateOrder.Views;
 
 
@@ -91,8 +93,10 @@ public class SubsystemGameWidgets : Subsystem, IUpdateable {
     }
 
     public void RemoveGameWidget(GameWidget gameWidget) {
-        m_gameWidgets.Remove(gameWidget);
-        GamesWidget.Children.Remove(gameWidget);
+        if (m_gameWidgets.Remove(gameWidget)) {
+            GamesWidget.Children.Remove(gameWidget);
+            GameWidgetRemoved?.Invoke(gameWidget);
+        }
     }
 }
 

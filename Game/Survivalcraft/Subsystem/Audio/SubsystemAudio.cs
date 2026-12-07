@@ -133,6 +133,12 @@ namespace Game {
             return sound;
         }
 
+        internal void ReleaseSound(Sound sound) {
+            if (m_sounds.Remove(sound)) {
+                sound.Dispose();
+            }
+        }
+
         public float CalculateVolume(float distance, float minDistance, float rolloffFactor = 2f) => distance > minDistance
             ? minDistance / (minDistance + Math.Max(rolloffFactor * (distance - minDistance), 0f))
             : 1f;
@@ -178,6 +184,7 @@ namespace Game {
             foreach (Sound sound in m_sounds) {
                 sound.Dispose();
             }
+            m_sounds.Clear();
         }
 
         public bool UpdateCongestion(string name, float volume) {
