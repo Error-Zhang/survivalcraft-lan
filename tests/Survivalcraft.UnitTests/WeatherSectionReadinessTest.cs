@@ -145,13 +145,21 @@ public sealed class WeatherSectionReadinessTest {
     private sealed class TestTerrain : SubsystemTerrain {
         public List<Point3> Changes { get; } = [];
 
-        public override void ChangeCell(int x, int y, int z, long value, bool updateModificationCounter = true, MovingBlock movingBlock = null) {
-            Changes.Add(new Point3(x, y, z));
-            Terrain.SetCellValueFast(x, y, z, value);
+        public override bool TryChangeCell(Point3 position, long value, bool updateModificationCounter = true, MovingBlock movingBlock = null,
+            bool fromNetwork = false, long? expectedValue = null) {
+            long current = Terrain.GetCellValue(position);
+            if (Terrain.ReplaceLight(current, 0) == Terrain.ReplaceLight(value, 0)
+                || expectedValue is long expected && Terrain.ReplaceLight(expected, 0) != Terrain.ReplaceLight(current, 0)) {
+                return false;
+            }
+            Changes.Add(position);
+            Terrain.SetCellValueFast(position, value);
+            return true;
         }
 
-        public override void DestroyCell(int toolLevel, int x, int y, int z, long newValue, bool noDrop, bool noParticleSystem, MovingBlock movingBlock = null) =>
-            ChangeCell(x, y, z, newValue);
+        public override bool TryDestroyCell(int toolLevel, Point3 cell, long newValue, bool noDrop, bool noParticleSystem,
+            MovingBlock movingBlock = null, long? expectedValue = null) =>
+            TryChangeCell(cell, newValue, movingBlock: movingBlock, expectedValue: expectedValue);
     }
 
     private sealed class TestWeather(PrecipitationType precipitation) : SubsystemWeather {
