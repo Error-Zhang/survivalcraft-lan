@@ -20,7 +20,7 @@
     <ItemGroup>
         <PackageReference Include="ImeSharp.ImmOnly" Version="1.0.0" />
         <!-- Silk 按名称加载窗口和输入提供程序。 -->
-        <TrimmerRootAssembly Include="Silk.NET.Windowing.Glfw;Silk.NET.Input.Glfw" />
+        <TrimmerRootAssembly Include="Engine.Windows;Silk.NET.Windowing.Glfw;Silk.NET.Input.Glfw" />
     </ItemGroup>
     <ItemGroup>
         <None Include="..\..\..\Game\Survivalcraft\Content.zip" Condition="'$(SkipContentZip)' != 'true'">

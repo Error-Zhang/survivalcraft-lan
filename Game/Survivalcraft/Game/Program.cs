@@ -9,6 +9,7 @@ using Engine.Input;
 using System.Diagnostics;
 #if WINDOWS
 using ImeSharp;
+using System.Runtime.CompilerServices;
 using System.Security.Cryptography;
 using System.Text;
 using System.Reflection;
@@ -80,6 +81,8 @@ namespace Game {
 #endif
             // ReSharper restore UnusedMember.Local
 #if WINDOWS
+            // 共享应用启动前先注册 Windows 的窗口、输入和其他宿主服务。
+            RuntimeHelpers.RunModuleConstructor(typeof(SilkWindowHost).Module.ModuleHandle);
             if (args is ["--validate-resources", ..]) {
                 try {
                     BuiltInResourceValidation.Validate(Path.Combine(AppContext.BaseDirectory, "Content.zip"), args.Skip(1));
