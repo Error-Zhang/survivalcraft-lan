@@ -35,8 +35,14 @@ graph TB
     
     subgraph "数据层"
         T[Terrain<br/>地形容器]
-        TC[TerrainColumn<br/>地形区块]
+        TC[TerrainColumn<br/>XZ 地形列]
         TG[TerrainGeometry<br/>几何数据]
+    end
+
+    subgraph "体素引擎层"
+        VC[VoxelChunkColumn<br/>分段槽]
+        V[VoxelChunk<br/>XYZ 体素区块]
+        VS[VoxelSectionStorage<br/>区块与列元数据存储]
     end
     
     subgraph "生成层"
@@ -60,6 +66,9 @@ graph TB
     
     T --> TC
     TC --> TG
+    TC --> VC
+    VC --> V
+    TS --> VS
 ```
 
 ### 1.2 核心模块职责
@@ -76,21 +85,22 @@ graph TB
 | **IColumnTerrainContentsGenerator** | 整列地形生成 | 四阶段生成，支持跨分段自然特征 |
 | **ISectionTerrainContentsGenerator** | 独立分段生成 | 按玩家高度生成请求的分段 |
 
-### 1.3 Chunk 状态机
+### 1.3 地形列状态机
 
-地形区块的状态转换是理解整个地形系统的关键：
+`TerrainUpdater` 推进地形列的状态。分段是否驻留另有掩码记录。 [状态推进入口](../Game/Survivalcraft/Game/Terrain/Streaming/TerrainUpdater.cs#L780)
 
 ```mermaid
 stateDiagram-v2
-    [*] --> NotLoaded: 分配新 Chunk
+    [*] --> NotLoaded: 分配新列
     
-    NotLoaded --> InvalidContents1: 尝试加载失败/新 Chunk
-    NotLoaded --> InvalidLight: 从存档加载成功
+    NotLoaded --> InvalidContents1: 整列生成器首次准备
+    NotLoaded --> InvalidLight: 本地分段加载或生成完成
+    NotLoaded --> InvalidVertices1: 客户端收齐请求分段
     
     InvalidContents1 --> InvalidContents2: Pass1 完成
     InvalidContents2 --> InvalidContents3: Pass2 完成
     InvalidContents3 --> InvalidContents4: Pass3 完成
-    InvalidContents4 --> InvalidLight: Pass4 完成
+    InvalidContents4 --> InvalidLight: Pass4 完成并恢复存档编辑
     
     InvalidLight --> InvalidPropagatedLight: 阳光计算完成
     InvalidPropagatedLight --> InvalidVertices1: 光源传播完成
@@ -100,14 +110,15 @@ stateDiagram-v2
     
     Valid --> InvalidLight: 方块变更/天空亮度变化
     Valid --> InvalidVertices1: 季节变化/亮度设置变化
-    AnyState --> NotLoaded: 远离玩家被释放
+    Valid --> NotLoaded: 驻留请求变化时重新载入分段
+    Valid --> [*]: 远离更新范围后释放列
 ```
 
 **状态说明**：
 
 | 状态 | 含义 | 触发条件 |
 |------|------|----------|
-| `NotLoaded` | 未加载 | Chunk 刚分配或加载失败 |
+| `NotLoaded` | 等待加载 | 列刚分配，或驻留请求发生变化 |
 | `InvalidContents1-4` | 内容无效（四阶段） | 需要生成地形内容 |
 | `InvalidLight` | 光照无效 | 需要重新计算阳光和高度 |
 | `InvalidPropagatedLight` | 传播光照无效 | 需要传播光源 |
@@ -120,9 +131,9 @@ stateDiagram-v2
 
 ### 2.1 Terrain 与 TerrainColumn
 
-`Terrain` 通过开放寻址索引查找 XZ 地形列。`GetColumnAtCell(x, z)` 返回列，`GetVoxelChunkAtCell(x, y, z)` 返回当前实际分配方块数据的区块。独立体素世界可用 `VoxelWorld.TryGetChunk` 检查驻留。
+`Terrain` 用 `VoxelColumnIndex<TerrainColumn>` 按 XZ 查找游戏地形列。`TerrainColumn` 通过 `VoxelChunkColumn` 管理 Y=0–255 范围内的 16 个区块槽，同时保留气候、高度、流送和渲染状态。体素区块以 XYZ 为坐标，大小为 16×16×16。各轴算术右移 4 位得到区块坐标，低 4 位给出区块内坐标，负坐标同样适用。 [Terrain](../Game/Survivalcraft/Game/Terrain/Terrain.cs#L38) · [VoxelChunkColumn](../Engine/Voxels/Chunks/VoxelChunkColumn.cs) · [坐标转换](../Engine/Voxels/Chunks/VoxelChunk.cs#L49)
 
-`TerrainColumn` 管理 Y=0–255 范围内的 16 个区块槽、气候、高度和游戏更新状态。区块尺寸为 16×16×16。算术右移将世界坐标映射到区块，低 4 位给出区块内坐标，负坐标同样适用。
+`GetColumnAtCell(x, z)` 查询列，`GetVoxelChunkAtCell(x, y, z)` 查询已分配的内存区块对象。后者可以返回 `null`，包括未驻留和以空槽表示的已加载空气。游戏需要用流送就绪接口区分两种情况。独立的 `VoxelWorld` 按 `Point3` 管理区块，其 `TryGetChunk` 和 `TryGetCell` 能区分未驻留与已加载空气。 [游戏地形查询](../Game/Survivalcraft/Game/Terrain/Terrain.cs#L122) · [VoxelWorld](../Engine/Voxels/World/VoxelWorld.cs#L18)
 
 ### 2.2 列元数据
 
@@ -140,7 +151,7 @@ stateDiagram-v2
 | --- | --- | --- | --- |
 | 保留 | 方块状态 | 光照 | 方块编号 |
 
-方块编号范围为 0–4095，光照范围为 0–15，方块状态占 18 位。`VoxelValue` 提供字段读写。驻留掩码区分已加载空气和未加载区块。平坦世界能直接生成所需高度。标准世界首次计算自然地形时准备整列内容，暂不驻留的区块以压缩快照保留。
+方块编号范围为 0–4095，光照范围为 0–15，方块状态范围为 0–262143。引擎用 `VoxelValue.Packed` 的 `ulong` 表示打包值，游戏的方块读取、修改和画笔 API 用 `long` 传递同一打包值。`Terrain.ExtractContents`、`ExtractLight` 和 `ExtractData` 返回对应的 `int` 字段。 [VoxelValue](../Engine/Voxels/Chunks/VoxelValue.cs) · [Terrain 值辅助方法](../Game/Survivalcraft/Game/Terrain/Terrain.cs#L280)
 
 ### 2.4 TerrainVertex - 地形顶点
 
@@ -236,14 +247,15 @@ graph LR
 
 ```cs
 public struct UpdateLocation {
-    public Vector2 Center;               // 更新中心
+    public Vector3 Position;             // 三维更新位置
+    public readonly Vector2 Center => Position.XZ;
     public Vector3? LastChunksUpdateCenter; // 上次更新中心
     public float VisibilityDistance;     // 可见距离
     public float ContentDistance;        // 内容生成距离
 }
 
 // 主线程设置更新位置
-SetUpdateLocation(playerIndex, center, visibilityDistance, contentDistance);
+SetUpdateLocation(playerIndex, position, visibilityDistance, contentDistance);
 ```
 
 ### 3.3 Chunk 分配与释放
@@ -258,9 +270,9 @@ flowchart TD
     F -- 否 --> G[分配新 Chunk]
     F -- 是 --> H[检查坐标正确性]
     
-    C --> I[保存到存档]
-    I --> J[调用 OnChunkDiscarding]
-    J --> K[FreeColumn]
+    C --> J[调用 OnChunkDiscarding]
+    J --> I[保存到存档]
+    I --> K[FreeColumn]
     
     G --> L[AllocateColumn]
     L --> M[降级邻居状态]
@@ -268,7 +280,9 @@ flowchart TD
 
 ### 3.4 状态更新流程
 
-本地世界从 `NotLoaded` 开始。独立分段生成器优先读取存档，再生成缺少的分段。整列生成器首次加载时完成四阶段生成，然后覆盖存档中修改过的分段。完成光照后，整列生成器的远处高度分段进入压缩暂存。联机客户端由主机发送所需分段，再更新光照和绘制数据。网格分两轮生成，完成时通知渲染器。
+本地的独立分段生成器按请求掩码优先读取存档，并生成没有存档记录的分段。标准世界首次准备一个 XZ 列时运行四个整列生成阶段，再应用已验证的存档编辑。首次光照完成后，当前请求范围外的高度分段进入压缩暂存，随后按需恢复。联机客户端应用服务器提供的体素、光照和列元数据，收齐请求分段后进入网格阶段。 [本地流送](../Game/Survivalcraft/Game/Terrain/Streaming/TerrainUpdater.LocalStreaming.cs) · [联机分段应用](../Game/Survivalcraft/Game/Terrain/Streaming/TerrainUpdater.Network.cs#L135)
+
+实体移动用 `AreCollisionSectionsLoaded` 检查包围盒扫掠范围覆盖的区块，分段流送下以驻留掩码判断。所需分段缺失时暂停移动，全列渲染状态可以仍在准备中。游戏子系统的射线查询用 `IsLocalSectionLoaded`，要求对应分段驻留且列已经推进到 `InvalidVertices1`，遇到尚未就绪的分段会结束查询。 [碰撞检查](../Game/Survivalcraft/Component/Movement/ComponentBody.cs#L825) · [碰撞分段掩码](../Game/Survivalcraft/Game/Terrain/Streaming/TerrainUpdater.Network.cs#L247) · [射线查询](../Game/Survivalcraft/Subsystem/Terrain/SubsystemTerrain.cs#L106)
 
 ### 3.5 地形内容生成
 
@@ -278,10 +292,9 @@ flowchart TD
 
 | Pass | 步骤 | 内容 |
 |------|------|------|
-| 1 | GenerateSurfaceParameters | 计算温度、湿度（上半部分） |
-| 1 | GenerateTerrain | 生成基础地形（上半部分） |
-| 2 | GenerateSurfaceParameters | 计算温度、湿度（下半部分） |
-| 2 | GenerateTerrain | 生成基础地形（下半部分） |
+| 1 | GenerateSurfaceParameters | 计算整列的温度和湿度 |
+| 1 | GenerateLowerBaseSections | 生成下半部高度的基础体素 |
+| 2 | GenerateUpperBaseSections | 生成上半部高度的基础体素 |
 | 3 | GenerateCaves | 生成洞穴 |
 | 3 | GeneratePockets | 生成泥土、沙砾等矿袋 |
 | 3 | GenerateMinerals | 生成矿物（煤、铁、钻石等） |
@@ -291,6 +304,9 @@ flowchart TD
 | 4 | GenerateTrees | 生成树木 |
 | 4 | GenerateSnowAndIce | 生成雪和冰 |
 | 4 | GenerateBedrockAndAir | 生成基岩和空气 |
+| 4 | UpdateFluidIsTop | 标记流体顶面 |
+
+[标准生成阶段注册](../Game/Survivalcraft/Game/Terrain/Generation/Standard/StandardTerrainGenerator.cs#L235) · [基础体素生成](../Game/Survivalcraft/Game/Terrain/Generation/Standard/StandardTerrainGenerator.Density.cs#L33)
 
 ### 3.6 光照系统
 
@@ -351,20 +367,20 @@ void PropagateLightSources() {
 public class TerrainBrush {
     public struct Cell {
         public sbyte X, Y, Z;    // 相对坐标
-        public int Value;        // 方块值
+        public long Value;       // 打包方块值
     }
     
     // 画笔定义
     public class Brush {
-        public int m_value;                    // 固定值
-        public Func<int?, int?> m_handler1;    // 基于当前值的处理器
-        public Func<Point3, int?> m_handler2;  // 基于位置的处理器
+        public long m_value;                   // 固定值
+        public Func<long?, long?> m_handler1;  // 基于当前值的处理器
+        public Func<Point3, long?> m_handler2; // 基于位置的处理器
     }
     
     // 计数器
     public class Counter {
-        public int m_value;                    // 目标值
-        public Func<int?, int> m_handler1;     // 基于当前值的计数器
+        public long m_value;                   // 目标值
+        public Func<long?, int> m_handler1;    // 基于当前值的计数器
         public Func<Point3, int> m_handler2;   // 基于位置的计数器
     }
     
@@ -392,23 +408,25 @@ Paint(subsystemTerrain, x, y, z);             // 带通知绘制
 
 ```cs
 // 修改单个方块（带通知）
-void ChangeCell(int x, int y, int z, int value, 
+void ChangeCell(int x, int y, int z, long value,
     bool updateModificationCounter = true, MovingBlock movingBlock = null) {
     
     // 1. Mod 钩子
-    // 2. 边界检查
-    // 3. 比较旧值
+    // 2. 检查边界和分段驻留
+    // 3. 去除光照后比较新旧方块值
     // 4. 设置新值
-    // 5. 增加修改计数器
+    // 5. 标记待保存分段，整列路径还增加修改计数器
     // 6. 降级邻居 Chunk 状态
     // 7. 记录修改位置
     // 8. 触发方块行为
 }
 
 // 破坏方块（带掉落和粒子）
-void DestroyCell(int toolLevel, int x, int y, int z, int newValue,
+void DestroyCell(int toolLevel, int x, int y, int z, long newValue,
     bool noDrop, bool noParticleSystem, MovingBlock movingBlock = null);
 ```
+
+[地形画笔](../Game/Survivalcraft/Game/Terrain/Generation/TerrainBrush.cs) · [方块修改入口](../Game/Survivalcraft/Subsystem/Terrain/SubsystemTerrain.cs#L173)
 
 **修改通知流程**：
 
@@ -435,7 +453,7 @@ sequenceDiagram
 
 ## 5. 地形渲染机制
 
-三角形顶点数据在 `TerrainUpdater.GenerateChunkVertices` 方法中生成，它会调用 `Block.GenerateTerrainVertices` 方法来为每个方块生成顶点数据，要查阅特定方块是如何生成它的顶点数据的，请阅读该方块的此方法的源码。
+`TerrainUpdater.GenerateChunkVertices` 按 `VisibleSectionMask` 选取可见高度，分奇偶两轮处理。生成前比较分段内容哈希，未变化的分段复用原几何。方块通过 `Block.GenerateTerrainVertices` 生成各自的顶点，普通立方体使用引擎的 `VoxelCubeMesher` 枚举面并构建索引。`TerrainRenderer` 按纹理合并新几何并上传 GPU。 [分段网格](../Game/Survivalcraft/Game/Terrain/Rendering/TerrainUpdater.Meshing.cs) · [立方体网格](../Engine/Voxels/Meshing/VoxelCubeMesher.cs) · [GPU 缓冲上传](../Game/Survivalcraft/Game/Terrain/Rendering/TerrainRenderer.cs#L271)
 
 以下是 `TerrainRenderer` 的具体流程
 
@@ -444,16 +462,17 @@ sequenceDiagram
 ```mermaid
 sequenceDiagram
     participant C as Camera
+    participant ST as SubsystemTerrain
     participant TR as TerrainRenderer
     participant TU as TerrainUpdater
     participant GPU as GPU
     
     Note over C: 绘制开始
     
-    TR->>TU: PrepareForDrawing
+    ST->>TU: PrepareForDrawing
     TU->>TU: SetUpdateLocation
     
-    TR->>TR: PrepareForDrawing
+    ST->>TR: PrepareForDrawing
     loop 每个 Chunk
         alt 有新几何数据
             TR->>GPU: SetupTerrainColumnGeometryVertexIndexBuffers
@@ -463,19 +482,19 @@ sequenceDiagram
         end
     end
     
-    TR->>TR: DrawOpaque
+    ST->>TR: DrawOpaque
     loop 每个 Chunk
         TR->>GPU: DrawIndexed (不透明)
     end
     
-    TR->>TR: DrawAlphaTested
+    ST->>TR: DrawAlphaTested
     loop 每个 Chunk
         TR->>GPU: DrawIndexed (Alpha测试)
     end
     
     Note over C: 透明物体 Pass
     
-    TR->>TR: DrawTransparent
+    ST->>TR: DrawTransparent
     loop 每个 Chunk
         TR->>GPU: DrawIndexed (透明)
     end
@@ -557,9 +576,9 @@ void RunChunkFadeIn(Camera camera, TerrainColumn chunk) {
 
 `TerrainStore` 通过 `VoxelSectionStorage` 读写 `Regions3D/`。区块数据用 XYZ 坐标寻址，同一高度的 16×16 个横向区块共享区域文件。列元数据单独按 XZ 保存，每列包含 256 个小端 `int`。
 
-`VoxelChunkCodec` 为全空气、同质区块和普通区块选择对应编码。普通区块按内存顺序使用游程编码。存档省略光照，联机快照保留权威光照。存档区分缺少记录和显式保存的空气。
+`VoxelChunkCodec` 为全空气、同质区块和普通区块选择对应编码。普通区块按内存顺序使用游程编码。磁盘区块记录省略逐格光照，列元数据保留天光边界。联机快照和内存压缩暂存保留逐格光照。缺少记录允许生成或保留该分段，显式保存的空气则覆盖生成结果。读取或解码失败会报告错误并中止此次加载。整列恢复先验证所有编辑记录，再应用列元数据和分段。 [分段编解码](../Engine/Voxels/Storage/VoxelChunkCodec.cs) · [区块存储](../Engine/Voxels/Storage/VoxelSectionStorage.cs) · [编辑恢复](../Game/Survivalcraft/Game/Terrain/Storage/TerrainStore.cs#L47)
 
-本地按高度加载的世界只保存驻留范围中发生修改的区块。驱逐前先保存，写入成功后清除脏标记。所有高度共享有界区域文件缓存。导入、导出和快照保留 `Regions3D/` 相对目录。
+本地按高度加载的世界只保存驻留范围中发生修改的区块。驱逐前先保存，写入成功后清除脏标记。所有高度共享有界区域文件缓存。导入、导出和快照保留 `Regions3D/` 相对目录。 [区域文件缓存](../Engine/Voxels/Storage/RegionFileStorage.cs) · [保存和驱逐顺序](../Game/Survivalcraft/Game/Terrain/Streaming/TerrainUpdater.LocalStreaming.cs#L72)
 
 ## 7. 核心流程图
 
@@ -600,19 +619,28 @@ flowchart TD
     A[玩家接近] --> B[AllocateColumn]
     B --> C[State = NotLoaded]
     
-    C --> D{从存档加载?}
-    D -- 成功 --> E[State = InvalidLight]
-    D -- 失败 --> F[开始生成]
+    C --> D{分段来源}
+    D -- 本地独立分段 --> D1[读存档并生成缺少的分段]
+    D -- 本地压缩暂存 --> D3[恢复所需分段]
+    D1 --> E[State = InvalidLight]
+    D3 --> E
+    D -- 整列首次准备 --> F[开始整列生成]
+    D -- 联机客户端 --> D2[收齐请求范围内的服务器分段]
     
-    F --> G[Pass1: 基础地形]
-    G --> H[Pass2: 细节]
+    F --> G[Pass1 气候与下半部基础体素]
+    G --> H[Pass2 上半部基础体素]
     H --> I[Pass3: 洞穴矿物]
     I --> J[Pass4: 植被装饰]
-    J --> E
+    J --> J1[验证并应用存档编辑]
+    J1 --> E
     
     E --> K[计算阳光和高度]
     K --> L[传播光源]
-    L --> M[生成顶点 Pass1]
+    L --> M0{首次完成整列光照?}
+    M0 -- 是 --> M1[停放范围外分段]
+    M0 -- 否 --> M[生成顶点 Pass1]
+    M1 --> M
+    D2 --> M
     M --> N[生成顶点 Pass2]
     N --> O[State = Valid]
     
@@ -622,9 +650,9 @@ flowchart TD
     R --> K
     Q -- 否 --> O
     
-    P -- 是 --> S[SaveChunk]
-    S --> T[OnChunkDiscarding]
-    T --> U[FreeColumn]
+    P -- 是 --> T[OnChunkDiscarding]
+    T --> S[SaveChunk]
+    S --> U[FreeColumn]
 ```
 
 ### 7.3 方块变更流程
@@ -643,7 +671,7 @@ sequenceDiagram
     ST->>T: GetCellValueFast
     T-->>ST: oldValue
     ST->>T: SetCellValueFast
-    ST->>TC: ModificationCounter++
+    ST->>TC: 标记已修改分段
     ST->>TU: DowngradeChunkNeighborhoodState
     Note over TU: 降级到 InvalidLight<br/>范围 = 1
     
@@ -674,7 +702,7 @@ classDiagram
     }
     
     class Terrain {
-        +ChunksStorage m_allChunks
+        -VoxelColumnIndex~TerrainColumn~ m_chunksByCoordinates
         +HashSet~TerrainColumn~ m_allocatedChunks
         +AllocateColumn()
         +FreeColumn()
@@ -685,14 +713,14 @@ classDiagram
     class TerrainColumn {
         +Point2 Coords
         +Point2 Origin
-        +int[] Cells
+        -VoxelChunkColumn m_sections
         +int[] Shafts
         +TerrainColumnState State
         +TerrainGeometry[] ChunkSliceGeometries
     }
     
     class TerrainUpdater {
-        +UpdateLocation[] Locations
+        +UpdateLocations
         +UpdateChunkSingleStep()
         +DowngradeChunkNeighborhoodState()
     }
@@ -725,7 +753,7 @@ classDiagram
     }
     
     class TerrainBrush {
-        +Cell[] Cells
+        +ReadOnlySpan~Cell~ Cells
         +Paint()
         +AddBox()
         +AddRay()
@@ -913,13 +941,13 @@ void GenerateSurface(TerrainColumn chunk) {
             
             // 根据温度和高度决定地表方块
             if (height > 120 && IsPlaceFrozen(temperature, height)) {
-                surfaceBlock = 62;  // 冰
+                surfaceBlock = BlockIds.Ice;
             }
             else if (temperature > 4 && temperature < 7) {
-                surfaceBlock = 6;   // 沙砾（过渡带）
+                surfaceBlock = BlockIds.Gravel;
             }
             else {
-                surfaceBlock = 7;   // 沙子（沙漠）
+                surfaceBlock = BlockIds.Sand;
             }
             // ... 更多条件
         }
@@ -927,20 +955,7 @@ void GenerateSurface(TerrainColumn chunk) {
 }
 ```
 
-**方块 ID 对照表**：
-
-| ID | 方块 | 生成条件 |
-|----|------|----------|
-| 2 | 草地 | 默认地表 |
-| 3 | 泥土 | 地下 |
-| 4 | 沙子 | 沙漠/海岸 |
-| 6 | 沙砾 | 过渡带 |
-| 7 | 沙子（沙漠） | 高温低湿 |
-| 8 | 草地（高草） | 高湿度 |
-| 61 | 雪 | 寒冷地表 |
-| 62 | 冰 | 寒冷水域 |
-| 66 | 沙岩 | 特殊条件 |
-| 72 | 湿沙 | 水边 |
+生成器用世界方块注册表解析 `BlockIds`。地表处理先寻找最上面的不透明方块，再根据原材质、气候、高度和水面选择覆盖物。 [地表条件](../Game/Survivalcraft/Game/Terrain/Generation/Standard/StandardTerrainGenerator.Surface.cs#L15) · [世界方块编号分配](../Game/Survivalcraft/Game/Blocks/BlockIndexAllocator.cs)
 
 ### 8.4 植被生成
 
@@ -1020,15 +1035,15 @@ void GenerateSnowAndIce(TerrainColumn chunk) {
             
             if (block is WaterBlock) {
                 // 水面结冰
-                chunk.SetCellValueFast(i, height, j, 62);  // 冰
+                chunk.SetCellValueFast(i, height, j, BlockIds.Ice);
                 // 可能覆盖雪
                 if (ShaftHasSnowOnIce(x, z)) {
-                    chunk.SetCellValueFast(i, height + 1, j, 61);  // 雪
+                    chunk.SetCellValueFast(i, height + 1, j, BlockIds.Snow);
                 }
             }
             else if (CanSupportSnow(block)) {
                 // 陆地覆盖雪
-                chunk.SetCellValueFast(i, height + 1, j, 61);  // 雪
+                chunk.SetCellValueFast(i, height + 1, j, BlockIds.Snow);
             }
         }
     }
