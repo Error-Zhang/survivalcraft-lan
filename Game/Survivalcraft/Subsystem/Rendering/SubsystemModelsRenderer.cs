@@ -37,23 +37,6 @@ namespace Game {
 
         public PrimitivesRenderer3D m_primitivesRenderer = new();
 
-        public static ModelShader ShaderOpaque;
-
-        public static ModelShader ShaderAlphaTested;
-
-        // Skinned shaders for skeletal animation
-        public static ModelShader ShaderSkinnedOpaque;
-
-        public static ModelShader ShaderSkinnedAlphaTested;
-
-        public ModelShader m_shaderOpaque;
-
-        public ModelShader m_shaderAlphaTested;
-
-        public ModelShader m_shaderSkinnedOpaque;
-
-        public ModelShader m_shaderSkinnedAlphaTested;
-
         /// <summary>
         /// 自定义渲染器实例（由模组设置）
         /// </summary>
@@ -88,11 +71,14 @@ namespace Game {
         public int[] DrawOrders => m_drawOrders;
 
         public virtual void Draw(Camera camera, int drawOrder) {
-            if (m_preparingView) {
+            if (m_preparingView || m_disposed) {
                 return;
             }
             if (drawOrder == m_drawOrders[0]) {
                 PrepareModelsForView(camera);
+            }
+            if (m_disposed) {
+                return;
             }
             if (!DisableDrawingModels) {
                 bool skipped = false;
@@ -104,7 +90,7 @@ namespace Game {
                         return false;
                     }
                 );
-                if (!skipped) {
+                if (!skipped && !m_disposed) {
                     if (drawOrder == m_drawOrders[1]) //绘制类型为AlphaThreshold的Model
                     {
                         if (UseCustomRendering && CustomRenderer != null) {
@@ -145,13 +131,7 @@ namespace Game {
                             Display.RasterizerState = RasterizerState.CullNoneScissor;
                             Display.BlendState = BlendState.AlphaBlend;
                             DrawModels(camera, m_modelsToDraw[3], null);
-                            if (ShaderOpaque != null
-                                && ShaderAlphaTested != null) {
-                                m_primitivesRenderer.Flush(camera.ProjectionMatrix);
-                            }
-                            else {
-                                m_primitivesRenderer.Flush(camera.ProjectionMatrix);
-                            }
+                            m_primitivesRenderer.Flush(camera.ProjectionMatrix);
                         }
                     }
                 }
@@ -184,35 +164,10 @@ namespace Game {
                     return false;
                 }
             );
-            // Non-skinned shaders
-            m_shaderOpaque = new ModelShader(
-                ShaderCodeManager.GetFast("Shaders/Model.vsh"),
-                ShaderCodeManager.GetFast("Shaders/Model.psh"),
-                false,
-                MaxInstancesCount
-            );
-            m_shaderAlphaTested = new ModelShader(
-                ShaderCodeManager.GetFast("Shaders/Model.vsh"),
-                ShaderCodeManager.GetFast("Shaders/Model.psh"),
-                true,
-                MaxInstancesCount
-            );
-            // Skinned shaders: maxInstancesCount=1 because skinned models never batch
-            // This frees uniform space for more joints
-            m_shaderSkinnedOpaque = new ModelShader(
-                ShaderCodeManager.GetFast("Shaders/Model.vsh"),
-                ShaderCodeManager.GetFast("Shaders/Model.psh"),
-                false,
-                1,
-                MaxJointsCount
-            );
-            m_shaderSkinnedAlphaTested = new ModelShader(
-                ShaderCodeManager.GetFast("Shaders/Model.vsh"),
-                ShaderCodeManager.GetFast("Shaders/Model.psh"),
-                true,
-                1,
-                MaxJointsCount
-            );
+            string vertexShader = ShaderCodeManager.GetFast("Shaders/Model.vsh");
+            string pixelShader = ShaderCodeManager.GetFast("Shaders/Model.psh");
+            InitializeDefaultShaders((alphaTested, instances, joints) => new ModelShader(vertexShader, pixelShader, alphaTested, instances, joints),
+                MaxJointsCount);
         }
 
         public virtual void PrepareModel(ModelData modelData, Camera camera) {
