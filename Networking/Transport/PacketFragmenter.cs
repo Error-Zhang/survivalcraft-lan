@@ -9,7 +9,8 @@ public static class PacketFragmenter {
     private const int FragmentHeaderSize = sizeof(uint) + sizeof(byte) + 3 * sizeof(int) + 2 * LengthSize;
     private const int MinFragmentSize = 256;
     private const int MaxFragmentSize = 60 * 1024;
-    public const int MaximumMessageLength = 64 * 1024 * 1024;
+    // 单个游戏数据包允许达到 64 MiB，压缩流还需要协议头和不可压缩数据的余量。
+    public const int MaximumMessageLength = 128 * 1024 * 1024;
 
     private static int s_messageId = 1;
 
