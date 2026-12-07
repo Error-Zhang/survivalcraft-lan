@@ -153,6 +153,7 @@ internal sealed partial class NetworkGameplayHooks {
             Run(ResetInteractionConfirmations);
             Run(TerrainChangeBatchRuntime.Clear);
             Run(InventoryPacketHelpers.ClearPendingSync);
+            Run(RequestSkinPacket.ClearPendingSessions);
             Run(ChatManager.Clear);
         }
         finally {

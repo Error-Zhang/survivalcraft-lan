@@ -5,6 +5,8 @@ namespace Game.Network;
 public class RequestSkinPacket : Packet {
     private static readonly Dictionary<string, List<ClientSession>> m_pendingSessions = [];
 
+    internal static int PendingSessionCount => m_pendingSessions.Values.Sum(static sessions => sessions.Count);
+
     public override byte ID => (byte)PacketType.ClothingRequestSkin;
     public override NetworkState MinNeedState => NetworkState.ProjectLoaded;
     public string SkinName;
@@ -36,6 +38,11 @@ public class RequestSkinPacket : Packet {
         if (!sessions.Contains(session)) {
             sessions.Add(session);
         }
+    }
+
+    internal static void ClearPendingSessions() {
+        m_pendingSessions.Clear();
+        CharacterSkinsManager.waitReplyList.Clear();
     }
 
     public static void ReplyPendingSessions(string skinName, byte[] skinData, ClientSession except) {
