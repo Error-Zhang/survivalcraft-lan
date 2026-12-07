@@ -5,6 +5,7 @@ using System.Text.Json;
 using Acornima.Ast;
 using Engine;
 using Engine.Input;
+using Engine.Platform;
 using Jint;
 using Jint.Native;
 using Jint.Native.Function;
@@ -313,7 +314,7 @@ namespace Game {
                     }
                 }
                 else if (context.Request.HttpMethod == "ELEVATE") {
-                    if (!OperatingSystem.IsAndroid()) {
+                    if (PlatformInfo.Current != PlatformKind.Android) {
                         Thread.CurrentThread.Priority = ThreadPriority.Highest;
                     }
                     responseString = "Sucess";

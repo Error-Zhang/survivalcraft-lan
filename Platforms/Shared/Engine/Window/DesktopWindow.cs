@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using Engine.Graphics;
+using Engine.Platform;
 using Silk.NET.Core;
 using Silk.NET.GLFW;
 using Silk.NET.Input;
@@ -41,7 +42,7 @@ public sealed partial class SilkWindowHost {
                     ReportWindowsGlfwUnavailable(exception);
 #else
                     const string message = "GLFW Window Platform is not applicable. Please check: https://dotnet.github.io/Silk.NET/docs/hlu/troubleshooting.html";
-                    if (OperatingSystem.IsLinux()) {
+                    if (PlatformInfo.Current == PlatformKind.Linux) {
                         NotifyLinuxWindowError(message);
                         Log.Error($"{message}\n{exception}");
                     }
@@ -155,7 +156,7 @@ public sealed partial class SilkWindowHost {
     static bool CanFallbackToAngle(GlfwException _) => false;
 
     static void NotifyLinuxWindowError(string message) {
-        if (!OperatingSystem.IsLinux()) {
+        if (PlatformInfo.Current != PlatformKind.Linux) {
             return;
         }
         try {

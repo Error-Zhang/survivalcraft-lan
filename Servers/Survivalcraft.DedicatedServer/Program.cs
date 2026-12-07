@@ -32,7 +32,7 @@ internal static class Program {
         GameModStorage.Configure("data:", "data:/doc", discoverDynamicMods: false);
 
         using CancellationTokenSource stop = new();
-        bool appliesUnixSignals = !OperatingSystem.IsWindows();
+        bool appliesUnixSignals = !PlatformInfo.IsWindowsFamily;
         using PosixSignalRegistration? sigint = appliesUnixSignals
             ? PosixSignalRegistration.Create(PosixSignal.SIGINT, StopOnSignal) : null;
         using PosixSignalRegistration? sigterm = appliesUnixSignals
