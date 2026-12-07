@@ -225,6 +225,8 @@ sequenceDiagram
 
 渲染、路径、实体生成、电路、植物和方块掉落都通过所属世界的 `BlockRegistrySnapshot` 解析方块索引。掉落表生成经验物品时使用当前世界的经验方块索引。
 
+`WorldItem` 提供掉落物与弹射物共用的世界绑定、渲染参数和运动射线。掉落物正式登记时才占用本世界的编号。移除时先发布原编号的删除消息，然后通知可再次登记物件的回调。弹射物的发射结果、方块行为和联机发布使用登记后接受的实例，模组可在登记时替换或取消候选实例。 [世界物件](../Game/Survivalcraft/Game/Worlds/WorldItem.cs) · [掉落物](../Game/Survivalcraft/Subsystem/Items/SubsystemPickables.cs) · [弹射物](../Game/Survivalcraft/Subsystem/Combat/SubsystemProjectiles.cs)
+
 配方加载先汇总 YAML、动态配方提供器和模组钩子的结果，再按方块注册表发布配方目录。合成台和熔炉使用所属世界的目录，配方手册使用最近发布的目录。模组通过初始化钩子配置配方。若运行期间在游戏线程修改 `CraftingRecipesManager.Recipes`，调用 `PublishRecipes()` 发布修改。合成匹配返回独立的配方副本。
 
 游戏启动层负责接入进程级内容、设置和模板数据库。世界通过 `SubsystemBlocksManager` 拥有方块注册表快照。玩家交互、方块行为、射弹、地形生成、光照和网格构建通过 `GameRuntimeServices` 读取所属世界的方块表。常规地形生成器在 `OnTerrainBrushesCreated` 钩子执行后保留本世界的笔刷集合。新增核心逻辑从调用方或世界读取依赖，界面负责选择操作并提交输入。
