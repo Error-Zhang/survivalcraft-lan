@@ -1,9 +1,8 @@
 namespace Game {
     public class ChunkGenerationStep {
-        //TODO:可以根据名字来查找
         public bool ShouldGenerate = true;
-        public int GenerateOrder = 1600;
-        public string Name = string.Empty;
+        public int GenerateOrder;
+        public string Name;
 
         public bool ErrorLogged = false;
 
@@ -12,15 +11,14 @@ namespace Game {
         public ChunkGenerationStep(int generateOrder, Action<TerrainColumn> action) : this(
             generateOrder,
             action,
-            action.Method?.Name ?? string.Empty
-        ) {
-            //为了保证1.8的模组能够用带有2个参数的方法，这玩意别删
-        }
+            action?.Method.Name
+        ) { }
 
         public ChunkGenerationStep(int generateOrder, Action<TerrainColumn> action, string name) {
+            ArgumentNullException.ThrowIfNull(action);
             GenerateOrder = generateOrder;
             GenerateAction = action;
-            Name = name;
+            Name = name ?? action.Method.Name;
         }
     }
 }
