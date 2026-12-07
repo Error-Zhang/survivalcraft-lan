@@ -4,7 +4,7 @@ using Engine.Voxels;
 
 namespace Game.Network;
 
-public sealed record TerrainSectionSnapshot(VoxelChunk Voxels, int[] Shafts);
+public sealed record TerrainSectionSnapshot(VoxelChunk Voxels, ReadOnlyMemory<int> Shafts);
 
 public sealed class TerrainSyncSectionListPacket : TerrainPacketBase {
     public const int MaximumSections = 8;
@@ -58,7 +58,7 @@ public sealed class TerrainSyncSectionListPacket : TerrainPacketBase {
         if (snapshot.Shafts.Length != ShaftCount) {
             throw new InvalidDataException("地形分段缺少列元数据。");
         }
-        foreach (int shaft in snapshot.Shafts) {
+        foreach (int shaft in snapshot.Shafts.Span) {
             int value = shaft;
             archive.Value(ref value);
         }
@@ -95,7 +95,7 @@ public sealed class TerrainSyncSectionListPacket : TerrainPacketBase {
             return;
         }
         foreach (TerrainSectionSnapshot snapshot in Sections) {
-            updater.TryApplyNetworkSection(snapshot.Voxels, snapshot.Shafts);
+            updater.TryApplyNetworkSection(snapshot.Voxels, snapshot.Shafts.Span);
         }
     }
 }

@@ -6,6 +6,8 @@ namespace Game;
 
 public readonly record struct TerrainShaftChange(Point2 Column, byte Index, int Value);
 
+public readonly record struct TerrainNetworkSectionSnapshot(VoxelChunk Voxels, ReadOnlyMemory<int> Shafts);
+
 public partial class TerrainUpdater {
     const int NetworkSectionsPerPlayer = 48;
 
@@ -120,19 +122,71 @@ public partial class TerrainUpdater {
                 return false;
             }
             lock (column.SectionMutationLock) {
-                if (column.ThreadState < TerrainColumnState.InvalidVertices1
-                    || (GetResidentSectionMask(column) & (1u << coordinates.Y)) == 0) {
+                if ((GetReadyNetworkSections(column) & (1u << coordinates.Y)) == 0) {
                     return false;
                 }
                 column.ShaftValues.CopyTo(shafts);
-                section = column.GetStoredVoxelChunk(coordinates.Y)?.CreateSnapshot() ?? new VoxelChunk(coordinates);
-                column.TracksNetworkShaftChanges = true;
+                section = CaptureNetworkVoxels(column, coordinates);
                 return true;
             }
         }
         finally {
             m_updateEvent.Set();
         }
+    }
+
+    public List<TerrainNetworkSectionSnapshot> CreateNetworkSectionSnapshots(ReadOnlySpan<Point3> coordinates) {
+        List<TerrainNetworkSectionSnapshot> snapshots = new(coordinates.Length);
+        if (coordinates.IsEmpty) {
+            return snapshots;
+        }
+
+        m_updateEvent.WaitOne();
+        try {
+            for (int start = 0; start < coordinates.Length;) {
+                Point3 first = coordinates[start];
+                int end = start + 1;
+                while (end < coordinates.Length && coordinates[end].X == first.X && coordinates[end].Z == first.Z) {
+                    end++;
+                }
+                if (m_terrain.GetColumnAtCoords(first.X, first.Z) is TerrainColumn column) {
+                    CaptureNetworkColumn(column, coordinates[start..end], snapshots);
+                }
+                start = end;
+            }
+        }
+        finally {
+            m_updateEvent.Set();
+        }
+        return snapshots;
+    }
+
+    static void CaptureNetworkColumn(TerrainColumn column, ReadOnlySpan<Point3> coordinates,
+        List<TerrainNetworkSectionSnapshot> snapshots) {
+        lock (column.SectionMutationLock) {
+            uint readySections = GetReadyNetworkSections(column);
+            if (readySections == 0) {
+                return;
+            }
+            int[] shafts = null;
+            foreach (Point3 section in coordinates) {
+                if (!Terrain.WorldHeight.IntersectsChunk(section.Y) || (readySections & (1u << section.Y)) == 0) {
+                    continue;
+                }
+                // 相邻同列请求共用一份只读元数据，体素和元数据都在列锁内复制。
+                shafts ??= column.ShaftValues.ToArray();
+                snapshots.Add(new TerrainNetworkSectionSnapshot(CaptureNetworkVoxels(column, section), shafts));
+            }
+        }
+    }
+
+    static uint GetReadyNetworkSections(TerrainColumn column) =>
+        column.ThreadState >= TerrainColumnState.InvalidVertices1 ? GetResidentSectionMask(column) : 0;
+
+    static VoxelChunk CaptureNetworkVoxels(TerrainColumn column, Point3 coordinates) {
+        VoxelChunk section = column.GetStoredVoxelChunk(coordinates.Y)?.CreateSnapshot() ?? new VoxelChunk(coordinates);
+        column.TracksNetworkShaftChanges = true;
+        return section;
     }
 
     public bool TryApplyNetworkSection(VoxelChunk section, ReadOnlySpan<int> shafts) {

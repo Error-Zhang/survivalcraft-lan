@@ -53,15 +53,24 @@ public sealed class RelayHost : INetEventListener {
         else foreach (ClientSession session in Sessions.ToArray()) if (session != packet.Except) Send(packet, session);
     }
 
-    public void Send(Packet packet, ClientSession session) {
-        if (packet.MinNeedState > session.NetworkState) return;
-        if (session is not PacketReceiveSession receiveSession || !_sessions.TryGetId(receiveSession, out int connectionId) || connectionId == 0) return;
+    public void Send(Packet packet, ClientSession session) => TrySend(packet, session);
+
+    internal bool TrySend(Packet packet, ClientSession session) {
+        if (session is not PacketReceiveSession receiveSession || packet.MinNeedState > session.NetworkState
+            || !_sessions.TryGetId(receiveSession, out int connectionId) || connectionId == 0
+            || _relayPeer is not { ConnectionState: ConnectionState.Connected } relayPeer) {
+            return false;
+        }
         foreach (byte[] chunk in PacketManager.EncodePacket(packet)) {
+            if (relayPeer.ConnectionState != ConnectionState.Connected) {
+                return false;
+            }
             NetDataWriter frame = RelayFrameAdapter.Begin(RelayMessageType.DataToPeer);
             frame.Put(connectionId);
             frame.PutBytesWithLength(chunk);
-            _relayPeer?.Send(frame, packet.Channel, DeliveryMethod.ReliableOrdered);
+            relayPeer.Send(frame, packet.Channel, DeliveryMethod.ReliableOrdered);
         }
+        return relayPeer.ConnectionState == ConnectionState.Connected;
     }
 
     public void OnPeerConnected(NetPeer peer) {

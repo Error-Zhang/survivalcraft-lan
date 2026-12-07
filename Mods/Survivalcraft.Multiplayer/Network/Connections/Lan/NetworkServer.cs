@@ -65,14 +65,20 @@ public class NetworkServer : INetEventListener {
         }
     }
 
-    public void Send(Packet packet, ClientSession session) {
-        if (packet.MinNeedState <= session.NetworkState) {
-            IEnumerable<byte[]> fragments = PacketManager.EncodePacket(packet);
-            if (session is not PacketReceiveSession receiveSession || !_sessions.TryGetId(receiveSession, out NetPeer peer)) return;
-            foreach (byte[] chunk in fragments) {
-                peer.Send(chunk, packet.Channel, DeliveryMethod.ReliableOrdered);
-            }
+    public void Send(Packet packet, ClientSession session) => TrySend(packet, session);
+
+    internal bool TrySend(Packet packet, ClientSession session) {
+        if (session is not PacketReceiveSession receiveSession || packet.MinNeedState > session.NetworkState
+            || !_sessions.TryGetId(receiveSession, out NetPeer peer) || peer.ConnectionState != ConnectionState.Connected) {
+            return false;
         }
+        foreach (byte[] chunk in PacketManager.EncodePacket(packet)) {
+            if (peer.ConnectionState != ConnectionState.Connected) {
+                return false;
+            }
+            peer.Send(chunk, packet.Channel, DeliveryMethod.ReliableOrdered);
+        }
+        return peer.ConnectionState == ConnectionState.Connected;
     }
 
     public void OnConnectionRequest(ConnectionRequest request) {

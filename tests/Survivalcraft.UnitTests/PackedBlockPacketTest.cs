@@ -77,13 +77,13 @@ public class PackedBlockPacketTest {
                 Assert.Equal(firstPosition, snapshot.Voxels.Coordinates);
                 Assert.Equal(value, snapshot.Voxels.GetCell(0));
                 Assert.Equal(value, snapshot.Voxels.GetCell(VoxelChunk.CellCount - 1));
-                Assert.Equal(shafts, snapshot.Shafts);
+                Assert.Equal(shafts, snapshot.Shafts.ToArray());
             },
             snapshot => {
                 Assert.Equal(secondPosition, snapshot.Voxels.Coordinates);
                 Assert.True(snapshot.Voxels.TryGetUniformValue(out VoxelValue uniform));
                 Assert.Equal(default, uniform);
-                Assert.Equal(shafts, snapshot.Shafts);
+                Assert.Equal(shafts, snapshot.Shafts.ToArray());
             });
     }
 

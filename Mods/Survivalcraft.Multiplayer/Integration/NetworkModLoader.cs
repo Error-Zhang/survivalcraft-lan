@@ -904,19 +904,21 @@ namespace Survivalcraft.Multiplayer {
             return;
         }
 
+        Point3[] requested = coordinates as Point3[] ?? coordinates.ToArray();
+        List<TerrainNetworkSectionSnapshot> snapshots = updater.CreateNetworkSectionSnapshots(requested);
         int packetSize = TerrainSyncSectionListPacket.MaximumSections;
-        for (int offset = 0; offset < coordinates.Count; offset += packetSize) {
-            int count = Math.Min(packetSize, coordinates.Count - offset);
-            List<TerrainSectionSnapshot> snapshots = new(count);
-            for (int i = 0; i < count; i++) {
-                int[] shafts = new int[TerrainSyncSectionListPacket.ShaftCount];
-                if (updater.TryCreateNetworkSectionSnapshot(coordinates[offset + i], out VoxelChunk section, shafts)) {
-                    snapshots.Add(new TerrainSectionSnapshot(section, shafts));
-                }
+        for (int offset = 0; offset < snapshots.Count; offset += packetSize) {
+            int count = Math.Min(packetSize, snapshots.Count - offset);
+            TerrainSectionSnapshot[] sections = new TerrainSectionSnapshot[count];
+            for (int index = 0; index < count; index++) {
+                TerrainNetworkSectionSnapshot snapshot = snapshots[offset + index];
+                sections[index] = new TerrainSectionSnapshot(snapshot.Voxels, snapshot.Shafts);
             }
-            if (snapshots.Count > 0) {
-                NetworkManager.Queue(new TerrainSyncSectionListPacket(snapshots) { To = session });
-                updater.MarkNetworkSectionsSent(playerIndex, snapshots.Select(snapshot => snapshot.Voxels.Coordinates));
+            TerrainSyncSectionListPacket packet = new(sections) { To = session };
+            bool sent = (NetworkManager.NetworkServer as NetworkServer)?.TrySend(packet, session) == true
+                || (NetworkManager.RelayHost as RelayHost)?.TrySend(packet, session) == true;
+            if (sent) {
+                updater.MarkNetworkSectionsSent(playerIndex, sections.Select(section => section.Voxels.Coordinates));
             }
         }
     }
