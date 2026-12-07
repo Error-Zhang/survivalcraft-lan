@@ -177,8 +177,7 @@ namespace Game {
             m_stateMachine.AddState(
                 "SearchingForPath",
                 delegate {
-                    m_pathfindingResult.IsCompleted = false;
-                    m_pathfindingResult.IsInProgress = false;
+                    m_pathfindingResult = new PathfindingResult();
                 },
                 delegate {
                     if (!Destination.HasValue) {

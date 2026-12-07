@@ -26,10 +26,12 @@ namespace Game {
             public SubsystemTerrain SubsystemTerrain;
 
             public Request Request;
+            internal CancellationToken StopToken;
 
             public float Cost(Vector3 p1, Vector3 p2) => 0.999f - 0.1f * Vector3.Dot(Vector3.Normalize(p2 - p1), Vector3.Normalize(Request.End - p1));
 
             public void Neighbors(Vector3 p, DynamicArray<Vector3> neighbors) {
+                StopToken.ThrowIfCancellationRequested();
                 neighbors.Count = 0;
                 AddNeighbor(neighbors, p, 1, 0);
                 AddNeighbor(neighbors, p, -1, 0);
@@ -192,8 +194,12 @@ namespace Game {
 
         public SubsystemTerrain m_subsystemTerrain;
 
-        public Queue<Request> m_requests = new();
-
+        const int MaxQueuedRequests = 10;
+        readonly Queue<Request> m_requests = new();
+        readonly object m_searchLock = new();
+        readonly CancellationTokenSource m_stop = new();
+        bool m_stopped;
+        bool m_workerScheduled;
         World m_searchWorld;
         AStar<Vector3> m_search;
 
@@ -204,80 +210,115 @@ namespace Game {
             bool ignoreDoors,
             int maxPositionsToCheck,
             PathfindingResult result) {
+            ArgumentNullException.ThrowIfNull(result);
             lock (m_requests) {
-                if (m_requests.Count < 10) {
-                    result.IsCompleted = false;
-                    result.IsInProgress = true;
-                    m_requests.Enqueue(
-                        new Request {
-                            Start = start,
-                            End = end,
-                            MinDistance = minDistance,
-                            BoxSize = boxSize,
-                            IgnoreDoors = ignoreDoors,
-                            MaxPositionsToCheck = maxPositionsToCheck,
-                            PathfindingResult = result
-                        }
-                    );
-                    Monitor.Pulse(m_requests);
+                if (!result.TryBegin()) {
+                    return;
                 }
-                else {
-                    result.IsCompleted = true;
-                    result.IsInProgress = false;
-                    result.Path.Clear();
-                    result.PathCost = 0f;
-                    result.PositionsChecked = 0;
+                if (m_stopped || m_search == null || m_requests.Count >= MaxQueuedRequests) {
+                    result.Complete(PathfindingResult.SearchStatus.Declined);
+                    return;
+                }
+                m_requests.Enqueue(new Request {
+                    Start = start,
+                    End = end,
+                    MinDistance = minDistance,
+                    BoxSize = boxSize,
+                    IgnoreDoors = ignoreDoors,
+                    MaxPositionsToCheck = maxPositionsToCheck,
+                    PathfindingResult = result
+                });
+                if (!m_workerScheduled) {
+                    m_workerScheduled = true;
+                    CancellationToken stopToken = m_stop.Token;
+                    _ = Task.Run(() => ProcessRequestsAsync(stopToken));
                 }
             }
         }
 
         public override void Load(ValuesDictionary valuesDictionary) {
-            m_subsystemTerrain = Project.FindSubsystem<SubsystemTerrain>(true);
-            m_searchWorld = new World { SubsystemTerrain = m_subsystemTerrain };
-            m_search = new AStar<Vector3>(m_searchWorld);
-            Task.Run(ThreadFunction);
+            lock (m_requests) {
+                ObjectDisposedException.ThrowIf(m_stopped, this);
+                if (m_search != null) {
+                    return;
+                }
+                m_subsystemTerrain = Project.FindSubsystem<SubsystemTerrain>(true);
+                m_searchWorld = new World { SubsystemTerrain = m_subsystemTerrain, StopToken = m_stop.Token };
+                m_search = new AStar<Vector3>(m_searchWorld);
+            }
         }
 
         public override void Dispose() {
             lock (m_requests) {
-                m_requests.Clear();
-                m_requests.Enqueue(null);
-                Monitor.Pulse(m_requests);
+                if (!m_stopped) {
+                    m_stopped = true;
+                    m_stop.Cancel();
+                    while (m_requests.TryDequeue(out Request request)) {
+                        request.PathfindingResult.Complete(PathfindingResult.SearchStatus.Cancelled);
+                    }
+                }
+            }
+
+            // 等正在访问地形的计算退出。空队列或两次请求之间的延时无需等待。
+            lock (m_searchLock) {
+                m_stop.Dispose();
             }
         }
-        public void ThreadFunction() {
-            while (true) {
+
+        async Task ProcessRequestsAsync(CancellationToken stopToken) {
+            while (ProcessNextRequest()) {
+                await Task.Delay(250, stopToken).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
+            }
+        }
+
+        bool ProcessNextRequest() {
+            Exception error = null;
+            lock (m_searchLock) {
                 Request request;
                 lock (m_requests) {
-                    while (m_requests.Count == 0) {
-#pragma warning disable CA1416
-                        Monitor.Wait(m_requests);
-#pragma warning restore CA1416
+                    if (m_stopped || !m_requests.TryDequeue(out request)) {
+                        m_workerScheduled = false;
+                        return false;
                     }
-                    request = m_requests.Dequeue();
                 }
-                if (request == null) {
-                    break;
+
+                PathfindingResult result = request.PathfindingResult;
+                try {
+                    m_searchWorld.Request = request;
+                    m_search.FindPath(request.Start, request.End, request.MaxPositionsToCheck, result.Path);
+                    SmoothPath(result.Path, request.BoxSize, m_searchWorld.StopToken);
                 }
-                ProcessRequest(request);
-                Task.Delay(250).Wait();
+                catch (Exception exception) {
+                    error = exception;
+                }
+                finally {
+                    m_searchWorld.Request = null;
+                }
+
+                lock (m_requests) {
+                    if (m_stopped) {
+                        result.Complete(PathfindingResult.SearchStatus.Cancelled);
+                        error = null;
+                    }
+                    else if (error != null) {
+                        result.Complete(PathfindingResult.SearchStatus.Failed, error: error);
+                    }
+                    else {
+                        result.Complete(PathfindingResult.SearchStatus.Succeeded, m_search.PathCost, m_search.PositionsChecked);
+                    }
+                }
             }
+            if (error != null) {
+                Log.Warning(error);
+            }
+            return true;
         }
 
+        public void SmoothPath(DynamicArray<Vector3> path, Vector3 boxSize) => SmoothPath(path, boxSize, CancellationToken.None);
 
-        public void ProcessRequest(Request request) {
-            m_searchWorld.Request = request;
-            PathfindingResult result = request.PathfindingResult;
-            m_search.FindPath(request.Start, request.End, request.MaxPositionsToCheck, result.Path);
-            SmoothPath(result.Path, request.BoxSize);
-            result.PathCost = m_search.PathCost;
-            result.PositionsChecked = m_search.PositionsChecked;
-            result.IsInProgress = false;
-            result.IsCompleted = true;
-        }
-
-        public void SmoothPath(DynamicArray<Vector3> path, Vector3 boxSize) {
+        void SmoothPath(DynamicArray<Vector3> path, Vector3 boxSize, CancellationToken stopToken) {
             for (int num = path.Count - 2; num > 0; num--) {
+                stopToken.ThrowIfCancellationRequested();
                 if (IsPassable(path.Array[num + 1], path.Array[num - 1], boxSize)) {
                     path.RemoveAt(num);
                 }
