@@ -364,16 +364,23 @@ namespace Game {
                             }
                         }
                     }
-                    if (column.UsesLocalSectionStreaming) {
-                        bool originalTopIsResident = (residentSections & (1u << (originalTop >> VoxelChunk.SizeBits))) != 0;
-                        if (highestResidentBlock != originalTop
-                            && (highestResidentBlock > originalTop || (originalTopIsResident && highestResidentBlock >= 0))) {
-                            if (trackShaftChanges) {
-                                RecordNetworkShaftChange(column, x, z);
-                            }
-                            column.SetTopHeightFast(x, z, highestResidentBlock);
+                    int newTop = Math.Max(highestResidentBlock, 0);
+                    if (!column.UsesLocalSectionStreaming || newTop == originalTop) {
+                        continue;
+                    }
+                    if (newTop < originalTop) {
+                        // 只有确认新旧顶高之间无遗漏，才能降低顶高。全空时检查到列底。
+                        int firstSection = newTop >> VoxelChunk.SizeBits;
+                        int lastSection = originalTop >> VoxelChunk.SizeBits;
+                        uint required = (uint.MaxValue >> (31 - (lastSection - firstSection))) << firstSection;
+                        if ((residentSections & required) != required) {
+                            continue;
                         }
                     }
+                    if (trackShaftChanges) {
+                        RecordNetworkShaftChange(column, x, z);
+                    }
+                    column.SetTopHeightFast(x, z, newTop);
                 }
             }
         }
