@@ -247,6 +247,16 @@ namespace Game {
             if (sectionMask != AllBaseSections && waterContents == BuiltInBlocks.Air) {
                 return false;
             }
+            // 洞穴只写入默认空气。未分配的分段已经是默认空气，含光照或数据的空气仍需雕刻。
+            for (int section = 0; section < TerrainColumn.SlicesCount; section++) {
+                uint bit = 1u << section;
+                if ((sectionMask & bit) != 0 && chunk.GetStoredVoxelChunk(section) == null) {
+                    sectionMask &= ~bit;
+                }
+            }
+            if (sectionMask == 0) {
+                return true;
+            }
             Span<(int MinY, int MaxY)> bands = stackalloc (int, int)[TerrainColumn.SlicesCount];
             int bandCount = CollectUndergroundHeightBands(sectionMask, bands);
             Span<ulong> waterFaces = stackalloc ulong[CaveWaterBoundary.FaceCount * CaveWaterBoundary.WordsPerFace];

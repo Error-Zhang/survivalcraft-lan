@@ -383,6 +383,43 @@ public class TerrainBaseGenerationTest {
         Assert.True(carvedBoundaryCells > 0);
     }
 
+    [Theory]
+    [InlineData(-16, 22, false, 6923036370139725265UL)]
+    [InlineData(-13, 7, true, 17185210666079629050UL)]
+    public void CaveCarvingMatchesLegacyPackedCellsAcrossMissingBands(int columnX, int columnZ, bool sloped, ulong legacyFingerprint) {
+        StandardTerrainGenerator generator = CreateGenerator(71983, slopedCaves: sloped);
+        using TerrainColumn whole = new(null, columnX, columnZ);
+        using TerrainColumn selected = new(null, columnX, columnZ);
+        const uint requested = (1u << 2) | (1u << 3) | (1u << 4);
+        long[] initial = new long[TerrainColumn.CellCount];
+        foreach (TerrainColumn column in new[] { whole, selected }) {
+            foreach (int band in new[] { 1, 3, 4, 5, 6 }) {
+                VoxelValue value = band == 3 ? new VoxelValue(0, 13, 27) : new VoxelValue(BaseMaterialIds.Granite);
+                column.WriteGeneratedSection(new VoxelChunk(new Point3(columnX, band, columnZ), value));
+            }
+        }
+        for (int i = 0; i < initial.Length; i++) {
+            initial[i] = whole.GetCellValueFast(i);
+        }
+
+        generator.GenerateCaves(whole);
+        Assert.True(generator.TryGenerateCaves(selected, requested));
+
+        int changedSelected = 0;
+        for (int i = 0; i < initial.Length; i++) {
+            int section = (i & TerrainColumn.HeightMinusOne) >> VoxelChunk.SizeBits;
+            bool isRequested = (requested & (1u << section)) != 0;
+            long expected = isRequested ? whole.GetCellValueFast(i) : initial[i];
+            Assert.Equal(expected, selected.GetCellValueFast(i));
+            changedSelected += expected != initial[i] ? 1 : 0;
+        }
+        Assert.True(changedSelected > 0);
+        Assert.Null(whole.GetStoredVoxelChunk(2));
+        Assert.Null(selected.GetStoredVoxelChunk(2));
+        Assert.Null(whole.GetStoredVoxelChunk(15));
+        Assert.Equal(legacyFingerprint, GetFingerprint(whole));
+    }
+
     static ulong GenerateFingerprint(StandardTerrainGenerator generator, Point2 coordinates) {
         using TerrainColumn chunk = new(generator.m_subsystemTerrain.Terrain, coordinates.X, coordinates.Y);
         generator.GenerateChunkContentsPass1(chunk);
