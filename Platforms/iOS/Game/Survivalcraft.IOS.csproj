@@ -20,10 +20,10 @@
     </ItemGroup>
     <ItemGroup>
         <ProjectReference Include="..\Engine\Engine.IOS.csproj" />
+        <TrimmerRootAssembly Include="Engine.IOS;Silk.NET.Windowing.Sdl" />
     </ItemGroup>
     <ItemGroup>
         <PackageReference Remove="Jint" />
-        <PackageReference Remove="NAudio.Flac.Unknown.Mod" />
         <PackageReference Remove="HarmonyX" />
     </ItemGroup>
     <ItemGroup>

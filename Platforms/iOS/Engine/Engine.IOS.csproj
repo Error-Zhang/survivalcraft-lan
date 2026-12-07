@@ -1,6 +1,16 @@
 <Project Sdk="Microsoft.NET.Sdk">
-    <Import Project="..\..\..\Engine\Runtime\Engine.props" />
+    <Import Project="..\..\..\build\Common.props" />
     <Import Project="..\..\..\build\IOS.props" />
+    <PropertyGroup>
+        <RootNamespace>Engine</RootNamespace>
+        <PackageId>SurvivalcraftAPI.Engine.IOS</PackageId>
+        <ImplicitUsings>enable</ImplicitUsings>
+    </PropertyGroup>
+    <ItemGroup>
+        <ProjectReference Include="..\..\..\Engine\Runtime\Engine.csproj"
+                          GlobalPropertiesToRemove="TargetFramework;RuntimeIdentifier;SelfContained;PublishTrimmed;RunAOTCompilation;IsAotCompatible" />
+        <PackageReference Include="Silk.NET.Windowing.Sdl" Version="2.23.0" />
+    </ItemGroup>
     <ItemGroup>
         <Compile Include="..\..\Shared\Engine\Audio\SilkAudioContext.cs" Link="Audio\SilkAudioContext.cs" />
         <Compile Include="..\..\Shared\Engine\Window\SilkWindow.cs" Link="Window\SilkWindow.cs" />
@@ -8,7 +18,6 @@
     </ItemGroup>
     <ItemGroup>
         <Compile Include="Audio\*.cs;Browser\*.cs;Graphics\*.cs;Storage\*.cs" />
-        <PackageReference Update="NAudio.Flac.Unknown.Mod" PrivateAssets="none" />
     </ItemGroup>
     <ItemGroup>
         <Reference Include="Bass.Net" HintPath="Bass.Net.dll" />

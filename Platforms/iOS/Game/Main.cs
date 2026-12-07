@@ -1,7 +1,9 @@
 using Silk.NET.Windowing.Sdl.iOS;
 using SurvivalCraft.IOS;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
+using UIKit;
 using Un4seen.Bass;
 using Un4seen.Bass.AddOn.Flac;
 // This is the main entry point of the application.
@@ -30,6 +32,8 @@ unsafe {
         if(plugin == 0)
             throw new Exception("BASS_PluginLoad(bassflac) failed: " + Bass.BASS_ErrorGetCode());
 
+        // 先注册 iOS 宿主，游戏入口随后初始化存储和窗口。
+        RuntimeHelpers.RunModuleConstructor(typeof(Engine.SilkWindowHost).Module.ModuleHandle);
         Engine.Window.Created += () => {
             var window = ObjCRuntime.Runtime.GetNSObject<UIWindow>(Engine.SilkWindowHost.UIKitWindowHandle);
             var uiView = window.RootViewController.View;

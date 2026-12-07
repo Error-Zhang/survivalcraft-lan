@@ -9,10 +9,10 @@ namespace Engine.Platform {
         internal static void Register() => SetBackend(new IOSStorage());
 #pragma warning restore CA2255
 
-        protected internal override string GetDataDirectory(bool writeAccess) =>
+        protected override string GetDataDirectory(bool writeAccess) =>
             Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
 
-        protected internal override StorageLocation ResolvePath(string path, bool writeAccess, bool failIfApp) {
+        protected override StorageLocation ResolvePath(string path, bool writeAccess, bool failIfApp) {
             path = NormalizeSeparators(path);
             int prefixLength;
             if (path.StartsWith("app:", StringComparison.Ordinal)) {
@@ -27,7 +27,7 @@ namespace Engine.Platform {
             return new StorageLocation(Path.Combine(GetDataDirectory(writeAccess), PathSuffix(path, prefixLength)));
         }
 
-        protected internal override long GetFreeSpace() {
+        protected override long GetFreeSpace() {
             try {
                 string[] paths = NSSearchPath.GetDirectories(NSSearchPathDirectory.DocumentDirectory, NSSearchPathDomain.User, true);
                 return (long)NSFileManager.DefaultManager.GetFileSystemAttributes(paths[0]).FreeSize;
