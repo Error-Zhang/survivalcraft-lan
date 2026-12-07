@@ -86,13 +86,22 @@ namespace GameEntitySystem {
                 throw new InvalidOperationException("实体替换期间不能释放项目。");
             }
             m_disposed = true;
+            IReadOnlyList<Subsystem> subsystems = Subsystems;
+            List<Exception> errors = null;
+            foreach (Subsystem subsystem in subsystems) {
+                try {
+                    subsystem.StopBackgroundWork();
+                }
+                catch (Exception error) {
+                    (errors ??= []).Add(error);
+                }
+            }
             Entity[] entities = m_entitiesById.Values.ToArray();
             m_entitiesById.Clear();
             m_reservedEntityIds.Clear();
             foreach (Entity entity in entities) {
                 entity.State = Entity.ProjectState.Detached;
             }
-            List<Exception> errors = null;
             foreach (Entity entity in entities) {
                 try {
                     entity.DisposeInternal();
@@ -101,7 +110,7 @@ namespace GameEntitySystem {
                     (errors ??= []).Add(error);
                 }
             }
-            foreach (Subsystem subsystem in Subsystems) {
+            foreach (Subsystem subsystem in subsystems) {
                 try {
                     subsystem.DisposeInternal();
                 }

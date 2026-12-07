@@ -113,6 +113,8 @@ namespace Game {
             }
         }
 
+        public override void StopBackgroundWork() => TerrainUpdater?.StopWorker();
+
         public override void Dispose() {
             if (Interlocked.Exchange(ref m_disposed, 1) != 0) {
                 return;

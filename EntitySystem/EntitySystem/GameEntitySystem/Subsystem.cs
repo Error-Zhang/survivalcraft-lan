@@ -17,15 +17,18 @@ namespace GameEntitySystem {
 
         public virtual void OnEntityRemoved(Entity entity) { }
 
-        /// <summary>Resolve references to mounted subsystems before world state is loaded.</summary>
+        // 世界数据加载前绑定其他子系统。
         public virtual void BindDependencies() { }
 
         public virtual void Load(ValuesDictionary valuesDictionary) { }
 
-        /// <summary>Start work that requires all subsystem and entity state to be loaded.</summary>
+        // 子系统和实体都准备好后启动相关工作。
         public virtual void OnProjectReady() { }
 
         public virtual void Save(ValuesDictionary valuesDictionary) { }
+
+        // 项目清理前停止并等待后台作业。此时实体和其他子系统仍可读取。
+        public virtual void StopBackgroundWork() { }
 
         public virtual void Dispose() { }
 

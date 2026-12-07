@@ -268,6 +268,8 @@ namespace Game {
             }
         }
 
+        public override void StopBackgroundWork() => StopWorker();
+
         public override void Dispose() {
             StopWorker();
             lock (m_searchLock) {
