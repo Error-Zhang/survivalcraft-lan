@@ -1,6 +1,7 @@
 using System.Reflection;
 using System.Runtime.InteropServices;
 using Engine;
+using Engine.Platform;
 
 namespace Game {
     public static class VersionsManager {
@@ -12,12 +13,14 @@ namespace Game {
 
         public static Platform CurrentPlatform {
             get {
-                if (OperatingSystem.IsWindows()) return Platform.Windows;
-                if (OperatingSystem.IsAndroid()) return Platform.Android;
-                if (OperatingSystem.IsLinux()) return Platform.Linux;
-                if (OperatingSystem.IsBrowser()) return Platform.Browser;
-                if (OperatingSystem.IsIOS()) return Platform.IOS;
-                return Platform.Other;
+                return PlatformInfo.Current switch {
+                    PlatformKind.Windows => Platform.Windows,
+                    PlatformKind.Android => Platform.Android,
+                    PlatformKind.Linux => Platform.Linux,
+                    PlatformKind.Browser => Platform.Browser,
+                    PlatformKind.IOS => Platform.IOS,
+                    _ => Platform.Other
+                };
             }
         }
 
