@@ -1,5 +1,6 @@
 using Engine;
 using Engine.Voxels;
+using BitOperations = System.Numerics.BitOperations;
 
 namespace Game;
 
@@ -9,11 +10,12 @@ public partial class TerrainUpdater {
     const int NetworkSectionsPerPlayer = 48;
 
     sealed class PlayerSectionSync {
-        public PriorityQueue<Point3, float> Pending { get; } = new();
+        public Dictionary<Point3, float> Pending { get; } = [];
         public HashSet<Point3> Sent { get; } = [];
     }
 
     readonly Dictionary<int, PlayerSectionSync> m_playerSectionSync = [];
+    PriorityQueue<Point3, float> m_readyNetworkSections;
     // 方块编辑和更新线程都可能登记。发布持有更新令牌，再获取此锁。
     readonly Lock m_networkShaftChangesLock = new();
     readonly Dictionary<TerrainColumn, HashSet<byte>> m_networkShaftChanges = new(ReferenceEqualityComparer.Instance);
@@ -36,7 +38,7 @@ public partial class TerrainUpdater {
         foreach (Point3 coordinates in window.EnumerateChunks(Terrain.WorldHeight, includeContainingColumn: false)) {
             if (!sync.Sent.Contains(coordinates)) {
                 Vector3 center = ((Vector3)coordinates + new Vector3(0.5f)) * VoxelChunk.Size;
-                sync.Pending.Enqueue(coordinates, Vector3.DistanceSquared(position, center));
+                sync.Pending.Add(coordinates, Vector3.DistanceSquared(position, center));
             }
         }
     }
@@ -45,13 +47,16 @@ public partial class TerrainUpdater {
 
     public void MarkNetworkSectionsSent(int playerIndex, IEnumerable<Point3> coordinates) {
         if (m_playerSectionSync.TryGetValue(playerIndex, out PlayerSectionSync sync)) {
-            sync.Sent.UnionWith(coordinates);
+            foreach (Point3 coordinate in coordinates) {
+                sync.Pending.Remove(coordinate);
+                sync.Sent.Add(coordinate);
+            }
         }
     }
 
     public (bool Pending, bool Sent) GetPlayerSectionSyncStatus(int playerIndex, Point3 coordinates) =>
         m_playerSectionSync.TryGetValue(playerIndex, out PlayerSectionSync sync)
-            ? (sync.Pending.UnorderedItems.Any(item => item.Element == coordinates), sync.Sent.Contains(coordinates))
+            ? (sync.Pending.ContainsKey(coordinates), sync.Sent.Contains(coordinates))
             : default;
 
     void SendRequestedNetworkSections() {
@@ -60,41 +65,46 @@ public partial class TerrainUpdater {
         }
 
         SendNetworkShaftChanges();
-        Span<(Point3 Coordinates, float Priority)> deferred = stackalloc (Point3, float)[NetworkSectionsPerPlayer];
+        DispatchRequestedNetworkSections();
+    }
+
+    internal void DispatchRequestedNetworkSections() {
+        TerrainColumn[] columns = m_terrain.AllocatedColumns;
         foreach ((int playerIndex, PlayerSectionSync sync) in m_playerSectionSync) {
-            int count = Math.Min(sync.Pending.Count, NetworkSectionsPerPlayer);
-            if (count == 0) {
+            if (sync.Pending.Count == 0) {
                 continue;
             }
-            List<(Point3 Coordinates, float Priority)> ready = null;
-            int deferredCount = 0;
-            for (int index = 0; index < count; index++) {
-                sync.Pending.TryDequeue(out Point3 coordinates, out float priority);
-                TerrainColumn column = m_terrain.GetColumnAtCoords(coordinates.X, coordinates.Z);
-                if (column?.ThreadState >= TerrainColumnState.InvalidVertices1) {
-                    (ready ??= []).Add((coordinates, priority));
+            // 只选择已就绪的请求。堆顶保留最远的候选，以便用更近的区段替换。
+            var ready = m_readyNetworkSections ??= new(NetworkSectionsPerPlayer, Comparer<float>.Create(static (left, right) => right.CompareTo(left)));
+            foreach (TerrainColumn column in columns) {
+                if (column.ThreadState < TerrainColumnState.InvalidVertices1) {
+                    continue;
                 }
-                else {
-                    deferred[deferredCount++] = (coordinates, priority);
-                }
-            }
-            for (int index = 0; index < deferredCount; index++) {
-                var item = deferred[index];
-                sync.Pending.Enqueue(item.Coordinates, item.Priority);
-            }
-            if (ready != null) {
-                Point3[] coordinates = new Point3[ready.Count];
-                for (int index = 0; index < ready.Count; index++) {
-                    coordinates[index] = ready[index].Coordinates;
-                }
-                ModsManager.HookAction("OnNetworkTerrainSyncSections", loader =>
-                    loader.OnNetworkTerrainSyncSections(this, playerIndex, coordinates));
-                foreach (var request in ready) {
-                    if (!sync.Sent.Contains(request.Coordinates)) {
-                        sync.Pending.Enqueue(request.Coordinates, request.Priority);
+                uint sections = GetResidentSectionMask(column);
+                while (sections != 0) {
+                    int sectionY = BitOperations.TrailingZeroCount(sections);
+                    sections &= sections - 1;
+                    Point3 coordinates = new(column.Coords.X, sectionY, column.Coords.Y);
+                    if (!sync.Pending.TryGetValue(coordinates, out float priority)) {
+                        continue;
+                    }
+                    if (ready.Count < NetworkSectionsPerPlayer) {
+                        ready.Enqueue(coordinates, priority);
+                    }
+                    else if (ready.TryPeek(out _, out float farthest) && priority < farthest) {
+                        ready.DequeueEnqueue(coordinates, priority);
                     }
                 }
             }
+            if (ready.Count == 0) {
+                continue;
+            }
+            Point3[] batch = new Point3[ready.Count];
+            for (int index = batch.Length - 1; index >= 0; index--) {
+                batch[index] = ready.Dequeue();
+            }
+            ModsManager.HookAction("OnNetworkTerrainSyncSections", loader =>
+                loader.OnNetworkTerrainSyncSections(this, playerIndex, batch));
         }
     }
 
