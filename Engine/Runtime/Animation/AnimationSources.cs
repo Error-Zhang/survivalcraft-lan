@@ -46,7 +46,25 @@ namespace Engine.Animation {
         /// </summary>
         public bool ExtractRootMotion { get; set; }
 
-        public string RootBoneName { get; set; } = "Root";
+        string m_rootBoneName = "Root";
+        Model m_cachedRootBoneModel;
+        string m_cachedRootBoneName;
+        ModelBone m_cachedRootBone;
+        bool m_rootBoneResolved;
+
+        public string RootBoneName {
+            get => m_rootBoneName;
+            set {
+                if (string.Equals(m_rootBoneName, value, StringComparison.Ordinal)) {
+                    return;
+                }
+                m_rootBoneName = value;
+                m_rootBoneResolved = false;
+                m_cachedRootBoneModel = null;
+                m_cachedRootBoneName = null;
+                m_cachedRootBone = null;
+            }
+        }
         public Vector3 RootMotionDelta { get; set; }
         public Vector3 _lastRootPosition;
         public bool _rootMotionInitialized;
@@ -270,7 +288,7 @@ namespace Engine.Animation {
         }
 
         public void ExtractRootMotionDelta() {
-            ModelBone rootBone = m_model.FindBone(RootBoneName);
+            ModelBone rootBone = FindRootBone(m_model);
             if (rootBone == null
                 || _rootMotionTransforms == null) {
                 return;
@@ -308,7 +326,7 @@ namespace Engine.Animation {
 
             // 根运动模式下，根骨骼位移已被提取
             if (ExtractRootMotion) {
-                ModelBone rootBone = model.FindBone(RootBoneName);
+                ModelBone rootBone = FindRootBone(model);
                 if (rootBone != null
                     && boneTransforms[rootBone.Index].HasValue) {
                     Matrix transform = boneTransforms[rootBone.Index].Value;
@@ -365,6 +383,23 @@ namespace Engine.Animation {
                 && m_animation.Duration > 0) {
                 m_player.Time = m_startPhaseProperty.StaticValue * m_animation.Duration;
             }
+        }
+
+        ModelBone FindRootBone(Model model) {
+            if (model == null || string.IsNullOrEmpty(m_rootBoneName)) {
+                return null;
+            }
+            if (m_rootBoneResolved
+                && ReferenceEquals(m_cachedRootBoneModel, model)
+                && string.Equals(m_cachedRootBoneName, m_rootBoneName, StringComparison.Ordinal)) {
+                return m_cachedRootBone;
+            }
+
+            m_cachedRootBoneModel = model;
+            m_cachedRootBoneName = m_rootBoneName;
+            m_cachedRootBone = model.FindBone(m_rootBoneName, false);
+            m_rootBoneResolved = true;
+            return m_cachedRootBone;
         }
     }
 
