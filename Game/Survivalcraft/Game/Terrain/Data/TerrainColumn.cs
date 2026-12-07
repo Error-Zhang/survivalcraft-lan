@@ -78,6 +78,8 @@ namespace Game {
         internal VoxelSectionArchive ParkedSections { get; set; }
         internal uint ResidentSectionMask { get; set; }
         internal uint RestoredSectionMask { get; set; }
+
+        internal bool NeedsStoredShaftHeights { get; set; }
         internal uint NotifiedSectionMask { get; set; }
         internal uint DirtySectionMask { get; set; }
         internal Lock SectionMutationLock { get; } = new();

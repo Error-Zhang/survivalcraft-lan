@@ -44,7 +44,12 @@ namespace Game {
         public virtual void GenerateChunkSunLightAndHeight(TerrainColumn chunk, int skylightValue) {
             if (NetworkManager.IsClientRunning || chunk.UsesLocalSectionStreaming) {
                 RefreshPendingFlatShaftTops(chunk);
-                RefreshSectionSunlight(chunk, GetResidentSectionMask(chunk), skylightValue);
+                bool rebuildStoredHeights = chunk.NeedsStoredShaftHeights;
+                if (rebuildStoredHeights) {
+                    RefreshStoredShaftHeights(chunk, skylightValue);
+                    chunk.NeedsStoredShaftHeights = false;
+                }
+                RefreshSectionSunlight(chunk, GetResidentSectionMask(chunk), skylightValue, updateTop: !rebuildStoredHeights);
                 return;
             }
             GenerateCompleteColumnSunlight(chunk, skylightValue);
@@ -113,15 +118,7 @@ namespace Game {
                         WriteCellLight(column, index, column.GetCellValueFast(index), 0);
                     }
 
-                    int previousShaft = column.GetShaftValueFast(x, z);
-                    int heights = Terrain.ReplaceBottomHeight(Terrain.ReplaceTopHeight(previousShaft, top), bottom);
-                    heights = Terrain.ReplaceSunlightHeight(heights, Math.Min(lightY + 1, TerrainColumn.HeightMinusOne));
-                    if (heights != previousShaft) {
-                        column.SetShaftValueFast(x, z, heights);
-                        if (trackShaftChanges) {
-                            RecordNetworkShaftChange(column, x, z);
-                        }
-                    }
+                    PublishShaftHeights(column, x, z, top, bottom, lightY, trackShaftChanges);
                 }
             }
         }
@@ -133,7 +130,7 @@ namespace Game {
             }
         }
 
-        void RefreshSectionSunlight(TerrainColumn column, uint residentSections, int skyLight) {
+        void RefreshSectionSunlight(TerrainColumn column, uint residentSections, int skyLight, bool updateTop) {
             if (residentSections == 0) {
                 return;
             }
@@ -180,7 +177,7 @@ namespace Game {
                             int index = firstCell + y;
                             long packed = column.GetCellValueFast(index);
                             int blockId = Terrain.ExtractContents(packed);
-                            if (highestResidentBlock < 0 && blockId != BuiltInBlocks.Air) {
+                            if (updateTop && highestResidentBlock < 0 && blockId != BuiltInBlocks.Air) {
                                 highestResidentBlock = y;
                             }
                             Block block = blocks[blockId];
@@ -192,7 +189,7 @@ namespace Game {
                         }
                     }
                     int newTop = Math.Max(highestResidentBlock, 0);
-                    if (!column.UsesLocalSectionStreaming || newTop == originalTop) {
+                    if (!updateTop || !column.UsesLocalSectionStreaming || newTop == originalTop) {
                         continue;
                     }
                     if (newTop < originalTop) {

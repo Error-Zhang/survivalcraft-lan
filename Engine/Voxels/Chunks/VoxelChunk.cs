@@ -57,6 +57,19 @@ namespace Engine.Voxels {
         // 返回竖列内最高非空气方块的局部 Y。整列为空时返回 -1。
         public int FindTopmostBlock(int localX, int localZ) => FindTopmostBlockAtIndex(GetCellIndex(localX, 0, localZ));
 
+        // 从下向上复制一条竖列。同质区段无需展开。
+        public void CopyShaft(int localX, int localZ, Span<VoxelValue> cells) {
+            int start = GetCellIndex(localX, 0, localZ);
+            ArgumentOutOfRangeException.ThrowIfLessThan(cells.Length, Size, nameof(cells));
+            ReadOnlySpan<VoxelValue> dense = GetDenseCells(out VoxelValue uniform);
+            if (dense.IsEmpty) {
+                cells[..Size].Fill(uniform);
+            }
+            else {
+                dense.Slice(start, Size).CopyTo(cells);
+            }
+        }
+
         internal int FindTopmostBlockAtIndex(int columnStart, int maximumLocalY = Size - 1) {
             object storage = Volatile.Read(ref m_storage);
             if (storage is UniformCells uniform) {

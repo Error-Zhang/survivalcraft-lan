@@ -48,26 +48,54 @@ public sealed class TerrainStore : IDisposable {
     }
 
     internal bool TryLoadCompleteColumn(TerrainColumn chunk) {
-        lock (chunk.SectionMutationLock) {
-            return LoadColumnData(chunk, restoreEdits: true, requireComplete: true);
+        try {
+            lock (chunk.SectionMutationLock) {
+                lock (m_lock) {
+                    Span<byte> metadata = stackalloc byte[ColumnMetadataSize];
+                    if (!ReadColumnMetadata(chunk.Coords, metadata) || !HasCompleteColumn(chunk.Coords)) {
+                        return false;
+                    }
+
+                    uint requested = chunk.RequestedSectionMask & AllSections;
+                    uint resident = requested == 0 ? AllSections : requested;
+                    uint archived = AllSections & ~resident;
+                    TerrainColumn.SectionBuffer sections = default;
+                    VoxelSectionArchive archive = archived != 0 ? new(chunk.Coords, 0, TerrainColumn.SlicesCount) : null;
+                    if (ReadSections(chunk.Coords, resident, sections) != resident || !ReadArchiveSections(chunk.Coords, archived, archive)) {
+                        return false;
+                    }
+
+                    // 所有记录校验通过后才发布。远离请求高度的原始压缩记录仍可供光照和高度查询。
+                    ApplyColumnMetadata(chunk, metadata);
+                    for (int sectionY = 0; sectionY < TerrainColumn.SlicesCount; sectionY++) {
+                        chunk.SetGeneratedSection(sectionY, sections[sectionY]);
+                        chunk.InvalidateSectionGeometry(sectionY);
+                    }
+                    chunk.ParkedSections = archive;
+                    chunk.ResidentSectionMask = resident;
+                    chunk.RestoredSectionMask = AllSections;
+                    chunk.UsesLocalSectionStreaming = archive != null;
+                    chunk.NeedsStoredShaftHeights = archive != null;
+                    chunk.MarkTerrainEditsPersisted();
+                    return true;
+                }
+            }
+        }
+        catch (Exception error) {
+            ReportLoadError(chunk.Coords, error);
+            throw;
         }
     }
 
-    bool LoadColumnData(TerrainColumn chunk, bool restoreEdits, bool requireComplete = false) {
+    bool LoadColumnData(TerrainColumn chunk, bool restoreEdits) {
         try {
             lock (m_lock) {
                 Span<byte> metadata = stackalloc byte[ColumnMetadataSize];
                 if (!ReadColumnMetadata(chunk.Coords, metadata)) {
                     return false;
                 }
-                if (requireComplete && !HasCompleteColumn(chunk.Coords)) {
-                    return false;
-                }
                 TerrainColumn.SectionBuffer sections = default;
                 uint storedSections = ReadSections(chunk.Coords, AllSections, sections);
-                if (requireComplete && storedSections != AllSections) {
-                    return false;
-                }
 
                 // 全部记录通过验证后再发布，避免区块因读到坏分段只更新一部分。
                 ApplyColumnMetadata(chunk, metadata);
@@ -99,6 +127,15 @@ public sealed class TerrainStore : IDisposable {
     bool HasCompleteColumn(Point2 column) {
         for (int y = 0; y < TerrainColumn.SlicesCount; y++) {
             if (!m_storage.HasSectionRecord(new Point3(column.X, y, column.Y))) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    bool ReadArchiveSections(Point2 column, uint mask, VoxelSectionArchive archive) {
+        for (int sectionY = 0; sectionY < TerrainColumn.SlicesCount; sectionY++) {
+            if ((mask & (1u << sectionY)) != 0 && !m_storage.TryLoadIntoArchive(new Point3(column.X, sectionY, column.Y), archive)) {
                 return false;
             }
         }
