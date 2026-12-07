@@ -478,8 +478,7 @@ namespace Engine {
                     throw new InvalidOperationException($"xrEnumerateSwapchainFormats failed: {result}");
                 }
             }
-            // Prefer sRGB: game outputs sRGB-encoded values with FRAMEBUFFER_SRGB disabled.
-            // Declaring swapchain as sRGB tells the compositor data is already gamma-corrected.
+            // 优先让合成器按 sRGB 解读交换链。支持写入开关的上下文在绘制眼睛时关闭二次编码。
             // Linear (Rgba8) causes Meta runtimes to apply a second gamma curve → washed out.
             InternalFormat[] preferredFormats = [InternalFormat.Srgb8Alpha8, InternalFormat.Rgba8];
             foreach (long preferredFormat in preferredFormats) {

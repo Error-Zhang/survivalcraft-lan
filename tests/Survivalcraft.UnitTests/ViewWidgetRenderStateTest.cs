@@ -27,6 +27,71 @@ public sealed class ViewWidgetRenderStateTest {
         Assert.False(view.Composited);
     }
 
+    [Theory]
+    [InlineData("OpenGL ES 3.2", "GL_EXT_sRGB GL_EXT_sRGB_write_control GL_OES_depth24", true)]
+    [InlineData("OpenGL ES 3.2", "GL_EXT_sRGB_write_control_extra", false)]
+    [InlineData("OpenGL ES 3.2", null, false)]
+    [InlineData("4.6.0 Vendor", null, true)]
+    [InlineData("2.1 Vendor", null, false)]
+    public void SrgbWriteControlRequiresAnExactEsExtensionOrDesktopCore(string version, string extensions, bool supported) {
+        var detect = typeof(GLWrapper).GetMethod("HasFramebufferSrgbWriteControl", BindingFlags.Static | BindingFlags.NonPublic)!
+            .CreateDelegate<Func<string, string, bool>>();
+
+        Assert.Equal(supported, detect(version, extensions));
+    }
+
+    [Theory]
+    [InlineData(false, true, false)]
+    [InlineData(true, true, false)]
+    [InlineData(true, true, true)]
+    [InlineData(true, false, true)]
+    public void EyeRenderingUsesTheDriverSrgbCapabilityAndRestoresItsOriginalState(bool supported, bool initiallyEnabled, bool drawingFails) {
+        using DisplayFixture display = new();
+        display.SetCustomState();
+        using EyeGraphicsFixture graphics = new(false, supported, initiallyEnabled);
+        FieldInfo backendField = typeof(VrManager).GetField("_backend", BindingFlags.NonPublic | BindingFlags.Static)!;
+        IVrBackend previousBackend = (IVrBackend)backendField.GetValue(null);
+        IVrBackend backend = DispatchProxy.Create<IVrBackend, TestEyeBackend>();
+        VrManager.SetBackend(backend);
+        InvalidOperationException drawFailure = new("模拟眼睛绘制失败");
+        int draws = 0;
+        try {
+            Assert.True(VrManager.BeginFrame());
+            if (drawingFails) {
+                Assert.Same(drawFailure, Assert.Throws<InvalidOperationException>(() => VrManager.RenderToEyes(DrawEye)));
+            }
+            else {
+                VrManager.RenderToEyes(DrawEye);
+            }
+        }
+        finally {
+            VrManager.EndFrame();
+            VrManager.SetBackend(previousBackend);
+        }
+
+        Assert.Equal(drawingFails ? 1 : 2, draws);
+        Assert.Equal(initiallyEnabled, graphics.SrgbEnabled);
+        Assert.Equal(supported ? 1 : 0, graphics.SrgbQueries);
+        Assert.Equal(supported ? 2 * draws + 1 : 0, graphics.SrgbChanges);
+        if (supported) {
+            Assert.Equal(initiallyEnabled, GLWrapper.m_enableDisableStates[EnableCap.FramebufferSrgb]);
+        }
+        display.AssertCustomState();
+        graphics.AssertFramebufferRestored();
+
+        void DrawEye(Game.VrEye eye, EyeFrame frame) {
+            draws++;
+            Assert.Equal(!supported && initiallyEnabled, graphics.SrgbEnabled);
+            if (supported) {
+                // 模拟渲染回调直接调用 GL，绕过引擎缓存。
+                GLWrapper.GL.Enable(EnableCap.FramebufferSrgb);
+            }
+            if (drawingFails) {
+                throw drawFailure;
+            }
+        }
+    }
+
     [Fact]
     public void ScalingCompositeUsesCallerViewportAndScissor() {
         using DisplayFixture display = new();
@@ -223,8 +288,15 @@ public sealed class ViewWidgetRenderStateTest {
         const int CustomFramebuffer = 27;
         const int RenderTargetFramebuffer = 31;
         static int s_boundFramebuffer;
+        static bool s_srgbEnabled;
+        static int s_srgbQueries;
+        static int s_srgbChanges;
+        public bool SrgbEnabled => s_srgbEnabled;
+        public int SrgbQueries => s_srgbQueries;
+        public int SrgbChanges => s_srgbChanges;
         readonly int m_expectedFramebuffer;
         readonly GL m_previousApi = GLWrapper.GL;
+        readonly bool m_previousSupportsSrgb = GLWrapper.SupportsFramebufferSrgbWriteControl;
         readonly int m_previousMainFramebuffer = GLWrapper.m_mainFramebuffer;
         readonly int m_previousFramebuffer = GLWrapper.m_framebuffer;
         readonly Viewport? m_previousViewport = GLWrapper.m_viewport;
@@ -240,11 +312,18 @@ public sealed class ViewWidgetRenderStateTest {
             "glClear" => (nint)(delegate* unmanaged<uint, void>)&IgnoreClear,
             "glViewport" or "glScissor" => (nint)(delegate* unmanaged<int, int, uint, uint, void>)&IgnoreRectangle,
             "glDepthRangef" => (nint)(delegate* unmanaged<float, float, void>)&IgnoreDepthRange,
+            "glIsEnabled" => (nint)(delegate* unmanaged<uint, byte>)&QuerySrgbState,
+            "glEnable" => (nint)(delegate* unmanaged<uint, void>)&EnableSrgb,
+            "glDisable" => (nint)(delegate* unmanaged<uint, void>)&DisableSrgb,
             _ => throw new NotSupportedException(name)
         });
 
-        public EyeGraphicsFixture(bool unknownFramebuffer) {
+        public EyeGraphicsFixture(bool unknownFramebuffer, bool supportsSrgb = false, bool srgbEnabled = false) {
             SetApi(m_api);
+            SetSupportsSrgb(supportsSrgb);
+            s_srgbEnabled = srgbEnabled;
+            s_srgbQueries = 0;
+            s_srgbChanges = 0;
             Display.RenderTarget.m_frameBuffer = RenderTargetFramebuffer;
             m_expectedFramebuffer = unknownFramebuffer ? RenderTargetFramebuffer : CustomFramebuffer;
             s_boundFramebuffer = m_expectedFramebuffer;
@@ -257,7 +336,7 @@ public sealed class ViewWidgetRenderStateTest {
             GLWrapper.m_colorMask = 0xF;
             GLWrapper.m_depthMask = true;
             GLWrapper.m_enableDisableStates = new Dictionary<EnableCap, bool> {
-                [EnableCap.FramebufferSrgb] = false,
+                [EnableCap.FramebufferSrgb] = !srgbEnabled,
                 [EnableCap.ScissorTest] = false
             };
         }
@@ -279,10 +358,32 @@ public sealed class ViewWidgetRenderStateTest {
             GLWrapper.m_depthMask = m_previousDepthMask;
             GLWrapper.m_enableDisableStates = m_previousStates;
             SetApi(m_previousApi);
+            SetSupportsSrgb(m_previousSupportsSrgb);
             m_api.Dispose();
         }
 
         static void SetApi(GL api) => typeof(GLWrapper).GetProperty(nameof(GLWrapper.GL))!.SetValue(null, api);
+
+        static void SetSupportsSrgb(bool supported) =>
+            typeof(GLWrapper).GetProperty(nameof(GLWrapper.SupportsFramebufferSrgbWriteControl))!.SetValue(null, supported);
+
+        [UnmanagedCallersOnly]
+        static byte QuerySrgbState(uint capability) {
+            s_srgbQueries++;
+            return (byte)(s_srgbEnabled ? 1 : 0);
+        }
+
+        [UnmanagedCallersOnly]
+        static void EnableSrgb(uint capability) {
+            s_srgbChanges++;
+            s_srgbEnabled = true;
+        }
+
+        [UnmanagedCallersOnly]
+        static void DisableSrgb(uint capability) {
+            s_srgbChanges++;
+            s_srgbEnabled = false;
+        }
 
         [UnmanagedCallersOnly]
         static void RecordFramebuffer(uint target, uint framebuffer) => s_boundFramebuffer = (int)framebuffer;

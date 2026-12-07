@@ -57,6 +57,7 @@ namespace Engine.Graphics {
         public static bool GL_EXT_texture_filter_anisotropic;
         public static bool GL_OES_packed_depth_stencil;
         public static bool GL_KHR_texture_compression_astc_ldr;
+        public static bool SupportsFramebufferSrgbWriteControl { get; private set; }
         public static int GL_MAX_COMBINED_TEXTURE_IMAGE_UNITS;
         public static int GL_MAX_TEXTURE_SIZE;
         public static int GL_MAX_VERTEX_UNIFORM_VECTORS;
@@ -76,8 +77,8 @@ namespace Engine.Graphics {
                 m_mainFramebuffer = s_context.DefaultFramebuffer;
                 m_mainDepthbuffer = s_context.DefaultRenderbuffer;
                 InitializeDebugOutput();
-                ReadDeviceDescription();
-                ReadExtensionsAndTextureUnits();
+                string version = ReadDeviceDescription();
+                ReadExtensionsAndTextureUnits(version);
                 InitializeCache();
             }
             catch {
@@ -91,22 +92,25 @@ namespace Engine.Graphics {
             }
         }
 
-        static void ReadDeviceDescription() {
+        static string ReadDeviceDescription() {
             Span<int> bits = stackalloc int[6];
             for (int i = 0; i < bits.Length; i++) {
                 bits[i] = GL.GetInteger((GetPName)(i + 3410));
             }
             ReadTextureAndUniformLimits();
             string openGlVendor = $"OpenGL ES, Vendor={GL.GetStringS(StringName.Vendor) ?? string.Empty}";
+            string version = GL.GetStringS(StringName.Version);
             Display.DeviceDescription =
-                $"{openGlVendor}, Renderer={GL.GetStringS(StringName.Renderer) ?? string.Empty}, Version={GL.GetStringS(StringName.Version) ?? string.Empty}, R={bits[0]} G={bits[1]} B={bits[2]} A={bits[3]}, D={bits[4]} S={bits[5]}, MaxTextureSize={GL_MAX_TEXTURE_SIZE}";
+                $"{openGlVendor}, Renderer={GL.GetStringS(StringName.Renderer) ?? string.Empty}, Version={version ?? string.Empty}, R={bits[0]} G={bits[1]} B={bits[2]} A={bits[3]}, D={bits[4]} S={bits[5]}, MaxTextureSize={GL_MAX_TEXTURE_SIZE}";
             Log.Information($"Initialized display device: {Display.DeviceDescription}");
+            return version;
         }
 
         internal static void Dispose() {
             IGraphicsContext context = s_context;
             s_context = null;
             GL = null;
+            SupportsFramebufferSrgbWriteControl = false;
             s_supportsTextureLod = true;
             s_requiresPackedDepthStencilExtension = false;
             m_mainFramebuffer = 0;
@@ -137,12 +141,29 @@ namespace Engine.Graphics {
             GL.GetInteger(GetPName.MaxVertexUniformVectors, out GL_MAX_VERTEX_UNIFORM_VECTORS);
         }
 
-        static void ReadExtensionsAndTextureUnits() {
+        static void ReadExtensionsAndTextureUnits(string version) {
             string extensions = GL.GetStringS(StringName.Extensions);
             GL_EXT_texture_filter_anisotropic = extensions?.Contains("GL_EXT_texture_filter_anisotropic") ?? false;
             GL_OES_packed_depth_stencil = extensions?.Contains("GL_OES_packed_depth_stencil") ?? false;
             GL_KHR_texture_compression_astc_ldr = extensions?.Contains("GL_KHR_texture_compression_astc_ldr") ?? false;
+            SupportsFramebufferSrgbWriteControl = HasFramebufferSrgbWriteControl(version, extensions);
             GL_MAX_COMBINED_TEXTURE_IMAGE_UNITS = GL.GetInteger(GetPName.MaxCombinedTextureImageUnits);
+        }
+
+        static bool HasFramebufferSrgbWriteControl(string version, string extensions) {
+            if (version?.StartsWith("OpenGL ES", StringComparison.Ordinal) == true) {
+                ReadOnlySpan<char> extensionNames = extensions.AsSpan();
+                foreach (Range range in extensionNames.Split(' ')) {
+                    if (extensionNames[range].SequenceEqual("GL_EXT_sRGB_write_control")) {
+                        return true;
+                    }
+                }
+                return false;
+            }
+
+            // 桌面 OpenGL 3.0 起提供核心 sRGB 写入开关。
+            int firstDot = version?.IndexOf('.') ?? -1;
+            return firstDot > 0 && int.TryParse(version.AsSpan(0, firstDot), out int major) && major >= 3;
         }
 
         public static void InitializeCache() {

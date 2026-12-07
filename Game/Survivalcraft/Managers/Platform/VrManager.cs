@@ -256,6 +256,7 @@ namespace Game {
             Viewport origViewport = Display.Viewport;
             Rectangle origScissor = Display.ScissorRectangle;
             RenderTarget2D origRenderTarget = Display.RenderTarget;
+            bool? originalSrgbWrite = null;
             bool leftAcquired = false;
             bool rightAcquired = false;
             bool rendered = false;
@@ -276,7 +277,10 @@ namespace Game {
                     Display.BackbufferSizeOverride = new Point2(vrW, vrH);
                     GLWrapper.m_mainFramebuffer = eyeFrame.Fbo;
                     GLWrapper.BindFramebuffer(eyeFrame.Fbo);
-                    GLWrapper.Disable(EnableCap.FramebufferSrgb);
+                    if (GLWrapper.SupportsFramebufferSrgbWriteControl) {
+                        originalSrgbWrite ??= GLWrapper.GL.IsEnabled(EnableCap.FramebufferSrgb);
+                        SetFramebufferSrgbWrite(false);
+                    }
                     Display.RenderTarget = null;
                     Viewport vp = new(0, 0, vrW, vrH);
                     Rectangle sc = new(0, 0, vrW, vrH);
@@ -300,10 +304,17 @@ namespace Game {
                     Display.RenderTarget = origRenderTarget;
                     Display.Viewport = origViewport;
                     Display.ScissorRectangle = origScissor;
-                    // 缓存失效时按调用方的渲染目标恢复，避免绑定到眼睛的帧缓冲。
-                    GLWrapper.BindFramebuffer(origFramebuffer == -1
-                        ? origRenderTarget?.m_frameBuffer ?? origMainFramebuffer
-                        : origFramebuffer);
+                    try {
+                        // 缓存失效时按调用方的渲染目标恢复，避免绑定到眼睛的帧缓冲。
+                        GLWrapper.BindFramebuffer(origFramebuffer == -1
+                            ? origRenderTarget?.m_frameBuffer ?? origMainFramebuffer
+                            : origFramebuffer);
+                    }
+                    finally {
+                        if (originalSrgbWrite is bool previousSrgbWrite) {
+                            SetFramebufferSrgbWrite(previousSrgbWrite);
+                        }
+                    }
                 }
                 finally {
                     bool leftReleased = false;
@@ -318,6 +329,17 @@ namespace Game {
                     m_eyesRendered = rendered && leftReleased && rightReleased;
                 }
             }
+        }
+
+        static void SetFramebufferSrgbWrite(bool enabled) {
+            // 模组可能直接改驱动状态，写入后同步引擎缓存。
+            if (enabled) {
+                GLWrapper.GL.Enable(EnableCap.FramebufferSrgb);
+            }
+            else {
+                GLWrapper.GL.Disable(EnableCap.FramebufferSrgb);
+            }
+            GLWrapper.m_enableDisableStates[EnableCap.FramebufferSrgb] = enabled;
         }
     }
 }
