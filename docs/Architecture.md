@@ -96,9 +96,9 @@ dotnet test tests/Engine.Voxels.Tests/Engine.Voxels.Tests.csproj -c Release
 
 宿主可在启动时注册浏览器、剪贴板、文件关联、文件对话框和存储后端。游戏和模组通过引擎入口使用这些能力。自定义存储后端须在第一次文件操作前注册，首次使用时会固定后端，让同一进程的读写始终落在一致的位置。 [平台能力](../Engine/Runtime/Platform/)
 
-各平台的窗口循环和图形上下文仍与共享运行时一起编译，沿用同名的引擎和游戏程序集。Windows 集成测试将游戏的运行时与本次构建的模组包放入独立的 `GameHost/`，每个测试进程从该目录创建运行副本。
+五个平台的引擎适配器各自生成程序集，并引用同一份共享 `Engine.dll`。共享引擎工程可以独立构建，分层检查会拦截直接编译进来的平台源码。各平台的游戏工程当前仍各自编译共享游戏源文件。Windows 集成测试将游戏运行时和本次构建的模组包放入独立的 `GameHost/`，每个测试进程从该目录创建运行副本。
 
-渲染层通过 `IGraphicsContext` 接收宿主创建的 OpenGL ES 上下文。宿主在上下文绑定的线程上用实际帧缓冲尺寸初始化 `Display`，由 `Display` 在同一线程结束会话。无窗口工具可以接入自己的上下文。音频宿主提供 `IOpenAlDevice` 工厂，`Mixer` 负责音源、PCM 缓冲区和关闭顺序。手柄后端通过 `IGamePadBackend` 提交设备状态，共享层维护槽位、按键状态和断线清理。 [渲染上下文](../Engine/Runtime/Graphics/Device/IGraphicsContext.cs) · [音频设备](../Engine/Runtime/Audio/IOpenAlDevice.cs) · [手柄后端](../Engine/Runtime/Input/IGamePadBackend.cs)
+窗口宿主通过 `IWindowHost` 驱动原生窗口循环，提供逻辑尺寸、实际帧缓冲尺寸和图形上下文。引擎控制帧调度和共享设备的关闭顺序。无窗口工具可提供自己的 OpenGL ES 上下文。音频宿主提供 `IOpenAlDevice` 工厂，`Mixer` 负责音源和 PCM 缓冲区。输入宿主提交设备采样，共享层维护按键、指针、手柄槽位和断线清理。 [窗口宿主](../Engine/Runtime/Services/IWindowHost.cs) · [渲染上下文](../Engine/Runtime/Graphics/Device/IGraphicsContext.cs) · [音频设备](../Engine/Runtime/Audio/IOpenAlDevice.cs)
 
 共享图形运行时在 `Engine/Runtime/Graphics/` 内按设备、状态、缓冲区、纹理、渲染目标、着色器、批处理和模型组织。窗口宿主提供图形上下文，渲染与资源生命周期由共享层管理。媒体读取按音频、图像、模型、字体归档。 [共享运行时](../Engine/Runtime/)
 
