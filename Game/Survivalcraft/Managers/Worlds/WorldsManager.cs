@@ -179,91 +179,141 @@ namespace Game {
 
         public static WorldInfo CreateWorld(WorldSettings worldSettings) => CreateWorld(worldSettings, GameRuntimeServices.Application);
 
-        internal static WorldInfo CreateWorld(WorldSettings worldSettings, GameRuntimeServices runtime) {
-            string unusedWorldDirectoryName;
-            lock (s_worldArchiveLock) {
-                unusedWorldDirectoryName = GetUnusedWorldDirectoryName();
-                Storage.CreateDirectory(unusedWorldDirectoryName);
-            }
+        internal static WorldInfo CreateWorld(WorldSettings worldSettings, GameRuntimeServices runtime) =>
+            CreateWorld(worldSettings, runtime, WorldsDirectoryName, Storage.SupportsDirectoryMove);
+
+        internal static WorldInfo CreateWorld(WorldSettings worldSettings, GameRuntimeServices runtime,
+            string worldsDirectory, bool supportsDirectoryMove) {
             if (!ValidateWorldName(worldSettings.Name)) {
                 throw new InvalidOperationException($"World name \"{worldSettings.Name}\" is invalid.");
             }
-            int worldSeed;
-            if (worldSettings.CustomWorldSeed) {
-                worldSeed = worldSettings.WorldSeed;
-            }
-            else if (string.IsNullOrEmpty(worldSettings.Seed)) {
-                worldSeed = (int)(long)(Time.RealTime * 1000.0);
-            }
-            else if (worldSettings.Seed == "0") {
-                worldSeed = 0;
-            }
-            else {
-                worldSeed = 0;
-                int num2 = 1;
-                string seed = worldSettings.Seed;
-                foreach (char c in seed) {
-                    worldSeed += c * num2;
-                    num2 += 29;
-                }
-            }
-            ValuesDictionary valuesDictionary = new();
-            worldSettings.Save(valuesDictionary, false);
-            valuesDictionary.SetValue("WorldDirectoryName", unusedWorldDirectoryName);
-            valuesDictionary.SetValue("WorldSeed", worldSeed);
-            ValuesDictionary valuesDictionary2 = new();
-            valuesDictionary2.SetValue("Players", new ValuesDictionary());
-            XElement xElement = new("Project");
-            XmlUtils.SetAttributeValue(xElement, "Name", WorldProjectTemplateName);
-            XmlUtils.SetAttributeValue(xElement, "Version", ProjectFormatVersion);
-            XmlUtils.SetAttributeValue(xElement, "APIVersion", ModsManager.APIVersionString);
-            XElement xElement2 = new("Subsystems");
-            xElement.Add(xElement2);
-            XElement xElement3 = new("Values");
-            XmlUtils.SetAttributeValue(xElement3, "Name", "GameInfo");
-            valuesDictionary.Save(xElement3);
-            xElement2.Add(xElement3);
-            XElement xElement4 = new("Values");
-            XmlUtils.SetAttributeValue(xElement4, "Name", "Players");
-            valuesDictionary2.Save(xElement4);
-            xElement2.Add(xElement4);
+            ValuesDictionary settings = new();
+            worldSettings.Save(settings, false);
+            settings.SetValue("WorldSeed", GetWorldSeed(worldSettings));
             ValuesDictionary blockRegistry = new();
             blockRegistry.SetValue(SubsystemBlocksManager.BlockIdsKey, runtime.BlockRegistry.SaveBlockIds());
-            XElement blockRegistryNode = new("Values", new XAttribute("Name", "BlocksManager"));
-            blockRegistry.Save(blockRegistryNode);
-            xElement2.Add(blockRegistryNode);
-            using (Stream stream = Storage.OpenFile(Storage.CombinePaths(unusedWorldDirectoryName, "Project.xml"), OpenFileMode.Create)) {
-                XmlUtils.SaveXmlToStream(xElement, stream, null, true);
+
+            lock (s_worldArchiveLock) {
+                string destination = GetUnusedWorldDirectoryName(worldsDirectory);
+                settings.SetValue("WorldDirectoryName", destination);
+                XElement project = CreateWorldProject(settings, blockRegistry);
+                string staged = Storage.CombinePaths(worldsDirectory, ArchiveStagingPrefix + Guid.NewGuid().ToString("N"));
+                try {
+                    Storage.CreateDirectory(staged);
+                    string stagedProject = Storage.CombinePaths(staged, "Project.xml");
+                    GameManager.WriteProjectXml(stagedProject, project);
+                    WorldInfo world = new() {
+                        DirectoryName = destination,
+                        Size = Storage.GetFileSize(stagedProject),
+                        LastSaveTime = Storage.GetFileLastWriteTime(stagedProject)
+                    };
+                    ReadWorldProjectInfo(world, stagedProject);
+                    if (supportsDirectoryMove) {
+                        Storage.MoveDirectory(staged, destination);
+                    }
+                    else {
+                        PublishNewWorldByCopy(staged, destination);
+                    }
+                    return world;
+                }
+                finally {
+                    CleanupArchiveStaging(staged);
+                }
             }
-            return GetWorldInfo(unusedWorldDirectoryName);
+        }
+
+        static int GetWorldSeed(WorldSettings settings) {
+            if (settings.CustomWorldSeed) {
+                return settings.WorldSeed;
+            }
+            if (string.IsNullOrEmpty(settings.Seed)) {
+                return (int)(long)(Time.RealTime * 1000.0);
+            }
+            if (settings.Seed == "0") {
+                return 0;
+            }
+            int seed = 0;
+            int weight = 1;
+            foreach (char character in settings.Seed) {
+                seed += character * weight;
+                weight += 29;
+            }
+            return seed;
+        }
+
+        static XElement CreateWorldProject(ValuesDictionary settings, ValuesDictionary blockRegistry) {
+            ValuesDictionary players = new();
+            players.SetValue("Players", new ValuesDictionary());
+            XElement gameInfoNode = new("Values", new XAttribute("Name", "GameInfo"));
+            XElement playersNode = new("Values", new XAttribute("Name", "Players"));
+            XElement blocksNode = new("Values", new XAttribute("Name", "BlocksManager"));
+            settings.Save(gameInfoNode);
+            players.Save(playersNode);
+            blockRegistry.Save(blocksNode);
+            return new XElement("Project", new XAttribute("Name", WorldProjectTemplateName),
+                new XAttribute("Version", ProjectFormatVersion), new XAttribute("APIVersion", ModsManager.APIVersionString),
+                new XElement("Subsystems", gameInfoNode, playersNode, blocksNode));
         }
 
         public static void ChangeWorld(string directoryName, WorldSettings worldSettings) {
             GameManager.WaitForProjectSave(directoryName);
-            string path = Storage.CombinePaths(directoryName, "Project.xml");
-            if (!Storage.FileExists(path)) {
-                return;
-            }
-            XElement xElement;
-            using (Stream stream = Storage.OpenFile(path, OpenFileMode.Read)) {
-                xElement = XmlUtils.LoadXmlFromStream(stream, null, true);
-            }
-            XElement gameInfoNode = GetGameInfoNode(xElement);
-            ValuesDictionary valuesDictionary = new();
-            valuesDictionary.ApplyOverrides(gameInfoNode);
-            GameMode value = valuesDictionary.GetValue<GameMode>("GameMode");
-            worldSettings.Save(valuesDictionary, true);
-            gameInfoNode.RemoveNodes();
-            valuesDictionary.Save(gameInfoNode);
-            using (Stream stream2 = Storage.OpenFile(path, OpenFileMode.Create)) {
-                XmlUtils.SaveXmlToStream(xElement, stream2, null, true);
-            }
-            if (worldSettings.GameMode != value) {
-                if (worldSettings.GameMode == GameMode.Adventure) {
-                    TakeWorldSnapshot(directoryName, "AdventureRestart");
+            lock (s_worldArchiveLock) {
+                string path = Storage.CombinePaths(directoryName, "Project.xml");
+                if (!Storage.FileExists(path)) {
+                    return;
+                }
+                XElement project;
+                using (Stream stream = Storage.OpenFile(path, OpenFileMode.Read)) {
+                    project = XmlUtils.LoadXmlFromStream(stream, null, true);
+                }
+                XElement gameInfoNode = GetGameInfoNode(project);
+                ValuesDictionary settings = new();
+                settings.ApplyOverrides(gameInfoNode);
+                GameMode previousMode = settings.GetValue<GameMode>("GameMode");
+                worldSettings.Save(settings, true);
+                gameInfoNode.RemoveNodes();
+                settings.Save(gameInfoNode);
+
+                if (previousMode == worldSettings.GameMode) {
+                    GameManager.WriteProjectXml(path, project);
                 }
                 else {
-                    DeleteWorldSnapshot(directoryName, "AdventureRestart");
+                    ChangeAdventureMode(directoryName, path, project, worldSettings.GameMode == GameMode.Adventure);
+                }
+            }
+        }
+
+        static void ChangeAdventureMode(string directoryName, string projectPath, XElement project, bool adventure) {
+            const string snapshotName = "AdventureRestart";
+            // 回滚文件与 Project.xml 同目录。快照不会收录 .snapshot 文件。
+            string rollback = MakeSnapshotFilename(directoryName, ArchiveStagingPrefix + Guid.NewGuid().ToString("N"));
+            bool preserveRollback = false;
+            try {
+                Storage.CopyFile(projectPath, rollback);
+                GameManager.WriteProjectXml(projectPath, project);
+                try {
+                    if (adventure) {
+                        WriteWorldSnapshot(directoryName, snapshotName);
+                    }
+                    else {
+                        Storage.DeleteFileIfExists(MakeSnapshotFilename(directoryName, snapshotName));
+                    }
+                }
+                catch (Exception snapshotError) {
+                    try {
+                        Storage.MoveFile(rollback, projectPath);
+                    }
+                    catch (Exception rollbackError) {
+                        preserveRollback = true;
+                        throw new IOException($"无法恢复世界设置 {projectPath}，原文件保留在 {rollback}。",
+                            new AggregateException(snapshotError, rollbackError));
+                    }
+                    throw;
+                }
+            }
+            finally {
+                if (!preserveRollback && !Storage.TryDeleteFile(rollback)) {
+                    Log.Warning($"无法清理世界设置的回滚文件 {rollback}。");
                 }
             }
         }

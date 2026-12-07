@@ -54,18 +54,22 @@ public static partial class WorldsManager {
     public static void TakeWorldSnapshot(string directoryName, string snapshotName) {
         GameManager.WaitForProjectSave(directoryName);
         lock (s_worldArchiveLock) {
-            string snapshotPath = MakeSnapshotFilename(directoryName, snapshotName);
-            string staged = MakeSnapshotFilename(directoryName, ArchiveStagingPrefix + Guid.NewGuid().ToString("N"));
-            try {
-                using (Stream targetStream = Storage.OpenFile(staged, OpenFileMode.Create)) {
-                    PackWorld(directoryName, targetStream, static path => !IsSnapshotPath(path), false);
-                }
-                Storage.MoveFile(staged, snapshotPath);
+            WriteWorldSnapshot(directoryName, snapshotName);
+        }
+    }
+
+    static void WriteWorldSnapshot(string directoryName, string snapshotName) {
+        string snapshotPath = MakeSnapshotFilename(directoryName, snapshotName);
+        string staged = MakeSnapshotFilename(directoryName, ArchiveStagingPrefix + Guid.NewGuid().ToString("N"));
+        try {
+            using (Stream targetStream = Storage.OpenFile(staged, OpenFileMode.Create)) {
+                PackWorld(directoryName, targetStream, static path => !IsSnapshotPath(path), false);
             }
-            finally {
-                if (!Storage.TryDeleteFile(staged)) {
-                    Log.Warning($"无法删除暂存快照 {staged}。");
-                }
+            Storage.MoveFile(staged, snapshotPath);
+        }
+        finally {
+            if (!Storage.TryDeleteFile(staged)) {
+                Log.Warning($"无法删除暂存快照 {staged}。");
             }
         }
     }
