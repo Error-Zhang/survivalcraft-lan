@@ -5,8 +5,6 @@ using System.Text.Json;
 namespace Survivalcraft.Networking.Matchmaking;
 
 public sealed class MatchmakingClient(Func<string, Task<byte[]>> download) {
-    static readonly JsonSerializerOptions s_jsonOptions = new() { PropertyNameCaseInsensitive = true };
-
     readonly Func<string, Task<byte[]>> m_download = download ?? throw new ArgumentNullException(nameof(download));
 
     public async Task<(IPEndPoint EndPoint, string RoomCode)> ResolveRoomAsync(string? centerUrl, string globalCode) {
@@ -21,7 +19,7 @@ public sealed class MatchmakingClient(Func<string, Task<byte[]>> download) {
 
         string code = globalCode.Trim().Replace("-", string.Empty).Replace(" ", string.Empty).ToUpperInvariant();
         byte[] data = await m_download($"{baseUrl}/api/v1/rooms/{Uri.EscapeDataString(code)}");
-        RoomLookupResponse response = JsonSerializer.Deserialize<RoomLookupResponse>(data, s_jsonOptions)
+        RoomLookupResponse response = JsonSerializer.Deserialize(data, MatchmakingJsonContext.Default.RoomLookupResponse)
             ?? throw new InvalidOperationException("Center server returned an empty response.");
         RoomRelayResponse relay = response.Relays?.MinBy(relay => relay.Priority)
             ?? throw new InvalidOperationException("Center server did not return a relay endpoint.");
@@ -51,7 +49,7 @@ public sealed class MatchmakingClient(Func<string, Task<byte[]>> download) {
 
     async Task<RelayCandidateResponse[]> GetCandidatesAsync(string baseUrl) {
         byte[] data = await m_download($"{baseUrl}/api/v1/relays/candidates");
-        return JsonSerializer.Deserialize<RelayCandidatesResponse>(data, s_jsonOptions)?.Relays ?? [];
+        return JsonSerializer.Deserialize(data, MatchmakingJsonContext.Default.RelayCandidatesResponse)?.Relays ?? [];
     }
 
     static async Task<IPEndPoint> ResolveEndpointAsync(string host, int port) {

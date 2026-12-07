@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace Survivalcraft.Networking.Matchmaking;
 
 public sealed record RelayCandidateResponse(
@@ -27,3 +29,8 @@ public sealed record RoomRelayResponse(
     string? Region,
     string? Version,
     int Priority);
+
+[JsonSourceGenerationOptions(GenerationMode = JsonSourceGenerationMode.Metadata, PropertyNameCaseInsensitive = true)]
+[JsonSerializable(typeof(RoomLookupResponse))]
+[JsonSerializable(typeof(RelayCandidatesResponse))]
+internal sealed partial class MatchmakingJsonContext : JsonSerializerContext;
