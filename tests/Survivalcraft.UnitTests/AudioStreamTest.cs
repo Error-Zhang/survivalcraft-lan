@@ -1,5 +1,6 @@
 using System.Buffers.Binary;
 using System.Runtime.InteropServices;
+using System.Security.Cryptography;
 using System.Text;
 using Engine.Audio;
 using Engine.Media;
@@ -161,8 +162,30 @@ public sealed class AudioStreamTest {
         source.CopyTo(pcm);
 
         Assert.Equal(20260, source.BytesCount);
-        Assert.Equal(MemoryMarshal.AsBytes(decoded.Data.AsSpan()).ToArray(), pcm.ToArray());
+        byte[] streamedPcm = pcm.ToArray();
+        Assert.Equal(MemoryMarshal.AsBytes(decoded.Data.AsSpan()).ToArray(), streamedPcm);
         Assert.True(file.CanRead);
+
+        // 使用文件的 STREAMINFO 校验值验证 PCM，避免两条读取路径同时出错时仍通过。
+        Span<byte> expectedHash = stackalloc byte[16];
+        file.Position = 26;
+        file.ReadExactly(expectedHash);
+        Assert.Equal(expectedHash.ToArray(), MD5.HashData(streamedPcm));
+
+        using StreamingSource duplicate = source.Duplicate();
+        int frameSize = source.ChannelsCount * sizeof(short);
+        int totalFrames = streamedPcm.Length / frameSize;
+        int[] positions = [totalFrames - 16, 0, totalFrames / 2, totalFrames];
+        byte[] sample = new byte[16 * frameSize];
+        foreach (int position in positions) {
+            source.Position = position;
+            int read = source.Read(sample, 0, sample.Length);
+            Assert.Equal(position == totalFrames ? 0 : sample.Length, read);
+            Assert.Equal(streamedPcm.AsSpan(position * frameSize, read).ToArray(), sample.AsSpan(0, read).ToArray());
+        }
+        Assert.Equal(0, duplicate.Position);
+        Assert.Equal(sample.Length, duplicate.Read(sample, 0, sample.Length));
+        Assert.Equal(streamedPcm.AsSpan(0, sample.Length).ToArray(), sample);
     }
     static byte[] CreateWav() {
         using MemoryStream output = new();

@@ -1,5 +1,5 @@
-using System.Buffers;
-using NAudio.Flac;
+using System.Runtime.InteropServices;
+using SimpleFlac;
 
 namespace Engine.Media;
 
@@ -17,10 +17,10 @@ public static class Flac {
         long position = stream.Position;
         try {
             stream.Position = 0;
-            ID3v2.SkipTag(stream);
+            SkipTag(stream);
             Span<byte> signature = stackalloc byte[4];
-            stream.ReadExactly(signature);
-            return signature.SequenceEqual("fLaC"u8);
+            return stream.ReadAtLeast(signature, signature.Length, false) == signature.Length
+                && signature.SequenceEqual("fLaC"u8);
         }
         finally {
             stream.Position = position;
@@ -38,49 +38,45 @@ public static class Flac {
         return SoundData.DecodePcm(source);
     }
 
+    static void SkipTag(Stream stream) {
+        Span<byte> prefix = stackalloc byte[10];
+        if (stream.ReadAtLeast(prefix, prefix.Length, false) == prefix.Length
+            && SoundData.TryGetTagLength(prefix, out int length)
+            && length <= stream.Length) {
+            stream.Position = length;
+        }
+        else {
+            stream.Position = 0;
+        }
+    }
+
     public class FlacStreamingSource : StreamingSource {
-        const int MaximumBlockFrames = ushort.MaxValue;
-
         readonly MemoryStream m_encoded;
-        readonly FlacReader m_reader;
-        long m_bytePosition;
+        readonly FlacDecoder m_decoder;
+        readonly List<FrameOffset> m_frameOffsets;
+        readonly int m_sampleShift;
+        int m_readOffset;
+        long m_samplePosition;
 
-        public override int ChannelsCount => m_reader.WaveFormat.Channels;
-        public override int SamplingFrequency => m_reader.WaveFormat.SampleRate;
-        public override long BytesCount => m_reader.Length;
+        readonly record struct FrameOffset(long SamplePosition, long BytePosition) : IComparable<FrameOffset> {
+            public int CompareTo(FrameOffset other) => SamplePosition.CompareTo(other.SamplePosition);
+        }
+
+        public override int ChannelsCount => m_decoder.ChannelCount;
+        public override int SamplingFrequency => m_decoder.SampleRate;
+        public override long BytesCount { get; }
         int FrameSize => ChannelsCount * sizeof(short);
 
         public override long Position {
-            get => m_bytePosition / FrameSize;
+            get => m_samplePosition;
             set {
-                if (!m_reader.CanSeek) {
-                    throw new NotSupportedException("Underlying stream cannot be seeked.");
-                }
                 if (value < 0 || value > BytesCount / FrameSize) {
                     throw new ArgumentOutOfRangeException(nameof(value));
                 }
-                long target = value * FrameSize;
-                // 托管解码器向上取块边界，先选一个 FLAC 块以内一定可达的位置。
-                m_reader.Position = Math.Max(0, value - MaximumBlockFrames) * FrameSize;
-                m_bytePosition = m_reader.Position;
-                if (m_bytePosition > target) {
-                    throw new InvalidDataException("FLAC block offset exceeds the requested sample.");
+                if (value == m_samplePosition) {
+                    return;
                 }
-                if (m_bytePosition < target) {
-                    // 托管解码器先定位到 FLAC 块，再跳过块内的 PCM 字节。
-                    byte[] buffer = ArrayPool<byte>.Shared.Rent(4096);
-                    try {
-                        while (m_bytePosition < target) {
-                            int read = Read(buffer, 0, (int)Math.Min(buffer.Length, target - m_bytePosition));
-                            if (read == 0) {
-                                throw new EndOfStreamException("FLAC seek reached the end before the requested sample.");
-                            }
-                        }
-                    }
-                    finally {
-                        ArrayPool<byte>.Shared.Return(buffer);
-                    }
-                }
+                SeekToSample(value);
             }
         }
 
@@ -88,24 +84,104 @@ public static class Flac {
 
         FlacStreamingSource(MemoryStream encoded) {
             m_encoded = encoded;
+            FlacDecoder decoder = null;
             try {
-                m_reader = new FlacReader(encoded);
+                SkipTag(encoded);
+                decoder = new FlacDecoder(encoded);
+                m_decoder = decoder;
+                if (ChannelsCount is < 1 or > 2 || SamplingFrequency is < 8000 or > 192000) {
+                    throw new InvalidDataException("Unsupported FLAC playback format.");
+                }
+                m_sampleShift = 16 - decoder.BitsPerSample;
+                m_frameOffsets = [new FrameOffset(0, decoder.NextFrameBytePosition)];
+
+                if (decoder.StreamSampleCount is long totalSamples) {
+                    BytesCount = totalSamples * FrameSize;
+                }
+                else {
+                    // 只有文件省略样本总数时，打开时才需要扫描所有帧。
+                    while (DecodeFrame()) { }
+                    BytesCount = decoder.RunningSampleCount * FrameSize;
+                    Rewind(m_frameOffsets[0]);
+                }
             }
             catch {
-                encoded.Dispose();
+                if (decoder != null) {
+                    decoder.Dispose();
+                }
+                else {
+                    encoded.Dispose();
+                }
                 throw;
             }
         }
 
         public override int Read(byte[] buffer, int offset, int count) {
             ArgumentNullException.ThrowIfNull(buffer);
-            if (offset < 0 || count < 0 || offset > buffer.Length - count) {
-                throw new InvalidOperationException("Invalid range.");
+            Span<short> output = MemoryMarshal.Cast<byte, short>(
+                buffer.AsSpan(offset, count)[..(count - count % FrameSize)]
+            );
+            int framesWritten = 0;
+            int channels = ChannelsCount;
+            int framesRequested = output.Length / channels;
+            while (framesWritten < framesRequested) {
+                if (m_readOffset == m_decoder.BufferSampleCount) {
+                    if (!DecodeFrame()) {
+                        break;
+                    }
+                }
+                int frames = Math.Min(m_decoder.BufferSampleCount - m_readOffset, framesRequested - framesWritten);
+                CopySamples(output.Slice(framesWritten * channels, frames * channels), frames);
+                m_readOffset += frames;
+                m_samplePosition += frames;
+                framesWritten += frames;
             }
+            return framesWritten * FrameSize;
+        }
 
-            int bytesRead = m_reader.Read(buffer, offset, (int)Math.Min(count, BytesCount - m_bytePosition));
-            m_bytePosition += bytesRead;
-            return bytesRead;
+        void CopySamples(Span<short> output, int frames) {
+            int channels = ChannelsCount;
+            for (int channel = 0; channel < channels; channel++) {
+                ReadOnlySpan<long> samples = m_decoder.BufferSamples[channel].AsSpan(m_readOffset, frames);
+                int destination = channel;
+                for (int i = 0; i < samples.Length; i++, destination += channels) {
+                    long sample = samples[i];
+                    output[destination] = (short)(m_sampleShift >= 0 ? sample << m_sampleShift : sample >> -m_sampleShift);
+                }
+            }
+        }
+
+        bool DecodeFrame() {
+            if (!m_decoder.DecodeFrame()) {
+                return false;
+            }
+            m_readOffset = 0;
+            long nextSample = m_decoder.RunningSampleCount;
+            if (nextSample > m_frameOffsets[^1].SamplePosition) {
+                m_frameOffsets.Add(new FrameOffset(nextSample, m_decoder.NextFrameBytePosition));
+            }
+            return true;
+        }
+
+        void SeekToSample(long target) {
+            long bufferedFrameStart = m_decoder.RunningSampleCount - m_decoder.BufferSampleCount;
+            if (target < bufferedFrameStart || target > m_decoder.RunningSampleCount) {
+                int index = m_frameOffsets.BinarySearch(new FrameOffset(target, 0));
+                Rewind(m_frameOffsets[index >= 0 ? index : ~index - 1]);
+            }
+            while (m_decoder.RunningSampleCount < target) {
+                if (!DecodeFrame()) {
+                    throw new EndOfStreamException("FLAC seek reached the end before the requested sample.");
+                }
+            }
+            m_readOffset = (int)(target - (m_decoder.RunningSampleCount - m_decoder.BufferSampleCount));
+            m_samplePosition = target;
+        }
+
+        void Rewind(FrameOffset frame) {
+            m_decoder.SeekToFrame(frame.BytePosition, frame.SamplePosition);
+            m_samplePosition = frame.SamplePosition;
+            m_readOffset = 0;
         }
 
         public override StreamingSource Duplicate() {
@@ -113,14 +189,7 @@ public static class Flac {
             return new FlacStreamingSource(new MemoryStream(encoded.Array, encoded.Offset, encoded.Count, writable: false, publiclyVisible: true));
         }
 
-        public override void Dispose() {
-            try {
-                m_reader.Dispose();
-            }
-            finally {
-                m_encoded.Dispose();
-            }
-        }
+        public override void Dispose() => m_decoder.Dispose();
 
         static MemoryStream CopyEncodedStream(Stream stream) {
             ArgumentNullException.ThrowIfNull(stream);

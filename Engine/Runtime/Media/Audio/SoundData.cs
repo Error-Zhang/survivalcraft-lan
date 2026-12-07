@@ -215,7 +215,7 @@ public class SoundData {
 
     static bool HasMpegFrameSync(ReadOnlySpan<byte> prefix) =>
         prefix.Length >= 4 && prefix[0] == 0xff && (prefix[1] & 0xe0) == 0xe0;
-    static bool TryGetTagLength(ReadOnlySpan<byte> header, out int tagLength) {
+    internal static bool TryGetTagLength(ReadOnlySpan<byte> header, out int tagLength) {
         tagLength = 0;
         if (header.Length < 10 || !header.StartsWith("ID3"u8) || header[3] is < 2 or > 4) {
             return false;
