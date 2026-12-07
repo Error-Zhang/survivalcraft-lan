@@ -1,4 +1,3 @@
-using System.Collections.Immutable;
 using System.Numerics;
 using Engine;
 using Engine.Voxels;
@@ -48,88 +47,92 @@ namespace Game {
                 RefreshSectionSunlight(chunk, GetResidentSectionMask(chunk), skylightValue);
                 return;
             }
-            ImmutableArray<Block> blocks = Registry.Blocks;
-            bool trackShaftChanges = chunk.TracksNetworkShaftChanges && NetworkManager.IsServerRunning;
-            // 从世界顶部向下批量设置空气分段的天光。
+            GenerateCompleteColumnSunlight(chunk, skylightValue);
+        }
+
+        void GenerateCompleteColumnSunlight(TerrainColumn column, int skyLight) {
+            var blocks = Registry.Blocks;
+            bool trackShaftChanges = column.TracksNetworkShaftChanges && NetworkManager.IsServerRunning;
             int highestSection = TerrainColumn.SlicesCount - 1;
-            while (highestSection > 0 && chunk.TrySetUniformAirLight(highestSection, skylightValue)) {
+            while (highestSection > 0 && column.TrySetUniformAirLight(highestSection, skyLight)) {
                 highestSection--;
             }
-            int highestCellY = (highestSection + 1) * TerrainColumn.SliceHeight - 1;
-            for (int i = 0; i < TerrainColumn.Size; i++) {
-                for (int j = 0; j < TerrainColumn.Size; j++) {
-                    int num = 0;
-                    int num2 = TerrainColumn.HeightMinusOne;
-                    int num4 = highestCellY;
-                    int num5 = TerrainColumn.CalculateCellIndex(i, highestCellY, j);
-                    while (num4 >= 0) {
-                        long cellValueFast = chunk.GetCellValueFast(num5);
-                        if (Terrain.ExtractContents(cellValueFast) != BuiltInBlocks.Air) {
-                            num = num4;
+            int highestUnbatchedY = (highestSection + 1) * TerrainColumn.SliceHeight - 1;
+
+            // 已经熄灭的同质岩层无需逐格检查。遇到透明、带光或稠密的分段后从该处继续。
+            int sealedDepth = 0;
+            for (int sectionY = 0; sectionY <= highestSection; sectionY++) {
+                VoxelChunk section = column.GetStoredVoxelChunk(sectionY);
+                if (section == null || !section.TryGetUniformValue(out VoxelValue value)
+                    || value.BlockId == BuiltInBlocks.Air || value.Light != 0
+                    || blocks[value.BlockId].IsTransparent_((long)value.Packed)) {
+                    break;
+                }
+                sealedDepth += VoxelChunk.Size;
+            }
+
+            for (int z = 0; z < TerrainColumn.Size; z++) {
+                for (int x = 0; x < TerrainColumn.Size; x++) {
+                    int shaftStart = TerrainColumn.CalculateCellIndex(x, 0, z);
+                    int top = Math.Max(0, sealedDepth - 1);
+                    for (int y = highestUnbatchedY; y >= sealedDepth; y--) {
+                        long packed = column.GetCellValueFast(shaftStart + y);
+                        if (Terrain.ExtractContents(packed) != BuiltInBlocks.Air) {
+                            top = y;
                             break;
                         }
-                        cellValueFast = Terrain.ReplaceLight(cellValueFast, skylightValue);
-                        chunk.SetCellValueFast(num5, cellValueFast);
-                        num4--;
-                        num5--;
+                        WriteCellLight(column, shaftStart + y, packed, skyLight);
                     }
-                    num4 = 0;
-                    num5 = TerrainColumn.CalculateCellIndex(i, 0, j);
-                    while (num4 < TerrainColumn.Height && num4 <= num + 1) {
-                        long cellValueFast2 = chunk.GetCellValueFast(num5);
-                        int num6 = Terrain.ExtractContents(cellValueFast2);
-                        if (blocks[num6].IsTransparent_(cellValueFast2)) {
-                            num2 = num4;
+                    int bottom = TerrainColumn.HeightMinusOne;
+                    for (int y = sealedDepth; y < TerrainColumn.Height && y <= top + 1; y++) {
+                        long packed = column.GetCellValueFast(shaftStart + y);
+                        if (blocks[Terrain.ExtractContents(packed)].IsTransparent_(packed)) {
+                            bottom = y;
                             break;
                         }
-                        cellValueFast2 = Terrain.ReplaceLight(cellValueFast2, 0);
-                        chunk.SetCellValueFast(num5, cellValueFast2);
-                        num4++;
-                        num5++;
+                        WriteCellLight(column, shaftStart + y, packed, 0);
                     }
-                    int num7 = skylightValue;
-                    num4 = num;
-                    num5 = TerrainColumn.CalculateCellIndex(i, num, j);
-                    if (num7 > 0) {
-                        while (num4 >= num2) {
-                            long cellValueFast3 = chunk.GetCellValueFast(num5);
-                            int num8 = Terrain.ExtractContents(cellValueFast3);
-                            if (num8 != BuiltInBlocks.Air) {
-                                Block block = blocks[num8];
-                                if (!block.IsTransparent_(cellValueFast3)
-                                    || block.Properties.Lighting.LightAttenuation >= num7) {
-                                    break;
-                                }
-                                num7 -= block.Properties.Lighting.LightAttenuation;
+
+                    int light = skyLight;
+                    int lightY = top;
+                    for (; light > 0 && lightY >= bottom; lightY--) {
+                        int index = shaftStart + lightY;
+                        long packed = column.GetCellValueFast(index);
+                        int blockId = Terrain.ExtractContents(packed);
+                        if (blockId != BuiltInBlocks.Air) {
+                            Block block = blocks[blockId];
+                            if (!block.IsTransparent_(packed) || block.Properties.Lighting.LightAttenuation >= light) {
+                                break;
                             }
-                            cellValueFast3 = Terrain.ReplaceLight(cellValueFast3, num7);
-                            chunk.SetCellValueFast(num5, cellValueFast3);
-                            num4--;
-                            num5--;
+                            light -= block.Properties.Lighting.LightAttenuation;
                         }
+                        WriteCellLight(column, index, packed, light);
                     }
-                    int num3 = num4 + 1;
-                    while (num4 >= num2) {
-                        long cellValueFast4 = chunk.GetCellValueFast(num5);
-                        cellValueFast4 = Terrain.ReplaceLight(cellValueFast4, 0);
-                        chunk.SetCellValueFast(num5, cellValueFast4);
-                        num4--;
-                        num5--;
+                    for (int y = lightY; y >= bottom; y--) {
+                        int index = shaftStart + y;
+                        WriteCellLight(column, index, column.GetCellValueFast(index), 0);
                     }
-                    int previousShaft = chunk.GetShaftValueFast(i, j);
-                    int heights = Terrain.ReplaceBottomHeight(Terrain.ReplaceTopHeight(previousShaft, num), num2);
-                    heights = Terrain.ReplaceSunlightHeight(heights, Math.Min(num3, TerrainColumn.HeightMinusOne));
+
+                    int previousShaft = column.GetShaftValueFast(x, z);
+                    int heights = Terrain.ReplaceBottomHeight(Terrain.ReplaceTopHeight(previousShaft, top), bottom);
+                    heights = Terrain.ReplaceSunlightHeight(heights, Math.Min(lightY + 1, TerrainColumn.HeightMinusOne));
                     if (heights != previousShaft) {
-                        chunk.SetShaftValueFast(i, j, heights);
+                        column.SetShaftValueFast(x, z, heights);
                         if (trackShaftChanges) {
-                            RecordNetworkShaftChange(chunk, i, j);
+                            RecordNetworkShaftChange(column, x, z);
                         }
                     }
                 }
             }
         }
 
-    
+        static void WriteCellLight(TerrainColumn column, int index, long packed, int light) {
+            long updated = Terrain.ReplaceLight(packed, light);
+            if (updated != packed) {
+                column.SetCellValueFast(index, updated);
+            }
+        }
+
         void RefreshSectionSunlight(TerrainColumn column, uint residentSections, int skyLight) {
             if (residentSections == 0) {
                 return;

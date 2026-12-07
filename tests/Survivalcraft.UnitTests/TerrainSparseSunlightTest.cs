@@ -61,6 +61,43 @@ public class TerrainSparseSunlightTest {
 
     [Theory]
     [InlineData(0)]
+    [InlineData(VoxelValue.MaximumLight)]
+    public void CompleteColumnSkipsDarkBedrockAndClearsStaleLightInLitStone(int skyLight) {
+        using LightingFixture fixture = new(new AirBlock());
+        TerrainColumn column = fixture.Column;
+        column.UsesLocalSectionStreaming = false;
+        for (int sectionY = 0; sectionY < TerrainColumn.SlicesCount; sectionY++) {
+            column.ClearGeneratedSection(sectionY);
+        }
+        VoxelValue bedrock = new(Stone, 0, 7);
+        VoxelChunk darkSection = new(new Point3(0, 0, 0), bedrock);
+        column.WriteGeneratedSection(darkSection);
+        column.WriteGeneratedSection(new VoxelChunk(new Point3(0, 1, 0), new VoxelValue(Stone, 9, 12)));
+        column.SetCellValueFast(0, 36, 0, Terrain.MakeBlockValue(Stone, 8, 22));
+        column.SetCellValueFast(0, 42, 0, Terrain.MakeBlockValue(LightFilter, 5, 18));
+        column.SetCellValueFast(1, 42, 0, Terrain.MakeBlockValue(LightFilter, 5, 29));
+
+        fixture.Refresh(skyLight);
+
+        Assert.True(darkSection.TryGetUniformValue(out VoxelValue value));
+        Assert.Equal(bedrock, value);
+        for (int y = 16; y < 32; y++) {
+            Assert.Equal(Terrain.MakeBlockValue(Stone, 0, 12), column.GetCellValueFast(0, y, 0));
+        }
+        Assert.Equal(32, column.GetBottomHeightFast(0, 0));
+        Assert.Equal(42, column.GetTopHeightFast(0, 0));
+        Assert.Equal(skyLight == 0 ? 43 : 37, column.GetSunlightHeightFast(0, 0));
+        Assert.Equal(skyLight == 0 ? 43 : 32, column.GetSunlightHeightFast(1, 0));
+        Assert.Equal(Terrain.MakeBlockValue(Stone, 0, 22), column.GetCellValueFast(0, 36, 0));
+        Assert.Equal(Terrain.MakeBlockValue(LightFilter, Math.Max(0, skyLight - 3), 18), column.GetCellValueFast(0, 42, 0));
+        Assert.Equal(Math.Max(0, skyLight - 3), column.GetCellLightFast(0, 37, 0));
+        Assert.Equal(skyLight, column.GetCellLightFast(0, 43, 0));
+        Assert.Equal(32, column.GetSunlightHeightFast(2, 0));
+        Assert.Equal(31, column.GetTopHeightFast(2, 0));
+    }
+
+    [Theory]
+    [InlineData(0)]
     [InlineData(1)]
     [InlineData(2)]
     [InlineData(3)]
