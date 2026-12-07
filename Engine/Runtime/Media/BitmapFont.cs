@@ -98,8 +98,19 @@ namespace Engine.Media {
         /// <param name="TextureStream">图片文件的输入流</param>
         /// <param name="GlyphsStream">位图数据的输入流</param>
         /// <param name="customGlyphOffset">自定义位图偏移</param>
-        public static BitmapFont Initialize(Stream TextureStream, Stream GlyphsStream, Vector2? customGlyphOffset = null) =>
-            Initialize(Texture2D.Load(TextureStream), GlyphsStream, customGlyphOffset);
+        public static BitmapFont Initialize(Stream TextureStream, Stream GlyphsStream, Vector2? customGlyphOffset = null) {
+            Texture2D texture = Texture2D.Load(TextureStream);
+            BitmapFont font = null;
+            try {
+                font = Initialize(texture, GlyphsStream, customGlyphOffset);
+                return font;
+            }
+            finally {
+                if (font == null) {
+                    texture.Dispose();
+                }
+            }
+        }
 
         public static BitmapFont Initialize(Texture2D texture, Stream GlyphsStream, Vector2? customGlyphOffset = null) {
             try {
@@ -358,13 +369,8 @@ namespace Engine.Media {
         }
 
         static BitmapFont() {
-            Display.DeviceReset += delegate {
-                if (m_debugFont != null) {
-                    using Stream stream = typeof(BitmapFont).GetTypeInfo().Assembly.GetManifestResourceStream("Engine.Resources.Debugfont.png");
-                    using Stream stream2 = typeof(BitmapFont).GetTypeInfo().Assembly.GetManifestResourceStream("Engine.Resources.Debugfont.lst");
-                    m_debugFont = Initialize(stream, stream2);
-                }
-            };
+            // 已有绘制批次仍引用同一个字体，设备重置后只补传像素。
+            Display.DeviceReset += static () => m_debugFont?.Texture?.RestoreOwnedImage();
         }
 
         internal BitmapFont() { }

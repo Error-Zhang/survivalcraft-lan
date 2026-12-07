@@ -373,17 +373,27 @@ namespace Engine.Graphics {
             ArgumentNullException.ThrowIfNull(image);
             Texture2D texture = new(image.Width, image.Height, mipLevelsCount, colorFormat);
             try {
-                texture.SetData(image.m_trueImage);
-                if (texture.MipLevelsCount > 1) {
-                    GLWrapper.BindTexture(TextureTarget.Texture2D, texture.m_texture, false);
-                    GLWrapper.GL.GenerateMipmap(TextureTarget.Texture2D);
-                }
+                texture.UploadImage(image);
                 texture.Tag = image;
                 return texture;
             }
             catch {
                 texture.Dispose();
                 throw;
+            }
+        }
+
+        internal void RestoreOwnedImage() {
+            if (m_ownedImage is { } image) {
+                UploadImage(image);
+            }
+        }
+
+        void UploadImage(Image image) {
+            SetData(image.m_trueImage);
+            if (MipLevelsCount > 1) {
+                GLWrapper.BindTexture(TextureTarget.Texture2D, m_texture, false);
+                GLWrapper.GL.GenerateMipmap(TextureTarget.Texture2D);
             }
         }
 
