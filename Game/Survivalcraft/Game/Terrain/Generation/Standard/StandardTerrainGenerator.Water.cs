@@ -1,5 +1,3 @@
-using System.Runtime.CompilerServices;
-using Engine;
 using Engine.Voxels;
 
 namespace Game {
@@ -42,21 +40,47 @@ namespace Game {
             ArgumentOutOfRangeException.ThrowIfLessThan(topYExclusive, bottomY);
             ArgumentOutOfRangeException.ThrowIfGreaterThan(topYExclusive, TerrainColumn.Height);
             ArgumentOutOfRangeException.ThrowIfLessThan(blockAbove.Length, TerrainColumn.Size * TerrainColumn.Size);
-            for (int x = 0; x < TerrainColumn.Size; x++) {
-                for (int z = 0; z < TerrainColumn.Size; z++) {
-                    int shaft = x + z * TerrainColumn.Size;
-                    int above = blockAbove[shaft];
-                    int start = TerrainColumn.CalculateCellIndex(x, 0, z);
-                    for (int y = topYExclusive - 1; y >= bottomY; y--) {
-                        long value = chunk.GetCellValueFast(start + y);
-                        int block = Terrain.ExtractContents(value);
-                        if (block != above && m_registry.FluidBlocks[block] != null && m_registry.FluidBlocks[above] == null) {
-                            int data = FluidBlock.SetIsTop(Terrain.ExtractData(value), true);
-                            chunk.SetCellValueFast(start + y, Terrain.MakeBlockValue(block, 0, data));
-                        }
-                        above = block;
+            if (topYExclusive == bottomY) {
+                return;
+            }
+
+            Span<int> shafts = blockAbove[..(TerrainColumn.Size * TerrainColumn.Size)];
+            int firstSection = bottomY >> VoxelChunk.SizeBits;
+            int lastSection = (topYExclusive - 1) >> VoxelChunk.SizeBits;
+            // 跳过同质分段时依赖其方块类型稳定，与普通方块修改使用同一把锁。
+            lock (chunk.SectionMutationLock) {
+                for (int sectionY = lastSection; sectionY >= firstSection; sectionY--) {
+                    VoxelChunk section = chunk.GetStoredVoxelChunk(sectionY);
+                    if (section == null) {
+                        shafts.Clear();
+                        continue;
                     }
-                    blockAbove[shaft] = above;
+                    bool uniform = section.TryGetUniformValue(out VoxelValue uniformValue);
+                    if (uniform && m_registry.FluidBlocks[uniformValue.BlockId] == null) {
+                        shafts.Fill(uniformValue.BlockId);
+                        continue;
+                    }
+
+                    int sectionBottom = sectionY * VoxelChunk.Size;
+                    int lastCellY = Math.Min(topYExclusive - sectionBottom, VoxelChunk.Size) - 1;
+                    // 同质流体只有所处理区间的最上层可能接触非流体。
+                    int firstCellY = uniform ? lastCellY : Math.Max(bottomY - sectionBottom, 0);
+                    for (int shaft = 0; shaft < shafts.Length; shaft++) {
+                        int above = shafts[shaft];
+                        int cellIndex = shaft * VoxelChunk.Size + lastCellY;
+                        int endCellIndex = shaft * VoxelChunk.Size + firstCellY;
+                        while (cellIndex >= endCellIndex) {
+                            VoxelValue value = section.GetCell(cellIndex);
+                            int block = value.BlockId;
+                            if (block != above && m_registry.FluidBlocks[block] != null && m_registry.FluidBlocks[above] == null) {
+                                int data = FluidBlock.SetIsTop(value.Data, true);
+                                section.SetCell(cellIndex, new VoxelValue(block, data: data));
+                            }
+                            above = block;
+                            cellIndex--;
+                        }
+                        shafts[shaft] = above;
+                    }
                 }
             }
         }
