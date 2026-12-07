@@ -1,4 +1,5 @@
 using Engine;
+using Engine.Platform;
 using Engine.Graphics;
 using Engine.Media;
 using Game.IContentReader;
@@ -143,7 +144,7 @@ namespace Game {
             // 重建回调经 BootScanRebuildAfterLoading 排到启动排空后（时序见其注释）；
             // preserve LoadingScreen 保留为兜底（扫描完成时启动若仍在进行，屏表里的 Loading 是
             // 带加载动作的活屏，换新实例=启动中断；保留原实例 SwitchScreen 同屏早退）。
-            if (OperatingSystem.IsBrowser()
+            if (PlatformInfo.Current == PlatformKind.Browser
                 && SystemFontsSupported
                 && !FontLocator.SystemFontsScanAttempted
                 && (IsSystemSlot(SettingsManager.FontBody) || IsSystemSlot(SettingsManager.FontMono))) {
@@ -194,7 +195,7 @@ namespace Game {
         /// 不支持照常回调（链回落 builtin 头+槽位，等同未扫描）。非浏览器平台无扫描语义，直调回调。
         /// </summary>
         public static void ScanSystemFontsAsync(Action onCompleted) {
-            if (!OperatingSystem.IsBrowser()) {
+            if (PlatformInfo.Current != PlatformKind.Browser) {
                 onCompleted?.Invoke();
                 return;
             }

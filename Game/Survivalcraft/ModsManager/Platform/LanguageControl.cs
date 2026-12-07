@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Engine;
+using Engine.Platform;
 using Game.IContentReader;
 
 namespace Game {
@@ -34,7 +35,7 @@ namespace Game {
         public static Dictionary<string, CultureInfo> LanguageTypes = [];
 
         public static CultureInfo CurrentLanguageCultureInfo { get; set; } =
-            OperatingSystem.IsBrowser() ? CultureInfo.InvariantCulture : new("en-US", false);
+            PlatformInfo.Current == PlatformKind.Browser ? CultureInfo.InvariantCulture : new("en-US", false);
 
         public static string CurrentLanguageName { get; set; } = "en-US";
 
@@ -45,7 +46,7 @@ namespace Game {
         internal static void RegisterBuiltInLanguages() {
             LanguageTypes.Clear();
             foreach (string language in new[] { "en-US", "zh-CN" }) {
-                LanguageTypes.Add(language, OperatingSystem.IsBrowser() ? CultureInfo.InvariantCulture : new CultureInfo(language, false));
+                LanguageTypes.Add(language, PlatformInfo.Current == PlatformKind.Browser ? CultureInfo.InvariantCulture : new CultureInfo(language, false));
             }
         }
 
@@ -372,7 +373,7 @@ namespace Game {
                 }
                 SetUsual(true);
             }
-            if (!OperatingSystem.IsAndroid() && !OperatingSystem.IsIOS()) {
+            if (PlatformInfo.Current is not (PlatformKind.Android or PlatformKind.IOS)) {
                 string title = $"{(SettingsManager.SafeMode ? $"[{LanguageControl.Get("Usual", "safeMode")}]" : "")}{Get("Usual", "gameName")} {ModsManager.ShortGameVersion} - API {ModsManager.APIVersionString}";
 #if DEBUG
                 title = $"[{Get("Usual", "debug")}]{title}";
@@ -399,7 +400,7 @@ namespace Game {
 
         public static void CreateLanguageSelectionDialog(Widget parent) {
             if (CachedLanguageFullNames.Count == 0) {
-                if (OperatingSystem.IsBrowser()) {
+                if (PlatformInfo.Current == PlatformKind.Browser) {
                     foreach (string name in LanguageTypes.Keys) {
                         CachedLanguageFullNames.Add(name, name switch {
                             "en-US" => "English (United States)",
