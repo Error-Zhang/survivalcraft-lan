@@ -282,7 +282,7 @@ flowchart TD
 
 本地的独立分段生成器按请求掩码优先读取存档，并生成没有存档记录的分段。标准世界首次准备一个 XZ 列时运行四个整列生成阶段，再应用已验证的存档编辑。首次光照完成后，当前请求范围外的高度分段进入压缩暂存，随后按需恢复。联机客户端应用服务器提供的体素、光照和列元数据，收齐请求分段后进入网格阶段。 [本地流送](../Game/Survivalcraft/Game/Terrain/Streaming/TerrainUpdater.LocalStreaming.cs) · [联机分段应用](../Game/Survivalcraft/Game/Terrain/Streaming/TerrainUpdater.Network.cs#L135)
 
-实体移动用 `AreCollisionSectionsLoaded` 检查包围盒扫掠范围覆盖的区块，分段流送下以驻留掩码判断。所需分段缺失时暂停移动，全列渲染状态可以仍在准备中。游戏子系统的射线查询用 `IsLocalSectionLoaded`，要求对应分段驻留且列已经推进到 `InvalidVertices1`，遇到尚未就绪的分段会结束查询。 [碰撞检查](../Game/Survivalcraft/Component/Movement/ComponentBody.cs#L825) · [碰撞分段掩码](../Game/Survivalcraft/Game/Terrain/Streaming/TerrainUpdater.Network.cs#L247) · [射线查询](../Game/Survivalcraft/Subsystem/Terrain/SubsystemTerrain.cs#L106)
+实体移动用 `AreCollisionSectionsLoaded` 检查包围盒扫掠范围覆盖的区块。体素引擎按世界高度裁切范围，游戏按列查询分段驻留掩码。所需分段缺失时暂停移动，全列渲染状态可以仍在准备中。游戏子系统的射线查询用 `IsLocalSectionLoaded`，要求对应分段驻留且列已经推进到 `InvalidVertices1`，遇到尚未就绪的分段会结束查询。 [碰撞检查](../Game/Survivalcraft/Component/Movement/ComponentBody.cs#L825) · [碰撞分段掩码](../Game/Survivalcraft/Game/Terrain/Streaming/TerrainUpdater.Residency.cs#L18) · [射线查询](../Game/Survivalcraft/Subsystem/Terrain/SubsystemTerrain.cs#L106)
 
 ### 3.5 地形内容生成
 
@@ -578,7 +578,7 @@ void RunChunkFadeIn(Camera camera, TerrainColumn chunk) {
 
 `VoxelChunkCodec` 为全空气、同质区块和普通区块选择对应编码。普通区块按内存顺序使用游程编码。磁盘区块记录省略逐格光照，列元数据保留天光边界。联机快照和内存压缩暂存保留逐格光照。缺少记录允许生成或保留该分段，显式保存的空气则覆盖生成结果。读取或解码失败会报告错误并中止此次加载。整列恢复先验证所有编辑记录，再应用列元数据和分段。 [分段编解码](../Engine/Voxels/Storage/VoxelChunkCodec.cs) · [区块存储](../Engine/Voxels/Storage/VoxelSectionStorage.cs) · [编辑恢复](../Game/Survivalcraft/Game/Terrain/Storage/TerrainStore.cs#L47)
 
-本地按高度加载的世界只保存驻留范围中发生修改的区块。驱逐前先保存，写入成功后清除脏标记。所有高度共享有界区域文件缓存。导入、导出和快照保留 `Regions3D/` 相对目录。 [区域文件缓存](../Engine/Voxels/Storage/RegionFileStorage.cs) · [保存和驱逐顺序](../Game/Survivalcraft/Game/Terrain/Streaming/TerrainUpdater.LocalStreaming.cs#L72)
+本地按高度加载的世界只保存驻留范围中发生修改的区块。驱逐前先保存，写入成功后清除脏标记。游戏可查询列中是否有未保存的修改或已保存的编辑记录。所有高度共享有界区域文件缓存。导入、导出和快照保留 `Regions3D/` 相对目录。 [区域文件缓存](../Engine/Voxels/Storage/RegionFileStorage.cs) · [保存和驱逐顺序](../Game/Survivalcraft/Game/Terrain/Streaming/TerrainUpdater.LocalStreaming.cs#L66)
 
 ## 7. 核心流程图
 

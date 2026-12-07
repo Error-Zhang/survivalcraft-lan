@@ -6,12 +6,6 @@ namespace Game;
 public partial class TerrainUpdater {
     byte[] m_parkedSectionScratch;
 
-    public bool IsLocalSectionLoaded(Point3 coordinates) =>
-        Terrain.WorldHeight.IntersectsChunk(coordinates.Y)
-        && m_terrain.GetColumnAtCoords(coordinates.X, coordinates.Z) is TerrainColumn column
-        && column.ThreadState >= TerrainColumnState.InvalidVertices1
-        && (GetResidentSectionMask(column) & (1u << coordinates.Y)) != 0;
-
     bool TryLoadLocalSections(TerrainColumn column) {
         ISectionTerrainContentsGenerator generator = m_subsystemTerrain.TerrainContentsGenerator as ISectionTerrainContentsGenerator;
         VoxelSectionArchive parked = column.ParkedSections;
@@ -102,12 +96,5 @@ public partial class TerrainUpdater {
             column.ResidentSectionMask = (1u << TerrainColumn.SlicesCount) - 1;
             EvictLocalSections(column, m_subsystemTerrain.TerrainSerializer, column.RequestedSectionMask);
         }
-    }
-
-    static uint GetResidentSectionMask(TerrainColumn column) {
-        if (NetworkManager.IsClientRunning) {
-            return column.NetworkSectionMask;
-        }
-        return column.UsesLocalSectionStreaming ? column.ResidentSectionMask : (1u << TerrainColumn.SlicesCount) - 1;
     }
 }

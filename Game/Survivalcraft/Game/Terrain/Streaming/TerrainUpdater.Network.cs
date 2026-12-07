@@ -238,29 +238,4 @@ public partial class TerrainUpdater {
             m_updateEvent.Set();
         }
     }
-
-    public bool IsNetworkSectionLoaded(Point3 coordinates) =>
-        Terrain.WorldHeight.IntersectsChunk(coordinates.Y)
-        && m_terrain.GetColumnAtCoords(coordinates.X, coordinates.Z) is TerrainColumn column
-        && (column.NetworkSectionMask & (1u << coordinates.Y)) != 0;
-
-    public bool AreCollisionSectionsLoaded(BoundingBox bounds) {
-        Point3 min = VoxelChunk.GetChunkCoordinates(Terrain.ToCell(bounds.Min));
-        Point3 max = VoxelChunk.GetChunkCoordinates(Terrain.ToCell(bounds.Max));
-        int firstY = Math.Max(min.Y, Terrain.WorldHeight.FirstChunkY);
-        int lastY = Math.Min(max.Y, Terrain.WorldHeight.LastChunkY);
-        if (lastY < firstY) {
-            return true;
-        }
-        uint expected = ((1u << (lastY - firstY + 1)) - 1) << firstY;
-        for (int x = min.X; x <= max.X; x++) {
-            for (int z = min.Z; z <= max.Z; z++) {
-                TerrainColumn column = m_terrain.GetColumnAtCoords(x, z);
-                if (column == null || (GetResidentSectionMask(column) & expected) != expected) {
-                    return false;
-                }
-            }
-        }
-        return true;
-    }
 }

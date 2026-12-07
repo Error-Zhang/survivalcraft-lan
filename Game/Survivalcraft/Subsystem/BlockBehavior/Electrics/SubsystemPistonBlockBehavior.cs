@@ -6,7 +6,7 @@ namespace Game {
     [SubsystemTemplate("PistonBlockBehavior")]
     public class SubsystemPistonBlockBehavior : SubsystemBlockBehavior, IUpdateable {
         public class QueuedAction {
-            public int StoppedFrame;
+            public int StoppedFrame = -1;
 
             public bool Stop;
 
@@ -206,48 +206,33 @@ namespace Game {
         public void ProcessQueuedActions() {
             m_tmpActions.Clear();
             m_tmpActions.AddRange(m_actions);
-            foreach (KeyValuePair<Point3, QueuedAction> tmpAction in m_tmpActions) {
-                Point3 key = tmpAction.Key;
-                QueuedAction value = tmpAction.Value;
-                if (Terrain.ExtractContents(m_subsystemTerrain.Terrain.GetCellValue(key.X, key.Y, key.Z)) != Registry.BuiltIn.Piston) {
-                    StopPiston(key);
-                    value.Move = null;
-                    value.Stop = false;
+            TerrainUpdater updater = m_subsystemTerrain.TerrainUpdater;
+            foreach ((Point3 position, QueuedAction action) in m_tmpActions) {
+                if (!updater.TryGetResidentCell(position, out long baseValue)) {
+                    continue;
                 }
-                else if (value.Stop) {
-                    StopPiston(key);
-                    value.Stop = false;
-                    value.StoppedFrame = Time.FrameIndex;
-                }
-            }
-            foreach (KeyValuePair<Point3, QueuedAction> tmpAction2 in m_tmpActions) {
-                Point3 key2 = tmpAction2.Key;
-                QueuedAction value2 = tmpAction2.Value;
-                if (value2.Move.HasValue
-                    && !value2.Stop
-                    && Time.FrameIndex != value2.StoppedFrame
-                    && m_subsystemMovingBlocks.FindMovingBlocks("Piston", key2) == null) {
-                    bool flag = true;
-                    for (int i = -1; i <= 1; i++) {
-                        for (int j = -1; j <= 1; j++) {
-                            TerrainColumn chunkAtCell = m_subsystemTerrain.Terrain.GetColumnAtCell(key2.X + i * 16, key2.Z + j * 16);
-                            if (chunkAtCell == null
-                                || chunkAtCell.State <= TerrainColumnState.InvalidContents4) {
-                                flag = false;
-                            }
-                        }
+
+                bool pistonPresent = Terrain.ExtractContents(baseValue) == Registry.BuiltIn.Piston;
+                if (!pistonPresent || action.Stop) {
+                    if (TryStopPiston(position, baseValue)) {
+                        action.Stop = false;
+                        action.StoppedFrame = Time.FrameIndex;
                     }
-                    if (flag && MovePiston(key2, value2.Move.Value)) {
-                        value2.Move = null;
+                    else {
+                        action.Stop = true;
+                    }
+                    if (!pistonPresent) {
+                        action.Move = null;
                     }
                 }
             }
-            foreach (KeyValuePair<Point3, QueuedAction> tmpAction3 in m_tmpActions) {
-                Point3 key3 = tmpAction3.Key;
-                QueuedAction value3 = tmpAction3.Value;
-                if (!value3.Move.HasValue
-                    && !value3.Stop) {
-                    m_actions.Remove(key3);
+            foreach ((Point3 position, QueuedAction action) in m_tmpActions) {
+                if (action.Move is int length && !action.Stop && Time.FrameIndex != action.StoppedFrame
+                    && m_subsystemMovingBlocks.FindMovingBlocks(IdString, position) == null && MovePiston(position, length)) {
+                    action.Move = null;
+                }
+                if (!action.Move.HasValue && !action.Stop) {
+                    m_actions.Remove(position);
                 }
             }
         }
@@ -311,8 +296,15 @@ namespace Game {
         }
 
         public bool MovePiston(Point3 position, int length) {
-            Terrain terrain = m_subsystemTerrain.Terrain;
-            int data = Terrain.ExtractData(terrain.GetCellValue(position.X, position.Y, position.Z));
+            TerrainUpdater updater = m_subsystemTerrain.TerrainUpdater;
+            if (!updater.TryGetResidentCell(position, out long baseValue)) {
+                return false;
+            }
+            if (Terrain.ExtractContents(baseValue) != Registry.BuiltIn.Piston) {
+                return true;
+            }
+
+            int data = Terrain.ExtractData(baseValue);
             int face = PistonBlock.GetFace(data);
             PistonMode mode = PistonBlock.GetMode(data);
             int maxExtension = PistonBlock.GetMaxExtension(data);
@@ -324,8 +316,10 @@ namespace Game {
             m_movingBlocks.Clear();
             Point3 offset = point;
             MovingBlock item;
-            while (m_movingBlocks.Count < 8) {
-                long cellValue = terrain.GetCellValue(position.X + offset.X, position.Y + offset.Y, position.Z + offset.Z);
+            while (m_movingBlocks.Count < PistonMaxExtension) {
+                if (!updater.TryGetResidentCell(position + offset, out long cellValue)) {
+                    return false;
+                }
                 int num2 = Terrain.ExtractContents(cellValue);
                 int face2 = PistonHeadBlock.GetFace(Terrain.ExtractData(cellValue));
                 if (num2 != Registry.BuiltIn.PistonHead
@@ -350,8 +344,10 @@ namespace Game {
                 };
                 movingBlocks2.Add(item);
                 int num3 = 0;
-                while (num3 < 8) {
-                    long cellValue2 = terrain.GetCellValue(position.X + offset.X, position.Y + offset.Y, position.Z + offset.Z);
+                while (num3 < PistonMaxMovedBlocks) {
+                    if (!updater.TryGetResidentCell(position + offset, out long cellValue2)) {
+                        return false;
+                    }
                     if (!IsBlockMovable(cellValue2, face, position.Y + offset.Y, out bool isEnd)) {
                         break;
                     }
@@ -364,7 +360,10 @@ namespace Game {
                         break;
                     }
                 }
-                if (!IsBlockBlocking(terrain.GetCellValue(position.X + offset.X, position.Y + offset.Y, position.Z + offset.Z))) {
+                if (!updater.TryGetResidentCell(position + offset, out long destinationValue)) {
+                    return false;
+                }
+                if (!IsBlockBlocking(destinationValue)) {
                     GetSpeedAndSmoothness(speed, out float speed2, out Vector2 smoothness);
                     Point3 p = position + (length - num) * point;
                     IMovingBlockSet movingBlockSet = m_subsystemMovingBlocks.AddMovingBlockSet(
@@ -413,7 +412,9 @@ namespace Game {
                 if (mode != 0) {
                     int num4 = 0;
                     for (int i = 0; i < pullCount + 1; i++) {
-                        long cellValue3 = terrain.GetCellValue(position.X + offset.X, position.Y + offset.Y, position.Z + offset.Z);
+                        if (!updater.TryGetResidentCell(position + offset, out long cellValue3)) {
+                            return false;
+                        }
                         if (!IsBlockMovable(cellValue3, face, position.Y + offset.Y, out bool isEnd2)) {
                             break;
                         }
@@ -471,37 +472,45 @@ namespace Game {
         }
 
         public void StopPiston(Point3 position) {
-            IMovingBlockSet movingBlockSet = m_subsystemMovingBlocks.FindMovingBlocks("Piston", position);
-            if (movingBlockSet != null) {
-                long cellValue = m_subsystemTerrain.Terrain.GetCellValue(position.X, position.Y, position.Z);
-                int num = Terrain.ExtractContents(cellValue);
-                int data = Terrain.ExtractData(cellValue);
-                bool flag = num == Registry.BuiltIn.Piston;
-                bool isExtended = false;
-                m_subsystemMovingBlocks.RemoveMovingBlockSet(movingBlockSet);
-                foreach (MovingBlock block in movingBlockSet.Blocks) {
-                    int x = Terrain.ToCell(MathF.Round(movingBlockSet.Position.X)) + block.Offset.X;
-                    int y = Terrain.ToCell(MathF.Round(movingBlockSet.Position.Y)) + block.Offset.Y;
-                    int z = Terrain.ToCell(MathF.Round(movingBlockSet.Position.Z)) + block.Offset.Z;
-                    if (!(new Point3(x, y, z) == position)) {
-                        int num2 = Terrain.ExtractContents(block.Value);
-                        if (flag || num2 != Registry.BuiltIn.PistonHead) {
-                            m_subsystemMovingBlocks.AddTerrainBlock(x, y, z, block.Value, block);
-                            if (num2 == Registry.BuiltIn.PistonHead) {
-                                isExtended = true;
-                            }
-                        }
-                    }
-                }
-                if (flag) {
-                    m_subsystemTerrain.ChangeCell(
-                        position.X,
-                        position.Y,
-                        position.Z,
-                        Terrain.MakeBlockValue(Registry.BuiltIn.Piston, 0, PistonBlock.SetIsExtended(data, isExtended))
-                    );
+            if (m_subsystemMovingBlocks.FindMovingBlocks(IdString, position) is IMovingBlockSet blockSet
+                && (!m_subsystemTerrain.TerrainUpdater.TryGetResidentCell(position, out long baseValue) || !TryStopPiston(position, baseValue))) {
+                blockSet.Stop();
+                QueueStop(position);
+            }
+        }
+
+        private bool TryStopPiston(Point3 position, long baseValue) {
+            IMovingBlockSet blockSet = m_subsystemMovingBlocks.FindMovingBlocks(IdString, position);
+            if (blockSet == null) {
+                return true;
+            }
+
+            Point3 stopCell = new((int)MathF.Round(blockSet.Position.X), (int)MathF.Round(blockSet.Position.Y), (int)MathF.Round(blockSet.Position.Z));
+            TerrainUpdater updater = m_subsystemTerrain.TerrainUpdater;
+            bool pistonPresent = Terrain.ExtractContents(baseValue) == Registry.BuiltIn.Piston;
+            foreach (MovingBlock block in blockSet.Blocks) {
+                Point3 destination = stopCell + block.Offset;
+                bool isHead = Terrain.ExtractContents(block.Value) == Registry.BuiltIn.PistonHead;
+                if (destination != position && (pistonPresent || !isHead) && !updater.TryGetResidentCell(destination, out _)) {
+                    return false;
                 }
             }
+
+            bool isExtended = false;
+            m_subsystemMovingBlocks.RemoveMovingBlockSet(blockSet);
+            foreach (MovingBlock block in blockSet.Blocks) {
+                Point3 destination = stopCell + block.Offset;
+                bool isHead = Terrain.ExtractContents(block.Value) == Registry.BuiltIn.PistonHead;
+                if (destination != position && (pistonPresent || !isHead)) {
+                    m_subsystemMovingBlocks.AddTerrainBlock(destination.X, destination.Y, destination.Z, block.Value, block);
+                    isExtended |= isHead;
+                }
+            }
+            if (pistonPresent) {
+                int data = PistonBlock.SetIsExtended(Terrain.ExtractData(baseValue), isExtended);
+                m_subsystemTerrain.ChangeCell(position.X, position.Y, position.Z, Terrain.MakeBlockValue(Registry.BuiltIn.Piston, 0, data));
+            }
+            return true;
         }
 
         public void MovingBlocksCollidedWithTerrain(IMovingBlockSet movingBlockSet, Point3 p) {
@@ -509,7 +518,10 @@ namespace Game {
                 return;
             }
             Point3 point = (Point3)movingBlockSet.Tag;
-            long cellValue = m_subsystemTerrain.Terrain.GetCellValue(point.X, point.Y, point.Z);
+            if (!m_subsystemTerrain.TerrainUpdater.TryGetResidentCell(point, out long cellValue)) {
+                movingBlockSet.Stop();
+                return;
+            }
             if (Terrain.ExtractContents(cellValue) != Registry.BuiltIn.Piston) {
                 return;
             }
@@ -536,17 +548,17 @@ namespace Game {
         }
 
         public void MovingBlocksStopped(IMovingBlockSet movingBlockSet) {
-            if (movingBlockSet.Id != "Piston"
-                || movingBlockSet.Tag is not Point3 tag) {
-                return;
+            if (movingBlockSet.Id == IdString && movingBlockSet.Tag is Point3 position) {
+                QueueStop(position);
             }
-            if (Terrain.ExtractContents(m_subsystemTerrain.Terrain.GetCellValue(tag.X, tag.Y, tag.Z)) == Registry.BuiltIn.Piston) {
-                if (!m_actions.TryGetValue(tag, out QueuedAction value)) {
-                    value = new QueuedAction();
-                    m_actions.Add(tag, value);
-                }
-                value.Stop = true;
+        }
+
+        private void QueueStop(Point3 position) {
+            if (!m_actions.TryGetValue(position, out QueuedAction action)) {
+                action = new QueuedAction();
+                m_actions.Add(position, action);
             }
+            action.Stop = true;
         }
 
         public bool IsBlockMovable(long value, int pistonFace, int y, out bool isEnd) {
