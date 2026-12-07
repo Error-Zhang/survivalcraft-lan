@@ -1,14 +1,11 @@
-using System.Globalization;
-using System.Text;
 using Engine;
-using Engine.Serialization;
 using Engine.Voxels;
 using GameEntitySystem;
 using TemplatesDatabase;
 
 namespace Game {
     [SubsystemTemplate("Spawn")]
-    public class SubsystemSpawn : Subsystem, IUpdateable {
+    public partial class SubsystemSpawn : Subsystem, IUpdateable {
         public SubsystemGameInfo m_subsystemGameInfo;
 
         public SubsystemPlayers m_subsystemPlayers;
@@ -84,44 +81,7 @@ namespace Game {
             m_subsystemViews = Project.FindSubsystem<SubsystemGameWidgets>(true);
             m_subsystemTerrain = Project.FindSubsystem<SubsystemTerrain>(true);
             m_subsystemTime = Project.FindSubsystem<SubsystemTime>(true);
-            foreach (KeyValuePair<string, object> item in valuesDictionary.GetValue<ValuesDictionary>("Chunks")) {
-                ValuesDictionary valuesDictionary2 = (ValuesDictionary)item.Value;
-                SpawnChunk spawnChunk = new() {
-                    Point = HumanReadableConverter.ConvertFromString<Point2>(item.Key),
-                    IsSpawned = valuesDictionary2.GetValue<bool>("IsSpawned"),
-                    LastVisitedTime = valuesDictionary2.GetValue<double>("LastVisitedTime")
-                };
-                object obj = valuesDictionary2.GetValue("SpawnsData", new object());
-                if (obj is string str) {
-                    LoadSpawnsData(str, spawnChunk.SpawnsData);
-                }
-                else if (obj is ValuesDictionary data) {
-#pragma warning disable CS0612 // 类型或成员已过时
-                    LoadSpawnsData(data, spawnChunk.SpawnsData);
-#pragma warning restore CS0612 // 类型或成员已过时
-                }
-                m_chunks[spawnChunk.Point] = spawnChunk;
-            }
-        }
-
-        public override void Save(ValuesDictionary valuesDictionary) {
-            ValuesDictionary valuesDictionary2 = new();
-            valuesDictionary.SetValue("Chunks", valuesDictionary2);
-            foreach (SpawnChunk value2 in m_chunks.Values) {
-                if (value2.LastVisitedTime.HasValue) {
-                    ValuesDictionary valuesDictionary3 = new();
-                    valuesDictionary2.SetValue(HumanReadableConverter.ConvertToString(value2.Point), valuesDictionary3);
-                    valuesDictionary3.SetValue("IsSpawned", value2.IsSpawned);
-                    valuesDictionary3.SetValue("LastVisitedTime", value2.LastVisitedTime.Value);
-                    /*ValuesDictionary v = [];
-                    SaveSpawnsData(v, value2.SpawnsData);
-                    valuesDictionary3.SetValue("SpawnsData", v);*/
-                    string text = SaveSpawnsData(value2.SpawnsData);
-                    if (!string.IsNullOrEmpty(text)) {
-                        valuesDictionary3.SetValue("SpawnsData", text);
-                    }
-                }
-            }
+            LoadSpawnChunks(valuesDictionary);
         }
 
         public override void OnEntityAdded(Entity entity) {
@@ -315,82 +275,6 @@ namespace Game {
                 Log.Error($"Unable to spawn entity with template \"{data.TemplateName}\". Reason: {ex}");
                 return null;
             }
-        }
-
-        [Obsolete]
-        public virtual void LoadSpawnsData(ValuesDictionary loadData, List<SpawnEntityData> creaturesData) {
-            foreach ((ValuesDictionary item, SpawnEntityData data) in from ValuesDictionary item in loadData.Values
-                                                                      let data = new SpawnEntityData()
-                                                                      select (item, data)) {
-                data.ConstantSpawn = item.GetValue<bool>("c");
-                data.Position = item.GetValue<Vector3>("p");
-                data.TemplateName = item.GetValue<string>("n");
-                object obj = item.GetValue("d", new object());
-                data.Data = obj is string str ? str : string.Empty;
-                creaturesData.Add(data);
-            }
-        }
-
-        public virtual void LoadSpawnsData(string data, List<SpawnEntityData> creaturesData) {
-            string[] array = data.Split([';'], StringSplitOptions.RemoveEmptyEntries);
-            for (int i = 0; i < array.Length; i++) {
-                string[] array2 = array[i].Split(new[] { ',' });
-                if (array2.Length < 4) {
-                    throw new InvalidOperationException("Invalid spawn data string.");
-                }
-                SpawnEntityData spawnEntityData = new() {
-                    TemplateName = array2[0],
-                    Position = new Vector3 {
-                        X = float.Parse(array2[1], CultureInfo.InvariantCulture),
-                        Y = float.Parse(array2[2], CultureInfo.InvariantCulture),
-                        Z = float.Parse(array2[3], CultureInfo.InvariantCulture)
-                    }
-                };
-                if (array2.Length >= 5) {
-                    spawnEntityData.ConstantSpawn = bool.Parse(array2[4]);
-                }
-                spawnEntityData.Data = array2.Length >= 6 ? array2[5] : string.Empty;
-                if (array2.Length >= 7) {
-                    spawnEntityData.EntityId = int.Parse(array2[6]);
-                }
-                creaturesData.Add(spawnEntityData);
-            }
-        }
-
-        [Obsolete]
-        public virtual void SaveSpawnsData(ValuesDictionary saveData, List<SpawnEntityData> spawnsData) {
-            int i = 0;
-            foreach (SpawnEntityData d in spawnsData) {
-                ValuesDictionary v2 = [];
-                v2.SetValue("c", d.ConstantSpawn);
-                v2.SetValue("p", d.Position);
-                v2.SetValue("n", d.TemplateName);
-                v2.SetValue("d", d.Data);
-                saveData.SetValue($"{i++}", v2);
-            }
-        }
-
-        public virtual string SaveSpawnsData(List<SpawnEntityData> spawnsData) {
-            StringBuilder stringBuilder = new();
-            foreach (SpawnEntityData spawnEntityData in spawnsData) {
-                stringBuilder.Append(spawnEntityData.TemplateName);
-                stringBuilder.Append(',');
-                stringBuilder.Append((MathF.Round(spawnEntityData.Position.X * 10f) / 10f).ToString(CultureInfo.InvariantCulture));
-                stringBuilder.Append(',');
-                stringBuilder.Append((MathF.Round(spawnEntityData.Position.Y * 10f) / 10f).ToString(CultureInfo.InvariantCulture));
-                stringBuilder.Append(',');
-                stringBuilder.Append((MathF.Round(spawnEntityData.Position.Z * 10f) / 10f).ToString(CultureInfo.InvariantCulture));
-                stringBuilder.Append(',');
-                stringBuilder.Append(spawnEntityData.ConstantSpawn.ToString());
-                stringBuilder.Append(',');
-                if (spawnEntityData.Data?.Length > 0) {
-                    stringBuilder.Append(spawnEntityData.Data);
-                }
-                stringBuilder.Append(',');
-                stringBuilder.Append(spawnEntityData.EntityId.ToString());
-                stringBuilder.Append(';');
-            }
-            return stringBuilder.ToString();
         }
     }
 }
