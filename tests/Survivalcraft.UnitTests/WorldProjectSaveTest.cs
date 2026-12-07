@@ -125,6 +125,96 @@ public class WorldProjectSaveTest : IDisposable {
         }
     }
 
+    [Fact]
+    public void ClosingWaitsForTheXmlWriteBeforeStoppingNetworkAndNotifyingDisposal() {
+        TimeSpan timeout = TimeSpan.FromSeconds(10);
+        SaveGameInfo gameInfo = new() { DirectoryName = WorldDirectory, Marker = "completed" };
+        using SaveScope scope = new(gameInfo);
+        using ManualResetEventSlim enteredSaveHook = new();
+        using ManualResetEventSlim allowWrite = new();
+        using ManualResetEventSlim startedClose = new();
+        using ManualResetEventSlim enteredNetworkStop = new();
+        string networkStopMarker = null;
+        string disposedMarker = null;
+        Exception closeError = null;
+        List<string> notifications = [];
+        RecordingXmlHook observer = new(_ => {
+            enteredSaveHook.Set();
+            allowWrite.Wait(timeout);
+        });
+        const string hookName = nameof(ModLoader.OnProjectXmlSaved);
+        ModsManager.ModHooks.TryGetValue(hookName, out ModsManager.ModHook previousHook);
+        ModsManager.ModHook hook = new(hookName);
+        hook.Add(observer);
+        Action previousStop = NetworkManager.StopAction;
+        RelayHostCodeStatus previousRelayStatus = NetworkManager.RelayHostCodeStatus;
+        CommunityServerManager.Info previousCommunity = CommunityServerManager.CurrentChineseInfo;
+        Thread closingThread = new(() => {
+            startedClose.Set();
+            closeError = Record.Exception(GameManager.DisposeProject);
+        }) { IsBackground = true };
+        bool closeStarted = false;
+
+        void OnDisposed(Project project) {
+            Assert.Same(scope.Project, project);
+            notifications.Add("disposed");
+            disposedMarker = ReadMarker(ProjectPath);
+            GameManager.SaveProject(waitForCompletion: false, showErrorDialog: false);
+        }
+
+        try {
+            CommunityServerManager.CurrentChineseInfo = new(CommunityServerManager.Type.Chinese, "Test", $"https://{Guid.NewGuid():N}.invalid");
+            NetworkManager.StopAction = () => {
+                enteredNetworkStop.Set();
+                notifications.Add("stop");
+                networkStopMarker = ReadMarker(ProjectPath);
+            };
+            GameManager.ProjectDisposed += OnDisposed;
+            ModsManager.ModHooks[hookName] = hook;
+
+            GameManager.SaveProject(waitForCompletion: false, showErrorDialog: false);
+            Assert.True(enteredSaveHook.Wait(timeout));
+            NetworkManager.IsServerRunningFunc = static () => true;
+            closingThread.Start();
+            closeStarted = true;
+            Assert.True(startedClose.Wait(timeout));
+            Assert.True(SpinWait.SpinUntil(() => enteredNetworkStop.IsSet
+                || (closingThread.ThreadState & ThreadState.WaitSleepJoin) != 0, timeout));
+            Assert.False(enteredNetworkStop.IsSet);
+            Assert.Same(scope.Project, GameManager.Project);
+
+            allowWrite.Set();
+            Assert.True(closingThread.Join(timeout));
+            Assert.Null(closeError);
+            Assert.Equal(["stop", "disposed"], notifications);
+            Assert.Equal("completed", networkStopMarker);
+            Assert.Equal("completed", disposedMarker);
+            Assert.Equal(1, gameInfo.CaptureCount);
+            Assert.Null(GameManager.Project);
+        }
+        finally {
+            allowWrite.Set();
+            try {
+                if (closeStarted) {
+                    Assert.True(closingThread.Join(timeout));
+                }
+                GameManager.WaitForProjectSave(WorldDirectory);
+            }
+            finally {
+                GameManager.ProjectDisposed -= OnDisposed;
+                NetworkManager.StopAction = previousStop;
+                NetworkManager.RelayHostCodeStatus = previousRelayStatus;
+                CommunityServerManager.CurrentChineseInfo = previousCommunity;
+                if (previousHook == null) {
+                    ModsManager.ModHooks.Remove(hookName);
+                }
+                else {
+                    ModsManager.ModHooks[hookName] = previousHook;
+                }
+            }
+        }
+    }
+
     public void Dispose() => m_directory.Delete(recursive: true);
 
     static string ReadMarker(string path) => ReadMarker(XElement.Parse(Storage.ReadAllText(path)));
@@ -139,18 +229,23 @@ public class WorldProjectSaveTest : IDisposable {
 
     sealed class SaveScope : IDisposable {
         readonly Project m_previousProject = GameManager.m_project;
+        readonly SubsystemUpdate m_previousUpdate = GameManager.m_subsystemUpdate;
+        readonly WorldInfo m_previousWorld = GameManager.m_worldInfo;
         readonly Func<bool> m_previousServer = NetworkManager.IsServerRunningFunc;
+        public Project Project { get; }
 
         public SaveScope(SaveGameInfo gameInfo) {
-            SaveProject project = new();
+            Project = new SaveProject();
             gameInfo.m_valuesDictionary = new ValuesDictionary { DatabaseObject = CreateTemplate("GameInfo") };
-            project.RegisterSubsystem(gameInfo);
-            GameManager.m_project = project;
+            Project.RegisterSubsystem(gameInfo);
+            GameManager.m_project = Project;
             NetworkManager.IsServerRunningFunc = static () => false;
         }
 
         public void Dispose() {
             GameManager.m_project = m_previousProject;
+            GameManager.m_subsystemUpdate = m_previousUpdate;
+            GameManager.m_worldInfo = m_previousWorld;
             NetworkManager.IsServerRunningFunc = m_previousServer;
         }
     }

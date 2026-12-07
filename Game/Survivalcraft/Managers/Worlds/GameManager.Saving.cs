@@ -18,14 +18,14 @@ public static partial class GameManager {
         SaveProject(waitForCompletion, showErrorDialog, TerrainSavePurpose.Deterministic);
 
     internal static void SaveProject(bool waitForCompletion, bool showErrorDialog, TerrainSavePurpose purpose) {
-        if (m_writingProjectSave || IsSavingProjectToStorage || IsNetworkProject || m_project is not Project project) {
+        if (m_writingProjectSave || IsSavingProjectToStorage || m_disposingProject || IsNetworkProject || m_project is not Project project) {
             return;
         }
 
         double started = Time.RealTime;
         string directory = project.FindSubsystem<SubsystemGameInfo>(throwOnError: true).DirectoryName;
         // 先完成上一次的项目 XML，再开始收集会写地形的下一份快照。
-        m_pendingProjectSave?.Completion.GetAwaiter().GetResult();
+        WaitForPendingProjectSave();
         ProjectData data;
         IsSavingProjectToStorage = true;
         try {
@@ -55,6 +55,8 @@ public static partial class GameManager {
             pending.Completion.GetAwaiter().GetResult();
         }
     }
+
+    static void WaitForPendingProjectSave() => m_pendingProjectSave?.Completion.GetAwaiter().GetResult();
 
     static void SaveProjectSnapshot(Project owner, ProjectData data, string directory, bool showErrorDialog) {
         m_writingProjectSave = true;

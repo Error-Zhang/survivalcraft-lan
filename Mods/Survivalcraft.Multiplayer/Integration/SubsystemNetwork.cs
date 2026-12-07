@@ -56,23 +56,16 @@ public class SubsystemNetwork : Subsystem {
             }
             var updater = m_subsystemTerrain.TerrainUpdater;
             updater?.RemovePlayerChunkSendState(pd.PlayerIndex);
-            var componentPlayer = pd.ComponentPlayer;
-            if (componentPlayer == null && m_subsystemPlayers.m_offlinePlayerEntities.TryGetValue(pd.PlayerIndex, out var entityDataPlayer)) {
-                var list = new EntityDataList { EntitiesData = new List<EntityData>(1) };
-                list.EntitiesData.Add(entityDataPlayer);
-                m_subsystemPlayers.m_offlinePlayerEntities.Remove(pd.PlayerIndex);
-                List<Entity> el = GameManager.Project.InitializeAndLoadEntities(list);
-                RemoveExistingEntitiesWithSameIds(el);
-                GameManager.Project.AttachEntities(el, true);
-                Entity e = el[0];
-                componentPlayer = e.FindComponent<ComponentPlayer>();
-            }
-            if (componentPlayer != null) {
-                Project.RemoveEntity(componentPlayer.Entity, true);
-                if (!NetworkManager.IsClientRunning) {
-                    SavePlayerEntity(componentPlayer, guid);
+            if (!NetworkManager.IsClientRunning) {
+                if (pd.ComponentPlayer is { } player) {
+                    SavePlayerEntity(player, guid);
+                }
+                else if (m_subsystemPlayers.m_offlinePlayerEntities.TryGetValue(pd.PlayerIndex, out EntityData savedEntity)) {
+                    // 已保存的玩家实体直接写入文件。历史实体编号不会参与修改活动索引。
+                    TryWritePlayerEntity(savedEntity, pd, guid);
                 }
             }
+            m_subsystemPlayers.m_offlinePlayerEntities.Remove(pd.PlayerIndex);
             m_subsystemPlayers.RemovePlayerData(pd, true);
         }
     }
@@ -117,23 +110,10 @@ public class SubsystemNetwork : Subsystem {
         }
 
         ValuesDictionary dict = LoadSavedPlayerDictionary(entityFilePath);
-        var entityData = new EntityData(Project.GameDatabase, dict.GetValue<ValuesDictionary>("Entity"));
-        if (entityFilePath.EndsWith(".dat")) {
-            Storage.DeleteFile(entityFilePath);
-        }
-
-        var list = new EntityDataList { EntitiesData = new List<EntityData>(1) };
-        list.EntitiesData.Add(entityData);
-        List<Entity> el = GameManager.Project.InitializeAndLoadEntities(list);
-        if (el.Count == 0) {
-            return false;
-        }
-
-        foreach (Entity loadedEntity in el) {
-            loadedEntity.Id = 0;
-        }
-        GameManager.Project.AttachEntities(el, true);
-        entity = el[0];
+        EntityData data = new(Project.GameDatabase, dict.GetValue<ValuesDictionary>("Entity"));
+        // 由当前世界分配新编号，避免使用保存时的历史身份加载组件。
+        entity = Project.CreateEntity(data.ValuesDictionary);
+        Project.AttachEntities([entity], fireAddedEvents: true);
         return true;
     }
 
@@ -153,22 +133,6 @@ public class SubsystemNetwork : Subsystem {
             }
         }
         return dict;
-    }
-
-    public static void RemoveExistingEntitiesWithSameIds(IEnumerable<Entity> entities) {
-        List<Entity> entitiesToRemove = [];
-        foreach (Entity entity in entities) {
-            if (entity.Id == 0) {
-                continue;
-            }
-            Entity existingEntity = GameManager.Project.FindEntity(entity.Id);
-            if (existingEntity != null) {
-                entitiesToRemove.Add(existingEntity);
-            }
-        }
-        foreach (Entity entity in entitiesToRemove) {
-            GameManager.Project.RemoveEntity(entity, true);
-        }
     }
 
     public void RemoveStalePlayerData(int playerIndex) {
@@ -192,27 +156,39 @@ public class SubsystemNetwork : Subsystem {
 
     public virtual void SavePlayerEntity(ComponentPlayer componentPlayer, Guid guid) {
         try {
-            var list = Project.SaveEntities([componentPlayer.Entity]);
-            var dict = new ValuesDictionary();
-            var vdict = new ValuesDictionary();
-            var pdict = new ValuesDictionary();
-            list.EntitiesData[0].Save(vdict);
-            componentPlayer.PlayerData.Save(pdict);
-            var entityFileDir = Storage.CombinePaths(m_subsystemGameInfo.DirectoryName, "PlayerEntities/");
-            if (!Storage.DirectoryExists(entityFileDir)) {
-                Storage.CreateDirectory(entityFileDir);
-            }
-            dict.SetValue("Entity", vdict);
-            dict.SetValue("Data", pdict);
-            using (Stream stream = Storage.OpenFile(Storage.CombinePaths(entityFileDir, $"{guid}.json"), OpenFileMode.Create)) {
-                StreamWriter streamWriter = new(stream);
-                streamWriter.Write(dict.ToJsonText());
-                streamWriter.Flush();
-                streamWriter.Dispose();
-            }
+            EntityData data = Project.SaveEntities([componentPlayer.Entity]).EntitiesData[0];
+            WritePlayerEntity(data, componentPlayer.PlayerData, guid);
         }
         catch (Exception e) {
-            Log.Warning("Persist player on death failed: " + e.Message);
+            Log.Warning($"保存玩家 {guid} 失败。{e.Message}");
+        }
+    }
+
+    void TryWritePlayerEntity(EntityData entity, PlayerData player, Guid guid) {
+        try {
+            WritePlayerEntity(entity, player, guid);
+        }
+        catch (Exception error) {
+            Log.Warning($"保存玩家 {guid} 失败。{error.Message}");
+        }
+    }
+
+    void WritePlayerEntity(EntityData entity, PlayerData player, Guid guid) {
+        ValuesDictionary entityValues = new();
+        ValuesDictionary playerValues = new();
+        entity.Save(entityValues);
+        player.Save(playerValues);
+        ValuesDictionary snapshot = new() { { "Entity", entityValues }, { "Data", playerValues } };
+        string directory = Storage.CombinePaths(m_subsystemGameInfo.DirectoryName, "PlayerEntities");
+        Storage.CreateDirectory(directory);
+        string destination = Storage.CombinePaths(directory, $"{guid}.json");
+        string pending = $"{destination}.{Guid.NewGuid():N}.tmp";
+        try {
+            Storage.WriteAllText(pending, snapshot.ToJsonText());
+            Storage.MoveFile(pending, destination);
+        }
+        finally {
+            Storage.TryDeleteFile(pending);
         }
     }
 }

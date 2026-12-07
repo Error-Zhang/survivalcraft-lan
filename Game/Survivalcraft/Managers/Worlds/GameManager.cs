@@ -67,13 +67,20 @@ namespace Game {
         }
 
         public static void DisposeProject() {
+            if (m_writingProjectSave || IsSavingProjectToStorage) {
+                throw new InvalidOperationException("不能从存档回调内关闭世界。");
+            }
             if (m_project is not Project project || m_disposingProject) {
                 return;
+            }
+            if (project.IsReplacingEntities) {
+                throw new InvalidOperationException("不能从实体替换回调内关闭世界。");
             }
 
             m_disposingProject = true;
             List<Exception> errors = null;
             try {
+                RunProjectCleanupStep(WaitForPendingProjectSave, ref errors);
                 RunProjectCleanupStep(() => {
                     if (!IsNetworkProject && NetworkManager.IsServerRunning) {
                         NetworkManager.Stop();

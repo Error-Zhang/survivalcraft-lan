@@ -40,11 +40,17 @@ namespace Game {
 
         public override void OnEntityRemoved(Entity entity) {
             ComponentBlockEntity componentBlockEntity = entity.FindComponent<ComponentBlockEntity>();
-            if (componentBlockEntity != null) {
+            if (componentBlockEntity == null) {
+                return;
+            }
+            if (m_blockEntities.TryGetValue(componentBlockEntity.Coordinates, out ComponentBlockEntity current)
+                && ReferenceEquals(current, componentBlockEntity)) {
                 m_blockEntities.Remove(componentBlockEntity.Coordinates);
-                if (componentBlockEntity.MovingBlock != null) {
-                    m_movingBlockEntities.Remove(componentBlockEntity.MovingBlock);
-                }
+            }
+            if (componentBlockEntity.MovingBlock is { } movingBlock
+                && m_movingBlockEntities.TryGetValue(movingBlock, out ComponentBlockEntity currentMoving)
+                && ReferenceEquals(currentMoving, componentBlockEntity)) {
+                m_movingBlockEntities.Remove(movingBlock);
             }
         }
     }

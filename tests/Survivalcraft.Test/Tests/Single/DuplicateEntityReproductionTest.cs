@@ -19,8 +19,14 @@ public sealed class DuplicateEntityReproductionTest : IClassFixture<GameFixture>
         await GameTools.CreateTestWorld(server, "duplicate-entity-reproduction");
         await GameTools.ConnectTestServer(client, server.GamePort);
 
-        string result = (string?)await client.PushCommandAsync(
-            "FUNC " + GameTools.ReadScript("EntitySync/SimulateBlockEntityLoadPacketCollisionCode.cs")) ?? string.Empty;
+        string command = "FUNC " + GameTools.ReadScript("EntitySync/SimulateBlockEntityLoadPacketCollisionCode.cs");
+        string result = "pending";
+        for (int attempt = 0; attempt < 100 && result == "pending"; attempt++) {
+            result = (string?)await client.PushCommandAsync(command) ?? string.Empty;
+            if (result == "pending") {
+                await Task.Delay(100);
+            }
+        }
 
         Assert.Equal("no_exception", result);
     }
