@@ -284,6 +284,8 @@ flowchart TD
 
 本地切换高度时先完成新分段的读取和生成，再保存并卸载离开窗口的分段。读取和生成失败时保留原驻留窗口，下一次更新可重新准备该批分段。 [换段提交](../Game/Survivalcraft/Game/Terrain/Streaming/TerrainUpdater.LocalStreaming.cs)
 
+标准生成器可以从完整的地形列存档直接进入光照阶段。载入前会确认列元数据和全部高度分段都已写入，显式保存的全空气也算一个分段。只有部分编辑记录的地形列先生成天然地形，再应用编辑。模组注册的生成规则继续由生成阶段调用。 [地形列存档](../Game/Survivalcraft/Game/Terrain/Storage/TerrainStore.cs) · [生成状态](../Game/Survivalcraft/Game/Terrain/Streaming/TerrainUpdater.Generation.cs)
+
 移除地表方块后，光照更新需要确认下一块最高方块的位置。标准世界可以直接查询压缩暂存中每个竖直格列的最高方块，跨越整个当前驻留窗口更新顶高。缺少中间分段的记录时保留上次确认的顶高。 [顶高更新](../Game/Survivalcraft/Game/Terrain/Lighting/TerrainUpdater.Lighting.cs) · [归档查询](../Engine/Voxels/Storage/VoxelSectionArchive.cs)
 
 平坦世界在重新打开编辑过的地形列时，从压缩存档和生成规则重算顶高。移除最高方块时，只重算受影响的竖直格列，已驻留的方块优先，缺少存档记录的分段按生成规则计算。明确保存的空气覆盖原来的自然地形。高处新增方块时，顶高和方块在同一次写入生效。 [分段顶高合并](../Game/Survivalcraft/Game/Terrain/Streaming/TerrainUpdater.LocalStreaming.cs) · [存档查询](../Engine/Voxels/Storage/VoxelSectionStorage.cs)

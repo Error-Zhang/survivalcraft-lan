@@ -6,6 +6,7 @@ namespace Game;
 
 public sealed class TerrainStore : IDisposable {
     const int ColumnMetadataSize = TerrainColumn.Size * TerrainColumn.Size * sizeof(int);
+    const uint AllSections = (1u << TerrainColumn.SlicesCount) - 1;
 
     readonly Lock m_lock = new();
     readonly VoxelSectionStorage m_storage;
@@ -46,15 +47,27 @@ public sealed class TerrainStore : IDisposable {
         }
     }
 
-    bool LoadColumnData(TerrainColumn chunk, bool restoreEdits) {
+    internal bool TryLoadCompleteColumn(TerrainColumn chunk) {
+        lock (chunk.SectionMutationLock) {
+            return LoadColumnData(chunk, restoreEdits: true, requireComplete: true);
+        }
+    }
+
+    bool LoadColumnData(TerrainColumn chunk, bool restoreEdits, bool requireComplete = false) {
         try {
             lock (m_lock) {
                 Span<byte> metadata = stackalloc byte[ColumnMetadataSize];
                 if (!ReadColumnMetadata(chunk.Coords, metadata)) {
                     return false;
                 }
+                if (requireComplete && !HasCompleteColumn(chunk.Coords)) {
+                    return false;
+                }
                 TerrainColumn.SectionBuffer sections = default;
-                uint storedSections = ReadSections(chunk.Coords, (1u << TerrainColumn.SlicesCount) - 1, sections);
+                uint storedSections = ReadSections(chunk.Coords, AllSections, sections);
+                if (requireComplete && storedSections != AllSections) {
+                    return false;
+                }
 
                 // 全部记录通过验证后再发布，避免区块因读到坏分段只更新一部分。
                 ApplyColumnMetadata(chunk, metadata);
@@ -81,6 +94,15 @@ public sealed class TerrainStore : IDisposable {
             ReportLoadError(chunk.Coords, error);
             throw;
         }
+    }
+
+    bool HasCompleteColumn(Point2 column) {
+        for (int y = 0; y < TerrainColumn.SlicesCount; y++) {
+            if (!m_storage.HasSectionRecord(new Point3(column.X, y, column.Y))) {
+                return false;
+            }
+        }
+        return true;
     }
 
     public void SaveChunkData(TerrainColumn chunk) {

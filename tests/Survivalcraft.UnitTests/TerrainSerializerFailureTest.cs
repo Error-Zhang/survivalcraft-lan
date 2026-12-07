@@ -124,6 +124,46 @@ public class TerrainSerializerFailureTest : IDisposable {
         Assert.Null(stored);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void StandardLoadingOnlySkipsGenerationForACompleteSavedColumn(bool complete) {
+        using TerrainStore store = new(m_directory.FullName);
+        using TerrainColumn saved = new(null, -4, 6);
+        saved.SetShaftValueFast(0, 0, 321);
+        saved.SetCellValueFast(0, 0, 0, 4095);
+        if (complete) {
+            store.SaveChunkData(saved);
+        }
+        else {
+            store.SaveColumnMetadata(saved);
+            store.SaveSection(new Point3(saved.Coords.X, 0, saved.Coords.Y), saved.GetStoredVoxelChunk(0));
+        }
+
+        BlockRegistryFixture.TestProject project = new(BlockRegistrySnapshot.Empty);
+        WorldSettings settings = (WorldSettings)RuntimeHelpers.GetUninitializedObject(typeof(WorldSettings));
+        settings.BiomeSize = 1f;
+        project.RegisterSubsystem(new SubsystemGameInfo { WorldSeed = 71983, WorldSettings = settings });
+        project.RegisterSubsystem(new SubsystemBottomSuckerBlockBehavior());
+        SubsystemTerrain terrain = new() { m_project = project };
+        terrain.BindDependencies();
+        StandardTerrainGenerator generator = new(terrain);
+        using TerrainUpdater updater = CreateUpdater(store, generator);
+        using TerrainColumn column = new(null, saved.Coords.X, saved.Coords.Y);
+        column.SetShaftValueFast(0, 0, 123);
+        column.SetCellValueFast(0, 0, 0, 7);
+
+        updater.UpdateChunkSingleStep(column, 0);
+
+        Assert.Equal(complete ? TerrainColumnState.InvalidLight : TerrainColumnState.InvalidContents1, column.ThreadState);
+        Assert.Equal(complete, column.IsLoaded);
+        Assert.Equal(complete, column.HasTerrainEdits);
+        Assert.Equal(complete ? 321 : 123, column.GetShaftValueFast(0, 0));
+        Assert.Equal(complete ? 4095 : 7, column.GetCellContentsFast(0, 0, 0));
+        Assert.Equal(complete ? (1u << TerrainColumn.SlicesCount) - 1 : 0u, column.RestoredSectionMask);
+        Assert.Null(column.GetStoredVoxelChunk(1));
+    }
+
     [Fact]
     public void SecondSectionWriteFailureKeepsBothEditsPendingForRetry() {
         FaultingRegionFiles files = new(m_directory) { FailNextWrite = true };

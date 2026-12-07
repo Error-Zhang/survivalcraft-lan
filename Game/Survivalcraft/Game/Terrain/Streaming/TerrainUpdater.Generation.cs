@@ -7,7 +7,7 @@ public partial class TerrainUpdater {
         double startedAt = Time.RealTime;
         if (column.ThreadState == TerrainColumnState.NotLoaded) {
             if (!NetworkManager.IsClientRunning) {
-                if (TryLoadLocalSections(column)) {
+                if (TryLoadLocalSections(column) || TryLoadSavedStandardColumn(column)) {
                     column.ThreadState = TerrainColumnState.InvalidLight;
                     column.IsLoaded = true;
                     m_statistics.LoadingCount++;
@@ -51,6 +51,16 @@ public partial class TerrainUpdater {
         }
         column.WasUpgraded = true;
     }
+
+    bool TryLoadSavedStandardColumn(TerrainColumn column) {
+        return m_subsystemTerrain.TerrainContentsGenerator?.GetType() == typeof(StandardTerrainGenerator)
+            && !HasGenerationHook(nameof(ModLoader.StandardTerrainGeneratorInitialize))
+            && !HasGenerationHook(nameof(ModLoader.OnTerrainContentsGenerated))
+            && m_subsystemTerrain.TerrainSerializer.TryLoadCompleteColumn(column);
+    }
+
+    static bool HasGenerationHook(string name) => ModsManager.ModHooks.TryGetValue(name, out ModsManager.ModHook hook)
+        && hook.Loaders.Count != 0;
 
     void FinishColumnContents(TerrainColumn column, IColumnTerrainContentsGenerator generator) {
         if (!column.PendingColumnEdits) {
