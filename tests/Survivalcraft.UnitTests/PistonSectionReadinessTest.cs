@@ -11,6 +11,7 @@ namespace Survivalcraft.UnitTests;
 public sealed class PistonSectionReadinessTest {
     private const int PistonId = 301;
     private const int HeadId = 302;
+    private const int StoneId = 303;
     private static readonly Point3 s_baseCell = new(3, 15, 3);
     private static readonly Point3 s_headCell = new(3, 16, 3);
 
@@ -66,13 +67,32 @@ public sealed class PistonSectionReadinessTest {
         Assert.Equal(HeadId, fixture.Terrain.GetCellContents(s_headCell));
     }
 
+    [Fact]
+    public void RetractingAcrossASectionBoundaryPersistsTheVacatedCell() {
+        using Fixture fixture = new();
+        fixture.Column.ResidentSectionMask = 3;
+        Point3 piston = s_baseCell - Point3.UnitY;
+        int face = CellFace.Point3ToFace(Point3.UnitY);
+        int data = PistonBlock.SetIsExtended(PistonBlock.SetMode(PistonBlock.SetFace(0, face), PistonMode.Pulling), true);
+        fixture.Terrain.SetCellValueFast(piston.X, piston.Y, piston.Z, Terrain.MakeBlockValue(PistonId, 0, data));
+        fixture.Terrain.SetCellValueFast(s_baseCell.X, s_baseCell.Y, s_baseCell.Z, Terrain.MakeBlockValue(HeadId, 0, PistonHeadBlock.SetFace(0, face)));
+        fixture.Terrain.SetCellValueFast(s_headCell.X, s_headCell.Y, s_headCell.Z, Terrain.MakeBlockValue(StoneId));
+
+        fixture.Pistons.AdjustPiston(piston, 0);
+        fixture.Pistons.ProcessQueuedActions();
+
+        Assert.Single(fixture.MovingBlocks.MovingBlockSetEnumerable);
+        Assert.Equal(0, fixture.Terrain.GetCellContents(s_headCell));
+        Assert.Contains(s_headCell, fixture.PersistedChanges);
+    }
+
     private sealed class Fixture : IDisposable {
         private readonly TerrainUpdater m_updater;
 
         public Fixture() {
             BlockRegistrySnapshot empty = BlockRegistrySnapshot.Empty;
             BlockRegistrySnapshot registry = new(
-                empty.Blocks.SetItem(0, new TestAirBlock()), empty.FluidBlocks,
+                empty.Blocks.SetItem(0, new TestAirBlock()).SetItem(StoneId, new CubeBlock()), empty.FluidBlocks,
                 FrozenDictionary<string, int>.Empty, FrozenDictionary<Type, int>.Empty, empty.BlockTypeToOriginalIndex,
                 FrozenDictionary<string, int>.Empty, empty.BlockIdsByIndex, empty.Categories, empty.Recipes,
                 new BuiltInBlocks.Indices(new MaterialIds { ["piston"] = PistonId, ["piston_head"] = HeadId }));
@@ -88,6 +108,7 @@ public sealed class PistonSectionReadinessTest {
             project.RegisterSubsystem(textures);
 
             TestTerrain terrainSubsystem = new() { m_project = project, Terrain = Terrain };
+            PersistedChanges = terrainSubsystem.PersistedChanges;
             m_updater = new TerrainUpdater(terrainSubsystem);
             terrainSubsystem.TerrainUpdater = m_updater;
             MovingBlocks = new SubsystemMovingBlocks { m_subsystemTerrain = terrainSubsystem, m_subsystemAnimatedTextures = textures };
@@ -105,6 +126,7 @@ public sealed class PistonSectionReadinessTest {
         public TerrainColumn Column { get; }
         public SubsystemMovingBlocks MovingBlocks { get; }
         public SubsystemPistonBlockBehavior Pistons { get; }
+        public IReadOnlySet<Point3> PersistedChanges { get; }
         public long BaseValue { get; } = Terrain.MakeBlockValue(PistonId, 0, PistonBlock.SetFace(0, CellFace.Point3ToFace(Point3.UnitY)));
 
         public void Dispose() {
@@ -126,8 +148,14 @@ public sealed class PistonSectionReadinessTest {
     }
 
     private sealed class TestTerrain : SubsystemTerrain {
-        public override void ChangeCell(int x, int y, int z, long value, bool updateModificationCounter, MovingBlock movingBlock, bool fromNetwork) =>
+        public HashSet<Point3> PersistedChanges { get; } = [];
+
+        public override void ChangeCell(int x, int y, int z, long value, bool updateModificationCounter, MovingBlock movingBlock, bool fromNetwork) {
+            if (updateModificationCounter) {
+                PersistedChanges.Add(new Point3(x, y, z));
+            }
             Terrain.SetCellValueFast(x, y, z, value);
+        }
 
         public override void DestroyCell(int toolLevel, int x, int y, int z, long newValue, bool noDrop, bool noParticleSystem, MovingBlock movingBlock = null) =>
             Terrain.SetCellValueFast(x, y, z, newValue);

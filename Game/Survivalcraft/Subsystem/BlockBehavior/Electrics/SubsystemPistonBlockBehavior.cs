@@ -456,7 +456,7 @@ namespace Game {
                                 position.Y + movingBlock2.Offset.Y,
                                 position.Z + movingBlock2.Offset.Z,
                                 0,
-                                false,
+                                true,
                                 movingBlock2
                             );
                         }
