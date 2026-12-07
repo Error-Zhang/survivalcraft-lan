@@ -1,6 +1,7 @@
 ﻿using System.Globalization;
 using System.Text;
 using Engine;
+using Engine.Platform;
 using Game.Community.Application;
 
 namespace Game {
@@ -249,19 +250,14 @@ namespace Game {
             // 该值直进服务器反馈载荷（download/record 与上传登记）：
             // 用稳定平台标识，不走本地化——zh-CN 下曾返回"安卓"，
             // 服务器按 Platform 分组的统计口径永久分裂。
-            if (OperatingSystem.IsAndroid()) {
-                return "Android";
-            }
-            if (OperatingSystem.IsWindows()) {
-                return "Windows";
-            }
-            if (OperatingSystem.IsIOS()) {
-                return "iOS";
-            }
-            if (OperatingSystem.IsMacOS()) {
-                return "macOS";
-            }
-            return OperatingSystem.IsLinux() ? "Linux" : string.Empty;
+            return PlatformInfo.Current switch {
+                PlatformKind.Android => "Android",
+                PlatformKind.Windows => "Windows",
+                PlatformKind.IOS => "iOS",
+                PlatformKind.MacOS => "macOS",
+                PlatformKind.Linux => "Linux",
+                _ => string.Empty
+            };
         }
     }
 }

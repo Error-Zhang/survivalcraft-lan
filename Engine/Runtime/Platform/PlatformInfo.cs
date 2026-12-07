@@ -6,7 +6,8 @@ public enum PlatformKind {
     Linux,
     Other,
     Browser,
-    IOS
+    IOS,
+    MacOS
 }
 
 public static class PlatformInfo {
@@ -33,6 +34,9 @@ public static class PlatformInfo {
         }
         if (OperatingSystem.IsIOS()) {
             return PlatformKind.IOS;
+        }
+        if (OperatingSystem.IsMacOS()) {
+            return PlatformKind.MacOS;
         }
         return PlatformKind.Other;
     }

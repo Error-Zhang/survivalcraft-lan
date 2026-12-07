@@ -4,6 +4,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using Engine;
+using Engine.Platform;
 
 namespace Game {
     /// <summary>
@@ -214,7 +215,7 @@ namespace Game {
         static byte[] EncryptString(string plainText) {
             byte[] plainBytes = Encoding.UTF8.GetBytes(plainText);
             try {
-                if (OperatingSystem.IsWindows()) {
+                if (PlatformInfo.IsWindowsFamily) {
                     byte[] protectedBytes = ProtectWithDpapi(plainBytes, s_dpapiEntropy);
                     byte[] result = new byte[s_fileMagic.Length + protectedBytes.Length];
                     Buffer.BlockCopy(s_fileMagic, 0, result, 0, s_fileMagic.Length);
@@ -234,7 +235,7 @@ namespace Game {
             }
             byte[] body = new byte[data.Length - s_fileMagic.Length];
             Buffer.BlockCopy(data, s_fileMagic.Length, body, 0, body.Length);
-            byte[] plainBytes = OperatingSystem.IsWindows() ? UnprotectWithDpapi(body, s_dpapiEntropy) : DecryptWithAesGcm(body);
+            byte[] plainBytes = PlatformInfo.IsWindowsFamily ? UnprotectWithDpapi(body, s_dpapiEntropy) : DecryptWithAesGcm(body);
             try {
                 return Encoding.UTF8.GetString(plainBytes);
             }

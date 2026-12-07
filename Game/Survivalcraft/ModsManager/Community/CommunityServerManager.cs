@@ -1,4 +1,6 @@
-﻿namespace Game {
+﻿using Engine.Platform;
+
+namespace Game {
     public static class CommunityServerManager {
         public enum Type {
             Original = 0,
@@ -42,7 +44,7 @@
 
             public Info Clone() => new(Type, Name, ApiUrl, WebsiteUrl);
         }
-        public static Info DefaultOriginalInfo = new(Type.Original, string.Empty, OperatingSystem.IsBrowser()
+        public static Info DefaultOriginalInfo = new(Type.Original, string.Empty, PlatformInfo.IsBrowser
             ? "https://cloudflare-cors-anywhere.weathered-shadow-6c41.workers.dev/?https://scresdir.appspot.com/resource"
             : "https://scresdir.appspot.com/resource");
         public static Info DefaultChineseInfo = new(Type.Chinese, string.Empty, "https://api.survivalcraft.cn/api", "https://test.suancaixianyu.cn/#/modList/0");

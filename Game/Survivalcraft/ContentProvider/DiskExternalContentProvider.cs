@@ -1,4 +1,5 @@
 using Engine;
+using Engine.Platform;
 
 namespace Game {
     public class DiskExternalContentProvider : IExternalContentProvider {
@@ -29,7 +30,7 @@ namespace Game {
             if (!Storage.DirectoryExists(LocalPath)) {
                 Storage.CreateDirectory(LocalPath);
             }
-            if (OperatingSystem.IsBrowser()) {
+            if (PlatformInfo.IsBrowser) {
                 string uploadsPath = Path.Combine(LocalPath, "Uploads");
                 if (!Storage.DirectoryExists(uploadsPath)) {
                     Storage.CreateDirectory(uploadsPath);
@@ -88,7 +89,7 @@ namespace Game {
             ThreadPool.QueueUserWorkItem(
                 delegate {
                     try {
-                        string destinationPath = OperatingSystem.IsBrowser()
+                        string destinationPath = PlatformInfo.IsBrowser
                             ? Path.Combine(LocalPath, "Uploads", path)
                             : Path.Combine(LocalPath, path);
                         using (Stream destination = Storage.OpenFile(destinationPath, OpenFileMode.Create)) {
