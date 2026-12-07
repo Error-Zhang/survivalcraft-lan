@@ -132,6 +132,9 @@ namespace Game {
                 int num4 = Terrain.ToCell(box.Max.X);
                 int num5 = MathUtils.Min(Terrain.ToCell(box.Max.Y), 255);
                 int num6 = Terrain.ToCell(box.Max.Z);
+                if (num2 > num5) {
+                    return false;
+                }
                 for (int i = num; i <= num4; i++) {
                     for (int j = num3; j <= num6; j++) {
                         TerrainColumn chunkAtCell = SubsystemTerrain.Terrain.GetColumnAtCell(i, j);

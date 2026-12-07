@@ -156,38 +156,15 @@ namespace Game {
             geometry?.Dispose();
         }
 
-        public static bool IsCellValid(int x, int y, int z) {
-            if (x >= 0
-                && x < Size
-                && y >= 0
-                && y < Height
-                && z >= 0) {
-                return z < Size;
-            }
-            return false;
-        }
+        public static bool IsCellValid(int x, int y, int z) => IsShaftValid(x, z) && unchecked((uint)y) < Height;
 
-        public static bool IsShaftValid(int x, int z) {
-            if (x >= 0
-                && x < Size
-                && z >= 0) {
-                return z < Size;
-            }
-            return false;
-        }
+        public static bool IsShaftValid(int x, int z) => unchecked((uint)(x | z)) < Size;
 
         public static int CalculateCellIndex(int x, int y, int z) {
-            if (y is >= 0 and < Height) {
-                return y | (x << HeightBits) | (z << 12);
+            if (!IsCellValid(x, y, z)) {
+                throw new IndexOutOfRangeException("单元格坐标超出地形列的局部范围。");
             }
-            int absY = Math.Abs(y);
-            int yUpperBits = absY >> HeightBits;
-            if (yUpperBits > 0x7FFF) {
-                throw new ArgumentOutOfRangeException(nameof(y), "Height is too large.");
-            }
-            int yLower8Bits = absY & 0xFF;
-            yUpperBits = yUpperBits & 0x7FFF;
-            return ((y < 0 ? 1 : 0) << 31) | (yUpperBits << 16) | (z << 12) | (x << HeightBits) | yLower8Bits;
+            return y | (x << HeightBits) | (z << (HeightBits + SizeBits));
         }
 
         public int CalculateTopmostCellHeight(int x, int z) =>
@@ -196,17 +173,17 @@ namespace Game {
         internal int CalculateTopmostCellHeight(int x, int z, int maximumY) =>
             m_sections.TryGetTopmostBlock(x, z, maximumY, out int height) ? height : 0;
 
-        public long GetCellValueFast(int index) => ReadCell(index);
+        public long GetCellValueFast(int index) => ReadCell(ValidateCellIndex(index));
 
-        public long GetCellValueFast(int x, int y, int z) => ReadCell(y + x * Height + z * Height * Size);
+        public long GetCellValueFast(int x, int y, int z) => ReadCell(CalculateCellIndex(x, y, z));
 
-        public long GetCellValueFast(Point3 p) => ReadCell(p.Y + p.X * Height + p.Z * Height * Size);
+        public long GetCellValueFast(Point3 p) => GetCellValueFast(p.X, p.Y, p.Z);
 
-        public void SetCellValueFast(int x, int y, int z, long value) => WriteCell(y + x * Height + z * Height * Size, value);
+        public void SetCellValueFast(int x, int y, int z, long value) => WriteCell(CalculateCellIndex(x, y, z), value);
 
-        public void SetCellValueFast(Point3 p, long value) => WriteCell(p.Y + p.X * Height + p.Z * Height * Size, value);
+        public void SetCellValueFast(Point3 p, long value) => SetCellValueFast(p.X, p.Y, p.Z, value);
 
-        public void SetCellValueFast(int index, long value) => WriteCell(index, value);
+        public void SetCellValueFast(int index, long value) => WriteCell(ValidateCellIndex(index), value);
 
         internal VoxelChunk GetStoredVoxelChunk(int chunkY) => m_sections.GetChunk(chunkY);
 
@@ -257,13 +234,14 @@ namespace Game {
         void WriteCell(int index, long value) =>
             m_sections.SetCell(GetSectionIndex(index), GetSectionCellIndex(index), VoxelValue.FromPacked(unchecked((ulong)value)));
 
-        static int GetSectionIndex(int index) {
+        static int ValidateCellIndex(int index) {
             if (unchecked((uint)index) >= CellCount) {
                 throw new IndexOutOfRangeException();
             }
-
-            return (index >> VoxelChunk.SizeBits) & (SlicesCount - 1);
+            return index;
         }
+
+        static int GetSectionIndex(int index) => (index >> VoxelChunk.SizeBits) & (SlicesCount - 1);
 
         // 旧扁平索引按 Z、X、Y 排列，将 Y 的高位去掉即可定位分段内的单元格。
         static int GetSectionCellIndex(int index) => ((index >> HeightBits) << VoxelChunk.SizeBits) | (index & (SliceHeight - 1));

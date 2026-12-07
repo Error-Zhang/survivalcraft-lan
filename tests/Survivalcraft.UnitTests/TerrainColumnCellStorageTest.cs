@@ -126,6 +126,24 @@ public class TerrainColumnCellStorageTest {
         Assert.Throws<IndexOutOfRangeException>(() => chunk.SetCellValueFast(index, 0));
     }
 
+    [Theory]
+    [InlineData(1, -1, 0)]
+    [InlineData(0, TerrainColumn.Height, 0)]
+    [InlineData(-1, 0, 1)]
+    [InlineData(TerrainColumn.Size, 0, 0)]
+    [InlineData(0, 0, TerrainColumn.Size)]
+    [InlineData(0, int.MinValue, 0)]
+    [InlineData(1 << 24, 0, 0)]
+    public void InvalidLocalCoordinatesCannotAliasAStoredCell(int x, int y, int z) {
+        using TerrainColumn column = new(null, 0, 0);
+        column.SetCellValueFast(0, 4095);
+
+        Assert.Throws<IndexOutOfRangeException>(() => TerrainColumn.CalculateCellIndex(x, y, z));
+        Assert.Throws<IndexOutOfRangeException>(() => column.GetCellValueFast(x, y, z));
+        Assert.Throws<IndexOutOfRangeException>(() => column.SetCellValueFast(new Point3(x, y, z), 12));
+        Assert.Equal(4095, column.GetCellValueFast(0));
+    }
+
     [Fact]
     public void GeneratedSectionReplacesOnlyItsOwnCells() {
         using TerrainColumn chunk = new(null, -4, 2);
