@@ -72,9 +72,66 @@ public sealed class ProjectileFiringTest {
         Assert.Empty(fixture.Mod.Published);
     }
 
+    [Fact]
+    public void RepeatedAddUpdatesAndSavesTheInstanceOnceAndReleasesItOnRemoval() {
+        using Fixture fixture = new();
+        CountingProjectile actor = new() { Value = 2 };
+        fixture.Mod.Replace = candidate => candidate;
+        int added = 0;
+        int removed = 0;
+        fixture.Subsystem.ProjectileAdded += _ => added++;
+        fixture.Subsystem.ProjectileRemoved += _ => removed++;
+        fixture.Subsystem.m_subsystemGameInfo.TotalElapsedGameTime = 1;
+
+        Assert.Same(actor, fixture.Subsystem.AddProjectile(actor));
+        fixture.Subsystem.m_subsystemGameInfo.TotalElapsedGameTime = 2;
+        Assert.Null(fixture.Subsystem.AddProjectile(actor));
+        Assert.Null(fixture.Subsystem.FireProjectileFast(actor));
+        fixture.Subsystem.Update(1);
+        ValuesDictionary save = new();
+        fixture.Subsystem.Save(save);
+
+        Assert.Equal(1, actor.CreationTime);
+        Assert.Equal(1, actor.Updates);
+        Assert.Single(save.GetValue<ValuesDictionary>("Projectiles").Values);
+        Assert.Equal(1, added);
+        Assert.Empty(fixture.Behavior.Fired);
+
+        actor.ToRemove = true;
+        fixture.Subsystem.Update(1);
+        Assert.Empty(fixture.Subsystem.Projectiles);
+        Assert.Equal(1, removed);
+        actor.ToRemove = false;
+        Assert.Same(actor, fixture.Subsystem.AddProjectile(actor));
+        Assert.Equal(2, added);
+    }
+
+    [Fact]
+    public void HookCannotFireOrPublishAnAlreadyRegisteredActorAgain() {
+        using Fixture fixture = new();
+        Projectile actor = new ReplacementProjectile { Value = 2 };
+        fixture.Mod.Replace = _ => actor;
+        int added = 0;
+        fixture.Subsystem.ProjectileAdded += _ => added++;
+
+        Assert.Same(actor, fixture.Subsystem.FireProjectile(1, Vector3.One, Vector3.UnitX, Vector3.Zero, null));
+        Assert.Null(fixture.Subsystem.FireProjectile(1, Vector3.One, Vector3.UnitX, Vector3.Zero, null));
+
+        Assert.Same(actor, Assert.Single(fixture.Subsystem.Projectiles));
+        Assert.Same(actor, Assert.Single(fixture.Behavior.Fired));
+        Assert.Same(actor, Assert.Single(fixture.Mod.Published).Projectile);
+        Assert.Equal(1, added);
+    }
+
     sealed class RequestedProjectile : Projectile { }
 
     sealed class ReplacementProjectile : Projectile { }
+
+    sealed class CountingProjectile : Projectile {
+        public int Updates { get; private set; }
+
+        public override void Update(float dt) => Updates++;
+    }
 
     sealed class RecordingBehavior : SubsystemBlockBehavior {
         public List<Projectile> Fired { get; } = [];

@@ -59,6 +59,13 @@ namespace Game {
         public float? m_attackPower;
         public virtual float MinVelocityToAttack { get; set; } = 10f;
         Random m_random = new();
+        SubsystemProjectiles m_registrationOwner;
+
+        internal bool TryClaimRegistration(SubsystemProjectiles owner) =>
+            Interlocked.CompareExchange(ref m_registrationOwner, owner, null) == null;
+
+        internal void ReleaseRegistration(SubsystemProjectiles owner) =>
+            Interlocked.CompareExchange(ref m_registrationOwner, null, owner);
 
         public delegate float CalcVisibilityRangeDelegate();
 

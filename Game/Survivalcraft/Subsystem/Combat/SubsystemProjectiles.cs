@@ -68,24 +68,9 @@ namespace Game {
         readonly Lock m_lock = new();
 
         public virtual Projectile AddProjectile(Projectile projectile) {
+            projectile = RegisterProjectile(projectile, null);
             if (projectile == null) {
                 return null;
-            }
-            projectile.CreationTime = m_subsystemGameInfo.TotalElapsedGameTime;
-            projectile.IsInFluid = IsWater(projectile.Position);
-            ModsManager.HookAction(
-                "OnProjectileAdded",
-                loader => {
-                    loader.OnProjectileAdded(this, ref projectile, null);
-                    return projectile == null;
-                }
-            );
-            if (projectile == null) {
-                return null;
-            }
-            lock (m_lock) {
-                m_blockDemandLedger.Book(BlockRenderer.GetBlockDrawDemand(projectile.Value, m_subsystemTerrain), 1);
-                m_projectiles.Add(projectile);
             }
             if (projectile.Owner != null
                 && projectile.Owner.PlayerStats != null) {
@@ -93,6 +78,45 @@ namespace Game {
             }
             ProjectileAdded?.Invoke(projectile);
             return projectile;
+        }
+
+        Projectile RegisterProjectile(Projectile projectile, ValuesDictionary savedValues) {
+            if (projectile == null || !projectile.TryClaimRegistration(this)) {
+                return null;
+            }
+            Projectile claimed = projectile;
+            bool registered = false;
+            try {
+                if (savedValues == null) {
+                    projectile.CreationTime = m_subsystemGameInfo.TotalElapsedGameTime;
+                    projectile.IsInFluid = IsWater(projectile.Position);
+                }
+                ModsManager.HookAction(
+                    "OnProjectileAdded",
+                    loader => {
+                        loader.OnProjectileAdded(this, ref projectile, savedValues);
+                        return projectile == null;
+                    }
+                );
+                if (!ReferenceEquals(projectile, claimed)) {
+                    if (projectile == null || !projectile.TryClaimRegistration(this)) {
+                        return null;
+                    }
+                    claimed.ReleaseRegistration(this);
+                    claimed = projectile;
+                }
+                lock (m_lock) {
+                    m_blockDemandLedger.Book(BlockRenderer.GetBlockDrawDemand(projectile.Value, m_subsystemTerrain), 1);
+                    m_projectiles.Add(projectile);
+                }
+                registered = true;
+                return projectile;
+            }
+            finally {
+                if (!registered) {
+                    claimed.ReleaseRegistration(this);
+                }
+            }
         }
 
         public virtual Projectile AddProjectile(long value, Vector3 position, Vector3 velocity, Vector3 angularVelocity, ComponentCreature owner) {
@@ -278,12 +302,17 @@ namespace Game {
                     }
                 }
                 foreach (Projectile item in m_projectilesToRemove) {
+                    int index = m_projectiles.FindIndex(projectile => ReferenceEquals(projectile, item));
+                    if (index < 0) {
+                        continue;
+                    }
                     if (item.TrailParticleSystem != null) {
                         item.TrailParticleSystem.IsStopped = true;
                     }
                     item.OnRemove?.Invoke();
                     m_blockDemandLedger.Book(BlockRenderer.GetBlockDrawDemand(item.Value, m_subsystemTerrain), -1);
-                    m_projectiles.Remove(item);
+                    m_projectiles.RemoveAt(index);
+                    item.ReleaseRegistration(this);
                     ProjectileRemoved?.Invoke(item);
                 }
                 m_projectilesToRemove.Clear();
@@ -324,19 +353,7 @@ namespace Game {
                         () => m_primitivesRenderer
                     );
                     projectile.Load(item);
-                    ModsManager.HookAction(
-                        "OnProjectileAdded",
-                        loader => {
-                            loader.OnProjectileAdded(this, ref projectile, item);
-                            return projectile == null;
-                        }
-                    );
-                    if (projectile == null) {
-                        continue;
-                    }
-                    // 存档恢复的实体也要入账：否则其移除时 Book(-1) 会抵掉同键已记账实体的容量。
-                    m_blockDemandLedger.Book(BlockRenderer.GetBlockDrawDemand(projectile.Value, m_subsystemTerrain), 1);
-                    m_projectiles.Add(projectile);
+                    RegisterProjectile(projectile, item);
                 }
                 catch (Exception ex) {
                     Log.Error("Projectile Loaded Error");
