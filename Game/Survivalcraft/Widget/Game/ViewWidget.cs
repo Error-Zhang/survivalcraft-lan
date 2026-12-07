@@ -8,7 +8,6 @@ namespace Game {
         public SubsystemDrawing m_subsystemDrawing;
 
         public RenderTarget2D m_scalingRenderTarget;
-        public static RenderTarget2D ScreenTexture = new(Window.Size.X, Window.Size.Y, 1, ColorFormat.Rgba8888, DepthFormat.Depth24Stencil8);
         public PrimitivesRenderer2D m_vrFadePr2 = new();
 
         public GameWidget GameWidget { get; set; }
@@ -149,16 +148,44 @@ namespace Game {
         }
 
         public virtual void DrawToScreen(DrawContext dc) {
-            if (VrManager.IsFrameActive
-                && (Input.Devices & WidgetInputDevice.VrControllers) != WidgetInputDevice.None
-                && GameWidget.ActiveCamera is BasePerspectiveCamera camera) {
-                DrawToScreenVr(camera);
-                return;
-            }
-            GameWidget.GuiWidget.IsDrawEnabled = true;
             Camera activeCamera = GameWidget.ActiveCamera;
-            activeCamera.PrepareForDrawing(null);
+            BasePerspectiveCamera vrCamera = VrManager.IsFrameActive
+                && (Input.Devices & WidgetInputDevice.VrControllers) != WidgetInputDevice.None
+                ? activeCamera as BasePerspectiveCamera
+                : null;
             RenderTarget2D renderTarget = Display.RenderTarget;
+            Viewport viewport = Display.Viewport;
+            Rectangle scissor = Display.ScissorRectangle;
+            try {
+                if (vrCamera != null) {
+                    DrawToScreenVr(vrCamera);
+                }
+                else {
+                    DrawWorldToScalingTarget(activeCamera);
+                }
+            }
+            finally {
+                // 设置渲染目标会重置视口和裁剪区域，调用方可能在绘制子视图。
+                Display.RenderTarget = renderTarget;
+                Display.Viewport = viewport;
+                Display.ScissorRectangle = scissor;
+            }
+
+            if (vrCamera == null) {
+                ApplyScalingRenderTarget(dc);
+            }
+            ModsManager.HookAction(
+                "DrawToScreen",
+                loader => {
+                    loader.DrawToScreen(this, vrCamera == null ? dc : null);
+                    return false;
+                }
+            );
+        }
+
+        void DrawWorldToScalingTarget(Camera activeCamera) {
+            GameWidget.GuiWidget.IsDrawEnabled = true;
+            activeCamera.PrepareForDrawing(null);
             SetupScalingRenderTarget();
             FppCamera firstPerson = activeCamera as FppCamera;
             Vector3 direction = default;
@@ -173,16 +200,7 @@ namespace Game {
                 if (restoreCamera) {
                     firstPerson.RestoreAfterHammerSwing(direction, up);
                 }
-                Display.RenderTarget = renderTarget;
             }
-            ApplyScalingRenderTarget(dc);
-            ModsManager.HookAction(
-                "DrawToScreen",
-                loader => {
-                    loader.DrawToScreen(this, dc);
-                    return false;
-                }
-            );
         }
 
         void DrawToScreenVr(BasePerspectiveCamera camera) {
@@ -209,14 +227,6 @@ namespace Game {
                             VrManager.SwapchainWidth, VrManager.SwapchainHeight,
                             GameWidget);
                     }
-                }
-            );
-
-            ModsManager.HookAction(
-                "DrawToScreen",
-                loader => {
-                    loader.DrawToScreen(this, null);
-                    return false;
                 }
             );
         }
