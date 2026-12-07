@@ -73,7 +73,6 @@ public class SubsystemNetwork : Subsystem {
                     SavePlayerEntity(componentPlayer, guid);
                 }
             }
-            m_subsystemTerrain.TerrainUpdater.RemoveUpdateLocation(pd.PlayerIndex);
             m_subsystemPlayers.RemovePlayerData(pd, true);
         }
     }
@@ -184,7 +183,6 @@ public class SubsystemNetwork : Subsystem {
         foreach (PlayerData playerData in stalePlayers) {
             int stalePlayerIndex = playerData.PlayerIndex;
             Log.Warning($"Removing stale network player data. PlayerIndex={stalePlayerIndex}, Name={playerData.Name}");
-            m_subsystemTerrain.TerrainUpdater.RemoveUpdateLocation(stalePlayerIndex);
             if (m_subsystemPlayers.m_offlinePlayerEntities.ContainsKey(stalePlayerIndex)) {
                 m_subsystemPlayers.m_offlinePlayerEntities.Remove(stalePlayerIndex);
             }

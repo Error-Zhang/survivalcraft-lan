@@ -142,6 +142,7 @@ namespace Game {
             if (usedIndies.ContainsKey(playerData.PlayerIndex)) {
                 usedIndies.Remove(playerData.PlayerIndex);
             }
+            m_subsystemTerrain?.TerrainUpdater?.RemoveUpdateLocation(playerData.PlayerIndex);
             if (playerData.ComponentPlayer != null) {
                 try {
                     Project.RemoveEntity(playerData.ComponentPlayer.Entity, disposeEntity);

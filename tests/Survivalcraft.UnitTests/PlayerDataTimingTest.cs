@@ -1,10 +1,47 @@
 using System.Reflection;
+using System.Runtime.CompilerServices;
+using Engine;
 using Game;
+using GameEntitySystem;
 using Xunit;
 
 namespace Survivalcraft.UnitTests;
 
 public sealed class PlayerDataTimingTest {
+    [Fact]
+    public void RemovingPlayerReleasesTerrainDemandAndStopsItsLifecycle() {
+        using Terrain world = new();
+        Project project = new();
+        project.RegisterSubsystem(new SubsystemGameInfo());
+        project.RegisterSubsystem(new SubsystemSky());
+        project.RegisterSubsystem(new SubsystemSeasons());
+        project.RegisterSubsystem(new SubsystemBlockBehaviors());
+        project.RegisterSubsystem((SubsystemAnimatedTextures)RuntimeHelpers.GetUninitializedObject(typeof(SubsystemAnimatedTextures)));
+        SubsystemTerrain terrain = new() { m_project = project, Terrain = world };
+        using TerrainUpdater updater = new(terrain);
+        terrain.TerrainUpdater = updater;
+        SubsystemPlayers players = new() { m_subsystemTerrain = terrain };
+        PlayerData leaving = new() { PlayerIndex = 1 };
+        PlayerData staying = new() { PlayerIndex = 2 };
+        players.m_playersData.Add(leaving);
+        players.m_playersData.Add(staying);
+        int updates = 0;
+        leaving.m_stateMachine.AddState("TestPlaying", null, () => updates++, null);
+        leaving.m_stateMachine.TransitionTo("TestPlaying");
+        leaving.Update();
+        updater.SetUpdateLocation(leaving.PlayerIndex, new Vector3(8f, 64f, 8f), 32f, 48f);
+        updater.SetUpdateLocation(staying.PlayerIndex, new Vector3(24f, 64f, 24f), 32f, 48f);
+
+        players.RemovePlayerData(leaving);
+        leaving.Update();
+
+        Assert.Equal(1, updates);
+        Assert.Null(leaving.m_stateMachine.CurrentState);
+        Assert.Null(updater.m_pendingLocations[leaving.PlayerIndex]);
+        Assert.NotNull(updater.m_pendingLocations[staying.PlayerIndex]);
+        Assert.Same(staying, Assert.Single(players.PlayersData));
+    }
+
     [Theory]
     [InlineData(15)]
     [InlineData(60)]
