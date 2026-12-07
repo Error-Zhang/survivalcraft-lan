@@ -26,8 +26,10 @@ graph TB
     M --> C["Engine.Core"]
     C --> E["Engine 共享运行时"]
     C --> ES["EntitySystem"]
-    E --> P["Platforms 平台宿主"]
-    P --> S["Survivalcraft"]
+    E --> PA["Platforms 引擎适配"]
+    E --> S["Survivalcraft"]
+    PA --> PH["Platforms 游戏宿主"]
+    S --> PH
     V --> S
     ES --> S
     N["Survivalcraft.Transport"] --> MP["Survivalcraft.Multiplayer"]
@@ -45,7 +47,7 @@ graph TB
 | **Engine.Core** | 无平台基础服务 | 集合、A* 搜索、固定步长时钟、日志接口、序列化、类型发现 |
 | **Engine.Voxels** | 体素运行时 | 16×16×16 三维区块、区块列索引、按 XYZ 加载卸载、密度采样、光照传播、网格面生成、射线遍历和区块编码 |
 | **Engine** | 共享运行时 | 窗口生命周期、图形渲染、音频播放、输入状态和媒体解码 |
-| **Platforms** | 平台宿主 | 操作系统入口、原生窗口和图形上下文、文件选择、系统存储和打包 |
+| **Platforms** | 平台适配与应用宿主 | `Engine/` 实现原生窗口、图形和存储能力，`Game/` 负责操作系统入口、应用资源和打包 |
 | **EntitySystem** | 实体系统框架 | Entity（实体）、Component（组件）、Subsystem（子系统）、模板数据库 |
 | **Survivalcraft.Transport** | 联机传输 | 中继帧、分片、组包和连接索引。LiteNetLib 适配在独立项目中 |
 | **Survivalcraft.Networking.Matchmaking** | 房间查询 | 中心服务响应契约、房间码解析和中继候选选择 |
@@ -209,7 +211,9 @@ sequenceDiagram
 | **Project** | 游戏世界的运行时实例 | `GameManager.Project` | / |
 | **Entity** | 游戏实体，是 Component 的容器 | `Project.Entities` | 玩家、动物、箱子 |
 | **Component** | 实体的行为和数据组件 | `Entity.FindComponent<T>()` | ComponentHealth、ComponentBody |
-| **Subsystem** | 全局的子系统，管理某类功能，每个子系统只有一个实例 | `Project.FindSubsystem<T>()` | SubsystemTerrain、SubsystemTime |
+| **Subsystem** | 项目内管理某类服务的子系统 | `Project.FindSubsystem<T>()` | SubsystemTerrain、SubsystemTime |
+
+`Project` 负责构建、更新期间的实体挂接以及项目释放。子系统查询在 `Project.Subsystems.cs`，实体索引和集合变更在 `Project.Entities.cs`，模板数据的加载和保存位于 `Project.Persistence.cs`。加载、组件初始化、实体附加和移除事件由各自的 `Project` 实例发布。游戏启动世界时在该实例上注册模组处理器。 [实体项目](../EntitySystem/EntitySystem/GameEntitySystem/Project.cs) · [世界运行与存档](../Game/Survivalcraft/Managers/Worlds/README.md)
 
 ### 数据驱动设计
 
@@ -398,8 +402,8 @@ public class TemplateModLoader : ModLoader {
 | `CraftingRecipesManager` | 合成表管理 |
 | `SettingsManager` | 游戏设置持久化 |
 | `ContentManager` | 资源加载、资源获取 |
-| `WorldsManager` | 加载存档列表，新建、导入、导出存档 |
-| `GameManager` | 打开、运行、保存存档 |
+| `WorldsManager` | 枚举、新建、导入和导出存档，校验并恢复快照 |
+| `GameManager` | 打开、更新、关闭当前世界，采集并按顺序写入快照 |
 
 ## 10. 专项技术文档
 

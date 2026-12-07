@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using System.Runtime.ExceptionServices;
 using TemplatesDatabase;
 
 namespace GameEntitySystem {
@@ -72,6 +73,7 @@ namespace GameEntitySystem {
         int m_id;
 
         internal ProjectState State { get; set; }
+        internal bool IsInitializingComponents { get; private set; }
         internal long AttachmentVersion { get; set; }
 
         public Project Project => m_project;
@@ -106,32 +108,72 @@ namespace GameEntitySystem {
             }
             m_project = project;
             m_valuesDictionary = valuesDictionary;
-            List<KeyValuePair<int, Component>> list = [];
-            foreach (ValuesDictionary item in from x in valuesDictionary.Values
-                select x as ValuesDictionary
-                into x
-                where x != null && x.DatabaseObject != null && x.DatabaseObject.Type == project.GameDatabase.MemberComponentTemplateType
-                select x) {
-                bool isOptional = item.GetValue<bool>("IsOptional");
-                string className = item.GetValue<string>("Class");
-                int loadOrder = item.GetValue<int>("LoadOrder");
-                Type type = project.GameDatabase.ResolveTemplateType(className, false, !isOptional);
-                if (type != null) {
+            List<KeyValuePair<int, Component>> entries = [];
+            List<Component> components = [];
+            List<Component> selected = null;
+            HashSet<Component> released = null;
+            List<Exception> errors = null;
+            IsInitializingComponents = true;
+            try {
+                foreach (ValuesDictionary item in valuesDictionary.Values.OfType<ValuesDictionary>()) {
+                    if (item.DatabaseObject?.Type != project.GameDatabase.MemberComponentTemplateType) {
+                        continue;
+                    }
+                    bool isOptional = item.GetValue<bool>("IsOptional");
+                    string className = item.GetValue<string>("Class");
+                    int loadOrder = item.GetValue<int>("LoadOrder");
+                    Type type = project.GameDatabase.ResolveTemplateType(className, false, !isOptional);
+                    if (type == null) {
+                        continue;
+                    }
                     object obj = project.GameDatabase.CreateTemplateInstance(className, type);
                     if (obj is not Component component) {
-                        throw new InvalidOperationException(
-                            $"Type \"{className}\" cannot be used as a component because it does not inherit from Component class."
-                        );
+                        throw new InvalidOperationException($"Type \"{className}\" cannot be used as a component because it does not inherit from Component class.");
                     }
+                    // 初始化可能在取得资源后抛错，先登记组件以便回滚。
+                    components.Add(component);
                     component.Initialize(this, item);
                     int adjustedLoadOrder = project.GameDatabase.UsesBuiltInLoadOrder(className, type) ? loadOrder : loadOrder + 10000;
-                    list.Add(new KeyValuePair<int, Component>(adjustedLoadOrder, component));
+                    entries.Add(new KeyValuePair<int, Component>(adjustedLoadOrder, component));
+                }
+
+                project.NotifyEntityComponentsInitialized(this, entries);
+                bool componentsChanged = components.Count != entries.Count;
+                for (int i = 0; !componentsChanged && i < components.Count; i++) {
+                    componentsChanged = !ReferenceEquals(components[i], entries[i].Value);
+                }
+                entries.Sort((first, second) => first.Key.CompareTo(second.Key));
+                if (componentsChanged) {
+                    // 模组可移除或替换模板组件，被移出的实例由实体释放。
+                    selected = entries.Select(entry => entry.Value).ToList();
+                    HashSet<Component> retained = new(selected, ReferenceEqualityComparer.Instance);
+                    released = new(ReferenceEqualityComparer.Instance);
+                    DisposeComponents(components.Where(component => !retained.Contains(component)), released, ref errors);
+                    ThrowComponentErrors(errors);
+                    m_components = selected;
+                }
+                else {
+                    for (int i = 0; i < entries.Count; i++) {
+                        components[i] = entries[i].Value;
+                    }
+                    m_components = components;
                 }
             }
-            project.NotifyEntityComponentsInitialized(this, list);
-            // 按调整后的 LoadOrder 排序
-            list.Sort((x, y) => x.Key - y.Key);
-            m_components = new List<Component>(list.Select(x => x.Value));
+            catch (Exception error) {
+                State = ProjectState.Disposed;
+                errors ??= [error];
+                released ??= new(ReferenceEqualityComparer.Instance);
+                // 失败的钩子可能已经修改列表。模板实例和钩子加入的实例都要释放。
+                Component[] cleanup = components.Concat(selected ?? entries.Select(entry => entry.Value)).ToArray();
+                DisposeComponents(cleanup, released, ref errors);
+                if (errors.Count > 1) {
+                    throw new AggregateException(errors);
+                }
+                throw;
+            }
+            finally {
+                IsInitializingComponents = false;
+            }
         }
 
         public Component FindComponent(Type type, string name, bool throwOnError) {
@@ -189,15 +231,42 @@ namespace GameEntitySystem {
             if (State == ProjectState.Disposed) {
                 return;
             }
+            if (IsInitializingComponents) {
+                throw new InvalidOperationException("实体组件尚在初始化，不能释放实体。");
+            }
             if (State != ProjectState.Detached) {
                 throw new InvalidOperationException("请先从项目移除实体再释放。");
             }
             State = ProjectState.Disposed;
-            if (m_components == null) {
+            if (m_components == null || m_components.Count == 0) {
                 return;
             }
-            foreach (Component component in m_components) {
-                component.DisposeInternal();
+
+            // 组件的释放回调可以修改实体组件列表，按开始释放时的快照处理。
+            List<Exception> errors = null;
+            DisposeComponents(m_components.ToArray(), new HashSet<Component>(ReferenceEqualityComparer.Instance), ref errors);
+            ThrowComponentErrors(errors);
+        }
+
+        static void DisposeComponents(IEnumerable<Component> components, HashSet<Component> released, ref List<Exception> errors) {
+            foreach (Component component in components) {
+                if (component != null && released.Add(component)) {
+                    try {
+                        component.DisposeInternal();
+                    }
+                    catch (Exception error) {
+                        (errors ??= []).Add(error);
+                    }
+                }
+            }
+        }
+
+        static void ThrowComponentErrors(List<Exception> errors) {
+            if (errors is { Count: 1 }) {
+                ExceptionDispatchInfo.Throw(errors[0]);
+            }
+            if (errors != null) {
+                throw new AggregateException(errors);
             }
         }
 

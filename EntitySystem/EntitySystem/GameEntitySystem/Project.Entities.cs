@@ -51,6 +51,9 @@ public partial class Project {
             throw new Exception("Entity does not belong to this project.");
         }
         ObjectDisposedException.ThrowIf(entity.State == Entity.ProjectState.Disposed, entity);
+        if (entity.IsInitializingComponents) {
+            throw new InvalidOperationException("实体组件初始化完成后才能加入项目。");
+        }
         if (entity.State != Entity.ProjectState.Detached) {
             return;
         }
