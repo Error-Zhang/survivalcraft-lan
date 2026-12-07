@@ -8,6 +8,7 @@ namespace Game.Network;
 /// </summary>
 public static class TerrainChangeBatchRuntime {
     private static Dictionary<(int X, int Y, int Z), long> s_pending = [];
+    private static Dictionary<(int X, int Y, int Z), long> s_recycled = [];
 
     public static void Enqueue(int x, int y, int z, long value) {
         if (!NetworkManager.IsServerRunning) {
@@ -23,7 +24,9 @@ public static class TerrainChangeBatchRuntime {
         }
 
         Dictionary<(int X, int Y, int Z), long> pending = s_pending;
-        s_pending = new(pending.Count);
+        s_pending = s_recycled;
+        s_recycled = pending;
+        s_pending.Clear();
         List<CellChange> batch = null;
         int batchCount = 0;
         foreach (((int x, int y, int z) coordinates, long value) in pending) {
@@ -48,5 +51,6 @@ public static class TerrainChangeBatchRuntime {
 
     public static void Clear() {
         s_pending.Clear();
+        s_recycled.Clear();
     }
 }
