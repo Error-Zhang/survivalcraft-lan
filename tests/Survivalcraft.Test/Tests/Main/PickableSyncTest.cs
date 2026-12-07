@@ -26,12 +26,11 @@ public sealed class PickableSyncTest : IClassFixture<GameFixture> {
         int pickableId = await PickableSyncTools.CreatePickableAsync(server, 7, 4f, 2f, 4f);
         Assert.True(pickableId > 0, "Server did not create a pickable.");
 
-        PickableState serverState = await PickableSyncTools.GetPickableStateAsync(server, pickableId);
-        PickableState clientState = await PickableSyncTools.WaitForPickableStateAsync(client, pickableId);
+        (PickableState serverState, PickableState clientState) =
+            await PickableSyncTools.WaitForPickableStatesMatchAsync(server, client, pickableId);
 
         Assert.Equal(serverState.Value, clientState.Value);
         Assert.Equal(serverState.Count, clientState.Count);
-        Assert.True(PickableSyncTools.PositionsMatch(serverState, clientState), $"Created pickable position mismatch. Server={serverState}, Client={clientState}.");
     }
 
     [Fact, TestOrder(Priority = 2)]
