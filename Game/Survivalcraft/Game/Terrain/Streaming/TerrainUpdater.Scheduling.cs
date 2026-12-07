@@ -7,10 +7,25 @@ public partial class TerrainUpdater {
     int m_schedulingLocationCount;
     ColumnPriority[] m_columnPriorities = [];
     int m_columnPriorityCount;
+    bool m_advancingRequestedColumn;
 
-    readonly record struct SchedulingLocation(Vector2 Center, float VisibilityDistanceSquared, float ContentDistanceSquared) {
+    void UpdateRequestedChunkSingleStep(TerrainColumn column, int skylightValue) {
+        bool previous = m_advancingRequestedColumn;
+        m_advancingRequestedColumn = true;
+        try {
+            UpdateChunkSingleStep(column, skylightValue);
+        }
+        finally {
+            m_advancingRequestedColumn = previous;
+        }
+    }
+
+    readonly record struct SchedulingLocation(Vector2 Center, float VisibilityDistanceSquared, float ContentDistanceSquared,
+        bool HasContent, bool HasGeometry) {
         public SchedulingLocation(in UpdateLocation location)
-            : this(location.Center, MathUtils.Sqr(location.VisibilityDistance), MathUtils.Sqr(location.ContentDistance)) { }
+            : this(location.Center, MathUtils.Sqr(location.VisibilityDistance), MathUtils.Sqr(location.ContentDistance),
+                GetContentSectionMask(location.Position.Y, location.ContentDistance) != 0,
+                GetVisibleSectionMask(location.Position.Y, location.VisibilityDistance) != 0) { }
     }
 
     readonly record struct ColumnPriority(TerrainColumn Column, float ContentDistanceSquared, TerrainColumnState ContentTarget,
@@ -95,8 +110,11 @@ public partial class TerrainUpdater {
         TerrainColumnState contentTarget = TerrainColumnState.NotLoaded;
         float visibilityDistanceSquared = float.MaxValue;
         foreach (ref readonly SchedulingLocation location in m_schedulingLocations.AsSpan(0, m_schedulingLocationCount)) {
+            if (!location.HasContent) {
+                continue;
+            }
             float distanceSquared = Vector2.DistanceSquared(location.Center, column.Center);
-            bool visible = distanceSquared <= location.VisibilityDistanceSquared;
+            bool visible = location.HasGeometry && distanceSquared <= location.VisibilityDistanceSquared;
             if (visible && distanceSquared < visibilityDistanceSquared) {
                 visibilityDistanceSquared = distanceSquared;
             }

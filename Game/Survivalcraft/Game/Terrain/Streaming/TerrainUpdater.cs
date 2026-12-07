@@ -329,8 +329,9 @@ namespace Game {
         }
 
         public virtual void PrepareForDrawing(Camera camera) {
-            SetUpdateLocation(camera.GameWidget.PlayerData.PlayerIndex, camera.ViewPosition, m_subsystemSky.VisibilityRange, 64f);
-            if (m_synchronousUpdateFrame == Time.FrameIndex) {
+            float visibilityRange = m_subsystemSky.VisibilityRange;
+            SetUpdateLocation(camera.GameWidget.PlayerData.PlayerIndex, camera.ViewPosition, visibilityRange, 64f);
+            if (m_synchronousUpdateFrame == Time.FrameIndex && GetVisibleSectionMask(camera.ViewPosition.Y, visibilityRange) != 0) {
                 List<TerrainColumn> list = DetermineSynchronousUpdateChunks(camera.ViewPosition, camera.ViewDirection);
                 if (list.Count > 0) {
                     m_updateEvent.WaitOne();
@@ -340,7 +341,7 @@ namespace Game {
                         foreach (TerrainColumn item in list) {
                             while (item.ThreadState < TerrainColumnState.Valid) {
                                 TerrainColumnState previousState = item.ThreadState;
-                                UpdateChunkSingleStep(item, m_subsystemSky.SkyLightValue);
+                                UpdateRequestedChunkSingleStep(item, m_subsystemSky.SkyLightValue);
                                 if (item.ThreadState <= previousState) {
                                     break;
                                 }
@@ -450,7 +451,7 @@ namespace Game {
                 double realTime = Time.RealTime;
                 int steps = 0;
                 do {
-                    UpdateChunkSingleStep(terrainChunk, m_subsystemSky.SkyLightValue);
+                    UpdateRequestedChunkSingleStep(terrainChunk, m_subsystemSky.SkyLightValue);
                 }
                 while (terrainChunk.ThreadState < desiredState
                     && (GameManager.IsProjectAutoUpdateEnabled ? Time.RealTime - realTime < 0.01 : ++steps < 16));
@@ -466,6 +467,16 @@ namespace Game {
         public virtual TerrainColumn FindBestChunkToUpdate(out TerrainColumnState desiredState) {
             double startTime = Time.RealTime;
             Dictionary<int, UpdateLocation>.ValueCollection locations = m_threadUpdateParameters.Locations.Values;
+            Span<SchedulingLocation> activeLocations = locations.Count <= 32
+                ? stackalloc SchedulingLocation[locations.Count]
+                : new SchedulingLocation[locations.Count];
+            int activeCount = 0;
+            foreach (UpdateLocation location in locations) {
+                SchedulingLocation schedulingLocation = new(in location);
+                if (schedulingLocation.HasContent) {
+                    activeLocations[activeCount++] = schedulingLocation;
+                }
+            }
             float nearestDistanceSquared = float.MaxValue;
             TerrainColumn nearest = null;
             desiredState = TerrainColumnState.NotLoaded;
@@ -475,16 +486,16 @@ namespace Game {
                     || (client && column.ThreadState == TerrainColumnState.NotLoaded)) {
                     continue;
                 }
-                foreach (UpdateLocation location in locations) {
+                foreach (ref readonly SchedulingLocation location in activeLocations[..activeCount]) {
                     float distanceSquared = Vector2.DistanceSquared(location.Center, column.Center);
                     if (distanceSquared >= nearestDistanceSquared) {
                         continue;
                     }
-                    if (distanceSquared <= MathUtils.Sqr(location.VisibilityDistance)) {
+                    if (location.HasGeometry && distanceSquared <= location.VisibilityDistanceSquared) {
                         desiredState = TerrainColumnState.Valid;
                     }
                     else if (column.ThreadState < TerrainColumnState.InvalidVertices1
-                        && distanceSquared <= MathUtils.Sqr(location.ContentDistance)) {
+                        && distanceSquared <= location.ContentDistanceSquared) {
                         desiredState = TerrainColumnState.InvalidVertices1;
                     }
                     else {
@@ -550,7 +561,8 @@ namespace Game {
             for (int dx = -1; dx <= 1; dx++) {
                 for (int dz = -1; dz <= 1; dz++) {
                     TerrainColumn neighbor = m_terrain.GetColumnAtCoords(column.Coords.X + dx, column.Coords.Y + dz);
-                    if (neighbor != null && neighbor.ThreadState < requiredState) {
+                    if (neighbor != null && neighbor.ThreadState < requiredState
+                        && (!m_advancingRequestedColumn || neighbor.RequestedSectionMask != 0)) {
                         UpdateChunkSingleStep(neighbor, skylightValue);
                         return true;
                     }
