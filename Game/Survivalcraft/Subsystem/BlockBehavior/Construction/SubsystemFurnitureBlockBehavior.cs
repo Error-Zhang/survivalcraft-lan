@@ -14,6 +14,7 @@ namespace Game {
         private const int MaxHammerScanBlocks = 4096;
         private const int GroundProbeRadius = 4;
         private const double HammerConfirmationSeconds = 3.0;
+        private const int TerrainLoadingMessage = 10;
 
         private sealed record HammerConfirmation(CellFace Target, long Value, double Time);
 
@@ -127,7 +128,10 @@ namespace Game {
             FurnitureDesign design;
             FurnitureDesign furnitureDesign = null;
             Dictionary<Point3, long> valuesDictionary = new();
-            long startValue = SubsystemTerrain.Terrain.GetCellValue(start.Point.X, start.Point.Y, start.Point.Z);
+            if (!SubsystemTerrain.TerrainUpdater.TryGetResidentCell(start.Point, out long startValue)) {
+                componentMiner.ComponentPlayer?.ComponentGui.DisplaySmallMessage(LanguageControl.Get(fName, TerrainLoadingMessage), Color.White, true, false);
+                return;
+            }
             int num = Terrain.ExtractContents(startValue);
             double now = Time.RealTime;
             bool confirmed = ConsumeHammerConfirmation(componentMiner, start, startValue, now);
@@ -146,8 +150,10 @@ namespace Game {
                 valuesDictionary.Add(start.Point, startValue);
             }
             else {
-                if (ShouldConfirmHammerScan(componentMiner, start, startValue, now, confirmed)) {
-                    componentMiner.ComponentPlayer?.ComponentGui.DisplaySmallMessage(LanguageControl.Get(fName, 7), Color.White, true, false);
+                bool shouldConfirm = ShouldConfirmHammerScan(componentMiner, start, startValue, now, confirmed, out bool terrainReady);
+                if (!terrainReady || shouldConfirm) {
+                    componentMiner.ComponentPlayer?.ComponentGui.DisplaySmallMessage(
+                        LanguageControl.Get(fName, terrainReady ? 7 : TerrainLoadingMessage), Color.White, true, false);
                     return;
                 }
                 if (!TryCollectFurnitureBlocks(start.Point, valuesDictionary, out Point3 point, out Point3 point2, out string error)) {
@@ -433,7 +439,10 @@ namespace Game {
                 return false;
             }
 
-            startValue = SubsystemTerrain.Terrain.GetCellValue(start.X, start.Y, start.Z);
+            if (!SubsystemTerrain.TerrainUpdater.TryGetResidentCell(start.Point, out startValue)) {
+                error = LanguageControl.Get(fName, TerrainLoadingMessage);
+                return false;
+            }
             int contents = Terrain.ExtractContents(startValue);
             if (contents == Registry.BuiltIn.Furniture) {
                 int designIndex = FurnitureBlock.GetDesignIndex(Terrain.ExtractData(startValue));
@@ -464,8 +473,9 @@ namespace Game {
             return true;
         }
 
-        private bool ShouldConfirmHammerScan(ComponentMiner miner, CellFace target, long value, double now, bool confirmed) {
-            if (confirmed || !IsLikelyGround(target)) {
+        private bool ShouldConfirmHammerScan(ComponentMiner miner, CellFace target, long value, double now, bool confirmed, out bool terrainReady) {
+            terrainReady = true;
+            if (confirmed || !IsLikelyGround(target, out terrainReady)) {
                 return false;
             }
             m_hammerConfirmations.Add(miner, new HammerConfirmation(target, Terrain.ReplaceLight(value, 0), now));
@@ -483,27 +493,36 @@ namespace Game {
                 && now - pending.Time <= HammerConfirmationSeconds;
         }
 
-        private bool IsLikelyGround(CellFace start) {
+        private bool IsLikelyGround(CellFace start, out bool terrainReady) {
+            terrainReady = true;
             if (start.Face != 4) {
                 return false;
             }
             Terrain terrain = SubsystemTerrain.Terrain;
+            TerrainUpdater updater = SubsystemTerrain.TerrainUpdater;
             Queue<Point3> pending = new();
             HashSet<Point3> visited = [start.Point];
             pending.Enqueue(start.Point);
             int occupied = 0;
             int supported = 0;
             int edges = 0;
-            // Inspect only the connected top layer within the 9×9 probe. Disconnected floor tiles do not count.
+            // 只检查目标周围 9×9 范围内与目标相连的表层。
             while (pending.TryDequeue(out Point3 point)) {
-                long value = terrain.GetCellValueFast(point.X, point.Y, point.Z);
+                if (!updater.TryGetResidentCell(point, out long value)) {
+                    terrainReady = false;
+                    return false;
+                }
                 Block block = Registry.Blocks[Terrain.ExtractContents(value)];
                 if (block == null || !block.IsCollidable_(value) || IsValueDisallowed(Registry, value) || !block.CanBlockBeBuiltIntoFurniture(value)) {
                     continue;
                 }
                 occupied++;
-                if (terrain.IsCellValid(point.X, point.Y - 1, point.Z)) {
-                    long below = terrain.GetCellValueFast(point.X, point.Y - 1, point.Z);
+                Point3 support = point - Point3.UnitY;
+                if (terrain.IsCellValid(support)) {
+                    if (!updater.TryGetResidentCell(support, out long below)) {
+                        terrainReady = false;
+                        return false;
+                    }
                     if (Registry.Blocks[Terrain.ExtractContents(below)]?.IsCollidable_(below) == true) {
                         supported++;
                     }
@@ -536,6 +555,9 @@ namespace Game {
             error = null;
             min = max = start;
             Terrain terrain = SubsystemTerrain.Terrain;
+            TerrainUpdater updater = SubsystemTerrain.TerrainUpdater;
+            bool requireTerrainEdits = !NetworkManager.IsClientRunning
+                && m_subsystemGameInfo.WorldSettings.TerrainGenerationMode is not (TerrainGenerationMode.FlatContinent or TerrainGenerationMode.FlatIsland);
             Stack<Point3> pending = new();
             HashSet<Point3> scannedPoints = [start];
             pending.Push(start);
@@ -543,7 +565,10 @@ namespace Game {
                 if (!terrain.IsCellValid(point.X, point.Y, point.Z)) {
                     continue;
                 }
-                long value = terrain.GetCellValueFast(point.X, point.Y, point.Z);
+                if (!updater.TryGetResidentCell(point, out long value)) {
+                    error = LanguageControl.Get(fName, TerrainLoadingMessage);
+                    return false;
+                }
                 if (IsValueDisallowed(Registry, value)) {
                     error = LanguageControl.Get(fName, 1);
                     return false;
@@ -559,10 +584,7 @@ namespace Game {
                 if (!allowed) {
                     continue;
                 }
-                TerrainColumn chunk = terrain.GetColumnAtCell(point.X, point.Z);
-                if (chunk == null
-                    || chunk.State <= TerrainColumnState.InvalidContents4
-                    || (!chunk.IsLoaded && chunk.ModificationCounter == 0)) {
+                if (requireTerrainEdits && terrain.GetColumnAtCell(point.X, point.Z)?.HasTerrainEdits != true) {
                     error = LanguageControl.Get(fName, 4);
                     return false;
                 }

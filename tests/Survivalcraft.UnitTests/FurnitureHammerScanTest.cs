@@ -1,4 +1,5 @@
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using Engine;
 using Game;
 using Xunit;
@@ -7,6 +8,8 @@ namespace Survivalcraft.UnitTests;
 
 [Collection("World block table")]
 public class FurnitureHammerScanTest {
+    private const int Material = 1;
+
     private static readonly MethodInfo s_scan = typeof(SubsystemFurnitureBlockBehavior)
         .GetMethod("TryCollectFurnitureBlocks", BindingFlags.Instance | BindingFlags.NonPublic)!;
 
@@ -21,32 +24,23 @@ public class FurnitureHammerScanTest {
     [InlineData(16, 16, 17, false)]
     public void ScanAcceptsExactLimitsAndRejectsLargerConnectedStructures(int width, int height, int depth, bool expected) {
         using Terrain terrain = new();
-        for (int z = 0; z < depth; z += 16) {
-            for (int x = 0; x < width; x += 16) {
-                TerrainColumn chunk = terrain.AllocateColumn(x / 16, z / 16);
-                chunk.State = TerrainColumnState.Valid;
-                chunk.IsLoaded = true;
+        for (int z = -1; z <= depth >> TerrainColumn.SizeBits; z++) {
+            for (int x = -1; x <= width >> TerrainColumn.SizeBits; x++) {
+                terrain.AllocateColumn(x, z).State = TerrainColumnState.Valid;
             }
         }
-        const int material = 1;
         for (int z = 0; z < depth; z++) {
             for (int y = 0; y < height; y++) {
                 for (int x = 0; x < width; x++) {
-                    terrain.SetCellValueFast(x, y + 1, z, material);
+                    terrain.SetCellValueFast(x, y + 1, z, Material);
                 }
             }
         }
         Dictionary<Point3, long> collected = new();
         Point3 start = new(width - 1, height, depth - 1);
         object[] args = [start, collected, null, null, null];
-        using IDisposable registry = BlockRegistryFixture.Install(
-            (BuiltInBlocks.Air, new AirBlock()),
-            (material, new TestFurnitureMaterialBlock()));
-        SubsystemFurnitureBlockBehavior behavior = new() {
-            m_project = new BlockRegistryFixture.TestProject(BlockRegistry.Current),
-            SubsystemTerrain = new SubsystemTerrain { Terrain = terrain }
-        };
-        Assert.Equal(expected, (bool)s_scan.Invoke(behavior, args)!);
+        using ScanFixture fixture = new(terrain);
+        Assert.Equal(expected, (bool)s_scan.Invoke(fixture.Behavior, args)!);
 
         if (expected) {
             Assert.Equal(width * height * depth, collected.Count);
@@ -58,6 +52,103 @@ public class FurnitureHammerScanTest {
             Assert.Equal(LanguageControl.Get(SubsystemFurnitureBlockBehavior.fName, width == 257 ? 2 : 8), args[4]);
             Assert.Equal(width == 257 ? 256 : 4096, collected.Count);
         }
+    }
+
+    [Fact]
+    public void RetryAtVerticalSectionBoundaryIncludesResidentAirAndNewlyLoadedMaterial() {
+        using Terrain terrain = new();
+        TerrainColumn column = terrain.AllocateColumn(0, 0);
+        column.UsesLocalSectionStreaming = true;
+        column.ResidentSectionMask = 1;
+        Point3 start = new(4, 15, 4);
+        terrain.SetCellValueFast(start.X, start.Y, start.Z, Material);
+        using ScanFixture fixture = new(terrain);
+
+        Assert.False(Scan(fixture.Behavior, start, out _, out string error));
+        Assert.Equal(LanguageControl.Get(SubsystemFurnitureBlockBehavior.fName, 10), error);
+
+        column.ResidentSectionMask = 3;
+        Assert.True(Scan(fixture.Behavior, start, out var values, out error));
+        Assert.Null(error);
+        Assert.Equal(start, Assert.Single(values).Key);
+
+        terrain.SetCellValueFast(start.X, start.Y + 1, start.Z, Material);
+        Assert.True(Scan(fixture.Behavior, start, out values, out _));
+        Assert.Equal(2, values.Count);
+        Assert.True(values.ContainsKey(start + Point3.UnitY));
+    }
+
+    [Fact]
+    public void MissingNeighborColumnWaitsForResidentAir() {
+        using Terrain terrain = new();
+        terrain.AllocateColumn(0, 0).State = TerrainColumnState.Valid;
+        Point3 start = new(15, 10, 4);
+        terrain.SetCellValueFast(start.X, start.Y, start.Z, Material);
+        using ScanFixture fixture = new(terrain);
+
+        Assert.False(Scan(fixture.Behavior, start, out _, out string error));
+        Assert.Equal(LanguageControl.Get(SubsystemFurnitureBlockBehavior.fName, 10), error);
+
+        terrain.AllocateColumn(1, 0).State = TerrainColumnState.Valid;
+        Assert.True(Scan(fixture.Behavior, start, out var values, out _));
+        Assert.Equal(start, Assert.Single(values).Key);
+    }
+
+    [Theory]
+    [InlineData(TerrainGenerationMode.Continent, false, false, false)]
+    [InlineData(TerrainGenerationMode.Island, false, false, false)]
+    [InlineData(TerrainGenerationMode.Continent, true, false, true)]
+    [InlineData(TerrainGenerationMode.Continent, false, true, true)]
+    [InlineData(TerrainGenerationMode.FlatContinent, false, false, true)]
+    [InlineData(TerrainGenerationMode.FlatIsland, false, false, true)]
+    public void HostChecksTerrainModeAndDurableEdits(TerrainGenerationMode mode, bool dirty, bool persisted, bool allowed) {
+        using Terrain terrain = new();
+        TerrainColumn column = terrain.AllocateColumn(0, 0);
+        column.IsLoaded = true;
+        column.UsesLocalSectionStreaming = true;
+        column.ResidentSectionMask = 1;
+        column.DirtySectionMask = dirty ? 1u : 0u;
+        if (persisted) {
+            column.MarkTerrainEditsPersisted();
+        }
+        Point3 start = new(4, 10, 4);
+        terrain.SetCellValueFast(start.X, start.Y, start.Z, Material);
+        using ScanFixture fixture = new(terrain, mode);
+
+        Assert.Equal(allowed, Scan(fixture.Behavior, start, out _, out string error));
+        Assert.Equal(allowed ? null : LanguageControl.Get(SubsystemFurnitureBlockBehavior.fName, 4), error);
+    }
+
+    [Fact]
+    public void ClientPreviewsLoadedNaturalShapeWhileHostRequiresEditProvenance() {
+        using Terrain terrain = new();
+        TerrainColumn column = terrain.AllocateColumn(0, 0);
+        column.NetworkSectionMask = column.ResidentSectionMask = 1;
+        column.UsesLocalSectionStreaming = true;
+        Point3 start = new(4, 10, 4);
+        terrain.SetCellValueFast(start.X, start.Y, start.Z, Material);
+        using ScanFixture fixture = new(terrain, TerrainGenerationMode.Continent);
+        Func<bool> previousClient = NetworkManager.IsClientRunningFunc;
+        try {
+            NetworkManager.IsClientRunningFunc = static () => true;
+            Assert.True(Scan(fixture.Behavior, start, out var values, out _));
+            Assert.Equal(start, Assert.Single(values).Key);
+
+            NetworkManager.IsClientRunningFunc = static () => false;
+            Assert.False(Scan(fixture.Behavior, start, out _, out string error));
+            Assert.Equal(LanguageControl.Get(SubsystemFurnitureBlockBehavior.fName, 4), error);
+        }
+        finally {
+            NetworkManager.IsClientRunningFunc = previousClient;
+        }
+    }
+
+    private static bool Scan(SubsystemFurnitureBlockBehavior behavior, Point3 start, out Dictionary<Point3, long> values, out string error) {
+        values = [];
+        object[] args = [start, values, null, null, null];
+        bool success = (bool)s_scan.Invoke(behavior, args)!;
+        error = (string)args[4];
+        return success;
     }
 
     private static readonly MethodInfo s_consume = typeof(SubsystemFurnitureBlockBehavior)
@@ -106,31 +197,60 @@ public class FurnitureHammerScanTest {
 
     private static bool ShouldConfirm(SubsystemFurnitureBlockBehavior behavior, ComponentMiner miner, CellFace target, long value, double now) {
         bool confirmed = (bool)s_consume.Invoke(behavior, [miner, target, value, now])!;
-        return (bool)s_confirm.Invoke(behavior, [miner, target, value, now, confirmed])!;
+        object[] args = [miner, target, value, now, confirmed, null];
+        bool shouldConfirm = (bool)s_confirm.Invoke(behavior, args)!;
+        Assert.True((bool)args[5]);
+        return shouldConfirm;
     }
 
     private static void WithPlatform(int width, int depth, bool supported, Action<SubsystemFurnitureBlockBehavior, CellFace, long> check) {
         using Terrain terrain = new();
-        TerrainColumn chunk = terrain.AllocateColumn(0, 0);
-        chunk.State = TerrainColumnState.Valid;
-        chunk.IsLoaded = true;
-        const int material = 1;
+        terrain.AllocateColumn(0, 0).State = TerrainColumnState.Valid;
+        terrain.AllocateColumn(-1, 0).State = TerrainColumnState.Valid;
+        terrain.AllocateColumn(0, -1).State = TerrainColumnState.Valid;
         for (int z = 0; z < depth; z++) {
             for (int x = 0; x < width; x++) {
-                terrain.SetCellValueFast(x, 10, z, material);
+                terrain.SetCellValueFast(x, 10, z, Material);
                 if (supported) {
-                    terrain.SetCellValueFast(x, 9, z, material);
+                    terrain.SetCellValueFast(x, 9, z, Material);
                 }
             }
         }
-        using IDisposable registry = BlockRegistryFixture.Install(
-            (BuiltInBlocks.Air, new TestNonCollidableBlock()),
-            (material, new TestFurnitureMaterialBlock()));
-        SubsystemFurnitureBlockBehavior behavior = new() {
-            m_project = new BlockRegistryFixture.TestProject(BlockRegistry.Current),
-            SubsystemTerrain = new SubsystemTerrain { Terrain = terrain }
-        };
-        check(behavior, new CellFace(width / 2, 10, depth / 2, 4), material);
+        using ScanFixture fixture = new(terrain);
+        check(fixture.Behavior, new CellFace(width / 2, 10, depth / 2, 4), Material);
+    }
+
+    private sealed class ScanFixture : IDisposable {
+        private readonly BlockRegistryFixture m_registry;
+        private readonly TerrainUpdater m_updater;
+
+        public ScanFixture(Terrain terrain, TerrainGenerationMode mode = TerrainGenerationMode.FlatContinent) {
+            m_registry = BlockRegistryFixture.Install((BuiltInBlocks.Air, new TestNonCollidableBlock()), (Material, new TestFurnitureMaterialBlock()));
+            BlockRegistryFixture.TestProject project = new(BlockRegistry.Current);
+            WorldSettings settings = (WorldSettings)RuntimeHelpers.GetUninitializedObject(typeof(WorldSettings));
+            settings.TerrainGenerationMode = mode;
+            SubsystemGameInfo gameInfo = new() { WorldSettings = settings };
+            project.RegisterSubsystem(gameInfo);
+            project.RegisterSubsystem(new SubsystemSky());
+            project.RegisterSubsystem(new SubsystemSeasons());
+            project.RegisterSubsystem(new SubsystemBlockBehaviors());
+            project.RegisterSubsystem((SubsystemAnimatedTextures)RuntimeHelpers.GetUninitializedObject(typeof(SubsystemAnimatedTextures)));
+            SubsystemTerrain subsystemTerrain = new() { m_project = project, Terrain = terrain };
+            m_updater = new TerrainUpdater(subsystemTerrain);
+            subsystemTerrain.TerrainUpdater = m_updater;
+            Behavior = new SubsystemFurnitureBlockBehavior {
+                m_project = project,
+                m_subsystemGameInfo = gameInfo,
+                SubsystemTerrain = subsystemTerrain
+            };
+        }
+
+        public SubsystemFurnitureBlockBehavior Behavior { get; }
+
+        public void Dispose() {
+            m_updater.Dispose();
+            m_registry.Dispose();
+        }
     }
 
     private sealed class TestFurnitureMaterialBlock : AirBlock {

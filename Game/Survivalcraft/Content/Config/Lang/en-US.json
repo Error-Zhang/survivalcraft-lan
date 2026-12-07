@@ -277,7 +277,8 @@
     "6": "No suitable blocks found",
     "7": "This looks like connected ground. To make furniture, hammer the same spot again within 3 seconds.",
     "8": "More than 4096 connected blocks. Scan stopped; separate the furniture from surrounding blocks first.",
-    "9": "The furniture hammer can only make furniture in Creative mode."
+    "9": "The furniture hammer can only make furniture in Creative mode.",
+    "10": "Terrain around the furniture is still loading. Try again in a moment."
   },
   "SubsystemEggBlockBehavior": {
     "1": "Failed to spawn creature, check game log."
