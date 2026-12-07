@@ -155,7 +155,9 @@ namespace Game {
 
         public UpdateOrder UpdateOrder => UpdateOrder.Default;
 
-        public int[] DrawOrders => [9];
+        static readonly int[] s_drawOrders = [9];
+
+        public int[] DrawOrders => s_drawOrders;
 
         public virtual void DisplayLargeMessage(string largeText, string smallText, float duration, float delay) {
             m_message = new Message { LargeText = largeText, SmallText = smallText, Duration = duration, StartTime = Time.RealTime + delay };
@@ -272,6 +274,8 @@ namespace Game {
             m_moveButtonsContainerWidget = guiWidget.Children.Find<ContainerWidget>("MoveButtonsContainer");
             ShortInventoryWidget = guiWidget.Children.Find<ShortInventoryWidget>("ShortInventory");
             m_largeMessageWidget = guiWidget.Children.Find<ContainerWidget>("LargeMessage");
+            m_largeMessageLabel = m_largeMessageWidget.Children.Find<LabelWidget>("LargeLabel");
+            m_smallMessageLabel = m_largeMessageWidget.Children.Find<LabelWidget>("SmallLabel");
             m_messageWidget = guiWidget.Children.Find<MessageWidget>("Message");
             m_keyboardHelpMessageShown = valuesDictionary.GetValue<bool>("KeyboardHelpMessageShown");
             m_gamepadHelpMessageShown = valuesDictionary.GetValue<bool>("GamepadHelpMessageShown");
@@ -311,136 +315,6 @@ namespace Game {
             m_keyboardHelpDialog = null;
             if (ShortInventoryWidget != null) {
                 ShortInventoryWidget.AssignComponents(null);
-            }
-        }
-
-        public virtual void UpdateSidePanelsAnimation() {
-            float num = MathUtils.Min(Time.FrameDuration, 0.1f);
-            float targetSidePanelsFactor = ShowTouchWidget || ModalPanelWidget != null ? 0f : 1f;
-            float x = targetSidePanelsFactor - m_sidePanelsFactor;
-            if (MathF.Abs(x) > 0.01f) {
-                m_sidePanelsFactor += Math.Clamp(12f * MathUtils.PowSign(x, 0.75f) * num, 0f - MathF.Abs(x), MathF.Abs(x));
-            }
-            else {
-                m_sidePanelsFactor = targetSidePanelsFactor;
-            }
-            m_leftControlsContainerWidget.RenderTransform = Matrix.CreateTranslation(
-                (m_leftControlsContainerWidget.ActualSize.X + m_componentPlayer.GuiWidget.MarginLeft / ScreensManager.FinalUiScale) * (0f - m_sidePanelsFactor),
-                0f,
-                0f
-            );
-            m_rightControlsContainerWidget.RenderTransform = Matrix.CreateTranslation(
-                (m_rightControlsContainerWidget.ActualSize.X + m_componentPlayer.GuiWidget.MarginRight / ScreensManager.FinalUiScale) * m_sidePanelsFactor,
-                0f,
-                0f
-            );
-        }
-
-        public virtual void UpdateWidgets() {
-            ComponentRider componentRider = m_componentPlayer.ComponentRider;
-            ComponentSleep componentSleep = m_componentPlayer.ComponentSleep;
-            //ComponentInput componentInput = m_componentPlayer.ComponentInput;
-            //WorldSettings worldSettings = m_subsystemGameInfo.WorldSettings;
-            //GameMode gameMode = worldSettings.GameMode;
-            UpdateSidePanelsAnimation();
-            if (m_modalPanelAnimationData != null) {
-                UpdateModalPanelAnimation();
-            }
-            if (m_message != null) {
-                double realTime = Time.RealTime;
-                m_largeMessageWidget.IsVisible = true;
-                LabelWidget labelWidget = m_largeMessageWidget.Children.Find<LabelWidget>("LargeLabel");
-                LabelWidget labelWidget2 = m_largeMessageWidget.Children.Find<LabelWidget>("SmallLabel");
-                labelWidget.Text = m_message.LargeText;
-                labelWidget2.Text = m_message.SmallText;
-                labelWidget.IsVisible = !string.IsNullOrEmpty(m_message.LargeText);
-                labelWidget2.IsVisible = !string.IsNullOrEmpty(m_message.SmallText);
-                float num = (float)Math.Min(
-                    MathUtils.Saturate(2.0 * (realTime - m_message.StartTime)),
-                    MathUtils.Saturate(2.0 * (m_message.StartTime + m_message.Duration - realTime))
-                );
-                labelWidget.Color = new Color(num, num, num, num);
-                labelWidget2.Color = new Color(num, num, num, num);
-                if (Time.RealTime > m_message.StartTime + m_message.Duration) {
-                    m_message = null;
-                }
-            }
-            else {
-                m_largeMessageWidget.IsVisible = false;
-            }
-            ControlsContainerWidget.IsVisible = m_componentPlayer.PlayerData.IsReadyForPlaying
-                && m_componentPlayer.GameWidget.ActiveCamera.IsEntityControlEnabled
-                && componentSleep.SleepFactor <= 0f;
-            m_moveRectangleContainerWidget.IsVisible = !SettingsManager.HideMoveLookPads && ShowTouchWidget;
-            m_lookRectangleContainerWidget.IsVisible = !SettingsManager.HideMoveLookPads && ShowTouchWidget && (SettingsManager.LookControlMode == LookControlMode.Pad || SettingsManager.MoveControlMode != MoveControlMode.Buttons);
-            //m_lookPadContainerWidget.IsVisible = SettingsManager.LookControlMode != LookControlMode.SplitTouch;
-            MoveRoseWidget.IsVisible = ShowTouchWidget;
-            m_moreContentsWidget.IsVisible = m_moreButtonWidget.IsChecked;
-            m_moveButtonsContainerWidget.IsVisible = SettingsManager.MoveControlMode == MoveControlMode.Buttons;
-            m_movePadContainerWidget.IsVisible = SettingsManager.MoveControlMode == MoveControlMode.Pad;
-            if (SettingsManager.LeftHandedLayout) {
-                m_moveContainerWidget.HorizontalAlignment = WidgetAlignment.Far;
-                m_lookContainerWidget.HorizontalAlignment = WidgetAlignment.Near;
-                m_moveRectangleWidget.FlipHorizontal = true;
-                m_lookRectangleWidget.FlipHorizontal = false;
-            }
-            else {
-                m_moveContainerWidget.HorizontalAlignment = WidgetAlignment.Near;
-                m_lookContainerWidget.HorizontalAlignment = WidgetAlignment.Far;
-                m_moveRectangleWidget.FlipHorizontal = false;
-                m_lookRectangleWidget.FlipHorizontal = true;
-            }
-            m_moveContainerWidget.Margin = new Vector2(SettingsManager.MoveWidgetMarginX, SettingsManager.MoveWidgetMarginY)
-                * ControlsContainerWidget.ActualSize;
-            m_precipitationButtonWidget.IsChecked = m_subsystemWeather.IsPrecipitationStarted;
-            m_fogButtonWidget.IsChecked = m_subsystemWeather.IsFogStarted;
-            m_crouchButtonWidget.IsChecked = m_componentPlayer.ComponentBody.TargetCrouchFactor > 0f;
-            m_creativeFlyButtonWidget.IsChecked = m_componentPlayer.ComponentLocomotion.IsCreativeFlyEnabled;
-            m_inventoryButtonWidget.IsChecked = IsInventoryVisible();
-            m_clothingButtonWidget.IsChecked = IsClothingVisible();
-            if (IsActiveSlotEditable()
-                || m_componentPlayer.ComponentBlockHighlight.NearbyEditableCell.HasValue) {
-                m_crouchButtonWidget.IsVisible = false;
-                m_mountButtonWidget.IsVisible = false;
-                m_editItemButton.IsVisible = true;
-            }
-            else if (componentRider != null
-                && componentRider.Mount != null) {
-                m_crouchButtonWidget.IsVisible = false;
-                m_mountButtonWidget.IsChecked = true;
-                m_mountButtonWidget.IsVisible = true;
-                m_editItemButton.IsVisible = false;
-            }
-            else {
-                m_mountButtonWidget.IsChecked = false;
-                if (componentRider != null
-                    && Time.FrameStartTime - m_lastMountableCreatureSearchTime > 0.5) {
-                    m_lastMountableCreatureSearchTime = Time.FrameStartTime;
-                    if (componentRider.FindNearestMount() != null) {
-                        m_crouchButtonWidget.IsVisible = false;
-                        m_mountButtonWidget.IsVisible = true;
-                        m_editItemButton.IsVisible = false;
-                    }
-                    else {
-                        m_crouchButtonWidget.IsVisible = true;
-                        m_mountButtonWidget.IsVisible = false;
-                        m_editItemButton.IsVisible = false;
-                    }
-                }
-            }
-            if (!m_componentPlayer.IsAddedToProject
-                || m_componentPlayer.ComponentHealth.Health == 0f
-                || componentSleep.IsSleeping
-                || m_componentPlayer.ComponentSickness.IsPuking) {
-                ModalPanelWidget = null;
-            }
-            if (m_componentPlayer.ComponentSickness.IsSick) {
-                m_componentPlayer.ComponentGui.HealthBarWidget.LitBarColor = new Color(166, 175, 103);
-            }
-            else {
-                m_componentPlayer.ComponentGui.HealthBarWidget.LitBarColor = m_componentPlayer.ComponentFlu.HasFlu
-                    ? new Color(0, 48, 255)
-                    : new Color(224, 24, 0);
             }
         }
 
