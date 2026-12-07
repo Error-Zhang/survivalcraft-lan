@@ -370,60 +370,74 @@ namespace Game {
                 if (pass) {
                     continue;
                 }
-                TerrainColumn chunkAtCell = m_subsystemTerrain.Terrain.GetColumnAtCell(
+                TerrainColumn column = m_subsystemTerrain.Terrain.GetColumnAtCell(
                     Terrain.ToCell(movingBlockSet.Position.X),
                     Terrain.ToCell(movingBlockSet.Position.Z)
                 );
-                if (chunkAtCell == null
-                    || chunkAtCell.State <= TerrainColumnState.InvalidContents4) {
+                bool usesSectionStreaming = movingBlockSet.Blocks.Count > 0
+                    && (NetworkManager.IsClientRunning || column?.UsesLocalSectionStreaming == true);
+                if (column == null || (!usesSectionStreaming && column.State <= TerrainColumnState.InvalidContents4)) {
                     continue;
                 }
-                movingBlockSet.Speed += movingBlockSet.Acceleration * m_subsystemTime.GameTimeDelta;
+                float gameTimeDelta = m_subsystemTime.GameTimeDelta;
+                float speed = movingBlockSet.Speed + movingBlockSet.Acceleration * gameTimeDelta;
                 if (movingBlockSet.Drag != 0f) {
-                    movingBlockSet.Speed *= MathF.Pow(1f - movingBlockSet.Drag, m_subsystemTime.GameTimeDelta);
+                    speed *= MathF.Pow(1f - movingBlockSet.Drag, gameTimeDelta);
                 }
-                float x = Vector3.Distance(movingBlockSet.StartPosition, movingBlockSet.Position);
-                float num = Vector3.Distance(movingBlockSet.TargetPosition, movingBlockSet.Position);
-                float num2 = movingBlockSet.Smoothness.X > 0f ? MathUtils.Saturate((MathF.Sqrt(x) + 0.05f) / movingBlockSet.Smoothness.X) : 1f;
-                float num3 = movingBlockSet.Smoothness.Y > 0f ? MathUtils.Saturate((num + 0.05f) / movingBlockSet.Smoothness.Y) : 1f;
-                float num4 = num2 * num3;
-                bool flag = false;
-                Vector3 vector = num > 0f ? (movingBlockSet.TargetPosition - movingBlockSet.Position) / num : Vector3.Zero;
-                float x2 = m_subsystemTime.GameTimeDelta > 0f ? 0.95f / m_subsystemTime.GameTimeDelta : 0f;
-                float num5 = MathUtils.Min(movingBlockSet.Speed * num4, x2);
-                if (num5 * m_subsystemTime.GameTimeDelta >= num) {
-                    movingBlockSet.Position = movingBlockSet.TargetPosition;
-                    movingBlockSet.CurrentVelocity = Vector3.Zero;
-                    flag = true;
+                float distanceFromStart = Vector3.Distance(movingBlockSet.StartPosition, movingBlockSet.Position);
+                float distanceToTarget = Vector3.Distance(movingBlockSet.TargetPosition, movingBlockSet.Position);
+                float startFactor = movingBlockSet.Smoothness.X > 0f
+                    ? MathUtils.Saturate((MathF.Sqrt(distanceFromStart) + 0.05f) / movingBlockSet.Smoothness.X)
+                    : 1f;
+                float endFactor = movingBlockSet.Smoothness.Y > 0f
+                    ? MathUtils.Saturate((distanceToTarget + 0.05f) / movingBlockSet.Smoothness.Y)
+                    : 1f;
+                Vector3 targetOffset = movingBlockSet.TargetPosition - movingBlockSet.Position;
+                Vector3 direction = distanceToTarget > 0f ? targetOffset / distanceToTarget : Vector3.Zero;
+                float maxStepSpeed = gameTimeDelta > 0f ? 0.95f / gameTimeDelta : 0f;
+                float stepSpeed = MathUtils.Min(speed * (startFactor * endFactor), maxStepSpeed);
+                bool reachedTarget = stepSpeed * gameTimeDelta >= distanceToTarget;
+                Vector3 velocity = reachedTarget ? Vector3.Zero : stepSpeed / distanceToTarget * targetOffset;
+                Vector3 nextPosition = reachedTarget ? movingBlockSet.TargetPosition : movingBlockSet.Position + velocity * gameTimeDelta;
+                if (usesSectionStreaming) {
+                    BoundingBox sweptBounds = movingBlockSet.BoundingBox(false).Sweep(nextPosition - movingBlockSet.Position);
+                    // 地形碰撞不访问上边界所在的格子。刚好贴着分段边界时无需加载另一侧。
+                    sweptBounds.Max = new Vector3(
+                        float.BitDecrement(sweptBounds.Max.X),
+                        float.BitDecrement(sweptBounds.Max.Y),
+                        float.BitDecrement(sweptBounds.Max.Z));
+                    if (!m_subsystemTerrain.TerrainUpdater.AreCollisionSectionsLoaded(sweptBounds)) {
+                        movingBlockSet.CurrentVelocity = Vector3.Zero;
+                        continue;
+                    }
                 }
-                else {
-                    movingBlockSet.CurrentVelocity = num5 / num * (movingBlockSet.TargetPosition - movingBlockSet.Position);
-                    movingBlockSet.Position += movingBlockSet.CurrentVelocity * m_subsystemTime.GameTimeDelta;
-                }
+                movingBlockSet.Speed = speed;
+                movingBlockSet.CurrentVelocity = velocity;
+                movingBlockSet.Position = nextPosition;
                 movingBlockSet.Stop = false;
                 MovingBlocksCollision(movingBlockSet);
                 TerrainCollision(movingBlockSet);
                 if (movingBlockSet.Stop) {
-                    if (vector.X < 0f) {
+                    if (direction.X < 0f) {
                         movingBlockSet.Position.X = MathF.Ceiling(movingBlockSet.Position.X);
                     }
-                    else if (vector.X > 0f) {
+                    else if (direction.X > 0f) {
                         movingBlockSet.Position.X = MathF.Floor(movingBlockSet.Position.X);
                     }
-                    if (vector.Y < 0f) {
+                    if (direction.Y < 0f) {
                         movingBlockSet.Position.Y = MathF.Ceiling(movingBlockSet.Position.Y);
                     }
-                    else if (vector.Y > 0f) {
+                    else if (direction.Y > 0f) {
                         movingBlockSet.Position.Y = MathF.Floor(movingBlockSet.Position.Y);
                     }
-                    if (vector.Z < 0f) {
+                    if (direction.Z < 0f) {
                         movingBlockSet.Position.Z = MathF.Ceiling(movingBlockSet.Position.Z);
                     }
-                    else if (vector.Z > 0f) {
+                    else if (direction.Z > 0f) {
                         movingBlockSet.Position.Z = MathF.Floor(movingBlockSet.Position.Z);
                     }
                 }
-                if (movingBlockSet.Stop || flag) {
+                if (movingBlockSet.Stop || reachedTarget) {
                     m_stopped.Add(movingBlockSet);
                 }
             }

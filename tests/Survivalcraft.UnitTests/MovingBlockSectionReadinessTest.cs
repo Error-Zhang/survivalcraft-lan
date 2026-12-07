@@ -1,0 +1,127 @@
+using System.Runtime.CompilerServices;
+using Engine;
+using Game;
+using GameEntitySystem;
+using Xunit;
+
+namespace Survivalcraft.UnitTests;
+
+[Collection("World block table")]
+public sealed class MovingBlockSectionReadinessTest {
+    [Theory]
+    [InlineData(4, 4)]
+    [InlineData(-31, -17)]
+    public void ResidentSectionAllowsMovementAgainstAnExactUpperBoundary(int x, int z) {
+        using Terrain terrain = new();
+        TerrainColumn column = terrain.AllocateColumn(x >> 4, z >> 4);
+        column.UsesLocalSectionStreaming = true;
+        column.ResidentSectionMask = 1;
+        Assert.Equal(TerrainColumnState.NotLoaded, column.State);
+        using MovingBlockFixture fixture = new(terrain, new Vector3(x, 15, z), new Vector3(x + 2, 15, z));
+
+        fixture.MovingBlocks.Update(0.25f);
+
+        Assert.Equal(new Vector3(x + 0.5f, 15, z), fixture.BlockSet.Position);
+        Assert.Equal(new Vector3(2, 0, 0), fixture.BlockSet.CurrentVelocity);
+    }
+
+    [Fact]
+    public void SweptMissingSectionPausesUntilLoadedAndThenDispatchesCollision() {
+        using Terrain terrain = new();
+        TerrainColumn column = terrain.AllocateColumn(0, 0);
+        column.UsesLocalSectionStreaming = true;
+        column.ResidentSectionMask = 1;
+        using MovingBlockFixture fixture = new(terrain, new Vector3(4, 14.75f, 4), new Vector3(4, 16.25f, 4));
+        fixture.BlockSet.CurrentVelocity = Vector3.UnitY;
+        fixture.BlockSet.Acceleration = 8;
+        List<Point3> collisions = [];
+        fixture.MovingBlocks.CollidedWithTerrain += (_, cell) => collisions.Add(cell);
+
+        fixture.MovingBlocks.Update(0.25f);
+        fixture.MovingBlocks.Update(0.25f);
+
+        Assert.Equal(fixture.BlockSet.StartPosition, fixture.BlockSet.Position);
+        Assert.Equal(Vector3.Zero, fixture.BlockSet.CurrentVelocity);
+        Assert.Equal(2, fixture.BlockSet.Speed);
+        Assert.Empty(collisions);
+        Assert.False(fixture.BlockSet.Stop);
+
+        column.ResidentSectionMask = 3;
+        terrain.SetCellValueFast(4, 16, 4, 1);
+        fixture.MovingBlocks.Update(0.25f);
+
+        Assert.Equal(15.7f, fixture.BlockSet.Position.Y, 4);
+        Assert.Equal(4, fixture.BlockSet.Speed);
+        Assert.Equal(new Point3(4, 16, 4), Assert.Single(collisions));
+    }
+
+    [Fact]
+    public void NonStreamedColumnStillWaitsForContentsGeneration() {
+        using Terrain terrain = new();
+        TerrainColumn column = terrain.AllocateColumn(0, 0);
+        using MovingBlockFixture fixture = new(terrain, new Vector3(4, 15, 4), new Vector3(6, 15, 4));
+
+        fixture.MovingBlocks.Update(0.25f);
+        Assert.Equal(fixture.BlockSet.StartPosition, fixture.BlockSet.Position);
+
+        column.State = TerrainColumnState.InvalidLight;
+        fixture.MovingBlocks.Update(0.25f);
+        Assert.Equal(new Vector3(4.5f, 15, 4), fixture.BlockSet.Position);
+    }
+
+    [Fact]
+    public void EmptyMovingSetUsesColumnReadinessAndStillCompletes() {
+        using Terrain terrain = new();
+        TerrainColumn column = terrain.AllocateColumn(0, 0);
+        column.UsesLocalSectionStreaming = true;
+        using MovingBlockFixture fixture = new(terrain, new Vector3(4, 16, 4), new Vector3(4.5f, 16, 4));
+        fixture.BlockSet.Blocks.Clear();
+        fixture.BlockSet.UpdateBox();
+        int stops = 0;
+        fixture.MovingBlocks.Stopped += _ => stops++;
+
+        fixture.MovingBlocks.Update(0.25f);
+        Assert.Equal(fixture.BlockSet.StartPosition, fixture.BlockSet.Position);
+        Assert.Equal(0, stops);
+
+        column.State = TerrainColumnState.InvalidLight;
+        fixture.MovingBlocks.Update(0.25f);
+        Assert.Equal(fixture.BlockSet.TargetPosition, fixture.BlockSet.Position);
+        Assert.Equal(1, stops);
+    }
+
+    private sealed class MovingBlockFixture : IDisposable {
+        private readonly TerrainUpdater m_updater;
+
+        public MovingBlockFixture(Terrain terrain, Vector3 start, Vector3 target) {
+            Project project = new();
+            project.RegisterSubsystem(new SubsystemGameInfo());
+            project.RegisterSubsystem(new SubsystemSky());
+            project.RegisterSubsystem(new SubsystemSeasons());
+            project.RegisterSubsystem(new SubsystemBlockBehaviors());
+            project.RegisterSubsystem((SubsystemAnimatedTextures)RuntimeHelpers.GetUninitializedObject(typeof(SubsystemAnimatedTextures)));
+            SubsystemTerrain subsystemTerrain = new() { m_project = project, Terrain = terrain };
+            m_updater = new TerrainUpdater(subsystemTerrain);
+            subsystemTerrain.TerrainUpdater = m_updater;
+            MovingBlocks = new SubsystemMovingBlocks {
+                m_subsystemTerrain = subsystemTerrain,
+                m_subsystemTime = new SubsystemTime { m_gameTimeDelta = 0.25f }
+            };
+            BlockSet = new SubsystemMovingBlocks.MovingBlockSet {
+                StartPosition = start,
+                Position = start,
+                TargetPosition = target,
+                Speed = 2,
+                Blocks = [new MovingBlock { Value = 1 }]
+            };
+            BlockSet.UpdateBox();
+            MovingBlocks.m_movingBlockSets.Add(BlockSet);
+        }
+
+        public SubsystemMovingBlocks MovingBlocks { get; }
+
+        public SubsystemMovingBlocks.MovingBlockSet BlockSet { get; }
+
+        public void Dispose() => m_updater.Dispose();
+    }
+}
