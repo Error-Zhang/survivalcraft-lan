@@ -117,8 +117,12 @@ public static class NetworkManager {
     }
 
     public static void Stop() {
-        StopAction?.Invoke();
-        RelayHostCodeStatus = RelayHostCodeStatus.Inactive;
+        try {
+            StopAction?.Invoke();
+        }
+        finally {
+            RelayHostCodeStatus = RelayHostCodeStatus.Inactive;
+        }
     }
 
     public static void StartServer() {

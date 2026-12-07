@@ -1,6 +1,8 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Net;
+using System.Runtime.ExceptionServices;
 using Engine;
 using Game;
 using Game.Network;
@@ -9,6 +11,7 @@ namespace Survivalcraft.Multiplayer;
 
 public partial class NetworkModLoader {
     readonly LanDiscovery m_lanDiscovery = new();
+    bool m_stoppingConnections;
 
     void ConfigureConnections() {
         NetworkManager.InitializeAction = () => {
@@ -30,24 +33,7 @@ public partial class NetworkModLoader {
             FlushTerrainChanges();
             InventoryPacketHelpers.FlushPendingSync();
         };
-        NetworkManager.StopAction = () => {
-            m_lanDiscovery.StopBrowsing();
-            m_lanDiscovery.StopHosting();
-            (NetworkManager.NetworkServer as NetworkServer)?.Stop();
-            DisconnectClients();
-            (NetworkManager.RelayHost as RelayHost)?.Disconnect();
-            NetworkManager.NetworkServer = null;
-            NetworkManager.RelayHost = null;
-            NetworkBodyInterpolation.Clear();
-            NetworkBodyHistory.Clear();
-            PlayerBodyUpdatePacket.ClearSnapshots();
-            EntityBodyUpdatePacket.Clear();
-            FurnitureHammerPacket.ClearState();
-            ResetInteractionConfirmations();
-            TerrainChangeBatchRuntime.Clear();
-            InventoryPacketHelpers.ClearPendingSync();
-            ChatManager.Clear();
-        };
+        NetworkManager.StopAction = StopConnections;
         NetworkManager.IsServerRunningFunc = () =>
             ((NetworkManager.NetworkServer as NetworkServer)?.IsRunning ?? false) || ((NetworkManager.RelayHost as RelayHost)?.IsConnected ?? false);
         NetworkManager.IsClientRunningFunc = () =>
@@ -70,6 +56,7 @@ public partial class NetworkModLoader {
             player.Project?.FindSubsystem<SubsystemNetwork>()?.SavePlayerEntity(player, networkGuid);
 
         NetworkManager.StartServerAction = () => {
+            EnsureConnectionsCanStart();
             if (NetworkManager.NetworkServer is NetworkServer { IsRunning: true }) {
                 return;
             }
@@ -79,6 +66,7 @@ public partial class NetworkModLoader {
             m_lanDiscovery.StartHosting();
         };
         NetworkManager.ConnectServerAction = endPoint => {
+            EnsureConnectionsCanStart();
             DisconnectClients();
             NetworkClient client = new();
             NetworkManager.NetworkClient = client;
@@ -86,7 +74,7 @@ public partial class NetworkModLoader {
         };
         NetworkManager.StartRelayHostAsyncFunc = async () => {
             object server = NetworkManager.NetworkServer;
-            if (server == null || NetworkManager.RelayHostCodeStatus is RelayHostCodeStatus.Creating or RelayHostCodeStatus.Ready) {
+            if (m_stoppingConnections || server == null || NetworkManager.RelayHostCodeStatus is RelayHostCodeStatus.Creating or RelayHostCodeStatus.Ready) {
                 return;
             }
             NetworkManager.RelayHostCodeStatus = RelayHostCodeStatus.Creating;
@@ -104,7 +92,7 @@ public partial class NetworkModLoader {
                 return;
             }
             Dispatcher.Dispatch(() => {
-                if (!ReferenceEquals(server, NetworkManager.NetworkServer)) {
+                if (m_stoppingConnections || !ReferenceEquals(server, NetworkManager.NetworkServer)) {
                     return;
                 }
                 try {
@@ -121,11 +109,13 @@ public partial class NetworkModLoader {
             });
         };
         NetworkManager.StartRelayHostAction = (relayEndPoint) => {
+            EnsureConnectionsCanStart();
             var host = new RelayHost();
             NetworkManager.RelayHost = host;
             host.Start(relayEndPoint);
         };
         NetworkManager.ConnectRelayAction = (relayEndPoint, roomCode) => {
+            EnsureConnectionsCanStart();
             DisconnectClients();
             RelayClient client = new(roomCode);
             NetworkManager.RelayClient = client;
@@ -143,6 +133,61 @@ public partial class NetworkModLoader {
         NetworkManager.QueuePickableUpdateAction = (pickables) => NetworkManager.Queue(new PickableUpdatePacket(pickables));
 
         NetworkManager.Initialize();
+    }
+
+    void StopConnections() {
+        if (m_stoppingConnections) {
+            return;
+        }
+        m_stoppingConnections = true;
+        List<Exception> errors = null;
+        try {
+            Run(m_lanDiscovery.StopBrowsing);
+            Run(m_lanDiscovery.StopHosting);
+            if (NetworkManager.NetworkServer is NetworkServer server) {
+                Run(server.Stop);
+            }
+            Run(DisconnectClients);
+            if (NetworkManager.RelayHost is RelayHost relayHost) {
+                Run(relayHost.Disconnect);
+            }
+            NetworkManager.NetworkServer = null;
+            NetworkManager.RelayHost = null;
+            Run(NetworkBodyInterpolation.Clear);
+            Run(NetworkBodyHistory.Clear);
+            Run(PlayerBodyUpdatePacket.ClearSnapshots);
+            Run(EntityBodyUpdatePacket.Clear);
+            Run(FurnitureHammerPacket.ClearState);
+            Run(ResetInteractionConfirmations);
+            Run(TerrainChangeBatchRuntime.Clear);
+            Run(InventoryPacketHelpers.ClearPendingSync);
+            Run(ChatManager.Clear);
+        }
+        finally {
+            m_stoppingConnections = false;
+        }
+
+        if (errors is { Count: 1 }) {
+            ExceptionDispatchInfo.Throw(errors[0]);
+        }
+        if (errors != null) {
+            throw new AggregateException(errors);
+        }
+
+        void Run(Action action) {
+            try {
+                action();
+            }
+            catch (Exception error) {
+                (errors ??= []).Add(error);
+            }
+        }
+    }
+
+    void EnsureConnectionsCanStart() {
+        if (m_stoppingConnections) {
+            throw new InvalidOperationException("当前连接正在关闭。");
+        }
     }
 
     static void DisconnectClients() {

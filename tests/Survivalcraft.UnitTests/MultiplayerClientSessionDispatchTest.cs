@@ -61,6 +61,21 @@ public sealed class MultiplayerClientSessionDispatchTest : IDisposable {
     }
 
     [Fact]
+    public void StopClearsRelayHostStatusWhenTheTransportThrows() {
+        RelayHostCodeStatus previousStatus = NetworkManager.RelayHostCodeStatus;
+        InvalidOperationException failure = new("测试传输关闭失败。");
+        NetworkManager.StopAction = () => throw failure;
+        NetworkManager.RelayHostCodeStatus = RelayHostCodeStatus.Creating;
+        try {
+            Assert.Same(failure, Assert.Throws<InvalidOperationException>(NetworkManager.Stop));
+            Assert.Equal(RelayHostCodeStatus.Inactive, NetworkManager.RelayHostCodeStatus);
+        }
+        finally {
+            NetworkManager.RelayHostCodeStatus = previousStatus;
+        }
+    }
+
+    [Fact]
     public void DeferredProtocolErrorDoesNotStopAReplacementSession() {
         ClientSession previous = new();
         ClientSession replacement = new() { NetworkGuid = previous.NetworkGuid };
