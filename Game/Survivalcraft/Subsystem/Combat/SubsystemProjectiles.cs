@@ -106,7 +106,9 @@ namespace Game {
                     claimed = projectile;
                 }
                 lock (m_lock) {
-                    m_blockDemandLedger.Book(BlockRenderer.GetBlockDrawDemand(projectile.Value, m_subsystemTerrain), 1);
+                    if (!GameRuntimeServices.IsHeadless) {
+                        m_blockDemandLedger.Book(BlockRenderer.GetBlockDrawDemand(projectile.Value, m_subsystemTerrain), 1);
+                    }
                     m_projectiles.Add(projectile);
                 }
                 registered = true;
@@ -252,6 +254,9 @@ namespace Game {
         }
 
         public virtual void Draw(Camera camera, int drawOrder) {
+            if (GameRuntimeServices.IsHeadless) {
+                return;
+            }
             // 按账本对方块批次一次性精确预扩容：消除逐块扩容爬坡（DynamicArray 精确扩容下大批量入队是 O(N²) 拷贝）；
             // 与记账同锁（lock 为模组多线程防御，原版无锁），避免读到记账中途的账本
             lock (m_lock) {
@@ -310,7 +315,9 @@ namespace Game {
                         item.TrailParticleSystem.IsStopped = true;
                     }
                     item.OnRemove?.Invoke();
-                    m_blockDemandLedger.Book(BlockRenderer.GetBlockDrawDemand(item.Value, m_subsystemTerrain), -1);
+                    if (!GameRuntimeServices.IsHeadless) {
+                        m_blockDemandLedger.Book(BlockRenderer.GetBlockDrawDemand(item.Value, m_subsystemTerrain), -1);
+                    }
                     m_projectiles.RemoveAt(index);
                     item.ReleaseRegistration(this);
                     ProjectileRemoved?.Invoke(item);

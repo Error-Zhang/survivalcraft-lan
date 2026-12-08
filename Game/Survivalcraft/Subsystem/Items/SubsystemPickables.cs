@@ -197,6 +197,9 @@ namespace Game {
         }
 
         void BookDrawDemand(Pickable pickable) {
+            if (GameRuntimeServices.IsHeadless) {
+                return;
+            }
             pickable.BookedDrawDemand = BlockRenderer.GetBlockDrawDemand(pickable.Value, m_subsystemTerrain);
             m_blockDemandLedger.Book(pickable.BookedDrawDemand, 1);
         }
@@ -257,6 +260,9 @@ namespace Game {
         }
 
         public virtual void Draw(Camera camera, int drawOrder) {
+            if (GameRuntimeServices.IsHeadless) {
+                return;
+            }
             double totalElapsedGameTime = m_subsystemGameInfo.TotalElapsedGameTime;
             m_drawBlockEnvironmentData.SubsystemTerrain = m_subsystemTerrain;
             Matrix matrix = Matrix.CreateRotationY((float)MathUtils.Remainder(totalElapsedGameTime, 6.2831854820251465));
