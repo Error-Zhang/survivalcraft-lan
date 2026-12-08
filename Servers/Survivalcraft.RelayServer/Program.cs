@@ -23,18 +23,8 @@ while (!cancellation.IsCancellationRequested) {
 server.Stop();
 return 0;
 
-internal sealed class Room {
-    public required string Code { get; init; }
-    public string? GlobalCode { get; set; }
-    public required NetPeer Host { get; init; }
-    public ConnectionRegistry<int, NetPeer> Peers { get; } = new();
-    public int NextConnectionId { get; set; } = 1;
-    public DateTime LastHeartbeatUtc { get; set; } = DateTime.MinValue;
-}
-
 internal sealed class RelayServer : INetEventListener {
-    private readonly Dictionary<string, Room> rooms = new(StringComparer.OrdinalIgnoreCase);
-    private readonly Dictionary<NetPeer, Room> memberships = [];
+    private readonly RelayRoomCore<NetPeer> rooms = new();
     private readonly RelayCenterClient centerClient;
     private readonly Random random = new();
     private readonly Queue<Action> mainThreadActions = [];
@@ -73,13 +63,12 @@ internal sealed class RelayServer : INetEventListener {
     private void CreateRoom(NetPeer host) {
         Remove(host);
         string code;
-        do code = random.Next(0, 36 * 36 * 36 * 36).ToString("X4"); while (rooms.ContainsKey(code));
-        Room room = new() { Code = code, Host = host };
-        rooms[code] = room; memberships[host] = room;
+        RelayRoom<NetPeer> room;
+        do code = random.Next(0, 36 * 36 * 36 * 36).ToString("X4"); while (!rooms.TryCreateRoom(code, host, out room));
         _ = RegisterRoomAndReplyAsync(room);
     }
 
-    private async Task RegisterRoomAndReplyAsync(Room room) {
+    private async Task RegisterRoomAndReplyAsync(RelayRoom<NetPeer> room) {
         string? globalCode = null;
         try {
             globalCode = await centerClient.RegisterRoomAsync(room.Code, 32, CancellationToken.None);
@@ -91,11 +80,10 @@ internal sealed class RelayServer : INetEventListener {
         EnqueueMainThreadAction(() => CompleteRoomCreation(room, globalCode));
     }
 
-    private void CompleteRoomCreation(Room room, string? globalCode) {
-        if (!memberships.TryGetValue(room.Host, out Room? currentRoom)
+    private void CompleteRoomCreation(RelayRoom<NetPeer> room, string? globalCode) {
+        if (!rooms.TryGetRoom(room.Host, out RelayRoom<NetPeer> currentRoom)
             || !ReferenceEquals(currentRoom, room)
-            || !rooms.TryGetValue(room.Code, out Room? registeredRoom)
-            || !ReferenceEquals(registeredRoom, room)) {
+            || !rooms.ContainsRoom(room.Code)) {
             _ = centerClient.DeleteRoomAsync(globalCode, CancellationToken.None);
             return;
         }
@@ -112,23 +100,20 @@ internal sealed class RelayServer : INetEventListener {
 
     private void JoinRoom(NetPeer peer, string code) {
         Remove(peer);
-        if (!rooms.TryGetValue(code, out Room? room) || room.Peers.Connections.Count >= 32) { Reject(peer, "房间不存在或已满"); return; }
-        int id = room.NextConnectionId++;
-        room.Peers.TryAdd(id, peer);
-        memberships[peer] = room;
+        if (!rooms.TryJoinRoom(code, peer, 32, out RelayRoom<NetPeer> room, out int id)) { Reject(peer, "房间不存在或已满"); return; }
         NetDataWriter accepted = RelayFrameAdapter.Begin(RelayMessageType.JoinAccepted); accepted.Put(id); peer.Send(accepted, DeliveryMethod.ReliableOrdered);
         NetDataWriter joined = RelayFrameAdapter.Begin(RelayMessageType.PeerJoined); joined.Put(id); room.Host.Send(joined, DeliveryMethod.ReliableOrdered);
     }
 
     private void ForwardToHost(NetPeer peer, NetPacketReader reader, byte channel) {
-        if (!memberships.TryGetValue(peer, out Room? room) || peer == room.Host) return;
+        if (!rooms.TryGetRoom(peer, out RelayRoom<NetPeer> room) || peer == room.Host) return;
         if (!room.Peers.TryGetId(peer, out int id) || id == 0) return;
         byte[] payload = ReadPayload(reader);
         NetDataWriter frame = RelayFrameAdapter.Begin(RelayMessageType.DataToHost); frame.Put(id); frame.PutBytesWithLength(payload); room.Host.Send(frame, channel, DeliveryMethod.ReliableOrdered);
     }
 
     private void ForwardToPeer(NetPeer host, NetPacketReader reader, byte channel) {
-        if (!memberships.TryGetValue(host, out Room? room) || host != room.Host) return;
+        if (!rooms.TryGetRoom(host, out RelayRoom<NetPeer> room) || host != room.Host) return;
         int id = reader.GetInt(); byte[] payload = ReadPayload(reader);
         if (room.Peers.TryGetConnection(id, out NetPeer? peer)) { NetDataWriter frame = RelayFrameAdapter.Begin(RelayMessageType.DataToPeer); frame.PutBytesWithLength(payload); peer.Send(frame, channel, DeliveryMethod.ReliableOrdered); }
     }
@@ -137,19 +122,16 @@ internal sealed class RelayServer : INetEventListener {
     private static void Reject(NetPeer peer, string reason) { NetDataWriter w = RelayFrameAdapter.Begin(RelayMessageType.JoinRejected); w.Put(reason); peer.Send(w, DeliveryMethod.ReliableOrdered); }
 
     private void Remove(NetPeer peer) {
-        if (!memberships.Remove(peer, out Room? room)) return;
-        if (peer == room.Host) {
-            foreach (NetPeer p in room.Peers.Connections) p.Disconnect();
-            rooms.Remove(room.Code);
+        if (!rooms.TryRemove(peer, out RelayRoomRemoval<NetPeer> removal)) return;
+        RelayRoom<NetPeer> room = removal.Room;
+        if (removal.HostRemoved) {
+            foreach (NetPeer p in removal.DisconnectedPeers) p.Disconnect();
             _ = centerClient.DeleteRoomAsync(room.GlobalCode, CancellationToken.None);
             return;
         }
-        if (room.Peers.TryGetId(peer, out int id) && id != 0) {
-            room.Peers.Remove(id, out _);
-            NetDataWriter left = RelayFrameAdapter.Begin(RelayMessageType.PeerLeft);
-            left.Put(id);
-            room.Host.Send(left, DeliveryMethod.ReliableOrdered);
-        }
+        NetDataWriter left = RelayFrameAdapter.Begin(RelayMessageType.PeerLeft);
+        left.Put(removal.ConnectionId);
+        room.Host.Send(left, DeliveryMethod.ReliableOrdered);
     }
 
     public void OnPeerDisconnected(NetPeer peer, DisconnectInfo info) => Remove(peer);
@@ -164,10 +146,10 @@ internal sealed class RelayServer : INetEventListener {
         DateTime now = DateTime.UtcNow;
         if (now - lastRelayHeartbeatUtc >= centerClient.RelayHeartbeatInterval) {
             lastRelayHeartbeatUtc = now;
-            _ = centerClient.SendRelayHeartbeatAsync(rooms.Count, rooms.Sum(r => r.Value.Peers.Connections.Count), CancellationToken.None);
+            _ = centerClient.SendRelayHeartbeatAsync(rooms.Rooms.Count, rooms.Rooms.Sum(room => room.Peers.Connections.Count), CancellationToken.None);
         }
 
-        foreach (Room room in rooms.Values) {
+        foreach (RelayRoom<NetPeer> room in rooms.Rooms) {
             if (string.IsNullOrWhiteSpace(room.GlobalCode)) continue;
             if (now - room.LastHeartbeatUtc < centerClient.RoomHeartbeatInterval) continue;
             room.LastHeartbeatUtc = now;

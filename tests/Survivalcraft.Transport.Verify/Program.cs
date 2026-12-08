@@ -50,6 +50,9 @@ Console.WriteLine("联机分片验证通过，覆盖线格式、长度边界、�
 VerifyConnectionRegistry();
 Console.WriteLine("连接索引验证通过，覆盖双向查询、重复登记、移除和清空。");
 
+VerifyRelayRoomCore();
+Console.WriteLine("中继房间核心验证通过，覆盖创建、加入、编号、满员和房主退出。");
+
 static void VerifyConnectionRegistry() {
     ConnectionRegistry<int, string> connections = new();
     string first = new('a', 5);
@@ -66,6 +69,35 @@ static void VerifyConnectionRegistry() {
     connections.Clear();
     Verify(connections.Connections.Count == 0 && !connections.TryGetId(first, out _) && !connections.TryGetId(second, out _),
         "清空时应移除所有反向索引。");
+}
+
+static void VerifyRelayRoomCore() {
+    RelayRoomCore<object> core = new();
+    object host = new();
+    object firstPeer = new();
+    object secondPeer = new();
+
+    Verify(core.TryCreateRoom("A41F", host, out RelayRoom<object> room)
+        && ReferenceEquals(room.Host, host)
+        && core.Rooms.Count == 1, "房间核心未创建房主房间。");
+    Verify(!core.TryCreateRoom("A41F", new object(), out _), "重复房间码不应覆盖现有房间。");
+    Verify(core.TryJoinRoom("A41F", firstPeer, 1, out RelayRoom<object> joined, out int firstId)
+        && ReferenceEquals(joined, room)
+        && firstId == 1, "第一个成员未获得稳定连接编号。");
+    Verify(!core.TryJoinRoom("A41F", secondPeer, 1, out _, out _), "超过房间人数上限的成员不应加入。");
+
+    Verify(core.TryRemove(firstPeer, out RelayRoomRemoval<object> firstRemoval)
+        && !firstRemoval.HostRemoved
+        && firstRemoval.ConnectionId == 1
+        && firstRemoval.DisconnectedPeers.Count == 0, "成员退出未返回正确移除结果。");
+    Verify(core.TryJoinRoom("A41F", secondPeer, 1, out _, out int secondId)
+        && secondId == 2, "移除成员后连接编号不应回退复用。");
+
+    Verify(core.TryRemove(host, out RelayRoomRemoval<object> hostRemoval)
+        && hostRemoval.HostRemoved
+        && hostRemoval.DisconnectedPeers.Count == 1
+        && ReferenceEquals(hostRemoval.DisconnectedPeers[0], secondPeer)
+        && core.Rooms.Count == 0, "房主退出未清理房间和剩余成员。");
 }
 
 static void VerifyPacketFragments() {
