@@ -9,6 +9,10 @@ namespace Game;
 public static partial class GameManager {
     static bool m_loadingProject;
 
+    public static void LoadProject(byte[] messagePackData) => LoadProject(messagePackData, gamesWidget: null);
+
+    public static void LoadProject(WorldInfo worldInfo) => LoadProject(worldInfo, gamesWidget: null);
+
     public static void LoadProject(byte[] messagePackData, ContainerWidget gamesWidget) {
         LoadWorld(networkProject: true, new WorldInfo(), () => {
             GameDatabase database = GameRuntimeServices.Application.Database;
