@@ -74,6 +74,20 @@ dotnet ./relay/Survivalcraft.RelayServer.dll 28888 http://center.example:28900 c
 
 客户端通过中心服务获取中继候选，房主和加入者再使用中继 UDP 端口交换游戏数据。中心服务和中继服务可以部署在不同主机上。
 
+浏览器客户端使用 WebTransport 网关接入中继。网关需要 HTTPS 证书，并通过 HTTP/3 提供可靠双向流。网关内部把浏览器的长度分帧数据桥接到 UDP 中继的 `DataToHost` 和 `DataToPeer` 消息。
+
+```powershell
+dotnet publish Servers/Survivalcraft.WebTransportGateway/Survivalcraft.WebTransportGateway.csproj -c Release -o ./webtransport
+$env:SC_WEBTRANSPORT_PORT = "28901"
+$env:SC_WEBTRANSPORT_CERTIFICATE = "C:\certs\gateway.pfx"
+$env:SC_WEBTRANSPORT_CERTIFICATE_PASSWORD = "change-this-password"
+$env:SC_RELAY_HOST = "127.0.0.1"
+$env:SC_RELAY_PORT = "28888"
+dotnet ./webtransport/Survivalcraft.WebTransportGateway.dll
+```
+
+浏览器连接地址使用 `https://gateway.example:28901/transport?room=ABCD`。WebTransport 只在安全上下文中可用，公网部署必须使用浏览器信任的证书，并在防火墙放行 HTTP/3 的 UDP 28901。
+
 ## Windows 测试
 
 ```powershell
