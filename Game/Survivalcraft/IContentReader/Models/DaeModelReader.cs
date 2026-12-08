@@ -18,8 +18,12 @@ namespace Game.IContentReader {
 
         internal static ModelData ReadModelData(ContentInfo content) {
             using Stream stream = content.OpenRead();
-            return GltfLoader.IsGltfFile(content.ContentSuffix)
-                ? GltfLoader.Load(stream, Path.GetDirectoryName(content.AbsolutePath))
+            return ModelFormatRegistry.IsGltfFile(content.ContentSuffix)
+                ? ModelFormatRegistry.Load(stream,
+                    content.ContentSuffix.Equals(".glb", StringComparison.OrdinalIgnoreCase)
+                        ? ModelFileFormat.Glb
+                        : ModelFileFormat.Gltf,
+                    Path.GetDirectoryName(content.AbsolutePath))
                 : ModelData.Load(stream);
         }
     }

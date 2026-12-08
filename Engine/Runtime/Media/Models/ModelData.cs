@@ -98,11 +98,12 @@ namespace Engine.Media {
         }
 
         public static ModelData Load(Stream stream, ModelFileFormat format) {
-            return format switch {
-                ModelFileFormat.Collada => Collada.Load(stream),
-                ModelFileFormat.Gltf or ModelFileFormat.Glb => GltfLoader.Load(stream),
-                _ => throw new InvalidOperationException("Unsupported model file format.")
-            };
+            return ModelFormatRegistry.Load(stream, format);
+        }
+
+        internal static ModelData LoadColladaFile(string fileName) {
+            using Stream stream = Storage.OpenFile(fileName, OpenFileMode.Read);
+            return Collada.Load(stream);
         }
 
         public static ModelData Load(string fileName, ModelFileFormat format) {

@@ -1242,8 +1242,8 @@ namespace Engine.Animation {
         /// </summary>
         public LoadedAnimationData LoadAnimationFile(string path) {
             try {
-                // 使用 GltfLoader 加载外部动画文件
-                ModelData modelData = GltfLoader.LoadFromFile(path);
+                // 通过模型格式注册表加载外部动画文件
+                ModelData modelData = ModelFormatRegistry.LoadFile(path);
                 if (modelData == null) {
                     return null;
                 }

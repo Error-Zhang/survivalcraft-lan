@@ -41,7 +41,7 @@ namespace Game {
             Display.DeviceReset -= Display_DeviceReset;
             Display.DeviceReset += Display_DeviceReset;
             Storage.LoadContentStreamCallback = GetStream;
-            GltfLoader.LoadExternalStreamCallback = GetStream;
+            ModelFormatRegistry.ExternalStreamResolver = GetStream;
         }
 
         public static T Get<T>(string name) where T : class => Get(typeof(T), name, null, true) as T;
