@@ -19,7 +19,8 @@
         <ProjectReference Include="..\Engine\Engine.Windows.csproj" />
         <ProjectReference Include="..\..\..\Engine\Audio.Codecs\Engine.Audio.Codecs.csproj"
                           GlobalPropertiesToRemove="TargetFramework;RuntimeIdentifier;WindowsRuntimeIdentifier;SelfContained;PublishTrimmed;RunAOTCompilation;IsAotCompatible" />
-        <ProjectReference Include="..\..\..\Game\Survivalcraft\Survivalcraft.csproj"
+                <ProjectReference Include="..\..\..\Engine\Modeling\Gltf\Engine.Modeling.Gltf.csproj" />
+<ProjectReference Include="..\..\..\Game\Survivalcraft\Survivalcraft.csproj"
                           GlobalPropertiesToRemove="TargetFramework;RuntimeIdentifier;WindowsRuntimeIdentifier;SelfContained;PublishTrimmed;RunAOTCompilation;IsAotCompatible" />
         <ProjectReference Include="..\..\..\Game\Survivalcraft.Scripting\Survivalcraft.Scripting.csproj"
                           GlobalPropertiesToRemove="TargetFramework;RuntimeIdentifier;WindowsRuntimeIdentifier;SelfContained;PublishTrimmed;RunAOTCompilation;IsAotCompatible" />

@@ -11,6 +11,7 @@ using Android.Widget;
 using Android.Window;
 using Engine;
 using Engine.Audio.Codecs;
+using Engine.Media;
 using Game;
 using Environment = Android.OS.Environment;
 using Permission = Android.Content.PM.Permission;
@@ -96,6 +97,7 @@ namespace SC4Android {
         protected override void OnRun() {
             base.OnRun();
             AudioCodecs.RegisterBuiltIn();
+        GltfModelFormatRegistration.Register();
             if (CheckAndRequestPermission(this)) {
                 RunRequired = true;
             }

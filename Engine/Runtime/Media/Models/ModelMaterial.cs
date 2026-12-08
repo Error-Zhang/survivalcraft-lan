@@ -42,20 +42,20 @@ namespace Engine.Media {
         public int Version;
 
         // Extensions - known types for convenience
-        public ClearCoatExtension ClearCoat { get; set; }
-        public IridescenceExtension Iridescence { get; set; }
-        public TransmissionExtension Transmission { get; set; }
-        public VolumeExtension Volume { get; set; }
-        public SheenExtension Sheen { get; set; }
-        public SpecularExtension Specular { get; set; }
-        public IorExtension Ior { get; set; }
-        public EmissiveStrengthExtension EmissiveStrength { get; set; }
-        public DispersionExtension Dispersion { get; set; }
-        public AnisotropyExtension Anisotropy { get; set; }
-        public DiffuseTransmissionExtension DiffuseTransmission { get; set; }
-        public VolumeScatterExtension VolumeScatter { get; set; }
-        public UnlitExtension Unlit { get; set; }
-        public SpecularGlossinessExtension SpecularGlossiness { get; set; }
+        public MaterialExtension ClearCoat { get; set; }
+        public MaterialExtension Iridescence { get; set; }
+        public MaterialExtension Transmission { get; set; }
+        public MaterialExtension Volume { get; set; }
+        public MaterialExtension Sheen { get; set; }
+        public MaterialExtension Specular { get; set; }
+        public MaterialExtension Ior { get; set; }
+        public MaterialExtension EmissiveStrength { get; set; }
+        public MaterialExtension Dispersion { get; set; }
+        public MaterialExtension Anisotropy { get; set; }
+        public MaterialExtension DiffuseTransmission { get; set; }
+        public MaterialExtension VolumeScatter { get; set; }
+        public MaterialExtension Unlit { get; set; }
+        public MaterialExtension SpecularGlossiness { get; set; }
 
         // Dynamic extensions storage
         public readonly Dictionary<string, MaterialExtension> m_extensions = new();

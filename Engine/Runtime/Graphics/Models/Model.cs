@@ -153,7 +153,7 @@ namespace Engine.Graphics {
 
             // 延迟加载纹理
             ModelTextureInfo texInfo = ModelData.Textures[textureIndex];
-            if (texInfo.SourceImage.IsEmpty) {
+            if (texInfo.SourceImage == null || texInfo.SourceImage.IsEmpty) {
                 return null;
             }
 

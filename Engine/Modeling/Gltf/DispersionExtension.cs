@@ -1,4 +1,3 @@
-using GltfMaterial = SharpGLTF.Schema2.Material;
 
 namespace Engine.Media {
     /// <summary>
@@ -22,8 +21,9 @@ namespace Engine.Media {
             yield break;
         }
 
-        public override void LoadFromGltf(GltfMaterial material, ModelData modelData) {
-            Dispersion = material.Dispersion;
+        public override void LoadFromSource(object material, ModelData modelData) {
+            dynamic gltfMaterial = material;
+            Dispersion = gltfMaterial.Dispersion;
         }
 
         public override void AppendDefines(IShaderDefineBuilder defines) {

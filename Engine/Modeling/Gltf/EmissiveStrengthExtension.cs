@@ -1,5 +1,3 @@
-using SharpGLTF.Schema2;
-using GltfMaterial = SharpGLTF.Schema2.Material;
 
 namespace Engine.Media {
     /// <summary>
@@ -23,10 +21,11 @@ namespace Engine.Media {
             yield break;
         }
 
-        public override void LoadFromGltf(GltfMaterial material, ModelData modelData) {
-            MaterialChannel? channel = material.FindChannel("Emissive");
+        public override void LoadFromSource(object material, ModelData modelData) {
+            dynamic gltfMaterial = material;
+            dynamic channel = gltfMaterial.FindChannel("Emissive");
             if (channel != null) {
-                EmissiveStrength = GetChannelFactor(channel, "EmissiveStrength", 1f);
+                EmissiveStrength = GltfMaterialExtensionHelpers.GetChannelFactor(channel, "EmissiveStrength", 1f);
             }
         }
 

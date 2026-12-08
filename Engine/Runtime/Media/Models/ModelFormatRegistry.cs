@@ -2,7 +2,7 @@ namespace Engine.Media;
 
 /// <summary>
 /// 统一管理模型格式加载器。
-/// 共享模型数据只依赖这个门面，具体格式加载器可以在后续拆到独立程序集。
+/// 具体格式适配器可以在宿主程序集注册，核心运行时默认只提供 Collada。
 /// </summary>
 public static class ModelFormatRegistry {
     public delegate ModelData StreamLoader(Stream stream, string basePath);
@@ -15,21 +15,12 @@ public static class ModelFormatRegistry {
         Register(ModelFileFormat.Collada,
             static (stream, _) => Collada.Load(stream),
             static fileName => ModelData.LoadColladaFile(fileName));
-        Register(ModelFileFormat.Gltf,
-            static (stream, basePath) => GltfLoader.Load(stream, basePath),
-            static fileName => GltfLoader.LoadFromFile(fileName));
-        Register(ModelFileFormat.Glb,
-            static (stream, basePath) => GltfLoader.Load(stream, basePath),
-            static fileName => GltfLoader.LoadFromFile(fileName));
     }
 
     /// <summary>
-    /// 内容系统使用的外部资源解析回调。保留原有 GltfLoader 回调的行为。
+    /// 内容系统提供给格式适配器的外部资源解析回调。
     /// </summary>
-    public static Func<string, Stream> ExternalStreamResolver {
-        get => GltfLoader.LoadExternalStreamCallback;
-        set => GltfLoader.LoadExternalStreamCallback = value;
-    }
+    public static Func<string, Stream> ExternalStreamResolver { get; set; }
 
     public static void Register(ModelFileFormat format, StreamLoader streamLoader, Func<string, ModelData> fileLoader = null) {
         ArgumentNullException.ThrowIfNull(streamLoader);

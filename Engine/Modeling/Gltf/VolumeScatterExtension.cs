@@ -1,4 +1,3 @@
-using GltfMaterial = SharpGLTF.Schema2.Material;
 
 namespace Engine.Media {
     /// <summary>
@@ -27,13 +26,14 @@ namespace Engine.Media {
             yield break;
         }
 
-        public override void LoadFromGltf(GltfMaterial material, ModelData modelData) {
-            object volumeScatterExt = GetUnknownExtension(material, "KHR_materials_volume_scatter");
+        public override void LoadFromSource(object material, ModelData modelData) {
+            dynamic gltfMaterial = material;
+            object volumeScatterExt = GltfMaterialExtensionHelpers.GetUnknownExtension(material, "KHR_materials_volume_scatter");
             if (volumeScatterExt == null) {
                 return;
             }
-            MultiscatterColor = GetExtensionColor(volumeScatterExt, "multiscatterColor", Vector3.Zero);
-            ScatterAnisotropy = GetExtensionFloat(volumeScatterExt, "scatterAnisotropy");
+            MultiscatterColor = GltfMaterialExtensionHelpers.GetExtensionColor(volumeScatterExt, "multiscatterColor", Vector3.Zero);
+            ScatterAnisotropy = GltfMaterialExtensionHelpers.GetExtensionFloat(volumeScatterExt, "scatterAnisotropy");
         }
 
         public override void AppendDefines(IShaderDefineBuilder defines) {

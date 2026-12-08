@@ -1,5 +1,3 @@
-using SharpGLTF.Schema2;
-using GltfMaterial = SharpGLTF.Schema2.Material;
 
 namespace Engine.Media {
     /// <summary>
@@ -26,16 +24,17 @@ namespace Engine.Media {
             }
         }
 
-        public override void LoadFromGltf(GltfMaterial material, ModelData modelData) {
-            MaterialChannel? channel;
-            channel = material.FindChannel("Iridescence");
-            Factor = GetChannelFactor(channel, "IridescenceFactor", 0f);
-            IOR = GetChannelFactor(channel, "IndexOfRefraction", 1.3f);
-            Texture = LoadTextureFromChannel(modelData, channel);
-            channel = material.FindChannel("IridescenceThickness");
-            ThicknessMinimum = GetChannelFactor(channel, "Minimum", 100f);
-            ThicknessMaximum = GetChannelFactor(channel, "Maximum", 400f);
-            ThicknessTexture = LoadTextureFromChannel(modelData, channel);
+        public override void LoadFromSource(object material, ModelData modelData) {
+            dynamic gltfMaterial = material;
+            dynamic channel;
+            channel = gltfMaterial.FindChannel("Iridescence");
+            Factor = GltfMaterialExtensionHelpers.GetChannelFactor(channel, "IridescenceFactor", 0f);
+            IOR = GltfMaterialExtensionHelpers.GetChannelFactor(channel, "IndexOfRefraction", 1.3f);
+            Texture = GltfMaterialExtensionHelpers.LoadTextureFromChannel(modelData, channel);
+            channel = gltfMaterial.FindChannel("IridescenceThickness");
+            ThicknessMinimum = GltfMaterialExtensionHelpers.GetChannelFactor(channel, "Minimum", 100f);
+            ThicknessMaximum = GltfMaterialExtensionHelpers.GetChannelFactor(channel, "Maximum", 400f);
+            ThicknessTexture = GltfMaterialExtensionHelpers.LoadTextureFromChannel(modelData, channel);
         }
 
         /// <summary>

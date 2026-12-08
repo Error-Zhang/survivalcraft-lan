@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <Import Project="..\..\..\build\Common.props" />
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <EnableDefaultCompileItems>true</EnableDefaultCompileItems>
+        <RootNamespace>Engine.Media.Gltf</RootNamespace>
+        <PackageId>SurvivalcraftAPI.Engine.Media.Gltf</PackageId>
+        <Title>SurvivalcraftAPI.Engine.Media.Gltf</Title>
+    </PropertyGroup>
+    <ItemGroup>
+        <ProjectReference Include="..\..\Runtime\Engine.csproj" />
+    </ItemGroup>
+    <ItemGroup>
+        <PackageReference Include="SharpGLTF.Core" Version="1.0.7" />
+    </ItemGroup>
+</Project>

@@ -1,5 +1,3 @@
-using SharpGLTF.Schema2;
-using GltfMaterial = SharpGLTF.Schema2.Material;
 
 namespace Engine.Media {
     /// <summary>
@@ -50,27 +48,28 @@ namespace Engine.Media {
             }
         }
 
-        public override void LoadFromGltf(GltfMaterial material, ModelData modelData) {
-            MaterialChannel? diffuseChannel = material.FindChannel("Diffuse");
+        public override void LoadFromSource(object material, ModelData modelData) {
+            dynamic gltfMaterial = material;
+            dynamic diffuseChannel = gltfMaterial.FindChannel("Diffuse");
             if (diffuseChannel != null) {
-                DiffuseFactor = diffuseChannel.Value.Color;
-                DiffuseTexture = LoadTextureFromChannel(modelData, diffuseChannel);
+                DiffuseFactor = diffuseChannel.Color;
+                DiffuseTexture = GltfMaterialExtensionHelpers.LoadTextureFromChannel(modelData, diffuseChannel);
                 _isEnabled = true;
             }
-            MaterialChannel? sgChannel = material.FindChannel("SpecularGlossiness");
+            dynamic sgChannel = gltfMaterial.FindChannel("SpecularGlossiness");
             if (sgChannel != null) {
-                foreach (IMaterialParameter param in sgChannel.Value.Parameters) {
+                foreach (dynamic param in sgChannel.Parameters) {
                     if (param.Name == "SpecularFactor"
-                        && param.ValueType == typeof(System.Numerics.Vector3)) {
+                        && param.Value is System.Numerics.Vector3) {
                         System.Numerics.Vector3 spec = (System.Numerics.Vector3)param.Value;
                         SpecularFactor = spec;
                     }
                     else if (param.Name == "GlossinessFactor"
-                        && param.ValueType == typeof(float)) {
+                        && param.Value is float) {
                         GlossinessFactor = (float)param.Value;
                     }
                 }
-                SpecularGlossinessTexture = LoadTextureFromChannel(modelData, sgChannel);
+                SpecularGlossinessTexture = GltfMaterialExtensionHelpers.LoadTextureFromChannel(modelData, sgChannel);
                 _isEnabled = true;
             }
         }

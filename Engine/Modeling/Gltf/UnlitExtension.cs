@@ -1,4 +1,3 @@
-using GltfMaterial = SharpGLTF.Schema2.Material;
 
 namespace Engine.Media {
     /// <summary>
@@ -19,8 +18,9 @@ namespace Engine.Media {
             yield break;
         }
 
-        public override void LoadFromGltf(GltfMaterial material, ModelData modelData) {
-            _isEnabled = material.Unlit;
+        public override void LoadFromSource(object material, ModelData modelData) {
+            dynamic gltfMaterial = material;
+            _isEnabled = gltfMaterial.Unlit;
         }
 
         public override void AppendDefines(IShaderDefineBuilder defines) {

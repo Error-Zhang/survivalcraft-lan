@@ -17,11 +17,14 @@ public sealed class ModelFormatRegistryTest {
 
     [Fact]
     public void GltfCallbackRemainsAvailableThroughTheRegistryFacade() {
+        GltfModelFormatRegistration.Register();
         Func<string, Stream> prior = ModelFormatRegistry.ExternalStreamResolver;
-        Func<string, Stream> callback = _ => new MemoryStream();
+        bool invoked = false;
+        Func<string, Stream> callback = _ => { invoked = true; return new MemoryStream(); };
         try {
             ModelFormatRegistry.ExternalStreamResolver = callback;
-            Assert.Same(callback, GltfLoader.LoadExternalStreamCallback);
+            using Stream stream = ModelFormatRegistry.ExternalStreamResolver("resource.bin");
+            Assert.True(invoked);
         }
         finally {
             ModelFormatRegistry.ExternalStreamResolver = prior;

@@ -1,5 +1,3 @@
-using SharpGLTF.Schema2;
-using GltfMaterial = SharpGLTF.Schema2.Material;
 
 namespace Engine.Media {
     /// <summary>
@@ -46,20 +44,21 @@ namespace Engine.Media {
             }
         }
 
-        public override void LoadFromGltf(GltfMaterial material, ModelData modelData) {
-            MaterialChannel? thicknessChannel = material.FindChannel("VolumeThickness");
-            MaterialChannel? attenuationChannel = material.FindChannel("VolumeAttenuation");
+        public override void LoadFromSource(object material, ModelData modelData) {
+            dynamic gltfMaterial = material;
+            dynamic thicknessChannel = gltfMaterial.FindChannel("VolumeThickness");
+            dynamic attenuationChannel = gltfMaterial.FindChannel("VolumeAttenuation");
             if (thicknessChannel != null
                 || attenuationChannel != null) {
                 IsLoaded = true;
                 if (thicknessChannel != null) {
-                    ThicknessFactor = GetChannelFactor(thicknessChannel, "ThicknessFactor", 0f);
-                    ThicknessTexture = LoadTextureFromChannel(modelData, thicknessChannel);
+                    ThicknessFactor = GltfMaterialExtensionHelpers.GetChannelFactor(thicknessChannel, "ThicknessFactor", 0f);
+                    ThicknessTexture = GltfMaterialExtensionHelpers.LoadTextureFromChannel(modelData, thicknessChannel);
                 }
                 if (attenuationChannel != null) {
-                    float attDist = GetChannelFactor(attenuationChannel, "AttenuationDistance", float.MaxValue);
+                    float attDist = GltfMaterialExtensionHelpers.GetChannelFactor(attenuationChannel, "AttenuationDistance", float.MaxValue);
                     AttenuationDistance = attDist == 0f ? float.MaxValue : attDist;
-                    System.Numerics.Vector4 color = attenuationChannel.Value.Color;
+                    System.Numerics.Vector4 color = attenuationChannel.Color;
                     AttenuationColor = new Vector3(color.X, color.Y, color.Z);
                 }
             }

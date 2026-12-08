@@ -274,48 +274,66 @@ namespace Engine.Media {
                 return mat.EmissiveTexture;
             }
             if (texturePath == "extensions/KHR_materials_clearcoat/clearcoatTexture") {
-                return mat.ClearCoat?.Texture;
+                return GetExtensionTexture(mat.ClearCoat, "Texture");
             }
             if (texturePath == "extensions/KHR_materials_clearcoat/clearcoatRoughnessTexture") {
-                return mat.ClearCoat?.RoughnessTexture;
+                return GetExtensionTexture(mat.ClearCoat, "RoughnessTexture");
             }
             if (texturePath == "extensions/KHR_materials_clearcoat/clearcoatNormalTexture") {
-                return mat.ClearCoat?.NormalTexture;
+                return GetExtensionTexture(mat.ClearCoat, "NormalTexture");
             }
             if (texturePath == "extensions/KHR_materials_sheen/sheenColorTexture") {
-                return mat.Sheen?.ColorTexture;
+                return GetExtensionTexture(mat.Sheen, "ColorTexture");
             }
             if (texturePath == "extensions/KHR_materials_sheen/sheenRoughnessTexture") {
-                return mat.Sheen?.RoughnessTexture;
+                return GetExtensionTexture(mat.Sheen, "RoughnessTexture");
             }
             if (texturePath == "extensions/KHR_materials_transmission/transmissionTexture") {
-                return mat.Transmission?.Texture;
+                return GetExtensionTexture(mat.Transmission, "Texture");
             }
             if (texturePath == "extensions/KHR_materials_volume/thicknessTexture") {
-                return mat.Volume?.ThicknessTexture;
+                return GetExtensionTexture(mat.Volume, "ThicknessTexture");
             }
             if (texturePath == "extensions/KHR_materials_iridescence/iridescenceTexture") {
-                return mat.Iridescence?.Texture;
+                return GetExtensionTexture(mat.Iridescence, "Texture");
             }
             if (texturePath == "extensions/KHR_materials_iridescence/iridescenceThicknessTexture") {
-                return mat.Iridescence?.ThicknessTexture;
+                return GetExtensionTexture(mat.Iridescence, "ThicknessTexture");
             }
             if (texturePath == "extensions/KHR_materials_specular/specularTexture") {
-                return mat.Specular?.SpecularTexture;
+                return GetExtensionTexture(mat.Specular, "SpecularTexture");
             }
             if (texturePath == "extensions/KHR_materials_specular/specularColorTexture") {
-                return mat.Specular?.SpecularColorTexture;
+                return GetExtensionTexture(mat.Specular, "SpecularColorTexture");
             }
             if (texturePath == "extensions/KHR_materials_anisotropy/anisotropyTexture") {
-                return mat.Anisotropy?.AnisotropyTexture;
+                return GetExtensionTexture(mat.Anisotropy, "AnisotropyTexture");
             }
             if (texturePath == "extensions/KHR_materials_diffuse_transmission/diffuseTransmissionTexture") {
-                return mat.DiffuseTransmission?.Texture;
+                return GetExtensionTexture(mat.DiffuseTransmission, "Texture");
             }
             if (texturePath == "extensions/KHR_materials_diffuse_transmission/diffuseTransmissionColorTexture") {
-                return mat.DiffuseTransmission?.ColorTexture;
+                return GetExtensionTexture(mat.DiffuseTransmission, "ColorTexture");
             }
             return null;
+        }
+
+        static ModelMaterialTexture GetExtensionTexture(MaterialExtension extension, string propertyName) {
+            if (extension == null) {
+                return null;
+            }
+            dynamic value = extension;
+            return propertyName switch {
+                "Texture" => value.Texture,
+                "RoughnessTexture" => value.RoughnessTexture,
+                "NormalTexture" => value.NormalTexture,
+                "ThicknessTexture" => value.ThicknessTexture,
+                "ColorTexture" => value.ColorTexture,
+                "SpecularTexture" => value.SpecularTexture,
+                "SpecularColorTexture" => value.SpecularColorTexture,
+                "AnisotropyTexture" => value.AnisotropyTexture,
+                _ => null
+            };
         }
 
         public static Action<float> CreateExtensionTarget(string extPath, AnimationChannel channel, ModelMaterial mat) {
@@ -331,7 +349,7 @@ namespace Engine.Media {
                         return CreateFloatTarget(
                             channel,
                             v => {
-                                mat.EmissiveStrength.EmissiveStrength = v;
+                                ((dynamic)mat.EmissiveStrength).EmissiveStrength = v;
                                 mat.Version++;
                             }
                         );
@@ -343,7 +361,7 @@ namespace Engine.Media {
                         return CreateFloatTarget(
                             channel,
                             v => {
-                                mat.Ior.Ior = v;
+                                ((dynamic)mat.Ior).Ior = v;
                                 mat.Version++;
                             }
                         );
@@ -355,7 +373,7 @@ namespace Engine.Media {
                             return CreateFloatTarget(
                                 channel,
                                 v => {
-                                    mat.Specular.SpecularFactor = v;
+                                    ((dynamic)mat.Specular).SpecularFactor = v;
                                     mat.Version++;
                                 }
                             );
@@ -364,7 +382,7 @@ namespace Engine.Media {
                             return CreateVec3Target(
                                 channel,
                                 v => {
-                                    mat.Specular.SpecularColorFactor = v;
+                                    ((dynamic)mat.Specular).SpecularColorFactor = v;
                                     mat.Version++;
                                 }
                             );
@@ -377,7 +395,7 @@ namespace Engine.Media {
                             return CreateVec3Target(
                                 channel,
                                 v => {
-                                    mat.Sheen.ColorFactor = v;
+                                    ((dynamic)mat.Sheen).ColorFactor = v;
                                     mat.Version++;
                                 }
                             );
@@ -386,7 +404,7 @@ namespace Engine.Media {
                             return CreateFloatTarget(
                                 channel,
                                 v => {
-                                    mat.Sheen.RoughnessFactor = v;
+                                    ((dynamic)mat.Sheen).RoughnessFactor = v;
                                     mat.Version++;
                                 }
                             );
@@ -399,7 +417,7 @@ namespace Engine.Media {
                             return CreateFloatTarget(
                                 channel,
                                 v => {
-                                    mat.ClearCoat.Factor = v;
+                                    ((dynamic)mat.ClearCoat).Factor = v;
                                     mat.Version++;
                                 }
                             );
@@ -408,7 +426,7 @@ namespace Engine.Media {
                             return CreateFloatTarget(
                                 channel,
                                 v => {
-                                    mat.ClearCoat.RoughnessFactor = v;
+                                    ((dynamic)mat.ClearCoat).RoughnessFactor = v;
                                     mat.Version++;
                                 }
                             );
@@ -421,7 +439,7 @@ namespace Engine.Media {
                         return CreateFloatTarget(
                             channel,
                             v => {
-                                mat.Transmission.Factor = v;
+                                ((dynamic)mat.Transmission).Factor = v;
                                 mat.Version++;
                             }
                         );
@@ -433,7 +451,7 @@ namespace Engine.Media {
                             return CreateFloatTarget(
                                 channel,
                                 v => {
-                                    mat.Volume.ThicknessFactor = v;
+                                    ((dynamic)mat.Volume).ThicknessFactor = v;
                                     mat.Version++;
                                 }
                             );
@@ -442,7 +460,7 @@ namespace Engine.Media {
                             return CreateFloatTarget(
                                 channel,
                                 v => {
-                                    mat.Volume.AttenuationDistance = v;
+                                    ((dynamic)mat.Volume).AttenuationDistance = v;
                                     mat.Version++;
                                 }
                             );
@@ -451,7 +469,7 @@ namespace Engine.Media {
                             return CreateVec3Target(
                                 channel,
                                 v => {
-                                    mat.Volume.AttenuationColor = v;
+                                    ((dynamic)mat.Volume).AttenuationColor = v;
                                     mat.Version++;
                                 }
                             );
@@ -464,7 +482,7 @@ namespace Engine.Media {
                             return CreateFloatTarget(
                                 channel,
                                 v => {
-                                    mat.Iridescence.Factor = v;
+                                    ((dynamic)mat.Iridescence).Factor = v;
                                     mat.Version++;
                                 }
                             );
@@ -473,7 +491,7 @@ namespace Engine.Media {
                             return CreateFloatTarget(
                                 channel,
                                 v => {
-                                    mat.Iridescence.IOR = v;
+                                    ((dynamic)mat.Iridescence).IOR = v;
                                     mat.Version++;
                                 }
                             );
@@ -482,7 +500,7 @@ namespace Engine.Media {
                             return CreateFloatTarget(
                                 channel,
                                 v => {
-                                    mat.Iridescence.ThicknessMinimum = v;
+                                    ((dynamic)mat.Iridescence).ThicknessMinimum = v;
                                     mat.Version++;
                                 }
                             );
@@ -491,7 +509,7 @@ namespace Engine.Media {
                             return CreateFloatTarget(
                                 channel,
                                 v => {
-                                    mat.Iridescence.ThicknessMaximum = v;
+                                    ((dynamic)mat.Iridescence).ThicknessMaximum = v;
                                     mat.Version++;
                                 }
                             );
@@ -504,7 +522,7 @@ namespace Engine.Media {
                             return CreateFloatTarget(
                                 channel,
                                 v => {
-                                    mat.Anisotropy.AnisotropyStrength = v;
+                                    ((dynamic)mat.Anisotropy).AnisotropyStrength = v;
                                     mat.Version++;
                                 }
                             );
@@ -513,7 +531,7 @@ namespace Engine.Media {
                             return CreateFloatTarget(
                                 channel,
                                 v => {
-                                    mat.Anisotropy.AnisotropyRotation = v;
+                                    ((dynamic)mat.Anisotropy).AnisotropyRotation = v;
                                     mat.Version++;
                                 }
                             );
@@ -526,7 +544,7 @@ namespace Engine.Media {
                         return CreateFloatTarget(
                             channel,
                             v => {
-                                mat.Dispersion.Dispersion = v;
+                                ((dynamic)mat.Dispersion).Dispersion = v;
                                 mat.Version++;
                             }
                         );
@@ -538,7 +556,7 @@ namespace Engine.Media {
                             return CreateVec3Target(
                                 channel,
                                 v => {
-                                    mat.VolumeScatter.MultiscatterColor = v;
+                                    ((dynamic)mat.VolumeScatter).MultiscatterColor = v;
                                     mat.Version++;
                                 }
                             );
@@ -547,7 +565,7 @@ namespace Engine.Media {
                             return CreateFloatTarget(
                                 channel,
                                 v => {
-                                    mat.VolumeScatter.ScatterAnisotropy = v;
+                                    ((dynamic)mat.VolumeScatter).ScatterAnisotropy = v;
                                     mat.Version++;
                                 }
                             );
@@ -560,7 +578,7 @@ namespace Engine.Media {
                             return CreateFloatTarget(
                                 channel,
                                 v => {
-                                    mat.DiffuseTransmission.Factor = v;
+                                    ((dynamic)mat.DiffuseTransmission).Factor = v;
                                     mat.Version++;
                                 }
                             );
@@ -569,7 +587,7 @@ namespace Engine.Media {
                             return CreateVec3Target(
                                 channel,
                                 v => {
-                                    mat.DiffuseTransmission.ColorFactor = v;
+                                    ((dynamic)mat.DiffuseTransmission).ColorFactor = v;
                                     mat.Version++;
                                 }
                             );

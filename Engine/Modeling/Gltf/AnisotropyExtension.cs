@@ -1,5 +1,3 @@
-using SharpGLTF.Schema2;
-using GltfMaterial = SharpGLTF.Schema2.Material;
 
 namespace Engine.Media {
     /// <summary>
@@ -35,12 +33,13 @@ namespace Engine.Media {
             }
         }
 
-        public override void LoadFromGltf(GltfMaterial material, ModelData modelData) {
-            MaterialChannel? channel = material.FindChannel("Anisotropy");
+        public override void LoadFromSource(object material, ModelData modelData) {
+            dynamic gltfMaterial = material;
+            dynamic channel = gltfMaterial.FindChannel("Anisotropy");
             if (channel != null) {
-                AnisotropyStrength = GetChannelFactor(channel, "AnisotropyStrength", 0f);
-                AnisotropyRotation = GetChannelFactor(channel, "AnisotropyRotation", 0f);
-                AnisotropyTexture = LoadTextureFromChannel(modelData, channel);
+                AnisotropyStrength = GltfMaterialExtensionHelpers.GetChannelFactor(channel, "AnisotropyStrength", 0f);
+                AnisotropyRotation = GltfMaterialExtensionHelpers.GetChannelFactor(channel, "AnisotropyRotation", 0f);
+                AnisotropyTexture = GltfMaterialExtensionHelpers.LoadTextureFromChannel(modelData, channel);
             }
         }
 

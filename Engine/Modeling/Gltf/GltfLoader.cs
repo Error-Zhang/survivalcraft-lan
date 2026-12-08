@@ -22,7 +22,7 @@ namespace Engine.Media {
 
         public static ModelData Load(Stream stream, string basePath = null) {
             ArgumentNullException.ThrowIfNull(stream);
-            Func<string, Stream> loadResource = LoadExternalStreamCallback;
+            Func<string, Stream> loadResource = LoadExternalStreamCallback ?? ModelFormatRegistry.ExternalStreamResolver;
             string resourceDirectory = basePath?.Replace('\\', '/');
             ReadContext context = ReadContext.Create(ReadResource);
             context.Validation = ValidationMode.Skip;

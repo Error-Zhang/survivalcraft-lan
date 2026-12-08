@@ -81,8 +81,9 @@ dotnet test tests/Engine.Voxels.Tests/Engine.Voxels.Tests.csproj -c Release
 - `Survivalcraft.DedicatedServer` 在独立进程中运行权威世界。宿主负责数据目录、监听地址和固定步长循环，共用游戏程序集提供世界模拟、同步和存档。
 - `Survivalcraft.WebTransportGateway` 使用 HTTP/3 WebTransport 接收浏览器可靠流，并把房间控制和游戏分片桥接到 RelayServer。它不持有世界状态。
 - DedicatedServer 的启动入口已经拆成平台内容、运行时服务、方块资源目录和世界服务四个阶段。无头运行时跳过实体模型、动画控制器、掉落物绘制容量账本和投射物绘制容量账本，保留物理、碰撞、更新、存档和网络同步。
+- 模型格式已按客户端适配器拆分。`Engine.Runtime` 只保留通用模型数据、Collada 和 `ModelImageData`，`Engine.Modeling.Gltf` 单独承载 SharpGLTF、GLTF 转换器和材质扩展。五个客户端入口显式注册 GLTF，DedicatedServer 不引用该程序集。
 - OGG 和 MP3 解码器由各客户端入口注册，依赖归入 `Engine.Audio.Codecs`。DedicatedServer 的发布目录和依赖清单均可省去该程序集及其解码库。
-- 服务端当前仍加载共享的 `Survivalcraft.dll`，源码中的模拟与呈现类型也仍在同一程序集。下一步按 `Engine` 呈现依赖、方块呈现资源、实体呈现组件和服务端生命周期的顺序继续下沉，最终形成独立的 `Survivalcraft.Simulation` 与客户端呈现程序集。
+- 服务端当前仍加载共享的 `Survivalcraft.dll`，源码中的模拟与呈现类型也仍在同一程序集。模型和音频的可选依赖已经从 Engine.Runtime 移出，后续继续按 `Engine` 图像与 GPU 资源、方块呈现资源、实体呈现组件和服务端生命周期的顺序下沉，最终形成独立的 `Survivalcraft.Simulation` 与客户端呈现程序集。
 - `Networking/Transport/Discovery/` 提供局域网报文和 UDP 收发。客户端按游戏状态生成房间快照。`Networking/Matchmaking/` 提供中心服务查询契约，由中心服务和客户端共同引用。
 - 在 `Game/Survivalcraft/Multiplayer/` 下，`Network/Connections/` 存放局域网和中继会话，`Network/Discovery/` 负责查询和发现，`Network/Protocol/` 存放消息与编解码，`Network/Replication/` 处理游戏状态同步。游戏挂接代码在 `Integration/`，第三方联网适配在 `ModIntegration/`，联机界面在 `UI/`。
 - `Survivalcraft.UnitTests` 不启动游戏，包含联机移动插值回归测试；`Survivalcraft.Test` 启动游戏和服务执行集成测试，`Survivalcraft.TestAutomation` 是协助驱动游戏的模组。运行命令与外部夹具要求见 [Development.md](Development.md#windows-测试)。

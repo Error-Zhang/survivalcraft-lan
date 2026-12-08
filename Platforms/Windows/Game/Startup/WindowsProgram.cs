@@ -9,6 +9,7 @@ using System.Text;
 using System.Threading;
 using Engine;
 using Engine.Audio.Codecs;
+using Engine.Media;
 using Engine.Platform;
 using Engine.VR;
 using Game;
@@ -20,6 +21,7 @@ internal static partial class WindowsProgram {
     [STAThread]
     static int Main(string[] args) {
         AudioCodecs.RegisterBuiltIn();
+        GltfModelFormatRegistration.Register();
         RuntimeHelpers.RunModuleConstructor(typeof(SilkWindowHost).Module.ModuleHandle);
         StorageBackend.SetBackend(new StorageBackend("Survivalcraft"));
         if (args is ["--validate-resources", ..]) {

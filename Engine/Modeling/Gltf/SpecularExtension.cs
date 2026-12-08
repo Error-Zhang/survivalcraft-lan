@@ -1,5 +1,3 @@
-using SharpGLTF.Schema2;
-using GltfMaterial = SharpGLTF.Schema2.Material;
 
 namespace Engine.Media {
     /// <summary>
@@ -43,17 +41,18 @@ namespace Engine.Media {
             }
         }
 
-        public override void LoadFromGltf(GltfMaterial material, ModelData modelData) {
-            MaterialChannel? channel = material.FindChannel("SpecularFactor");
+        public override void LoadFromSource(object material, ModelData modelData) {
+            dynamic gltfMaterial = material;
+            dynamic channel = gltfMaterial.FindChannel("SpecularFactor");
             if (channel != null) {
-                SpecularFactor = GetChannelFactor(channel, "SpecularFactor", 1f);
-                SpecularTexture = LoadTextureFromChannel(modelData, channel);
+                SpecularFactor = GltfMaterialExtensionHelpers.GetChannelFactor(channel, "SpecularFactor", 1f);
+                SpecularTexture = GltfMaterialExtensionHelpers.LoadTextureFromChannel(modelData, channel);
             }
-            channel = material.FindChannel("SpecularColor");
+            channel = gltfMaterial.FindChannel("SpecularColor");
             if (channel != null) {
-                System.Numerics.Vector4 color = channel.Value.Color;
+                System.Numerics.Vector4 color = channel.Color;
                 SpecularColorFactor = new Vector3(color.X, color.Y, color.Z);
-                SpecularColorTexture = LoadTextureFromChannel(modelData, channel);
+                SpecularColorTexture = GltfMaterialExtensionHelpers.LoadTextureFromChannel(modelData, channel);
             }
         }
 

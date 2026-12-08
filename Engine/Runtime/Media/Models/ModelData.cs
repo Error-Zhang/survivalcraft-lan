@@ -38,19 +38,19 @@ namespace Engine.Media {
         /// glTF 纹理 LogicalIndex 到 Textures 列表索引的映射
         /// 仅在加载过程中有效
         /// </summary>
-        internal Dictionary<int, int> GltfTextureToModelIndex = new();
+        public Dictionary<int, int> GltfTextureToModelIndex = new();
 
         /// <summary>
         /// glTF node LogicalIndex 到 Meshes 列表索引的映射（KHR_node_visibility 用）
         /// 仅在加载过程中有效
         /// </summary>
-        internal Dictionary<int, int> GltfNodeToMeshIndex = new();
+        public Dictionary<int, int> GltfNodeToMeshIndex = new();
 
         /// <summary>
         /// glTF node LogicalIndex 到 Lights 列表索引的映射（KHR_node_visibility 用）
         /// 仅在加载过程中有效
         /// </summary>
-        internal Dictionary<int, int> GltfNodeToLightIndex = new();
+        public Dictionary<int, int> GltfNodeToLightIndex = new();
 
         /// <summary>
         /// 获取纹理在 Textures 列表中的索引

@@ -1,5 +1,3 @@
-using SharpGLTF.Schema2;
-using GltfMaterial = SharpGLTF.Schema2.Material;
 
 namespace Engine.Media {
     /// <summary>
@@ -29,17 +27,18 @@ namespace Engine.Media {
             }
         }
 
-        public override void LoadFromGltf(GltfMaterial material, ModelData modelData) {
-            MaterialChannel? channel;
-            channel = material.FindChannel("ClearCoat");
-            Factor = GetChannelFactor(channel, "ClearCoatFactor", 0f);
-            Texture = LoadTextureFromChannel(modelData, channel);
-            channel = material.FindChannel("ClearCoatRoughness");
-            RoughnessFactor = GetChannelFactor(channel, "RoughnessFactor", 0f);
-            RoughnessTexture = LoadTextureFromChannel(modelData, channel);
-            channel = material.FindChannel("ClearCoatNormal");
-            NormalScale = GetChannelFactor(channel, "NormalScale", 1f);
-            NormalTexture = LoadTextureFromChannel(modelData, channel);
+        public override void LoadFromSource(object material, ModelData modelData) {
+            dynamic gltfMaterial = material;
+            dynamic channel;
+            channel = gltfMaterial.FindChannel("ClearCoat");
+            Factor = GltfMaterialExtensionHelpers.GetChannelFactor(channel, "ClearCoatFactor", 0f);
+            Texture = GltfMaterialExtensionHelpers.LoadTextureFromChannel(modelData, channel);
+            channel = gltfMaterial.FindChannel("ClearCoatRoughness");
+            RoughnessFactor = GltfMaterialExtensionHelpers.GetChannelFactor(channel, "RoughnessFactor", 0f);
+            RoughnessTexture = GltfMaterialExtensionHelpers.LoadTextureFromChannel(modelData, channel);
+            channel = gltfMaterial.FindChannel("ClearCoatNormal");
+            NormalScale = GltfMaterialExtensionHelpers.GetChannelFactor(channel, "NormalScale", 1f);
+            NormalTexture = GltfMaterialExtensionHelpers.LoadTextureFromChannel(modelData, channel);
         }
 
         /// <summary>

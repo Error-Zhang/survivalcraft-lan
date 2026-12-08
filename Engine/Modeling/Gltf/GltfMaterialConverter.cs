@@ -34,8 +34,11 @@ namespace Engine.Media {
                 modelData.GltfTextureToModelIndex[gltfTexture.LogicalIndex] = texIndex;
                 bool isSrgb = textureIsSrgb.GetValueOrDefault(gltfTexture.LogicalIndex, true);
                 ModelTextureInfo texInfo = new() { Name = image.Name ?? $"Texture{image.LogicalIndex}", IsSrgb = isSrgb };
-                texInfo.SourceImage = image.Content;
-                texInfo.SetSampler(gltfTexture.Sampler);
+                texInfo.SourceImage = new ModelImageData(
+                    image.Content.Content.ToArray(),
+                    image.Content.MimeType,
+                    image.Content.SourcePath);
+                texInfo.SetSampler(CreateSamplerDescriptor(gltfTexture.Sampler));
                 modelData.Textures.Add(texInfo);
             }
 
@@ -47,6 +50,16 @@ namespace Engine.Media {
                 LoadMaterialProperties(gltfMaterial, mat, modelData);
                 modelData.Materials.Add(mat);
             }
+        }
+
+        static ModelTextureSampler CreateSamplerDescriptor(TextureSampler sampler) {
+            return sampler == null
+                ? null
+                : new ModelTextureSampler(
+                    sampler.MinFilter.ToString(),
+                    sampler.MagFilter.ToString(),
+                    sampler.WrapS.ToString(),
+                    sampler.WrapT.ToString());
         }
 
         /// <summary>
@@ -157,7 +170,7 @@ namespace Engine.Media {
                 }
 
                 // 加载扩展数据
-                extension.LoadFromGltf(gltfMaterial, modelData);
+                extension.LoadFromSource(gltfMaterial, modelData);
                 if (!extension.IsEnabled) {
                     continue;
                 }

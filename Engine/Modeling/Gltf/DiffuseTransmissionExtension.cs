@@ -1,5 +1,3 @@
-using SharpGLTF.Schema2;
-using GltfMaterial = SharpGLTF.Schema2.Material;
 
 namespace Engine.Media {
     /// <summary>
@@ -43,17 +41,18 @@ namespace Engine.Media {
             }
         }
 
-        public override void LoadFromGltf(GltfMaterial material, ModelData modelData) {
-            MaterialChannel? channel = material.FindChannel("DiffuseTransmissionFactor");
+        public override void LoadFromSource(object material, ModelData modelData) {
+            dynamic gltfMaterial = material;
+            dynamic channel = gltfMaterial.FindChannel("DiffuseTransmissionFactor");
             if (channel != null) {
-                Factor = GetChannelFactor(channel, "DiffuseTransmissionFactor", 0f);
-                Texture = LoadTextureFromChannel(modelData, channel);
+                Factor = GltfMaterialExtensionHelpers.GetChannelFactor(channel, "DiffuseTransmissionFactor", 0f);
+                Texture = GltfMaterialExtensionHelpers.LoadTextureFromChannel(modelData, channel);
             }
-            channel = material.FindChannel("DiffuseTransmissionColor");
+            channel = gltfMaterial.FindChannel("DiffuseTransmissionColor");
             if (channel != null) {
-                System.Numerics.Vector4 color = channel.Value.Color;
+                System.Numerics.Vector4 color = channel.Color;
                 ColorFactor = new Vector3(color.X, color.Y, color.Z);
-                ColorTexture = LoadTextureFromChannel(modelData, channel);
+                ColorTexture = GltfMaterialExtensionHelpers.LoadTextureFromChannel(modelData, channel);
             }
         }
 

@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
     <Import Project="..\..\..\build\Common.props" />
     <Import Project="..\..\..\build\IOS.props" />
     <PropertyGroup>
@@ -23,7 +23,8 @@
         <ProjectReference Include="..\Engine\Engine.IOS.csproj" />
         <ProjectReference Include="..\..\..\Engine\Audio.Codecs\Engine.Audio.Codecs.csproj"
                           GlobalPropertiesToRemove="TargetFramework;RuntimeIdentifier;SelfContained;PublishTrimmed;RunAOTCompilation;IsAotCompatible" />
-        <ProjectReference Include="..\..\..\Game\Survivalcraft\Survivalcraft.csproj"
+                <ProjectReference Include="..\..\..\Engine\Modeling\Gltf\Engine.Modeling.Gltf.csproj" />
+<ProjectReference Include="..\..\..\Game\Survivalcraft\Survivalcraft.csproj"
                           GlobalPropertiesToRemove="TargetFramework;RuntimeIdentifier;SelfContained;PublishTrimmed;RunAOTCompilation;IsAotCompatible" />
         <TrimmerRootAssembly Include="Survivalcraft;Engine;Engine.Core;Engine.Mathematics;Engine.Voxels;EntitySystem;Engine.IOS;Silk.NET.Windowing.Sdl" />
         <RuntimeHostConfigurationOption Include="MessagePack.Security.UseNonReflectiveObjectComparer" Value="true" Trim="true" />
