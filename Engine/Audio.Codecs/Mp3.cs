@@ -3,6 +3,11 @@ using NLayer.NAudioSupport;
 
 namespace Engine.Media {
     public static class Mp3 {
+        internal static bool IsMp3Stream(Stream stream) {
+            ArgumentNullException.ThrowIfNull(stream);
+            return Mp3Frame.LoadFromStream(stream, readData: false) != null;
+        }
+
         public class Mp3StreamingSource : StreamingSource {
             public Mp3FileReaderBase m_reader;
 

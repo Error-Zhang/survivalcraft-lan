@@ -8,6 +8,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Threading;
 using Engine;
+using Engine.Audio.Codecs;
 using Engine.Platform;
 using Engine.VR;
 using Game;
@@ -18,6 +19,7 @@ namespace Survivalcraft.Windows;
 internal static partial class WindowsProgram {
     [STAThread]
     static int Main(string[] args) {
+        AudioCodecs.RegisterBuiltIn();
         RuntimeHelpers.RunModuleConstructor(typeof(SilkWindowHost).Module.ModuleHandle);
         StorageBackend.SetBackend(new StorageBackend("Survivalcraft"));
         if (args is ["--validate-resources", ..]) {

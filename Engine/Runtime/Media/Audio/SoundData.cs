@@ -1,5 +1,4 @@
 using System.Buffers;
-using NAudio.Wave;
 
 namespace Engine.Media;
 
@@ -71,8 +70,9 @@ public class SoundData {
                 return SoundFileFormat.Mp3;
             }
             if (HasMpegFrameSync(prefix)) {
+                // 裸 MPEG 流需要由解码器确认帧头，避免把其他二进制数据认成 MP3。
                 stream.Position = start;
-                if (Mp3Frame.LoadFromStream(stream, readData: false) != null) {
+                if (AudioCodecRegistry.Matches(stream, SoundFileFormat.Mp3)) {
                     return SoundFileFormat.Mp3;
                 }
             }
@@ -173,10 +173,8 @@ public class SoundData {
 
     static StreamingSource OpenDecoder(Stream stream, SoundFileFormat format) => format switch {
         SoundFileFormat.Wav => Wav.Stream(stream),
-        SoundFileFormat.Ogg => Ogg.Stream(stream),
         SoundFileFormat.Flac => Flac.Stream(stream),
-        SoundFileFormat.Mp3 => Mp3.Stream(stream),
-        _ => throw UnsupportedFormat()
+        _ => AudioCodecRegistry.Open(stream, format)
     };
 
     static SoundData Decode(Stream stream, SoundFileFormat format) {

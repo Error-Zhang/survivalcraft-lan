@@ -35,6 +35,8 @@
     </PropertyGroup>
     <ItemGroup>
         <ProjectReference Include="..\Engine\Engine.Android.csproj" />
+        <ProjectReference Include="..\..\..\Engine\Audio.Codecs\Engine.Audio.Codecs.csproj"
+                          GlobalPropertiesToRemove="TargetFramework;RuntimeIdentifier;RuntimeIdentifiers;SelfContained;PublishTrimmed;RunAOTCompilation;IsAotCompatible;SupportedOSPlatformVersion" />
         <ProjectReference Include="..\..\..\Game\Survivalcraft\Survivalcraft.csproj;..\..\..\Game\Survivalcraft.Scripting\Survivalcraft.Scripting.csproj"
                           GlobalPropertiesToRemove="TargetFramework;RuntimeIdentifier;RuntimeIdentifiers;SelfContained;PublishTrimmed;RunAOTCompilation;IsAotCompatible;SupportedOSPlatformVersion" />
         <TrimmerRootAssembly Include="Survivalcraft;Survivalcraft.Scripting;Engine;Engine.Core;Engine.Mathematics;Engine.Voxels;EntitySystem" />

@@ -21,6 +21,12 @@ public sealed class DedicatedServerStartupTest(DedicatedServerGameFixture fixtur
             GameContext client = fixture.CreateContext("DedicatedClient");
             client.Start();
             Assert.True(await client.WaitLogAsync(EnteredMainMenu, GameFixture.StartupTimeoutSeconds), client.GetRecentLogText());
+            object? sampleCount = await client.PushCommandAsync("FUNC "
+                + "var input = Game.ContentManager.GetStream(\"Music/AloneForever.ogg\"); "
+                + "var source = Engine.Media.SoundData.Stream(input); "
+                + "var buffer = new byte[4096]; "
+                + "return source.Read(buffer, 0, buffer.Length);");
+            Assert.True(Assert.IsType<int>(sampleCount) > 0);
 
             using (DedicatedServerProcess server = await DedicatedServerProcess.StartAsync(dataDirectory, WorldName)) {
                 await ConnectAsync(client, server);

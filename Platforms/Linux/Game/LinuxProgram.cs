@@ -1,5 +1,6 @@
 using System.Runtime.CompilerServices;
 using Engine;
+using Engine.Audio.Codecs;
 using Engine.Platform;
 using Survivalcraft.Desktop;
 
@@ -7,6 +8,7 @@ namespace Game;
 
 static class LinuxProgram {
     static void Main(string[] args) {
+        AudioCodecs.RegisterBuiltIn();
         if (args is ["--wait", string previousId]) {
             DesktopProcess.WaitForPreviousInstance(previousId);
         }

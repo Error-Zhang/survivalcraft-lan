@@ -3,6 +3,7 @@ $repository = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..')).Path
 $mathematics = 'Engine/Foundations/Mathematics/Engine.Mathematics.csproj'
 $core = 'Engine/Foundations/Core/Engine.Core.csproj'
 $runtime = 'Engine/Runtime/Engine.csproj'
+$audioCodecs = 'Engine/Audio.Codecs/Engine.Audio.Codecs.csproj'
 $voxels = 'Engine/Voxels/Engine.Voxels.csproj'
 $entitySystem = 'EntitySystem/EntitySystem/EntitySystem.csproj'
 $game = 'Game/Survivalcraft/Survivalcraft.csproj'
@@ -17,6 +18,7 @@ $allowedReferences = [ordered]@{
     $mathematics = @()
     $core = @($mathematics)
     $runtime = @($core, $mathematics)
+    $audioCodecs = @($runtime)
     $voxels = @($mathematics)
     $entitySystem = @($core, $mathematics)
     $game = @($runtime, $voxels, $entitySystem, $transport, $liteNetLib, $matchmaking, 'build/ResourceBindingGenerator/ResourceBindingGenerator.csproj')
@@ -111,7 +113,7 @@ foreach ($platform in $gameHosts.Keys) {
     $gameRoot = "Platforms/$platform/Game"
     $engineHost = "$engineRoot/Engine.$suffix.csproj"
     Assert-HostProject $engineHost "Engine.$suffix" $engineRoot 'Platforms/Shared/Engine' @($runtime)
-    Assert-HostProject "$gameRoot/Survivalcraft.$suffix.csproj" "Survivalcraft.$suffix" $gameRoot 'Platforms/Shared/Game' @($game, $engineHost) $hostConfig.ExtraReferences
+    Assert-HostProject "$gameRoot/Survivalcraft.$suffix.csproj" "Survivalcraft.$suffix" $gameRoot 'Platforms/Shared/Game' @($game, $engineHost, $audioCodecs) $hostConfig.ExtraReferences
 }
 
 Write-Output "已检查 $($gameHosts.Count) 组引擎与游戏宿主的程序集名称、项目引用和源码归属。"

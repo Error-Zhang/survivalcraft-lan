@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <Import Project="..\..\build\Common.props" />
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <EnableDefaultCompileItems>true</EnableDefaultCompileItems>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <RootNamespace>Engine.Media</RootNamespace>
+        <AssemblyName>Engine.Audio.Codecs</AssemblyName>
+        <PackageId>SurvivalcraftAPI.Engine.Audio.Codecs</PackageId>
+        <Title>SurvivalcraftAPI.Engine.Audio.Codecs</Title>
+    </PropertyGroup>
+    <ItemGroup>
+        <ProjectReference Include="..\Runtime\Engine.csproj"
+                          GlobalPropertiesToRemove="TargetFramework;RuntimeIdentifier;SelfContained;PublishTrimmed;RunAOTCompilation;IsAotCompatible" />
+        <PackageReference Include="NVorbis" Version="0.10.5" />
+        <PackageReference Include="NLayer.NAudioSupport" Version="3.0.0" />
+        <PackageReference Include="NAudio.Core" Version="3.1.0" />
+    </ItemGroup>
+</Project>

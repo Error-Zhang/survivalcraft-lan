@@ -4,6 +4,7 @@ using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using UIKit;
+using Engine.Audio.Codecs;
 using Un4seen.Bass;
 using Un4seen.Bass.AddOn.Flac;
 // This is the main entry point of the application.
@@ -24,6 +25,7 @@ unsafe {
         return libHandle;
     }
     SilkMobile.RunApp(0, null, _ => {
+        AudioCodecs.RegisterBuiltIn();
         NativeLibrary.SetDllImportResolver(typeof(BassNet).Assembly, ImportResolver);
         Bass.BASS_Init(-1, 44100, BASSInit.BASS_DEVICE_DEFAULT, IntPtr.Zero);
 

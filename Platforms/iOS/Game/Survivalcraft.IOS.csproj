@@ -21,6 +21,8 @@
     </ItemGroup>
     <ItemGroup>
         <ProjectReference Include="..\Engine\Engine.IOS.csproj" />
+        <ProjectReference Include="..\..\..\Engine\Audio.Codecs\Engine.Audio.Codecs.csproj"
+                          GlobalPropertiesToRemove="TargetFramework;RuntimeIdentifier;SelfContained;PublishTrimmed;RunAOTCompilation;IsAotCompatible" />
         <ProjectReference Include="..\..\..\Game\Survivalcraft\Survivalcraft.csproj"
                           GlobalPropertiesToRemove="TargetFramework;RuntimeIdentifier;SelfContained;PublishTrimmed;RunAOTCompilation;IsAotCompatible" />
         <TrimmerRootAssembly Include="Survivalcraft;Engine;Engine.Core;Engine.Mathematics;Engine.Voxels;EntitySystem;Engine.IOS;Silk.NET.Windowing.Sdl" />

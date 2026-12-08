@@ -10,6 +10,8 @@
         <Compile Include="LinuxProgram.cs" />
         <Compile Include="..\..\Shared\Game\Startup\DesktopProcess.cs" Link="Startup\DesktopProcess.cs" />
         <ProjectReference Include="..\Engine\Engine.Linux.csproj" />
+        <ProjectReference Include="..\..\..\Engine\Audio.Codecs\Engine.Audio.Codecs.csproj"
+                          GlobalPropertiesToRemove="TargetFramework;RuntimeIdentifier;SelfContained;PublishTrimmed;RunAOTCompilation;IsAotCompatible" />
         <ProjectReference Include="..\..\..\Game\Survivalcraft\Survivalcraft.csproj"
                           GlobalPropertiesToRemove="TargetFramework;RuntimeIdentifier;SelfContained;PublishTrimmed;RunAOTCompilation;IsAotCompatible" />
         <ProjectReference Include="..\..\..\Game\Survivalcraft.Scripting\Survivalcraft.Scripting.csproj"

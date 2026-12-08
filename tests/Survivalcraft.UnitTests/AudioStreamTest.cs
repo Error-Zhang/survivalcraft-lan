@@ -78,6 +78,13 @@ public sealed class AudioStreamTest {
     }
 
     [Fact]
+    public void CompressedAudioRequiresAnOptionalCodecRegistration() {
+        using MemoryStream input = new("OggS"u8.ToArray());
+
+        Assert.Throws<InvalidOperationException>(() => SoundData.Load(input, SoundFileFormat.Ogg));
+    }
+
+    [Fact]
     public void DuplicatingAndSeekingUseIndependentPcmFramePositions() {
         using FragmentedStream input = new(CreateWav(), seekable: false);
         using StreamingSource source = SoundData.Stream(input);
