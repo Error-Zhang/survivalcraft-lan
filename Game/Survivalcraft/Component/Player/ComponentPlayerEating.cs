@@ -78,7 +78,10 @@ namespace Game {
 
             float previousTime = m_eatingTime;
             m_eatingTime += dt;
-            if (previousTime < 0.18f && m_eatingTime >= 0.18f && SettingsManager.SoundsVolume > 0f) {
+            if (!GameRuntimeServices.IsHeadless
+                && previousTime < 0.18f
+                && m_eatingTime >= 0.18f
+                && SettingsManager.SoundsVolume > 0f) {
                 m_eatingSound ??= new Sound(ContentManager.Get<SoundBuffer>(ChewingSound));
                 m_eatingSound.Volume = 0.75f * SettingsManager.SoundsVolume;
                 m_eatingSound.Pitch = 1.85f;
@@ -178,11 +181,16 @@ namespace Game {
         }
 
         public void ShowNetworkEating(long value) {
-            m_subsystemAudio.PlaySound(ChewingSound, 0.7f, 0.89f, m_body.Position, 2f, 0f);
+            if (!GameRuntimeServices.IsHeadless) {
+                m_subsystemAudio.PlaySound(ChewingSound, 0.7f, 0.89f, m_body.Position, 2f, 0f);
+            }
             ShowFoodCrumbs(value);
         }
 
         private void ShowFoodCrumbs(long value) {
+            if (GameRuntimeServices.IsHeadless) {
+                return;
+            }
             Block block = m_miner.RuntimeServices.BlockRegistry.Blocks[Terrain.ExtractContents(value)];
             if (block is BucketBlock) {
                 return;
