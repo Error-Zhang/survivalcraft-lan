@@ -17,6 +17,10 @@ namespace Game {
         }
 
         public override void Animate() {
+            if (GameRuntimeServices.IsHeadless) {
+                Animated = false;
+                return;
+            }
             base.Animate();
             if (Animated) {
                 return;
@@ -39,7 +43,7 @@ namespace Game {
 
         public override void SetModel(Model model) {
             base.SetModel(model);
-            if (IsSet) {
+            if (IsSet || GameRuntimeServices.IsHeadless || model == null) {
                 return;
             }
             if (MeshDrawOrders.Length != 4) {

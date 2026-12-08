@@ -122,13 +122,19 @@ namespace Game {
 
         public bool VisibleInFppCamera { get; set; }
 
-        public virtual Matrix? GetBoneTransform(int boneIndex) => m_boneTransforms[boneIndex];
+        public virtual Matrix? GetBoneTransform(int boneIndex) => m_boneTransforms?[boneIndex];
 
         public virtual void SetBoneTransform(int boneIndex, Matrix? transformation) {
+            if (m_boneTransforms == null) {
+                return;
+            }
             m_boneTransforms[boneIndex] = transformation * Matrix.CreateTranslation(ModelOffset);
         }
 
         public virtual void CalculateAbsoluteBonesTransforms(Camera camera) {
+            if (GameRuntimeServices.IsHeadless || m_model == null) {
+                return;
+            }
             bool flag = false;
             ModsManager.HookAction(
                 "OnModelCalculateBones",
@@ -186,6 +192,10 @@ namespace Game {
         }
 
         public virtual void Animate() {
+            if (GameRuntimeServices.IsHeadless) {
+                Animated = false;
+                return;
+            }
             // 同步参数（自身 + 参与者），须在 controller.Update 之前，确保状态规则评估时有正确参数
             SyncAnimationParameters();
             SyncParticipants();
@@ -326,6 +336,9 @@ namespace Game {
         }
 
         public virtual void DrawExtras(Camera camera) {
+            if (GameRuntimeServices.IsHeadless) {
+                return;
+            }
             IsExtrasDrawn = false;
             ModsManager.HookAction(
                 "OnModelDrawExtra",
@@ -357,6 +370,11 @@ namespace Game {
             DisableAnimation = valuesDictionary.GetValue<bool>("DisableAnimation", false);
             DisableDrawing = valuesDictionary.GetValue<bool>("DisableDrawing", false);
             VisibleInFppCamera = valuesDictionary.GetValue<bool>("VisibleInFppCamera", false);
+            if (GameRuntimeServices.IsHeadless) {
+                Model = null;
+                return;
+            }
+
             Type type = TypeCache.FindType(modeltype, true, true);
             Model = (Model)ContentManager.Get(type, ModelRoute);
         }

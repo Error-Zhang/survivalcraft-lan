@@ -96,6 +96,10 @@ namespace Game {
         }
 
         public override void Animate() {
+            if (GameRuntimeServices.IsHeadless) {
+                Animated = false;
+                return;
+            }
             // SyncAnimationParameters + 参与者转发已由 base.Animate() 在 controller.Update 之前完成
             base.Animate();
 

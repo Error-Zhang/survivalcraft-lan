@@ -10,6 +10,10 @@ namespace Game {
         public ComponentSpawn m_componentSpawn;
 
         public override void Animate() {
+            if (GameRuntimeServices.IsHeadless) {
+                Animated = false;
+                return;
+            }
             base.Animate();
 
             // glTF 模型（有动画或有蒙皮）需要将实体变换应用到根骨骼
