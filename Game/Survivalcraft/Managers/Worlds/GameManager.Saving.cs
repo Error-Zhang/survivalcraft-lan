@@ -17,6 +17,9 @@ public static partial class GameManager {
     public static void SaveProject(bool waitForCompletion, bool showErrorDialog) =>
         SaveProject(waitForCompletion, showErrorDialog, TerrainSavePurpose.Deterministic);
 
+    public static void SaveProject(bool waitForCompletion) =>
+        SaveProject(waitForCompletion, showErrorDialog: false);
+
     internal static void SaveProject(bool waitForCompletion, bool showErrorDialog, TerrainSavePurpose purpose) {
         if (m_writingProjectSave || IsSavingProjectToStorage || m_disposingProject || IsNetworkProject || m_project is not Project project) {
             return;

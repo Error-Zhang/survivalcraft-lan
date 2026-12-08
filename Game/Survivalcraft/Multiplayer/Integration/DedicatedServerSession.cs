@@ -63,7 +63,7 @@ public sealed class DedicatedServerSession : IDisposable {
         }
         GameManager.UpdateProject(dt);
         if (Time.RealTime >= m_nextSaveTime) {
-            GameManager.SaveProject(waitForCompletion: false, showErrorDialog: false, TerrainSavePurpose.Autosave);
+            GameManager.SaveProject(waitForCompletion: false);
             m_nextSaveTime = Time.RealTime + 60;
         }
     }
@@ -78,7 +78,7 @@ public sealed class DedicatedServerSession : IDisposable {
                 NetworkManager.Stop();
             }
             finally {
-                GameManager.SaveProject(waitForCompletion: true, showErrorDialog: false);
+                GameManager.SaveProject(waitForCompletion: true);
             }
         }
         finally {
