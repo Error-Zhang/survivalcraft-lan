@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Engine;
 using Engine.Serialization;
+using Survivalcraft.Mods.Contracts.Settings;
 
 namespace Game {
     /// <summary>
@@ -10,13 +11,11 @@ namespace Game {
     public static class ModSettingsParser {
         /// <summary>解析顶层 Settings 数组 → ModSettingPage 列表。失败返回空列表。</summary>
         public static List<ModSettingPage> ParseSettings(JsonElement settingsArray, string packageName) {
-            List<ModSettingPage> result = new();
-            if (settingsArray.ValueKind != JsonValueKind.Array) return result;
-            foreach (JsonElement element in settingsArray.EnumerateArray()) {
-                if (ParseElement(element, new List<string>(), packageName) is ModSettingPage page)
-                    result.Add(page);
+            ModSettingsParseResult parsed = ModSettingsSchemaParser.Parse(settingsArray, packageName);
+            foreach (ModSettingsIssue issue in parsed.Issues) {
+                Log.Error($"[ModSettings] {issue.Code} at {issue.Path}: {issue.Message}");
             }
-            return result;
+            return parsed.Document.Pages.Select(ConvertPage).ToList();
         }
 
         /// <summary>按值类型选默认 Widget。返回 null 表示无默认（需模组自定义）。</summary>
@@ -28,67 +27,56 @@ namespace Game {
             return null;
         }
 
-        static ModSettingElement ParseElement(JsonElement obj, List<string> idChain, string packageName) {
-            if (obj.ValueKind != JsonValueKind.Object) return null;
-            bool hasItems = obj.TryGetProperty("Items", out JsonElement itemsEl) && itemsEl.ValueKind == JsonValueKind.Array;
-            bool hasType = obj.TryGetProperty("Type", out JsonElement typeEl) && typeEl.ValueKind == JsonValueKind.String;
-            bool isSeparator = obj.TryGetProperty("Separator", out JsonElement sepEl) && sepEl.ValueKind == JsonValueKind.True;
-            bool hasText = obj.TryGetProperty("Text", out JsonElement textEl) && textEl.ValueKind == JsonValueKind.String;
-            bool hasId = obj.TryGetProperty("Id", out JsonElement idEl) && idEl.ValueKind == JsonValueKind.String;
-
-            if (isSeparator) return new ModSettingSeparator();
-            if (hasItems) return ParsePage(obj, itemsEl, packageName);
-            if (hasType) return ParseItem(obj, typeEl);
-            // Label：Text 在则取字面量/token（向后兼容）；Id-only（无 Type/Items/Text）→ 文案走 id链.Id.Name 自动键（ResolveText 第2档）
-            if (hasText) {
-                string textId = GetString(obj, "Id");
-                return new ModSettingLabel { Id = IsValidId(textId) ? textId : null, Text = textEl.GetString() };
-            }
-            if (hasId) {
-                string id = idEl.GetString();
-                if (!IsValidId(id)) { Log.Error("[ModSettings] " + L("LabelInvalidId", "Mod setting label missing valid Id or contains '/', skipped")); return null; }
-                return new ModSettingLabel { Id = id, Text = null };
-            }
-            return null;
-        }
-
-        static ModSettingPage ParsePage(JsonElement obj, JsonElement itemsEl, string packageName) {
-            string id = GetString(obj, "Id");
-            if (!IsValidId(id)) { Log.Error("[ModSettings] " + L("PageInvalidId", "Mod '{0}' page missing valid Id or contains '/', skipped", packageName)); return null; }
+        static ModSettingPage ConvertPage(Survivalcraft.Mods.Contracts.Settings.ModSettingPage source) {
             ModSettingPage page = new() {
-                Id = id,
-                Name = GetString(obj, "Name"),
-                Title = GetString(obj, "Title"),
-                Description = GetString(obj, "Description")
+                Id = source.Id,
+                Name = source.Name,
+                Title = source.Title,
+                Description = source.Description
             };
-            foreach (JsonElement child in itemsEl.EnumerateArray()) {
-                if (ParseElement(child, new List<string>(), packageName) is ModSettingElement el)
-                    page.Items.Add(el);
+            foreach (Survivalcraft.Mods.Contracts.Settings.ModSettingNode node in source.Items) {
+                if (node is Survivalcraft.Mods.Contracts.Settings.ModSettingPage childPage) {
+                    page.Items.Add(ConvertPage(childPage));
+                }
+                else if (node is Survivalcraft.Mods.Contracts.Settings.ModSettingItem item) {
+                    page.Items.Add(ConvertItem(item));
+                }
+                else if (node is Survivalcraft.Mods.Contracts.Settings.ModSettingLabel label) {
+                    page.Items.Add(new ModSettingLabel { Id = label.Id, Text = label.Text });
+                }
+                else if (node is Survivalcraft.Mods.Contracts.Settings.ModSettingSeparator) {
+                    page.Items.Add(new ModSettingSeparator());
+                }
             }
             return page;
         }
 
-        static ModSettingItem ParseItem(JsonElement obj, JsonElement typeEl) {
-            string id = GetString(obj, "Id");
-            if (!IsValidId(id)) { Log.Error("[ModSettings] " + L("ItemInvalidId", "Setting item missing valid Id or contains '/', skipped")); return null; }
-            string typeStr = typeEl.GetString();
-            Type type = ResolveType(typeStr);
-            if (type == null) { Log.Error("[ModSettings] " + L("TypeResolveFailed", "Type '{0}' of setting '{1}' could not be resolved, skipped", typeStr, id)); return null; }
+        static ModSettingItem ConvertItem(Survivalcraft.Mods.Contracts.Settings.ModSettingItem source) {
+            Type type = ResolveType(source.ValueType);
+            if (type == null) {
+                Log.Error("[ModSettings] " + L("TypeResolveFailed", "Type '{0}' of setting '{1}' could not be resolved, skipped", source.ValueType, source.Id));
+                return null;
+            }
 
-            ModSettingItem item = new() {
-                Id = id,
-                Name = GetString(obj, "Name"),
-                Description = GetString(obj, "Description"),
+            object defaultValue = GetDefaultOf(type);
+            if (source.DefaultValue is JsonElement defaultElement) {
+                try {
+                    defaultValue = ConvertValue(type, defaultElement);
+                }
+                catch (Exception exception) {
+                    Log.Error("[ModSettings] " + L("DefaultParseFailed", "Default parse failed, using default({0}): {1}", type.Name, exception.Message));
+                }
+            }
+            return new ModSettingItem {
+                Id = source.Id,
+                Name = source.Name,
+                Description = source.Description,
                 Type = type,
-                Default = ResolveDefault(obj, type),
-                WidgetType = ResolveWidget(GetString(obj, "Widget"), type)
+                Default = defaultValue,
+                WidgetType = ResolveWidget(source.Editor, type),
+                WidgetProperties = source.EditorProperties
             };
-            if (obj.TryGetProperty("WidgetProperties", out JsonElement propsEl) && propsEl.ValueKind == JsonValueKind.Object)
-                item.WidgetProperties = propsEl.Clone(); // Clone 脱离 JsonDocument 生命周期
-            return item;
         }
-
-        static bool IsValidId(string id) => !string.IsNullOrEmpty(id) && !id.Contains('/');
 
         static Type ResolveType(string typeStr) {
             if (string.IsNullOrEmpty(typeStr)) return null;
@@ -99,12 +87,6 @@ namespace Game {
                 t = TypeCache.FindType("Game." + typeStr, true, false);
             }
             return t;
-        }
-
-        static object ResolveDefault(JsonElement obj, Type type) {
-            if (!obj.TryGetProperty("Default", out JsonElement defEl)) return GetDefaultOf(type);
-            try { return ConvertValue(type, defEl); }
-            catch (Exception e) { Log.Error("[ModSettings] " + L("DefaultParseFailed", "Default parse failed, using default({0}): {1}", type.Name, e.Message)); return GetDefaultOf(type); }
         }
 
         static object GetDefaultOf(Type type) {
@@ -152,9 +134,6 @@ namespace Game {
                 || t == typeof(uint) || t == typeof(ulong) || t == typeof(ushort) || t == typeof(sbyte)
                 || t == typeof(float) || t == typeof(double) || t == typeof(decimal);
         }
-
-        static string GetString(JsonElement obj, string name) =>
-            obj.TryGetProperty(name, out JsonElement el) && el.ValueKind == JsonValueKind.String ? el.GetString() : null;
 
         /// <summary>取本类命名空间下本地化日志串，未命中回退 engDefault，string.Format 填参数。</summary>
         static string L(string key, string engDefault, params object[] args) {

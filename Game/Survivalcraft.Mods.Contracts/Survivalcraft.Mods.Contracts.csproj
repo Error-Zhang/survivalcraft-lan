@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <Import Project="..\..\build\Common.props" />
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <EnableDefaultCompileItems>true</EnableDefaultCompileItems>
+        <RootNamespace>Survivalcraft.Mods.Contracts</RootNamespace>
+        <AssemblyName>Survivalcraft.Mods.Contracts</AssemblyName>
+        <PackageId>SurvivalcraftAPI.Mods.Contracts</PackageId>
+        <Title>SurvivalcraftAPI.Mods.Contracts</Title>
+    </PropertyGroup>
+</Project>
