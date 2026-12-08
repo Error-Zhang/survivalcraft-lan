@@ -27,7 +27,7 @@ public sealed class DedicatedServerSession : IDisposable {
         try {
             // 端口可用后才打开存档。世界加载成功前不处理接入请求。
             server.Start(port, listenAddress);
-            LoadBuiltInGameData();
+            DedicatedServerBootstrap.Initialize();
             WorldInfo world = WorldsManager.ReadWorldInfos().SingleOrDefault(info =>
                 string.Equals(info.WorldSettings.Name, worldName, StringComparison.Ordinal));
             world ??= WorldsManager.CreateWorld(new WorldSettings { Name = worldName });
@@ -53,40 +53,6 @@ public sealed class DedicatedServerSession : IDisposable {
             }
             throw;
         }
-    }
-
-    static void LoadBuiltInGameData() {
-        SettingsManager.Initialize(headless: true);
-        SettingsManager.CommunityPlayedTimeReportingEnabled = false;
-        ContentManager.Initialize();
-        ModsManager.Initialize(discoverDynamicMods: false);
-        SurvivalCraftModEntity builtIn = ModsManager.SurvivalCraftModEntity;
-        ModsManager.ModList.Add(builtIn);
-        ModsManager.PackageNameToModEntity.Add(builtIn.modInfo.PackageName, builtIn);
-        builtIn.CombineContent();
-        ModsManager.RegisterModAssembly(typeof(DedicatedServerSession).Assembly);
-        builtIn.HandleAssembly(typeof(DedicatedServerSession).Assembly);
-        new NetworkGameplayHooks().Register();
-        MultiplayerModIntegration modIntegration = new();
-        modIntegration.Register();
-        modIntegration.PrepareModAssemblies([]);
-        CompatNetCore.InitializeNetwork();
-
-        LanguageControl.RegisterBuiltInLanguages();
-        LanguageControl.Initialize("en-US");
-        builtIn.LoadLauguage();
-        LanguageControl.SetUsual();
-        ModsManager.DealWithTempModHooks();
-        ClothingSlot.Initialize();
-        DatabaseManager.Load(builtIn.LoadDatabase());
-        Animation.AnimationDriverRegistration.Register();
-        Animation.AnimationResources.Load();
-        BlockRenderer.Initialize();
-        BlockRegistry.Initialize();
-        CraftingRecipesManager.Initialize();
-        CharacterSkinsManager.Initialize();
-        LightingManager.Initialize();
-        WorldsManager.Initialize();
     }
 
     public void Tick(float dt) {
@@ -123,5 +89,58 @@ public sealed class DedicatedServerSession : IDisposable {
                 GameRuntimeServices.ExitHeadlessMode();
             }
         }
+    }
+}
+
+internal static class DedicatedServerBootstrap {
+    public static void Initialize() {
+        SurvivalCraftModEntity builtIn = InitializePlatformAndContent();
+        InitializeRuntimeServices(builtIn);
+        InitializeAssetCatalogs();
+        InitializeWorldServices();
+    }
+
+    static SurvivalCraftModEntity InitializePlatformAndContent() {
+        SettingsManager.Initialize(headless: true);
+        SettingsManager.CommunityPlayedTimeReportingEnabled = false;
+        ContentManager.Initialize();
+        ModsManager.Initialize(discoverDynamicMods: false);
+        SurvivalCraftModEntity builtIn = ModsManager.SurvivalCraftModEntity;
+        ModsManager.ModList.Add(builtIn);
+        ModsManager.PackageNameToModEntity.Add(builtIn.modInfo.PackageName, builtIn);
+        builtIn.CombineContent();
+        ModsManager.RegisterModAssembly(typeof(DedicatedServerSession).Assembly);
+        builtIn.HandleAssembly(typeof(DedicatedServerSession).Assembly);
+        new NetworkGameplayHooks().Register();
+        MultiplayerModIntegration modIntegration = new();
+        modIntegration.Register();
+        modIntegration.PrepareModAssemblies([]);
+        CompatNetCore.InitializeNetwork();
+
+        LanguageControl.RegisterBuiltInLanguages();
+        LanguageControl.Initialize("en-US");
+        builtIn.LoadLauguage();
+        LanguageControl.SetUsual();
+        ModsManager.DealWithTempModHooks();
+        return builtIn;
+    }
+
+    static void InitializeRuntimeServices(SurvivalCraftModEntity builtIn) {
+        ClothingSlot.Initialize();
+        DatabaseManager.Load(builtIn.LoadDatabase());
+    }
+
+    static void InitializeAssetCatalogs() {
+        Animation.AnimationDriverRegistration.Register();
+        Animation.AnimationResources.Load();
+        BlockRenderer.Initialize();
+    }
+
+    static void InitializeWorldServices() {
+        BlockRegistry.Initialize();
+        CraftingRecipesManager.Initialize();
+        CharacterSkinsManager.Initialize();
+        LightingManager.Initialize();
+        WorldsManager.Initialize();
     }
 }

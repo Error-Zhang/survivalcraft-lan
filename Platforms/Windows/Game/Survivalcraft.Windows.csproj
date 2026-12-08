@@ -25,6 +25,10 @@
                           GlobalPropertiesToRemove="TargetFramework;RuntimeIdentifier;SelfContained" Condition="'$(SkipContentZip)' != 'true'" />
     </ItemGroup>
     <ItemGroup>
+        <!-- Windows 宿主直接运行中继客户端，显式携带其 LiteNetLib 运行时依赖。 -->
+        <PackageReference Include="LiteNetLib" Version="2.0.1" />
+    </ItemGroup>
+    <ItemGroup>
         <!-- 模组和资源模板按名称查找这些程序集。 -->
         <TrimmerRootAssembly Include="Survivalcraft;Survivalcraft.Scripting;Engine;Engine.Core;Engine.Mathematics;Engine.Voxels;EntitySystem" />
         <RuntimeHostConfigurationOption Include="MessagePack.Security.UseNonReflectiveObjectComparer" Value="true" Trim="true" />
