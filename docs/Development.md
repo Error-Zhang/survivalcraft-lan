@@ -81,12 +81,14 @@ dotnet publish Servers/Survivalcraft.WebTransportGateway/Survivalcraft.WebTransp
 $env:SC_WEBTRANSPORT_PORT = "28901"
 $env:SC_WEBTRANSPORT_CERTIFICATE = "C:\certs\gateway.pfx"
 $env:SC_WEBTRANSPORT_CERTIFICATE_PASSWORD = "change-this-password"
+$env:SC_WEBTRANSPORT_ALLOWED_ORIGIN = "https://game.example"
 $env:SC_RELAY_HOST = "127.0.0.1"
 $env:SC_RELAY_PORT = "28888"
 dotnet ./webtransport/Survivalcraft.WebTransportGateway.dll
 ```
 
 浏览器连接地址使用 `https://gateway.example:28901/transport?room=ABCD`。WebTransport 只在安全上下文中可用，公网部署必须使用浏览器信任的证书，并在防火墙放行 HTTP/3 的 UDP 28901。
+浏览器页面默认连接当前站点的 `/transport`，跨站部署时在页面加载游戏脚本前设置 `globalThis.WEBTRANSPORT_GATEWAY_URL = "https://gateway.example:28901/transport"`。房间码通过游戏内的 `relay@任意地址#ABCD` 或四位数字入口传入，网关只负责传输桥接，不保存世界状态。
 
 ## Windows 测试
 

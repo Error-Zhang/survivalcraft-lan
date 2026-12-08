@@ -452,6 +452,77 @@ function translateGamepadButtons(button) {
 // ---------------------------------------------------------------
 
 runtime.setModuleImports("main.js", {
+    getWebTransportGatewayUrl: () => globalThis.WEBTRANSPORT_GATEWAY_URL || `${globalThis.location.origin}/transport`,
+    openWebTransport: async url => {
+        const transport = new WebTransport(url);
+        await transport.ready;
+        const stream = await transport.createBidirectionalStream();
+        const writer = stream.writable.getWriter();
+        const reader = stream.readable.getReader();
+        const connection = { transport, writer, reader, closed: false, pending: new Uint8Array(0) };
+        const readLoop = async () => {
+            try {
+                while (true) {
+                    const { done, value } = await reader.read();
+                    if (done) {
+                        break;
+                    }
+                    const chunk = value instanceof Uint8Array ? value : new Uint8Array(value);
+                    const merged = new Uint8Array(connection.pending.length + chunk.length);
+                    merged.set(connection.pending);
+                    merged.set(chunk, connection.pending.length);
+                    connection.pending = merged;
+                    while (connection.pending.length >= 4) {
+                        const view = new DataView(connection.pending.buffer, connection.pending.byteOffset, connection.pending.byteLength);
+                        const length = view.getUint32(0, true);
+                        if (length <= 0 || length > 65536 + 128) {
+                            throw new Error("WebTransport frame is too large.");
+                        }
+                        if (connection.pending.length < 4 + length) {
+                            break;
+                        }
+                        const frame = connection.pending.slice(4, 4 + length);
+                        connection.pending = connection.pending.slice(4 + length);
+                        interop.OnWebTransportFrame(frame);
+                    }
+                }
+            }
+            catch (error) {
+                interop.OnWebTransportClosed(String(error));
+            }
+        };
+        connection.readTask = readLoop();
+        transport.closed.then(() => {
+            if (!connection.closed) {
+                connection.closed = true;
+                interop.OnWebTransportClosed("closed");
+            }
+        }).catch(error => interop.OnWebTransportClosed(String(error)));
+        return connection;
+    },
+    sendWebTransport: async (connection, frame) => {
+        if (connection.closed) {
+            throw new Error("WebTransport is closed.");
+        }
+        const bytes = frame instanceof Uint8Array ? frame : new Uint8Array(frame);
+        const framed = new Uint8Array(4 + bytes.length);
+        new DataView(framed.buffer).setUint32(0, bytes.length, true);
+        framed.set(bytes, 4);
+        await connection.writer.ready;
+        await connection.writer.write(framed);
+    },
+    closeWebTransport: async connection => {
+        if (!connection || connection.closed) {
+            return;
+        }
+        connection.closed = true;
+        try {
+            await connection.writer.close();
+        }
+        finally {
+            await connection.transport.close();
+        }
+    },
     initialize: inputPtr => {
         sharedInputMemoryPtr = inputPtr;
 

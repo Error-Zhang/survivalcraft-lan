@@ -40,6 +40,8 @@ graph TB
     MM["Survivalcraft.Networking.Matchmaking"] --> S
     MM --> CS["Survivalcraft.CenterServer"]
     S --> DS["Survivalcraft.DedicatedServer"]
+    N --> WG["Survivalcraft.WebTransportGateway"]
+    NL --> WG
 ```
 
 ### 层级职责
@@ -77,6 +79,7 @@ dotnet test tests/Engine.Voxels.Tests/Engine.Voxels.Tests.csproj -c Release
 - 联机客户端与第三方联网适配直接编入共享游戏程序集 `Survivalcraft.dll`，由平台宿主的游戏引用带入构建与发布。
 - `Survivalcraft.CenterServer` 负责房间登记和中继发现，`Survivalcraft.RelayServer` 负责转发联机流量；两者是独立进程，并不是 Windows 游戏项目的源码目录。
 - `Survivalcraft.DedicatedServer` 在独立进程中运行权威世界。宿主负责数据目录、监听地址和固定步长循环，共用游戏程序集提供世界模拟、同步和存档。
+- `Survivalcraft.WebTransportGateway` 使用 HTTP/3 WebTransport 接收浏览器可靠流，并把房间控制和游戏分片桥接到 RelayServer。它不持有世界状态。
 - `Networking/Transport/Discovery/` 提供局域网报文和 UDP 收发。客户端按游戏状态生成房间快照。`Networking/Matchmaking/` 提供中心服务查询契约，由中心服务和客户端共同引用。
 - 在 `Game/Survivalcraft/Multiplayer/` 下，`Network/Connections/` 存放局域网和中继会话，`Network/Discovery/` 负责查询和发现，`Network/Protocol/` 存放消息与编解码，`Network/Replication/` 处理游戏状态同步。游戏挂接代码在 `Integration/`，第三方联网适配在 `ModIntegration/`，联机界面在 `UI/`。
 - `Survivalcraft.UnitTests` 不启动游戏，包含联机移动插值回归测试；`Survivalcraft.Test` 启动游戏和服务执行集成测试，`Survivalcraft.TestAutomation` 是协助驱动游戏的模组。运行命令与外部夹具要求见 [Development.md](Development.md#windows-测试)。
@@ -94,7 +97,7 @@ dotnet test tests/Engine.Voxels.Tests/Engine.Voxels.Tests.csproj -c Release
 ├── Game/            # 游戏源码与内容资源
 ├── Networking/      # 共享联机传输项目
 ├── Mods/            # 独立游戏模组，例如工业时代 2
-├── Servers/         # DedicatedServer、CenterServer、RelayServer 独立服务
+├── Servers/         # DedicatedServer、CenterServer、RelayServer、WebTransportGateway 独立服务
 ├── tests/               # 集成测试、游戏内测试驱动、单元测试
 ├── build/               # 共享 MSBuild .props 和 .targets
 ├── scripts/             # 发布和打包命令（从仓库根目录运行）

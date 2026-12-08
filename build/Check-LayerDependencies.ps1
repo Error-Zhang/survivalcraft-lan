@@ -69,7 +69,7 @@ $gameHosts = [ordered]@{
     Windows = @{ Suffix = 'Windows'; ExtraReferences = @($scripting, 'build/BlockTextureBuilder/BlockTextureBuilder.csproj') }
     Linux = @{ Suffix = 'Linux'; ExtraReferences = @($scripting) }
     Android = @{ Suffix = 'Android'; ExtraReferences = @($scripting) }
-    Browser = @{ Suffix = 'Browser'; ExtraReferences = @() }
+    Browser = @{ Suffix = 'Browser'; ExtraReferences = @($transport) }
     iOS = @{ Suffix = 'IOS'; ExtraReferences = @() }
 }
 function Assert-HostProject([string] $Project, [string] $Assembly, [string] $SourceRoot, [string] $SharedRoot,

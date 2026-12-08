@@ -16,7 +16,18 @@ internal sealed partial class NetworkGameplayHooks {
 
     void ConfigureConnections() {
         PacketManager.Initialize();
+        NetworkManager.UpdateGameplayAction = null;
         if (PlatformInfo.Current == PlatformKind.Browser) {
+            NetworkManager.UpdateGameplayAction = static () => {
+                TickInteractionConfirmations();
+                FlushTerrainChanges();
+                InventoryPacketHelpers.FlushPendingSync();
+            };
+            NetworkManager.CreateTerrainSerializerNetFunc = TerrainSerializerNet.Create;
+            NetworkManager.QueuePickableCreateAction = static pickable => NetworkManager.Queue(new PickableCreatePacket(pickable));
+            NetworkManager.QueuePickableUpdateAction = static pickables => NetworkManager.Queue(new PickableUpdatePacket(pickables));
+            NetworkManager.SavePlayerEntityAction = static (player, networkGuid) =>
+                player.Project?.FindSubsystem<SubsystemNetwork>()?.SavePlayerEntity(player, networkGuid);
             return;
         }
         NetworkManager.StartLanDiscoveryAction = m_lanDiscovery.StartBrowsing;

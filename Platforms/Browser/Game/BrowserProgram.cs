@@ -10,6 +10,7 @@ static class BrowserProgram {
     static void Main() {
         // 在共享应用入口读取平台服务前，先执行浏览器宿主的注册。
         RuntimeHelpers.RunModuleConstructor(typeof(BrowserInterop).Module.ModuleHandle);
+        BrowserWebTransportClient.Register();
         GameModStorage.Configure("app:", "app:/doc", discoverDynamicMods: false);
         LanguageControl.LanguageChanged += BrowserInterop.SetDocumentLang;
         Program.SystemLanguage = BrowserInterop.GetLanguage();

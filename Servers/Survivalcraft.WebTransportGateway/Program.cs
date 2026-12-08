@@ -1,3 +1,4 @@
+using System.Buffers.Binary;
 using System.Net;
 using System.Net.Sockets;
 using System.Threading.Channels;
@@ -25,14 +26,26 @@ builder.WebHost.ConfigureKestrel(server => {
 WebApplication app = builder.Build();
 app.MapGet("/health", () => Results.Ok(new { status = "ok", relay = options.RelayEndpoint.ToString() }));
 app.Run(async context => {
+    if (!string.Equals(context.Request.Path, "/transport", StringComparison.Ordinal)) {
+        context.Response.StatusCode = StatusCodes.Status404NotFound;
+        return;
+    }
+
     IHttpWebTransportFeature feature = context.Features.GetRequiredFeature<IHttpWebTransportFeature>();
     if (!feature.IsWebTransportRequest) {
         context.Response.StatusCode = StatusCodes.Status404NotFound;
         return;
     }
 
+    if (!string.Equals(context.Request.Headers.Origin, options.AllowedOrigin, StringComparison.Ordinal)) {
+        context.Response.StatusCode = StatusCodes.Status403Forbidden;
+        return;
+    }
+
     string? roomCode = context.Request.Query["room"].FirstOrDefault();
-    if (string.IsNullOrWhiteSpace(roomCode)) {
+    if (string.IsNullOrWhiteSpace(roomCode)
+        || roomCode.Length != 4
+        || roomCode.Any(character => !char.IsAsciiLetterOrDigit(character))) {
         context.Response.StatusCode = StatusCodes.Status400BadRequest;
         await context.Response.WriteAsync("缺少 room 参数。", context.RequestAborted);
         return;
@@ -45,17 +58,18 @@ app.Run(async context => {
 
 await app.RunAsync();
 
-sealed record GatewayOptions(int Port, string CertificatePath, string CertificatePassword, IPEndPoint RelayEndpoint) {
+sealed record GatewayOptions(int Port, string CertificatePath, string CertificatePassword, string AllowedOrigin, IPEndPoint RelayEndpoint) {
     public static GatewayOptions FromEnvironment() {
         int port = ReadPort("SC_WEBTRANSPORT_PORT", 28901);
         string certificatePath = Required("SC_WEBTRANSPORT_CERTIFICATE");
         string certificatePassword = Environment.GetEnvironmentVariable("SC_WEBTRANSPORT_CERTIFICATE_PASSWORD") ?? string.Empty;
+        string allowedOrigin = Required("SC_WEBTRANSPORT_ALLOWED_ORIGIN");
         string relayHost = Environment.GetEnvironmentVariable("SC_RELAY_HOST") ?? "127.0.0.1";
         int relayPort = ReadPort("SC_RELAY_PORT", 28888);
         IPAddress[] addresses = Dns.GetHostAddresses(relayHost);
         IPAddress address = addresses.FirstOrDefault(item => item.AddressFamily == AddressFamily.InterNetwork)
             ?? throw new InvalidOperationException($"中继地址没有可用的 IPv4 地址：{relayHost}");
-        return new(port, certificatePath, certificatePassword, new IPEndPoint(address, relayPort));
+        return new(port, certificatePath, certificatePassword, allowedOrigin, new IPEndPoint(address, relayPort));
     }
 
     static int ReadPort(string name, int fallback) {
@@ -104,7 +118,7 @@ sealed class RelayWebTransportBridge(IWebTransportSession session, IPEndPoint re
         await using Stream input = m_stream!.Transport.Input.AsStream();
         byte[] lengthBuffer = new byte[sizeof(int)];
         while (await ReadExactlyAsync(input, lengthBuffer, cancellationToken)) {
-            int length = BitConverter.ToInt32(lengthBuffer);
+            int length = BinaryPrimitives.ReadInt32LittleEndian(lengthBuffer);
             if (length is <= 0 or > MaximumFrameBytes) {
                 throw new InvalidDataException("WebTransport 帧长度超出限制。");
             }
@@ -123,7 +137,7 @@ sealed class RelayWebTransportBridge(IWebTransportSession session, IPEndPoint re
                 throw new InvalidDataException("中继帧长度超出限制。");
             }
             Span<byte> header = output.GetSpan(sizeof(int));
-            BitConverter.TryWriteBytes(header, frame.Length);
+            BinaryPrimitives.WriteInt32LittleEndian(header, frame.Length);
             output.Advance(sizeof(int));
             frame.CopyTo(output.GetSpan(frame.Length));
             output.Advance(frame.Length);

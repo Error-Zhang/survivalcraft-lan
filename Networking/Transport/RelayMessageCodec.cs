@@ -5,7 +5,7 @@ namespace Survivalcraft.Transport;
 
 /// <summary>
 /// 中继控制帧和数据帧的无宿主线格式编解码。
-/// UDP 与 WebSocket 适配器都只处理传输载体，消息字节由这里统一生成和解析。
+/// UDP 与 WebTransport 适配器都只处理传输载体，消息字节由这里统一生成和解析。
 /// </summary>
 public static class RelayMessageCodec {
     public const int MaximumRoomCodeBytes = 16;

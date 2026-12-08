@@ -6,7 +6,7 @@ public static class PacketManager {
     private static readonly Func<Packet>[] m_factories = new Func<Packet>[256];
 
 
-    internal static IEnumerable<byte[]> EncodePacket(Packet packet) =>
+    public static IEnumerable<byte[]> EncodePacket(Packet packet) =>
         PacketFragmenter.Fragment(PacketCodec.Encode(packet), SettingsManager.NetworkChunkSize);
 
 

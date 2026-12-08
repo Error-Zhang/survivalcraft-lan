@@ -56,6 +56,7 @@ public static class NetworkManager {
     public static Func<TerrainStore> CreateTerrainSerializerNetFunc { get; set; }
 
     public static Action UpdateAction { get; set; }
+    public static Action UpdateGameplayAction { get; set; }
     public static Action StopAction { get; set; }
     public static Action StartServerAction { get; set; }
     public static Action<IPEndPoint> ConnectServerAction { get; set; }
@@ -112,6 +113,7 @@ public static class NetworkManager {
 
     public static void Update() {
         UpdateAction?.Invoke();
+        UpdateGameplayAction?.Invoke();
     }
 
     public static void Stop() {

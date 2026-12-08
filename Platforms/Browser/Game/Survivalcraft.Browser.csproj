@@ -27,6 +27,8 @@
         <ProjectReference Include="..\Engine\Engine.Browser.csproj" />
         <ProjectReference Include="..\..\..\Game\Survivalcraft\Survivalcraft.csproj"
                           GlobalPropertiesToRemove="TargetFramework;RuntimeIdentifier;SelfContained;PublishTrimmed;RunAOTCompilation;IsAotCompatible" />
+        <ProjectReference Include="..\..\..\Networking\Transport\Survivalcraft.Transport.csproj"
+                          GlobalPropertiesToRemove="TargetFramework;RuntimeIdentifier;SelfContained;PublishTrimmed;RunAOTCompilation;IsAotCompatible" />
         <TrimmerRootAssembly Include="Survivalcraft;Engine;Engine.Core;Engine.Mathematics;Engine.Voxels;EntitySystem;Engine.Browser" />
         <RuntimeHostConfigurationOption Include="MessagePack.Security.UseNonReflectiveObjectComparer" Value="true" Trim="true" />
     </ItemGroup>
@@ -41,6 +43,7 @@
         <Compile Include="ContentFileBridge.cs" />
         <Compile Include="ContentFileInfo.g.cs" />
         <Compile Include="BrowserProgram.cs" />
+        <Compile Include="BrowserWebTransportClient.cs" />
     </ItemGroup>
     <ItemGroup>
         <WasmExtraFilesToDeploy Include="wwwroot\index.html" TargetPath="%(RecursiveDir)index.html" />

@@ -75,9 +75,30 @@ namespace Engine.Browser {
         [JSImport("firstFramePrepared", "main.js")]
         public static partial void FirstFramePrepared();
 
+        [JSImport("getWebTransportGatewayUrl", "main.js")]
+        public static partial string GetWebTransportGatewayUrl();
+
+        [JSImport("openWebTransport", "main.js")]
+        public static partial Task<JSObject> OpenWebTransport(string url);
+
+        [JSImport("sendWebTransport", "main.js")]
+        public static partial Task SendWebTransport(JSObject connection, byte[] frame);
+
+        [JSImport("closeWebTransport", "main.js")]
+        public static partial Task CloseWebTransport(JSObject connection);
+
         [JSExport]
         public static async Task OnDrop(byte[] data, string fileName) {
             BrowserWindowHost.ActiveCallbacks?.DropFiles([(new MemoryStream(data), fileName)]);
         }
+
+        [JSExport]
+        public static void OnWebTransportFrame(byte[] frame) => WebTransportFrameReceived?.Invoke(frame);
+
+        [JSExport]
+        public static void OnWebTransportClosed(string reason) => WebTransportClosed?.Invoke(reason);
+
+        public static event Action<byte[]> WebTransportFrameReceived;
+        public static event Action<string> WebTransportClosed;
     }
 }
