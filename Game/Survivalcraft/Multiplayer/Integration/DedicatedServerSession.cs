@@ -133,7 +133,7 @@ internal static class DedicatedServerBootstrap {
     static void InitializeAssetCatalogs() {
         Animation.AnimationDriverRegistration.Register();
         Animation.AnimationResources.Load();
-        BlockRenderer.Initialize();
+        BlockAssetCatalog.Initialize();
     }
 
     static void InitializeWorldServices() {

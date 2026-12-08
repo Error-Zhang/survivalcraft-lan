@@ -25,8 +25,6 @@ namespace Game {
 
         public static DrawBlockEnvironmentData m_defaultEnvironmentData = new();
 
-        public static Vector4[] m_slotTexCoords = [];
-
         public static Dictionary<ImageExtrusionKey, BlockMesh> m_imageExtrusionsCache = [];
 
         public static bool DrawImageExtrusionEnabled = true;
@@ -34,13 +32,6 @@ namespace Game {
         static BlockRenderer() {
             BlockRegistry.RegistryChanged += ClearWorldCaches;
             GameManager.ProjectDisposed += _ => ClearWorldCaches();
-        }
-
-        internal static void Initialize() {
-            using Stream layout = ContentManager.GetStream(BlocksTexturesManager.DefaultAtlasAsset + ".json")
-                ?? throw new InvalidDataException("Missing generated block atlas layout.");
-            BlockTextureAtlas.Load(layout);
-            CalculateSlotTexCoordTables();
         }
 
         static void ClearWorldCaches() {
@@ -316,7 +307,7 @@ namespace Game {
             int textureSlotCount = block.GetTextureSlotCount(value);
             int textureSlot = block.GetFaceTextureSlot(-1, value);
             vector = BlockTextureAtlas.UsesAtlas(texture)
-                ? m_slotTexCoords[textureSlot]
+                ? BlockAssetCatalog.SlotTexCoords[textureSlot]
                 : BlockTextureAtlas.GetBounds(textureSlot, textureSlotCount);
             if (!isEmissive) {
                 float s = LightingManager.LightIntensityByLightValue[environmentData.Light];
@@ -398,10 +389,10 @@ namespace Game {
             imageExtrusionKey.Slot = slot;
             if (!m_imageExtrusionsCache.TryGetValue(imageExtrusionKey, out BlockMesh value)) {
                 value = new BlockMesh { UsesAtlasCoordinates = true };
-                int num = (int)MathF.Round(m_slotTexCoords[slot].X * image.Width);
-                int num2 = (int)MathF.Round(m_slotTexCoords[slot].Y * image.Height);
-                int num3 = (int)MathF.Round(m_slotTexCoords[slot].Z * image.Width);
-                int num4 = (int)MathF.Round(m_slotTexCoords[slot].W * image.Height);
+                int num = (int)MathF.Round(BlockAssetCatalog.SlotTexCoords[slot].X * image.Width);
+                int num2 = (int)MathF.Round(BlockAssetCatalog.SlotTexCoords[slot].Y * image.Height);
+                int num3 = (int)MathF.Round(BlockAssetCatalog.SlotTexCoords[slot].Z * image.Width);
+                int num4 = (int)MathF.Round(BlockAssetCatalog.SlotTexCoords[slot].W * image.Height);
                 int num5 = MathUtils.Max(num3 - num, num4 - num2);
                 value.AppendImageExtrusion(
                     image,
@@ -573,21 +564,6 @@ namespace Game {
             for (int j = 0; j < count2; j++) {
                 triangleIndices.Array[count5++] = count3 + array2[j];
             }
-        }
-
-        public static void CalculateSlotTexCoordTables() {
-            Vector4[] coordinates = new Vector4[BlockTextureAtlas.SlotCount];
-            for (int i = 0; i < coordinates.Length; i++) {
-                coordinates[i] = TextureSlotToTextureCoords(i);
-            }
-            m_slotTexCoords = coordinates;
-        }
-
-        public static Vector4 TextureSlotToTextureCoords(int slot) {
-            Vector4 bounds = BlockTextureAtlas.GetBounds(slot);
-            float insetX = (bounds.Z - bounds.X) * 0.001f;
-            float insetY = (bounds.W - bounds.Y) * 0.001f;
-            return new Vector4(bounds.X + insetX, bounds.Y + insetY, bounds.Z - insetX, bounds.W - insetY);
         }
 
         public static Vector4[] GetslotTexCoords(int textureSlotCount) {
