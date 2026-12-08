@@ -5,6 +5,8 @@ using System.Runtime.CompilerServices;
 
 namespace Game {
     public static class BlockRenderer {
+        public static Vector4[] m_slotTexCoords => BlockAssetCatalog.SlotTexCoords;
+
         public struct ImageExtrusionKey {
             public Image Image;
 
@@ -28,6 +30,15 @@ namespace Game {
         public static Dictionary<ImageExtrusionKey, BlockMesh> m_imageExtrusionsCache = [];
 
         public static bool DrawImageExtrusionEnabled = true;
+
+        public static void CalculateSlotTexCoordTables() => BlockAssetCatalog.RecalculateSlotTexCoords();
+
+        public static Vector4 TextureSlotToTextureCoords(int slot) {
+            Vector4 bounds = BlockTextureAtlas.GetBounds(slot);
+            float insetX = (bounds.Z - bounds.X) * 0.001f;
+            float insetY = (bounds.W - bounds.Y) * 0.001f;
+            return new Vector4(bounds.X + insetX, bounds.Y + insetY, bounds.Z - insetX, bounds.W - insetY);
+        }
 
         static BlockRenderer() {
             BlockRegistry.RegistryChanged += ClearWorldCaches;

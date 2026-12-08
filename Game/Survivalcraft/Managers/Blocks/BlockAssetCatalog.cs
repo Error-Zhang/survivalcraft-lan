@@ -12,7 +12,10 @@ internal static class BlockAssetCatalog {
         using Stream layout = ContentManager.GetStream(BlocksTexturesManager.DefaultAtlasAsset + ".json")
             ?? throw new InvalidDataException("Missing generated block atlas layout.");
         BlockTextureAtlas.Load(layout);
+        RecalculateSlotTexCoords();
+    }
 
+    internal static void RecalculateSlotTexCoords() {
         Vector4[] coordinates = new Vector4[BlockTextureAtlas.SlotCount];
         for (int i = 0; i < coordinates.Length; i++) {
             Vector4 bounds = BlockTextureAtlas.GetBounds(i);
