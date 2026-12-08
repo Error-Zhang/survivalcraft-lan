@@ -8,7 +8,7 @@
         <ImplicitUsings>enable</ImplicitUsings>
     </PropertyGroup>
     <ItemGroup>
-        <Compile Include="Algorithms\*.cs;Collections\*.cs;Diagnostics\*.cs;Geometry\*.cs;Platform\*.cs;Reflection\*.cs;Serialization\*.cs;Services\*.cs;Utilities\*.cs" />
+        <Compile Include="Algorithms\*.cs;Collections\*.cs;Diagnostics\*.cs;Geometry\*.cs;Media\*.cs;Platform\*.cs;Reflection\*.cs;Serialization\*.cs;Services\*.cs;Utilities\*.cs" />
         <ProjectReference Include="..\Mathematics\Engine.Mathematics.csproj" />
         <InternalsVisibleTo Include="Engine" />
         <Using Include="System.Collections" />
