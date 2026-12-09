@@ -32,7 +32,7 @@ namespace Game {
         // ===== 数据驱动设置层 =====
         static Dictionary<string, List<ModSettingPage>> m_dataDrivenPages = new();
         static Dictionary<string, ModSettingItem> m_dataDrivenItems = new();   // CachedPath -> item
-        static Dictionary<string, object> m_dataDrivenValues = new();           // CachedPath -> 强类型运行时值
+        static readonly ModSettingsValueStore m_dataDrivenValues = new();       // CachedPath -> 强类型运行时值
 
         public const string fName = "ModSettingsManager";
 
@@ -299,7 +299,7 @@ namespace Game {
         public static void Set(string[] path, object value) {
             if (path == null || path.Length == 0) return;
             string key = string.Join("/", path);
-            m_dataDrivenValues[key] = value;
+            m_dataDrivenValues.Set(key, value);
             RaiseSettingChanged(key, value);
             string packageName = path[0];
             string[] subPath = path[1..];
@@ -354,7 +354,7 @@ namespace Game {
                 string cachedPath = packageName + "/" + string.Join("/", idChain);
                 item.CachedPath = cachedPath;
                 m_dataDrivenItems[cachedPath] = item;
-                m_dataDrivenValues[cachedPath] = LoadItemValue(item, persisted);
+                m_dataDrivenValues.Set(cachedPath, LoadItemValue(item, persisted));
                 idChain.RemoveAt(idChain.Count - 1);
             }
             // separator/label 无值，跳过
