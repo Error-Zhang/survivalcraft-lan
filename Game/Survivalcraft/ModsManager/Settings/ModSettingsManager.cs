@@ -26,11 +26,11 @@ namespace Game {
         /// </summary>
         public static Dictionary<string, ValuesDictionary> ModCameraManageSettings => m_inputMappings.Camera;
 
-        public static Dictionary<string, List<ModSettingPage>> ModSettingPages => m_dataDrivenPages;
+        public static Dictionary<string, List<RuntimeModSettingPage>> ModSettingPages => m_dataDrivenPages;
 
         // ===== 数据驱动设置层 =====
-        static Dictionary<string, List<ModSettingPage>> m_dataDrivenPages = new();
-        static Dictionary<string, ModSettingItem> m_dataDrivenItems = new();   // CachedPath -> item
+        static Dictionary<string, List<RuntimeModSettingPage>> m_dataDrivenPages = new();
+        static Dictionary<string, RuntimeModSettingItem> m_dataDrivenItems = new();   // CachedPath -> item
         static readonly ModSettingsValueStore m_dataDrivenValues = new();       // CachedPath -> 强类型运行时值
         static readonly ModInputMappingStore m_inputMappings = new();
         static readonly ModSettingsNotifications m_notifications = new();
@@ -217,7 +217,7 @@ namespace Game {
         }
 
         /// <summary>热路径：按描述符高速取值（零字符串拼接）。</summary>
-        public static T Get<T>(ModSettingItem item) {
+        public static T Get<T>(RuntimeModSettingItem item) {
             if (!m_dataDrivenValues.TryGetValue(item.CachedPath, out object v))
                 throw new KeyNotFoundException($"ModSettingsManager.Get: 设置项不存在 path=[{item.CachedPath}]");
             if (v is not T t)
@@ -225,7 +225,7 @@ namespace Game {
             return t;
         }
 
-        public static bool TryGet<T>(out T value, ModSettingItem item) {
+        public static bool TryGet<T>(out T value, RuntimeModSettingItem item) {
             if (m_dataDrivenValues.TryGetValue(item.CachedPath, out object v)) {
                 if (v is T t) {
                     value = t;
@@ -244,13 +244,13 @@ namespace Game {
         }
 
         /// <summary>热路径：按 packageName + subPath（不含 packageName）查描述符。</summary>
-        public static ModSettingItem FindItem(string packageName, params string[] subPath) {
+        public static RuntimeModSettingItem FindItem(string packageName, params string[] subPath) {
             string key = packageName + "/" + string.Join("/", subPath);
-            m_dataDrivenItems.TryGetValue(key, out ModSettingItem item);
+            m_dataDrivenItems.TryGetValue(key, out RuntimeModSettingItem item);
             return item;
         }
 
-        /// <summary>值变更事件：Set 写完字典后触发，参数 (key, value)，key = string.Join("/", path) 与 ModSettingItem.CachedPath 同形。供 UI 层订阅以刷新显示。订阅者抛异常不影响其它订阅者（逐委托 try/catch）。</summary>
+        /// <summary>值变更事件：Set 写完字典后触发，参数 (key, value)，key = string.Join("/", path) 与 RuntimeModSettingItem.CachedPath 同形。供 UI 层订阅以刷新显示。订阅者抛异常不影响其它订阅者（逐委托 try/catch）。</summary>
         public static event Action<string, object> SettingChanged {
             add => m_notifications.SettingChanged += value;
             remove => m_notifications.SettingChanged -= value;
@@ -266,8 +266,8 @@ namespace Game {
 
         // ===== 数据驱动设置：注册 / 持久化 / 生命周期 =====
 
-        public static List<ModSettingPage> GetPages(string packageName) =>
-            m_dataDrivenPages.TryGetValue(packageName, out List<ModSettingPage> pages) ? pages : null;
+        public static List<RuntimeModSettingPage> GetPages(string packageName) =>
+            m_dataDrivenPages.TryGetValue(packageName, out List<RuntimeModSettingPage> pages) ? pages : null;
 
         // LoadModSettings 调：清空 + 按 ModList 注册（cache 已填或空）
         static void RegisterAllDataDriven() {
@@ -282,22 +282,22 @@ namespace Game {
         }
 
         // 仅 ModList 内模组注册：禁用模组不注册，XML 节点靠 ModSettingsCache 保留
-        internal static void RegisterDataDriven(string packageName, List<ModSettingPage> pages, XElement persistedMod) {
+        internal static void RegisterDataDriven(string packageName, List<RuntimeModSettingPage> pages, XElement persistedMod) {
             if (pages == null || pages.Count == 0) return;
             m_dataDrivenPages[packageName] = pages;
             Dictionary<string, string> persisted = ModSettingsPersistence.ReadValues(persistedMod);
-            foreach (ModSettingPage page in pages)
+            foreach (RuntimeModSettingPage page in pages)
                 RegisterElement(packageName, new List<string>(), page, persisted);
         }
 
-        static void RegisterElement(string packageName, List<string> idChain, ModSettingElement el, Dictionary<string, string> persisted) {
-            if (el is ModSettingPage page) {
+        static void RegisterElement(string packageName, List<string> idChain, RuntimeModSettingElement el, Dictionary<string, string> persisted) {
+            if (el is RuntimeModSettingPage page) {
                 idChain.Add(page.Id);
-                foreach (ModSettingElement child in page.Items)
+                foreach (RuntimeModSettingElement child in page.Items)
                     RegisterElement(packageName, idChain, child, persisted);
                 idChain.RemoveAt(idChain.Count - 1);
             }
-            else if (el is ModSettingItem item) {
+            else if (el is RuntimeModSettingItem item) {
                 idChain.Add(item.Id);
                 string cachedPath = packageName + "/" + string.Join("/", idChain);
                 item.CachedPath = cachedPath;
@@ -308,7 +308,7 @@ namespace Game {
             // separator/label 无值，跳过
         }
 
-        static object LoadItemValue(ModSettingItem item, Dictionary<string, string> persisted) {
+        static object LoadItemValue(RuntimeModSettingItem item, Dictionary<string, string> persisted) {
             string subPath = item.CachedPath.Substring(item.CachedPath.IndexOf('/') + 1); // 去 packageName/
             if (persisted != null && persisted.TryGetValue(subPath, out string valueStr)) {
                 if (ModSettingsPersistence.TryConvert(valueStr, item.Type, out object value, out Exception error)) {
@@ -324,7 +324,7 @@ namespace Game {
 
         // SaveModSettings 调：写 <DataDrivenSettings>
         internal static void SaveDataDriven(string packageName, XElement modElement) {
-            if (!m_dataDrivenPages.TryGetValue(packageName, out List<ModSettingPage> pages) || pages.Count == 0) return;
+            if (!m_dataDrivenPages.TryGetValue(packageName, out List<RuntimeModSettingPage> pages) || pages.Count == 0) return;
             ModSettingsPersistence.WriteValues(
                 packageName,
                 m_dataDrivenItems,

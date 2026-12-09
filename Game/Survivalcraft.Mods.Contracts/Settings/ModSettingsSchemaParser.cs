@@ -1,3 +1,4 @@
+using System;
 using System.Text.Json;
 
 namespace Survivalcraft.Mods.Contracts.Settings;
@@ -14,10 +15,16 @@ public static class ModSettingsSchemaParser {
             return new(new(pages), issues);
         }
 
+        HashSet<string> pageIds = new(StringComparer.Ordinal);
         int index = 0;
         foreach (JsonElement element in settings.EnumerateArray()) {
             if (ParsePage(element, $"[{index}]", issues) is { } page) {
-                pages.Add(page);
+                if (pageIds.Add(page.Id)) {
+                    pages.Add(page);
+                }
+                else {
+                    AddIssue(issues, "DuplicateId", $"[{index}].Id", $"设置页 Id '{page.Id}' 在同一层级重复。");
+                }
             }
             index++;
         }
@@ -44,10 +51,16 @@ public static class ModSettingsSchemaParser {
         }
 
         List<ModSettingNode> nodes = [];
+        HashSet<string> nodeIds = new(StringComparer.Ordinal);
         int index = 0;
         foreach (JsonElement child in items.EnumerateArray()) {
             if (ParseNode(child, $"{path}.Items[{index}]", issues) is { } node) {
-                nodes.Add(node);
+                if (node.Id == null || nodeIds.Add(node.Id)) {
+                    nodes.Add(node);
+                }
+                else {
+                    AddIssue(issues, "DuplicateId", $"{path}.Items[{index}].Id", $"设置节点 Id '{node.Id}' 在同一层级重复。");
+                }
             }
             index++;
         }

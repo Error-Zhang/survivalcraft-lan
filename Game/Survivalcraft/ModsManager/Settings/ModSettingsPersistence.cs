@@ -48,20 +48,20 @@ internal static class ModSettingsPersistence
 
     public static void WriteValues(
         string packageName,
-        IReadOnlyDictionary<string, ModSettingItem> items,
+        IReadOnlyDictionary<string, RuntimeModSettingItem> items,
         Func<string, object> getValue,
         XElement modElement)
     {
         string prefix = packageName + "/";
         XElement dataDrivenSettings = new("DataDrivenSettings");
-        foreach (KeyValuePair<string, ModSettingItem> entry in items)
+        foreach (KeyValuePair<string, RuntimeModSettingItem> entry in items)
         {
             if (!entry.Key.StartsWith(prefix, StringComparison.Ordinal))
             {
                 continue;
             }
 
-            ModSettingItem item = entry.Value;
+            RuntimeModSettingItem item = entry.Value;
             XElement itemElement = new("Item");
             XmlUtils.SetAttributeValue(itemElement, "Path", entry.Key[prefix.Length..]);
             XmlUtils.SetAttributeValue(itemElement, "Type", item.Type.FullName);

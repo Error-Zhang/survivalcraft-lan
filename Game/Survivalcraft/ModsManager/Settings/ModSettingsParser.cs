@@ -9,8 +9,8 @@ namespace Game {
     /// 类型/值转换薄封装，复用 HumanReadableConverter，不重写转换逻辑。
     /// </summary>
     public static class ModSettingsParser {
-        /// <summary>解析顶层 Settings 数组 → ModSettingPage 列表。失败返回空列表。</summary>
-        public static List<ModSettingPage> ParseSettings(JsonElement settingsArray, string packageName) {
+        /// <summary>解析顶层 Settings 数组并转换为客户端运行时描述符。失败返回空列表。</summary>
+        public static List<RuntimeModSettingPage> ParseSettings(JsonElement settingsArray, string packageName) {
             ModSettingsParseResult parsed = ModSettingsSchemaParser.Parse(settingsArray, packageName);
             foreach (ModSettingsIssue issue in parsed.Issues) {
                 Log.Error($"[ModSettings] {issue.Code} at {issue.Path}: {issue.Message}");
@@ -22,8 +22,8 @@ namespace Game {
         public static string GetDefaultEditorName(Type valueType) =>
             ModSettingEditorRegistry.GetDefaultCapability(valueType);
 
-        static ModSettingPage ConvertPage(Survivalcraft.Mods.Contracts.Settings.ModSettingPage source) {
-            ModSettingPage page = new() {
+        static RuntimeModSettingPage ConvertPage(Survivalcraft.Mods.Contracts.Settings.ModSettingPage source) {
+            RuntimeModSettingPage page = new() {
                 Id = source.Id,
                 Name = source.Name,
                 Title = source.Title,
@@ -37,16 +37,16 @@ namespace Game {
                     page.Items.Add(ConvertItem(item));
                 }
                 else if (node is Survivalcraft.Mods.Contracts.Settings.ModSettingLabel label) {
-                    page.Items.Add(new ModSettingLabel { Id = label.Id, Text = label.Text });
+                    page.Items.Add(new RuntimeModSettingLabel { Id = label.Id, Text = label.Text });
                 }
                 else if (node is Survivalcraft.Mods.Contracts.Settings.ModSettingSeparator) {
-                    page.Items.Add(new ModSettingSeparator());
+                    page.Items.Add(new RuntimeModSettingSeparator());
                 }
             }
             return page;
         }
 
-        static ModSettingItem ConvertItem(Survivalcraft.Mods.Contracts.Settings.ModSettingItem source) {
+        static RuntimeModSettingItem ConvertItem(Survivalcraft.Mods.Contracts.Settings.ModSettingItem source) {
             Type type = ResolveType(source.ValueType);
             if (type == null) {
                 Log.Error("[ModSettings] " + L("TypeResolveFailed", "Type '{0}' of setting '{1}' could not be resolved, skipped", source.ValueType, source.Id));
@@ -62,7 +62,7 @@ namespace Game {
                     Log.Error("[ModSettings] " + L("DefaultParseFailed", "Default parse failed, using default({0}): {1}", type.Name, exception.Message));
                 }
             }
-            return new ModSettingItem {
+            return new RuntimeModSettingItem {
                 Id = source.Id,
                 Name = source.Name,
                 Description = source.Description,

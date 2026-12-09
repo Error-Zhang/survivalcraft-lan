@@ -141,7 +141,10 @@ namespace Engine.Voxels.Tests {
             loaded.Clear();
             world.UpdateStreaming([new(new Vector3(-1, 16, 0), 0, 16)], Load, (coordinates, _) => released.Add(coordinates));
             Assert.Equal([new Point3(-1, 1, 0), new Point3(-1, 2, 0)], loaded);
-            Assert.Equal([new Point3(-1, -2, 0), new Point3(-1, -1, 0)], released);
+            Assert.Equal(2, released.Count);
+            Assert.Contains(new Point3(-1, -2, 0), released);
+            Assert.Contains(new Point3(-1, -1, 0), released);
+            Assert.DoesNotContain(new Point3(-1, 0, 0), released);
             Assert.True(world.TryGetChunk(new Point3(-1, 0, 0), out _));
         }
 

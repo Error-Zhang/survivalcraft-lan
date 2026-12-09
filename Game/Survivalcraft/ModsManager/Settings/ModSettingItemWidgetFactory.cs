@@ -7,7 +7,7 @@ namespace Game {
     /// 回退时被丢弃的首选 Widget 已在 Initialize 建好控件树，但未挂入 Screen，由 GC 回收，不持有需显式释放的资源。
     /// </summary>
     public static class ModSettingItemWidgetFactory {
-        public static IModSettingItemWidget Create(ModSettingItem descriptor, object currentValue, string nameText, string descriptionText) {
+        public static IModSettingItemWidget Create(RuntimeModSettingItem descriptor, object currentValue, string nameText, string descriptionText) {
             IModSettingItemWidget widget = TryCreate(descriptor.EditorName, descriptor, currentValue, nameText, descriptionText);
             if (widget != null && widget.Supports(descriptor.Type)) return widget;
             string defaultEditor = ModSettingsParser.GetDefaultEditorName(descriptor.Type);
@@ -22,7 +22,7 @@ namespace Game {
             return null;
         }
 
-        static IModSettingItemWidget TryCreate(string capability, ModSettingItem descriptor, object currentValue, string nameText, string descriptionText) {
+        static IModSettingItemWidget TryCreate(string capability, RuntimeModSettingItem descriptor, object currentValue, string nameText, string descriptionText) {
             if (string.IsNullOrWhiteSpace(capability)) return null;
             try {
                 IModSettingItemWidget widget = ModSettingEditorRegistry.Create(capability);

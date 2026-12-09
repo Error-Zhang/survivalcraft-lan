@@ -4,7 +4,7 @@
 
 ## 文件说明
 
-- [`ModSettingElement.cs`](ModSettingElement.cs) · 定义模组设置元件。包含 `ModSettingElement`、`ModSettingPage`、`ModSettingItem`、`ModSettingSeparator`。
+- [`RuntimeModSettingElement.cs`](RuntimeModSettingElement.cs) · 定义客户端运行时描述符。包含 `RuntimeModSettingElement`、`RuntimeModSettingPage`、`RuntimeModSettingItem`、`RuntimeModSettingSeparator`。配置契约位于 `Survivalcraft.Mods.Contracts.Settings`。
 - [`ModSettingItemWidgetFactory.cs`](ModSettingItemWidgetFactory.cs) · 按编辑器能力实例化 IModSettingItemWidget。
 - [`ModSettingLocalizer.cs`](ModSettingLocalizer.cs) · 设置文案三档解析 + enum 成员名解析。
 - [`ModSettingsManager.cs`](ModSettingsManager.cs) · 管理模组设置。主要入口包括 `LoadModSettings`、`SaveModSettings`、`TryGet`。

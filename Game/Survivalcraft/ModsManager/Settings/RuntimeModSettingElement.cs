@@ -1,17 +1,17 @@
 using System.Text.Json;
 
 namespace Game {
-    public abstract class ModSettingElement { }
+    public abstract class RuntimeModSettingElement { }
 
-    public class ModSettingPage : ModSettingElement {
+    public class RuntimeModSettingPage : RuntimeModSettingElement {
         public string Id;
         public string Name;
         public string Title;
         public string Description;
-        public List<ModSettingElement> Items = new();
+        public List<RuntimeModSettingElement> Items = new();
     }
 
-    public class ModSettingItem : ModSettingElement {
+    public class RuntimeModSettingItem : RuntimeModSettingElement {
         public string Id;
         public string Name;
         public string Description;
@@ -25,9 +25,9 @@ namespace Game {
         public string CachedPath;
     }
 
-    public class ModSettingSeparator : ModSettingElement { }
+    public class RuntimeModSettingSeparator : RuntimeModSettingElement { }
 
-    public class ModSettingLabel : ModSettingElement {
+    public class RuntimeModSettingLabel : RuntimeModSettingElement {
         public string Id;
         public string Text;
     }

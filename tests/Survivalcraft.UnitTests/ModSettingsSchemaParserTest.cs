@@ -43,4 +43,18 @@ public sealed class ModSettingsSchemaParserTest {
         Assert.True(ModSettingEditorRegistry.IsRegistered(capability));
         Assert.Null(ModSettingEditorRegistry.Create(capability));
     }
+
+    [Fact]
+    public void ConvertsContractNodesToClientRuntimeDescriptors() {
+        using JsonDocument document = JsonDocument.Parse("""
+            [{"Id":"Gameplay","Items":[{"Id":"KeepInventory","Type":"System.Boolean","Default":true}]}]
+            """);
+
+        List<RuntimeModSettingPage> pages = ModSettingsParser.ParseSettings(document.RootElement, "example.mod");
+
+        RuntimeModSettingPage page = Assert.Single(pages);
+        RuntimeModSettingItem item = Assert.IsType<RuntimeModSettingItem>(Assert.Single(page.Items));
+        Assert.Equal(typeof(bool), item.Type);
+        Assert.Equal("boolean", item.EditorName);
+    }
 }

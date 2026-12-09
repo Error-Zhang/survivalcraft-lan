@@ -1,5 +1,8 @@
 namespace Engine;
 
+/// <summary>
+/// 描述窗口逻辑尺寸和实际帧缓冲尺寸之间的关系。
+/// </summary>
 public readonly record struct WindowMetrics(Point2 LogicalSize, Point2 FramebufferSize) {
     public Vector2 Scale => new(
         LogicalSize.X > 0 ? (float)FramebufferSize.X / LogicalSize.X : 1f,

@@ -12,13 +12,13 @@ namespace Game {
     /// ② 通过 ModSettingEditorRegistry 注册工厂；
     /// ③ Initialize 由工厂创建后调用一次，不应假设可重入——重复调用会重复建控件。</remarks>
     public interface IModSettingItemWidget {
-        public ModSettingItem Descriptor { get; }
+        public RuntimeModSettingItem Descriptor { get; }
         public object Value { get; }
         public string DescriptionText { get; set; }
         public Action<object> ValueChanged { get; set; }
 
         /// <summary>编辑器工厂创建后调用：注入描述符、当前值、名称与描述，子类在此建控件 + Assemble。仅调用一次。</summary>
-        public void Initialize(ModSettingItem descriptor, object currentValue, string name, string description);
+        public void Initialize(RuntimeModSettingItem descriptor, object currentValue, string name, string description);
 
         /// <summary>子类判定是否支持某值类型（enum Widget 用 typeof(Enum).IsAssignableFrom）。</summary>
         public bool Supports(Type type);
@@ -37,7 +37,7 @@ namespace Game {
     // 继承 UniformSpacingPanelWidget（fill 容器）：主轴 DesiredSize=Infinity，由父 arrange 给固定 ActualSize 后按子数均分。
     // 选 Horizontal 使主轴=X、Y 轴 desired finite，避免污染上层 ContentStack(StackPanel Vertical) 经 layoutTransform 算 NaN。
     public abstract class UniformSpacingPanelSettingWidget : UniformSpacingPanelWidget, IModSettingItemWidget {
-        public ModSettingItem Descriptor { get; private set; }
+        public RuntimeModSettingItem Descriptor { get; private set; }
         public object Value { get; protected set; }
         public string DescriptionText { get; set; }
         public Action<object> ValueChanged { get; set; }
@@ -53,7 +53,7 @@ namespace Game {
         }
 
         /// <summary>设描述符、当前值、名称与描述。子类 override 时先 base.Initialize（name 已存 m_nameLabelText 供 Assemble 取），再建控件 + Assemble。Value 类型已由 Factory 经 Supports 校验，子类可按 descriptor.Type 安全解引用。</summary>
-        public virtual void Initialize(ModSettingItem descriptor, object currentValue, string name, string description) {
+        public virtual void Initialize(RuntimeModSettingItem descriptor, object currentValue, string name, string description) {
             Descriptor = descriptor;
             Value = currentValue;
             NameLabelText = name;
@@ -118,7 +118,7 @@ namespace Game {
         BevelledButtonWidget m_button;
         string m_textTrue, m_textFalse;
 
-        public override void Initialize(ModSettingItem descriptor, object currentValue, string name, string description) {
+        public override void Initialize(RuntimeModSettingItem descriptor, object currentValue, string name, string description) {
             base.Initialize(descriptor, currentValue, name, description);
             m_textTrue = LanguageControl.Yes;
             m_textFalse = LanguageControl.No;
@@ -161,7 +161,7 @@ namespace Game {
         Array m_members;
         string m_packageName;
 
-        public override void Initialize(ModSettingItem descriptor, object currentValue, string name, string description) {
+        public override void Initialize(RuntimeModSettingItem descriptor, object currentValue, string name, string description) {
             base.Initialize(descriptor, currentValue, name, description);
             m_packageName = ModSettingLocalizer.ExtractPackageName(descriptor);
             m_members = Enum.GetValues(descriptor.Type);
@@ -201,7 +201,7 @@ namespace Game {
         Array m_members;
         string m_packageName;
 
-        public override void Initialize(ModSettingItem descriptor, object currentValue, string name, string description) {
+        public override void Initialize(RuntimeModSettingItem descriptor, object currentValue, string name, string description) {
             base.Initialize(descriptor, currentValue, name, description);
             m_packageName = ModSettingLocalizer.ExtractPackageName(descriptor);
             m_members = Enum.GetValues(descriptor.Type);
@@ -267,7 +267,7 @@ namespace Game {
             }
         }
 
-        public override void Initialize(ModSettingItem descriptor, object currentValue, string name, string description) {
+        public override void Initialize(RuntimeModSettingItem descriptor, object currentValue, string name, string description) {
             base.Initialize(descriptor, currentValue, name, description);
             // Horizontal + slider Size=(Inf,60)：UniformSpacingPanel 主轴=X 时 desired=(Inf,60)，Y finite。
             // Vertical 会让主轴=Y→desired.Y=Inf，污染 ContentStack(StackPanel Vertical) 的 desired.Y=Inf，
@@ -323,7 +323,7 @@ namespace Game {
     public class TextBoxSettingWidget : UniformSpacingPanelSettingWidget {
         TextBoxWidget m_textBox;
 
-        public override void Initialize(ModSettingItem descriptor, object currentValue, string name, string description) {
+        public override void Initialize(RuntimeModSettingItem descriptor, object currentValue, string name, string description) {
             base.Initialize(descriptor, currentValue, name, description);
             m_textBox = new TextBoxWidget { Text = Value as string ?? "", Size = new Vector2(float.PositiveInfinity, 50), VerticalAlignment = WidgetAlignment.Center, Margin = new Vector2(10, 0) };
             CanvasWidget canvasWidget = new() {

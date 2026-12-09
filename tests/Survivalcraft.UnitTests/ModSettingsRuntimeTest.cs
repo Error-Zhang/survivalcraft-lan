@@ -9,13 +9,13 @@ public sealed class ModSettingsRuntimeTest
     [Fact]
     public void PersistenceRoundTripKeepsRelativePathAndValue()
     {
-        ModSettingItem item = new() {
+        RuntimeModSettingItem item = new() {
             Id = "Limit",
             Type = typeof(int),
             Default = 7,
             CachedPath = "example.mod/Gameplay/Limit"
         };
-        Dictionary<string, ModSettingItem> items = new(StringComparer.Ordinal) {
+        Dictionary<string, RuntimeModSettingItem> items = new(StringComparer.Ordinal) {
             [item.CachedPath] = item
         };
         XElement mod = new("Mod");

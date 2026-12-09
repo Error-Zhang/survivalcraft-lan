@@ -13,7 +13,7 @@ namespace Game {
 
         string m_packageName;
         string[] m_pageIds;
-        ModSettingPage m_currentPage;
+        RuntimeModSettingPage m_currentPage;
         string m_descriptionText;
 
         // 栈空 = root；非空 peek 为当前页
@@ -75,7 +75,7 @@ namespace Game {
         void BuildRoot() {
             m_titleLabel.Text = LanguageControl.Get(fName, "1");
             // 每个模组一组：左图标+名称，右该模组各顶层 Page 的入口按钮
-            foreach ((string packageName, List<ModSettingPage> pages) in ModSettingsManager.ModSettingPages) {
+            foreach ((string packageName, List<RuntimeModSettingPage> pages) in ModSettingsManager.ModSettingPages) {
                 if (pages == null || pages.Count == 0 || !ModsManager.PackageNameToModEntity.TryGetValue(packageName, out ModEntity modEntity)) continue;
 
                 UniformSpacingPanelWidget group = new() {
@@ -86,7 +86,7 @@ namespace Game {
                     Direction = LayoutDirection.Vertical,
                     VerticalAlignment = WidgetAlignment.Center
                 };
-                foreach (ModSettingPage page in pages) {
+                foreach (RuntimeModSettingPage page in pages) {
                     if (page.Items.Count == 0) continue;
                     string[] pageIds = { page.Id };
                     string entryName = ModSettingLocalizer.ResolveText(packageName, pageIds, "Name", page.Name, true);
@@ -119,7 +119,7 @@ namespace Game {
                 group.Children.Add(left);
                 group.Children.Add(right);
                 m_contentStack.Children.Add(group);
-                m_contentStack.Children.Add(CreateElementWidget(new ModSettingSeparator()));
+                m_contentStack.Children.Add(CreateElementWidget(new RuntimeModSettingSeparator()));
             }
             m_descriptionLabel.Text = m_contentStack.Children.Count > 0 ? LanguageControl.Get(fName, "2") : LanguageControl.Get(fName, "3");
             m_currentPage = null;
@@ -129,7 +129,7 @@ namespace Game {
             m_currentPage = FindPage(ModSettingsManager.GetPages(m_packageName), m_pageIds);
             if (m_currentPage == null) return;
             m_descriptionLabel.Text = ModSettingLocalizer.ResolveText(m_packageName, m_pageIds, "Description", m_currentPage.Description, false);
-            foreach (ModSettingElement el in m_currentPage.Items) {
+            foreach (RuntimeModSettingElement el in m_currentPage.Items) {
                 if (CreateElementWidget(el) is Widget w)
                     m_contentStack.Children.Add(w);
             }
@@ -147,9 +147,9 @@ namespace Game {
             parent.Children.Add(btn);
         }
 
-        Widget CreateElementWidget(ModSettingElement el) {
+        Widget CreateElementWidget(RuntimeModSettingElement el) {
             switch (el) {
-                case ModSettingLabel label: {
+                case RuntimeModSettingLabel label: {
                     bool hasId = label.Id != null;
                     string[] idChain = hasId ? AppendId(m_pageIds, label.Id) : m_pageIds;
                     string fieldName = hasId ? "Name" : "Text";
@@ -160,7 +160,7 @@ namespace Game {
                         Margin = new Vector2(20f, 6f)
                     };
                 }
-                case ModSettingSeparator:
+                case RuntimeModSettingSeparator:
                     return new RectangleWidget {
                         Size = new Vector2(float.PositiveInfinity, 2f),
                         FillColor = new Color(80, 80, 80),
@@ -168,7 +168,7 @@ namespace Game {
                         HorizontalAlignment = WidgetAlignment.Center,
                         Margin = new Vector2(80f, 6f)
                     };
-                case ModSettingPage subPage: {
+                case RuntimeModSettingPage subPage: {
                     string[] subIds = AppendId(m_pageIds, subPage.Id);
                     string name = ModSettingLocalizer.ResolveText(m_packageName, subIds, "Name", subPage.Name, true);
                     string title = ModSettingLocalizer.ResolveText(m_packageName, subIds, "Title", subPage.Title, true);
@@ -182,7 +182,7 @@ namespace Game {
                     m_navButtons[btn] = (m_packageName, subIds, title);
                     return btn;
                 }
-                case ModSettingItem item: {
+                case RuntimeModSettingItem item: {
                     string[] itemChain = AppendId(m_pageIds, item.Id);
                     string name = ModSettingLocalizer.ResolveText(m_packageName, itemChain, "Name", item.Name, true);
                     string desc = ModSettingLocalizer.ResolveText(m_packageName, itemChain, "Description", item.Description, false);
@@ -217,15 +217,15 @@ namespace Game {
             return path;
         }
 
-        static ModSettingPage FindPage(List<ModSettingPage> pages, string[] pageIds) {
-            List<ModSettingPage> level = pages;
-            ModSettingPage current = null;
+        static RuntimeModSettingPage FindPage(List<RuntimeModSettingPage> pages, string[] pageIds) {
+            List<RuntimeModSettingPage> level = pages;
+            RuntimeModSettingPage current = null;
             for (int i = 0; i < pageIds.Length; i++) {
                 current = level?.Find(p => p.Id == pageIds[i]);
                 if (current == null) return null;
-                level = new List<ModSettingPage>();
-                foreach (ModSettingElement el in current.Items)
-                    if (el is ModSettingPage sub) level.Add(sub);
+                level = new List<RuntimeModSettingPage>();
+                foreach (RuntimeModSettingElement el in current.Items)
+                    if (el is RuntimeModSettingPage sub) level.Add(sub);
             }
             return current;
         }

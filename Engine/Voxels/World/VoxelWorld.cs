@@ -8,7 +8,7 @@ namespace Engine.Voxels {
     // 由世界更新线程管理区块和方块的访问。
     public sealed class VoxelWorld {
         // 空引用表示已加载的全空气区块。缺少键表示区块未加载。
-        readonly Dictionary<Point3, VoxelChunk?> m_chunks = [];
+        readonly VoxelChunkIndex m_chunks = new();
         HashSet<Point3>? m_pendingLoads;
         bool m_streaming;
 
@@ -27,7 +27,7 @@ namespace Engine.Voxels {
         }
 
         public bool TryGetChunk(Point3 coordinates, out VoxelChunk? chunk) =>
-            m_chunks.TryGetValue(coordinates, out chunk);
+            m_chunks.TryGet(coordinates, out chunk);
 
         // 已加载的全空气区块也满足驻留要求。世界高度之外没有需要等待的区块。
         public bool AreChunksLoaded(Point3 minCell, Point3 maxCell) {
@@ -38,7 +38,7 @@ namespace Engine.Voxels {
             for (int x = minChunk.X; x <= maxChunk.X; x++) {
                 for (int z = minChunk.Z; z <= maxChunk.Z; z++) {
                     for (int y = minChunk.Y; y <= maxChunk.Y; y++) {
-                        if (!m_chunks.ContainsKey(new Point3(x, y, z))) {
+                        if (!m_chunks.Contains(new Point3(x, y, z))) {
                             return false;
                         }
                     }
@@ -49,7 +49,7 @@ namespace Engine.Voxels {
 
         public bool TryRemoveChunk(Point3 coordinates, out VoxelChunk? chunk) {
             EnsureNotStreaming();
-            return m_chunks.Remove(coordinates, out chunk);
+            return m_chunks.TryRemove(coordinates, out chunk);
         }
 
         // 加载和释放回调只能读世界。若保存失败，由异常中止卸载并保留区块。
@@ -71,13 +71,13 @@ namespace Engine.Voxels {
                 if (releases != null) {
                     foreach ((Point3 coordinates, VoxelChunk? chunk) in releases) {
                         release(coordinates, chunk);
-                        m_chunks.Remove(coordinates);
+                        m_chunks.TryRemove(coordinates, out _);
                     }
                 }
 
                 foreach (VoxelStreamingWindow window in windows) {
                     foreach (Point3 coordinates in window.EnumerateChunks(Height)) {
-                        if (m_chunks.ContainsKey(coordinates) || pendingLoads?.Contains(coordinates) == true) {
+                        if (m_chunks.Contains(coordinates) || pendingLoads?.Contains(coordinates) == true) {
                             continue;
                         }
                         if (!load(coordinates, out VoxelChunk? chunk)) {
@@ -90,7 +90,9 @@ namespace Engine.Voxels {
                         if (chunk != null && chunk.Coordinates != coordinates) {
                             throw new InvalidOperationException("加载器必须返回指定坐标的体素区块。");
                         }
-                        m_chunks.Add(coordinates, chunk);
+                        if (!m_chunks.TryAdd(coordinates, chunk)) {
+                            throw new InvalidOperationException("加载器返回了已经登记的体素区块。");
+                        }
                     }
                 }
             }
@@ -144,7 +146,9 @@ namespace Engine.Voxels {
             else if (value != default) {
                 VoxelChunk materialized = new(coordinates);
                 materialized.SetCell(local.X, local.Y, local.Z, value);
-                m_chunks[coordinates] = materialized;
+                if (!m_chunks.TrySet(coordinates, materialized)) {
+                    throw new InvalidOperationException("全空气区块在写入时已被移除。");
+                }
             }
             return true;
         }
