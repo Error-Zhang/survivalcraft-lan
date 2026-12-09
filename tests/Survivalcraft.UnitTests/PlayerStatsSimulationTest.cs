@@ -33,4 +33,19 @@ public sealed class PlayerStatsSimulationTest {
 
         Assert.Throws<InvalidOperationException>(() => record.Load("invalid"));
     }
+
+    [Fact]
+    public void PlayerStatsCollectionLoadReplacesExistingEntries() {
+        PlayerStatsCollection source = new();
+        source.GetOrAdd(3).BlocksPlaced = 8;
+        ValuesDictionary values = [];
+        source.Save(values);
+
+        PlayerStatsCollection restored = new();
+        restored.GetOrAdd(99).BlocksPlaced = 100;
+        restored.Load(values);
+
+        Assert.Equal(8, restored.GetOrAdd(3).BlocksPlaced);
+        Assert.DoesNotContain(99, restored.Values.Keys);
+    }
 }

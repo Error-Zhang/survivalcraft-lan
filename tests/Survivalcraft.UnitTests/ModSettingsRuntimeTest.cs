@@ -1,0 +1,42 @@
+using System.Xml.Linq;
+using Game;
+using Xunit;
+
+namespace Survivalcraft.UnitTests;
+
+public sealed class ModSettingsRuntimeTest
+{
+    [Fact]
+    public void PersistenceRoundTripKeepsRelativePathAndValue()
+    {
+        ModSettingItem item = new() {
+            Id = "Limit",
+            Type = typeof(int),
+            Default = 7,
+            CachedPath = "example.mod/Gameplay/Limit"
+        };
+        Dictionary<string, ModSettingItem> items = new(StringComparer.Ordinal) {
+            [item.CachedPath] = item
+        };
+        XElement mod = new("Mod");
+
+        ModSettingsPersistence.WriteValues("example.mod", items, _ => 42, mod);
+
+        Dictionary<string, string> persisted = ModSettingsPersistence.ReadValues(mod);
+        Assert.Equal("42", persisted["Gameplay/Limit"]);
+        Assert.True(ModSettingsPersistence.TryConvert(persisted["Gameplay/Limit"], typeof(int), out object value, out Exception error));
+        Assert.Null(error);
+        Assert.Equal(42, value);
+    }
+
+    [Fact]
+    public void ValueStoreReplacesExistingValue()
+    {
+        ModSettingsValueStore store = new();
+        store.Set("example.mod/Gameplay/Limit", 7);
+        store.Set("example.mod/Gameplay/Limit", 9);
+
+        Assert.True(store.TryGetValue("example.mod/Gameplay/Limit", out object value));
+        Assert.Equal(9, value);
+    }
+}
