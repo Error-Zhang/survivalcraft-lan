@@ -6,6 +6,7 @@
 
 - [架构文档](../docs/Architecture.md)
 - [构建与测试](../docs/Development.md)
+- [开发标准](../docs/DevelopmentStandards.md)
 
 ## 子目录
 
