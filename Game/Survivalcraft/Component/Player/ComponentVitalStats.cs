@@ -222,6 +222,65 @@ namespace Game {
             return false;
         }
 
+        public virtual bool Eat(FoodInstance foodInstance) {
+            ArgumentNullException.ThrowIfNull(foodInstance);
+            float nutrition = foodInstance.Values.Energy;
+            float sicknessProbability = 1f - foodInstance.Values.Safety;
+            if (nutrition <= 0f) {
+                return false;
+            }
+            if (m_componentPlayer.ComponentSickness.IsSick && sicknessProbability > 0f) {
+                m_componentPlayer.ComponentGui.DisplaySmallMessage(LanguageControl.Get(fName, 1), Color.White, true, true);
+                return false;
+            }
+            if (Food >= 0.98f) {
+                m_componentPlayer.ComponentGui.DisplaySmallMessage(LanguageControl.Get(fName, 2), Color.White, true, true);
+                return false;
+            }
+            m_subsystemAudio.PlayRandomSound(
+                "Audio/Creatures/HumanEat",
+                1f,
+                m_random.Float(-0.2f, 0.2f),
+                m_componentPlayer.ComponentBody.Position,
+                2f,
+                0f
+            );
+            if (m_componentPlayer.ComponentSickness.IsSick) {
+                nutrition *= 0.75f;
+            }
+            Food += nutrition;
+            Water += foodInstance.Values.Water;
+            m_satiation.TryGetValue(foodInstance.RandomSeed, out float satiation);
+            satiation += MathF.Max(nutrition, 0.5f);
+            m_satiation[foodInstance.RandomSeed] = satiation;
+            if (m_componentPlayer.ComponentSickness.IsSick) {
+                m_componentPlayer.ComponentSickness.NauseaEffect();
+            }
+            else if (sicknessProbability >= 0.5f) {
+                m_componentPlayer.ComponentGui.DisplaySmallMessage(LanguageControl.Get(fName, 3), Color.White, true, true);
+            }
+            else if (sicknessProbability > 0f) {
+                m_componentPlayer.ComponentGui.DisplaySmallMessage(LanguageControl.Get(fName, 4), Color.White, true, true);
+            }
+            else if (satiation > 2.5f) {
+                m_componentPlayer.ComponentGui.DisplaySmallMessage(LanguageControl.Get(fName, 5), Color.White, true, true);
+            }
+            else if (satiation > 2f) {
+                m_componentPlayer.ComponentGui.DisplaySmallMessage(LanguageControl.Get(fName, 6), Color.White, true, true);
+            }
+            else if (Food > 0.85f) {
+                m_componentPlayer.ComponentGui.DisplaySmallMessage(LanguageControl.Get(fName, 7), Color.White, true, true);
+            }
+            else {
+                m_componentPlayer.ComponentGui.DisplaySmallMessage(LanguageControl.Get(fName, 8), Color.White, true, false);
+            }
+            if (m_random.Bool(sicknessProbability) || satiation > 3.5f) {
+                m_componentPlayer.ComponentSickness.StartSickness();
+            }
+            m_componentPlayer.PlayerStats.FoodItemsEaten++;
+            return true;
+        }
+
         public virtual void MakeSleepy(float sleepValue) {
             Sleep = MathF.Min(Sleep, sleepValue);
         }
