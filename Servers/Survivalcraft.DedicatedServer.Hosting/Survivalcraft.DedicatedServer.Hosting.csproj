@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <Import Project="..\..\build\Common.props" />
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <RootNamespace>Survivalcraft.DedicatedServer.Hosting</RootNamespace>
+        <AssemblyName>Survivalcraft.DedicatedServer.Hosting</AssemblyName>
+        <PackageId>SurvivalcraftAPI.DedicatedServer.Hosting</PackageId>
+        <EnableDefaultCompileItems>true</EnableDefaultCompileItems>
+        <Nullable>enable</Nullable>
+    </PropertyGroup>
+    <ItemGroup>
+        <ProjectReference Include="..\..\Engine\Foundations\Core\Engine.Core.csproj" />
+    </ItemGroup>
+</Project>

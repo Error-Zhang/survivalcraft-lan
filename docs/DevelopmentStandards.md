@@ -12,7 +12,7 @@
 - `Survivalcraft.Mods.Contracts` 保存模组清单、配置描述和无 UI 的结构校验。它不能引用 Game、Engine.Runtime 或平台项目。
 - `Survivalcraft` 负责游戏资源、实体子系统、模组运行时和客户端界面。存档键和本地化适配器留在这一层。
 - `Platforms` 只实现宿主和操作系统适配。平台差异通过 Engine 契约注入，不在游戏逻辑中散落平台判断。
-- `Servers` 只负责进程入口、监听、生命周期和数据目录。权威世界规则由 Simulation 和 Game 的服务器适配提供。
+- `Servers` 只负责进程入口、监听、生命周期和数据目录。专用服务器的通用宿主放在 `Survivalcraft.DedicatedServer.Hosting`，不能引用 Game。权威世界规则由 Simulation 和 Game 的服务器适配提供。
 
 新增项目必须在 `build/Check-LayerDependencies.ps1` 中声明允许的项目引用。平台项目不能被基础层反向引用。
 

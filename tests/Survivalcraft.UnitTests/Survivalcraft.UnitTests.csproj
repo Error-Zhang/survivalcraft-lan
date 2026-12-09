@@ -12,6 +12,7 @@
     <ProjectReference Include="..\..\Game\Survivalcraft\Survivalcraft.csproj" />
     <ProjectReference Include="..\..\Game\Survivalcraft.Mods.Contracts\Survivalcraft.Mods.Contracts.csproj" />
     <ProjectReference Include="..\..\Game\Survivalcraft.Simulation\Survivalcraft.Simulation.csproj" />
+    <ProjectReference Include="..\..\Servers\Survivalcraft.DedicatedServer.Hosting\Survivalcraft.DedicatedServer.Hosting.csproj" />
     <ProjectReference Include="..\..\Engine\Runtime\Engine.csproj" />
     <ProjectReference Include="..\..\Engine\Modeling\Gltf\Engine.Modeling.Gltf.csproj" />
     <Compile Include="..\..\Platforms\Windows\Engine\Shell\WindowsFileAssociations.cs" Link="Platform\WindowsFileAssociations.cs" />

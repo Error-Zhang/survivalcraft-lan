@@ -86,7 +86,8 @@ dotnet test tests/Engine.Voxels.Tests/Engine.Voxels.Tests.csproj -c Release
 
 - 联机客户端与第三方联网适配直接编入共享游戏程序集 `Survivalcraft.dll`，由平台宿主的游戏引用带入构建与发布。
 - `Survivalcraft.CenterServer` 负责房间登记和中继发现，`Survivalcraft.RelayServer` 负责转发联机流量；两者是独立进程，并不是 Windows 游戏项目的源码目录。
-- `Survivalcraft.DedicatedServer` 在独立进程中运行权威世界。宿主负责数据目录、监听地址和固定步长循环，共用游戏程序集提供世界模拟、同步和存档。
+- `Survivalcraft.DedicatedServer.Hosting` 提供不依赖 Game 的专用服务器进程宿主，统一处理数据目录锁、停止信号、标准输入 stop 命令、无头帧推进和固定步长循环。
+- `Survivalcraft.DedicatedServer` 只负责解析游戏会话、注册存储后端和创建 `DedicatedServerSession`，再把会话交给 Hosting 宿主运行。宿主通过泛型启动、端口和 Tick 委托保持对 Game 的单向依赖。
 - `Survivalcraft.WebTransportGateway` 使用 HTTP/3 WebTransport 接收浏览器可靠流，并把房间控制和游戏分片桥接到 RelayServer。它不持有世界状态。
 - DedicatedServer 的启动入口已经拆成平台内容、运行时服务、表现资源目录和世界服务四个阶段。无头运行时跳过实体模型、动画配置、方块渲染目录、掉落物绘制容量账本和投射物绘制容量账本，保留物理、碰撞、更新、存档和网络同步。
 - 模型格式已按客户端适配器拆分。`Engine.Runtime` 只保留通用模型数据、Collada 和 `ModelImageData`，`Engine.Modeling.Gltf` 单独承载 SharpGLTF、GLTF 转换器和材质扩展。五个客户端入口显式注册 GLTF，DedicatedServer 不引用该程序集。
@@ -111,7 +112,7 @@ dotnet test tests/Engine.Voxels.Tests/Engine.Voxels.Tests.csproj -c Release
 ├── Game/            # 游戏源码与内容资源
 ├── Networking/      # 共享联机传输项目
 ├── Mods/            # 独立游戏模组，例如工业时代 2
-├── Servers/         # DedicatedServer、CenterServer、RelayServer、WebTransportGateway 独立服务
+├── Servers/         # DedicatedServer、DedicatedServer.Hosting、CenterServer、RelayServer、WebTransportGateway 独立服务
 ├── tests/               # 集成测试、游戏内测试驱动、单元测试
 ├── build/               # 共享 MSBuild .props 和 .targets
 ├── docs/                # 架构和开发文档
