@@ -19,6 +19,7 @@
 - [`PlayerItemUsePosition.cs`](PlayerItemUsePosition.cs) · 根据实体朝向、身高、下蹲程度和局部偏移计算使用物品的起点。
 - [`PlayerStartLoadouts.cs`](PlayerStartLoadouts.cs) · 加载并为首次生成的玩家应用配置内的服装和物品。
 - [`PlayerStats.cs`](../../../Survivalcraft.Simulation/Players/PlayerStats.cs) · 保存单个玩家的游玩统计和生存记录。
+- [`PlayerStatsCollection.cs`](../../../Survivalcraft.Simulation/Players/PlayerStatsCollection.cs) · 保存多玩家统计并集中处理统计存档。
 - [`RaycastMode.cs`](RaycastMode.cs) · 区分射线用于挖掘、交互或其他类型查询时的匹配规则。
 - [`ReplicatedPlayerActions.cs`](ReplicatedPlayerActions.cs) · 消费联机玩家动作，校验服务端挖掘与交互目标，并驱动远端表现。
 - [`VrLookControlMode.cs`](VrLookControlMode.cs) · 定义VR `LookControl`可用的模式，包括 `Smooth`、`Snap`。
