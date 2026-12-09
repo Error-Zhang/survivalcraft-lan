@@ -1,4 +1,5 @@
 using Survivalcraft.Simulation.Food;
+using TemplatesDatabase;
 using Xunit;
 
 namespace Survivalcraft.UnitTests;
@@ -181,6 +182,49 @@ public class FoodCalculatorTest {
         CookingComponentDefinition oven = CookingComponentDefinitions.CreateDefaults().Single(tool => tool.Id == "oven");
         Assert.True(new CookingAssembly(oven).Supports("bake"));
         Assert.Contains("liquid_preferred", pot.Tags);
+    }
+
+    [Fact]
+    public void CookingSessionCompletesAndPersistsFoodInstance() {
+        CookingComponentDefinition pot = CookingComponentDefinitions.CreateDefaults().Single(tool => tool.Id == "pot");
+        CookingComponentDefinition campfire = CookingComponentDefinitions.CreateDefaults().Single(tool => tool.Id == "campfire");
+        CookingAssembly assembly = new(pot, campfire);
+        FoodDefinition meat = new(
+            "meat",
+            new FoodValueSet { Energy = 0.4f, Water = 0f, Nutrition = 0.8f, Safety = 0.5f, Mass = 1f },
+            ["meat"]
+        );
+        FoodDefinition water = new(
+            "water",
+            new FoodValueSet { Water = 0.8f, Safety = 1f, Mass = 1f },
+            ["liquid"]
+        );
+        CookingSession session = new(
+            "dish-1",
+            assembly,
+            "stew",
+            [new FoodPortion(meat, 1f), new FoodPortion(water, 1f)],
+            skill: 0.5f,
+            randomSeed: 19
+        );
+
+        session.Advance(session.RemainingTime);
+
+        Assert.Equal(CookingSessionState.Completed, session.State);
+        Assert.NotNull(session.Result);
+        Assert.Equal("stew", session.Result.ProcessId);
+        Assert.Contains("cooked", session.Result.Tags);
+        Assert.Contains("meat", session.Result.SourceIds);
+
+        ValuesDictionary saved = new();
+        session.Result.Save(saved);
+        FoodInstance loaded = FoodInstance.Load(saved);
+
+        Assert.Equal(session.Result.Id, loaded.Id);
+        Assert.Equal(session.Result.ProcessId, loaded.ProcessId);
+        Assert.Equal(session.Result.Quality, loaded.Quality);
+        Assert.Equal(session.Result.Values.Energy, loaded.Values.Energy, 3);
+        Assert.Equal(session.Result.Effects.Count, loaded.Effects.Count);
     }
 
     private sealed class AddSpiceRule : IFoodCalculationRule {

@@ -497,6 +497,16 @@ public sealed class FoodCalculationResult {
         RandomSeed = randomSeed;
     }
 
+    internal static FoodCalculationResult CreateForStorage(
+        FoodValueSet values,
+        IEnumerable<string> tags,
+        float qualityScore,
+        FoodQuality quality,
+        FoodNameDescriptor name,
+        IEnumerable<FoodEffect> effects,
+        int randomSeed
+    ) => new(values, tags, new Dictionary<string, float>(StringComparer.Ordinal), qualityScore, quality, name, effects, randomSeed);
+
     public FoodValueSet Values { get; }
 
     public IReadOnlySet<string> Tags { get; }
