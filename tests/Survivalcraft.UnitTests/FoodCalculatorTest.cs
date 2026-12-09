@@ -12,6 +12,7 @@ public class FoodCalculatorTest {
             new FoodValueSet {
                 Energy = 0.4f,
                 Water = 0.1f,
+                Salt = 0.2f,
                 Satiety = 0.5f,
                 Nutrition = 0.8f,
                 Safety = 0.3f,
@@ -26,6 +27,7 @@ public class FoodCalculatorTest {
             new FoodValueSet {
                 Energy = 0.2f,
                 Water = 0.6f,
+                Salt = 0.05f,
                 Satiety = 0.2f,
                 Nutrition = 0.6f,
                 Safety = 1f,
@@ -46,6 +48,7 @@ public class FoodCalculatorTest {
 
         Assert.Equal(1f, result.Values.Energy, 3);
         Assert.Equal(0.8f, result.Values.Water, 3);
+        Assert.Equal(0.45f, result.Values.Salt, 3);
         Assert.Equal(1.2f, result.Values.Satiety, 3);
         Assert.Equal(0.733f, result.Values.Nutrition, 3);
         Assert.Equal(3f, result.Values.Mass, 3);

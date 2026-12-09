@@ -2536,6 +2536,34 @@
       "DisplayName": "腐烂的南瓜汤",
       "Description": "变质的南瓜汤，不要吃。"
     },
+    "cooking_salt:0": {
+      "DisplayName": "食盐",
+      "Description": "用于调味的盐，摄入过多会增加口渴。"
+    },
+    "bandage:0": {
+      "DisplayName": "绷带",
+      "Description": "可以减缓流血并帮助外伤恢复的干净绷带。"
+    },
+    "antiseptic:0": {
+      "DisplayName": "消毒药",
+      "Description": "可以降低外伤和内伤感染的消毒药。"
+    },
+    "painkiller:0": {
+      "DisplayName": "止痛药",
+      "Description": "短时间减轻伤势影响的止痛药。"
+    },
+    "adrenaline_tonic:0": {
+      "DisplayName": "肾上腺素合剂",
+      "Description": "短时间恢复耐力并延迟疲劳的刺激剂。"
+    },
+    "beer:0": {
+      "DisplayName": "啤酒",
+      "Description": "可以改善心情，但会造成脱水并降低睡眠质量的发酵饮料。"
+    },
+    "fruit_wine:0": {
+      "DisplayName": "果酒",
+      "Description": "可以改善心情，但会影响判断的甜味酒类。"
+    },
     "WireBlock:0": {
       "DisplayName": "导线",
       "Description": "一种由铜制成的细电线，导电性非常好。用于制作电路。导线可以放置在任何表面上，并且会自动与附近的所有导线和电路元件建立连接。导线还能通过两个对角方块相连接的边缘连接，从而做出隐藏的连接。",

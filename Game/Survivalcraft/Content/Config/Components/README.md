@@ -151,9 +151,13 @@ Components:
   VitalStats:
     Stamina: 1                                        # 耐力水平，0到1
     Wetness: 0                                        # 湿度，0到1
-    Food: 1                                           # 饱食度，0到1
-    Water: 1                                          # 水分，0到1
-    Sleep: 1                                          # 清醒度，0到1
+    Hunger: 1                                         # 饥饿储备，0到1
+    Thirst: 1                                         # 水分，0到1
+    Salt: 0.7                                         # 盐分负荷，0到1
+    Nutrition: 0.5                                   # 长期营养，0到1
+    Insomnia: 0                                       # 失眠程度，0到1
+    Spirit: 0.7                                       # 精神，0到1
+    Sanity: 0.7                                       # 理智，0到1
     Temperature: 12                                   # 体温，以世界温度单位表示
 
   # 生物

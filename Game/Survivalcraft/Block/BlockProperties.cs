@@ -156,6 +156,7 @@ namespace Game {
         public sealed class FoodSettings {
             public float Energy { get; init; }
             public float Water { get; init; }
+            public float Salt { get; init; }
             public float Satiety { get; init; }
             public float Nutrition { get; init; }
             public float Safety { get; init; } = 1f;

@@ -1,0 +1,287 @@
+# 食盐
+cooking_salt:
+
+  Kind: Food
+
+  Catalog:
+    Order: 256
+
+  Appearance:
+    Texture: saltpeter_chunk_tile
+    DefaultIconViewScale: 0.8
+    FirstPersonScale: 0.35
+    InHandScale: 0.3
+
+  Interaction:
+    IsPlaceable: false
+
+  Physics:
+    IsCollidable: false
+    IsFluidBlocker: false
+    Density: 0.5
+
+  Item:
+    CraftingId: cookingsalt
+    MaxStacking: 16
+
+  Food:
+    Salt: 0.35
+    Tags: seasoning
+
+  Recipes:
+    craft_cooking_salt:
+      ResultCount: 2
+      Ingredients:
+        - [saltpeterchunk]
+      Order: 30090
+# 绷带
+bandage:
+
+  Kind: Food
+  Parameters:
+    Model: Models/Bread
+
+  Catalog:
+    Order: 257
+
+  Appearance:
+    Texture: cotton_wad_tile
+    DefaultIconViewScale: 0.8
+    FirstPersonScale: 0.35
+    InHandScale: 0.3
+
+  Interaction:
+    IsPlaceable: false
+
+  Physics:
+    IsCollidable: false
+    IsFluidBlocker: false
+    Density: 0.5
+
+  Item:
+    CraftingId: bandage
+    MaxStacking: 16
+
+  Food:
+    Energy: 0.01
+    Nutrition: 0.01
+    Tags: medicine, bandage
+
+  Recipes:
+    craft_bandage:
+      ResultCount: 2
+      Ingredients:
+        - [string, string]
+      Order: 30100
+
+# 消毒药
+antiseptic:
+
+  Kind: Food
+  Parameters:
+    Model: Models/Bread
+
+  Catalog:
+    Order: 258
+
+  Appearance:
+    Texture: saltpeter_chunk_tile
+    DefaultIconViewScale: 0.8
+    FirstPersonScale: 0.35
+    InHandScale: 0.3
+
+  Interaction:
+    IsPlaceable: false
+
+  Physics:
+    IsCollidable: false
+    IsFluidBlocker: false
+    Density: 0.5
+
+  Item:
+    CraftingId: antiseptic
+    MaxStacking: 16
+
+  Food:
+    Energy: 0.01
+    Nutrition: 0.01
+    Tags: medicine, antiseptic
+
+  Recipes:
+    craft_antiseptic:
+      ResultCount: 2
+      Ingredients:
+        - [waterbucket, saltpeterchunk]
+      Remains: empty_bucket
+      Order: 30110
+
+# 止痛药
+painkiller:
+
+  Kind: Food
+  Parameters:
+    Model: Models/Bread
+
+  Catalog:
+    Order: 259
+
+  Appearance:
+    Texture: gunpowder_tile
+    DefaultIconViewScale: 0.8
+    FirstPersonScale: 0.35
+    InHandScale: 0.3
+
+  Interaction:
+    IsPlaceable: false
+
+  Physics:
+    IsCollidable: false
+    IsFluidBlocker: false
+    Density: 0.5
+
+  Item:
+    CraftingId: painkiller
+    MaxStacking: 16
+
+  Food:
+    Energy: 0.01
+    Nutrition: 0.01
+    Tags: medicine, painkiller
+
+  Recipes:
+    craft_painkiller:
+      ResultCount: 2
+      Ingredients:
+        - [cottonwad, saltpeterchunk]
+      Order: 30120
+
+# 肾上腺素合剂
+adrenaline_tonic:
+
+  Kind: Food
+  Parameters:
+    Model: Models/Bread
+
+  Catalog:
+    Order: 260
+
+  Appearance:
+    Texture: saltpeter_chunk_tile
+    DefaultIconViewScale: 0.8
+    FirstPersonScale: 0.35
+    InHandScale: 0.3
+
+  Interaction:
+    IsPlaceable: false
+
+  Physics:
+    IsCollidable: false
+    IsFluidBlocker: false
+    Density: 0.5
+
+  Item:
+    CraftingId: adrenalinetonic
+    MaxStacking: 16
+
+  Food:
+    Energy: 0.01
+    Nutrition: 0.01
+    Tags: medicine, stimulant, adrenaline
+
+  Recipes:
+    craft_adrenaline_tonic:
+      ResultCount: 2
+      Ingredients:
+        - [cottonwad, sulphurchunk]
+      Order: 30130
+
+# 啤酒
+beer:
+
+  Kind: Food
+  Parameters:
+    Model: Models/Bread
+
+  Catalog:
+    Order: 261
+
+  Appearance:
+    Texture: iron_ladder_tile
+    DefaultIconViewScale: 0.8
+    FirstPersonScale: 0.35
+    InHandScale: 0.3
+
+  Interaction:
+    IsPlaceable: false
+
+  Physics:
+    IsCollidable: false
+    IsFluidBlocker: false
+    Density: 0.5
+
+  Item:
+    CraftingId: beer
+    MaxStacking: 12
+
+  Food:
+    Energy: 0.08
+    Water: 0.03
+    Satiety: 0.04
+    Nutrition: 0.03
+    Salt: 0.01
+    Tags: alcohol, comfort, liquid
+    SpoilRate: 0.001
+
+  Recipes:
+    craft_beer:
+      ResultCount: 2
+      Ingredients:
+        - [dough, waterbucket]
+      Remains: empty_bucket
+      Order: 30140
+
+# 果酒
+fruit_wine:
+
+  Kind: Food
+  Parameters:
+    Model: Models/Bread
+
+  Catalog:
+    Order: 262
+
+  Appearance:
+    Texture: iron_ladder_tile
+    DefaultIconViewScale: 0.8
+    FirstPersonScale: 0.35
+    InHandScale: 0.3
+
+  Interaction:
+    IsPlaceable: false
+
+  Physics:
+    IsCollidable: false
+    IsFluidBlocker: false
+    Density: 0.5
+
+  Item:
+    CraftingId: fruitwine
+    MaxStacking: 12
+
+  Food:
+    Energy: 0.12
+    Water: 0.04
+    Satiety: 0.06
+    Nutrition: 0.05
+    Salt: 0.01
+    Tags: alcohol, comfort, liquid, fruit
+    SpoilRate: 0.001
+
+  Recipes:
+    craft_fruit_wine:
+      ResultCount: 2
+      Ingredients:
+        - [pumpkin, waterbucket]
+      Remains: empty_bucket
+      Order: 30150
+

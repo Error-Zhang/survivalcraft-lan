@@ -300,6 +300,11 @@ namespace Game {
                     else {
                         num = 0.00111111114f;
                     }
+                    if (m_componentPlayer != null) {
+                        num *= MathUtils.Lerp(0.5f, 1f, m_componentPlayer.ComponentVitalStats.Nutrition);
+                        num *= MathUtils.Lerp(0.65f, 1f, m_componentPlayer.ComponentVitalStats.Spirit);
+                        num *= MathUtils.Lerp(0.75f, 1f, m_componentPlayer.ComponentVitalStats.Sanity);
+                    }
                     Heal(m_subsystemGameInfo.TotalElapsedGameTimeDelta * num);
                     // 在 Heal 之后采样，发送当前最终血量，而不是回血前的旧值。
                     if (!NetworkManager.IsClientRunning) {

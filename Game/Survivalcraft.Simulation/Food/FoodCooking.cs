@@ -108,6 +108,7 @@ public sealed class FoodInstance {
         valuesDictionary.SetValue("SourceIds", string.Join(',', SourceIds));
         valuesDictionary.SetValue("Energy", Values.Energy);
         valuesDictionary.SetValue("Water", Values.Water);
+        valuesDictionary.SetValue("Salt", Values.Salt);
         valuesDictionary.SetValue("Satiety", Values.Satiety);
         valuesDictionary.SetValue("Nutrition", Values.Nutrition);
         valuesDictionary.SetValue("Safety", Values.Safety);
@@ -137,6 +138,7 @@ public sealed class FoodInstance {
         FoodValueSet values = new() {
             Energy = valuesDictionary.GetValue<float>("Energy"),
             Water = valuesDictionary.GetValue<float>("Water"),
+            Salt = valuesDictionary.GetValue("Salt", 0f),
             Satiety = valuesDictionary.GetValue<float>("Satiety"),
             Nutrition = valuesDictionary.GetValue<float>("Nutrition"),
             Safety = valuesDictionary.GetValue<float>("Safety"),

@@ -123,7 +123,12 @@ namespace Game {
                 return false;
             }
             FoodDefinition food = FoodDefinitionProvider.Get(block, value);
-            return food.Values.Energy > 0f && m_vitalStats.Food < 0.98f
+            bool effectOnly = food.Tags.Contains("medicine")
+                || food.Tags.Contains("alcohol")
+                || food.Tags.Contains("seasoning")
+                || food.Tags.Contains("liquid");
+            return (food.Values.Energy > 0f || effectOnly)
+                && (effectOnly || m_vitalStats.Food < 0.98f)
                 && (!m_sickness.IsSick || food.Values.Safety >= 1f);
         }
 

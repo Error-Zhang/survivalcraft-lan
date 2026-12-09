@@ -53,6 +53,7 @@ public sealed class FoodCalculator {
             totalAmount += amount;
             values.Energy += source.Energy * amount;
             values.Water += source.Water * amount;
+            values.Salt += source.Salt * amount;
             values.Satiety += source.Satiety * amount;
             values.Nutrition += source.Nutrition * amount;
             values.Mass += source.Mass * amount;
@@ -135,6 +136,7 @@ public sealed class FoodCalculator {
         FoodValueSet values = context.Values;
         values.Energy *= SafeMultiplier(process.EnergyMultiplier);
         values.Water *= SafeMultiplier(process.WaterMultiplier);
+        values.Salt = MathF.Max(values.Salt, 0f);
         values.Satiety *= SafeMultiplier(process.SatietyMultiplier);
         values.Nutrition *= SafeMultiplier(process.NutritionMultiplier);
         values.Safety = Math.Clamp(values.Safety + process.SafetyDelta, 0f, 1f);

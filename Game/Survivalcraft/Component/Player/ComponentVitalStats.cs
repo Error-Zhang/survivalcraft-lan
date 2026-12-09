@@ -4,6 +4,7 @@ using Engine.Audio;
 using GameEntitySystem;
 using System;
 using TemplatesDatabase;
+using Survivalcraft.Simulation.Characters;
 using Survivalcraft.Simulation.Food;
 
 namespace Game {
@@ -24,16 +25,6 @@ namespace Game {
         public Random m_random = new();
 
         public Sound m_pantingSound;
-
-        public float m_food;
-
-        public float m_water;
-
-        public float m_stamina;
-
-        public float m_sleep;
-
-        public float m_temperature;
 
         public float m_wetness;
 
@@ -72,6 +63,12 @@ namespace Game {
         public float m_temperatureBlackoutDuration;
         public float EnvironmentTemperature => m_environmentTemperature;
 
+        public CharacterSurvivalState SurvivalState { get; } = new();
+
+        public CharacterInjurySet Injuries => SurvivalState.Injuries;
+
+        private bool m_applyingInjuryDamage;
+
         public static string fName = "ComponentVitalStats";
 
         private static readonly FoodCalculator s_foodCalculator = new();
@@ -88,33 +85,78 @@ namespace Game {
         public ValuesDictionary VitalStatsForMods = new();
 
         public float Food {
-            get => m_food;
-            set => m_food = MathUtils.Saturate(value);
+            get => SurvivalState.Needs.Hunger;
+            set => SurvivalState.Needs.Hunger = MathUtils.Saturate(value);
         }
 
         public float Water {
-            get => m_water;
-            set => m_water = MathUtils.Saturate(value);
+            get => SurvivalState.Needs.Thirst;
+            set => SurvivalState.Needs.Thirst = MathUtils.Saturate(value);
         }
 
         public float Stamina {
-            get => m_stamina;
-            set => m_stamina = MathUtils.Saturate(value);
+            get => SurvivalState.Physiology.Stamina;
+            set => SurvivalState.Physiology.Stamina = MathUtils.Saturate(value);
         }
 
         public float Sleep {
-            get => m_sleep;
-            set => m_sleep = MathUtils.Saturate(value);
+            get => 1f - Insomnia;
+            set => Insomnia = 1f - MathUtils.Saturate(value);
         }
 
         public float Temperature {
-            get => m_temperature;
-            set => m_temperature = Math.Clamp(value, 0f, 24f);
+            get => SurvivalState.Needs.Temperature;
+            set => SurvivalState.Needs.Temperature = Math.Clamp(value, 0f, 24f);
         }
 
         public float Wetness {
             get => m_wetness;
             set => m_wetness = MathUtils.Saturate(value);
+        }
+
+        public float Nutrition {
+            get => SurvivalState.Needs.Nutrition;
+            set => SurvivalState.Needs.Nutrition = MathUtils.Saturate(value);
+        }
+
+        public float Salt {
+            get => SurvivalState.Needs.Salt;
+            set => SurvivalState.Needs.Salt = MathUtils.Saturate(value);
+        }
+
+        public float Insomnia {
+            get => SurvivalState.Needs.Insomnia;
+            set => SurvivalState.Needs.Insomnia = MathUtils.Saturate(value);
+        }
+
+        public float Spirit {
+            get => SurvivalState.Psychology.Spirit;
+            set => SurvivalState.Psychology.Spirit = MathUtils.Saturate(value);
+        }
+
+        public float Sanity {
+            get => SurvivalState.Psychology.Sanity;
+            set => SurvivalState.Psychology.Sanity = MathUtils.Saturate(value);
+        }
+
+        public float Constitution {
+            get => SurvivalState.Aptitudes.Constitution;
+            set => SurvivalState.Aptitudes.Constitution = Math.Clamp(value, 1f, 10f);
+        }
+
+        public float Strength {
+            get => SurvivalState.Aptitudes.Strength;
+            set => SurvivalState.Aptitudes.Strength = Math.Clamp(value, 1f, 10f);
+        }
+
+        public float Agility {
+            get => SurvivalState.Aptitudes.Agility;
+            set => SurvivalState.Aptitudes.Agility = Math.Clamp(value, 1f, 10f);
+        }
+
+        public float Immunity {
+            get => SurvivalState.Aptitudes.Immunity;
+            set => SurvivalState.Aptitudes.Immunity = Math.Clamp(value, 1f, 10f);
         }
 
         public UpdateOrder UpdateOrder => UpdateOrder.Default;
@@ -162,13 +204,17 @@ namespace Game {
             );
             float num2 = foodResult.Values.Energy;
             float sicknessProbability = 1f - foodResult.Values.Safety;
-            if (num2 > 0f) {
+            bool hasConsumableEffect = num2 > 0f
+                || foodResult.Values.Water > 0f
+                || foodResult.Values.Salt > 0f
+                || foodResult.Effects.Count > 0;
+            if (hasConsumableEffect) {
                 if (m_componentPlayer.ComponentSickness.IsSick
                     && sicknessProbability > 0f) {
                     m_componentPlayer.ComponentGui.DisplaySmallMessage(LanguageControl.Get(fName, 1), Color.White, true, true);
                     return false;
                 }
-                if (Food >= 0.98f) {
+                if (num2 > 0f && Food >= 0.98f) {
                     m_componentPlayer.ComponentGui.DisplaySmallMessage(LanguageControl.Get(fName, 2), Color.White, true, true);
                     return false;
                 }
@@ -187,6 +233,9 @@ namespace Game {
                 }
                 Food += num2;
                 Water += foodResult.Values.Water;
+                Nutrition += foodResult.Values.Nutrition * 0.1f;
+                Salt += foodResult.Values.Salt * 0.2f;
+                ApplyFoodEffects(foodResult.Effects);
                 FoodEaten?.Invoke(modifiedValue);
                 m_satiation.TryGetValue(num, out float value2);
                 value2 += MathF.Max(num2, 0.5f);
@@ -250,6 +299,9 @@ namespace Game {
             }
             Food += nutrition;
             Water += foodInstance.Values.Water;
+            Nutrition += foodInstance.Values.Nutrition * 0.1f;
+            Salt += foodInstance.Values.Salt * 0.2f;
+            ApplyFoodEffects(foodInstance.Effects);
             m_satiation.TryGetValue(foodInstance.RandomSeed, out float satiation);
             satiation += MathF.Max(nutrition, 0.5f);
             m_satiation[foodInstance.RandomSeed] = satiation;
@@ -281,11 +333,129 @@ namespace Game {
             return true;
         }
 
+        private void ApplyFoodEffects(IReadOnlyList<FoodEffect> effects) {
+            foreach (FoodEffect effect in effects) {
+                float magnitude = Math.Clamp(effect.Magnitude, 0f, 1f);
+                switch (effect.Id) {
+                    case "comfort":
+                        Spirit += 0.08f * magnitude;
+                        Sanity += 0.04f * magnitude;
+                        SurvivalState.AddEffect("comforted", magnitude, MathF.Max(effect.Duration, 90f));
+                        break;
+                    case "intoxication":
+                        Spirit += 0.04f * magnitude;
+                        Sanity -= 0.02f * magnitude;
+                        Water -= 0.02f * magnitude;
+                        Insomnia += 0.03f * magnitude;
+                        SurvivalState.AddEffect("intoxicated", magnitude, MathF.Max(effect.Duration, 30f));
+                        break;
+                    case "stimulant":
+                        Stamina += 0.06f * magnitude;
+                        Insomnia += 0.08f * magnitude;
+                        Sanity += 0.01f * magnitude;
+                        SurvivalState.AddEffect("stimulant", magnitude, MathF.Max(effect.Duration, 60f));
+                        break;
+                    case "painkiller":
+                        Injuries.TreatExternal(0.2f * magnitude);
+                        Injuries.TreatInternal(0.1f * magnitude, false);
+                        Spirit += 0.02f * magnitude;
+                        break;
+                    case "antiseptic":
+                        Injuries.TreatExternal(0.2f * magnitude);
+                        Injuries.TreatInternal(0.25f * magnitude, true);
+                        SurvivalState.Physiology.ImmuneReserve = MathUtils.Saturate(
+                            SurvivalState.Physiology.ImmuneReserve + 0.02f * magnitude
+                        );
+                        break;
+                    case "adrenaline":
+                        Stamina += 0.12f * magnitude;
+                        Spirit += 0.03f * magnitude;
+                        Insomnia += 0.05f * magnitude;
+                        SurvivalState.AddEffect("adrenaline", magnitude, MathF.Max(effect.Duration, 45f));
+                        break;
+                    case "bandage":
+                        Injuries.TreatExternal(0.35f * magnitude);
+                        break;
+                    case "nutrition":
+                        Nutrition += 0.05f * magnitude;
+                        break;
+                }
+            }
+        }
+
+        private void UpdateNutritionAndMentalState(float dt) {
+            if (!m_subsystemGameInfo.WorldSettings.Rules.AreAdventureSurvivalMechanicsEnabled) {
+                Nutrition = 0.8f;
+                Salt = 0.5f;
+                Spirit = 0.8f;
+                Sanity = 0.8f;
+                SurvivalState.Physiology.ImmuneReserve = 1f;
+                return;
+            }
+
+            Nutrition -= dt / 57600f;
+            Salt = MathUtils.Saturate(Salt - dt / 36000f);
+            if (Salt > 0.8f) {
+                Water -= dt * (Salt - 0.8f) * 0.002f;
+            }
+            if (Salt < 0.15f) {
+                Stamina -= dt * 0.001f;
+            }
+
+            float injuryPain = Injuries.Pain;
+            SurvivalState.Physiology.Pain = MathUtils.Saturate(injuryPain);
+            SurvivalState.Physiology.ImmuneReserve = MathUtils.Saturate(
+                SurvivalState.Physiology.ImmuneReserve
+                + dt * (Nutrition - 0.5f) * 0.0001f
+                - dt * injuryPain * 0.00008f
+            );
+
+            float mentalPressure = MathF.Max(0.5f - Food, 0f)
+                + MathF.Max(0.5f - Water, 0f)
+                + injuryPain
+                + Insomnia;
+            Spirit += dt * (0.00002f - mentalPressure * 0.00005f);
+            Sanity += dt * (Spirit - 0.5f) * 0.00006f - dt * mentalPressure * 0.00008f;
+            Spirit = MathUtils.Saturate(Spirit);
+            Sanity = MathUtils.Saturate(Sanity);
+        }
+
+        private void UpdateInjuries(float dt) {
+            float damage = Injuries.Update(
+                dt,
+                Nutrition,
+                SurvivalState.EffectiveImmunity / 10f,
+                m_componentPlayer.ComponentSleep.IsSleeping
+            );
+            if (damage <= 0f || m_applyingInjuryDamage) {
+                return;
+            }
+            m_applyingInjuryDamage = true;
+            try {
+                m_componentPlayer.ComponentHealth.Injure(new VitalStatsInjury(damage, "injury"));
+            }
+            finally {
+                m_applyingInjuryDamage = false;
+            }
+        }
+
+        private void OnPlayerInjured(Injury injury) {
+            if (m_applyingInjuryDamage || injury == null || injury.Amount <= 0f) {
+                return;
+            }
+            CharacterInjuryKind kind = injury is VitalStatsInjury
+                ? CharacterInjuryKind.Internal
+                : CharacterInjuryKind.External;
+            string bodyPart = injury is BlockInjury ? "leg" : "torso";
+            Injuries.Add(kind, bodyPart, Math.Clamp(injury.Amount, 0.05f, 1f), kind == CharacterInjuryKind.Internal);
+        }
+
         public virtual void MakeSleepy(float sleepValue) {
             Sleep = MathF.Min(Sleep, sleepValue);
         }
 
         public virtual void Update(float dt) {
+            SurvivalState.Physiology.Health = m_componentPlayer.ComponentHealth.Health;
             if (m_componentPlayer.ComponentHealth.Health > 0f) {
                 UpdateFood();
                 UpdateWater();
@@ -293,6 +463,10 @@ namespace Game {
                 UpdateSleep();
                 UpdateTemperature();
                 UpdateWetness();
+                SurvivalState.UpdateEffects(dt);
+                UpdateNutritionAndMentalState(dt);
+                UpdateInjuries(dt);
+                SurvivalState.Physiology.Health = m_componentPlayer.ComponentHealth.Health;
                 ModsManager.HookAction("OnNetworkVitalStatsUpdate", loader => loader.OnNetworkVitalStatsUpdate(this));
             }
             else {
@@ -311,12 +485,21 @@ namespace Game {
                 m_pantingSound = m_subsystemAudio.CreateSound("Audio/HumanPanting");
                 m_pantingSound.IsLooped = true;
             }
-            Food = valuesDictionary.GetValue<float>("Food");
-            Water = valuesDictionary.GetValue<float>("Water");
-            Stamina = valuesDictionary.GetValue<float>("Stamina");
-            Sleep = valuesDictionary.GetValue<float>("Sleep");
-            Temperature = valuesDictionary.GetValue<float>("Temperature");
-            Wetness = valuesDictionary.GetValue<float>("Wetness");
+            SurvivalState.Load(valuesDictionary.GetValue("CharacterState", new ValuesDictionary()));
+            Food = valuesDictionary.GetValue("Food", Food);
+            Water = valuesDictionary.GetValue("Water", Water);
+            Stamina = valuesDictionary.GetValue("Stamina", Stamina);
+            Sleep = valuesDictionary.GetValue("Sleep", Sleep);
+            Temperature = valuesDictionary.GetValue("Temperature", Temperature);
+            Wetness = valuesDictionary.GetValue("Wetness", Wetness);
+            Nutrition = valuesDictionary.GetValue("Nutrition", Nutrition);
+            Salt = valuesDictionary.GetValue("Salt", Salt);
+            Spirit = valuesDictionary.GetValue("Spirit", Spirit);
+            Sanity = valuesDictionary.GetValue("Sanity", Sanity);
+            Constitution = valuesDictionary.GetValue("Constitution", Constitution);
+            Strength = valuesDictionary.GetValue("Strength", Strength);
+            Agility = valuesDictionary.GetValue("Agility", Agility);
+            Immunity = valuesDictionary.GetValue("Immunity", Immunity);
             m_lastFood = Food;
             m_lastWater = Water;
             m_lastStamina = Stamina;
@@ -326,6 +509,7 @@ namespace Game {
             m_targetTemperature = Temperature;
             m_environmentTemperature = 8f;
             m_componentPlayer.ComponentBody.Attacked += delegate { m_lastAttackedTime = m_subsystemTime.GameTime; };
+            m_componentPlayer.ComponentHealth.Injured += OnPlayerInjured;
             foreach (KeyValuePair<string, object> item in valuesDictionary.GetValue<ValuesDictionary>("Satiation")) {
                 m_satiation[int.Parse(item.Key, CultureInfo.InvariantCulture)] = (float)item.Value;
             }
@@ -338,6 +522,17 @@ namespace Game {
             valuesDictionary.SetValue("Sleep", Sleep);
             valuesDictionary.SetValue("Temperature", Temperature);
             valuesDictionary.SetValue("Wetness", Wetness);
+            valuesDictionary.SetValue("Nutrition", Nutrition);
+            valuesDictionary.SetValue("Salt", Salt);
+            valuesDictionary.SetValue("Spirit", Spirit);
+            valuesDictionary.SetValue("Sanity", Sanity);
+            valuesDictionary.SetValue("Constitution", Constitution);
+            valuesDictionary.SetValue("Strength", Strength);
+            valuesDictionary.SetValue("Agility", Agility);
+            valuesDictionary.SetValue("Immunity", Immunity);
+            ValuesDictionary characterState = new();
+            SurvivalState.Save(characterState);
+            valuesDictionary.SetValue("CharacterState", characterState);
             ValuesDictionary valuesDictionary2 = new();
             valuesDictionary.SetValue("Satiation", valuesDictionary2);
             foreach (KeyValuePair<int, float> item in m_satiation) {
@@ -349,6 +544,9 @@ namespace Game {
 
         public override void OnEntityRemoved() {
             m_pantingSound?.Stop();
+            if (m_componentPlayer?.ComponentHealth != null) {
+                m_componentPlayer.ComponentHealth.Injured -= OnPlayerInjured;
+            }
         }
 
         public virtual void UpdateFood() {
@@ -507,7 +705,10 @@ namespace Game {
                     || m_componentPlayer.ComponentFlu.HasFlu) {
                     num3 *= 5f;
                 }
-                Stamina += gameTimeDelta * 0.07f;
+                float recoveryFactor = MathUtils.Lerp(0.45f, 1f, Sanity)
+                    * MathUtils.Lerp(0.65f, 1f, Spirit)
+                    * MathUtils.Lerp(1f, 0.55f, Insomnia);
+                Stamina += gameTimeDelta * 0.07f * recoveryFactor;
                 Stamina -= 0.025f * lastJumpOrder * num3;
                 if (IsImmersed | IsImmersedCompletely) {
                     Stamina -= gameTimeDelta * (0.07f + 0.006f * num3 + 0.008f * lastWalkOrder);

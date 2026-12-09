@@ -2536,6 +2536,34 @@
       "DisplayName": "Rotten Pumpkin Soup",
       "Description": "Rotten pumpkin soup, do not eat."
     },
+    "cooking_salt:0": {
+      "DisplayName": "Cooking Salt",
+      "Description": "Salt used to season food. Too much increases thirst."
+    },
+    "bandage:0": {
+      "DisplayName": "Bandage",
+      "Description": "A clean bandage that slows bleeding and helps external wounds recover."
+    },
+    "antiseptic:0": {
+      "DisplayName": "Antiseptic",
+      "Description": "Antiseptic that reduces infection in external and internal injuries."
+    },
+    "painkiller:0": {
+      "DisplayName": "Painkiller",
+      "Description": "Painkiller that reduces the effects of injury for a short time."
+    },
+    "adrenaline_tonic:0": {
+      "DisplayName": "Adrenaline Tonic",
+      "Description": "A stimulant that briefly restores stamina and delays fatigue."
+    },
+    "beer:0": {
+      "DisplayName": "Beer",
+      "Description": "A fermented drink that lifts the spirit but causes dehydration and poor sleep."
+    },
+    "fruit_wine:0": {
+      "DisplayName": "Fruit Wine",
+      "Description": "A sweet alcoholic drink that improves mood and impairs judgment."
+    },
     "WireBlock:0": {
       "DisplayName": "Electric Wire",
       "Description": "A thin wire made of copper, it conducts electricity very well. Used for making electric circuits. Wire can be placed on any surface and connections with all nearby wires will be created automatically. A wire will connect between edges of diagonally adjacent blocks, allowing you to make hidden connections.",

@@ -12,6 +12,11 @@ public class VitalStatSyncPacket : Packet {
     public float Sleep = default;
     public float Wetness = default;
     public float Temperature = default;
+    public float Nutrition = default;
+    public float Salt = default;
+    public float Insomnia = default;
+    public float Spirit = default;
+    public float Sanity = default;
 
     public VitalStatSyncPacket() { }
 
@@ -23,6 +28,11 @@ public class VitalStatSyncPacket : Packet {
         Stamina = vitalStats.Stamina;
         Wetness = vitalStats.Wetness;
         Temperature = vitalStats.Temperature;
+        Nutrition = vitalStats.Nutrition;
+        Salt = vitalStats.Salt;
+        Insomnia = vitalStats.Insomnia;
+        Spirit = vitalStats.Spirit;
+        Sanity = vitalStats.Sanity;
     }
 
     public override void Serialize(PacketSerializer archive) {
@@ -33,6 +43,11 @@ public class VitalStatSyncPacket : Packet {
         archive.Value(ref Wetness);
         archive.Value(ref Temperature);
         archive.Value(ref Stamina);
+        archive.Value(ref Nutrition);
+        archive.Value(ref Salt);
+        archive.Value(ref Insomnia);
+        archive.Value(ref Spirit);
+        archive.Value(ref Sanity);
     }
 
     public override void Handle(bool isServer) {
@@ -53,6 +68,11 @@ public class VitalStatSyncPacket : Packet {
                 vitalStats.Wetness = Wetness;
                 vitalStats.Temperature = Temperature;
                 vitalStats.Stamina = Stamina;
+                vitalStats.Nutrition = Nutrition;
+                vitalStats.Salt = Salt;
+                vitalStats.Insomnia = Insomnia;
+                vitalStats.Spirit = Spirit;
+                vitalStats.Sanity = Sanity;
             }
         });
     }

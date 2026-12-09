@@ -201,7 +201,8 @@ bread:
     Energy: 0.5
     Satiety: 0.5
     Nutrition: 0.5
-    Tags: bread
+    Salt: 0.08
+    Tags: bread, grain, cooked
     SpoilRate: 0.005
 
   Recipes:
@@ -369,7 +370,8 @@ cooked_bird:
     Energy: 0.5
     Satiety: 0.5
     Nutrition: 0.5
-    Tags: meat
+    Salt: 0.12
+    Tags: meat, protein, cooked
     SpoilRate: 0.006667
 
   Recipes:
@@ -701,7 +703,8 @@ cooked_fish:
     Energy: 0.7
     Satiety: 0.7
     Nutrition: 0.7
-    Tags: fish
+    Salt: 0.1
+    Tags: fish, protein, cooked
     SpoilRate: 0.006667
 
   Recipes:
@@ -808,6 +811,9 @@ milk_bucket:
     Energy: 0.15
     Satiety: 0.15
     Nutrition: 0.15
+    Water: 0.25
+    Salt: 0.03
+    Tags: liquid, dairy
     SpoilRate: 0.0125
 
 # 变质的牛奶
@@ -949,6 +955,9 @@ pumpkin_soup_bucket:
     Energy: 0.25
     Satiety: 0.25
     Nutrition: 0.25
+    Water: 0.25
+    Salt: 0.04
+    Tags: liquid, vegetable, cooked
     SpoilRate: 0.0125
 
 # 腐烂的南瓜汤

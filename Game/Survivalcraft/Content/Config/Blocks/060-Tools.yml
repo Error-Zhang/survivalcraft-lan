@@ -986,6 +986,10 @@ water_bucket:
   Combat:
     ProjectileSpeed: 0
 
+  Food:
+    Water: 0.5
+    Tags: liquid
+
 # 岩浆桶
 magma_bucket:
 

@@ -93,6 +93,7 @@ public sealed class FoodCalculationContext {
     internal void Normalize() {
         Values.Energy = float.IsFinite(Values.Energy) ? MathF.Max(Values.Energy, 0f) : 0f;
         Values.Water = float.IsFinite(Values.Water) ? Values.Water : 0f;
+        Values.Salt = float.IsFinite(Values.Salt) ? MathF.Max(Values.Salt, 0f) : 0f;
         Values.Satiety = float.IsFinite(Values.Satiety) ? MathF.Max(Values.Satiety, 0f) : 0f;
         Values.Nutrition = float.IsFinite(Values.Nutrition) ? MathF.Max(Values.Nutrition, 0f) : 0f;
         Values.Safety = float.IsFinite(Values.Safety) ? Math.Clamp(Values.Safety, 0f, 1f) : 0f;
@@ -112,6 +113,10 @@ internal static class FoodDefaultEffects {
         }
         if (context.Values.Water > 0.01f && effectCount < 4) {
             context.AddEffect("hydration", context.Values.Water);
+            effectCount++;
+        }
+        if (context.Values.Salt > 0.01f && effectCount < 4) {
+            context.AddEffect("salt", context.Values.Salt);
             effectCount++;
         }
         if (context.Values.Satiety > 0.01f && effectCount < 4) {
@@ -135,7 +140,25 @@ internal static class FoodDefaultEffects {
             effectCount++;
         }
         if (context.Tags.Contains("alcohol") && effectCount < 4) {
-            context.AddEffect("intoxication", MathF.Max(context.GetTagRatio("alcohol"), 0.1f));
+            context.AddEffect("intoxication", MathF.Max(context.GetTagRatio("alcohol"), 0.1f), 180f);
+        }
+        if (context.Tags.Contains("comfort") && effectCount < 4) {
+            context.AddEffect("comfort", MathF.Max(context.GetTagRatio("comfort"), 0.1f), 90f);
+        }
+        if (context.Tags.Contains("stimulant") && effectCount < 4) {
+            context.AddEffect("stimulant", MathF.Max(context.GetTagRatio("stimulant"), 0.1f), 60f);
+        }
+        if (context.Tags.Contains("painkiller") && effectCount < 4) {
+            context.AddEffect("painkiller", MathF.Max(context.GetTagRatio("painkiller"), 0.1f));
+        }
+        if (context.Tags.Contains("bandage") && effectCount < 4) {
+            context.AddEffect("bandage", MathF.Max(context.GetTagRatio("bandage"), 0.1f));
+        }
+        if (context.Tags.Contains("antiseptic") && effectCount < 4) {
+            context.AddEffect("antiseptic", MathF.Max(context.GetTagRatio("antiseptic"), 0.1f));
+        }
+        if (context.Tags.Contains("adrenaline") && effectCount < 4) {
+            context.AddEffect("adrenaline", MathF.Max(context.GetTagRatio("adrenaline"), 0.1f), 45f);
         }
     }
 }

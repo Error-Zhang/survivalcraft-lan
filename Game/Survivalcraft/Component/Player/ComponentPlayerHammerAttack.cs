@@ -192,7 +192,9 @@ namespace Game {
         private void ApplyHammerSwing(Ray3 ray, float charge) {
             WorldSettings settings = m_subsystemGameInfo.WorldSettings;
             if (settings.Rules.GameMode != GameMode.Creative && settings.Rules.AreAdventureSurvivalMechanicsEnabled) {
-                m_vitalStats.Food -= HammerChargeState.GetFoodCost(charge);
+                float strength = m_vitalStats.SurvivalState.EffectiveStrength;
+                float costFactor = MathUtils.Lerp(1.2f, 0.8f, (strength - 1f) / 9f);
+                m_vitalStats.Food -= HammerChargeState.GetFoodCost(charge) * costFactor;
             }
             m_miner.HitWithIronHammer(ray, charge);
         }

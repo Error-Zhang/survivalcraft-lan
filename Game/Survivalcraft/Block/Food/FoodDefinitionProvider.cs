@@ -26,6 +26,7 @@ public static class FoodDefinitionProvider {
             new FoodValueSet {
                 Energy = MathF.Max(settings.Energy, 0f),
                 Water = settings.Water,
+                Salt = MathF.Max(settings.Salt, 0f),
                 Satiety = MathF.Max(settings.Satiety, 0f),
                 Nutrition = MathF.Max(settings.Nutrition, 0f),
                 Safety = Math.Clamp(settings.Safety, 0f, 1f),

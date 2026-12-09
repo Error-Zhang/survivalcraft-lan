@@ -1376,9 +1376,11 @@ pumpkin:
 
   Food:
     Energy: 0.15
+    Water: 0.1
     Satiety: 0.15
     Nutrition: 0.15
-    Tags: fruit
+    Salt: 0.03
+    Tags: fruit, vegetable, raw
     SpoilRate: 0.0125
 
 # 腐烂的南瓜
@@ -1438,10 +1440,12 @@ rotten_pumpkin:
 
   Food:
     Energy: 0.1
+    Water: 0.05
     Satiety: 0.1
     Nutrition: 0.1
     Safety: 0.25
-    Tags: fruit
+    Salt: 0.03
+    Tags: fruit, spoiled
 
 # 高草种子
 seeds:

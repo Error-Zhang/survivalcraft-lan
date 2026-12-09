@@ -28,7 +28,7 @@ public sealed class ModManifest {
 
     public bool NonPersistent { get; init; }
 
-    public IReadOnlyList<ModDependency> Dependencies { get; set; } = [];
+    public IReadOnlyList<ModDependency> Dependencies { get; init; } = [];
 }
 
 public sealed class ModDependency {

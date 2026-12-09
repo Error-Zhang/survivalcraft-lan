@@ -156,7 +156,7 @@ namespace Game {
         public override void GenerateStrengthFactors() {
             base.GenerateStrengthFactors();
             List<Factor> slots = m_strengthSlots;
-            EnsureSlots(slots, 8);
+            EnsureSlots(slots, 9);
             SetSlot(slots[0], "PlayerClass", m_componentPlayer.PlayerData.PlayerClass == PlayerClass.Female ? FemaleStrengthFactor : 1f, m_cachedPlayerClassName);
             float level = m_componentPlayer.PlayerData.Level;
             float num3 = 1f + 0.05f * MathF.Floor(Math.Clamp(level, 1f, 21f) - 1f);
@@ -174,7 +174,9 @@ namespace Game {
                 m_componentPlayer.ComponentFlu.IsCoughing ? LanguageControl.Get(fName, 10) : LanguageControl.Get(fName, 11));
             float num15 = m_subsystemGameInfo.WorldSettings.Rules.GameMode == GameMode.Harmless ? 1.25f : 1f;
             SetSlot(slots[7], "GameMode", num15, m_cachedGameModeString);
-            CommitSlots(slots, m_strengthFactors, 8);
+            float strength = m_componentPlayer.ComponentVitalStats.SurvivalState.EffectiveStrength;
+            SetSlot(slots[8], "Aptitude", MathUtils.Lerp(0.75f, 1.25f, (strength - 1f) / 9f), "Character strength");
+            CommitSlots(slots, m_strengthFactors, 9);
         }
 
         /// <summary>
@@ -183,7 +185,7 @@ namespace Game {
         public override void GenerateResilienceFactors() {
             base.GenerateResilienceFactors();
             List<Factor> slots = m_resilienceSlots;
-            EnsureSlots(slots, 5);
+            EnsureSlots(slots, 6);
             SetSlot(slots[0], "PlayerClass", m_componentPlayer.PlayerData.PlayerClass == PlayerClass.Female ? FemaleResilienceFactor : 1f, m_cachedPlayerClassName);
             float level = m_componentPlayer.PlayerData.Level;
             float num3 = 1f + 0.05f * MathF.Floor(Math.Clamp(level, 1f, 21f) - 1f);
@@ -203,7 +205,9 @@ namespace Game {
                 num9 = float.PositiveInfinity;
             }
             SetSlot(slots[4], "GameMode", num9, m_cachedGameModeString);
-            CommitSlots(slots, m_resilienceFactors, 5);
+            float immunity = m_componentPlayer.ComponentVitalStats.SurvivalState.EffectiveImmunity;
+            SetSlot(slots[5], "Aptitude", MathUtils.Lerp(0.75f, 1.25f, (immunity - 1f) / 9f), "Character immunity");
+            CommitSlots(slots, m_resilienceFactors, 6);
         }
 
         /// <summary>
@@ -225,7 +229,7 @@ namespace Game {
             }
             float stamina = m_componentPlayer.ComponentVitalStats.Stamina;
             float num4 = MathUtils.Lerp(0.5f, 1f, MathUtils.Saturate(4f * stamina)) * MathUtils.Lerp(0.9f, 1f, MathUtils.Saturate(stamina));
-            EnsureSlots(slots, index + 5);
+            EnsureSlots(slots, index + 6);
             SetSlot(slots[index], "Stamina", num4, GetStaminaDescription(stamina));
             SetSlot(slots[index + 1], "IsSick", m_componentPlayer.ComponentSickness.IsSick ? 0.75f : 1f,
                 m_componentPlayer.ComponentSickness.IsSick ? LanguageControl.Get(fName, 4) : LanguageControl.Get(fName, 5));
@@ -235,7 +239,9 @@ namespace Game {
                 m_componentPlayer.ComponentFlu.HasFlu ? LanguageControl.Get(fName, 8) : LanguageControl.Get(fName, 9));
             SetSlot(slots[index + 4], "IsCoughing", !m_componentPlayer.ComponentFlu.IsCoughing ? 1 : 0,
                 m_componentPlayer.ComponentFlu.IsCoughing ? LanguageControl.Get(fName, 10) : LanguageControl.Get(fName, 11));
-            CommitSlots(slots, m_speedFactors, index + 5);
+            float agility = m_componentPlayer.ComponentVitalStats.SurvivalState.EffectiveAgility;
+            SetSlot(slots[index + 5], "Aptitude", MathUtils.Lerp(0.75f, 1.25f, (agility - 1f) / 9f), "Character agility");
+            CommitSlots(slots, m_speedFactors, index + 6);
         }
 
         /// <summary>

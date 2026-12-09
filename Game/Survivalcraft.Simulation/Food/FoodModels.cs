@@ -45,6 +45,7 @@ public sealed class FoodPropertyRegistry {
 public sealed class FoodValueSet {
     public float Energy { get; set; }
     public float Water { get; set; }
+    public float Salt { get; set; }
     public float Satiety { get; set; }
     public float Nutrition { get; set; }
     public float Safety { get; set; }
@@ -58,6 +59,7 @@ public sealed class FoodValueSet {
         FoodValueSet result = new() {
             Energy = Energy,
             Water = Water,
+            Salt = Salt,
             Satiety = Satiety,
             Nutrition = Nutrition,
             Safety = Safety,

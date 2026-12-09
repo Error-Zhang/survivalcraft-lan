@@ -19,8 +19,17 @@ Creatures:
       - OnFire
       - ScreenOverlays
       - VitalStats:
-          Food: 0.55
-          Water: 1
+          Hunger: 0.55
+          Thirst: 1
+          Salt: 0.7
+          Nutrition: 0.5
+          Insomnia: 0
+          Spirit: 0.7
+          Sanity: 0.7
+          Constitution: 5
+          Strength: 5
+          Agility: 5
+          Immunity: 5
       - Health:
           CorpseDuration: 0
           AttackResilience: 10
