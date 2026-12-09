@@ -14,17 +14,17 @@ namespace Game {
         /// <summary>
         ///     储存每个模组的键盘鼠标键位映射设置，键：模组包名，值：模组的键位映射设置
         /// </summary>
-        public static Dictionary<string, ValuesDictionary> ModKeyboardMapSettings { get; private set; } = new();
+        public static Dictionary<string, ValuesDictionary> ModKeyboardMapSettings => m_inputMappings.Keyboard;
 
         /// <summary>
         ///     储存每个模组的手柄键位映射设置，键：模组包名，值：模组的键位映射设置
         /// </summary>
-        public static Dictionary<string, ValuesDictionary> ModGamepadMapSettings { get; private set; } = new();
+        public static Dictionary<string, ValuesDictionary> ModGamepadMapSettings => m_inputMappings.Gamepad;
 
         /// <summary>
         ///     储存每个模组的相机设置，键：模组包名，值：模组的相机设置
         /// </summary>
-        public static Dictionary<string, ValuesDictionary> ModCameraManageSettings { get; private set; } = new();
+        public static Dictionary<string, ValuesDictionary> ModCameraManageSettings => m_inputMappings.Camera;
 
         public static Dictionary<string, List<ModSettingPage>> ModSettingPages => m_dataDrivenPages;
 
@@ -32,62 +32,26 @@ namespace Game {
         static Dictionary<string, List<ModSettingPage>> m_dataDrivenPages = new();
         static Dictionary<string, ModSettingItem> m_dataDrivenItems = new();   // CachedPath -> item
         static readonly ModSettingsValueStore m_dataDrivenValues = new();       // CachedPath -> 强类型运行时值
+        static readonly ModInputMappingStore m_inputMappings = new();
 
         public const string fName = "ModSettingsManager";
 
         /// <summary>LoadModSettings 是否已在本会话调用过。SaveModSettings 据此跳过启动竞态期（LoadModSettings 之前的 Window.Deactivated 等早触发）的空缓存覆写。</summary>
         static bool s_loaded;
 
-        public static Dictionary<string, object> CombinedKeyboardMappingSettings {
-            get { //合并模组设置和原版设置
-                Dictionary<string, object> dictionary = new();
-                foreach (KeyValuePair<string, object> item in SettingsManager.KeyboardMappingSettings) {
-                    dictionary.TryAdd(item.Key, item.Value);
-                }
-                foreach (ValuesDictionary item in ModKeyboardMapSettings.Values) {
-                    foreach (KeyValuePair<string, object> item2 in item) {
-                        dictionary.TryAdd(item2.Key, item2.Value);
-                    }
-                }
-                return dictionary;
-            }
-        }
-        public static Dictionary<string, object> CombinedGamepadMappingSettings {
-            get { //合并模组设置和原版设置
-                Dictionary<string, object> dictionary = new();
-                foreach (KeyValuePair<string, object> item in SettingsManager.GamepadMappingSettings) {
-                    dictionary.TryAdd(item.Key, item.Value);
-                }
-                foreach (ValuesDictionary item in ModGamepadMapSettings.Values) {
-                    foreach (KeyValuePair<string, object> item2 in item) {
-                        dictionary.TryAdd(item2.Key, item2.Value);
-                    }
-                }
-                return dictionary;
-            }
-        }
+        public static Dictionary<string, object> CombinedKeyboardMappingSettings =>
+            m_inputMappings.CombineKeyboard(SettingsManager.KeyboardMappingSettings);
 
-        public static Dictionary<string, int> CombinedCameraManageSettings {
-            get {
-                Dictionary<string, int> dictionary = new();
-                foreach (KeyValuePair<string, object> item in SettingsManager.CameraManageSettings) {
-                    dictionary.TryAdd(item.Key, Convert.ToInt32(item.Value));
-                }
-                foreach (ValuesDictionary item in ModCameraManageSettings.Values) {
-                    foreach (KeyValuePair<string, object> item2 in item) {
-                        dictionary.TryAdd(item2.Key, Convert.ToInt32(item2.Value));
-                    }
-                }
-                return dictionary;
-            }
-        }
+        public static Dictionary<string, object> CombinedGamepadMappingSettings =>
+            m_inputMappings.CombineGamepad(SettingsManager.GamepadMappingSettings);
+
+        public static Dictionary<string, int> CombinedCameraManageSettings =>
+            m_inputMappings.CombineCamera(SettingsManager.CameraManageSettings);
 
         public static void LoadModSettings() {
             s_loaded = false;
             ModSettingsCache.Clear();
-            ModKeyboardMapSettings.Clear();
-            ModGamepadMapSettings.Clear();
-            ModCameraManageSettings.Clear();
+            m_inputMappings.Clear();
             m_dataDrivenPages.Clear();
             m_dataDrivenItems.Clear();
             m_dataDrivenValues.Clear();
@@ -144,9 +108,7 @@ namespace Game {
                             }
                         }
                     }
-                    ModKeyboardMapSettings[packageName] = modKeyboardSettings;
-                    ModGamepadMapSettings[packageName] = modGamepadSettings;
-                    ModCameraManageSettings[packageName] = modCameraSettings;
+                    m_inputMappings.Set(packageName, modKeyboardSettings, modGamepadSettings, modCameraSettings);
                 }
                 if (!LanguageControl.TryGet(out string info, fName, "2")) {
                     info = "Loaded mod settings";
@@ -182,21 +144,21 @@ namespace Game {
                 }
                 //保存模组的键盘鼠标键位映射设置
                 XElement keyboardMapping = new("KeyboardMapping");
-                if (ModKeyboardMapSettings.TryGetValue(packageName, out ValuesDictionary modKeyboardSettings)
+                if (m_inputMappings.Keyboard.TryGetValue(packageName, out ValuesDictionary modKeyboardSettings)
                     && modKeyboardSettings.Count > 0) {
                     modKeyboardSettings.Save(keyboardMapping);
                     settingsElement.Add(keyboardMapping);
                 }
                 //保存模组的手柄键位映射设置
                 XElement gamepadMapping = new("GamepadMapping");
-                if (ModGamepadMapSettings.TryGetValue(packageName, out ValuesDictionary modGamepadSettings)
+                if (m_inputMappings.Gamepad.TryGetValue(packageName, out ValuesDictionary modGamepadSettings)
                     && modGamepadSettings.Count > 0) {
                     modGamepadSettings.Save(gamepadMapping);
                     settingsElement.Add(gamepadMapping);
                 }
                 //保存模组的相机设置
                 XElement cameraList = new("CameraList");
-                if (ModCameraManageSettings.TryGetValue(packageName, out ValuesDictionary modCameraSettings)
+                if (m_inputMappings.Camera.TryGetValue(packageName, out ValuesDictionary modCameraSettings)
                     && modCameraSettings.Count > 0) {
                     modCameraSettings.Save(cameraList);
                     settingsElement.Add(cameraList);
@@ -395,7 +357,7 @@ namespace Game {
         public static void ResetModsKeyboardMappingSettings() {
             foreach (ModEntity modEntity in ModsManager.ModList) {
                 string packageName = modEntity.modInfo.PackageName;
-                if (ModKeyboardMapSettings.TryGetValue(packageName, out ValuesDictionary keyboardSettings)) {
+                if (m_inputMappings.Keyboard.TryGetValue(packageName, out ValuesDictionary keyboardSettings)) {
                     keyboardSettings.Clear();
                     IEnumerable<KeyValuePair<string, object>> keysToAdd = modEntity.Loaders.SelectMany(item => item.GetKeyboardMappings());
                     foreach (KeyValuePair<string, object> item1 in keysToAdd) {
@@ -409,7 +371,7 @@ namespace Game {
         public static void ResetModsGamepadMappingSettings() {
             foreach (ModEntity modEntity in ModsManager.ModList) {
                 string packageName = modEntity.modInfo.PackageName;
-                if (ModGamepadMapSettings.TryGetValue(packageName, out ValuesDictionary gamepadSettings)) {
+                if (m_inputMappings.Gamepad.TryGetValue(packageName, out ValuesDictionary gamepadSettings)) {
                     gamepadSettings.Clear();
                     IEnumerable<KeyValuePair<string, object>> gamepadKeysToAdd = modEntity.Loaders.SelectMany(item => item.GetGamepadMappings());
                     foreach (KeyValuePair<string, object> item1 in gamepadKeysToAdd) {
@@ -423,7 +385,7 @@ namespace Game {
         public static void ResetModsCameraManageSettings() {
             foreach (ModEntity modEntity in ModsManager.ModList) {
                 string packageName = modEntity.modInfo.PackageName;
-                if (ModCameraManageSettings.TryGetValue(packageName, out ValuesDictionary cameraSettings)) {
+                if (m_inputMappings.Camera.TryGetValue(packageName, out ValuesDictionary cameraSettings)) {
                     cameraSettings.Clear();
                     IEnumerable<KeyValuePair<string, int>> camerasToAdd = modEntity.Loaders.SelectMany(item => item.GetCameraList());
                     foreach (KeyValuePair<string, int> item1 in camerasToAdd) {
