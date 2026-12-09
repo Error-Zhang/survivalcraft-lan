@@ -17,8 +17,11 @@ namespace Game {
         public string Description;
         public Type Type;
         public object Default;
-        public Type WidgetType;
-        public JsonElement? WidgetProperties;
+        /// <summary>
+        /// 客户端编辑器能力名。配置层不保存 Widget CLR 类型。
+        /// </summary>
+        public string EditorName;
+        public JsonElement? EditorProperties;
         public string CachedPath;
     }
 

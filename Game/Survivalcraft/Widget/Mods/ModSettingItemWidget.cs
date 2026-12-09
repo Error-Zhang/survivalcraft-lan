@@ -9,15 +9,15 @@ namespace Game {
     /// 也可继承内置 UniformSpacingPanelSettingWidget 复用 nameLabel/Assemble/CommitValue。
     /// </summary>
     /// <remarks>实现约束（接口无法表达，须遵守）：① 实现类型须为 Engine.Widget 子类（Screen 据此渲染）；
-    /// ② 须有无参构造（Factory 用 Activator.CreateInstance 反射实例化）；
-    /// ③ Initialize 由 Factory 实例化后调用一次，不应假设可重入——重复调用会重复建控件。</remarks>
+    /// ② 通过 ModSettingEditorRegistry 注册工厂；
+    /// ③ Initialize 由工厂创建后调用一次，不应假设可重入——重复调用会重复建控件。</remarks>
     public interface IModSettingItemWidget {
         public ModSettingItem Descriptor { get; }
         public object Value { get; }
         public string DescriptionText { get; set; }
         public Action<object> ValueChanged { get; set; }
 
-        /// <summary>Factory 反射实例化（无参构造）后调用：注入描述符、当前值、名称与描述，子类在此建控件 + Assemble。仅调用一次。</summary>
+        /// <summary>编辑器工厂创建后调用：注入描述符、当前值、名称与描述，子类在此建控件 + Assemble。仅调用一次。</summary>
         public void Initialize(ModSettingItem descriptor, object currentValue, string name, string description);
 
         /// <summary>子类判定是否支持某值类型（enum Widget 用 typeof(Enum).IsAssignableFrom）。</summary>
@@ -60,7 +60,7 @@ namespace Game {
             DescriptionText = description;
         }
 
-        /// <summary>Factory 实例化后设值，触发 nameLabel 更新。</summary>
+        /// <summary>编辑器工厂创建后设值，触发 nameLabel 更新。</summary>
         public string NameLabelText {
             get => m_nameLabelText;
             set {
@@ -122,7 +122,7 @@ namespace Game {
             base.Initialize(descriptor, currentValue, name, description);
             m_textTrue = LanguageControl.Yes;
             m_textFalse = LanguageControl.No;
-            if (descriptor.WidgetProperties is JsonElement props) {
+            if (descriptor.EditorProperties is JsonElement props) {
                 string packageName = ModSettingLocalizer.ExtractPackageName(descriptor);
                 string[] idChain = ModSettingLocalizer.ExtractIdChain(descriptor);
                 if (props.TryGetProperty("TextTrue", out JsonElement tt) && tt.ValueKind == JsonValueKind.String)
@@ -215,7 +215,7 @@ namespace Game {
                 MaxValue = hi,
                 Granularity = 1
             };
-            if (descriptor.WidgetProperties is JsonElement props) {
+            if (descriptor.EditorProperties is JsonElement props) {
                 // 用户配的 Min/Max 钳到下标域 [lo, hi]，防止滑块越界选不中末项
                 if (props.TryGetProperty("MinValue", out JsonElement min) && min.ValueKind == JsonValueKind.Number) m_slider.MinValue = Math.Clamp(min.GetSingle(), lo, hi);
                 if (props.TryGetProperty("MaxValue", out JsonElement max) && max.ValueKind == JsonValueKind.Number) m_slider.MaxValue = Math.Clamp(max.GetSingle(), lo, hi);
@@ -251,7 +251,7 @@ namespace Game {
         }
     }
 
-    /// <summary>数值滑块（int/float 等）。需 WidgetProperties.MinValue/MaxValue，缺则降级 0~1。
+    /// <summary>数值滑块（int/float 等）。需 EditorProperties.MinValue/MaxValue，缺则降级 0~1。
     /// DecimalPlaces 控制显示小数位数（默认 3，即 0.###）；0=整数显示。</summary>
     public class NumberSliderSettingWidget : UniformSpacingPanelSettingWidget {
         SliderWidget m_slider;
@@ -280,7 +280,7 @@ namespace Game {
                 MaxValue = 1,
                 Granularity = 0.1f
             };
-            if (descriptor.WidgetProperties is JsonElement props) {
+            if (descriptor.EditorProperties is JsonElement props) {
                 if (props.TryGetProperty("MinValue", out JsonElement min) && min.ValueKind == JsonValueKind.Number) m_slider.MinValue = min.GetSingle();
                 if (props.TryGetProperty("MaxValue", out JsonElement max) && max.ValueKind == JsonValueKind.Number) m_slider.MaxValue = max.GetSingle();
                 if (props.TryGetProperty("Granularity", out JsonElement g) && g.ValueKind == JsonValueKind.Number) m_slider.Granularity = g.GetSingle();

@@ -378,7 +378,7 @@ public static class ModsManager {
         }
         if (jsonElement.TryGetProperty("Settings", out JsonElement settingsArray)
             && settingsArray.ValueKind == JsonValueKind.Array) {
-            // 延后解析：ParseSettings 的 ResolveType/ResolveWidget 依赖模组类型，模组 dll 此时尚未加载，
+            // 延后解析：ParseSettings 的 ResolveType/ResolveEditor 依赖模组类型，模组 dll 此时尚未加载，
             // 由 ParseAllModSettings 在 dll 加载完成后统一解析填充 Settings。
             modInfo.RawSettings = settingsArray.Clone();
         }

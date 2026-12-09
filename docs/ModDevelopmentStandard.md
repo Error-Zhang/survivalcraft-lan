@@ -8,7 +8,7 @@
 
 ## 设置配置
 
-新的设置描述使用 `Settings` 数组。每个页面必须有不含 `/` 的 `Id` 和 `Items` 数组。设置项使用 `Id`、`Type`、`Default`、`Widget` 和 `WidgetProperties`。`Type` 保留为契约字符串，运行时负责解析。`Widget` 使用编辑器能力名，模组不直接依赖游戏 Widget 的 CLR 全限定名。
+新的设置描述使用 `Settings` 数组。每个页面必须有不含 `/` 的 `Id` 和 `Items` 数组。设置项使用 `Id`、`Type`、`Default`、`Editor` 和 `EditorProperties`。`Type` 保留为契约字符串，运行时负责解析。`Editor` 使用编辑器能力名，模组不直接依赖游戏 Widget 的 CLR 全限定名。
 
 ```json
 [
@@ -20,7 +20,7 @@
         "Id": "KeepInventory",
         "Type": "System.Boolean",
         "Default": true,
-        "Widget": "boolean"
+        "Editor": "boolean"
       }
     ]
   }

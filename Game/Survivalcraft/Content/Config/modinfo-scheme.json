@@ -30,11 +30,11 @@
         "Default": {
           "description": "Default value; its type should match Type. \n默认值，类型应与 Type 一致"
         },
-        "Widget": {
+        "Editor": {
           "type": "string",
           "description": "Must be the class name of a class implementing IModSettingItemWidget and deriving from Widget. Custom widgets default to no live refresh; override IModSettingItemWidget.ApplyExternalValue to update the display when a mod calls ModSettingsManager.Set. \n必须为实现了 IModSettingItemWidget 接口且继承自 Widget 类的类名。自定义 widget 默认不参与实时刷新；若要在模组调用 ModSettingsManager.Set 改值时自动更新显示，重写 IModSettingItemWidget.ApplyExternalValue 即可。"
         },
-        "WidgetProperties": {
+        "EditorProperties": {
           "type": "object",
           "description": "Extra properties read by the Widget, e.g. MinValue/MaxValue/Granularity for NumberSliderSettingWidget. \n供 Widget 读取的附加属性，如 NumberSliderSettingWidget 的 MinValue/MaxValue/Granularity"
         }

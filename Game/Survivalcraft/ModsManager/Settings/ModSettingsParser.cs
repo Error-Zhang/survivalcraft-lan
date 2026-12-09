@@ -18,14 +18,9 @@ namespace Game {
             return parsed.Document.Pages.Select(ConvertPage).ToList();
         }
 
-        /// <summary>按值类型选默认 Widget。返回 null 表示无默认（需模组自定义）。</summary>
-        public static Type GetDefaultWidgetType(Type valueType) {
-            if (valueType == typeof(bool)) return typeof(BoolButtonSettingWidget);
-            if (typeof(Enum).IsAssignableFrom(valueType)) return typeof(EnumSelectionDialogSettingWidget);
-            if (IsNumeric(valueType)) return typeof(NumberSliderSettingWidget);
-            if (valueType == typeof(string)) return typeof(TextBoxSettingWidget);
-            return null;
-        }
+        /// <summary>按值类型选默认编辑器能力。返回 null 表示没有内置编辑器。</summary>
+        public static string GetDefaultEditorName(Type valueType) =>
+            ModSettingEditorRegistry.GetDefaultCapability(valueType);
 
         static ModSettingPage ConvertPage(Survivalcraft.Mods.Contracts.Settings.ModSettingPage source) {
             ModSettingPage page = new() {
@@ -73,8 +68,8 @@ namespace Game {
                 Description = source.Description,
                 Type = type,
                 Default = defaultValue,
-                WidgetType = ResolveWidget(source.Editor, type),
-                WidgetProperties = source.EditorProperties
+                EditorName = ResolveEditor(source.Editor, type),
+                EditorProperties = source.EditorProperties
             };
         }
 
@@ -111,28 +106,14 @@ namespace Game {
             };
         }
 
-        /// <summary>内置别名/类名直接映射 typeof；模组自定义全限定名走 FindType。</summary>
-        static Type ResolveWidget(string widgetStr, Type valueType) {
-            if (!string.IsNullOrEmpty(widgetStr)) {
-                switch (widgetStr) {
-                    case "BoolButtonSettingWidget": return typeof(BoolButtonSettingWidget);
-                    case "EnumSelectionDialogSettingWidget": return typeof(EnumSelectionDialogSettingWidget);
-                    case "EnumSliderSettingWidget": return typeof(EnumSliderSettingWidget);
-                    case "NumberSliderSettingWidget": return typeof(NumberSliderSettingWidget);
-                    case "TextBoxSettingWidget": return typeof(TextBoxSettingWidget);
+        static string ResolveEditor(string editorName, Type valueType) {
+            if (!string.IsNullOrWhiteSpace(editorName)) {
+                if (ModSettingEditorRegistry.IsRegistered(editorName)) {
+                    return editorName;
                 }
-                // 模组自定义 Widget：按全限定名查
-                Type t = TypeCache.FindType(widgetStr, true, false);
-                if (t != null && typeof(IModSettingItemWidget).IsAssignableFrom(t)) return t;
-                Log.Error("[ModSettings] " + L("WidgetResolveFailed", "Widget '{0}' not found or not an IModSettingItemWidget, falling back to default", widgetStr));
+                Log.Error("[ModSettings] " + L("EditorResolveFailed", "Editor capability '{0}' is not registered, falling back to the default editor", editorName));
             }
-            return GetDefaultWidgetType(valueType); // 缺省/不合法 → 类型默认
-        }
-
-        static bool IsNumeric(Type t) {
-            return t == typeof(int) || t == typeof(long) || t == typeof(short) || t == typeof(byte)
-                || t == typeof(uint) || t == typeof(ulong) || t == typeof(ushort) || t == typeof(sbyte)
-                || t == typeof(float) || t == typeof(double) || t == typeof(decimal);
+            return GetDefaultEditorName(valueType);
         }
 
         /// <summary>取本类命名空间下本地化日志串，未命中回退 engDefault，string.Format 填参数。</summary>

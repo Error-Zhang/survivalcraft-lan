@@ -97,7 +97,7 @@ public static class ModSettingsSchemaParser {
         JsonElement? defaultValue = element.TryGetProperty("Default", out JsonElement defaultElement)
             ? defaultElement.Clone()
             : null;
-        JsonElement? editorProperties = element.TryGetProperty("WidgetProperties", out JsonElement properties)
+        JsonElement? editorProperties = element.TryGetProperty("EditorProperties", out JsonElement properties)
             && properties.ValueKind == JsonValueKind.Object
             ? properties.Clone()
             : null;
@@ -107,7 +107,7 @@ public static class ModSettingsSchemaParser {
             GetString(element, "Description"),
             typeElement.GetString(),
             defaultValue,
-            GetString(element, "Widget"),
+            GetString(element, "Editor"),
             editorProperties);
     }
 
