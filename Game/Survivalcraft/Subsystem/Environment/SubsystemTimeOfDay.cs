@@ -102,7 +102,7 @@ namespace Game {
         }
 
         public virtual void UpdateStarts() {
-            float num = UnitCycle.Interpolate(SubsystemSeasons.SummerStart, SubsystemSeasons.AutumnStart);
+            float num = UnitCycle.Interpolate(WorldSeasonCalculator.SummerStart, WorldSeasonCalculator.AutumnStart);
             float num2 = MathUtils.Remainder(m_subsystemGameInfo.WorldSettings.EnvironmentRules.TimeOfYear - num, 1f);
             float num3 = MathUtils.Lerp(0.2f, 0.4f, 0.5f + 0.5f * MathF.Cos((float)Math.PI * 2f * num2));
             float num4 = 0.4f;

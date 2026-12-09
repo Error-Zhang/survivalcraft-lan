@@ -118,8 +118,8 @@ namespace Game {
             public float ReadTimeOfYear() {
                 const string key = "TimeOfYear";
                 string text = Scalar(Take(key), $"{m_path}/{key}");
-                if (text == nameof(SubsystemSeasons.MidSummer)) {
-                    return SubsystemSeasons.MidSummer;
+                if (text == nameof(WorldSeasonCalculator.MidSummer)) {
+                    return WorldSeasonCalculator.MidSummer;
                 }
                 float value = ParseValue<float>(text, key);
                 return value is >= 0f and < 1f ? value : throw new InvalidDataException($"{m_path}/{key}: expected MidSummer or a number in [0, 1).");

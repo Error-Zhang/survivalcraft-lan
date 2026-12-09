@@ -1007,7 +1007,7 @@ namespace Game {
         }
 
         public virtual float CalculateSeasonAngleSurvivalcraft() => -0.4f
-            - 0.7f * (0.5f - 0.5f * MathF.Cos((m_subsystemGameInfo.WorldSettings.EnvironmentRules.TimeOfYear - SubsystemSeasons.MidSummer) * 2f * MathF.PI));
+            - 0.7f * (0.5f - 0.5f * MathF.Cos((m_subsystemGameInfo.WorldSettings.EnvironmentRules.TimeOfYear - WorldSeasonCalculator.MidSummer) * 2f * MathF.PI));
 
         public virtual float CalculateHazeFactorSurvivalcraft() =>
             MathUtils.Saturate(m_subsystemWeather.PrecipitationIntensity + 30f * m_viewFogDensity);
@@ -1063,8 +1063,8 @@ namespace Game {
         }
 
         public virtual float CalculateWinterDistanceSurvivalcraft() {
-            float t = UnitCycle.Interpolate(SubsystemSeasons.WinterStart, SubsystemSeasons.SpringStart);
-            float num = UnitCycle.ForwardDistance(SubsystemSeasons.WinterStart, SubsystemSeasons.SpringStart);
+            float t = UnitCycle.Interpolate(WorldSeasonCalculator.WinterStart, WorldSeasonCalculator.SpringStart);
+            float num = UnitCycle.ForwardDistance(WorldSeasonCalculator.WinterStart, WorldSeasonCalculator.SpringStart);
             return UnitCycle.Distance(m_subsystemGameInfo.WorldSettings.EnvironmentRules.TimeOfYear, t) - 0.5f * num;
         }
 
