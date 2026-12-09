@@ -171,7 +171,7 @@ public class GameLoadingScreen : Screen {
         }
 
         string lanError = null;
-        if (request.World.WorldSettings.OpenToLan || request.ReopenLan || request.StartRelay || Program.IsDebugMultiplayerHost) {
+        if (request.World.WorldSettings.SessionRules.OpenToLan || request.ReopenLan || request.StartRelay || Program.IsDebugMultiplayerHost) {
             if (!NetworkManager.TryStartLanHost(out lanError) && Program.IsDebugMultiplayerHost) {
                 throw new InvalidOperationException(lanError);
             }

@@ -18,7 +18,7 @@ namespace Game {
             }
             ModpackPresenceSnapshot snapshot = new();
             foreach (WorldInfo worldInfo in WorldsManager.WorldInfos) {
-                snapshot.WorldKeys.Add(ModpackModMatcher.NormalizeMatchKey(worldInfo?.WorldSettings?.Name));
+                snapshot.WorldKeys.Add(ModpackModMatcher.NormalizeMatchKey(worldInfo?.WorldSettings?.Identity.Name));
                 snapshot.WorldKeys.Add(ModpackModMatcher.NormalizeMatchKey(worldInfo?.DirectoryName));
                 AddLocalFileName(snapshot, worldInfo?.DirectoryName);
             }

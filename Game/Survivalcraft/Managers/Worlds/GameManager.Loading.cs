@@ -27,8 +27,8 @@ public static partial class GameManager {
         Log.Information(
             LanguageControl.Get(fName, "1"),
             LanguageControl.Get("GameMode", worldInfo.WorldSettings.Rules.GameMode.ToString()),
-            LanguageControl.Get("StartingPositionMode", worldInfo.WorldSettings.StartingPositionMode.ToString()),
-            worldInfo.WorldSettings.Name,
+            LanguageControl.Get("StartingPositionMode", worldInfo.WorldSettings.SessionRules.StartingPositionMode.ToString()),
+            worldInfo.WorldSettings.Identity.Name,
             SettingsManager.VisibilityRange.ToString(),
             LanguageControl.Get("ResolutionMode", SettingsManager.ResolutionMode.ToString())
         );

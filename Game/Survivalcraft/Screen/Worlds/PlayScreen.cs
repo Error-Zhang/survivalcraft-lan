@@ -39,7 +39,7 @@ namespace Game {
             LabelWidget labelWidget = containerWidget.Children.Find<LabelWidget>("WorldItem.Name");
             LabelWidget labelWidget2 = containerWidget.Children.Find<LabelWidget>("WorldItem.Details");
             containerWidget.Tag = worldInfo;
-            labelWidget.Text = worldInfo.WorldSettings.Name;
+            labelWidget.Text = worldInfo.WorldSettings.Identity.Name;
             labelWidget2.Text = string.Format(
                 "{0} | {1} | {2} | {3} | {4}",
                 DataSizeFormatter.Format(worldInfo.Size),

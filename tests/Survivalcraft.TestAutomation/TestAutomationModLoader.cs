@@ -12,6 +12,7 @@ using HarmonyLib;
 using Game;
 using Microsoft.CodeAnalysis.CSharp.Scripting;
 using Microsoft.CodeAnalysis.Scripting;
+using Survivalcraft.Simulation;
 
 namespace Survivalcraft.TestAutomation {
     public class TestAutomationModLoader : ModLoader {
@@ -59,7 +60,7 @@ namespace Survivalcraft.TestAutomation {
         public override void ProjectBeforeSubsystemsAndEntitiesLoad(GameEntitySystem.Project project) => ProjectLoadingCount++;
 
         public override ITerrainContentsGenerator CreateTerrainContentsGenerator(SubsystemTerrain terrain, TerrainGenerationMode mode) =>
-            terrain.SubsystemGameInfo.WorldSettings.Name == "Vertical streaming custom column"
+            terrain.SubsystemGameInfo.WorldSettings.Identity.Name == "Vertical streaming custom column"
                 ? new TestColumnTerrainGenerator(terrain)
                 : null;
 

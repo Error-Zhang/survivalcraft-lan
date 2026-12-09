@@ -98,7 +98,7 @@ public sealed class DedicatedServerStartupTest(DedicatedServerGameFixture fixtur
         object? worldName = await client.PushCommandAsync("FUNC " + """
             var project = Game.GameManager.Project;
             if (project.FindSubsystem<Game.Network.SubsystemNetwork>() == null) return null;
-            return project.FindSubsystem<Game.SubsystemGameInfo>().WorldSettings.Name;
+            return project.FindSubsystem<Game.SubsystemGameInfo>().WorldSettings.Identity.Name;
             """);
         Assert.Equal(WorldName, Assert.IsType<string>(worldName));
     }

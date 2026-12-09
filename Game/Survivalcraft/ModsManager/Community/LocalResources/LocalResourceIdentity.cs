@@ -25,7 +25,7 @@ namespace Game {
             if (!string.IsNullOrWhiteSpace(worldInfo?.DirectoryName)) {
                 return $"world:{worldInfo.DirectoryName}";
             }
-            return string.IsNullOrWhiteSpace(worldInfo?.WorldSettings?.Name) ? string.Empty : $"world:{worldInfo.WorldSettings.Name}";
+            return string.IsNullOrWhiteSpace(worldInfo?.WorldSettings?.Identity.Name) ? string.Empty : $"world:{worldInfo.WorldSettings.Identity.Name}";
         }
 
         public static string BuildModAutoUpdateScanSignature(IEnumerable<LocalResourceItem> resources) {

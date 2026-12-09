@@ -53,7 +53,7 @@ namespace Game {
             m_applyButton = Children.Find<ButtonWidget>("Apply");
             m_deleteButton = Children.Find<ButtonWidget>("Delete");
             m_uploadButton = Children.Find<ButtonWidget>("Upload");
-            m_nameTextBox.TextChanged += delegate { m_worldSettings.Name = m_nameTextBox.Text; };
+            m_nameTextBox.TextChanged += delegate { m_worldSettings.Identity.Name = m_nameTextBox.Text; };
             m_nameTextBox.MaximumLength = 128;
         }
 
@@ -72,9 +72,9 @@ namespace Game {
         public override void Update() {
             m_lanButton.IsEnabled = NetworkManager.CanHostLan;
             if (m_lanButton.IsClicked) {
-                m_worldSettings.OpenToLan = !m_worldSettings.OpenToLan;
+                m_worldSettings.SessionRules.OpenToLan = !m_worldSettings.SessionRules.OpenToLan;
             }
-            m_lanButton.Text = LanguageControl.GetContentWidgets("LanMultiplayer", m_worldSettings.OpenToLan ? "On" : "Off");
+            m_lanButton.Text = LanguageControl.GetContentWidgets("LanMultiplayer", m_worldSettings.SessionRules.OpenToLan ? "On" : "Off");
             if (m_gameModeButton.IsClicked && m_changingGameModeAllowed) {
                 DialogsManager.ShowDialog(
                     null,
@@ -84,9 +84,9 @@ namespace Game {
             m_worldSettingsData.Clear();
             m_worldSettings.Save(m_worldSettingsData, true);
             bool flag = !CompareValueDictionaries(m_originalWorldSettingsData, m_worldSettingsData);
-            bool flag2 = WorldsManager.ValidateWorldName(m_worldSettings.Name);
-            m_nameTextBox.Text = m_worldSettings.Name;
-            m_seedLabel.Text = $"{(string.IsNullOrEmpty(m_worldSettings.Seed) ? LanguageControl.Get(fName, "6") : m_worldSettings.Seed)} ({m_worldSettings.WorldSeed})";
+            bool flag2 = WorldsManager.ValidateWorldName(m_worldSettings.Identity.Name);
+            m_nameTextBox.Text = m_worldSettings.Identity.Name;
+            m_seedLabel.Text = $"{(string.IsNullOrEmpty(m_worldSettings.Identity.Seed) ? LanguageControl.Get(fName, "6") : m_worldSettings.Identity.Seed)} ({m_worldSettings.Identity.WorldSeed})";
             m_gameModeButton.Text = LanguageControl.Get("GameMode", m_worldSettings.Rules.GameMode.ToString());
             m_gameModeButton.IsEnabled = m_changingGameModeAllowed;
             m_errorLabel.IsVisible = !flag2;

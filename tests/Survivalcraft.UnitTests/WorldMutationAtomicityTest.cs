@@ -24,7 +24,7 @@ public sealed class WorldMutationAtomicityTest : IDisposable {
 
     [Fact]
     public void InvalidNewWorldDoesNotCreateAPlaceholderDirectory() {
-        WorldSettings settings = new() { Name = "bad\\name" };
+        WorldSettings settings = new() { Identity = { Name = "bad\\name" } };
 
         Assert.Throws<InvalidOperationException>(() => WorldsManager.CreateWorld(settings));
 
@@ -33,23 +33,23 @@ public sealed class WorldMutationAtomicityTest : IDisposable {
 
     [Fact]
     public void FailedNewWorldWriteCleansTheStagingDirectoryAndKeepsTheNameAvailable() {
-        WorldSettings settings = new() { Name = "Broken\u0001" };
+        WorldSettings settings = new() { Identity = { Name = "Broken\u0001" } };
 
         Assert.Throws<ArgumentException>(() => CreateWorld(settings));
 
         Assert.Empty(m_worlds.EnumerateFileSystemInfos());
-        Assert.Equal("World", Storage.GetFileName(CreateWorld(new WorldSettings { Name = "Retry" }).DirectoryName));
+        Assert.Equal("World", Storage.GetFileName(CreateWorld(new WorldSettings { Identity = { Name = "Retry" } }).DirectoryName));
     }
 
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
     public void NewWorldIsPublishedOnlyAfterProjectIsComplete(bool supportsDirectoryMove) {
-        WorldSettings settings = new() { Name = "Published", Seed = "123", CustomWorldSeed = false };
+        WorldSettings settings = new() { Identity = { Name = "Published", Seed = "123", CustomWorldSeed = false } };
         WorldInfo info = CreateWorld(settings, supportsDirectoryMove);
 
         Assert.Equal("World", Storage.GetFileName(info.DirectoryName));
-        Assert.Equal(settings.Name, info.WorldSettings.Name);
+        Assert.Equal(settings.Identity.Name, info.WorldSettings.Identity.Name);
         Assert.Equal(WorldsManager.ProjectFormatVersion, info.SerializationVersion);
         string project = Storage.CombinePaths(info.DirectoryName, "Project.xml");
         ValuesDictionary written = ReadGameInfo(project);
@@ -66,7 +66,7 @@ public sealed class WorldMutationAtomicityTest : IDisposable {
             project.Write($"<Project Name=\"Imported\" Version=\"{WorldsManager.ProjectFormatVersion}\" />");
         }
         importedWorld.Position = 0;
-        WorldSettings createdSettings = new() { Name = "Created" };
+        WorldSettings createdSettings = new() { Identity = { Name = "Created" } };
         TaskCompletionSource start = new(TaskCreationOptions.RunContinuationsAsynchronously);
         Task<WorldInfo> create = Task.Run(async () => {
             await start.Task;
@@ -90,10 +90,10 @@ public sealed class WorldMutationAtomicityTest : IDisposable {
 
     [Fact]
     public void ChangeWorldCreatesTheAdventureSnapshotFromTheNewSettings() {
-        string world = CreateWorld(new WorldSettings { Name = "Original" }).DirectoryName;
+        string world = CreateWorld(new WorldSettings { Identity = { Name = "Original" } }).DirectoryName;
         string projectPath = Storage.CombinePaths(world, "Project.xml");
         string snapshotPath = WorldsManager.MakeSnapshotFilename(world, "AdventureRestart");
-        WorldSettings settings = new() { Name = "Changed" };
+        WorldSettings settings = new() { Identity = { Name = "Changed" } };
         settings.Rules.GameMode = GameMode.Adventure;
 
         WorldsManager.ChangeWorld(world, settings);
@@ -115,7 +115,7 @@ public sealed class WorldMutationAtomicityTest : IDisposable {
 
     [Fact]
     public void AdventureSnapshotFailureRestoresTheOriginalProjectBytes() {
-        string world = CreateWorld(new WorldSettings { Name = "Original" }).DirectoryName;
+        string world = CreateWorld(new WorldSettings { Identity = { Name = "Original" } }).DirectoryName;
         string project = Storage.CombinePaths(world, "Project.xml");
         byte[] original = Storage.ReadAllBytes(project);
         string snapshotDirectory = WorldsManager.MakeSnapshotFilename(world, "AdventureRestart");
@@ -123,7 +123,7 @@ public sealed class WorldMutationAtomicityTest : IDisposable {
         string marker = Storage.CombinePaths(snapshotDirectory, "keep.txt");
         Storage.WriteAllText(marker, "keep");
 
-        WorldSettings changedSettings = new() { Name = "New" };
+        WorldSettings changedSettings = new() { Identity = { Name = "New" } };
         changedSettings.Rules.GameMode = GameMode.Adventure;
         Exception failure = Record.Exception(() => WorldsManager.ChangeWorld(world, changedSettings));
 
@@ -135,11 +135,11 @@ public sealed class WorldMutationAtomicityTest : IDisposable {
 
     [Fact]
     public void InvalidSettingsKeepTheOriginalProjectBytes() {
-        string world = CreateWorld(new WorldSettings { Name = "Original" }).DirectoryName;
+        string world = CreateWorld(new WorldSettings { Identity = { Name = "Original" } }).DirectoryName;
         string project = Storage.CombinePaths(world, "Project.xml");
         byte[] original = Storage.ReadAllBytes(project);
 
-        Assert.Throws<ArgumentException>(() => WorldsManager.ChangeWorld(world, new WorldSettings { Name = "Broken\u0001" }));
+        Assert.Throws<ArgumentException>(() => WorldsManager.ChangeWorld(world, new WorldSettings { Identity = { Name = "Broken\u0001" } }));
 
         Assert.Equal(original, Storage.ReadAllBytes(project));
         Assert.Equal("Project.xml", Assert.Single(Storage.ListFileNames(world)));

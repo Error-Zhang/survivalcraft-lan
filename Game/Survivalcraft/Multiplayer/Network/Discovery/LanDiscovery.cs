@@ -92,9 +92,9 @@ internal sealed class LanDiscovery {
             return null;
         }
         return new LanAdvertisement(
-            m_roomId, server.Port, Limit(gameInfo.WorldSettings.Name), Limit(host.Name),
+            m_roomId, server.Port, Limit(gameInfo.WorldSettings.Identity.Name), Limit(host.Name),
             1 + NetworkManager.ServerSessions.Count(session => session.NetworkState == NetworkState.Playing),
-            gameInfo.WorldSettings.MaxOnlinePlayerCount);
+            gameInfo.WorldSettings.SessionRules.MaxOnlinePlayerCount);
     }
 
     private void UpdateBrowser() {

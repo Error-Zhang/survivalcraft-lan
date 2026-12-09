@@ -3,10 +3,7 @@ using TemplatesDatabase;
 
 namespace Game {
     public class WorldSettings {
-        public string Name = string.Empty;
-
-
-        public string Seed = string.Empty;
+        public WorldIdentity Identity { get; } = new();
 
         WorldGameplayRules m_rules;
         WorldEnvironmentRules m_environmentRules;
@@ -27,26 +24,15 @@ namespace Game {
             };
         }
 
-        public ushort MaxOnlinePlayerCount = 20;
-
-        public StartingPositionMode StartingPositionMode;
-
-        public string Password = string.Empty;
+        public WorldSessionRules SessionRules { get; } = new();
 
         public string BlocksTextureName = string.Empty;
-
-        public bool RunServer = false;
-        public bool OpenToLan;
 
         public WorldPalette Palette = new();
 
         public string DisableBlocks = string.Empty;
 
         public string KeywordBlocking = string.Empty;
-
-        public bool CustomWorldSeed;
-
-        public int WorldSeed;
 
         public void ResetOptionsForNonCreativeMode(WorldSettings originalWorldSettings) {
             if (TerrainRules.TerrainGenerationMode == TerrainGenerationMode.FlatContinent) {
@@ -88,16 +74,16 @@ namespace Game {
         }
 
         public void Load(ValuesDictionary valuesDictionary) {
-            Name = valuesDictionary.GetValue<string>("WorldName");
-            Seed = valuesDictionary.GetValue("WorldSeedString", string.Empty);
+            Identity.Name = valuesDictionary.GetValue<string>("WorldName");
+            Identity.Seed = valuesDictionary.GetValue("WorldSeedString", string.Empty);
             Rules.GameMode = valuesDictionary.GetValue("GameMode", GameMode.Challenging);
             EnvironmentRules.EnvironmentBehaviorMode = valuesDictionary.GetValue("EnvironmentBehaviorMode", EnvironmentBehaviorMode.Living);
             EnvironmentRules.TimeOfDayMode = valuesDictionary.GetValue("TimeOfDayMode", TimeOfDayMode.Changing);
             EnvironmentRules.AreSeasonsChanging = valuesDictionary.GetValue("AreSeasonsChanging", true);
             EnvironmentRules.YearDays = valuesDictionary.GetValue("YearDays", 24f);
             EnvironmentRules.TimeOfYear = valuesDictionary.GetValue("TimeOfYear", 0.125f);
-            StartingPositionMode = valuesDictionary.GetValue("StartingPositionMode", StartingPositionMode.Easy);
-            MaxOnlinePlayerCount = valuesDictionary.GetValue("MaxOnlinePlayerCount", MaxOnlinePlayerCount);
+            SessionRules.StartingPositionMode = valuesDictionary.GetValue("StartingPositionMode", StartingPositionMode.Easy);
+            SessionRules.MaxOnlinePlayerCount = valuesDictionary.GetValue("MaxOnlinePlayerCount", SessionRules.MaxOnlinePlayerCount);
             EnvironmentRules.AreWeatherEffectsEnabled = valuesDictionary.GetValue("AreWeatherEffectsEnabled", true);
             Rules.IsAdventureRespawnAllowed = valuesDictionary.GetValue("IsAdventureRespawnAllowed", true);
             Rules.AreAdventureSurvivalMechanicsEnabled = valuesDictionary.GetValue("AreAdventureSurvivalMechanicsEnabled", true);
@@ -113,43 +99,43 @@ namespace Game {
             TerrainRules.HumidityOffset = valuesDictionary.GetValue("HumidityOffset", 0f);
             TerrainRules.SeaLevelOffset = valuesDictionary.GetValue("SeaLevelOffset", 0);
             TerrainRules.BiomeSize = valuesDictionary.GetValue("BiomeSize", 1f);
-            Password = valuesDictionary.GetValue("Password", string.Empty);
+            SessionRules.Password = valuesDictionary.GetValue("Password", string.Empty);
             BlocksTextureName = valuesDictionary.GetValue("BlockTextureName", string.Empty);
             Palette = new WorldPalette(valuesDictionary.GetValue("Palette", new ValuesDictionary()));
-            RunServer = valuesDictionary.GetValue("RunServer", false);
-            OpenToLan = valuesDictionary.GetValue("OpenToLan", false);
+            SessionRules.RunServer = valuesDictionary.GetValue("RunServer", false);
+            SessionRules.OpenToLan = valuesDictionary.GetValue("OpenToLan", false);
             EnvironmentRules.DaySpeed = valuesDictionary.GetValue("DaySpeed", 1.0f);
             Rules.RecoveryFactor = valuesDictionary.GetValue("RecoveryFactor", 1.0f);
             DisableBlocks = valuesDictionary.GetValue("DisableBlocks", string.Empty);
             KeywordBlocking = valuesDictionary.GetValue("KeywordBlocking", string.Empty);
             Rules.RandomSpawnPosition = valuesDictionary.GetValue("RandomSpawnPosition", false);
-            WorldSeed = valuesDictionary.GetValue("WorldSeed", 0);
+            Identity.WorldSeed = valuesDictionary.GetValue("WorldSeed", 0);
         }
 
         public void Save(ValuesDictionary valuesDictionary, bool liveModifiableParametersOnly) {
-            valuesDictionary.SetValue("WorldName", Name);
+            valuesDictionary.SetValue("WorldName", Identity.Name);
             valuesDictionary.SetValue("GameMode", Rules.GameMode);
             valuesDictionary.SetValue("EnvironmentBehaviorMode", EnvironmentRules.EnvironmentBehaviorMode);
             valuesDictionary.SetValue("TimeOfDayMode", EnvironmentRules.TimeOfDayMode);
             valuesDictionary.SetValue("AreSeasonsChanging", EnvironmentRules.AreSeasonsChanging);
             valuesDictionary.SetValue("YearDays", EnvironmentRules.YearDays);
             valuesDictionary.SetValue("TimeOfYear", EnvironmentRules.TimeOfYear);
-            valuesDictionary.SetValue("MaxOnlinePlayerCount", MaxOnlinePlayerCount);
+            valuesDictionary.SetValue("MaxOnlinePlayerCount", SessionRules.MaxOnlinePlayerCount);
             valuesDictionary.SetValue("AreWeatherEffectsEnabled", EnvironmentRules.AreWeatherEffectsEnabled);
             valuesDictionary.SetValue("IsAdventureRespawnAllowed", Rules.IsAdventureRespawnAllowed);
             valuesDictionary.SetValue("AreAdventureSurvivalMechanicsEnabled", Rules.AreAdventureSurvivalMechanicsEnabled);
             valuesDictionary.SetValue("AreSupernaturalCreaturesEnabled", Rules.AreSupernaturalCreaturesEnabled);
             valuesDictionary.SetValue("IsFriendlyFireEnabled", Rules.IsFriendlyFireEnabled);
-            valuesDictionary.SetValue("Password", Password);
-            valuesDictionary.SetValue("RunServer", RunServer);
-            valuesDictionary.SetValue("OpenToLan", OpenToLan);
+            valuesDictionary.SetValue("Password", SessionRules.Password);
+            valuesDictionary.SetValue("RunServer", SessionRules.RunServer);
+            valuesDictionary.SetValue("OpenToLan", SessionRules.OpenToLan);
             valuesDictionary.SetValue("DaySpeed", EnvironmentRules.DaySpeed);
             valuesDictionary.SetValue("RecoveryFactor", Rules.RecoveryFactor);
             valuesDictionary.SetValue("DisableBlocks", DisableBlocks);
             valuesDictionary.SetValue("KeywordBlocking", KeywordBlocking);
             valuesDictionary.SetValue("RandomSpawnPosition", Rules.RandomSpawnPosition);
             if (!liveModifiableParametersOnly) {
-                valuesDictionary.SetValue("WorldSeedString", Seed);
+                valuesDictionary.SetValue("WorldSeedString", Identity.Seed);
                 valuesDictionary.SetValue("TerrainGenerationMode", TerrainRules.TerrainGenerationMode);
                 valuesDictionary.SetValue("IslandSize", TerrainRules.IslandSize);
                 valuesDictionary.SetValue("TerrainLevel", TerrainRules.TerrainLevel);
@@ -160,7 +146,7 @@ namespace Game {
                 valuesDictionary.SetValue("HumidityOffset", TerrainRules.HumidityOffset);
                 valuesDictionary.SetValue("SeaLevelOffset", TerrainRules.SeaLevelOffset);
                 valuesDictionary.SetValue("BiomeSize", TerrainRules.BiomeSize);
-                valuesDictionary.SetValue("StartingPositionMode", StartingPositionMode);
+                valuesDictionary.SetValue("StartingPositionMode", SessionRules.StartingPositionMode);
             }
             valuesDictionary.SetValue("BlockTextureName", BlocksTextureName);
             valuesDictionary.SetValue("Palette", Palette.Save());

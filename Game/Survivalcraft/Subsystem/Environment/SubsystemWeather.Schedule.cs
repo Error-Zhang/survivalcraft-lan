@@ -61,7 +61,7 @@ namespace Game {
                         break;
                 }
                 if (m_precipitationEndTime == 0.0) {
-                    if (m_subsystemGameInfo.WorldSettings.StartingPositionMode == StartingPositionMode.Hard) {
+                    if (m_subsystemGameInfo.WorldSettings.SessionRules.StartingPositionMode == StartingPositionMode.Hard) {
                         m_precipitationStartTime = m_subsystemGameInfo.TotalElapsedGameTime + 60f * m_random.Float(0f, 2f);
                         m_lightningIntensity = m_random.Float(0.66f, 1f) * num2;
                     }
@@ -105,7 +105,7 @@ namespace Game {
             if (m_subsystemGameInfo.TotalElapsedGameTime > m_fogEndTime) {
                 float num = m_subsystemSeasons.Season == Season.Autumn || m_subsystemSeasons.Season == Season.Winter ? 1.75f : 1f;
                 if (m_fogEndTime == 0.0
-                    && m_subsystemGameInfo.WorldSettings.StartingPositionMode == StartingPositionMode.Hard) {
+                    && m_subsystemGameInfo.WorldSettings.SessionRules.StartingPositionMode == StartingPositionMode.Hard) {
                     m_fogStartTime = m_subsystemGameInfo.TotalElapsedGameTime + 60f * m_random.Float(1f, 10f) / num;
                 }
                 else {

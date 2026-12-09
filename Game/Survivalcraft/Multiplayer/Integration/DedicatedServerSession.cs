@@ -29,8 +29,8 @@ public sealed class DedicatedServerSession : IDisposable {
             server.Start(port, listenAddress);
             DedicatedServerBootstrap.Initialize();
             WorldInfo world = WorldsManager.ReadWorldInfos().SingleOrDefault(info =>
-                string.Equals(info.WorldSettings.Name, worldName, StringComparison.Ordinal));
-            world ??= WorldsManager.CreateWorld(new WorldSettings { Name = worldName });
+                string.Equals(info.WorldSettings.Identity.Name, worldName, StringComparison.Ordinal));
+            world ??= WorldsManager.CreateWorld(new WorldSettings { Identity = { Name = worldName } });
             GameManager.LoadProject(world);
 
             NetworkManager.NetworkServer = server;

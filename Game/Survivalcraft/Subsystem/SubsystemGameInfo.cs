@@ -31,7 +31,7 @@ namespace Game {
             if (!string.IsNullOrEmpty(downloadedContentAddress)) {
                 yield return new ActiveExternalContentInfo {
                     Address = downloadedContentAddress,
-                    DisplayName = WorldSettings.Name,
+                    DisplayName = WorldSettings.Identity.Name,
                     Type = ExternalContentType.World
                 };
             }

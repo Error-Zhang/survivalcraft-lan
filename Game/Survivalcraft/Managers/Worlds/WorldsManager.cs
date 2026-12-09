@@ -173,7 +173,7 @@ namespace Game {
 
         public static WorldSettings CreateNewWorldSettings(string name) {
             WorldSettings settings = NewWorldDefaults.Create();
-            settings.Name = name;
+            settings.Identity.Name = name;
             return settings;
         }
 
@@ -184,8 +184,8 @@ namespace Game {
 
         internal static WorldInfo CreateWorld(WorldSettings worldSettings, GameRuntimeServices runtime,
             string worldsDirectory, bool supportsDirectoryMove) {
-            if (!ValidateWorldName(worldSettings.Name)) {
-                throw new InvalidOperationException($"World name \"{worldSettings.Name}\" is invalid.");
+            if (!ValidateWorldName(worldSettings.Identity.Name)) {
+                throw new InvalidOperationException($"World name \"{worldSettings.Identity.Name}\" is invalid.");
             }
             ValuesDictionary settings = new();
             worldSettings.Save(settings, false);
@@ -223,18 +223,18 @@ namespace Game {
         }
 
         static int GetWorldSeed(WorldSettings settings) {
-            if (settings.CustomWorldSeed) {
-                return settings.WorldSeed;
+            if (settings.Identity.CustomWorldSeed) {
+                return settings.Identity.WorldSeed;
             }
-            if (string.IsNullOrEmpty(settings.Seed)) {
+            if (string.IsNullOrEmpty(settings.Identity.Seed)) {
                 return (int)(long)(Time.RealTime * 1000.0);
             }
-            if (settings.Seed == "0") {
+            if (settings.Identity.Seed == "0") {
                 return 0;
             }
             int seed = 0;
             int weight = 1;
-            foreach (char character in settings.Seed) {
+            foreach (char character in settings.Identity.Seed) {
                 seed += character * weight;
                 weight += 29;
             }

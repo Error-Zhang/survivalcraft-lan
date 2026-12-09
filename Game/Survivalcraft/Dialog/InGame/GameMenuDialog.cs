@@ -78,7 +78,7 @@ namespace Game {
                 LanguageControl.Get(fName, 7),
                 StringsManager.GetString($"TerrainGenerationMode.{subsystemGameInfo.WorldSettings.TerrainRules.TerrainGenerationMode}.Name")
             );
-            string seed = subsystemGameInfo.WorldSettings.Seed;
+            string seed = subsystemGameInfo.WorldSettings.Identity.Seed;
             AddStat(stackPanelWidget, LanguageControl.Get(fName, 8), $"{(!string.IsNullOrEmpty(seed) ? seed : LanguageControl.Get(fName, 9))} ({subsystemGameInfo.WorldSeed})");
             AddStat(
                 stackPanelWidget,

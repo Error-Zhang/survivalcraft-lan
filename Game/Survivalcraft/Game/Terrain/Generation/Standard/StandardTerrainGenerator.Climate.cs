@@ -119,7 +119,7 @@ namespace Game {
             int num7 = Math.Max(Math.Abs(x), Math.Abs(z));
             float num8 = 0f;
             num8 -= 0.001f * DistanceFromRange(num7, 0f, 400f);
-            switch (m_worldSettings.StartingPositionMode) {
+            switch (m_worldSettings.SessionRules.StartingPositionMode) {
                 case StartingPositionMode.Easy:
                     num8 -= DistanceFromRange(num, 5f, 15f);
                     num8 -= DistanceFromRange(num2, 4f, 15f);

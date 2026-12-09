@@ -45,9 +45,9 @@ namespace Game {
             m_descriptionLabel = Children.Find<LabelWidget>("Description");
             m_errorLabel = Children.Find<LabelWidget>("Error");
             m_playButton = Children.Find<ButtonWidget>("Play");
-            m_nameTextBox.TextChanged += delegate { m_worldSettings.Name = m_nameTextBox.Text; };
+            m_nameTextBox.TextChanged += delegate { m_worldSettings.Identity.Name = m_nameTextBox.Text; };
             m_nameTextBox.MaximumLength = 128;
-            m_seedTextBox.TextChanged += delegate { m_worldSettings.Seed = m_seedTextBox.Text; };
+            m_seedTextBox.TextChanged += delegate { m_worldSettings.Identity.Seed = m_seedTextBox.Text; };
         }
 
         public override void Enter(object[] parameters) {
@@ -61,25 +61,25 @@ namespace Game {
         public override void Update() {
             m_lanButton.IsEnabled = NetworkManager.CanHostLan;
             if (m_lanButton.IsClicked) {
-                m_worldSettings.OpenToLan = !m_worldSettings.OpenToLan;
+                m_worldSettings.SessionRules.OpenToLan = !m_worldSettings.SessionRules.OpenToLan;
             }
-            m_lanButton.Text = LanguageControl.GetContentWidgets("LanMultiplayer", m_worldSettings.OpenToLan ? "On" : "Off");
+            m_lanButton.Text = LanguageControl.GetContentWidgets("LanMultiplayer", m_worldSettings.SessionRules.OpenToLan ? "On" : "Off");
             if (m_seedButton.IsClicked) {
                 DialogsManager.ShowDialog(
                     null,
                     new EditWorldSeedDialog(
-                        m_worldSettings.CustomWorldSeed ? null : m_seedTextBox.Text,
-                        m_worldSettings.WorldSeed,
+                        m_worldSettings.Identity.CustomWorldSeed ? null : m_seedTextBox.Text,
+                        m_worldSettings.Identity.WorldSeed,
                         (seed, trueSeed) => {
                             if (seed == null) {
-                                m_worldSettings.CustomWorldSeed = true;
-                                m_worldSettings.WorldSeed = trueSeed;
+                                m_worldSettings.Identity.CustomWorldSeed = true;
+                                m_worldSettings.Identity.WorldSeed = trueSeed;
                                 m_seedTextBox.IsEnabled = false;
-                                m_worldSettings.Seed = String.Empty;
+                                m_worldSettings.Identity.Seed = String.Empty;
                             }
                             else {
-                                m_worldSettings.CustomWorldSeed = false;
-                                m_worldSettings.WorldSeed = 0;
+                                m_worldSettings.Identity.CustomWorldSeed = false;
+                                m_worldSettings.Identity.WorldSeed = 0;
                                 m_seedTextBox.IsEnabled = true;
                                 m_seedTextBox.Text = seed;
                             }
@@ -95,19 +95,19 @@ namespace Game {
             }
             if (m_startingPositionButton.IsClicked) {
                 StartingPositionMode[] modes = Enum.GetValues<StartingPositionMode>();
-                int index = Array.IndexOf(modes, m_worldSettings.StartingPositionMode);
-                m_worldSettings.StartingPositionMode = modes[(index + 1) % modes.Length];
+                int index = Array.IndexOf(modes, m_worldSettings.SessionRules.StartingPositionMode);
+                m_worldSettings.SessionRules.StartingPositionMode = modes[(index + 1) % modes.Length];
             }
-            bool flag = WorldsManager.ValidateWorldName(m_worldSettings.Name);
-            m_nameTextBox.Text = m_worldSettings.Name;
-            m_seedTextBox.Text = m_worldSettings.Seed;
+            bool flag = WorldsManager.ValidateWorldName(m_worldSettings.Identity.Name);
+            m_nameTextBox.Text = m_worldSettings.Identity.Name;
+            m_seedTextBox.Text = m_worldSettings.Identity.Seed;
             m_gameModeButton.Text = LanguageControl.Get("GameMode", m_worldSettings.Rules.GameMode.ToString());
-            m_startingPositionButton.Text = LanguageControl.Get("StartingPositionMode", m_worldSettings.StartingPositionMode.ToString());
+            m_startingPositionButton.Text = LanguageControl.Get("StartingPositionMode", m_worldSettings.SessionRules.StartingPositionMode.ToString());
             m_playButton.IsVisible = flag;
             m_errorLabel.IsVisible = !flag;
-            m_blankSeedLabel.IsVisible = string.IsNullOrEmpty(m_worldSettings.Seed) && !m_seedTextBox.HasFocus;
-            m_blankSeedLabel.Text = m_worldSettings.CustomWorldSeed
-                ? string.Format(LanguageControl.Get(fName, "2"), m_worldSettings.WorldSeed)
+            m_blankSeedLabel.IsVisible = string.IsNullOrEmpty(m_worldSettings.Identity.Seed) && !m_seedTextBox.HasFocus;
+            m_blankSeedLabel.Text = m_worldSettings.Identity.CustomWorldSeed
+                ? string.Format(LanguageControl.Get(fName, "2"), m_worldSettings.Identity.WorldSeed)
                 : LanguageControl.Get(fName, "1");
             m_descriptionLabel.Text = StringsManager.GetString($"GameMode.{m_worldSettings.Rules.GameMode}.Description");
             if (m_worldOptionsButton.IsClicked) {

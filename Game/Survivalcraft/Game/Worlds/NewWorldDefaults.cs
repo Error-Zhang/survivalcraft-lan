@@ -22,7 +22,11 @@ namespace Game {
             Fields terrain = root.Section("Terrain");
             Fields multiplayer = root.Section("Multiplayer");
             WorldSettings settings = new() {
-                StartingPositionMode = gameplay.Read<StartingPositionMode>("StartingPositionMode"),
+                SessionRules = {
+                    StartingPositionMode = gameplay.Read<StartingPositionMode>("StartingPositionMode"),
+                    MaxOnlinePlayerCount = multiplayer.Read<ushort>("MaxOnlinePlayerCount"),
+                    OpenToLan = multiplayer.Read<bool>("OpenToLan")
+                },
                 Rules = {
                     IsAdventureRespawnAllowed = gameplay.Read<bool>("IsAdventureRespawnAllowed"),
                     AreAdventureSurvivalMechanicsEnabled = gameplay.Read<bool>("AreAdventureSurvivalMechanicsEnabled"),
@@ -51,9 +55,7 @@ namespace Game {
                     TemperatureOffset = terrain.Read<float>("TemperatureOffset"),
                     HumidityOffset = terrain.Read<float>("HumidityOffset"),
                     SeaLevelOffset = terrain.Read<int>("SeaLevelOffset")
-                },
-                MaxOnlinePlayerCount = multiplayer.Read<ushort>("MaxOnlinePlayerCount"),
-                OpenToLan = multiplayer.Read<bool>("OpenToLan")
+                }
             };
             settings.Rules.GameMode = gameplay.Read<GameMode>("GameMode");
             root.VerifyConsumed();

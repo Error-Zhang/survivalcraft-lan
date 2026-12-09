@@ -395,7 +395,7 @@ namespace Game {
                                                         busyDialog.LargeMessage = LanguageControl.Get(fName, 13);
                                                         sourcePath = Storage.CombinePaths(ModsManager.DocPath, "WorldUpload.tmp");
                                                         needsDelete = true;
-                                                        string name2 = WorldsManager.GetWorldInfo(name).WorldSettings.Name;
+                                                        string name2 = WorldsManager.GetWorldInfo(name).WorldSettings.Identity.Name;
                                                         path = $"{name2}.scworld";
                                                         using (Stream targetStream = Storage.OpenFile(sourcePath, OpenFileMode.Create)) {
                                                             WorldsManager.ExportWorld(name, targetStream);
