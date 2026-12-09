@@ -12,11 +12,15 @@ public sealed class ModManifest {
 
     public string ApiVersion { get; init; }
 
+    public string ScVersion { get; init; }
+
     public string Description { get; init; }
 
     public string Author { get; init; }
 
     public string Link { get; init; }
+
+    public string GameplayImpactLevel { get; init; } = "Cosmetic";
 
     public int LoadOrder { get; init; }
 
@@ -24,11 +28,15 @@ public sealed class ModManifest {
 
     public bool NonPersistent { get; init; }
 
-    public IReadOnlyList<ModDependency> Dependencies { get; init; } = [];
+    public IReadOnlyList<ModDependency> Dependencies { get; set; } = [];
 }
 
 public sealed class ModDependency {
     public string PackageName { get; init; }
 
     public string VersionRange { get; init; }
+
+    public string Name { get; init; }
+
+    public string Link { get; init; }
 }

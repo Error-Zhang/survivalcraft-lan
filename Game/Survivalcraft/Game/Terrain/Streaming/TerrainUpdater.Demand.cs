@@ -22,6 +22,7 @@ namespace Game {
 
         public Dictionary<int, UpdateLocation?> m_pendingLocations = [];
         readonly HashSet<int> m_pendingNetworkLocations = [];
+        UpdateLocation[] m_locationSnapshot = [];
 
         public Dictionary<int, UpdateLocation> UpdateLocations => m_updateParameters.Locations;
 
@@ -90,7 +91,12 @@ namespace Game {
                     m_updateParameters.Locations.Remove(index);
                 }
             }
-            if (AllocateAndFreeChunks(m_updateParameters.Locations.Values.ToArray())) {
+            int locationCount = m_updateParameters.Locations.Count;
+            if (m_locationSnapshot.Length != locationCount) {
+                m_locationSnapshot = new UpdateLocation[locationCount];
+            }
+            m_updateParameters.Locations.Values.CopyTo(m_locationSnapshot, 0);
+            if (AllocateAndFreeChunks(m_locationSnapshot)) {
                 m_updateParameters.Chunks = m_terrain.AllocatedColumns;
             }
             m_pendingLocations.Clear();

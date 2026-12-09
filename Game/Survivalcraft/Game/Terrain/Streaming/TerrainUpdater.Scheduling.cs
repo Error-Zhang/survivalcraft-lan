@@ -5,6 +5,8 @@ namespace Game;
 public partial class TerrainUpdater {
     SchedulingLocation[] m_schedulingLocations = [];
     int m_schedulingLocationCount;
+    SchedulingLocation[] m_activeSchedulingLocations = [];
+    int m_activeSchedulingLocationCount;
     ColumnPriority[] m_columnPriorities = [];
     int m_columnPriorityCount;
     bool m_advancingRequestedColumn;

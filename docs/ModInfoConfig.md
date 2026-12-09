@@ -132,19 +132,18 @@
                     "Id": "TemplateModSettingsItem1",
                     "Name": "[TemplateMod/Settings/Group1:1]", // 等价于 LanguageControl.Get("TemplateMod", "Settings", "Group1", "1")
                     "Description": "[TemplateMod/Settings/Group1:2]",
-                    "Type": "bool", // 基本类型、Game 命名空间之外的类型，需要写完整类名
+                    "Type": "System.Boolean",
                     "Default": false,
-                    "Widget": "BoolButtonSettingWidget" // 必须为实现了 IModSettingItemWidget 接口且继承自 Widget 类的类名，内置组件详见 ModSettingItemWidget.cs。
+                    "Editor": "boolean"
                 },
                 {
                     "Id": "TemplateModSettingsItem2",
                     // 不写 Name 时，会自动尝试从 LanguageControl.Get("ModSettings", PackageName, Id 链, "Name") 获取，Description、Title 同理
                     // 获取失败后，Name、Title 默认为 Id，Description 默认为空字符串
-                    "Type": "int",
+                    "Type": "System.Int32",
                     "Default": 0,
-                    "Widget": "NumberSliderSettingWidget",
-                    // Widget 可从 Descriptor.WidgetProperties 读取下面属性
-                    "WidgetProperties": {
+                    "Editor": "number-slider",
+                    "EditorProperties": {
                         "MinValue": -10,
                         "MaxValue": 10,
                         "Granularity": 1,

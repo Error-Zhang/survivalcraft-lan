@@ -419,14 +419,14 @@ namespace Game {
         public virtual TerrainColumn FindBestChunkToUpdate(out TerrainColumnState desiredState) {
             double startTime = Time.RealTime;
             Dictionary<int, UpdateLocation>.ValueCollection locations = m_threadUpdateParameters.Locations.Values;
-            Span<SchedulingLocation> activeLocations = locations.Count <= 32
-                ? stackalloc SchedulingLocation[locations.Count]
-                : new SchedulingLocation[locations.Count];
-            int activeCount = 0;
+            if (m_activeSchedulingLocations.Length < locations.Count) {
+                Array.Resize(ref m_activeSchedulingLocations, Math.Max(locations.Count, m_activeSchedulingLocations.Length * 2));
+            }
+            m_activeSchedulingLocationCount = 0;
             foreach (UpdateLocation location in locations) {
                 SchedulingLocation schedulingLocation = new(in location);
                 if (schedulingLocation.HasContent) {
-                    activeLocations[activeCount++] = schedulingLocation;
+                    m_activeSchedulingLocations[m_activeSchedulingLocationCount++] = schedulingLocation;
                 }
             }
             float nearestDistanceSquared = float.MaxValue;
@@ -438,7 +438,7 @@ namespace Game {
                     || (client && column.ThreadState == TerrainColumnState.NotLoaded)) {
                     continue;
                 }
-                foreach (ref readonly SchedulingLocation location in activeLocations[..activeCount]) {
+                foreach (ref readonly SchedulingLocation location in m_activeSchedulingLocations.AsSpan(0, m_activeSchedulingLocationCount)) {
                     float distanceSquared = Vector2.DistanceSquared(location.Center, column.Center);
                     if (distanceSquared >= nearestDistanceSquared) {
                         continue;
