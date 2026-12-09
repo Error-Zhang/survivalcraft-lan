@@ -88,7 +88,7 @@ dotnet test tests/Engine.Voxels.Tests/Engine.Voxels.Tests.csproj -c Release
 - `Survivalcraft.CenterServer` 负责房间登记和中继发现，`Survivalcraft.RelayServer` 负责转发联机流量；两者是独立进程，并不是 Windows 游戏项目的源码目录。
 - `Survivalcraft.DedicatedServer` 在独立进程中运行权威世界。宿主负责数据目录、监听地址和固定步长循环，共用游戏程序集提供世界模拟、同步和存档。
 - `Survivalcraft.WebTransportGateway` 使用 HTTP/3 WebTransport 接收浏览器可靠流，并把房间控制和游戏分片桥接到 RelayServer。它不持有世界状态。
-- DedicatedServer 的启动入口已经拆成平台内容、运行时服务、方块资源目录和世界服务四个阶段。无头运行时跳过实体模型、动画控制器、掉落物绘制容量账本和投射物绘制容量账本，保留物理、碰撞、更新、存档和网络同步。
+- DedicatedServer 的启动入口已经拆成平台内容、运行时服务、表现资源目录和世界服务四个阶段。无头运行时跳过实体模型、动画配置、方块渲染目录、掉落物绘制容量账本和投射物绘制容量账本，保留物理、碰撞、更新、存档和网络同步。
 - 模型格式已按客户端适配器拆分。`Engine.Runtime` 只保留通用模型数据、Collada 和 `ModelImageData`，`Engine.Modeling.Gltf` 单独承载 SharpGLTF、GLTF 转换器和材质扩展。五个客户端入口显式注册 GLTF，DedicatedServer 不引用该程序集。
 - 模组配置契约已下沉到 `Survivalcraft.Mods.Contracts`。设置描述先经过无 UI 的结构校验，再由客户端解析为 Widget 编辑器。DedicatedServer 可以复用清单和设置契约，不加载客户端 UI。
 - 玩家统计、游戏模式、世界身份、会话、环境和地形规则已下沉到 `Survivalcraft.Simulation`。该程序集只依赖数学和实体数据层，Game 通过显式引用接入，世界存档只由 Game 适配器负责序列化。
