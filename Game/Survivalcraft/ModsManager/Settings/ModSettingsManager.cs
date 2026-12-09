@@ -84,7 +84,14 @@ namespace Game {
         }
 
         public static void LoadModSettings() {
-            s_loaded = true;
+            s_loaded = false;
+            ModSettingsCache.Clear();
+            ModKeyboardMapSettings.Clear();
+            ModGamepadMapSettings.Clear();
+            ModCameraManageSettings.Clear();
+            m_dataDrivenPages.Clear();
+            m_dataDrivenItems.Clear();
+            m_dataDrivenValues.Clear();
             if (Storage.FileExists(ModsManager.ModsSettingsPath)) {
                 try {
                     using Stream stream = Storage.OpenFile(ModsManager.ModsSettingsPath, OpenFileMode.Read);
@@ -154,6 +161,7 @@ namespace Game {
                 Log.Warning($"{str} {e}");
             }
             RegisterAllDataDriven(); // 文件已读入 ModSettingsCache，按 ModList 注册（命中用持久化值，否则 Default）
+            s_loaded = true;
         }
 
         public static void SaveModSettings() {
