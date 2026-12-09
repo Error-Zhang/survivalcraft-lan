@@ -159,7 +159,7 @@ namespace Game {
 
             ValuesDictionary settings = new();
             settings.ApplyOverrides(GetGameInfoNode(project));
-            worldInfo.WorldSettings.Load(settings);
+            WorldSettingsSerializer.Load(worldInfo.WorldSettings, settings);
             XElement players = GetPlayersNode(project).Elements().First(element => XmlUtils.GetAttributeValue<string>(element, "Name") == "Players");
             foreach (XElement player in players.Elements()) {
                 XElement skin = player.Elements().FirstOrDefault(element => XmlUtils.GetAttributeValue(element, "Name", string.Empty) == "CharacterSkinName");
@@ -188,7 +188,7 @@ namespace Game {
                 throw new InvalidOperationException($"World name \"{worldSettings.Identity.Name}\" is invalid.");
             }
             ValuesDictionary settings = new();
-            worldSettings.Save(settings, false);
+            WorldSettingsSerializer.Save(worldSettings, settings, false);
             settings.SetValue("WorldSeed", GetWorldSeed(worldSettings));
             ValuesDictionary blockRegistry = new();
             blockRegistry.SetValue(SubsystemBlocksManager.BlockIdsKey, runtime.BlockRegistry.SaveBlockIds());
@@ -270,7 +270,7 @@ namespace Game {
                 ValuesDictionary settings = new();
                 settings.ApplyOverrides(gameInfoNode);
                 GameMode previousMode = settings.GetValue<GameMode>("GameMode");
-                worldSettings.Save(settings, true);
+                WorldSettingsSerializer.Save(worldSettings, settings, true);
                 gameInfoNode.RemoveNodes();
                 settings.Save(gameInfoNode);
 

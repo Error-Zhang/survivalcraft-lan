@@ -62,9 +62,9 @@ namespace Game {
                 m_directoryName = (string)parameters[0];
                 m_worldSettings = (WorldSettings)parameters[1];
                 m_originalWorldSettingsData.Clear();
-                m_worldSettings.Save(m_originalWorldSettingsData, true);
+                WorldSettingsSerializer.Save(m_worldSettings, m_originalWorldSettingsData, true);
                 m_originalWorldSettings = new WorldSettings();
-                m_originalWorldSettings.Load(m_originalWorldSettingsData);
+                WorldSettingsSerializer.Load(m_originalWorldSettings, m_originalWorldSettingsData);
                 m_changingGameModeAllowed = m_worldSettings.Rules.GameMode != GameMode.Cruel;
             }
         }
@@ -82,7 +82,7 @@ namespace Game {
                 );
             }
             m_worldSettingsData.Clear();
-            m_worldSettings.Save(m_worldSettingsData, true);
+            WorldSettingsSerializer.Save(m_worldSettings, m_worldSettingsData, true);
             bool flag = !CompareValueDictionaries(m_originalWorldSettingsData, m_worldSettingsData);
             bool flag2 = WorldsManager.ValidateWorldName(m_worldSettings.Identity.Name);
             m_nameTextBox.Text = m_worldSettings.Identity.Name;

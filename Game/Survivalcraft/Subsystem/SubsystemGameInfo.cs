@@ -86,14 +86,14 @@ namespace Game {
             m_subsystemTime = Project.FindSubsystem<SubsystemTime>(true);
             m_subsystemTimeOfDay = Project.FindSubsystem<SubsystemTimeOfDay>(true);
             WorldSettings = new WorldSettings();
-            WorldSettings.Load(valuesDictionary);
+            WorldSettingsSerializer.Load(WorldSettings, valuesDictionary);
             DirectoryName = valuesDictionary.GetValue<string>("WorldDirectoryName");
             TotalElapsedGameTime = valuesDictionary.GetValue<double>("TotalElapsedGameTime");
             WorldSeed = valuesDictionary.GetValue<int>("WorldSeed");
         }
 
         public override void Save(ValuesDictionary valuesDictionary) {
-            WorldSettings.Save(valuesDictionary, false);
+            WorldSettingsSerializer.Save(WorldSettings, valuesDictionary, false);
             valuesDictionary.SetValue("WorldSeed", WorldSeed);
             valuesDictionary.SetValue("TotalElapsedGameTime", TotalElapsedGameTime);
         }
