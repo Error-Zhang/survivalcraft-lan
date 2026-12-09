@@ -55,28 +55,11 @@ namespace Game {
 
         public double TimeOfDayOffset { get; set; }
 
-        public double CalculateDay(double totalElapsedGameTime) {
-            double elapsed = FiniteOrZero(totalElapsedGameTime);
-            double offset = FiniteOrZero(TimeOfDayOffset);
-            double start = FiniteOrZero(DayStart);
-            double day = (elapsed + (offset + start) * DayDuration) / DayDuration;
-            if (double.IsFinite(day)) {
-                return day;
-            }
-            return Math.Clamp(elapsed / DayDuration + offset + start, -double.MaxValue, double.MaxValue);
-        }
+        public double CalculateDay(double totalElapsedGameTime) =>
+            WorldTimeCalculator.CalculateDay(totalElapsedGameTime, TimeOfDayOffset, DayStart, DayDuration);
 
-        public float CalculateTimeOfDay(double totalElapsedGameTime) => CalculatePhase(totalElapsedGameTime, TimeOfDayOffset);
-
-        float CalculatePhase(double totalElapsedGameTime, double offset) {
-            // 在合并相位前分别去掉完整天数，避免大日期把日内时间舍入掉。
-            double elapsedPhase = FiniteOrZero(totalElapsedGameTime) % DayDuration / DayDuration;
-            double phase = elapsedPhase + FiniteOrZero(offset) % 1d + FiniteOrZero(DayStart) % 1d;
-            float normalized = (float)(phase - Math.Floor(phase));
-            return normalized == 1f ? float.BitDecrement(1f) : normalized;
-        }
-
-        static double FiniteOrZero(double value) => double.IsFinite(value) ? value : 0d;
+        public float CalculateTimeOfDay(double totalElapsedGameTime) =>
+            WorldTimeCalculator.CalculateTimeOfDay(totalElapsedGameTime, TimeOfDayOffset, DayStart, DayDuration);
 
         public float CalculateTimeOfDay() {
             return CalculateTimeOfDay(m_subsystemGameInfo.TotalElapsedGameTime);
@@ -87,35 +70,24 @@ namespace Game {
                 return null;
             }
 
-            const float phaseTolerance = 1e-6f;
-            double elapsed = m_subsystemGameInfo.TotalElapsedGameTime;
-            float current = CalculateTimeOfDay(elapsed);
-            ReadOnlySpan<(TimeOfDayMode Mode, float Center)> phases = [
-                (TimeOfDayMode.Sunrise, Middawn), (TimeOfDayMode.Day, Midday),
-                (TimeOfDayMode.Sunset, Middusk), (TimeOfDayMode.Night, Midnight)
-            ];
-            float nearestDistance = float.PositiveInfinity;
-            TimeOfDayMode? nextMode = null;
-            float nextCenter = 0f;
-            foreach ((TimeOfDayMode mode, float center) in phases) {
-                float distance = UnitCycle.ForwardDistance(current, center);
-                // 同一相位中心附近仍继续向前，避免浮点舍入使连续切换停在原位。
-                if (distance > phaseTolerance && distance < nearestDistance) {
-                    nearestDistance = distance;
-                    nextMode = mode;
-                    nextCenter = center;
-                }
+            if (WorldTimeCalculator.TryAdvanceToNextPhase(
+                    m_subsystemGameInfo.TotalElapsedGameTime,
+                    TimeOfDayOffset,
+                    DayStart,
+                    DayDuration,
+                    Middawn,
+                    Midday,
+                    Middusk,
+                    Midnight,
+                    phaseTolerance: 1e-6f,
+                    out TimeOfDayMode nextMode,
+                    out double nextOffset))
+            {
+                TimeOfDayOffset = nextOffset;
+                return nextMode;
             }
 
-            if (nextMode == null) {
-                return null;
-            }
-            double nextOffset = FiniteOrZero(TimeOfDayOffset) + nearestDistance;
-            if (UnitCycle.Distance(CalculatePhase(elapsed, nextOffset), nextCenter) > phaseTolerance) {
-                return null;
-            }
-            TimeOfDayOffset = nextOffset;
-            return nextMode;
+            return null;
         }
 
         public override void Load(ValuesDictionary valuesDictionary) {
