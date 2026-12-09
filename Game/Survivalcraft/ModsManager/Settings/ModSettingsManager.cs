@@ -33,6 +33,7 @@ namespace Game {
         static Dictionary<string, ModSettingItem> m_dataDrivenItems = new();   // CachedPath -> item
         static readonly ModSettingsValueStore m_dataDrivenValues = new();       // CachedPath -> 强类型运行时值
         static readonly ModInputMappingStore m_inputMappings = new();
+        static readonly ModSettingsNotifications m_notifications = new();
 
         public const string fName = "ModSettingsManager";
 
@@ -250,18 +251,9 @@ namespace Game {
         }
 
         /// <summary>值变更事件：Set 写完字典后触发，参数 (key, value)，key = string.Join("/", path) 与 ModSettingItem.CachedPath 同形。供 UI 层订阅以刷新显示。订阅者抛异常不影响其它订阅者（逐委托 try/catch）。</summary>
-        public static event Action<string, object> SettingChanged;
-
-        /// <summary>逐订阅者触发 SettingChanged，单个订阅者抛异常不影响其它（与下方 loader 分发同风格）。订阅者约定不抛异常，但此处仍兜底以防第三方 mod 订阅者故障阻断 UI 刷新。</summary>
-        static void RaiseSettingChanged(string key, object value) {
-            if (SettingChanged == null) return;
-            foreach (Delegate d in SettingChanged.GetInvocationList()) {
-                try { ((Action<string, object>)d)(key, value); }
-                catch (Exception e) {
-                    if (!LanguageControl.TryGet(out string msg, fName, "12")) msg = "SettingChanged subscriber error: {0}";
-                    Log.Error("[ModSettings] " + string.Format(msg, e.Message));
-                }
-            }
+        public static event Action<string, object> SettingChanged {
+            add => m_notifications.SettingChanged += value;
+            remove => m_notifications.SettingChanged -= value;
         }
 
         /// <summary>Widget 写回值。更新字典 + 精准分发 OnSettingChanged。</summary>
@@ -269,20 +261,7 @@ namespace Game {
             if (path == null || path.Length == 0) return;
             string key = string.Join("/", path);
             m_dataDrivenValues.Set(key, value);
-            RaiseSettingChanged(key, value);
-            string packageName = path[0];
-            string[] subPath = path[1..];
-            // 精准分发到目标模组 loaders：复用 HookAction 会广播所有注册 loader 且 subPath 不含 packageName，
-            // loader 无法自判归属，不符"按 packageName 分发"，故改精准定位 PackageNameToModEntity + 手写 try/catch。
-            if (ModsManager.PackageNameToModEntity.TryGetValue(packageName, out ModEntity entity)) {
-                foreach (ModLoader loader in entity.Loaders) {
-                    try { loader.OnModSettingChanged(subPath, value); }
-                    catch (Exception e) {
-                        if (!LanguageControl.TryGet(out string msg, fName, "10")) msg = "OnSettingChanged error, loader={0}: {1}";
-                        Log.Error("[ModSettings] " + string.Format(msg, loader.GetType().Name, e.Message));
-                    }
-                }
-            }
+            m_notifications.Notify(key, value);
         }
 
         // ===== 数据驱动设置：注册 / 持久化 / 生命周期 =====
