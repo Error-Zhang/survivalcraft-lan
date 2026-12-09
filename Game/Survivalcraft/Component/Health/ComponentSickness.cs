@@ -82,13 +82,13 @@ namespace Game {
 
         public virtual void Update(float dt) {
             if (m_subsystemGameInfo.WorldSettings.Rules.GameMode == GameMode.Creative
-                || !m_subsystemGameInfo.WorldSettings.AreAdventureSurvivalMechanicsEnabled) {
+                || !m_subsystemGameInfo.WorldSettings.Rules.AreAdventureSurvivalMechanicsEnabled) {
                 m_sicknessDuration = 0f;
                 return;
             }
             if (m_sicknessDuration > 0f) {
                 //开服后，睡觉疾病恢复速度x5
-                if (m_componentPlayer.ComponentSleep.IsSleeping && m_componentPlayer.ComponentSleep.m_subsystemUpdate.UpdatesPerFrame == 1 && !NetworkManager.IsClientRunning) dt *= m_subsystemGameInfo.WorldSettings.RecoveryFactor;
+                if (m_componentPlayer.ComponentSleep.IsSleeping && m_componentPlayer.ComponentSleep.m_subsystemUpdate.UpdatesPerFrame == 1 && !NetworkManager.IsClientRunning) dt *= m_subsystemGameInfo.WorldSettings.Rules.RecoveryFactor;
                 m_sicknessDuration = MathUtils.Max(m_sicknessDuration - dt, 0f);
                 if (m_componentPlayer.ComponentHealth.Health > 0f && !m_componentPlayer.ComponentSleep.IsSleeping && m_subsystemTime.PeriodicGameTimeEvent(3.0, -0.0099999997764825821) && (!m_lastNauseaTime.HasValue || m_subsystemTime.GameTime - m_lastNauseaTime > 15.0)) {
                     NauseaEffect();

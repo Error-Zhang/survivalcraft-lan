@@ -106,7 +106,7 @@ namespace Game {
                     );
                 }
                 else if (playerData.m_subsystemGameInfo.WorldSettings.Rules.GameMode == GameMode.Adventure
-                    && !playerData.m_subsystemGameInfo.WorldSettings.IsAdventureRespawnAllowed) {
+                    && !playerData.m_subsystemGameInfo.WorldSettings.Rules.IsAdventureRespawnAllowed) {
                     playerData.ComponentPlayer.ComponentGui.DisplayLargeMessage(
                         LanguageControl.Get(PlayerData.fName, 6),
                         string.Format(LanguageControl.Get(PlayerData.fName, 8), arg),

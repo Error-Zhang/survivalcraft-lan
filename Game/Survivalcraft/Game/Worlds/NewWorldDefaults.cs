@@ -23,12 +23,14 @@ namespace Game {
             Fields multiplayer = root.Section("Multiplayer");
             WorldSettings settings = new() {
                 StartingPositionMode = gameplay.Read<StartingPositionMode>("StartingPositionMode"),
-                IsAdventureRespawnAllowed = gameplay.Read<bool>("IsAdventureRespawnAllowed"),
-                AreAdventureSurvivalMechanicsEnabled = gameplay.Read<bool>("AreAdventureSurvivalMechanicsEnabled"),
-                AreSupernaturalCreaturesEnabled = gameplay.Read<bool>("AreSupernaturalCreaturesEnabled"),
-                IsFriendlyFireEnabled = gameplay.Read<bool>("IsFriendlyFireEnabled"),
-                RecoveryFactor = gameplay.Read<float>("RecoveryFactor"),
-                RandomSpawnPosition = gameplay.Read<bool>("RandomSpawnPosition"),
+                Rules = {
+                    IsAdventureRespawnAllowed = gameplay.Read<bool>("IsAdventureRespawnAllowed"),
+                    AreAdventureSurvivalMechanicsEnabled = gameplay.Read<bool>("AreAdventureSurvivalMechanicsEnabled"),
+                    AreSupernaturalCreaturesEnabled = gameplay.Read<bool>("AreSupernaturalCreaturesEnabled"),
+                    IsFriendlyFireEnabled = gameplay.Read<bool>("IsFriendlyFireEnabled"),
+                    RecoveryFactor = gameplay.Read<float>("RecoveryFactor"),
+                    RandomSpawnPosition = gameplay.Read<bool>("RandomSpawnPosition"),
+                },
                 EnvironmentRules = {
                     EnvironmentBehaviorMode = environment.Read<EnvironmentBehaviorMode>("EnvironmentBehaviorMode"),
                     TimeOfDayMode = environment.Read<TimeOfDayMode>("TimeOfDayMode"),

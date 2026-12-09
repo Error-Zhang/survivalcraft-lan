@@ -177,7 +177,7 @@ namespace Game {
         public virtual void UpdateGraduallyDamagedOverTime(ComponentClothing componentClothing, int indexInClothesList, float dt) {
             try {
                 if (componentClothing.m_subsystemGameInfo.WorldSettings.Rules.GameMode == 0
-                    || !componentClothing.m_subsystemGameInfo.WorldSettings.AreAdventureSurvivalMechanicsEnabled) {
+                    || !componentClothing.m_subsystemGameInfo.WorldSettings.Rules.AreAdventureSurvivalMechanicsEnabled) {
                     return;
                 }
                 {

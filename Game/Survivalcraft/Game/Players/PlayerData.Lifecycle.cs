@@ -33,7 +33,7 @@ namespace Game {
                 m_spawnMode = SpawnMode.Respawn;
             }
             else {
-                if (m_subsystemGameInfo.WorldSettings.RandomSpawnPosition) {
+                if (m_subsystemGameInfo.WorldSettings.Rules.RandomSpawnPosition) {
                     SubsystemPlayers.GlobalSpawnPosition = Vector3.Zero;
                 }
                 if (SubsystemPlayers.GlobalSpawnPosition == Vector3.Zero) {
@@ -185,7 +185,7 @@ namespace Game {
 
         internal bool IsCruelWorld => m_subsystemGameInfo.WorldSettings.Rules.GameMode == GameMode.Cruel;
 
-        internal bool CanRespawn => !IsCruelWorld && m_subsystemGameInfo.WorldSettings.IsAdventureRespawnAllowed;
+        internal bool CanRespawn => !IsCruelWorld && m_subsystemGameInfo.WorldSettings.Rules.IsAdventureRespawnAllowed;
 
         public void Restart() {
             if (GameRuntimeServices.IsHeadless && !CanRespawn) {
@@ -198,7 +198,7 @@ namespace Game {
                     NetworkManager.Stop();
                 }));
             }
-            else if (!m_subsystemGameInfo.WorldSettings.IsAdventureRespawnAllowed) {
+            else if (!m_subsystemGameInfo.WorldSettings.Rules.IsAdventureRespawnAllowed) {
                 // 当前世界禁用了重生，直接提示并断开当前联机会话。
                 m_stateMachine.TransitionTo(null);
                 DialogsManager.ShowDialog(ComponentPlayer.GuiWidget, new MessageDialog("Notice", "The server has disabled player respawn.", LanguageControl.Yes, LanguageControl.No, btn => {

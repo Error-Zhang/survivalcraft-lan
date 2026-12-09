@@ -70,7 +70,7 @@ namespace Game {
             && !ComponentLocomotion.DisableInputMovement
             && (ComponentVitalStats.Food > 0f
                 || m_subsystemGameInfo.WorldSettings.Rules.GameMode == GameMode.Creative
-                || !m_subsystemGameInfo.WorldSettings.AreAdventureSurvivalMechanicsEnabled);
+                || !m_subsystemGameInfo.WorldSettings.Rules.AreAdventureSurvivalMechanicsEnabled);
 
         public bool IsSprinting =>
             (PlayerData.IsMainPlayer ? m_sprintRequested : NetworkManager.IsServerRunning && Time.RealTime < m_networkSprintUntil)

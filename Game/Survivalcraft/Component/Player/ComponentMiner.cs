@@ -632,7 +632,7 @@ namespace Game {
                 return canUse;
             }
             if (m_subsystemGameInfo.WorldSettings.Rules.GameMode != 0
-                && m_subsystemGameInfo.WorldSettings.AreAdventureSurvivalMechanicsEnabled) {
+                && m_subsystemGameInfo.WorldSettings.Rules.AreAdventureSurvivalMechanicsEnabled) {
                 Block block = RuntimeServices.BlockRegistry.Blocks[Terrain.ExtractContents(toolValue)];
                 if (ComponentPlayer != null
                     && ComponentPlayer.PlayerData.Level < block.GetPlayerLevelRequired(toolValue)) {

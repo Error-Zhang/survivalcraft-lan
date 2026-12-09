@@ -16,14 +16,6 @@ namespace Game {
 
         public StartingPositionMode StartingPositionMode;
 
-        public bool IsAdventureRespawnAllowed = true;
-
-        public bool AreAdventureSurvivalMechanicsEnabled = true;
-
-        public bool AreSupernaturalCreaturesEnabled = true;
-
-        public bool IsFriendlyFireEnabled = true;
-
         public TerrainGenerationMode TerrainGenerationMode;
 
         public Vector2 IslandSize = new(400f, 400f);
@@ -53,13 +45,9 @@ namespace Game {
 
         public WorldPalette Palette = new();
 
-        public float RecoveryFactor = 1.0f;
-
         public string DisableBlocks = string.Empty;
 
         public string KeywordBlocking = string.Empty;
-
-        public bool RandomSpawnPosition;
 
         public bool CustomWorldSeed;
 
@@ -78,9 +66,9 @@ namespace Game {
             EnvironmentRules.TimeOfDayMode = TimeOfDayMode.Changing;
             bool areWeatherEffectsEnabledBefore = EnvironmentRules.AreWeatherEffectsEnabled;
             EnvironmentRules.AreWeatherEffectsEnabled = true;
-            bool areSurvivalMechanicsEnabledBefore = AreAdventureSurvivalMechanicsEnabled;
-            AreAdventureSurvivalMechanicsEnabled = true;
-            IsAdventureRespawnAllowed = true;
+            bool areSurvivalMechanicsEnabledBefore = Rules.AreAdventureSurvivalMechanicsEnabled;
+            Rules.AreAdventureSurvivalMechanicsEnabled = true;
+            Rules.IsAdventureRespawnAllowed = true;
             TerrainLevel = 64;
             ShoreRoughness = 0.5f;
             TerrainBlockIndex = BuiltInBlocks.Grass;
@@ -116,10 +104,10 @@ namespace Game {
             StartingPositionMode = valuesDictionary.GetValue("StartingPositionMode", StartingPositionMode.Easy);
             MaxOnlinePlayerCount = valuesDictionary.GetValue("MaxOnlinePlayerCount", MaxOnlinePlayerCount);
             EnvironmentRules.AreWeatherEffectsEnabled = valuesDictionary.GetValue("AreWeatherEffectsEnabled", true);
-            IsAdventureRespawnAllowed = valuesDictionary.GetValue("IsAdventureRespawnAllowed", true);
-            AreAdventureSurvivalMechanicsEnabled = valuesDictionary.GetValue("AreAdventureSurvivalMechanicsEnabled", true);
-            AreSupernaturalCreaturesEnabled = valuesDictionary.GetValue("AreSupernaturalCreaturesEnabled", true);
-            IsFriendlyFireEnabled = valuesDictionary.GetValue("IsFriendlyFireEnabled", true);
+            Rules.IsAdventureRespawnAllowed = valuesDictionary.GetValue("IsAdventureRespawnAllowed", true);
+            Rules.AreAdventureSurvivalMechanicsEnabled = valuesDictionary.GetValue("AreAdventureSurvivalMechanicsEnabled", true);
+            Rules.AreSupernaturalCreaturesEnabled = valuesDictionary.GetValue("AreSupernaturalCreaturesEnabled", true);
+            Rules.IsFriendlyFireEnabled = valuesDictionary.GetValue("IsFriendlyFireEnabled", true);
             TerrainGenerationMode = valuesDictionary.GetValue("TerrainGenerationMode", TerrainGenerationMode.Continent);
             IslandSize = valuesDictionary.GetValue("IslandSize", new Vector2(400f, 400f));
             TerrainLevel = valuesDictionary.GetValue("TerrainLevel", 64);
@@ -136,10 +124,10 @@ namespace Game {
             RunServer = valuesDictionary.GetValue("RunServer", false);
             OpenToLan = valuesDictionary.GetValue("OpenToLan", false);
             EnvironmentRules.DaySpeed = valuesDictionary.GetValue("DaySpeed", 1.0f);
-            RecoveryFactor = valuesDictionary.GetValue("RecoveryFactor", 1.0f);
+            Rules.RecoveryFactor = valuesDictionary.GetValue("RecoveryFactor", 1.0f);
             DisableBlocks = valuesDictionary.GetValue("DisableBlocks", string.Empty);
             KeywordBlocking = valuesDictionary.GetValue("KeywordBlocking", string.Empty);
-            RandomSpawnPosition = valuesDictionary.GetValue("RandomSpawnPosition", false);
+            Rules.RandomSpawnPosition = valuesDictionary.GetValue("RandomSpawnPosition", false);
             WorldSeed = valuesDictionary.GetValue("WorldSeed", 0);
         }
 
@@ -153,18 +141,18 @@ namespace Game {
             valuesDictionary.SetValue("TimeOfYear", EnvironmentRules.TimeOfYear);
             valuesDictionary.SetValue("MaxOnlinePlayerCount", MaxOnlinePlayerCount);
             valuesDictionary.SetValue("AreWeatherEffectsEnabled", EnvironmentRules.AreWeatherEffectsEnabled);
-            valuesDictionary.SetValue("IsAdventureRespawnAllowed", IsAdventureRespawnAllowed);
-            valuesDictionary.SetValue("AreAdventureSurvivalMechanicsEnabled", AreAdventureSurvivalMechanicsEnabled);
-            valuesDictionary.SetValue("AreSupernaturalCreaturesEnabled", AreSupernaturalCreaturesEnabled);
-            valuesDictionary.SetValue("IsFriendlyFireEnabled", IsFriendlyFireEnabled);
+            valuesDictionary.SetValue("IsAdventureRespawnAllowed", Rules.IsAdventureRespawnAllowed);
+            valuesDictionary.SetValue("AreAdventureSurvivalMechanicsEnabled", Rules.AreAdventureSurvivalMechanicsEnabled);
+            valuesDictionary.SetValue("AreSupernaturalCreaturesEnabled", Rules.AreSupernaturalCreaturesEnabled);
+            valuesDictionary.SetValue("IsFriendlyFireEnabled", Rules.IsFriendlyFireEnabled);
             valuesDictionary.SetValue("Password", Password);
             valuesDictionary.SetValue("RunServer", RunServer);
             valuesDictionary.SetValue("OpenToLan", OpenToLan);
             valuesDictionary.SetValue("DaySpeed", EnvironmentRules.DaySpeed);
-            valuesDictionary.SetValue("RecoveryFactor", RecoveryFactor);
+            valuesDictionary.SetValue("RecoveryFactor", Rules.RecoveryFactor);
             valuesDictionary.SetValue("DisableBlocks", DisableBlocks);
             valuesDictionary.SetValue("KeywordBlocking", KeywordBlocking);
-            valuesDictionary.SetValue("RandomSpawnPosition", RandomSpawnPosition);
+            valuesDictionary.SetValue("RandomSpawnPosition", Rules.RandomSpawnPosition);
             if (!liveModifiableParametersOnly) {
                 valuesDictionary.SetValue("WorldSeedString", Seed);
                 valuesDictionary.SetValue("TerrainGenerationMode", TerrainGenerationMode);

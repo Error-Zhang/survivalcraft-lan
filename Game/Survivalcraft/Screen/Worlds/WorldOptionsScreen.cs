@@ -435,12 +435,12 @@ namespace Game {
                 DialogsManager.ShowDialog(null, new EditPaletteDialog(m_worldSettings.Palette));
             }
             if (m_supernaturalCreaturesButton.IsClicked) {
-                m_worldSettings.AreSupernaturalCreaturesEnabled = !m_worldSettings.AreSupernaturalCreaturesEnabled;
-                m_descriptionLabel.Text = StringsManager.GetString($"SupernaturalCreatures.{m_worldSettings.AreSupernaturalCreaturesEnabled}");
+                m_worldSettings.Rules.AreSupernaturalCreaturesEnabled = !m_worldSettings.Rules.AreSupernaturalCreaturesEnabled;
+                m_descriptionLabel.Text = StringsManager.GetString($"SupernaturalCreatures.{m_worldSettings.Rules.AreSupernaturalCreaturesEnabled}");
             }
             if (m_friendlyFireButton.IsClicked) {
-                m_worldSettings.IsFriendlyFireEnabled = !m_worldSettings.IsFriendlyFireEnabled;
-                m_descriptionLabel.Text = StringsManager.GetString($"FriendlyFire.{m_worldSettings.IsFriendlyFireEnabled}");
+                m_worldSettings.Rules.IsFriendlyFireEnabled = !m_worldSettings.Rules.IsFriendlyFireEnabled;
+                m_descriptionLabel.Text = StringsManager.GetString($"FriendlyFire.{m_worldSettings.Rules.IsFriendlyFireEnabled}");
             }
             if (m_environmentBehaviorButton.IsClicked) {
                 EnvironmentBehaviorMode[] modes = Enum.GetValues<EnvironmentBehaviorMode>();
@@ -480,13 +480,13 @@ namespace Game {
                 m_descriptionLabel.Text = StringsManager.GetString($"WeatherMode.{m_worldSettings.EnvironmentRules.AreWeatherEffectsEnabled}");
             }
             if (m_adventureRespawnButton.IsClicked) {
-                m_worldSettings.IsAdventureRespawnAllowed = !m_worldSettings.IsAdventureRespawnAllowed;
-                m_descriptionLabel.Text = StringsManager.GetString($"AdventureRespawnMode.{m_worldSettings.IsAdventureRespawnAllowed}");
+                m_worldSettings.Rules.IsAdventureRespawnAllowed = !m_worldSettings.Rules.IsAdventureRespawnAllowed;
+                m_descriptionLabel.Text = StringsManager.GetString($"AdventureRespawnMode.{m_worldSettings.Rules.IsAdventureRespawnAllowed}");
             }
             if (m_adventureSurvivalMechanicsButton.IsClicked) {
-                m_worldSettings.AreAdventureSurvivalMechanicsEnabled = !m_worldSettings.AreAdventureSurvivalMechanicsEnabled;
+                m_worldSettings.Rules.AreAdventureSurvivalMechanicsEnabled = !m_worldSettings.Rules.AreAdventureSurvivalMechanicsEnabled;
                 m_descriptionLabel.Text = StringsManager.GetString(
-                    $"AdventureSurvivalMechanics.{m_worldSettings.AreAdventureSurvivalMechanicsEnabled}"
+                    $"AdventureSurvivalMechanics.{m_worldSettings.Rules.AreAdventureSurvivalMechanicsEnabled}"
                 );
             }
             m_creativeModePanel.IsVisible = m_worldSettings.Rules.GameMode == GameMode.Creative;
@@ -535,12 +535,12 @@ namespace Game {
             m_timeOfYearSlider.Text = $"{SubsystemSeasons.GetTimeOfYearName(m_worldSettings.EnvironmentRules.TimeOfYear)}";
             m_timeOfYearSlider.TextColor = SubsystemSeasons.GetTimeOfYearColor(m_worldSettings.EnvironmentRules.TimeOfYear);
             m_weatherEffectsButton.Text = m_worldSettings.EnvironmentRules.AreWeatherEffectsEnabled ? LanguageControl.Enable : LanguageControl.Disable;
-            m_adventureRespawnButton.Text = m_worldSettings.IsAdventureRespawnAllowed ? LanguageControl.Allowed : LanguageControl.NAllowed;
-            m_adventureSurvivalMechanicsButton.Text = m_worldSettings.AreAdventureSurvivalMechanicsEnabled
+            m_adventureRespawnButton.Text = m_worldSettings.Rules.IsAdventureRespawnAllowed ? LanguageControl.Allowed : LanguageControl.NAllowed;
+            m_adventureSurvivalMechanicsButton.Text = m_worldSettings.Rules.AreAdventureSurvivalMechanicsEnabled
                 ? LanguageControl.Enable
                 : LanguageControl.Disable;
-            m_supernaturalCreaturesButton.Text = m_worldSettings.AreSupernaturalCreaturesEnabled ? LanguageControl.Enable : LanguageControl.Disable;
-            m_friendlyFireButton.Text = m_worldSettings.IsFriendlyFireEnabled ? LanguageControl.Allowed : LanguageControl.NAllowed;
+            m_supernaturalCreaturesButton.Text = m_worldSettings.Rules.AreSupernaturalCreaturesEnabled ? LanguageControl.Enable : LanguageControl.Disable;
+            m_friendlyFireButton.Text = m_worldSettings.Rules.IsFriendlyFireEnabled ? LanguageControl.Allowed : LanguageControl.NAllowed;
             if (Input.Back
                 || Input.Cancel
                 || Children.Find<ButtonWidget>("TopBar.Back").IsClicked) {

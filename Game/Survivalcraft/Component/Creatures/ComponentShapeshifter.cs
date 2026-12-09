@@ -35,7 +35,7 @@ namespace Game {
         public UpdateOrder UpdateOrder => UpdateOrder.Default;
 
         public virtual void Update(float dt) {
-            bool areSupernaturalCreaturesEnabled = m_subsystemGameInfo.WorldSettings.AreSupernaturalCreaturesEnabled;
+            bool areSupernaturalCreaturesEnabled = m_subsystemGameInfo.WorldSettings.Rules.AreSupernaturalCreaturesEnabled;
             if (IsEnabled
                 && !m_componentSpawn.IsDespawning
                 && m_componentHealth.Health > 0f) {

@@ -192,7 +192,7 @@ namespace Game {
         public virtual bool DisableFriendlyFire() {
             if (Attacker?.FindComponent<ComponentPlayer>() != null
                 && Target?.FindComponent<ComponentPlayer>() != null
-                && !Target.Project.FindSubsystem<SubsystemGameInfo>(true).WorldSettings.IsFriendlyFireEnabled) {
+                && !Target.Project.FindSubsystem<SubsystemGameInfo>(true).WorldSettings.Rules.IsFriendlyFireEnabled) {
                 Attacker?.FindComponent<ComponentGui>()?.DisplaySmallMessage(LanguageControl.Get("ComponentMiner", 3), Color.White, true, true);
                 return true;
             }

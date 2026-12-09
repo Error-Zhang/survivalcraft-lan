@@ -302,7 +302,7 @@ namespace Game {
             m_precipitationButtonWidget.IsVisible = isCreative && worldSettings.EnvironmentRules.AreWeatherEffectsEnabled;
             m_fogButtonWidget.IsVisible = isCreative && worldSettings.EnvironmentRules.AreWeatherEffectsEnabled;
             //启动冒险模式
-            bool adventureEnabled = worldSettings.AreAdventureSurvivalMechanicsEnabled;
+            bool adventureEnabled = worldSettings.Rules.AreAdventureSurvivalMechanicsEnabled;
             HealthBarWidget.IsVisible = !isCreative;
             FoodBarWidget.IsVisible = !isCreative && adventureEnabled;
             TemperatureBarWidget.IsVisible = !isCreative && adventureEnabled;
