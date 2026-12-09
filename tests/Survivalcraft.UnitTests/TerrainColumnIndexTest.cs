@@ -58,5 +58,20 @@ namespace Survivalcraft.UnitTests {
             Assert.Same(resident, terrain.GetColumnAtCoords(-15, -15));
             Assert.Single(terrain.AllocatedColumns);
         }
+
+        [Fact]
+        public void DisposeClearsColumnIndexesAndIsIdempotent() {
+            Terrain terrain = new();
+            TerrainColumn column = terrain.AllocateColumn(3, -4);
+
+            terrain.Dispose();
+            terrain.Dispose();
+
+            Assert.Empty(terrain.AllocatedColumns);
+            Assert.Null(terrain.GetColumnAtCoords(column.Coords));
+            Assert.Null(terrain.LoopColumns(0, 0, false, out _));
+            Assert.Null(column.Shafts);
+            Assert.Throws<ObjectDisposedException>(() => terrain.AllocateColumn(1, 1));
+        }
     }
 }

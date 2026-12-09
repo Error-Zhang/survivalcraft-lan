@@ -43,6 +43,7 @@ namespace Game {
 
         volatile TerrainColumn[] m_allocatedChunksArray;
         volatile TerrainColumn[] m_orderedColumns;
+        bool m_disposed;
 
         public int SeasonTemperature;
 
@@ -61,7 +62,23 @@ namespace Game {
         }
 
         public virtual void Dispose() {
-            foreach (TerrainColumn allocatedChunk in m_allocatedChunks) {
+            TerrainColumn[] allocatedChunks;
+            lock (m_chunksLock) {
+                if (m_disposed) {
+                    return;
+                }
+
+                m_disposed = true;
+                allocatedChunks = m_allocatedChunks.ToArray();
+                foreach (TerrainColumn allocatedChunk in allocatedChunks) {
+                    m_chunksByCoordinates.TryRemove(allocatedChunk.Coords, allocatedChunk);
+                }
+                m_allocatedChunks.Clear();
+                m_allocatedChunksArray = Array.Empty<TerrainColumn>();
+                m_orderedColumns = Array.Empty<TerrainColumn>();
+            }
+
+            foreach (TerrainColumn allocatedChunk in allocatedChunks) {
                 allocatedChunk.Dispose();
             }
         }
@@ -133,6 +150,7 @@ namespace Game {
 
         public virtual TerrainColumn AllocateColumn(int chunkX, int chunkZ) {
             lock (m_chunksLock) {
+                ObjectDisposedException.ThrowIf(m_disposed, this);
                 if (GetColumnAtCoords(chunkX, chunkZ) != null) {
                     throw new InvalidOperationException("Chunk already allocated.");
                 }
@@ -160,6 +178,7 @@ namespace Game {
 
         public virtual void FreeColumn(TerrainColumn chunk) {
             lock (m_chunksLock) {
+                ObjectDisposedException.ThrowIf(m_disposed, this);
                 if (!m_chunksByCoordinates.TryRemove(chunk.Coords, chunk)) {
                     throw new InvalidOperationException("Chunk not allocated.");
                 }
