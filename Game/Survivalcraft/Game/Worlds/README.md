@@ -5,7 +5,7 @@
 ## 文件说明
 
 - [`EnvironmentBehaviorMode.cs`](EnvironmentBehaviorMode.cs) · 定义`Environment` 行为可用的模式，包括 `Living`、`Static`。
-- [`GameMode.cs`](GameMode.cs) · 定义游戏可用的模式，包括 `Creative`、`Harmless`、`Survival`、`Challenging`、`Cruel`、`Adventure`。
+- [`GameMode.cs`](../../../Survivalcraft.Simulation/Worlds/GameMode.cs) · 定义游戏可用的模式，包括 `Creative`、`Harmless`、`Survival`、`Challenging`、`Cruel`、`Adventure`。
 - [`NewWorldDefaults.cs`](NewWorldDefaults.cs) · 读取内置新世界设置与调色板，并应用到新世界。
 - [`PrecipitationShaftInfo.cs`](PrecipitationShaftInfo.cs) · 保存降水柱信息。
 - [`PrecipitationType.cs`](PrecipitationType.cs) · 定义`Precipitation`可用的枚举选项，包括 `Rain`、`Snow`。

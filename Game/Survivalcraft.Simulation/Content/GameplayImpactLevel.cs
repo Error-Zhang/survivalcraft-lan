@@ -1,4 +1,4 @@
-namespace Game {
+namespace Survivalcraft.Simulation {
     /// <summary>
     ///     玩法影响等级，用于标识模组对游戏平衡性的影响程度
     /// </summary>

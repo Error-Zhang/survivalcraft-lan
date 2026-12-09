@@ -4,7 +4,7 @@ using System.Text;
 using Engine;
 using TemplatesDatabase;
 
-namespace Game {
+namespace Survivalcraft.Simulation {
     public class PlayerStats {
         public class StatAttribute : Attribute { }
 

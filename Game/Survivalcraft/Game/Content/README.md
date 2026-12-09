@@ -10,7 +10,7 @@
 - [`CommunityContentMode.cs`](CommunityContentMode.cs) · 定义社区内容可用的模式，包括 `Disabled`、`Strict`、`Normal`、`ShowAll`。
 - [`ExternalContentEntry.cs`](ExternalContentEntry.cs) · 表示外部内容条目。
 - [`ExternalContentType.cs`](ExternalContentType.cs) · 定义外部内容可用的枚举选项，包括 `Unknown`、`Directory`、`World`、`BlocksTexture`、`CharacterSkin`、`FurniturePack`。
-- [`GameplayImpactLevel.cs`](GameplayImpactLevel.cs) · 玩法影响等级，用于标识模组对游戏平衡性的影响程度。
+- [`GameplayImpactLevel.cs`](../../../Survivalcraft.Simulation/Content/GameplayImpactLevel.cs) · 玩法影响等级，用于标识模组对游戏平衡性的影响程度。
 - [`ResourceBindings.cs`](ResourceBindings.cs) · 读取 C# 特性声明，将资源或模板 ID 关联到游戏类型。
 - [`UserInfo.cs`](UserInfo.cs) · 保存`User`信息。
 - [`YamlClothingData.cs`](YamlClothingData.cs) · 保存`Yaml` 衣物数据。

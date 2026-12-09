@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <Import Project="..\..\build\Common.props" />
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <EnableDefaultCompileItems>true</EnableDefaultCompileItems>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <RootNamespace>Survivalcraft.Simulation</RootNamespace>
+        <AssemblyName>Survivalcraft.Simulation</AssemblyName>
+        <PackageId>SurvivalcraftAPI.Simulation</PackageId>
+        <Title>SurvivalcraftAPI.Simulation</Title>
+    </PropertyGroup>
+    <ItemGroup>
+        <ProjectReference Include="..\..\Engine\Foundations\Mathematics\Engine.Mathematics.csproj" />
+        <ProjectReference Include="..\..\EntitySystem\EntitySystem\EntitySystem.csproj" />
+    </ItemGroup>
+</Project>

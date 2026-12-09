@@ -1,4 +1,4 @@
-namespace Game {
+namespace Survivalcraft.Simulation {
     public enum GameMode {
         Creative = 0,
         Harmless = 1,
