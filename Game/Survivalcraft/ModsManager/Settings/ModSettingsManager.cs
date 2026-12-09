@@ -3,7 +3,6 @@ using System.Xml.Linq;
 using Engine;
 using TemplatesDatabase;
 using XmlUtilities;
-using Engine.Serialization;
 
 namespace Game {
     public static class ModSettingsManager {
@@ -345,7 +344,7 @@ namespace Game {
         internal static void RegisterDataDriven(string packageName, List<ModSettingPage> pages, XElement persistedMod) {
             if (pages == null || pages.Count == 0) return;
             m_dataDrivenPages[packageName] = pages;
-            Dictionary<string, string> persisted = ReadPersistedValues(persistedMod);
+            Dictionary<string, string> persisted = ModSettingsPersistence.ReadValues(persistedMod);
             foreach (ModSettingPage page in pages)
                 RegisterElement(packageName, new List<string>(), page, persisted);
         }
@@ -371,10 +370,12 @@ namespace Game {
         static object LoadItemValue(ModSettingItem item, Dictionary<string, string> persisted) {
             string subPath = item.CachedPath.Substring(item.CachedPath.IndexOf('/') + 1); // 去 packageName/
             if (persisted != null && persisted.TryGetValue(subPath, out string valueStr)) {
-                try { return HumanReadableConverter.ConvertFromString(item.Type, valueStr); }
-                catch (Exception e) {
+                if (ModSettingsPersistence.TryConvert(valueStr, item.Type, out object value, out Exception error)) {
+                    return value;
+                }
+                else {
                     if (!LanguageControl.TryGet(out string msg, fName, "11")) msg = "Persisted value parse failed, path={0}, using default: {1}";
-                    Log.Error("[ModSettings] " + string.Format(msg, item.CachedPath, e.Message));
+                    Log.Error("[ModSettings] " + string.Format(msg, item.CachedPath, error.Message));
                 }
             }
             return item.Default; // 缺失/失败 → Default
@@ -383,32 +384,12 @@ namespace Game {
         // SaveModSettings 调：写 <DataDrivenSettings>
         internal static void SaveDataDriven(string packageName, XElement modElement) {
             if (!m_dataDrivenPages.TryGetValue(packageName, out List<ModSettingPage> pages) || pages.Count == 0) return;
-            XElement dd = new("DataDrivenSettings");
-            string prefix = packageName + "/";
-            foreach (KeyValuePair<string, ModSettingItem> kv in m_dataDrivenItems) {
-                if (!kv.Key.StartsWith(prefix)) continue;
-                ModSettingItem item = kv.Value;
-                object val = m_dataDrivenValues.TryGetValue(kv.Key, out object v) ? v : item.Default;
-                XElement itemEl = new("Item");
-                XmlUtils.SetAttributeValue(itemEl, "Path", kv.Key.Substring(prefix.Length));
-                XmlUtils.SetAttributeValue(itemEl, "Type", item.Type.FullName);
-                XmlUtils.SetAttributeValue(itemEl, "Value", HumanReadableConverter.ConvertToString(val));
-                dd.Add(itemEl);
-            }
-            if (dd.HasElements) modElement.Add(dd);
-        }
-
-        static Dictionary<string, string> ReadPersistedValues(XElement modElement) {
-            Dictionary<string, string> result = new();
-            if (modElement == null) return result;
-            XElement dd = modElement.Element("DataDrivenSettings");
-            if (dd == null) return result;
-            foreach (XElement itemEl in dd.Elements("Item")) {
-                string path = XmlUtils.GetAttributeValue<string>(itemEl, "Path", null);
-                string value = XmlUtils.GetAttributeValue<string>(itemEl, "Value", null);
-                if (path != null) result[path] = value;
-            }
-            return result;
+            ModSettingsPersistence.WriteValues(
+                packageName,
+                m_dataDrivenItems,
+                key => m_dataDrivenValues.TryGetValue(key, out object value) ? value : null,
+                modElement
+            );
         }
 
         public static void ResetModsKeyboardMappingSettings() {
