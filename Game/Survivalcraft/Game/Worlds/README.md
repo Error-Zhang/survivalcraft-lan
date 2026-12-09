@@ -23,6 +23,7 @@
 - [`WorldSettingsSerializer.cs`](WorldSettingsSerializer.cs) · 转换 Simulation 世界数据和游戏存档字段。
 - [`TerrainGenerationMode.cs`](../../../Survivalcraft.Simulation/Worlds/TerrainGenerationMode.cs) · 定义地形生成模式。
 - [`WorldTimeCalculator.cs`](../../../Survivalcraft.Simulation/Worlds/WorldTimeCalculator.cs) · 提供无状态的昼夜相位和世界日计算。
+- [`WorldSeasonCalculator.cs`](../../../Survivalcraft.Simulation/Worlds/WorldSeasonCalculator.cs) · 提供无状态的季节边界和季节时间计算。
 - [`WorldInfo.cs`](WorldInfo.cs) · 存放世界目录、大小、最后保存时间及设置，供存档列表使用。
 - [`WorldItem.cs`](WorldItem.cs) · 定义世界中掉落物和投射物共用的位置、速度、寿命和来源等状态。
 - [`WorldPalette.cs`](WorldPalette.cs) · 保存当前存档的染色颜色和颜色名称。
