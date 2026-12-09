@@ -4,7 +4,7 @@
 
 ## 文件说明
 
-- [`AndroidSdCardExternalContentProvider.cs`](AndroidSdCardExternalContentProvider.cs) · 提供Android `SdCard` 外部内容。主要入口包括 `Login`、`Logout`、`List`。
+- [`AndroidSdCardExternalContentProvider.cs`](../../../Platforms/Android/Game/Content/AndroidSdCardExternalContentProvider.cs) · 提供 Android `SdCard` 外部内容。主要入口包括 `Login`、`Logout`、`List`。
 - [`ChineseCommunityExternalContentProvider.cs`](ChineseCommunityExternalContentProvider.cs) · 提供`Chinese` 社区外部内容。主要入口包括 `Login`、`Logout`、`List`。
 - [`DiskExternalContentProvider.cs`](DiskExternalContentProvider.cs) · 提供`Disk` 外部内容。主要入口包括 `Download`、`Link`、`List`。
 - [`DropboxExternalContentProvider.cs`](DropboxExternalContentProvider.cs) · 提供`Dropbox` 外部内容。主要入口包括 `Succeed`、`Fail`、`Login`。

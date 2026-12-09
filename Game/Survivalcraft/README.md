@@ -4,7 +4,7 @@
 
 ## 文件说明
 
-- [`Survivalcraft.csproj`](Survivalcraft.csproj) · 通用 .NET 游戏项目，引用共享实体系统。
+- [`Survivalcraft.csproj`](Survivalcraft.csproj) · 通用 .NET 游戏项目，引用 Simulation、模组契约、共享实体系统和引擎运行时。
 - [`init.js`](init.js) · 初始化 JavaScript 模组环境，导入游戏命名空间并暴露事件处理列表。
 
 ## 相关入口
@@ -25,7 +25,13 @@
 - [`IContentReader/`](IContentReader/README.md) · 资源读取器
 - [`Managers/`](Managers/README.md) · 游戏管理器
 - [`ModsManager/`](ModsManager/README.md) · 模组运行支持
+- [`Multiplayer/`](Multiplayer/) · 内置联机协议、同步和会话集成
 - [`Properties/`](Properties/) · 共享项目元数据
 - [`Screen/`](Screen/README.md) · 全屏界面
 - [`Subsystem/`](Subsystem/README.md) · 游戏世界子系统
 - [`Widget/`](Widget/README.md) · 界面控件
+
+## 外部层项目
+
+- [`Survivalcraft.Simulation`](../Survivalcraft.Simulation/) · 无 UI 的世界规则和玩家状态
+- [`Survivalcraft.Mods.Contracts`](../Survivalcraft.Mods.Contracts/) · 模组清单与配置契约

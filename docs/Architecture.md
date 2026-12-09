@@ -24,6 +24,8 @@
 graph TB
     M["Engine.Mathematics"] --> V["Engine.Voxels"]
     M --> C["Engine.Core"]
+    M --> SIM["Survivalcraft.Simulation"]
+    M --> MC["Survivalcraft.Mods.Contracts"]
     C --> E["Engine 共享运行时"]
     C --> ES["EntitySystem"]
     E --> PA["Platforms 引擎适配"]
@@ -32,6 +34,8 @@ graph TB
     S --> PH
     V --> S
     ES --> S
+    SIM --> S
+    MC --> S
     N["Survivalcraft.Transport"] --> S
     N --> NL["Survivalcraft.Transport.LiteNetLib"]
     NL --> S
@@ -52,6 +56,8 @@ graph TB
 | **Engine.Core** | 无平台基础服务 | 集合、A* 搜索、固定步长时钟、帧时钟、主线程调度、无头帧宿主、媒体流契约、日志接口、序列化、类型发现 |
 | **Engine.Voxels** | 体素运行时 | 16×16×16 三维区块、区块列索引、按 XYZ 加载卸载、密度采样、光照传播、网格面生成、射线遍历和区块编码 |
 | **Engine** | 共享运行时 | 窗口生命周期、图形渲染、音频播放、输入状态和媒体解码 |
+| **Survivalcraft.Simulation** | 游戏模拟基础 | 游戏模式、玩家统计和世界规则数据，不依赖窗口、UI 和平台宿主 |
+| **Survivalcraft.Mods.Contracts** | 模组契约 | 模组清单、配置描述和无 UI 的配置校验 |
 | **Platforms** | 平台适配与应用宿主 | `Engine/` 实现原生窗口、图形和存储能力，`Game/` 负责操作系统入口、应用资源和打包 |
 | **EntitySystem** | 实体系统框架 | Entity（实体）、Component（组件）、Subsystem（子系统）、模板数据库 |
 | **Survivalcraft.Transport** | 联机传输 | 中继帧、分片、组包和连接索引。LiteNetLib 适配在独立项目中 |
@@ -106,12 +112,11 @@ dotnet test tests/Engine.Voxels.Tests/Engine.Voxels.Tests.csproj -c Release
 ├── Servers/         # DedicatedServer、CenterServer、RelayServer、WebTransportGateway 独立服务
 ├── tests/               # 集成测试、游戏内测试驱动、单元测试
 ├── build/               # 共享 MSBuild .props 和 .targets
-├── scripts/             # 发布和打包命令（从仓库根目录运行）
 ├── docs/                # 架构和开发文档
 └── SurvivalcraftApi.sln # 解决方案入口
 ```
 
-每个平台下的 `Engine/` 存放引擎适配，`Game/` 存放应用入口和平台打包配置。共享的原生适配位于 `Platforms/Shared/`。实体系统主要包含 `GameEntitySystem/` 和 `TemplatesDatabase/`，游戏和工具可直接引用同一项目。 [平台宿主](../Platforms/) · [实体系统](../EntitySystem/EntitySystem/)
+每个平台下的 `Engine/` 存放引擎适配，`Game/` 存放应用入口和平台打包配置。共享的原生适配位于 `Platforms/Shared/`。实体系统位于 `EntitySystem/`，包含实体项目和模板数据库，游戏和工具可直接引用同一项目。 [平台宿主](../Platforms/) · [实体系统](../EntitySystem/)
 
 宿主可在启动时注册浏览器、剪贴板、文件关联、文件对话框和存储后端。游戏和模组通过引擎入口使用这些能力。自定义存储后端须在第一次文件操作前注册，首次使用时会固定后端，让同一进程的读写始终落在一致的位置。文件系统访问、路径解析和平台识别位于 `Engine.Core`，图形与宿主实现继续由平台程序集提供。 [核心存储](../Engine/Foundations/Core/Services/Storage.cs) · [核心平台契约](../Engine/Foundations/Core/Platform/)
 
@@ -269,6 +274,7 @@ sequenceDiagram
 ### 共享代码 + 平台项目
 
 ```
+Engine/Foundations/Core/   # 平台契约和无宿主基础服务
 Engine/Runtime/             # 共享引擎代码
 Platforms/Shared/Engine/    # 多个宿主共用的原生适配
 Platforms/Android/Engine/   # Android 窗口、输入和文件适配
@@ -277,7 +283,7 @@ Platforms/Browser/Engine/   # 浏览器窗口、输入和文件适配
 
 ### 条件编译
 
-各平台工程选入对应的适配源码。共享运行时声明窗口、输入、存储和图形上下文所需的接口或局部方法，宿主使用原生库实现。现有共享源码仍使用部分平台编译符号。
+各平台工程选入对应的适配源码。`Engine.Core` 声明存储、剪贴板、浏览器、文件关联和网络探测契约，`Engine.Runtime` 负责窗口、输入、图形上下文和音频生命周期，宿主使用原生库实现。现有共享源码仍使用部分平台编译符号。
 
 **常用编译符号**：
 
