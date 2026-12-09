@@ -31,7 +31,7 @@ Subsystems:
     TerrainLevel: 64
     TotalElapsedGameTime: !double 0
     WorldSeed: 0
-    GameMode: !Game.GameMode Challenging
+    GameMode: !Survivalcraft.Simulation.GameMode Challenging
     AreWeatherEffectsEnabled: true
     WorldName: ''
     WorldSeedString: ''

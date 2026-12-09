@@ -1,5 +1,5 @@
 var gameInfo = Game.GameManager.Project.FindSubsystem<Game.SubsystemGameInfo>();
-            gameInfo.WorldSettings.GameMode = Game.GameMode.Survival;
+            gameInfo.WorldSettings.GameMode = Survivalcraft.Simulation.GameMode.Survival;
             var player = Game.GameManager.Project
                 .FindSubsystem<Game.SubsystemPlayers>()
                 .ComponentPlayers

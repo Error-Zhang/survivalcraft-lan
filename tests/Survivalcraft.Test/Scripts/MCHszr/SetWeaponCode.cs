@@ -1,5 +1,5 @@
 var gameInfo = Game.GameManager.Project.FindSubsystem<Game.SubsystemGameInfo>();
-gameInfo.WorldSettings.GameMode = Game.GameMode.Survival;
+gameInfo.WorldSettings.GameMode = Survivalcraft.Simulation.GameMode.Survival;
 var players = Game.GameManager.Project.FindSubsystem<Game.SubsystemPlayers>();
 var pd = players.PlayersData.FirstOrDefault(p => p.PlayerIndex == __PLAYER_INDEX__);
 var inventory = pd?.ComponentPlayer?.ComponentMiner?.Inventory;

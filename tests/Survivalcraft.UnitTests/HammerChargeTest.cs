@@ -179,10 +179,10 @@ public class HammerChargeTest {
             HammerStunTargetId = duration > 0f ? 42 : 0,
             HammerStunDuration = duration
         };
-        Game.Network.PacketStreamWriter writer = new();
+        PacketStreamWriter writer = new();
         packet.Serialize(new Game.Network.PacketSerializer(writer));
         Game.Network.HitValuePacket decoded = new();
-        decoded.Serialize(new Game.Network.PacketSerializer(new Game.Network.PacketStreamReader(writer.Data())));
+        decoded.Serialize(new Game.Network.PacketSerializer(new PacketStreamReader(writer.Data())));
         Assert.Equal(packet.HammerStunTargetId, decoded.HammerStunTargetId);
         Assert.Equal(duration, decoded.HammerStunDuration);
         Assert.Equal(3, decoded.m_attackerPlayerIndex);
