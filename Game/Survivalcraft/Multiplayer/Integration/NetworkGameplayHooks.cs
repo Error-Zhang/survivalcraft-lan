@@ -537,7 +537,7 @@ namespace Survivalcraft.Multiplayer {
 
     public override void OnNetworkTimeUpdate(double totalElapsedGameTime, double timeOfDayOffset) {
         if (NetworkManager.IsServerRunning && GameManager.Project?.FindSubsystem<SubsystemGameInfo>() is SubsystemGameInfo gameInfo) {
-            NetworkManager.Queue(SubsystemTimePacket.CreateClockSnapshot(totalElapsedGameTime, timeOfDayOffset, gameInfo.WorldSettings.TimeOfYear));
+            NetworkManager.Queue(SubsystemTimePacket.CreateClockSnapshot(totalElapsedGameTime, timeOfDayOffset, gameInfo.WorldSettings.EnvironmentRules.TimeOfYear));
         }
     }
 

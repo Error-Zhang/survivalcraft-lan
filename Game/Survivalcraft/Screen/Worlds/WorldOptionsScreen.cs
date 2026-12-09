@@ -237,7 +237,7 @@ namespace Game {
         public override void Enter(object[] parameters) {
             m_worldSettings = (WorldSettings)parameters[0];
             m_isExistingWorld = (bool)parameters[1];
-            m_descriptionLabel.Text = StringsManager.GetString($"EnvironmentBehaviorMode.{m_worldSettings.EnvironmentBehaviorMode}.Description");
+            m_descriptionLabel.Text = StringsManager.GetString($"EnvironmentBehaviorMode.{m_worldSettings.EnvironmentRules.EnvironmentBehaviorMode}.Description");
         }
 
         public override void Leave() {
@@ -444,9 +444,9 @@ namespace Game {
             }
             if (m_environmentBehaviorButton.IsClicked) {
                 EnvironmentBehaviorMode[] modes = Enum.GetValues<EnvironmentBehaviorMode>();
-                int index = Array.IndexOf(modes, m_worldSettings.EnvironmentBehaviorMode);
-                m_worldSettings.EnvironmentBehaviorMode = modes[(index + 1) % modes.Length];
-                m_descriptionLabel.Text = StringsManager.GetString($"EnvironmentBehaviorMode.{m_worldSettings.EnvironmentBehaviorMode}.Description");
+                int index = Array.IndexOf(modes, m_worldSettings.EnvironmentRules.EnvironmentBehaviorMode);
+                m_worldSettings.EnvironmentRules.EnvironmentBehaviorMode = modes[(index + 1) % modes.Length];
+                m_descriptionLabel.Text = StringsManager.GetString($"EnvironmentBehaviorMode.{m_worldSettings.EnvironmentRules.EnvironmentBehaviorMode}.Description");
             }
             if (m_timeOfDayButton.IsClicked) {
                 DialogsManager.ShowDialog(
@@ -457,27 +457,27 @@ namespace Game {
                         56f,
                         e => LanguageControl.Get("TimeOfDayMode", ((TimeOfDayMode)e).ToString()),
                         e => {
-                            m_worldSettings.TimeOfDayMode = (TimeOfDayMode)e;
+                            m_worldSettings.EnvironmentRules.TimeOfDayMode = (TimeOfDayMode)e;
                             m_descriptionLabel.Text = StringsManager.GetString($"TimeOfDayMode.{(TimeOfDayMode)e}.Description");
                         }
                     )
                 );
             }
             if (m_areSeasonsChangingCheckBox.IsClicked) {
-                m_worldSettings.AreSeasonsChanging = !m_worldSettings.AreSeasonsChanging;
-                m_descriptionLabel.Text = StringsManager.GetString($"AreSeasonsChanging.{m_worldSettings.AreSeasonsChanging}");
+                m_worldSettings.EnvironmentRules.AreSeasonsChanging = !m_worldSettings.EnvironmentRules.AreSeasonsChanging;
+                m_descriptionLabel.Text = StringsManager.GetString($"AreSeasonsChanging.{m_worldSettings.EnvironmentRules.AreSeasonsChanging}");
             }
             if (m_yearDaysSlider.IsSliding) {
-                m_worldSettings.YearDays = m_yearDays[Math.Clamp((int)m_yearDaysSlider.Value, 0, m_yearDays.Length - 1)];
+                m_worldSettings.EnvironmentRules.YearDays = m_yearDays[Math.Clamp((int)m_yearDaysSlider.Value, 0, m_yearDays.Length - 1)];
                 m_descriptionLabel.Text = StringsManager.GetString("YearDays.Description");
             }
             if (m_timeOfYearSlider.IsSliding) {
-                m_worldSettings.TimeOfYear = Math.Clamp(m_timeOfYearSlider.Value, 0f, 0.999f);
+                m_worldSettings.EnvironmentRules.TimeOfYear = Math.Clamp(m_timeOfYearSlider.Value, 0f, 0.999f);
                 m_descriptionLabel.Text = StringsManager.GetString("TimeOfYear.Description");
             }
             if (m_weatherEffectsButton.IsClicked) {
-                m_worldSettings.AreWeatherEffectsEnabled = !m_worldSettings.AreWeatherEffectsEnabled;
-                m_descriptionLabel.Text = StringsManager.GetString($"WeatherMode.{m_worldSettings.AreWeatherEffectsEnabled}");
+                m_worldSettings.EnvironmentRules.AreWeatherEffectsEnabled = !m_worldSettings.EnvironmentRules.AreWeatherEffectsEnabled;
+                m_descriptionLabel.Text = StringsManager.GetString($"WeatherMode.{m_worldSettings.EnvironmentRules.AreWeatherEffectsEnabled}");
             }
             if (m_adventureRespawnButton.IsClicked) {
                 m_worldSettings.IsAdventureRespawnAllowed = !m_worldSettings.IsAdventureRespawnAllowed;
@@ -498,7 +498,7 @@ namespace Game {
                 || m_worldSettings.TerrainGenerationMode == TerrainGenerationMode.FlatIsland;
             m_flatTerrainPanel.IsVisible = m_worldSettings.TerrainGenerationMode == TerrainGenerationMode.FlatContinent
                 || m_worldSettings.TerrainGenerationMode == TerrainGenerationMode.FlatIsland;
-            m_yearDaysPanel.IsVisible = m_worldSettings.AreSeasonsChanging;
+            m_yearDaysPanel.IsVisible = m_worldSettings.EnvironmentRules.AreSeasonsChanging;
             m_terrainGenerationButton.Text = StringsManager.GetString($"TerrainGenerationMode.{m_worldSettings.TerrainGenerationMode}.Name");
             m_islandSizeEW.Value = FindNearestIndex(m_islandSizes, m_worldSettings.IslandSize.X);
             m_islandSizeEW.Text = m_worldSettings.IslandSize.X.ToString(CultureInfo.InvariantCulture);
@@ -526,15 +526,15 @@ namespace Game {
             m_humidityOffsetSlider.Text = FormatOffset(m_worldSettings.HumidityOffset);
             m_biomeSizeSlider.Value = FindNearestIndex(m_biomeSizes, m_worldSettings.BiomeSize);
             m_biomeSizeSlider.Text = $"{m_worldSettings.BiomeSize}x";
-            m_environmentBehaviorButton.Text = LanguageControl.Get("EnvironmentBehaviorMode", m_worldSettings.EnvironmentBehaviorMode.ToString());
-            m_timeOfDayButton.Text = LanguageControl.Get("TimeOfDayMode", m_worldSettings.TimeOfDayMode.ToString());
-            m_areSeasonsChangingCheckBox.IsChecked = m_worldSettings.AreSeasonsChanging;
-            m_yearDaysSlider.Value = FindNearestIndex(m_yearDays, m_worldSettings.YearDays);
-            m_yearDaysSlider.Text = $"{m_worldSettings.YearDays}{LanguageControl.Get(fName, "8")}";
-            m_timeOfYearSlider.Value = m_worldSettings.TimeOfYear;
-            m_timeOfYearSlider.Text = $"{SubsystemSeasons.GetTimeOfYearName(m_worldSettings.TimeOfYear)}";
-            m_timeOfYearSlider.TextColor = SubsystemSeasons.GetTimeOfYearColor(m_worldSettings.TimeOfYear);
-            m_weatherEffectsButton.Text = m_worldSettings.AreWeatherEffectsEnabled ? LanguageControl.Enable : LanguageControl.Disable;
+            m_environmentBehaviorButton.Text = LanguageControl.Get("EnvironmentBehaviorMode", m_worldSettings.EnvironmentRules.EnvironmentBehaviorMode.ToString());
+            m_timeOfDayButton.Text = LanguageControl.Get("TimeOfDayMode", m_worldSettings.EnvironmentRules.TimeOfDayMode.ToString());
+            m_areSeasonsChangingCheckBox.IsChecked = m_worldSettings.EnvironmentRules.AreSeasonsChanging;
+            m_yearDaysSlider.Value = FindNearestIndex(m_yearDays, m_worldSettings.EnvironmentRules.YearDays);
+            m_yearDaysSlider.Text = $"{m_worldSettings.EnvironmentRules.YearDays}{LanguageControl.Get(fName, "8")}";
+            m_timeOfYearSlider.Value = m_worldSettings.EnvironmentRules.TimeOfYear;
+            m_timeOfYearSlider.Text = $"{SubsystemSeasons.GetTimeOfYearName(m_worldSettings.EnvironmentRules.TimeOfYear)}";
+            m_timeOfYearSlider.TextColor = SubsystemSeasons.GetTimeOfYearColor(m_worldSettings.EnvironmentRules.TimeOfYear);
+            m_weatherEffectsButton.Text = m_worldSettings.EnvironmentRules.AreWeatherEffectsEnabled ? LanguageControl.Enable : LanguageControl.Disable;
             m_adventureRespawnButton.Text = m_worldSettings.IsAdventureRespawnAllowed ? LanguageControl.Allowed : LanguageControl.NAllowed;
             m_adventureSurvivalMechanicsButton.Text = m_worldSettings.AreAdventureSurvivalMechanicsEnabled
                 ? LanguageControl.Enable

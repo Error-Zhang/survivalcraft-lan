@@ -105,7 +105,7 @@ namespace Game {
 
         void UpdateTimeOfYear(long value, int x, int y, int z, bool applyImmediately) {
             float num = 0.03f * MathUtils.Hash((uint)(x + y * 59 + z * 3319)) / 4.2949673E+09f;
-            float timeOfYear = UnitCycle.Normalize(m_subsystemGameInfo.WorldSettings.TimeOfYear + num);
+            float timeOfYear = UnitCycle.Normalize(m_subsystemGameInfo.WorldSettings.EnvironmentRules.TimeOfYear + num);
             if (Registry.Blocks[Terrain.ExtractContents(value)] is not DeciduousLeavesBlock obj) {
                 return;
             }

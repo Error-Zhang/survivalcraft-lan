@@ -4,7 +4,7 @@ namespace Game;
 
 public partial class SubsystemWeather {
     void AdvancePrecipitationAndAudio(float dt) {
-        if (m_subsystemGameInfo.WorldSettings.AreWeatherEffectsEnabled) {
+        if (m_subsystemGameInfo.WorldSettings.EnvironmentRules.AreWeatherEffectsEnabled) {
             float step = m_precipitationRampTime > 0f ? dt / m_precipitationRampTime : dt > 0f ? 1f : 0f;
             PrecipitationIntensity = MathUtils.Saturate(PrecipitationIntensity + (IsPrecipitationStarted ? step : -step));
         }

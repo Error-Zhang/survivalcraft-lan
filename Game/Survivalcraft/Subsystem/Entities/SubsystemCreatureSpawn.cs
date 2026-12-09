@@ -74,7 +74,7 @@ namespace Game {
                 return;
             }
 
-            if (m_subsystemGameInfo.WorldSettings.EnvironmentBehaviorMode == EnvironmentBehaviorMode.Living) {
+            if (m_subsystemGameInfo.WorldSettings.EnvironmentRules.EnvironmentBehaviorMode == EnvironmentBehaviorMode.Living) {
                 if (m_newSpawnChunks.Count > 0) {
                     m_newSpawnChunks.RandomShuffle(max => m_random.Int(0, max - 1));
                     foreach (SpawnChunk newSpawnChunk in m_newSpawnChunks) {

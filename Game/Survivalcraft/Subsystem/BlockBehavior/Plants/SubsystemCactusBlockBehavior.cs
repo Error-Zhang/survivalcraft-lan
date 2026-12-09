@@ -31,7 +31,7 @@ namespace Game {
         }
 
         public override void OnPoll(long value, int x, int y, int z, int pollPass) {
-            if (m_subsystemGameInfo.WorldSettings.EnvironmentBehaviorMode != 0) {
+            if (m_subsystemGameInfo.WorldSettings.EnvironmentRules.EnvironmentBehaviorMode != 0) {
                 return;
             }
             Point3 cell = new(x, y, z);

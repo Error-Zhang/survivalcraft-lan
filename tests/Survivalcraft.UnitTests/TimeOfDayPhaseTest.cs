@@ -49,7 +49,7 @@ public sealed class TimeOfDayPhaseTest {
         clock.TimeOfDayOffset = clock.Midday - (info.TotalElapsedGameTime / clock.DayDuration + clock.DayStart);
         Assert.Equal(clock.Midday, clock.TimeOfDay);
         double initialDay = clock.Day;
-        float initialSeason = info.WorldSettings.TimeOfYear;
+        float initialSeason = info.WorldSettings.EnvironmentRules.TimeOfYear;
 
         Assert.Equal(TimeOfDayMode.Sunset, clock.AdvanceToNextPhase());
         Assert.InRange(UnitCycle.Distance(clock.Middusk, clock.TimeOfDay), 0f, 1e-6f);
@@ -62,14 +62,14 @@ public sealed class TimeOfDayPhaseTest {
 
         Assert.Equal(initialDay + 1d, clock.Day, 6);
         Assert.Equal(725.5, info.TotalElapsedGameTime);
-        Assert.Equal(initialSeason, info.WorldSettings.TimeOfYear);
+        Assert.Equal(initialSeason, info.WorldSettings.EnvironmentRules.TimeOfYear);
     }
 
     [Fact]
     public void ManualChangeDoesNotAccumulateOffsetInFixedTimeModes() {
         SubsystemTimeOfDay clock = CreateClock();
         clock.TimeOfDayOffset = 0.125d;
-        clock.m_subsystemGameInfo.WorldSettings.TimeOfDayMode = TimeOfDayMode.Night;
+        clock.m_subsystemGameInfo.WorldSettings.EnvironmentRules.TimeOfDayMode = TimeOfDayMode.Night;
 
         Assert.Null(clock.AdvanceToNextPhase());
         Assert.Equal(0.125d, clock.TimeOfDayOffset);
@@ -78,7 +78,7 @@ public sealed class TimeOfDayPhaseTest {
 
     static SubsystemTimeOfDay CreateClock() {
         WorldSettings settings = (WorldSettings)RuntimeHelpers.GetUninitializedObject(typeof(WorldSettings));
-        settings.TimeOfYear = 0.53f;
+        settings.EnvironmentRules.TimeOfYear = 0.53f;
         SubsystemTimeOfDay clock = new() { m_subsystemGameInfo = new SubsystemGameInfo { WorldSettings = settings } };
         clock.UpdateStarts();
         return clock;

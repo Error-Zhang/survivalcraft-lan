@@ -5,7 +5,7 @@ if (project == null) {
 
 var gameInfo = project.FindSubsystem<Game.SubsystemGameInfo>();
 var weather = project.FindSubsystem<Game.SubsystemWeather>();
-gameInfo.WorldSettings.AreWeatherEffectsEnabled = true;
+gameInfo.WorldSettings.EnvironmentRules.AreWeatherEffectsEnabled = true;
 weather.m_fogStartTime = -1d;
 weather.m_fogEndTime = -1d;
 return string.Format(
@@ -13,7 +13,7 @@ return string.Format(
     "time={0:R};offset={1:R};timeOfYear={2:R};precipStart={3:R};precipEnd={4:R};lightning={5:R};fogStart={6:R};fogEnd={7:R};fogRamp={8:R}",
     gameInfo.TotalElapsedGameTime,
     gameInfo.TimeOfDay.TimeOfDayOffset,
-    gameInfo.WorldSettings.TimeOfYear,
+    gameInfo.WorldSettings.EnvironmentRules.TimeOfYear,
     weather.m_precipitationStartTime,
     weather.m_precipitationEndTime,
     weather.m_lightningIntensity,

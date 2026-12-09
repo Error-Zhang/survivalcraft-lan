@@ -48,7 +48,7 @@ namespace Game {
                     ? string.Format(LanguageControl.GetContentWidgets(fName, 9), worldInfo.PlayerInfos.Count)
                     : string.Format(LanguageControl.GetContentWidgets(fName, 10), 1),
                 LanguageControl.Get("GameMode", worldInfo.WorldSettings.Rules.GameMode.ToString()),
-                LanguageControl.Get("EnvironmentBehaviorMode", worldInfo.WorldSettings.EnvironmentBehaviorMode.ToString())
+                LanguageControl.Get("EnvironmentBehaviorMode", worldInfo.WorldSettings.EnvironmentRules.EnvironmentBehaviorMode.ToString())
             );
             if (worldInfo.SerializationVersion != WorldsManager.ProjectFormatVersion) {
                 labelWidget2.Text = $"{labelWidget2.Text} | {(string.IsNullOrEmpty(worldInfo.SerializationVersion)

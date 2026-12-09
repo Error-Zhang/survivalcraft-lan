@@ -71,7 +71,7 @@ namespace Game {
             AddStat(
                 stackPanelWidget,
                 LanguageControl.Get(fName, 6),
-                $"{LanguageControl.Get("GameMode", subsystemGameInfo.WorldSettings.Rules.GameMode.ToString())}, {LanguageControl.Get("EnvironmentBehaviorMode", subsystemGameInfo.WorldSettings.EnvironmentBehaviorMode.ToString())}"
+                $"{LanguageControl.Get("GameMode", subsystemGameInfo.WorldSettings.Rules.GameMode.ToString())}, {LanguageControl.Get("EnvironmentBehaviorMode", subsystemGameInfo.WorldSettings.EnvironmentRules.EnvironmentBehaviorMode.ToString())}"
             );
             AddStat(
                 stackPanelWidget,
@@ -96,20 +96,20 @@ namespace Game {
                 WorldOptionsScreen.FormatOffset(subsystemGameInfo.WorldSettings.HumidityOffset)
             );
             AddStat(stackPanelWidget, LanguageControl.Get(fName, 13), $"{subsystemGameInfo.WorldSettings.BiomeSize}x");
-            if (subsystemGameInfo.WorldSettings.AreSeasonsChanging) {
+            if (subsystemGameInfo.WorldSettings.EnvironmentRules.AreSeasonsChanging) {
                 AddStat(
                     stackPanelWidget,
                     LanguageControl.Get(fName, 96),
-                    subsystemGameInfo.WorldSettings.YearDays + LanguageControl.Get(fName, "23")
+                    subsystemGameInfo.WorldSettings.EnvironmentRules.YearDays + LanguageControl.Get(fName, "23")
                 );
             }
-            string value0 = subsystemGameInfo.WorldSettings.AreSeasonsChanging ? "" : LanguageControl.Get(fName, 98);
+            string value0 = subsystemGameInfo.WorldSettings.EnvironmentRules.AreSeasonsChanging ? "" : LanguageControl.Get(fName, 98);
             AddStat(
                 stackPanelWidget,
                 LanguageControl.Get(fName, 97),
-                SubsystemSeasons.GetTimeOfYearName(subsystemGameInfo.WorldSettings.TimeOfYear),
+                SubsystemSeasons.GetTimeOfYearName(subsystemGameInfo.WorldSettings.EnvironmentRules.TimeOfYear),
                 value0,
-                SubsystemSeasons.GetTimeOfYearColor(subsystemGameInfo.WorldSettings.TimeOfYear)
+                SubsystemSeasons.GetTimeOfYearColor(subsystemGameInfo.WorldSettings.EnvironmentRules.TimeOfYear)
             );
             int num = 0;
             for (int i = 0; i < FurnitureDesign.maxDesign; i++) {

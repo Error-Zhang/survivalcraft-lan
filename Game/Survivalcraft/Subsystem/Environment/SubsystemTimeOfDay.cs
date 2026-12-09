@@ -43,7 +43,7 @@ namespace Game {
 
         public float Middawn => UnitCycle.Interpolate(DawnStart, DayStart);
 
-        public float TimeOfDay => TimeOfDayEnabled ? m_subsystemGameInfo.WorldSettings.TimeOfDayMode switch {
+        public float TimeOfDay => TimeOfDayEnabled ? m_subsystemGameInfo.WorldSettings.EnvironmentRules.TimeOfDayMode switch {
             TimeOfDayMode.Changing => CalculateTimeOfDay(),
             TimeOfDayMode.Night => Midnight,
             TimeOfDayMode.Sunrise => Middawn,
@@ -83,7 +83,7 @@ namespace Game {
         }
 
         public TimeOfDayMode? AdvanceToNextPhase() {
-            if (!TimeOfDayEnabled || m_subsystemGameInfo.WorldSettings.TimeOfDayMode != TimeOfDayMode.Changing) {
+            if (!TimeOfDayEnabled || m_subsystemGameInfo.WorldSettings.EnvironmentRules.TimeOfDayMode != TimeOfDayMode.Changing) {
                 return null;
             }
 
@@ -131,7 +131,7 @@ namespace Game {
 
         public virtual void UpdateStarts() {
             float num = UnitCycle.Interpolate(SubsystemSeasons.SummerStart, SubsystemSeasons.AutumnStart);
-            float num2 = MathUtils.Remainder(m_subsystemGameInfo.WorldSettings.TimeOfYear - num, 1f);
+            float num2 = MathUtils.Remainder(m_subsystemGameInfo.WorldSettings.EnvironmentRules.TimeOfYear - num, 1f);
             float num3 = MathUtils.Lerp(0.2f, 0.4f, 0.5f + 0.5f * MathF.Cos((float)Math.PI * 2f * num2));
             float num4 = 0.4f;
             float num5 = (1f - (num3 + num4)) / 2f;

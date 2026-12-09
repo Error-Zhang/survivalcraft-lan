@@ -70,16 +70,16 @@ namespace Game {
         }
 
         void OnWeatherColumnScanned(TerrainColumn column) {
-            if (m_subsystemGameInfo.WorldSettings.EnvironmentBehaviorMode == EnvironmentBehaviorMode.Living) {
+            if (m_subsystemGameInfo.WorldSettings.EnvironmentRules.EnvironmentBehaviorMode == EnvironmentBehaviorMode.Living) {
                 FreezeThawAndDepositSnow(column, 0.66f, 0.66f, false);
             }
         }
 
         void OnWeatherColumnInitialized(TerrainColumn column) {
             WorldSettings settings = m_subsystemGameInfo.WorldSettings;
-            if (!NetworkManager.IsClientRunning && settings.EnvironmentBehaviorMode == EnvironmentBehaviorMode.Living) {
-                FreezeThawAndDepositSnow(column, 1f, 1f, settings.AreWeatherEffectsEnabled);
-                FreezeThawAndDepositSnow(column, 0.66f, 0.66f, settings.AreWeatherEffectsEnabled);
+            if (!NetworkManager.IsClientRunning && settings.EnvironmentRules.EnvironmentBehaviorMode == EnvironmentBehaviorMode.Living) {
+                FreezeThawAndDepositSnow(column, 1f, 1f, settings.EnvironmentRules.AreWeatherEffectsEnabled);
+                FreezeThawAndDepositSnow(column, 0.66f, 0.66f, settings.EnvironmentRules.AreWeatherEffectsEnabled);
             }
         }
 

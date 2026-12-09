@@ -87,7 +87,7 @@ namespace Game {
 
         void AdvanceFogIntensity(float dt) {
             FogSeed = MathUtils.Hash((int)MathUtils.Remainder(m_fogStartTime, 1000000.0));
-            if (!m_subsystemGameInfo.WorldSettings.AreWeatherEffectsEnabled) {
+            if (!m_subsystemGameInfo.WorldSettings.EnvironmentRules.AreWeatherEffectsEnabled) {
                 FogIntensity = 0f;
                 return;
             }

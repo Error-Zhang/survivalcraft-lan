@@ -130,7 +130,7 @@ public static class EnvironmentSyncTools {
         WaitForStateAsync(
             context,
             state => state.Exists && Close(state.TimeOfYear, expectedTimeOfYear, FloatTolerance),
-            $"WorldSettings.TimeOfYear did not reach {expectedTimeOfYear.ToString(CultureInfo.InvariantCulture)}.");
+            $"WorldSettings.EnvironmentRules.TimeOfYear did not reach {expectedTimeOfYear.ToString(CultureInfo.InvariantCulture)}.");
 
     public static Task<WorldEnvironmentState> WaitForTimeOfDayOffsetAsync(GameContext context, double expectedOffset) =>
         WaitForStateAsync(

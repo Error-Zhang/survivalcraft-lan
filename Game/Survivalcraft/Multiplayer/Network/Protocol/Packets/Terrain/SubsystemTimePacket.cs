@@ -72,7 +72,7 @@ public class SubsystemTimePacket : Packet {
                 && gameInfo.WorldSettings != null:
                 gameInfo.TotalElapsedGameTime = m_totalElapsedTime;
                 gameInfo.TimeOfDay.TimeOfDayOffset = m_dayPhaseOffset;
-                gameInfo.WorldSettings.TimeOfYear = m_timeOfYear;
+                gameInfo.WorldSettings.EnvironmentRules.TimeOfYear = m_timeOfYear;
                 if (subsystemTime != null) {
                     subsystemTime.m_gameTime = m_totalElapsedTime;
                 }

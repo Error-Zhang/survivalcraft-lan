@@ -11,7 +11,7 @@ return string.Format(
     "time={0:R};offset={1:R};timeOfYear={2:R};precipStart={3:R};precipEnd={4:R};lightning={5:R};fogStart={6:R};fogEnd={7:R};fogRamp={8:R};precipStarted={9};fogStarted={10};lastLightning={11:R};lightningX={12:R};lightningY={13:R};lightningZ={14:R};lightningBrightness={15:R}",
     gameInfo.TotalElapsedGameTime,
     gameInfo.TimeOfDay.TimeOfDayOffset,
-    gameInfo.WorldSettings.TimeOfYear,
+    gameInfo.WorldSettings.EnvironmentRules.TimeOfYear,
     weather.m_precipitationStartTime,
     weather.m_precipitationEndTime,
     weather.m_lightningIntensity,

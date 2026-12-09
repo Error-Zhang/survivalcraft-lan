@@ -102,10 +102,10 @@ namespace Game {
             TotalElapsedGameTime += dt;
             TotalElapsedGameTimeDelta = m_lastTotalElapsedGameTime.HasValue ? (float)(TotalElapsedGameTime - m_lastTotalElapsedGameTime.Value) : 0f;
             m_lastTotalElapsedGameTime = TotalElapsedGameTime;
-            if (WorldSettings.AreSeasonsChanging
+            if (WorldSettings.EnvironmentRules.AreSeasonsChanging
                 && m_subsystemTime.PeriodicGameTimeEvent(10.0, 5.0)) {
-                float num = WorldSettings.YearDays * m_subsystemTimeOfDay.DayDuration;
-                WorldSettings.TimeOfYear = UnitCycle.Normalize(WorldSettings.TimeOfYear + 10f / num);
+                float num = WorldSettings.EnvironmentRules.YearDays * m_subsystemTimeOfDay.DayDuration;
+                WorldSettings.EnvironmentRules.TimeOfYear = UnitCycle.Normalize(WorldSettings.EnvironmentRules.TimeOfYear + 10f / num);
             }
             if (m_subsystemTime.GameTime >= 600.0
                 && m_subsystemTime.GameTime - m_subsystemTime.GameTimeDelta < 600.0

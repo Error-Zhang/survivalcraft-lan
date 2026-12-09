@@ -16,7 +16,7 @@ namespace Game {
 
         public override void OnPoll(long value, int x, int y, int z, int pollPass) {
             if (Terrain.ExtractData(value) != 0
-                || m_subsystemGameInfo.WorldSettings.EnvironmentBehaviorMode != 0) {
+                || m_subsystemGameInfo.WorldSettings.EnvironmentRules.EnvironmentBehaviorMode != 0) {
                 return;
             }
             int num = Terrain.ExtractLight(SubsystemTerrain.Terrain.GetCellValue(x, y + 1, z));

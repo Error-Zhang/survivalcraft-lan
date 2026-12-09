@@ -46,7 +46,7 @@ public class FlaxNBlockBehavior : NormalBlockBehavior, IUpdateable
 
 	public override void OnPoll(int value, int x, int y, int z, int pollPass)
 	{
-		if (m_subsystemGameInfo.WorldSettings.EnvironmentBehaviorMode != EnvironmentBehaviorMode.Living)
+		if (m_subsystemGameInfo.WorldSettings.EnvironmentRules.EnvironmentBehaviorMode != EnvironmentBehaviorMode.Living)
 		{
 			return;
 		}

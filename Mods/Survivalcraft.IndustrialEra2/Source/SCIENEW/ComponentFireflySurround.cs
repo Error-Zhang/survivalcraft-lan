@@ -58,7 +58,7 @@ public class ComponentFireflySurround : Component, IDrawable
 		m_subsystemTerrain = Project.FindSubsystem<SubsystemTerrain>(throwOnError: true);
 		m_texture = ContentManager.Get<Texture2D>("Textures/Sun");
 		m_primitivesRenderer = Project.FindSubsystem<SubsystemModelsRenderer>(throwOnError: true).PrimitivesRenderer;
-		isLivingMode = Project.FindSubsystem<SubsystemGameInfo>(throwOnError: true).WorldSettings.EnvironmentBehaviorMode == EnvironmentBehaviorMode.Living;
+		isLivingMode = Project.FindSubsystem<SubsystemGameInfo>(throwOnError: true).WorldSettings.EnvironmentRules.EnvironmentBehaviorMode == EnvironmentBehaviorMode.Living;
 	}
 
 	public void Draw(Camera camera, int drawOrder)

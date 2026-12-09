@@ -235,7 +235,7 @@ public sealed class PlantSectionReadinessTest {
             Column.UsesLocalSectionStreaming = true;
             Ivy = new SubsystemIvyBlockBehavior { SubsystemTerrain = m_subsystemTerrain, m_project = project, m_subsystemTime = m_time };
             WorldSettings worldSettings = (WorldSettings)RuntimeHelpers.GetUninitializedObject(typeof(WorldSettings));
-            worldSettings.EnvironmentBehaviorMode = EnvironmentBehaviorMode.Living;
+            worldSettings.EnvironmentRules.EnvironmentBehaviorMode = EnvironmentBehaviorMode.Living;
             Cactus = new SubsystemCactusBlockBehavior {
                 SubsystemTerrain = m_subsystemTerrain, m_cactusBlockIndex = CactusId, m_sandBlockIndex = Sand, m_subsystemTime = m_time,
                 m_subsystemGameInfo = new SubsystemGameInfo { WorldSettings = worldSettings }

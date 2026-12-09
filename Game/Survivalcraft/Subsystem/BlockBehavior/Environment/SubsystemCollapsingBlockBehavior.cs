@@ -13,7 +13,7 @@ namespace Game {
         public SubsystemMovingBlocks m_subsystemMovingBlocks;
 
         public override void OnNeighborBlockChanged(int x, int y, int z, int neighborX, int neighborY, int neighborZ) {
-            if (m_subsystemGameInfo.WorldSettings.EnvironmentBehaviorMode == EnvironmentBehaviorMode.Living) {
+            if (m_subsystemGameInfo.WorldSettings.EnvironmentRules.EnvironmentBehaviorMode == EnvironmentBehaviorMode.Living) {
                 TryCollapseColumn(new Point3(x, y, z));
             }
         }

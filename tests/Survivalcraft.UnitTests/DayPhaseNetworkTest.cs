@@ -59,14 +59,14 @@ public sealed class DayPhaseNetworkTest {
     static SubsystemGameInfo CreateClient(out SubsystemTime time) {
         time = new SubsystemTime { m_gameTime = 480.5d };
         WorldSettings settings = (WorldSettings)RuntimeHelpers.GetUninitializedObject(typeof(WorldSettings));
-        settings.TimeOfYear = 0.625f;
+        settings.EnvironmentRules.TimeOfYear = 0.625f;
         SubsystemGameInfo gameInfo = new() { TotalElapsedGameTime = 1500d, WorldSettings = settings, m_subsystemTime = time };
         gameInfo.m_subsystemTimeOfDay = new SubsystemTimeOfDay { m_subsystemGameInfo = gameInfo, TimeOfDayOffset = 0.125d };
         return gameInfo;
     }
 
     static (double TotalElapsedTime, double SimulationTime, float TimeOfYear, double Offset) ReadClock(SubsystemGameInfo gameInfo,
-        SubsystemTime time) => (gameInfo.TotalElapsedGameTime, time.GameTime, gameInfo.WorldSettings.TimeOfYear, gameInfo.TimeOfDay.TimeOfDayOffset);
+        SubsystemTime time) => (gameInfo.TotalElapsedGameTime, time.GameTime, gameInfo.WorldSettings.EnvironmentRules.TimeOfYear, gameInfo.TimeOfDay.TimeOfDayOffset);
 
     static SubsystemTimePacket RoundTrip(SubsystemTimePacket sent) {
         using PacketStreamWriter writer = new();

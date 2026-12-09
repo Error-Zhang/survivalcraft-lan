@@ -258,7 +258,7 @@ namespace Game {
                 ModsManager.HookAction("OnNetworkSkyLightning", loader => loader.OnNetworkSkyLightning(targetPosition));
             }
 
-            if (m_subsystemGameInfo.WorldSettings.EnvironmentBehaviorMode != 0) {
+            if (m_subsystemGameInfo.WorldSettings.EnvironmentRules.EnvironmentBehaviorMode != 0) {
                 return;
             }
             DynamicArray<ComponentBody> dynamicArray = [];
@@ -1007,7 +1007,7 @@ namespace Game {
         }
 
         public virtual float CalculateSeasonAngleSurvivalcraft() => -0.4f
-            - 0.7f * (0.5f - 0.5f * MathF.Cos((m_subsystemGameInfo.WorldSettings.TimeOfYear - SubsystemSeasons.MidSummer) * 2f * MathF.PI));
+            - 0.7f * (0.5f - 0.5f * MathF.Cos((m_subsystemGameInfo.WorldSettings.EnvironmentRules.TimeOfYear - SubsystemSeasons.MidSummer) * 2f * MathF.PI));
 
         public virtual float CalculateHazeFactorSurvivalcraft() =>
             MathUtils.Saturate(m_subsystemWeather.PrecipitationIntensity + 30f * m_viewFogDensity);
@@ -1065,7 +1065,7 @@ namespace Game {
         public virtual float CalculateWinterDistanceSurvivalcraft() {
             float t = UnitCycle.Interpolate(SubsystemSeasons.WinterStart, SubsystemSeasons.SpringStart);
             float num = UnitCycle.ForwardDistance(SubsystemSeasons.WinterStart, SubsystemSeasons.SpringStart);
-            return UnitCycle.Distance(m_subsystemGameInfo.WorldSettings.TimeOfYear, t) - 0.5f * num;
+            return UnitCycle.Distance(m_subsystemGameInfo.WorldSettings.EnvironmentRules.TimeOfYear, t) - 0.5f * num;
         }
 
         #endregion

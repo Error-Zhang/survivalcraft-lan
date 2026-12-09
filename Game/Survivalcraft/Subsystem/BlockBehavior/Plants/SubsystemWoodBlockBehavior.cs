@@ -18,7 +18,7 @@ namespace Game {
         public UpdateOrder UpdateOrder => UpdateOrder.Default;
 
         public override void OnBlockRemoved(long value, long newValue, int x, int y, int z) {
-            if (m_subsystemGameInfo.WorldSettings.EnvironmentBehaviorMode != EnvironmentBehaviorMode.Living
+            if (m_subsystemGameInfo.WorldSettings.EnvironmentRules.EnvironmentBehaviorMode != EnvironmentBehaviorMode.Living
                 || m_leavesToCheck.Count >= 5000
                 || Registry.Blocks[Terrain.ExtractContents(value)] is not WoodBlock) {
                 return;

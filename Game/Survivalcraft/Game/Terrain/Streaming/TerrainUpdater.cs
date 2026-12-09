@@ -226,8 +226,8 @@ namespace Game {
                 m_lastSkylightValue = m_subsystemSky.SkyLightValue;
                 DowngradeAllChunksState(TerrainColumnState.InvalidLight, false);
             }
-            int num = (int)MathF.Round(TemperatureCurve.Sample(m_subsystemGameInfo.WorldSettings.TimeOfYear));
-            int num2 = (int)MathF.Round(HumidityCurve.Sample(m_subsystemGameInfo.WorldSettings.TimeOfYear));
+            int num = (int)MathF.Round(TemperatureCurve.Sample(m_subsystemGameInfo.WorldSettings.EnvironmentRules.TimeOfYear));
+            int num2 = (int)MathF.Round(HumidityCurve.Sample(m_subsystemGameInfo.WorldSettings.EnvironmentRules.TimeOfYear));
             if (num != m_terrain.SeasonTemperature
                 || num2 != m_terrain.SeasonHumidity) {
                 m_terrain.SeasonTemperature = num;

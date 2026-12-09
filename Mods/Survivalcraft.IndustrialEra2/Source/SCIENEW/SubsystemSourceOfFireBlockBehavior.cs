@@ -38,7 +38,7 @@ public class SubsystemSourceOfFireBlockBehavior : SubsystemTorchBlockBehavior, I
 
 	public void TryExplode(int x, int y, int z)
 	{
-		if (m_subsystemGameInfo.WorldSettings.EnvironmentBehaviorMode != EnvironmentBehaviorMode.Living)
+		if (m_subsystemGameInfo.WorldSettings.EnvironmentRules.EnvironmentBehaviorMode != EnvironmentBehaviorMode.Living)
 		{
 			return;
 		}

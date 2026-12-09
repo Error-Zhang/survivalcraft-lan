@@ -48,7 +48,7 @@ namespace Game {
         }
 
         public override void OnPoll(long value, int x, int y, int z, int pollPass) {
-            if (m_subsystemGameInfo.WorldSettings.EnvironmentBehaviorMode == EnvironmentBehaviorMode.Living) {
+            if (m_subsystemGameInfo.WorldSettings.EnvironmentRules.EnvironmentBehaviorMode == EnvironmentBehaviorMode.Living) {
                 Grow(value, x, y, z, pollPass);
                 Lifecycle(value, x, y, z, false);
             }

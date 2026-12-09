@@ -58,7 +58,7 @@ namespace Game {
         }
 
         public virtual void Update(float dt) {
-            TimeOfYearToSeason(m_subsystemGameInfo.WorldSettings.TimeOfYear, out Season season, out float timeOfSeason);
+            TimeOfYearToSeason(m_subsystemGameInfo.WorldSettings.EnvironmentRules.TimeOfYear, out Season season, out float timeOfSeason);
             Season = season;
             TimeOfSeason = timeOfSeason;
         }
