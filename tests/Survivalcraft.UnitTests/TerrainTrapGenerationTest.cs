@@ -79,8 +79,8 @@ public class TerrainTrapGenerationTest {
             }));
         BlockRegistryFixture.TestProject project = new(registry);
         WorldSettings settings = (WorldSettings)RuntimeHelpers.GetUninitializedObject(typeof(WorldSettings));
-        settings.TerrainGenerationMode = TerrainGenerationMode.Continent;
-        settings.BiomeSize = 1f;
+        settings.TerrainRules.TerrainGenerationMode = TerrainGenerationMode.Continent;
+        settings.TerrainRules.BiomeSize = 1f;
         project.RegisterSubsystem(new SubsystemGameInfo { WorldSettings = settings, WorldSeed = seed });
         project.RegisterSubsystem(new SubsystemBottomSuckerBlockBehavior());
         SubsystemTerrain terrain = new() { m_project = project };

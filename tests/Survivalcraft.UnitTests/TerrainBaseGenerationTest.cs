@@ -445,9 +445,9 @@ public class TerrainBaseGenerationTest {
 
         // 基础地形只需要生成参数，无需加载调色板的语言资源。
         WorldSettings settings = (WorldSettings)RuntimeHelpers.GetUninitializedObject(typeof(WorldSettings));
-        settings.TerrainGenerationMode = mode;
-        settings.BiomeSize = 1f;
-        settings.IslandSize = new Vector2(400f);
+        settings.TerrainRules.TerrainGenerationMode = mode;
+        settings.TerrainRules.BiomeSize = 1f;
+        settings.TerrainRules.IslandSize = new Vector2(400f);
         project.RegisterSubsystem(new SubsystemGameInfo { WorldSeed = seed, WorldSettings = settings });
         project.RegisterSubsystem(new SubsystemBottomSuckerBlockBehavior());
         SubsystemTerrain terrain = new() { m_project = project };

@@ -228,7 +228,7 @@ public class FurnitureHammerScanTest {
             m_registry = BlockRegistryFixture.Install((BuiltInBlocks.Air, new TestNonCollidableBlock()), (Material, new TestFurnitureMaterialBlock()));
             BlockRegistryFixture.TestProject project = new(BlockRegistry.Current);
             WorldSettings settings = (WorldSettings)RuntimeHelpers.GetUninitializedObject(typeof(WorldSettings));
-            settings.TerrainGenerationMode = mode;
+            settings.TerrainRules.TerrainGenerationMode = mode;
             SubsystemGameInfo gameInfo = new() { WorldSettings = settings };
             project.RegisterSubsystem(gameInfo);
             project.RegisterSubsystem(new SubsystemSky());

@@ -20,21 +20,21 @@ namespace Game {
 
         public float[] m_shoreRoughnessOffset = new float[4];
 
-        public int OceanLevel => m_worldSettings.TerrainLevel + m_worldSettings.SeaLevelOffset;
+        public int OceanLevel => m_worldSettings.TerrainRules.TerrainLevel + m_worldSettings.TerrainRules.SeaLevelOffset;
 
         public FlatTerrainGenerator(SubsystemTerrain subsystemTerrain) {
             m_registry = subsystemTerrain.RuntimeServices.BlockRegistry;
             SubsystemGameInfo subsystemGameInfo = subsystemTerrain.Project.FindSubsystem<SubsystemGameInfo>(true);
             m_worldSettings = subsystemGameInfo.WorldSettings;
             m_oceanCorner = new Vector2(-199f, -199f);
-            m_islandSize = m_worldSettings.TerrainGenerationMode == TerrainGenerationMode.FlatIsland
-                ? new Vector2?(m_worldSettings.IslandSize)
+            m_islandSize = m_worldSettings.TerrainRules.TerrainGenerationMode == TerrainGenerationMode.FlatIsland
+                ? new Vector2?(m_worldSettings.TerrainRules.IslandSize)
                 : null;
-            m_shoreRoughnessAmplitude.X = MathF.Pow(m_worldSettings.ShoreRoughness, 2f)
+            m_shoreRoughnessAmplitude.X = MathF.Pow(m_worldSettings.TerrainRules.ShoreRoughness, 2f)
                 * (m_islandSize.HasValue ? Math.Min(4f * m_islandSize.Value.X, 400f) : 400f);
-            m_shoreRoughnessAmplitude.Y = MathF.Pow(m_worldSettings.ShoreRoughness, 2f)
+            m_shoreRoughnessAmplitude.Y = MathF.Pow(m_worldSettings.TerrainRules.ShoreRoughness, 2f)
                 * (m_islandSize.HasValue ? Math.Min(4f * m_islandSize.Value.Y, 400f) : 400f);
-            m_shoreRoughnessFrequency = MathUtils.Lerp(0.5f, 1f, m_worldSettings.ShoreRoughness) * new Vector2(1f) / m_shoreRoughnessAmplitude;
+            m_shoreRoughnessFrequency = MathUtils.Lerp(0.5f, 1f, m_worldSettings.TerrainRules.ShoreRoughness) * new Vector2(1f) / m_shoreRoughnessAmplitude;
             m_shoreRoughnessOctaves.X = (int)Math.Clamp(MathF.Log(1f / m_shoreRoughnessFrequency.X) / MathF.Log(2f) - 1f, 1f, 7f);
             m_shoreRoughnessOctaves.Y = (int)Math.Clamp(MathF.Log(1f / m_shoreRoughnessFrequency.Y) / MathF.Log(2f) - 1f, 1f, 7f);
             Random random = new(subsystemGameInfo.WorldSeed);
@@ -157,7 +157,7 @@ namespace Game {
             return GenerateSection(coordinates, land);
         }
 
-        internal bool IsAboveTerrain(int sectionY) => sectionY * VoxelChunk.Size > Math.Max(1, Math.Max(m_worldSettings.TerrainLevel, OceanLevel));
+        internal bool IsAboveTerrain(int sectionY) => sectionY * VoxelChunk.Size > Math.Max(1, Math.Max(m_worldSettings.TerrainRules.TerrainLevel, OceanLevel));
 
         internal void SampleLand(Point2 origin, Span<bool> land) {
             for (int z = 0; z < TerrainColumn.Size; z++) {
@@ -213,8 +213,8 @@ namespace Game {
         }
 
         int BlockAtHeight(int y, bool isLand) {
-            int terrainLevel = m_worldSettings.TerrainLevel;
-            int terrainBlock = m_worldSettings.TerrainBlockIndex;
+            int terrainLevel = m_worldSettings.TerrainRules.TerrainLevel;
+            int terrainBlock = m_worldSettings.TerrainRules.TerrainBlockIndex;
             BuiltInBlocks.Indices blockIds = m_registry.BuiltIn;
             if (y < 2 && terrainLevel > 0) {
                 return blockIds.Bedrock;
@@ -227,7 +227,7 @@ namespace Game {
                     return terrainBlock;
                 }
             }
-            return y <= OceanLevel ? m_worldSettings.TerrainOceanBlockIndex : BuiltInBlocks.Air;
+            return y <= OceanLevel ? m_worldSettings.TerrainRules.TerrainOceanBlockIndex : BuiltInBlocks.Air;
         }
 
         readonly ref struct FlatSectionSource : IVoxelSectionSource {
@@ -267,11 +267,11 @@ namespace Game {
             return MathUtils.Min(x - vector.X, vector2.X - x, z - vector.Y, vector2.Y - z);
         }
 
-        public float CalculateHeight(float x, float z) => m_worldSettings.TerrainLevel;
+        public float CalculateHeight(float x, float z) => m_worldSettings.TerrainRules.TerrainLevel;
 
-        public int CalculateTemperature(float x, float z) => Math.Clamp(12 + (int)m_worldSettings.TemperatureOffset, 0, 15);
+        public int CalculateTemperature(float x, float z) => Math.Clamp(12 + (int)m_worldSettings.TerrainRules.TemperatureOffset, 0, 15);
 
-        public int CalculateHumidity(float x, float z) => Math.Clamp(12 + (int)m_worldSettings.HumidityOffset, 0, 15);
+        public int CalculateHumidity(float x, float z) => Math.Clamp(12 + (int)m_worldSettings.TerrainRules.HumidityOffset, 0, 15);
 
         public float CalculateMountainRangeFactor(float x, float z) => 0f;
 

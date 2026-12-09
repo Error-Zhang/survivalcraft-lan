@@ -265,26 +265,26 @@ namespace Game {
                                 );
                             }
                             else {
-                                m_worldSettings.TerrainGenerationMode = (TerrainGenerationMode)e;
+                                m_worldSettings.TerrainRules.TerrainGenerationMode = (TerrainGenerationMode)e;
                                 m_descriptionLabel.Text = StringsManager.GetString(
-                                    $"TerrainGenerationMode.{m_worldSettings.TerrainGenerationMode}.Description"
+                                    $"TerrainGenerationMode.{m_worldSettings.TerrainRules.TerrainGenerationMode}.Description"
                                 );
-                                if (m_worldSettings.TerrainGenerationMode == TerrainGenerationMode.Continent
-                                    || m_worldSettings.TerrainGenerationMode == TerrainGenerationMode.Island) {
+                                if (m_worldSettings.TerrainRules.TerrainGenerationMode == TerrainGenerationMode.Continent
+                                    || m_worldSettings.TerrainRules.TerrainGenerationMode == TerrainGenerationMode.Island) {
                                     m_seaLevelOffsetSlider.MinValue = -64f;
                                     m_seaLevelOffsetSlider.MaxValue = 191f;
-                                    m_worldSettings.SeaLevelOffset = Math.Clamp(m_worldSettings.SeaLevelOffset, -64, 191);
-                                    m_seaLevelOffsetSlider.Value = m_worldSettings.SeaLevelOffset;
+                                    m_worldSettings.TerrainRules.SeaLevelOffset = Math.Clamp(m_worldSettings.TerrainRules.SeaLevelOffset, -64, 191);
+                                    m_seaLevelOffsetSlider.Value = m_worldSettings.TerrainRules.SeaLevelOffset;
                                 }
                                 else {
-                                    m_seaLevelOffsetSlider.MinValue = -m_worldSettings.TerrainLevel;
-                                    m_seaLevelOffsetSlider.MaxValue = 255 - m_worldSettings.TerrainLevel;
-                                    m_worldSettings.SeaLevelOffset = Math.Clamp(
-                                        m_worldSettings.SeaLevelOffset,
-                                        -m_worldSettings.TerrainLevel,
-                                        255 - m_worldSettings.TerrainLevel
+                                    m_seaLevelOffsetSlider.MinValue = -m_worldSettings.TerrainRules.TerrainLevel;
+                                    m_seaLevelOffsetSlider.MaxValue = 255 - m_worldSettings.TerrainRules.TerrainLevel;
+                                    m_worldSettings.TerrainRules.SeaLevelOffset = Math.Clamp(
+                                        m_worldSettings.TerrainRules.SeaLevelOffset,
+                                        -m_worldSettings.TerrainRules.TerrainLevel,
+                                        255 - m_worldSettings.TerrainRules.TerrainLevel
                                     );
-                                    m_seaLevelOffsetSlider.Value = m_worldSettings.SeaLevelOffset;
+                                    m_seaLevelOffsetSlider.Value = m_worldSettings.TerrainRules.SeaLevelOffset;
                                 }
                             }
                         }
@@ -293,32 +293,36 @@ namespace Game {
             }
             if (m_islandSizeEW.IsSliding
                 && !m_isExistingWorld) {
-                m_worldSettings.IslandSize.X = m_islandSizes[Math.Clamp((int)m_islandSizeEW.Value, 0, m_islandSizes.Length - 1)];
+                Vector2 islandSize = m_worldSettings.TerrainRules.IslandSize;
+                islandSize.X = m_islandSizes[Math.Clamp((int)m_islandSizeEW.Value, 0, m_islandSizes.Length - 1)];
+                m_worldSettings.TerrainRules.IslandSize = islandSize;
             }
             if (m_islandSizeNS.IsSliding
                 && !m_isExistingWorld) {
-                m_worldSettings.IslandSize.Y = m_islandSizes[Math.Clamp((int)m_islandSizeNS.Value, 0, m_islandSizes.Length - 1)];
+                Vector2 islandSize = m_worldSettings.TerrainRules.IslandSize;
+                islandSize.Y = m_islandSizes[Math.Clamp((int)m_islandSizeNS.Value, 0, m_islandSizes.Length - 1)];
+                m_worldSettings.TerrainRules.IslandSize = islandSize;
             }
             if (m_flatTerrainLevelSlider.IsSliding
                 && !m_isExistingWorld) {
-                m_worldSettings.TerrainLevel = Math.Clamp(
+                m_worldSettings.TerrainRules.TerrainLevel = Math.Clamp(
                     (int)m_flatTerrainLevelSlider.Value / (int)m_flatTerrainLevelSlider.Granularity * (int)m_flatTerrainLevelSlider.Granularity,
                     2,
                     252
                 );
-                m_seaLevelOffsetSlider.MinValue = -m_worldSettings.TerrainLevel;
-                m_seaLevelOffsetSlider.MaxValue = 255 - m_worldSettings.TerrainLevel;
-                m_worldSettings.SeaLevelOffset = Math.Clamp(
-                    m_worldSettings.SeaLevelOffset,
-                    -m_worldSettings.TerrainLevel,
-                    255 - m_worldSettings.TerrainLevel
+                m_seaLevelOffsetSlider.MinValue = -m_worldSettings.TerrainRules.TerrainLevel;
+                m_seaLevelOffsetSlider.MaxValue = 255 - m_worldSettings.TerrainRules.TerrainLevel;
+                m_worldSettings.TerrainRules.SeaLevelOffset = Math.Clamp(
+                    m_worldSettings.TerrainRules.SeaLevelOffset,
+                    -m_worldSettings.TerrainRules.TerrainLevel,
+                    255 - m_worldSettings.TerrainRules.TerrainLevel
                 );
-                m_seaLevelOffsetSlider.Value = m_worldSettings.SeaLevelOffset;
+                m_seaLevelOffsetSlider.Value = m_worldSettings.TerrainRules.SeaLevelOffset;
                 m_descriptionLabel.Text = StringsManager.GetString("FlatTerrainLevel.Description");
             }
             if (m_flatTerrainShoreRoughnessSlider.IsSliding
                 && !m_isExistingWorld) {
-                m_worldSettings.ShoreRoughness = m_flatTerrainShoreRoughnessSlider.Value;
+                m_worldSettings.TerrainRules.ShoreRoughness = m_flatTerrainShoreRoughnessSlider.Value;
                 m_descriptionLabel.Text = StringsManager.GetString("FlatTerrainShoreRoughness.Description");
             }
             if (m_flatTerrainBlockButton.IsClicked
@@ -352,7 +356,7 @@ namespace Game {
                                     this,
                                     new TextBoxDialog(
                                         LanguageControl.Get(fName, "9"),
-                                        m_worldSettings.TerrainBlockIndex.ToString(),
+                                        m_worldSettings.TerrainRules.TerrainBlockIndex.ToString(),
                                         10,
                                         str => {
                                             bool flag = true;
@@ -361,7 +365,7 @@ namespace Game {
                                                 if (contents == BuiltInBlocks.Air
                                                     || BlockRegistry.Current.Blocks[contents] is not AirBlock) {
                                                     flag = false;
-                                                    m_worldSettings.TerrainBlockIndex = num;
+                                                    m_worldSettings.TerrainRules.TerrainBlockIndex = num;
                                                 }
                                             }
                                             if (flag) {
@@ -381,34 +385,34 @@ namespace Game {
                                 );
                             }
                             else {
-                                m_worldSettings.TerrainBlockIndex = (int)index;
+                                m_worldSettings.TerrainRules.TerrainBlockIndex = (int)index;
                             }
                         }
                     )
                 );
             }
             if (m_flatTerrainMagmaOceanCheckbox.IsClicked) {
-                m_worldSettings.TerrainOceanBlockIndex = m_worldSettings.TerrainOceanBlockIndex == BuiltInBlocks.Water ? BuiltInBlocks.Magma : BuiltInBlocks.Water;
+                m_worldSettings.TerrainRules.TerrainOceanBlockIndex = m_worldSettings.TerrainRules.TerrainOceanBlockIndex == BuiltInBlocks.Water ? BuiltInBlocks.Magma : BuiltInBlocks.Water;
                 m_descriptionLabel.Text = StringsManager.GetString("FlatTerrainMagmaOcean.Description");
             }
             if (m_seaLevelOffsetSlider.IsSliding
                 && !m_isExistingWorld) {
-                m_worldSettings.SeaLevelOffset = (int)m_seaLevelOffsetSlider.Value;
+                m_worldSettings.TerrainRules.SeaLevelOffset = (int)m_seaLevelOffsetSlider.Value;
                 m_descriptionLabel.Text = StringsManager.GetString("SeaLevelOffset.Description");
             }
             if (m_temperatureOffsetSlider.IsSliding
                 && !m_isExistingWorld) {
-                m_worldSettings.TemperatureOffset = m_temperatureOffsetSlider.Value;
+                m_worldSettings.TerrainRules.TemperatureOffset = m_temperatureOffsetSlider.Value;
                 m_descriptionLabel.Text = StringsManager.GetString("TemperatureOffset.Description");
             }
             if (m_humidityOffsetSlider.IsSliding
                 && !m_isExistingWorld) {
-                m_worldSettings.HumidityOffset = m_humidityOffsetSlider.Value;
+                m_worldSettings.TerrainRules.HumidityOffset = m_humidityOffsetSlider.Value;
                 m_descriptionLabel.Text = StringsManager.GetString("HumidityOffset.Description");
             }
             if (m_biomeSizeSlider.IsSliding
                 && !m_isExistingWorld) {
-                m_worldSettings.BiomeSize = m_biomeSizes[Math.Clamp((int)m_biomeSizeSlider.Value, 0, m_biomeSizes.Length - 1)];
+                m_worldSettings.TerrainRules.BiomeSize = m_biomeSizes[Math.Clamp((int)m_biomeSizeSlider.Value, 0, m_biomeSizes.Length - 1)];
                 m_descriptionLabel.Text = StringsManager.GetString("BiomeSize.Description");
             }
             if (m_blocksTextureButton.IsClicked) {
@@ -492,40 +496,40 @@ namespace Game {
             m_creativeModePanel.IsVisible = m_worldSettings.Rules.GameMode == GameMode.Creative;
             m_newWorldOnlyPanel.IsVisible = !m_isExistingWorld;
             m_seasonsPanel.IsVisible = m_worldSettings.Rules.GameMode == GameMode.Creative || !m_isExistingWorld;
-            m_continentTerrainPanel.IsVisible = m_worldSettings.TerrainGenerationMode == TerrainGenerationMode.Continent
-                || m_worldSettings.TerrainGenerationMode == TerrainGenerationMode.FlatContinent;
-            m_islandTerrainPanel.IsVisible = m_worldSettings.TerrainGenerationMode == TerrainGenerationMode.Island
-                || m_worldSettings.TerrainGenerationMode == TerrainGenerationMode.FlatIsland;
-            m_flatTerrainPanel.IsVisible = m_worldSettings.TerrainGenerationMode == TerrainGenerationMode.FlatContinent
-                || m_worldSettings.TerrainGenerationMode == TerrainGenerationMode.FlatIsland;
+            m_continentTerrainPanel.IsVisible = m_worldSettings.TerrainRules.TerrainGenerationMode == TerrainGenerationMode.Continent
+                || m_worldSettings.TerrainRules.TerrainGenerationMode == TerrainGenerationMode.FlatContinent;
+            m_islandTerrainPanel.IsVisible = m_worldSettings.TerrainRules.TerrainGenerationMode == TerrainGenerationMode.Island
+                || m_worldSettings.TerrainRules.TerrainGenerationMode == TerrainGenerationMode.FlatIsland;
+            m_flatTerrainPanel.IsVisible = m_worldSettings.TerrainRules.TerrainGenerationMode == TerrainGenerationMode.FlatContinent
+                || m_worldSettings.TerrainRules.TerrainGenerationMode == TerrainGenerationMode.FlatIsland;
             m_yearDaysPanel.IsVisible = m_worldSettings.EnvironmentRules.AreSeasonsChanging;
-            m_terrainGenerationButton.Text = StringsManager.GetString($"TerrainGenerationMode.{m_worldSettings.TerrainGenerationMode}.Name");
-            m_islandSizeEW.Value = FindNearestIndex(m_islandSizes, m_worldSettings.IslandSize.X);
-            m_islandSizeEW.Text = m_worldSettings.IslandSize.X.ToString(CultureInfo.InvariantCulture);
-            m_islandSizeNS.Value = FindNearestIndex(m_islandSizes, m_worldSettings.IslandSize.Y);
-            m_islandSizeNS.Text = m_worldSettings.IslandSize.Y.ToString(CultureInfo.InvariantCulture);
-            m_flatTerrainLevelSlider.Value = m_worldSettings.TerrainLevel;
-            m_flatTerrainLevelSlider.Text = m_worldSettings.TerrainLevel.ToString();
-            m_flatTerrainShoreRoughnessSlider.Value = m_worldSettings.ShoreRoughness;
-            m_flatTerrainShoreRoughnessSlider.Text = $"{m_worldSettings.ShoreRoughness * 100f:0}%";
-            m_flatTerrainBlock.Contents = m_worldSettings.TerrainBlockIndex;
-            m_flatTerrainMagmaOceanCheckbox.IsChecked = m_worldSettings.TerrainOceanBlockIndex == BuiltInBlocks.Magma;
-            string text = BlockRegistry.Current.Blocks[Terrain.ExtractContents(m_worldSettings.TerrainBlockIndex)]
-                    ?.GetDisplayName(null, m_worldSettings.TerrainBlockIndex)
+            m_terrainGenerationButton.Text = StringsManager.GetString($"TerrainGenerationMode.{m_worldSettings.TerrainRules.TerrainGenerationMode}.Name");
+            m_islandSizeEW.Value = FindNearestIndex(m_islandSizes, m_worldSettings.TerrainRules.IslandSize.X);
+            m_islandSizeEW.Text = m_worldSettings.TerrainRules.IslandSize.X.ToString(CultureInfo.InvariantCulture);
+            m_islandSizeNS.Value = FindNearestIndex(m_islandSizes, m_worldSettings.TerrainRules.IslandSize.Y);
+            m_islandSizeNS.Text = m_worldSettings.TerrainRules.IslandSize.Y.ToString(CultureInfo.InvariantCulture);
+            m_flatTerrainLevelSlider.Value = m_worldSettings.TerrainRules.TerrainLevel;
+            m_flatTerrainLevelSlider.Text = m_worldSettings.TerrainRules.TerrainLevel.ToString();
+            m_flatTerrainShoreRoughnessSlider.Value = m_worldSettings.TerrainRules.ShoreRoughness;
+            m_flatTerrainShoreRoughnessSlider.Text = $"{m_worldSettings.TerrainRules.ShoreRoughness * 100f:0}%";
+            m_flatTerrainBlock.Contents = m_worldSettings.TerrainRules.TerrainBlockIndex;
+            m_flatTerrainMagmaOceanCheckbox.IsChecked = m_worldSettings.TerrainRules.TerrainOceanBlockIndex == BuiltInBlocks.Magma;
+            string text = BlockRegistry.Current.Blocks[Terrain.ExtractContents(m_worldSettings.TerrainRules.TerrainBlockIndex)]
+                    ?.GetDisplayName(null, m_worldSettings.TerrainRules.TerrainBlockIndex)
                 ?? string.Empty;
             m_flatTerrainBlockLabel.Text = text.Length > 10 ? $"{text.Substring(0, 10)}..." : text;
             Texture2D texture = m_blockTexturesCache.GetTexture(m_worldSettings.BlocksTextureName);
             m_blocksTextureIcon.Subtexture = new Subtexture(texture, Vector2.Zero, Vector2.One);
             m_blocksTextureLabel.Text = BlocksTexturesManager.GetDisplayName(m_worldSettings.BlocksTextureName);
             m_blocksTextureDetails.Text = $"{texture.Width}x{texture.Height}";
-            m_seaLevelOffsetSlider.Value = m_worldSettings.SeaLevelOffset;
-            m_seaLevelOffsetSlider.Text = FormatOffset(m_worldSettings.SeaLevelOffset);
-            m_temperatureOffsetSlider.Value = m_worldSettings.TemperatureOffset;
-            m_temperatureOffsetSlider.Text = FormatOffset(m_worldSettings.TemperatureOffset);
-            m_humidityOffsetSlider.Value = m_worldSettings.HumidityOffset;
-            m_humidityOffsetSlider.Text = FormatOffset(m_worldSettings.HumidityOffset);
-            m_biomeSizeSlider.Value = FindNearestIndex(m_biomeSizes, m_worldSettings.BiomeSize);
-            m_biomeSizeSlider.Text = $"{m_worldSettings.BiomeSize}x";
+            m_seaLevelOffsetSlider.Value = m_worldSettings.TerrainRules.SeaLevelOffset;
+            m_seaLevelOffsetSlider.Text = FormatOffset(m_worldSettings.TerrainRules.SeaLevelOffset);
+            m_temperatureOffsetSlider.Value = m_worldSettings.TerrainRules.TemperatureOffset;
+            m_temperatureOffsetSlider.Text = FormatOffset(m_worldSettings.TerrainRules.TemperatureOffset);
+            m_humidityOffsetSlider.Value = m_worldSettings.TerrainRules.HumidityOffset;
+            m_humidityOffsetSlider.Text = FormatOffset(m_worldSettings.TerrainRules.HumidityOffset);
+            m_biomeSizeSlider.Value = FindNearestIndex(m_biomeSizes, m_worldSettings.TerrainRules.BiomeSize);
+            m_biomeSizeSlider.Text = $"{m_worldSettings.TerrainRules.BiomeSize}x";
             m_environmentBehaviorButton.Text = LanguageControl.Get("EnvironmentBehaviorMode", m_worldSettings.EnvironmentRules.EnvironmentBehaviorMode.ToString());
             m_timeOfDayButton.Text = LanguageControl.Get("TimeOfDayMode", m_worldSettings.EnvironmentRules.TimeOfDayMode.ToString());
             m_areSeasonsChangingCheckBox.IsChecked = m_worldSettings.EnvironmentRules.AreSeasonsChanging;

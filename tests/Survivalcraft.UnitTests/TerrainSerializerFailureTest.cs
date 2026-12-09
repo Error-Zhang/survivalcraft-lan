@@ -142,7 +142,7 @@ public class TerrainSerializerFailureTest : IDisposable {
 
         BlockRegistryFixture.TestProject project = new(BlockRegistrySnapshot.Empty);
         WorldSettings settings = (WorldSettings)RuntimeHelpers.GetUninitializedObject(typeof(WorldSettings));
-        settings.BiomeSize = 1f;
+        settings.TerrainRules.BiomeSize = 1f;
         project.RegisterSubsystem(new SubsystemGameInfo { WorldSeed = 71983, WorldSettings = settings });
         project.RegisterSubsystem(new SubsystemBottomSuckerBlockBehavior());
         SubsystemTerrain terrain = new() { m_project = project };

@@ -140,9 +140,9 @@ public sealed class TerrainMineralGenerationTest {
             empty.BlockIdsByIndex, empty.Categories, empty.Recipes, new BuiltInBlocks.Indices(ids));
         BlockRegistryFixture.TestProject project = new(registry);
         WorldSettings settings = (WorldSettings)RuntimeHelpers.GetUninitializedObject(typeof(WorldSettings));
-        settings.TerrainGenerationMode = mode;
-        settings.BiomeSize = 1f;
-        settings.IslandSize = new Vector2(400f);
+        settings.TerrainRules.TerrainGenerationMode = mode;
+        settings.TerrainRules.BiomeSize = 1f;
+        settings.TerrainRules.IslandSize = new Vector2(400f);
         project.RegisterSubsystem(new SubsystemGameInfo { WorldSeed = seed, WorldSettings = settings });
         project.RegisterSubsystem(new SubsystemBottomSuckerBlockBehavior());
         SubsystemTerrain terrain = new() { m_project = project };

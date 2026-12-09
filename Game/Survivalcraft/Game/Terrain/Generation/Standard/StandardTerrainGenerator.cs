@@ -83,7 +83,7 @@ namespace Game {
 
         public bool TGCavesAndPockets;
 
-        public virtual int OceanLevel => 64 + m_worldSettings.SeaLevelOffset;
+        public virtual int OceanLevel => 64 + m_worldSettings.TerrainRules.SeaLevelOffset;
 
 
         readonly BlockRegistrySnapshot m_registry;
@@ -100,7 +100,7 @@ namespace Game {
             SubsystemGameInfo subsystemGameInfo = subsystemTerrain.Project.FindSubsystem<SubsystemGameInfo>(true);
             m_worldSettings = subsystemGameInfo.WorldSettings;
             m_seed = subsystemGameInfo.WorldSeed;
-            m_islandSize = m_worldSettings.TerrainGenerationMode == TerrainGenerationMode.Island ? new Vector2?(m_worldSettings.IslandSize) : null;
+            m_islandSize = m_worldSettings.TerrainRules.TerrainGenerationMode == TerrainGenerationMode.Island ? new Vector2?(m_worldSettings.TerrainRules.IslandSize) : null;
             Random random = new(m_seed);
             float num = m_islandSize.HasValue ? MathUtils.Min(m_islandSize.Value.X, m_islandSize.Value.Y) : float.MaxValue;
             m_oceanCorner = new Vector2(-200f, -200f);
@@ -108,7 +108,7 @@ namespace Game {
             m_humidityOffset = new Vector2(random.Float(-3000f, 3000f), random.Float(-3000f, 3000f));
             m_mountainsOffset = new Vector2(random.Float(-3000f, 3000f), random.Float(-3000f, 3000f));
             m_riversOffset = new Vector2(random.Float(-3000f, 3000f), random.Float(-3000f, 3000f));
-            TGBiomeScaling = (m_worldSettings.TerrainGenerationMode == TerrainGenerationMode.Island ? 1f : 1.75f) * m_worldSettings.BiomeSize;
+            TGBiomeScaling = (m_worldSettings.TerrainRules.TerrainGenerationMode == TerrainGenerationMode.Island ? 1f : 1.75f) * m_worldSettings.TerrainRules.BiomeSize;
             TGShoreFluctuations = Math.Clamp(2f * num, 0f, 150f);
             TGShoreFluctuationsScaling = Math.Clamp(0.04f * num, 0.5f, 3f);
             TGOceanSlope = 0.006f;

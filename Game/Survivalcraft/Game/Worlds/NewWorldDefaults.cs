@@ -40,16 +40,18 @@ namespace Game {
                     AreWeatherEffectsEnabled = environment.Read<bool>("AreWeatherEffectsEnabled"),
                     DaySpeed = environment.Read<float>("DaySpeed"),
                 },
-                TerrainGenerationMode = terrain.Read<TerrainGenerationMode>("TerrainGenerationMode"),
-                IslandSize = terrain.ReadIslandSize(),
-                BiomeSize = terrain.ReadPositive("BiomeSize"),
-                TerrainLevel = terrain.Read<int>("TerrainLevel"),
-                ShoreRoughness = terrain.Read<float>("ShoreRoughness"),
-                TerrainBlockIndex = terrain.ReadBlock("TerrainBlock", resolveBlock),
-                TerrainOceanBlockIndex = terrain.ReadBlock("OceanBlock", resolveBlock),
-                TemperatureOffset = terrain.Read<float>("TemperatureOffset"),
-                HumidityOffset = terrain.Read<float>("HumidityOffset"),
-                SeaLevelOffset = terrain.Read<int>("SeaLevelOffset"),
+                TerrainRules = {
+                    TerrainGenerationMode = terrain.Read<TerrainGenerationMode>("TerrainGenerationMode"),
+                    IslandSize = terrain.ReadIslandSize(),
+                    BiomeSize = terrain.ReadPositive("BiomeSize"),
+                    TerrainLevel = terrain.Read<int>("TerrainLevel"),
+                    ShoreRoughness = terrain.Read<float>("ShoreRoughness"),
+                    TerrainBlockIndex = terrain.ReadBlock("TerrainBlock", resolveBlock),
+                    TerrainOceanBlockIndex = terrain.ReadBlock("OceanBlock", resolveBlock),
+                    TemperatureOffset = terrain.Read<float>("TemperatureOffset"),
+                    HumidityOffset = terrain.Read<float>("HumidityOffset"),
+                    SeaLevelOffset = terrain.Read<int>("SeaLevelOffset")
+                },
                 MaxOnlinePlayerCount = multiplayer.Read<ushort>("MaxOnlinePlayerCount"),
                 OpenToLan = multiplayer.Read<bool>("OpenToLan")
             };

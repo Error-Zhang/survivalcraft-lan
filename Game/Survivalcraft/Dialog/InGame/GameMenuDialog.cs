@@ -76,26 +76,26 @@ namespace Game {
             AddStat(
                 stackPanelWidget,
                 LanguageControl.Get(fName, 7),
-                StringsManager.GetString($"TerrainGenerationMode.{subsystemGameInfo.WorldSettings.TerrainGenerationMode}.Name")
+                StringsManager.GetString($"TerrainGenerationMode.{subsystemGameInfo.WorldSettings.TerrainRules.TerrainGenerationMode}.Name")
             );
             string seed = subsystemGameInfo.WorldSettings.Seed;
             AddStat(stackPanelWidget, LanguageControl.Get(fName, 8), $"{(!string.IsNullOrEmpty(seed) ? seed : LanguageControl.Get(fName, 9))} ({subsystemGameInfo.WorldSeed})");
             AddStat(
                 stackPanelWidget,
                 LanguageControl.Get(fName, 10),
-                WorldOptionsScreen.FormatOffset(subsystemGameInfo.WorldSettings.SeaLevelOffset)
+                WorldOptionsScreen.FormatOffset(subsystemGameInfo.WorldSettings.TerrainRules.SeaLevelOffset)
             );
             AddStat(
                 stackPanelWidget,
                 LanguageControl.Get(fName, 11),
-                WorldOptionsScreen.FormatOffset(subsystemGameInfo.WorldSettings.TemperatureOffset)
+                WorldOptionsScreen.FormatOffset(subsystemGameInfo.WorldSettings.TerrainRules.TemperatureOffset)
             );
             AddStat(
                 stackPanelWidget,
                 LanguageControl.Get(fName, 12),
-                WorldOptionsScreen.FormatOffset(subsystemGameInfo.WorldSettings.HumidityOffset)
+                WorldOptionsScreen.FormatOffset(subsystemGameInfo.WorldSettings.TerrainRules.HumidityOffset)
             );
-            AddStat(stackPanelWidget, LanguageControl.Get(fName, 13), $"{subsystemGameInfo.WorldSettings.BiomeSize}x");
+            AddStat(stackPanelWidget, LanguageControl.Get(fName, 13), $"{subsystemGameInfo.WorldSettings.TerrainRules.BiomeSize}x");
             if (subsystemGameInfo.WorldSettings.EnvironmentRules.AreSeasonsChanging) {
                 AddStat(
                     stackPanelWidget,

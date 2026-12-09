@@ -145,7 +145,7 @@ namespace Game {
                 subsystemMetersBlockBehavior,
                 SubsystemPalette
             );
-            TerrainGenerationMode terrainGenerationMode = SubsystemGameInfo.WorldSettings.TerrainGenerationMode;
+            TerrainGenerationMode terrainGenerationMode = SubsystemGameInfo.WorldSettings.TerrainRules.TerrainGenerationMode;
             ITerrainContentsGenerator customTerrainGenerator = null;
             ModsManager.HookAction(nameof(ModLoader.CreateTerrainContentsGenerator), loader => {
                 ITerrainContentsGenerator candidate = loader.CreateTerrainContentsGenerator(this, terrainGenerationMode);

@@ -64,7 +64,7 @@ namespace Game {
             (int)(MathUtils.Saturate(
                     3f * SimplexNoise.OctavedNoise(x + m_temperatureOffset.X, z + m_temperatureOffset.Y, 0.0015f / TGBiomeScaling, 5, 2f, 0.6f)
                     - 1.1f
-                    + m_worldSettings.TemperatureOffset / 16f
+                    + m_worldSettings.TerrainRules.TemperatureOffset / 16f
                 )
                 * 16f),
             0,
@@ -75,7 +75,7 @@ namespace Game {
             (int)(MathUtils.Saturate(
                     3f * SimplexNoise.OctavedNoise(x + m_humidityOffset.X, z + m_humidityOffset.Y, 0.0012f / TGBiomeScaling, 5, 2f, 0.6f)
                     - 0.9f
-                    + m_worldSettings.HumidityOffset / 16f
+                    + m_worldSettings.TerrainRules.HumidityOffset / 16f
                 )
                 * 16f),
             0,

@@ -557,7 +557,7 @@ namespace Game {
             Terrain terrain = SubsystemTerrain.Terrain;
             TerrainUpdater updater = SubsystemTerrain.TerrainUpdater;
             bool requireTerrainEdits = !NetworkManager.IsClientRunning
-                && m_subsystemGameInfo.WorldSettings.TerrainGenerationMode is not (TerrainGenerationMode.FlatContinent or TerrainGenerationMode.FlatIsland);
+                && m_subsystemGameInfo.WorldSettings.TerrainRules.TerrainGenerationMode is not (TerrainGenerationMode.FlatContinent or TerrainGenerationMode.FlatIsland);
             Stack<Point3> pending = new();
             HashSet<Point3> scannedPoints = [start];
             pending.Push(start);

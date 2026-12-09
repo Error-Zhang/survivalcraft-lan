@@ -13,6 +13,7 @@
 - [`Simulation/Worlds/StartingPositionMode.cs`](../../../Survivalcraft.Simulation/Worlds/StartingPositionMode.cs) · 定义`StartingPosition`可用的模式，包括 `Easy`、`Medium`、`Hard`。
 - [`Simulation/Worlds/TimeOfDayMode.cs`](../../../Survivalcraft.Simulation/Worlds/TimeOfDayMode.cs) · 定义昼夜时间可用的模式，包括 `Changing`、`Day`、`Night`、`Sunrise`、`Sunset`。
 - [`TreeType.cs`](../../../Survivalcraft.Simulation/Worlds/TreeType.cs) · 定义`Tree`可用的枚举选项，包括 `Oak`、`Birch`、`Spruce`、`TallSpruce`、`Mimosa`、`Poplar`。
+- [`WorldTerrainRules.cs`](../../../Survivalcraft.Simulation/Worlds/WorldTerrainRules.cs) · 保存地形生成、海平面和气候采样参数。
 - [`WorldInfo.cs`](WorldInfo.cs) · 存放世界目录、大小、最后保存时间及设置，供存档列表使用。
 - [`WorldItem.cs`](WorldItem.cs) · 定义世界中掉落物和投射物共用的位置、速度、寿命和来源等状态。
 - [`WorldPalette.cs`](WorldPalette.cs) · 保存当前存档的染色颜色和颜色名称。

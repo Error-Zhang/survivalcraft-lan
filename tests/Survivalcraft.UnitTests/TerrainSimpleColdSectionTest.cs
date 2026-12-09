@@ -180,8 +180,8 @@ public class TerrainSimpleColdSectionTest : IDisposable {
             new BuiltInBlocks.Indices(ids));
         BlockRegistryFixture.TestProject project = new(registry);
         WorldSettings settings = (WorldSettings)RuntimeHelpers.GetUninitializedObject(typeof(WorldSettings));
-        settings.TerrainGenerationMode = TerrainGenerationMode.Continent;
-        settings.BiomeSize = 1f;
+        settings.TerrainRules.TerrainGenerationMode = TerrainGenerationMode.Continent;
+        settings.TerrainRules.BiomeSize = 1f;
         project.RegisterSubsystem(new SubsystemGameInfo { WorldSeed = seed, WorldSettings = settings });
         project.RegisterSubsystem(new SubsystemBottomSuckerBlockBehavior());
         SubsystemTerrain terrain = new() { m_project = project };

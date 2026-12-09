@@ -8,33 +8,28 @@ namespace Game {
 
         public string Seed = string.Empty;
 
-        public WorldGameplayRules Rules { get; } = new();
+        WorldGameplayRules m_rules;
+        WorldEnvironmentRules m_environmentRules;
+        WorldTerrainRules m_terrainRules;
 
-        public WorldEnvironmentRules EnvironmentRules { get; } = new();
+        public WorldGameplayRules Rules => m_rules ??= new();
+
+        public WorldEnvironmentRules EnvironmentRules => m_environmentRules ??= new();
+
+        public WorldTerrainRules TerrainRules => m_terrainRules ??= new();
+
+        public WorldSettings() {
+            m_rules = new();
+            m_environmentRules = new();
+            m_terrainRules = new() {
+                TerrainBlockIndex = BuiltInBlocks.Grass,
+                TerrainOceanBlockIndex = BuiltInBlocks.Water
+            };
+        }
 
         public ushort MaxOnlinePlayerCount = 20;
 
         public StartingPositionMode StartingPositionMode;
-
-        public TerrainGenerationMode TerrainGenerationMode;
-
-        public Vector2 IslandSize = new(400f, 400f);
-
-        public float BiomeSize = 1f;
-
-        public int TerrainLevel = 64;
-
-        public float ShoreRoughness = 0.5f;
-
-        public int TerrainBlockIndex = BuiltInBlocks.Grass;
-
-        public int TerrainOceanBlockIndex = BuiltInBlocks.Water;
-
-        public float TemperatureOffset;
-
-        public float HumidityOffset;
-
-        public int SeaLevelOffset;
 
         public string Password = string.Empty;
 
@@ -54,11 +49,11 @@ namespace Game {
         public int WorldSeed;
 
         public void ResetOptionsForNonCreativeMode(WorldSettings originalWorldSettings) {
-            if (TerrainGenerationMode == TerrainGenerationMode.FlatContinent) {
-                TerrainGenerationMode = TerrainGenerationMode.Continent;
+            if (TerrainRules.TerrainGenerationMode == TerrainGenerationMode.FlatContinent) {
+                TerrainRules.TerrainGenerationMode = TerrainGenerationMode.Continent;
             }
-            if (TerrainGenerationMode == TerrainGenerationMode.FlatIsland) {
-                TerrainGenerationMode = TerrainGenerationMode.Island;
+            if (TerrainRules.TerrainGenerationMode == TerrainGenerationMode.FlatIsland) {
+                TerrainRules.TerrainGenerationMode = TerrainGenerationMode.Island;
             }
             EnvironmentBehaviorMode environmentBehaviorModeBefore = EnvironmentRules.EnvironmentBehaviorMode;
             EnvironmentRules.EnvironmentBehaviorMode = EnvironmentBehaviorMode.Living;
@@ -69,9 +64,9 @@ namespace Game {
             bool areSurvivalMechanicsEnabledBefore = Rules.AreAdventureSurvivalMechanicsEnabled;
             Rules.AreAdventureSurvivalMechanicsEnabled = true;
             Rules.IsAdventureRespawnAllowed = true;
-            TerrainLevel = 64;
-            ShoreRoughness = 0.5f;
-            TerrainBlockIndex = BuiltInBlocks.Grass;
+            TerrainRules.TerrainLevel = 64;
+            TerrainRules.ShoreRoughness = 0.5f;
+            TerrainRules.TerrainBlockIndex = BuiltInBlocks.Grass;
             if (originalWorldSettings != null) {
                 EnvironmentRules.AreSeasonsChanging = originalWorldSettings.EnvironmentRules.AreSeasonsChanging;
                 EnvironmentRules.YearDays = originalWorldSettings.EnvironmentRules.YearDays;
@@ -108,16 +103,16 @@ namespace Game {
             Rules.AreAdventureSurvivalMechanicsEnabled = valuesDictionary.GetValue("AreAdventureSurvivalMechanicsEnabled", true);
             Rules.AreSupernaturalCreaturesEnabled = valuesDictionary.GetValue("AreSupernaturalCreaturesEnabled", true);
             Rules.IsFriendlyFireEnabled = valuesDictionary.GetValue("IsFriendlyFireEnabled", true);
-            TerrainGenerationMode = valuesDictionary.GetValue("TerrainGenerationMode", TerrainGenerationMode.Continent);
-            IslandSize = valuesDictionary.GetValue("IslandSize", new Vector2(400f, 400f));
-            TerrainLevel = valuesDictionary.GetValue("TerrainLevel", 64);
-            ShoreRoughness = valuesDictionary.GetValue("ShoreRoughness", 0f);
-            TerrainBlockIndex = valuesDictionary.GetValue("TerrainBlockIndex", BuiltInBlocks.Grass);
-            TerrainOceanBlockIndex = valuesDictionary.GetValue("TerrainOceanBlockIndex", BuiltInBlocks.Water);
-            TemperatureOffset = valuesDictionary.GetValue("TemperatureOffset", 0f);
-            HumidityOffset = valuesDictionary.GetValue("HumidityOffset", 0f);
-            SeaLevelOffset = valuesDictionary.GetValue("SeaLevelOffset", 0);
-            BiomeSize = valuesDictionary.GetValue("BiomeSize", 1f);
+            TerrainRules.TerrainGenerationMode = valuesDictionary.GetValue("TerrainGenerationMode", TerrainGenerationMode.Continent);
+            TerrainRules.IslandSize = valuesDictionary.GetValue("IslandSize", new Vector2(400f, 400f));
+            TerrainRules.TerrainLevel = valuesDictionary.GetValue("TerrainLevel", 64);
+            TerrainRules.ShoreRoughness = valuesDictionary.GetValue("ShoreRoughness", 0f);
+            TerrainRules.TerrainBlockIndex = valuesDictionary.GetValue("TerrainBlockIndex", BuiltInBlocks.Grass);
+            TerrainRules.TerrainOceanBlockIndex = valuesDictionary.GetValue("TerrainOceanBlockIndex", BuiltInBlocks.Water);
+            TerrainRules.TemperatureOffset = valuesDictionary.GetValue("TemperatureOffset", 0f);
+            TerrainRules.HumidityOffset = valuesDictionary.GetValue("HumidityOffset", 0f);
+            TerrainRules.SeaLevelOffset = valuesDictionary.GetValue("SeaLevelOffset", 0);
+            TerrainRules.BiomeSize = valuesDictionary.GetValue("BiomeSize", 1f);
             Password = valuesDictionary.GetValue("Password", string.Empty);
             BlocksTextureName = valuesDictionary.GetValue("BlockTextureName", string.Empty);
             Palette = new WorldPalette(valuesDictionary.GetValue("Palette", new ValuesDictionary()));
@@ -155,16 +150,16 @@ namespace Game {
             valuesDictionary.SetValue("RandomSpawnPosition", Rules.RandomSpawnPosition);
             if (!liveModifiableParametersOnly) {
                 valuesDictionary.SetValue("WorldSeedString", Seed);
-                valuesDictionary.SetValue("TerrainGenerationMode", TerrainGenerationMode);
-                valuesDictionary.SetValue("IslandSize", IslandSize);
-                valuesDictionary.SetValue("TerrainLevel", TerrainLevel);
-                valuesDictionary.SetValue("ShoreRoughness", ShoreRoughness);
-                valuesDictionary.SetValue("TerrainBlockIndex", TerrainBlockIndex);
-                valuesDictionary.SetValue("TerrainOceanBlockIndex", TerrainOceanBlockIndex);
-                valuesDictionary.SetValue("TemperatureOffset", TemperatureOffset);
-                valuesDictionary.SetValue("HumidityOffset", HumidityOffset);
-                valuesDictionary.SetValue("SeaLevelOffset", SeaLevelOffset);
-                valuesDictionary.SetValue("BiomeSize", BiomeSize);
+                valuesDictionary.SetValue("TerrainGenerationMode", TerrainRules.TerrainGenerationMode);
+                valuesDictionary.SetValue("IslandSize", TerrainRules.IslandSize);
+                valuesDictionary.SetValue("TerrainLevel", TerrainRules.TerrainLevel);
+                valuesDictionary.SetValue("ShoreRoughness", TerrainRules.ShoreRoughness);
+                valuesDictionary.SetValue("TerrainBlockIndex", TerrainRules.TerrainBlockIndex);
+                valuesDictionary.SetValue("TerrainOceanBlockIndex", TerrainRules.TerrainOceanBlockIndex);
+                valuesDictionary.SetValue("TemperatureOffset", TerrainRules.TemperatureOffset);
+                valuesDictionary.SetValue("HumidityOffset", TerrainRules.HumidityOffset);
+                valuesDictionary.SetValue("SeaLevelOffset", TerrainRules.SeaLevelOffset);
+                valuesDictionary.SetValue("BiomeSize", TerrainRules.BiomeSize);
                 valuesDictionary.SetValue("StartingPositionMode", StartingPositionMode);
             }
             valuesDictionary.SetValue("BlockTextureName", BlocksTextureName);
