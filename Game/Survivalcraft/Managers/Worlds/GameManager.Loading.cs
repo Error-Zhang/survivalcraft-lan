@@ -26,7 +26,7 @@ public static partial class GameManager {
         LoadWorld(networkProject: false, worldInfo, () => ReadLocalProject(worldInfo, gamesWidget));
         Log.Information(
             LanguageControl.Get(fName, "1"),
-            LanguageControl.Get("GameMode", worldInfo.WorldSettings.GameMode.ToString()),
+            LanguageControl.Get("GameMode", worldInfo.WorldSettings.Rules.GameMode.ToString()),
             LanguageControl.Get("StartingPositionMode", worldInfo.WorldSettings.StartingPositionMode.ToString()),
             worldInfo.WorldSettings.Name,
             SettingsManager.VisibilityRange.ToString(),

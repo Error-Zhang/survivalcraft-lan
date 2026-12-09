@@ -572,7 +572,7 @@ namespace Game {
                     }
                     else if (Program.IsDebugMultiplayerClient) {
                         WorldSettings settings = WorldsManager.CreateNewWorldSettings("Debug Multiplayer");
-                        settings.GameMode = GameMode.Creative;
+                        settings.Rules.GameMode = GameMode.Creative;
                         WorldInfo worldInfo = WorldsManager.CreateWorld(settings);
                         Log.Information($"Created debug multiplayer world at {worldInfo.DirectoryName}.");
                         Program.StartDebugMultiplayerHost(

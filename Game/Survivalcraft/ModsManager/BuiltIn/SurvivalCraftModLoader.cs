@@ -53,7 +53,7 @@ namespace Game {
                 debugCamera,
                 gameWidget1 => {
                     SubsystemGameInfo subsystemGameInfo = gameWidget1.Target.Project.FindSubsystem<SubsystemGameInfo>();
-                    return subsystemGameInfo.WorldSettings.GameMode == GameMode.Creative;
+                    return subsystemGameInfo.WorldSettings.Rules.GameMode == GameMode.Creative;
                 }
             );
         }
@@ -93,19 +93,19 @@ namespace Game {
                     text = LanguageControl.Get(PlayerData.fName, 12);
                 }
                 string arg = string.Format(LanguageControl.Get(PlayerData.fName, 13), text);
-                if (playerData.m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Cruel) {
+                if (playerData.m_subsystemGameInfo.WorldSettings.Rules.GameMode == GameMode.Cruel) {
                     playerData.ComponentPlayer.ComponentGui.DisplayLargeMessage(
                         LanguageControl.Get(PlayerData.fName, 6),
                         string.Format(
                             LanguageControl.Get(PlayerData.fName, 7),
                             arg,
-                            LanguageControl.Get("GameMode", playerData.m_subsystemGameInfo.WorldSettings.GameMode.ToString())
+                            LanguageControl.Get("GameMode", playerData.m_subsystemGameInfo.WorldSettings.Rules.GameMode.ToString())
                         ),
                         30f,
                         1.5f
                     );
                 }
-                else if (playerData.m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Adventure
+                else if (playerData.m_subsystemGameInfo.WorldSettings.Rules.GameMode == GameMode.Adventure
                     && !playerData.m_subsystemGameInfo.WorldSettings.IsAdventureRespawnAllowed) {
                     playerData.ComponentPlayer.ComponentGui.DisplayLargeMessage(
                         LanguageControl.Get(PlayerData.fName, 6),

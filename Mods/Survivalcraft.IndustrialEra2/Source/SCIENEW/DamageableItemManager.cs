@@ -125,7 +125,7 @@ public static class DamageableItemManager
 
 	public static void DamageActiveTool(ComponentMiner componentMiner, int damageCount)
 	{
-		if (componentMiner.m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Creative || componentMiner.Inventory == null)
+		if (componentMiner.m_subsystemGameInfo.WorldSettings.Rules.GameMode == GameMode.Creative || componentMiner.Inventory == null)
 		{
 			return;
 		}

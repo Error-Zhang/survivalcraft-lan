@@ -47,7 +47,7 @@ namespace Game {
                 worldInfo.PlayerInfos.Count > 1
                     ? string.Format(LanguageControl.GetContentWidgets(fName, 9), worldInfo.PlayerInfos.Count)
                     : string.Format(LanguageControl.GetContentWidgets(fName, 10), 1),
-                LanguageControl.Get("GameMode", worldInfo.WorldSettings.GameMode.ToString()),
+                LanguageControl.Get("GameMode", worldInfo.WorldSettings.Rules.GameMode.ToString()),
                 LanguageControl.Get("EnvironmentBehaviorMode", worldInfo.WorldSettings.EnvironmentBehaviorMode.ToString())
             );
             if (worldInfo.SerializationVersion != WorldsManager.ProjectFormatVersion) {

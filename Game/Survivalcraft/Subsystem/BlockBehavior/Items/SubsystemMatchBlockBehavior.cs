@@ -32,7 +32,7 @@ namespace Game {
             else if (obj is BodyRaycastResult) {
                 ComponentOnFire componentOnFire = ((BodyRaycastResult)obj).ComponentBody.Entity.FindComponent<ComponentOnFire>();
                 if (componentOnFire != null) {
-                    if (m_subsystemGameInfo.WorldSettings.GameMode < GameMode.Challenging
+                    if (m_subsystemGameInfo.WorldSettings.Rules.GameMode < GameMode.Challenging
                         || m_random.Float(0f, 1f) < 0.33f) {
                         componentOnFire.SetOnFire(componentMiner.ComponentCreature, m_random.Float(6f, 8f));
                     }

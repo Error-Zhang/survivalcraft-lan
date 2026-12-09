@@ -256,7 +256,7 @@ namespace Game {
                         56f,
                         e => StringsManager.GetString($"TerrainGenerationMode.{(TerrainGenerationMode)e}.Name"),
                         e => {
-                            if (m_worldSettings.GameMode != 0
+                            if (m_worldSettings.Rules.GameMode != 0
                                 && ((TerrainGenerationMode)e == TerrainGenerationMode.FlatContinent
                                     || (TerrainGenerationMode)e == TerrainGenerationMode.FlatIsland)) {
                                 DialogsManager.ShowDialog(
@@ -489,9 +489,9 @@ namespace Game {
                     $"AdventureSurvivalMechanics.{m_worldSettings.AreAdventureSurvivalMechanicsEnabled}"
                 );
             }
-            m_creativeModePanel.IsVisible = m_worldSettings.GameMode == GameMode.Creative;
+            m_creativeModePanel.IsVisible = m_worldSettings.Rules.GameMode == GameMode.Creative;
             m_newWorldOnlyPanel.IsVisible = !m_isExistingWorld;
-            m_seasonsPanel.IsVisible = m_worldSettings.GameMode == GameMode.Creative || !m_isExistingWorld;
+            m_seasonsPanel.IsVisible = m_worldSettings.Rules.GameMode == GameMode.Creative || !m_isExistingWorld;
             m_continentTerrainPanel.IsVisible = m_worldSettings.TerrainGenerationMode == TerrainGenerationMode.Continent
                 || m_worldSettings.TerrainGenerationMode == TerrainGenerationMode.FlatContinent;
             m_islandTerrainPanel.IsVisible = m_worldSettings.TerrainGenerationMode == TerrainGenerationMode.Island

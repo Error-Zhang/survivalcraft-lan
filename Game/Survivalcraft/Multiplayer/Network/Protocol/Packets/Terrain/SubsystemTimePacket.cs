@@ -50,7 +50,7 @@ public class SubsystemTimePacket : Packet {
             return;
         }
 
-        if (!IsPhaseRequest || From?.GetPlayerData() == null || gameInfo.WorldSettings?.GameMode != GameMode.Creative) {
+        if (!IsPhaseRequest || From?.GetPlayerData() == null || gameInfo.WorldSettings?.Rules.GameMode != GameMode.Creative) {
             return;
         }
         // 客户端只请求切换。主机基于自己的世界时钟选择下一阶段。

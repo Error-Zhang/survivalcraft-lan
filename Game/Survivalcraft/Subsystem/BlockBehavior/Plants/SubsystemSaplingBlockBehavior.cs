@@ -45,7 +45,7 @@ namespace Game {
         }
 
         public override void OnBlockAdded(long value, long oldValue, int x, int y, int z) {
-            float num = m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Creative ? m_random.Float(8f, 12f) : m_random.Float(480f, 600f);
+            float num = m_subsystemGameInfo.WorldSettings.Rules.GameMode == GameMode.Creative ? m_random.Float(8f, 12f) : m_random.Float(480f, 600f);
             AddSapling(
                 new SaplingData {
                     Point = new Point3(x, y, z),
@@ -155,7 +155,7 @@ namespace Game {
                             }
                         }
                         float num;
-                        if (m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Creative) {
+                        if (m_subsystemGameInfo.WorldSettings.Rules.GameMode == GameMode.Creative) {
                             num = 1f;
                         }
                         else {

@@ -93,7 +93,7 @@ namespace Game.Gameplay {
 
         void ApplyPickBlock(PickBlockRequest request) {
             float lengthSquared = request.Direction.LengthSquared();
-            if (player.m_subsystemGameInfo.WorldSettings.GameMode != GameMode.Creative
+            if (player.m_subsystemGameInfo.WorldSettings.Rules.GameMode != GameMode.Creative
                 || Miner.Inventory == null || !float.IsFinite(lengthSquared) || lengthSquared < 1E-06f) {
                 return;
             }
@@ -212,7 +212,7 @@ namespace Game.Gameplay {
         ) {
             Vector3 eyePosition = player.ComponentCreatureModel.EyePosition;
             PlayerInteractionSettings settings = Miner.RuntimeServices.InteractionSettings;
-            float reach = player.m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Creative ? settings.CreativeReach : 5f;
+            float reach = player.m_subsystemGameInfo.WorldSettings.Rules.GameMode == GameMode.Creative ? settings.CreativeReach : 5f;
             reach = Math.Min(reach, settings.VisibilityRange);
             Vector3 targetCenter = target.GetFaceCenter();
             float reportedDistance = requestedRaycast.HasValue

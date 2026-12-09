@@ -290,7 +290,7 @@ public static class NetworkDigConfirmationRuntime {
         Vector3 cellCenter = new(packet.CellFace.X + 0.5f, packet.CellFace.Y + 0.5f, packet.CellFace.Z + 0.5f);
 
         ComponentMiner miner = player.ComponentMiner;
-        float reach = miner.m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Creative
+        float reach = miner.m_subsystemGameInfo.WorldSettings.Rules.GameMode == GameMode.Creative
             ? SettingsManager.CreativeReach
             : 5f;
         reach = Math.Min(reach, SettingsManager.VisibilityRange);

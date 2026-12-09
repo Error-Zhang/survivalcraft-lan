@@ -103,7 +103,7 @@ namespace Game {
             }
             bool flag2 = ComponentPlayer != null
                 && !ComponentPlayer.ComponentInput.IsControlledByTouch
-                && m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Creative;
+                && m_subsystemGameInfo.WorldSettings.Rules.GameMode == GameMode.Creative;
             ModsManager.HookAction(
                 "OnMinerDig",
                 modLoader => {
@@ -112,7 +112,7 @@ namespace Game {
                     return false;
                 }
             );
-            if ((m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Survival || m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Harmless)
+            if ((m_subsystemGameInfo.WorldSettings.Rules.GameMode == GameMode.Survival || m_subsystemGameInfo.WorldSettings.Rules.GameMode == GameMode.Harmless)
                 && ComponentPlayer != null
                 && digTimeWithActiveTool >= 3f
                 && m_digProgress > 0.5f
@@ -183,7 +183,7 @@ namespace Game {
         public virtual float CalculateDigTime(long digValue, long toolValue) {
             Block target = RuntimeServices.BlockRegistry.Blocks[Terrain.ExtractContents(digValue)];
             float resilience = target.GetDigResilience(digValue);
-            GameMode? playerMode = ComponentPlayer == null ? null : m_subsystemGameInfo.WorldSettings.GameMode;
+            GameMode? playerMode = ComponentPlayer == null ? null : m_subsystemGameInfo.WorldSettings.Rules.GameMode;
             if (playerMode == GameMode.Creative) {
                 return resilience < float.PositiveInfinity ? 0f : float.PositiveInfinity;
             }

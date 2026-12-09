@@ -69,7 +69,7 @@ namespace Game {
                     if (IsActive) {
                         m_stateMachine.TransitionTo("Move");
                     }
-                    if (m_subsystemGameInfo.WorldSettings.GameMode > GameMode.Harmless) {
+                    if (m_subsystemGameInfo.WorldSettings.Rules.GameMode > GameMode.Harmless) {
                         m_target = FindTarget();
                         if (m_target != null) {
                             ComponentPlayer componentPlayer = m_target.Entity.FindComponent<ComponentPlayer>();

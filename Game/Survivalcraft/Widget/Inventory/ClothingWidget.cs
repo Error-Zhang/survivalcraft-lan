@@ -48,7 +48,7 @@ namespace Game {
                 inventorySlotWidget.HideFoodOverlay = true;
                 inventorySlotWidget.HideHighlightRectangle = true;
                 inventorySlotWidget.HideBlockIcon = true;
-                inventorySlotWidget.HideHealthBar = m_componentPlayer.Project.FindSubsystem<SubsystemGameInfo>(true).WorldSettings.GameMode
+                inventorySlotWidget.HideHealthBar = m_componentPlayer.Project.FindSubsystem<SubsystemGameInfo>(true).WorldSettings.Rules.GameMode
                     == GameMode.Creative;
                 m_clothingStack.Children.Add(inventorySlotWidget);
             }

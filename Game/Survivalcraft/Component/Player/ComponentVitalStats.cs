@@ -291,7 +291,7 @@ namespace Game {
             bool flag = m_componentPlayer.ComponentBody.ImmersionDepth > num2;
             bool flag2 = m_componentPlayer.ComponentBody.ImmersionFactor > 0.33f && !m_componentPlayer.ComponentBody.StandingOnValue.HasValue;
             bool flag3 = m_subsystemTime.PeriodicGameTimeEvent(240.0, 13.0) && !m_componentPlayer.ComponentSickness.IsSick;
-            if (m_subsystemGameInfo.WorldSettings.GameMode != 0
+            if (m_subsystemGameInfo.WorldSettings.Rules.GameMode != 0
                 && m_subsystemGameInfo.WorldSettings.AreAdventureSurvivalMechanicsEnabled) {
                 float hungerFactor = m_componentPlayer.ComponentLevel.HungerFactor;
                 Food -= hungerFactor * gameTimeDelta / 2880f;
@@ -372,7 +372,7 @@ namespace Game {
             float playerHeight = m_componentPlayer.ComponentCreatureModel.EyePosition.Y - m_componentPlayer.ComponentBody.Position.Y;
             bool IsImmersedCompletely = m_componentPlayer.ComponentBody.ImmersionDepth > playerHeight;
             bool IsImmersed = m_componentPlayer.ComponentBody.ImmersionFactor > 0.33f && !m_componentPlayer.ComponentBody.StandingOnValue.HasValue;
-            if (m_subsystemGameInfo.WorldSettings.GameMode >= GameMode.Survival
+            if (m_subsystemGameInfo.WorldSettings.Rules.GameMode >= GameMode.Survival
                 && m_subsystemGameInfo.WorldSettings.AreAdventureSurvivalMechanicsEnabled) {
                 float num3 = 1f / MathF.Max(m_componentPlayer.ComponentLevel.SpeedFactor, 0.75f);
                 if (m_componentPlayer.ComponentSickness.IsSick
@@ -465,7 +465,7 @@ namespace Game {
 
             bool flag = m_componentPlayer.ComponentBody.ImmersionFactor > 0.05f;
             bool flag2 = m_subsystemTime.PeriodicGameTimeEvent(240.0, 9.0);
-            if (m_subsystemGameInfo.WorldSettings.GameMode != 0
+            if (m_subsystemGameInfo.WorldSettings.Rules.GameMode != 0
                 && m_subsystemGameInfo.WorldSettings.AreAdventureSurvivalMechanicsEnabled) {
                 if (m_componentPlayer.ComponentSleep.SleepFactor == 1f) {
                     Sleep += 0.05f * gameTimeDelta;
@@ -545,7 +545,7 @@ namespace Game {
 
             bool flag = m_subsystemTime.PeriodicGameTimeEvent(300.0, 17.0);
             float num = m_componentPlayer.ComponentClothing.Insulation * MathUtils.Lerp(1f, 0.05f, MathUtils.Saturate(4f * Wetness));
-            if (m_subsystemGameInfo.WorldSettings.GameMode <= GameMode.Survival) {
+            if (m_subsystemGameInfo.WorldSettings.Rules.GameMode <= GameMode.Survival) {
                 num = num * 1.5f + 1f;
             }
             string arg;
@@ -566,7 +566,7 @@ namespace Game {
                     out m_environmentTemperature
                 );
             }
-            if (m_subsystemGameInfo.WorldSettings.GameMode != 0
+            if (m_subsystemGameInfo.WorldSettings.Rules.GameMode != 0
                 && m_subsystemGameInfo.WorldSettings.AreAdventureSurvivalMechanicsEnabled) {
                 float num2 = m_targetTemperature - Temperature;
                 Temperature += MathUtils.Saturate(m_targetTemperatureFlux * gameTimeDelta) * num2;
@@ -665,7 +665,7 @@ namespace Game {
             Wetness = modifiedWetness;
 
             Wetness += gameTimeDelta * m_componentPlayer.ComponentLevel.GetOtherFactorResult("Wetness");
-            if (m_subsystemGameInfo.WorldSettings.GameMode != 0
+            if (m_subsystemGameInfo.WorldSettings.Rules.GameMode != 0
                 && m_subsystemGameInfo.WorldSettings.AreAdventureSurvivalMechanicsEnabled) {
                 if (Wetness > 0.8f
                     && m_lastWetness <= 0.8f) {

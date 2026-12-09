@@ -72,7 +72,7 @@ namespace Game {
 
         public virtual void Update(float dt) {
             ModsManager.HookAction("OnNetworkFluUpdate", loader => loader.OnNetworkFluUpdate(this));
-            if (m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Creative
+            if (m_subsystemGameInfo.WorldSettings.Rules.GameMode == GameMode.Creative
                 || !m_subsystemGameInfo.WorldSettings.AreAdventureSurvivalMechanicsEnabled) {
                 m_fluDuration = 0f;
                 m_fluOnset = 0f;

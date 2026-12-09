@@ -424,7 +424,7 @@ namespace Game {
             bool raycastBodies = true,
             bool raycastMovingBlocks = true,
             float? Reach = null) {
-            float reach = Reach ?? (m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Creative ? RuntimeServices.InteractionSettings.CreativeReach : 5f);
+            float reach = Reach ?? (m_subsystemGameInfo.WorldSettings.Rules.GameMode == GameMode.Creative ? RuntimeServices.InteractionSettings.CreativeReach : 5f);
             return m_interactionRaycaster.Cast(
                 ray,
                 mode,
@@ -454,7 +454,7 @@ namespace Game {
         }
 
         public virtual void DamageActiveTool(int damageCount) {
-            if (m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Creative
+            if (m_subsystemGameInfo.WorldSettings.Rules.GameMode == GameMode.Creative
                 || Inventory == null) {
                 return;
             }
@@ -521,7 +521,7 @@ namespace Game {
         }
 
         public virtual void Update(float dt) {
-            float num = m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Creative ? 1f / RuntimeServices.InteractionSettings.CreativeDigTime : 4f;
+            float num = m_subsystemGameInfo.WorldSettings.Rules.GameMode == GameMode.Creative ? 1f / RuntimeServices.InteractionSettings.CreativeDigTime : 4f;
             m_lastPokingPhase = PokingPhase;
             if (DigCellFace.HasValue
                 || PokingPhase > 0f) {
@@ -580,7 +580,7 @@ namespace Game {
             ComponentPlayer = Entity.FindComponent<ComponentPlayer>();
             m_componentHealth = Entity.FindComponent<ComponentHealth>();
             ComponentFactors = Entity.FindComponent<ComponentFactors>(true);
-            Inventory = m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Creative && ComponentPlayer != null
+            Inventory = m_subsystemGameInfo.WorldSettings.Rules.GameMode == GameMode.Creative && ComponentPlayer != null
                 ? Entity.FindComponent<ComponentCreativeInventory>()
                 : Entity.FindComponent<ComponentInventory>();
             AttackPower = valuesDictionary.GetValue<float>("AttackPower");
@@ -588,7 +588,7 @@ namespace Game {
             HitInterval = valuesDictionary.GetValue<float>("HitInterval");
 #pragma warning restore CS0618
             AutoInteractRate = valuesDictionary.GetValue<float>("AutoInteractRate");
-            if (m_subsystemGameInfo.WorldSettings.GameMode is GameMode.Harmless or GameMode.Survival) {
+            if (m_subsystemGameInfo.WorldSettings.Rules.GameMode is GameMode.Harmless or GameMode.Survival) {
                 AutoInteractRate = 0f;
             }
         }
@@ -631,7 +631,7 @@ namespace Game {
             if (skip) {
                 return canUse;
             }
-            if (m_subsystemGameInfo.WorldSettings.GameMode != 0
+            if (m_subsystemGameInfo.WorldSettings.Rules.GameMode != 0
                 && m_subsystemGameInfo.WorldSettings.AreAdventureSurvivalMechanicsEnabled) {
                 Block block = RuntimeServices.BlockRegistry.Blocks[Terrain.ExtractContents(toolValue)];
                 if (ComponentPlayer != null

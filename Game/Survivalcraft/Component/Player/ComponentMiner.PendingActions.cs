@@ -11,7 +11,7 @@ namespace Game {
 
             if (mode == TargetMode.Reraycast) {
                 Ray3 ray = GetTargetingRay();
-                float reach = m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Creative
+                float reach = m_subsystemGameInfo.WorldSettings.Rules.GameMode == GameMode.Creative
                     ? RuntimeServices.InteractionSettings.CreativeReach
                     : 5f;
                 reach = Math.Min(reach, RuntimeServices.InteractionSettings.VisibilityRange);

@@ -81,7 +81,7 @@ namespace Game {
         }
 
         public virtual void Update(float dt) {
-            if (m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Creative
+            if (m_subsystemGameInfo.WorldSettings.Rules.GameMode == GameMode.Creative
                 || !m_subsystemGameInfo.WorldSettings.AreAdventureSurvivalMechanicsEnabled) {
                 m_sicknessDuration = 0f;
                 return;

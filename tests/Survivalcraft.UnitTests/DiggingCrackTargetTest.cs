@@ -76,7 +76,7 @@ public sealed class DiggingCrackTargetTest {
             m_registry = BlockRegistryFixture.Install((BuiltInBlocks.Air, new AirBlock()), (TestBlockId, Block));
             BlockRegistryFixture.TestProject project = new(BlockRegistry.Current);
             WorldSettings settings = (WorldSettings)RuntimeHelpers.GetUninitializedObject(typeof(WorldSettings));
-            settings.GameMode = GameMode.Survival;
+            settings.Rules.GameMode = GameMode.Survival;
             SubsystemGameInfo gameInfo = new() { WorldSettings = settings };
             project.RegisterSubsystem(gameInfo);
             project.RegisterSubsystem(new SubsystemSky());

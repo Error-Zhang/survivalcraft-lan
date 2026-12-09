@@ -15,7 +15,7 @@ public sealed class TerrainCellMutationTest {
         using BlockRegistryFixture registry = BlockRegistryFixture.Install((0, new AirBlock()), (1, new CubeBlock()));
         BlockRegistryFixture.TestProject project = new(BlockRegistry.Current);
         WorldSettings settings = (WorldSettings)RuntimeHelpers.GetUninitializedObject(typeof(WorldSettings));
-        settings.GameMode = GameMode.Survival;
+        settings.Rules.GameMode = GameMode.Survival;
         SubsystemTime time = new();
         FixedDigTimeMiner miner = new() {
             m_subsystemTerrain = new SubsystemTerrain { Terrain = world },

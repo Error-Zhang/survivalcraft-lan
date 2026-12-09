@@ -201,7 +201,7 @@ namespace Game {
             SlipSpeed = null;
             AdvanceStunTimers(dt);
             /* 禁用创造模式飞行的操作只在开始的时候执行一次
-             * if (m_subsystemGameInfo.WorldSettings.GameMode != 0)
+             * if (m_subsystemGameInfo.WorldSettings.Rules.GameMode != 0)
             {
                 IsCreativeFlyEnabled = false;
             }*/
@@ -289,7 +289,7 @@ namespace Game {
                     playerStats.LowestAltitude = Math.Min(playerStats.LowestAltitude, position.Y);
                     playerStats.HighestAltitude = Math.Max(playerStats.HighestAltitude, position.Y);
                     playerStats.EasiestModeUsed = (GameMode)MathUtils.Min(
-                        (int)m_subsystemGameInfo.WorldSettings.GameMode,
+                        (int)m_subsystemGameInfo.WorldSettings.Rules.GameMode,
                         (int)playerStats.EasiestModeUsed
                     );
                 }
@@ -435,7 +435,7 @@ namespace Game {
                     return false;
                 }
             );
-            if (m_subsystemGameInfo.WorldSettings.GameMode != GameMode.Creative && disableCreativeFlyInSurvivalMode) {
+            if (m_subsystemGameInfo.WorldSettings.Rules.GameMode != GameMode.Creative && disableCreativeFlyInSurvivalMode) {
                 IsCreativeFlyEnabled = false;
             }
             if ((componentPlayer = Entity.FindComponent<ComponentPlayer>()) == null) {

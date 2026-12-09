@@ -25,7 +25,7 @@ namespace Game {
             m_lastRotTime = valuesDictionary.GetValue<double>("LastRotTime");
             m_rotStep = valuesDictionary.GetValue<int>("RotStep");
             m_subsystemItemsScanner.ItemsScanned += ItemsScanned;
-            m_isRotEnabled = m_subsystemGameInfo.WorldSettings.GameMode != 0 && m_subsystemGameInfo.WorldSettings.GameMode != GameMode.Adventure;
+            m_isRotEnabled = m_subsystemGameInfo.WorldSettings.Rules.GameMode != 0 && m_subsystemGameInfo.WorldSettings.Rules.GameMode != GameMode.Adventure;
         }
 
         public override void Save(ValuesDictionary valuesDictionary) {

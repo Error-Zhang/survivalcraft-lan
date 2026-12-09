@@ -28,7 +28,7 @@ namespace Game {
                         dynamicArray
                     );
                     if (dynamicArray.Count(b => b.Entity.ValuesDictionary.DatabaseObject.Name == "Boat") < 6
-                        || m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Creative) {
+                        || m_subsystemGameInfo.WorldSettings.Rules.GameMode == GameMode.Creative) {
                         Entity entity = DatabaseManager.CreateEntity(Project, "Boat", true);
                         entity.FindComponent<ComponentFrame>(true).Position = position;
                         entity.FindComponent<ComponentFrame>(true).Rotation = Quaternion.CreateFromAxisAngle(

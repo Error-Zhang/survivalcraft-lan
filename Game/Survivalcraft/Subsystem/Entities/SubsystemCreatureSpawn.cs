@@ -209,7 +209,7 @@ namespace Game {
 
         public virtual void SpawnChunkCreatures(SpawnChunk chunk, int maxAttempts, bool constantSpawn) {
             int num = constantSpawn
-                ? m_subsystemGameInfo.WorldSettings.GameMode >= GameMode.Challenging ? m_totalLimitConstantChallenging : m_totalLimitConstant
+                ? m_subsystemGameInfo.WorldSettings.Rules.GameMode >= GameMode.Challenging ? m_totalLimitConstantChallenging : m_totalLimitConstant
                 : m_totalLimit;
             int num2 = constantSpawn ? m_areaLimitConstant : m_areaLimit;
             float v = constantSpawn ? m_areaRadiusConstant : m_areaRadius;

@@ -286,7 +286,7 @@ namespace Game {
                     float num = 0f;
 
                     if (m_componentPlayer != null) {
-                        if (m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Harmless) {
+                        if (m_subsystemGameInfo.WorldSettings.Rules.GameMode == GameMode.Harmless) {
                             num = 0.0166666675f;
                         }
                         else if (m_componentPlayer.ComponentSleep.SleepFactor == 1f
@@ -507,7 +507,7 @@ namespace Game {
             DeathTime = value >= 0.0 ? new double?(value) : null;
             CauseOfDeath = valuesDictionary.GetValue<string>("CauseOfDeath");
             ExperienceOrbBlockIndex = BlockRegistry.Current.GetBlockIndex<ExperienceBlock>();
-            if (m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Creative
+            if (m_subsystemGameInfo.WorldSettings.Rules.GameMode == GameMode.Creative
                 && Entity.FindComponent<ComponentPlayer>() != null) {
                 IsInvulnerable = true;
             }

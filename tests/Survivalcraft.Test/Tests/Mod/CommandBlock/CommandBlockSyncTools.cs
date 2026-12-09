@@ -182,7 +182,7 @@ internal static class CommandBlockSyncTools
 		handler.AppendFormatted(point.X);
 		handler.AppendLiteral(" & 15, ");
 		handler.AppendFormatted(point.Z);
-		handler.AppendLiteral(" & 15) ?? -1;\nreturn string.Format(System.Globalization.CultureInfo.InvariantCulture, \"sky={0};rain={1};factor={2:R};day={3};mode={4};temp={5};humidity={6};precip={7:R}:{8:R};fog={9:R}:{10:R}\", skyColor.PackedValue, rainColor.PackedValue, time.BasicGameTimeFactor, timeOfDay.DayDuration, info.WorldSettings.GameMode, temperature, humidity, weather.m_precipitationStartTime, weather.m_precipitationEndTime, weather.m_fogStartTime, weather.m_fogEndTime);");
+		handler.AppendLiteral(" & 15) ?? -1;\nreturn string.Format(System.Globalization.CultureInfo.InvariantCulture, \"sky={0};rain={1};factor={2:R};day={3};mode={4};temp={5};humidity={6};precip={7:R}:{8:R};fog={9:R}:{10:R}\", skyColor.PackedValue, rainColor.PackedValue, time.BasicGameTimeFactor, timeOfDay.DayDuration, info.WorldSettings.Rules.GameMode, temperature, humidity, weather.m_precipitationStartTime, weather.m_precipitationEndTime, weather.m_fogStartTime, weather.m_fogEndTime);");
 		return ((string)(await context.PushCommandAsync(string.Create(invariantCulture, ref handler)))) ?? string.Empty;
 	}
 

@@ -27,7 +27,7 @@ namespace Game {
             bool isCooked = EggBlock.GetIsCooked(data);
             bool isLaid = EggBlock.GetIsLaid(data);
             if (!isCooked
-                && (m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Creative || m_random.Float(0f, 1f) <= (isLaid ? 0.15f : 1f))) {
+                && (m_subsystemGameInfo.WorldSettings.Rules.GameMode == GameMode.Creative || m_random.Float(0f, 1f) <= (isLaid ? 0.15f : 1f))) {
                 try {
                     EggBlock.EggType eggType = m_eggBlock.GetEggType(data);
                     Entity entity = DatabaseManager.CreateEntity(Project, eggType.TemplateName, true);

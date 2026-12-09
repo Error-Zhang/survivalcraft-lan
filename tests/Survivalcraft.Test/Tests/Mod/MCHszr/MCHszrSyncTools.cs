@@ -42,7 +42,7 @@ internal static class MCHszrSyncTools {
 
 	public static async Task SetSurvivalModeAsync(GameContext server) {
 		await server.PushCommandAsync(
-			"EXEC Game.GameManager.Project.FindSubsystem<Game.SubsystemGameInfo>().WorldSettings.GameMode = Survivalcraft.Simulation.GameMode.Survival;");
+			"EXEC Game.GameManager.Project.FindSubsystem<Game.SubsystemGameInfo>().WorldSettings.Rules.GameMode = Survivalcraft.Simulation.GameMode.Survival;");
 	}
 
 	public static async Task<Point3> GetSpawnCellAsync(GameContext server) {

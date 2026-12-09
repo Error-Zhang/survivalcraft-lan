@@ -2,5 +2,5 @@ if (ScreensManager.CurrentScreen is not NewWorldScreen screen || screen.m_worldS
     return "not-new-world";
 }
 
-screen.m_worldSettings.GameMode = GameMode.__GAME_MODE__;
-return screen.m_worldSettings.GameMode.ToString();
+screen.m_worldSettings.Rules.GameMode = GameMode.__GAME_MODE__;
+return screen.m_worldSettings.Rules.GameMode.ToString();

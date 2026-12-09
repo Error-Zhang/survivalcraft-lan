@@ -172,7 +172,7 @@ namespace Game {
                 m_componentPlayer.ComponentFlu.HasFlu ? LanguageControl.Get(fName, 8) : LanguageControl.Get(fName, 9));
             SetSlot(slots[6], "IsCoughing", !m_componentPlayer.ComponentFlu.IsCoughing ? 1 : 0,
                 m_componentPlayer.ComponentFlu.IsCoughing ? LanguageControl.Get(fName, 10) : LanguageControl.Get(fName, 11));
-            float num15 = m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Harmless ? 1.25f : 1f;
+            float num15 = m_subsystemGameInfo.WorldSettings.Rules.GameMode == GameMode.Harmless ? 1.25f : 1f;
             SetSlot(slots[7], "GameMode", num15, m_cachedGameModeString);
             CommitSlots(slots, m_strengthFactors, 8);
         }
@@ -193,13 +193,13 @@ namespace Game {
             SetSlot(slots[3], "HasFlu", m_componentPlayer.ComponentFlu.HasFlu ? 0.75f : 1f,
                 m_componentPlayer.ComponentFlu.HasFlu ? LanguageControl.Get(fName, 8) : LanguageControl.Get(fName, 9));
             float num9 = 1f;
-            if (m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Harmless) {
+            if (m_subsystemGameInfo.WorldSettings.Rules.GameMode == GameMode.Harmless) {
                 num9 = 1.5f;
             }
-            if (m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Survival) {
+            if (m_subsystemGameInfo.WorldSettings.Rules.GameMode == GameMode.Survival) {
                 num9 = 1.25f;
             }
-            if (m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Creative) {
+            if (m_subsystemGameInfo.WorldSettings.Rules.GameMode == GameMode.Creative) {
                 num9 = float.PositiveInfinity;
             }
             SetSlot(slots[4], "GameMode", num9, m_cachedGameModeString);
@@ -250,13 +250,13 @@ namespace Game {
             float num3 = 1f - 0.01f * MathF.Floor(Math.Clamp(level, 1f, 21f) - 1f);
             SetSlot(slots[1], "Level", num3, GetLevelDescription());
             float num5 = 1f;
-            if (m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Harmless) {
+            if (m_subsystemGameInfo.WorldSettings.Rules.GameMode == GameMode.Harmless) {
                 num5 = 0.66f;
             }
-            if (m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Survival) {
+            if (m_subsystemGameInfo.WorldSettings.Rules.GameMode == GameMode.Survival) {
                 num5 = 0.75f;
             }
-            if (m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Creative) {
+            if (m_subsystemGameInfo.WorldSettings.Rules.GameMode == GameMode.Creative) {
                 num5 = 0f;
             }
             SetSlot(slots[2], "GameMode", num5, m_cachedGameModeString);
@@ -359,7 +359,7 @@ namespace Game {
             m_cachedPlayerClassName = LanguageControl.Get("PlayerClass", m_cachedPlayerClassEnumName);
             m_cachedGameModeString = string.Format(
                 LanguageControl.Get(fName, 12),
-                LanguageControl.Get("GameMode", m_subsystemGameInfo.WorldSettings.GameMode.ToString())
+                LanguageControl.Get("GameMode", m_subsystemGameInfo.WorldSettings.Rules.GameMode.ToString())
             );
         }
 

@@ -65,7 +65,7 @@ namespace Game {
                 m_worldSettings.Save(m_originalWorldSettingsData, true);
                 m_originalWorldSettings = new WorldSettings();
                 m_originalWorldSettings.Load(m_originalWorldSettingsData);
-                m_changingGameModeAllowed = m_worldSettings.GameMode != GameMode.Cruel;
+                m_changingGameModeAllowed = m_worldSettings.Rules.GameMode != GameMode.Cruel;
             }
         }
 
@@ -78,7 +78,7 @@ namespace Game {
             if (m_gameModeButton.IsClicked && m_changingGameModeAllowed) {
                 DialogsManager.ShowDialog(
                     null,
-                    new SelectGameModeDialog(string.Empty, true, m_cruelAllowed, delegate (GameMode gameMode) { m_worldSettings.GameMode = gameMode; })
+                    new SelectGameModeDialog(string.Empty, true, m_cruelAllowed, delegate (GameMode gameMode) { m_worldSettings.Rules.GameMode = gameMode; })
                 );
             }
             m_worldSettingsData.Clear();
@@ -87,13 +87,13 @@ namespace Game {
             bool flag2 = WorldsManager.ValidateWorldName(m_worldSettings.Name);
             m_nameTextBox.Text = m_worldSettings.Name;
             m_seedLabel.Text = $"{(string.IsNullOrEmpty(m_worldSettings.Seed) ? LanguageControl.Get(fName, "6") : m_worldSettings.Seed)} ({m_worldSettings.WorldSeed})";
-            m_gameModeButton.Text = LanguageControl.Get("GameMode", m_worldSettings.GameMode.ToString());
+            m_gameModeButton.Text = LanguageControl.Get("GameMode", m_worldSettings.Rules.GameMode.ToString());
             m_gameModeButton.IsEnabled = m_changingGameModeAllowed;
             m_errorLabel.IsVisible = !flag2;
             m_descriptionLabel.IsVisible = flag2;
             m_uploadButton.IsEnabled = flag2 && !flag;
             m_applyButton.IsEnabled = flag2 && flag;
-            m_descriptionLabel.Text = StringsManager.GetString($"GameMode.{m_worldSettings.GameMode}.Description");
+            m_descriptionLabel.Text = StringsManager.GetString($"GameMode.{m_worldSettings.Rules.GameMode}.Description");
             if (m_worldOptionsButton.IsClicked) {
                 ScreensManager.SwitchScreen("WorldOptions", m_worldSettings, true);
             }
@@ -149,8 +149,8 @@ namespace Game {
             if (m_applyButton.IsClicked
                 && flag2
                 && flag) {
-                if (m_worldSettings.GameMode != 0
-                    && m_worldSettings.GameMode != GameMode.Adventure) {
+                if (m_worldSettings.Rules.GameMode != 0
+                    && m_worldSettings.Rules.GameMode != GameMode.Adventure) {
                     m_worldSettings.ResetOptionsForNonCreativeMode(null);
                 }
                 WorldsManager.ChangeWorld(m_directoryName, m_worldSettings);

@@ -105,7 +105,7 @@ namespace Game.Gameplay {
             }
             ComponentBody body = miner.ComponentCreature.ComponentBody;
             if (!miner.m_canJumpToPlace && !ComponentMiner.IsBlockPlacingAllowed(body)
-                && miner.m_subsystemGameInfo.WorldSettings.GameMode > GameMode.Survival) {
+                && miner.m_subsystemGameInfo.WorldSettings.Rules.GameMode > GameMode.Survival) {
                 return false;
             }
             if (block.GetIsCollidable(body, heldValue) && PlacementIntersectsMiner(terrain, block, placement.Value, target, body)) {

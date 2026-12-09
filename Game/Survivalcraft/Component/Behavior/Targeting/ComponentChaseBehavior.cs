@@ -244,7 +244,7 @@ namespace Game {
                     if (componentCreature2 != null) {
                         bool flag2 = m_subsystemPlayers.IsPlayer(body.Entity);
                         bool flag3 = (componentCreature2.Category & m_autoChaseMask) != 0;
-                        if ((AttacksPlayer && flag2 && m_subsystemGameInfo.WorldSettings.GameMode > GameMode.Harmless)
+                        if ((AttacksPlayer && flag2 && m_subsystemGameInfo.WorldSettings.Rules.GameMode > GameMode.Harmless)
                             || (AttacksNonPlayerCreature && !flag2 && flag3)) {
                             Attack(componentCreature2, ChaseRangeOnTouch, ChaseTimeOnTouch, false);
                         }
@@ -459,7 +459,7 @@ namespace Game {
             bool isPlayer = componentCreature.Entity.FindComponent<ComponentPlayer>() != null;
             bool isLandCreature = m_componentCreature.Category != CreatureCategory.WaterPredator
                 && m_componentCreature.Category != CreatureCategory.WaterOther;
-            bool notHarmless = componentCreature == Target || m_subsystemGameInfo.WorldSettings.GameMode > GameMode.Harmless;
+            bool notHarmless = componentCreature == Target || m_subsystemGameInfo.WorldSettings.Rules.GameMode > GameMode.Harmless;
             bool isAutoChaseMask = (componentCreature.Category & m_autoChaseMask) != 0;
             bool allowToChaseNonCreature = componentCreature == Target
                 || (isAutoChaseMask

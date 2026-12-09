@@ -294,7 +294,7 @@ namespace Game {
             m_smallMessageLabel = m_largeMessageWidget.Children.Find<LabelWidget>("SmallLabel");
             m_messageWidget = guiWidget.Children.Find<MessageWidget>("Message");
             WorldSettings worldSettings = m_subsystemGameInfo.WorldSettings;
-            GameMode gameMode = worldSettings.GameMode;
+            GameMode gameMode = worldSettings.Rules.GameMode;
             bool isCreative = gameMode == GameMode.Creative;
             m_creativeFlyButtonWidget.IsVisible = isCreative;
             m_timeOfDayButtonWidget.IsVisible = isCreative;

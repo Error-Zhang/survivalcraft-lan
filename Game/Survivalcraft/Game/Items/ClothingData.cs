@@ -138,7 +138,7 @@ namespace Game {
             );
             if (damageToAbsorb > 0f) {
                 attackPowerAfterProtection -= damageToAbsorb;
-                if (componentClothing.m_subsystemGameInfo.WorldSettings.GameMode != 0) {
+                if (componentClothing.m_subsystemGameInfo.WorldSettings.Rules.GameMode != 0) {
                     float x2 = damageToAbsorb / Sturdiness * maxDurability + 0.001f;
                     int damageCount = (int)(MathF.Floor(x2) + (componentClothing.m_random.Bool(MathUtils.Remainder(x2, 1f)) ? 1 : 0));
                     clothesAfterProtection[sequence] = BlockDurability.DamageItem(value, damageCount, componentClothing.Entity);
@@ -176,7 +176,7 @@ namespace Game {
         /// <param name="dt"></param>
         public virtual void UpdateGraduallyDamagedOverTime(ComponentClothing componentClothing, int indexInClothesList, float dt) {
             try {
-                if (componentClothing.m_subsystemGameInfo.WorldSettings.GameMode == 0
+                if (componentClothing.m_subsystemGameInfo.WorldSettings.Rules.GameMode == 0
                     || !componentClothing.m_subsystemGameInfo.WorldSettings.AreAdventureSurvivalMechanicsEnabled) {
                     return;
                 }

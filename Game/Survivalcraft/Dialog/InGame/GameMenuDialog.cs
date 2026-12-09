@@ -71,7 +71,7 @@ namespace Game {
             AddStat(
                 stackPanelWidget,
                 LanguageControl.Get(fName, 6),
-                $"{LanguageControl.Get("GameMode", subsystemGameInfo.WorldSettings.GameMode.ToString())}, {LanguageControl.Get("EnvironmentBehaviorMode", subsystemGameInfo.WorldSettings.EnvironmentBehaviorMode.ToString())}"
+                $"{LanguageControl.Get("GameMode", subsystemGameInfo.WorldSettings.Rules.GameMode.ToString())}, {LanguageControl.Get("EnvironmentBehaviorMode", subsystemGameInfo.WorldSettings.EnvironmentBehaviorMode.ToString())}"
             );
             AddStat(
                 stackPanelWidget,
@@ -147,7 +147,7 @@ namespace Game {
                 LanguageControl.Get(fName, 26),
                 MathUtils.Max(playerData.SpawnsCount - 1, 0).ToString("N0") + LanguageControl.Get(fName, 27)
             );
-            if (subsystemGameInfo.WorldSettings.GameMode == GameMode.Creative) {
+            if (subsystemGameInfo.WorldSettings.Rules.GameMode == GameMode.Creative) {
                 Vector3 position = playerData.SpawnPosition;
                 AddStat(
                     stackPanelWidget,
@@ -161,7 +161,7 @@ namespace Game {
                 string.Format(LanguageControl.Get(fName, 29), ((int)MathF.Floor(playerStats.HighestLevel)).ToString("N0"))
             );
             if (componentPlayer != null) {
-                if (subsystemGameInfo.WorldSettings.GameMode == GameMode.Creative) {
+                if (subsystemGameInfo.WorldSettings.Rules.GameMode == GameMode.Creative) {
                     Vector3 position = componentPlayer.ComponentBody.Position;
                     AddStat(
                         stackPanelWidget,
@@ -212,7 +212,7 @@ namespace Game {
                         LanguageControl.Get(fName, 30),
                         string.Format(
                             LanguageControl.Get(fName, 32),
-                            LanguageControl.Get("GameMode", subsystemGameInfo.WorldSettings.GameMode.ToString())
+                            LanguageControl.Get("GameMode", subsystemGameInfo.WorldSettings.Rules.GameMode.ToString())
                         )
                     );
                 }
@@ -375,7 +375,7 @@ namespace Game {
         public override void Update() {
             if (Children.Find<ButtonWidget>("More").IsClicked) {
                 List<Tuple<string, Action>> list = new();
-                if (m_adventureRestartExists && GameManager.WorldInfo.WorldSettings.GameMode == GameMode.Adventure) {
+                if (m_adventureRestartExists && GameManager.WorldInfo.WorldSettings.Rules.GameMode == GameMode.Adventure) {
                     list.Add(
                         new Tuple<string, Action>(
                             LanguageControl.Get(fName, 82),

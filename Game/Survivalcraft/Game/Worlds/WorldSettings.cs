@@ -8,7 +8,7 @@ namespace Game {
 
         public string Seed = string.Empty;
 
-        public GameMode GameMode = GameMode.Survival;
+        public WorldGameplayRules Rules { get; } = new();
 
         public EnvironmentBehaviorMode EnvironmentBehaviorMode;
 
@@ -119,7 +119,7 @@ namespace Game {
         public void Load(ValuesDictionary valuesDictionary) {
             Name = valuesDictionary.GetValue<string>("WorldName");
             Seed = valuesDictionary.GetValue("WorldSeedString", string.Empty);
-            GameMode = valuesDictionary.GetValue("GameMode", GameMode.Challenging);
+            Rules.GameMode = valuesDictionary.GetValue("GameMode", GameMode.Challenging);
             EnvironmentBehaviorMode = valuesDictionary.GetValue("EnvironmentBehaviorMode", EnvironmentBehaviorMode.Living);
             TimeOfDayMode = valuesDictionary.GetValue("TimeOfDayMode", TimeOfDayMode.Changing);
             AreSeasonsChanging = valuesDictionary.GetValue("AreSeasonsChanging", true);
@@ -157,7 +157,7 @@ namespace Game {
 
         public void Save(ValuesDictionary valuesDictionary, bool liveModifiableParametersOnly) {
             valuesDictionary.SetValue("WorldName", Name);
-            valuesDictionary.SetValue("GameMode", GameMode);
+            valuesDictionary.SetValue("GameMode", Rules.GameMode);
             valuesDictionary.SetValue("EnvironmentBehaviorMode", EnvironmentBehaviorMode);
             valuesDictionary.SetValue("TimeOfDayMode", TimeOfDayMode);
             valuesDictionary.SetValue("AreSeasonsChanging", AreSeasonsChanging);

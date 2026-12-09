@@ -183,7 +183,7 @@ namespace Game {
             }
         }
 
-        internal bool IsCruelWorld => m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Cruel;
+        internal bool IsCruelWorld => m_subsystemGameInfo.WorldSettings.Rules.GameMode == GameMode.Cruel;
 
         internal bool CanRespawn => !IsCruelWorld && m_subsystemGameInfo.WorldSettings.IsAdventureRespawnAllowed;
 

@@ -90,7 +90,7 @@ namespace Game {
             if (m_gameModeButton.IsClicked) {
                 DialogsManager.ShowDialog(
                     null,
-                    new SelectGameModeDialog(string.Empty, false, true, delegate (GameMode gameMode) { m_worldSettings.GameMode = gameMode; })
+                    new SelectGameModeDialog(string.Empty, false, true, delegate (GameMode gameMode) { m_worldSettings.Rules.GameMode = gameMode; })
                 );
             }
             if (m_startingPositionButton.IsClicked) {
@@ -101,7 +101,7 @@ namespace Game {
             bool flag = WorldsManager.ValidateWorldName(m_worldSettings.Name);
             m_nameTextBox.Text = m_worldSettings.Name;
             m_seedTextBox.Text = m_worldSettings.Seed;
-            m_gameModeButton.Text = LanguageControl.Get("GameMode", m_worldSettings.GameMode.ToString());
+            m_gameModeButton.Text = LanguageControl.Get("GameMode", m_worldSettings.Rules.GameMode.ToString());
             m_startingPositionButton.Text = LanguageControl.Get("StartingPositionMode", m_worldSettings.StartingPositionMode.ToString());
             m_playButton.IsVisible = flag;
             m_errorLabel.IsVisible = !flag;
@@ -109,13 +109,13 @@ namespace Game {
             m_blankSeedLabel.Text = m_worldSettings.CustomWorldSeed
                 ? string.Format(LanguageControl.Get(fName, "2"), m_worldSettings.WorldSeed)
                 : LanguageControl.Get(fName, "1");
-            m_descriptionLabel.Text = StringsManager.GetString($"GameMode.{m_worldSettings.GameMode}.Description");
+            m_descriptionLabel.Text = StringsManager.GetString($"GameMode.{m_worldSettings.Rules.GameMode}.Description");
             if (m_worldOptionsButton.IsClicked) {
                 ScreensManager.SwitchScreen("WorldOptions", m_worldSettings, false);
             }
             if (m_playButton.IsClicked
                 && WorldsManager.ValidateWorldName(m_nameTextBox.Text)) {
-                if (m_worldSettings.GameMode != 0) {
+                if (m_worldSettings.Rules.GameMode != 0) {
                     m_worldSettings.ResetOptionsForNonCreativeMode(null);
                 }
                 WorldInfo worldInfo = WorldsManager.CreateWorld(m_worldSettings);

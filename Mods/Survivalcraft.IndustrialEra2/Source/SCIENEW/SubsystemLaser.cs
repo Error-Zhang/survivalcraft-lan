@@ -225,7 +225,7 @@ public class SubsystemLaser : Subsystem, IUpdateable, IDrawable
 					if (num5 > 0.0)
 					{
 						bodyRaycastResult.Value.ComponentBody.Entity.FindComponent<ComponentOnFire>()?.SetOnFire(null, (float)num5);
-						if (m_subsystemTime.PeriodicGameTimeEvent(0.2, 0.0) && (bodyRaycastResult.Value.ComponentBody.Entity.FindComponent<ComponentPlayer>() == null || m_subsystemGameInfo.WorldSettings.GameMode != GameMode.Creative))
+						if (m_subsystemTime.PeriodicGameTimeEvent(0.2, 0.0) && (bodyRaycastResult.Value.ComponentBody.Entity.FindComponent<ComponentPlayer>() == null || m_subsystemGameInfo.WorldSettings.Rules.GameMode != GameMode.Creative))
 						{
 							ComponentHealth componentHealth = bodyRaycastResult.Value.ComponentBody.Entity.FindComponent<ComponentHealth>();
 							componentHealth.Injure(SubsystemVoltNet.GetDamage(EnergyToElectricPower(energy), 1f) / componentHealth.AttackResilience, null, ignoreInvulnerability: true, LanguageUtils.GetText(this, "DieCause"));

@@ -73,7 +73,7 @@ public class SubsystemWeatherPacket : Packet {
         }
 
         if (!IsManualRequest || From?.GetPlayerData() == null
-            || GameManager.Project.FindSubsystem<SubsystemGameInfo>()?.WorldSettings?.GameMode != GameMode.Creative) {
+            || GameManager.Project.FindSubsystem<SubsystemGameInfo>()?.WorldSettings?.Rules.GameMode != GameMode.Creative) {
             return;
         }
 

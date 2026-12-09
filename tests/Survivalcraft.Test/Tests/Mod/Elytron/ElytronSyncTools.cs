@@ -67,7 +67,7 @@ internal static class ElytronSyncTools
     public static async Task<int> GetWorldModeAsync(GameContext context)
     {
         object? result = await context.PushCommandAsync(
-            "FUNC return (int)Game.GameManager.Project.FindSubsystem<Game.SubsystemGameInfo>().WorldSettings.GameMode;");
+            "FUNC return (int)Game.GameManager.Project.FindSubsystem<Game.SubsystemGameInfo>().WorldSettings.Rules.GameMode;");
         return result is int mode ? mode : Convert.ToInt32(result, CultureInfo.InvariantCulture);
     }
 

@@ -42,7 +42,7 @@ public class MultimeterItemBehavior : ItemBehavior
 				return true;
 			}
 		}
-		m_subsystemVoltNet.SwitchDraw(Project.FindSubsystem<SubsystemGameInfo>(throwOnError: true).WorldSettings.GameMode == GameMode.Creative);
+		m_subsystemVoltNet.SwitchDraw(Project.FindSubsystem<SubsystemGameInfo>(throwOnError: true).WorldSettings.Rules.GameMode == GameMode.Creative);
 		return false;
 	}
 }

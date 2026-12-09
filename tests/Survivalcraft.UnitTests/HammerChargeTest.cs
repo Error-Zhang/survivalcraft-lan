@@ -77,13 +77,13 @@ public class HammerChargeTest {
     public void SurvivalFurnitureRequestIsRejectedBeforeProcessingTargets() {
         // The permission check only needs GameMode. The normal constructor loads localized palette names.
         WorldSettings settings = (WorldSettings)System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(typeof(WorldSettings));
-        settings.GameMode = GameMode.Survival;
+        settings.Rules.GameMode = GameMode.Survival;
         SubsystemFurnitureBlockBehavior furniture = new() {
             m_subsystemGameInfo = new SubsystemGameInfo { WorldSettings = settings }
         };
         Assert.False(furniture.TryPrepareNetworkFurnitureHammer(null, null, default, out _, out _, out _, out _));
         Assert.False(furniture.CommitFurnitureHammer(null, null, null, default, 0, false));
-        furniture.m_subsystemGameInfo.WorldSettings.GameMode = GameMode.Creative;
+        furniture.m_subsystemGameInfo.WorldSettings.Rules.GameMode = GameMode.Creative;
         Assert.True(furniture.CanCraftFurnitureWithHammer);
     }
 

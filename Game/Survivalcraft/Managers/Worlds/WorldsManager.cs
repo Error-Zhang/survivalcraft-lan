@@ -274,11 +274,11 @@ namespace Game {
                 gameInfoNode.RemoveNodes();
                 settings.Save(gameInfoNode);
 
-                if (previousMode == worldSettings.GameMode) {
+                if (previousMode == worldSettings.Rules.GameMode) {
                     GameManager.WriteProjectXml(path, project);
                 }
                 else {
-                    ChangeAdventureMode(directoryName, path, project, worldSettings.GameMode == GameMode.Adventure);
+                    ChangeAdventureMode(directoryName, path, project, worldSettings.Rules.GameMode == GameMode.Adventure);
                 }
             }
         }

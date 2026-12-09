@@ -119,7 +119,7 @@ namespace Game {
             return design;
         }
 
-        public bool CanCraftFurnitureWithHammer => m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Creative;
+        public bool CanCraftFurnitureWithHammer => m_subsystemGameInfo.WorldSettings.Rules.GameMode == GameMode.Creative;
 
         public void ScanDesign(CellFace start, Vector3 direction, ComponentMiner componentMiner) {
             if (!CanCraftFurnitureWithHammer) {
@@ -428,7 +428,7 @@ namespace Game {
                 error = LanguageControl.Get(fName, 5);
                 return false;
             }
-            float reach = m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Creative
+            float reach = m_subsystemGameInfo.WorldSettings.Rules.GameMode == GameMode.Creative
                 ? SettingsManager.CreativeReach
                 : 5f;
             reach = Math.Min(reach, SettingsManager.VisibilityRange);

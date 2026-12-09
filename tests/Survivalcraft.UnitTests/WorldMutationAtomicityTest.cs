@@ -93,7 +93,8 @@ public sealed class WorldMutationAtomicityTest : IDisposable {
         string world = CreateWorld(new WorldSettings { Name = "Original" }).DirectoryName;
         string projectPath = Storage.CombinePaths(world, "Project.xml");
         string snapshotPath = WorldsManager.MakeSnapshotFilename(world, "AdventureRestart");
-        WorldSettings settings = new() { GameMode = GameMode.Adventure, Name = "Changed" };
+        WorldSettings settings = new() { Name = "Changed" };
+        settings.Rules.GameMode = GameMode.Adventure;
 
         WorldsManager.ChangeWorld(world, settings);
 
@@ -104,7 +105,7 @@ public sealed class WorldMutationAtomicityTest : IDisposable {
             Assert.True(XNode.DeepEquals(XElement.Parse(Storage.ReadAllText(projectPath)), XElement.Load(project)));
         }
 
-        settings.GameMode = GameMode.Survival;
+        settings.Rules.GameMode = GameMode.Survival;
         WorldsManager.ChangeWorld(world, settings);
 
         Assert.Equal(GameMode.Survival, ReadGameInfo(projectPath).GetValue<GameMode>("GameMode"));
@@ -122,7 +123,9 @@ public sealed class WorldMutationAtomicityTest : IDisposable {
         string marker = Storage.CombinePaths(snapshotDirectory, "keep.txt");
         Storage.WriteAllText(marker, "keep");
 
-        Exception failure = Record.Exception(() => WorldsManager.ChangeWorld(world, new WorldSettings { Name = "New", GameMode = GameMode.Adventure }));
+        WorldSettings changedSettings = new() { Name = "New" };
+        changedSettings.Rules.GameMode = GameMode.Adventure;
+        Exception failure = Record.Exception(() => WorldsManager.ChangeWorld(world, changedSettings));
 
         Assert.True(failure is IOException or UnauthorizedAccessException);
         Assert.Equal(original, Storage.ReadAllBytes(project));

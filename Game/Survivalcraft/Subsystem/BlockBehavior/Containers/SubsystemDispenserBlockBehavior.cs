@@ -11,7 +11,7 @@ namespace Game {
         }
 
         public override bool InteractBlockEntity(ComponentBlockEntity blockEntity, ComponentMiner componentMiner) {
-            if (m_subsystemGameInfo.WorldSettings.GameMode != GameMode.Adventure) {
+            if (m_subsystemGameInfo.WorldSettings.Rules.GameMode != GameMode.Adventure) {
                 if (blockEntity != null
                     && componentMiner.ComponentPlayer != null) {
                     ComponentDispenser componentDispenser = blockEntity.Entity.FindComponent<ComponentDispenser>(true);

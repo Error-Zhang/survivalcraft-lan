@@ -32,7 +32,7 @@ public class PlayerDragDropPacket : PlayerPacketBase {
             if (inventory == null || IsOwnedByOtherPlayer(inventory, From, out _)) {
                 return;
             }
-            if (inventory is ComponentCreativeInventory && GameManager.Project.FindSubsystem<SubsystemGameInfo>()?.WorldSettings?.GameMode != GameMode.Creative) {
+            if (inventory is ComponentCreativeInventory && GameManager.Project.FindSubsystem<SubsystemGameInfo>()?.WorldSettings?.Rules.GameMode != GameMode.Creative) {
                 //NetworkManager.Server.RemoveClient(From, "行为异常");
                 return;
             }

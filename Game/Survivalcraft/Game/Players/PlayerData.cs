@@ -257,7 +257,7 @@ namespace Game {
             bool respawn = spawnMode == SpawnMode.Respawn;
             PlayerStartLoadouts loadouts = SubsystemPlayers.StartLoadouts;
             ValuesDictionary clothes = loadouts.CreateClothes(PlayerClass, CharacterSkinName, respawn);
-            ValuesDictionary inventory = loadouts.CreateInventory(m_subsystemGameInfo.WorldSettings.GameMode, respawn);
+            ValuesDictionary inventory = loadouts.CreateInventory(m_subsystemGameInfo.WorldSettings.Rules.GameMode, respawn);
             if (LastDeadPlayer != null) {
                 m_project.RemoveEntity(LastDeadPlayer, false);
             }

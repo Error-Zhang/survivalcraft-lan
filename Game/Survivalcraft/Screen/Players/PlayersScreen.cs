@@ -37,7 +37,7 @@ namespace Game {
         public override void Update() {
             if (m_addPlayerButton.IsClicked) {
                 SubsystemGameInfo subsystemGameInfo = m_subsystemPlayers.Project.FindSubsystem<SubsystemGameInfo>(true);
-                if (subsystemGameInfo.WorldSettings.GameMode == GameMode.Cruel) {
+                if (subsystemGameInfo.WorldSettings.Rules.GameMode == GameMode.Cruel) {
                     DialogsManager.ShowDialog(
                         null,
                         new MessageDialog(
@@ -49,7 +49,7 @@ namespace Game {
                         )
                     );
                 }
-                else if (subsystemGameInfo.WorldSettings.GameMode == GameMode.Adventure) {
+                else if (subsystemGameInfo.WorldSettings.Rules.GameMode == GameMode.Adventure) {
                     DialogsManager.ShowDialog(
                         null,
                         new MessageDialog(

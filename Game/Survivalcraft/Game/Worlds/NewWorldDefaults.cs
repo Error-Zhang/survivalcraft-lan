@@ -22,7 +22,6 @@ namespace Game {
             Fields terrain = root.Section("Terrain");
             Fields multiplayer = root.Section("Multiplayer");
             WorldSettings settings = new() {
-                GameMode = gameplay.Read<GameMode>("GameMode"),
                 StartingPositionMode = gameplay.Read<StartingPositionMode>("StartingPositionMode"),
                 IsAdventureRespawnAllowed = gameplay.Read<bool>("IsAdventureRespawnAllowed"),
                 AreAdventureSurvivalMechanicsEnabled = gameplay.Read<bool>("AreAdventureSurvivalMechanicsEnabled"),
@@ -50,6 +49,7 @@ namespace Game {
                 MaxOnlinePlayerCount = multiplayer.Read<ushort>("MaxOnlinePlayerCount"),
                 OpenToLan = multiplayer.Read<bool>("OpenToLan")
             };
+            settings.Rules.GameMode = gameplay.Read<GameMode>("GameMode");
             root.VerifyConsumed();
             gameplay.VerifyConsumed();
             environment.VerifyConsumed();

@@ -69,7 +69,7 @@ namespace Game {
             && ComponentLocomotion.StunTime <= 0f
             && !ComponentLocomotion.DisableInputMovement
             && (ComponentVitalStats.Food > 0f
-                || m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Creative
+                || m_subsystemGameInfo.WorldSettings.Rules.GameMode == GameMode.Creative
                 || !m_subsystemGameInfo.WorldSettings.AreAdventureSurvivalMechanicsEnabled);
 
         public bool IsSprinting =>
@@ -525,7 +525,7 @@ namespace Game {
                 flag = true;
                 playerInput.Aim = null;
             }
-            float timeIntervalAim = m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Creative ? 0.1f : 1.4f;
+            float timeIntervalAim = m_subsystemGameInfo.WorldSettings.Rules.GameMode == GameMode.Creative ? 0.1f : 1.4f;
             if (playerInput.Aim.HasValue) {
                 bool skipVanilla_h = false;
                 ModsManager.HookAction(
@@ -657,7 +657,7 @@ namespace Game {
                 }
             }
             double timeIntervalDig = 0.33;
-            if (m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Creative) {
+            if (m_subsystemGameInfo.WorldSettings.Rules.GameMode == GameMode.Creative) {
                 timeIntervalDig = SettingsManager.CreativeDigTime;
             }
             if (playerInput.Dig.HasValue) {

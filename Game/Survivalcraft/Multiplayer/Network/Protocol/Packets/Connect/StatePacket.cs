@@ -38,7 +38,7 @@ public class StatePacket : ClientPacketBase {
 
         SubsystemGameInfo gameInfo = project.FindSubsystem<SubsystemGameInfo>(throwOnError: true);
         ComponentPlayer player = session.GetPlayerData()?.ComponentPlayer;
-        if (player != null && gameInfo.WorldSettings.GameMode != GameMode.Creative) {
+        if (player != null && gameInfo.WorldSettings.Rules.GameMode != GameMode.Creative) {
             player.ComponentHealth.IsInvulnerable = m_state == NetworkState.LoadTerrain;
         }
         if (m_state == NetworkState.Playing) {

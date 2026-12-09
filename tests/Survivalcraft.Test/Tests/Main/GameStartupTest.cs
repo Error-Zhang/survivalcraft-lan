@@ -112,13 +112,13 @@ public sealed class GameStartupTest : IClassFixture<GameFixture> {
             var priorities = ids.Select(id => BlockRegistry.Current.GetBlockIndexById(id, true))
                 .Select(index => behaviors.GetUsePriority(Terrain.MakeBlockValue(index), miner));
             var worldSettings = GameManager.Project.FindSubsystem<SubsystemGameInfo>().WorldSettings;
-            var gameMode = worldSettings.GameMode;
+            var gameMode = worldSettings.Rules.GameMode;
             long hammerValue = Terrain.MakeBlockValue(BlockRegistry.Current.GetBlockIndexById("iron_hammer", true));
-            worldSettings.GameMode = GameMode.Survival;
+            worldSettings.Rules.GameMode = GameMode.Survival;
             int survivalHammerPriority = behaviors.GetUsePriority(hammerValue, miner);
-            worldSettings.GameMode = GameMode.Creative;
+            worldSettings.Rules.GameMode = GameMode.Creative;
             int creativeHammerPriority = behaviors.GetUsePriority(hammerValue, miner);
-            worldSettings.GameMode = gameMode;
+            worldSettings.Rules.GameMode = gameMode;
             bool sandCollapses = BlockRegistry.Current.Blocks[BuiltInBlocks.Sand].GetIsCollapsable(BuiltInBlocks.Sand);
             bool kelpCanBeUsedInFurniture = BlockRegistry.Current.Blocks[BuiltInBlocks.Kelp].CanBlockBeBuiltIntoFurniture(BuiltInBlocks.Kelp);
             var buckets = Enumerable.Range(0, BlockRegistry.Current.Blocks.Length)
