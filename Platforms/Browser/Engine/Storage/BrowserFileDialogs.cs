@@ -1,17 +1,12 @@
 #pragma warning disable CA1416
 using Engine.Browser;
-using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices.JavaScript;
 
 namespace Engine.Platform;
 
 sealed class BrowserFileDialogs : IPlatformFileDialogs {
     public bool CanShareFiles => true;
-
-#pragma warning disable CA2255
-    [ModuleInitializer]
     internal static void Register() => PlatformFileDialogs.SetHost(new BrowserFileDialogs());
-#pragma warning restore CA2255
 
     public async Task ShareFileAsync(string path, string chooserTitle, string mimeType) {
         using JSObject file = await BrowserInterop.ShowSaveFilePicker(Storage.GetFileName(path), mimeType);

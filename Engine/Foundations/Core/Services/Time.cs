@@ -58,6 +58,7 @@ namespace Engine {
         }
 
         public static bool PeriodicEvent(double period, double offset) {
+            ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(period, 0d);
             double num = FrameStartTime - offset;
             double num2 = Math.Floor(num / period) * period;
             return num >= num2 && num - FrameDuration < num2;
@@ -99,9 +100,11 @@ namespace Engine {
             PreviousFrameStartTime = FrameStartTime;
             FrameStartTime = realTime;
             if (FrameStartTime >= m_fpsStartTime + 1.0) {
-                int num = FrameIndex - m_fpsStartFrameIndex;
-                AverageFrameDuration = (float)(FrameStartTime - m_fpsStartTime) / num;
-                AverageCpuFrameDuration = m_fpsCpuTime / num;
+                int frameCount = FrameIndex - m_fpsStartFrameIndex;
+                if (frameCount > 0) {
+                    AverageFrameDuration = (float)(FrameStartTime - m_fpsStartTime) / frameCount;
+                    AverageCpuFrameDuration = m_fpsCpuTime / frameCount;
+                }
                 m_fpsStartTime = FrameStartTime;
                 m_fpsCpuTime = 0f;
                 m_fpsStartFrameIndex = FrameIndex;

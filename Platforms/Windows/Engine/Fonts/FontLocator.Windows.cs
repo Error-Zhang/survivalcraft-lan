@@ -4,14 +4,10 @@ using Engine;
 using Engine.Media;
 using Microsoft.Win32;
 
-using System.Runtime.CompilerServices;
 
 namespace Engine.Media {
     sealed class WindowsSystemFonts : ISystemFontProvider {
-#pragma warning disable CA2255
-        [ModuleInitializer]
         internal static void Register() => FontLocator.SetProvider(new WindowsSystemFonts());
-#pragma warning restore CA2255
 
         // 各语言系统默认正文字体打表（Win7~11 文件名统计恒定）：zh-CN 雅黑 / zh-TW 正黑 /
         // ja Meiryo / ko Malgun Gothic / en Segoe UI。注册表键=文件名去扩展名（各语言 Windows

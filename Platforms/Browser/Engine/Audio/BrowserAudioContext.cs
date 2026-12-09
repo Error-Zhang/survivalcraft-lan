@@ -1,4 +1,3 @@
-using System.Runtime.CompilerServices;
 using Engine.Browser;
 
 namespace Engine.Audio;
@@ -16,11 +15,7 @@ sealed unsafe class BrowserOpenAlDevice : IOpenAlDevice {
     nint m_device;
     nint m_context;
     bool m_isCurrent;
-
-#pragma warning disable CA2255
-    [ModuleInitializer]
     internal static void Register() => Mixer.SetDeviceFactory(Open);
-#pragma warning restore CA2255
 
     static IOpenAlDevice Open() {
         BrowserOpenAlDevice device = new();

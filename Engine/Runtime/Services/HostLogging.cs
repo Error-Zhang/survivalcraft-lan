@@ -1,12 +1,15 @@
-using System.Runtime.CompilerServices;
 using Engine.Platform;
 
 namespace Engine;
 
-static class HostLogging {
-#pragma warning disable CA2255
-    [ModuleInitializer]
-    internal static void Initialize() {
+public static class HostLogging {
+    static int s_initialized;
+
+    public static void Initialize() {
+        if (Interlocked.Exchange(ref s_initialized, 1) != 0) {
+            return;
+        }
+
         Log.AddLogSink(new ConsoleLogSink());
         if (!PlatformInfo.IsBrowser) {
             Log.AddLogSink(new NetworkLogSink());
@@ -23,5 +26,4 @@ static class HostLogging {
             };
         }
     }
-#pragma warning restore CA2255
 }

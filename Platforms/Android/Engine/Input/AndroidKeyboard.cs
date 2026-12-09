@@ -1,5 +1,4 @@
 using System.Collections.Concurrent;
-using System.Runtime.CompilerServices;
 using Android.App;
 using Android.Views;
 using Android.Widget;
@@ -10,11 +9,7 @@ namespace Engine.Input {
 
         internal static AndroidKeyboard Instance { get; } = new();
         readonly ConcurrentQueue<KeyInfo> m_cachedKeyEvents = new();
-
-#pragma warning disable CA2255
-        [ModuleInitializer]
         internal static void Register() => Keyboard.SetBackend(Instance);
-#pragma warning restore CA2255
 
         internal void Enqueue(KeyEvent keyEvent) =>
             m_cachedKeyEvents.Enqueue(new(TranslateKey(keyEvent.KeyCode), keyEvent.Action == KeyEventActions.Down, keyEvent.UnicodeChar));
@@ -117,11 +112,7 @@ namespace Engine.Input {
     sealed class AndroidSoftwareKeyboard : ISoftwareKeyboardBackend {
         internal static AndroidSoftwareKeyboard Instance { get; } = new();
         public bool CanShow { get; set; } = true;
-
-#pragma warning disable CA2255
-        [ModuleInitializer]
         internal static void Register() => Keyboard.SetSoftwareKeyboardBackend(Instance);
-#pragma warning restore CA2255
 
         public void Show(
             string title, string description, string defaultText, bool passwordMode, Action<string> enter, Action cancel

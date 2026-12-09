@@ -15,14 +15,10 @@ using Engine.Browser;
 using Engine.Media;
 using SharpAstro.Fonts;
 
-using System.Runtime.CompilerServices;
 
 namespace Engine.Media {
     sealed class BrowserSystemFonts : ISystemFontProvider {
-#pragma warning disable CA2255
-        [ModuleInitializer]
         internal static void Register() => FontLocator.SetProvider(new BrowserSystemFonts());
-#pragma warning restore CA2255
 
         // 候选表（序=链内回退优先序，游戏默认 zh-CN 故 CJK 简体垫首位；拉丁已由 Pericles 链头
         // 供给，尾部拉丁仅作"原版英文风格关闭"后的回落）。FontData 只有 family/style 文本

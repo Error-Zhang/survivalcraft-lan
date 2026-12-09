@@ -1,15 +1,11 @@
 #pragma warning disable CA1416
 using System.Buffers;
-using System.Runtime.CompilerServices;
 using Android.Content.Res;
 using Android.OS;
 
 namespace Engine.Platform {
     internal sealed class AndroidStorage : StorageBackend {
-#pragma warning disable CA2255
-        [ModuleInitializer]
         internal static void Register() => SetBackend(new AndroidStorage());
-#pragma warning restore CA2255
 
         protected override bool UsesAppAssets => true;
 

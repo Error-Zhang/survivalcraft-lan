@@ -1,4 +1,3 @@
-using System.Runtime.CompilerServices;
 using Engine.Graphics;
 using Silk.NET.Core.Contexts;
 using Silk.NET.Maths;
@@ -10,11 +9,7 @@ public sealed partial class SilkWindowHost : IWindowHost {
     internal static SilkWindowHost Instance { get; } = new();
 
     private SilkWindowHost() { }
-
-#pragma warning disable CA2255
-    [ModuleInitializer]
     internal static void Register() => Window.SetHost(Instance);
-#pragma warning restore CA2255
 
     IView m_view;
 #if IOS

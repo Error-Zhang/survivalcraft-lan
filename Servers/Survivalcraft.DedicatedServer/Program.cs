@@ -28,6 +28,7 @@ internal static class Program {
             getPort: static session => session.Port,
             tick: static (session, deltaTime) => session.Tick(deltaTime),
             configureRuntime: () => {
+                HostLogging.Initialize();
                 StorageBackend.SetBackend(new DedicatedStorageBackend(options.DataDirectory));
                 GameModStorage.Configure("data:", "data:/doc", discoverDynamicMods: false);
             });

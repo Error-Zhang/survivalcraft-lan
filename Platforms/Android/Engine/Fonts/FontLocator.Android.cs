@@ -5,14 +5,10 @@ using Engine;
 using Engine.Media;
 using SharpAstro.Fonts;
 
-using System.Runtime.CompilerServices;
 
 namespace Engine.Media {
     sealed class AndroidSystemFonts : ISystemFontProvider {
-#pragma warning disable CA2255
-        [ModuleInitializer]
         internal static void Register() => FontLocator.SetProvider(new AndroidSystemFonts());
-#pragma warning restore CA2255
 
         // /system/fonts 世界可读（API 23→36 核验）；/system/product/fonts、/vendor/fonts 部分设备存在（存在性探测）
         static readonly string[] FontDirectories = ["/system/fonts", "/system/product/fonts", "/vendor/fonts"];

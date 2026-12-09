@@ -95,9 +95,11 @@ namespace SC4Android {
         }
 
         protected override void OnRun() {
+            PlatformBootstrap.Initialize();
+            AndroidModStorage.Register();
             base.OnRun();
             AudioCodecs.RegisterBuiltIn();
-        GltfModelFormatRegistration.Register();
+            GltfModelFormatRegistration.Register();
             if (CheckAndRequestPermission(this)) {
                 RunRequired = true;
             }

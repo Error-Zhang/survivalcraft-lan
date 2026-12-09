@@ -10,6 +10,7 @@
     <ItemGroup>
     </ItemGroup>
     <ItemGroup>
+        <Compile Include="PlatformBootstrap.cs" />
         <Compile Include="Audio\*.cs;Browser\*.cs;Fonts\*.cs;Graphics\*.cs;Input\*.cs;Interop\*.cs;Storage\*.cs;Window\*.cs" />
         <Compile Include="..\..\Shared\Engine\Graphics\Egl*.cs" Link="Graphics\%(Filename).cs" />
     </ItemGroup>

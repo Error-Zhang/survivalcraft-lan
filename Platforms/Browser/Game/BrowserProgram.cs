@@ -1,4 +1,3 @@
-using System.Runtime.CompilerServices;
 using System.Runtime.Versioning;
 using Engine.Audio.Codecs;
 using Engine.Media;
@@ -12,8 +11,8 @@ static class BrowserProgram {
     static void Main() {
         AudioCodecs.RegisterBuiltIn();
         GltfModelFormatRegistration.Register();
-        // 在共享应用入口读取平台服务前，先执行浏览器宿主的注册。
-        RuntimeHelpers.RunModuleConstructor(typeof(BrowserInterop).Module.ModuleHandle);
+        PlatformBootstrap.Initialize();
+        BrowserContentArchive.Register();
         BrowserWebTransportClient.Register();
         GameModStorage.Configure("app:", "app:/doc", discoverDynamicMods: false);
         LanguageControl.LanguageChanged += BrowserInterop.SetDocumentLang;

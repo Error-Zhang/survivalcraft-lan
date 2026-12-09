@@ -1,4 +1,3 @@
-using System.Runtime.CompilerServices;
 using Engine.Browser;
 
 namespace Engine.Input {
@@ -87,10 +86,7 @@ namespace Engine.Input {
     }
 
     internal sealed class BrowserSoftwareKeyboard : ISoftwareKeyboardBackend {
-#pragma warning disable CA2255
-        [ModuleInitializer]
         internal static void Register() => Keyboard.SetSoftwareKeyboardBackend(new BrowserSoftwareKeyboard());
-#pragma warning restore CA2255
 
         public void Show(
             string title, string description, string defaultText, bool passwordMode, Action<string> enter, Action cancel

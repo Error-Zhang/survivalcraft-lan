@@ -1,11 +1,7 @@
-using System.Runtime.CompilerServices;
 
 namespace Engine.Platform {
     internal sealed class BrowserStorage : StorageBackend {
-#pragma warning disable CA2255
-        [ModuleInitializer]
         internal static void Register() => SetBackend(new BrowserStorage());
-#pragma warning restore CA2255
 
         protected override void Initialize() => BrowserFileSystem.Initialize();
 

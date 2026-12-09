@@ -1,4 +1,3 @@
-using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using Engine.Browser;
 using Engine.Graphics;
@@ -10,11 +9,7 @@ internal sealed class BrowserWindowHost : IWindowHost {
     Window.HostCallbacks m_callbacks;
 
     internal static Window.HostCallbacks ActiveCallbacks => Instance.m_callbacks;
-
-#pragma warning disable CA2255
-    [ModuleInitializer]
     internal static void Register() => Window.SetHost(Instance);
-#pragma warning restore CA2255
 
     public bool IsWindowModeManagedByHost => true;
 

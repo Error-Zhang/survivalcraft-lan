@@ -1,15 +1,11 @@
 using System.Reflection;
-using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using NativeFileDialogCore;
 
 namespace Engine.Platform;
 
 sealed class LinuxFileDialogs() : DesktopFileDialogs("xdg-open") {
-#pragma warning disable CA2255
-    [ModuleInitializer]
     internal static void Register() => PlatformFileDialogs.SetHost(new LinuxFileDialogs());
-#pragma warning restore CA2255
 
     public override void Initialize() =>
         NativeLibrary.SetDllImportResolver(typeof(Dialog).Assembly, ResolveFileDialogLibrary);

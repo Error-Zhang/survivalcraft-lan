@@ -1,5 +1,4 @@
 using System.Collections.Concurrent;
-using System.Runtime.CompilerServices;
 using Android.App;
 using Android.OS;
 using Android.Views;
@@ -39,11 +38,7 @@ namespace Engine.Input {
         bool m_pointerCaptureRequested;
         readonly object m_androidMouseLock = new();
         Point2? m_queuedPosition;
-
-#pragma warning disable CA2255
-        [ModuleInitializer]
         internal static void Register() => Mouse.SetBackend(Instance);
-#pragma warning restore CA2255
 
         public void Initialize() {
             if (Build.VERSION.SdkInt >= (BuildVersionCodes)26) {

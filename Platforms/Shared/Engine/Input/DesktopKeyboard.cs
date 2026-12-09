@@ -1,14 +1,9 @@
-using System.Runtime.CompilerServices;
 using Silk.NET.Input;
 
 namespace Engine.Input {
     internal sealed class DesktopKeyboard : IKeyboardBackend {
         IKeyboard m_keyboard;
-
-#pragma warning disable CA2255
-        [ModuleInitializer]
         internal static void Register() => Keyboard.SetBackend(new DesktopKeyboard());
-#pragma warning restore CA2255
 
         public void Initialize() {
             if (SilkWindowHost.Instance.InputContext is not { Keyboards.Count: > 0 } input) {

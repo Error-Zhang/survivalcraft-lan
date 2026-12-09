@@ -16,6 +16,7 @@
         <PackageReference Include="Silk.NET.OpenAL" Version="2.23.0" />
     </ItemGroup>
     <ItemGroup>
+        <Compile Include="PlatformBootstrap.cs" />
         <Compile Include="Audio\*.cs;Browser\*.cs;Graphics\*.cs;Storage\*.cs" />
     </ItemGroup>
     <ItemGroup>

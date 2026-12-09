@@ -53,6 +53,27 @@ public sealed class WorldUpdateSchedulingTest {
     }
 
     [Fact]
+    public void DelayedActionsRunByGameTimeThenEnqueueSequence() {
+        SubsystemTime worldTime = new();
+        List<int> calls = [];
+        worldTime.QueueGameTimeDelayedExecution(2, () => calls.Add(2));
+        worldTime.QueueGameTimeDelayedExecution(1, () => calls.Add(1));
+        worldTime.QueueGameTimeDelayedExecution(2, () => calls.Add(22));
+
+        worldTime.NextFixedFrame(3f);
+
+        Assert.Equal([1, 2, 22], calls);
+    }
+
+    [Fact]
+    public void PeriodicGameTimeEventRejectsNonPositivePeriod() {
+        SubsystemTime worldTime = new();
+
+        Assert.Throws<ArgumentOutOfRangeException>(() => worldTime.PeriodicGameTimeEvent(0, 0));
+        Assert.Throws<ArgumentOutOfRangeException>(() => worldTime.PeriodicGameTimeEvent(-1, 0));
+    }
+
+    [Fact]
     public void SleepSubstepsAdvanceSessionTimeOncePerFrame() {
         FrameSimulationTime worldTime = new();
         SubsystemUpdate scheduler = new() { m_subsystemTime = worldTime, UpdatesPerFrame = 20 };

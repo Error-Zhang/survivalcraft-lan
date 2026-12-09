@@ -1,15 +1,10 @@
-using System.Runtime.CompilerServices;
 using Silk.NET.Input;
 
 namespace Engine.Input {
     sealed class DesktopGamePad : IGamePadBackend {
         IReadOnlyList<IGamepad> m_gamepads;
         IReadOnlyList<IJoystick> m_joysticks;
-
-#pragma warning disable CA2255
-        [ModuleInitializer]
         internal static void Register() => GamePad.SetBackend(new DesktopGamePad());
-#pragma warning restore CA2255
 
         public void Initialize() {
             m_gamepads = SilkWindowHost.Instance.InputContext?.Gamepads;

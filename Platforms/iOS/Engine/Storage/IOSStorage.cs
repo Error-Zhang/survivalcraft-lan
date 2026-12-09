@@ -1,13 +1,9 @@
-using System.Runtime.CompilerServices;
 
 using Foundation;
 
 namespace Engine.Platform {
     internal sealed class IOSStorage : StorageBackend {
-#pragma warning disable CA2255
-        [ModuleInitializer]
         internal static void Register() => SetBackend(new IOSStorage());
-#pragma warning restore CA2255
 
         protected override string GetDataDirectory(bool writeAccess) =>
             Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);

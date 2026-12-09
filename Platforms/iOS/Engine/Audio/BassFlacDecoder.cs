@@ -1,5 +1,4 @@
 using System.Buffers;
-using System.Runtime.CompilerServices;
 using System.Runtime.ExceptionServices;
 using System.Runtime.InteropServices;
 using Engine.Media;
@@ -11,11 +10,7 @@ namespace Engine.Platform;
 
 static class BassFlacDecoder {
     static readonly BASS_FILEPROCS s_fileProcedures = new(CloseProc, LengthProc, ReadProc, SeekProc);
-
-#pragma warning disable CA2255
-    [ModuleInitializer]
     internal static void Register() => Flac.SetDecoder(Open);
-#pragma warning restore CA2255
 
     static StreamingSource Open(Stream source) {
         CallbackState state = new(source);

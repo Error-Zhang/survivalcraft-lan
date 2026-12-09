@@ -172,6 +172,12 @@ namespace Game {
                 }
             }
             try {
+                // HashSet 只负责去重和快速删除，不提供稳定遍历顺序。
+                // 先按目标时间排序，再按入队序号排序，确保世界模拟在不同运行时中保持确定性。
+                m_dueExecutions.Sort(static (left, right) => {
+                    int timeOrder = left.GameTime.CompareTo(right.GameTime);
+                    return timeOrder != 0 ? timeOrder : left.Sequence.CompareTo(right.Sequence);
+                });
                 // 动作可以预约下一次执行。新请求留到下一次更新。
                 foreach (DelayedExecutionRequest request in m_dueExecutions) {
                     if (m_delayedExecutionsRequests.Remove(request)) {
@@ -185,6 +191,7 @@ namespace Game {
         }
 
         public bool PeriodicGameTimeEvent(double period, double offset) {
+            ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(period, 0d);
             double num = GameTime - offset;
             double num2 = Math.Floor(num / period) * period;
             if (num >= num2) {

@@ -1,9 +1,9 @@
 using Silk.NET.Windowing.Sdl.iOS;
 using SurvivalCraft.IOS;
 using System.Reflection;
-using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using UIKit;
+using Engine;
 using Engine.Audio.Codecs;
 using Engine.Media;
 using Un4seen.Bass;
@@ -36,8 +36,7 @@ unsafe {
         if(plugin == 0)
             throw new Exception("BASS_PluginLoad(bassflac) failed: " + Bass.BASS_ErrorGetCode());
 
-        // 先注册 iOS 宿主，游戏入口随后初始化存储和窗口。
-        RuntimeHelpers.RunModuleConstructor(typeof(Engine.SilkWindowHost).Module.ModuleHandle);
+        PlatformBootstrap.Initialize();
         Game.BuiltInContent.SetArchiveSource(static () => Game.BuiltInContent.OpenAppArchive(
             static () => typeof(TouchView).Assembly.GetManifestResourceStream("Game.Content.zip")));
         Engine.Window.Created += () => {

@@ -2,7 +2,6 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Reflection;
-using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text;
@@ -22,8 +21,7 @@ internal static partial class WindowsProgram {
     static int Main(string[] args) {
         AudioCodecs.RegisterBuiltIn();
         GltfModelFormatRegistration.Register();
-        RuntimeHelpers.RunModuleConstructor(typeof(SilkWindowHost).Module.ModuleHandle);
-        StorageBackend.SetBackend(new StorageBackend("Survivalcraft"));
+        PlatformBootstrap.Initialize();
         if (args is ["--validate-resources", ..]) {
             return ValidateResources(args);
         }

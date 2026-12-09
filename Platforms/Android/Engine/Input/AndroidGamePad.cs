@@ -1,5 +1,4 @@
 using System.Collections.Concurrent;
-using System.Runtime.CompilerServices;
 using Android.Views;
 #pragma warning disable CA1416
 
@@ -16,11 +15,7 @@ namespace Engine.Input {
         readonly bool[,] m_dpadFromHat = new bool[GamePad.PlatformInput.SlotCount, 4];
 
         internal static AndroidGamePad Instance { get; } = new();
-
-#pragma warning disable CA2255
-        [ModuleInitializer]
         internal static void Register() => GamePad.SetBackend(Instance);
-#pragma warning restore CA2255
 
         internal void HandleKeyEvent(KeyEvent e) {
             if (TranslateKey(e.KeyCode) is GamePadButton button) {

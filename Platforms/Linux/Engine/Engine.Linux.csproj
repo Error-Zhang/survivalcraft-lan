@@ -16,6 +16,7 @@
         <PackageReference Include="Silk.NET.OpenAL" Version="2.23.0" />
     </ItemGroup>
     <ItemGroup>
+        <Compile Include="PlatformBootstrap.cs" />
         <Compile Include="Fonts\*.cs;Network\*.cs;Storage\*.cs" />
         <Compile Include="..\..\Shared\Engine\Browser\*.cs" Link="Browser\%(Filename).cs" />
         <Compile Include="..\..\Shared\Engine\Clipboard\*.cs" Link="Clipboard\%(Filename).cs" />

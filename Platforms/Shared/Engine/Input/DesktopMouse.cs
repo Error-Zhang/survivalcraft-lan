@@ -1,4 +1,3 @@
-using System.Runtime.CompilerServices;
 using Silk.NET.Input;
 
 namespace Engine.Input {
@@ -6,11 +5,7 @@ namespace Engine.Input {
         IMouse m_mouse;
         CursorMode m_desktopCaptureMode;
         bool m_desktopCaptureEnabled;
-
-#pragma warning disable CA2255
-        [ModuleInitializer]
         internal static void Register() => Mouse.SetBackend(new DesktopMouse());
-#pragma warning restore CA2255
 
         public void Initialize() {
             if (SilkWindowHost.Instance.InputContext is not { Mice.Count: > 0 } input) {

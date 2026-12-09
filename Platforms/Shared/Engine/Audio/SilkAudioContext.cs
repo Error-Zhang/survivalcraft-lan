@@ -1,4 +1,3 @@
-using System.Runtime.CompilerServices;
 using Silk.NET.OpenAL;
 
 namespace Engine.Audio;
@@ -11,11 +10,7 @@ sealed unsafe class SilkOpenAlDevice : IOpenAlDevice {
     ALContext m_alContext;
     Device* m_device;
     Context* m_context;
-
-#pragma warning disable CA2255
-    [ModuleInitializer]
     internal static void Register() => Mixer.SetDeviceFactory(Open);
-#pragma warning restore CA2255
 
     static IOpenAlDevice Open() {
 #if !MOBILE

@@ -1,5 +1,4 @@
 using System.Collections.Concurrent;
-using System.Runtime.CompilerServices;
 using Android.Views;
 #pragma warning disable CA1416
 
@@ -10,11 +9,7 @@ namespace Engine.Input {
         readonly record struct TouchInfo(int PointerId, Vector2 Position, TouchAction Action);
 
         static readonly ConcurrentQueue<TouchInfo> m_cachedTouchEvents = new();
-
-#pragma warning disable CA2255
-        [ModuleInitializer]
         internal static void Register() => Touch.SetPoll(Poll);
-#pragma warning restore CA2255
 
         internal static void EnqueueMotion(MotionEvent motion) {
             switch (motion.ActionMasked) {

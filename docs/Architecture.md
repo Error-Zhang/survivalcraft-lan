@@ -123,7 +123,7 @@ dotnet test tests/Engine.Voxels.Tests/Engine.Voxels.Tests.csproj -c Release
 
 每个平台下的 `Engine/` 存放引擎适配，`Game/` 存放应用入口和平台打包配置。共享的原生适配位于 `Platforms/Shared/`。实体系统位于 `EntitySystem/`，包含实体项目和模板数据库，游戏和工具可直接引用同一项目。 [平台宿主](../Platforms/) · [实体系统](../EntitySystem/)
 
-宿主可在启动时注册浏览器、剪贴板、文件关联、文件对话框和存储后端。游戏和模组通过引擎入口使用这些能力。自定义存储后端须在第一次文件操作前注册，首次使用时会固定后端，让同一进程的读写始终落在一致的位置。文件系统访问、路径解析和平台识别位于 `Engine.Core`，图形与宿主实现继续由平台程序集提供。 [核心存储](../Engine/Foundations/Core/Services/Storage.cs) · [核心平台契约](../Engine/Foundations/Core/Platform/)
+宿主在启动入口显式调用对应平台引擎的 `PlatformBootstrap.Initialize()`，按固定顺序注册窗口、输入、音频、浏览器、剪贴板、文件关联、文件对话框、字体和存储后端。初始化入口幂等，游戏和模组通过引擎入口使用这些能力。自定义存储后端须在第一次文件操作前注册，首次使用时会固定后端，让同一进程的读写始终落在一致的位置。文件系统访问、路径解析和平台识别位于 `Engine.Core`，图形与宿主实现继续由平台程序集提供。DedicatedServer 在无窗口入口显式初始化 `HostLogging`，不加载平台窗口适配。[核心存储](../Engine/Foundations/Core/Services/Storage.cs) · [核心平台契约](../Engine/Foundations/Core/Platform/)
 
 五个平台的引擎适配器各自生成程序集，并引用同一份共享 `Engine.dll`。共享引擎工程可以独立构建。各平台的游戏启动器引用共享 `Survivalcraft.dll` 和对应的引擎适配器，各自提供入口、资源来源和打包配置。Windows、Linux 与 Android 通过 `Survivalcraft.Scripting` 安装脚本运行时。分层检查核对宿主的程序集名称、项目依赖和源码归属。Windows 集成测试从独立的 `GameHost/` 创建运行副本，使用当次构建的运行时和模组包。 [分层检查](../build/Check-LayerDependencies.ps1) · [脚本模块](../Game/Survivalcraft.Scripting/)
 

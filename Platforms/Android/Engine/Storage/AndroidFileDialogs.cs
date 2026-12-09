@@ -1,15 +1,10 @@
 #pragma warning disable CA1416
-using System.Runtime.CompilerServices;
 
 namespace Engine.Platform;
 
 sealed class AndroidFileDialogs : IPlatformFileDialogs {
     public bool CanShareFiles => true;
-
-#pragma warning disable CA2255
-    [ModuleInitializer]
     internal static void Register() => PlatformFileDialogs.SetHost(new AndroidFileDialogs());
-#pragma warning restore CA2255
 
     public void OpenExternal(string path, string chooserTitle, string mimeType) =>
         EngineActivity.Current.OpenFile(path, chooserTitle, mimeType);

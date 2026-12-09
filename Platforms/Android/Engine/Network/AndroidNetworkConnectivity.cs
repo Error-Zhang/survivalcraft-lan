@@ -1,4 +1,3 @@
-using System.Runtime.CompilerServices;
 using Android.App;
 using Android.Content;
 using Android.Net;
@@ -7,10 +6,7 @@ using Android.OS;
 namespace Engine.Platform;
 
 static class AndroidNetworkConnectivity {
-#pragma warning disable CA2255
-    [ModuleInitializer]
     internal static void Register() => NetworkConnectivity.SetProbe(IsAvailable);
-#pragma warning restore CA2255
 
     static bool IsAvailable() {
         if (Build.VERSION.SdkInt < (BuildVersionCodes)21 || Application.Context is not { } context) {

@@ -8,14 +8,10 @@ using System.Runtime.InteropServices;
 using Engine;
 using Engine.Media;
 
-using System.Runtime.CompilerServices;
 
 namespace Engine.Media {
     sealed class LinuxSystemFonts : ISystemFontProvider {
-#pragma warning disable CA2255
-        [ModuleInitializer]
         internal static void Register() => FontLocator.SetProvider(new LinuxSystemFonts());
-#pragma warning restore CA2255
 
         // XDG 标准目录（~ 前缀 Discover 时展开）+ Flatpak 宿主字体挂载点；
         // 发行版字体树为多级目录（/usr/share/fonts/truetype/noto/...），须递归枚举

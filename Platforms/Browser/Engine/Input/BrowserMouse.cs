@@ -1,4 +1,3 @@
-using System.Runtime.CompilerServices;
 using Engine.Browser;
 
 namespace Engine.Input {
@@ -9,11 +8,7 @@ namespace Engine.Input {
         float m_queuedMouseWheelMovement;
         float m_queuedMouseWheelMovementX;
         bool m_pointerCaptureRequested;
-
-#pragma warning disable CA2255
-        [ModuleInitializer]
         internal static void Register() => Mouse.SetBackend(Instance);
-#pragma warning restore CA2255
 
         internal void SetPosition(Point2 position) => m_currentMousePosition = position;
 

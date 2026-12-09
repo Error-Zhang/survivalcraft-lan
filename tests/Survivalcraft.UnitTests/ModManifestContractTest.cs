@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.IO.Compression;
 using Game;
 using Survivalcraft.Mods.Contracts;
 using Xunit;
@@ -97,5 +98,18 @@ public sealed class ModManifestContractTest {
               "PackageName": "broken.mod"
             }
             """));
+    }
+
+    [Fact]
+    public void ArchiveReaderTreatsInvalidManifestAsAnUnloadedMod() {
+        using MemoryStream archiveData = new();
+        using (ZipArchive archive = new(archiveData, ZipArchiveMode.Create, leaveOpen: true)) {
+            using StreamWriter writer = new(archive.CreateEntry("modinfo.json").Open());
+            writer.Write("{\"Name\":\"Broken Mod\",\"Version\":\"1.2?\",\"ApiVersion\":\"1.9.5.1\",\"ScVersion\":\"2.4.0.0\",\"PackageName\":\"broken.mod\"}");
+        }
+
+        archiveData.Position = 0;
+        Assert.True(ScmodArchiveReader.TryReadModInfo(archiveData, out ModInfo modInfo));
+        Assert.Null(modInfo);
     }
 }

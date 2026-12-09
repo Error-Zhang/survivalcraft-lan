@@ -1,13 +1,9 @@
-using System.Runtime.CompilerServices;
 using Android.Content;
 
 namespace Engine.Platform;
 
 sealed class AndroidClipboard : IClipboardBackend {
-#pragma warning disable CA2255
-    [ModuleInitializer]
     internal static void Register() => ClipboardManager.SetBackend(new AndroidClipboard());
-#pragma warning restore CA2255
 
     public string ReadText() {
         EngineActivity activity = EngineActivity.Current;

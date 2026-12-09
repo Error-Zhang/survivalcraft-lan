@@ -3,7 +3,6 @@ using System.IO;
 using System.IO.Compression;
 using System.Linq;
 using System.Text;
-using System.Text.Json;
 
 namespace Game
 {
@@ -160,14 +159,18 @@ namespace Game
             return true;
         }
 
-        // 引擎 DeserializeJson 对损坏 JSON 抛裸 JsonException，这里归一化为类型化 null。
+        // 清单 JSON 或契约校验失败时，归一化为类型化的空结果。
         private static ModInfo TryDeserializeModInfo(string modInfoJson)
         {
             try
             {
                 return ModsManager.DeserializeJson(modInfoJson);
             }
-            catch (JsonException)
+            catch (InvalidDataException)
+            {
+                return null;
+            }
+            catch (FormatException)
             {
                 return null;
             }
