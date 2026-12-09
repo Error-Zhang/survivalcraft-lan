@@ -324,7 +324,7 @@ public class ManageContentScreen : Screen {
                         Type = ExternalContentType.BlocksTexture,
                         DisplayName = BlocksTexturesManager.GetDisplayName(name2),
                         CreationTime = BlocksTexturesManager.GetCreationDate(name2),
-                        UseCount = WorldsManager.WorldInfos.Count(wi => wi.WorldSettings.BlocksTextureName == name2)
+                        UseCount = WorldsManager.WorldInfos.Count(wi => wi.WorldSettings.ContentSettings.BlocksTextureName == name2)
                     }
                 );
             }

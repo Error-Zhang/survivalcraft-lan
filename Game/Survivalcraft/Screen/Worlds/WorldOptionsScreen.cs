@@ -430,7 +430,7 @@ namespace Game {
                         obj.Children.Find<RectangleWidget>("BlocksTextureItem.Icon").Subtexture = new Subtexture(texture2, Vector2.Zero, Vector2.One);
                         return obj;
                     },
-                    item => m_worldSettings.BlocksTextureName = (string)item
+                    item => m_worldSettings.ContentSettings.BlocksTextureName = (string)item
                 );
                 DialogsManager.ShowDialog(null, dialog);
                 m_descriptionLabel.Text = StringsManager.GetString("BlocksTexture.Description");
@@ -518,9 +518,9 @@ namespace Game {
                     ?.GetDisplayName(null, m_worldSettings.TerrainRules.TerrainBlockIndex)
                 ?? string.Empty;
             m_flatTerrainBlockLabel.Text = text.Length > 10 ? $"{text.Substring(0, 10)}..." : text;
-            Texture2D texture = m_blockTexturesCache.GetTexture(m_worldSettings.BlocksTextureName);
+            Texture2D texture = m_blockTexturesCache.GetTexture(m_worldSettings.ContentSettings.BlocksTextureName);
             m_blocksTextureIcon.Subtexture = new Subtexture(texture, Vector2.Zero, Vector2.One);
-            m_blocksTextureLabel.Text = BlocksTexturesManager.GetDisplayName(m_worldSettings.BlocksTextureName);
+            m_blocksTextureLabel.Text = BlocksTexturesManager.GetDisplayName(m_worldSettings.ContentSettings.BlocksTextureName);
             m_blocksTextureDetails.Text = $"{texture.Width}x{texture.Height}";
             m_seaLevelOffsetSlider.Value = m_worldSettings.TerrainRules.SeaLevelOffset;
             m_seaLevelOffsetSlider.Text = FormatOffset(m_worldSettings.TerrainRules.SeaLevelOffset);

@@ -31,7 +31,7 @@ namespace Game {
                         DisplayName = BlocksTexturesManager.GetDisplayName(name),
                         CreationTime = BlocksTexturesManager.GetCreationDate(name),
                         IsBuiltIn = BlocksTexturesManager.IsBuiltIn(name),
-                        UseCount = worlds.Count(world => world.WorldSettings.BlocksTextureName == name)
+                        UseCount = worlds.Count(world => world.WorldSettings.ContentSettings.BlocksTextureName == name)
                     }
                 )
                 .OrderBy(item => item.IsBuiltIn ? 0 : 1)

@@ -3,11 +3,14 @@ using TemplatesDatabase;
 
 namespace Game {
     public class WorldSettings {
-        public WorldIdentity Identity { get; } = new();
-
+        WorldIdentity m_identity;
         WorldGameplayRules m_rules;
         WorldEnvironmentRules m_environmentRules;
         WorldTerrainRules m_terrainRules;
+        WorldSessionRules m_sessionRules;
+        WorldContentSettings m_contentSettings;
+
+        public WorldIdentity Identity => m_identity ??= new();
 
         public WorldGameplayRules Rules => m_rules ??= new();
 
@@ -16,23 +19,22 @@ namespace Game {
         public WorldTerrainRules TerrainRules => m_terrainRules ??= new();
 
         public WorldSettings() {
+            m_identity = new();
             m_rules = new();
             m_environmentRules = new();
             m_terrainRules = new() {
                 TerrainBlockIndex = BuiltInBlocks.Grass,
                 TerrainOceanBlockIndex = BuiltInBlocks.Water
             };
+            m_sessionRules = new();
+            m_contentSettings = new();
         }
 
-        public WorldSessionRules SessionRules { get; } = new();
+        public WorldSessionRules SessionRules => m_sessionRules ??= new();
 
-        public string BlocksTextureName = string.Empty;
+        public WorldContentSettings ContentSettings => m_contentSettings ??= new();
 
         public WorldPalette Palette = new();
-
-        public string DisableBlocks = string.Empty;
-
-        public string KeywordBlocking = string.Empty;
 
         public void ResetOptionsForNonCreativeMode(WorldSettings originalWorldSettings) {
             if (TerrainRules.TerrainGenerationMode == TerrainGenerationMode.FlatContinent) {
@@ -100,14 +102,14 @@ namespace Game {
             TerrainRules.SeaLevelOffset = valuesDictionary.GetValue("SeaLevelOffset", 0);
             TerrainRules.BiomeSize = valuesDictionary.GetValue("BiomeSize", 1f);
             SessionRules.Password = valuesDictionary.GetValue("Password", string.Empty);
-            BlocksTextureName = valuesDictionary.GetValue("BlockTextureName", string.Empty);
+            ContentSettings.BlocksTextureName = valuesDictionary.GetValue("BlockTextureName", string.Empty);
             Palette = new WorldPalette(valuesDictionary.GetValue("Palette", new ValuesDictionary()));
             SessionRules.RunServer = valuesDictionary.GetValue("RunServer", false);
             SessionRules.OpenToLan = valuesDictionary.GetValue("OpenToLan", false);
             EnvironmentRules.DaySpeed = valuesDictionary.GetValue("DaySpeed", 1.0f);
             Rules.RecoveryFactor = valuesDictionary.GetValue("RecoveryFactor", 1.0f);
-            DisableBlocks = valuesDictionary.GetValue("DisableBlocks", string.Empty);
-            KeywordBlocking = valuesDictionary.GetValue("KeywordBlocking", string.Empty);
+            ContentSettings.DisableBlocks = valuesDictionary.GetValue("DisableBlocks", string.Empty);
+            ContentSettings.KeywordBlocking = valuesDictionary.GetValue("KeywordBlocking", string.Empty);
             Rules.RandomSpawnPosition = valuesDictionary.GetValue("RandomSpawnPosition", false);
             Identity.WorldSeed = valuesDictionary.GetValue("WorldSeed", 0);
         }
@@ -131,8 +133,8 @@ namespace Game {
             valuesDictionary.SetValue("OpenToLan", SessionRules.OpenToLan);
             valuesDictionary.SetValue("DaySpeed", EnvironmentRules.DaySpeed);
             valuesDictionary.SetValue("RecoveryFactor", Rules.RecoveryFactor);
-            valuesDictionary.SetValue("DisableBlocks", DisableBlocks);
-            valuesDictionary.SetValue("KeywordBlocking", KeywordBlocking);
+            valuesDictionary.SetValue("DisableBlocks", ContentSettings.DisableBlocks);
+            valuesDictionary.SetValue("KeywordBlocking", ContentSettings.KeywordBlocking);
             valuesDictionary.SetValue("RandomSpawnPosition", Rules.RandomSpawnPosition);
             if (!liveModifiableParametersOnly) {
                 valuesDictionary.SetValue("WorldSeedString", Identity.Seed);
@@ -148,7 +150,7 @@ namespace Game {
                 valuesDictionary.SetValue("BiomeSize", TerrainRules.BiomeSize);
                 valuesDictionary.SetValue("StartingPositionMode", SessionRules.StartingPositionMode);
             }
-            valuesDictionary.SetValue("BlockTextureName", BlocksTextureName);
+            valuesDictionary.SetValue("BlockTextureName", ContentSettings.BlocksTextureName);
             valuesDictionary.SetValue("Palette", Palette.Save());
         }
     }

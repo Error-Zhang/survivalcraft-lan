@@ -22,7 +22,7 @@ namespace Game {
 
         public void LoadBlocksTexture() {
             SubsystemGameInfo subsystemGameInfo = Project.FindSubsystem<SubsystemGameInfo>(true);
-            BlocksTexture = BlocksTexturesManager.LoadTexture(subsystemGameInfo.WorldSettings.BlocksTextureName);
+            BlocksTexture = BlocksTexturesManager.LoadTexture(subsystemGameInfo.WorldSettings.ContentSettings.BlocksTextureName);
         }
 
         public void DisposeBlocksTexture() {

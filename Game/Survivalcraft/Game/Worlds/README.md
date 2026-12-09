@@ -18,6 +18,7 @@
 - [`WorldEnvironmentRules.cs`](../../../Survivalcraft.Simulation/Worlds/WorldEnvironmentRules.cs) · 保存天气、昼夜和季节规则。
 - [`WorldIdentity.cs`](../../../Survivalcraft.Simulation/Worlds/WorldIdentity.cs) · 保存世界名称和种子身份。
 - [`WorldSessionRules.cs`](../../../Survivalcraft.Simulation/Worlds/WorldSessionRules.cs) · 保存联机容量、密码、服务端和出生点配置。
+- [`WorldContentSettings.cs`](../../../Survivalcraft.Simulation/Worlds/WorldContentSettings.cs) · 保存方块贴图和内容过滤配置。
 - [`WorldInfo.cs`](WorldInfo.cs) · 存放世界目录、大小、最后保存时间及设置，供存档列表使用。
 - [`WorldItem.cs`](WorldItem.cs) · 定义世界中掉落物和投射物共用的位置、速度、寿命和来源等状态。
 - [`WorldPalette.cs`](WorldPalette.cs) · 保存当前存档的染色颜色和颜色名称。

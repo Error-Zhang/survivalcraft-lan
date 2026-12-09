@@ -35,15 +35,15 @@ namespace Game {
                     Type = ExternalContentType.World
                 };
             }
-            if (!BlocksTexturesManager.IsBuiltIn(WorldSettings.BlocksTextureName)) {
+            if (!BlocksTexturesManager.IsBuiltIn(WorldSettings.ContentSettings.BlocksTextureName)) {
                 downloadedContentAddress = CommunityContentManager.GetDownloadedContentAddress(
                     ExternalContentType.BlocksTexture,
-                    WorldSettings.BlocksTextureName
+                    WorldSettings.ContentSettings.BlocksTextureName
                 );
                 if (!string.IsNullOrEmpty(downloadedContentAddress)) {
                     yield return new ActiveExternalContentInfo {
                         Address = downloadedContentAddress,
-                        DisplayName = BlocksTexturesManager.GetDisplayName(WorldSettings.BlocksTextureName),
+                        DisplayName = BlocksTexturesManager.GetDisplayName(WorldSettings.ContentSettings.BlocksTextureName),
                         Type = ExternalContentType.BlocksTexture
                     };
                 }

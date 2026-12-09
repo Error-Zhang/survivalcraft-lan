@@ -274,20 +274,20 @@ public static partial class WorldsManager {
         }
         if (embedExternalContent) {
             WorldInfo worldInfo = GetWorldInfo(directoryName);
-            if (!BlocksTexturesManager.IsBuiltIn(worldInfo.WorldSettings.BlocksTextureName)) {
+            if (!BlocksTexturesManager.IsBuiltIn(worldInfo.WorldSettings.ContentSettings.BlocksTextureName)) {
                 try {
                     using Stream source2 = Storage.OpenFile(
-                        BlocksTexturesManager.GetFileName(worldInfo.WorldSettings.BlocksTextureName),
+                        BlocksTexturesManager.GetFileName(worldInfo.WorldSettings.ContentSettings.BlocksTextureName),
                         OpenFileMode.Read
                     );
                     string filenameInZip = Storage.CombinePaths(
                         "EmbeddedContent",
-                        $"{Storage.GetFileNameWithoutExtension(worldInfo.WorldSettings.BlocksTextureName)}.scbtex"
+                        $"{Storage.GetFileNameWithoutExtension(worldInfo.WorldSettings.ContentSettings.BlocksTextureName)}.scbtex"
                     );
                     WriteArchiveEntry(zipArchive, filenameInZip, source2);
                 }
                 catch (Exception ex) {
-                    Log.Warning($"Failed to embed blocks texture \"{worldInfo.WorldSettings.BlocksTextureName}\". Reason: {ex.Message}");
+                    Log.Warning($"Failed to embed blocks texture \"{worldInfo.WorldSettings.ContentSettings.BlocksTextureName}\". Reason: {ex.Message}");
                 }
             }
             foreach (PlayerInfo playerInfo in worldInfo.PlayerInfos) {
