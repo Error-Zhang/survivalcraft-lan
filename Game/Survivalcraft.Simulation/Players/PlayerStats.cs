@@ -8,6 +8,11 @@ namespace Survivalcraft.Simulation {
     public class PlayerStats {
         public class StatAttribute : Attribute { }
 
+        // 统计字段集合在类型初始化时缓存，避免每次存档和网络同步都重新反射扫描。
+        static readonly FieldInfo[] s_statFields = typeof(PlayerStats).GetRuntimeFields()
+            .Where(field => field.GetCustomAttribute<StatAttribute>() != null)
+            .ToArray();
+
         public struct DeathRecord {
             public DeathRecord() { }
 
@@ -133,13 +138,7 @@ namespace Survivalcraft.Simulation {
         [Stat] public string DeathRecordsString;
 
         public IEnumerable<FieldInfo> Stats {
-            get {
-                foreach (FieldInfo item in from f in typeof(PlayerStats).GetRuntimeFields()
-                                           where f.GetCustomAttribute<StatAttribute>() != null
-                                           select f) {
-                    yield return item;
-                }
-            }
+            get => s_statFields;
         }
 
         public ReadOnlyList<DeathRecord> DeathRecords => new(m_deathRecords);
@@ -155,12 +154,14 @@ namespace Survivalcraft.Simulation {
         }
 
         public void Load(ValuesDictionary valuesDictionary) {
+            ArgumentNullException.ThrowIfNull(valuesDictionary);
             foreach (FieldInfo stat in Stats) {
                 if (valuesDictionary.ContainsKey(stat.Name)) {
                     object value = valuesDictionary.GetValue<object>(stat.Name);
                     stat.SetValue(this, value);
                 }
             }
+            m_deathRecords.Clear();
             if (!string.IsNullOrEmpty(DeathRecordsString)) {
                 string[] array = DeathRecordsString.Split(';', StringSplitOptions.RemoveEmptyEntries);
                 foreach (string s in array) {
@@ -172,6 +173,7 @@ namespace Survivalcraft.Simulation {
         }
 
         public void Save(ValuesDictionary valuesDictionary) {
+            ArgumentNullException.ThrowIfNull(valuesDictionary);
             StringBuilder stringBuilder = new();
             foreach (DeathRecord deathRecord in m_deathRecords) {
                 stringBuilder.Append(deathRecord.Save());
