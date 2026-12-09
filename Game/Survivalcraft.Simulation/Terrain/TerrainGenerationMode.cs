@@ -1,4 +1,4 @@
-namespace Game {
+namespace Survivalcraft.Simulation {
     public enum TerrainGenerationMode {
         Continent = 0,
         Island = 1,

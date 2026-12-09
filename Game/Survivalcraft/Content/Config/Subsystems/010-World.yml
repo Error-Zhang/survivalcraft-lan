@@ -25,9 +25,9 @@ Subsystems:
 
   # 世界信息
   GameInfo:
-    TerrainGenerationMode: !Game.TerrainGenerationMode Continent
-    EnvironmentBehaviorMode: !Game.EnvironmentBehaviorMode Living
-    TimeOfDayMode: !Game.TimeOfDayMode Changing
+    TerrainGenerationMode: !Survivalcraft.Simulation.TerrainGenerationMode Continent
+    EnvironmentBehaviorMode: !Survivalcraft.Simulation.EnvironmentBehaviorMode Living
+    TimeOfDayMode: !Survivalcraft.Simulation.TimeOfDayMode Changing
     TerrainLevel: 64
     TotalElapsedGameTime: !double 0
     WorldSeed: 0

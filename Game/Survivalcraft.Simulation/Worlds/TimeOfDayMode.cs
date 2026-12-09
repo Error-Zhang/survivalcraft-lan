@@ -1,4 +1,4 @@
-namespace Game {
+namespace Survivalcraft.Simulation {
     public enum TimeOfDayMode {
         Changing = 0,
         Day = 1,
