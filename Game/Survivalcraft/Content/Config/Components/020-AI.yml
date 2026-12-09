@@ -145,11 +145,11 @@ Components:
   EatPickableBehavior:
     Inherit: Behavior
     FoodFactors:
-      Fruit: 0.0
-      Fish: 0.0
-      Meat: 0.0
-      Bread: 0.0
-      Grass: 0.0
+      fruit: 0.0
+      fish: 0.0
+      meat: 0.0
+      bread: 0.0
+      grass: 0.0
 
   # 使生物随机四处张望的行为
   LookAroundBehavior:

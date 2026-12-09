@@ -135,12 +135,12 @@ Components:
 
   # 拾食
   EatPickableBehavior:
-    FoodFactors:                                      # 食物类型及其偏好系数
-      Fruit: 0                                        # 生物有多喜欢水果和蔬菜，0到无穷大
-      Fish: 0                                         # 生物有多喜欢鱼，0到无穷大
-      Meat: 0                                         # 生物有多喜欢肉，0到无穷大
-      Bread: 0                                        # 生物有多喜欢面包，0到无穷大
-      Grass: 0                                        # 生物有多喜欢草和花，0到无穷大
+    FoodFactors:                                      # 食物标签及其偏好系数
+      fruit: 0                                        # 生物有多喜欢水果，0到无穷大
+      fish: 0                                         # 生物有多喜欢鱼，0到无穷大
+      meat: 0                                         # 生物有多喜欢肉，0到无穷大
+      bread: 0                                        # 生物有多喜欢面包，0到无穷大
+      grass: 0                                        # 生物有多喜欢草和花，0到无穷大
 ```
 
 ### `030-Creatures.yml`
@@ -152,6 +152,7 @@ Components:
     Stamina: 1                                        # 耐力水平，0到1
     Wetness: 0                                        # 湿度，0到1
     Food: 1                                           # 饱食度，0到1
+    Water: 1                                          # 水分，0到1
     Sleep: 1                                          # 清醒度，0到1
     Temperature: 12                                   # 体温，以世界温度单位表示
 

@@ -1,10 +1,11 @@
 using System.Globalization;
 using Engine;
 using Engine.Graphics;
+using Survivalcraft.Simulation.Food;
 
 namespace Game {
     [BlockId("egg")]
-    public class EggBlock : Block, IProceduralCraftingRecipeProvider, IBlockFood {
+    public class EggBlock : Block, IProceduralCraftingRecipeProvider, IFoodDefinitionProvider {
         public class EggType {
             public int EggTypeIndex;
 
@@ -94,13 +95,17 @@ namespace Game {
             return string.Format(LanguageControl.Get(fName, 6), eggType.DisplayName);
         }
 
-        public BlockFood GetFood(long value) {
+        public FoodDefinition GetFoodDefinition(long value) {
             int data = Terrain.ExtractData(value);
             bool cooked = GetIsCooked(data);
             float nutrition = GetEggType(data).NutritionalValue * (cooked ? 1.5f : 1f);
-            BlockProperties.FoodSettings settings = Properties.Food;
-            return new BlockFood(settings.FoodType, nutrition, cooked ? 0f : settings.DefaultSicknessProbability,
-                nutrition > 0f ? settings.DefaultRotPeriod : 0);
+            FoodDefinition food = FoodDefinitionProvider.FromSettings(ResourceId ?? $"{GetType().Name}:{BlockIndex}", Properties.Food);
+            food.Values.Energy = nutrition;
+            food.Values.Satiety = nutrition;
+            food.Values.Nutrition = nutrition;
+            food.Values.Safety = cooked ? 1f : food.Values.Safety;
+            food.Values.SpoilRate = nutrition > 0f ? food.Values.SpoilRate : 0f;
+            return food;
         }
 
         protected override BlockDamageLayout DamageLayout => new(16, 1);

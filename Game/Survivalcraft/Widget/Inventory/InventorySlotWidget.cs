@@ -359,7 +359,7 @@ namespace Game {
                     long slotValue = m_inventory.GetSlotValue(m_slotIndex);
                     int num2 = Terrain.ExtractContents(slotValue);
                     Block block = BlockRegistry.Current.Blocks[num2];
-                    bool isPerishable = BlockFood.Get(block, slotValue).RotPeriod > 0;
+                    bool isPerishable = FoodDefinitionProvider.Get(block, slotValue).Values.SpoilRate > 0f;
                     bool flag2 = isPerishable && block.GetDamage(slotValue) > 0;
                     m_blockIconWidget.Value = Terrain.ReplaceLight(slotValue, 15);
                     m_blockIconWidget.IsVisible = !HideBlockIcon;

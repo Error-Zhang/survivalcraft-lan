@@ -20,6 +20,7 @@ Creatures:
       - ScreenOverlays
       - VitalStats:
           Food: 0.55
+          Water: 1
       - Health:
           CorpseDuration: 0
           AttackResilience: 10

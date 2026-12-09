@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using TemplatesDatabase;
+using Survivalcraft.Simulation.Food;
 
 namespace Game {
     [ComponentTemplate("EatPickableBehavior")]
@@ -22,7 +23,7 @@ namespace Game {
 
         public Random m_random = new();
 
-        public float[] m_foodFactors;
+        public Dictionary<string, float> m_foodFactors;
 
         public float m_importanceLevel;
 
@@ -72,27 +73,15 @@ namespace Game {
             }
         }
 
-        static readonly int m_foodTypeCount = (int)Enum.GetValues<FoodType>().Max() + 1;
-
         public override void Load(ValuesDictionary valuesDictionary) {
             m_subsystemTime = Project.FindSubsystem<SubsystemTime>(true);
             m_subsystemPickables = Project.FindSubsystem<SubsystemPickables>(true);
             m_componentCreature = Entity.FindComponent<ComponentCreature>(true);
             m_componentPathfinding = Entity.FindComponent<ComponentPathfinding>(true);
-            m_foodFactors = new float[m_foodTypeCount];
+            m_foodFactors = new Dictionary<string, float>(StringComparer.Ordinal);
             if (EntityResourceManager.TryGetFoodFactors(Entity.ValuesDictionary.DatabaseObject.Name, out Dictionary<string, float> foodFactors)) {
                 foreach (KeyValuePair<string, float> item in foodFactors) {
-                    FoodType foodType = (FoodType)Enum.Parse(typeof(FoodType), item.Key, false);
-                    m_foodFactors[(int)foodType] = item.Value;
-                }
-            }
-            else {
-                ValuesDictionary legacyFoodFactors = valuesDictionary.GetValue<ValuesDictionary>("FoodFactors", null);
-                if (legacyFoodFactors != null) {
-                    foreach (KeyValuePair<string, object> item in legacyFoodFactors) {
-                        FoodType foodType = (FoodType)Enum.Parse(typeof(FoodType), item.Key, false);
-                        m_foodFactors[(int)foodType] = (float)item.Value;
-                    }
+                    m_foodFactors[item.Key] = item.Value;
                 }
             }
             m_subsystemPickables.PickableAdded += pickable => {
@@ -285,7 +274,7 @@ namespace Game {
             m_stateMachine.TransitionTo("Inactive");
         }
 
-        public virtual float GetFoodFactor(FoodType foodType) => m_foodFactors[(int)foodType];
+        public virtual float GetFoodFactor(string tag) => m_foodFactors.GetValueOrDefault(tag, 0f);
 
         public virtual Pickable FindPickable(Vector3 position) {
             if (m_subsystemTime.GameTime > m_nextPickablesUpdateTime) {
@@ -310,7 +299,8 @@ namespace Game {
 
         public virtual bool TryAddPickable(Pickable pickable) {
             Block block = BlockRegistry.Current.Blocks[Terrain.ExtractContents(pickable.Value)];
-            if (m_foodFactors[(int)BlockFood.Get(block, pickable.Value).Type] > 0f
+            FoodDefinition food = FoodDefinitionProvider.Get(block, pickable.Value);
+            if (food.Tags.Select(GetFoodFactor).DefaultIfEmpty(0f).Max() > 0f
                 && Vector3.DistanceSquared(pickable.Position, m_componentCreature.ComponentBody.Position) < 256f) {
                 m_pickables.Add(pickable, true);
                 return true;

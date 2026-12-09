@@ -10,6 +10,7 @@ Components:
     Stamina: 1.0
     Wetness: 0.0
     Food: 1.0
+    Water: 1.0
     Sleep: 1.0
     Temperature: 12.0
 

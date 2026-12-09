@@ -92,7 +92,7 @@ dough:
     ProjectileSpeed: 0
 
   Food:
-    DefaultRotPeriod: 30
+    SpoilRate: 0.033333
 
   Recipes:
     craft_dough_0:
@@ -149,7 +149,7 @@ rotten_dough:
     ProjectileSpeed: 0
 
   Food:
-    DefaultRotPeriod: 120
+    SpoilRate: 0.008333
 
 # 面包
 bread:
@@ -198,9 +198,11 @@ bread:
     ProjectileSpeed: 0
 
   Food:
-    DefaultNutritionalValue: 0.5
-    FoodType: Bread
-    DefaultRotPeriod: 200
+    Energy: 0.5
+    Satiety: 0.5
+    Nutrition: 0.5
+    Tags: bread
+    SpoilRate: 0.005
 
   Recipes:
     craft_bread:
@@ -256,10 +258,12 @@ rotten_bread:
     ProjectileSpeed: 0
 
   Food:
-    DefaultNutritionalValue: 0.2
-    DefaultSicknessProbability: 0.75
-    FoodType: Bread
-    DefaultRotPeriod: 120
+    Energy: 0.2
+    Satiety: 0.2
+    Nutrition: 0.2
+    Safety: 0.25
+    Tags: bread
+    SpoilRate: 0.008333
 
 # 生鸟肉
 raw_bird:
@@ -308,10 +312,12 @@ raw_bird:
     ProjectileSpeed: 0
 
   Food:
-    DefaultNutritionalValue: 0.2
-    DefaultSicknessProbability: 0.25
-    FoodType: Meat
-    DefaultRotPeriod: 30
+    Energy: 0.2
+    Satiety: 0.2
+    Nutrition: 0.2
+    Safety: 0.75
+    Tags: meat
+    SpoilRate: 0.033333
 
 # 熟鸟肉
 cooked_bird:
@@ -360,9 +366,11 @@ cooked_bird:
     ProjectileSpeed: 0
 
   Food:
-    DefaultNutritionalValue: 0.5
-    FoodType: Meat
-    DefaultRotPeriod: 150
+    Energy: 0.5
+    Satiety: 0.5
+    Nutrition: 0.5
+    Tags: meat
+    SpoilRate: 0.006667
 
   Recipes:
     craft_cooked_bird:
@@ -417,10 +425,12 @@ rotten_bird:
     ProjectileSpeed: 0
 
   Food:
-    DefaultNutritionalValue: 0.2
-    DefaultSicknessProbability: 0.75
-    FoodType: Meat
-    DefaultRotPeriod: 120
+    Energy: 0.2
+    Satiety: 0.2
+    Nutrition: 0.2
+    Safety: 0.25
+    Tags: meat
+    SpoilRate: 0.008333
 
 # 生肉
 raw_meat:
@@ -468,10 +478,12 @@ raw_meat:
     ProjectileSpeed: 0
 
   Food:
-    DefaultNutritionalValue: 0.3
-    DefaultSicknessProbability: 0.25
-    FoodType: Meat
-    DefaultRotPeriod: 30
+    Energy: 0.3
+    Satiety: 0.3
+    Nutrition: 0.3
+    Safety: 0.75
+    Tags: meat
+    SpoilRate: 0.033333
 
 # 熟肉
 cooked_meat:
@@ -520,9 +532,11 @@ cooked_meat:
     ProjectileSpeed: 0
 
   Food:
-    DefaultNutritionalValue: 0.8
-    FoodType: Meat
-    DefaultRotPeriod: 150
+    Energy: 0.8
+    Satiety: 0.8
+    Nutrition: 0.8
+    Tags: meat
+    SpoilRate: 0.006667
 
   Recipes:
     craft_cooked_meat:
@@ -577,10 +591,12 @@ rotten_meat:
     ProjectileSpeed: 0
 
   Food:
-    DefaultNutritionalValue: 0.2
-    DefaultSicknessProbability: 0.75
-    FoodType: Meat
-    DefaultRotPeriod: 120
+    Energy: 0.2
+    Satiety: 0.2
+    Nutrition: 0.2
+    Safety: 0.25
+    Tags: meat
+    SpoilRate: 0.008333
 
 # 生鱼
 raw_fish:
@@ -628,10 +644,12 @@ raw_fish:
     ProjectileSpeed: 0
 
   Food:
-    DefaultNutritionalValue: 0.25
-    DefaultSicknessProbability: 0.25
-    FoodType: Fish
-    DefaultRotPeriod: 20
+    Energy: 0.25
+    Satiety: 0.25
+    Nutrition: 0.25
+    Safety: 0.75
+    Tags: fish
+    SpoilRate: 0.05
 
 # 熟鱼
 cooked_fish:
@@ -680,9 +698,11 @@ cooked_fish:
     ProjectileSpeed: 0
 
   Food:
-    DefaultNutritionalValue: 0.7
-    FoodType: Fish
-    DefaultRotPeriod: 150
+    Energy: 0.7
+    Satiety: 0.7
+    Nutrition: 0.7
+    Tags: fish
+    SpoilRate: 0.006667
 
   Recipes:
     craft_cooked_fish:
@@ -737,10 +757,12 @@ rotten_fish:
     ProjectileSpeed: 0
 
   Food:
-    DefaultNutritionalValue: 0.2
-    DefaultSicknessProbability: 0.75
-    FoodType: Fish
-    DefaultRotPeriod: 120
+    Energy: 0.2
+    Satiety: 0.2
+    Nutrition: 0.2
+    Safety: 0.25
+    Tags: fish
+    SpoilRate: 0.008333
 
 # 牛奶
 milk_bucket:
@@ -783,8 +805,10 @@ milk_bucket:
     ProjectileSpeed: 0
 
   Food:
-    DefaultNutritionalValue: 0.15
-    DefaultRotPeriod: 80
+    Energy: 0.15
+    Satiety: 0.15
+    Nutrition: 0.15
+    SpoilRate: 0.0125
 
 # 变质的牛奶
 rotten_milk_bucket:
@@ -827,8 +851,10 @@ rotten_milk_bucket:
     ProjectileSpeed: 0
 
   Food:
-    DefaultNutritionalValue: 0.05
-    DefaultSicknessProbability: 0.75
+    Energy: 0.05
+    Satiety: 0.05
+    Nutrition: 0.05
+    Safety: 0.25
 
 # 腐烂的蛋
 rotten_egg:
@@ -874,8 +900,10 @@ rotten_egg:
     ProjectileSpeed: 0
 
   Food:
-    DefaultNutritionalValue: 0.1
-    DefaultSicknessProbability: 0.75
+    Energy: 0.1
+    Satiety: 0.1
+    Nutrition: 0.1
+    Safety: 0.25
 
 # 南瓜汤
 pumpkin_soup_bucket:
@@ -918,8 +946,10 @@ pumpkin_soup_bucket:
     ProjectileSpeed: 0
 
   Food:
-    DefaultNutritionalValue: 0.25
-    DefaultRotPeriod: 80
+    Energy: 0.25
+    Satiety: 0.25
+    Nutrition: 0.25
+    SpoilRate: 0.0125
 
 # 腐烂的南瓜汤
 rotten_pumpkin_soup_bucket:
@@ -962,5 +992,7 @@ rotten_pumpkin_soup_bucket:
     ProjectileSpeed: 0
 
   Food:
-    DefaultNutritionalValue: 0.1
-    DefaultSicknessProbability: 0.75
+    Energy: 0.1
+    Satiety: 0.1
+    Nutrition: 0.1
+    Safety: 0.25

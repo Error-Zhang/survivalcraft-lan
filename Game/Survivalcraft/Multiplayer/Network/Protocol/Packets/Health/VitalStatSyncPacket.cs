@@ -7,6 +7,7 @@ public class VitalStatSyncPacket : Packet {
     public override NetworkState MinNeedState => NetworkState.Playing;
     public int m_entityId;
     public float Food = default;
+    public float Water = default;
     public float Stamina = default;
     public float Sleep = default;
     public float Wetness = default;
@@ -17,6 +18,7 @@ public class VitalStatSyncPacket : Packet {
     public VitalStatSyncPacket(ComponentVitalStats vitalStats) {
         m_entityId = vitalStats.Entity.Id;
         Food = vitalStats.Food;
+        Water = vitalStats.Water;
         Sleep = vitalStats.Sleep;
         Stamina = vitalStats.Stamina;
         Wetness = vitalStats.Wetness;
@@ -26,6 +28,7 @@ public class VitalStatSyncPacket : Packet {
     public override void Serialize(PacketSerializer archive) {
         archive.Value(ref m_entityId);
         archive.Value(ref Food);
+        archive.Value(ref Water);
         archive.Value(ref Sleep);
         archive.Value(ref Wetness);
         archive.Value(ref Temperature);
@@ -45,6 +48,7 @@ public class VitalStatSyncPacket : Packet {
                     return;
                 }
                 vitalStats.Food = Food;
+                vitalStats.Water = Water;
                 vitalStats.Sleep = Sleep;
                 vitalStats.Wetness = Wetness;
                 vitalStats.Temperature = Temperature;

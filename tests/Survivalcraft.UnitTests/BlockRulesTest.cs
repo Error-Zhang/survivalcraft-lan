@@ -2,6 +2,7 @@ using System.Reflection;
 using Engine;
 using Game;
 using GameEntitySystem;
+using Survivalcraft.Simulation.Food;
 using Xunit;
 using YamlDotNet.RepresentationModel;
 
@@ -36,7 +37,7 @@ public class BlockRulesTest {
 
     [Fact]
     public void FoodUsesYamlDefaultsAndAppliesPumpkinState() {
-        const string food = "Food: {FoodType: Fruit, DefaultNutritionalValue: 0.25, DefaultRotPeriod: 12}";
+        const string food = "Food: {Tags: fruit, Energy: 0.25, Satiety: 0.25, Nutrition: 0.25, SpoilRate: 0.083333}";
         Block cube = new CubeBlock();
         Block pumpkin = new PumpkinBlock();
         ApplyDefinition(cube, food);
@@ -44,9 +45,18 @@ public class BlockRulesTest {
 
         long young = Terrain.MakeBlockValue(1, 0, BasePumpkinBlock.SetSize(0, 3));
         long ripe = Terrain.MakeBlockValue(1, 0, BasePumpkinBlock.SetIsDead(BasePumpkinBlock.SetSize(0, 7), true));
-        Assert.Equal(new BlockFood(FoodType.Fruit, 0.25f, 0f, 12), BlockFood.Get(cube, young));
-        Assert.Equal(new BlockFood(FoodType.Fruit, 0f, 0f, 0), BlockFood.Get(pumpkin, young));
-        Assert.Equal(new BlockFood(FoodType.Fruit, 0.25f, 0f, 12), BlockFood.Get(pumpkin, ripe));
+        FoodDefinition cubeFood = FoodDefinitionProvider.Get(cube, young);
+        FoodDefinition youngPumpkinFood = FoodDefinitionProvider.Get(pumpkin, young);
+        FoodDefinition ripePumpkinFood = FoodDefinitionProvider.Get(pumpkin, ripe);
+        Assert.Equal(0.25f, cubeFood.Values.Energy, 3);
+        Assert.Equal(0.25f, cubeFood.Values.Nutrition, 3);
+        Assert.Equal(0.25f, cubeFood.Values.Satiety, 3);
+        Assert.Equal(0.083333f, cubeFood.Values.SpoilRate, 3);
+        Assert.Contains("fruit", cubeFood.Tags);
+        Assert.Equal(0f, youngPumpkinFood.Values.Energy);
+        Assert.Equal(0f, youngPumpkinFood.Values.SpoilRate);
+        Assert.Equal(0.25f, ripePumpkinFood.Values.Energy, 3);
+        Assert.Equal(0.083333f, ripePumpkinFood.Values.SpoilRate, 3);
     }
 
     [Fact]

@@ -740,7 +740,7 @@ tall_grass:
     ExplosionResilience: 2
 
   Food:
-    FoodType: Grass
+    Tags: grass
 
 # 黑麦
 rye:
@@ -816,7 +816,7 @@ rye:
     ExplosionResilience: 2
 
   Food:
-    FoodType: Grass
+    Tags: grass
 
 # 红花
 red_flower:
@@ -879,7 +879,7 @@ red_flower:
     ExplosionResilience: 2
 
   Food:
-    FoodType: Grass
+    Tags: grass
 
 # 紫花
 purple_flower:
@@ -942,7 +942,7 @@ purple_flower:
     ExplosionResilience: 2
 
   Food:
-    FoodType: Grass
+    Tags: grass
 
 # 白花
 white_flower:
@@ -1005,7 +1005,7 @@ white_flower:
     ExplosionResilience: 2
 
   Food:
-    FoodType: Grass
+    Tags: grass
 
 # 枯灌木丛
 dry_bush:
@@ -1172,7 +1172,7 @@ sapling:
     ExplosionResilience: 2
 
   Food:
-    FoodType: Grass
+    Tags: grass
 
   Recipes:
     craft_sapling:
@@ -1317,7 +1317,7 @@ ivy:
     ExplosionResilience: 1
 
   Food:
-    FoodType: Grass
+    Tags: grass
 
 # 南瓜
 pumpkin:
@@ -1375,9 +1375,11 @@ pumpkin:
     ExplosionResilience: 2
 
   Food:
-    DefaultNutritionalValue: 0.15
-    FoodType: Fruit
-    DefaultRotPeriod: 80
+    Energy: 0.15
+    Satiety: 0.15
+    Nutrition: 0.15
+    Tags: fruit
+    SpoilRate: 0.0125
 
 # 腐烂的南瓜
 rotten_pumpkin:
@@ -1435,9 +1437,11 @@ rotten_pumpkin:
     ExplosionResilience: 2
 
   Food:
-    DefaultNutritionalValue: 0.1
-    DefaultSicknessProbability: 0.75
-    FoodType: Fruit
+    Energy: 0.1
+    Satiety: 0.1
+    Nutrition: 0.1
+    Safety: 0.25
+    Tags: fruit
 
 # 高草种子
 seeds:
@@ -1581,7 +1585,7 @@ cotton:
     FireDuration: 6
 
   Food:
-    FoodType: Grass
+    Tags: grass
 
 # 棉花团
 cotton_wad:
@@ -1682,9 +1686,11 @@ sea_urchin:
     ExplosionResilience: 2
 
   Food:
-    DefaultNutritionalValue: 0.05
-    DefaultSicknessProbability: 0.25
-    FoodType: Fish
+    Energy: 0.05
+    Satiety: 0.05
+    Nutrition: 0.05
+    Safety: 0.75
+    Tags: fish
 
 # 海星
 starfish:

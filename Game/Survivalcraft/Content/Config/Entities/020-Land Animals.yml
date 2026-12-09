@@ -31,7 +31,7 @@ Creatures:
           FallResilience: 15
           AttackResilience: 20
     FoodFactors:
-      Grass: 1
+      grass: 1
 
   # 剪毛羊驼
   Alpaca_Shorn:
@@ -100,10 +100,10 @@ Creatures:
       - Block: rotten_meat
         Probability: 0.5
     FoodFactors:
-      Bread: 1
-      Fish: 1
-      Fruit: 1
-      Meat: 1
+      bread: 1
+      fish: 1
+      fruit: 1
+      meat: 1
 
   # 黑熊
   Bear_Black:
@@ -206,7 +206,7 @@ Creatures:
         MinCount: 2
         MaxCount: 4
     FoodFactors:
-      Grass: 1
+      grass: 1
 
   # 公牛
   Bull:
@@ -258,7 +258,7 @@ Creatures:
         MinCount: 2
         MaxCount: 4
     FoodFactors:
-      Grass: 1
+      grass: 1
 
   # 黑公牛
   Bull_Black:
@@ -363,8 +363,8 @@ Creatures:
         MaxCount: 4
       - Block: raw_meat
     FoodFactors:
-      Bread: 1
-      Grass: 1
+      bread: 1
+      grass: 1
 
   # 骆驼
   Camel_Saddled:
@@ -432,7 +432,7 @@ Creatures:
         MinCount: 2
         MaxCount: 4
     FoodFactors:
-      Grass: 1
+      grass: 1
 
   # 黑奶牛
   Cow_Black:
@@ -520,8 +520,8 @@ Creatures:
       - Block: raw_meat
         MaxCount: 2
     FoodFactors:
-      Bread: 1
-      Grass: 1
+      bread: 1
+      grass: 1
 
   # 驴子
   Donkey_Saddled:
@@ -599,7 +599,7 @@ Creatures:
         MinCount: 5
         MaxCount: 6
     FoodFactors:
-      Grass: 1
+      grass: 1
 
   # 角马
   Gnu:
@@ -656,7 +656,7 @@ Creatures:
         MinCount: 2
         MaxCount: 3
     FoodFactors:
-      Grass: 1
+      grass: 1
 
   # 马
   Horse:
@@ -721,8 +721,8 @@ Creatures:
         MinCount: 2
         MaxCount: 2
     FoodFactors:
-      Bread: 1
-      Grass: 1
+      bread: 1
+      grass: 1
 
   # 枣红马
   Horse_Bay:
@@ -912,8 +912,8 @@ Creatures:
       - Block: rotten_meat
         Probability: 0.5
     FoodFactors:
-      Fish: 1
-      Meat: 1
+      fish: 1
+      meat: 1
 
   # 美洲豹
   Jaguar:
@@ -975,8 +975,8 @@ Creatures:
       - Block: rotten_meat
         Probability: 0.5
     FoodFactors:
-      Fish: 1
-      Meat: 1
+      fish: 1
+      meat: 1
 
   # 豹子
   Leopard:
@@ -1037,8 +1037,8 @@ Creatures:
       - Block: rotten_meat
         Probability: 0.5
     FoodFactors:
-      Fish: 1
-      Meat: 1
+      fish: 1
+      meat: 1
 
   # 狮子
   Lion:
@@ -1096,8 +1096,8 @@ Creatures:
       - Block: rotten_meat
         Probability: 0.5
     FoodFactors:
-      Fish: 1
-      Meat: 1
+      fish: 1
+      meat: 1
 
   # 驼鹿
   Moose:
@@ -1155,7 +1155,7 @@ Creatures:
         MinCount: 2
         MaxCount: 4
     FoodFactors:
-      Grass: 1
+      grass: 1
 
   # 驯鹿
   Reindeer:
@@ -1207,7 +1207,7 @@ Creatures:
         MinCount: 2
         MaxCount: 2
     FoodFactors:
-      Grass: 1
+      grass: 1
 
   # 犀牛
   Rhino:
@@ -1262,7 +1262,7 @@ Creatures:
         MinCount: 5
         MaxCount: 6
     FoodFactors:
-      Grass: 1
+      grass: 1
 
   # 老虎
   Tiger:
@@ -1321,8 +1321,8 @@ Creatures:
       - Block: rotten_meat
         Probability: 0.5
     FoodFactors:
-      Fish: 1
-      Meat: 1
+      fish: 1
+      meat: 1
 
   # 白虎
   Tiger_White:
@@ -1447,8 +1447,8 @@ Creatures:
       - Block: cooked_meat
         MaxCount: 2
     FoodFactors:
-      Bread: 1
-      Fruit: 1
+      bread: 1
+      fruit: 1
 
   # 狼
   Wolf:
@@ -1504,8 +1504,8 @@ Creatures:
       - Block: rotten_meat
         Probability: 0.5
     FoodFactors:
-      Fish: 1
-      Meat: 1
+      fish: 1
+      meat: 1
 
   # 郊狼
   Wolf_Coyote:
@@ -1584,4 +1584,4 @@ Creatures:
         MinCount: 2
         MaxCount: 2
     FoodFactors:
-      Grass: 1
+      grass: 1

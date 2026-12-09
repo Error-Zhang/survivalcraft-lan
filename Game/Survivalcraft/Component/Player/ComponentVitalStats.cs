@@ -4,6 +4,7 @@ using Engine.Audio;
 using GameEntitySystem;
 using System;
 using TemplatesDatabase;
+using Survivalcraft.Simulation.Food;
 
 namespace Game {
     [ComponentTemplate("VitalStats")]
@@ -26,6 +27,8 @@ namespace Game {
 
         public float m_food;
 
+        public float m_water;
+
         public float m_stamina;
 
         public float m_sleep;
@@ -35,6 +38,8 @@ namespace Game {
         public float m_wetness;
 
         public float m_lastFood;
+
+        public float m_lastWater;
 
         public float m_lastStamina;
 
@@ -69,6 +74,8 @@ namespace Game {
 
         public static string fName = "ComponentVitalStats";
 
+        private static readonly FoodCalculator s_foodCalculator = new();
+
         private const float SprintFoodLossPerSecond = 0.008f;
 
         public Action<long> FoodEaten { get; set; }
@@ -83,6 +90,11 @@ namespace Game {
         public float Food {
             get => m_food;
             set => m_food = MathUtils.Saturate(value);
+        }
+
+        public float Water {
+            get => m_water;
+            set => m_water = MathUtils.Saturate(value);
         }
 
         public float Stamina {
@@ -140,9 +152,16 @@ namespace Game {
 
             int num = Terrain.ExtractContents(modifiedValue);
             Block block = m_componentPlayer.ComponentMiner.RuntimeServices.BlockRegistry.Blocks[num];
-            BlockFood food = BlockFood.Get(block, modifiedValue);
-            float num2 = food.Nutrition;
-            float sicknessProbability = food.SicknessProbability;
+            FoodDefinition food = FoodDefinitionProvider.Get(block, modifiedValue);
+            FoodCalculationResult foodResult = s_foodCalculator.Calculate(
+                new FoodCalculationInput(
+                    [new FoodPortion(food, 1f)],
+                    new FoodProcess("eat"),
+                    randomSeed: unchecked((int)modifiedValue)
+                )
+            );
+            float num2 = foodResult.Values.Energy;
+            float sicknessProbability = 1f - foodResult.Values.Safety;
             if (num2 > 0f) {
                 if (m_componentPlayer.ComponentSickness.IsSick
                     && sicknessProbability > 0f) {
@@ -167,6 +186,7 @@ namespace Game {
                     num2 *= 0.75f;
                 }
                 Food += num2;
+                Water += foodResult.Values.Water;
                 FoodEaten?.Invoke(modifiedValue);
                 m_satiation.TryGetValue(num, out float value2);
                 value2 += MathF.Max(num2, 0.5f);
@@ -209,6 +229,7 @@ namespace Game {
         public virtual void Update(float dt) {
             if (m_componentPlayer.ComponentHealth.Health > 0f) {
                 UpdateFood();
+                UpdateWater();
                 UpdateStamina();
                 UpdateSleep();
                 UpdateTemperature();
@@ -232,11 +253,13 @@ namespace Game {
                 m_pantingSound.IsLooped = true;
             }
             Food = valuesDictionary.GetValue<float>("Food");
+            Water = valuesDictionary.GetValue<float>("Water");
             Stamina = valuesDictionary.GetValue<float>("Stamina");
             Sleep = valuesDictionary.GetValue<float>("Sleep");
             Temperature = valuesDictionary.GetValue<float>("Temperature");
             Wetness = valuesDictionary.GetValue<float>("Wetness");
             m_lastFood = Food;
+            m_lastWater = Water;
             m_lastStamina = Stamina;
             m_lastSleep = Sleep;
             m_lastTemperature = Temperature;
@@ -251,6 +274,7 @@ namespace Game {
 
         public override void Save(ValuesDictionary valuesDictionary) {
             valuesDictionary.SetValue("Food", Food);
+            valuesDictionary.SetValue("Water", Water);
             valuesDictionary.SetValue("Stamina", Stamina);
             valuesDictionary.SetValue("Sleep", Sleep);
             valuesDictionary.SetValue("Temperature", Temperature);
@@ -347,6 +371,51 @@ namespace Game {
             m_lastFood = Food;
             if (m_componentPlayer.ComponentGui.FoodBarWidget is { } foodBar) {
                 foodBar.Value = Food;
+            }
+        }
+
+        public virtual void UpdateWater() {
+            bool skipVanilla = false;
+            float modifiedWater = Water;
+            float gameTimeDelta = m_subsystemTime.GameTimeDelta;
+            ModsManager.HookAction(
+                "OnVitalStatsUpdateWater",
+                loader => {
+                    loader.OnVitalStatsUpdateWater(this, ref modifiedWater, ref gameTimeDelta, ref skipVanilla);
+                    return false;
+                }
+            );
+            if (skipVanilla) {
+                return;
+            }
+
+            Water = modifiedWater;
+            if (m_subsystemGameInfo.WorldSettings.Rules.GameMode != 0
+                && m_subsystemGameInfo.WorldSettings.Rules.AreAdventureSurvivalMechanicsEnabled) {
+                Water -= gameTimeDelta / 2880f;
+                if (m_componentPlayer.IsSprinting) {
+                    Water -= gameTimeDelta * 0.006f;
+                }
+                if (Temperature > 16f) {
+                    Water -= gameTimeDelta * (Temperature - 16f) / 9600f;
+                }
+                if (Water <= 0f && m_subsystemTime.PeriodicGameTimeEvent(50.0, 17.0)) {
+                    m_componentPlayer.ComponentHealth.Injure(0.05f, null, false, LanguageControl.Get(fName, 45));
+                }
+                else if (Water < 0.1f && m_lastWater >= 0.1f) {
+                    m_componentPlayer.ComponentGui.DisplaySmallMessage(LanguageControl.Get(fName, 46), Color.White, true, true);
+                }
+            }
+            else {
+                Water = 1f;
+            }
+            float previousWater = m_lastWater;
+            m_lastWater = Water;
+            if (m_componentPlayer.ComponentGui.WaterBarWidget is { } waterBar) {
+                waterBar.Value = Water;
+                if (Water < 0.1f && previousWater >= 0.1f) {
+                    waterBar.Flash(10);
+                }
             }
         }
 

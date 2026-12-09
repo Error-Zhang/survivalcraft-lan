@@ -33,8 +33,8 @@ Creatures:
     LootOnFire:
       - Block: cooked_fish
     FoodFactors:
-      Fish: 1
-      Meat: 1
+      fish: 1
+      meat: 1
 
   # 淡水鲈鱼
   Bass_Freshwater:
@@ -135,8 +135,8 @@ Creatures:
         MinCount: 15
         MaxCount: 20
     FoodFactors:
-      Fish: 1
-      Meat: 1
+      fish: 1
+      meat: 1
 
   # 虎鲸
   Orca:
@@ -182,8 +182,8 @@ Creatures:
         MinCount: 15
         MaxCount: 20
     FoodFactors:
-      Fish: 1
-      Meat: 1
+      fish: 1
+      meat: 1
 
   # 食人鱼
   Piranha:
@@ -222,8 +222,8 @@ Creatures:
       - Block: rotten_fish
         Probability: 0.5
     FoodFactors:
-      Fish: 1
-      Meat: 1
+      fish: 1
+      meat: 1
 
   # 棕鳐鱼
   Ray_Brown:

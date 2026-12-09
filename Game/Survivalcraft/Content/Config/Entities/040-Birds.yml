@@ -50,7 +50,7 @@ Creatures:
         MinCount: 2
         MaxCount: 2
     FoodFactors:
-      Fruit: 1
+      fruit: 1
 
   # 鸭子
   Duck:
@@ -125,7 +125,7 @@ Creatures:
     LootOnFire:
       - Block: cooked_bird
     FoodFactors:
-      Fruit: 1
+      fruit: 1
 
   # 鸽子
   Pigeon:

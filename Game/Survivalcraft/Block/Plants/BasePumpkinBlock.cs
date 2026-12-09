@@ -1,8 +1,9 @@
 using Engine;
 using Engine.Graphics;
+using Survivalcraft.Simulation.Food;
 
 namespace Game {
-    public abstract class BasePumpkinBlock : Block, IBlockFood {
+    public abstract class BasePumpkinBlock : Block, IFoodDefinitionProvider {
         public BlockMesh[] m_blockMeshesBySize = new BlockMesh[8];
 
         public BlockMesh[] m_standaloneBlockMeshesBySize = new BlockMesh[8];
@@ -146,13 +147,18 @@ namespace Game {
 
         public override int GetShadowStrength(long value) => GetSize(Terrain.ExtractData(value));
 
-        public BlockFood GetFood(long value) {
+        public FoodDefinition GetFoodDefinition(long value) {
             int data = Terrain.ExtractData(value);
-            BlockFood food = BlockFood.FromSettings(Properties.Food);
-            return food with {
-                Nutrition = GetSize(data) == 7 ? food.Nutrition : 0f,
-                RotPeriod = GetIsDead(data) ? food.RotPeriod : 0
-            };
+            FoodDefinition food = FoodDefinitionProvider.FromSettings(ResourceId ?? $"{GetType().Name}:{BlockIndex}", Properties.Food);
+            if (GetSize(data) != 7) {
+                food.Values.Energy = 0f;
+                food.Values.Satiety = 0f;
+                food.Values.Nutrition = 0f;
+            }
+            if (!GetIsDead(data)) {
+                food.Values.SpoilRate = 0f;
+            }
+            return food;
         }
 
         public override void GetDropValues(SubsystemTerrain subsystemTerrain,

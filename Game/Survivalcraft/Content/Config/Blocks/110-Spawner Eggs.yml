@@ -541,6 +541,8 @@ egg:
     DisintegratesOnHit: true
 
   Food:
-    DefaultNutritionalValue: 0.2
-    DefaultSicknessProbability: 0.1
-    DefaultRotPeriod: 120
+    Energy: 0.2
+    Satiety: 0.2
+    Nutrition: 0.2
+    Safety: 0.9
+    SpoilRate: 0.008333

@@ -99,8 +99,8 @@ Creatures:
         MaxCount: 4
     # 主动进食的食物类型和权重，省略的类型默认 0。
     FoodFactors:
-      # 草类食物权重。其他键使用 FoodType 枚举名。
-      Grass: 1
+      # 食物标签权重，键使用 Food.Tags 中的标签名。
+      grass: 1
     # 增加组件并设置该实体的参数。父实体已有的组件自动继承。
     Components:
       - WalkAroundBehavior                  # 挂载同名模板
@@ -1033,6 +1033,8 @@ Components:
       Wetness: 0
       # float，默认值 1
       Food: 1
+      # float，默认值 1
+      Water: 1
       # float，默认值 1
       Sleep: 1
       # float，默认值 12

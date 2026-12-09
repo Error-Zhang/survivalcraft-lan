@@ -8,7 +8,7 @@
 - [`BlockCollision.cs`](BlockCollision.cs) · 提供方块碰撞范围相关的通用逻辑。
 - [`BlockDamageLayout.cs`](BlockDamageLayout.cs) · 定义方块值中表示物品损耗的位布局。
 - [`BlockDurability.cs`](BlockDurability.cs) · 判断并更新有耐久度的方块物品的损耗状态。
-- [`BlockFood.cs`](BlockFood.cs) · 提供食品属性和食用时需要的共用判断。
+- [`FoodDefinitionProvider.cs`](Food/FoodDefinitionProvider.cs) · 提供方块食物定义和自定义食用入口。
 - [`BlockProperties.cs`](BlockProperties.cs) · 聚合方块的配置属性，供加载器和运行时实例共用。
 - [`BlockTextureSlots.cs`](BlockTextureSlots.cs) · 管理方块使用的纹理槽位数据。
 

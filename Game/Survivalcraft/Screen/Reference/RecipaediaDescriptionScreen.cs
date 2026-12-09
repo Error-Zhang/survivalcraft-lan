@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Xml.Linq;
 using Engine;
+using Survivalcraft.Simulation.Food;
 
 namespace Game {
     public class RecipaediaDescriptionScreen : Screen {
@@ -87,14 +88,14 @@ namespace Game {
                     : LanguageControl.No
             );
             dictionary.Add("Is Flammable", block.GetFireDuration(value) > 0f ? LanguageControl.Yes : LanguageControl.No);
-            BlockFood food = BlockFood.Get(block, value);
-            if (food.Nutrition > 0f) {
-                dictionary.Add("Nutrition", food.Nutrition.ToString("F", CultureInfo.InvariantCulture));
+            FoodDefinition food = FoodDefinitionProvider.Get(block, value);
+            if (food.Values.Energy > 0f) {
+                dictionary.Add("Energy", food.Values.Energy.ToString("F", CultureInfo.InvariantCulture));
             }
-            if (food.RotPeriod > 0) {
+            if (food.Values.SpoilRate > 0f) {
                 dictionary.Add(
                     "Max Storage Time",
-                    string.Format(LanguageControl.Get(fName, 2), $"{2 * food.RotPeriod * 60f / 1200f:0.0}")
+                    string.Format(LanguageControl.Get(fName, 2), $"{0.1f / food.Values.SpoilRate:0.0}")
                 );
             }
             if (block.GetBlockDigMethod(value) != 0) {

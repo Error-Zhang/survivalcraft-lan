@@ -180,5 +180,5 @@ Creatures:
       - Body:
           Density: 0.99
     FoodFactors:
-      Fish: 1
-      Meat: 1
+      fish: 1
+      meat: 1

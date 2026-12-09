@@ -1164,7 +1164,9 @@
     "41": "head is",
     "42": "chest is",
     "43": "legs are",
-    "44": "feet are"
+    "44": "feet are",
+    "45": "You died of dehydration",
+    "46": "You are severely dehydrated, find water!"
   },
   "RecipaediaScreen": {
     "1": "recipe",

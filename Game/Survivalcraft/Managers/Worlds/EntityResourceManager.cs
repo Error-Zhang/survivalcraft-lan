@@ -287,12 +287,12 @@ namespace Game {
             }
             Dictionary<string, float> result = new(StringComparer.Ordinal);
             foreach ((YamlNode foodTypeNode, YamlNode valueNode) in mapping.Children) {
-                string foodType = Scalar(foodTypeNode, source);
-                if (!Enum.TryParse<FoodType>(foodType, false, out _)) {
-                    throw new InvalidDataException($"Entity '{entityName}' contains unknown food type '{foodType}'.");
+                string tag = Scalar(foodTypeNode, source).Trim().ToLowerInvariant();
+                if (tag.Length == 0) {
+                    throw new InvalidDataException($"Entity '{entityName}' contains an empty food tag.");
                 }
                 float value = ParseFloat(valueNode, entityName, "FoodFactors", source);
-                result[foodType] = value;
+                result[tag] = value;
             }
             return result;
         }

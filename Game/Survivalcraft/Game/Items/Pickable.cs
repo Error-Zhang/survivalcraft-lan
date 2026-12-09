@@ -172,7 +172,7 @@ namespace Game {
                 string category = block.GetCategory(Value);
                 int remainPickables = SubsystemPickables.m_pickables.Count - SubsystemPickables.m_pickablesToRemove.Count;
                 maxTimeExist = category == "Terrain" ? remainPickables > 80 ? 60 : 120 :
-                    category == "Plants" && BlockFood.Get(block, Value).Nutrition == 0f ? remainPickables > 80 ? 60 : 120 :
+                    category == "Plants" && FoodDefinitionProvider.Get(block, Value).Values.Energy == 0f ? remainPickables > 80 ? 60 : 120 :
                     !(block is EggBlock) ? remainPickables > 80 ? 120 : 480 : 240f;
             }
             double timeExisted = SubsystemPickables.m_subsystemGameInfo.TotalElapsedGameTime - CreationTime;

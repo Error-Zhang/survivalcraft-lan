@@ -13,7 +13,7 @@
 | `BlockDamageLayout` 与 `BlockDurability` | 校验耐久配置、读写方块值中的损伤位，并处理物品磨损与损坏结果。 |
 | `BlockCollision` | 根据方块提供的碰撞盒或交互盒计算最近命中，供地形、移动方块和粒子调用。 |
 | `BlockRenderer` | 提供方块绘制、贴图坐标和渲染批次容量。方块表发布时清理当前世界的绘制缓存。 |
-| `BlockFood` 与 `IBlockFood` | 默认从 YAML 的 `Food` 读取数值。鸡蛋、南瓜等有状态的食物用接口计算营养和腐坏周期。 |
+| `FoodDefinitionProvider` 与 `IFoodDefinitionProvider` | 默认从 YAML 的 `Food` 读取料理基础属性。鸡蛋、南瓜等有状态的食物用接口计算当前状态下的完整食物定义。 |
 | `IPlantSupport` 与 `IPistonMovable` | 方块按需提供种植支持或特殊的活塞移动规则。活塞子系统负责普通方块的移动判定。 |
 | 能力接口 | 给确实具备某项能力的实现接入对应模块。已有接口包括 `IPaintableBlock`、`IClothingBlock`、`IFurnitureAppearance`、`IBlockModelProvider` 和两类动态配方接口。 |
 | `SubsystemBlockBehavior` | 实现依赖当前世界的玩法，例如响应邻接变化、与玩家交互、修改地形或生成掉落物。通过 YAML 的 `Interaction.Behaviors` 按顺序挂载，行为用 `CanUse` 判断当前是否允许使用。 |

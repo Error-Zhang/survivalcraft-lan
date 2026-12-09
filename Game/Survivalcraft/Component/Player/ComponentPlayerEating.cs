@@ -2,6 +2,7 @@ using Engine;
 using Engine.Audio;
 using GameEntitySystem;
 using TemplatesDatabase;
+using Survivalcraft.Simulation.Food;
 
 namespace Game {
     [ComponentTemplate("PlayerEating")]
@@ -121,9 +122,9 @@ namespace Game {
             if (value == 0 || block.IsAimable_(value)) {
                 return false;
             }
-            BlockFood food = BlockFood.Get(block, value);
-            return food.Nutrition > 0f && m_vitalStats.Food < 0.98f
-                && (!m_sickness.IsSick || food.SicknessProbability <= 0f);
+            FoodDefinition food = FoodDefinitionProvider.Get(block, value);
+            return food.Values.Energy > 0f && m_vitalStats.Food < 0.98f
+                && (!m_sickness.IsSick || food.Values.Safety >= 1f);
         }
 
         private void ResetEating() {
@@ -158,7 +159,7 @@ namespace Game {
             BlockRegistrySnapshot blockRegistry = m_miner.RuntimeServices.BlockRegistry;
             Block block = blockRegistry.Blocks[Terrain.ExtractContents(value)];
             if (!CanEatHeldFood(block, value)
-                || (block is ICustomBlockConsumption custom && custom.Eat(m_vitalStats, value))) {
+                || (block is ICustomFoodConsumption custom && custom.Consume(m_vitalStats, value))) {
                 return false;
             }
             bool eaten = m_player.PlayerData.IsMainPlayer

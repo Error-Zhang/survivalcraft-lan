@@ -1,4 +1,5 @@
 using Engine;
+using Survivalcraft.Simulation.Food;
 using TemplatesDatabase;
 
 namespace Game {
@@ -38,7 +39,7 @@ namespace Game {
             if (m_isRotEnabled) {
                 int num = Terrain.ExtractContents(value);
                 Block block = Registry.Blocks[num];
-                int rotPeriod = BlockFood.Get(block, value).RotPeriod;
+                int rotPeriod = GetRotPeriod(block, value);
                 if (rotPeriod > 0
                     && pollPass % rotPeriod == 0) {
                     int num2 = block.GetDamage(value) + 1;
@@ -56,7 +57,7 @@ namespace Game {
                     foreach (ScannedItemData item in items) {
                         int num2 = Terrain.ExtractContents(item.Value);
                         Block block = blocks[num2];
-                        int rotPeriod = BlockFood.Get(block, item.Value).RotPeriod;
+                        int rotPeriod = GetRotPeriod(block, item.Value);
                         if (rotPeriod > 0) {
                             int num3 = block.GetDamage(item.Value);
                             for (int i = 0; i < num; i++) {
@@ -79,6 +80,10 @@ namespace Game {
                 m_rotStep += num;
                 m_lastRotTime += num * 60f;
             }
+        }
+        private static int GetRotPeriod(Block block, long value) {
+            float spoilRate = FoodDefinitionProvider.Get(block, value).Values.SpoilRate;
+            return spoilRate > 0f ? Math.Max(1, (int)MathF.Round(1f / spoilRate)) : 0;
         }
     }
 }

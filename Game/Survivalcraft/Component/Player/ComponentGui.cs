@@ -145,6 +145,8 @@ namespace Game {
 
         public ValueBarWidget FoodBarWidget { get; set; }
 
+        public ValueBarWidget WaterBarWidget { get; set; }
+
         public ValueBarWidget TemperatureBarWidget { get; set; }
 
         public LabelWidget LevelLabelWidget { get; set; }
@@ -271,6 +273,7 @@ namespace Game {
             ViewWidget = m_componentPlayer.ViewWidget;
             HealthBarWidget = guiWidget.Children.Find<ValueBarWidget>("HealthBar");
             FoodBarWidget = guiWidget.Children.Find<ValueBarWidget>("FoodBar");
+            WaterBarWidget = guiWidget.Children.Find<ValueBarWidget>("WaterBar");
             TemperatureBarWidget = guiWidget.Children.Find<ValueBarWidget>("TemperatureBar");
             LevelLabelWidget = guiWidget.Children.Find<LabelWidget>("LevelLabel");
             m_modalPanelContainerWidget = guiWidget.Children.Find<ContainerWidget>("ModalPanelContainer");
@@ -305,6 +308,7 @@ namespace Game {
             bool adventureEnabled = worldSettings.Rules.AreAdventureSurvivalMechanicsEnabled;
             HealthBarWidget.IsVisible = !isCreative;
             FoodBarWidget.IsVisible = !isCreative && adventureEnabled;
+            WaterBarWidget.IsVisible = !isCreative && adventureEnabled;
             TemperatureBarWidget.IsVisible = !isCreative && adventureEnabled;
             LevelLabelWidget.IsVisible = !isCreative && adventureEnabled;
         }

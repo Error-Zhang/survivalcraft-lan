@@ -154,10 +154,15 @@ namespace Game {
         }
 
         public sealed class FoodSettings {
-            public float DefaultNutritionalValue { get; init; }
-            public float DefaultSicknessProbability { get; init; }
-            public FoodType FoodType { get; init; }
-            public int DefaultRotPeriod { get; init; }
+            public float Energy { get; init; }
+            public float Water { get; init; }
+            public float Satiety { get; init; }
+            public float Nutrition { get; init; }
+            public float Safety { get; init; } = 1f;
+            public float SpoilRate { get; init; }
+            public float Mass { get; init; } = 1f;
+            public float ConsumeTime { get; init; } = 1f;
+            public string Tags { get; init; } = string.Empty;
         }
     }
 }

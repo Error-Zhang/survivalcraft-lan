@@ -200,14 +200,24 @@ dirt:
 
   # 食物类别、营养和腐坏。
   Food:
-    # 作为食物时的默认营养值。
-    DefaultNutritionalValue: ''
-    # 食用后引起生病的默认概率。
-    DefaultSicknessProbability: ''
-    # 食物类别。
-    FoodType: ''
-    # 开始腐坏所需的时间间隔。
-    DefaultRotPeriod: ''
+    # 热量。
+    Energy: ''
+    # 水分，可为负数。
+    Water: ''
+    # 饱腹度。
+    Satiety: ''
+    # 综合营养值。
+    Nutrition: ''
+    # 食用安全度，范围为 0 到 1。
+    Safety: ''
+    # 腐败速率，每次腐败轮询增加的腐败量。
+    SpoilRate: ''
+    # 单位重量。
+    Mass: ''
+    # 食用时间。
+    ConsumeTime: ''
+    # 以逗号分隔的材料标签。
+    Tags: ''
 ```
 
 ## 掉落

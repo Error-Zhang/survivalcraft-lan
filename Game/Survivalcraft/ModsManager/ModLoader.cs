@@ -2190,6 +2190,12 @@ namespace Game {
             ref float gameTimeDelta,
             ref bool skipVanilla) { }
 
+        public virtual void OnVitalStatsUpdateWater(
+            ComponentVitalStats vitalStats,
+            ref float water,
+            ref float gameTimeDelta,
+            ref bool skipVanilla) { }
+
         /// <summary>
         /// 状态（更新耐力值）钩子
         ///
