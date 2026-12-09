@@ -158,6 +158,31 @@ public class FoodCalculatorTest {
         Assert.Equal(0.5f, result.Values.Extensions["modid:potency"], 3);
     }
 
+    [Fact]
+    public void CookingToolsEnforceInputTagsAndExposeProcesses() {
+        CookingComponentDefinition pot = CookingComponentDefinitions.CreateDefaults().Single(tool => tool.Id == "pot");
+        CookingComponentDefinition campfire = CookingComponentDefinitions.CreateDefaults().Single(tool => tool.Id == "campfire");
+        CookingComponentDefinition stove = CookingComponentDefinitions.CreateDefaults().Single(tool => tool.Id == "stove");
+        FoodDefinition meat = new("meat", new FoodValueSet { Mass = 1f }, ["meat"]);
+        FoodDefinition water = new("water", new FoodValueSet { Mass = 1f }, ["liquid"]);
+        FoodDefinition oil = new("oil", new FoodValueSet { Mass = 1f }, ["fat"]);
+
+        CookingAssembly potOnCampfire = new(pot, campfire);
+        Assert.False(potOnCampfire.CanAccept([new FoodPortion(meat, 1f)], "stew"));
+        Assert.True(potOnCampfire.CanAccept([new FoodPortion(meat, 1f), new FoodPortion(water, 1f)], "stew"));
+        Assert.Equal(1.5f, potOnCampfire.GetProcess("stew").ProcessTime, 3);
+        Assert.True(new CookingAssembly(stove, pot).Supports("stew"));
+
+        CookingComponentDefinition pan = CookingComponentDefinitions.CreateDefaults().Single(tool => tool.Id == "pan");
+        CookingAssembly panOnStove = new(pan, stove);
+        Assert.True(panOnStove.Supports("fry"));
+        Assert.True(panOnStove.CanAccept([new FoodPortion(meat, 1f), new FoodPortion(oil, 1f)], "fry"));
+
+        CookingComponentDefinition oven = CookingComponentDefinitions.CreateDefaults().Single(tool => tool.Id == "oven");
+        Assert.True(new CookingAssembly(oven).Supports("bake"));
+        Assert.Contains("liquid_preferred", pot.Tags);
+    }
+
     private sealed class AddSpiceRule : IFoodCalculationRule {
         public string Id => "modid:add_spice";
 
