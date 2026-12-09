@@ -1,0 +1,172 @@
+using Survivalcraft.Simulation.Food;
+using Xunit;
+
+namespace Survivalcraft.UnitTests;
+
+public class FoodCalculatorTest {
+    [Fact]
+    public void AggregatesCoreValuesAndTagWeights() {
+        FoodDefinition meat = new(
+            "meat",
+            new FoodValueSet {
+                Energy = 0.4f,
+                Water = 0.1f,
+                Satiety = 0.5f,
+                Nutrition = 0.8f,
+                Safety = 0.3f,
+                SpoilRate = 2f,
+                Mass = 1f,
+                ConsumeTime = 2f
+            },
+            ["meat", "protein"]
+        );
+        FoodDefinition fruit = new(
+            "fruit",
+            new FoodValueSet {
+                Energy = 0.2f,
+                Water = 0.6f,
+                Satiety = 0.2f,
+                Nutrition = 0.6f,
+                Safety = 1f,
+                SpoilRate = 1f,
+                Mass = 1f,
+                ConsumeTime = 1f
+            },
+            ["fruit", "sweet"]
+        );
+        FoodProcess process = new("raw");
+
+        FoodCalculationResult result = new FoodCalculator().Calculate(
+            new FoodCalculationInput([
+                new FoodPortion(meat, 2f),
+                new FoodPortion(fruit, 1f)
+            ], process, randomSeed: 11)
+        );
+
+        Assert.Equal(1f, result.Values.Energy, 3);
+        Assert.Equal(0.8f, result.Values.Water, 3);
+        Assert.Equal(1.2f, result.Values.Satiety, 3);
+        Assert.Equal(0.733f, result.Values.Nutrition, 3);
+        Assert.Equal(3f, result.Values.Mass, 3);
+        Assert.Equal(2f, result.TagWeights["meat"], 3);
+        Assert.Contains("fruit", result.Tags);
+        Assert.Contains(result.Effects, effect => effect.Id == "hydration");
+    }
+
+    [Fact]
+    public void ProcessAndSkillModifyQualityDeterministically() {
+        FoodDefinition ingredient = new(
+            "ingredient",
+            new FoodValueSet {
+                Energy = 0.2f,
+                Water = 0.1f,
+                Satiety = 0.2f,
+                Nutrition = 0.8f,
+                Safety = 0.4f,
+                SpoilRate = 1f,
+                Mass = 1f,
+                ConsumeTime = 1f
+            },
+            ["meat"]
+        );
+        FoodProcess cooking = new("cook") {
+            SafetyDelta = 0.4f,
+            NutritionMultiplier = 0.95f,
+            QualityBase = 0.55f,
+            ResultCookingState = FoodCookingState.Cooked
+        };
+        FoodCalculationInput input = new([
+            new FoodPortion(ingredient, 1f, new FoodCondition(1f, 0f, FoodCookingState.Raw))
+        ], cooking, skill: 0.7f, randomSeed: 23);
+
+        FoodCalculationResult first = new FoodCalculator().Calculate(input);
+        FoodCalculationResult second = new FoodCalculator().Calculate(input);
+
+        Assert.Equal(first.QualityScore, second.QualityScore);
+        Assert.Equal(first.Name, second.Name);
+        Assert.Equal(FoodCookingState.Cooked.ToString().ToLowerInvariant(), first.Tags.Single(tag => tag == "cooked"));
+        Assert.True(first.Values.Safety > 0.7f);
+    }
+
+    [Fact]
+    public void RegisteredRuleCanAddExtensionsAndEffects() {
+        FoodRuleRegistry registry = new();
+        registry.Register(new AddSpiceRule());
+        FoodDefinition ingredient = new(
+            "ingredient",
+            new FoodValueSet {
+                Energy = 0.1f,
+                Safety = 1f,
+                Mass = 1f
+            }
+        );
+
+        FoodCalculationResult result = new FoodCalculator(registry).Calculate(
+            new FoodCalculationInput([new FoodPortion(ingredient, 1f)], new FoodProcess("raw"), randomSeed: 3)
+        );
+
+        Assert.Equal(0.75f, result.Values.Extensions["modid:spice"], 3);
+        Assert.Contains(result.Tags, tag => tag == "spicy");
+        Assert.Contains(result.Effects, effect => effect.Id == "heat");
+    }
+
+    [Fact]
+    public void NegativeWaterIsPreservedForSaltyIngredients() {
+        FoodDefinition saltedFood = new(
+            "salted_food",
+            new FoodValueSet {
+                Energy = 0.2f,
+                Water = -0.15f,
+                Safety = 1f,
+                Mass = 1f
+            },
+            ["seasoned"]
+        );
+
+        FoodCalculationResult result = new FoodCalculator().Calculate(
+            new FoodCalculationInput([new FoodPortion(saltedFood, 1f)], new FoodProcess("raw"))
+        );
+
+        Assert.Equal(-0.15f, result.Values.Water, 3);
+        Assert.DoesNotContain(result.Effects, effect => effect.Id == "hydration");
+    }
+
+    [Fact]
+    public void ExtensionPropertiesUseRegisteredAggregation() {
+        FoodDefinition first = new(
+            "first",
+            new FoodValueSet { Mass = 1f, Safety = 1f },
+            []
+        );
+        first.Values.Extensions["modid:potency"] = 0.2f;
+        FoodDefinition second = new(
+            "second",
+            new FoodValueSet { Mass = 1f, Safety = 1f },
+            []
+        );
+        second.Values.Extensions["modid:potency"] = 0.8f;
+        FoodPropertyRegistry properties = new();
+        properties.Register("modid:potency", FoodPropertyAggregation.WeightedAverage);
+
+        FoodCalculationResult result = new FoodCalculator(properties: properties).Calculate(
+            new FoodCalculationInput([
+                new FoodPortion(first, 1f),
+                new FoodPortion(second, 1f)
+            ], new FoodProcess("raw"))
+        );
+
+        Assert.Equal(0.5f, result.Values.Extensions["modid:potency"], 3);
+    }
+
+    private sealed class AddSpiceRule : IFoodCalculationRule {
+        public string Id => "modid:add_spice";
+
+        public int Priority => 100;
+
+        public void Apply(FoodCalculationContext context) {
+            context.Values.Extensions["modid:spice"] = 0.75f;
+            context.Tags.Add("spicy");
+            context.TagWeights["spicy"] = context.TotalAmount;
+        }
+    }
+}
