@@ -22,6 +22,9 @@
     <ProjectReference Include="..\..\Platforms\Windows\Game\Survivalcraft.Windows.csproj">
       <Private>false</Private>
     </ProjectReference>
+    <ProjectReference Include="..\..\Game\Survivalcraft.Simulation\Survivalcraft.Simulation.csproj">
+      <Private>false</Private>
+    </ProjectReference>
   </ItemGroup>
 
   <Target Name="PackageMod" AfterTargets="Build" Returns="@(GeneratedModPackage)">
