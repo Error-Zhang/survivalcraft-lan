@@ -1,14 +1,13 @@
 <Project Sdk="Microsoft.NET.Sdk">
     <Import Project="..\..\..\build\Common.props" />
     <Import Project="..\..\..\build\IOS.props" />
+    <Import Project="..\..\..\build\PlatformEngine.props" />
     <PropertyGroup>
         <RootNamespace>Engine</RootNamespace>
         <PackageId>SurvivalcraftAPI.Engine.IOS</PackageId>
         <ImplicitUsings>enable</ImplicitUsings>
     </PropertyGroup>
     <ItemGroup>
-        <ProjectReference Include="..\..\..\Engine\Runtime\Engine.csproj"
-                          GlobalPropertiesToRemove="TargetFramework;RuntimeIdentifier;SelfContained;PublishTrimmed;RunAOTCompilation;IsAotCompatible" />
         <PackageReference Include="Silk.NET.Windowing.Sdl" Version="2.23.0" />
     </ItemGroup>
     <ItemGroup>

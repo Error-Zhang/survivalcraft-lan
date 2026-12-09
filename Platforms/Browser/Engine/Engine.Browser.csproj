@@ -1,14 +1,13 @@
 <Project Sdk="Microsoft.NET.Sdk">
     <Import Project="..\..\..\build\Common.props" />
     <Import Project="..\..\..\build\Browser.props" />
+    <Import Project="..\..\..\build\PlatformEngine.props" />
     <PropertyGroup>
         <RootNamespace>Engine</RootNamespace>
         <PackageId>SurvivalcraftAPI.Engine.Browser</PackageId>
         <ImplicitUsings>enable</ImplicitUsings>
     </PropertyGroup>
     <ItemGroup>
-        <ProjectReference Include="..\..\..\Engine\Runtime\Engine.csproj"
-                          GlobalPropertiesToRemove="TargetFramework;RuntimeIdentifier;SelfContained;PublishTrimmed;RunAOTCompilation;IsAotCompatible" />
     </ItemGroup>
     <ItemGroup>
         <Compile Include="Audio\*.cs;Browser\*.cs;Fonts\*.cs;Graphics\*.cs;Input\*.cs;Interop\*.cs;Storage\*.cs;Window\*.cs" />

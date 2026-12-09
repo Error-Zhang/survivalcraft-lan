@@ -1,0 +1,33 @@
+<Project>
+    <!--
+        平台游戏宿主的共同项目引用。
+        Audio.Codecs 和 Gltf 通过开关保留为可选依赖，方便后续增加无音频或无模型的宿主。
+        平台专属的脚本、传输层、资源和启动代码继续由各平台项目自行声明。
+    -->
+    <PropertyGroup>
+        <PlatformGameReferenceGlobalProperties>TargetFramework;RuntimeIdentifier;SelfContained;PublishTrimmed;RunAOTCompilation;IsAotCompatible</PlatformGameReferenceGlobalProperties>
+        <PlatformGameReferenceGlobalProperties Condition="'$(TargetFramework)' == 'net10.0-windows'">TargetFramework;RuntimeIdentifier;WindowsRuntimeIdentifier;SelfContained;PublishTrimmed;RunAOTCompilation;IsAotCompatible</PlatformGameReferenceGlobalProperties>
+        <PlatformGameReferenceGlobalProperties Condition="'$(TargetFramework)' == 'net10.0-android'">TargetFramework;RuntimeIdentifier;RuntimeIdentifiers;SelfContained;PublishTrimmed;RunAOTCompilation;IsAotCompatible;SupportedOSPlatformVersion</PlatformGameReferenceGlobalProperties>
+        <PlatformGameIncludeAudioCodecs Condition="'$(PlatformGameIncludeAudioCodecs)' == ''">true</PlatformGameIncludeAudioCodecs>
+        <PlatformGameIncludeGltf Condition="'$(PlatformGameIncludeGltf)' == ''">true</PlatformGameIncludeGltf>
+        <PlatformGameIncludeSurvivalcraft Condition="'$(PlatformGameIncludeSurvivalcraft)' == ''">true</PlatformGameIncludeSurvivalcraft>
+        <PlatformGameCommonTrimmerRootAssemblies>Survivalcraft;Survivalcraft.Scripting;Engine;Engine.Core;Engine.Mathematics;Engine.Voxels;EntitySystem</PlatformGameCommonTrimmerRootAssemblies>
+        <PlatformGameCommonTrimmerRootAssemblies Condition="'$(TargetFramework)' == 'net10.0' and '$(RuntimeIdentifier)' == 'browser-wasm'">Survivalcraft;Engine;Engine.Core;Engine.Mathematics;Engine.Voxels;EntitySystem</PlatformGameCommonTrimmerRootAssemblies>
+        <PlatformGameCommonTrimmerRootAssemblies Condition="'$(TargetFramework)' == 'net10.0-ios'">Survivalcraft;Engine;Engine.Core;Engine.Mathematics;Engine.Voxels;EntitySystem</PlatformGameCommonTrimmerRootAssemblies>
+    </PropertyGroup>
+    <ItemGroup Condition="'$(PlatformGameIncludeAudioCodecs)' == 'true'">
+        <ProjectReference Include="..\..\..\Engine\Audio.Codecs\Engine.Audio.Codecs.csproj"
+                          GlobalPropertiesToRemove="$(PlatformGameReferenceGlobalProperties)" />
+    </ItemGroup>
+    <ItemGroup Condition="'$(PlatformGameIncludeGltf)' == 'true'">
+        <ProjectReference Include="..\..\..\Engine\Modeling\Gltf\Engine.Modeling.Gltf.csproj" />
+    </ItemGroup>
+    <ItemGroup Condition="'$(PlatformGameIncludeSurvivalcraft)' == 'true'">
+        <ProjectReference Include="..\..\..\Game\Survivalcraft\Survivalcraft.csproj"
+                          GlobalPropertiesToRemove="$(PlatformGameReferenceGlobalProperties)" />
+    </ItemGroup>
+    <ItemGroup>
+        <TrimmerRootAssembly Include="$(PlatformGameCommonTrimmerRootAssemblies)" />
+        <RuntimeHostConfigurationOption Include="MessagePack.Security.UseNonReflectiveObjectComparer" Value="true" Trim="true" />
+    </ItemGroup>
+</Project>

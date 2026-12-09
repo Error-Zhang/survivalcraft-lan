@@ -1,0 +1,18 @@
+<Project>
+    <!--
+        平台引擎宿主的共同项目设置。
+        各平台仍在自己的项目文件中维护源码清单和平台专属依赖，
+        这里仅统一运行时项目引用和跨平台的项目元数据。
+    -->
+    <PropertyGroup>
+        <RootNamespace Condition="'$(RootNamespace)' == ''">Engine</RootNamespace>
+        <ImplicitUsings Condition="'$(ImplicitUsings)' == ''">enable</ImplicitUsings>
+        <PlatformEngineReferenceGlobalProperties>TargetFramework;RuntimeIdentifier;SelfContained;PublishTrimmed;RunAOTCompilation;IsAotCompatible</PlatformEngineReferenceGlobalProperties>
+        <PlatformEngineReferenceGlobalProperties Condition="'$(TargetFramework)' == 'net10.0-windows'">TargetFramework;RuntimeIdentifier;SelfContained;WindowsRuntimeIdentifier;PublishTrimmed;RunAOTCompilation;IsAotCompatible</PlatformEngineReferenceGlobalProperties>
+        <PlatformEngineReferenceGlobalProperties Condition="'$(TargetFramework)' == 'net10.0-android'">TargetFramework;RuntimeIdentifier;RuntimeIdentifiers;SelfContained;PublishTrimmed;RunAOTCompilation;IsAotCompatible;SupportedOSPlatformVersion</PlatformEngineReferenceGlobalProperties>
+    </PropertyGroup>
+    <ItemGroup>
+        <ProjectReference Include="..\..\..\Engine\Runtime\Engine.csproj"
+                          GlobalPropertiesToRemove="$(PlatformEngineReferenceGlobalProperties)" />
+    </ItemGroup>
+</Project>

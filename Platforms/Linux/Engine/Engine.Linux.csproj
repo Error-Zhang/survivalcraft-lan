@@ -1,14 +1,13 @@
 <Project Sdk="Microsoft.NET.Sdk">
     <Import Project="..\..\..\build\Common.props" />
     <Import Project="..\..\..\build\Linux.props" />
+    <Import Project="..\..\..\build\PlatformEngine.props" />
     <PropertyGroup>
         <RootNamespace>Engine</RootNamespace>
         <PackageId>SurvivalcraftAPI.Engine.Linux</PackageId>
         <ImplicitUsings>enable</ImplicitUsings>
     </PropertyGroup>
     <ItemGroup>
-        <ProjectReference Include="..\..\..\Engine\Runtime\Engine.csproj"
-                          GlobalPropertiesToRemove="TargetFramework;RuntimeIdentifier;SelfContained;PublishTrimmed;RunAOTCompilation;IsAotCompatible" />
         <PackageReference Include="Silk.NET.Windowing" Version="2.23.0" />
         <PackageReference Include="Silk.NET.Input" Version="2.23.0" />
     </ItemGroup>

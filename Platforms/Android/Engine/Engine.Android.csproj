@@ -1,14 +1,13 @@
 <Project Sdk="Microsoft.NET.Sdk">
     <Import Project="..\..\..\build\Common.props" />
     <Import Project="..\..\..\build\Android.props" />
+    <Import Project="..\..\..\build\PlatformEngine.props" />
     <PropertyGroup>
         <RootNamespace>Engine</RootNamespace>
         <PackageId>SurvivalcraftAPI.Engine.Android</PackageId>
         <ImplicitUsings>enable</ImplicitUsings>
     </PropertyGroup>
     <ItemGroup>
-        <ProjectReference Include="..\..\..\Engine\Runtime\Engine.csproj"
-                          GlobalPropertiesToRemove="TargetFramework;RuntimeIdentifier;RuntimeIdentifiers;SelfContained;PublishTrimmed;RunAOTCompilation;IsAotCompatible;SupportedOSPlatformVersion" />
         <PackageReference Include="Silk.NET.Windowing" Version="2.23.0" />
     </ItemGroup>
     <ItemGroup>
