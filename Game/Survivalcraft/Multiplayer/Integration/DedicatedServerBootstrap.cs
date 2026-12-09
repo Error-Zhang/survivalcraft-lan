@@ -47,7 +47,9 @@ internal static class DedicatedServerBootstrap {
             Animation.AnimationDriverRegistration.Register();
             Animation.AnimationResources.Load();
         }
-        BlockAssetCatalog.Initialize();
+        if (!GameRuntimeServices.IsHeadless) {
+            BlockAssetCatalog.Initialize();
+        }
     }
 
     static void InitializeWorldServices() {
