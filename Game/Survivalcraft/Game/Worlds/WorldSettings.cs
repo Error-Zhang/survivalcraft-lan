@@ -65,7 +65,7 @@ namespace Game {
 
         public float DaySpeed = 1.0f;
 
-        public float RecoverFator = 1.0f;
+        public float RecoveryFactor = 1.0f;
 
         public string DisableBlocks = string.Empty;
 
@@ -133,7 +133,7 @@ namespace Game {
             AreSupernaturalCreaturesEnabled = valuesDictionary.GetValue("AreSupernaturalCreaturesEnabled", true);
             IsFriendlyFireEnabled = valuesDictionary.GetValue("IsFriendlyFireEnabled", true);
             TerrainGenerationMode = valuesDictionary.GetValue("TerrainGenerationMode", TerrainGenerationMode.Continent);
-            IslandSize = valuesDictionary.GetValue("IslandSize", new Vector2(200f, 200f));
+            IslandSize = valuesDictionary.GetValue("IslandSize", new Vector2(400f, 400f));
             TerrainLevel = valuesDictionary.GetValue("TerrainLevel", 64);
             ShoreRoughness = valuesDictionary.GetValue("ShoreRoughness", 0f);
             TerrainBlockIndex = valuesDictionary.GetValue("TerrainBlockIndex", BuiltInBlocks.Grass);
@@ -148,7 +148,7 @@ namespace Game {
             RunServer = valuesDictionary.GetValue("RunServer", false);
             OpenToLan = valuesDictionary.GetValue("OpenToLan", false);
             DaySpeed = valuesDictionary.GetValue("DaySpeed", 1.0f);
-            RecoverFator = valuesDictionary.GetValue("RecoverFator", 1.0f);
+            RecoveryFactor = valuesDictionary.GetValue("RecoveryFactor", 1.0f);
             DisableBlocks = valuesDictionary.GetValue("DisableBlocks", string.Empty);
             KeywordBlocking = valuesDictionary.GetValue("KeywordBlocking", string.Empty);
             RandomSpawnPosition = valuesDictionary.GetValue("RandomSpawnPosition", false);
@@ -173,7 +173,7 @@ namespace Game {
             valuesDictionary.SetValue("RunServer", RunServer);
             valuesDictionary.SetValue("OpenToLan", OpenToLan);
             valuesDictionary.SetValue("DaySpeed", DaySpeed);
-            valuesDictionary.SetValue("RecoverFator", RecoverFator);
+            valuesDictionary.SetValue("RecoveryFactor", RecoveryFactor);
             valuesDictionary.SetValue("DisableBlocks", DisableBlocks);
             valuesDictionary.SetValue("KeywordBlocking", KeywordBlocking);
             valuesDictionary.SetValue("RandomSpawnPosition", RandomSpawnPosition);

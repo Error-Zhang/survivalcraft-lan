@@ -27,7 +27,7 @@ namespace Game {
                 AreAdventureSurvivalMechanicsEnabled = gameplay.Read<bool>("AreAdventureSurvivalMechanicsEnabled"),
                 AreSupernaturalCreaturesEnabled = gameplay.Read<bool>("AreSupernaturalCreaturesEnabled"),
                 IsFriendlyFireEnabled = gameplay.Read<bool>("IsFriendlyFireEnabled"),
-                RecoverFator = gameplay.Read<float>("RecoveryFactor"),
+                RecoveryFactor = gameplay.Read<float>("RecoveryFactor"),
                 RandomSpawnPosition = gameplay.Read<bool>("RandomSpawnPosition"),
                 EnvironmentBehaviorMode = environment.Read<EnvironmentBehaviorMode>("EnvironmentBehaviorMode"),
                 TimeOfDayMode = environment.Read<TimeOfDayMode>("TimeOfDayMode"),
