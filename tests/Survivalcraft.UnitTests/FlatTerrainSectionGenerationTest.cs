@@ -198,6 +198,7 @@ public sealed class FlatTerrainSectionGenerationTest {
         settings.TerrainRules.SeaLevelOffset = 3;
         settings.TerrainRules.HumidityOffset = -4;
         settings.TerrainRules.TemperatureOffset = 2;
+        settings.TerrainRules.ShoreRoughness = 0f;
         project.RegisterSubsystem(new SubsystemGameInfo { WorldSeed = 7182, WorldSettings = settings });
         SubsystemTerrain terrain = new SubsystemTestTerrain { m_project = project, Terrain = model };
         terrain.BindDependencies();
