@@ -1,3 +1,5 @@
+using System.Text.Json;
+using Game;
 using Survivalcraft.Mods.Contracts;
 using Xunit;
 
@@ -57,5 +59,43 @@ public sealed class ModManifestContractTest {
         Assert.Contains(issues, issue => issue.Code == "VersionFormatInvalid" && issue.Path == "Version");
         Assert.Contains(issues, issue => issue.Code == "PackageNameInvalid");
         Assert.Contains(issues, issue => issue.Code == "DuplicateDependency");
+    }
+
+    [Fact]
+    public void RuntimeLoaderMapsManifestSettingsAndDependencyDetails() {
+        ModInfo modInfo = ModsManager.DeserializeJson("""
+            {
+              "Name": "Example Mod",
+              "Version": "1.2.3.4",
+              "ApiVersion": "[1.9.5.1,)",
+              "ScVersion": "2.4.0.0",
+              "PackageName": "example.mod",
+              "NonPersistentMod": true,
+              "Settings": [],
+              "Dependencies": {
+                "example.library": { "Name": "Library", "Link": "https://example.invalid/library" }
+              }
+            }
+            """);
+
+        Assert.True(modInfo.NonPersistentMod);
+        Assert.Equal(JsonValueKind.Array, modInfo.RawSettings.ValueKind);
+        Assert.Contains("example.library", modInfo.Dependencies);
+        Assert.True(modInfo.DependencyRanges["example.library"].MinVersion == null);
+        Assert.Equal("Library", modInfo.DependencyDetails["example.library"].Name);
+        Assert.Equal("https://example.invalid/library", modInfo.DependencyDetails["example.library"].Link);
+    }
+
+    [Fact]
+    public void RuntimeLoaderRejectsInvalidManifest() {
+        Assert.Throws<InvalidDataException>(() => ModsManager.DeserializeJson("""
+            {
+              "Name": "Broken Mod",
+              "Version": "1.2?",
+              "ApiVersion": "1.9.5.1",
+              "ScVersion": "2.4.0.0",
+              "PackageName": "broken.mod"
+            }
+            """));
     }
 }

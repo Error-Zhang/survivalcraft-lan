@@ -43,7 +43,8 @@ public static class ModManifestParser {
             GameplayImpactLevel = ReadString(root, "GameplayImpactLevel") ?? "Cosmetic",
             LoadOrder = ReadInt(root, "LoadOrder", 0),
             Preload = ReadBool(root, "Preload"),
-            NonPersistent = ReadBool(root, "NonPersistent"),
+            NonPersistent = ReadBool(root, "NonPersistent") || ReadBool(root, "NonPersistentMod"),
+            Settings = ReadSettings(root),
             Dependencies = dependencies
         };
         issues.AddRange(ModManifestValidator.Validate(manifest));
@@ -62,7 +63,7 @@ public static class ModManifestParser {
                 else if (property.Value.ValueKind == JsonValueKind.Object) {
                     dependencies.Add(new() {
                         PackageName = property.Name,
-                        VersionRange = ReadString(property.Value, "Version"),
+                        VersionRange = ReadString(property.Value, "Version") ?? "*",
                         Name = ReadString(property.Value, "Name"),
                         Link = ReadString(property.Value, "Link")
                     });
@@ -108,6 +109,11 @@ public static class ModManifestParser {
 
     static bool ReadBool(JsonElement objectElement, string propertyName) =>
         objectElement.TryGetProperty(propertyName, out JsonElement value) && value.ValueKind == JsonValueKind.True;
+
+    static JsonElement? ReadSettings(JsonElement objectElement) =>
+        objectElement.TryGetProperty("Settings", out JsonElement value) && value.ValueKind == JsonValueKind.Array
+            ? value.Clone()
+            : null;
 }
 
 public sealed record ModManifestParseResult(

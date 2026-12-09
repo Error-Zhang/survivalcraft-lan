@@ -1,3 +1,5 @@
+using System.Text.Json;
+
 namespace Survivalcraft.Mods.Contracts;
 
 /// <summary>
@@ -27,6 +29,8 @@ public sealed class ModManifest {
     public bool Preload { get; init; }
 
     public bool NonPersistent { get; init; }
+
+    public JsonElement? Settings { get; init; }
 
     public IReadOnlyList<ModDependency> Dependencies { get; init; } = [];
 }

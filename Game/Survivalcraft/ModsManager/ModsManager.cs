@@ -13,6 +13,7 @@ using Engine.Platform;
 using Game;
 using Game.IContentReader;
 using NuGet.Versioning;
+using Survivalcraft.Mods.Contracts;
 using XmlUtilities;
 public static class ModsManager {
     public static string ModSuffix = ".scmod";
@@ -245,146 +246,70 @@ public static class ModsManager {
         ContentManager.Get<T>(filePath, suffix);
 
     public static ModInfo DeserializeJson(string json) {
-        ModInfo modInfo = new();
-        JsonElement jsonElement = JsonDocument.Parse(json, JsonDocumentReader.DefaultJsonOptions).RootElement;
-        if (jsonElement.TryGetProperty("Name", out JsonElement name)) {
-            modInfo.Name = name.GetString();
+        ModManifestParseResult parsed = ModManifestParser.Parse(json);
+        if (!parsed.IsValid) {
+            string details = string.Join("; ", parsed.Issues.Select(issue => $"{issue.Path}: {issue.Message}"));
+            throw new InvalidDataException($"modinfo.json 清单校验失败：{details}");
         }
-        if (jsonElement.TryGetProperty("Version", out JsonElement version)
-            && version.ValueKind == JsonValueKind.String) {
-            modInfo.Version = version.GetString()?.Trim();
-            if (modInfo.Version != null) {
-                NuGetVersion.TryParse(modInfo.Version, out modInfo.NuGetVersion);
+
+        ModManifest manifest = parsed.Manifest;
+        ModInfo modInfo = new() {
+            Name = manifest.Name,
+            Version = manifest.Version?.Trim(),
+            ApiVersion = manifest.ApiVersion?.Trim(),
+            Description = manifest.Description,
+            ScVersion = manifest.ScVersion,
+            Link = manifest.Link,
+            Author = manifest.Author,
+            PackageName = manifest.PackageName,
+            LoadOrder = manifest.LoadOrder,
+            Preload = manifest.Preload,
+            NonPersistentMod = manifest.NonPersistent,
+            RawSettings = manifest.Settings ?? default
+        };
+
+        if (modInfo.Version != null) {
+            NuGetVersion.TryParse(modInfo.Version, out modInfo.NuGetVersion);
+        }
+
+        string apiVersion = modInfo.ApiVersion;
+        if (apiVersion == "1.80") {
+            apiVersion = "1.8";
+        }
+        else if (apiVersion == "1.81") {
+            apiVersion = "1.8.1";
+        }
+        TryParseVersionRange(apiVersion, out modInfo.ApiVersionRange);
+
+        foreach (ModDependency dependency in manifest.Dependencies) {
+            string packageName = dependency.PackageName.Trim();
+            string versionRange = dependency.VersionRange?.Trim();
+            bool anyVersion = string.IsNullOrEmpty(versionRange) || versionRange == "*";
+            string dependencyText = anyVersion ? packageName : $"{packageName}:{versionRange}";
+            modInfo.Dependencies.Add(dependencyText);
+            if (anyVersion) {
+                modInfo.DependencyRanges.Add(packageName, VersionRange.All);
+            }
+            else if (TryParseVersionRange(versionRange, out VersionRange parsedRange)) {
+                modInfo.DependencyRanges.Add(packageName, parsedRange);
+            }
+            else {
+                throw new InvalidDataException($"依赖 {packageName} 的版本范围无效：{versionRange}");
+            }
+
+            if (!string.IsNullOrWhiteSpace(dependency.Name) || !string.IsNullOrWhiteSpace(dependency.Link)) {
+                modInfo.DependencyDetails.Add(packageName, new ModDependencyDetail {
+                    Name = dependency.Name,
+                    Link = dependency.Link
+                });
             }
         }
-        if (jsonElement.TryGetProperty("ApiVersion", out JsonElement apiVersion)
-            && apiVersion.ValueKind == JsonValueKind.String) {
-            string apiVersionString = apiVersion.GetString()?.Trim();
-            modInfo.ApiVersion = apiVersionString;
-            if (apiVersionString == "1.80") {
-                apiVersionString = "1.8";
-            }
-            else if (apiVersionString == "1.81") {
-                apiVersionString = "1.8.1";
-            }
-            TryParseVersionRange(apiVersionString, out modInfo.ApiVersionRange);
-        }
-        if (jsonElement.TryGetProperty("Description", out JsonElement description)
-            && description.ValueKind == JsonValueKind.String) {
-            modInfo.Description = description.GetString();
-        }
-        if (jsonElement.TryGetProperty("ScVersion", out JsonElement scVersion)
-            && scVersion.ValueKind == JsonValueKind.String) {
-            modInfo.ScVersion = scVersion.GetString();
-        }
-        if (jsonElement.TryGetProperty("Link", out JsonElement link)
-            && link.ValueKind == JsonValueKind.String) {
-            modInfo.Link = link.GetString();
-        }
-        if (jsonElement.TryGetProperty("Author", out JsonElement author)
-            && author.ValueKind == JsonValueKind.String) {
-            modInfo.Author = author.GetString();
-        }
-        if (jsonElement.TryGetProperty("PackageName", out JsonElement packageName)
-            && packageName.ValueKind == JsonValueKind.String) {
-            modInfo.PackageName = packageName.GetString();
-        }
-        /*if (jsonElement.TryGetProperty("Email", out JsonElement Email) && Email.ValueKind == JsonValueKind.String)
-        {
-            modInfo.Email = packageName.GetString();
-        }*/
-        if (jsonElement.TryGetProperty("Dependencies", out JsonElement dependencies)) {
-            if (dependencies.ValueKind == JsonValueKind.Array) {
-                modInfo.Dependencies = dependencies.EnumerateArray()
-                    .Where(dependency => dependency.ValueKind == JsonValueKind.String)
-                    .Select(dependency => dependency.GetString())
-                    .ToList();
-                foreach (string dependency in modInfo.Dependencies) {
-                    int index = dependency.IndexOf(':');
-                    if (index != -1) {
-                        string dependencyPackageName = dependency.Substring(0, index);
-                        string dependencyVersion = dependency.Substring(index + 1).Trim();
-                        if (TryParseVersionRange(dependencyVersion, out VersionRange dependencyVersionRange)) {
-                            modInfo.DependencyRanges.Add(dependencyPackageName, dependencyVersionRange);
-                        }
-                    }
-                    else {
-                        modInfo.DependencyRanges.Add(dependency, VersionRange.All);
-                    }
-                }
-            }
-            else if (dependencies.ValueKind == JsonValueKind.Object) {
-                // 版本范围入库逻辑与旧字符串写法一致；富信息（Name/Link）仅当范围成功入库才记录，
-                // 保证 DependencyDetails 的键集合恒为 DependencyRanges 的子集
-                void AddDependencyRange(string packageName, string version, ModDependencyDetail detail) {
-                    bool added;
-                    if (string.IsNullOrEmpty(version)) {
-                        modInfo.DependencyRanges.Add(packageName, VersionRange.All);
-                        added = true;
-                    }
-                    else {
-                        added = TryParseVersionRange(version, out VersionRange dependencyVersionRange);
-                        if (added) {
-                            modInfo.DependencyRanges.Add(packageName, dependencyVersionRange);
-                        }
-                    }
-                    if (added
-                        && detail != null
-                        && (detail.Name != null || detail.Link != null)) {
-                        modInfo.DependencyDetails.Add(packageName, detail);
-                    }
-                }
-                foreach (JsonProperty dependency in dependencies.EnumerateObject()) {
-                    if (dependency.Value.ValueKind == JsonValueKind.String) {
-                        AddDependencyRange(dependency.Name, dependency.Value.GetString()?.Trim(), null);
-                    }
-                    else if (dependency.Value.ValueKind == JsonValueKind.Object) {
-                        // 富写法：值为对象 { Name, Version, Link }，Version 即版本范围，缺省为任意版本
-                        string detailName = null;
-                        string detailLink = null;
-                        string dependencyVersion = null;
-                        foreach (JsonProperty property in dependency.Value.EnumerateObject()) {
-                            if (property.Value.ValueKind != JsonValueKind.String) {
-                                continue;
-                            }
-                            switch (property.Name) {
-                                case "Name": detailName = property.Value.GetString()?.Trim(); break;
-                                case "Version": dependencyVersion = property.Value.GetString()?.Trim(); break;
-                                case "Link": detailLink = property.Value.GetString()?.Trim(); break;
-                            }
-                        }
-                        AddDependencyRange(dependency.Name, dependencyVersion, new ModDependencyDetail { Name = detailName, Link = detailLink });
-                    }
-                }
-            }
-        }
-        if (jsonElement.TryGetProperty("LoadOrder", out JsonElement loadOrder)
-            && loadOrder.ValueKind == JsonValueKind.Number) {
-            modInfo.LoadOrder = loadOrder.GetInt32();
-            //Log.Information("获取模组的Order：" + modInfo.LoadOrder);
-        }
-        if (jsonElement.TryGetProperty("Preload", out JsonElement preload)
-            && preload.ValueKind == JsonValueKind.True) {
-            modInfo.Preload = true;
-        }
-        if (jsonElement.TryGetProperty("NonPersistentMod", out JsonElement nonPersistentMod)
-            && nonPersistentMod.ValueKind == JsonValueKind.True) {
-            modInfo.NonPersistentMod = true;
-        }
-        if (jsonElement.TryGetProperty("GameplayImpactLevel", out JsonElement gameplayImpactLevel)
-            && gameplayImpactLevel.ValueKind == JsonValueKind.String
-            && Enum.TryParse(gameplayImpactLevel.GetString(), out GameplayImpactLevel impactLevel)) {
+
+        if (Enum.TryParse(manifest.GameplayImpactLevel, out GameplayImpactLevel impactLevel)) {
             modInfo.GameplayImpactLevel = impactLevel;
-        }
-        if (jsonElement.TryGetProperty("Settings", out JsonElement settingsArray)
-            && settingsArray.ValueKind == JsonValueKind.Array) {
-            // 延后解析：ParseSettings 的 ResolveType/ResolveEditor 依赖模组类型，模组 dll 此时尚未加载，
-            // 由 ParseAllModSettings 在 dll 加载完成后统一解析填充 Settings。
-            modInfo.RawSettings = settingsArray.Clone();
         }
         return modInfo;
     }
-
     /// <summary>
     /// 解析 modsettings.json：仅当根节点为数组时返回 Clone（脱离 JsonDocument 生命周期），否则返回 default。
     /// 设置项较多时可将 Settings 抽到独立的 modsettings.json，避免 modinfo.json 膨胀；其优先级高于 modinfo.json 的 Settings 字段。
