@@ -5,24 +5,29 @@ namespace Engine.Animation {
     /// 动画来源对象池 - 复用 IAnimationSource 实例避免 GC 压力
     /// </summary>
     public static class AnimationSourcePool {
-        public static readonly Stack<ClipAnimationSource> m_clipPool = new();
-        public static readonly object m_lock = new();
-        public static int m_maxPoolSize = 64;
+        static readonly Stack<ClipAnimationSource> s_clipPool = new();
+        static readonly Lock s_lock = new();
+        static int s_maxPoolSize = 64;
 
         /// <summary>
         /// 设置池最大大小
         /// </summary>
         public static void SetMaxPoolSize(int size) {
-            m_maxPoolSize = Math.Max(0, size);
+            lock (s_lock) {
+                s_maxPoolSize = Math.Max(0, size);
+                while (s_clipPool.Count > s_maxPoolSize) {
+                    s_clipPool.Pop();
+                }
+            }
         }
 
         /// <summary>
         /// 租用关键帧动画源
         /// </summary>
         public static ClipAnimationSource RentClip(Model model, ModelAnimation animation, AnimationSourceConfig config = null) {
-            lock (m_lock) {
-                if (m_clipPool.Count > 0) {
-                    ClipAnimationSource source = m_clipPool.Pop();
+            lock (s_lock) {
+                if (s_clipPool.Count > 0) {
+                    ClipAnimationSource source = s_clipPool.Pop();
                     source.Reinitialize(model, animation, config);
                     return source;
                 }
@@ -37,13 +42,13 @@ namespace Engine.Animation {
             if (source == null) {
                 return;
             }
-            lock (m_lock) {
-                if (m_clipPool.Count >= m_maxPoolSize) {
+            lock (s_lock) {
+                if (s_clipPool.Count >= s_maxPoolSize) {
                     return;
                 }
                 if (source is ClipAnimationSource clipSource) {
                     clipSource.ReleaseForPool();
-                    m_clipPool.Push(clipSource);
+                    s_clipPool.Push(clipSource);
                 }
                 // DriverAnimationSource 通常绑定到层，不需要池化
             }
@@ -53,8 +58,8 @@ namespace Engine.Animation {
         /// 清空对象池
         /// </summary>
         public static void Clear() {
-            lock (m_lock) {
-                m_clipPool.Clear();
+            lock (s_lock) {
+                s_clipPool.Clear();
             }
         }
 
@@ -63,8 +68,8 @@ namespace Engine.Animation {
         /// </summary>
         public static int Count {
             get {
-                lock (m_lock) {
-                    return m_clipPool.Count;
+                lock (s_lock) {
+                    return s_clipPool.Count;
                 }
             }
         }
@@ -74,17 +79,17 @@ namespace Engine.Animation {
     /// 外部动画缓存 - 共享动画数据避免重复加载
     /// </summary>
     public static class AnimationCache {
-        public static readonly Dictionary<string, WeakReference<LoadedAnimationData>> _cache = new();
-        public static readonly object _lock = new();
+        static readonly Dictionary<string, WeakReference<LoadedAnimationData>> s_cache = new(StringComparer.Ordinal);
+        static readonly Lock s_lock = new();
 
         /// <summary>
         /// 获取或加载动画
         /// </summary>
         public static LoadedAnimationData GetOrLoad(string path, string animationName, Func<string, LoadedAnimationData> loader) {
             string cacheKey = string.IsNullOrEmpty(animationName) ? path : $"{path}#{animationName}";
-            lock (_lock) {
+            lock (s_lock) {
                 // 检查缓存
-                if (_cache.TryGetValue(cacheKey, out WeakReference<LoadedAnimationData> weakRef)
+                if (s_cache.TryGetValue(cacheKey, out WeakReference<LoadedAnimationData> weakRef)
                     && weakRef.TryGetTarget(out LoadedAnimationData cached)) {
                     return cached;
                 }
@@ -92,7 +97,7 @@ namespace Engine.Animation {
                 // 加载并缓存
                 LoadedAnimationData loaded = loader(path);
                 if (loaded != null) {
-                    _cache[cacheKey] = new WeakReference<LoadedAnimationData>(loaded);
+                    s_cache[cacheKey] = new WeakReference<LoadedAnimationData>(loaded);
                 }
                 return loaded;
             }
@@ -104,8 +109,8 @@ namespace Engine.Animation {
         public static bool TryGet(string path, string animationName, out LoadedAnimationData data) {
             string cacheKey = string.IsNullOrEmpty(animationName) ? path : $"{path}#{animationName}";
             data = null;
-            lock (_lock) {
-                if (_cache.TryGetValue(cacheKey, out WeakReference<LoadedAnimationData> weakRef)) {
+            lock (s_lock) {
+                if (s_cache.TryGetValue(cacheKey, out WeakReference<LoadedAnimationData> weakRef)) {
                     return weakRef.TryGetTarget(out data);
                 }
             }
@@ -120,8 +125,8 @@ namespace Engine.Animation {
                 return;
             }
             string cacheKey = string.IsNullOrEmpty(animationName) ? path : $"{path}#{animationName}";
-            lock (_lock) {
-                _cache[cacheKey] = new WeakReference<LoadedAnimationData>(data);
+            lock (s_lock) {
+                s_cache[cacheKey] = new WeakReference<LoadedAnimationData>(data);
             }
         }
 
@@ -129,8 +134,8 @@ namespace Engine.Animation {
         /// 清空缓存
         /// </summary>
         public static void Clear() {
-            lock (_lock) {
-                _cache.Clear();
+            lock (s_lock) {
+                s_cache.Clear();
             }
         }
 
@@ -138,10 +143,10 @@ namespace Engine.Animation {
         /// 清理已被 GC 回收的缓存项
         /// </summary>
         public static void Compact() {
-            lock (_lock) {
-                List<string> deadKeys = _cache.Where(kvp => !kvp.Value.TryGetTarget(out _)).Select(kvp => kvp.Key).ToList();
+            lock (s_lock) {
+                List<string> deadKeys = s_cache.Where(kvp => !kvp.Value.TryGetTarget(out _)).Select(kvp => kvp.Key).ToList();
                 foreach (string key in deadKeys) {
-                    _cache.Remove(key);
+                    s_cache.Remove(key);
                 }
             }
         }
@@ -151,8 +156,8 @@ namespace Engine.Animation {
         /// </summary>
         public static int Count {
             get {
-                lock (_lock) {
-                    return _cache.Count;
+                lock (s_lock) {
+                    return s_cache.Count;
                 }
             }
         }
