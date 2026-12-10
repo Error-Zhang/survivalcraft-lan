@@ -126,6 +126,10 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "EntitySystem", "EntitySyste
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Survivalcraft.DedicatedServer.Hosting", "Servers\Survivalcraft.DedicatedServer.Hosting\Survivalcraft.DedicatedServer.Hosting.csproj", "{6FB91066-93C1-4BD6-A7CA-1C6D23A085AB}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Survivalcraft.ServerRuntime", "Servers\Survivalcraft.ServerRuntime\Survivalcraft.ServerRuntime.csproj", "{CCF505A0-4594-455D-BFFC-8D6D9F1FE6CF}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Survivalcraft.DedicatedServer.GameAdapter", "Servers\Survivalcraft.DedicatedServer.GameAdapter\Survivalcraft.DedicatedServer.GameAdapter.csproj", "{89759951-ED2B-4236-9353-7E107DA6730B}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -553,6 +557,30 @@ Global
 		{6FB91066-93C1-4BD6-A7CA-1C6D23A085AB}.Release|x64.Build.0 = Release|Any CPU
 		{6FB91066-93C1-4BD6-A7CA-1C6D23A085AB}.Release|x86.ActiveCfg = Release|Any CPU
 		{6FB91066-93C1-4BD6-A7CA-1C6D23A085AB}.Release|x86.Build.0 = Release|Any CPU
+		{CCF505A0-4594-455D-BFFC-8D6D9F1FE6CF}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{CCF505A0-4594-455D-BFFC-8D6D9F1FE6CF}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{CCF505A0-4594-455D-BFFC-8D6D9F1FE6CF}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{CCF505A0-4594-455D-BFFC-8D6D9F1FE6CF}.Debug|x64.Build.0 = Debug|Any CPU
+		{CCF505A0-4594-455D-BFFC-8D6D9F1FE6CF}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{CCF505A0-4594-455D-BFFC-8D6D9F1FE6CF}.Debug|x86.Build.0 = Debug|Any CPU
+		{CCF505A0-4594-455D-BFFC-8D6D9F1FE6CF}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{CCF505A0-4594-455D-BFFC-8D6D9F1FE6CF}.Release|Any CPU.Build.0 = Release|Any CPU
+		{CCF505A0-4594-455D-BFFC-8D6D9F1FE6CF}.Release|x64.ActiveCfg = Release|Any CPU
+		{CCF505A0-4594-455D-BFFC-8D6D9F1FE6CF}.Release|x64.Build.0 = Release|Any CPU
+		{CCF505A0-4594-455D-BFFC-8D6D9F1FE6CF}.Release|x86.ActiveCfg = Release|Any CPU
+		{CCF505A0-4594-455D-BFFC-8D6D9F1FE6CF}.Release|x86.Build.0 = Release|Any CPU
+		{89759951-ED2B-4236-9353-7E107DA6730B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{89759951-ED2B-4236-9353-7E107DA6730B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{89759951-ED2B-4236-9353-7E107DA6730B}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{89759951-ED2B-4236-9353-7E107DA6730B}.Debug|x64.Build.0 = Debug|Any CPU
+		{89759951-ED2B-4236-9353-7E107DA6730B}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{89759951-ED2B-4236-9353-7E107DA6730B}.Debug|x86.Build.0 = Debug|Any CPU
+		{89759951-ED2B-4236-9353-7E107DA6730B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{89759951-ED2B-4236-9353-7E107DA6730B}.Release|Any CPU.Build.0 = Release|Any CPU
+		{89759951-ED2B-4236-9353-7E107DA6730B}.Release|x64.ActiveCfg = Release|Any CPU
+		{89759951-ED2B-4236-9353-7E107DA6730B}.Release|x64.Build.0 = Release|Any CPU
+		{89759951-ED2B-4236-9353-7E107DA6730B}.Release|x86.ActiveCfg = Release|Any CPU
+		{89759951-ED2B-4236-9353-7E107DA6730B}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -588,6 +616,8 @@ Global
 		{7DF44292-9AE8-172D-8FF6-CB24E8B7123A} = {D585295F-7994-3649-1065-7AA403C41681}
 		{CC641D1F-6027-194C-1CA3-50C03C2578B0} = {7DF44292-9AE8-172D-8FF6-CB24E8B7123A}
 		{6FB91066-93C1-4BD6-A7CA-1C6D23A085AB} = {769B9289-B2AF-0079-2183-40A0D5B6CA35}
+		{CCF505A0-4594-455D-BFFC-8D6D9F1FE6CF} = {769B9289-B2AF-0079-2183-40A0D5B6CA35}
+		{89759951-ED2B-4236-9353-7E107DA6730B} = {769B9289-B2AF-0079-2183-40A0D5B6CA35}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {2610C4CC-203B-448E-B3CE-D5A5CF170F4A}
