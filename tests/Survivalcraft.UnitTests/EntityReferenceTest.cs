@@ -10,8 +10,8 @@ public sealed class EntityReferenceTest {
     public void NamedReferenceRoundTripsAndFindsItsComponent() {
         using Project project = new() { PostponeFireEntityAddedEvents = false };
         project.RegisterSubsystem(new SubsystemNames());
-        Entity target = new() { m_project = project, m_components = [] };
-        Entity local = new() { m_project = project, m_components = [] };
+        Entity target = new() { m_project = project };
+        Entity local = new() { m_project = project };
         DatabaseObjectType memberType = new("MemberComponent", false);
         memberType.InitializeRelations(null, null, null);
         ComponentName name = new() {
@@ -19,7 +19,7 @@ public sealed class EntityReferenceTest {
             m_name = "Bridge",
             m_valuesDictionary = new ValuesDictionary { DatabaseObject = new DatabaseObject(memberType, "Name") }
         };
-        target.Components.Add(name);
+        target.AddComponentForTesting(name);
         project.AddEntity(target);
         project.AddEntity(local);
 

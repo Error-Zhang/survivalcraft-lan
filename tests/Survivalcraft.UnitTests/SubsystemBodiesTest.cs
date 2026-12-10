@@ -185,7 +185,7 @@ namespace Survivalcraft.UnitTests {
             project.RegisterSubsystem(bodies);
             ComponentBody body = CreateBody(1, 2, 0);
             body.Entity.m_project = project;
-            body.Entity.m_components = [body];
+            body.Entity.SetComponentsForTesting([body]);
             int moves = 0;
             Action<ComponentFrame> listener = _ => moves++;
             body.PositionChanged += listener;

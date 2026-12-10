@@ -14,12 +14,12 @@ public sealed class ProjectShutdownOrderTest {
         bool reentered = false;
         ProbeSubsystem first = null;
         ProbeSubsystem second = null;
-        entity.m_components = [new DisposeProbe(() => {
+        entity.SetComponentsForTesting([new DisposeProbe(() => {
             calls.Add("释放实体");
             Assert.True(resourceAlive);
             Assert.False(entity.IsAddedToProject);
             Assert.Null(project.FindEntity(41));
-        })];
+        })]);
         first = new("First", StopFirst, () => calls.Add("释放第一子系统"));
         second = new("Second", StopSecond, () => {
             calls.Add("释放第二子系统");
@@ -70,12 +70,12 @@ public sealed class ProjectShutdownOrderTest {
         InvalidOperationException stopFailure = new("无法停止第一子系统");
         InvalidOperationException disposeFailure = new("无法释放实体组件");
         Entity entity = new() { m_project = project, Id = 51 };
-        entity.m_components = [new DisposeProbe(() => {
+        entity.SetComponentsForTesting([new DisposeProbe(() => {
             calls.Add("释放实体");
             if (entityDisposalFails) {
                 throw disposeFailure;
             }
-        })];
+        })]);
         project.AddEntity(entity);
         project.RegisterSubsystem(new ProbeSubsystem("First", () => {
             calls.Add("停止第一子系统");

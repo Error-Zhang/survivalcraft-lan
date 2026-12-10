@@ -122,7 +122,7 @@ public sealed class EntityConstructionLifecycleTest {
         Entity entity = new();
         ProbeComponent first = new() { DisposeAction = () => {
             order.Add(1);
-            entity.Components.Clear();
+            entity.ClearComponentsForTesting();
             entity.Dispose();
             throw firstError;
         } };
@@ -131,7 +131,7 @@ public sealed class EntityConstructionLifecycleTest {
             throw secondError;
         } };
         ProbeComponent last = new() { DisposeAction = () => order.Add(3) };
-        entity.m_components = [first, second, first, last];
+        entity.SetComponentsForTesting([first, second, first, last]);
 
         AggregateException error = Assert.Throws<AggregateException>(entity.Dispose);
         entity.Dispose();

@@ -108,7 +108,8 @@ public sealed class ModelViewPreparationTest {
 
     static ProbeModel CreateModel(int prepareOrder, ModelRenderingMode mode = ModelRenderingMode.Solid) {
         ProbeModel model = new() { m_model = new Model(), PrepareOrder = prepareOrder, RenderingMode = mode };
-        model.m_entity = new Entity { m_components = [model] };
+        model.m_entity = new Entity();
+        model.m_entity.SetComponentsForTesting([model]);
         return model;
     }
 

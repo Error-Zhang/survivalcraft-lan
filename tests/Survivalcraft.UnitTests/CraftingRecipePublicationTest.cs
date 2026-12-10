@@ -97,7 +97,7 @@ public class CraftingRecipePublicationTest {
         CraftingRecipe recipe = new() { ResultValue = 2, ResultCount = 1, RequiredHeatLevel = 1f };
         recipe.Ingredients[0] = "test_ore";
         ComponentFurnace furnace = new() {
-            m_entity = new Entity { m_components = [] },
+            m_entity = new Entity(),
             m_subsystemTerrain = new SubsystemTerrain(),
             m_slots = [new(), new(), new(), new()],
             m_furnaceSize = 1,

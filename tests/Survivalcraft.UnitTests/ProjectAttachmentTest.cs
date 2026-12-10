@@ -118,14 +118,14 @@ public class ProjectAttachmentTest {
         Project project = new();
         Entity current = new() { m_project = project, Id = 71 };
         Entity replacement = new() { m_project = project, Id = current.Id };
-        current.m_components = [new CallbackComponent() {
+        current.SetComponentsForTesting([new CallbackComponent() {
             Removed = () => {
                 Assert.Null(project.FindEntity(current.Id));
                 project.AddEntity(current);
                 Assert.False(current.IsAddedToProject);
                 project.AddEntity(replacement);
             }
-        }];
+        }]);
         project.AddEntity(current);
 
         project.RemoveEntity(current, disposeEntity: true);
@@ -140,10 +140,10 @@ public class ProjectAttachmentTest {
         Project project = new() { PostponeFireEntityAddedEvents = false };
         Entity entity = new() { m_project = project };
         int lateAdded = 0;
-        entity.m_components = [
+        entity.SetComponentsForTesting([
             new CallbackComponent { Added = () => project.RemoveEntity(entity, disposeEntity: false) },
             new CallbackComponent { Added = () => lateAdded++ }
-        ];
+        ]);
 
         project.AddEntity(entity);
 
@@ -180,7 +180,7 @@ public class ProjectAttachmentTest {
         Project project = new();
         Entity entity = new() { m_project = project, Id = 101 };
         InvalidOperationException failure = new("释放失败");
-        entity.m_components = [new CallbackComponent { Disposed = () => throw failure }];
+        entity.SetComponentsForTesting([new CallbackComponent { Disposed = () => throw failure }]);
         ProbeSubsystem subsystem = new();
         project.RegisterSubsystem(subsystem);
         project.AddEntity(entity);
@@ -208,8 +208,8 @@ public class ProjectAttachmentTest {
         first.EntityRemoved += (sender, args) => firstRemoved.Add((sender, args.Entity));
         second.EntityAdded += (sender, args) => secondAdded.Add((sender, args.Entity));
         second.EntityRemoved += (sender, args) => secondRemoved.Add((sender, args.Entity));
-        Entity firstEntity = new() { m_project = first, m_components = [] };
-        Entity secondEntity = new() { m_project = second, m_components = [] };
+        Entity firstEntity = new() { m_project = first };
+        Entity secondEntity = new() { m_project = second };
 
         first.AddEntity(firstEntity);
         second.AddEntity(secondEntity);
@@ -221,7 +221,7 @@ public class ProjectAttachmentTest {
         Assert.Empty(secondRemoved);
 
         first.Dispose();
-        Entity next = new() { m_project = second, m_components = [] };
+        Entity next = new() { m_project = second };
         second.AddEntity(next);
         second.RemoveEntity(secondEntity, disposeEntity: true);
         second.RemoveEntity(next, disposeEntity: true);
@@ -348,7 +348,7 @@ public class ProjectAttachmentTest {
         project.RegisterSubsystem(new SnapshotSubsystem {
             m_valuesDictionary = new ValuesDictionary { DatabaseObject = new DatabaseObject(database.MemberSubsystemTemplateType, "Probe") }
         });
-        project.AddEntity(new Entity { Id = 237, m_project = project, m_components = [] });
+        project.AddEntity(new Entity { Id = 237, m_project = project });
 
         ProjectData snapshot = project.SaveSubsystems();
 

@@ -45,7 +45,7 @@ public sealed class OfflinePlayerRestorationTest {
         using Fixture fixture = new();
         Guid guid = Guid.NewGuid();
         string path = fixture.WriteEntitySnapshot(guid, id: 42, binary);
-        Entity resident = new() { m_project = fixture.Project, m_components = [], Id = 42 };
+        Entity resident = new() { m_project = fixture.Project, Id = 42 };
         fixture.Project.AddEntity(resident);
         ClientSession session = fixture.AddPlayer(guid, playerIndex: 3);
         InvalidOperationException expected = new("模拟挂接回调失败。");
@@ -75,7 +75,7 @@ public sealed class OfflinePlayerRestorationTest {
         Guid guid = Guid.NewGuid();
         string binary = fixture.WriteEntitySnapshot(guid, id: 42, binary: true, marker: "binary");
         string json = fixture.WriteEntitySnapshot(guid, id: 42, marker: "json");
-        Entity resident = new() { m_project = fixture.Project, m_components = [], Id = 42 };
+        Entity resident = new() { m_project = fixture.Project, Id = 42 };
         fixture.Project.AddEntity(resident);
         ClientSession session = fixture.AddPlayer(guid, playerIndex: 3);
 

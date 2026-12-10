@@ -105,7 +105,7 @@ public sealed class MovingBlockEntityIndexTest {
         public ComponentBlockEntity AddBlock(Point3 coordinates) {
             Entity entity = new() { m_project = Project };
             ComponentBlockEntity component = new() { Coordinates = coordinates, m_entity = entity };
-            entity.m_components = [component];
+            entity.SetComponentsForTesting([component]);
             Project.AddEntity(entity);
             return component;
         }

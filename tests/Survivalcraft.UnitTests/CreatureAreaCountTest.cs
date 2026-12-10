@@ -83,7 +83,7 @@ public sealed class CreatureAreaCountTest {
             ComponentBody body = new() { m_entity = entity, Position = new Vector3(x, 48f, 8f) };
             ComponentCreature creature = new() { m_entity = entity, ComponentBody = body, ConstantSpawn = constantSpawn };
             ComponentSpawn spawn = new() { m_entity = entity, ComponentFrame = body, ComponentCreature = creature, DespawnTime = 1d };
-            entity.m_components = [body, creature, spawn];
+            entity.SetComponentsForTesting([body, creature, spawn]);
             m_project.AddEntity(entity);
             return body;
         }

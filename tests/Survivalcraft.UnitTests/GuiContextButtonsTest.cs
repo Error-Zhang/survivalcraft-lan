@@ -25,7 +25,8 @@ public sealed class GuiContextButtonsTest {
     public void DismountRefreshesButtonsImmediatelyAndThrottlesFollowingMountSearches() {
         ComponentGui gui = CreateGui();
         ComponentMount mount = new();
-        Entity mountEntity = new() { m_components = [mount] };
+        Entity mountEntity = new();
+        mountEntity.SetComponentsForTesting([mount]);
         ComponentBody mountBody = new() { m_entity = mountEntity };
         ComponentBody riderBody = new() { ParentBody = mountBody };
         CountingRider rider = new() { ComponentCreature = new ComponentCreature { ComponentBody = riderBody } };

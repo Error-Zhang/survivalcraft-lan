@@ -68,7 +68,7 @@ namespace GameEntitySystem {
 
         public ValuesDictionary m_valuesDictionary;
 
-        public List<Component> m_components;
+        readonly EntityComponentCollection m_components = new();
 
         int m_id;
 
@@ -82,7 +82,7 @@ namespace GameEntitySystem {
 
         public bool IsAddedToProject => State == ProjectState.Attached;
 
-        public List<Component> Components => m_components;
+        public EntityComponentCollection Components => m_components;
 
         public event EventHandler EntityAdded;
 
@@ -99,6 +99,12 @@ namespace GameEntitySystem {
         }
 
         public Entity() { }
+
+        internal void SetComponentsForTesting(IEnumerable<Component> components) => m_components.ReplaceContents(components);
+
+        internal void AddComponentForTesting(Component component) => m_components.AddForTesting(component);
+
+        internal void ClearComponentsForTesting() => m_components.ClearForTesting();
 
         public Entity(Project project, ValuesDictionary valuesDictionary, int id) : this(project, valuesDictionary) => Id = id;
 
@@ -150,13 +156,13 @@ namespace GameEntitySystem {
                     released = new(ReferenceEqualityComparer.Instance);
                     DisposeComponents(components.Where(component => !retained.Contains(component)), released, ref errors);
                     ThrowComponentErrors(errors);
-                    m_components = selected;
+                    m_components.ReplaceContents(selected);
                 }
                 else {
                     for (int i = 0; i < entries.Count; i++) {
                         components[i] = entries[i].Value;
                     }
-                    m_components = components;
+                    m_components.ReplaceContents(components);
                 }
             }
             catch (Exception error) {
@@ -238,7 +244,7 @@ namespace GameEntitySystem {
                 throw new InvalidOperationException("请先从项目移除实体再释放。");
             }
             State = ProjectState.Disposed;
-            if (m_components == null || m_components.Count == 0) {
+            if (m_components.Count == 0) {
                 return;
             }
 

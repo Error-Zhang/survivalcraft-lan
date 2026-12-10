@@ -85,7 +85,7 @@ public sealed class ProjectEntityLoadFailureTest {
     public void InvalidReplacementIdsAreRejectedBeforeCreatingCandidates(int invalidId) {
         LoadFixture fixture = new();
         using Project project = new(fixture.Database, fixture.CreateProjectData());
-        Entity original = new() { m_project = project, Id = 41, m_components = [] };
+        Entity original = new() { m_project = project, Id = 41 };
         project.AddEntity(original);
         int originalNextId = project.NextEntityID;
 
@@ -103,7 +103,7 @@ public sealed class ProjectEntityLoadFailureTest {
     public void ReplacementPreparationFailureKeepsTheOriginalEntityAndIdCounter(string stage, int createdCount) {
         LoadFixture fixture = new() { LoadFailureId = stage == "load" ? 52 : null };
         using Project project = new(fixture.Database, fixture.CreateProjectData());
-        Entity original = new() { m_project = project, Id = 51, m_components = [] };
+        Entity original = new() { m_project = project, Id = 51 };
         project.AddEntity(original);
         int originalNextId = project.NextEntityID;
         InvalidOperationException failure = new("Test preparation failure.");

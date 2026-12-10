@@ -100,7 +100,7 @@ public sealed class TimeDelayedExecutionTest {
         GameDatabase database = new(YamlGameDatabaseTest.BuildBuiltInDatabase());
         DatabaseObject template = new(database.ProjectTemplateType, "DelayedActionsWorld") { NestingParent = database.Database.Root };
         using Project project = new(database, new ProjectData(database, template, null), GameRuntimeServices.CreateForProject);
-        Entity entity = new() { m_project = project, m_components = [] };
+        Entity entity = new() { m_project = project };
         project.AddEntity(entity);
         List<string> calls = [];
 
