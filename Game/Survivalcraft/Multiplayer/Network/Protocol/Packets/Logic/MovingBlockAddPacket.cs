@@ -54,7 +54,7 @@ public class MovingBlockAddPacket : Packet {
                 Offset = block.Offset,
                 Value = block.Value
             };
-            if (subsystemSigns.m_textsByMovingBlock.TryGetValue(block, out SubsystemSignBlockBehavior.TextData signData)) {
+            if (subsystemSigns.TryGetMovingBlockTextData(block, out SubsystemSignBlockBehavior.TextData signData)) {
                 data.HasSignData = true;
                 data.SignPoint = signData.Point;
                 data.SignLines = signData.Lines.ToArray();

@@ -75,7 +75,7 @@ namespace Game {
             m_subsystemSignBlockBehavior = subsystemSignBlockBehavior;
             m_signPoint = signPoint;
             SignData signData = m_subsystemSignBlockBehavior.GetSignData(m_signPoint);
-            m_editingTextData = m_subsystemSignBlockBehavior.m_textsByPoint.GetValueOrDefault(m_signPoint, null);
+            m_editingTextData = m_subsystemSignBlockBehavior.GetEditableTextData(m_signPoint);
             if (signData != null
                 && m_editingTextData != null) {
                 m_textBox1.Text = signData.Lines[0];

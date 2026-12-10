@@ -50,15 +50,15 @@ namespace Game {
 
         public SubsystemGameInfo m_subsystemGameInfo;
 
-        public Dictionary<Point3, TextData> m_textsByPoint = [];
+        readonly Dictionary<Point3, TextData> m_textsByPoint = [];
 
-        public Dictionary<MovingBlock, TextData> m_textsByMovingBlock = new();
+        readonly Dictionary<MovingBlock, TextData> m_textsByMovingBlock = new();
 
-        public List<RenderTarget2D> m_texturesByPoint = [];
+        readonly List<RenderTarget2D> m_texturesByPoint = [];
 
-        public TextData[] m_textureLocations = new TextData[32];
+        readonly TextData[] m_textureLocations = new TextData[32];
 
-        public List<TextData> m_nearTexts = [];
+        readonly List<TextData> m_nearTexts = [];
 
         public BitmapFont m_font = FontManager.FallbackBitmapFont;
 
@@ -71,7 +71,7 @@ namespace Game {
 
         public RenderTarget2D m_renderTarget;
 
-        public List<Vector3> m_lastUpdatePositions = [];
+        readonly List<Vector3> m_lastUpdatePositions = [];
 
         public PrimitivesRenderer2D m_primitivesRenderer2D = new();
 
@@ -93,6 +93,12 @@ namespace Game {
             }
             return null;
         }
+
+        internal TextData GetEditableTextData(Point3 point) =>
+            m_textsByPoint.GetValueOrDefault(point);
+
+        internal bool TryGetMovingBlockTextData(MovingBlock movingBlock, out TextData textData) =>
+            m_textsByMovingBlock.TryGetValue(movingBlock, out textData);
 
         public void SetSignData(Point3 point, string[] lines, Color[] colors, string url, MovingBlock movingBlock = null, bool sync = false) {
             TextData textData = new() { Point = point };
