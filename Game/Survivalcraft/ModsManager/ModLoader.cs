@@ -1796,7 +1796,7 @@ namespace Game {
         /// </summary>
         /// <param name="entity">被创建的实体</param>
         /// <param name="componentList">这个实体将会拥有的Component，KeyValuePair的第一个表示Component的加载顺序编号，第二个表示实体的Component</param>
-        public virtual void EntityComponentsInitialized(Entity entity, List<KeyValuePair<int, Component>> componentList) { }
+        public virtual void EntityComponentsInitialized(Entity entity, EntityComponentInitializationContext componentList) { }
 
         /// <summary>
         ///     游戏Project创建时执行，可用于移除Subsystem、Entity、Entity.Component

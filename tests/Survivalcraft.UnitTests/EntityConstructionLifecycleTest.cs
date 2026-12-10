@@ -43,6 +43,45 @@ public sealed class EntityConstructionLifecycleTest {
     }
 
     [Fact]
+    public void FailingHookReleasesAddedComponentRemovedBeforeFailureAndAggregatesErrors() {
+        InvalidOperationException hookError = new("排序钩子失败。");
+        InvalidOperationException disposeError = new("新增组件释放失败。");
+        ProbeComponent original = new();
+        ProbeComponent added = new() { DisposeAction = () => throw disposeError };
+        using Project project = CreateProject(out ValuesDictionary template, original);
+        project.EntityComponentsInitialized += (_, components) => {
+            components.Add(10, added);
+            components.RemoveAt(components.Count - 1);
+            throw hookError;
+        };
+
+        AggregateException error = Assert.Throws<AggregateException>(() => new Entity(project, template));
+
+        Assert.Equal([hookError, disposeError], error.InnerExceptions);
+        Assert.Equal(1, original.Disposals);
+        Assert.Equal(1, added.Disposals);
+    }
+
+    [Fact]
+    public void SuccessfulHookReleasesAddedComponentRemovedBeforeCommit() {
+        ProbeComponent original = new();
+        ProbeComponent added = new();
+        using Project project = CreateProject(out ValuesDictionary template, original);
+        project.EntityComponentsInitialized += (_, components) => {
+            components.Add(10, added);
+            components.RemoveAt(components.Count - 1);
+        };
+
+        Entity entity = new(project, template);
+
+        Assert.Same(original, Assert.Single(entity.Components));
+        Assert.Equal(0, original.Disposals);
+        Assert.Equal(1, added.Disposals);
+        entity.Dispose();
+        Assert.Equal(1, original.Disposals);
+    }
+
+    [Fact]
     public void ConstructionHookCannotAttachAnEntityBeforeItsComponentsAreReady() {
         ProbeComponent component = new();
         using Project project = CreateProject(out ValuesDictionary template, component);
@@ -87,7 +126,7 @@ public sealed class EntityConstructionLifecycleTest {
     [InlineData(true)]
     public void DiscardedComponentsCannotModifyTheSelectedListWhileDisposing(bool failOnDispose) {
         InvalidOperationException cleanupError = new("移出的组件释放失败。");
-        List<KeyValuePair<int, Component>> hookList = null;
+        EntityComponentInitializationContext hookList = null;
         ProbeComponent replacement = new();
         ProbeComponent discarded = new() { DisposeAction = () => {
             hookList.Clear();

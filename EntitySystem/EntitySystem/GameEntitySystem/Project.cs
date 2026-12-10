@@ -23,7 +23,7 @@ namespace GameEntitySystem {
         public event EventHandler<EntityAddRemoveEventArgs> BeforeEntityAdded;
         public event EventHandler<EntityAddRemoveEventArgs> EntityAdded;
         public event EventHandler<EntityAddRemoveEventArgs> EntityRemoved;
-        public event Action<Entity, List<KeyValuePair<int, Component>>> EntityComponentsInitialized;
+        public event Action<Entity, EntityComponentInitializationContext> EntityComponentsInitialized;
         public event Action<Project> BeforeSubsystemsAndEntitiesLoad;
         public event Action<Project> Loaded;
 
@@ -75,7 +75,7 @@ namespace GameEntitySystem {
             }
         }
 
-        internal void NotifyEntityComponentsInitialized(Entity entity, List<KeyValuePair<int, Component>> components) =>
+        internal void NotifyEntityComponentsInitialized(Entity entity, EntityComponentInitializationContext components) =>
             EntityComponentsInitialized?.Invoke(entity, components);
 
         public virtual void Dispose() {

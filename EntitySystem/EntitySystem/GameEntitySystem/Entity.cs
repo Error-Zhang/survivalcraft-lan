@@ -119,6 +119,7 @@ namespace GameEntitySystem {
             List<Component> selected = null;
             HashSet<Component> released = null;
             List<Exception> errors = null;
+            EntityComponentInitializationContext initialization = null;
             IsInitializingComponents = true;
             try {
                 foreach (ValuesDictionary item in valuesDictionary.Values.OfType<ValuesDictionary>()) {
@@ -143,18 +144,19 @@ namespace GameEntitySystem {
                     entries.Add(new KeyValuePair<int, Component>(adjustedLoadOrder, component));
                 }
 
-                project.NotifyEntityComponentsInitialized(this, entries);
-                bool componentsChanged = components.Count != entries.Count;
+                initialization = new EntityComponentInitializationContext(entries, components);
+                project.NotifyEntityComponentsInitialized(this, initialization);
+                bool componentsChanged = initialization.HasMutations || components.Count != initialization.Count;
                 for (int i = 0; !componentsChanged && i < components.Count; i++) {
-                    componentsChanged = !ReferenceEquals(components[i], entries[i].Value);
+                    componentsChanged = !ReferenceEquals(components[i], initialization[i].Value);
                 }
-                entries.Sort((first, second) => first.Key.CompareTo(second.Key));
+                initialization.SortByLoadOrder();
                 if (componentsChanged) {
                     // 模组可移除或替换模板组件，被移出的实例由实体释放。
-                    selected = entries.Select(entry => entry.Value).ToList();
+                    selected = initialization.Select(entry => entry.Value).ToList();
                     HashSet<Component> retained = new(selected, ReferenceEqualityComparer.Instance);
                     released = new(ReferenceEqualityComparer.Instance);
-                    DisposeComponents(components.Where(component => !retained.Contains(component)), released, ref errors);
+                    DisposeComponents(initialization.EnumerateSeenComponents().Where(component => !retained.Contains(component)), released, ref errors);
                     ThrowComponentErrors(errors);
                     m_components.ReplaceContents(selected);
                 }
@@ -170,7 +172,9 @@ namespace GameEntitySystem {
                 errors ??= [error];
                 released ??= new(ReferenceEqualityComparer.Instance);
                 // 失败的钩子可能已经修改列表。模板实例和钩子加入的实例都要释放。
-                Component[] cleanup = components.Concat(selected ?? entries.Select(entry => entry.Value)).ToArray();
+                IEnumerable<Component> cleanupEntries = initialization?.EnumerateSeenComponents()
+                    ?? components.Concat(entries.Select(entry => entry.Value));
+                Component[] cleanup = cleanupEntries.ToArray();
                 DisposeComponents(cleanup, released, ref errors);
                 if (errors.Count > 1) {
                     throw new AggregateException(errors);
