@@ -1,5 +1,3 @@
-using System.Reflection;
-using System.Text;
 using System.Xml.Linq;
 using Engine;
 using Engine.Graphics;
@@ -553,8 +551,6 @@ namespace Game {
         /// </summary>
         public static string RestartReturnScreen { get; set; } = string.Empty;
 
-        static readonly Lock m_saveLock = new();
-
         public static void Initialize() => Initialize(headless: false);
 
         /// <summary>
@@ -986,115 +982,9 @@ namespace Game {
         /// <summary>
         ///     文件存在则读取并返回真否则返回假
         /// </summary>
-        public static bool LoadSettings() {
-            ModsManager.LoadConfigs();
-            try {
-                // 加载原生设置
-                if (Storage.FileExists(ModsManager.SettingPath)) {
-                    using (Stream stream = Storage.OpenFile(ModsManager.SettingPath, OpenFileMode.Read)) {
-                        XElement xElement = XmlUtils.LoadXmlFromStream(stream, null, true);
-                        if (xElement.Elements("Configs").Any()) // 往下适配低版本Settings.xml
-                        {
-                            ModsManager.LoadConfigsFromXml(xElement);
-                        }
-                        else {
-                            ValuesDictionary valuesDictionary = new();
-                            valuesDictionary.ApplyOverrides(xElement);
-                            foreach (string name in valuesDictionary.Keys) {
-                                try {
-                                    PropertyInfo propertyInfo = (from pi in typeof(SettingsManager).GetRuntimeProperties()
-                                                                 where pi.Name == name && pi.GetMethod != null && pi.GetMethod.IsStatic && pi.GetMethod.IsPublic && pi.SetMethod != null && pi.SetMethod.IsPublic
-                                                                 select pi).FirstOrDefault();
-                                    if (propertyInfo is not null) {
-                                        object value = valuesDictionary.GetValue<object>(name);
-                                        if (propertyInfo.PropertyType == typeof(ValuesDictionary)
-                                            && value is ValuesDictionary vd2) {
-                                            ValuesDictionary vd3 = propertyInfo.GetValue(null) as ValuesDictionary;
-                                            vd3.ApplyOverrides(vd2);
-                                        }
-                                        else {
-                                            propertyInfo.SetValue(null, value, null);
-                                        }
-                                    }
-                                }
-                                catch (Exception ex) {
-                                    if (!LanguageControl.TryGet(out string str, fName, "3")) {
-                                        str = "Setting \"{0}\" could not be loaded. Reason: {1}";
-                                    }
-                                    Log.Warning(string.Format(str, name, ex));
-                                }
-                            }
-                        }
-                    }
-                    if (!LanguageControl.TryGet(out string info, fName, "4")) {
-                        info = "Loaded settings.";
-                    }
-                    Log.Information(info);
-                    return true;
-                }
-                return false;
-            }
-            catch (Exception e) {
-                if (!LanguageControl.TryGet(out string str, fName, "5")) {
-                    str = "Loading settings failed.";
-                }
-                ExceptionManager.ReportExceptionToUser(str, e);
-                return false;
-            }
-        }
+        public static bool LoadSettings() => SettingsPersistence.Load();
 
-        public static void SaveSettings() {
-            if (!m_saveLock.TryEnter(0)) {
-                return;
-            }
-            try {
-                try {
-                    ModsManager.SaveConfigs();
-                    ModSettingsManager.SaveModSettings();
-                }
-                catch (Exception) {
-                    //ignore
-                }
-                ValuesDictionary settingsValuesDictionary = new();
-                //原生设置
-                XElement xElement = new("Settings");
-                foreach (PropertyInfo item in from pi in typeof(SettingsManager).GetRuntimeProperties()
-                                              where pi.GetMethod.IsStatic && pi.GetMethod.IsPublic && pi.SetMethod.IsPublic
-                                              select pi) {
-                    try {
-                        object value = item.GetValue(null, null);
-                        settingsValuesDictionary.SetValue(item.Name, value);
-                    }
-                    catch (Exception ex) {
-                        if (!LanguageControl.TryGet(out string str, fName, "6")) {
-                            str = "Setting \"{0}\" could not be saved. Reason: {1}";
-                        }
-                        Log.Warning(string.Format(str, item.Name, ex));
-                    }
-                }
-                settingsValuesDictionary.Save(xElement);
-                if (!Storage.DirectoryExists(ModsManager.DocPath)) {
-                    Storage.CreateDirectory(ModsManager.DocPath);
-                }
-                // 保存
-                using (Stream stream = Storage.OpenFile(ModsManager.SettingPath, OpenFileMode.Create)) {
-                    XmlUtils.SaveXmlToStream(xElement, stream, Encoding.UTF8, true);
-                }
-                if (!LanguageControl.TryGet(out string info, fName, "7")) {
-                    info = "Saved settings.";
-                }
-                Log.Information(info);
-            }
-            catch (Exception e) {
-                if (!LanguageControl.TryGet(out string str, fName, "8")) {
-                    str = "Saving settings failed.";
-                }
-                ExceptionManager.ReportExceptionToUser(str, e);
-            }
-            finally {
-                m_saveLock.Exit();
-            }
-        }
+        public static void SaveSettings() => SettingsPersistence.Save();
     }
 }
 
