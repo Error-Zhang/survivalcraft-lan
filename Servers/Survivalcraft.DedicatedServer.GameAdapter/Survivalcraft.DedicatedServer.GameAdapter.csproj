@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="..\..\build\Common.props" />
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Survivalcraft.DedicatedServer.GameAdapter</RootNamespace>
+    <AssemblyName>Survivalcraft.DedicatedServer.GameAdapter</AssemblyName>
+    <PackageId>SurvivalcraftAPI.DedicatedServer.GameAdapter</PackageId>
+    <EnableDefaultCompileItems>true</EnableDefaultCompileItems>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\Game\Survivalcraft\Survivalcraft.csproj" />
+    <ProjectReference Include="..\Survivalcraft.ServerRuntime\Survivalcraft.ServerRuntime.csproj" />
+  </ItemGroup>
+</Project>

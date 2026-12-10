@@ -1,6 +1,6 @@
 using Engine;
 using Engine.Platform;
-using Game;
+using Survivalcraft.DedicatedServer.GameAdapter;
 using Survivalcraft.DedicatedServer.Hosting;
 using Survivalcraft.ServerRuntime;
 
@@ -25,23 +25,9 @@ internal static class Program {
     static int Run(DedicatedServerOptions options) {
         DedicatedServerHost host = new(options);
         return host.Run(
-            startSession: () => new GameSessionAdapter(DedicatedServerSession.Start(options.World, options.ListenAddress, options.Port)),
+            startSession: () => DedicatedServerGameAdapter.Start(options),
             configureRuntime: () => {
-                HostLogging.Initialize();
-                StorageBackend.SetBackend(new DedicatedStorageBackend(options.DataDirectory));
-                GameModStorage.Configure("data:", "data:/doc", discoverDynamicMods: false);
+                DedicatedServerGameAdapter.ConfigureRuntime(options.DataDirectory);
             });
-    }
-
-    sealed class DedicatedStorageBackend(string directory) : StorageBackend {
-        protected override string GetDataDirectory(bool writeAccess) => directory;
-    }
-
-    sealed class GameSessionAdapter(DedicatedServerSession session) : IAuthoritativeServerSession {
-        public int Port => session.Port;
-
-        public void Tick(float deltaTime) => session.Tick(deltaTime);
-
-        public void Dispose() => session.Dispose();
     }
 }

@@ -7,9 +7,9 @@
         <GameDirectory>$(MSBuildProjectDirectory)/../../Game/Survivalcraft</GameDirectory>
     </PropertyGroup>
     <ItemGroup>
-        <ProjectReference Include="$(GameDirectory)/Survivalcraft.csproj" />
         <ProjectReference Include="../Survivalcraft.DedicatedServer.Hosting/Survivalcraft.DedicatedServer.Hosting.csproj" />
         <ProjectReference Include="../Survivalcraft.ServerRuntime/Survivalcraft.ServerRuntime.csproj" />
+        <ProjectReference Include="../Survivalcraft.DedicatedServer.GameAdapter/Survivalcraft.DedicatedServer.GameAdapter.csproj" />
         <ProjectReference Include="../../build/BlockTextureBuilder/BlockTextureBuilder.csproj" ReferenceOutputAssembly="false" Private="false"
                           OutputItemType="_DedicatedContentBuilder" GlobalPropertiesToRemove="TargetFramework;RuntimeIdentifier;SelfContained;PublishTrimmed;PublishAot;PublishSingleFile" />
         <_DedicatedContentSource Include="$(GameDirectory)/Content/**/*" />

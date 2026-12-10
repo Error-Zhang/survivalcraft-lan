@@ -19,6 +19,7 @@ $centerServer = 'Servers/Survivalcraft.CenterServer/Survivalcraft.CenterServer.c
 $webTransportGateway = 'Servers/Survivalcraft.WebTransportGateway/Survivalcraft.WebTransportGateway.csproj'
 $dedicatedServerHosting = 'Servers/Survivalcraft.DedicatedServer.Hosting/Survivalcraft.DedicatedServer.Hosting.csproj'
 $serverRuntime = 'Servers/Survivalcraft.ServerRuntime/Survivalcraft.ServerRuntime.csproj'
+$dedicatedServerGameAdapter = 'Servers/Survivalcraft.DedicatedServer.GameAdapter/Survivalcraft.DedicatedServer.GameAdapter.csproj'
 $allowedReferences = [ordered]@{
     $mathematics = @()
     $core = @($mathematics)
@@ -39,9 +40,11 @@ $allowedReferences = [ordered]@{
     $webTransportGateway = @($transport, $liteNetLib)
     $dedicatedServerHosting = @($core, $serverRuntime)
     $serverRuntime = @()
+    $dedicatedServerGameAdapter = @($game, $serverRuntime)
     'Servers/Survivalcraft.DedicatedServer/Survivalcraft.DedicatedServer.csproj' = @(
         $dedicatedServerHosting,
         $serverRuntime,
+        $dedicatedServerGameAdapter,
         $game,
         'build/BlockTextureBuilder/BlockTextureBuilder.csproj'
     )
