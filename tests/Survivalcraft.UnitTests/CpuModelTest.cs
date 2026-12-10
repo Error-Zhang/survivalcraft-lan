@@ -32,7 +32,7 @@ public sealed class CpuModelTest {
         Assert.Same(indices, part.IndexBuffer.Tag);
         Assert.Equal(0, part.VertexBuffer.GetGpuMemoryUsage());
         Assert.Equal(0, part.IndexBuffer.GetGpuMemoryUsage());
-        Assert.DoesNotContain(part.VertexBuffer, GraphicsResource.m_resources);
-        Assert.DoesNotContain(part.IndexBuffer, GraphicsResource.m_resources);
+        Assert.DoesNotContain(part.VertexBuffer, GraphicsResource.RegisteredResources);
+        Assert.DoesNotContain(part.IndexBuffer, GraphicsResource.RegisteredResources);
     }
 }

@@ -42,6 +42,15 @@ namespace Engine.Graphics {
 
         public static int ResourceCount => Count;
 
+        internal static IReadOnlyCollection<GraphicsResource> RegisteredResources => Snapshot();
+
+        internal static void Register(GraphicsResource resource) {
+            ArgumentNullException.ThrowIfNull(resource);
+            lock (s_resourceLock) {
+                s_resources.Add(resource);
+            }
+        }
+
         internal static void HandleDeviceLostForAll() {
             foreach (GraphicsResource resource in Snapshot()) {
                 resource.HandleDeviceLost();

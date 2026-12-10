@@ -81,7 +81,7 @@ public sealed class BlockHighlightLifecycleTest {
         fixture.Highlight.Dispose();
 
         Assert.True(shader.m_isDisposed);
-        Assert.DoesNotContain(shader, GraphicsResource.m_resources);
+        Assert.DoesNotContain(shader, GraphicsResource.RegisteredResources);
         Assert.Equal(0, fixture.Block.LastVertices.Capacity);
         Assert.Equal(0, fixture.Block.LastIndices.Capacity);
         Assert.Equal(0, fixture.Block.ExtraVertices.Capacity);

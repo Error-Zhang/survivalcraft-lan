@@ -29,16 +29,16 @@ public sealed class ModelShaderLifecycleTest {
         Assert.Equal(4, firstOwned.Count);
         Assert.All(firstOwned, shader => {
             Assert.True(shader.m_isDisposed);
-            Assert.DoesNotContain(shader, GraphicsResource.m_resources);
+            Assert.DoesNotContain(shader, GraphicsResource.RegisteredResources);
         });
         Assert.All(secondOwned, shader => {
             Assert.False(shader.m_isDisposed);
-            Assert.Contains(shader, GraphicsResource.m_resources);
+            Assert.Contains(shader, GraphicsResource.RegisteredResources);
         });
         Assert.Null(second.ShaderOpaque);
         Assert.Null(first.ShaderOpaque);
         Assert.False(borrowed.m_isDisposed);
-        Assert.Contains(borrowed, GraphicsResource.m_resources);
+        Assert.Contains(borrowed, GraphicsResource.RegisteredResources);
     }
 
     [Fact]
@@ -48,7 +48,7 @@ public sealed class ModelShaderLifecycleTest {
         InvalidOperationException startupError = new("模拟第三个着色器创建失败。");
         Assert.Same(startupError, Assert.Throws<InvalidOperationException>(() => renderer.InitializeDefaultShaders(
             (_, _, _) => partial.Count == 2 ? throw startupError : CreateTracked(partial), 48)));
-        Assert.All(partial, shader => Assert.DoesNotContain(shader, GraphicsResource.m_resources));
+        Assert.All(partial, shader => Assert.DoesNotContain(shader, GraphicsResource.RegisteredResources));
 
         List<(bool AlphaTested, int Instances, int Joints)> variants = [];
         List<ModelShader> retried = [];
@@ -60,7 +60,7 @@ public sealed class ModelShaderLifecycleTest {
         Assert.Equal([(false, 36, 0), (true, 36, 0), (false, 1, 48), (true, 1, 48)], variants);
         renderer.Dispose();
         renderer.Dispose();
-        Assert.All(retried, shader => Assert.DoesNotContain(shader, GraphicsResource.m_resources));
+        Assert.All(retried, shader => Assert.DoesNotContain(shader, GraphicsResource.RegisteredResources));
     }
 
     [Fact]
@@ -72,7 +72,7 @@ public sealed class ModelShaderLifecycleTest {
             if (alphaTested && joints > 0) {
                 FailingReleaseShader failing = (FailingReleaseShader)RuntimeHelpers.GetUninitializedObject(typeof(FailingReleaseShader));
                 failing.Failure = releaseError;
-                GraphicsResource.m_resources.Add(failing);
+                GraphicsResource.Register(failing);
                 owned.Add(failing);
                 return failing;
             }
@@ -80,12 +80,12 @@ public sealed class ModelShaderLifecycleTest {
         }, 48);
 
         Assert.Same(releaseError, Assert.Throws<InvalidOperationException>(renderer.Dispose));
-        Assert.All(owned, shader => Assert.DoesNotContain(shader, GraphicsResource.m_resources));
+        Assert.All(owned, shader => Assert.DoesNotContain(shader, GraphicsResource.RegisteredResources));
     }
 
     static ModelShader CreateTracked(List<ModelShader> destination = null) {
         ModelShader shader = (ModelShader)RuntimeHelpers.GetUninitializedObject(typeof(ModelShader));
-        GraphicsResource.m_resources.Add(shader);
+        GraphicsResource.Register(shader);
         destination?.Add(shader);
         return shader;
     }
