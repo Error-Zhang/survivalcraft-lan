@@ -51,7 +51,7 @@ internal sealed class ModSettingsNotifications
 
         string packageName = key[..separator];
         string[] subPath = key[(separator + 1)..].Split('/');
-        if (!ModsManager.PackageNameToModEntity.TryGetValue(packageName, out ModEntity entity))
+        if (!ModsManager.TryGetModEntity(packageName, out ModEntity entity))
         {
             return;
         }

@@ -79,7 +79,7 @@ namespace Game {
             m_titleLabel.Text = LanguageControl.Get(fName, "1");
             // 每个模组一组：左图标+名称，右该模组各顶层 Page 的入口按钮
             foreach ((string packageName, IReadOnlyList<RuntimeModSettingPage> pages) in ModSettingsManager.ModSettingPages) {
-                if (pages == null || pages.Count == 0 || !ModsManager.PackageNameToModEntity.TryGetValue(packageName, out ModEntity modEntity)) continue;
+                if (pages == null || pages.Count == 0 || !ModsManager.TryGetModEntity(packageName, out ModEntity modEntity)) continue;
 
                 UniformSpacingPanelWidget group = new() {
                     Direction = LayoutDirection.Horizontal,

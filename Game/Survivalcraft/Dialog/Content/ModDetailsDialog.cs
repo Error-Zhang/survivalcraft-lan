@@ -242,7 +242,7 @@ namespace Game {
                                     RemoveModEntityByReference(ModsManager.ModListAll, m_entity);
                                     RemoveModEntityByReference(ModsManager.ModList, m_entity);
                                     if (m_entity.modInfo != null && !string.IsNullOrEmpty(m_entity.modInfo.PackageName)) {
-                                        ModsManager.PackageNameToModEntity.Remove(m_entity.modInfo.PackageName);
+                                        ModsManager.RemoveModEntity(m_entity.modInfo.PackageName);
                                         if (ModsManager.DisabledMods.TryGetValue(m_entity.modInfo.PackageName, out HashSet<string> versions)) {
                                             versions.Remove(m_entity.modInfo.Version);
                                             if (versions.Count == 0) {

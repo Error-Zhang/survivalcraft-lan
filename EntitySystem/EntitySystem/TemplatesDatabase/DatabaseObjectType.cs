@@ -11,13 +11,13 @@ namespace TemplatesDatabase {
 
         public int m_nameLengthLimit;
 
-        public List<DatabaseObjectType> m_allowedNestingParents;
+        List<DatabaseObjectType> m_allowedNestingParents;
 
-        public List<DatabaseObjectType> m_allowedInheritanceParents;
+        List<DatabaseObjectType> m_allowedInheritanceParents;
 
-        public List<DatabaseObjectType> m_allowedNestingChildren = [];
+        readonly List<DatabaseObjectType> m_allowedNestingChildren = [];
 
-        public List<DatabaseObjectType> m_allowedInheritanceChildren = [];
+        readonly List<DatabaseObjectType> m_allowedInheritanceChildren = [];
 
         public DatabaseObjectType m_nestedValueType;
 

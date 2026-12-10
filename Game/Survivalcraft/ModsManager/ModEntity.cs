@@ -548,7 +548,7 @@ namespace Game {
             if (modInfo.DependencyRanges.Count == 0) {
                 IsDependencyChecked = true;
                 modEntities.Add(this);
-                ModsManager.PackageNameToModEntity.TryAdd(modInfo.PackageName, this);
+                ModsManager.RegisterModEntity(modInfo.PackageName, this);
                 return;
             }
             LoadingScreen.Info($"[{modInfo.Name}] Checking dependencies.");
@@ -586,7 +586,7 @@ namespace Game {
             }
             IsDependencyChecked = true;
             modEntities.Add(this);
-            ModsManager.PackageNameToModEntity.TryAdd(modInfo.PackageName, this);
+            ModsManager.RegisterModEntity(modInfo.PackageName, this);
         }
 
         /// <summary>

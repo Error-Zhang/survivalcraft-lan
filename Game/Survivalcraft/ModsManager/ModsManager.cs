@@ -114,7 +114,10 @@ public static class ModsManager {
     /// <summary>
     /// 含所有已启用的模组
     /// </summary>
-    public static Dictionary<string, ModEntity> PackageNameToModEntity = [];
+    static readonly Dictionary<string, ModEntity> s_packageNameToModEntity = new(StringComparer.Ordinal);
+    static readonly ReadOnlyDictionary<string, ModEntity> s_packageNameToModEntityView =
+        new(s_packageNameToModEntity);
+    public static IReadOnlyDictionary<string, ModEntity> PackageNameToModEntity => s_packageNameToModEntityView;
     public static List<ModLoader> ModLoaders = [];
 
     //仅手动禁用的
@@ -145,6 +148,17 @@ public static class ModsManager {
     public static IReadOnlyDictionary<string, Assembly> Dlls => s_dllsView;
 
     public static bool TryGetHook(string hookName, out ModHook hook) => s_modHooks.TryGetValue(hookName, out hook);
+
+    public static bool TryGetModEntity(string packageName, out ModEntity modEntity) =>
+        s_packageNameToModEntity.TryGetValue(packageName, out modEntity);
+
+    internal static bool RegisterModEntity(string packageName, ModEntity modEntity) {
+        ArgumentException.ThrowIfNullOrWhiteSpace(packageName);
+        ArgumentNullException.ThrowIfNull(modEntity);
+        return s_packageNameToModEntity.TryAdd(packageName, modEntity);
+    }
+
+    internal static bool RemoveModEntity(string packageName) => s_packageNameToModEntity.Remove(packageName);
 
     internal static void SetHookForTesting(string hookName, ModHook hook) {
         ArgumentException.ThrowIfNullOrWhiteSpace(hookName);
@@ -496,7 +510,7 @@ public static class ModsManager {
         m_registerHookTimes = 0;
         ModListAll.Clear();
         ModList.Clear();
-        PackageNameToModEntity.Clear();
+        s_packageNameToModEntity.Clear();
         ModLoaders.Clear();
         SurvivalCraftModEntity = new SurvivalCraftModEntity();
         ModListAll.Add(SurvivalCraftModEntity);
