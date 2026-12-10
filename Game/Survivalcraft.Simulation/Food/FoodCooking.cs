@@ -239,6 +239,8 @@ public sealed class CookingSession {
 
     public float RemainingTime => m_remainingTime;
 
+    public float ProcessTime => m_input.Process.ProcessTime;
+
     public FoodInstance Result { get; private set; }
 
     public void Advance(float elapsedSeconds) {

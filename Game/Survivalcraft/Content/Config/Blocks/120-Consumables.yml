@@ -291,6 +291,8 @@ cooked_food:
   Kind: Food
   Parameters:
     Model: Models/Bread
+    SpoilsInto: soil
+    SpoilsIntoData: 2
 
   Catalog:
     Order: 263
@@ -302,6 +304,7 @@ cooked_food:
     InHandScale: 0.3
 
   Interaction:
+    Behaviors: [RotBlockBehavior]
     IsPlaceable: false
 
   Physics:
@@ -315,5 +318,6 @@ cooked_food:
 
   Food:
     Energy: 0.01
+    SpoilRate: 0.008333
     Tags: cooked
 

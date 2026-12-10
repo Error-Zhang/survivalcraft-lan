@@ -3,6 +3,7 @@ using Engine;
 using GameEntitySystem;
 using System;
 using TemplatesDatabase;
+using Survivalcraft.Simulation.Food;
 
 namespace Game {
     [ComponentTemplate("Furnace")]
@@ -22,6 +23,8 @@ namespace Game {
         public FireParticleSystem m_fireParticleSystem;
 
         public SubsystemParticles m_subsystemParticles;
+
+        public SubsystemFoodInstances m_subsystemFoodInstances;
 
         public bool StopFuelWhenNoRecipeIsActive = true;
 
@@ -58,6 +61,8 @@ namespace Game {
         public bool m_updateSmeltingRecipe;
 
         public CraftingRecipe m_smeltingRecipe;
+
+        public CookingSession m_cookingSession;
 
         public float m_smeltingProgress;
 
@@ -112,13 +117,19 @@ namespace Game {
                 }
                 if (m_smeltingRecipe == null) //没有配方，处理空烧
                 {
-                    if (StopFuelWhenNoRecipeIsActive) {
+                    if (m_cookingSession == null && StopFuelWhenNoRecipeIsActive) {
                         StopSmelting(true);
                     }
                 }
-                if (m_smeltingRecipe != null
+                if ((m_smeltingRecipe != null || m_cookingSession != null)
                     && m_fireTimeRemaining <= 0f) {
                     UseFuel();
+                }
+                if (m_cookingSession != null && m_fireTimeRemaining <= 0f) {
+                    m_cookingSession.Cancel();
+                    m_cookingSession = null;
+                    m_smeltingProgress = 0f;
+                    m_updateSmeltingRecipe = true;
                 }
 
                 if (m_fireTimeRemaining <= 0f) {
@@ -140,6 +151,21 @@ namespace Game {
                             AddSlotItems(RemainsSlotIndex, m_smeltingRecipe.RemainsValue, m_smeltingRecipe.RemainsCount);
                         }
                         m_smeltingRecipe = null;
+                        m_smeltingProgress = 0f;
+                        m_updateSmeltingRecipe = true;
+                    }
+                }
+                else if (m_cookingSession != null) {
+                    m_cookingSession.Advance(dt);
+                    m_smeltingProgress = 1f - m_cookingSession.RemainingTime / m_cookingSession.ProcessTime;
+                    if (m_cookingSession.State == CookingSessionState.Completed) {
+                        for (int i = 0; i < m_furnaceSize; i++) {
+                            if (m_slots[i].Count > 0) {
+                                RemoveSlotItems(i, 1);
+                            }
+                        }
+                        AddSlotItems(ResultSlotIndex, m_subsystemFoodInstances.Add(m_cookingSession), 1);
+                        m_cookingSession = null;
                         m_smeltingProgress = 0f;
                         m_updateSmeltingRecipe = true;
                     }
@@ -167,6 +193,8 @@ namespace Game {
         /// </summary>
         public virtual void UpdateSmeltingRecipe() {
             m_updateSmeltingRecipe = false;
+            m_cookingSession?.Cancel();
+            m_cookingSession = null;
             float heatLevel = 0f;
             if (m_heatLevel > 0f) {
                 heatLevel = m_heatLevel;
@@ -183,6 +211,9 @@ namespace Game {
                 m_smeltingProgress = 0f;
             }
             m_smeltingRecipe = recipe is { ResultValue: not 0 } ? recipe : null;
+            if (m_smeltingRecipe == null) {
+                TryStartCookingSession(heatLevel);
+            }
         }
 
         static bool HasSameSmeltingRecipe(CraftingRecipe current, CraftingRecipe next) {
@@ -226,6 +257,8 @@ namespace Game {
         public virtual void StopSmelting(bool resetProgress) {
             m_heatLevel = 0f;
             m_fireTimeRemaining = 0f;
+            m_cookingSession?.Cancel();
+            m_cookingSession = null;
             if (resetProgress) {
                 m_smeltingProgress = 0f;
             }
@@ -238,6 +271,7 @@ namespace Game {
             m_componentBlockEntity = Entity.FindComponent<ComponentBlockEntity>(true);
             m_subsystemGameInfo = Project.FindSubsystem<SubsystemGameInfo>(true);
             m_subsystemParticles = Project.FindSubsystem<SubsystemParticles>(true);
+            m_subsystemFoodInstances = Project.FindSubsystem<SubsystemFoodInstances>(true);
             m_subsystemTime = Project.FindSubsystem<SubsystemTime>(true);
             m_furnaceSize = SlotsCount - 3;
             m_fireTimeRemaining = valuesDictionary.GetValue<float>("FireTimeRemaining");
@@ -314,6 +348,51 @@ namespace Game {
                 return craftingRecipe;
             }
             return null;
+        }
+
+        private void TryStartCookingSession(float heatLevel) {
+            if (m_subsystemFoodInstances == null
+                || heatLevel <= 0f
+                || GetSlotCount(ResultSlotIndex) > 0) {
+                return;
+            }
+            List<FoodPortion> portions = [];
+            for (int i = 0; i < m_furnaceSize; i++) {
+                if (GetSlotCount(i) <= 0) {
+                    continue;
+                }
+                long value = GetSlotValue(i);
+                if (m_subsystemFoodInstances.TryGet(value, out FoodInstance cookedFood)) {
+                    portions.Add(cookedFood.ToPortion());
+                    continue;
+                }
+                Block block = RuntimeServices.BlockRegistry.Blocks[Terrain.ExtractContents(value)];
+                FoodDefinition definition = FoodDefinitionProvider.Get(block, value);
+                if (definition.Values.Energy <= 0f
+                    && definition.Values.Water == 0f
+                    && definition.Values.Salt <= 0f
+                    && definition.Values.Nutrition <= 0f
+                    && definition.Tags.Count == 0) {
+                    continue;
+                }
+                portions.Add(new FoodPortion(definition, 1f));
+            }
+            if (portions.Count == 0 || portions.Count > 4) {
+                return;
+            }
+            CookingComponentDefinition oven = CookingComponentDefinitions.CreateDefaults()
+                .Single(component => component.Id == "oven");
+            ComponentPlayer player = FindInteractingPlayer();
+            float skill = player == null ? 0f : MathUtils.Saturate((player.PlayerData.Level - 1f) / 20f);
+            string instanceId = $"furnace:{m_componentBlockEntity.Coordinates}:{m_subsystemGameInfo.TotalElapsedGameTime:0.###}";
+            m_cookingSession = new CookingSession(
+                instanceId,
+                new CookingAssembly(oven),
+                "bake",
+                portions,
+                skill,
+                unchecked(instanceId.GetHashCode())
+            );
         }
     }
 }
