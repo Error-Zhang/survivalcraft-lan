@@ -54,7 +54,7 @@ namespace Game {
 
         public float? m_gameTimeFactorSleep = 60f;
 
-        public HashSet<DelayedExecutionRequest> m_delayedExecutionsRequests = [];
+        readonly HashSet<DelayedExecutionRequest> m_delayedExecutionsRequests = [];
         readonly List<DelayedExecutionRequest> m_dueExecutions = [];
         long m_nextDelayedExecutionSequence;
 
@@ -63,6 +63,11 @@ namespace Game {
         public SubsystemUpdate m_subsystemUpdate;
 
         public double GameTime => m_gameTime;
+
+        /// <summary>
+        /// 当前等待执行的游戏时间回调数量，供无窗口诊断和测试使用。
+        /// </summary>
+        public int DelayedExecutionCount => m_delayedExecutionsRequests.Count;
 
         public float GameTimeDelta => m_gameTimeDelta;
 

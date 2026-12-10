@@ -38,9 +38,9 @@ namespace Game {
 
         public SubsystemFireBlockBehavior m_subsystemFireBlockBehavior;
 
-        public List<Projectile> m_projectiles = [];
+        readonly List<Projectile> m_projectiles = [];
 
-        public List<Projectile> m_projectilesToRemove = [];
+        readonly List<Projectile> m_projectilesToRemove = [];
 
         /// <summary>抛射物方块绘制容量需求账本（增删自报，绘制前据此预扩容共享批次）。</summary>
         readonly BlockDrawDemandLedger m_blockDemandLedger = new();
