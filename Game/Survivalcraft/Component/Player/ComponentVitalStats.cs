@@ -20,6 +20,8 @@ namespace Game {
 
         public SubsystemWeather m_subsystemWeather;
 
+        public SubsystemFoodInstances m_subsystemFoodInstances;
+
         public ComponentPlayer m_componentPlayer;
 
         public Random m_random = new();
@@ -190,6 +192,14 @@ namespace Game {
             // 如果Mod标记跳过原有逻辑，直接返回Mod的结果
             if (skipVanilla) {
                 return eatSuccess;
+            }
+
+            if (m_subsystemFoodInstances.TryGet(modifiedValue, out FoodInstance cookedFood)) {
+                bool eaten = Eat(cookedFood);
+                if (eaten) {
+                    FoodEaten?.Invoke(modifiedValue);
+                }
+                return eaten;
             }
 
             int num = Terrain.ExtractContents(modifiedValue);
@@ -480,6 +490,7 @@ namespace Game {
             m_subsystemAudio = Project.FindSubsystem<SubsystemAudio>(true);
             m_subsystemMetersBlockBehavior = Project.FindSubsystem<SubsystemMetersBlockBehavior>(true);
             m_subsystemWeather = Project.FindSubsystem<SubsystemWeather>(true);
+            m_subsystemFoodInstances = Project.FindSubsystem<SubsystemFoodInstances>(true);
             m_componentPlayer = Entity.FindComponent<ComponentPlayer>(true);
             if (!GameRuntimeServices.IsHeadless) {
                 m_pantingSound = m_subsystemAudio.CreateSound("Audio/HumanPanting");

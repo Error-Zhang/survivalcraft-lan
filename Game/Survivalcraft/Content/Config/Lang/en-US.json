@@ -2564,6 +2564,10 @@
       "DisplayName": "Fruit Wine",
       "Description": "A sweet alcoholic drink that improves mood and impairs judgment."
     },
+    "cooked_food:0": {
+      "DisplayName": "Prepared Dish",
+      "Description": "A prepared dish with properties determined by its ingredients and cooking process."
+    },
     "WireBlock:0": {
       "DisplayName": "Electric Wire",
       "Description": "A thin wire made of copper, it conducts electricity very well. Used for making electric circuits. Wire can be placed on any surface and connections with all nearby wires will be created automatically. A wire will connect between edges of diagonally adjacent blocks, allowing you to make hidden connections.",

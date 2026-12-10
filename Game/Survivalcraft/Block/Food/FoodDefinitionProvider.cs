@@ -11,10 +11,16 @@ public interface ICustomFoodConsumption {
 }
 
 public static class FoodDefinitionProvider {
-    public static FoodDefinition Get(Block block, long value) =>
-        block is IFoodDefinitionProvider provider
+    public static FoodDefinition Get(Block block, long value) {
+        if (string.Equals(block.ResourceId, "cooked_food", StringComparison.Ordinal)
+            && GameManager.Project?.FindSubsystem<SubsystemFoodInstances>() is { } foodInstances
+            && foodInstances.TryGet(value, out FoodInstance instance)) {
+            return instance.ToDefinition();
+        }
+        return block is IFoodDefinitionProvider provider
             ? provider.GetFoodDefinition(value)
             : FromSettings(block.ResourceId ?? $"block:{block.BlockIndex}", block.Properties.Food);
+    }
 
     public static FoodDefinition FromSettings(string id, BlockProperties.FoodSettings settings) {
         id = string.IsNullOrWhiteSpace(id) ? "food" : id;

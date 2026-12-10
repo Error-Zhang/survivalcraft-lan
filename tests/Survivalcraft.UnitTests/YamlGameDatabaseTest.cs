@@ -171,7 +171,7 @@ public class YamlGameDatabaseTest {
         DatabaseObject root = database.Database.Root;
         Assert.Equal(83, root.GetExplicitNestingChildren(database.EntityTemplateType, true).Count());
         Assert.Equal(91, root.GetExplicitNestingChildren(database.ComponentTemplateType, true).Count());
-        Assert.Equal(116, root.GetExplicitNestingChildren(database.SubsystemTemplateType, true).Count());
+        Assert.Equal(117, root.GetExplicitNestingChildren(database.SubsystemTemplateType, true).Count());
         DatabaseObject project = Assert.Single(root.GetExplicitNestingChildren(database.ProjectTemplateType, true));
         Assert.Equal(WorldsManager.WorldProjectTemplateName, project.Name);
         ValuesDictionary projectValues = new();

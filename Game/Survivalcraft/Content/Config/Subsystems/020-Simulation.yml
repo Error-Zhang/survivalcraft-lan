@@ -23,6 +23,11 @@ Subsystems:
   Inventories:
     NextInventoryIndex: 0
 
+  # 保存动态料理成品
+  FoodInstances:
+    NextHandle: 1
+    Instances: {}
+
   # 允许访问世界调色板的颜色和名称
   Palette:
     Dependencies: [GameInfo]

@@ -22,6 +22,7 @@ namespace Game {
         private SubsystemPickables m_subsystemPickables;
         private SubsystemTerrain m_subsystemTerrain;
         private SubsystemParticles m_subsystemParticles;
+        private SubsystemFoodInstances m_subsystemFoodInstances;
 
         public override void Load(ValuesDictionary valuesDictionary) {
             m_player = Entity.FindComponent<ComponentPlayer>(true);
@@ -39,6 +40,7 @@ namespace Game {
             m_subsystemPickables = Project.FindSubsystem<SubsystemPickables>(true);
             m_subsystemTerrain = Project.FindSubsystem<SubsystemTerrain>(true);
             m_subsystemParticles = Project.FindSubsystem<SubsystemParticles>(true);
+            m_subsystemFoodInstances = Project.FindSubsystem<SubsystemFoodInstances>(true);
         }
 
         private const float EatDuration = 1.35f;
@@ -123,6 +125,9 @@ namespace Game {
                 return false;
             }
             FoodDefinition food = FoodDefinitionProvider.Get(block, value);
+            if (m_subsystemFoodInstances.TryGet(value, out FoodInstance cookedFood)) {
+                return cookedFood.Values.Energy > 0f && m_vitalStats.Food < 0.98f;
+            }
             bool effectOnly = food.Tags.Contains("medicine")
                 || food.Tags.Contains("alcohol")
                 || food.Tags.Contains("seasoning")
@@ -167,11 +172,20 @@ namespace Game {
                 || (block is ICustomFoodConsumption custom && custom.Consume(m_vitalStats, value))) {
                 return false;
             }
-            bool eaten = m_player.PlayerData.IsMainPlayer
-                ? m_vitalStats.EatWithoutSound(value)
-                : m_vitalStats.Eat(value);
+            bool eaten;
+            if (m_subsystemFoodInstances.TryGet(value, out FoodInstance cookedFood)) {
+                eaten = m_vitalStats.Eat(cookedFood);
+            }
+            else {
+                eaten = m_player.PlayerData.IsMainPlayer
+                    ? m_vitalStats.EatWithoutSound(value)
+                    : m_vitalStats.Eat(value);
+            }
             if (!eaten) {
                 return false;
+            }
+            if (cookedFood != null) {
+                m_subsystemFoodInstances.Remove(value);
             }
             if (inventory is not ComponentCreativeInventory && inventory.GetSlotValue(slot) == value
                 && inventory.RemoveSlotItems(slot, 1) == 1 && block is BucketBlock) {

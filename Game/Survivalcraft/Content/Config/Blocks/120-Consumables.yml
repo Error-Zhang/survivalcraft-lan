@@ -285,3 +285,35 @@ fruit_wine:
       Remains: empty_bucket
       Order: 30150
 
+# 动态料理成品
+cooked_food:
+
+  Kind: Food
+  Parameters:
+    Model: Models/Bread
+
+  Catalog:
+    Order: 263
+
+  Appearance:
+    Texture: bread_tile
+    DefaultIconViewScale: 1.0
+    FirstPersonScale: 0.4
+    InHandScale: 0.3
+
+  Interaction:
+    IsPlaceable: false
+
+  Physics:
+    IsCollidable: false
+    IsFluidBlocker: false
+    Density: 0.5
+
+  Item:
+    CraftingId: cookedfood
+    MaxStacking: 1
+
+  Food:
+    Energy: 0.01
+    Tags: cooked
+

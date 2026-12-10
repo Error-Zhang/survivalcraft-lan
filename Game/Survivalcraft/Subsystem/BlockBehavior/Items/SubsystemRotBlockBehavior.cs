@@ -11,6 +11,8 @@ namespace Game {
 
         public SubsystemGameInfo m_subsystemGameInfo;
 
+        public SubsystemFoodInstances m_subsystemFoodInstances;
+
         public double m_lastRotTime;
 
         public int m_rotStep;
@@ -23,6 +25,7 @@ namespace Game {
             base.Load(valuesDictionary);
             m_subsystemGameInfo = Project.FindSubsystem<SubsystemGameInfo>(true);
             m_subsystemItemsScanner = Project.FindSubsystem<SubsystemItemsScanner>(true);
+            m_subsystemFoodInstances = Project.FindSubsystem<SubsystemFoodInstances>(true);
             m_lastRotTime = valuesDictionary.GetValue<double>("LastRotTime");
             m_rotStep = valuesDictionary.GetValue<int>("RotStep");
             m_subsystemItemsScanner.ItemsScanned += ItemsScanned;
@@ -72,6 +75,9 @@ namespace Game {
                                 m_subsystemItemsScanner.TryModifyItem(item, block.SetDamage(item.Value, num3));
                             }
                             else {
+                                if (string.Equals(block.ResourceId, "cooked_food", StringComparison.Ordinal)) {
+                                    m_subsystemFoodInstances.Remove(item.Value);
+                                }
                                 m_subsystemItemsScanner.TryModifyItem(item, block.GetDamageDestructionValue(item.Value));
                             }
                         }
