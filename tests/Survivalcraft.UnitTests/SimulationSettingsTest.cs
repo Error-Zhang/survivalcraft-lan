@@ -62,9 +62,25 @@ public sealed class RuntimeConfigurationSnapshotTest {
     }
 }
 
+public sealed class RuntimeConfigurationStoreTest {
+    [Fact]
+    public void ReplacePublishesTheCompleteSnapshot() {
+        RuntimeConfigurationStore store = new(RuntimeConfigurationSnapshotDefaults.Create());
+        RuntimeConfigurationSnapshot next = new(
+            new SimulationSettings { VisibilityRange = 256 },
+            new ServerRuntimeOptions { ServerPort = 28900 });
+
+        store.Replace(next);
+
+        Assert.Same(next, store.Current);
+        Assert.Equal(256, store.Current.Simulation.VisibilityRange);
+        Assert.Equal(28900, store.Current.Server.ServerPort);
+    }
+}
+
 public sealed class SettingsManagerRegressionTest {
     [Fact]
-    public void ProjectRuntimeCapturesTheApplicationConfigurationSnapshot() {
+    public void ProjectRuntimeUsesTheApplicationConfigurationStore() {
         int previousVisibilityRange = SettingsManager.VisibilityRange;
         float previousCreativeReach = SettingsManager.CreativeReach;
         try {
@@ -73,8 +89,10 @@ public sealed class SettingsManagerRegressionTest {
             GameRuntimeServices.ConfigureApplicationFromSettings();
 
             GameRuntimeServices runtime = GameRuntimeServices.CreateForProject(null);
+            SettingsManager.VisibilityRange = 320;
+            GameRuntimeServices.ConfigureApplicationFromSettings();
 
-            Assert.Equal(256, runtime.SimulationSettings.VisibilityRange);
+            Assert.Equal(320, runtime.SimulationSettings.VisibilityRange);
             Assert.Equal(9f, runtime.SimulationSettings.CreativeReach);
         }
         finally {

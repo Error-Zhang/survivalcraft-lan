@@ -20,6 +20,7 @@ namespace Game {
         readonly Stack<(string PackageName, string[] PageIds, string Title)> m_pageStack = new();
         readonly Dictionary<BevelledButtonWidget, (string PackageName, string[] PageIds, string Title)> m_navButtons = new();
         readonly List<IModSettingItemWidget> m_itemWidgets = new();
+        readonly Dictionary<string, IModSettingItemWidget> m_itemWidgetsByPath = new(StringComparer.Ordinal);
 
         public const string fName = "ModSettingsScreen";
 
@@ -44,15 +45,16 @@ namespace Game {
 
         /// <summary>Manager 值变更：按 CachedPath 命中当前页 Widget 并刷新控件显示。逐项 try/catch 隔离，单项失败不影响其它。</summary>
         void OnSettingChanged(string path, object value) {
-            foreach (IModSettingItemWidget w in m_itemWidgets) {
-                try {
-                    if (w.Descriptor?.CachedPath != path) continue;
-                    w.ApplyExternalValue(value);
-                }
-                catch (Exception e) {
-                    if (!LanguageControl.TryGet(out string msg, fName, "11")) msg = "ApplyExternalValue error, item={0}: {1}";
-                    Log.Error("[ModSettings] " + string.Format(msg, w.Descriptor?.Id, e.Message));
-                }
+            if (!m_itemWidgetsByPath.TryGetValue(path, out IModSettingItemWidget widget)) {
+                return;
+            }
+
+            try {
+                widget.ApplyExternalValue(value);
+            }
+            catch (Exception e) {
+                if (!LanguageControl.TryGet(out string msg, fName, "11")) msg = "ApplyExternalValue error, item={0}: {1}";
+                Log.Error("[ModSettings] " + string.Format(msg, widget.Descriptor?.Id, e.Message));
             }
         }
 
@@ -61,6 +63,7 @@ namespace Game {
             m_contentStack.Children.Clear();
             m_navButtons.Clear();
             m_itemWidgets.Clear();
+            m_itemWidgetsByPath.Clear();
             if (m_pageStack.Count == 0)
                 BuildRoot();
             else {
@@ -197,6 +200,7 @@ namespace Game {
                     string[] fullPath = BuildPath(m_packageName, itemChain);
                     w.ValueChanged = v => ModSettingsManager.Set(fullPath, v);
                     m_itemWidgets.Add(w);
+                    m_itemWidgetsByPath[item.CachedPath] = w;
                     return widget;
                 }
             }

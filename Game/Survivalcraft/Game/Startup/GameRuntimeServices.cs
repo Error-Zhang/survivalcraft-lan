@@ -7,7 +7,7 @@ namespace Game {
 
     internal sealed class GameRuntimeServices(Project project) : IDisposable {
         static int m_headless;
-        RuntimeConfigurationSnapshot m_configuration = RuntimeConfigurationSnapshotDefaults.Create();
+        RuntimeConfigurationStore m_configurationStore = new(RuntimeConfigurationSnapshotDefaults.Create());
         private volatile BlockRegistrySnapshot m_worldBlockRegistry;
 
         internal static GameRuntimeServices Application { get; } = new(null);
@@ -16,20 +16,20 @@ namespace Game {
         internal static void ExitHeadlessMode() => Volatile.Write(ref m_headless, 0);
 
         internal static GameRuntimeServices CreateForProject(Project project) => new(project) {
-            m_configuration = Application.Configuration
+            m_configurationStore = Application.m_configurationStore
         };
 
         internal static GameRuntimeServices CreateForProject(Project project, WorldLocalPlayerSnapshots localPlayers) =>
             new(project) {
                 LocalPlayerSnapshots = localPlayers,
-                m_configuration = Application.Configuration
+                m_configurationStore = Application.m_configurationStore
             };
 
         internal Project Project { get; } = project;
         internal WorldLocalPlayerSnapshots LocalPlayerSnapshots { get; init; }
         internal GameDatabase Database => Project == null ? DatabaseManager.GameDatabase : Project.GameDatabase;
         internal BlockRegistrySnapshot BlockRegistry => Project == null ? global::Game.BlockRegistry.Current : m_worldBlockRegistry;
-        internal RuntimeConfigurationSnapshot Configuration => Volatile.Read(ref m_configuration);
+        internal RuntimeConfigurationSnapshot Configuration => m_configurationStore.Current;
         internal SimulationSettings SimulationSettings => Configuration.Simulation;
         internal ServerRuntimeOptions ServerRuntimeOptions => Configuration.Server;
         internal PlayerInteractionSettings InteractionSettings =>
@@ -65,7 +65,7 @@ namespace Game {
             serverRuntimeOptions.Validate();
             RuntimeConfigurationSnapshot snapshot = new(simulationSettings, serverRuntimeOptions);
             snapshot.Validate();
-            Volatile.Write(ref Application.m_configuration, snapshot);
+            Application.m_configurationStore.Replace(snapshot);
         }
 
         internal static GameRuntimeServices ForProject(Project project) => (GameRuntimeServices)project.RuntimeServices;
