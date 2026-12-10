@@ -1,6 +1,6 @@
 using System.Globalization;
 using System.Text;
-using Game;
+using Engine;
 using Xunit;
 
 namespace Survivalcraft.UnitTests;
@@ -43,5 +43,17 @@ public sealed class ProfilerFormattingTest {
         Profiler.FormatTime(text, seconds);
 
         Assert.Equal(expected, text.ToString());
+    }
+
+    [Fact]
+    public void DisabledProfilerCanBeDisposedAsANoop() {
+        bool previous = Profiler.Enabled;
+        try {
+            Profiler.Enabled = false;
+            using Profiler profiler = new("disabled");
+        }
+        finally {
+            Profiler.Enabled = previous;
+        }
     }
 }

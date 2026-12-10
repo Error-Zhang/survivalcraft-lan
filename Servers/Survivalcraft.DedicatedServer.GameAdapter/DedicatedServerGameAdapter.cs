@@ -12,7 +12,11 @@ namespace Survivalcraft.DedicatedServer.GameAdapter;
 public static class DedicatedServerGameAdapter {
     public static IAuthoritativeServerSession Start(DedicatedServerOptions options) {
         ArgumentNullException.ThrowIfNull(options);
-        return new GameSessionAdapter(DedicatedServerSession.Start(options.World, options.ListenAddress, options.Port));
+        return new GameSessionAdapter(DedicatedServerSession.Start(
+            options.World,
+            options.ListenAddress,
+            options.Port,
+            options.AutosaveInterval));
     }
 
     public static void ConfigureRuntime(string dataDirectory) {

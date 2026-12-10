@@ -47,7 +47,7 @@ dotnet publish Platforms/Windows/Game/Survivalcraft.Windows.csproj -c Release
 
 ```powershell
 dotnet publish Servers/Survivalcraft.DedicatedServer/Survivalcraft.DedicatedServer.csproj -c Release -o ./server
-dotnet ./server/Survivalcraft.DedicatedServer.dll --data-dir ./server-data --world "My World" --port 28887
+dotnet ./server/Survivalcraft.DedicatedServer.dll --data-dir ./server-data --world "My World" --port 28887 --autosave-interval 60
 ```
 
 发布前可运行 `pwsh -NoProfile -File build/Check-ServerLayer.ps1 -VerboseOutput`，确认 ServerRuntime、Hosting、GameAdapter 和进程入口的项目引用仍符合服务端边界。该检查只读取项目文件，不启动游戏窗口。

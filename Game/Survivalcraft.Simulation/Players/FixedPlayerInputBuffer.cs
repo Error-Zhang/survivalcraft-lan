@@ -1,6 +1,6 @@
 using Engine;
 
-namespace Game;
+namespace Survivalcraft.Simulation.Players;
 
 [Flags]
 enum FixedPlayerInputActions {

@@ -3,20 +3,28 @@ using System.Linq;
 using System.Net;
 using Engine;
 using Game.Network;
+using Survivalcraft.ServerRuntime;
 using Survivalcraft.Multiplayer;
 
 namespace Game;
 
 public sealed class DedicatedServerSession : IDisposable {
     readonly NetworkServer m_server;
+    readonly ServerAutosaveScheduler m_autosave;
     bool m_disposed;
-    double m_nextSaveTime = Time.RealTime + 60;
 
     public int Port => m_server.Port;
 
-    DedicatedServerSession(NetworkServer server) => m_server = server;
+    DedicatedServerSession(NetworkServer server, ServerAutosaveScheduler autosave) {
+        m_server = server;
+        m_autosave = autosave;
+    }
 
-    public static DedicatedServerSession Start(string worldName, IPAddress listenAddress, int port) {
+    public static DedicatedServerSession Start(
+        string worldName,
+        IPAddress listenAddress,
+        int port,
+        TimeSpan autosaveInterval) {
         ArgumentException.ThrowIfNullOrWhiteSpace(worldName);
         ArgumentNullException.ThrowIfNull(listenAddress);
         ArgumentOutOfRangeException.ThrowIfNegative(port);
@@ -36,7 +44,7 @@ public sealed class DedicatedServerSession : IDisposable {
             GameManager.LoadProject(world);
 
             NetworkManager.NetworkServer = server;
-            return new DedicatedServerSession(server);
+            return new DedicatedServerSession(server, new ServerAutosaveScheduler(autosaveInterval));
         }
         catch {
             try {
@@ -64,9 +72,8 @@ public sealed class DedicatedServerSession : IDisposable {
             throw new InvalidOperationException("世界或 UDP 监听已停止。");
         }
         GameManager.UpdateProject(dt);
-        if (Time.RealTime >= m_nextSaveTime) {
+        if (m_autosave.Advance(dt)) {
             GameManager.SaveProject(waitForCompletion: false);
-            m_nextSaveTime = Time.RealTime + 60;
         }
     }
 

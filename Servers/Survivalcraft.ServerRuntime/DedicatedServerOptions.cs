@@ -14,6 +14,11 @@ public sealed record DedicatedServerOptions(
     string DataDirectory,
     IPAddress ListenAddress,
     int Port) {
+    /// <summary>
+    /// 权威世界的自动存档间隔。由会话 Tick 时间推进，不依赖系统墙上时钟。
+    /// </summary>
+    public TimeSpan AutosaveInterval { get; init; } = TimeSpan.FromSeconds(60);
+
     public static DedicatedServerOptions Parse(string[] args) {
         ArgumentNullException.ThrowIfNull(args);
 
@@ -25,6 +30,7 @@ public sealed record DedicatedServerOptions(
         // 独立服务端默认监听所有 IPv4 网卡，部署到远程主机后无需额外参数才能接收外部连接。
         IPAddress address = IPAddress.Any;
         int port = 28887;
+        TimeSpan autosaveInterval = TimeSpan.FromSeconds(60);
 
         for (int index = 0; index < args.Length; index += 2) {
             string option = args[index];
@@ -55,11 +61,22 @@ public sealed record DedicatedServerOptions(
                         throw new ArgumentException($"监听端口必须介于 0 和 {ushort.MaxValue} 之间。", nameof(args));
                     }
                     break;
+                case "--autosave-interval":
+                    if (!double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out double seconds)
+                        || !double.IsFinite(seconds)
+                        || seconds <= 0d
+                        || seconds > TimeSpan.MaxValue.TotalSeconds) {
+                        throw new ArgumentException("自动存档间隔必须是有限的正数秒数。", nameof(args));
+                    }
+                    autosaveInterval = TimeSpan.FromSeconds(seconds);
+                    break;
                 default:
                     throw new ArgumentException($"未知参数 {option}。", nameof(args));
             }
         }
 
-        return new(world, Path.GetFullPath(dataDirectory), address, port);
+        return new(world, Path.GetFullPath(dataDirectory), address, port) {
+            AutosaveInterval = autosaveInterval
+        };
     }
 }

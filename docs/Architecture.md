@@ -89,6 +89,7 @@ dotnet test tests/Engine.Voxels.Tests/Engine.Voxels.Tests.csproj -c Release
 - 联机客户端与第三方联网适配直接编入共享游戏程序集 `Survivalcraft.dll`，由平台宿主的游戏引用带入构建与发布。
 - `Survivalcraft.CenterServer` 负责房间登记和中继发现，`Survivalcraft.RelayServer` 负责转发联机流量；两者是独立进程，并不是 Windows 游戏项目的源码目录。
 - `Survivalcraft.ServerRuntime` 保存专用服务器部署参数和权威会话契约，不依赖 Engine、Game 或 Web 宿主。
+- `ServerAutosaveScheduler` 位于 `Survivalcraft.ServerRuntime`，按会话 Tick 的模拟时间累计自动存档，不读取 Game 的全局墙上时钟。服务端适配层只接收触发结果并执行存档，存档节奏可以在无窗口环境单独测试。部署参数通过 `--autosave-interval` 以秒配置。
 - `Survivalcraft.DedicatedServer.Hosting` 只提供进程生命周期、数据目录锁、停止信号、标准输入 stop 命令、无头帧推进和固定步长循环，依赖 `Engine.Core` 与 `Survivalcraft.ServerRuntime`。
 - `Survivalcraft.DedicatedServer.GameAdapter` 是 Game 与 ServerRuntime 的唯一服务器适配层，承载 `DedicatedServerSession` 和服务器内容初始化。`Survivalcraft.DedicatedServer` 只负责进程入口、参数和宿主组合。
 - `Survivalcraft.DedicatedServer` 通过 `IAuthoritativeServerSession` 将 Game 适配层交给 Hosting 宿主运行。

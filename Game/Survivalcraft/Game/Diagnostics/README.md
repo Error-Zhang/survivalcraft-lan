@@ -11,4 +11,4 @@
 - [`DebugMultiplayer.cs`](DebugMultiplayer.cs) · 保存联机调试功能使用的配置和状态。
 - [`FloatListDebugMenuItemAttribute.cs`](FloatListDebugMenuItemAttribute.cs) · 标注`Float` 列表调试 `Menu` 物品相关代码。
 - [`GameLogSink.cs`](GameLogSink.cs) · 接收游戏日志，供进程内记录和日志界面使用。
-- [`Profiler.cs`](Profiler.cs) · 收集并显示代码段执行耗时。
+- 性能剖析器已下沉到 `Engine.Core` 的 `Diagnostics/Profiler.cs`，游戏诊断目录只保留游戏层调试菜单和日志适配。
