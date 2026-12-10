@@ -39,7 +39,7 @@ namespace Game {
 
         public Random m_random = new();
 
-        public List<Vector3> m_listenerPositions = [];
+        readonly List<Vector3> m_listenerPositions = [];
 
         public Dictionary<string, Congestion> m_congestions = [];
 
@@ -52,6 +52,8 @@ namespace Game {
         public Dictionary<Sound, bool> m_mutedSounds = [];
 
         public ReadOnlyList<Vector3> ListenerPositions => new(m_listenerPositions);
+
+        internal void AddListenerPositionForTesting(Vector3 position) => m_listenerPositions.Add(position);
 
         public UpdateOrder UpdateOrder => UpdateOrder.Default;
 

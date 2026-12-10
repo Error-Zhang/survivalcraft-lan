@@ -10,12 +10,12 @@ public class RainExposureTest {
         TestWeather weather = new() { m_subsystemAudio = new SubsystemAudio() };
         Vector3 outside = new(0.5f, 65f, 0.5f);
         Vector3 belowSurface = new(0.5f, 60f, 0.5f);
-        weather.m_subsystemAudio.m_listenerPositions.Add(outside);
+        weather.m_subsystemAudio.AddListenerPositionForTesting(outside);
         float outsideOnly = weather.CalculateStrongestRainExposure();
         Assert.Equal(1f, outsideOnly);
 
-        weather.m_subsystemAudio.m_listenerPositions.Add(belowSurface);
-        weather.m_subsystemAudio.m_listenerPositions.Add(outside);
+        weather.m_subsystemAudio.AddListenerPositionForTesting(belowSurface);
+        weather.m_subsystemAudio.AddListenerPositionForTesting(outside);
 
         Assert.Equal(outsideOnly, weather.CalculateStrongestRainExposure());
     }
@@ -23,8 +23,8 @@ public class RainExposureTest {
     [Fact]
     public void RainSamplingClipsTheWindowAtTheSignedWorldBoundary() {
         TestWeather weather = new() { m_subsystemAudio = new SubsystemAudio() };
-        weather.m_subsystemAudio.m_listenerPositions.Add(new Vector3(float.NaN, 65f, 0f));
-        weather.m_subsystemAudio.m_listenerPositions.Add(new Vector3(2147483648f, 65f, int.MinValue));
+        weather.m_subsystemAudio.AddListenerPositionForTesting(new Vector3(float.NaN, 65f, 0f));
+        weather.m_subsystemAudio.AddListenerPositionForTesting(new Vector3(2147483648f, 65f, int.MinValue));
 
         Assert.Equal(0f, weather.CalculateStrongestRainExposure());
         Assert.NotEmpty(weather.SampledShafts);
