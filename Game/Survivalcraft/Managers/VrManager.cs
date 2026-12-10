@@ -339,7 +339,7 @@ namespace Game {
             else {
                 GLWrapper.GL.Disable(EnableCap.FramebufferSrgb);
             }
-            GLWrapper.m_enableDisableStates[EnableCap.FramebufferSrgb] = enabled;
+            GLWrapper.SetCachedEnabled(EnableCap.FramebufferSrgb, enabled);
         }
     }
 }

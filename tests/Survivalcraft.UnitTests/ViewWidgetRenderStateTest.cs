@@ -74,7 +74,8 @@ public sealed class ViewWidgetRenderStateTest {
         Assert.Equal(supported ? 1 : 0, graphics.SrgbQueries);
         Assert.Equal(supported ? 2 * draws + 1 : 0, graphics.SrgbChanges);
         if (supported) {
-            Assert.Equal(initiallyEnabled, GLWrapper.m_enableDisableStates[EnableCap.FramebufferSrgb]);
+            Assert.True(GLWrapper.TryGetCachedEnabled(EnableCap.FramebufferSrgb, out bool cachedSrgb));
+            Assert.Equal(initiallyEnabled, cachedSrgb);
         }
         display.AssertCustomState();
         graphics.AssertFramebufferRestored();
@@ -305,7 +306,7 @@ public sealed class ViewWidgetRenderStateTest {
         readonly float? m_previousClearDepth = GLWrapper.m_clearDepth;
         readonly int? m_previousColorMask = GLWrapper.m_colorMask;
         readonly bool? m_previousDepthMask = GLWrapper.m_depthMask;
-        readonly Dictionary<EnableCap, bool> m_previousStates = GLWrapper.m_enableDisableStates;
+        readonly Dictionary<EnableCap, bool> m_previousStates = GLWrapper.CaptureCachedEnabledStates();
         readonly GL m_api = GL.GetApi(name => name switch {
             "glBindFramebuffer" => (nint)(delegate* unmanaged<uint, uint, void>)&RecordFramebuffer,
             "glBindRenderbuffer" => (nint)(delegate* unmanaged<uint, uint, void>)&IgnoreRenderbuffer,
@@ -335,10 +336,10 @@ public sealed class ViewWidgetRenderStateTest {
             GLWrapper.m_clearDepth = 1f;
             GLWrapper.m_colorMask = 0xF;
             GLWrapper.m_depthMask = true;
-            GLWrapper.m_enableDisableStates = new Dictionary<EnableCap, bool> {
+            GLWrapper.RestoreCachedEnabledStates(new Dictionary<EnableCap, bool> {
                 [EnableCap.FramebufferSrgb] = !srgbEnabled,
                 [EnableCap.ScissorTest] = false
-            };
+            });
         }
 
         public void AssertFramebufferRestored() {
@@ -356,7 +357,7 @@ public sealed class ViewWidgetRenderStateTest {
             GLWrapper.m_clearDepth = m_previousClearDepth;
             GLWrapper.m_colorMask = m_previousColorMask;
             GLWrapper.m_depthMask = m_previousDepthMask;
-            GLWrapper.m_enableDisableStates = m_previousStates;
+            GLWrapper.RestoreCachedEnabledStates(m_previousStates);
             SetApi(m_previousApi);
             SetSupportsSrgb(m_previousSupportsSrgb);
             m_api.Dispose();

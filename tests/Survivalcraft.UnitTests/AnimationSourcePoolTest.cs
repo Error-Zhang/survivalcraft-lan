@@ -29,4 +29,23 @@ public sealed class AnimationSourcePoolTest {
         AnimationSourcePool.Return(second);
         AnimationSourcePool.Clear();
     }
+
+    [Fact]
+    public void ReducingPoolSizeTrimsExistingSources() {
+        AnimationSourcePool.Clear();
+        AnimationSourcePool.SetMaxPoolSize(2);
+        using Model model = new();
+        ModelAnimation animation = new() { Duration = 1f, Name = "capacity" };
+
+        ClipAnimationSource first = AnimationSourcePool.RentClip(model, animation);
+        ClipAnimationSource second = AnimationSourcePool.RentClip(model, animation);
+        AnimationSourcePool.Return(first);
+        AnimationSourcePool.Return(second);
+        AnimationSourcePool.SetMaxPoolSize(1);
+
+        Assert.Equal(1, AnimationSourcePool.Count);
+
+        AnimationSourcePool.SetMaxPoolSize(64);
+        AnimationSourcePool.Clear();
+    }
 }

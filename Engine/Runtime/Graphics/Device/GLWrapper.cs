@@ -41,7 +41,7 @@ namespace Engine.Graphics {
         public static BlendingFactor m_blendFuncDestination;
         public static BlendingFactor m_blendFuncDestinationColor;
         public static BlendingFactor m_blendFuncDestinationAlpha;
-        public static Dictionary<EnableCap, bool> m_enableDisableStates;
+        static Dictionary<EnableCap, bool> s_enableDisableStates;
         public static bool?[] m_vertexAttribArray;
         public static RasterizerState m_rasterizerState;
         public static DepthStencilState m_depthStencilState;
@@ -195,7 +195,7 @@ namespace Engine.Graphics {
             m_blendFuncDestination = (BlendingFactor)(-1);
             m_blendFuncDestinationColor = (BlendingFactor)(-1);
             m_blendFuncDestinationAlpha = (BlendingFactor)(-1);
-            m_enableDisableStates = [];
+            s_enableDisableStates = [];
             m_vertexAttribArray = new bool?[16];
             m_rasterizerState = null;
             m_depthStencilState = null;
@@ -210,30 +210,42 @@ namespace Engine.Graphics {
         }
 
         public static bool Enable(EnableCap state) {
-            if (!m_enableDisableStates.TryGetValue(state, out bool value)
+            if (!s_enableDisableStates.TryGetValue(state, out bool value)
                 || !value) {
                 GL.Enable(state);
-                m_enableDisableStates[state] = true;
+                s_enableDisableStates[state] = true;
                 return true;
             }
             return false;
         }
 
         public static bool Disable(EnableCap state) {
-            if (!m_enableDisableStates.TryGetValue(state, out bool value) | value) {
+            if (!s_enableDisableStates.TryGetValue(state, out bool value) | value) {
                 GL.Disable(state);
-                m_enableDisableStates[state] = false;
+                s_enableDisableStates[state] = false;
                 return true;
             }
             return false;
         }
 
         public static bool IsEnabled(EnableCap state) {
-            if (!m_enableDisableStates.TryGetValue(state, out bool value)) {
+            if (!s_enableDisableStates.TryGetValue(state, out bool value)) {
                 value = GL.IsEnabled(state);
-                m_enableDisableStates[state] = value;
+                s_enableDisableStates[state] = value;
             }
             return value;
+        }
+
+        public static bool TryGetCachedEnabled(EnableCap state, out bool enabled) =>
+            s_enableDisableStates.TryGetValue(state, out enabled);
+
+        public static void SetCachedEnabled(EnableCap state, bool enabled) => s_enableDisableStates[state] = enabled;
+
+        internal static Dictionary<EnableCap, bool> CaptureCachedEnabledStates() => new(s_enableDisableStates);
+
+        internal static void RestoreCachedEnabledStates(IReadOnlyDictionary<EnableCap, bool> states) {
+            ArgumentNullException.ThrowIfNull(states);
+            s_enableDisableStates = new Dictionary<EnableCap, bool>(states);
         }
 
         public static void ClearColor(Vector4 color) {
