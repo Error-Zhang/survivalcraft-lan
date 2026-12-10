@@ -510,7 +510,7 @@ namespace Game {
                 }
                 else if (type.IsSubclassOf(typeof(SubsystemCreatureSpawn.CreatureType))
                     && !type.IsAbstract) {
-                    SubsystemCreatureSpawn.m_creatureSpawnRules.TryAdd(type.FullName, type);
+                    SubsystemCreatureSpawn.RegisterCreatureSpawnRule(type.FullName, type);
                 }
             }
             BlockTypes.AddRange(blockTypes);

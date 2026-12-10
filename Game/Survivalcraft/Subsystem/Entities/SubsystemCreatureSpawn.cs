@@ -63,7 +63,7 @@ namespace Game {
         public static int m_areaRadiusConstant = 42;
         public const float m_populationReductionConstant = 0.25f;
 
-        public static Dictionary<string, Type> m_creatureSpawnRules = [];
+        static readonly Dictionary<string, Type> s_creatureSpawnRules = new(StringComparer.Ordinal);
 
         public Dictionary<ComponentCreature, bool>.KeyCollection Creatures => m_creatures.Keys;
 
@@ -148,7 +148,7 @@ namespace Game {
                     if (string.IsNullOrEmpty(ruleTypeName)) {
                         continue;
                     }
-                    if (m_creatureSpawnRules.TryGetValue(ruleTypeName, out Type ruleType)) {
+                    if (TryGetCreatureSpawnRule(ruleTypeName, out Type ruleType)) {
                         try {
                             CreatureType rule = ResourceBindings.CreatureRuleFactories.TryGetValue(ruleType, out var factory)
                                 ? factory(this, valuesDictionary1)
@@ -162,6 +162,15 @@ namespace Game {
                 }
             }
         }
+
+        internal static bool RegisterCreatureSpawnRule(string name, Type ruleType) {
+            ArgumentException.ThrowIfNullOrWhiteSpace(name);
+            ArgumentNullException.ThrowIfNull(ruleType);
+            return s_creatureSpawnRules.TryAdd(name, ruleType);
+        }
+
+        internal static bool TryGetCreatureSpawnRule(string name, out Type ruleType) =>
+            s_creatureSpawnRules.TryGetValue(name, out ruleType);
 
         public virtual void SpawnRandomCreature() {
             if (CountCreatures(false) < m_totalLimit) {

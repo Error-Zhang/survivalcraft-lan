@@ -120,7 +120,7 @@ namespace Game {
                 ModsManager.RegisterModLoader(modLoader);
             }
             foreach (Type type in ResourceBindings.CreatureRuleFactories.Keys) {
-                SubsystemCreatureSpawn.m_creatureSpawnRules.TryAdd(type.FullName, type);
+                SubsystemCreatureSpawn.RegisterCreatureSpawnRule(type.FullName, type);
             }
         }
 
