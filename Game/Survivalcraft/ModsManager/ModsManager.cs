@@ -385,19 +385,19 @@ public static class ModsManager {
             string versionRange = dependency.VersionRange?.Trim();
             bool anyVersion = string.IsNullOrEmpty(versionRange) || versionRange == "*";
             string dependencyText = anyVersion ? packageName : $"{packageName}:{versionRange}";
-            modInfo.Dependencies.Add(dependencyText);
+            modInfo.AddDependency(dependencyText);
             if (anyVersion) {
-                modInfo.DependencyRanges.Add(packageName, VersionRange.All);
+                modInfo.SetDependencyRange(packageName, VersionRange.All);
             }
             else if (TryParseVersionRange(versionRange, out VersionRange parsedRange)) {
-                modInfo.DependencyRanges.Add(packageName, parsedRange);
+                modInfo.SetDependencyRange(packageName, parsedRange);
             }
             else {
                 throw new InvalidDataException($"依赖 {packageName} 的版本范围无效：{versionRange}");
             }
 
             if (!string.IsNullOrWhiteSpace(dependency.Name) || !string.IsNullOrWhiteSpace(dependency.Link)) {
-                modInfo.DependencyDetails.Add(packageName, new ModDependencyDetail {
+                modInfo.SetDependencyDetail(packageName, new ModDependencyDetail {
                     Name = dependency.Name,
                     Link = dependency.Link
                 });
@@ -427,7 +427,7 @@ public static class ModsManager {
             ModInfo info = modEntity.modInfo;
             if (info.RawSettings.ValueKind != JsonValueKind.Array) continue;
             try {
-                info.Settings = ModSettingsParser.ParseSettings(info.RawSettings, info.PackageName);
+                info.SetSettings(ModSettingsParser.ParseSettings(info.RawSettings, info.PackageName));
             }
             catch (Exception e) {
                 // 单模组解析失败不影响其他模组：info.Settings 保持 null，RegisterDataDriven 跳过

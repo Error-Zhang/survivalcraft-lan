@@ -12,7 +12,7 @@ namespace Game {
 
         // DependencyRanges 的值由引擎解析保证非 null（解析失败不入典），无字符串/空值兜底分支。
         // 富信息（友好名/链接）从 DependencyDetails 旁路字典取，键恒存在（解析时保证是 Ranges 键的子集）。
-        static ModDependencyInfo CreateDependencyInfo(string packageName, VersionRange versionRange, Dictionary<string, ModDependencyDetail> details = null) {
+        static ModDependencyInfo CreateDependencyInfo(string packageName, VersionRange versionRange, IReadOnlyDictionary<string, ModDependencyDetail> details = null) {
             string rangeText = versionRange.ToString()?.Trim();
             bool isAllVersions = versionRange.Equals(VersionRange.All) || string.IsNullOrWhiteSpace(rangeText);
             ModDependencyDetail detail = details?.GetValueOrDefault(packageName);

@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Collections.ObjectModel;
 using NuGet.Versioning;
 
 namespace Game {
@@ -47,16 +48,22 @@ namespace Game {
         /// </summary>
         public bool Preload = false;
 
-        public List<string> Dependencies = [];
+        readonly List<string> m_dependencies = [];
+        readonly ReadOnlyCollection<string> m_dependenciesView;
+        public IReadOnlyList<string> Dependencies => m_dependenciesView;
         public NuGetVersion NuGetVersion;
         public VersionRange ApiVersionRange;
-        public Dictionary<string, VersionRange> DependencyRanges = [];
+        readonly Dictionary<string, VersionRange> m_dependencyRanges = [];
+        readonly ReadOnlyDictionary<string, VersionRange> m_dependencyRangesView;
+        public IReadOnlyDictionary<string, VersionRange> DependencyRanges => m_dependencyRangesView;
 
         /// <summary>
         ///     依赖的富信息（modinfo.json Dependencies 对象写法的值为对象时填充），键 = 包名。<br/>
         ///     仅作展示用途（友好名 / 下载页链接）；键集合恒为 <see cref="DependencyRanges"/> 的子集。
         /// </summary>
-        public Dictionary<string, ModDependencyDetail> DependencyDetails = [];
+        readonly Dictionary<string, ModDependencyDetail> m_dependencyDetails = [];
+        readonly ReadOnlyDictionary<string, ModDependencyDetail> m_dependencyDetailsView;
+        public IReadOnlyDictionary<string, ModDependencyDetail> DependencyDetails => m_dependencyDetailsView;
 
         /// <summary>
         ///     非持久性模组<br/>
@@ -72,7 +79,7 @@ namespace Game {
         /// <summary>
         ///     数据驱动设置页面树，由 ModsManager.ParseAllModSettings 在模组 dll 加载后解析 RawSettings 填充
         /// </summary>
-        public List<RuntimeModSettingPage> Settings;
+        public IReadOnlyList<RuntimeModSettingPage> Settings { get; private set; }
 
         /// <summary>
         ///     设置项的原始 JSON（Clone 脱离 JsonDocument 生命周期），延迟到 dll 加载后由 ParseAllModSettings 解析为 Settings。<br/>
@@ -80,6 +87,20 @@ namespace Game {
         ///     延迟原因：ParseSettings 的 ResolveType/ResolveEditor 依赖模组类型，而 DeserializeJson 阶段模组 dll 尚未加载。
         /// </summary>
         public JsonElement RawSettings;
+
+        public ModInfo() {
+            m_dependenciesView = m_dependencies.AsReadOnly();
+            m_dependencyRangesView = new(m_dependencyRanges);
+            m_dependencyDetailsView = new(m_dependencyDetails);
+        }
+
+        internal void AddDependency(string dependency) => m_dependencies.Add(dependency);
+
+        internal void SetDependencyRange(string packageName, VersionRange range) => m_dependencyRanges.Add(packageName, range);
+
+        internal void SetDependencyDetail(string packageName, ModDependencyDetail detail) => m_dependencyDetails.Add(packageName, detail);
+
+        internal void SetSettings(IReadOnlyList<RuntimeModSettingPage> settings) => Settings = settings;
 
         public override int GetHashCode() =>
             // ReSharper disable NonReadonlyMemberInGetHashCode
