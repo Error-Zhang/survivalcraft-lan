@@ -19,11 +19,11 @@ namespace Game {
 
         public Random m_random = new();
 
-        public Dictionary<GameWidget, Dictionary<Point2, PrecipitationShaftParticleSystem>> m_activeShafts = [];
+        internal readonly Dictionary<GameWidget, Dictionary<Point2, PrecipitationShaftParticleSystem>> m_activeShafts = [];
 
-        public List<PrecipitationShaftParticleSystem> m_toRemove = [];
+        internal readonly List<PrecipitationShaftParticleSystem> m_toRemove = [];
 
-        public Dictionary<GameWidget, Vector2?> m_lastShaftsUpdatePositions = [];
+        internal readonly Dictionary<GameWidget, Vector2?> m_lastShaftsUpdatePositions = [];
 
         public float m_targetRainSoundVolume;
 
