@@ -41,7 +41,9 @@ namespace Game {
 
         readonly List<Vector3> m_listenerPositions = [];
 
-        public Dictionary<string, Congestion> m_congestions = [];
+        readonly Dictionary<string, Congestion> m_congestions = new(StringComparer.Ordinal);
+
+        public int CongestionCount => m_congestions.Count;
 
         public double m_nextSoundTime;
 
