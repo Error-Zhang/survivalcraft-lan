@@ -7,7 +7,7 @@ using Microsoft.AspNetCore.Http.Features;
 using Survivalcraft.Transport;
 
 sealed class RelayWebTransportBridge(IWebTransportSession session, IPEndPoint relayEndpoint, string roomCode) : IAsyncDisposable {
-    const int MaximumFrameBytes = RelayFrameCodec.MaxPayloadLength + 128;
+    const int MaximumFrameBytes = RelayMessageCodec.MaximumPayloadLength;
     readonly RelayUdpTunnel m_relay = new(relayEndpoint, roomCode);
     ConnectionContext? m_stream;
 

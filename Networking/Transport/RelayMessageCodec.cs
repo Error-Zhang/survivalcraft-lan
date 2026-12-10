@@ -10,6 +10,7 @@ namespace Survivalcraft.Transport;
 public static class RelayMessageCodec {
     public const int MaximumRoomCodeBytes = 16;
     public const int MaximumStringBytes = ushort.MaxValue - 1;
+    public const int MaximumPayloadLength = ushort.MaxValue;
 
     static readonly UTF8Encoding s_strictUtf8 = new(false, true);
 
@@ -63,7 +64,7 @@ public static class RelayMessageCodec {
     }
 
     public static byte[] EncodePayload(ReadOnlySpan<byte> payload) {
-        if (payload.Length > RelayFrameCodec.MaxPayloadLength || payload.Length > ushort.MaxValue) {
+        if (payload.Length > RelayFrameCodec.MaxPayloadLength || payload.Length > MaximumPayloadLength) {
             throw new ArgumentOutOfRangeException(nameof(payload), "中继数据载荷超过长度限制。");
         }
 
@@ -81,7 +82,8 @@ public static class RelayMessageCodec {
         }
 
         int length = BinaryPrimitives.ReadUInt16LittleEndian(source);
-        if (length > RelayFrameCodec.MaxPayloadLength || source.Length - sizeof(ushort) < length) {
+        if (length > RelayFrameCodec.MaxPayloadLength || length > MaximumPayloadLength
+            || source.Length - sizeof(ushort) < length) {
             return false;
         }
 

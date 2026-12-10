@@ -198,6 +198,17 @@ static void Verify(bool condition, string message) {
     }
 }
 
+static void VerifyThrows<TException>(Action action, string message) where TException : Exception {
+    try {
+        action();
+    }
+    catch (TException) {
+        return;
+    }
+
+    throw new InvalidOperationException(message);
+}
+
 static void VerifyRelayMessageCodec() {
     byte[] frame = RelayMessageCodec.EncodeFrame(RelayMessageType.DataToHost, [0x88, 0x01, 0x77]);
     Verify(RelayFrameCodec.TryReadFrame(frame, out RelayMessageType type, out ReadOnlySpan<byte> body)
@@ -217,4 +228,15 @@ static void VerifyRelayMessageCodec() {
         && peerBytes == peerPayload.Length, "带连接编号的中继载荷未恢复。");
 
     Verify(!RelayMessageCodec.TryReadString(Convert.FromHexString("0200FF"), out _, out _), "无效 UTF-8 房间码不应被接受。");
+
+    byte[] maximumPayload = new byte[RelayMessageCodec.MaximumPayloadLength];
+    byte[] maximumEncodedPayload = RelayMessageCodec.EncodePayload(maximumPayload);
+    Verify(
+        RelayMessageCodec.TryReadPayload(maximumEncodedPayload, out ReadOnlySpan<byte> decodedMaximumPayload, out int maximumPayloadBytes)
+            && decodedMaximumPayload.Length == maximumPayload.Length
+            && maximumPayloadBytes == maximumEncodedPayload.Length,
+        "最大中继载荷应能完整编码和解码。");
+    VerifyThrows<ArgumentOutOfRangeException>(
+        () => RelayMessageCodec.EncodePayload(new byte[RelayMessageCodec.MaximumPayloadLength + 1]),
+        "超过最大中继载荷的帧应被拒绝。");
 }
