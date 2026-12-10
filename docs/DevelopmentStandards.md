@@ -15,7 +15,7 @@
 - `Survivalcraft` 负责游戏资源、实体子系统、模组运行时和客户端界面。存档键和本地化适配器留在这一层。
 - Mod 管理器的配置、禁用状态、语言目录和数据驱动页面由管理器持有可变状态，对外使用只读视图和明确的写入方法。标准 Mod 不得直接替换宿主集合。
 - `Platforms` 只实现宿主和操作系统适配。平台差异通过 Engine 契约注入，不在游戏逻辑中散落平台判断。
-- `Servers` 只负责进程入口、监听、生命周期和数据目录。`Survivalcraft.ServerRuntime` 保存服务器部署参数和会话契约，`Survivalcraft.DedicatedServer.Hosting` 只负责无头进程生命周期，`Survivalcraft.DedicatedServer.GameAdapter` 集中承载 Game 的服务器适配。契约和 Hosting 不能引用 Game。每次新增或调整服务端项目引用后运行 `build/Check-ServerLayer.ps1 -VerboseOutput`，它会检查服务端四层的直接引用白名单并阻止平台、窗口和共享图形运行时进入服务端边界。
+- `Servers` 只负责进程入口、监听、生命周期和数据目录。`Survivalcraft.ServerRuntime` 保存服务器部署参数和会话契约，`Survivalcraft.DedicatedServer.Hosting` 只负责无头进程生命周期，`Game/Survivalcraft/Server` 提供公开的 `DedicatedServerHost` 宿主契约，`Survivalcraft.DedicatedServer.GameAdapter` 只负责转接。契约和 Hosting 不能引用 Game。每次新增或调整服务端项目引用后运行 `build/Check-ServerLayer.ps1 -VerboseOutput`，它会检查服务端四层的直接引用白名单并阻止平台、窗口和共享图形运行时进入服务端边界。
 
 新增项目必须在 `build/Check-LayerDependencies.ps1` 中声明允许的项目引用。平台项目不能被基础层反向引用。
 

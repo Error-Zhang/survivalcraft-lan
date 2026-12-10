@@ -91,8 +91,8 @@ dotnet test tests/Engine.Voxels.Tests/Engine.Voxels.Tests.csproj -c Release
 - `Survivalcraft.ServerRuntime` 保存专用服务器部署参数和权威会话契约，不依赖 Engine、Game 或 Web 宿主。
 - `ServerAutosaveScheduler` 位于 `Survivalcraft.ServerRuntime`，按会话 Tick 的模拟时间累计自动存档，不读取 Game 的全局墙上时钟。服务端适配层只接收触发结果并执行存档，存档节奏可以在无窗口环境单独测试。部署参数通过 `--autosave-interval` 以秒配置。
 - `Survivalcraft.DedicatedServer.Hosting` 只提供进程生命周期、数据目录锁、停止信号、标准输入 stop 命令、无头帧推进和固定步长循环，依赖 `Engine.Core` 与 `Survivalcraft.ServerRuntime`。
-- `Survivalcraft.DedicatedServer.GameAdapter` 是 Game 与 ServerRuntime 的唯一服务器适配层，承载 `DedicatedServerSession` 和服务器内容初始化。`Survivalcraft.DedicatedServer` 只负责进程入口、参数和宿主组合。
-- `Survivalcraft.DedicatedServer` 通过 `IAuthoritativeServerSession` 将 Game 适配层交给 Hosting 宿主运行。
+- `Game/Survivalcraft/Server` 承载 Game 内部的权威服务器宿主和世界初始化，公开 `DedicatedServerHost` 作为唯一进入点。`Survivalcraft.DedicatedServer.GameAdapter` 只把 `DedicatedServerOptions` 转交给这个宿主，不再通过 friend assembly 访问 Game 内部实现。`Survivalcraft.DedicatedServer` 只负责进程入口、参数和宿主组合。
+- `Survivalcraft.DedicatedServer` 通过 `IAuthoritativeServerSession` 将 Game 宿主交给 Hosting 宿主运行。
 - 专用服务器发布由 `build/DedicatedServerPublishManifest.json` 声明必需程序集和禁止的客户端依赖，`build/Check-DedicatedServerPublish.ps1` 同时检查发布目录文件和 `.deps.json`。共享 `Survivalcraft.dll`、`Engine.dll` 仍由 GameAdapter 使用，客户端可选程序集不随服务端发布。
 - `Survivalcraft.WebTransportGateway` 使用 HTTP/3 WebTransport 接收浏览器可靠流，并把房间控制和游戏分片桥接到 RelayServer。它不持有世界状态。
 - DedicatedServer 的启动入口已经拆成平台内容、运行时服务、表现资源目录和世界服务四个阶段。无头运行时跳过实体模型、动画配置、方块渲染目录、掉落物绘制容量账本和投射物绘制容量账本，保留物理、碰撞、更新、存档和网络同步。

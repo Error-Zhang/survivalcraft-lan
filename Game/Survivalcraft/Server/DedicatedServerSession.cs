@@ -8,7 +8,7 @@ using Survivalcraft.Multiplayer;
 
 namespace Game;
 
-public sealed class DedicatedServerSession : IDisposable {
+public sealed class DedicatedServerSession : IAuthoritativeServerSession {
     readonly NetworkServer m_server;
     readonly ServerAutosaveScheduler m_autosave;
     bool m_disposed;
@@ -38,7 +38,7 @@ public sealed class DedicatedServerSession : IDisposable {
             // 端口可用后才打开存档。世界加载成功前不处理接入请求。
             server.Start(port, listenAddress);
             DedicatedServerBootstrap.Initialize();
-            WorldInfo? world = WorldsManager.ReadWorldInfos().SingleOrDefault(info =>
+            WorldInfo world = WorldsManager.ReadWorldInfos().SingleOrDefault(info =>
                 string.Equals(info.WorldSettings.Identity.Name, worldName, StringComparison.Ordinal));
             world ??= WorldsManager.CreateWorld(new WorldSettings { Identity = { Name = worldName } });
             GameManager.LoadProject(world);
