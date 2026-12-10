@@ -9,28 +9,30 @@ namespace Game {
         /// <summary>
         ///     储存每一个没有使用到的Mod设置的键值对，键：Mod的包名，值：Mod的设置信息XElement
         /// </summary>
-        public static Dictionary<string, XElement> ModSettingsCache { get; private set; } = new();
+        public static IReadOnlyDictionary<string, XElement> ModSettingsCache => m_modSettingsCache;
 
         /// <summary>
         ///     储存每个模组的键盘鼠标键位映射设置，键：模组包名，值：模组的键位映射设置
         /// </summary>
-        public static Dictionary<string, ValuesDictionary> ModKeyboardMapSettings => m_inputMappings.Keyboard;
+        public static IReadOnlyDictionary<string, ValuesDictionary> ModKeyboardMapSettings => m_inputMappings.Keyboard;
 
         /// <summary>
         ///     储存每个模组的手柄键位映射设置，键：模组包名，值：模组的键位映射设置
         /// </summary>
-        public static Dictionary<string, ValuesDictionary> ModGamepadMapSettings => m_inputMappings.Gamepad;
+        public static IReadOnlyDictionary<string, ValuesDictionary> ModGamepadMapSettings => m_inputMappings.Gamepad;
 
         /// <summary>
         ///     储存每个模组的相机设置，键：模组包名，值：模组的相机设置
         /// </summary>
-        public static Dictionary<string, ValuesDictionary> ModCameraManageSettings => m_inputMappings.Camera;
+        public static IReadOnlyDictionary<string, ValuesDictionary> ModCameraManageSettings => m_inputMappings.Camera;
 
-        public static Dictionary<string, List<RuntimeModSettingPage>> ModSettingPages => m_dataDrivenPages;
+        public static IReadOnlyDictionary<string, List<RuntimeModSettingPage>> ModSettingPages => m_dataDrivenPages;
 
         // ===== 数据驱动设置层 =====
-        static Dictionary<string, List<RuntimeModSettingPage>> m_dataDrivenPages = new();
+        static readonly Dictionary<string, XElement> m_modSettingsCache = new(StringComparer.Ordinal);
+        static readonly Dictionary<string, List<RuntimeModSettingPage>> m_dataDrivenPages = new(StringComparer.Ordinal);
         static Dictionary<string, RuntimeModSettingItem> m_dataDrivenItems = new();   // CachedPath -> item
+        static readonly Dictionary<string, Dictionary<string, RuntimeModSettingItem>> m_dataDrivenItemsByPackage = new(StringComparer.Ordinal);
         static readonly ModSettingsValueStore m_dataDrivenValues = new();       // CachedPath -> 强类型运行时值
         static readonly ModInputMappingStore m_inputMappings = new();
         static readonly ModSettingsNotifications m_notifications = new();
@@ -51,10 +53,11 @@ namespace Game {
 
         public static void LoadModSettings() {
             s_loaded = false;
-            ModSettingsCache.Clear();
+            m_modSettingsCache.Clear();
             m_inputMappings.Clear();
             m_dataDrivenPages.Clear();
             m_dataDrivenItems.Clear();
+            m_dataDrivenItemsByPackage.Clear();
             m_dataDrivenValues.Clear();
             if (Storage.FileExists(ModsManager.ModsSettingsPath)) {
                 try {
@@ -62,7 +65,7 @@ namespace Game {
                     XElement element = XElement.Load(stream);
                     foreach (XElement modXElement in element.Elements("Mod")) {
                         string packageName = XmlUtils.GetAttributeValue<string>(modXElement, "PackageName");
-                        ModSettingsCache[packageName] = modXElement;
+                        m_modSettingsCache[packageName] = modXElement;
                     }
                 }
                 catch (Exception e) {
@@ -92,7 +95,7 @@ namespace Game {
                     foreach (KeyValuePair<string, int> item2 in camerasToAdd) {
                         modCameraSettings.Add(item2.Key, item2.Value);
                     }
-                    if (ModSettingsCache.TryGetValue(packageName, out XElement setting)) {
+                    if (m_modSettingsCache.TryGetValue(packageName, out XElement setting)) {
                         modEntity.LoadSettings(setting);
                         if (setting != null) { //加载模组保存的键位映射、相机设置
                             XElement keyboardMapping = setting.Element("KeyboardMapping");
@@ -168,11 +171,11 @@ namespace Game {
                 //模组保存了设置
                 if (settingsElement.Elements().Any()
                     || settingsElement.Attributes().Count() > 1) {
-                    ModSettingsCache[packageName] = settingsElement;
+                    m_modSettingsCache[packageName] = settingsElement;
                 }
             }
             XElement xElement = new("ModSettings");
-            foreach (KeyValuePair<string, XElement> settingElement in ModSettingsCache) {
+            foreach (KeyValuePair<string, XElement> settingElement in m_modSettingsCache) {
                 xElement.Add(settingElement.Value);
             }
             try {
@@ -276,7 +279,7 @@ namespace Game {
             m_dataDrivenValues.Clear();
             foreach (ModEntity modEntity in ModsManager.ModList) {
                 string packageName = modEntity.modInfo.PackageName;
-                ModSettingsCache.TryGetValue(packageName, out XElement cacheEl);
+                m_modSettingsCache.TryGetValue(packageName, out XElement cacheEl);
                 RegisterDataDriven(packageName, modEntity.modInfo.Settings, cacheEl);
             }
         }
@@ -302,6 +305,11 @@ namespace Game {
                 string cachedPath = packageName + "/" + string.Join("/", idChain);
                 item.CachedPath = cachedPath;
                 m_dataDrivenItems[cachedPath] = item;
+                if (!m_dataDrivenItemsByPackage.TryGetValue(packageName, out Dictionary<string, RuntimeModSettingItem> packageItems)) {
+                    packageItems = new(StringComparer.Ordinal);
+                    m_dataDrivenItemsByPackage.Add(packageName, packageItems);
+                }
+                packageItems[cachedPath] = item;
                 m_dataDrivenValues.Set(cachedPath, LoadItemValue(item, persisted));
                 idChain.RemoveAt(idChain.Count - 1);
             }
@@ -324,10 +332,14 @@ namespace Game {
 
         // SaveModSettings 调：写 <DataDrivenSettings>
         internal static void SaveDataDriven(string packageName, XElement modElement) {
-            if (!m_dataDrivenPages.TryGetValue(packageName, out List<RuntimeModSettingPage> pages) || pages.Count == 0) return;
+            if (!m_dataDrivenPages.TryGetValue(packageName, out List<RuntimeModSettingPage> pages)
+                || pages.Count == 0
+                || !m_dataDrivenItemsByPackage.TryGetValue(packageName, out Dictionary<string, RuntimeModSettingItem> packageItems)) {
+                return;
+            }
             ModSettingsPersistence.WriteValues(
                 packageName,
-                m_dataDrivenItems,
+                packageItems,
                 key => m_dataDrivenValues.TryGetValue(key, out object value) ? value : null,
                 modElement
             );

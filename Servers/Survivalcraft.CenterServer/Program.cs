@@ -330,9 +330,22 @@ public sealed class CenterState {
         TimeSpan relayTimeout = TimeSpan.FromSeconds(options.RelayHeartbeatTimeoutSeconds * 2);
         foreach ((string relayId, RelayEntry relay) in Relays) {
             if (now - relay.LastSeenUtc > relayTimeout) {
-                Relays.TryRemove(relayId, out _);
+                RemoveExpiredRelay(relayId, relay);
             }
         }
+    }
+
+    void RemoveExpiredRelay(string relayId, RelayEntry relay) {
+        if (!Relays.TryRemove(new KeyValuePair<string, RelayEntry>(relayId, relay))) {
+            return;
+        }
+
+        foreach ((string code, RoomEntry room) in Rooms) {
+            if (string.Equals(room.RelayId, relayId, StringComparison.OrdinalIgnoreCase)) {
+                Rooms.TryRemove(new KeyValuePair<string, RoomEntry>(code, room));
+            }
+        }
+        m_relayRoomCounts.TryRemove(relayId, out _);
     }
 
     private static string RandomCode(int length) {
