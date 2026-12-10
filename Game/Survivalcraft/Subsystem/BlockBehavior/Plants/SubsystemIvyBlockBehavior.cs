@@ -8,13 +8,21 @@ namespace Game {
 
         public Random m_random = new();
 
-        public Dictionary<Point3, long> m_toUpdate = [];
+        readonly Dictionary<Point3, long> m_toUpdate = [];
+        readonly List<Point3> m_completedTargets = [];
+
+        internal void QueueUpdateForTesting(Point3 target, long value) => m_toUpdate[target] = value;
+
+        internal bool HasQueuedUpdateForTesting(Point3 target) => m_toUpdate.ContainsKey(target);
+
+        internal bool HasQueuedUpdatesForTesting => m_toUpdate.Count > 0;
 
         public UpdateOrder UpdateOrder => UpdateOrder.Default;
 
         public virtual void Update(float dt) {
             if (m_subsystemTime.PeriodicGameTimeEvent(60.0, 0.0)) {
                 TerrainUpdater updater = SubsystemTerrain.TerrainUpdater;
+                m_completedTargets.Clear();
                 foreach ((Point3 target, long ivy) in m_toUpdate) {
                     if (!updater.TryGetResidentCell(target, out long targetValue)) {
                         continue;
@@ -24,6 +32,9 @@ namespace Game {
                         && !updater.TryGetResidentCell(target, out _)) {
                         continue;
                     }
+                    m_completedTargets.Add(target);
+                }
+                foreach (Point3 target in m_completedTargets) {
                     m_toUpdate.Remove(target);
                 }
             }

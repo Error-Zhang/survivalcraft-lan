@@ -50,24 +50,24 @@ public sealed class PlantSectionReadinessTest {
 
         fixture.Ivy.m_random = SuccessfulRandom(0.5f);
         fixture.Ivy.OnPoll(ivy, source.X, source.Y, source.Z, 0);
-        Assert.Empty(fixture.Ivy.m_toUpdate);
+        Assert.False(fixture.Ivy.HasQueuedUpdatesForTesting);
 
         fixture.Column.ResidentSectionMask = 3;
         fixture.Ivy.m_random = SuccessfulRandom(0.5f);
         fixture.Ivy.OnPoll(ivy, source.X, source.Y, source.Z, 1);
-        Assert.True(fixture.Ivy.m_toUpdate.ContainsKey(target));
+        Assert.True(fixture.Ivy.HasQueuedUpdateForTesting(target));
 
         fixture.Column.ResidentSectionMask = 2;
         fixture.At(60);
         fixture.Ivy.Update(0);
         Assert.Empty(fixture.Mutations);
-        Assert.True(fixture.Ivy.m_toUpdate.ContainsKey(target));
+        Assert.True(fixture.Ivy.HasQueuedUpdateForTesting(target));
 
         fixture.Column.ResidentSectionMask = 3;
         fixture.At(120);
         fixture.Ivy.Update(0);
         Assert.Equal(target, Assert.Single(fixture.Mutations));
-        Assert.Empty(fixture.Ivy.m_toUpdate);
+        Assert.False(fixture.Ivy.HasQueuedUpdatesForTesting);
     }
 
     [Fact]

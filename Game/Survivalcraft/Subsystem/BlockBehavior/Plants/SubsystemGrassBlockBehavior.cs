@@ -8,7 +8,13 @@ namespace Game {
 
         public SubsystemTime m_subsystemTime;
 
-        public Dictionary<Point3, long> m_toUpdate = [];
+        readonly Dictionary<Point3, long> m_toUpdate = [];
+
+        internal void QueueUpdateForTesting(Point3 target, long value) => m_toUpdate[target] = value;
+
+        internal bool HasQueuedUpdateForTesting(Point3 target) => m_toUpdate.ContainsKey(target);
+
+        internal bool HasQueuedUpdatesForTesting => m_toUpdate.Count > 0;
 
         public Random m_random = new();
 
