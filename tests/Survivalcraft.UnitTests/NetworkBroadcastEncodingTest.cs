@@ -22,6 +22,7 @@ public sealed class NetworkBroadcastEncodingTest {
         try {
             SettingsManager.ServerPort = 0;
             SettingsManager.NetworkChunkSize = FragmentSize;
+            GameRuntimeServices.ConfigureApplicationFromSettings();
             server.Start();
             CheckEmptyBroadcast(server.Board);
             receivers = Enumerable.Range(0, 4).Select(_ => new Receiver(relay: false)).ToArray();
@@ -42,6 +43,7 @@ public sealed class NetworkBroadcastEncodingTest {
             }
             SettingsManager.ServerPort = previousPort;
             SettingsManager.NetworkChunkSize = previousFragmentSize;
+            GameRuntimeServices.ConfigureApplicationFromSettings();
         }
 
         void Pump() {
@@ -61,6 +63,7 @@ public sealed class NetworkBroadcastEncodingTest {
         RelayHost host = new();
         try {
             SettingsManager.NetworkChunkSize = FragmentSize;
+            GameRuntimeServices.ConfigureApplicationFromSettings();
             NetworkManager.RelayHost = host;
             host.Start(new IPEndPoint(IPAddress.Loopback, relay.Manager.LocalPort));
             PumpUntil(() => relay.RoomRequestReceived, Pump);
@@ -81,6 +84,7 @@ public sealed class NetworkBroadcastEncodingTest {
             NetworkManager.RelayHost = previousHost;
             NetworkManager.RelayHostCodeStatus = previousStatus;
             SettingsManager.NetworkChunkSize = previousFragmentSize;
+            GameRuntimeServices.ConfigureApplicationFromSettings();
         }
 
         void Pump() {

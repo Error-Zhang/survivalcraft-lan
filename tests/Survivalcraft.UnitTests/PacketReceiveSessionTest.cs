@@ -41,7 +41,7 @@ public sealed class PacketReceiveSessionTest {
         for (int i = 0; i < data.Length; i++) {
             data[i] = (byte)i;
         }
-        byte[][] frames = PacketFragmenter.Fragment(data, SettingsManager.NetworkChunkSize).ToArray();
+        byte[][] frames = PacketFragmenter.Fragment(data, GameRuntimeServices.Application.ServerRuntimeOptions.NetworkChunkSize).ToArray();
         Assert.True(frames.Length > 1);
         return (data, frames);
     }

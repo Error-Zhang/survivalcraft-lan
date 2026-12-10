@@ -12,7 +12,7 @@ internal sealed class PacketReceiveSession : ClientSession {
     public bool TryReassemble(ReadOnlySpan<byte> frame, out byte[] payload) {
         // 组包器只属于当前会话，每个消息编号在该会话内独立组装。
         m_fragments ??= new PacketReassembler<byte>(s_idleTimeout, s_cleanupInterval);
-        return m_fragments.TryReceive(frame, 0, SettingsManager.NetworkChunkSize, Time.RealTime, out payload);
+        return m_fragments.TryReceive(frame, 0, GameRuntimeServices.Application.ServerRuntimeOptions.NetworkChunkSize, Time.RealTime, out payload);
     }
 
     public void CleanupFragments(double now) => m_fragments?.Cleanup(now);

@@ -8,6 +8,7 @@ namespace Game {
     internal sealed class GameRuntimeServices(Project project) : IDisposable {
         static int m_headless;
         SimulationSettings m_simulationSettings = SimulationSettingsDefaults.Create();
+        ServerRuntimeOptions m_serverRuntimeOptions = ServerRuntimeOptionsDefaults.Create();
         private volatile BlockRegistrySnapshot m_worldBlockRegistry;
 
         internal static GameRuntimeServices Application { get; } = new(null);
@@ -25,6 +26,7 @@ namespace Game {
         internal GameDatabase Database => Project == null ? DatabaseManager.GameDatabase : Project.GameDatabase;
         internal BlockRegistrySnapshot BlockRegistry => Project == null ? global::Game.BlockRegistry.Current : m_worldBlockRegistry;
         internal SimulationSettings SimulationSettings => Volatile.Read(ref m_simulationSettings);
+        internal ServerRuntimeOptions ServerRuntimeOptions => Volatile.Read(ref m_serverRuntimeOptions);
         internal PlayerInteractionSettings InteractionSettings =>
             new(SimulationSettings.CreativeReach, SimulationSettings.VisibilityRange, SimulationSettings.CreativeDigTime);
         internal bool DisplayLoadingLog => SettingsManager.DisplayLog;
@@ -34,15 +36,28 @@ namespace Game {
         internal void CaptureBlockRegistry(BlockRegistrySnapshot snapshot) => m_worldBlockRegistry = snapshot;
 
         internal static void ConfigureApplicationFromSettings() {
+            SimulationSettings simulationDefaults = SimulationSettingsDefaults.Create();
+            ServerRuntimeOptions serverDefaults = ServerRuntimeOptionsDefaults.Create();
             Application.m_simulationSettings = new SimulationSettings {
-                VisibilityRange = SettingsManager.VisibilityRange,
-                CreativeReach = SettingsManager.CreativeReach,
-                CreativeDigTime = SettingsManager.CreativeDigTime,
-                LowFpsToTimeDeceleration = SettingsManager.LowFPSToTimeDeceleration,
+                VisibilityRange = SettingsManager.VisibilityRange > 0 ? SettingsManager.VisibilityRange : simulationDefaults.VisibilityRange,
+                CreativeReach = SettingsManager.CreativeReach > 0f ? SettingsManager.CreativeReach : simulationDefaults.CreativeReach,
+                CreativeDigTime = SettingsManager.CreativeDigTime > 0f ? SettingsManager.CreativeDigTime : simulationDefaults.CreativeDigTime,
+                LowFpsToTimeDeceleration = SettingsManager.LowFPSToTimeDeceleration > 0f
+                    ? SettingsManager.LowFPSToTimeDeceleration
+                    : simulationDefaults.LowFpsToTimeDeceleration,
                 UseApiSleepTimeAcceleration = SettingsManager.UseAPISleepTimeAcceleration,
                 MultithreadedTerrainUpdate = SettingsManager.MultithreadedTerrainUpdate
             };
             Application.m_simulationSettings.Validate();
+            Application.m_serverRuntimeOptions = new ServerRuntimeOptions {
+                ServerPort = SettingsManager.ServerPort is >= 0 and <= 65535 ? SettingsManager.ServerPort : serverDefaults.ServerPort,
+                NetworkChunkSize = SettingsManager.NetworkChunkSize > 0 ? SettingsManager.NetworkChunkSize : serverDefaults.NetworkChunkSize,
+                AllowLanConnection = SettingsManager.AllowLanConnection,
+                CenterServerUrl = string.IsNullOrWhiteSpace(SettingsManager.CenterServerUrl)
+                    ? serverDefaults.CenterServerUrl
+                    : SettingsManager.CenterServerUrl
+            };
+            Application.m_serverRuntimeOptions.Validate();
         }
 
         internal static GameRuntimeServices ForProject(Project project) => (GameRuntimeServices)project.RuntimeServices;

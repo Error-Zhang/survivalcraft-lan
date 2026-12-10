@@ -7,7 +7,7 @@ public static class PacketManager {
 
 
     public static IEnumerable<byte[]> EncodePacket(Packet packet) =>
-        PacketFragmenter.Fragment(PacketCodec.Encode(packet), SettingsManager.NetworkChunkSize);
+        PacketFragmenter.Fragment(PacketCodec.Encode(packet), GameRuntimeServices.Application.ServerRuntimeOptions.NetworkChunkSize);
 
 
     public static void Initialize() {

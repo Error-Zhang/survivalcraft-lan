@@ -21,7 +21,7 @@ public class NetworkServer : INetEventListener {
         _transport = new(this, NetworkChannels.Count, 10000, maxConnectAttempts: 6);
     }
 
-    public void Start() => Start(SettingsManager.ServerPort, null);
+    public void Start() => Start(GameRuntimeServices.Application.ServerRuntimeOptions.ServerPort, null);
 
     internal void Start(int port, IPAddress listenAddress) {
         if (!_transport.TryStart(port, listenAddress)) {
