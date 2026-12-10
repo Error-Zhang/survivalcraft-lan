@@ -6,7 +6,7 @@ namespace Game {
     public class SubsystemTorchBlockBehavior : SubsystemBlockBehavior {
         public SubsystemParticles m_subsystemParticles;
 
-        public Dictionary<Point3, FireParticleSystem> m_particleSystemsByCell = [];
+        protected readonly Dictionary<Point3, FireParticleSystem> m_particleSystemsByCell = [];
 
         public override void OnNeighborBlockChanged(int x, int y, int z, int neighborX, int neighborY, int neighborZ) {
             long cellValueFast = SubsystemTerrain.Terrain.GetCellValueFast(x, y, z);

@@ -7,7 +7,7 @@ namespace Game {
     [SubsystemTemplate("FurnaceBlockBehavior")]
     public class SubsystemFurnaceBlockBehavior : SubsystemEntityBlockBehavior, IUpdateable {
         public SubsystemParticles m_subsystemParticles;
-        public Dictionary<Point3, FireParticleSystem> m_particleSystemsByCell = [];
+        readonly Dictionary<Point3, FireParticleSystem> m_particleSystemsByCell = [];
 
         public UpdateOrder UpdateOrder => UpdateOrder.Default;
 

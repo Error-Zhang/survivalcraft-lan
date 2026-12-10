@@ -12,7 +12,7 @@ namespace Game {
 
         public SubsystemAmbientSounds m_subsystemAmbientSounds;
 
-        public Dictionary<Point3, FireParticleSystem> m_particleSystemsByCell = [];
+        readonly Dictionary<Point3, FireParticleSystem> m_particleSystemsByCell = [];
 
         public float m_fireSoundVolume;
 
@@ -20,9 +20,9 @@ namespace Game {
 
         public int m_updateIndex;
 
-        public List<Point3> m_toReduce = [];
+        readonly List<Point3> m_toReduce = [];
 
-        public Dictionary<Point3, FireParticleSystem>.KeyCollection Campfires => m_particleSystemsByCell.Keys;
+        public IReadOnlyCollection<Point3> Campfires => m_particleSystemsByCell.Keys;
 
         public UpdateOrder UpdateOrder => UpdateOrder.Default;
 
