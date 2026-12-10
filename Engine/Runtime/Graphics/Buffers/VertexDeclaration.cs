@@ -2,7 +2,16 @@ namespace Engine.Graphics {
     public class VertexDeclaration : IEquatable<VertexDeclaration> {
         public readonly VertexElement[] m_elements;
 
-        public static List<VertexElement[]> m_allElements = [];
+        static readonly List<VertexElement[]> s_allElements = [];
+        static readonly Lock s_cacheLock = new();
+
+        public static int CachedDeclarationCount {
+            get {
+                lock (s_cacheLock) {
+                    return s_allElements.Count;
+                }
+            }
+        }
 
         public ReadOnlyList<VertexElement> VertexElements => new(m_elements);
 
@@ -25,15 +34,17 @@ namespace Engine.Graphics {
                 m_elements = elements.ToArray();
                 return;
             }
-            foreach (VertexElement[] element in m_allElements) {
-                if (elements.SequenceEqual(element)) {
-                    m_elements = element;
-                    break;
+            lock (s_cacheLock) {
+                foreach (VertexElement[] element in s_allElements) {
+                    if (elements.SequenceEqual(element)) {
+                        m_elements = element;
+                        break;
+                    }
                 }
-            }
-            if (m_elements == null) {
-                m_elements = elements.ToArray();
-                m_allElements.Add(m_elements);
+                if (m_elements == null) {
+                    m_elements = elements.ToArray();
+                    s_allElements.Add(m_elements);
+                }
             }
         }
 
