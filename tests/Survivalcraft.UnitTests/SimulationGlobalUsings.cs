@@ -1,4 +1,5 @@
 global using Survivalcraft.Simulation;
+global using Survivalcraft.Simulation.Worlds;
 global using Survivalcraft.Transport;
 global using Engine.Voxels.Chunks;
 global using Engine.Voxels.Generation;
