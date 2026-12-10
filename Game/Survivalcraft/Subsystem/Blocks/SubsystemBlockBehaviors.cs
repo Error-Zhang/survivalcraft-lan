@@ -8,12 +8,18 @@ namespace Game {
     public class SubsystemBlockBehaviors : Subsystem {
         public SubsystemBlockBehavior[][] m_blockBehaviorsByContents;
 
-        public List<SubsystemBlockBehavior> m_blockBehaviors = [];
+        readonly List<SubsystemBlockBehavior> m_blockBehaviors = [];
 
         SubsystemBlockBehavior[][] m_useBehaviorsByContents;
         GameRuntimeServices m_runtime;
 
         public ReadOnlyList<SubsystemBlockBehavior> BlockBehaviors => new(m_blockBehaviors);
+
+        internal void SetBehaviorsForTesting(IEnumerable<SubsystemBlockBehavior> behaviors) {
+            ArgumentNullException.ThrowIfNull(behaviors);
+            m_blockBehaviors.Clear();
+            m_blockBehaviors.AddRange(behaviors);
+        }
 
         public SubsystemBlockBehavior[] GetBlockBehaviors(int contents) => m_blockBehaviorsByContents[contents];
 

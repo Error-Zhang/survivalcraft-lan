@@ -53,9 +53,9 @@ public sealed class TerrainBehaviorNotificationTest {
         RecordingBehavior recording = new();
         ThrowingBehavior throwing = new();
         SubsystemBlockBehaviors behaviors = new() {
-            m_blockBehaviors = [throwing, recording],
             m_blockBehaviorsByContents = [[], [throwing, recording]]
         };
+        behaviors.SetBehaviorsForTesting([throwing, recording]);
         Project project = new();
         project.RegisterSubsystem(new SubsystemGameInfo());
         project.RegisterSubsystem(new SubsystemSky());
