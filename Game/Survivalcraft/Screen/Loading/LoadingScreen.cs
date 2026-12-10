@@ -212,13 +212,13 @@ namespace Game {
             AddLoadAction(
                 delegate { //检查所有Mod依赖项
                     //根据加载顺序排序后的结果
-                    ModsManager.ModList.Clear();
+                    ModsManager.ClearActiveMods();
                     foreach (ModEntity item in ModsManager.ModListAll) {
                         // 待重启实体未生效，不参与依赖检查也不进 ModList（后续内容加载只遍历 ModList，自然不可达）
                         if (item.IsDependencyChecked || item.IsDisabled || item.IsPendingRestart) {
                             continue;
                         }
-                        item.CheckDependencies(ModsManager.ModList);
+                        item.CheckDependencies(ModsManager.ActiveModList);
                     }
                     if (ModsManager.ModListAll.Count <= 2) {
                         return;
@@ -308,7 +308,7 @@ namespace Game {
                 }
 
                 void ShowLoadingFailure() {
-                    ModsManager.ModList.RemoveAll(entity => entity is not SurvivalCraftModEntity && entity is not FastDebugModEntity);
+                    ModsManager.RemoveActiveMods(entity => entity is not SurvivalCraftModEntity && entity is not FastDebugModEntity);
                     LoadingActoins.RemoveRange(1, LoadingActoins.Count - 1);
                     ModLoadingActoins.Clear();
                     ScreensManager.SwitchScreen(

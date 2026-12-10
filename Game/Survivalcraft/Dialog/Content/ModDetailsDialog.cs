@@ -239,8 +239,8 @@ namespace Game {
                                     Storage.DeleteFile(m_entity.ModFilePath);
                                     m_screen.m_needRestart = true;
                                     // ModEntity 重写了 Equals（基于包名+版本），同包名同版本的重复模组会撞键，因此必须按引用移除
-                                    RemoveModEntityByReference(ModsManager.ModListAll, m_entity);
-                                    RemoveModEntityByReference(ModsManager.ModList, m_entity);
+                                    ModsManager.RemoveModFromAll(m_entity);
+                                    ModsManager.RemoveActiveMod(m_entity);
                                     if (m_entity.modInfo != null && !string.IsNullOrEmpty(m_entity.modInfo.PackageName)) {
                                         ModsManager.RemoveModEntity(m_entity.modInfo.PackageName);
                                         if (ModsManager.DisabledMods.TryGetValue(m_entity.modInfo.PackageName, out HashSet<string> versions)) {
@@ -329,12 +329,5 @@ namespace Game {
             ApplyCommunityButtonsEnabled();
         }
 
-        // ModEntity 重写了 Equals（基于包名+版本），同包名同版本的重复模组会撞键，因此必须按引用移除
-        static void RemoveModEntityByReference(List<ModEntity> list, ModEntity entity) {
-            int index = list.FindIndex(x => ReferenceEquals(x, entity));
-            if (index >= 0) {
-                list.RemoveAt(index);
-            }
-        }
     }
 }

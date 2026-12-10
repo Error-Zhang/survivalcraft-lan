@@ -19,7 +19,7 @@ namespace Game {
                 throw new InvalidDataException($"{packagePath}: invalid built-in resource package metadata.");
             }
             ModsManager.SurvivalCraftModEntity = builtIn;
-            ModsManager.ModList.Add(builtIn);
+            ModsManager.AddActiveMod(builtIn);
             builtIn.CombineContent();
             List<ZipArchive> archives = [];
             try {
@@ -83,7 +83,7 @@ namespace Game {
                 }
                 mod.CombineContent();
                 mod.BlockDefinitions = ModBlockDefinitions.Read(mod);
-                ModsManager.ModList.Add(mod);
+            ModsManager.AddActiveMod(mod);
             }
         }
 

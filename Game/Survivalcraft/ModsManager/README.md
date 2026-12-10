@@ -10,6 +10,7 @@
 - [`ModEntity.cs`](ModEntity.cs) · 表示一个模组包，并管理它的资源、程序集和加载状态。
 - [`ModInfo.cs`](ModInfo.cs) · 描述模组标识、版本、依赖和展示信息。
 - [`ModLoader.cs`](ModLoader.cs) · 声明模组可重写的初始化入口和游戏事件钩子。
+- [`ModCatalogState.cs`](ModCatalogState.cs) · 持有全部模组和已生效模组目录，对外提供只读视图，排序、重建和移除通过管理器入口完成。
 - [`ModsManager.cs`](ModsManager.cs) · 负责模组发现、依赖顺序、初始化、资源合并和钩子调度。
 
 ## 相关入口

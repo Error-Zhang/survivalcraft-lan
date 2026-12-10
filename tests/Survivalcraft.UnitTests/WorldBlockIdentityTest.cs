@@ -18,7 +18,7 @@ public class WorldBlockIdentityTest : IDisposable {
     DirectoryInfo? m_sectionWorld;
 
     public WorldBlockIdentityTest() {
-        ReplaceField(typeof(ModsManager), nameof(ModsManager.ModList), new List<ModEntity>());
+        ModsManager.ReplaceActiveModsForTesting([]);
         m_registry = BlockRegistryFixture.Install();
         SetNetworkProject(false);
     }
@@ -122,7 +122,7 @@ public class WorldBlockIdentityTest : IDisposable {
         Install(typeof(OriginalBlock), typeof(OtherBlock));
         LoadWorld(new ValuesDictionary { { "BlockIds", new ValuesDictionary { { "341", "example_block" } } } });
         BlockRegistrySnapshot previous = BlockRegistry.Current;
-        ModsManager.ModList.Add(new YamlFixtureMod("""
+            ModsManager.AddActiveMod(new YamlFixtureMod("""
             fixture.yaml:slab:
               Kind: Slab
               Parameters:
@@ -209,17 +209,16 @@ public class WorldBlockIdentityTest : IDisposable {
     }
 
     static void Install(Type first, Type second, bool reverse = false, Type extra = null) {
-        ModsManager.ModList.Clear();
-        ModsManager.ModList.Add(CreateMod("fixture.base", typeof(TestAirBlock)));
+        ModsManager.ReplaceActiveModsForTesting([CreateMod("fixture.base", typeof(TestAirBlock))]);
         if (reverse && second != null) {
-            ModsManager.ModList.Add(CreateMod("fixture.b", second));
+            ModsManager.AddActiveMod(CreateMod("fixture.b", second));
         }
-        ModsManager.ModList.Add(CreateMod("fixture.a", first));
+        ModsManager.AddActiveMod(CreateMod("fixture.a", first));
         if (!reverse && second != null) {
-            ModsManager.ModList.Add(CreateMod("fixture.b", second));
+            ModsManager.AddActiveMod(CreateMod("fixture.b", second));
         }
         if (extra != null) {
-            ModsManager.ModList.Add(CreateMod("fixture.extra", extra));
+            ModsManager.AddActiveMod(CreateMod("fixture.extra", extra));
         }
     }
 

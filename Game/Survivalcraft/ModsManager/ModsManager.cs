@@ -103,14 +103,17 @@ public static class ModsManager {
     static bool AllowContinue = true;
     static readonly Dictionary<string, string> s_configs = new(StringComparer.Ordinal);
     public static IReadOnlyDictionary<string, string> Configs => s_configs;
+    static readonly ModCatalogState s_catalog = new();
     /// <summary>
-    /// 所有模组，含禁用、未生效的
+    /// 所有模组，含禁用、未生效的，只读目录视图。
     /// </summary>
-    public static List<ModEntity> ModListAll = [];
+    public static ModCatalogView ModListAll => s_catalog.All;
     /// <summary>
-    /// 所有已启用且生效的模组
+    /// 所有已启用且生效的模组，只读目录视图。
     /// </summary>
-    public static List<ModEntity> ModList = [];
+    public static ModCatalogView ModList => s_catalog.Active;
+
+    internal static List<ModEntity> ActiveModList => s_catalog.ActiveItems;
     /// <summary>
     /// 含所有已启用的模组
     /// </summary>
@@ -186,6 +189,26 @@ public static class ModsManager {
         modEntity = ModList.Find(px => px.modInfo.PackageName == packagename);
         return modEntity != null;
     }
+
+    internal static void AddModToAll(ModEntity entity) => s_catalog.AddAll(entity);
+
+    internal static void AddModsToAll(IEnumerable<ModEntity> entities) => s_catalog.AddAllRange(entities);
+
+    internal static void AddActiveMod(ModEntity entity) => s_catalog.AddActive(entity);
+
+    internal static void ClearActiveMods() => s_catalog.ClearActive();
+
+    internal static void RemoveActiveMods(Predicate<ModEntity> predicate) => s_catalog.RemoveActiveWhere(predicate);
+
+    internal static void RemoveActiveMod(ModEntity entity) => s_catalog.RemoveActiveWhere(candidate => ReferenceEquals(candidate, entity));
+
+    internal static void RemoveModFromAll(ModEntity entity) => s_catalog.RemoveAllByReference(entity);
+
+    internal static void SwapModOrder(int firstIndex, int secondIndex) => s_catalog.SwapAll(firstIndex, secondIndex);
+
+    internal static void ReplaceAllMods(IEnumerable<ModEntity> entities) => s_catalog.ReplaceAll(entities);
+
+    internal static void ReplaceActiveModsForTesting(IEnumerable<ModEntity> entities) => s_catalog.ReplaceActiveForTesting(entities);
 
     public static bool GetAllowContinue() => AllowContinue;
 
@@ -297,7 +320,7 @@ public static class ModsManager {
     ///     调用所有预加载模组的程序集预处理入口。
     /// </summary>
     public static void InvokePreloadStart() {
-        IReadOnlyList<ModEntity> mods = ModList.AsReadOnly();
+        IReadOnlyList<ModEntity> mods = ModList;
         foreach (ModLoader loader in ModList
                      .Where(mod => mod.modInfo?.Preload == true)
                      .SelectMany(mod => mod.Loaders)) {
@@ -517,12 +540,11 @@ public static class ModsManager {
         m_hookBugLogged.Clear();
         m_tempModHooks.Clear();
         m_registerHookTimes = 0;
-        ModListAll.Clear();
-        ModList.Clear();
+        s_catalog.Clear();
         s_packageNameToModEntity.Clear();
         s_modLoaders.Clear();
         SurvivalCraftModEntity = new SurvivalCraftModEntity();
-        ModListAll.Add(SurvivalCraftModEntity);
+        s_catalog.AddAll(SurvivalCraftModEntity);
         if (!discoverDynamicMods || !s_storage.DiscoverDynamicMods) {
             return;
         }
@@ -530,7 +552,7 @@ public static class ModsManager {
             GetScmods(bundledModsPath, true);
         }
         FastDebugModEntity = new FastDebugModEntity();
-        ModListAll.Add(FastDebugModEntity);
+        s_catalog.AddAll(FastDebugModEntity);
         GetScmods(ModsPath);
         if (!string.IsNullOrEmpty(SettingsManager.ModLoadAfters)) {
             string[] array = SettingsManager.ModLoadAfters.Split(';');
@@ -670,8 +692,7 @@ public static class ModsManager {
             }
         }
         // 5. 应用排序结果
-        ModListAll.Clear();
-        ModListAll.AddRange(sortedResult);
+        s_catalog.ReplaceAll(sortedResult);
     }
 
     public static void DisposeNotEnabledModsResources() {
@@ -818,14 +839,14 @@ public static class ModsManager {
                 // ModEntity 重写了 Equals（包名+版本），必须按引用移除，避免误删同包名同版本的其他实体
                 for (int i = ModListAll.Count - 1; i >= 0; i--) {
                     if (ReferenceEquals(ModListAll[i], entity)) {
-                        ModListAll.RemoveAt(i);
+                        s_catalog.RemoveAllAt(i);
                     }
                 }
             }
             foreach (ModEntity entity in fileDeleted) {
                 entity.IsFileDeleted = true;
             }
-            ModListAll.AddRange(newEntities);
+            s_catalog.AddAllRange(newEntities);
             SortModListAll();
             // rescan 构造的待重启实体不进 ModList，此处即时释放其包流（与启动尾段同一释放路径）
             DisposeNotEnabledModsResources();
@@ -867,7 +888,7 @@ public static class ModsManager {
                 if (TryCreateModEntity(filePath, isSystemMod, constructAsPending: false, out ModEntity modEntity)) {
                     // InitResources 只在后台解出 icon 数据（两段加载），此处主线程补 GPU 上传（Texture2D.Load 直走 GL）
                     modEntity.EnsureIconTexture();
-                    ModListAll.Add(modEntity);
+                    s_catalog.AddAll(modEntity);
                 }
             }
         }

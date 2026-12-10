@@ -406,8 +406,7 @@ public partial class ModsManageContentScreen : Screen {
         int previousIndex = FindPreviousVisibleIndex(upIndex);
         int nextIndex = FindNextVisibleIndex(index);
         m_needRestart = true;
-        ModsManager.ModListAll[upIndex] = entity;
-        ModsManager.ModListAll[index] = upEntity;
+        ModsManager.SwapModOrder(upIndex, index);
         entity.LoadAfter = previousIndex >= 0 ? ModsManager.ModListAll[previousIndex].modInfo.PackageName : null;
         upEntity.LoadAfter = entity.modInfo.PackageName;
         if (nextIndex >= 0) {
@@ -437,8 +436,7 @@ public partial class ModsManageContentScreen : Screen {
         int previousIndex = FindPreviousVisibleIndex(index);
         int nextIndex = FindNextVisibleIndex(downIndex);
         m_needRestart = true;
-        ModsManager.ModListAll[downIndex] = entity;
-        ModsManager.ModListAll[index] = downEntity;
+        ModsManager.SwapModOrder(downIndex, index);
         entity.LoadAfter = downEntity.modInfo.PackageName;
         downEntity.LoadAfter = previousIndex >= 0 ? ModsManager.ModListAll[previousIndex].modInfo.PackageName : null;
         if (nextIndex >= 0) {

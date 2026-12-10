@@ -539,12 +539,12 @@ namespace Game {
         /// <summary>
         ///     检查依赖项
         /// </summary>
-        public virtual void CheckDependencies(List<ModEntity> modEntities = null) {
+        public virtual void CheckDependencies(ICollection<ModEntity> modEntities = null) {
             // 待重启实体未生效：不参与依赖检查，也不被加入 ModList
             if (IsDisabled || modInfo == null || IsPendingRestart) {
                 return;
             }
-            modEntities ??= ModsManager.ModList;
+            modEntities ??= ModsManager.ActiveModList;
             if (modInfo.DependencyRanges.Count == 0) {
                 IsDependencyChecked = true;
                 modEntities.Add(this);
