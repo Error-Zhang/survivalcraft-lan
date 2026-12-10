@@ -1,5 +1,6 @@
 using Engine;
 using GameEntitySystem;
+using Survivalcraft.Simulation.Configuration;
 using TemplatesDatabase;
 
 namespace Game {
@@ -22,14 +23,17 @@ namespace Game {
 
         public float? m_maxGameTimeDelta;
         public float? m_maxFixedGameTimeDelta;
+        GameRuntimeServices m_runtime;
+
+        SimulationSettings SimulationSettings => m_runtime?.SimulationSettings ?? GameRuntimeServices.Application.SimulationSettings;
 
         public float MaxGameTimeDelta {
-            get => m_maxGameTimeDelta ?? (1f / SettingsManager.LowFPSToTimeDeceleration);
+            get => m_maxGameTimeDelta ?? (1f / SimulationSettings.LowFpsToTimeDeceleration);
             set => m_maxGameTimeDelta = value;
         }
 
         public float MaxFixedGameTimeDelta {
-            get => m_maxFixedGameTimeDelta ?? (1f / SettingsManager.LowFPSToTimeDeceleration);
+            get => m_maxFixedGameTimeDelta ?? (1f / SimulationSettings.LowFpsToTimeDeceleration);
             set => m_maxFixedGameTimeDelta = value;
         }
 
@@ -124,7 +128,7 @@ namespace Game {
             }
             AreAllLivingPlayersSleeping = IsAllPlayerLivingSleeping();
             if (AreAllLivingPlayersSleeping) {
-                if (SettingsManager.UseAPISleepTimeAcceleration) {
+                if (SimulationSettings.UseApiSleepTimeAcceleration) {
                     if (m_gameTimeFactorSleep != null) {
                         m_gameTimeFactor = m_gameTimeFactorSleep.Value;
                     }
@@ -203,6 +207,7 @@ namespace Game {
         public override void Load(ValuesDictionary valuesDictionary) {
             m_subsystemPlayers = Project.FindSubsystem<SubsystemPlayers>(true);
             m_subsystemUpdate = Project.FindSubsystem<SubsystemUpdate>(true);
+            m_runtime = GameRuntimeServices.ForProject(Project);
         }
     }
 }
