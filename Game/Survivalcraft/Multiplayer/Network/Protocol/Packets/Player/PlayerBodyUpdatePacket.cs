@@ -18,7 +18,7 @@ public class PlayerBodyUpdatePacket : PlayerPacketBase {
         public bool IsCrouching;
     }
 
-    public static readonly Dictionary<SnapshotKey, PlayerBodySyncSnapshot> s_playerBodySyncSnapshots = [];
+    static readonly Dictionary<SnapshotKey, PlayerBodySyncSnapshot> s_playerBodySyncSnapshots = [];
 
     public Vector3 Position;
     public Vector3 Velocity;
@@ -244,6 +244,12 @@ public class PlayerBodyUpdatePacket : PlayerPacketBase {
     public static void ClearSnapshots() {
         s_playerBodySyncSnapshots.Clear();
     }
+
+    internal static void EnsureSnapshot(SnapshotKey key) {
+        s_playerBodySyncSnapshots.TryAdd(key, default);
+    }
+
+    internal static bool HasSnapshot(SnapshotKey key) => s_playerBodySyncSnapshots.ContainsKey(key);
 }
 
 

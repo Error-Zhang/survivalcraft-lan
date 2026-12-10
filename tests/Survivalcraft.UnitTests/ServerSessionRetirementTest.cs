@@ -52,8 +52,8 @@ public sealed class ServerSessionRetirementTest {
         Assert.Equal(1, Assert.Single(fixture.Players.PlayersData).PlayerIndex);
         Assert.True(fixture.SnapshotsCleared(first));
         Assert.True(fixture.SnapshotsCleared(second));
-        Assert.True(EntityBodyUpdatePacket.s_lastBodyStates.ContainsKey(lanSession));
-        Assert.True(PlayerBodyUpdatePacket.s_playerBodySyncSnapshots.ContainsKey(new(lanSession, 1)));
+        Assert.True(EntityBodyUpdatePacket.HasSnapshotState(lanSession));
+        Assert.True(PlayerBodyUpdatePacket.HasSnapshot(new(lanSession, 1)));
     }
 
     [Fact]
@@ -109,16 +109,16 @@ public sealed class ServerSessionRetirementTest {
             Players.m_playersData.Add(new PlayerData { PlayerIndex = index });
             PacketReceiveSession session = new() { PlayerIndex = index, NetworkState = NetworkState.Playing };
             m_sessions.Add(session);
-            EntityBodyUpdatePacket.s_lastBodyStates.Add(session, []);
-            PlayerBodyUpdatePacket.s_playerBodySyncSnapshots.Add(new(session, index), default);
-            PlayerBodyUpdatePacket.s_playerBodySyncSnapshots.Add(new(null, index), default);
+            EntityBodyUpdatePacket.EnsureSnapshotState(session);
+            PlayerBodyUpdatePacket.EnsureSnapshot(new(session, index));
+            PlayerBodyUpdatePacket.EnsureSnapshot(new(null, index));
             return session;
         }
 
         public bool SnapshotsCleared(PacketReceiveSession session) =>
-            !EntityBodyUpdatePacket.s_lastBodyStates.ContainsKey(session)
-            && !PlayerBodyUpdatePacket.s_playerBodySyncSnapshots.ContainsKey(new(session, session.PlayerIndex))
-            && !PlayerBodyUpdatePacket.s_playerBodySyncSnapshots.ContainsKey(new(null, session.PlayerIndex));
+            !EntityBodyUpdatePacket.HasSnapshotState(session)
+            && !PlayerBodyUpdatePacket.HasSnapshot(new(session, session.PlayerIndex))
+            && !PlayerBodyUpdatePacket.HasSnapshot(new(null, session.PlayerIndex));
 
         public void Dispose() {
             foreach (PacketReceiveSession session in m_sessions) {

@@ -107,10 +107,10 @@ public class TerrainLocationPublicationTest {
 
             NetworkManager.IsClientRunningFunc = static () => true;
             SettingsManager.MultithreadedTerrainUpdate = false;
-            ModsManager.ModHooks.TryGetValue(HookName, out m_previousHook);
+            ModsManager.TryGetHook(HookName, out m_previousHook);
             ModsManager.ModHook hook = new(HookName);
             hook.Add(Mod);
-            ModsManager.ModHooks[HookName] = hook;
+            ModsManager.SetHookForTesting(HookName, hook);
         }
 
         public TerrainUpdater Updater { get; }
@@ -118,10 +118,10 @@ public class TerrainLocationPublicationTest {
 
         public void Dispose() {
             if (m_previousHook == null) {
-                ModsManager.ModHooks.Remove(HookName);
+                ModsManager.RemoveHookForTesting(HookName);
             }
             else {
-                ModsManager.ModHooks[HookName] = m_previousHook;
+                ModsManager.SetHookForTesting(HookName, m_previousHook);
             }
             SettingsManager.MultithreadedTerrainUpdate = m_previousMultithreading;
             NetworkManager.IsClientRunningFunc = m_previousClient;

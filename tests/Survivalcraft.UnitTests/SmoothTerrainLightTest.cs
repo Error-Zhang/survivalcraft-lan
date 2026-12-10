@@ -84,9 +84,9 @@ public sealed class SmoothTerrainLightTest {
         using Fixture fixture = new();
         fixture.SetLights(15, 15, lower: 5, upper: 6);
         const string hookName = "CalculateSmoothLight";
-        ModsManager.ModHooks.TryGetValue(hookName, out ModsManager.ModHook previousHook);
+        ModsManager.TryGetHook(hookName, out ModsManager.ModHook previousHook);
         LightHook loader = new();
-        ModsManager.ModHooks[hookName] = new ModsManager.ModHook(hookName) { Loaders = [loader] };
+        ModsManager.SetHookForTesting(hookName, new ModsManager.ModHook(hookName, [loader]));
         try {
             Assert.Equal(27.75f, fixture.Sample(new Vector3(15.5f, 16f, 15.5f)));
             Assert.Equal(new Vector3(15f, 15.5f, 15f), loader.Point);
@@ -97,10 +97,10 @@ public sealed class SmoothTerrainLightTest {
         }
         finally {
             if (previousHook != null) {
-                ModsManager.ModHooks[hookName] = previousHook;
+                ModsManager.SetHookForTesting(hookName, previousHook);
             }
             else {
-                ModsManager.ModHooks.Remove(hookName);
+                ModsManager.RemoveHookForTesting(hookName);
             }
         }
     }

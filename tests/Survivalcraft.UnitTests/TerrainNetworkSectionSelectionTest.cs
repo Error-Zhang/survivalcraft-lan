@@ -215,10 +215,10 @@ public sealed class TerrainNetworkSectionSelectionTest {
             Updater = new RecordingUpdater(terrain);
             terrain.TerrainUpdater = Updater;
             project.RegisterSubsystem(terrain);
-            ModsManager.ModHooks.TryGetValue(HookName, out m_previousHook);
+            ModsManager.TryGetHook(HookName, out m_previousHook);
             ModsManager.ModHook hook = new(HookName);
             hook.Add(Mod);
-            ModsManager.ModHooks[HookName] = hook;
+            ModsManager.SetHookForTesting(HookName, hook);
         }
 
         public Project Project { get; } = new();
@@ -235,10 +235,10 @@ public sealed class TerrainNetworkSectionSelectionTest {
 
         public void Dispose() {
             if (m_previousHook == null) {
-                ModsManager.ModHooks.Remove(HookName);
+                ModsManager.RemoveHookForTesting(HookName);
             }
             else {
-                ModsManager.ModHooks[HookName] = m_previousHook;
+                ModsManager.SetHookForTesting(HookName, m_previousHook);
             }
             Updater.Dispose();
             m_terrain.Dispose();

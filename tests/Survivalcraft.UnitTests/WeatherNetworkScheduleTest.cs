@@ -91,7 +91,7 @@ public sealed class WeatherNetworkScheduleTest {
     [Fact]
     public void ManualFogStartAndEndPublishCurrentProgress() {
         const string hookName = nameof(ModLoader.OnNetworkFogChanged);
-        ModsManager.ModHooks.TryGetValue(hookName, out ModsManager.ModHook previousHook);
+        ModsManager.TryGetHook(hookName, out ModsManager.ModHook previousHook);
         Func<bool> previousClient = NetworkManager.IsClientRunningFunc;
         RecordingFogHook observer = new();
         ModsManager.ModHook hook = new(hookName);
@@ -100,7 +100,7 @@ public sealed class WeatherNetworkScheduleTest {
         SubsystemWeather weather = new() { m_subsystemGameInfo = gameInfo, FogProgress = 0.75f };
         try {
             NetworkManager.IsClientRunningFunc = static () => false;
-            ModsManager.ModHooks[hookName] = hook;
+            ModsManager.SetHookForTesting(hookName, hook);
             weather.ManualFogStart();
 
             Assert.Equal((40d, 3f, double.PositiveInfinity, 0f), Assert.Single(observer.Published));
@@ -116,10 +116,10 @@ public sealed class WeatherNetworkScheduleTest {
         finally {
             NetworkManager.IsClientRunningFunc = previousClient;
             if (previousHook == null) {
-                ModsManager.ModHooks.Remove(hookName);
+                ModsManager.RemoveHookForTesting(hookName);
             }
             else {
-                ModsManager.ModHooks[hookName] = previousHook;
+                ModsManager.SetHookForTesting(hookName, previousHook);
             }
         }
     }

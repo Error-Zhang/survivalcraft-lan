@@ -251,8 +251,7 @@ namespace Game {
             });
             AddLoadAction(ContentLoaded);
             AddLoadAction(() => {
-                ModsManager.ModHooks.Clear();
-                ModsManager.m_tempModHooks.Clear();
+                ModsManager.ClearHooks();
                 new NetworkGameplayHooks().Register();
                 multiplayerModIntegration.Register();
 

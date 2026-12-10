@@ -36,7 +36,7 @@ public sealed class PlayerCreateDuplicateDiagnosticTest : IClassFixture<GameFixt
 
     private const string SnapshotCode = """
         var hook = NetworkManager.NetworkClient != null
-            && ModsManager.ModHooks.TryGetValue("OnNetworkPlayerCreate", out var hookValue)
+            && ModsManager.TryGetHook("OnNetworkPlayerCreate", out var hookValue)
             ? hookValue
             : null;
         string loaders = hook == null

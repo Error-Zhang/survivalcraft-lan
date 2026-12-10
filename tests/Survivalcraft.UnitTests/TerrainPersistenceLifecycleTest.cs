@@ -155,12 +155,12 @@ public class TerrainPersistenceLifecycleTest {
         subsystem.SavePurpose = TerrainSavePurpose.Autosave;
 
         TrackingSaveMod loader = new();
-        ModsManager.ModHooks.TryGetValue(hookName, out ModsManager.ModHook previous);
+        ModsManager.TryGetHook(hookName, out ModsManager.ModHook previous);
         ModsManager.ModHook hook = new(hookName);
         if (populated) {
             hook.Add(loader);
         }
-        ModsManager.ModHooks[hookName] = hook;
+        ModsManager.SetHookForTesting(hookName, hook);
         try {
             subsystem.Save(new ValuesDictionary());
             Assert.Equal(populated ? 1 : 0, updater.PreparationCount);
@@ -168,10 +168,10 @@ public class TerrainPersistenceLifecycleTest {
         }
         finally {
             if (previous == null) {
-                ModsManager.ModHooks.Remove(hookName);
+                ModsManager.RemoveHookForTesting(hookName);
             }
             else {
-                ModsManager.ModHooks[hookName] = previous;
+                ModsManager.SetHookForTesting(hookName, previous);
             }
         }
     }

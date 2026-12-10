@@ -178,19 +178,19 @@ public sealed class ProjectileFiringTest {
         public SubsystemProjectiles Subsystem { get; }
 
         ModsManager.ModHook SetHook(string name) {
-            ModsManager.ModHooks.TryGetValue(name, out ModsManager.ModHook previous);
+            ModsManager.TryGetHook(name, out ModsManager.ModHook previous);
             ModsManager.ModHook hook = new(name);
             hook.Add(Mod);
-            ModsManager.ModHooks[name] = hook;
+            ModsManager.SetHookForTesting(name, hook);
             return previous;
         }
 
         static void RestoreHook(string name, ModsManager.ModHook previous) {
             if (previous == null) {
-                ModsManager.ModHooks.Remove(name);
+                ModsManager.RemoveHookForTesting(name);
             }
             else {
-                ModsManager.ModHooks[name] = previous;
+                ModsManager.SetHookForTesting(name, previous);
             }
         }
 

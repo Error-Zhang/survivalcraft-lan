@@ -154,14 +154,14 @@ public class TerrainShaftHeightTest {
         fixture.Updater.MarkNetworkSectionsSent(playerIndex, [coordinates]);
         MethodInfo send = typeof(TerrainUpdater).GetMethod("SendNetworkShaftChanges", BindingFlags.Instance | BindingFlags.NonPublic)!;
         const string hookName = nameof(ModLoader.OnNetworkTerrainSyncShafts);
-        ModsManager.ModHooks.TryGetValue(hookName, out ModsManager.ModHook previousHook);
+        ModsManager.TryGetHook(hookName, out ModsManager.ModHook previousHook);
         Func<bool> previousServer = NetworkManager.IsServerRunningFunc;
         RecordingShaftsMod mod = new();
         ModsManager.ModHook hook = new(hookName);
         hook.Add(mod);
         try {
             NetworkManager.IsServerRunningFunc = static () => true;
-            ModsManager.ModHooks[hookName] = hook;
+            ModsManager.SetHookForTesting(hookName, hook);
 
             fixture.PlaceBlock(height);
             send.Invoke(fixture.Updater, null);
@@ -179,10 +179,10 @@ public class TerrainShaftHeightTest {
         finally {
             NetworkManager.IsServerRunningFunc = previousServer;
             if (previousHook == null) {
-                ModsManager.ModHooks.Remove(hookName);
+                ModsManager.RemoveHookForTesting(hookName);
             }
             else {
-                ModsManager.ModHooks[hookName] = previousHook;
+                ModsManager.SetHookForTesting(hookName, previousHook);
             }
         }
     }

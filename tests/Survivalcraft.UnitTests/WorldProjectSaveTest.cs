@@ -95,10 +95,10 @@ public class WorldProjectSaveTest : IDisposable {
             }
         });
         const string hookName = nameof(ModLoader.OnProjectXmlSaved);
-        ModsManager.ModHooks.TryGetValue(hookName, out ModsManager.ModHook previousHook);
+        ModsManager.TryGetHook(hookName, out ModsManager.ModHook previousHook);
         ModsManager.ModHook hook = new(hookName);
         hook.Add(observer);
-        ModsManager.ModHooks[hookName] = hook;
+        ModsManager.SetHookForTesting(hookName, hook);
         try {
             GameManager.SaveProject(waitForCompletion: false, showErrorDialog: false);
             gameInfo.Marker = "complete";
@@ -116,10 +116,10 @@ public class WorldProjectSaveTest : IDisposable {
             }
             finally {
                 if (previousHook == null) {
-                    ModsManager.ModHooks.Remove(hookName);
+                    ModsManager.RemoveHookForTesting(hookName);
                 }
                 else {
-                    ModsManager.ModHooks[hookName] = previousHook;
+                    ModsManager.SetHookForTesting(hookName, previousHook);
                 }
             }
         }
@@ -143,7 +143,7 @@ public class WorldProjectSaveTest : IDisposable {
             allowWrite.Wait(timeout);
         });
         const string hookName = nameof(ModLoader.OnProjectXmlSaved);
-        ModsManager.ModHooks.TryGetValue(hookName, out ModsManager.ModHook previousHook);
+        ModsManager.TryGetHook(hookName, out ModsManager.ModHook previousHook);
         ModsManager.ModHook hook = new(hookName);
         hook.Add(observer);
         Action previousStop = NetworkManager.StopAction;
@@ -170,7 +170,7 @@ public class WorldProjectSaveTest : IDisposable {
                 networkStopMarker = ReadMarker(ProjectPath);
             };
             GameManager.ProjectDisposed += OnDisposed;
-            ModsManager.ModHooks[hookName] = hook;
+            ModsManager.SetHookForTesting(hookName, hook);
 
             GameManager.SaveProject(waitForCompletion: false, showErrorDialog: false);
             Assert.True(enteredSaveHook.Wait(timeout));
@@ -206,10 +206,10 @@ public class WorldProjectSaveTest : IDisposable {
                 NetworkManager.RelayHostCodeStatus = previousRelayStatus;
                 CommunityServerManager.CurrentChineseInfo = previousCommunity;
                 if (previousHook == null) {
-                    ModsManager.ModHooks.Remove(hookName);
+                    ModsManager.RemoveHookForTesting(hookName);
                 }
                 else {
-                    ModsManager.ModHooks[hookName] = previousHook;
+                    ModsManager.SetHookForTesting(hookName, previousHook);
                 }
             }
         }

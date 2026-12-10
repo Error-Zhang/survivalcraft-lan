@@ -7,9 +7,10 @@ using XmlUtilities;
 
 namespace TemplatesDatabase {
     public partial class ValuesDictionary : IEnumerable<KeyValuePair<string, object>> {
-        public Dictionary<string, object> m_dictionary = [];
+        // 字典只由 ValuesDictionary 自己维护，调用方通过键值 API 访问，避免绕过类型和存档不变量。
+        readonly Dictionary<string, object> m_dictionary = [];
 
-        public DatabaseObject m_databaseObject;
+        DatabaseObject m_databaseObject;
 
         public int Count => m_dictionary.Count;
 

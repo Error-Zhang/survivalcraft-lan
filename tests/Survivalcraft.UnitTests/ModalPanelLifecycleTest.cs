@@ -61,7 +61,7 @@ public sealed class ModalPanelLifecycleTest {
     [Fact]
     public void ModalPanelHookReceivesLogicalPreviousAndNextWidgetReferences() {
         const string hookName = nameof(ModLoader.OnModalPanelWidgetSet);
-        ModsManager.ModHooks.TryGetValue(hookName, out ModsManager.ModHook previousHook);
+        ModsManager.TryGetHook(hookName, out ModsManager.ModHook previousHook);
         RecordingModalPanelHook observer = new();
         ModsManager.ModHook hook = new(hookName);
         hook.Add(observer);
@@ -69,7 +69,7 @@ public sealed class ModalPanelLifecycleTest {
         CanvasWidget first = new();
         CanvasWidget second = new();
         try {
-            ModsManager.ModHooks[hookName] = hook;
+            ModsManager.SetHookForTesting(hookName, hook);
             gui.ModalPanelWidget = first;
             gui.ModalPanelWidget = first;
             gui.ModalPanelWidget = second;
@@ -84,10 +84,10 @@ public sealed class ModalPanelLifecycleTest {
         }
         finally {
             if (previousHook == null) {
-                ModsManager.ModHooks.Remove(hookName);
+                ModsManager.RemoveHookForTesting(hookName);
             }
             else {
-                ModsManager.ModHooks[hookName] = previousHook;
+                ModsManager.SetHookForTesting(hookName, previousHook);
             }
         }
     }

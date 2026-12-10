@@ -70,11 +70,11 @@ public sealed class TerrainCellMutationTest {
         world.SetCellValueFast(target, original);
 
         const string hookName = nameof(ModLoader.TerrainChangeCell);
-        ModsManager.ModHooks.TryGetValue(hookName, out ModsManager.ModHook previous);
+        ModsManager.TryGetHook(hookName, out ModsManager.ModHook previous);
         MutatingHook guard = new(target);
         ModsManager.ModHook hook = new(hookName);
         hook.Add(guard);
-        ModsManager.ModHooks[hookName] = hook;
+        ModsManager.SetHookForTesting(hookName, hook);
         try {
             CellFace hit = new(target, 4);
             MinerBlockActions actions = new(new ComponentMiner { m_subsystemTerrain = terrain });
@@ -95,10 +95,10 @@ public sealed class TerrainCellMutationTest {
         }
         finally {
             if (previous == null) {
-                ModsManager.ModHooks.Remove(hookName);
+                ModsManager.RemoveHookForTesting(hookName);
             }
             else {
-                ModsManager.ModHooks[hookName] = previous;
+                ModsManager.SetHookForTesting(hookName, previous);
             }
         }
     }

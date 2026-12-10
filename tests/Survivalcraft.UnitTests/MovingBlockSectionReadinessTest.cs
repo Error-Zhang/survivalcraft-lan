@@ -292,16 +292,16 @@ public sealed class MovingBlockSectionReadinessTest {
 
         public HookScope(string name, ModLoader loader) {
             m_name = name;
-            ModsManager.ModHooks.TryGetValue(name, out m_previous);
-            ModsManager.ModHooks[name] = new ModsManager.ModHook(name) { Loaders = [loader] };
+            ModsManager.TryGetHook(name, out m_previous);
+            ModsManager.SetHookForTesting(name, new ModsManager.ModHook(name, [loader]));
         }
 
         public void Dispose() {
             if (m_previous == null) {
-                ModsManager.ModHooks.Remove(m_name);
+                ModsManager.RemoveHookForTesting(m_name);
             }
             else {
-                ModsManager.ModHooks[m_name] = m_previous;
+                ModsManager.SetHookForTesting(m_name, m_previous);
             }
         }
     }

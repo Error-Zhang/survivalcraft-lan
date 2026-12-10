@@ -31,11 +31,11 @@ public class EntityBodyUpdatePacket : Packet {
     public double SendTime;
     public int Sequence;
 
-    public static readonly Dictionary<ClientSession, Dictionary<int, BodyState>> s_lastBodyStates = [];
-    public static readonly Dictionary<ClientSession, List<ComponentBody>> s_entityBodySyncLists = [];
-    public static readonly Dictionary<ClientSession, TerrainUpdater.UpdateLocation> s_entityBodySyncLocations = [];
-    public static int s_entityBodySyncFrame = -1;
-    public static bool s_entityBodySyncFlushQueued;
+    static readonly Dictionary<ClientSession, Dictionary<int, BodyState>> s_lastBodyStates = [];
+    static readonly Dictionary<ClientSession, List<ComponentBody>> s_entityBodySyncLists = [];
+    static readonly Dictionary<ClientSession, TerrainUpdater.UpdateLocation> s_entityBodySyncLocations = [];
+    static int s_entityBodySyncFrame = -1;
+    static bool s_entityBodySyncFlushQueued;
     private static int s_nextBehaviorEventSequence;
 
     public EntityBodyUpdatePacket() {
@@ -44,10 +44,7 @@ public class EntityBodyUpdatePacket : Packet {
     public EntityBodyUpdatePacket(List<ComponentBody> bodies, ClientSession session) {
         SendTime = Engine.Time.RealTime;
         Sequence = ++s_nextBehaviorEventSequence;
-        if (!s_lastBodyStates.TryGetValue(session, out Dictionary<int, BodyState> lastStates)) {
-            lastStates = [];
-            s_lastBodyStates[session] = lastStates;
-        }
+        Dictionary<int, BodyState> lastStates = GetOrCreateSnapshotState(session);
         foreach (ComponentBody body in bodies) {
             bool isBoat = body.Entity.FindComponent<ComponentBoat>() != null;
             // 收集与发送之间，船可能已经交给了登船玩家。
@@ -261,10 +258,26 @@ public class EntityBodyUpdatePacket : Packet {
         }
     }
 
+    internal static void EnsureSnapshotState(ClientSession session) {
+        ArgumentNullException.ThrowIfNull(session);
+        GetOrCreateSnapshotState(session);
+    }
+
+    internal static bool HasSnapshotState(ClientSession session) =>
+        session != null && s_lastBodyStates.ContainsKey(session);
+
     internal static void ForgetBody(int entityId) {
         foreach (Dictionary<int, BodyState> lastStates in s_lastBodyStates.Values) {
             lastStates.Remove(entityId);
         }
+    }
+
+    static Dictionary<int, BodyState> GetOrCreateSnapshotState(ClientSession session) {
+        if (!s_lastBodyStates.TryGetValue(session, out Dictionary<int, BodyState> lastStates)) {
+            lastStates = [];
+            s_lastBodyStates.Add(session, lastStates);
+        }
+        return lastStates;
     }
 
     public static bool ShouldSyncBody(ComponentBody body) {

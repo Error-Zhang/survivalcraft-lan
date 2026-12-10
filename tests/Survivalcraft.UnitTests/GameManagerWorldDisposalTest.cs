@@ -72,11 +72,11 @@ public sealed class GameManagerWorldDisposalTest : IDisposable {
         void Fail(Project _) => throw failure;
         void Record(Project closing) => notified = closing;
         const string hookName = nameof(ModLoader.OnProjectDisposed);
-        ModsManager.ModHooks.TryGetValue(hookName, out ModsManager.ModHook previousHook);
+        ModsManager.TryGetHook(hookName, out ModsManager.ModHook previousHook);
         RecordingDisposedHook observer = new();
         ModsManager.ModHook hook = new(hookName);
         hook.Add(observer);
-        ModsManager.ModHooks[hookName] = hook;
+        ModsManager.SetHookForTesting(hookName, hook);
         GameManager.ProjectDisposed += Fail;
         GameManager.ProjectDisposed += Record;
         try {
@@ -86,10 +86,10 @@ public sealed class GameManagerWorldDisposalTest : IDisposable {
             GameManager.ProjectDisposed -= Fail;
             GameManager.ProjectDisposed -= Record;
             if (previousHook == null) {
-                ModsManager.ModHooks.Remove(hookName);
+                ModsManager.RemoveHookForTesting(hookName);
             }
             else {
-                ModsManager.ModHooks[hookName] = previousHook;
+                ModsManager.SetHookForTesting(hookName, previousHook);
             }
         }
 

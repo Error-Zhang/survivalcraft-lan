@@ -117,16 +117,16 @@ public sealed class ScreensManagerNavigationTest {
         readonly ModsManager.ModHook m_previous;
 
         public ScreenEnteredHook(Action<Screen> onEnter) {
-            ModsManager.ModHooks.TryGetValue(HookName, out m_previous);
-            ModsManager.ModHooks[HookName] = new ModsManager.ModHook(HookName) { Loaders = [new NavigationModLoader(onEnter)] };
+            ModsManager.TryGetHook(HookName, out m_previous);
+            ModsManager.SetHookForTesting(HookName, new ModsManager.ModHook(HookName, [new NavigationModLoader(onEnter)]));
         }
 
         public void Dispose() {
             if (m_previous == null) {
-                ModsManager.ModHooks.Remove(HookName);
+                ModsManager.RemoveHookForTesting(HookName);
             }
             else {
-                ModsManager.ModHooks[HookName] = m_previous;
+                ModsManager.SetHookForTesting(HookName, m_previous);
             }
         }
     }

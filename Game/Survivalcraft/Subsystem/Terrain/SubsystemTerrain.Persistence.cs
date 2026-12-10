@@ -57,7 +57,7 @@ namespace Game {
             }
         }
 
-        static bool HasHook(string name) => ModsManager.ModHooks.TryGetValue(name, out ModsManager.ModHook hook)
+        static bool HasHook(string name) => ModsManager.TryGetHook(name, out ModsManager.ModHook hook)
             && hook.Loaders.Count != 0;
 
         bool SaveAllocatedTerrain(TerrainUpdater updater, bool requireReadyLegacyColumns) {

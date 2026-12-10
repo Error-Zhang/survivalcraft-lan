@@ -148,18 +148,18 @@ public sealed class PickableRegistrationTest {
 
         public HookScope(string name, ModLoader loader) {
             m_name = name;
-            ModsManager.ModHooks.TryGetValue(m_name, out m_previous);
+            ModsManager.TryGetHook(m_name, out m_previous);
             ModsManager.ModHook hook = new(m_name);
             hook.Add(loader);
-            ModsManager.ModHooks[m_name] = hook;
+            ModsManager.SetHookForTesting(m_name, hook);
         }
 
         public void Dispose() {
             if (m_previous == null) {
-                ModsManager.ModHooks.Remove(m_name);
+                ModsManager.RemoveHookForTesting(m_name);
             }
             else {
-                ModsManager.ModHooks[m_name] = m_previous;
+                ModsManager.SetHookForTesting(m_name, m_previous);
             }
         }
     }

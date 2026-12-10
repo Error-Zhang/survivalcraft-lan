@@ -96,7 +96,7 @@ public partial class TerrainUpdater {
         return true;
     }
 
-    static bool HasGenerationHook(string name) => ModsManager.ModHooks.TryGetValue(name, out ModsManager.ModHook hook)
+    static bool HasGenerationHook(string name) => ModsManager.TryGetHook(name, out ModsManager.ModHook hook)
         && hook.Loaders.Count != 0;
 
     void FinishColumnContents(TerrainColumn column, IColumnTerrainContentsGenerator generator) {

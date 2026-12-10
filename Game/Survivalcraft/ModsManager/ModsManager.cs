@@ -1,6 +1,7 @@
 // Game.ModsManager
 
 using System.IO.Compression;
+using System.Collections.ObjectModel;
 using System.Reflection;
 using System.Security.Cryptography;
 using System.Text;
@@ -73,16 +74,29 @@ public static class ModsManager {
         public string languageType = string.Empty;
     }
 
-    public class ModHook(string name) {
-        public string HookName = name;
-        public List<ModLoader> Loaders = [];
+    public sealed class ModHook {
+        readonly List<ModLoader> m_loaders = [];
+        readonly ReadOnlyCollection<ModLoader> m_loadersView;
 
-        public void Add(ModLoader modLoader) {
-            Loaders.Add(modLoader);
+        public ModHook(string name, IEnumerable<ModLoader> loaders = null) {
+            ArgumentException.ThrowIfNullOrWhiteSpace(name);
+            HookName = name;
+            m_loadersView = m_loaders.AsReadOnly();
+            if (loaders != null) {
+                m_loaders.AddRange(loaders);
+            }
         }
 
-        public void Remove(ModLoader modLoader) {
-            Loaders.Remove(modLoader);
+        public string HookName { get; }
+        public IReadOnlyList<ModLoader> Loaders => m_loadersView;
+
+        internal void Add(ModLoader modLoader) {
+            ArgumentNullException.ThrowIfNull(modLoader);
+            m_loaders.Add(modLoader);
+        }
+
+        internal void Remove(ModLoader modLoader) {
+            m_loaders.Remove(modLoader);
         }
     }
 
@@ -123,8 +137,25 @@ public static class ModsManager {
 
     public static bool RemoveDisabledMod(string packageName) => s_disabledMods.Remove(packageName);
 
-    public static Dictionary<string, ModHook> ModHooks = [];
+    static readonly Dictionary<string, ModHook> s_modHooks = new(StringComparer.Ordinal);
+    static readonly ReadOnlyDictionary<string, ModHook> s_modHooksView = new(s_modHooks);
+    public static IReadOnlyDictionary<string, ModHook> ModHooks => s_modHooksView;
     public static Dictionary<string, Assembly> Dlls = [];
+
+    public static bool TryGetHook(string hookName, out ModHook hook) => s_modHooks.TryGetValue(hookName, out hook);
+
+    internal static void SetHookForTesting(string hookName, ModHook hook) {
+        ArgumentException.ThrowIfNullOrWhiteSpace(hookName);
+        ArgumentNullException.ThrowIfNull(hook);
+        s_modHooks[hookName] = hook;
+    }
+
+    internal static bool RemoveHookForTesting(string hookName) => s_modHooks.Remove(hookName);
+
+    internal static void ClearHooks() {
+        s_modHooks.Clear();
+        m_tempModHooks.Clear();
+    }
 
     public static bool GetModEntity(string packagename, out ModEntity modEntity) {
         modEntity = ModList.Find(px => px.modInfo.PackageName == packagename);
@@ -152,7 +183,7 @@ public static class ModsManager {
         });
     }
     public static void HookAction(string HookName, Func<ModLoader, bool> action) {
-        if (ModHooks.TryGetValue(HookName, out ModHook modHook)) {
+        if (s_modHooks.TryGetValue(HookName, out ModHook modHook)) {
             foreach (ModLoader modLoader in modHook.Loaders) {
                 if (TryInvoke(modHook, modLoader, action)) {
                     break;
@@ -165,7 +196,7 @@ public static class ModsManager {
     ///     反向执行Hook
     /// </summary>
     public static void HookActionReverse(string HookName, Func<ModLoader, bool> action) {
-        if (ModHooks.TryGetValue(HookName, out ModHook modHook)) {
+        if (s_modHooks.TryGetValue(HookName, out ModHook modHook)) {
             foreach (ModLoader modLoader in Enumerable.Reverse(modHook.Loaders)) {
                 if (TryInvoke(modHook, modLoader, action)) {
                     break;
@@ -229,7 +260,7 @@ public static class ModsManager {
     public static void DealWithTempModHooks() {
         foreach ((string hookName, PriorityQueue<ModLoader, long> pq) in m_tempModHooks) {
             ModHook modHook = new(hookName);
-            ModHooks.Add(hookName, modHook);
+            s_modHooks.Add(hookName, modHook);
             while (pq.TryDequeue(out ModLoader modLoader, out _)) {
                 modHook.Add(modLoader);
             }
@@ -455,7 +486,7 @@ public static class ModsManager {
         if (!Storage.DirectoryExists(ModsPath)) {
             Storage.CreateDirectory(ModsPath);
         }
-        ModHooks.Clear();
+        s_modHooks.Clear();
         m_hookBugLogged.Clear();
         m_tempModHooks.Clear();
         m_registerHookTimes = 0;

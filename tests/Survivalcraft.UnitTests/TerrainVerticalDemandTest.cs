@@ -137,19 +137,19 @@ public class TerrainVerticalDemandTest {
         column.SetCellValueFast(0, VoxelChunk.Size, 0, 1);
 
         const string hookName = nameof(ModLoader.ToFreeChunks);
-        ModsManager.ModHooks.TryGetValue(hookName, out ModsManager.ModHook previous);
+        ModsManager.TryGetHook(hookName, out ModsManager.ModHook previous);
         ModsManager.ModHook hook = new(hookName);
         hook.Add(new RetainColumnMod());
-        ModsManager.ModHooks[hookName] = hook;
+        ModsManager.SetHookForTesting(hookName, hook);
         try {
             Assert.False(updater.AllocateAndFreeChunks([Location(8f, 512f, 1f, 1f)]));
         }
         finally {
             if (previous == null) {
-                ModsManager.ModHooks.Remove(hookName);
+                ModsManager.RemoveHookForTesting(hookName);
             }
             else {
-                ModsManager.ModHooks[hookName] = previous;
+                ModsManager.SetHookForTesting(hookName, previous);
             }
         }
 

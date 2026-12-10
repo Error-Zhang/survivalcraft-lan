@@ -270,10 +270,10 @@ public class TerrainSerializerFailureTest : IDisposable {
 
         const string hookName = nameof(ModLoader.OnTerrainContentsGenerated);
         CountingGenerationMod mod = new();
-        ModsManager.ModHooks.TryGetValue(hookName, out ModsManager.ModHook previousHook);
+        ModsManager.TryGetHook(hookName, out ModsManager.ModHook previousHook);
         ModsManager.ModHook hook = new(hookName);
         hook.Add(mod);
-        ModsManager.ModHooks[hookName] = hook;
+        ModsManager.SetHookForTesting(hookName, hook);
         try {
             Assert.Same(files.Failure, Assert.Throws<IOException>(() => updater.UpdateChunkSingleStep(column, 0)));
             Assert.Equal(TerrainColumnState.InvalidContents4, column.ThreadState);
@@ -305,10 +305,10 @@ public class TerrainSerializerFailureTest : IDisposable {
         finally {
             updater.Dispose();
             if (previousHook == null) {
-                ModsManager.ModHooks.Remove(hookName);
+                ModsManager.RemoveHookForTesting(hookName);
             }
             else {
-                ModsManager.ModHooks[hookName] = previousHook;
+                ModsManager.SetHookForTesting(hookName, previousHook);
             }
         }
     }
