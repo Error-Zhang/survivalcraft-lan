@@ -20,9 +20,16 @@ namespace Game {
 
         public Dictionary<ComponentBody, Point2> m_areaByComponentBody = [];
 
-        public Dictionary<Point2, DynamicArray<ComponentBody>> m_componentBodiesByArea = [];
+        readonly Dictionary<Point2, DynamicArray<ComponentBody>> m_componentBodiesByArea = [];
 
         public Dictionary<ComponentBody, Point2>.KeyCollection Bodies => m_areaByComponentBody.Keys;
+
+        public int AreaCount => m_componentBodiesByArea.Count;
+
+        public ReadOnlyList<ComponentBody> GetBodiesInArea(Point2 area) =>
+            m_componentBodiesByArea.TryGetValue(area, out DynamicArray<ComponentBody> bodies)
+                ? new ReadOnlyList<ComponentBody>(bodies)
+                : ReadOnlyList<ComponentBody>.Empty;
 
         public UpdateOrder UpdateOrder => UpdateOrder.Default;
 

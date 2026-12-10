@@ -121,7 +121,7 @@ namespace Survivalcraft.UnitTests {
             bodies.Update(0f);
 
             Assert.Equal(new[] { first, last }, bodies.Bodies);
-            Assert.False(bodies.m_componentBodiesByArea.ContainsKey(new Point2(0, 5)));
+            Assert.Empty(bodies.GetBodiesInArea(new Point2(0, 5)));
         }
 
         [Fact]
@@ -134,7 +134,7 @@ namespace Survivalcraft.UnitTests {
             removed.Position = new Vector3(20, 0, 0);
 
             Assert.Empty(bodies.Bodies);
-            Assert.Empty(bodies.m_componentBodiesByArea);
+            Assert.Equal(0, bodies.AreaCount);
         }
 
         [Fact]
@@ -147,13 +147,13 @@ namespace Survivalcraft.UnitTests {
             body.Position = new Vector3(20, 0, 0);
 
             Assert.Single(bodies.Bodies);
-            Assert.Single(bodies.m_componentBodiesByArea[new Point2(2, 0)]);
+            Assert.Single(bodies.GetBodiesInArea(new Point2(2, 0)));
 
             bodies.RemoveBody(body);
             bodies.RemoveBody(body);
 
             Assert.Empty(bodies.Bodies);
-            Assert.Empty(bodies.m_componentBodiesByArea);
+            Assert.Equal(0, bodies.AreaCount);
         }
 
         [Fact]
@@ -196,7 +196,7 @@ namespace Survivalcraft.UnitTests {
 
             Assert.Same(listener, body.PositionChanged);
             Assert.Empty(bodies.Bodies);
-            Assert.Empty(bodies.m_componentBodiesByArea);
+            Assert.Equal(0, bodies.AreaCount);
             Assert.Empty(bodies.m_componentBodies);
             body.Position = new Vector3(40, 0, 0);
             Assert.Equal(1, moves);
@@ -215,16 +215,16 @@ namespace Survivalcraft.UnitTests {
             Assert.Equal(new[] { first, second }, result);
 
             second.Position = new Vector3(9, 0, -1);
-            Assert.Equal(2, bodies.m_componentBodiesByArea.Count);
+            Assert.Equal(2, bodies.AreaCount);
             first.Position = new Vector3(10, 0, -2);
-            Assert.False(bodies.m_componentBodiesByArea.ContainsKey(new Point2(-1, -1)));
+            Assert.Empty(bodies.GetBodiesInArea(new Point2(-1, -1)));
 
             result.Clear();
             bodies.FindBodiesAroundPoint(new Vector2(10, -1), 1f, result);
             Assert.Equal(new[] { first, second }, result);
             bodies.RemoveBody(first);
             bodies.RemoveBody(second);
-            Assert.Empty(bodies.m_componentBodiesByArea);
+            Assert.Equal(0, bodies.AreaCount);
             Assert.Empty(bodies.Bodies);
         }
 

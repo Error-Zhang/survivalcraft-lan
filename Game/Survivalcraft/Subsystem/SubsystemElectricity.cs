@@ -14,7 +14,7 @@ namespace Game {
             public Dictionary<Point3, float> SaveData = [];
         }
 
-        public static ElectricConnectionPath[] m_connectionPathsTable = [
+        static readonly ElectricConnectionPath[] s_connectionPathsTable = [
             new(0, 1, -1, 4, 4, 0),
             new(0, 1, 0, 0, 4, 5),
             new(0, 1, -1, 2, 4, 5),
@@ -137,7 +137,7 @@ namespace Game {
             null
         ];
 
-        public static ElectricConnectorDirection?[] m_connectorDirectionsTable = [
+        static readonly ElectricConnectorDirection?[] s_connectorDirectionsTable = [
             null,
             ElectricConnectorDirection.Right,
             ElectricConnectorDirection.In,
@@ -176,7 +176,7 @@ namespace Game {
             null
         ];
 
-        public static int[] m_connectorFacesTable = [
+        static readonly int[] s_connectorFacesTable = [
             4,
             3,
             5,
@@ -291,7 +291,7 @@ namespace Game {
         }
 
         public static ElectricConnectorDirection? GetConnectorDirection(int mountingFace, int rotation, int connectorFace) {
-            ElectricConnectorDirection? result = m_connectorDirectionsTable[6 * mountingFace + connectorFace];
+            ElectricConnectorDirection? result = s_connectorDirectionsTable[6 * mountingFace + connectorFace];
             if (result.HasValue) {
                 if (result.Value < ElectricConnectorDirection.In) {
                     return (ElectricConnectorDirection)((int)(result.Value + rotation) % 4);
@@ -302,7 +302,7 @@ namespace Game {
         }
 
         public static int GetConnectorFace(int mountingFace, ElectricConnectorDirection connectionDirection) =>
-            m_connectorFacesTable[(int)(5 * mountingFace + connectionDirection)];
+            s_connectorFacesTable[(int)(5 * mountingFace + connectionDirection)];
 
         public void GetAllConnectedNeighbors(int x, int y, int z, int mountingFace, DynamicArray<ElectricConnectionPath> list) {
             long cellValue = SubsystemTerrain.Terrain.GetCellValue(x, y, z);
@@ -315,7 +315,7 @@ namespace Game {
                 electricConnectorDirection++) {
                 for (int i = 0; i < 4; i++) {
                     ElectricConnectionPath electricConnectionPath =
-                        m_connectionPathsTable[20 * mountingFace + 4 * (int)electricConnectorDirection + i];
+                        s_connectionPathsTable[20 * mountingFace + 4 * (int)electricConnectorDirection + i];
                     if (electricConnectionPath == null) {
                         break;
                     }
@@ -593,7 +593,7 @@ namespace Game {
         }
 
         public static ElectricConnectionPath GetConnectionPath(int mountingFace, ElectricConnectorDirection localConnector, int neighborIndex) =>
-            m_connectionPathsTable[16 * mountingFace + 4 * (int)localConnector + neighborIndex];
+            s_connectionPathsTable[16 * mountingFace + 4 * (int)localConnector + neighborIndex];
 
         public void SimulateElectricElement(ElectricElement electricElement) {
             if (electricElement.Simulate()) {
