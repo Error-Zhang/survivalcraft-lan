@@ -16,13 +16,13 @@ namespace Game {
         long m_registrationVersion;
         internal long m_componentBodiesSnapshotVersion = -1;
 
-        public DynamicArray<ComponentBody> m_componentBodies = [];
+        internal DynamicArray<ComponentBody> m_componentBodies = [];
 
-        public Dictionary<ComponentBody, Point2> m_areaByComponentBody = [];
+        readonly Dictionary<ComponentBody, Point2> m_areaByComponentBody = [];
 
         readonly Dictionary<Point2, DynamicArray<ComponentBody>> m_componentBodiesByArea = [];
 
-        public Dictionary<ComponentBody, Point2>.KeyCollection Bodies => m_areaByComponentBody.Keys;
+        public IReadOnlyCollection<ComponentBody> Bodies => m_areaByComponentBody.Keys;
 
         public int AreaCount => m_componentBodiesByArea.Count;
 

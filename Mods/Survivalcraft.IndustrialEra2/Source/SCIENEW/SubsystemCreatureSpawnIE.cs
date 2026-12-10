@@ -16,7 +16,7 @@ internal class SubsystemCreatureSpawnIE : SubsystemCreatureSpawn, IUpdateable
 
 	public override void InitializeCreatureTypes()
 	{
-		m_creatureTypes.Add(new CreatureType("T-100", SpawnLocationType.Surface, randomSpawn: false, constantSpawn: false)
+		RegisterCreatureType(new CreatureType("T-100", SpawnLocationType.Surface, randomSpawn: false, constantSpawn: false)
 		{
 			SpawnSuitabilityFunction = (CreatureType creatureType, Point3 point) =>
 			{
@@ -28,7 +28,7 @@ internal class SubsystemCreatureSpawnIE : SubsystemCreatureSpawn, IUpdateable
 			},
 			SpawnFunction = (CreatureType creatureType, Point3 point) => SpawnCreatures(creatureType, "T-100", point, 1).Count
 		});
-		m_creatureTypes.Add(new CreatureType("T-200", SpawnLocationType.Surface, randomSpawn: false, constantSpawn: false)
+		RegisterCreatureType(new CreatureType("T-200", SpawnLocationType.Surface, randomSpawn: false, constantSpawn: false)
 		{
 			SpawnSuitabilityFunction = (CreatureType creatureType, Point3 point) =>
 			{

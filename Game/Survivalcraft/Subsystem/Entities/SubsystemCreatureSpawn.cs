@@ -1,6 +1,7 @@
 using Engine;
 using GameEntitySystem;
 using TemplatesDatabase;
+using System.Collections.ObjectModel;
 
 namespace Game {
     [SubsystemTemplate("CreatureSpawn")]
@@ -47,11 +48,12 @@ namespace Game {
         public SubsystemGameWidgets m_subsystemViews;
 
         public Random m_random = new();
-        public List<CreatureType> m_creatureTypes = [];
-        public Dictionary<ComponentCreature, bool> m_creatures = [];
+        readonly List<CreatureType> m_creatureTypes = [];
+        readonly ReadOnlyCollection<CreatureType> m_creatureTypesView;
+        readonly Dictionary<ComponentCreature, bool> m_creatures = [];
         public DynamicArray<ComponentBody> m_componentBodies = [];
-        public List<SpawnChunk> m_newSpawnChunks = [];
-        public List<SpawnChunk> m_spawnChunks = [];
+        readonly List<SpawnChunk> m_newSpawnChunks = [];
+        readonly List<SpawnChunk> m_spawnChunks = [];
 
         public static SpawnLocationType[] m_spawnLocations = Enum.GetValues<SpawnLocationType>();
         public static int m_totalLimit = 26;
@@ -65,9 +67,15 @@ namespace Game {
 
         static readonly Dictionary<string, Type> s_creatureSpawnRules = new(StringComparer.Ordinal);
 
-        public Dictionary<ComponentCreature, bool>.KeyCollection Creatures => m_creatures.Keys;
+        public IReadOnlyList<CreatureType> CreatureTypes => m_creatureTypesView;
+
+        public IReadOnlyCollection<ComponentCreature> Creatures => m_creatures.Keys;
 
         public UpdateOrder UpdateOrder => UpdateOrder.Default;
+
+        public SubsystemCreatureSpawn() {
+            m_creatureTypesView = m_creatureTypes.AsReadOnly();
+        }
 
         public virtual void Update(float dt) {
             if (NetworkManager.IsClientRunning) {
@@ -108,31 +116,58 @@ namespace Game {
             InitializeCreatureTypesFromDatabase(valuesDictionary.GetValue<ValuesDictionary>("CreatureSpawnRules", null));
             InitializeCreatureTypes();
             m_subsystemSpawn.SpawningChunk += delegate (SpawnChunk chunk) {
-                m_spawnChunks.Add(chunk);
+                QueueSpawnChunk(chunk);
                 if (!chunk.IsSpawned) {
-                    m_newSpawnChunks.Add(chunk);
+                    QueueNewSpawnChunk(chunk);
                 }
             };
         }
 
         public override void OnEntityAdded(Entity entity) {
             foreach (ComponentCreature item in entity.FindComponents<ComponentCreature>()) {
-                m_creatures.Add(item, true);
+                RegisterCreature(item);
             }
         }
 
         public override void OnEntityRemoved(Entity entity) {
             foreach (ComponentCreature item in entity.FindComponents<ComponentCreature>()) {
-                m_creatures.Remove(item);
+                UnregisterCreature(item);
             }
         }
 
+        public void RegisterCreatureType(CreatureType creatureType) {
+            ArgumentNullException.ThrowIfNull(creatureType);
+            m_creatureTypes.Add(creatureType);
+        }
+
+        public void RegisterCreature(ComponentCreature creature) {
+            ArgumentNullException.ThrowIfNull(creature);
+            m_creatures[creature] = true;
+        }
+
+        public void UnregisterCreature(ComponentCreature creature) {
+            ArgumentNullException.ThrowIfNull(creature);
+            m_creatures.Remove(creature);
+        }
+
+        void QueueSpawnChunk(SpawnChunk chunk) {
+            ArgumentNullException.ThrowIfNull(chunk);
+            m_spawnChunks.Add(chunk);
+        }
+
+        void QueueNewSpawnChunk(SpawnChunk chunk) {
+            ArgumentNullException.ThrowIfNull(chunk);
+            m_newSpawnChunks.Add(chunk);
+        }
+
         public virtual void InitializeCreatureTypes() {
-            m_creatureTypes.AddRange(YamlCreatureSpawnRules.Load(this));
+            foreach (CreatureType creatureType in YamlCreatureSpawnRules.Load(this)) {
+                RegisterCreatureType(creatureType);
+            }
             ModsManager.HookAction(
                 "InitializeCreatureTypes",
                 modLoader => {
-                    modLoader.InitializeCreatureTypes(this, m_creatureTypes);
+                    modLoader.InitializeCreatureTypes(this);
                     return false;
                 }
             );
@@ -153,7 +188,7 @@ namespace Game {
                             CreatureType rule = ResourceBindings.CreatureRuleFactories.TryGetValue(ruleType, out var factory)
                                 ? factory(this, valuesDictionary1)
                                 : (CreatureType)Activator.CreateInstance(ruleType, this, valuesDictionary1);
-                            m_creatureTypes.Add(rule);
+                            RegisterCreatureType(rule);
                         }
                         catch (Exception e) {
                             Log.Error($"An error occurred while initializing creature types from database. Reason: {e.Message}");

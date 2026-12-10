@@ -488,8 +488,7 @@ namespace Game {
         ///     自然生成生物列表初始化时执行
         /// </summary>
         /// <param name="spawn"></param>
-        /// <param name="creatureTypes"></param>
-        public virtual void InitializeCreatureTypes(SubsystemCreatureSpawn spawn, List<SubsystemCreatureSpawn.CreatureType> creatureTypes) { }
+        public virtual void InitializeCreatureTypes(SubsystemCreatureSpawn spawn) { }
 
         /// <summary>
         ///     生物出生时执行
