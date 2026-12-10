@@ -14,15 +14,10 @@ namespace Survivalcraft.DedicatedServer.Hosting;
 /// 承载专用服务器进程生命周期的无窗口宿主。
 /// </summary>
 public sealed class DedicatedServerHost(DedicatedServerOptions options) {
-    public int Run<TSession>(
-        Func<TSession> startSession,
-        Func<TSession, int> getPort,
-        Action<TSession, float> tick,
-        Action? configureRuntime = null)
-        where TSession : IDisposable {
+    public int Run(
+        Func<IAuthoritativeServerSession> startSession,
+        Action? configureRuntime = null) {
         ArgumentNullException.ThrowIfNull(startSession);
-        ArgumentNullException.ThrowIfNull(getPort);
-        ArgumentNullException.ThrowIfNull(tick);
         ArgumentNullException.ThrowIfNull(options);
 
         using FileStream directoryLock = AcquireDirectoryLock();
@@ -47,11 +42,11 @@ public sealed class DedicatedServerHost(DedicatedServerOptions options) {
         try {
             _ = Task.Run(() => ReadStopCommand(stop));
             using HeadlessFrameHost frameHost = new();
-            TSession session = startSession();
+            IAuthoritativeServerSession session = startSession();
             try {
-                Console.WriteLine("READY " + getPort(session).ToString(CultureInfo.InvariantCulture));
+                Console.WriteLine("READY " + session.Port.ToString(CultureInfo.InvariantCulture));
                 Console.Out.Flush();
-                RunFrames(frameHost, session, tick, stop.Token);
+                RunFrames(frameHost, session, stop.Token);
             }
             finally {
                 frameHost.BeginShutdown();
@@ -82,17 +77,15 @@ public sealed class DedicatedServerHost(DedicatedServerOptions options) {
             FileShare.None);
     }
 
-    static void RunFrames<TSession>(
+    static void RunFrames(
         HeadlessFrameHost frameHost,
-        TSession session,
-        Action<TSession, float> tickSession,
-        CancellationToken stop)
-        where TSession : IDisposable {
+        IAuthoritativeServerSession session,
+        CancellationToken stop) {
         FixedStepClock clock = new(stepsPerSecond: 30, maxStepsPerFrame: 4, maxPendingSteps: 4);
         long previous = Stopwatch.GetTimestamp();
         void Tick() {
             while (!stop.IsCancellationRequested && clock.TryAdvanceStep()) {
-                tickSession(session, (float)clock.StepSeconds);
+                session.Tick((float)clock.StepSeconds);
             }
         }
 

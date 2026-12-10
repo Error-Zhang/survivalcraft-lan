@@ -24,9 +24,7 @@ internal static class Program {
     static int Run(DedicatedServerOptions options) {
         DedicatedServerHost host = new(options);
         return host.Run(
-            startSession: () => DedicatedServerSession.Start(options.World, options.ListenAddress, options.Port),
-            getPort: static session => session.Port,
-            tick: static (session, deltaTime) => session.Tick(deltaTime),
+            startSession: () => new GameSessionAdapter(DedicatedServerSession.Start(options.World, options.ListenAddress, options.Port)),
             configureRuntime: () => {
                 HostLogging.Initialize();
                 StorageBackend.SetBackend(new DedicatedStorageBackend(options.DataDirectory));
@@ -36,5 +34,13 @@ internal static class Program {
 
     sealed class DedicatedStorageBackend(string directory) : StorageBackend {
         protected override string GetDataDirectory(bool writeAccess) => directory;
+    }
+
+    sealed class GameSessionAdapter(DedicatedServerSession session) : IAuthoritativeServerSession {
+        public int Port => session.Port;
+
+        public void Tick(float deltaTime) => session.Tick(deltaTime);
+
+        public void Dispose() => session.Dispose();
     }
 }
