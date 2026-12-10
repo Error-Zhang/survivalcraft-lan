@@ -46,6 +46,22 @@ public sealed class ServerRuntimeOptionsTest {
     }
 }
 
+public sealed class RuntimeConfigurationSnapshotTest {
+    [Fact]
+    public void DefaultsContainValidatedSimulationAndServerSettings() {
+        RuntimeConfigurationSnapshot snapshot = RuntimeConfigurationSnapshotDefaults.Create();
+
+        Assert.Equal(128, snapshot.Simulation.VisibilityRange);
+        Assert.Equal(28887, snapshot.Server.ServerPort);
+    }
+
+    [Fact]
+    public void NullConfigurationPartsAreRejected() {
+        Assert.Throws<ArgumentNullException>(() => new RuntimeConfigurationSnapshot(null, ServerRuntimeOptionsDefaults.Create()).Validate());
+        Assert.Throws<ArgumentNullException>(() => new RuntimeConfigurationSnapshot(SimulationSettingsDefaults.Create(), null).Validate());
+    }
+}
+
 public sealed class SettingsManagerRegressionTest {
     [Fact]
     public void ProjectRuntimeCapturesTheApplicationConfigurationSnapshot() {

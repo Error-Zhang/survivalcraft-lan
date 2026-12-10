@@ -7,8 +7,7 @@ namespace Game {
 
     internal sealed class GameRuntimeServices(Project project) : IDisposable {
         static int m_headless;
-        SimulationSettings m_simulationSettings = SimulationSettingsDefaults.Create();
-        ServerRuntimeOptions m_serverRuntimeOptions = ServerRuntimeOptionsDefaults.Create();
+        RuntimeConfigurationSnapshot m_configuration = RuntimeConfigurationSnapshotDefaults.Create();
         private volatile BlockRegistrySnapshot m_worldBlockRegistry;
 
         internal static GameRuntimeServices Application { get; } = new(null);
@@ -17,23 +16,22 @@ namespace Game {
         internal static void ExitHeadlessMode() => Volatile.Write(ref m_headless, 0);
 
         internal static GameRuntimeServices CreateForProject(Project project) => new(project) {
-            m_simulationSettings = Application.SimulationSettings,
-            m_serverRuntimeOptions = Application.ServerRuntimeOptions
+            m_configuration = Application.Configuration
         };
 
         internal static GameRuntimeServices CreateForProject(Project project, WorldLocalPlayerSnapshots localPlayers) =>
             new(project) {
                 LocalPlayerSnapshots = localPlayers,
-                m_simulationSettings = Application.SimulationSettings,
-                m_serverRuntimeOptions = Application.ServerRuntimeOptions
+                m_configuration = Application.Configuration
             };
 
         internal Project Project { get; } = project;
         internal WorldLocalPlayerSnapshots LocalPlayerSnapshots { get; init; }
         internal GameDatabase Database => Project == null ? DatabaseManager.GameDatabase : Project.GameDatabase;
         internal BlockRegistrySnapshot BlockRegistry => Project == null ? global::Game.BlockRegistry.Current : m_worldBlockRegistry;
-        internal SimulationSettings SimulationSettings => Volatile.Read(ref m_simulationSettings);
-        internal ServerRuntimeOptions ServerRuntimeOptions => Volatile.Read(ref m_serverRuntimeOptions);
+        internal RuntimeConfigurationSnapshot Configuration => Volatile.Read(ref m_configuration);
+        internal SimulationSettings SimulationSettings => Configuration.Simulation;
+        internal ServerRuntimeOptions ServerRuntimeOptions => Configuration.Server;
         internal PlayerInteractionSettings InteractionSettings =>
             new(SimulationSettings.CreativeReach, SimulationSettings.VisibilityRange, SimulationSettings.CreativeDigTime);
         internal bool DisplayLoadingLog => SettingsManager.DisplayLog;
@@ -45,7 +43,7 @@ namespace Game {
         internal static void ConfigureApplicationFromSettings() {
             SimulationSettings simulationDefaults = SimulationSettingsDefaults.Create();
             ServerRuntimeOptions serverDefaults = ServerRuntimeOptionsDefaults.Create();
-            Application.m_simulationSettings = new SimulationSettings {
+            SimulationSettings simulationSettings = new() {
                 VisibilityRange = SettingsManager.VisibilityRange > 0 ? SettingsManager.VisibilityRange : simulationDefaults.VisibilityRange,
                 CreativeReach = SettingsManager.CreativeReach > 0f ? SettingsManager.CreativeReach : simulationDefaults.CreativeReach,
                 CreativeDigTime = SettingsManager.CreativeDigTime > 0f ? SettingsManager.CreativeDigTime : simulationDefaults.CreativeDigTime,
@@ -55,8 +53,8 @@ namespace Game {
                 UseApiSleepTimeAcceleration = SettingsManager.UseAPISleepTimeAcceleration,
                 MultithreadedTerrainUpdate = SettingsManager.MultithreadedTerrainUpdate
             };
-            Application.m_simulationSettings.Validate();
-            Application.m_serverRuntimeOptions = new ServerRuntimeOptions {
+            simulationSettings.Validate();
+            ServerRuntimeOptions serverRuntimeOptions = new() {
                 ServerPort = SettingsManager.ServerPort is >= 0 and <= 65535 ? SettingsManager.ServerPort : serverDefaults.ServerPort,
                 NetworkChunkSize = SettingsManager.NetworkChunkSize > 0 ? SettingsManager.NetworkChunkSize : serverDefaults.NetworkChunkSize,
                 AllowLanConnection = SettingsManager.AllowLanConnection,
@@ -64,7 +62,10 @@ namespace Game {
                     ? serverDefaults.CenterServerUrl
                     : SettingsManager.CenterServerUrl
             };
-            Application.m_serverRuntimeOptions.Validate();
+            serverRuntimeOptions.Validate();
+            RuntimeConfigurationSnapshot snapshot = new(simulationSettings, serverRuntimeOptions);
+            snapshot.Validate();
+            Volatile.Write(ref Application.m_configuration, snapshot);
         }
 
         internal static GameRuntimeServices ForProject(Project project) => (GameRuntimeServices)project.RuntimeServices;

@@ -584,17 +584,19 @@ namespace Game {
 
         internal static void Initialize(bool headless) {
             {
+                SimulationSettings simulationDefaults = SimulationSettingsDefaults.Create();
+                ServerRuntimeOptions serverDefaults = ServerRuntimeOptionsDefaults.Create();
                 DisplayLog = false;
                 DragHalfInSplit = true;
                 ShortInventoryLooping = false;
-                ServerPort = 28887;
-                NetworkChunkSize = 4096;
-                AllowLanConnection = true;
-                CenterServerUrl = "https://api.trk34.top";
+                ServerPort = serverDefaults.ServerPort;
+                NetworkChunkSize = serverDefaults.NetworkChunkSize;
+                AllowLanConnection = serverDefaults.AllowLanConnection;
+                CenterServerUrl = serverDefaults.CenterServerUrl;
                 PlayWithFriendsEnabled = false;
                 ShowPlayWithFriendsDialog = true;
                 m_resolutionMode = ResolutionMode.High;
-                VisibilityRange = 128;
+                VisibilityRange = simulationDefaults.VisibilityRange;
                 ViewAngle = 1f;
                 TerrainMipmapsEnabled = false;
                 SkyRenderingMode = SkyRenderingMode.Full;
@@ -626,8 +628,8 @@ namespace Game {
                 GamepadDeadZone = 0.16f;
                 GamepadCursorSpeed = 1f;
                 GamepadTriggerThreshold = 0.5f;
-                CreativeDigTime = 0.33f;
-                CreativeReach = 7.5f;
+                CreativeDigTime = simulationDefaults.CreativeDigTime;
+                CreativeReach = simulationDefaults.CreativeReach;
                 MinimumHoldDuration = 0.25f;
                 MinimumDragDistance = 10f;
                 HorizontalCreativeFlight = false;
@@ -645,7 +647,7 @@ namespace Game {
                 CommunityPlayedTimeReportingEnabled = true;
                 CommunityPostDetailsAutoTranslateEnabled = false;
                 RestartReturnScreen = string.Empty;
-                MultithreadedTerrainUpdate = true;
+                MultithreadedTerrainUpdate = simulationDefaults.MultithreadedTerrainUpdate;
                 NewYearCelebrationLastYear = 2025;
                 ScreenLayout1 = ScreenLayout.Single;
                 bool wideScreen = !headless && Window.ScreenSize.X / (float)Window.ScreenSize.Y > 1.33333337f;
@@ -658,8 +660,8 @@ namespace Game {
                 ScreenLayout4 = ScreenLayout.Quadruple;
                 HorizontalCreativeFlight = true;
                 CreativeDragMaxStacking = true;
-                LowFPSToTimeDeceleration = 10;
-                UseAPISleepTimeAcceleration = false;
+                LowFPSToTimeDeceleration = simulationDefaults.LowFpsToTimeDeceleration;
+                UseAPISleepTimeAcceleration = simulationDefaults.UseApiSleepTimeAcceleration;
                 //MoveWidgetSize = 1f;
                 MoveWidgetMarginX = 0f;
                 MoveWidgetMarginY = 0f;
