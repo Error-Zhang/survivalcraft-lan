@@ -100,12 +100,14 @@ dotnet test tests/Engine.Voxels.Tests/Engine.Voxels.Tests.csproj -c Release
 - 模组配置契约已下沉到 `Survivalcraft.Mods.Contracts`。设置描述先经过无 UI 的结构校验，再由客户端解析为 Widget 编辑器。DedicatedServer 可以复用清单和设置契约，不加载客户端 UI。
 - 客户端 Mod UI 的数据驱动设置先解析为 `RuntimeModSettingElement` 快照，再由 `ModSettingsRuntimeState` 建立路径索引和值存储。页面、描述符和公开目录通过只读视图暴露，状态注册和持久化可以在无窗口测试环境中运行。
 - Mod UI 页面目录、语言目录、应用配置和禁用状态均通过宿主管理器的只读视图访问，状态变更经过持久化或注册入口发布。
+- Mod 目录由 `ModCatalogState` 持有，`ModListAll` 和 `ModList` 对外只提供只读视图。排序、重建、依赖检查和移除通过 `ModsManager` 的显式入口完成。程序集、Hook、ModLoader 和实体名称注册表也使用相同的注册与查询边界。
 - 游戏运行时配置通过 `RuntimeConfigurationSnapshot` 和 `RuntimeConfigurationStore` 原子发布。模拟配置、服务器配置和世界运行时共享同一份版本，设置变更通过 `SettingsManager.SettingChanged` 更新，不在热路径重建对象。
 - 玩家信息、玩家统计、游戏模式、世界身份、会话、环境和地形规则已下沉到 `Survivalcraft.Simulation`。其中 `Survivalcraft.Simulation.Players.PlayerInfo` 只保存跨客户端和服务端共享的玩家数据。该程序集只依赖数学和实体数据层，Game 通过显式引用接入，世界存档只由 Game 适配器负责序列化。
 - OGG 和 MP3 解码器由各客户端入口注册，依赖归入 `Engine.Audio.Codecs`。DedicatedServer 的发布目录和依赖清单均可省去该程序集及其解码库。
 - 服务端当前仍加载共享的 `Survivalcraft.dll`，源码中的模拟与呈现类型也仍在同一程序集。世界规则、玩家统计、世界时间和季节计算已经下沉到 `Survivalcraft.Simulation`。模型和音频的可选依赖已经从 Engine.Runtime 移出，服务端表现代码仍按实体呈现组件和宿主生命周期继续拆分。
 - `Networking/Transport/Discovery/` 提供局域网报文和 UDP 收发。客户端按游戏状态生成房间快照。`Networking/Matchmaking/` 提供中心服务查询契约，由中心服务和客户端共同引用。
 - 在 `Game/Survivalcraft/Multiplayer/` 下，`Network/Connections/` 存放局域网和中继会话，`Network/Discovery/` 负责查询和发现，`Network/Protocol/` 存放消息与编解码，`Network/Replication/` 处理游戏状态同步。实体同步包的会话快照和帧收集表由协议实现私有持有，只能通过会话注册和清理入口访问，避免调用方直接修改权威同步状态。游戏挂接代码在 `Integration/`，第三方联网适配在 `ModIntegration/`，联机界面在 `UI/`。
+- Game 子系统的更新、绘制、天气、天空、音频、体块、抛射物、玩家管理和实体命名注册表由所属子系统私有持有。对外使用只读视图、计数诊断或明确的添加、移除和查询入口，测试通过无窗口的内部诊断契约验证不变量。
 - `Survivalcraft.UnitTests` 不启动游戏，包含联机移动插值回归测试；`Survivalcraft.Test` 启动游戏和服务执行集成测试，`Survivalcraft.TestAutomation` 是协助驱动游戏的模组。运行命令与外部夹具要求见 [Development.md](Development.md#windows-测试)。
 
 ## 3. 目录结构速览
