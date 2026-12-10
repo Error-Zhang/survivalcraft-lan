@@ -90,7 +90,6 @@ public sealed class SettingsManagerRegressionTest {
 
             GameRuntimeServices runtime = GameRuntimeServices.CreateForProject(null);
             SettingsManager.VisibilityRange = 320;
-            GameRuntimeServices.ConfigureApplicationFromSettings();
 
             Assert.Equal(320, runtime.SimulationSettings.VisibilityRange);
             Assert.Equal(9f, runtime.SimulationSettings.CreativeReach);

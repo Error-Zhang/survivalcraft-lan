@@ -28,13 +28,38 @@ namespace Game {
         public static bool AllowInitialIntro { get; set; }
         public static bool DeleteWorldNeedToText { get; set; }
 
-        public static int ServerPort { get; set; }
-        public static int NetworkChunkSize { get; set; }
+        static int m_serverPort;
+        static int m_networkChunkSize;
+        static bool m_allowLanConnection;
+        static string m_centerServerUrl;
+        static int m_visibilityRange;
+        static float m_creativeDigTime;
+        static float m_creativeReach;
+        static bool m_multithreadedTerrainUpdate;
+        static float m_lowFpsToTimeDeceleration;
+        static bool m_useApiSleepTimeAcceleration;
+
+        public static int ServerPort {
+            get => m_serverPort;
+            set => SetSetting(ref m_serverPort, value, nameof(ServerPort));
+        }
+
+        public static int NetworkChunkSize {
+            get => m_networkChunkSize;
+            set => SetSetting(ref m_networkChunkSize, value, nameof(NetworkChunkSize));
+        }
 
         public static string OnlineAccessToken { get; set; }
 
-        public static bool AllowLanConnection { get; set; }
-        public static string CenterServerUrl { get; set; }
+        public static bool AllowLanConnection {
+            get => m_allowLanConnection;
+            set => SetSetting(ref m_allowLanConnection, value, nameof(AllowLanConnection));
+        }
+
+        public static string CenterServerUrl {
+            get => m_centerServerUrl;
+            set => SetSetting(ref m_centerServerUrl, value, nameof(CenterServerUrl));
+        }
         public static bool PlayWithFriendsEnabled { get; set; }
         public static bool ShowPlayWithFriendsDialog { get; set; }
 
@@ -60,7 +85,10 @@ namespace Game {
             set => m_musicVolume = MathUtils.Saturate(value);
         }
 
-        public static int VisibilityRange { get; set; }
+        public static int VisibilityRange {
+            get => m_visibilityRange;
+            set => SetSetting(ref m_visibilityRange, value, nameof(VisibilityRange));
+        }
 
         public static bool UseVr { get; set; }
 
@@ -270,9 +298,15 @@ namespace Game {
         /// </summary>
         public static float GamepadTriggerThreshold { get; set; }
 
-        public static float CreativeDigTime { get; set; }
+        public static float CreativeDigTime {
+            get => m_creativeDigTime;
+            set => SetSetting(ref m_creativeDigTime, value, nameof(CreativeDigTime));
+        }
 
-        public static float CreativeReach { get; set; }
+        public static float CreativeReach {
+            get => m_creativeReach;
+            set => SetSetting(ref m_creativeReach, value, nameof(CreativeReach));
+        }
 
         public static float MinimumHoldDuration { get; set; }
 
@@ -359,7 +393,10 @@ namespace Game {
 
         public static bool CommunityPostDetailsAutoTranslateEnabled { get; set; }
 
-        public static bool MultithreadedTerrainUpdate { get; set; }
+        public static bool MultithreadedTerrainUpdate {
+            get => m_multithreadedTerrainUpdate;
+            set => SetSetting(ref m_multithreadedTerrainUpdate, value, nameof(MultithreadedTerrainUpdate));
+        }
 
 
         public static bool DisplayFpsCounter { get; set; }
@@ -433,9 +470,15 @@ namespace Game {
 
         public static bool ShortInventoryLooping { get; set; }
 
-        public static float LowFPSToTimeDeceleration { get; set; }
+        public static float LowFPSToTimeDeceleration {
+            get => m_lowFpsToTimeDeceleration;
+            set => SetSetting(ref m_lowFpsToTimeDeceleration, value, nameof(LowFPSToTimeDeceleration));
+        }
 
-        public static bool UseAPISleepTimeAcceleration { get; set; }
+        public static bool UseAPISleepTimeAcceleration {
+            get => m_useApiSleepTimeAcceleration;
+            set => SetSetting(ref m_useApiSleepTimeAcceleration, value, nameof(UseAPISleepTimeAcceleration));
+        }
 
         public static float MoveWidgetMarginX { get; set; }
         public static float MoveWidgetMarginY { get; set; }
@@ -501,6 +544,14 @@ namespace Game {
         public static bool AdaptEdgeToEdgeDisplay { get; set; }
 
         public static event Action<string> SettingChanged;
+
+        static void SetSetting<T>(ref T field, T value, string name) {
+            if (EqualityComparer<T>.Default.Equals(field, value)) {
+                return;
+            }
+            field = value;
+            SettingChanged?.Invoke(name);
+        }
         public static ValuesDictionary KeyboardMappingSettings { get; set; }
         public static ValuesDictionary GamepadMappingSettings { get; set; }
         public static ValuesDictionary CameraManageSettings { get; set; }

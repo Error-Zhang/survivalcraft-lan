@@ -7,7 +7,9 @@ namespace Engine.Animation {
     /// 提供模板的注册、获取和管理功能
     /// </summary>
     public static class AnimationTemplateManager {
-        public static readonly Dictionary<string, AnimationTemplate> s_templates = new();
+        static readonly Dictionary<string, AnimationTemplate> s_templates = new(StringComparer.Ordinal);
+
+        public static IReadOnlyDictionary<string, AnimationTemplate> RegisteredTemplates => s_templates;
 
         public static readonly JsonSerializerOptions s_jsonOptions = new() {
             PropertyNameCaseInsensitive = true, ReadCommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true

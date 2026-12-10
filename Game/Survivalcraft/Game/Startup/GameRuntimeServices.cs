@@ -66,6 +66,30 @@ namespace Game {
             RuntimeConfigurationSnapshot snapshot = new(simulationSettings, serverRuntimeOptions);
             snapshot.Validate();
             Application.m_configurationStore.Replace(snapshot);
+            SettingsManager.SettingChanged -= Application.OnSettingsChanged;
+            SettingsManager.SettingChanged += Application.OnSettingsChanged;
+        }
+
+        void OnSettingsChanged(string name) {
+            if (name is not (nameof(SettingsManager.VisibilityRange)
+                or nameof(SettingsManager.CreativeReach)
+                or nameof(SettingsManager.CreativeDigTime)
+                or nameof(SettingsManager.LowFPSToTimeDeceleration)
+                or nameof(SettingsManager.UseAPISleepTimeAcceleration)
+                or nameof(SettingsManager.MultithreadedTerrainUpdate)
+                or nameof(SettingsManager.ServerPort)
+                or nameof(SettingsManager.NetworkChunkSize)
+                or nameof(SettingsManager.AllowLanConnection)
+                or nameof(SettingsManager.CenterServerUrl))) {
+                return;
+            }
+
+            try {
+                ConfigureApplicationFromSettings();
+            }
+            catch (Exception error) {
+                Log.Warning($"运行时配置更新失败，保留上一份配置：{error.Message}");
+            }
         }
 
         internal static GameRuntimeServices ForProject(Project project) => (GameRuntimeServices)project.RuntimeServices;
