@@ -290,7 +290,7 @@ namespace Game {
         /// <summary>
         ///     人物出生时执行
         /// </summary>
-        public virtual bool OnPlayerSpawned(PlayerData.SpawnMode spawnMode, ComponentPlayer componentPlayer, Vector3 position) => false;
+        public virtual bool OnPlayerSpawned(PlayerSpawnMode spawnMode, ComponentPlayer componentPlayer, Vector3 position) => false;
 
         /// <summary>
         ///     当人物死亡时执行。在玩家进入世界且玩家处于死亡状态时也会执行

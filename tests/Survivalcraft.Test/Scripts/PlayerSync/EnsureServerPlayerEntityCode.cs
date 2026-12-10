@@ -4,7 +4,7 @@ foreach (var playerData in players.PlayersData) {
         if (playerData.ComponentPlayer == null) {
             playerData.SpawnPlayer(
                 players.GlobalSpawnPosition + new Engine.Vector3(4f, 0f, 4f),
-                Game.PlayerData.SpawnMode.InitialNoIntro);
+                Survivalcraft.Simulation.Players.PlayerSpawnMode.InitialNoIntro);
         }
         return playerData.ComponentPlayer?.Entity.Id ?? 0;
     }

@@ -202,9 +202,9 @@ namespace Game {
             bool Applied = false;
             float attackPowerAfterProtection = attackment.AttackPower;
             //ApplyArmorProtection接口废弃，并且只有在下面的接口都没有模组用的时候，才允许模组用这个接口。
-            if (!ModsManager.ModHooks.ContainsKey("DecideArmorProtectionSequence")
-                && !ModsManager.ModHooks.ContainsKey("ApplyProtectionBeforeClothes")
-                && !!ModsManager.ModHooks.ContainsKey("ApplyProtectionAfterClothes")) {
+            if (!ModsManager.TryGetHook("DecideArmorProtectionSequence", out _)
+                && !ModsManager.TryGetHook("ApplyProtectionBeforeClothes", out _)
+                && ModsManager.TryGetHook("ApplyProtectionAfterClothes", out _)) {
                 ModsManager.HookAction(
                     "ApplyArmorProtection",
                     modLoader => {

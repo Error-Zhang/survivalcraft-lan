@@ -11,6 +11,7 @@
 - `Survivalcraft.Simulation` 保存世界身份、世界规则、玩家状态和纯玩法计算。它不能引用窗口、Widget、平台宿主或本地化服务。
 - 模拟配置使用 `Survivalcraft.Simulation.Configuration` 中的不可变快照。服务器运行参数与客户端窗口、输入和渲染设置分开维护。
 - `Survivalcraft.Mods.Contracts` 保存模组清单、配置描述和无 UI 的结构校验。它不能引用 Game、Engine.Runtime 或平台项目。
+- `Survivalcraft.Scripting` 只负责脚本运行时适配，直接引用 Game 和 Simulation，脚本回调使用 Simulation 中的玩家和世界契约。
 - `Survivalcraft` 负责游戏资源、实体子系统、模组运行时和客户端界面。存档键和本地化适配器留在这一层。
 - Mod 管理器的配置、禁用状态、语言目录和数据驱动页面由管理器持有可变状态，对外使用只读视图和明确的写入方法。标准 Mod 不得直接替换宿主集合。
 - `Platforms` 只实现宿主和操作系统适配。平台差异通过 Engine 契约注入，不在游戏逻辑中散落平台判断。

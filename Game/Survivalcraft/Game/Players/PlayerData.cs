@@ -6,12 +6,6 @@ using TemplatesDatabase;
 
 namespace Game {
     public partial class PlayerData : IDisposable {
-        public enum SpawnMode {
-            InitialIntro = 0,
-            InitialNoIntro = 1,
-            Respawn = 2
-        }
-
         public static string fName = "PlayerData";
 
         public Project m_project;
@@ -32,7 +26,7 @@ namespace Game {
 
         public string m_name;
 
-        public SpawnMode m_spawnMode;
+        public PlayerSpawnMode m_spawnMode;
 
         private double? m_playerDeathTime;
 
@@ -118,7 +112,7 @@ namespace Game {
 
         public bool IsTimeReadyToSpawn {
             get {
-                if (m_spawnMode == SpawnMode.Respawn) {
+                if (m_spawnMode == PlayerSpawnMode.Respawn) {
                     return HasLoadingWaitReached(m_respawnWaitTime);
                 }
                 return HasLoadingWaitReached(m_initialSpawnWaitTime);
@@ -253,8 +247,8 @@ namespace Game {
             }
         }
 
-        public virtual void SpawnPlayer(Vector3 position, SpawnMode spawnMode) {
-            bool respawn = spawnMode == SpawnMode.Respawn;
+        public virtual void SpawnPlayer(Vector3 position, PlayerSpawnMode spawnMode) {
+            bool respawn = spawnMode == PlayerSpawnMode.Respawn;
             PlayerStartLoadouts loadouts = SubsystemPlayers.StartLoadouts;
             ValuesDictionary clothes = loadouts.CreateClothes(PlayerClass, CharacterSkinName, respawn);
             ValuesDictionary inventory = loadouts.CreateInventory(m_subsystemGameInfo.WorldSettings.Rules.GameMode, respawn);
@@ -274,7 +268,7 @@ namespace Game {
             }
             ValuesDictionary overrides = new() {
                 { "Player", new ValuesDictionary { { "PlayerIndex", PlayerIndex } } },
-                { "Intro", new ValuesDictionary { { "PlayIntro", spawnMode == SpawnMode.InitialIntro } } },
+                { "Intro", new ValuesDictionary { { "PlayIntro", spawnMode == PlayerSpawnMode.InitialIntro } } },
                 { "Clothing", new ValuesDictionary { { "Clothes", clothes } } },
                 { "Inventory", new ValuesDictionary { { "Slots", inventory } } }
             };

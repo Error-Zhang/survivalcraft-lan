@@ -30,7 +30,7 @@ namespace Game {
 
         void BeginSpawnPreparation() {
             if (SpawnPosition != Vector3.Zero) {
-                m_spawnMode = SpawnMode.Respawn;
+                m_spawnMode = PlayerSpawnMode.Respawn;
             }
             else {
                 if (m_subsystemGameInfo.WorldSettings.Rules.RandomSpawnPosition) {
@@ -38,16 +38,16 @@ namespace Game {
                 }
                 if (SubsystemPlayers.GlobalSpawnPosition == Vector3.Zero) {
                     SpawnPosition = m_subsystemTerrain.TerrainContentsGenerator.FindCoarseSpawnPosition();
-                    m_spawnMode = NetworkManager.IsClientRunning ? SpawnMode.InitialIntro : SpawnMode.InitialNoIntro;
+                    m_spawnMode = NetworkManager.IsClientRunning ? PlayerSpawnMode.InitialIntro : PlayerSpawnMode.InitialNoIntro;
                     SubsystemPlayers.GlobalSpawnPosition = SpawnPosition;
                 }
                 else {
                     SpawnPosition = SubsystemPlayers.GlobalSpawnPosition;
-                    m_spawnMode = SpawnMode.InitialNoIntro;
+                    m_spawnMode = PlayerSpawnMode.InitialNoIntro;
                 }
             }
 
-            if (m_spawnMode == SpawnMode.Respawn) {
+            if (m_spawnMode == PlayerSpawnMode.Respawn) {
                 string title = NetworkManager.IsClientRunning ? "重生 {0} 的世界中 (等级 {1})" : LanguageControl.Get(fName, 2);
                 UpdateSpawnDialog(string.Format(title, Name, MathUtils.Floor(Level)), LanguageControl.Get(fName, 3), 0f, resetProgress: true);
             }
@@ -75,9 +75,9 @@ namespace Game {
             }
 
             SpawnPosition = m_spawnMode switch {
-                SpawnMode.InitialIntro => FindIntroSpawnPosition(SpawnPosition.XZ),
-                SpawnMode.InitialNoIntro => FindNoIntroSpawnPosition(SpawnPosition, respawn: false),
-                SpawnMode.Respawn => FindNoIntroSpawnPosition(SpawnPosition, respawn: true),
+                PlayerSpawnMode.InitialIntro => FindIntroSpawnPosition(SpawnPosition.XZ),
+                PlayerSpawnMode.InitialNoIntro => FindNoIntroSpawnPosition(SpawnPosition, respawn: false),
+                PlayerSpawnMode.Respawn => FindNoIntroSpawnPosition(SpawnPosition, respawn: true),
                 _ => throw new InvalidOperationException(LanguageControl.Get(fName, 5))
             };
             m_stateMachine.TransitionTo("WaitForTerrain");

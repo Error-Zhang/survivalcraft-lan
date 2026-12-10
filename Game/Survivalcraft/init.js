@@ -45,7 +45,7 @@ var OnMinerPlaceHandlers = new Array();//当Miner放置方块时执行，任一�
     return false;
 });*/
 var OnPlayerSpawnedHandlers = new Array();//玩家出生时执行
-/*OnPlayerSpawnedHandlers.push((spawnMode, componentPlayer, position) => {//PlayerData.SpawnMode spawnMode, ComponentPlayer componentPlayer, Vector3 position，无返回值
+/*OnPlayerSpawnedHandlers.push((spawnMode, componentPlayer, position) => {//PlayerSpawnMode spawnMode, ComponentPlayer componentPlayer, Vector3 position，无返回值
 });*/
 var OnPlayerDeadHandlers = new Array();//玩家死亡时执行
 /*OnPlayerDeadHandlers.push((playerData) => {//PlayerData playerData，无返回值

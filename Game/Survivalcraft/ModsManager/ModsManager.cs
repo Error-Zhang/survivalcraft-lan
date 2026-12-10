@@ -449,6 +449,8 @@ public static class ModsManager {
         }
     }
 
+    internal static bool RemoveConfigForTesting(string key) => s_configs.Remove(key);
+
     public static string ImportMod(string name, Stream stream) {
         if (!Storage.DirectoryExists(ModsPath)) {
             Storage.CreateDirectory(ModsPath);

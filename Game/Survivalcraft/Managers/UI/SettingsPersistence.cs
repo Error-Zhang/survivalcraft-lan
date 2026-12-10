@@ -25,12 +25,7 @@ internal static class SettingsPersistence {
 
             using (Stream stream = Storage.OpenFile(ModsManager.SettingPath, OpenFileMode.Read)) {
                 XElement element = XmlUtils.LoadXmlFromStream(stream, null, true);
-                if (element.Elements("Configs").Any()) {
-                    ModsManager.LoadConfigsFromXml(element);
-                }
-                else {
-                    LoadNativeSettings(element);
-                }
+                LoadSettingsElement(element);
             }
 
             if (!LanguageControl.TryGet(out string info, SettingsManager.fName, "4")) {
@@ -124,6 +119,34 @@ internal static class SettingsPersistence {
                 Log.Warning(string.Format(message, name, error));
             }
         }
+    }
+
+    /// <summary>
+    /// 读取设置文档中的配置或原生设置。
+    /// 旧版把包含 Configs 子节点的 Settings 根节点直接交给配置解析器，导致内嵌配置被静默忽略。
+    /// </summary>
+    internal static void LoadSettingsElement(XElement element) {
+        ArgumentNullException.ThrowIfNull(element);
+        if (element.Name == "Configs") {
+            ModsManager.LoadConfigsFromXml(element);
+            return;
+        }
+
+        if (element.Element("Configs") is XElement configs) {
+            ModsManager.LoadConfigsFromXml(configs);
+            XElement nativeSettings = new(
+                element.Name,
+                element.Attributes(),
+                element.Elements()
+                    .Where(child => child.Name != "Configs")
+                    .Select(child => new XElement(child)));
+            if (nativeSettings.Elements().Any()) {
+                LoadNativeSettings(nativeSettings);
+            }
+            return;
+        }
+
+        LoadNativeSettings(element);
     }
 
     static PropertyInfo[] DiscoverPersistedProperties() => typeof(SettingsManager)

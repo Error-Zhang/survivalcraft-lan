@@ -2,6 +2,7 @@ using Engine;
 using GameEntitySystem;
 using Jint;
 using Jint.Native.Function;
+using Survivalcraft.Simulation.Players;
 
 namespace Game {
     public class JsModLoader : ModLoader {
@@ -42,7 +43,7 @@ namespace Game {
             Placed = Placed1;
         }
 
-        public override bool OnPlayerSpawned(PlayerData.SpawnMode spawnMode, ComponentPlayer componentPlayer, Vector3 position) {
+        public override bool OnPlayerSpawned(PlayerSpawnMode spawnMode, ComponentPlayer componentPlayer, Vector3 position) {
             if (JsInterface.handlersDictionary.TryGetValue("OnPlayerSpawned", out List<Function> functions)) {
                 foreach (Function function in functions) {
                     JsInterface.Invoke(function, spawnMode, componentPlayer, position);

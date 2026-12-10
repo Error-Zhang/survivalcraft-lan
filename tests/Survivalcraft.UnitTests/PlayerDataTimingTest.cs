@@ -54,7 +54,7 @@ public sealed class PlayerDataTimingTest {
             GameTimeFactor = 0f
         };
         updates.m_subsystemTime = time;
-        PlayerData player = new() { m_subsystemUpdate = updates, m_spawnMode = PlayerData.SpawnMode.Respawn };
+        PlayerData player = new() { m_subsystemUpdate = updates, m_spawnMode = PlayerSpawnMode.Respawn };
         player.BeginLoadingWait();
 
         Assert.True(player.ShouldPollPeriodicState());
@@ -77,7 +77,7 @@ public sealed class PlayerDataTimingTest {
     [Fact]
     public void ManualStepsUseTheirDurationForLoadingAndDeathDelay() {
         SubsystemUpdate updates = new() { m_subsystemTime = new SubsystemTime() };
-        PlayerData player = new() { m_subsystemUpdate = updates, m_spawnMode = PlayerData.SpawnMode.Respawn };
+        PlayerData player = new() { m_subsystemUpdate = updates, m_spawnMode = PlayerSpawnMode.Respawn };
         player.BeginLoadingWait();
 
         Assert.False(player.HasDeathWaitReached);

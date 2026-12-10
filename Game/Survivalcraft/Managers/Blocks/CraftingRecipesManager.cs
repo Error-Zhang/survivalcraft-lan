@@ -123,7 +123,7 @@ namespace Game {
 
             public CraftingRecipe FindMatch(string[] ingredients) {
                 foreach (CraftingRecipe recipe in m_recipes) {
-                    string[] required = ModsManager.ModHooks.ContainsKey("MatchRecipe")
+                    string[] required = ModsManager.TryGetHook("MatchRecipe", out _)
                         ? (string[])recipe.Ingredients.Clone()
                         : recipe.Ingredients;
                     if (MatchRecipe(required, ingredients)) {
