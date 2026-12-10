@@ -104,7 +104,7 @@ public sealed class EntityLoadPacketTest {
         }
 
         public void ApplyPacket(params EntityData[] records) {
-            EntityLoadPacket packet = new() { entityDataList = new EntityDataList { EntitiesData = [..records] } };
+            EntityLoadPacket packet = new() { entityDataList = new EntityDataList(records) };
             using PacketStreamWriter writer = new();
             packet.Serialize(new PacketSerializer(writer));
             using PacketStreamReader reader = new(writer.Data());

@@ -106,7 +106,7 @@ public sealed class FluidSurfaceResidencyTest {
             SubsystemTerrain terrain = new() { Terrain = m_terrain };
             m_column = m_terrain.AllocateColumn(0, 0);
             m_column.UsesLocalSectionStreaming = true;
-            WaterBehavior = new SubsystemWaterBlockBehavior { SubsystemTerrain = terrain, m_fluidBlock = Water };
+            WaterBehavior = new SubsystemWaterBlockBehavior { SubsystemTerrain = terrain, FluidBlockForTesting = Water };
             project.RegisterSubsystem(WaterBehavior);
             NetworkManager.IsClientRunningFunc = () => client;
         }

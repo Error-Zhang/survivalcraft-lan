@@ -14,7 +14,7 @@ public sealed class FluidSectionWaitTest {
     public void SourceWaitsForLowerSectionAndSpreadsAfterSectionReady() {
         using Fixture fixture = new(1u << 1);
         long source = fixture.SetWater(s_upper, level: 0, isTop: true);
-        fixture.Behavior.m_toUpdate[s_upper] = true;
+        fixture.Behavior.QueueUpdateForTesting(s_upper);
 
         fixture.Behavior.SpreadFluid();
 
@@ -22,7 +22,7 @@ public sealed class FluidSectionWaitTest {
         Assert.Equal(0L, fixture.ReadCell(s_lower));
         Assert.Empty(fixture.TerrainSubsystem.ChangedCells);
         Assert.Empty(fixture.TerrainSubsystem.DestroyedCells);
-        Assert.Empty(fixture.Behavior.m_toUpdate);
+        Assert.False(fixture.Behavior.HasQueuedUpdatesForTesting);
 
         fixture.PublishSectionContaining(s_lower);
         fixture.Behavior.SpreadFluid();
@@ -43,14 +43,14 @@ public sealed class FluidSectionWaitTest {
         fixture.PlaceStone(s_lower + Point3.UnitX);
         fixture.PlaceStone(s_lower - Point3.UnitZ);
         fixture.PlaceStone(s_lower + Point3.UnitZ);
-        fixture.Behavior.m_toUpdate[s_lower] = true;
+        fixture.Behavior.QueueUpdateForTesting(s_lower);
 
         fixture.Behavior.SpreadFluid();
 
         Assert.Equal(weakFlow, fixture.ReadCell(s_lower));
         Assert.Empty(fixture.TerrainSubsystem.ChangedCells);
         Assert.Empty(fixture.TerrainSubsystem.DestroyedCells);
-        Assert.Empty(fixture.Behavior.m_toUpdate);
+        Assert.False(fixture.Behavior.HasQueuedUpdatesForTesting);
 
         long coveringWater = fixture.SetWater(s_upper, level: 0, isTop: true);
         fixture.PublishSectionContaining(s_upper);
@@ -92,7 +92,7 @@ public sealed class FluidSectionWaitTest {
             m_column = TerrainSubsystem.Terrain.AllocateColumn(0, 0);
             m_column.UsesLocalSectionStreaming = true;
             m_column.ResidentSectionMask = residentSections;
-            Behavior = new SubsystemWaterBlockBehavior { SubsystemTerrain = TerrainSubsystem, m_fluidBlock = water };
+            Behavior = new SubsystemWaterBlockBehavior { SubsystemTerrain = TerrainSubsystem, FluidBlockForTesting = water };
             project.RegisterSubsystem(Behavior);
             Behavior.Load(new());
             NetworkManager.IsClientRunningFunc = static () => false;

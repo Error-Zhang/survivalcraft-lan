@@ -39,7 +39,7 @@ public sealed class BodyParentRestorationTest {
         EntityData broken = fixture.CreateBody(19, parentId: 7);
         broken.ValuesDictionary.GetValue<ValuesDictionary>("Body").Remove("ParentBodyRotationOffset");
 
-        Assert.Throws<InvalidOperationException>(() => fixture.Project.ReplaceEntities(new EntityDataList { EntitiesData = [good, broken] }));
+        Assert.Throws<InvalidOperationException>(() => fixture.Project.ReplaceEntities(new EntityDataList([good, broken])));
 
         Assert.Same(parent.Entity, fixture.Project.FindEntity(7));
         Assert.Same(child.Entity, fixture.Project.FindEntity(8));
@@ -56,7 +56,7 @@ public sealed class BodyParentRestorationTest {
         EntityData child = fixture.CreateBody(8, parentId: 7);
         EntityData parent = fixture.CreateBody(7);
 
-        fixture.Project.ReplaceEntities(new EntityDataList { EntitiesData = [child, parent] });
+        fixture.Project.ReplaceEntities(new EntityDataList([child, parent]));
 
         ComponentBody newParent = fixture.Project.FindEntity(7).FindComponent<ComponentBody>(true);
         ComponentBody newChild = fixture.Project.FindEntity(8).FindComponent<ComponentBody>(true);
@@ -74,7 +74,7 @@ public sealed class BodyParentRestorationTest {
         EntityData first = fixture.CreateBody(7, parentId: 8);
         EntityData second = fixture.CreateBody(8, parentId: 7);
 
-        fixture.Project.ReplaceEntities(new EntityDataList { EntitiesData = [first, second] });
+        fixture.Project.ReplaceEntities(new EntityDataList([first, second]));
 
         ComponentBody firstBody = fixture.Project.FindEntity(7).FindComponent<ComponentBody>(true);
         ComponentBody secondBody = fixture.Project.FindEntity(8).FindComponent<ComponentBody>(true);

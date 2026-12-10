@@ -228,7 +228,7 @@ public abstract partial class SubsystemFluidBlockBehavior {
     }
 
     static bool TryGetFluidNeighbor(Point3 cell, int direction, out Point3 neighbor) {
-        Point2 offset = m_sideNeighbors[direction];
+        Point2 offset = s_sideNeighbors[direction];
         long x = (long)cell.X + offset.X;
         long z = (long)cell.Z + offset.Y;
         if (x is < int.MinValue or > int.MaxValue || z is < int.MinValue or > int.MaxValue) {

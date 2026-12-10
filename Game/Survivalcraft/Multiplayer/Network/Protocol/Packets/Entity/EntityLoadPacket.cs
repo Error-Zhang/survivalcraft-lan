@@ -18,7 +18,7 @@ public class EntityLoadPacket : Packet {
     public EntityLoadPacket(List<Entity> entities) {
         entityDataList = entities.Count > 0
             ? entities[0].Project.SaveEntities(entities)
-            : new EntityDataList { EntitiesData = [], Entities = [] };
+            : new EntityDataList();
     }
 
     public override void Serialize(PacketSerializer archive) {

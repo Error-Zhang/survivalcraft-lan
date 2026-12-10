@@ -3,17 +3,17 @@ using TemplatesDatabase;
 
 namespace Game {
     public abstract partial class SubsystemFluidBlockBehavior : SubsystemBlockBehavior {
-        public static Point2[] m_sideNeighbors = [new(-1, 0), new(1, 0), new(0, -1), new(0, 1)];
+        static readonly Point2[] s_sideNeighbors = [new(-1, 0), new(1, 0), new(0, -1), new(0, 1)];
 
-        public FluidBlock m_fluidBlock;
+        protected FluidBlock m_fluidBlock;
 
-        public Dictionary<Point3, bool> m_toUpdate = [];
+        readonly Dictionary<Point3, bool> m_toUpdate = [];
 
-        public Dictionary<Point3, long> m_toSet = [];
+        readonly Dictionary<Point3, long> m_toSet = [];
 
-        public Dictionary<Point3, int> m_visited = [];
+        readonly Dictionary<Point3, int> m_visited = [];
 
-        public bool m_generateSources;
+        readonly bool m_generateSources;
 
         public SubsystemTime SubsystemTime { get; set; }
 
@@ -24,6 +24,17 @@ namespace Game {
         public SubsystemFluidBlockBehavior(FluidBlock fluidBlock, bool generateSources) {
             m_fluidBlock = fluidBlock;
             m_generateSources = generateSources;
+        }
+
+        internal void QueueUpdateForTesting(Point3 cell) => m_toUpdate[cell] = true;
+
+        internal bool HasQueuedUpdateForTesting(Point3 cell) => m_toUpdate.ContainsKey(cell);
+
+        internal bool HasQueuedUpdatesForTesting => m_toUpdate.Count > 0;
+
+        internal FluidBlock FluidBlockForTesting {
+            get => m_fluidBlock;
+            set => m_fluidBlock = value;
         }
 
         public virtual void UpdateIsTop(long value, int x, int y, int z) {

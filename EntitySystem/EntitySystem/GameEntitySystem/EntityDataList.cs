@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.IO;
 using System.Linq;
 using System.Xml.Linq;
@@ -9,17 +10,43 @@ using XmlUtilities;
 
 namespace GameEntitySystem {
     public class EntityDataList {
-        public List<EntityData> EntitiesData;
+        readonly List<EntityData> m_entitiesData = [];
+        readonly ReadOnlyCollection<EntityData> m_entitiesDataView;
 
-        public List<Entity> Entities;
+        readonly List<Entity> m_entities = [];
+        readonly ReadOnlyCollection<Entity> m_entitiesView;
 
-        public EntityDataList() { }
+        public IReadOnlyList<EntityData> EntitiesData => m_entitiesDataView;
 
-        public EntityDataList(GameDatabase gameDatabase, XElement entitiesNode, bool ignoreInvalidEntities) {
-            EntitiesData = new List<EntityData>(entitiesNode.Elements().Count());
+        public IReadOnlyList<Entity> Entities => m_entitiesView;
+
+        public EntityDataList() {
+            m_entitiesDataView = m_entitiesData.AsReadOnly();
+            m_entitiesView = m_entities.AsReadOnly();
+        }
+
+        public EntityDataList(IEnumerable<EntityData> entitiesData, IEnumerable<Entity> entities = null) : this() {
+            ArgumentNullException.ThrowIfNull(entitiesData);
+            m_entitiesData.AddRange(entitiesData);
+            if (entities != null) {
+                m_entities.AddRange(entities);
+            }
+        }
+
+        public void AddEntityData(EntityData entityData) {
+            ArgumentNullException.ThrowIfNull(entityData);
+            m_entitiesData.Add(entityData);
+        }
+
+        public int RemoveEntityDataWhere(Predicate<EntityData> predicate) {
+            ArgumentNullException.ThrowIfNull(predicate);
+            return m_entitiesData.RemoveAll(predicate);
+        }
+
+        public EntityDataList(GameDatabase gameDatabase, XElement entitiesNode, bool ignoreInvalidEntities) : this() {
             foreach (XElement item in entitiesNode.Elements()) {
                 try {
-                    EntitiesData.Add(new EntityData(gameDatabase, item));
+                    AddEntityData(new EntityData(gameDatabase, item));
                 }
                 catch (Exception ex) {
                     if (!ignoreInvalidEntities) {
@@ -30,14 +57,13 @@ namespace GameEntitySystem {
             }
         }
 
-        public EntityDataList(GameDatabase gameDatabase, ValuesDictionary valuesDictionary, bool ignoreInvalidEntities) {
-            EntitiesData = new List<EntityData>(valuesDictionary.Count);
+        public EntityDataList(GameDatabase gameDatabase, ValuesDictionary valuesDictionary, bool ignoreInvalidEntities) : this() {
             foreach ((string key, object item) in valuesDictionary) {
                 try {
                     if (item is not ValuesDictionary entityValues) {
                         throw new InvalidDataException($"实体 \"{key}\" 缺少值字典。");
                     }
-                    EntitiesData.Add(new EntityData(gameDatabase, entityValues));
+                    AddEntityData(new EntityData(gameDatabase, entityValues));
                 }
                 catch (Exception ex) {
                     if (!ignoreInvalidEntities) {

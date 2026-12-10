@@ -157,7 +157,7 @@ public static partial class GameManager {
             .Where(playerData => playerData.IsMainPlayer)
             .Select(playerData => playerData.PlayerIndex)
             .ToHashSet();
-        projectData.EntityDataList.EntitiesData.RemoveAll(entityData => {
+        projectData.EntityDataList.RemoveEntityDataWhere(entityData => {
             ValuesDictionary playerComponentValues = entityData.ValuesDictionary.GetValue<ValuesDictionary>("Player", null);
             if (playerComponentValues == null) {
                 return false;

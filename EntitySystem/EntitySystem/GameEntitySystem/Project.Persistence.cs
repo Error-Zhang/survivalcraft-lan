@@ -76,11 +76,11 @@ public partial class Project {
 
     public virtual EntityDataList SaveEntities(IEnumerable<Entity> entities) {
         List<Entity> snapshot = entities.ToList();
-        EntityDataList result = new() { EntitiesData = new List<EntityData>(snapshot.Count), Entities = snapshot };
+        EntityDataList result = new([], snapshot);
         foreach (Entity entity in snapshot) {
             ValuesDictionary values = new() { DatabaseObject = entity.ValuesDictionary.DatabaseObject };
             entity.InternalSaveEntity(values);
-            result.EntitiesData.Add(new EntityData { Id = entity.Id, ValuesDictionary = values });
+            result.AddEntityData(new EntityData { Id = entity.Id, ValuesDictionary = values });
         }
         return result;
     }
