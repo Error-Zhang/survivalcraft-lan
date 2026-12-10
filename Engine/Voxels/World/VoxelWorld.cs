@@ -9,6 +9,8 @@ namespace Engine.Voxels.World {
     public sealed class VoxelWorld {
         // 空引用表示已加载的全空气区块。缺少键表示区块未加载。
         readonly VoxelChunkIndex m_chunks = new();
+        // 释放列表只在一次流送更新期间使用，复用它避免区块窗口移动时反复分配。
+        readonly List<(Point3 Coordinates, VoxelChunk? Chunk)> m_releaseBuffer = [];
         HashSet<Point3>? m_pendingLoads;
         bool m_streaming;
 
@@ -62,17 +64,15 @@ namespace Engine.Voxels.World {
             HashSet<Point3>? pendingLoads = windows.Length > 1 ? m_pendingLoads : null;
 
             try {
-                List<(Point3 Coordinates, VoxelChunk? Chunk)>? releases = null;
+                m_releaseBuffer.Clear();
                 foreach ((Point3 coordinates, VoxelChunk? chunk) in m_chunks) {
                     if (!IsRequested(coordinates, windows)) {
-                        (releases ??= []).Add((coordinates, chunk));
+                        m_releaseBuffer.Add((coordinates, chunk));
                     }
                 }
-                if (releases != null) {
-                    foreach ((Point3 coordinates, VoxelChunk? chunk) in releases) {
-                        release(coordinates, chunk);
-                        m_chunks.TryRemove(coordinates, out _);
-                    }
+                foreach ((Point3 coordinates, VoxelChunk? chunk) in m_releaseBuffer) {
+                    release(coordinates, chunk);
+                    m_chunks.TryRemove(coordinates, out _);
                 }
 
                 foreach (VoxelStreamingWindow window in windows) {
@@ -97,6 +97,7 @@ namespace Engine.Voxels.World {
                 }
             }
             finally {
+                m_releaseBuffer.Clear();
                 pendingLoads?.Clear();
                 m_streaming = false;
             }
