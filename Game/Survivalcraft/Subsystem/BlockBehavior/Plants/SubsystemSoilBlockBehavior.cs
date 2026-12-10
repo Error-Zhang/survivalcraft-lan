@@ -10,9 +10,20 @@ namespace Game {
 
         public Random m_random = new();
 
-        public Dictionary<Point3, bool> m_toDegrade = [];
+        readonly Dictionary<Point3, bool> m_toDegrade = [];
 
-        public Dictionary<Point3, bool> m_toHydrate = [];
+        readonly Dictionary<Point3, bool> m_toHydrate = [];
+        readonly List<Point3> m_completedDegrade = [];
+        readonly List<Point3> m_completedHydrate = [];
+
+        internal void QueueDegradeForTesting(Point3 cell) => m_toDegrade[cell] = true;
+
+        internal void QueueHydrateForTesting(Point3 cell, bool expectedHydration) => m_toHydrate[cell] = expectedHydration;
+
+        internal bool HasQueuedDegradeForTesting(Point3 cell) => m_toDegrade.ContainsKey(cell);
+
+        internal bool TryGetQueuedHydrationForTesting(Point3 cell, out bool expectedHydration) =>
+            m_toHydrate.TryGetValue(cell, out expectedHydration);
 
         public UpdateOrder UpdateOrder => UpdateOrder.Default;
 
@@ -54,6 +65,7 @@ namespace Game {
         public virtual void Update(float dt) {
             TerrainUpdater updater = SubsystemTerrain.TerrainUpdater;
             if (m_subsystemTime.PeriodicGameTimeEvent(2.5, 0.0)) {
+                m_completedDegrade.Clear();
                 foreach (Point3 cell in m_toDegrade.Keys) {
                     if (!updater.TryGetResidentCell(cell, out long soil)) {
                         continue;
@@ -63,10 +75,14 @@ namespace Game {
                         && !updater.TryGetResidentCell(cell, out _)) {
                         continue;
                     }
+                    m_completedDegrade.Add(cell);
+                }
+                foreach (Point3 cell in m_completedDegrade) {
                     m_toDegrade.Remove(cell);
                 }
             }
             if (m_subsystemTime.PeriodicGameTimeEvent(10.0, 0.0)) {
+                m_completedHydrate.Clear();
                 foreach ((Point3 cell, bool expectedHydration) in m_toHydrate) {
                     if (!updater.TryGetResidentCell(cell, out long soil)) {
                         continue;
@@ -83,6 +99,9 @@ namespace Game {
                             }
                         }
                     }
+                    m_completedHydrate.Add(cell);
+                }
+                foreach (Point3 cell in m_completedHydrate) {
                     m_toHydrate.Remove(cell);
                 }
             }

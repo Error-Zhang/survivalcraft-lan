@@ -137,24 +137,25 @@ public sealed class PlantSectionReadinessTest {
         fixture.Column.ResidentSectionMask = 1;
 
         fixture.Soil.OnPoll(hydrated, 4, 15, 4, 0);
-        Assert.Empty(fixture.Soil.m_toHydrate);
+        Assert.False(fixture.Soil.TryGetQueuedHydrationForTesting(soil, out _));
 
         fixture.Column.ResidentSectionMask = 3;
         fixture.Soil.OnPoll(hydrated, 4, 15, 4, 1);
-        Assert.False(fixture.Soil.m_toHydrate[soil]);
+        Assert.True(fixture.Soil.TryGetQueuedHydrationForTesting(soil, out bool expectedHydration));
+        Assert.False(expectedHydration);
 
         fixture.Column.ResidentSectionMask = 1;
         fixture.At(10);
         fixture.Soil.Update(0);
         Assert.Empty(fixture.Mutations);
-        Assert.True(fixture.Soil.m_toHydrate.ContainsKey(soil));
+        Assert.True(fixture.Soil.TryGetQueuedHydrationForTesting(soil, out _));
 
         fixture.Terrain.SetCellValueFast(soil + Point3.UnitY, Terrain.MakeBlockValue(Water));
         fixture.Column.ResidentSectionMask = 3;
         fixture.At(20);
         fixture.Soil.Update(0);
         Assert.Empty(fixture.Mutations);
-        Assert.Empty(fixture.Soil.m_toHydrate);
+        Assert.False(fixture.Soil.TryGetQueuedHydrationForTesting(soil, out _));
 
         fixture.Terrain.SetCellValueFast(soil + Point3.UnitY, 0);
         fixture.Soil.OnPoll(hydrated, 4, 15, 4, 2);
@@ -187,12 +188,12 @@ public sealed class PlantSectionReadinessTest {
         Point3 soil = new(4, 16, 4);
         fixture.Terrain.SetCellValueFast(soil, Terrain.MakeBlockValue(Soil));
         fixture.Column.ResidentSectionMask = 1;
-        fixture.Soil.m_toDegrade[soil] = true;
+        fixture.Soil.QueueDegradeForTesting(soil);
 
         fixture.At(2.5);
         fixture.Soil.Update(0);
         Assert.Empty(fixture.Mutations);
-        Assert.True(fixture.Soil.m_toDegrade.ContainsKey(soil));
+        Assert.True(fixture.Soil.HasQueuedDegradeForTesting(soil));
 
         fixture.Column.ResidentSectionMask = 3;
         fixture.At(5);

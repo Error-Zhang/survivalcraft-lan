@@ -19,9 +19,11 @@ namespace Game {
 
         public SubsystemTimeOfDay m_subsystemTimeOfDay;
 
-        public Dictionary<Point3, SaplingData> m_saplings = [];
+        readonly Dictionary<Point3, SaplingData> m_saplings = [];
 
-        public Dictionary<Point3, SaplingData>.ValueCollection.Enumerator m_enumerator;
+        Dictionary<Point3, SaplingData>.ValueCollection.Enumerator m_enumerator;
+
+        public int ActiveSaplingCount => m_saplings.Count;
 
         public Random m_random = new();
 
