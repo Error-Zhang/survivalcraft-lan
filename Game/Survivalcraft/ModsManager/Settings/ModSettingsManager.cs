@@ -26,11 +26,11 @@ namespace Game {
         /// </summary>
         public static IReadOnlyDictionary<string, ValuesDictionary> ModCameraManageSettings => m_inputMappings.Camera;
 
-        public static IReadOnlyDictionary<string, List<RuntimeModSettingPage>> ModSettingPages => m_dataDrivenPages;
+        public static IReadOnlyDictionary<string, IReadOnlyList<RuntimeModSettingPage>> ModSettingPages => m_dataDrivenPages;
 
         // ===== 数据驱动设置层 =====
         static readonly Dictionary<string, XElement> m_modSettingsCache = new(StringComparer.Ordinal);
-        static readonly Dictionary<string, List<RuntimeModSettingPage>> m_dataDrivenPages = new(StringComparer.Ordinal);
+        static readonly Dictionary<string, IReadOnlyList<RuntimeModSettingPage>> m_dataDrivenPages = new(StringComparer.Ordinal);
         static Dictionary<string, RuntimeModSettingItem> m_dataDrivenItems = new();   // CachedPath -> item
         static readonly Dictionary<string, Dictionary<string, RuntimeModSettingItem>> m_dataDrivenItemsByPackage = new(StringComparer.Ordinal);
         static readonly ModSettingsValueStore m_dataDrivenValues = new();       // CachedPath -> 强类型运行时值
@@ -269,8 +269,8 @@ namespace Game {
 
         // ===== 数据驱动设置：注册 / 持久化 / 生命周期 =====
 
-        public static List<RuntimeModSettingPage> GetPages(string packageName) =>
-            m_dataDrivenPages.TryGetValue(packageName, out List<RuntimeModSettingPage> pages) ? pages : null;
+        public static IReadOnlyList<RuntimeModSettingPage> GetPages(string packageName) =>
+            m_dataDrivenPages.TryGetValue(packageName, out IReadOnlyList<RuntimeModSettingPage> pages) ? pages : null;
 
         // LoadModSettings 调：清空 + 按 ModList 注册（cache 已填或空）
         static void RegisterAllDataDriven() {
@@ -287,7 +287,7 @@ namespace Game {
         // 仅 ModList 内模组注册：禁用模组不注册，XML 节点靠 ModSettingsCache 保留
         internal static void RegisterDataDriven(string packageName, List<RuntimeModSettingPage> pages, XElement persistedMod) {
             if (pages == null || pages.Count == 0) return;
-            m_dataDrivenPages[packageName] = pages;
+            m_dataDrivenPages[packageName] = pages.AsReadOnly();
             Dictionary<string, string> persisted = ModSettingsPersistence.ReadValues(persistedMod);
             foreach (RuntimeModSettingPage page in pages)
                 RegisterElement(packageName, new List<string>(), page, persisted);
@@ -332,7 +332,7 @@ namespace Game {
 
         // SaveModSettings 调：写 <DataDrivenSettings>
         internal static void SaveDataDriven(string packageName, XElement modElement) {
-            if (!m_dataDrivenPages.TryGetValue(packageName, out List<RuntimeModSettingPage> pages)
+            if (!m_dataDrivenPages.TryGetValue(packageName, out IReadOnlyList<RuntimeModSettingPage> pages)
                 || pages.Count == 0
                 || !m_dataDrivenItemsByPackage.TryGetValue(packageName, out Dictionary<string, RuntimeModSettingItem> packageItems)) {
                 return;

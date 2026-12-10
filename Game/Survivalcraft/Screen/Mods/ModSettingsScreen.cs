@@ -78,7 +78,7 @@ namespace Game {
         void BuildRoot() {
             m_titleLabel.Text = LanguageControl.Get(fName, "1");
             // 每个模组一组：左图标+名称，右该模组各顶层 Page 的入口按钮
-            foreach ((string packageName, List<RuntimeModSettingPage> pages) in ModSettingsManager.ModSettingPages) {
+            foreach ((string packageName, IReadOnlyList<RuntimeModSettingPage> pages) in ModSettingsManager.ModSettingPages) {
                 if (pages == null || pages.Count == 0 || !ModsManager.PackageNameToModEntity.TryGetValue(packageName, out ModEntity modEntity)) continue;
 
                 UniformSpacingPanelWidget group = new() {
@@ -221,15 +221,16 @@ namespace Game {
             return path;
         }
 
-        static RuntimeModSettingPage FindPage(List<RuntimeModSettingPage> pages, string[] pageIds) {
-            List<RuntimeModSettingPage> level = pages;
+        static RuntimeModSettingPage FindPage(IReadOnlyList<RuntimeModSettingPage> pages, string[] pageIds) {
+            IReadOnlyList<RuntimeModSettingPage> level = pages;
             RuntimeModSettingPage current = null;
             for (int i = 0; i < pageIds.Length; i++) {
-                current = level?.Find(p => p.Id == pageIds[i]);
+                current = level?.FirstOrDefault(p => p.Id == pageIds[i]);
                 if (current == null) return null;
-                level = new List<RuntimeModSettingPage>();
+                List<RuntimeModSettingPage> childPages = [];
                 foreach (RuntimeModSettingElement el in current.Items)
-                    if (el is RuntimeModSettingPage sub) level.Add(sub);
+                    if (el is RuntimeModSettingPage sub) childPages.Add(sub);
+                level = childPages;
             }
             return current;
         }
