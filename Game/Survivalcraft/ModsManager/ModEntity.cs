@@ -1,3 +1,4 @@
+using System.Collections.Frozen;
 using System.IO.Compression;
 using System.Reflection;
 using System.Text.Json;
@@ -30,9 +31,9 @@ namespace Game {
         private bool m_constructAsPending;
         public bool IsDependencyChecked;
         public string LoadAfter;
-        public static HashSet<string> InvalidDllNames = [
+        static readonly FrozenSet<string> s_invalidDllNames = new[] {
             "Survivalcraft.dll", "Engine.dll", "Engine.Core.dll", "Engine.Mathematics.dll", "Engine.Voxels.dll", "EntitySystem.dll"
-        ];
+        }.ToFrozenSet(StringComparer.Ordinal);
         public const string fName = "ModEntity";
 
         /// <summary>
@@ -434,7 +435,7 @@ namespace Game {
                     }
                     if (!filename.StartsWith("Assets/")) {
                         string fileNameWithoutDirectory = Storage.GetFileName(filename);
-                        if (!InvalidDllNames.Contains(fileNameWithoutDirectory)) {
+                        if (!s_invalidDllNames.Contains(fileNameWithoutDirectory)) {
                             byte[] assemblyBytes = ModsManager.StreamToBytes(stream);
                             byte[] originalBytes = TryGetOriginalModFileBytes(filename, out byte[] archiveBytes)
                                 ? archiveBytes

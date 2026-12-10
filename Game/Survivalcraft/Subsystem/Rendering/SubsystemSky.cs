@@ -134,7 +134,9 @@ namespace Game {
             new VertexElement(12, VertexElementFormat.NormalizedByte4, VertexElementSemantic.Color)
         );
 
-        public Dictionary<GameWidget, SkyDome> m_skyDomes = [];
+        readonly Dictionary<GameWidget, SkyDome> m_skyDomes = [];
+
+        public int SkyDomeCount => m_skyDomes.Count;
 
         public VertexBuffer m_starsVertexBuffer;
 
