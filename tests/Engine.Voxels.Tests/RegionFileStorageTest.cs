@@ -2,7 +2,6 @@
 
 using System.Buffers.Binary;
 using Engine;
-using Engine.Voxels;
 using Xunit;
 
 namespace Engine.Voxels.Tests;

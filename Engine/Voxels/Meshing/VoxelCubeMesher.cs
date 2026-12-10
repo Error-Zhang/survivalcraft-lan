@@ -1,6 +1,6 @@
 using System.Runtime.CompilerServices;
 
-namespace Engine.Voxels {
+namespace Engine.Voxels.Meshing {
     public interface IVoxelCubeMeshTarget {
         bool ShouldEmitFace(int face, Point3 neighbor);
 

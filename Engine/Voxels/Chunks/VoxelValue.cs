@@ -1,4 +1,4 @@
-namespace Engine.Voxels {
+namespace Engine.Voxels.Chunks {
     public readonly record struct VoxelValue {
         const int BlockIdBits = 12;
         const int LightBits = 4;

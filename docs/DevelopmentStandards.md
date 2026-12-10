@@ -6,7 +6,7 @@
 
 - `Engine.Mathematics` 只保存数学类型和无状态数学运算。
 - `Engine.Core` 保存无窗口、无图形设备的基础设施和平台契约。
-- `Engine.Voxels` 保存区块存储、坐标换算、查询、生成接口和通用体素操作。
+- `Engine.Voxels` 保存体素引擎程序集。公开类型按 `Chunks`、`Generation`、`Meshing`、`Queries`、`Simulation`、`Storage` 和 `World` 子命名空间分层，调用方只引用实际使用的职责边界。
 - `Engine` 保存窗口、输入、图形、音频和媒体运行时。
 - `Survivalcraft.Simulation` 保存世界身份、世界规则、玩家状态和纯玩法计算。它不能引用窗口、Widget、平台宿主或本地化服务。
 - `Survivalcraft.Mods.Contracts` 保存模组清单、配置描述和无 UI 的结构校验。它不能引用 Game、Engine.Runtime 或平台项目。

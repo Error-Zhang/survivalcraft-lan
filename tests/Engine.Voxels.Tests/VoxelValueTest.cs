@@ -1,5 +1,4 @@
 using System.Runtime.CompilerServices;
-using Engine.Voxels;
 using Xunit;
 
 namespace Engine.Voxels.Tests {

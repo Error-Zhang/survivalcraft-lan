@@ -1,6 +1,5 @@
 using System.Globalization;
 using Engine.Serialization;
-using Engine.Voxels;
 using TemplatesDatabase;
 using YamlDotNet.RepresentationModel;
 

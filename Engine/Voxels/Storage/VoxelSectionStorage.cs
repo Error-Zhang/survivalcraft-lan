@@ -1,6 +1,6 @@
 #nullable enable
 
-namespace Engine.Voxels;
+namespace Engine.Voxels.Storage;
 
 public sealed class VoxelSectionStorage(IRegionFileSystem files, int maxOpenFiles = 100) : IDisposable {
     const int ShaftCount = VoxelChunk.Size * VoxelChunk.Size;

@@ -1,4 +1,4 @@
-namespace Engine.Voxels {
+namespace Engine.Voxels.Queries {
     // 按网格穿越顺序枚举有限线段上的单元格。边或角上的平局依次处理 X、Y、Z。
     public struct VoxelRayTraversal {
         const float ExclusiveUpperCoordinate = 2147483648f;

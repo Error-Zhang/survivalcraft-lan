@@ -1,7 +1,6 @@
 using System.Collections.Immutable;
 using System.Numerics;
 using Engine;
-using Engine.Voxels;
 
 namespace Game {
     public partial class TerrainUpdater {

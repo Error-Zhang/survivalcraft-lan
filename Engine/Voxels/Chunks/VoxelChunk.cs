@@ -1,6 +1,6 @@
 using System.Runtime.CompilerServices;
 
-namespace Engine.Voxels {
+namespace Engine.Voxels.Chunks {
     public sealed class VoxelChunk {
         public const int SizeBits = 4;
         public const int Size = 1 << SizeBits;

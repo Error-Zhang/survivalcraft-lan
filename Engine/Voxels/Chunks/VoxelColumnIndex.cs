@@ -1,4 +1,4 @@
-namespace Engine.Voxels {
+namespace Engine.Voxels.Chunks {
     // 写入方串行操作，读取不加锁。读取可能得到变更前的结果。
     public sealed class VoxelColumnIndex<TColumn> where TColumn : class {
         const int InitialCapacity = 256;

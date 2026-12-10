@@ -1,4 +1,4 @@
-namespace Engine.Voxels {
+namespace Engine.Voxels.Chunks {
     // 有界高度世界可以用连续的引用槽定位区块。空气区块按需创建。
     public sealed class VoxelChunkColumn {
         readonly Point2 m_coordinates;

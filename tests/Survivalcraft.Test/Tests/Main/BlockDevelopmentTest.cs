@@ -54,7 +54,7 @@ public sealed class BlockDevelopmentTest(BlockDevelopmentFixture fixture) : ICla
             var terrain = GameManager.Project.FindSubsystem<SubsystemTerrain>();
             var position = player.ComponentBody.Position;
             var point = new Point3(Terrain.ToCell(position.X) + 2, Terrain.ToCell(position.Y), Terrain.ToCell(position.Z));
-            if (!terrain.TerrainUpdater.IsLocalSectionLoaded(Engine.Voxels.VoxelChunk.GetChunkCoordinates(point))) {
+            if (!terrain.TerrainUpdater.IsLocalSectionLoaded(Engine.Voxels.Chunks.VoxelChunk.GetChunkCoordinates(point))) {
                 return null;
             }
             var block = BlockRegistry.Current.Blocks[index];
@@ -103,7 +103,7 @@ public sealed class BlockDevelopmentTest(BlockDevelopmentFixture fixture) : ICla
             var point = new Point3({{state[0]}}, {{state[1]}}, {{state[2]}});
             """;
         await TestWaiter.UntilAsync(
-            async () => await upgraded.PushCommandAsync("FUNC " + target + "return terrain.TerrainUpdater.IsLocalSectionLoaded(Engine.Voxels.VoxelChunk.GetChunkCoordinates(point));") is true,
+            async () => await upgraded.PushCommandAsync("FUNC " + target + "return terrain.TerrainUpdater.IsLocalSectionLoaded(Engine.Voxels.Chunks.VoxelChunk.GetChunkCoordinates(point));") is true,
             ready => ready,
             TestTimeouts.LongEventually,
             "The saved tile section did not become resident after loading the upgraded world.");

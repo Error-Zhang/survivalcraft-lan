@@ -1,6 +1,5 @@
 using Engine;
 using Engine.Graphics;
-using Engine.Voxels;
 using GameEntitySystem;
 using TemplatesDatabase;
 

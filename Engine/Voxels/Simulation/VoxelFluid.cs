@@ -1,4 +1,4 @@
-namespace Engine.Voxels;
+namespace Engine.Voxels.Simulation;
 
 public static class VoxelFluid {
     const int ShaftCount = VoxelChunk.Size * VoxelChunk.Size;

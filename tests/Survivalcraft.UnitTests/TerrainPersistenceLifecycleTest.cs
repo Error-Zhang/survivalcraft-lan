@@ -1,6 +1,5 @@
 using System.Runtime.CompilerServices;
 using Engine;
-using Engine.Voxels;
 using Game;
 using GameEntitySystem;
 using TemplatesDatabase;

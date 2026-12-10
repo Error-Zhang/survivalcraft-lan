@@ -1,4 +1,4 @@
-namespace Engine.Voxels {
+namespace Engine.Voxels.Generation {
     public interface IVoxelDensitySource {
         float SampleDensity(Point3 worldCell, int sampleX, int sampleZ);
 

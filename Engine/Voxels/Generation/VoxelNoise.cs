@@ -1,4 +1,4 @@
-namespace Engine.Voxels {
+namespace Engine.Voxels.Generation {
     public static class VoxelNoise {
         const uint LatticeStepX = 0x9E3779B1u;
         const uint LatticeStepY = 0x85EBCA77u;

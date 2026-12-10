@@ -1,6 +1,5 @@
 using System.Buffers;
 using Engine;
-using Engine.Voxels;
 
 namespace Game.Network;
 

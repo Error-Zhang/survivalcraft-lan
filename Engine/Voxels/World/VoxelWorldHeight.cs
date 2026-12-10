@@ -1,4 +1,4 @@
-namespace Engine.Voxels {
+namespace Engine.Voxels.World {
     // 世界的最小和最大可用方块高度都包含在范围内。
     public readonly record struct VoxelWorldHeight {
         public VoxelWorldHeight(int minY, int maxY) {

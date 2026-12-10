@@ -1,6 +1,6 @@
 using System.Buffers.Binary;
 
-namespace Engine.Voxels;
+namespace Engine.Voxels.Storage;
 
 // 同一列中暂不驻留的区块以压缩形式保留，写入方负责串行化槽位操作。
 public sealed class VoxelSectionArchive(Point2 column, int firstSectionY, int sectionCount) {

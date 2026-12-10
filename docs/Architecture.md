@@ -70,7 +70,7 @@ graph TB
 
 `VoxelWorld` 使用三维区块坐标的线性探查索引。槽位状态独立保存，tombstone 支持卸载后的探查链连续性，空值仍表示已经加载的全空气区块。索引按活跃区块数量自动清理墓碑或扩容，避免流送热路径为每次加载和卸载创建哈希节点。
 
-体素运行时可直接引用 `Engine.Voxels`，仅依赖 `.NET 10` 和 `Engine.Mathematics`。从仓库根目录可单独运行它的测试。
+体素运行时程序集名为 `Engine.Voxels`，公开类型按职责放在 `Engine.Voxels.Chunks`、`Generation`、`Meshing`、`Queries`、`Simulation`、`Storage` 和 `World` 子命名空间中。它仅依赖 `.NET 10` 和 `Engine.Mathematics`。从仓库根目录可单独运行它的测试。
 
 ```powershell
 dotnet test tests/Engine.Voxels.Tests/Engine.Voxels.Tests.csproj -c Release

@@ -1,5 +1,4 @@
 using Engine;
-using Engine.Voxels;
 using TemplatesDatabase;
 
 namespace Game {

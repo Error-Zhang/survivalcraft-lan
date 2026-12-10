@@ -2,7 +2,6 @@
 
 using System.Runtime.CompilerServices;
 using Engine;
-using Engine.Voxels;
 using Game;
 using Xunit;
 

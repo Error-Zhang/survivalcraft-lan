@@ -1,6 +1,6 @@
 using System.Runtime.CompilerServices;
 
-namespace Engine.Voxels {
+namespace Engine.Voxels.Meshing {
     public static class VoxelFace {
         public const int Count = 6;
 

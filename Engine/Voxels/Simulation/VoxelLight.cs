@@ -1,6 +1,6 @@
 using System.Runtime.CompilerServices;
 
-namespace Engine.Voxels {
+namespace Engine.Voxels.Simulation {
     public interface IVoxelLightNeighborhood {
         void SpreadInto(int x, int y, int z, int sourceLight);
     }

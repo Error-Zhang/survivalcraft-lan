@@ -1,7 +1,6 @@
 using System.Buffers;
 using System.Runtime.CompilerServices;
 using Engine;
-using Engine.Voxels;
 
 namespace Game {
     public sealed class TerrainColumn : IDisposable {

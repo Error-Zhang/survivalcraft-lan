@@ -1,6 +1,6 @@
 #nullable enable
 
-namespace Engine.Voxels;
+namespace Engine.Voxels.Chunks;
 
 /// <summary>
 /// 以三维区块坐标建立的线性探查索引。

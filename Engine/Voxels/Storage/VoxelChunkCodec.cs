@@ -1,4 +1,4 @@
-namespace Engine.Voxels {
+namespace Engine.Voxels.Storage {
     // 编码顺序与区块内存一致。同质区块只保存一个值，全空气区块只保存标记。
     public static class VoxelChunkCodec {
         const byte Empty = 0;

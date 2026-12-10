@@ -4,7 +4,7 @@ using System.Buffers;
 using System.Buffers.Binary;
 using System.Globalization;
 
-namespace Engine.Voxels;
+namespace Engine.Voxels.Storage;
 
 // 所有名称都相对于当前世界的区域目录。
 public interface IRegionFileSystem {

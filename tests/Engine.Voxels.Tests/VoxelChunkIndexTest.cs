@@ -1,7 +1,6 @@
 #nullable enable
 
 using Engine;
-using Engine.Voxels;
 using Xunit;
 
 namespace Engine.Voxels.Tests;

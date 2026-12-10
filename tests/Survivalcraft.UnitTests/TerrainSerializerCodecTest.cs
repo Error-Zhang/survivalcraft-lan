@@ -1,6 +1,5 @@
 using System.Buffers.Binary;
 using Engine;
-using Engine.Voxels;
 using Game;
 using Xunit;
 

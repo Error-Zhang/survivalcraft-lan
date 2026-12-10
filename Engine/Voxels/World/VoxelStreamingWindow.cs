@@ -1,4 +1,4 @@
-namespace Engine.Voxels {
+namespace Engine.Voxels.World {
     public readonly record struct VoxelStreamingWindow {
         public VoxelStreamingWindow(Vector3 center, float horizontalRadius, float verticalRadius) {
             if (!float.IsFinite(center.X) || !float.IsFinite(center.Y) || !float.IsFinite(center.Z)) {

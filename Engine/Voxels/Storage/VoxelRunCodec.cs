@@ -1,7 +1,7 @@
 using System.Buffers.Binary;
 using System.Runtime.CompilerServices;
 
-namespace Engine.Voxels {
+namespace Engine.Voxels.Storage {
     // 保存方块编号和状态。光照在载入后重算，借用光照位记录游程长度。
     public static class VoxelRunCodec {
         public const int RecordSize = 5;

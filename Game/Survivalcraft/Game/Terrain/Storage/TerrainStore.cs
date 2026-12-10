@@ -1,6 +1,5 @@
 using System.Buffers.Binary;
 using Engine;
-using Engine.Voxels;
 
 namespace Game;
 

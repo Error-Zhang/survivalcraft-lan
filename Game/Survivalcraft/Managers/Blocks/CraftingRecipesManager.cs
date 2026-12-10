@@ -1,7 +1,6 @@
 using System.Globalization;
 using System.Runtime.CompilerServices;
 using Engine;
-using Engine.Voxels;
 
 namespace Game {
     public static class CraftingRecipesManager {

@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using Engine;
 using Engine.Graphics;
-using Engine.Voxels;
 
 namespace Game {
     public class PrecipitationShaftParticleSystem : ParticleSystemBase {

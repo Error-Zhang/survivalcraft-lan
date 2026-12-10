@@ -1,6 +1,6 @@
 #nullable enable
 
-namespace Engine.Voxels {
+namespace Engine.Voxels.World {
     // 返回 false 时可在后续更新重试。返回 true 且分段为空表示已加载的全空气分段。
     // 异步请求由宿主追踪。在窗口外取消任务和丢弃过期结果也由宿主负责。
     public delegate bool VoxelChunkLoader(Point3 coordinates, out VoxelChunk? chunk);
