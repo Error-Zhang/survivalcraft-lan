@@ -5,25 +5,52 @@ using Engine;
 using Engine.Input;
 
 public static class MultiMouse {
-    class MouseData {
-        // ReSharper disable MemberHidesStaticFromOuterClass
-        public bool IsConnected;
+    sealed class MouseData {
+        readonly bool[] m_buttonsDown = new bool[Enum.GetValues<MouseButton>().Length];
+        readonly bool[] m_buttonsDownOnce = new bool[Enum.GetValues<MouseButton>().Length];
+        readonly bool[] m_buttonsUpOnce = new bool[Enum.GetValues<MouseButton>().Length];
 
-        public Point2 MousePosition;
+        public bool IsConnected { get; set; }
 
-        public Point2 MouseMovement;
+        public Point2 MousePosition { get; set; }
 
-        public int MouseWheelMovement;
-        // ReSharper restore MemberHidesStaticFromOuterClass
+        public Point2 MouseMovement { get; set; }
 
-        public bool[] MouseButtonsDownArray = new bool[Enum.GetValues<MouseButton>().Length];
+        public int MouseWheelMovement { get; set; }
 
-        public bool[] MouseButtonsDownOnceArray = new bool[Enum.GetValues<MouseButton>().Length];
+        public bool IsButtonDown(MouseButton button) => m_buttonsDown[GetButtonIndex(button)];
 
-        public bool[] MouseButtonsUpOnceArray = new bool[Enum.GetValues<MouseButton>().Length];
+        public bool IsButtonDownOnce(MouseButton button) => m_buttonsDownOnce[GetButtonIndex(button)];
+
+        public bool IsButtonUpOnce(MouseButton button) => m_buttonsUpOnce[GetButtonIndex(button)];
+
+        public void SetButtonDown(MouseButton button, bool value) => m_buttonsDown[GetButtonIndex(button)] = value;
+
+        public void SetButtonDownOnce(MouseButton button, bool value) => m_buttonsDownOnce[GetButtonIndex(button)] = value;
+
+        public void SetButtonUpOnce(MouseButton button, bool value) => m_buttonsUpOnce[GetButtonIndex(button)] = value;
+
+        public void ClearTransientState() {
+            Array.Clear(m_buttonsDownOnce);
+            Array.Clear(m_buttonsUpOnce);
+            MouseMovement = Point2.Zero;
+            MouseWheelMovement = 0;
+        }
+
+        public void Clear() {
+            Array.Clear(m_buttonsDown);
+            ClearTransientState();
+        }
+
+        int GetButtonIndex(MouseButton button) {
+            int index = (int)button;
+            ArgumentOutOfRangeException.ThrowIfNegative(index, nameof(button));
+            ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, m_buttonsDown.Length, nameof(button));
+            return index;
+        }
     }
 
-    static MouseData[] _MouseData = [new(), new(), new(), new()];
+    static readonly MouseData[] s_mouseData = [new(), new(), new(), new()];
 
     public static event Action<MultiMouseEvent> MouseMove;
 
@@ -31,38 +58,29 @@ public static class MultiMouse {
 
     public static event Action<MultiMouseButtonEvent> MouseUp;
 
-    public static bool IsConnected(int mouseIndex) => _MouseData[mouseIndex].IsConnected;
+    public static bool IsConnected(int mouseIndex) => GetMouseData(mouseIndex).IsConnected;
 
-    public static Point2 MouseMovement(int mouseIndex) => _MouseData[mouseIndex].MouseMovement;
+    public static Point2 MouseMovement(int mouseIndex) => GetMouseData(mouseIndex).MouseMovement;
 
-    public static int MouseWheelMovement(int mouseIndex) => _MouseData[mouseIndex].MouseWheelMovement;
+    public static int MouseWheelMovement(int mouseIndex) => GetMouseData(mouseIndex).MouseWheelMovement;
 
-    public static Point2 MousePosition(int mouseIndex) => _MouseData[mouseIndex].MousePosition;
+    public static Point2 MousePosition(int mouseIndex) => GetMouseData(mouseIndex).MousePosition;
 
-    public static bool IsMouseButtonDown(int mouseIndex, MouseButton mouseButton) => _MouseData[mouseIndex].MouseButtonsDownArray[(int)mouseButton];
+    public static bool IsMouseButtonDown(int mouseIndex, MouseButton mouseButton) => GetMouseData(mouseIndex).IsButtonDown(mouseButton);
 
-    public static bool IsMouseButtonDownOnce(int mouseIndex, MouseButton mouseButton) =>
-        _MouseData[mouseIndex].MouseButtonsDownOnceArray[(int)mouseButton];
+    public static bool IsMouseButtonDownOnce(int mouseIndex, MouseButton mouseButton) => GetMouseData(mouseIndex).IsButtonDownOnce(mouseButton);
 
-    public static bool IsMouseButtonUpOnce(int mouseIndex, MouseButton mouseButton) =>
-        _MouseData[mouseIndex].MouseButtonsUpOnceArray[(int)mouseButton];
+    public static bool IsMouseButtonUpOnce(int mouseIndex, MouseButton mouseButton) => GetMouseData(mouseIndex).IsButtonUpOnce(mouseButton);
 
     public static void Clear() {
-        for (int i = 0; i < _MouseData.Length; i++) {
-            for (int j = 0; j < _MouseData[i].MouseButtonsDownArray.Length; j++) {
-                _MouseData[i].MouseButtonsDownArray[j] = false;
-                _MouseData[i].MouseButtonsDownOnceArray[j] = false;
-                _MouseData[i].MouseButtonsUpOnceArray[j] = false;
-            }
+        foreach (MouseData mouse in s_mouseData) {
+            mouse.Clear();
         }
     }
 
     internal static void AfterFrame() {
-        for (int i = 0; i < _MouseData.Length; i++) {
-            for (int j = 0; j < _MouseData[i].MouseButtonsDownOnceArray.Length; j++) {
-                _MouseData[i].MouseButtonsDownOnceArray[j] = false;
-                _MouseData[i].MouseButtonsUpOnceArray[j] = false;
-            }
+        foreach (MouseData mouse in s_mouseData) {
+            mouse.ClearTransientState();
         }
     }
 
@@ -70,9 +88,9 @@ public static class MultiMouse {
     static void ProcessMouseDown(int mouseIndex, MouseButton mouseButton, Point2 position) {
         if (Window.IsActive
             && !Keyboard.IsKeyboardVisible) {
-            MouseData obj = _MouseData[mouseIndex];
-            obj.MouseButtonsDownArray[(int)mouseButton] = true;
-            obj.MouseButtonsDownOnceArray[(int)mouseButton] = true;
+            MouseData obj = GetMouseData(mouseIndex);
+            obj.SetButtonDown(mouseButton, true);
+            obj.SetButtonDownOnce(mouseButton, true);
             if (MouseDown != null) {
                 MouseDown(new MultiMouseButtonEvent { MouseIndex = mouseIndex, Button = mouseButton, Position = position });
             }
@@ -82,9 +100,9 @@ public static class MultiMouse {
     static void ProcessMouseUp(int mouseIndex, MouseButton mouseButton, Point2 position) {
         if (Window.IsActive
             && !Keyboard.IsKeyboardVisible) {
-            MouseData obj = _MouseData[mouseIndex];
-            obj.MouseButtonsDownArray[(int)mouseButton] = false;
-            obj.MouseButtonsUpOnceArray[(int)mouseButton] = true;
+            MouseData obj = GetMouseData(mouseIndex);
+            obj.SetButtonDown(mouseButton, false);
+            obj.SetButtonUpOnce(mouseButton, true);
             if (MouseUp != null) {
                 MouseUp(new MultiMouseButtonEvent { MouseIndex = mouseIndex, Button = mouseButton, Position = position });
             }
@@ -94,12 +112,13 @@ public static class MultiMouse {
     static void ProcessMouseMove(int mouseIndex, Point2 move) {
         if (Window.IsActive
             && !Keyboard.IsKeyboardVisible) {
-            MouseData mouseData = _MouseData[mouseIndex];
+            MouseData mouseData = GetMouseData(mouseIndex);
             int x = (int)Math.Round(1f * MathUtils.PowSign(move.X, 1.25f));
             int y = (int)Math.Round(1f * MathUtils.PowSign(move.Y, 1.25f));
-            mouseData.MousePosition += new Point2(x, y);
-            mouseData.MousePosition.X = Math.Clamp(mouseData.MousePosition.X, 0, Window.Size.X - 1);
-            mouseData.MousePosition.Y = Math.Clamp(mouseData.MousePosition.Y, 0, Window.Size.Y - 1);
+            Point2 position = mouseData.MousePosition + new Point2(x, y);
+            position.X = Math.Clamp(position.X, 0, Window.Size.X - 1);
+            position.Y = Math.Clamp(position.Y, 0, Window.Size.Y - 1);
+            mouseData.MousePosition = position;
             if (MouseMove != null) {
                 MouseMove(new MultiMouseEvent { MouseIndex = mouseIndex, Position = mouseData.MousePosition });
             }
@@ -108,15 +127,15 @@ public static class MultiMouse {
     // ReSharper restore UnusedMember.Local
 
     internal static void IsConnected(int mouseIndex, bool value) {
-        _MouseData[mouseIndex].IsConnected = value;
+        GetMouseData(mouseIndex).IsConnected = value;
     }
 
     internal static void MouseMovement(int mouseIndex, Point2 value) {
-        _MouseData[mouseIndex].MouseMovement = value;
+        GetMouseData(mouseIndex).MouseMovement = value;
     }
 
     internal static void MouseWheelMovement(int mouseIndex, int value) {
-        _MouseData[mouseIndex].MouseWheelMovement = value;
+        GetMouseData(mouseIndex).MouseWheelMovement = value;
     }
 
     internal static void Initialize() { }
@@ -124,4 +143,10 @@ public static class MultiMouse {
     internal static void Dispose() { }
 
     internal static void BeforeFrame() { }
+
+    static MouseData GetMouseData(int mouseIndex) {
+        ArgumentOutOfRangeException.ThrowIfNegative(mouseIndex, nameof(mouseIndex));
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(mouseIndex, s_mouseData.Length, nameof(mouseIndex));
+        return s_mouseData[mouseIndex];
+    }
 }

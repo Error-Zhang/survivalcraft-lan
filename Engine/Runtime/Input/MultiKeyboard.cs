@@ -2,27 +2,71 @@ using Engine;
 using Engine.Input;
 
 public static class MultiKeyboard {
-    class KeyboardData {
-        // ReSharper disable MemberHidesStaticFromOuterClass
-        public bool IsConnected;
+    sealed class KeyboardData {
+        readonly bool[] m_keysDown = new bool[Enum.GetValues<Key>().Length];
+        readonly bool[] m_keysDownOnce = new bool[Enum.GetValues<Key>().Length];
+        readonly double[] m_keysDownRepeat = new double[Enum.GetValues<Key>().Length];
 
-        public Key? LastKey;
+        public bool IsConnected { get; set; }
 
-        public char? LastChar;
-        // ReSharper restore MemberHidesStaticFromOuterClass
+        public Key? LastKey { get; set; }
 
-        public bool[] KeysDownArray = new bool[Enum.GetValues<Key>().Length];
+        public char? LastChar { get; set; }
 
-        public bool[] KeysDownOnceArray = new bool[Enum.GetValues<Key>().Length];
+        public bool IsKeyDown(Key key) => m_keysDown[GetKeyIndex(key)];
 
-        public double[] KeysDownRepeatArray = new double[Enum.GetValues<Key>().Length];
+        public bool IsKeyDownOnce(Key key) => m_keysDownOnce[GetKeyIndex(key)];
+
+        public double GetRepeatTime(Key key) => m_keysDownRepeat[GetKeyIndex(key)];
+
+        public void SetKeyDown(Key key, bool value) => m_keysDown[GetKeyIndex(key)] = value;
+
+        public void SetKeyDownOnce(Key key, bool value) => m_keysDownOnce[GetKeyIndex(key)] = value;
+
+        public void SetRepeatTime(Key key, double value) => m_keysDownRepeat[GetKeyIndex(key)] = value;
+
+        public void Clear() {
+            LastKey = null;
+            LastChar = null;
+            Array.Clear(m_keysDown);
+            Array.Clear(m_keysDownOnce);
+            Array.Clear(m_keysDownRepeat);
+        }
+
+        public void ClearFrameEdges() {
+            LastKey = null;
+            LastChar = null;
+            Array.Clear(m_keysDownOnce);
+            for (int index = 0; index < m_keysDownRepeat.Length; index++) {
+                if (m_keysDown[index]) {
+                    if (m_keysDownRepeat[index] < 0.0) {
+                        m_keysDownRepeat[index] = Time.FrameStartTime + KeyFirstRepeatTime;
+                    }
+                    else if (Time.FrameStartTime >= m_keysDownRepeat[index]) {
+                        m_keysDownRepeat[index] = Math.Max(
+                            Time.FrameStartTime,
+                            m_keysDownRepeat[index] + KeyNextRepeatTime);
+                    }
+                }
+                else {
+                    m_keysDownRepeat[index] = 0.0;
+                }
+            }
+        }
+
+        int GetKeyIndex(Key key) {
+            int index = (int)key;
+            ArgumentOutOfRangeException.ThrowIfNegative(index, nameof(key));
+            ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, m_keysDown.Length, nameof(key));
+            return index;
+        }
     }
 
     static double KeyFirstRepeatTime = 0.3;
 
     static double KeyNextRepeatTime = 0.04;
 
-    static KeyboardData[] _KeyboardData = [new(), new(), new(), new()];
+    static readonly KeyboardData[] s_keyboardData = [new(), new(), new(), new()];
 
     // ReSharper disable UnusedAutoPropertyAccessor.Global
     public static bool BackButtonQuitsApp { get; set; }
@@ -34,78 +78,53 @@ public static class MultiKeyboard {
 
     public static event Action<int, char> CharacterEntered;
 
-    public static bool IsConnected(int keyboardIndex) => _KeyboardData[keyboardIndex].IsConnected;
+    public static bool IsConnected(int keyboardIndex) => GetKeyboardData(keyboardIndex).IsConnected;
 
-    public static bool IsKeyDown(int keyboardIndex, Key key) => _KeyboardData[keyboardIndex].KeysDownArray[(int)key];
+    public static bool IsKeyDown(int keyboardIndex, Key key) => GetKeyboardData(keyboardIndex).IsKeyDown(key);
 
-    public static bool IsKeyDownOnce(int keyboardIndex, Key key) => _KeyboardData[keyboardIndex].KeysDownOnceArray[(int)key];
+    public static bool IsKeyDownOnce(int keyboardIndex, Key key) => GetKeyboardData(keyboardIndex).IsKeyDownOnce(key);
 
     public static bool IsKeyDownRepeat(int keyboardIndex, Key key) {
-        double num = _KeyboardData[keyboardIndex].KeysDownRepeatArray[(int)key];
+        double num = GetKeyboardData(keyboardIndex).GetRepeatTime(key);
         return num < 0.0 || (num != 0.0 && Time.FrameStartTime >= num);
     }
 
-    public static Key? LastKey(int keyboardIndex) => _KeyboardData[keyboardIndex].LastKey;
+    public static Key? LastKey(int keyboardIndex) => GetKeyboardData(keyboardIndex).LastKey;
 
-    public static char? LastChar(int keyboardIndex) => _KeyboardData[keyboardIndex].LastChar;
+    public static char? LastChar(int keyboardIndex) => GetKeyboardData(keyboardIndex).LastChar;
 
     public static void Clear() {
-        for (int i = 0; i < 4; i++) {
-            _KeyboardData[i].LastKey = null;
-            _KeyboardData[i].LastChar = null;
-            for (int j = 0; j < _KeyboardData[i].KeysDownArray.Length; j++) {
-                _KeyboardData[i].KeysDownArray[j] = false;
-                _KeyboardData[i].KeysDownOnceArray[j] = false;
-                _KeyboardData[i].KeysDownRepeatArray[j] = 0.0;
-            }
+        foreach (KeyboardData keyboard in s_keyboardData) {
+            keyboard.Clear();
         }
     }
 
     internal static void BeforeFrame() { }
 
     internal static void AfterFrame() {
-        for (int i = 0; i < 4; i++) {
+        for (int i = 0; i < s_keyboardData.Length; i++) {
             if (BackButtonQuitsApp && IsKeyDownOnce(i, Key.Back)) {
                 Window.Close();
             }
-            _KeyboardData[i].LastKey = null;
-            _KeyboardData[i].LastChar = null;
-            for (int j = 0; j < _KeyboardData[i].KeysDownOnceArray.Length; j++) {
-                _KeyboardData[i].KeysDownOnceArray[j] = false;
-            }
-            for (int k = 0; k < _KeyboardData[i].KeysDownRepeatArray.Length; k++) {
-                if (_KeyboardData[i].KeysDownArray[k]) {
-                    if (_KeyboardData[i].KeysDownRepeatArray[k] < 0.0) {
-                        _KeyboardData[i].KeysDownRepeatArray[k] = Time.FrameStartTime + KeyFirstRepeatTime;
-                    }
-                    else if (Time.FrameStartTime >= _KeyboardData[i].KeysDownRepeatArray[k]) {
-                        _KeyboardData[i].KeysDownRepeatArray[k] = Math.Max(
-                            Time.FrameStartTime,
-                            _KeyboardData[i].KeysDownRepeatArray[k] + KeyNextRepeatTime
-                        );
-                    }
-                }
-                else {
-                    _KeyboardData[i].KeysDownRepeatArray[k] = 0.0;
-                }
-            }
+            s_keyboardData[i].ClearFrameEdges();
         }
     }
 
     // ReSharper disable UnusedMember.Local
     static void SetIsConnected(int keyboardIndex, bool value) {
-        _KeyboardData[keyboardIndex].IsConnected = value;
+        GetKeyboardData(keyboardIndex).IsConnected = value;
     }
 
     static bool ProcessKeyDown(int keyboardIndex, Key key) {
         if (!Window.IsActive) {
             return false;
         }
-        _KeyboardData[keyboardIndex].LastKey = key;
-        if (!_KeyboardData[keyboardIndex].KeysDownArray[(int)key]) {
-            _KeyboardData[keyboardIndex].KeysDownArray[(int)key] = true;
-            _KeyboardData[keyboardIndex].KeysDownOnceArray[(int)key] = true;
-            _KeyboardData[keyboardIndex].KeysDownRepeatArray[(int)key] = -1.0;
+        KeyboardData keyboard = GetKeyboardData(keyboardIndex);
+        keyboard.LastKey = key;
+        if (!keyboard.IsKeyDown(key)) {
+            keyboard.SetKeyDown(key, true);
+            keyboard.SetKeyDownOnce(key, true);
+            keyboard.SetRepeatTime(key, -1.0);
         }
         KeyDown?.Invoke(keyboardIndex, key);
         return true;
@@ -115,8 +134,9 @@ public static class MultiKeyboard {
         if (!Window.IsActive) {
             return false;
         }
-        if (_KeyboardData[keyboardIndex].KeysDownArray[(int)key]) {
-            _KeyboardData[keyboardIndex].KeysDownArray[(int)key] = false;
+        KeyboardData keyboard = GetKeyboardData(keyboardIndex);
+        if (keyboard.IsKeyDown(key)) {
+            keyboard.SetKeyDown(key, false);
         }
         KeyUp?.Invoke(keyboardIndex, key);
         return true;
@@ -126,7 +146,7 @@ public static class MultiKeyboard {
         if (!Window.IsActive) {
             return false;
         }
-        _KeyboardData[keyboardIndex].LastChar = ch;
+        GetKeyboardData(keyboardIndex).LastChar = ch;
         CharacterEntered?.Invoke(keyboardIndex, ch);
         return true;
     }
@@ -135,4 +155,10 @@ public static class MultiKeyboard {
     internal static void Initialize() { }
 
     internal static void Dispose() { }
+
+    static KeyboardData GetKeyboardData(int keyboardIndex) {
+        ArgumentOutOfRangeException.ThrowIfNegative(keyboardIndex, nameof(keyboardIndex));
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(keyboardIndex, s_keyboardData.Length, nameof(keyboardIndex));
+        return s_keyboardData[keyboardIndex];
+    }
 }
