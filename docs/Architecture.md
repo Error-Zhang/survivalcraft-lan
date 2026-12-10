@@ -95,7 +95,7 @@ dotnet test tests/Engine.Voxels.Tests/Engine.Voxels.Tests.csproj -c Release
 - `Survivalcraft.DedicatedServer` 通过 `IAuthoritativeServerSession` 将 Game 宿主交给 Hosting 宿主运行。
 - 专用服务器发布由 `build/DedicatedServerPublishManifest.json` 声明必需程序集和禁止的客户端依赖，`build/Check-DedicatedServerPublish.ps1` 同时检查发布目录文件和 `.deps.json`。共享 `Survivalcraft.dll`、`Engine.dll` 仍由 GameAdapter 使用，客户端可选程序集不随服务端发布。
 - `Survivalcraft.WebTransportGateway` 使用 HTTP/3 WebTransport 接收浏览器可靠流，并把房间控制和游戏分片桥接到 RelayServer。它不持有世界状态。
-- DedicatedServer 的启动入口已经拆成平台内容、运行时服务、表现资源目录和世界服务四个阶段。无头运行时跳过实体模型、动画配置、方块渲染目录、掉落物绘制容量账本和投射物绘制容量账本，保留物理、碰撞、更新、存档和网络同步。
+- DedicatedServer 的启动入口已经拆成平台内容、运行时服务和世界服务三个阶段。无头入口不再进入动画配置和方块表现资源目录，保留物理、碰撞、更新、存档和网络同步。
 - 模型格式已按客户端适配器拆分。`Engine.Runtime` 只保留通用模型数据、Collada 和 `ModelImageData`，`Engine.Modeling.Gltf` 单独承载 SharpGLTF、GLTF 转换器和材质扩展。五个客户端入口显式注册 GLTF，DedicatedServer 不引用该程序集。
 - 模组配置契约已下沉到 `Survivalcraft.Mods.Contracts`。设置描述先经过无 UI 的结构校验，再由客户端解析为 Widget 编辑器。DedicatedServer 可以复用清单和设置契约，不加载客户端 UI。
 - 客户端 Mod UI 的数据驱动设置先解析为 `RuntimeModSettingElement` 快照，再由 `ModSettingsRuntimeState` 建立路径索引和值存储。页面、描述符和公开目录通过只读视图暴露，状态注册和持久化可以在无窗口测试环境中运行。

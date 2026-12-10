@@ -32,29 +32,35 @@ namespace Game {
 
         public SubsystemAmbientSounds m_subsystemAmbientSounds;
 
-        public Dictionary<Point3, float> m_expansionProbabilities = [];
+        readonly Dictionary<Point3, float> m_expansionProbabilities = [];
 
-        public Dictionary<Point3, FireData> m_fireData = [];
+        readonly Dictionary<Point3, FireData> m_fireData = [];
 
-        public DynamicArray<Point3> m_firePointsCopy = [];
+        readonly DynamicArray<Point3> m_firePointsCopy = [];
 
-        public Dictionary<Point3, float> m_toBurnAway = [];
+        readonly Dictionary<Point3, float> m_toBurnAway = [];
 
-        public Dictionary<Point3, float> m_toExpand = [];
+        readonly Dictionary<Point3, float> m_toExpand = [];
 
-        public int m_copyIndex;
+        int m_copyIndex;
 
-        public float m_remainderToScan;
+        float m_remainderToScan;
 
-        public double m_lastScanTime;
+        double m_lastScanTime;
 
-        public float m_lastScanDuration;
+        float m_lastScanDuration;
 
         public Random m_random = new();
 
-        public float m_fireSoundVolume;
+        float m_fireSoundVolume;
 
-        public float m_fireSoundIntensity;
+        float m_fireSoundIntensity;
+
+        public int ActiveFireCount => m_fireData.Count;
+
+        public int PendingBurnCount => m_toBurnAway.Count;
+
+        public int PendingExpansionCount => m_toExpand.Count;
 
         public UpdateOrder UpdateOrder => UpdateOrder.Default;
 

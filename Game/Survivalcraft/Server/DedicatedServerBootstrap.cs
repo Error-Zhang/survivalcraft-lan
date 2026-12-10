@@ -7,7 +7,6 @@ internal static class DedicatedServerBootstrap {
     public static void Initialize() {
         SurvivalCraftModEntity builtIn = InitializePlatformAndContent();
         InitializeRuntimeServices(builtIn);
-        InitializeAssetCatalogs();
         InitializeWorldServices();
     }
 
@@ -40,17 +39,6 @@ internal static class DedicatedServerBootstrap {
     static void InitializeRuntimeServices(SurvivalCraftModEntity builtIn) {
         ClothingSlot.Initialize();
         DatabaseManager.Load(builtIn.LoadDatabase());
-    }
-
-    static void InitializeAssetCatalogs() {
-        // 专用服务器不创建实体模型，跳过动画模板和动画配置解析，避免加载客户端表现资源。
-        if (!GameRuntimeServices.IsHeadless) {
-            Animation.AnimationDriverRegistration.Register();
-            Animation.AnimationResources.Load();
-        }
-        if (!GameRuntimeServices.IsHeadless) {
-            BlockAssetCatalog.Initialize();
-        }
     }
 
     static void InitializeWorldServices() {
