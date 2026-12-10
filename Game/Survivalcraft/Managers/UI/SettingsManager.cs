@@ -5,6 +5,7 @@ using Engine;
 using Engine.Graphics;
 using Engine.Input;
 using Engine.Platform;
+using Survivalcraft.Simulation.Configuration;
 using TemplatesDatabase;
 using XmlUtilities;
 
@@ -555,6 +556,31 @@ namespace Game {
         static readonly Lock m_saveLock = new();
 
         public static void Initialize() => Initialize(headless: false);
+
+        /// <summary>
+        /// 初始化服务器和世界模拟所需的默认值，不访问窗口、图形设备或输入设备。
+        /// </summary>
+        internal static void InitializeSimulationDefaults() {
+            SimulationSettings simulation = SimulationSettingsDefaults.Create();
+            ServerRuntimeOptions server = ServerRuntimeOptionsDefaults.Create();
+            ServerPort = server.ServerPort;
+            NetworkChunkSize = server.NetworkChunkSize;
+            AllowLanConnection = server.AllowLanConnection;
+            CenterServerUrl = server.CenterServerUrl;
+            VisibilityRange = simulation.VisibilityRange;
+            CreativeDigTime = simulation.CreativeDigTime;
+            CreativeReach = simulation.CreativeReach;
+            LowFPSToTimeDeceleration = simulation.LowFpsToTimeDeceleration;
+            UseAPISleepTimeAcceleration = simulation.UseApiSleepTimeAcceleration;
+            MultithreadedTerrainUpdate = simulation.MultithreadedTerrainUpdate;
+            CreativeDragMaxStacking = true;
+            HorizontalCreativeFlight = true;
+            OnlineAccessToken = Guid.NewGuid().ToString();
+            WillEnterServer = string.Empty;
+            WillEnterServerPwd = string.Empty;
+            IsPublicServer = false;
+            CommunityPlayedTimeReportingEnabled = false;
+        }
 
         internal static void Initialize(bool headless) {
             {
