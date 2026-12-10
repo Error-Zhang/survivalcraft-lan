@@ -11,7 +11,7 @@ namespace Game {
         public class DrawContext {
             public List<DrawItem> m_drawItems = [];
 
-            public static List<DrawItem> m_drawItemsCache = [];
+            static readonly List<DrawItem> s_drawItemsCache = [];
 
             public readonly PrimitivesRenderer2D PrimitivesRenderer2D = new();
 
@@ -179,9 +179,9 @@ namespace Game {
             /// </summary>
             /// <returns>搜索到的实例</returns>
             public virtual DrawItem GetDrawItemFromCache() {
-                if (m_drawItemsCache.Count > 0) {
-                    DrawItem result = m_drawItemsCache[^1];
-                    m_drawItemsCache.RemoveAt(m_drawItemsCache.Count - 1);
+                if (s_drawItemsCache.Count > 0) {
+                    DrawItem result = s_drawItemsCache[^1];
+                    s_drawItemsCache.RemoveAt(s_drawItemsCache.Count - 1);
                     return result;
                 }
                 return new DrawItem();
@@ -196,7 +196,7 @@ namespace Game {
                     drawItem.Layer = 0;
                     drawItem.IsOverdraw = false;
                     drawItem.ScissorRectangle = null;
-                    m_drawItemsCache.Add(drawItem);
+                s_drawItemsCache.Add(drawItem);
                 }
             }
         }
@@ -269,7 +269,7 @@ namespace Game {
 
         public WidgetInput m_widgetsHierarchyInput;
 
-        public static Queue<DrawContext> m_drawContextsCache = new();
+        static readonly Queue<DrawContext> s_drawContextsCache = new();
 
         public static int LayersLimit = -1;
 
@@ -755,12 +755,12 @@ namespace Game {
         }
 
         public static void DrawWidgetsHierarchy(Widget rootWidget) {
-            DrawContext drawContext = m_drawContextsCache.Count > 0 ? m_drawContextsCache.Dequeue() : new DrawContext();
+            DrawContext drawContext = s_drawContextsCache.Count > 0 ? s_drawContextsCache.Dequeue() : new DrawContext();
             try {
                 drawContext.DrawWidgetsHierarchy(rootWidget);
             }
             finally {
-                m_drawContextsCache.Enqueue(drawContext);
+                s_drawContextsCache.Enqueue(drawContext);
             }
         }
 

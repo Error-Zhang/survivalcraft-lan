@@ -570,7 +570,7 @@ namespace Game {
         ///         Every element stores all character of a character kind.
         ///     </para>
         /// </summary>
-        public static string[] CharacterKindsMap = ["abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ", "0123456789"];
+        static readonly string[] s_characterKindsMap = ["abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ", "0123456789"];
 
         /// <summary>
         ///     <para>
@@ -609,7 +609,7 @@ namespace Game {
                 DeleteSelection();
                 return;
             }
-            string map = character.HasValue ? CharacterKindsMap.FirstOrDefault(x => x.Contains(character.Value), character.ToString()) : null;
+            string map = character.HasValue ? s_characterKindsMap.FirstOrDefault(x => x.Contains(character.Value), character.ToString()) : null;
             int i;
             for (i = Caret; i > 0 && count != 0; i--) {
                 if (map != null
@@ -654,7 +654,7 @@ namespace Game {
                 DeleteSelection();
                 return;
             }
-            string map = character.HasValue ? CharacterKindsMap.FirstOrDefault(x => x.Contains(character.Value), character.ToString()) : null;
+            string map = character.HasValue ? s_characterKindsMap.FirstOrDefault(x => x.Contains(character.Value), character.ToString()) : null;
             for (; count != 0 && Caret < Text.Length; count--) {
                 if (map != null
                     && !map.Contains(Text[Caret])) {
