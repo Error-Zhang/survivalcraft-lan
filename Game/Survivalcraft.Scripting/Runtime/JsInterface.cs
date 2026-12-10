@@ -90,7 +90,7 @@ namespace Game {
                 Window.Frame += delegate { frameHandlers.ForEach(function => { Invoke(function); }); };
             }
             handlersDictionary = [];
-            loader = (JsModLoader)ModsManager.ModLoaders.Find(item => item is JsModLoader);
+            loader = ModsManager.ModLoaders.OfType<JsModLoader>().FirstOrDefault();
             GetAndRegisterHandlers("OnMinerDig");
             GetAndRegisterHandlers("OnMinerPlace");
             GetAndRegisterHandlers("OnPlayerSpawned");

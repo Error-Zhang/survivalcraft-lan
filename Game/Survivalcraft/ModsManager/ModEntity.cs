@@ -492,7 +492,7 @@ namespace Game {
 #pragma warning disable IL2062
                         modLoader.Entity = this;
                         modLoader.__ModInitialize();
-                        ModsManager.ModLoaders.Add(modLoader);
+                        ModsManager.RegisterModLoader(modLoader);
                         Loaders.Add(modLoader);
                     }
                 }

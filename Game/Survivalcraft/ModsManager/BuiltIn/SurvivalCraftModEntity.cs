@@ -117,7 +117,7 @@ namespace Game {
                 if (modLoader is SurvivalCraftModLoader) {
                     Loader = modLoader;
                 }
-                ModsManager.ModLoaders.Add(modLoader);
+                ModsManager.RegisterModLoader(modLoader);
             }
             foreach (Type type in ResourceBindings.CreatureRuleFactories.Keys) {
                 SubsystemCreatureSpawn.m_creatureSpawnRules.TryAdd(type.FullName, type);

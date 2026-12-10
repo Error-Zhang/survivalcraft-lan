@@ -118,7 +118,9 @@ public static class ModsManager {
     static readonly ReadOnlyDictionary<string, ModEntity> s_packageNameToModEntityView =
         new(s_packageNameToModEntity);
     public static IReadOnlyDictionary<string, ModEntity> PackageNameToModEntity => s_packageNameToModEntityView;
-    public static List<ModLoader> ModLoaders = [];
+    static readonly List<ModLoader> s_modLoaders = [];
+    static readonly ReadOnlyCollection<ModLoader> s_modLoadersView = s_modLoaders.AsReadOnly();
+    public static IReadOnlyList<ModLoader> ModLoaders => s_modLoadersView;
 
     //仅手动禁用的
     static readonly Dictionary<string, HashSet<string>> s_disabledMods = new(StringComparer.Ordinal);
@@ -159,6 +161,13 @@ public static class ModsManager {
     }
 
     internal static bool RemoveModEntity(string packageName) => s_packageNameToModEntity.Remove(packageName);
+
+    internal static void RegisterModLoader(ModLoader modLoader) {
+        ArgumentNullException.ThrowIfNull(modLoader);
+        s_modLoaders.Add(modLoader);
+    }
+
+    internal static void ClearModLoaders() => s_modLoaders.Clear();
 
     internal static void SetHookForTesting(string hookName, ModHook hook) {
         ArgumentException.ThrowIfNullOrWhiteSpace(hookName);
@@ -511,7 +520,7 @@ public static class ModsManager {
         ModListAll.Clear();
         ModList.Clear();
         s_packageNameToModEntity.Clear();
-        ModLoaders.Clear();
+        s_modLoaders.Clear();
         SurvivalCraftModEntity = new SurvivalCraftModEntity();
         ModListAll.Add(SurvivalCraftModEntity);
         if (!discoverDynamicMods || !s_storage.DiscoverDynamicMods) {
