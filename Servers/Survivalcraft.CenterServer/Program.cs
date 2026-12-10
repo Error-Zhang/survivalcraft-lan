@@ -52,7 +52,7 @@ app.MapPost("/api/v1/relays/heartbeat", (RelayHeartbeatRequest request, HttpCont
         request.Enabled ?? true,
         now);
 
-    state.Relays[relayId] = relay;
+    state.UpdateRelayHeartbeat(relay);
     state.PruneExpired(options, now);
     return Results.Ok(new RelayHeartbeatResponse(relayId, relay.LastSeenUtc));
 });
@@ -279,6 +279,7 @@ static string GetRelayStatus(RelayEntry relay, CenterServerOptions options) {
 
 public sealed class CenterState {
     private const string CodeAlphabet = "0123456789";
+    private readonly Lock m_stateLock = new();
     private readonly ConcurrentDictionary<string, int> m_relayRoomCounts = new(StringComparer.OrdinalIgnoreCase);
 
     public ConcurrentDictionary<string, RelayEntry> Relays { get; } = new(StringComparer.OrdinalIgnoreCase);
@@ -307,16 +308,30 @@ public sealed class CenterState {
     }
 
     public void AddRoomToRelay(string relayId) {
-        m_relayRoomCounts.AddOrUpdate(relayId, 1, (_, count) => count + 1);
-        if (Relays.TryGetValue(relayId, out RelayEntry? relay)) {
-            Relays[relayId] = relay with { RoomCount = m_relayRoomCounts[relayId] };
+        lock (m_stateLock) {
+            m_relayRoomCounts.AddOrUpdate(relayId, 1, static (_, count) => count + 1);
+            UpdateRelayRoomCount(relayId);
         }
     }
 
     public void RemoveRoomFromRelay(string relayId) {
-        int count = m_relayRoomCounts.AddOrUpdate(relayId, 0, (_, current) => Math.Max(0, current - 1));
-        if (Relays.TryGetValue(relayId, out RelayEntry? relay)) {
-            Relays[relayId] = relay with { RoomCount = count };
+        lock (m_stateLock) {
+            m_relayRoomCounts.AddOrUpdate(relayId, 0, static (_, current) => Math.Max(0, current - 1));
+            UpdateRelayRoomCount(relayId);
+        }
+    }
+
+    public void UpdateRelayHeartbeat(RelayEntry heartbeat) {
+        lock (m_stateLock) {
+            int roomCount = m_relayRoomCounts.GetOrAdd(heartbeat.RelayId, heartbeat.RoomCount);
+            Relays[heartbeat.RelayId] = heartbeat with { RoomCount = roomCount };
+        }
+    }
+
+    void UpdateRelayRoomCount(string relayId) {
+        if (Relays.TryGetValue(relayId, out RelayEntry? relay)
+            && m_relayRoomCounts.TryGetValue(relayId, out int roomCount)) {
+            Relays.TryUpdate(relayId, relay with { RoomCount = roomCount }, relay);
         }
     }
 
@@ -336,16 +351,18 @@ public sealed class CenterState {
     }
 
     void RemoveExpiredRelay(string relayId, RelayEntry relay) {
-        if (!Relays.TryRemove(new KeyValuePair<string, RelayEntry>(relayId, relay))) {
-            return;
-        }
-
-        foreach ((string code, RoomEntry room) in Rooms) {
-            if (string.Equals(room.RelayId, relayId, StringComparison.OrdinalIgnoreCase)) {
-                Rooms.TryRemove(new KeyValuePair<string, RoomEntry>(code, room));
+        lock (m_stateLock) {
+            if (!Relays.TryRemove(new KeyValuePair<string, RelayEntry>(relayId, relay))) {
+                return;
             }
+
+            foreach ((string code, RoomEntry room) in Rooms) {
+                if (string.Equals(room.RelayId, relayId, StringComparison.OrdinalIgnoreCase)) {
+                    Rooms.TryRemove(new KeyValuePair<string, RoomEntry>(code, room));
+                }
+            }
+            m_relayRoomCounts.TryRemove(relayId, out _);
         }
-        m_relayRoomCounts.TryRemove(relayId, out _);
     }
 
     private static string RandomCode(int length) {
