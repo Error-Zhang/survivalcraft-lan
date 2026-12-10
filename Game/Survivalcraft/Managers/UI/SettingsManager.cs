@@ -123,7 +123,7 @@ namespace Game {
                 int max = Math.Min(Display.MaxTextureSize, 16384);
                 int width = MathUtils.Clamp(value.X, 120, max);
                 int height = MathUtils.Clamp(value.Y, 120, max);
-                value = new Point2(width, height);
+                m_screenshotSizeCustom = new Point2(width, height);
             }
         }
         public static int[] ScreenshotSizeCustomWidths = [

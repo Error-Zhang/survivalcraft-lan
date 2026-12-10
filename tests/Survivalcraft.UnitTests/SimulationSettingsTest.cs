@@ -1,0 +1,65 @@
+using Survivalcraft.Simulation.Configuration;
+using System.Reflection;
+using Engine;
+using Engine.Graphics;
+using Game;
+using Xunit;
+
+namespace Survivalcraft.UnitTests;
+
+public sealed class SimulationSettingsTest {
+    [Fact]
+    public void DefaultsMatchTheCurrentSimulationContract() {
+        SimulationSettings settings = SimulationSettingsDefaults.Create();
+
+        Assert.Equal(128, settings.VisibilityRange);
+        Assert.Equal(7.5f, settings.CreativeReach);
+        Assert.Equal(0.33f, settings.CreativeDigTime);
+        Assert.Equal(10f, settings.LowFpsToTimeDeceleration);
+        Assert.True(settings.MultithreadedTerrainUpdate);
+    }
+
+    [Fact]
+    public void InvalidSimulationValuesAreRejected() {
+        Assert.Throws<ArgumentOutOfRangeException>(() => new SimulationSettings { VisibilityRange = 0 }.Validate());
+        Assert.Throws<ArgumentOutOfRangeException>(() => new SimulationSettings { CreativeReach = float.NaN }.Validate());
+        Assert.Throws<ArgumentOutOfRangeException>(() => new SimulationSettings { CreativeDigTime = 0f }.Validate());
+    }
+}
+
+public sealed class ServerRuntimeOptionsTest {
+    [Fact]
+    public void DefaultsMatchTheDedicatedServerContract() {
+        ServerRuntimeOptions options = ServerRuntimeOptionsDefaults.Create();
+
+        Assert.Equal(28887, options.ServerPort);
+        Assert.Equal(4096, options.NetworkChunkSize);
+        Assert.True(options.AllowLanConnection);
+        Assert.StartsWith("https://", options.CenterServerUrl, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void InvalidServerOptionsAreRejected() {
+        Assert.Throws<ArgumentOutOfRangeException>(() => new ServerRuntimeOptions { ServerPort = 65536 }.Validate());
+        Assert.Throws<ArgumentOutOfRangeException>(() => new ServerRuntimeOptions { NetworkChunkSize = 0 }.Validate());
+        Assert.Throws<ArgumentException>(() => new ServerRuntimeOptions { CenterServerUrl = "file:///tmp/server" }.Validate());
+    }
+}
+
+public sealed class SettingsManagerRegressionTest {
+    [Fact]
+    public void ScreenshotSizeCustomStoresTheClampedValue() {
+        FieldInfo backingField = typeof(SettingsManager).GetField("m_screenshotSizeCustom", BindingFlags.Static | BindingFlags.NonPublic);
+        Point2 originalSize = (Point2)backingField.GetValue(null);
+        int originalMaxTextureSize = GLWrapper.GL_MAX_TEXTURE_SIZE;
+        try {
+            GLWrapper.GL_MAX_TEXTURE_SIZE = 4096;
+            SettingsManager.ScreenshotSizeCustom = new Point2(8192, 100);
+            Assert.Equal(new Point2(4096, 120), SettingsManager.ScreenshotSizeCustom);
+        }
+        finally {
+            GLWrapper.GL_MAX_TEXTURE_SIZE = originalMaxTextureSize;
+            backingField.SetValue(null, originalSize);
+        }
+    }
+}

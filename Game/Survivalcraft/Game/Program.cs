@@ -80,6 +80,7 @@ namespace Game {
             );
             try {
                 SettingsManager.Initialize();
+                GameRuntimeServices.ConfigureApplicationFromSettings();
                 ExternalContentManager.Initialize();
                 MusicManager.Initialize();
                 ScreensManager.Initialize();

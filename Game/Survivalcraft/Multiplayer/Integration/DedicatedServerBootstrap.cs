@@ -13,6 +13,7 @@ internal static class DedicatedServerBootstrap {
 
     static SurvivalCraftModEntity InitializePlatformAndContent() {
         SettingsManager.Initialize(headless: true);
+        GameRuntimeServices.ConfigureApplicationFromSettings();
         SettingsManager.CommunityPlayedTimeReportingEnabled = false;
         ContentManager.Initialize();
         ModsManager.Initialize(discoverDynamicMods: false);
