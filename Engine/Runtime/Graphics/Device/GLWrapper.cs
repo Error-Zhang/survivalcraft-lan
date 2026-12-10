@@ -241,7 +241,8 @@ namespace Engine.Graphics {
 
         public static void SetCachedEnabled(EnableCap state, bool enabled) => s_enableDisableStates[state] = enabled;
 
-        internal static Dictionary<EnableCap, bool> CaptureCachedEnabledStates() => new(s_enableDisableStates);
+        internal static Dictionary<EnableCap, bool> CaptureCachedEnabledStates() =>
+            s_enableDisableStates is null ? [] : new(s_enableDisableStates);
 
         internal static void RestoreCachedEnabledStates(IReadOnlyDictionary<EnableCap, bool> states) {
             ArgumentNullException.ThrowIfNull(states);
