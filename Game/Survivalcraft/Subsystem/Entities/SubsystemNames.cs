@@ -3,7 +3,9 @@ using GameEntitySystem;
 namespace Game {
     [SubsystemTemplate("Names")]
     public class SubsystemNames : Subsystem {
-        public Dictionary<string, ComponentName> m_componentsByName = [];
+        readonly Dictionary<string, ComponentName> m_componentsByName = new(StringComparer.Ordinal);
+
+        public int NamedEntityCount => m_componentsByName.Count;
 
         public Component FindComponentByName(string name, Type componentType, string componentName) =>
             FindEntityByName(name)?.FindComponent(componentType, componentName, false);
