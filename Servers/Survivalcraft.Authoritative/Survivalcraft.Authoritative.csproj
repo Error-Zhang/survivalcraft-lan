@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="..\..\build\Common.props" />
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Survivalcraft.Authoritative</RootNamespace>
+    <AssemblyName>Survivalcraft.Authoritative</AssemblyName>
+    <PackageId>SurvivalcraftAPI.Authoritative</PackageId>
+    <EnableDefaultCompileItems>true</EnableDefaultCompileItems>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\Engine\Foundations\Mathematics\Engine.Mathematics.csproj" />
+    <ProjectReference Include="..\..\Engine\Foundations\Core\Engine.Core.csproj" />
+    <ProjectReference Include="..\..\Engine\Voxels\Engine.Voxels.csproj" />
+    <ProjectReference Include="..\..\EntitySystem\EntitySystem\EntitySystem.csproj" />
+    <ProjectReference Include="..\..\Game\Survivalcraft.Simulation\Survivalcraft.Simulation.csproj" />
+    <ProjectReference Include="..\..\Game\Survivalcraft.Mods.Contracts\Survivalcraft.Mods.Contracts.csproj" />
+    <ProjectReference Include="..\Survivalcraft.Authoritative.Contracts\Survivalcraft.Authoritative.Contracts.csproj" />
+  </ItemGroup>
+</Project>

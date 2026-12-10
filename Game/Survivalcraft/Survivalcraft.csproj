@@ -18,6 +18,7 @@
         <ProjectReference Include="..\Survivalcraft.Mods.Contracts\Survivalcraft.Mods.Contracts.csproj" />
         <ProjectReference Include="..\Survivalcraft.Simulation\Survivalcraft.Simulation.csproj" />
         <ProjectReference Include="..\..\Servers\Survivalcraft.Authoritative.Contracts\Survivalcraft.Authoritative.Contracts.csproj" />
+        <ProjectReference Include="..\..\Servers\Survivalcraft.Authoritative\Survivalcraft.Authoritative.csproj" />
         <ProjectReference Include="..\..\EntitySystem\EntitySystem\EntitySystem.csproj;..\..\Engine\Voxels\Engine.Voxels.csproj"
                           GlobalPropertiesToRemove="TargetFramework;RuntimeIdentifier;SelfContained;WindowsRuntimeIdentifier;PublishTrimmed;RunAOTCompilation;IsAotCompatible" />
         <ProjectReference Include="..\..\Networking\Matchmaking\Survivalcraft.Networking.Matchmaking.csproj;..\..\Networking\LiteNetLib\Survivalcraft.Transport.LiteNetLib.csproj"

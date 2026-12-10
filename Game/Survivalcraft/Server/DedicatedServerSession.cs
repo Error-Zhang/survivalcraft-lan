@@ -3,6 +3,7 @@ using System.Linq;
 using System.Net;
 using Engine;
 using Game.Network;
+using Survivalcraft.Authoritative;
 using Survivalcraft.Authoritative.Contracts;
 using Survivalcraft.Multiplayer;
 
@@ -11,13 +12,17 @@ namespace Game;
 public sealed class DedicatedServerSession : IAuthoritativeServerSession {
     readonly NetworkServer m_server;
     readonly ServerAutosaveScheduler m_autosave;
+    readonly AuthoritativeWorldContext m_authoritativeWorld;
     bool m_disposed;
 
     public int Port => m_server.Port;
 
-    DedicatedServerSession(NetworkServer server, ServerAutosaveScheduler autosave) {
+    public AuthoritativeWorldContext AuthoritativeWorld => m_authoritativeWorld;
+
+    DedicatedServerSession(NetworkServer server, ServerAutosaveScheduler autosave, AuthoritativeWorldContext authoritativeWorld) {
         m_server = server;
         m_autosave = autosave;
+        m_authoritativeWorld = authoritativeWorld;
     }
 
     public static DedicatedServerSession Start(
@@ -44,7 +49,10 @@ public sealed class DedicatedServerSession : IAuthoritativeServerSession {
             GameManager.LoadProject(world);
 
             NetworkManager.NetworkServer = server;
-            return new DedicatedServerSession(server, new ServerAutosaveScheduler(autosaveInterval));
+            return new DedicatedServerSession(
+                server,
+                new ServerAutosaveScheduler(autosaveInterval),
+                new AuthoritativeWorldContext(world.WorldSettings.Identity, GameRuntimeServices.Application.Configuration));
         }
         catch {
             try {
@@ -71,6 +79,7 @@ public sealed class DedicatedServerSession : IAuthoritativeServerSession {
         if (GameManager.Project == null || !m_server.IsRunning) {
             throw new InvalidOperationException("世界或 UDP 监听已停止。");
         }
+        m_authoritativeWorld.Advance(dt);
         GameManager.UpdateProject(dt);
         if (m_autosave.Advance(dt)) {
             GameManager.SaveProject(waitForCompletion: false);
