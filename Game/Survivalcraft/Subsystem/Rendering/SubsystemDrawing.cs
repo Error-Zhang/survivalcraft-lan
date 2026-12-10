@@ -8,7 +8,7 @@ using TemplatesDatabase;
 namespace Game {
     [SubsystemTemplate("Drawing")]
     public class SubsystemDrawing : Subsystem {
-        public Dictionary<IDrawable, bool> m_drawables = [];
+        readonly Dictionary<IDrawable, bool> m_drawables = [];
 
         readonly record struct DrawCommand(int Order, int Sequence, IDrawable Drawable) : IComparable<DrawCommand> {
             public int CompareTo(DrawCommand other) {
@@ -26,7 +26,7 @@ namespace Game {
         readonly List<DrawPass> m_drawPasses = [];
         int m_drawDepth;
 
-        public Dictionary<Type, DebugInfo> m_debugInfos = [];
+        readonly Dictionary<Type, DebugInfo> m_debugInfos = [];
         public bool UpdateTimeDebug = false;
 
         public int DrawablesCount {
@@ -36,6 +36,9 @@ namespace Game {
                 }
             }
         }
+
+        internal bool TryGetDebugInfoForTesting(Type type, out DebugInfo debugInfo) =>
+            m_debugInfos.TryGetValue(type, out debugInfo);
 
         public void AddDrawable(IDrawable drawable) {
             lock (m_drawables) {

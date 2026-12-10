@@ -70,7 +70,8 @@ public sealed class SubsystemDrawingOrderTest {
         drawing.Draw(outer);
 
         Assert.Equal([(outer, "first"), (inner, "first"), (inner, "replacement"), (outer, "late")], drawn);
-        Assert.Equal(4, drawing.m_debugInfos[typeof(CallbackDrawable)].Counter);
+        Assert.True(drawing.TryGetDebugInfoForTesting(typeof(CallbackDrawable), out DebugInfo debugInfo));
+        Assert.Equal(4, debugInfo.Counter);
     }
 
     [Fact]
