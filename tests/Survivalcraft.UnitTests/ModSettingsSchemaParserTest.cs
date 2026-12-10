@@ -57,4 +57,16 @@ public sealed class ModSettingsSchemaParserTest {
         Assert.Equal(typeof(bool), item.Type);
         Assert.Equal("boolean", item.EditorName);
     }
+
+    [Fact]
+    public void SkipsItemsWhoseRuntimeTypeCannotBeResolved() {
+        using JsonDocument document = JsonDocument.Parse("""
+            [{"Id":"Gameplay","Items":[{"Id":"Unknown","Type":"Missing.ModType"}]}]
+            """);
+
+        List<RuntimeModSettingPage> pages = ModSettingsParser.ParseSettings(document.RootElement, "example.mod");
+
+        RuntimeModSettingPage page = Assert.Single(pages);
+        Assert.Empty(page.Items);
+    }
 }

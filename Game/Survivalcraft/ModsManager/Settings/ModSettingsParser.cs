@@ -34,7 +34,10 @@ namespace Game {
                     page.Items.Add(ConvertPage(childPage));
                 }
                 else if (node is Survivalcraft.Mods.Contracts.Settings.ModSettingItem item) {
-                    page.Items.Add(ConvertItem(item));
+                    RuntimeModSettingItem converted = ConvertItem(item);
+                    if (converted != null) {
+                        page.Items.Add(converted);
+                    }
                 }
                 else if (node is Survivalcraft.Mods.Contracts.Settings.ModSettingLabel label) {
                     page.Items.Add(new RuntimeModSettingLabel { Id = label.Id, Text = label.Text });

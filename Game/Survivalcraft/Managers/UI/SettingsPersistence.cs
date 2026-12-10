@@ -13,6 +13,8 @@ namespace Game;
 internal static class SettingsPersistence {
     static readonly Lock s_saveLock = new();
     static readonly PropertyInfo[] s_persistedProperties = DiscoverPersistedProperties();
+    static readonly IReadOnlyDictionary<string, PropertyInfo> s_propertiesByName =
+        s_persistedProperties.ToDictionary(property => property.Name, StringComparer.Ordinal);
 
     public static bool Load() {
         ModsManager.LoadConfigs();
@@ -103,8 +105,7 @@ internal static class SettingsPersistence {
         values.ApplyOverrides(element);
         foreach (string name in values.Keys) {
             try {
-                PropertyInfo property = s_persistedProperties.FirstOrDefault(item => item.Name == name);
-                if (property == null) {
+                if (!s_propertiesByName.TryGetValue(name, out PropertyInfo property)) {
                     continue;
                 }
 

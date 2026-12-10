@@ -12,8 +12,15 @@ public static class LanDiscoveryProtocol {
 
     public static ReadOnlySpan<byte> Probe => "SCAPI-LAN-1.9.5.1?"u8;
 
-    public static byte[] WriteAdvertisement(LanAdvertisement advertisement) =>
-        JsonSerializer.SerializeToUtf8Bytes(advertisement, LanDiscoveryJsonContext.Default.LanAdvertisement);
+    public static byte[] WriteAdvertisement(LanAdvertisement advertisement) {
+        ArgumentNullException.ThrowIfNull(advertisement);
+        byte[] encoded = JsonSerializer.SerializeToUtf8Bytes(advertisement, LanDiscoveryJsonContext.Default.LanAdvertisement);
+        if (encoded.Length > MaxAdvertisementBytes) {
+            throw new ArgumentOutOfRangeException(nameof(advertisement),
+                $"局域网房间通告不能超过 {MaxAdvertisementBytes} 字节。");
+        }
+        return encoded;
+    }
 
     public static bool TryReadAdvertisement(ReadOnlySpan<byte> datagram, [NotNullWhen(true)] out LanAdvertisement? advertisement) {
         advertisement = null;

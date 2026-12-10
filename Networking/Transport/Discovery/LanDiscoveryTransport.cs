@@ -80,7 +80,12 @@ public sealed class LanDiscoveryTransport : IDisposable {
                 prepared = true;
             }
             if (response != null) {
-                host.Send(response.AsSpan(), sender);
+                try {
+                    host.Send(response.AsSpan(), sender);
+                }
+                catch (Exception error) when (error is SocketException or ObjectDisposedException) {
+                    // 网络接口或探测端口可能在轮询期间关闭，继续处理其他探测请求。
+                }
             }
         }
     }

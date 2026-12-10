@@ -8,6 +8,14 @@ namespace Survivalcraft.UnitTests;
 
 public sealed class LanDiscoverySnapshotTest {
     [Fact]
+    public void OversizedAdvertisementIsRejectedBeforeNetworkSend() {
+        LanAdvertisement oversized = new(Guid.NewGuid(), 28887, new string('x', 1024), "Host", 1, 8);
+
+        Assert.Throws<ArgumentOutOfRangeException>(() => LanDiscoveryProtocol.WriteAdvertisement(oversized));
+        Assert.Throws<ArgumentNullException>(() => LanDiscoveryProtocol.WriteAdvertisement(null));
+    }
+
+    [Fact]
     public void RefreshReusesRoomListUntilAnAdvertisementActuallyChanges() {
         LanDiscovery discovery = new();
         Guid room = Guid.NewGuid();

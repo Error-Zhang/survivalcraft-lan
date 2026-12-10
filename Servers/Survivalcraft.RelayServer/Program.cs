@@ -7,7 +7,7 @@ using Survivalcraft.Transport;
 using Survivalcraft.Transport.LiteNetLib;
 
 const int defaultPort = 28888;
-int port = args.Length > 0 && int.TryParse(args[0], out int parsed) ? parsed : defaultPort;
+int port = args.Length == 0 ? defaultPort : ParsePort(args[0]);
 RelayCenterOptions centerOptions = RelayCenterOptions.From(args, port);
 using CancellationTokenSource cancellation = new();
 Console.CancelKeyPress += (_, e) => { e.Cancel = true; cancellation.Cancel(); };
@@ -22,6 +22,13 @@ while (!cancellation.IsCancellationRequested) {
 }
 server.Stop();
 return 0;
+
+static int ParsePort(string value) {
+    if (!int.TryParse(value, out int port) || port is < 1 or > ushort.MaxValue) {
+        throw new ArgumentException($"中继端口必须介于 1 和 {ushort.MaxValue} 之间。", nameof(value));
+    }
+    return port;
+}
 
 internal sealed class RelayServer : INetEventListener {
     private readonly RelayRoomCore<NetPeer> rooms = new();

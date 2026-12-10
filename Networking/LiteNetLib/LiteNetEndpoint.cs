@@ -23,6 +23,8 @@ public sealed class LiteNetEndpoint(
     public bool TryStart(int port = 0) => TryStart(port, null);
 
     public bool TryStart(int port, IPAddress? listenAddress) {
+        ArgumentOutOfRangeException.ThrowIfNegative(port);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(port, ushort.MaxValue);
         if (listenAddress != null && listenAddress.AddressFamily != AddressFamily.InterNetwork) {
             throw new ArgumentException("当前 UDP 监听只接受 IPv4 地址。", nameof(listenAddress));
         }
@@ -47,6 +49,7 @@ public sealed class LiteNetEndpoint(
         }
         bool started = listenAddress == null ? manager.Start(port) : manager.Start(listenAddress, IPAddress.IPv6None, port);
         if (!started) {
+            manager.Stop(false);
             return false;
         }
 
