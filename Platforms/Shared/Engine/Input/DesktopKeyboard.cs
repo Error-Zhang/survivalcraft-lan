@@ -55,7 +55,7 @@ namespace Engine.Input {
         }
 
         static void KeyPressHandler(IKeyboard keyboard, char c) {
-            KeyboardInput.Chars.Add(c);
+            KeyboardInput.AppendCharacter(c);
             Keyboard.ProcessCharacterEntered(c);
         }
 

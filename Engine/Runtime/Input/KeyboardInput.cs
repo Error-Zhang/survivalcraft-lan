@@ -1,7 +1,14 @@
 namespace Engine.Input {
     public class KeyboardInput {
-        public static List<char> Chars = [];
+        static readonly Lock s_characterLock = new();
+        static readonly List<char> s_characters = [];
         public static bool _DeletePressed;
+
+        public static void AppendCharacter(char character) {
+            lock (s_characterLock) {
+                s_characters.Add(character);
+            }
+        }
 
         public static bool DeletePressed {
             get {
@@ -15,12 +22,15 @@ namespace Engine.Input {
         }
 
         public static string GetInput() {
-            if (Chars.Count > 0) {
-                string str = new(Chars.ToArray());
-                Chars.Clear();
-                return str;
+            lock (s_characterLock) {
+                if (s_characters.Count == 0) {
+                    return string.Empty;
+                }
+
+                string input = new(s_characters.ToArray());
+                s_characters.Clear();
+                return input;
             }
-            return string.Empty;
         }
     }
 }
