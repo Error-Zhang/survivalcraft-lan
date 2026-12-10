@@ -9,17 +9,19 @@ namespace Game {
     public class SubsystemPlayers : Subsystem, IUpdateable {
         public SubsystemTime m_subsystemTime;
 
-        public List<PlayerData> m_playersData = [];
+        readonly List<PlayerData> m_playersData = [];
+        readonly ReadOnlyList<PlayerData> m_playersDataView;
 
-        public List<ComponentPlayer> m_componentPlayers = [];
+        readonly List<ComponentPlayer> m_componentPlayers = [];
+        readonly ReadOnlyList<ComponentPlayer> m_componentPlayersView;
 
         public int m_nextPlayerIndex;
 
         public bool PlayerStartedPlaying;
 
-        public ReadOnlyList<PlayerData> PlayersData => new(m_playersData);
+        public ReadOnlyList<PlayerData> PlayersData => m_playersDataView;
 
-        public ReadOnlyList<ComponentPlayer> ComponentPlayers => new(m_componentPlayers);
+        public ReadOnlyList<ComponentPlayer> ComponentPlayers => m_componentPlayersView;
 
         public bool ShouldEnterCreate;
 
@@ -41,7 +43,10 @@ namespace Game {
         readonly List<string> m_noMsgPlayerGuidList = [];
         readonly ReadOnlyCollection<string> m_noMsgPlayerGuidListView;
 
-        public Dictionary<int, EntityData> m_offlinePlayerEntities = new Dictionary<int, EntityData>();
+        readonly Dictionary<int, EntityData> m_offlinePlayerEntities = [];
+        readonly ReadOnlyDictionary<int, EntityData> m_offlinePlayerEntitiesView;
+
+        public IReadOnlyDictionary<int, EntityData> OfflinePlayerEntities => m_offlinePlayerEntitiesView;
 
         public IReadOnlyDictionary<string, string> BlackPlayerGuidList => m_blackPlayerGuidListView;
 
@@ -49,9 +54,36 @@ namespace Game {
 
         public SubsystemPlayers()
         {
+            m_playersDataView = new(m_playersData);
+            m_componentPlayersView = new(m_componentPlayers);
+            m_offlinePlayerEntitiesView = new(m_offlinePlayerEntities);
             m_blackPlayerGuidListView = new(m_blackPlayerGuidList);
             m_noMsgPlayerGuidListView = m_noMsgPlayerGuidList.AsReadOnly();
         }
+
+        /// <summary>
+        /// 为无实体生命周期的最小测试场景注入玩家数据。
+        /// </summary>
+        internal void AddPlayerDataForTesting(PlayerData playerData)
+        {
+            ArgumentNullException.ThrowIfNull(playerData);
+            if (m_playersData.Contains(playerData))
+            {
+                throw new InvalidOperationException("Player already added.");
+            }
+            m_playersData.Add(playerData);
+        }
+
+        internal void SetOfflinePlayerEntityForTesting(int playerIndex, EntityData entityData)
+        {
+            ArgumentNullException.ThrowIfNull(entityData);
+            m_offlinePlayerEntities[playerIndex] = entityData;
+        }
+
+        public bool TryGetOfflinePlayerEntity(int playerIndex, out EntityData entityData) =>
+            m_offlinePlayerEntities.TryGetValue(playerIndex, out entityData);
+
+        public bool RemoveOfflinePlayerEntity(int playerIndex) => m_offlinePlayerEntities.Remove(playerIndex);
 
         public void SetBlackPlayer(string playerGuid, string displayName)
         {
@@ -146,6 +178,7 @@ namespace Game {
             }
 
             m_playersData.Add(playerData);
+            m_mainPlayer = null;
 
             if (preservePlayerIndex
                 && !NetworkManager.IsClientRunning
@@ -172,6 +205,10 @@ namespace Game {
                 throw new InvalidOperationException("Player does not exist.");
             }
             m_playersData.Remove(playerData);
+            if (ReferenceEquals(m_mainPlayer, playerData))
+            {
+                m_mainPlayer = null;
+            }
             if (usedIndies.ContainsKey(playerData.PlayerIndex)) {
                 usedIndies.Remove(playerData.PlayerIndex);
             }

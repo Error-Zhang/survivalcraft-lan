@@ -124,7 +124,7 @@ public sealed class OfflinePlayerRestorationTest {
         }
 
         public ClientSession AddPlayer(Guid guid, int playerIndex) {
-            Players.m_playersData.Add(new PlayerData { PlayerIndex = playerIndex });
+            Players.AddPlayerDataForTesting(new PlayerData { PlayerIndex = playerIndex });
             return new ClientSession { PlayerIndex = playerIndex, NetworkGuid = guid };
         }
 

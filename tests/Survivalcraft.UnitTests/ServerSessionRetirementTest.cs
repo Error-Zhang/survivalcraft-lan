@@ -106,7 +106,7 @@ public sealed class ServerSessionRetirementTest {
         }
 
         public PacketReceiveSession AddPlayer(int index) {
-            Players.m_playersData.Add(new PlayerData { PlayerIndex = index });
+            Players.AddPlayerDataForTesting(new PlayerData { PlayerIndex = index });
             PacketReceiveSession session = new() { PlayerIndex = index, NetworkState = NetworkState.Playing };
             m_sessions.Add(session);
             EntityBodyUpdatePacket.EnsureSnapshotState(session);

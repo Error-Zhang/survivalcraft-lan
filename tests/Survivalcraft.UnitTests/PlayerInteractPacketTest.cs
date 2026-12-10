@@ -31,7 +31,9 @@ public sealed class PlayerInteractPacketTest {
         };
         data.ComponentPlayer = player;
         Project project = new();
-        project.RegisterSubsystem(new SubsystemPlayers { m_playersData = [data] });
+        SubsystemPlayers players = new();
+        players.AddPlayerDataForTesting(data);
+        project.RegisterSubsystem(players);
         NetworkGameplayHooks hooks = new();
         try {
             NetworkPlaceConfirmationRuntime.Reset();

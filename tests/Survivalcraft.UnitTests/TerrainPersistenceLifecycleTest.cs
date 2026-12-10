@@ -65,11 +65,9 @@ public class TerrainPersistenceLifecycleTest {
         Vector3 firstPlayerSpawn = new(24f, 40f, 8f);
         Vector3 secondPlayerSpawn = new(8f, 56f, 8f);
         SubsystemPlayers players = new() { GlobalSpawnPosition = global };
-        players.m_playersData.AddRange([
-            new PlayerData { PlayerIndex = 9, SpawnPosition = secondPlayerSpawn },
-            new PlayerData { PlayerIndex = 6, SpawnPosition = global },
-            new PlayerData { PlayerIndex = 3, SpawnPosition = firstPlayerSpawn }
-        ]);
+        players.AddPlayerDataForTesting(new PlayerData { PlayerIndex = 9, SpawnPosition = secondPlayerSpawn });
+        players.AddPlayerDataForTesting(new PlayerData { PlayerIndex = 6, SpawnPosition = global });
+        players.AddPlayerDataForTesting(new PlayerData { PlayerIndex = 3, SpawnPosition = firstPlayerSpawn });
         subsystem.Project.RegisterSubsystem(players);
         TrackingUpdater updater = new(subsystem, []);
         subsystem.TerrainUpdater = updater;

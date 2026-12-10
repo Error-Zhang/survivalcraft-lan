@@ -46,7 +46,7 @@ public partial class SubsystemNetwork : Subsystem {
         }
         int index = session.PlayerIndex;
         Guid guid = session.NetworkGuid;
-        var pd = m_subsystemPlayers.m_playersData.Find(p => p.PlayerIndex == index);
+        var pd = m_subsystemPlayers.FindPlayerData(p => p.PlayerIndex == index);
         if (pd != null) {
             // 广播 "离开游戏" 系统消息（仅服务端）；房主未以客户端身份加入时本地回显。
             string leaveName = string.IsNullOrEmpty(pd.Name) ? $"Player {index}" : pd.Name;
@@ -60,12 +60,12 @@ public partial class SubsystemNetwork : Subsystem {
                 if (pd.ComponentPlayer is { } player) {
                     SavePlayerEntity(player, guid);
                 }
-                else if (m_subsystemPlayers.m_offlinePlayerEntities.TryGetValue(pd.PlayerIndex, out EntityData savedEntity)) {
+                else if (m_subsystemPlayers.TryGetOfflinePlayerEntity(pd.PlayerIndex, out EntityData savedEntity)) {
                     // 已保存的玩家实体直接写入文件。历史实体编号不会参与修改活动索引。
                     TryWritePlayerEntity(savedEntity, pd, guid);
                 }
             }
-            m_subsystemPlayers.m_offlinePlayerEntities.Remove(pd.PlayerIndex);
+            m_subsystemPlayers.RemoveOfflinePlayerEntity(pd.PlayerIndex);
             m_subsystemPlayers.RemovePlayerData(pd, true);
         }
     }
@@ -153,7 +153,7 @@ public partial class SubsystemNetwork : Subsystem {
         if (playerIndex < 0) {
             return;
         }
-        List<PlayerData> stalePlayers = m_subsystemPlayers.m_playersData
+        List<PlayerData> stalePlayers = m_subsystemPlayers.PlayersData
             .Where(playerData => playerData.PlayerIndex == playerIndex
                 && !playerData.IsMainPlayer
                 && !NetworkManager.ServerSessions.Any(session => session.PlayerIndex == playerData.PlayerIndex))
@@ -161,8 +161,8 @@ public partial class SubsystemNetwork : Subsystem {
         foreach (PlayerData playerData in stalePlayers) {
             int stalePlayerIndex = playerData.PlayerIndex;
             Log.Warning($"Removing stale network player data. PlayerIndex={stalePlayerIndex}, Name={playerData.Name}");
-            if (m_subsystemPlayers.m_offlinePlayerEntities.ContainsKey(stalePlayerIndex)) {
-                m_subsystemPlayers.m_offlinePlayerEntities.Remove(stalePlayerIndex);
+            if (m_subsystemPlayers.OfflinePlayerEntities.ContainsKey(stalePlayerIndex)) {
+                m_subsystemPlayers.RemoveOfflinePlayerEntity(stalePlayerIndex);
             }
             m_subsystemPlayers.RemovePlayerData(playerData, true);
         }

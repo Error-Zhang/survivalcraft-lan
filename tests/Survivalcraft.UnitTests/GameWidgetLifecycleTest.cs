@@ -16,7 +16,7 @@ public sealed class GameWidgetLifecycleTest {
         using ViewsFixture fixture = new();
         TestPlayer player = new();
         player.m_stateMachine.AddState("FirstUpdate", null, null, null);
-        fixture.Players.m_playersData.Add(player);
+        fixture.Players.AddPlayerDataForTesting(player);
         GameWidget view = fixture.AttachView(player);
         player.m_spawnDialog = CreateWithoutContent<SpawnDialog>();
         CountingTarget target = CreateWithoutContent<CountingTarget>();

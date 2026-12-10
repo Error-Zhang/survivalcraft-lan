@@ -23,8 +23,8 @@ public sealed class PlayerDataTimingTest {
         SubsystemPlayers players = new() { m_subsystemTerrain = terrain };
         PlayerData leaving = new() { PlayerIndex = 1 };
         PlayerData staying = new() { PlayerIndex = 2 };
-        players.m_playersData.Add(leaving);
-        players.m_playersData.Add(staying);
+        players.AddPlayerDataForTesting(leaving);
+        players.AddPlayerDataForTesting(staying);
         int updates = 0;
         leaving.m_stateMachine.AddState("TestPlaying", null, () => updates++, null);
         leaving.m_stateMachine.TransitionTo("TestPlaying");
