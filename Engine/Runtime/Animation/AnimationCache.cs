@@ -88,17 +88,24 @@ namespace Engine.Animation {
         public static LoadedAnimationData GetOrLoad(string path, string animationName, Func<string, LoadedAnimationData> loader) {
             string cacheKey = string.IsNullOrEmpty(animationName) ? path : $"{path}#{animationName}";
             lock (s_lock) {
-                // 检查缓存
                 if (s_cache.TryGetValue(cacheKey, out WeakReference<LoadedAnimationData> weakRef)
                     && weakRef.TryGetTarget(out LoadedAnimationData cached)) {
                     return cached;
                 }
+            }
 
-                // 加载并缓存
-                LoadedAnimationData loaded = loader(path);
-                if (loaded != null) {
-                    s_cache[cacheKey] = new WeakReference<LoadedAnimationData>(loaded);
+            // 加载过程可能读取文件或解析资源，不能占用缓存锁阻塞其他动画请求。
+            LoadedAnimationData loaded = loader(path);
+            if (loaded == null) {
+                return null;
+            }
+
+            lock (s_lock) {
+                if (s_cache.TryGetValue(cacheKey, out WeakReference<LoadedAnimationData> weakRef)
+                    && weakRef.TryGetTarget(out LoadedAnimationData cached)) {
+                    return cached;
                 }
+                s_cache[cacheKey] = new WeakReference<LoadedAnimationData>(loaded);
                 return loaded;
             }
         }
