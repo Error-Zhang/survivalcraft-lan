@@ -14,7 +14,7 @@ namespace Game {
 
         public SubsystemProjectiles m_subsystemProjectiles;
 
-        public Dictionary<Projectile, bool> m_projectiles = [];
+        readonly Dictionary<Projectile, bool> m_projectiles = [];
 
         public UpdateOrder UpdateOrder => UpdateOrder.Default;
 

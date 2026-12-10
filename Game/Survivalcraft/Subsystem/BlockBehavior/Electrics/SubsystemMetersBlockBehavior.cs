@@ -10,7 +10,7 @@ namespace Game {
 
         public SubsystemSky m_subsystemSky;
 
-        public Dictionary<Point3, int> m_thermometersByPoint = [];
+        readonly Dictionary<Point3, int> m_thermometersByPoint = [];
 
         public DynamicArray<Point3> m_thermometersToSimulate = [];
 
@@ -26,7 +26,7 @@ namespace Game {
 
         public DynamicArray<int> m_toVisit = [];
 
-        public int[] m_visited = new int[8192];
+        readonly int[] m_visited = new int[8192];
 
         public UpdateOrder UpdateOrder => UpdateOrder.Default;
 

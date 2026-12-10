@@ -21,14 +21,14 @@ public sealed class PistonSectionReadinessTest {
         fixture.Pistons.AdjustPiston(s_baseCell, 1);
         fixture.Pistons.ProcessQueuedActions();
 
-        Assert.Single(fixture.Pistons.m_actions);
+        Assert.Equal(1, fixture.Pistons.QueuedActionCountForTesting);
         Assert.Empty(fixture.MovingBlocks.MovingBlockSetEnumerable);
 
         fixture.Column.ResidentSectionMask = 1;
         fixture.Terrain.SetCellValueFast(s_baseCell.X, s_baseCell.Y, s_baseCell.Z, fixture.BaseValue);
         fixture.Pistons.ProcessQueuedActions();
 
-        Assert.Single(fixture.Pistons.m_actions);
+        Assert.Equal(1, fixture.Pistons.QueuedActionCountForTesting);
         Assert.Empty(fixture.MovingBlocks.MovingBlockSetEnumerable);
         Assert.Equal(fixture.BaseValue, fixture.Terrain.GetCellValue(s_baseCell));
         Assert.Equal(TerrainColumnState.NotLoaded, fixture.Column.State);
@@ -57,7 +57,7 @@ public sealed class PistonSectionReadinessTest {
         fixture.Pistons.ProcessQueuedActions();
 
         Assert.Same(moving, Assert.Single(fixture.MovingBlocks.ActiveMovingBlockSets));
-        Assert.True(fixture.Pistons.m_actions[s_baseCell].Stop);
+        Assert.True(fixture.Pistons.GetQueuedActionForTesting(s_baseCell).Stop);
         Assert.Equal(0, fixture.Terrain.GetCellContents(s_headCell));
 
         fixture.Column.ResidentSectionMask = 3;
@@ -110,8 +110,8 @@ public sealed class PistonSectionReadinessTest {
         fixture.Pistons.ProcessQueuedActions();
 
         Assert.Empty(fixture.MovingBlocks.ActiveMovingBlockSets);
-        Assert.Equal(0, fixture.Pistons.m_actions[s_baseCell].Move);
-        Assert.Equal(1, fixture.Pistons.m_actions[other].Move);
+        Assert.Equal(0, fixture.Pistons.GetQueuedActionForTesting(s_baseCell).Move);
+        Assert.Equal(1, fixture.Pistons.GetQueuedActionForTesting(other).Move);
         Assert.Equal(HeadId, fixture.Terrain.GetCellContents(s_headCell));
 
         fixture.Pistons.ProcessQueuedActions();

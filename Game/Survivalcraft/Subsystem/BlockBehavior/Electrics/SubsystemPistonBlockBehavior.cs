@@ -28,7 +28,7 @@ namespace Game {
 
         public bool m_allowPistonHeadRemove;
 
-        public Dictionary<Point3, QueuedAction> m_actions = [];
+        readonly Dictionary<Point3, QueuedAction> m_actions = [];
 
         readonly record struct PendingAction(Point3 Position, QueuedAction Action, long MoveVersion, long StopVersion);
 
@@ -46,6 +46,11 @@ namespace Game {
         public const int PistonMaxSpeedSetting = 3;
 
         public UpdateOrder UpdateOrder => m_subsystemMovingBlocks.UpdateOrder + 1;
+
+        internal int QueuedActionCountForTesting => m_actions.Count;
+
+        internal QueuedAction GetQueuedActionForTesting(Point3 position) =>
+            m_actions.TryGetValue(position, out QueuedAction action) ? action : null;
 
         public void AdjustPiston(Point3 position, int length) {
             if (!m_actions.TryGetValue(position, out QueuedAction value)) {
