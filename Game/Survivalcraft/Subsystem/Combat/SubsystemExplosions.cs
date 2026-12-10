@@ -206,21 +206,24 @@ namespace Game {
 
         public SubsystemFireBlockBehavior m_subsystemFireBlockBehavior;
 
-        public List<ExplosionData> m_queuedExplosions = [];
+        // 爆炸请求只允许通过 AddExplosion 进入，避免外部绕过压力和抖动处理。
+        readonly List<ExplosionData> m_queuedExplosions = [];
 
         public SparseSpatialArray<float> m_pressureByPoint;
 
         public SparseSpatialArray<SurroundingPressurePoint> m_surroundingPressureByPoint;
 
-        public int m_projectilesCount;
+        int m_projectilesCount;
 
-        public Dictionary<Projectile, bool> m_generatedProjectiles = [];
+        readonly Dictionary<Projectile, bool> m_generatedProjectiles = [];
 
         public Random m_random = new();
 
         public ExplosionParticleSystem m_explosionParticleSystem;
 
         public bool ShowExplosionPressure;
+
+        public int PendingExplosionCount => m_queuedExplosions.Count;
 
         public UpdateOrder UpdateOrder => UpdateOrder.Default;
 

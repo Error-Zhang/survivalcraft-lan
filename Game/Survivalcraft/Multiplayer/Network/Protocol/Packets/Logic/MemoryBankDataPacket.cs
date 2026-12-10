@@ -42,7 +42,7 @@ public class MemoryBankDataPacket : EditableBlockPacketBase {
         MemoryBankData data = new();
         foreach (byte item in m_data) data.Data.Add(item);
         if (m_syncItem) {
-            behavior.m_itemsData[m_slotIndex] = data;
+            behavior.SetItemData(m_slotIndex, data);
         }
         else if (m_editAsItem) {
             GameManager.Project.FindSubsystem<SubsystemInventories>().FindInventoryById(m_inventoryId, inventory => {
@@ -51,7 +51,7 @@ public class MemoryBankDataPacket : EditableBlockPacketBase {
                     ReplaceDataAtSlot(inventory, m_slotIndex, _ => m_id.Value);
                 }
                 else {
-                    behavior.m_itemsData[m_id.Value] = data;
+                    behavior.SetItemData(m_id.Value, data);
                 }
             });
         }

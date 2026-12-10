@@ -41,7 +41,7 @@ public class TruthTableDataPacket : EditableBlockPacketBase {
         SubsystemTruthTableCircuitBlockBehavior behavior = GameManager.Project.FindSubsystem<SubsystemTruthTableCircuitBlockBehavior>();
         TruthTableData data = new() { Data = m_data };
         if (m_syncItem) {
-            behavior.m_itemsData[m_slotIndex] = data;
+            behavior.SetItemData(m_slotIndex, data);
         }
         else if (m_editAsItem) {
             GameManager.Project.FindSubsystem<SubsystemInventories>().FindInventoryById(m_inventoryId, inventory => {
@@ -50,7 +50,7 @@ public class TruthTableDataPacket : EditableBlockPacketBase {
                     ReplaceDataAtSlot(inventory, m_slotIndex, _ => m_id.Value);
                 }
                 else {
-                    behavior.m_itemsData[m_id.Value] = data;
+                    behavior.SetItemData(m_id.Value, data);
                 }
             });
         }

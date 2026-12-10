@@ -10,10 +10,10 @@ namespace Game {
 
         public int m_contents;
 
-        public Dictionary<int, T> m_itemsData = [];
+        readonly Dictionary<int, T> m_itemsData = [];
 
-        public Dictionary<Point3, T> m_blocksData = [];
-        public Dictionary<MovingBlock, T> m_movingBlocksData = new();
+        readonly Dictionary<Point3, T> m_blocksData = [];
+        readonly Dictionary<MovingBlock, T> m_movingBlocksData = new();
 
         public SubsystemEditableItemBehavior(int contents) => m_contents = contents;
 
@@ -48,6 +48,15 @@ namespace Game {
         public T GetItemData(int id) {
             m_itemsData.TryGetValue(id, out T value);
             return value;
+        }
+
+        public void SetItemData(int id, T value) {
+            if (value != null) {
+                m_itemsData[id] = value;
+            }
+            else {
+                m_itemsData.Remove(id);
+            }
         }
 
         public int StoreItemDataAtUniqueId(T t) {
