@@ -3,7 +3,7 @@ using NuGet.Versioning;
 
 namespace Game {
     public class FastDebugModEntity : ModEntity {
-        public Dictionary<string, FileInfo> FModFiles = [];
+        readonly Dictionary<string, FileInfo> m_files = [];
 
         public FastDebugModEntity() {
             modInfo = new ModInfo { Name = "[Debug]", PackageName = "debug" };
@@ -44,12 +44,12 @@ namespace Game {
                 }
                 string abpath = $"{path}/{f}";
                 string FilenameInZip = abpath.Substring(basepath.Length + 1);
-                FModFiles.Add(FilenameInZip, new FileInfo(Storage.GetSystemPath(abpath)));
+                m_files.Add(FilenameInZip, new FileInfo(Storage.GetSystemPath(abpath)));
             }
         }
 
         public override void CombineContent() {
-            foreach ((string path, FileInfo fileInfo) in FModFiles) {
+            foreach ((string path, FileInfo fileInfo) in m_files) {
                 if (path.StartsWith("Assets/")) {
                     string name = path.Substring(7);
                     ContentInfo contentInfo = new(name);
@@ -75,7 +75,7 @@ namespace Game {
             if (skip) {
                 return;
             }
-            foreach (KeyValuePair<string, FileInfo> item in FModFiles) {
+            foreach (KeyValuePair<string, FileInfo> item in m_files) {
                 if (item.Key.EndsWith(extension)) {
                     using (Stream fs = item.Value.OpenRead()) {
                         try {
@@ -96,7 +96,7 @@ namespace Game {
             if (skip) {
                 return loaderReturns;
             }
-            if (FModFiles.TryGetValue(filename, out FileInfo fileInfo)) {
+            if (m_files.TryGetValue(filename, out FileInfo fileInfo)) {
                 using (Stream fs = fileInfo.OpenRead()) {
                     try {
                         action?.Invoke(fs);
