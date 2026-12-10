@@ -23,11 +23,11 @@ namespace Game {
         }
 
         public override void OnBlockStartMoving(long value, long newValue, int x, int y, int z, MovingBlock movingBlock) {
-            m_subsystemElectricity.m_pointsToUpdate[new Point3(x, y, z)] = true;
+            m_subsystemElectricity.OnElectricElementBlockMoved(x, y, z);
         }
 
         public override void OnBlockStopMoving(long value, long oldValue, int x, int y, int z, MovingBlock movingBlock) {
-            m_subsystemElectricity.m_pointsToUpdate[new Point3(x, y, z)] = true;
+            m_subsystemElectricity.OnElectricElementBlockMoved(x, y, z);
         }
 
         public override void OnChunkDiscarding(TerrainColumn chunk) {

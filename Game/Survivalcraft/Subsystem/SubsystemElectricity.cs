@@ -211,33 +211,33 @@ namespace Game {
 
         public float m_remainingSimulationTime;
 
-        public Dictionary<Point3, float> m_persistentElementsVoltages = [];
+        readonly Dictionary<Point3, float> m_persistentElementsVoltages = [];
 
-        public List<NetSimulate> list = [];
+        readonly List<NetSimulate> m_networkSimulations = [];
 
-        public Dictionary<ElectricElement, bool> m_electricElements = [];
+        readonly Dictionary<ElectricElement, bool> m_electricElements = [];
 
-        public Dictionary<CellFace, ElectricElement> m_electricElementsByCellFace = [];
+        readonly Dictionary<CellFace, ElectricElement> m_electricElementsByCellFace = [];
 
-        public Dictionary<Point3, bool> m_pointsToUpdate = [];
+        readonly Dictionary<Point3, bool> m_pointsToUpdate = [];
 
-        public Dictionary<Point3, ElectricElement> m_electricElementsToAdd = [];
+        readonly Dictionary<Point3, ElectricElement> m_electricElementsToAdd = [];
 
-        public Dictionary<ElectricElement, bool> m_electricElementsToRemove = [];
+        readonly Dictionary<ElectricElement, bool> m_electricElementsToRemove = [];
 
-        public Dictionary<Point3, bool> m_wiresToUpdate = [];
+        readonly Dictionary<Point3, bool> m_wiresToUpdate = [];
 
-        public List<Dictionary<ElectricElement, bool>> m_listsCache = [];
+        readonly List<Dictionary<ElectricElement, bool>> m_listsCache = [];
 
-        public Dictionary<int, Dictionary<ElectricElement, bool>> m_futureSimulateLists = [];
+        readonly Dictionary<int, Dictionary<ElectricElement, bool>> m_futureSimulateLists = [];
 
-        public Dictionary<ElectricElement, bool> m_nextStepSimulateList;
+        Dictionary<ElectricElement, bool> m_nextStepSimulateList;
 
         public DynamicArray<ElectricConnectionPath> m_tmpConnectionPaths = [];
 
-        public Dictionary<CellFace, bool> m_tmpVisited = [];
+        readonly Dictionary<CellFace, bool> m_tmpVisited = [];
 
-        public Dictionary<CellFace, bool> m_tmpResult = [];
+        readonly Dictionary<CellFace, bool> m_tmpResult = [];
 
         public static bool DebugDrawElectrics = false;
 
@@ -245,8 +245,8 @@ namespace Game {
 
         public const float CircuitStepDuration = 0.01f;
 
-        public Dictionary<Type, DebugInfo> m_debugInfos = [];
-        public Stopwatch m_debugStopwatch = new();
+        readonly Dictionary<Type, DebugInfo> m_debugInfos = [];
+        readonly Stopwatch m_debugStopwatch = new();
         public bool UpdateTimeDebug = false;
 
         public SubsystemTime SubsystemTime { get; set; }
@@ -276,6 +276,13 @@ namespace Game {
         }
 
         public void OnElectricElementBlockModified(int x, int y, int z) {
+            m_pointsToUpdate[new Point3(x, y, z)] = true;
+        }
+
+        /// <summary>
+        /// 方块在移动系统中开始或结束移动时，重新建立对应的电路元素。
+        /// </summary>
+        public void OnElectricElementBlockMoved(int x, int y, int z) {
             m_pointsToUpdate[new Point3(x, y, z)] = true;
         }
 
@@ -404,6 +411,14 @@ namespace Game {
             m_persistentElementsVoltages[point] = voltage;
         }
 
+        /// <summary>
+        /// 接收服务端发送的电路状态快照。网络层不能直接修改模拟队列。
+        /// </summary>
+        public void EnqueueNetworkSimulations(IEnumerable<NetSimulate> simulations) {
+            ArgumentNullException.ThrowIfNull(simulations);
+            m_networkSimulations.AddRange(simulations);
+        }
+
         public virtual void Update(float dt) {
             if (NetworkManager.IsClientRunning) {
                 m_remainingSimulationTime = MathUtils.Min(m_remainingSimulationTime + dt, 0.1f);
@@ -412,12 +427,12 @@ namespace Game {
                     UpdateElectricElements();
                     RemoveInvalidPersistentVoltages();
                     m_nextStepSimulateList = null;
-                    if (list.Count > 0 && CircuitStep <= list[0].StartStep) {
-                        if (list[0].StartStep == CircuitStep) {
-                            foreach (KeyValuePair<Point3, float> entry in list[0].SaveData) {
+                    if (m_networkSimulations.Count > 0 && CircuitStep <= m_networkSimulations[0].StartStep) {
+                        if (m_networkSimulations[0].StartStep == CircuitStep) {
+                            foreach (KeyValuePair<Point3, float> entry in m_networkSimulations[0].SaveData) {
                                 m_persistentElementsVoltages[entry.Key] = entry.Value;
                             }
-                            list.RemoveAt(0);
+                            m_networkSimulations.RemoveAt(0);
                             m_remainingSimulationTime -= 0.01f;
                         }
                         if (m_futureSimulateLists.Remove(CircuitStep, out Dictionary<ElectricElement, bool> value)) {
@@ -435,7 +450,7 @@ namespace Game {
                         m_remainingSimulationTime -= 0.01f;
                     }
                 }
-                list.Clear();
+                m_networkSimulations.Clear();
                 if (DebugDrawElectrics) {
                     DebugDraw();
                 }
@@ -452,9 +467,9 @@ namespace Game {
                 foreach (KeyValuePair<Point3, float> entry in m_persistentElementsVoltages) {
                     netSimulate.SaveData.Add(entry.Key, entry.Value);
                 }
-                list.Add(netSimulate);
-                ModsManager.HookAction("OnNetworkElectricityPersistentVoltageChanged", loader => loader.OnNetworkElectricityPersistentVoltageChanged(this, [.. list]));
-                list.Clear();
+                m_networkSimulations.Add(netSimulate);
+                ModsManager.HookAction("OnNetworkElectricityPersistentVoltageChanged", loader => loader.OnNetworkElectricityPersistentVoltageChanged(this, [.. m_networkSimulations]));
+                m_networkSimulations.Clear();
             }
             while (m_remainingSimulationTime >= 0.01f) {
                 UpdateElectricElements();

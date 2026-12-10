@@ -53,7 +53,7 @@ public class SubsystemElectricityPacket : Packet {
 
     public override void Handle(bool isServer) {
         m_subsystem = GameManager.Project.FindSubsystem<SubsystemElectricity>();
-        m_subsystem.list.AddRange(NetSimulates);
+        m_subsystem.EnqueueNetworkSimulations(NetSimulates);
     }
 }
 
