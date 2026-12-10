@@ -113,7 +113,7 @@ namespace Game {
             foreach (ModLoader modLoader in loaders) {
                 modLoader.Entity = this;
                 modLoader.__ModInitialize();
-                Loaders.Add(modLoader);
+                AddLoader(modLoader);
                 if (modLoader is SurvivalCraftModLoader) {
                     Loader = modLoader;
                 }

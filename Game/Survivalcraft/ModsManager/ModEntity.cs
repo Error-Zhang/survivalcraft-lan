@@ -13,7 +13,7 @@ namespace Game {
         public ModInfo modInfo;
         public Texture2D Icon;
         public ZipArchive ModArchive;
-        public Dictionary<string, ZipArchiveEntry> ModFiles = [];
+        internal readonly Dictionary<string, ZipArchiveEntry> ModFiles = [];
         readonly List<Type> m_blockTypes = [];
         readonly ReadOnlyCollection<Type> m_blockTypesView;
         public IReadOnlyList<Type> BlockTypes => m_blockTypesView;
@@ -51,9 +51,14 @@ namespace Game {
             get => ModLoader_;
             set => ModLoader_ = value;
         }
-        public List<ModLoader> Loaders {
-            get; set;
-        } = [];
+        readonly List<ModLoader> m_loaders = [];
+        readonly ReadOnlyCollection<ModLoader> m_loadersView;
+        public IReadOnlyList<ModLoader> Loaders => m_loadersView;
+
+        internal void AddLoader(ModLoader loader) {
+            ArgumentNullException.ThrowIfNull(loader);
+            m_loaders.Add(loader);
+        }
 
         ModLoader ModLoader_;
 
@@ -74,10 +79,12 @@ namespace Game {
 
         public ModEntity() {
             m_blockTypesView = m_blockTypes.AsReadOnly();
+            m_loadersView = m_loaders.AsReadOnly();
         }
 
         public ModEntity(ZipArchive zipArchive) {
             m_blockTypesView = m_blockTypes.AsReadOnly();
+            m_loadersView = m_loaders.AsReadOnly();
             ModFilePath = ModsManager.ModsPath;
             ModArchive = zipArchive;
             InitResources();
@@ -86,6 +93,7 @@ namespace Game {
         // constructAsPending：以待重启实体构造（rescan 对账路径）。启动期构造保持 false。
         public ModEntity(string FileName, ZipArchive zipArchive, bool isSystemMod = false, bool constructAsPending = false) {
             m_blockTypesView = m_blockTypes.AsReadOnly();
+            m_loadersView = m_loaders.AsReadOnly();
             ModFilePath = FileName;
             IsSystemModFlag = isSystemMod;
             Size = Storage.GetFileSize(FileName);
@@ -506,7 +514,7 @@ namespace Game {
                         modLoader.Entity = this;
                         modLoader.__ModInitialize();
                         ModsManager.RegisterModLoader(modLoader);
-                        Loaders.Add(modLoader);
+                        AddLoader(modLoader);
                     }
                 }
                 else if (type.IsSubclassOf(typeof(IContentReader.IContentReader))
@@ -526,8 +534,8 @@ namespace Game {
                 }
             }
             RegisterBlockTypes(blockTypes);
-            Loaders.Sort((x, y) => x.Priority.CompareTo(y.Priority));
-            Loader = Loaders.FirstOrDefault();
+            m_loaders.Sort((x, y) => x.Priority.CompareTo(y.Priority));
+            Loader = m_loaders.FirstOrDefault();
         }
 
         public virtual void LoadJs() {
@@ -607,7 +615,9 @@ namespace Game {
         /// </summary>
         /// <param name="xElement"></param>
         public virtual void SaveSettings(XElement xElement) {
-            Loaders.ForEach(item => item.SaveSettings(xElement));
+            foreach (ModLoader item in m_loaders) {
+                item.SaveSettings(xElement);
+            }
         }
 
         /// <summary>
@@ -615,7 +625,9 @@ namespace Game {
         /// </summary>
         /// <param name="xElement"></param>
         public virtual void LoadSettings(XElement xElement) {
-            Loaders.ForEach(item => item.LoadSettings(xElement));
+            foreach (ModLoader item in m_loaders) {
+                item.LoadSettings(xElement);
+            }
         }
 
         /// <summary>
@@ -623,13 +635,17 @@ namespace Game {
         /// </summary>
         // <param name="categories"></param>
         public virtual void OnBlocksInitalized() {
-            Loaders.ForEach(item => item.BlocksInitalized());
+            foreach (ModLoader item in m_loaders) {
+                item.BlocksInitalized();
+            }
         }
 
         //释放资源
         public virtual void Dispose() {
             try {
-                Loaders.ForEach(item => item.ModDispose());
+                foreach (ModLoader item in m_loaders) {
+                    item.ModDispose();
+                }
             }
             catch {
                 // ignored
