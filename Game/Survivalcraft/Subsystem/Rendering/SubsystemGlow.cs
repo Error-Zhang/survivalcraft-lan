@@ -8,7 +8,7 @@ namespace Game {
     public class SubsystemGlow : Subsystem, IDrawable {
         public SubsystemSky m_subsystemSky;
 
-        public Dictionary<GlowPoint, bool> m_glowPoints = [];
+        readonly Dictionary<GlowPoint, bool> m_glowPoints = [];
 
         public PrimitivesRenderer3D m_primitivesRenderer = new();
 
@@ -17,6 +17,8 @@ namespace Game {
         public static int[] m_drawOrders = [110];
 
         public int[] DrawOrders => m_drawOrders;
+
+        public int GlowPointCount => m_glowPoints.Count;
 
         public GlowPoint AddGlowPoint() {
             GlowPoint glowPoint = new();

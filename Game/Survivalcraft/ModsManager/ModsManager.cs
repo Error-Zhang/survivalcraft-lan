@@ -182,7 +182,7 @@ public static class ModsManager {
 
     internal static void ClearHooks() {
         s_modHooks.Clear();
-        m_tempModHooks.Clear();
+        s_tempModHooks.Clear();
     }
 
     public static bool GetModEntity(string packagename, out ModEntity modEntity) {
@@ -253,7 +253,8 @@ public static class ModsManager {
         }
     }
 
-    public static Dictionary<KeyValuePair<ModHook, ModLoader>, bool> m_hookBugLogged = [];
+    // 钩子异常去重表只由调度器维护，避免测试或模组绕过钩子入口改写错误状态。
+    static readonly Dictionary<KeyValuePair<ModHook, ModLoader>, bool> s_hookBugLogged = [];
 
     public static bool TryInvoke(ModHook modHook, ModLoader modLoader, Func<ModLoader, bool> action) {
         if (modLoader is Survivalcraft.Multiplayer.NetworkGameplayHooks && !NetworkManager.HasActiveConnection) {
@@ -267,15 +268,16 @@ public static class ModsManager {
         }
         catch (Exception ex) {
             KeyValuePair<ModHook, ModLoader> keyValuePair = new(modHook, modLoader);
-            if (!m_hookBugLogged.GetValueOrDefault(keyValuePair, false)) {
+            if (!s_hookBugLogged.GetValueOrDefault(keyValuePair, false)) {
                 Log.Error(ex);
             }
-            m_hookBugLogged[keyValuePair] = true;
+            s_hookBugLogged[keyValuePair] = true;
             return false;
         }
     }
 
-    public static Dictionary<string, PriorityQueue<ModLoader, long>> m_tempModHooks = [];
+    // 临时优先队列只存在于模组加载阶段，注册完成后统一转入只读钩子目录。
+    static readonly Dictionary<string, PriorityQueue<ModLoader, long>> s_tempModHooks = [];
     static ushort m_registerHookTimes = 0;
 
     /// <summary>
@@ -283,9 +285,9 @@ public static class ModsManager {
     ///     优先级相同时，执行顺序将不确定
     /// </summary>
     public static void RegisterHook(string hookName, ModLoader modLoader) {
-        if (!m_tempModHooks.TryGetValue(hookName, out PriorityQueue<ModLoader, long> pq)) {
+        if (!s_tempModHooks.TryGetValue(hookName, out PriorityQueue<ModLoader, long> pq)) {
             pq = new PriorityQueue<ModLoader, long>();
-            m_tempModHooks.Add(hookName, pq);
+            s_tempModHooks.Add(hookName, pq);
         }
         pq.Enqueue(modLoader, m_registerHookTimes++);
     }
@@ -298,22 +300,22 @@ public static class ModsManager {
     /// <param name="modLoader"></param>
     /// <param name="priority">优先级，越小越优先</param>
     public static void RegisterHook(string hookName, ModLoader modLoader, int priority) {
-        if (!m_tempModHooks.TryGetValue(hookName, out PriorityQueue<ModLoader, long> pq)) {
+        if (!s_tempModHooks.TryGetValue(hookName, out PriorityQueue<ModLoader, long> pq)) {
             pq = new PriorityQueue<ModLoader, long>();
-            m_tempModHooks.Add(hookName, pq);
+            s_tempModHooks.Add(hookName, pq);
         }
         pq.Enqueue(modLoader, ((long)priority << 16) | m_registerHookTimes++);
     }
 
     public static void DealWithTempModHooks() {
-        foreach ((string hookName, PriorityQueue<ModLoader, long> pq) in m_tempModHooks) {
+        foreach ((string hookName, PriorityQueue<ModLoader, long> pq) in s_tempModHooks) {
             ModHook modHook = new(hookName);
             s_modHooks.Add(hookName, modHook);
             while (pq.TryDequeue(out ModLoader modLoader, out _)) {
                 modHook.Add(modLoader);
             }
         }
-        m_tempModHooks.Clear();
+        s_tempModHooks.Clear();
     }
 
     /// <summary>
@@ -537,8 +539,8 @@ public static class ModsManager {
             Storage.CreateDirectory(ModsPath);
         }
         s_modHooks.Clear();
-        m_hookBugLogged.Clear();
-        m_tempModHooks.Clear();
+        s_hookBugLogged.Clear();
+        s_tempModHooks.Clear();
         m_registerHookTimes = 0;
         s_catalog.Clear();
         s_packageNameToModEntity.Clear();
