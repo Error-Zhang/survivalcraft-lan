@@ -18,8 +18,8 @@ internal static class DedicatedServerBootstrap {
         ContentManager.Initialize();
         ModsManager.Initialize(discoverDynamicMods: false);
         SurvivalCraftModEntity builtIn = ModsManager.SurvivalCraftModEntity;
-        ModsManager.ModList.Add(builtIn);
-        ModsManager.PackageNameToModEntity.Add(builtIn.modInfo.PackageName, builtIn);
+        ModsManager.AddActiveMod(builtIn);
+        ModsManager.RegisterModEntity(builtIn.modInfo.PackageName, builtIn);
         builtIn.CombineContent();
         ModsManager.RegisterModAssembly(typeof(DedicatedServerSession).Assembly);
         builtIn.HandleAssembly(typeof(DedicatedServerSession).Assembly);

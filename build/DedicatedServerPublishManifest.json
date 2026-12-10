@@ -1,0 +1,46 @@
+{
+  "requiredAssemblies": [
+    "Survivalcraft.DedicatedServer.dll",
+    "Survivalcraft.DedicatedServer.GameAdapter.dll",
+    "Survivalcraft.DedicatedServer.Hosting.dll",
+    "Survivalcraft.ServerRuntime.dll",
+    "Survivalcraft.dll",
+    "Engine.dll",
+    "Engine.Core.dll",
+    "Engine.Mathematics.dll",
+    "Engine.Voxels.dll",
+    "EntitySystem.dll"
+  ],
+  "forbiddenFilePatterns": [
+    "Engine.Modeling.Gltf.dll",
+    "Engine.Audio.Codecs.dll",
+    "Engine.Windows.dll",
+    "Engine.Linux.dll",
+    "Engine.Android.dll",
+    "Engine.Browser.dll",
+    "Engine.IOS.dll",
+    "Survivalcraft.Windows.dll",
+    "Survivalcraft.Linux.dll",
+    "Survivalcraft.Android.dll",
+    "Survivalcraft.Browser.dll",
+    "Survivalcraft.IOS.dll",
+    "Silk.NET.GLFW.dll",
+    "Silk.NET.SDL.dll"
+  ],
+  "forbiddenDependencyPatterns": [
+    "Engine.Modeling.Gltf/*",
+    "Engine.Audio.Codecs/*",
+    "Engine.Windows/*",
+    "Engine.Linux/*",
+    "Engine.Android/*",
+    "Engine.Browser/*",
+    "Engine.IOS/*",
+    "Survivalcraft.Windows/*",
+    "Survivalcraft.Linux/*",
+    "Survivalcraft.Android/*",
+    "Survivalcraft.Browser/*",
+    "Survivalcraft.IOS/*",
+    "Silk.NET.GLFW/*",
+    "Silk.NET.SDL/*"
+  ]
+}
