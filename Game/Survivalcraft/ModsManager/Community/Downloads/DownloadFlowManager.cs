@@ -41,7 +41,7 @@ namespace Game {
         bool m_shouldShowRestoredDownloadPromptOnEnter;
         int m_restoredUnfinishedDownloadCount;
 
-        List<CommunityDownloadQueueItem> m_downloadQueueItems => m_downloadQueue.Items;
+        IReadOnlyList<CommunityDownloadQueueItem> m_downloadQueueItems => m_downloadQueue.Items;
 
         CommunityDownloadQueueItem m_currentDownloadItem {
             get => m_downloadQueue.Current;

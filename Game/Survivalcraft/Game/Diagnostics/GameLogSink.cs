@@ -3,11 +3,11 @@ using Engine;
 
 namespace Game {
     public class GameLogSink : ILogSink, IDisposable {
-        public static Stream m_stream;
+        static Stream m_stream;
 
-        public static StreamWriter m_writer;
+        static StreamWriter m_writer;
 
-        public static string errorOfInstantiation;
+        static string s_instantiationError;
 
         public const string fName = "GameLogSink";
 
@@ -53,9 +53,9 @@ namespace Game {
                 m_writer = new StreamWriter(m_stream);
             }
             catch (Exception ex) {
-                errorOfInstantiation = $"无法打开游戏日志文件。{ex.Message}";
-                ReportLogFileFailure?.Invoke(errorOfInstantiation);
-                Engine.Log.Error(errorOfInstantiation);
+                s_instantiationError = $"无法打开游戏日志文件。{ex.Message}";
+                ReportLogFileFailure?.Invoke(s_instantiationError);
+                Engine.Log.Error(s_instantiationError);
             }
         }
 
@@ -76,7 +76,7 @@ namespace Game {
 
         public static List<string> GetRecentLogLines(int bytesCount) {
             if (m_stream == null) {
-                return [errorOfInstantiation, LanguageControl.Get(fName, "1")];
+                return [s_instantiationError, LanguageControl.Get(fName, "1")];
             }
             lock (m_stream) {
                 try {
@@ -95,6 +95,17 @@ namespace Game {
                 finally {
                     m_stream.Position = m_stream.Length;
                 }
+            }
+        }
+
+        public static void Clear() {
+            if (m_stream == null) {
+                return;
+            }
+            lock (m_stream) {
+                m_writer?.Flush();
+                m_stream.SetLength(0);
+                m_stream.Position = 0;
             }
         }
 

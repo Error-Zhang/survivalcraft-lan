@@ -54,7 +54,7 @@ namespace Game {
 
         public override void Update() {
             if (m_clearButton.IsClicked) {
-                GameLogSink.m_stream.SetLength(0);
+                GameLogSink.Clear();
                 m_listPanel.ClearItems();
             }
             if (m_copyButton.IsClicked) {

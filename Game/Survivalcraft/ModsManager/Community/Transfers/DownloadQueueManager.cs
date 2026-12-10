@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Collections.ObjectModel;
 using Engine;
 
 namespace Game {
@@ -6,6 +7,7 @@ namespace Game {
         readonly CommunityDownloadQueuePersistence m_persistence;
 
         readonly List<CommunityDownloadQueueItem> m_items = [];
+        readonly ReadOnlyCollection<CommunityDownloadQueueItem> m_itemsView;
 
         // 集合级互斥：导入完成回调会在工作流后台线程调 Save()（即时落盘「已导入」标记），
         // 与主线程的 Enqueue/RemoveAll/Load 并发。写文件本身经 JsonFileStore 原子替换，
@@ -13,10 +15,12 @@ namespace Game {
         readonly Lock m_gate = new();
         int m_nextId;
 
-        public DownloadQueueManager(CommunityDownloadQueuePersistence persistence) =>
+        public DownloadQueueManager(CommunityDownloadQueuePersistence persistence) {
             m_persistence = persistence ?? throw new ArgumentNullException(nameof(persistence));
+            m_itemsView = m_items.AsReadOnly();
+        }
 
-        public List<CommunityDownloadQueueItem> Items => m_items;
+        public IReadOnlyList<CommunityDownloadQueueItem> Items => m_itemsView;
 
         public int NextId {
             get => m_nextId;

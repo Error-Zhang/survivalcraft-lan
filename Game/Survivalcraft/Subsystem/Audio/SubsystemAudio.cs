@@ -3,6 +3,7 @@ using Engine.Audio;
 using GameEntitySystem;
 using TemplatesDatabase;
 using Vector3 = Engine.Vector3;
+using System.Collections.ObjectModel;
 
 namespace Game {
     [SubsystemTemplate("Audio")]
@@ -47,13 +48,38 @@ namespace Game {
 
         public double m_nextSoundTime;
 
-        public List<SoundInfo> m_queuedSounds = [];
+        readonly List<SoundInfo> m_queuedSounds = [];
 
-        public List<Sound> m_sounds = [];
+        readonly List<Sound> m_sounds = [];
 
-        public Dictionary<Sound, bool> m_mutedSounds = [];
+        readonly Dictionary<Sound, bool> m_mutedSounds = [];
+
+        readonly ReadOnlyList<SoundInfo> m_queuedSoundsView;
+        readonly ReadOnlyList<Sound> m_soundsView;
+        readonly ReadOnlyDictionary<Sound, bool> m_mutedSoundsView;
+
+        /// <summary>
+        /// 当前尚未到播放时间的声音请求。调用方只能查看，入队必须通过 PlaySound。
+        /// </summary>
+        public IReadOnlyList<SoundInfo> QueuedSounds => m_queuedSoundsView;
+
+        /// <summary>
+        /// 由本子系统创建并负责释放的长生命周期声音。
+        /// </summary>
+        public IReadOnlyList<Sound> Sounds => m_soundsView;
+
+        /// <summary>
+        /// 当前由 Mute 暂停、将在 Unmute 时恢复的声音。
+        /// </summary>
+        public IReadOnlyDictionary<Sound, bool> MutedSounds => m_mutedSoundsView;
 
         public ReadOnlyList<Vector3> ListenerPositions => new(m_listenerPositions);
+
+        public SubsystemAudio() {
+            m_queuedSoundsView = new(m_queuedSounds);
+            m_soundsView = new(m_sounds);
+            m_mutedSoundsView = new(m_mutedSounds);
+        }
 
         internal void AddListenerPositionForTesting(Vector3 position) => m_listenerPositions.Add(position);
 
@@ -148,6 +174,7 @@ namespace Game {
 
         internal void ReleaseSound(Sound sound) {
             if (m_sounds.Remove(sound)) {
+                m_mutedSounds.Remove(sound);
                 sound.Dispose();
             }
         }
@@ -201,6 +228,8 @@ namespace Game {
                 sound.Dispose();
             }
             m_sounds.Clear();
+            m_queuedSounds.Clear();
+            m_mutedSounds.Clear();
         }
 
         public bool UpdateCongestion(string name, float volume) {
