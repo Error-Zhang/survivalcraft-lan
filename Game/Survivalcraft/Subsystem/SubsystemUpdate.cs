@@ -18,13 +18,13 @@ namespace Game {
         public float DefaultFixedTimeStep => m_subsystemTime.DefaultFixedTimeStep;
         public int DefaultFixedUpdateStep => m_subsystemTime.DefaultFixedUpdateStep;
 
-        public Dictionary<IUpdateable, UpdateableInfo> m_updateables = [];
+        readonly Dictionary<IUpdateable, UpdateableInfo> m_updateables = [];
 
-        public Dictionary<IUpdateable, bool> m_toAddOrRemove = [];
+        readonly Dictionary<IUpdateable, bool> m_toAddOrRemove = [];
 
-        public List<IUpdateable> m_sortedUpdateables = [];
-        public Dictionary<Type, DebugInfo> m_debugInfos = [];
-        public Stopwatch m_debugStopwatch = new();
+        readonly List<IUpdateable> m_sortedUpdateables = [];
+        readonly Dictionary<Type, DebugInfo> m_debugInfos = [];
+        readonly Stopwatch m_debugStopwatch = new();
         public bool UpdateTimeDebug = false;
         readonly List<KeyValuePair<IUpdateable, bool>> m_pendingUpdateableChanges = [];
         readonly FixedUpdateScheduler m_fixedUpdates;
@@ -37,6 +37,19 @@ namespace Game {
         }
 
         public int UpdateablesCount => m_updateables.Count;
+
+        /// <summary>
+        /// 查询更新对象是否已登记，供无窗口诊断和测试使用。
+        /// </summary>
+        public bool ContainsUpdateable(IUpdateable updateable) => m_updateables.ContainsKey(updateable);
+
+        /// <summary>
+        /// 查询更新对象是否已经进入当前排序列表，供无窗口诊断和测试使用。
+        /// </summary>
+        public bool IsSortedUpdateable(IUpdateable updateable) => m_sortedUpdateables.Contains(updateable);
+
+        internal bool TryGetDebugInfoForTesting(Type type, out DebugInfo debugInfo) =>
+            m_debugInfos.TryGetValue(type, out debugInfo);
         public int UpdatesPerFrame { get; set; }
         public long UpdateTick { get; private set; }
         public long FixedUpdateTick => m_fixedUpdates.Tick;

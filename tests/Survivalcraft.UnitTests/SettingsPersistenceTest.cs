@@ -7,6 +7,16 @@ namespace Survivalcraft.UnitTests;
 public sealed class SettingsPersistenceTest
 {
     [Fact]
+    public void SchemaIndexesPersistedSettingsOnce()
+    {
+        SettingsSchema schema = SettingsSchema.Create();
+
+        Assert.True(schema.TryGet(nameof(SettingsManager.ServerPort), out SettingsSchema.Setting setting));
+        Assert.Equal(typeof(int), setting.ValueType);
+        Assert.Contains(schema.Settings, candidate => candidate.Name == nameof(SettingsManager.ServerPort));
+    }
+
+    [Fact]
     public void LoadsEmbeddedConfigsFromSettingsDocument()
     {
         const string key = "SettingsPersistenceTestConfig";

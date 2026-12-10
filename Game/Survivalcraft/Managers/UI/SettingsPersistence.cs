@@ -1,4 +1,3 @@
-using System.Reflection;
 using System.Text;
 using System.Xml.Linq;
 using Engine;
@@ -12,9 +11,7 @@ namespace Game;
 /// </summary>
 internal static class SettingsPersistence {
     static readonly Lock s_saveLock = new();
-    static readonly PropertyInfo[] s_persistedProperties = DiscoverPersistedProperties();
-    static readonly IReadOnlyDictionary<string, PropertyInfo> s_propertiesByName =
-        s_persistedProperties.ToDictionary(property => property.Name, StringComparer.Ordinal);
+    static readonly SettingsSchema s_schema = SettingsSchema.Create();
 
     public static bool Load() {
         ModsManager.LoadConfigs();
@@ -59,15 +56,15 @@ internal static class SettingsPersistence {
 
             ValuesDictionary values = new();
             XElement element = new("Settings");
-            foreach (PropertyInfo property in s_persistedProperties) {
+            foreach (SettingsSchema.Setting setting in s_schema.Settings) {
                 try {
-                    values.SetValue(property.Name, property.GetValue(null));
+                    values.SetValue(setting.Name, setting.GetValue());
                 }
                 catch (Exception error) {
                     if (!LanguageControl.TryGet(out string message, SettingsManager.fName, "6")) {
                         message = "Setting \"{0}\" could not be saved. Reason: {1}";
                     }
-                    Log.Warning(string.Format(message, property.Name, error));
+                    Log.Warning(string.Format(message, setting.Name, error));
                 }
             }
 
@@ -100,16 +97,16 @@ internal static class SettingsPersistence {
         values.ApplyOverrides(element);
         foreach (string name in values.Keys) {
             try {
-                if (!s_propertiesByName.TryGetValue(name, out PropertyInfo property)) {
+                if (!s_schema.TryGet(name, out SettingsSchema.Setting setting)) {
                     continue;
                 }
 
                 object value = values.GetValue<object>(name);
-                if (property.PropertyType == typeof(ValuesDictionary) && value is ValuesDictionary overrides) {
-                    ((ValuesDictionary)property.GetValue(null)).ApplyOverrides(overrides);
+                if (setting.ValueType == typeof(ValuesDictionary) && value is ValuesDictionary overrides) {
+                    ((ValuesDictionary)setting.GetValue()).ApplyOverrides(overrides);
                 }
                 else {
-                    property.SetValue(null, value);
+                    setting.SetValue(value);
                 }
             }
             catch (Exception error) {
@@ -149,11 +146,4 @@ internal static class SettingsPersistence {
         LoadNativeSettings(element);
     }
 
-    static PropertyInfo[] DiscoverPersistedProperties() => typeof(SettingsManager)
-        .GetRuntimeProperties()
-        .Where(property => property.GetMethod?.IsStatic == true
-            && property.GetMethod.IsPublic
-            && property.SetMethod?.IsStatic == true
-            && property.SetMethod.IsPublic)
-        .ToArray();
 }
