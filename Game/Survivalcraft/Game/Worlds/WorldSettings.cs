@@ -19,10 +19,7 @@ namespace Game {
             m_identity = new();
             m_rules = new();
             m_environmentRules = new();
-            m_terrainRules = new() {
-                TerrainBlockIndex = BuiltInBlocks.Grass,
-                TerrainOceanBlockIndex = BuiltInBlocks.Water
-            };
+            m_terrainRules = WorldTerrainDefaults.Create(BuiltInBlocks.Grass, BuiltInBlocks.Water);
             m_sessionRules = new();
             m_contentSettings = new();
         }
