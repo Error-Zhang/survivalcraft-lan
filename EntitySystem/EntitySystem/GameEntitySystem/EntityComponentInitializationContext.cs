@@ -33,11 +33,27 @@ public sealed class EntityComponentInitializationContext : IReadOnlyList<KeyValu
         }
     }
 
-    public List<KeyValuePair<int, Component>>.Enumerator GetEnumerator() => m_entries.GetEnumerator();
+    public Enumerator GetEnumerator() => new(m_entries.GetEnumerator());
 
     IEnumerator<KeyValuePair<int, Component>> IEnumerable<KeyValuePair<int, Component>>.GetEnumerator() => GetEnumerator();
 
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
+
+    public struct Enumerator : IEnumerator<KeyValuePair<int, Component>> {
+        List<KeyValuePair<int, Component>>.Enumerator m_inner;
+
+        internal Enumerator(List<KeyValuePair<int, Component>>.Enumerator inner) => m_inner = inner;
+
+        public KeyValuePair<int, Component> Current => m_inner.Current;
+
+        object IEnumerator.Current => Current;
+
+        public bool MoveNext() => m_inner.MoveNext();
+
+        public void Reset() => ((IEnumerator)m_inner).Reset();
+
+        public void Dispose() => m_inner.Dispose();
+    }
 
     public int IndexOf(KeyValuePair<int, Component> entry) => m_entries.IndexOf(entry);
 
