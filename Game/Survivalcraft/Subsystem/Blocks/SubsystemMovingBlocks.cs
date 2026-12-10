@@ -33,7 +33,7 @@ namespace Game {
 
             public Vector2 Smoothness;
 
-            public List<MovingBlock> Blocks;
+            internal List<MovingBlock> Blocks { get; set; }
 
             public Box Box;
 
@@ -55,7 +55,7 @@ namespace Game {
 
             Vector3 IMovingBlockSet.CurrentVelocity => CurrentVelocity;
             bool IMovingBlockSet.Stopped => Stop;
-            List<MovingBlock> IMovingBlockSet.Blocks => Blocks;
+            IReadOnlyList<MovingBlock> IMovingBlockSet.Blocks => Blocks;
 
             public TerrainGeometry Geometry;
 

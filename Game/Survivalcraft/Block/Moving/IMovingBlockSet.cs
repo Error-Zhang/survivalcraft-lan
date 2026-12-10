@@ -10,7 +10,7 @@ namespace Game {
 
         Vector3 CurrentVelocity { get; }
 
-        List<MovingBlock> Blocks { get; }
+        IReadOnlyList<MovingBlock> Blocks { get; }
 
         public bool Stopped { get; }
 
