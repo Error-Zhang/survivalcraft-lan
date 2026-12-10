@@ -140,7 +140,9 @@ public static class ModsManager {
     static readonly Dictionary<string, ModHook> s_modHooks = new(StringComparer.Ordinal);
     static readonly ReadOnlyDictionary<string, ModHook> s_modHooksView = new(s_modHooks);
     public static IReadOnlyDictionary<string, ModHook> ModHooks => s_modHooksView;
-    public static Dictionary<string, Assembly> Dlls = [];
+    static readonly Dictionary<string, Assembly> s_dlls = new(StringComparer.Ordinal);
+    static readonly ReadOnlyDictionary<string, Assembly> s_dllsView = new(s_dlls);
+    public static IReadOnlyDictionary<string, Assembly> Dlls => s_dllsView;
 
     public static bool TryGetHook(string hookName, out ModHook hook) => s_modHooks.TryGetValue(hookName, out hook);
 
@@ -557,7 +559,7 @@ public static class ModsManager {
 
     private static Assembly ResolveModAssembly(object sender, ResolveEventArgs args) {
         try {
-            return Dlls.GetValueOrDefault(args.Name)
+            return s_dlls.GetValueOrDefault(args.Name)
                 ?? TypeCache.LoadedAssemblies.FirstOrDefault(asm => asm.GetName().FullName == args.Name);
         }
         catch (Exception e) {
@@ -570,10 +572,10 @@ public static class ModsManager {
     internal static void RegisterModAssembly(Assembly assembly) {
         AssemblyName name = assembly.GetName();
         string fullName = name.FullName;
-        if (!Dlls.TryGetValue(fullName, out Assembly existing)
+        if (!s_dlls.TryGetValue(fullName, out Assembly existing)
             || existing.GetName().Version is not Version existingVersion
             || name.Version > existingVersion) {
-            Dlls[fullName] = assembly;
+            s_dlls[fullName] = assembly;
         }
     }
 
