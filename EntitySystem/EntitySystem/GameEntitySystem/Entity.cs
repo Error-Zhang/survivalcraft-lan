@@ -64,9 +64,9 @@ namespace GameEntitySystem {
             }
         }
 
-        public Project m_project;
+        internal Project m_project;
 
-        public ValuesDictionary m_valuesDictionary;
+        internal ValuesDictionary m_valuesDictionary;
 
         readonly EntityComponentCollection m_components = new();
 

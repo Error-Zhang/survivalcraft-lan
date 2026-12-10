@@ -55,7 +55,7 @@ public partial class Project {
         if (name != null) {
             m_subsystemsByName.Add(name, subsystem);
         }
-        subsystem.m_project = this;
+        subsystem.AttachToProject(this);
         m_subsystems.Add(subsystem);
         InvalidateSubsystemViews();
     }

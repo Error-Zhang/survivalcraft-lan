@@ -25,9 +25,10 @@ namespace Game {
 
         public double m_nextDespawnTime = 1.0;
 
-        public Dictionary<Point2, SpawnChunk> m_chunks = [];
+        // 生成区块和实体索引由子系统统一维护，外部只能通过查询或生命周期方法访问。
+        readonly Dictionary<Point2, SpawnChunk> m_chunks = [];
 
-        public Dictionary<ComponentSpawn, bool> m_spawns = [];
+        readonly Dictionary<ComponentSpawn, bool> m_spawns = [];
 
         readonly HashSet<Point2> m_spawnedColumns = [];
         bool m_spawnPassActive;
@@ -40,7 +41,9 @@ namespace Game {
 
         public float DespawnRadius = 60f;
 
-        public Dictionary<ComponentSpawn, bool>.KeyCollection Spawns => m_spawns.Keys;
+        public IReadOnlyCollection<SpawnChunk> LoadedSpawnChunks => m_chunks.Values;
+
+        public IReadOnlyCollection<ComponentSpawn> Spawns => m_spawns.Keys;
 
         public UpdateOrder UpdateOrder => UpdateOrder.Default;
 

@@ -3,9 +3,9 @@ using TemplatesDatabase;
 
 namespace GameEntitySystem {
     public abstract class Subsystem : IDisposable {
-        public Project m_project;
+        internal Project m_project;
 
-        public ValuesDictionary m_valuesDictionary;
+        internal ValuesDictionary m_valuesDictionary;
 
         public Project Project => m_project;
 
@@ -43,6 +43,14 @@ namespace GameEntitySystem {
             }
             m_project = project;
             m_valuesDictionary = valuesDictionary;
+        }
+
+        internal void AttachToProject(Project project) {
+            ArgumentNullException.ThrowIfNull(project);
+            if (m_project != null && !ReferenceEquals(m_project, project)) {
+                throw new InvalidOperationException("子系统已经绑定到其他项目。");
+            }
+            m_project = project;
         }
     }
 }

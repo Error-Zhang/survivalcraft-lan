@@ -5,7 +5,7 @@ namespace GameEntitySystem {
     public abstract class Component : IDisposable {
         public Entity m_entity;
 
-        public ValuesDictionary m_valuesDictionary;
+        internal ValuesDictionary m_valuesDictionary;
 
         public ValuesDictionary ValuesDictionary => m_valuesDictionary;
 
