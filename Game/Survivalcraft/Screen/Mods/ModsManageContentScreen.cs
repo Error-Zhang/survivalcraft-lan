@@ -276,7 +276,7 @@ public partial class ModsManageContentScreen : Screen {
                     }
                 }
                 else {
-                    ModsManager.DisabledMods.Add(entity.modInfo.PackageName, [entity.modInfo.Version]);
+                    ModsManager.SetDisabledVersions(entity.modInfo.PackageName, [entity.modInfo.Version]);
                 }
                 m_needRestart = true;
             }
@@ -288,7 +288,7 @@ public partial class ModsManageContentScreen : Screen {
                 }
             }
             else {
-                ModsManager.DisabledMods.Add(entity.modInfo.PackageName, [entity.modInfo.Version]);
+                ModsManager.SetDisabledVersions(entity.modInfo.PackageName, [entity.modInfo.Version]);
             }
             m_needRestart = true;
         }

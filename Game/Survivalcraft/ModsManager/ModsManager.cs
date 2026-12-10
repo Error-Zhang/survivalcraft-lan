@@ -104,7 +104,24 @@ public static class ModsManager {
     public static List<ModLoader> ModLoaders = [];
 
     //仅手动禁用的
-    public static Dictionary<string, HashSet<string>> DisabledMods = [];
+    static readonly Dictionary<string, HashSet<string>> s_disabledMods = new(StringComparer.Ordinal);
+    public static IReadOnlyDictionary<string, HashSet<string>> DisabledMods => s_disabledMods;
+
+    public static void ReplaceDisabledMods(IEnumerable<KeyValuePair<string, HashSet<string>>> values) {
+        ArgumentNullException.ThrowIfNull(values);
+        s_disabledMods.Clear();
+        foreach ((string packageName, HashSet<string> versions) in values) {
+            s_disabledMods[packageName] = versions;
+        }
+    }
+
+    public static void SetDisabledVersions(string packageName, HashSet<string> versions) {
+        ArgumentException.ThrowIfNullOrWhiteSpace(packageName);
+        ArgumentNullException.ThrowIfNull(versions);
+        s_disabledMods[packageName] = versions;
+    }
+
+    public static bool RemoveDisabledMod(string packageName) => s_disabledMods.Remove(packageName);
 
     public static Dictionary<string, ModHook> ModHooks = [];
     public static Dictionary<string, Assembly> Dlls = [];

@@ -530,7 +530,7 @@ namespace Game {
                         result.Add(packageName, versions);
                     }
                 }
-                ModsManager.DisabledMods = result;
+                ModsManager.ReplaceDisabledMods(result);
             }
         }
 

@@ -246,7 +246,7 @@ namespace Game {
                                         if (ModsManager.DisabledMods.TryGetValue(m_entity.modInfo.PackageName, out HashSet<string> versions)) {
                                             versions.Remove(m_entity.modInfo.Version);
                                             if (versions.Count == 0) {
-                                                ModsManager.DisabledMods.Remove(m_entity.modInfo.PackageName);
+                                                ModsManager.RemoveDisabledMod(m_entity.modInfo.PackageName);
                                             }
                                         }
                                     }

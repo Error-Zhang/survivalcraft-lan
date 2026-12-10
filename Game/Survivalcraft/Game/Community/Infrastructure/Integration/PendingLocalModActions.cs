@@ -186,7 +186,7 @@ namespace Game {
         static bool MarkManualDisabledState(string packageName, string version) {
             if (!ModsManager.DisabledMods.TryGetValue(packageName, out HashSet<string> versions)) {
                 versions = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-                ModsManager.DisabledMods[packageName] = versions;
+                ModsManager.SetDisabledVersions(packageName, versions);
             }
             return versions.Add(version);
         }
@@ -199,7 +199,7 @@ namespace Game {
                 return false;
             }
             if (versions.Count == 0) {
-                ModsManager.DisabledMods.Remove(packageName);
+                ModsManager.RemoveDisabledMod(packageName);
             }
             return true;
         }
