@@ -69,9 +69,9 @@ namespace Engine.Graphics {
             set {
                 if (value != m_useReducedZRange) {
                     m_useReducedZRange = value;
-                    foreach (GraphicsResource resource in GraphicsResource.m_resources) {
+                    GraphicsResource.ForEach(static resource => {
                         (resource as Shader)?.CompileShaders();
-                    }
+                    });
                 }
             }
         }
@@ -212,10 +212,7 @@ namespace Engine.Graphics {
 
         public static long GetGpuMemoryUsage() {
             long num = 8 * BackbufferSize.X * BackbufferSize.Y;
-            foreach (GraphicsResource resource in GraphicsResource.m_resources) {
-                num += resource.GetGpuMemoryUsage();
-            }
-            return num;
+            return num + GraphicsResource.GetTotalGpuMemoryUsage();
         }
 
         public static void Clear(Color? color, float? depth = null, int? stencil = null) {
@@ -318,16 +315,12 @@ namespace Engine.Graphics {
         }
 
         public static void HandleDeviceLost() {
-            foreach (GraphicsResource resource in GraphicsResource.m_resources) {
-                resource.HandleDeviceLost();
-            }
+            GraphicsResource.HandleDeviceLostForAll();
             DeviceLost?.Invoke();
         }
 
         public static void HandleDeviceReset() {
-            foreach (GraphicsResource resource in GraphicsResource.m_resources) {
-                resource.HandleDeviceReset();
-            }
+            GraphicsResource.HandleDeviceResetForAll();
             DeviceReset?.Invoke();
         }
     }

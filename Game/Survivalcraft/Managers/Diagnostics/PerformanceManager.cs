@@ -139,7 +139,7 @@ namespace Game {
             if (Time.PeriodicEvent(1.0, 0.0)) {
                 m_totalMemoryUsed = GC.GetTotalMemory(false);
                 m_totalGpuMemoryUsed = Display.GetGpuMemoryUsage();
-                m_totalGraphicResourcesCount = GraphicsResource.m_resources.Count;
+                m_totalGraphicResourcesCount = GraphicsResource.ResourceCount;
             }
             m_stateMachine.Update();
         }
