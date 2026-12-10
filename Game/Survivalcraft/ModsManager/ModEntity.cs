@@ -1,4 +1,5 @@
 using System.Collections.Frozen;
+using System.Collections.ObjectModel;
 using System.IO.Compression;
 using System.Reflection;
 using System.Text.Json;
@@ -13,7 +14,14 @@ namespace Game {
         public Texture2D Icon;
         public ZipArchive ModArchive;
         public Dictionary<string, ZipArchiveEntry> ModFiles = [];
-        public List<Type> BlockTypes = [];
+        readonly List<Type> m_blockTypes = [];
+        readonly ReadOnlyCollection<Type> m_blockTypesView;
+        public IReadOnlyList<Type> BlockTypes => m_blockTypesView;
+
+        public void RegisterBlockTypes(IEnumerable<Type> blockTypes) {
+            ArgumentNullException.ThrowIfNull(blockTypes);
+            m_blockTypes.AddRange(blockTypes);
+        }
         internal ModBlockDefinitions BlockDefinitions;
         public string ModFilePath;
         public bool IsDisabled;
@@ -64,9 +72,12 @@ namespace Game {
 
         internal bool IsSystemModFlag;
 
-        public ModEntity() { }
+        public ModEntity() {
+            m_blockTypesView = m_blockTypes.AsReadOnly();
+        }
 
         public ModEntity(ZipArchive zipArchive) {
+            m_blockTypesView = m_blockTypes.AsReadOnly();
             ModFilePath = ModsManager.ModsPath;
             ModArchive = zipArchive;
             InitResources();
@@ -74,6 +85,7 @@ namespace Game {
 
         // constructAsPending：以待重启实体构造（rescan 对账路径）。启动期构造保持 false。
         public ModEntity(string FileName, ZipArchive zipArchive, bool isSystemMod = false, bool constructAsPending = false) {
+            m_blockTypesView = m_blockTypes.AsReadOnly();
             ModFilePath = FileName;
             IsSystemModFlag = isSystemMod;
             Size = Storage.GetFileSize(FileName);
@@ -513,7 +525,7 @@ namespace Game {
                     SubsystemCreatureSpawn.RegisterCreatureSpawnRule(type.FullName, type);
                 }
             }
-            BlockTypes.AddRange(blockTypes);
+            RegisterBlockTypes(blockTypes);
             Loaders.Sort((x, y) => x.Priority.CompareTo(y.Priority));
             Loader = Loaders.FirstOrDefault();
         }

@@ -222,10 +222,11 @@ public class WorldBlockIdentityTest : IDisposable {
         }
     }
 
-    static ModEntity CreateMod(string name, Type block) => new() {
-        modInfo = new ModInfo { PackageName = name },
-        BlockTypes = [block]
-    };
+    static ModEntity CreateMod(string name, Type block) {
+        ModEntity mod = new() { modInfo = new ModInfo { PackageName = name } };
+        mod.RegisterBlockTypes([block]);
+        return mod;
+    }
 
     static SubsystemBlocksManager LoadWorld(ValuesDictionary values) {
         SubsystemBlocksManager world = new() {
