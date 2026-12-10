@@ -33,13 +33,18 @@ namespace Game {
         public SubsystemParticles m_subsystemParticles;
         public static string fName = "SubsystemFurnitureBlockBehavior";
 
-        public List<FurnitureSet> m_furnitureSets = [];
+        readonly List<FurnitureSet> m_furnitureSets = [];
+        readonly ReadOnlyList<FurnitureSet> m_furnitureSetsView;
 
-        public FurnitureDesign[] m_furnitureDesigns = new FurnitureDesign[FurnitureDesign.maxDesign];
+        readonly FurnitureDesign[] m_furnitureDesigns = new FurnitureDesign[FurnitureDesign.maxDesign];
 
-        public Dictionary<Point3, List<FireParticleSystem>> m_particleSystemsByCell = [];
+        readonly Dictionary<Point3, List<FireParticleSystem>> m_particleSystemsByCell = [];
 
-        public ReadOnlyList<FurnitureSet> FurnitureSets => new(m_furnitureSets);
+        public ReadOnlyList<FurnitureSet> FurnitureSets => m_furnitureSetsView;
+
+        public SubsystemFurnitureBlockBehavior() {
+            m_furnitureSetsView = new(m_furnitureSets);
+        }
 
         public FurnitureDesign GetDesign(int index) {
             if (index < 0
@@ -925,14 +930,13 @@ namespace Game {
                     }
                 }
             }
-            List<int> list = new List<int>();
             for (int k = 0; k < m_furnitureDesigns.Length; k++) {
                 if (m_furnitureDesigns[k] != null
                     && !m_furnitureDesigns[k].m_gcUsed
                     && m_furnitureDesigns[k].FurnitureSet == null) {
-                    m_furnitureDesigns[k].Index = -1;
+                    FurnitureDesign design = m_furnitureDesigns[k];
+                    design.Index = -1;
                     m_furnitureDesigns[k] = null;
-                    list.Add(m_furnitureDesigns[k].Index);
                 }
             }
         }
