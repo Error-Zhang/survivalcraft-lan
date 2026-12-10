@@ -31,12 +31,9 @@ namespace Game {
 
         public SubsystemFluidBlockBehavior m_subsystemFluidBlockBehavior;
 
-        [Obsolete("该字段已弃用，掉落物被玩家的拾取逻辑被转移到ComponentPickableGathererPlayer中")]
-        public List<ComponentPlayer> m_tmpPlayers = [];
+        readonly List<Pickable> m_pickables = [];
 
-        public List<Pickable> m_pickables = [];
-
-        public List<Pickable> m_pickablesToRemove = [];
+        readonly List<Pickable> m_pickablesToRemove = [];
 
         /// <summary>掉落物方块绘制容量需求账本（增删自报，绘制前据此预扩容共享批次）。</summary>
         readonly BlockDrawDemandLedger m_blockDemandLedger = new();
@@ -90,6 +87,10 @@ namespace Game {
                 }
             }
         }
+
+        internal int PickableCount => m_pickables.Count;
+
+        internal int PendingRemovalCount => m_pickablesToRemove.Count;
 
         public int[] DrawOrders => m_drawOrders;
 

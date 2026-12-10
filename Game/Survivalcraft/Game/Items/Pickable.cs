@@ -169,7 +169,7 @@ namespace Game {
             else {
                 Block block = Registry.Blocks[Terrain.ExtractContents(Value)];
                 string category = block.GetCategory(Value);
-                int remainPickables = SubsystemPickables.m_pickables.Count - SubsystemPickables.m_pickablesToRemove.Count;
+                int remainPickables = SubsystemPickables.PickableCount - SubsystemPickables.PendingRemovalCount;
                 maxTimeExist = category == "Terrain" ? remainPickables > 80 ? 60 : 120 :
                     category == "Plants" && FoodDefinitionProvider.Get(block, Value).Values.Energy == 0f ? remainPickables > 80 ? 60 : 120 :
                     !(block is EggBlock) ? remainPickables > 80 ? 120 : 480 : 240f;
