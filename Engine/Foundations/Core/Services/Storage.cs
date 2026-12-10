@@ -407,7 +407,7 @@ namespace Engine {
 
         public static FileInfo GetFileInfo(string path) => new(ProcessPath(path, true, false));
 
-        public static char[] InvalidFileNameChars = [
+        static readonly char[] s_invalidFileNameChars = [
             '\\',
             '/',
             ':',
@@ -419,6 +419,8 @@ namespace Engine {
             '|',
             '\0'
         ];
+
+        public static ReadOnlySpan<char> InvalidFileNameChars => s_invalidFileNameChars;
 
         public static string SanitizeFileName(string filename, string replacement = "-") {
             StringBuilder sanitized = new();
