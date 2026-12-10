@@ -96,9 +96,10 @@ dotnet test tests/Engine.Voxels.Tests/Engine.Voxels.Tests.csproj -c Release
 - DedicatedServer 的启动入口已经拆成平台内容、运行时服务、表现资源目录和世界服务四个阶段。无头运行时跳过实体模型、动画配置、方块渲染目录、掉落物绘制容量账本和投射物绘制容量账本，保留物理、碰撞、更新、存档和网络同步。
 - 模型格式已按客户端适配器拆分。`Engine.Runtime` 只保留通用模型数据、Collada 和 `ModelImageData`，`Engine.Modeling.Gltf` 单独承载 SharpGLTF、GLTF 转换器和材质扩展。五个客户端入口显式注册 GLTF，DedicatedServer 不引用该程序集。
 - 模组配置契约已下沉到 `Survivalcraft.Mods.Contracts`。设置描述先经过无 UI 的结构校验，再由客户端解析为 Widget 编辑器。DedicatedServer 可以复用清单和设置契约，不加载客户端 UI。
+- 客户端 Mod UI 的数据驱动设置先解析为 `RuntimeModSettingElement` 快照，再由 `ModSettingsRuntimeState` 建立路径索引和值存储。页面、描述符和公开目录通过只读视图暴露，状态注册和持久化可以在无窗口测试环境中运行。
 - Mod UI 页面目录、语言目录、应用配置和禁用状态均通过宿主管理器的只读视图访问，状态变更经过持久化或注册入口发布。
 - 游戏运行时配置通过 `RuntimeConfigurationSnapshot` 和 `RuntimeConfigurationStore` 原子发布。模拟配置、服务器配置和世界运行时共享同一份版本，设置变更通过 `SettingsManager.SettingChanged` 更新，不在热路径重建对象。
-- 玩家统计、游戏模式、世界身份、会话、环境和地形规则已下沉到 `Survivalcraft.Simulation`。该程序集只依赖数学和实体数据层，Game 通过显式引用接入，世界存档只由 Game 适配器负责序列化。
+- 玩家信息、玩家统计、游戏模式、世界身份、会话、环境和地形规则已下沉到 `Survivalcraft.Simulation`。其中 `Survivalcraft.Simulation.Players.PlayerInfo` 只保存跨客户端和服务端共享的玩家数据。该程序集只依赖数学和实体数据层，Game 通过显式引用接入，世界存档只由 Game 适配器负责序列化。
 - OGG 和 MP3 解码器由各客户端入口注册，依赖归入 `Engine.Audio.Codecs`。DedicatedServer 的发布目录和依赖清单均可省去该程序集及其解码库。
 - 服务端当前仍加载共享的 `Survivalcraft.dll`，源码中的模拟与呈现类型也仍在同一程序集。世界规则、玩家统计、世界时间和季节计算已经下沉到 `Survivalcraft.Simulation`。模型和音频的可选依赖已经从 Engine.Runtime 移出，服务端表现代码仍按实体呈现组件和宿主生命周期继续拆分。
 - `Networking/Transport/Discovery/` 提供局域网报文和 UDP 收发。客户端按游戏状态生成房间快照。`Networking/Matchmaking/` 提供中心服务查询契约，由中心服务和客户端共同引用。

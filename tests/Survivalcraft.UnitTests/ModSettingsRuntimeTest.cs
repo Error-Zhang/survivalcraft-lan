@@ -39,4 +39,26 @@ public sealed class ModSettingsRuntimeTest
         Assert.True(store.TryGetValue("example.mod/Gameplay/Limit", out object value));
         Assert.Equal(9, value);
     }
+
+    [Fact]
+    public void RuntimeStateIndexesSettingsWithoutCreatingUi()
+    {
+        RuntimeModSettingItem item = new() {
+            Id = "Limit",
+            Type = typeof(int),
+            Default = 7
+        };
+        RuntimeModSettingPage page = new() {
+            Id = "Gameplay",
+            Items = [item]
+        };
+        ModSettingsRuntimeState state = new();
+
+        state.Register("example.mod", [page], new XElement("Mod"));
+
+        Assert.True(state.TryGetValue("example.mod/Gameplay/Limit", out object value));
+        Assert.Equal(7, Assert.IsType<int>(value));
+        Assert.Same(item, state.FindItem("example.mod", ["Gameplay", "Limit"]));
+        Assert.Equal("example.mod/Gameplay/Limit", item.CachedPath);
+    }
 }

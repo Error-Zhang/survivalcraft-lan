@@ -23,30 +23,31 @@ namespace Game {
             ModSettingEditorRegistry.GetDefaultCapability(valueType);
 
         static RuntimeModSettingPage ConvertPage(Survivalcraft.Mods.Contracts.Settings.ModSettingPage source) {
-            RuntimeModSettingPage page = new() {
-                Id = source.Id,
-                Name = source.Name,
-                Title = source.Title,
-                Description = source.Description
-            };
+            List<RuntimeModSettingElement> items = [];
             foreach (Survivalcraft.Mods.Contracts.Settings.ModSettingNode node in source.Items) {
                 if (node is Survivalcraft.Mods.Contracts.Settings.ModSettingPage childPage) {
-                    page.Items.Add(ConvertPage(childPage));
+                    items.Add(ConvertPage(childPage));
                 }
                 else if (node is Survivalcraft.Mods.Contracts.Settings.ModSettingItem item) {
                     RuntimeModSettingItem converted = ConvertItem(item);
                     if (converted != null) {
-                        page.Items.Add(converted);
+                        items.Add(converted);
                     }
                 }
                 else if (node is Survivalcraft.Mods.Contracts.Settings.ModSettingLabel label) {
-                    page.Items.Add(new RuntimeModSettingLabel { Id = label.Id, Text = label.Text });
+                    items.Add(new RuntimeModSettingLabel { Id = label.Id, Text = label.Text });
                 }
                 else if (node is Survivalcraft.Mods.Contracts.Settings.ModSettingSeparator) {
-                    page.Items.Add(new RuntimeModSettingSeparator());
+                    items.Add(new RuntimeModSettingSeparator());
                 }
             }
-            return page;
+            return new() {
+                Id = source.Id,
+                Name = source.Name,
+                Title = source.Title,
+                Description = source.Description,
+                Items = Array.AsReadOnly(items.ToArray())
+            };
         }
 
         static RuntimeModSettingItem ConvertItem(Survivalcraft.Mods.Contracts.Settings.ModSettingItem source) {

@@ -50,6 +50,8 @@ dotnet publish Servers/Survivalcraft.DedicatedServer/Survivalcraft.DedicatedServ
 dotnet ./server/Survivalcraft.DedicatedServer.dll --data-dir ./server-data --world "My World" --port 28887
 ```
 
+发布前可运行 `pwsh -NoProfile -File build/Check-ServerLayer.ps1 -VerboseOutput`，确认 ServerRuntime、Hosting、GameAdapter 和进程入口的项目引用仍符合服务端边界。该检查只读取项目文件，不启动游戏窗口。
+
 启动成功后，服务端会输出 `READY` 和实际 UDP 端口。使用支持 UDP 的原生游戏客户端，在直接连接入口输入服务端的 IPv4 地址和端口。服务端默认在所有 IPv4 网卡的 `28887` 端口监听。仅需本机访问时可用 `--listen-address 127.0.0.1` 收窄监听范围。跨机器部署时在防火墙放行 UDP 28887。服务端在路由器后由公网访问时，将公网 IPv4 的 UDP 28887 转发到服务端。自定义端口时使用相应的 UDP 端口。
 
 独立服务端当前只加载内置游戏内容。输入 `stop` 或按 Ctrl+C 会保存世界并退出，Linux 服务管理器也可用 SIGTERM 停止服务。

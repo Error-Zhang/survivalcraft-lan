@@ -6,6 +6,7 @@ global using System.Linq;
 global using System.Threading;
 global using System.Threading.Tasks;
 global using Survivalcraft.Simulation;
+global using Survivalcraft.Simulation.Players;
 global using Survivalcraft.Simulation.Worlds;
 global using Engine.Voxels.Chunks;
 global using Engine.Voxels.Generation;

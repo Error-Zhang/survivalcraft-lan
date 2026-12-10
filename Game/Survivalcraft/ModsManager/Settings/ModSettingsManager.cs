@@ -26,14 +26,11 @@ namespace Game {
         /// </summary>
         public static IReadOnlyDictionary<string, ValuesDictionary> ModCameraManageSettings => m_inputMappings.Camera;
 
-        public static IReadOnlyDictionary<string, IReadOnlyList<RuntimeModSettingPage>> ModSettingPages => m_dataDrivenPages;
+        public static IReadOnlyDictionary<string, IReadOnlyList<RuntimeModSettingPage>> ModSettingPages => m_runtime.Pages;
 
         // ===== 数据驱动设置层 =====
         static readonly Dictionary<string, XElement> m_modSettingsCache = new(StringComparer.Ordinal);
-        static readonly Dictionary<string, IReadOnlyList<RuntimeModSettingPage>> m_dataDrivenPages = new(StringComparer.Ordinal);
-        static Dictionary<string, RuntimeModSettingItem> m_dataDrivenItems = new();   // CachedPath -> item
-        static readonly Dictionary<string, Dictionary<string, RuntimeModSettingItem>> m_dataDrivenItemsByPackage = new(StringComparer.Ordinal);
-        static readonly ModSettingsValueStore m_dataDrivenValues = new();       // CachedPath -> 强类型运行时值
+        static readonly ModSettingsRuntimeState m_runtime = new();
         static readonly ModInputMappingStore m_inputMappings = new();
         static readonly ModSettingsNotifications m_notifications = new();
 
@@ -55,10 +52,7 @@ namespace Game {
             s_loaded = false;
             m_modSettingsCache.Clear();
             m_inputMappings.Clear();
-            m_dataDrivenPages.Clear();
-            m_dataDrivenItems.Clear();
-            m_dataDrivenItemsByPackage.Clear();
-            m_dataDrivenValues.Clear();
+            m_runtime.Clear();
             if (Storage.FileExists(ModsManager.ModsSettingsPath)) {
                 try {
                     using Stream stream = Storage.OpenFile(ModsManager.ModsSettingsPath, OpenFileMode.Read);
@@ -130,7 +124,7 @@ namespace Game {
         }
 
         public static void SaveModSettings() {
-            // 启动竞态保护：LoadModSettings 尚未首次运行时，ModSettingsCache/m_dataDrivenPages 为空，
+            // 启动竞态保护：LoadModSettings 尚未首次运行时，设置运行时状态为空，
             // 此时写盘会用空内容覆写文件，永久丢失所有模组设置（Window.Deactivated 等可能在加载早期触发 SaveSettings）。
             if (!s_loaded) return;
             foreach (ModEntity modEntity in ModsManager.ModList) {
@@ -200,7 +194,7 @@ namespace Game {
         /// <summary>模组读取设置值。path = packageName + 逐级页面 Id + itemId（完整 Id 链，不省略）。</summary>
         public static T Get<T>(params string[] path) {
             string key = string.Join("/", path);
-            if (!m_dataDrivenValues.TryGetValue(key, out object v))
+            if (!m_runtime.TryGetValue(key, out object v))
                 throw new KeyNotFoundException($"ModSettingsManager.Get: 设置项不存在 path=[{key}]");
             if (v is not T t)
                 throw new InvalidCastException($"ModSettingsManager.Get: 类型不匹配 path=[{key}] 值类型={v?.GetType()} 请求={typeof(T)}");
@@ -209,7 +203,7 @@ namespace Game {
 
         public static bool TryGet<T>(out T value, params string[] path) {
             string key = string.Join("/", path);
-            if (m_dataDrivenValues.TryGetValue(key, out object v)) {
+            if (m_runtime.TryGetValue(key, out object v)) {
                 if (v is T t) {
                     value = t;
                     return true;
@@ -221,7 +215,7 @@ namespace Game {
 
         /// <summary>热路径：按描述符高速取值（零字符串拼接）。</summary>
         public static T Get<T>(RuntimeModSettingItem item) {
-            if (!m_dataDrivenValues.TryGetValue(item.CachedPath, out object v))
+            if (!m_runtime.TryGetValue(item.CachedPath, out object v))
                 throw new KeyNotFoundException($"ModSettingsManager.Get: 设置项不存在 path=[{item.CachedPath}]");
             if (v is not T t)
                 throw new InvalidCastException($"ModSettingsManager.Get: 类型不匹配 path=[{item.CachedPath}] 值类型={v?.GetType()} 请求={typeof(T)}");
@@ -229,7 +223,7 @@ namespace Game {
         }
 
         public static bool TryGet<T>(out T value, RuntimeModSettingItem item) {
-            if (m_dataDrivenValues.TryGetValue(item.CachedPath, out object v)) {
+            if (m_runtime.TryGetValue(item.CachedPath, out object v)) {
                 if (v is T t) {
                     value = t;
                     return true;
@@ -242,15 +236,13 @@ namespace Game {
         /// <summary>UI 取当前值（raw object，无类型校验，含 null）。模组读取请用 Get&lt;T&gt;。</summary>
         internal static object GetValue(string[] path) {
             string key = string.Join("/", path);
-            m_dataDrivenValues.TryGetValue(key, out object v);
+            m_runtime.TryGetValue(key, out object v);
             return v;
         }
 
         /// <summary>热路径：按 packageName + subPath（不含 packageName）查描述符。</summary>
         public static RuntimeModSettingItem FindItem(string packageName, params string[] subPath) {
-            string key = packageName + "/" + string.Join("/", subPath);
-            m_dataDrivenItems.TryGetValue(key, out RuntimeModSettingItem item);
-            return item;
+            return m_runtime.FindItem(packageName, subPath);
         }
 
         /// <summary>值变更事件：Set 写完字典后触发，参数 (key, value)，key = string.Join("/", path) 与 RuntimeModSettingItem.CachedPath 同形。供 UI 层订阅以刷新显示。订阅者抛异常不影响其它订阅者（逐委托 try/catch）。</summary>
@@ -263,20 +255,17 @@ namespace Game {
         public static void Set(string[] path, object value) {
             if (path == null || path.Length == 0) return;
             string key = string.Join("/", path);
-            m_dataDrivenValues.Set(key, value);
+            m_runtime.SetValue(key, value);
             m_notifications.Notify(key, value);
         }
 
         // ===== 数据驱动设置：注册 / 持久化 / 生命周期 =====
 
-        public static IReadOnlyList<RuntimeModSettingPage> GetPages(string packageName) =>
-            m_dataDrivenPages.TryGetValue(packageName, out IReadOnlyList<RuntimeModSettingPage> pages) ? pages : null;
+        public static IReadOnlyList<RuntimeModSettingPage> GetPages(string packageName) => m_runtime.GetPages(packageName);
 
         // LoadModSettings 调：清空 + 按 ModList 注册（cache 已填或空）
         static void RegisterAllDataDriven() {
-            m_dataDrivenPages.Clear();
-            m_dataDrivenItems.Clear();
-            m_dataDrivenValues.Clear();
+            m_runtime.Clear();
             foreach (ModEntity modEntity in ModsManager.ModList) {
                 string packageName = modEntity.modInfo.PackageName;
                 m_modSettingsCache.TryGetValue(packageName, out XElement cacheEl);
@@ -285,64 +274,13 @@ namespace Game {
         }
 
         // 仅 ModList 内模组注册：禁用模组不注册，XML 节点靠 ModSettingsCache 保留
-        internal static void RegisterDataDriven(string packageName, List<RuntimeModSettingPage> pages, XElement persistedMod) {
-            if (pages == null || pages.Count == 0) return;
-            m_dataDrivenPages[packageName] = pages.AsReadOnly();
-            Dictionary<string, string> persisted = ModSettingsPersistence.ReadValues(persistedMod);
-            foreach (RuntimeModSettingPage page in pages)
-                RegisterElement(packageName, new List<string>(), page, persisted);
-        }
-
-        static void RegisterElement(string packageName, List<string> idChain, RuntimeModSettingElement el, Dictionary<string, string> persisted) {
-            if (el is RuntimeModSettingPage page) {
-                idChain.Add(page.Id);
-                foreach (RuntimeModSettingElement child in page.Items)
-                    RegisterElement(packageName, idChain, child, persisted);
-                idChain.RemoveAt(idChain.Count - 1);
-            }
-            else if (el is RuntimeModSettingItem item) {
-                idChain.Add(item.Id);
-                string cachedPath = packageName + "/" + string.Join("/", idChain);
-                item.CachedPath = cachedPath;
-                m_dataDrivenItems[cachedPath] = item;
-                if (!m_dataDrivenItemsByPackage.TryGetValue(packageName, out Dictionary<string, RuntimeModSettingItem> packageItems)) {
-                    packageItems = new(StringComparer.Ordinal);
-                    m_dataDrivenItemsByPackage.Add(packageName, packageItems);
-                }
-                packageItems[cachedPath] = item;
-                m_dataDrivenValues.Set(cachedPath, LoadItemValue(item, persisted));
-                idChain.RemoveAt(idChain.Count - 1);
-            }
-            // separator/label 无值，跳过
-        }
-
-        static object LoadItemValue(RuntimeModSettingItem item, Dictionary<string, string> persisted) {
-            string subPath = item.CachedPath.Substring(item.CachedPath.IndexOf('/') + 1); // 去 packageName/
-            if (persisted != null && persisted.TryGetValue(subPath, out string valueStr)) {
-                if (ModSettingsPersistence.TryConvert(valueStr, item.Type, out object value, out Exception error)) {
-                    return value;
-                }
-                else {
-                    if (!LanguageControl.TryGet(out string msg, fName, "11")) msg = "Persisted value parse failed, path={0}, using default: {1}";
-                    Log.Error("[ModSettings] " + string.Format(msg, item.CachedPath, error.Message));
-                }
-            }
-            return item.Default; // 缺失/失败 → Default
+        internal static void RegisterDataDriven(string packageName, IReadOnlyList<RuntimeModSettingPage> pages, XElement persistedMod) {
+            m_runtime.Register(packageName, pages, persistedMod);
         }
 
         // SaveModSettings 调：写 <DataDrivenSettings>
         internal static void SaveDataDriven(string packageName, XElement modElement) {
-            if (!m_dataDrivenPages.TryGetValue(packageName, out IReadOnlyList<RuntimeModSettingPage> pages)
-                || pages.Count == 0
-                || !m_dataDrivenItemsByPackage.TryGetValue(packageName, out Dictionary<string, RuntimeModSettingItem> packageItems)) {
-                return;
-            }
-            ModSettingsPersistence.WriteValues(
-                packageName,
-                packageItems,
-                key => m_dataDrivenValues.TryGetValue(key, out object value) ? value : null,
-                modElement
-            );
+            m_runtime.SaveDataDriven(packageName, modElement);
         }
 
         public static void ResetModsKeyboardMappingSettings() {
