@@ -32,7 +32,8 @@ namespace Game {
         /// <summary>
         ///     语言标识符、与相应的CultureInfo
         /// </summary>
-        public static Dictionary<string, CultureInfo> LanguageTypes = [];
+        static readonly Dictionary<string, CultureInfo> s_languageTypes = new(StringComparer.Ordinal);
+        public static IReadOnlyDictionary<string, CultureInfo> LanguageTypes => s_languageTypes;
 
         public static CultureInfo CurrentLanguageCultureInfo { get; set; } =
             PlatformInfo.Current == PlatformKind.Browser ? CultureInfo.InvariantCulture : new("en-US", false);
@@ -44,14 +45,14 @@ namespace Game {
         public static event Action<string> LanguageChanged;
 
         internal static void RegisterBuiltInLanguages() {
-            LanguageTypes.Clear();
+            s_languageTypes.Clear();
             foreach (string language in new[] { "en-US", "zh-CN" }) {
-                LanguageTypes.Add(language, PlatformInfo.Current == PlatformKind.Browser ? CultureInfo.InvariantCulture : new CultureInfo(language, false));
+                s_languageTypes.Add(language, PlatformInfo.Current == PlatformKind.Browser ? CultureInfo.InvariantCulture : new CultureInfo(language, false));
             }
         }
 
         public static void Initialize(string languageType) {
-            if (!LanguageTypes.TryGetValue(languageType, out CultureInfo cultureInfo)) {
+            if (!s_languageTypes.TryGetValue(languageType, out CultureInfo cultureInfo)) {
                 throw new Exception($"Language {languageType} not supported.");
             }
             Ok = null;
@@ -361,7 +362,7 @@ namespace Game {
 
         public static void ChangeLanguage(string languageType) {
             Initialize(languageType);
-            CachedLanguageFullNames.Clear();
+            s_cachedLanguageFullNames.Clear();
             if (languageType == "en-US"
                 && englishJsonNode != null) {
                 jsonNode = englishJsonNode;
@@ -396,13 +397,14 @@ namespace Game {
             SubsystemPalette.m_nameFormat = LanguageControl.Get("SubsystemPalette", "1");
         }
 
-        public static Dictionary<string, string> CachedLanguageFullNames = [];
+        static readonly Dictionary<string, string> s_cachedLanguageFullNames = new(StringComparer.Ordinal);
+        public static IReadOnlyDictionary<string, string> CachedLanguageFullNames => s_cachedLanguageFullNames;
 
         public static void CreateLanguageSelectionDialog(Widget parent) {
-            if (CachedLanguageFullNames.Count == 0) {
+            if (s_cachedLanguageFullNames.Count == 0) {
                 if (PlatformInfo.Current == PlatformKind.Browser) {
-                    foreach (string name in LanguageTypes.Keys) {
-                        CachedLanguageFullNames.Add(name, name switch {
+                    foreach (string name in s_languageTypes.Keys) {
+                        s_cachedLanguageFullNames.Add(name, name switch {
                             "en-US" => "English (United States)",
                             "zh-CN" => "简体中文",
                             _ => name
@@ -413,10 +415,10 @@ namespace Game {
                     CultureInfo oldUICulture = Thread.CurrentThread.CurrentUICulture;
                     try {
                         Thread.CurrentThread.CurrentUICulture = CurrentLanguageCultureInfo;
-                        foreach ((string name, CultureInfo cultureInfo) in LanguageTypes) {
+                        foreach ((string name, CultureInfo cultureInfo) in s_languageTypes) {
                             string nativeName = cultureInfo.NativeName;
                             string displayName = cultureInfo.DisplayName;
-                            CachedLanguageFullNames.Add(name, nativeName == displayName ? nativeName : $"{nativeName} - {displayName}");
+                            s_cachedLanguageFullNames.Add(name, nativeName == displayName ? nativeName : $"{nativeName} - {displayName}");
                         }
                     }
                     finally {
@@ -424,7 +426,7 @@ namespace Game {
                     }
                 }
             }
-            IOrderedEnumerable<KeyValuePair<string, string>> sorted = CachedLanguageFullNames.OrderBy(item => item.Key switch {
+            IOrderedEnumerable<KeyValuePair<string, string>> sorted = s_cachedLanguageFullNames.OrderBy(item => item.Key switch {
                     "en-US" => 0,
                     "zh-CN" => 1,
                     _ => 2
