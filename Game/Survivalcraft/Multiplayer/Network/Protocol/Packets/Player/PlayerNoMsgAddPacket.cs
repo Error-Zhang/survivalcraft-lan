@@ -21,7 +21,7 @@ public class PlayerNoMsgAddPacket : Packet {
 
     public override void Handle(bool isServer) {
         if (isServer) return;
-        GameManager.Project.FindSubsystem<SubsystemPlayers>().NoMsgPlayerGuidList.Add(m_playerIndex.ToString());
+        GameManager.Project.FindSubsystem<SubsystemPlayers>().AddNoMsgPlayer(m_playerIndex.ToString());
     }
 }
 

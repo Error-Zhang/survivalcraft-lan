@@ -1,4 +1,5 @@
 using Engine;
+using System.Collections.ObjectModel;
 
 using GameEntitySystem;
 using TemplatesDatabase;
@@ -35,11 +36,41 @@ namespace Game {
         private Dictionary<int, PlayerData> usedIndies = new Dictionary<int, PlayerData>();
         WorldLocalPlayerSnapshots m_localPlayerSnapshots;
 
-        public Dictionary<string, string> BlackPlayerGuidList = new Dictionary<string, string>();
-
-        public List<string> NoMsgPlayerGuidList = new List<string>();
+        readonly Dictionary<string, string> m_blackPlayerGuidList = new(StringComparer.Ordinal);
+        readonly ReadOnlyDictionary<string, string> m_blackPlayerGuidListView;
+        readonly List<string> m_noMsgPlayerGuidList = [];
+        readonly ReadOnlyCollection<string> m_noMsgPlayerGuidListView;
 
         public Dictionary<int, EntityData> m_offlinePlayerEntities = new Dictionary<int, EntityData>();
+
+        public IReadOnlyDictionary<string, string> BlackPlayerGuidList => m_blackPlayerGuidListView;
+
+        public IReadOnlyList<string> NoMsgPlayerGuidList => m_noMsgPlayerGuidListView;
+
+        public SubsystemPlayers()
+        {
+            m_blackPlayerGuidListView = new(m_blackPlayerGuidList);
+            m_noMsgPlayerGuidListView = m_noMsgPlayerGuidList.AsReadOnly();
+        }
+
+        public void SetBlackPlayer(string playerGuid, string displayName)
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(playerGuid);
+            m_blackPlayerGuidList[playerGuid] = displayName ?? string.Empty;
+        }
+
+        public bool RemoveBlackPlayer(string playerGuid) => m_blackPlayerGuidList.Remove(playerGuid);
+
+        public void AddNoMsgPlayer(string playerIndex)
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(playerIndex);
+            if (!m_noMsgPlayerGuidList.Contains(playerIndex, StringComparer.Ordinal))
+            {
+                m_noMsgPlayerGuidList.Add(playerIndex);
+            }
+        }
+
+        public bool RemoveNoMsgPlayer(string playerIndex) => m_noMsgPlayerGuidList.Remove(playerIndex);
 
         public PlayerData MainPlayerData {
             get {
@@ -189,11 +220,11 @@ namespace Game {
             GlobalSpawnPosition = valuesDictionary.GetValue<Vector3>("GlobalSpawnPosition");
             var blackPlayers = valuesDictionary.GetValue("BlackPlayerGuidList", new ValuesDictionary());
             foreach (var item in blackPlayers) {
-                BlackPlayerGuidList[item.Key] = (string)item.Value;
+                SetBlackPlayer(item.Key, (string)item.Value);
             }
             var noMsgPlayers = valuesDictionary.GetValue("NoMsgPlayerGuidList", new ValuesDictionary());
             foreach (string item in noMsgPlayers.Values) {
-                NoMsgPlayerGuidList.Add(item);
+                AddNoMsgPlayer(item);
             }
             foreach (ValuesDictionary item in valuesDictionary.GetValue("Players", new ValuesDictionary()).Values) {
                 var playerData = new PlayerData(Project);

@@ -21,7 +21,7 @@ public class PlayerNoMsgRemovePacket : Packet {
 
     public override void Handle(bool isServer) {
         if (isServer) return;
-        GameManager.Project.FindSubsystem<SubsystemPlayers>().NoMsgPlayerGuidList.Remove(m_playerIndex.ToString());
+        GameManager.Project.FindSubsystem<SubsystemPlayers>().RemoveNoMsgPlayer(m_playerIndex.ToString());
     }
 }
 
