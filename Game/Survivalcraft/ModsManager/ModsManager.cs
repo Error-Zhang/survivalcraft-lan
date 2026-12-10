@@ -87,7 +87,8 @@ public static class ModsManager {
     }
 
     static bool AllowContinue = true;
-    public static Dictionary<string, string> Configs = [];
+    static readonly Dictionary<string, string> s_configs = new(StringComparer.Ordinal);
+    public static IReadOnlyDictionary<string, string> Configs => s_configs;
     /// <summary>
     /// 所有模组，含禁用、未生效的
     /// </summary>
@@ -376,7 +377,7 @@ public static class ModsManager {
                 return;
             }
             foreach (XAttribute c in xElement.Attributes()) {
-                if (!Configs.ContainsKey(c.Name.LocalName)) {
+            if (!s_configs.ContainsKey(c.Name.LocalName)) {
                     SetConfig(c.Name.LocalName, c.Value);
                 }
             }
@@ -395,8 +396,8 @@ public static class ModsManager {
     }
 
     public static void SetConfig(string key, string value) {
-        if (!Configs.TryAdd(key, value)) {
-            Configs[key] = value;
+        if (!s_configs.TryAdd(key, value)) {
+            s_configs[key] = value;
         }
     }
 
