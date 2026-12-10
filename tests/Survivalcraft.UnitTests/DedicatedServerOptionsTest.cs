@@ -1,5 +1,5 @@
 using System.Net;
-using Survivalcraft.DedicatedServer.Hosting;
+using Survivalcraft.ServerRuntime;
 using Xunit;
 
 namespace Survivalcraft.UnitTests;

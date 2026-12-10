@@ -18,6 +18,7 @@ $relayServer = 'Servers/Survivalcraft.RelayServer/Survivalcraft.RelayServer.cspr
 $centerServer = 'Servers/Survivalcraft.CenterServer/Survivalcraft.CenterServer.csproj'
 $webTransportGateway = 'Servers/Survivalcraft.WebTransportGateway/Survivalcraft.WebTransportGateway.csproj'
 $dedicatedServerHosting = 'Servers/Survivalcraft.DedicatedServer.Hosting/Survivalcraft.DedicatedServer.Hosting.csproj'
+$serverRuntime = 'Servers/Survivalcraft.ServerRuntime/Survivalcraft.ServerRuntime.csproj'
 $allowedReferences = [ordered]@{
     $mathematics = @()
     $core = @($mathematics)
@@ -36,9 +37,11 @@ $allowedReferences = [ordered]@{
     $relayServer = @($transport, $liteNetLib)
     $centerServer = @($matchmaking)
     $webTransportGateway = @($transport, $liteNetLib)
-    $dedicatedServerHosting = @($core)
+    $dedicatedServerHosting = @($core, $serverRuntime)
+    $serverRuntime = @()
     'Servers/Survivalcraft.DedicatedServer/Survivalcraft.DedicatedServer.csproj' = @(
         $dedicatedServerHosting,
+        $serverRuntime,
         $game,
         'build/BlockTextureBuilder/BlockTextureBuilder.csproj'
     )

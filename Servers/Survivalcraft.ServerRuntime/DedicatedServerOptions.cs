@@ -4,7 +4,7 @@ using System.IO;
 using System.Net;
 using System.Net.Sockets;
 
-namespace Survivalcraft.DedicatedServer.Hosting;
+namespace Survivalcraft.ServerRuntime;
 
 /// <summary>
 /// 专用服务器进程的部署参数。
