@@ -3,7 +3,7 @@
     "Survivalcraft.DedicatedServer.dll",
     "Survivalcraft.DedicatedServer.GameAdapter.dll",
     "Survivalcraft.DedicatedServer.Hosting.dll",
-    "Survivalcraft.ServerRuntime.dll",
+    "Survivalcraft.Authoritative.Contracts.dll",
     "Survivalcraft.dll",
     "Engine.dll",
     "Engine.Core.dll",

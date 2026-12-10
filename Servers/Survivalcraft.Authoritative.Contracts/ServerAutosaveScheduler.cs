@@ -1,6 +1,6 @@
 using System;
 
-namespace Survivalcraft.ServerRuntime;
+namespace Survivalcraft.Authoritative.Contracts;
 
 /// <summary>
 /// 按权威模拟时间触发专用服务器存档。

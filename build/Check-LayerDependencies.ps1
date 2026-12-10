@@ -18,7 +18,7 @@ $relayServer = 'Servers/Survivalcraft.RelayServer/Survivalcraft.RelayServer.cspr
 $centerServer = 'Servers/Survivalcraft.CenterServer/Survivalcraft.CenterServer.csproj'
 $webTransportGateway = 'Servers/Survivalcraft.WebTransportGateway/Survivalcraft.WebTransportGateway.csproj'
 $dedicatedServerHosting = 'Servers/Survivalcraft.DedicatedServer.Hosting/Survivalcraft.DedicatedServer.Hosting.csproj'
-$serverRuntime = 'Servers/Survivalcraft.ServerRuntime/Survivalcraft.ServerRuntime.csproj'
+$authoritativeContracts = 'Servers/Survivalcraft.Authoritative.Contracts/Survivalcraft.Authoritative.Contracts.csproj'
 $dedicatedServerGameAdapter = 'Servers/Survivalcraft.DedicatedServer.GameAdapter/Survivalcraft.DedicatedServer.GameAdapter.csproj'
 $allowedReferences = [ordered]@{
     $mathematics = @()
@@ -30,7 +30,7 @@ $allowedReferences = [ordered]@{
     $voxels = @($mathematics)
     $entitySystem = @($core, $mathematics)
     $simulation = @($mathematics, $entitySystem)
-    $game = @($modsContracts, $simulation, $runtime, $voxels, $entitySystem, $transport, $liteNetLib, $matchmaking, 'build/ResourceBindingGenerator/ResourceBindingGenerator.csproj')
+    $game = @($modsContracts, $simulation, $runtime, $voxels, $entitySystem, $transport, $liteNetLib, $matchmaking, $authoritativeContracts, 'build/ResourceBindingGenerator/ResourceBindingGenerator.csproj')
     $scripting = @($game, $simulation)
     $transport = @()
     $liteNetLib = @($transport)
@@ -38,12 +38,11 @@ $allowedReferences = [ordered]@{
     $relayServer = @($transport, $liteNetLib)
     $centerServer = @($matchmaking)
     $webTransportGateway = @($transport, $liteNetLib)
-    $dedicatedServerHosting = @($core, $serverRuntime)
-    $serverRuntime = @()
-    $dedicatedServerGameAdapter = @($game, $serverRuntime)
+    $dedicatedServerHosting = @($core, $authoritativeContracts)
+    $dedicatedServerGameAdapter = @($game, $authoritativeContracts)
     'Servers/Survivalcraft.DedicatedServer/Survivalcraft.DedicatedServer.csproj' = @(
         $dedicatedServerHosting,
-        $serverRuntime,
+        $authoritativeContracts,
         $dedicatedServerGameAdapter,
         $game,
         'build/BlockTextureBuilder/BlockTextureBuilder.csproj'

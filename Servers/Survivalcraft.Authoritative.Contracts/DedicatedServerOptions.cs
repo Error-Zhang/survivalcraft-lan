@@ -4,7 +4,7 @@ using System.IO;
 using System.Net;
 using System.Net.Sockets;
 
-namespace Survivalcraft.ServerRuntime;
+namespace Survivalcraft.Authoritative.Contracts;
 
 /// <summary>
 /// 专用服务器进程的部署参数。

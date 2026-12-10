@@ -7,7 +7,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Engine;
 using Engine.Platform;
-using Survivalcraft.ServerRuntime;
+using Survivalcraft.Authoritative.Contracts;
 
 namespace Survivalcraft.DedicatedServer.Hosting;
 

@@ -10,6 +10,6 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\Game\Survivalcraft\Survivalcraft.csproj" />
-    <ProjectReference Include="..\Survivalcraft.ServerRuntime\Survivalcraft.ServerRuntime.csproj" />
+    <ProjectReference Include="..\Survivalcraft.Authoritative.Contracts\Survivalcraft.Authoritative.Contracts.csproj" />
   </ItemGroup>
 </Project>

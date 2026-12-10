@@ -126,7 +126,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "EntitySystem", "EntitySyste
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Survivalcraft.DedicatedServer.Hosting", "Servers\Survivalcraft.DedicatedServer.Hosting\Survivalcraft.DedicatedServer.Hosting.csproj", "{6FB91066-93C1-4BD6-A7CA-1C6D23A085AB}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Survivalcraft.ServerRuntime", "Servers\Survivalcraft.ServerRuntime\Survivalcraft.ServerRuntime.csproj", "{CCF505A0-4594-455D-BFFC-8D6D9F1FE6CF}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Survivalcraft.Authoritative.Contracts", "Servers\Survivalcraft.Authoritative.Contracts\Survivalcraft.Authoritative.Contracts.csproj", "{CCF505A0-4594-455D-BFFC-8D6D9F1FE6CF}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Survivalcraft.DedicatedServer.GameAdapter", "Servers\Survivalcraft.DedicatedServer.GameAdapter\Survivalcraft.DedicatedServer.GameAdapter.csproj", "{89759951-ED2B-4236-9353-7E107DA6730B}"
 EndProject

@@ -1,6 +1,6 @@
 using System;
 
-namespace Survivalcraft.ServerRuntime;
+namespace Survivalcraft.Authoritative.Contracts;
 
 /// <summary>
 /// 无窗口专用服务器会话的生命周期契约。

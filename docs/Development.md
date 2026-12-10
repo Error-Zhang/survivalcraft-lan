@@ -50,7 +50,7 @@ dotnet publish Servers/Survivalcraft.DedicatedServer/Survivalcraft.DedicatedServ
 dotnet ./server/Survivalcraft.DedicatedServer.dll --data-dir ./server-data --world "My World" --port 28887 --autosave-interval 60
 ```
 
-发布前可运行 `pwsh -NoProfile -File build/Check-ServerLayer.ps1 -VerboseOutput`，确认 ServerRuntime、Hosting、GameAdapter 和进程入口的项目引用仍符合服务端边界。该检查只读取项目文件，不启动游戏窗口。
+发布前可运行 `pwsh -NoProfile -File build/Check-ServerLayer.ps1 -VerboseOutput`，确认 Authoritative.Contracts、Hosting、GameAdapter 和进程入口的项目引用仍符合服务端边界。该检查只读取项目文件，不启动游戏窗口。
 
 发布后可运行 `pwsh -NoProfile -File build/Check-DedicatedServerPublish.ps1 -PublishDirectory ./server`，检查必需程序集和 `.deps.json`，并确认 GLTF、音频解码器、平台宿主和窗口依赖没有进入专用服务器发布目录。当前服务端仍通过 GameAdapter 使用共享 `Survivalcraft.dll` 和 `Engine.dll`，该清单检查的是可选客户端依赖边界。GameAdapter 只保留公开宿主转接，权威初始化代码位于 `Game/Survivalcraft/Server`，后续会继续把这部分抽到独立权威程序集。
 

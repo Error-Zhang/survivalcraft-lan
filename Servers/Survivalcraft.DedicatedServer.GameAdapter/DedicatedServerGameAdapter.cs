@@ -1,6 +1,6 @@
 using System;
 using Game;
-using Survivalcraft.ServerRuntime;
+using Survivalcraft.Authoritative.Contracts;
 
 namespace Survivalcraft.DedicatedServer.GameAdapter;
 

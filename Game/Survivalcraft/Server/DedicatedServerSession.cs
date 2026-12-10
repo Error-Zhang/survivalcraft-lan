@@ -3,7 +3,7 @@ using System.Linq;
 using System.Net;
 using Engine;
 using Game.Network;
-using Survivalcraft.ServerRuntime;
+using Survivalcraft.Authoritative.Contracts;
 using Survivalcraft.Multiplayer;
 
 namespace Game;

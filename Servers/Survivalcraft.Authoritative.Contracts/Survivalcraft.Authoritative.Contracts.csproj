@@ -2,9 +2,9 @@
   <Import Project="..\..\build\Common.props" />
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
-    <RootNamespace>Survivalcraft.ServerRuntime</RootNamespace>
-    <AssemblyName>Survivalcraft.ServerRuntime</AssemblyName>
-    <PackageId>SurvivalcraftAPI.ServerRuntime</PackageId>
+    <RootNamespace>Survivalcraft.Authoritative.Contracts</RootNamespace>
+    <AssemblyName>Survivalcraft.Authoritative.Contracts</AssemblyName>
+    <PackageId>SurvivalcraftAPI.Authoritative.Contracts</PackageId>
     <EnableDefaultCompileItems>true</EnableDefaultCompileItems>
     <Nullable>enable</Nullable>
   </PropertyGroup>

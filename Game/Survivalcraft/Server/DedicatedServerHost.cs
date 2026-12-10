@@ -1,7 +1,7 @@
 using System;
 using Engine;
 using Engine.Platform;
-using Survivalcraft.ServerRuntime;
+using Survivalcraft.Authoritative.Contracts;
 
 namespace Game;
 

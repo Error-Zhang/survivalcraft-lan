@@ -1,4 +1,4 @@
-using Survivalcraft.ServerRuntime;
+using Survivalcraft.Authoritative.Contracts;
 using Xunit;
 
 namespace Survivalcraft.UnitTests;

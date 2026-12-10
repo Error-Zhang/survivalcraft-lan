@@ -95,7 +95,7 @@ $clientOnlyFragments = @(
 )
 
 Assert-References `
-    'Servers/Survivalcraft.ServerRuntime/Survivalcraft.ServerRuntime.csproj' `
+    'Servers/Survivalcraft.Authoritative.Contracts/Survivalcraft.Authoritative.Contracts.csproj' `
     @() `
     @() `
     $clientOnlyFragments
@@ -104,11 +104,11 @@ Assert-References `
     'Servers/Survivalcraft.DedicatedServer.Hosting/Survivalcraft.DedicatedServer.Hosting.csproj' `
     @(
         'Engine/Foundations/Core/Engine.Core.csproj',
-        'Servers/Survivalcraft.ServerRuntime/Survivalcraft.ServerRuntime.csproj'
+        'Servers/Survivalcraft.Authoritative.Contracts/Survivalcraft.Authoritative.Contracts.csproj'
     ) `
     @(
         'Engine/Foundations/Core/Engine.Core.csproj',
-        'Servers/Survivalcraft.ServerRuntime/Survivalcraft.ServerRuntime.csproj'
+        'Servers/Survivalcraft.Authoritative.Contracts/Survivalcraft.Authoritative.Contracts.csproj'
     ) `
     $clientOnlyFragments
 
@@ -116,11 +116,11 @@ Assert-References `
     'Servers/Survivalcraft.DedicatedServer.GameAdapter/Survivalcraft.DedicatedServer.GameAdapter.csproj' `
     @(
         'Game/Survivalcraft/Survivalcraft.csproj',
-        'Servers/Survivalcraft.ServerRuntime/Survivalcraft.ServerRuntime.csproj'
+        'Servers/Survivalcraft.Authoritative.Contracts/Survivalcraft.Authoritative.Contracts.csproj'
     ) `
     @(
         'Game/Survivalcraft/Survivalcraft.csproj',
-        'Servers/Survivalcraft.ServerRuntime/Survivalcraft.ServerRuntime.csproj'
+        'Servers/Survivalcraft.Authoritative.Contracts/Survivalcraft.Authoritative.Contracts.csproj'
     ) `
     $clientOnlyFragments
 
@@ -128,13 +128,13 @@ Assert-References `
     'Servers/Survivalcraft.DedicatedServer/Survivalcraft.DedicatedServer.csproj' `
     @(
         'Servers/Survivalcraft.DedicatedServer.Hosting/Survivalcraft.DedicatedServer.Hosting.csproj',
-        'Servers/Survivalcraft.ServerRuntime/Survivalcraft.ServerRuntime.csproj',
+        'Servers/Survivalcraft.Authoritative.Contracts/Survivalcraft.Authoritative.Contracts.csproj',
         'Servers/Survivalcraft.DedicatedServer.GameAdapter/Survivalcraft.DedicatedServer.GameAdapter.csproj',
         'build/BlockTextureBuilder/BlockTextureBuilder.csproj'
     ) `
     @(
         'Servers/Survivalcraft.DedicatedServer.Hosting/Survivalcraft.DedicatedServer.Hosting.csproj',
-        'Servers/Survivalcraft.ServerRuntime/Survivalcraft.ServerRuntime.csproj',
+        'Servers/Survivalcraft.Authoritative.Contracts/Survivalcraft.Authoritative.Contracts.csproj',
         'Servers/Survivalcraft.DedicatedServer.GameAdapter/Survivalcraft.DedicatedServer.GameAdapter.csproj'
     ) `
     $clientOnlyFragments

@@ -2,7 +2,7 @@ using Engine;
 using Engine.Platform;
 using Survivalcraft.DedicatedServer.GameAdapter;
 using Survivalcraft.DedicatedServer.Hosting;
-using Survivalcraft.ServerRuntime;
+using Survivalcraft.Authoritative.Contracts;
 
 namespace Survivalcraft.DedicatedServer;
 
