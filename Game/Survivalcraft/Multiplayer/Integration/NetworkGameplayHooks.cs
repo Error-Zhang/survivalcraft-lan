@@ -295,7 +295,8 @@ namespace Survivalcraft.Multiplayer {
         }
 
         Vector3 source = sounds.m_componentCreature.ComponentBody.Position;
-        float range = MathF.Max(SettingsManager.VisibilityRange * EntityBodyUpdatePacket.BodySyncRangeMultiplier, minDistance);
+        float visibilityRange = GameRuntimeServices.ForProject(sounds.Entity.Project).SimulationSettings.VisibilityRange;
+        float range = MathF.Max(visibilityRange * EntityBodyUpdatePacket.BodySyncRangeMultiplier, minDistance);
         float rangeSquared = range * range;
         foreach (ClientSession session in NetworkManager.ServerSessions) {
             if (session.NetworkState >= NetworkState.Playing

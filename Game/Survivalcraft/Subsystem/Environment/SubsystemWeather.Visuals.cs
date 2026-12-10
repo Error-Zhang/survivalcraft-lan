@@ -23,7 +23,8 @@ public partial class SubsystemWeather {
             return;
         }
 
-        int radius = SettingsManager.VisibilityRange > 128 ? 9 : SettingsManager.VisibilityRange <= 64 ? 7 : 8;
+        int visibilityRange = SubsystemTerrain.RuntimeServices.SimulationSettings.VisibilityRange;
+        int radius = visibilityRange > 128 ? 9 : visibilityRange <= 64 ? 7 : 8;
         if (radius != m_precipitationShaftRadius) {
             m_precipitationShaftRadius = radius;
             m_lastShaftsUpdatePositions.Clear();

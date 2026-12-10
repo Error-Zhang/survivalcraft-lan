@@ -48,6 +48,27 @@ public sealed class ServerRuntimeOptionsTest {
 
 public sealed class SettingsManagerRegressionTest {
     [Fact]
+    public void ProjectRuntimeCapturesTheApplicationConfigurationSnapshot() {
+        int previousVisibilityRange = SettingsManager.VisibilityRange;
+        float previousCreativeReach = SettingsManager.CreativeReach;
+        try {
+            SettingsManager.VisibilityRange = 256;
+            SettingsManager.CreativeReach = 9f;
+            GameRuntimeServices.ConfigureApplicationFromSettings();
+
+            GameRuntimeServices runtime = GameRuntimeServices.CreateForProject(null);
+
+            Assert.Equal(256, runtime.SimulationSettings.VisibilityRange);
+            Assert.Equal(9f, runtime.SimulationSettings.CreativeReach);
+        }
+        finally {
+            SettingsManager.VisibilityRange = previousVisibilityRange;
+            SettingsManager.CreativeReach = previousCreativeReach;
+            GameRuntimeServices.ConfigureApplicationFromSettings();
+        }
+    }
+
+    [Fact]
     public void ScreenshotSizeCustomStoresTheClampedValue() {
         FieldInfo backingField = typeof(SettingsManager).GetField("m_screenshotSizeCustom", BindingFlags.Static | BindingFlags.NonPublic);
         Point2 originalSize = (Point2)backingField.GetValue(null);

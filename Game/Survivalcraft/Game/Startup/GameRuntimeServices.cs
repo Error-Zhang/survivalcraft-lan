@@ -16,10 +16,17 @@ namespace Game {
         internal static bool TryEnterHeadlessMode() => Interlocked.CompareExchange(ref m_headless, 1, 0) == 0;
         internal static void ExitHeadlessMode() => Volatile.Write(ref m_headless, 0);
 
-        internal static GameRuntimeServices CreateForProject(Project project) => new(project);
+        internal static GameRuntimeServices CreateForProject(Project project) => new(project) {
+            m_simulationSettings = Application.SimulationSettings,
+            m_serverRuntimeOptions = Application.ServerRuntimeOptions
+        };
 
         internal static GameRuntimeServices CreateForProject(Project project, WorldLocalPlayerSnapshots localPlayers) =>
-            new(project) { LocalPlayerSnapshots = localPlayers };
+            new(project) {
+                LocalPlayerSnapshots = localPlayers,
+                m_simulationSettings = Application.SimulationSettings,
+                m_serverRuntimeOptions = Application.ServerRuntimeOptions
+            };
 
         internal Project Project { get; } = project;
         internal WorldLocalPlayerSnapshots LocalPlayerSnapshots { get; init; }

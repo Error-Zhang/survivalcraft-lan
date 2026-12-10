@@ -180,7 +180,7 @@ namespace Game {
 
         public static bool IsBodyInRange(Vector2 position, TerrainUpdater.UpdateLocation location) {
             float distance = Vector2.DistanceSquared(location.Center, position);
-            float content = MathUtils.Sqr(SettingsManager.VisibilityRange);
+            float content = MathUtils.Sqr(GameRuntimeServices.Application.SimulationSettings.VisibilityRange);
             if (distance <= content) {
                 return true;
             }

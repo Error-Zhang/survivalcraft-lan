@@ -291,9 +291,9 @@ public static class NetworkDigConfirmationRuntime {
 
         ComponentMiner miner = player.ComponentMiner;
         float reach = miner.m_subsystemGameInfo.WorldSettings.Rules.GameMode == GameMode.Creative
-            ? SettingsManager.CreativeReach
+            ? miner.RuntimeServices.SimulationSettings.CreativeReach
             : 5f;
-        reach = Math.Min(reach, SettingsManager.VisibilityRange);
+        reach = Math.Min(reach, miner.RuntimeServices.SimulationSettings.VisibilityRange);
         if (Vector3.DistanceSquared(packet.EyePosition, cellCenter) > (reach + 1f) * (reach + 1f)) {
             return false;
         }

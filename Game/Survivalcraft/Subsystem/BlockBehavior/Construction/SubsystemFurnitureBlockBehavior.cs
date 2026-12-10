@@ -429,9 +429,9 @@ namespace Game {
                 return false;
             }
             float reach = m_subsystemGameInfo.WorldSettings.Rules.GameMode == GameMode.Creative
-                ? SettingsManager.CreativeReach
+                ? player.ComponentMiner.RuntimeServices.SimulationSettings.CreativeReach
                 : 5f;
-            reach = Math.Min(reach, SettingsManager.VisibilityRange);
+            reach = Math.Min(reach, player.ComponentMiner.RuntimeServices.SimulationSettings.VisibilityRange);
             Vector3 eyePosition = player.ComponentCreatureModel.EyePosition;
             Vector3 targetPosition = new Vector3(start.Point) + new Vector3(0.5f);
             if (Vector3.DistanceSquared(eyePosition, targetPosition) > (reach + 1f) * (reach + 1f)) {

@@ -828,7 +828,7 @@ namespace Game {
         }
 
         public virtual void UpdateLightAndViewParameters() {
-            VisibilityRange = SettingsManager.VisibilityRange;
+            VisibilityRange = m_subsystemTerrain.RuntimeServices.SimulationSettings.VisibilityRange;
             SkyLightIntensity = CalculateLightIntensity(m_subsystemTimeOfDay.TimeOfDay);
             SkyLightValue = MoonPhase == 4
                 ? m_lightValuesMoonless[(int)MathF.Round(MathUtils.Lerp(0f, 5f, SkyLightIntensity))]

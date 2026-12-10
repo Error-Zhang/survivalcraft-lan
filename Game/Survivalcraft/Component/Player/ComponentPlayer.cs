@@ -658,7 +658,7 @@ namespace Game {
             }
             double timeIntervalDig = 0.33;
             if (m_subsystemGameInfo.WorldSettings.Rules.GameMode == GameMode.Creative) {
-                timeIntervalDig = SettingsManager.CreativeDigTime;
+                timeIntervalDig = ComponentMiner.RuntimeServices.SimulationSettings.CreativeDigTime;
             }
             if (playerInput.Dig.HasValue) {
                 bool skipVanilla_ = false;

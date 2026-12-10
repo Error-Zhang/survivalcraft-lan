@@ -581,7 +581,7 @@ namespace Game {
                                 "GameLoading",
                                 null,
                                 null,
-                                new IPEndPoint(IPAddress.Loopback, SettingsManager.ServerPort),
+                                new IPEndPoint(IPAddress.Loopback, GameRuntimeServices.Application.ServerRuntimeOptions.ServerPort),
                                 null
                             )
                         );

@@ -156,7 +156,8 @@ public class EntityBodyUpdatePacket : Packet {
         if (s_entityBodySyncLists.Count == 0) {
             return;
         }
-        float bodySyncRange = SettingsManager.VisibilityRange * BodySyncRangeMultiplier;
+        float visibilityRange = GameRuntimeServices.ForProject(body.Entity.Project).SimulationSettings.VisibilityRange;
+        float bodySyncRange = visibilityRange * BodySyncRangeMultiplier;
         float bodySyncRangeSquared = MathUtils.Sqr(bodySyncRange);
         foreach (KeyValuePair<ClientSession, TerrainUpdater.UpdateLocation> pair in s_entityBodySyncLocations) {
             if (Vector2.DistanceSquared(body.Position.XZ, pair.Value.Center) <= bodySyncRangeSquared) {

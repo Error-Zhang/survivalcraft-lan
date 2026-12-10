@@ -233,7 +233,8 @@ namespace Game {
                 m_terrain.SeasonHumidity = num2;
                 DowngradeAllChunksState(TerrainColumnState.InvalidVertices1, false);
             }
-            if (!SettingsManager.MultithreadedTerrainUpdate || !GameManager.IsProjectAutoUpdateEnabled) {
+            if (!m_subsystemTerrain.RuntimeServices.SimulationSettings.MultithreadedTerrainUpdate
+                || !GameManager.IsProjectAutoUpdateEnabled) {
                 StopUpdateThread();
                 if (m_updateEvent.WaitOne(0)) {
                     try {

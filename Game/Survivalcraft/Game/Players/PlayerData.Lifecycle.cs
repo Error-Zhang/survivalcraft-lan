@@ -87,7 +87,9 @@ namespace Game {
             BeginLoadingWait();
             if (ControlsLocalTerrainDemand) {
                 Vector3 center = ComponentPlayer?.ComponentBody.Position ?? SpawnPosition;
-                float radius = MathUtils.Min(SettingsManager.VisibilityRange, InitialVisibilityRange);
+                float radius = MathUtils.Min(
+                    m_subsystemTerrain.RuntimeServices.SimulationSettings.VisibilityRange,
+                    InitialVisibilityRange);
                 m_subsystemTerrain.TerrainUpdater.SetUpdateLocation(PlayerIndex, center, radius, 0f);
             }
         }
@@ -97,7 +99,9 @@ namespace Game {
                 return;
             }
 
-            float radius = MathUtils.Min(SettingsManager.VisibilityRange, SpawnSearchDistance);
+            float radius = MathUtils.Min(
+                m_subsystemTerrain.RuntimeServices.SimulationSettings.VisibilityRange,
+                SpawnSearchDistance);
             float progress = m_subsystemTerrain.TerrainUpdater.GetUpdateProgress(PlayerIndex,
                 radius, GameRuntimeServices.IsHeadless ? radius : 0f);
             UpdateSpawnDialog(null, null, 0.5f + 0.5f * progress, resetProgress: false);
