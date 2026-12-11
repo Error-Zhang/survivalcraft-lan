@@ -106,7 +106,7 @@ namespace Engine.Media {
             public void Save(ModelData modelData) {
                 if (Scene.VisualScene.ChildNodes.Count > 1) {
                     ModelBoneData modelBoneData = new();
-                    modelData.Bones.Add(modelBoneData);
+                    modelData.MutableBones.Add(modelBoneData);
                     modelBoneData.ParentBoneIndex = -1;
                     modelBoneData.Name = "EngineRoot";
                     modelBoneData.Transform = Matrix.Identity;
@@ -247,7 +247,7 @@ namespace Engine.Media {
 
             public ColladaNode(ColladaRoot colladaRoot, ModelData modelData, ModelBoneData modelBoneData) : base(colladaRoot, modelBoneData.Name) {
                 Transform = modelBoneData.Transform;
-                int index = modelData.Bones.IndexOf(modelBoneData);
+                int index = modelData.MutableBones.IndexOf(modelBoneData);
                 foreach (ModelBoneData item in modelData.Bones.Where(b => b.ParentBoneIndex == index)) {
                     Children.Add(new ColladaNode(colladaRoot, modelData, item));
                 }
@@ -312,8 +312,8 @@ namespace Engine.Media {
             }
 
             public void Save(ModelData modelData, ModelBoneData parentModelBoneData, Matrix transform, ModelBoneData modelBoneData) {
-                modelData.Bones.Add(modelBoneData);
-                modelBoneData.ParentBoneIndex = parentModelBoneData != null ? modelData.Bones.IndexOf(parentModelBoneData) : -1;
+                modelData.MutableBones.Add(modelBoneData);
+                modelBoneData.ParentBoneIndex = parentModelBoneData != null ? modelData.MutableBones.IndexOf(parentModelBoneData) : -1;
                 modelBoneData.Name = Name;
                 modelBoneData.Transform = Transform * transform;
                 foreach (ColladaNode child in Children) {
@@ -491,9 +491,9 @@ namespace Engine.Media {
             }
 
             public void Save(ModelData modelData, ModelBoneData parentBone, ModelMeshData modelMeshData) {
-                modelData.Meshes.Add(modelMeshData);
+                modelData.MutableMeshes.Add(modelMeshData);
                 modelMeshData.Name = parentBone.Name;
-                modelMeshData.ParentBoneIndex = modelData.Bones.IndexOf(parentBone);
+                modelMeshData.ParentBoneIndex = modelData.MutableBones.IndexOf(parentBone);
                 foreach (ColladaPolygons polygon in Polygons) {
                     polygon.Save(modelData, modelMeshData, new ModelMeshPartData());
                 }
@@ -662,13 +662,13 @@ namespace Engine.Media {
                     }
                 }
                 VertexDeclaration vertexDeclaration = new(dictionary.Keys.ToArray());
-                ModelBuffersData modelBuffersData = modelData.Buffers.FirstOrDefault(vd => vd.VertexDeclaration == vertexDeclaration);
+                ModelBuffersData modelBuffersData = modelData.MutableBuffers.FirstOrDefault(vd => vd.VertexDeclaration == vertexDeclaration);
                 if (modelBuffersData == null) {
                     modelBuffersData = new ModelBuffersData();
-                    modelData.Buffers.Add(modelBuffersData);
+                    modelData.MutableBuffers.Add(modelBuffersData);
                     modelBuffersData.VertexDeclaration = vertexDeclaration;
                 }
-                modelMeshPartData.BuffersDataIndex = modelData.Buffers.IndexOf(modelBuffersData);
+                modelMeshPartData.BuffersDataIndex = modelData.MutableBuffers.IndexOf(modelBuffersData);
                 int num2 = P.Count / Inputs.Count;
                 List<int> list = new();
                 if (VCount.Count == 0) {

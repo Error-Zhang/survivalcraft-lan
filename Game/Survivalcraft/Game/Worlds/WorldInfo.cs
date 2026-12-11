@@ -1,17 +1,24 @@
 namespace Game {
     public class WorldInfo {
-        public string DirectoryName = string.Empty;
+        List<PlayerInfo> m_playerInfos;
 
-        public long Size;
+        public string DirectoryName { get; internal set; } = string.Empty;
 
-        public DateTime LastSaveTime;
+        public long Size { get; internal set; }
 
-        public string SerializationVersion = string.Empty;
+        public DateTime LastSaveTime { get; internal set; }
 
-        public string APIVersion = string.Empty;
+        public string SerializationVersion { get; internal set; } = string.Empty;
 
-        public WorldSettings WorldSettings = new();
+        public string APIVersion { get; internal set; } = string.Empty;
 
-        public List<PlayerInfo> PlayerInfos = [];
+        public WorldSettings WorldSettings { get; internal set; } = new();
+
+        public Engine.ReadOnlyList<PlayerInfo> PlayerInfos => new(m_playerInfos ??= []);
+
+        internal void AddPlayerInfo(PlayerInfo playerInfo) {
+            ArgumentNullException.ThrowIfNull(playerInfo);
+            (m_playerInfos ??= []).Add(playerInfo);
+        }
     }
 }

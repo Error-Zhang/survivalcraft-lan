@@ -9,7 +9,7 @@ public sealed class AuthoritativeWorldContextTest {
     [Fact]
     public void AdvanceTracksSimulationTimeAndTick() {
         AuthoritativeWorldContext context = new(
-            new WorldIdentity { Name = "Test" },
+            new WorldConfiguration { Identity = { Name = "Test" } },
             RuntimeConfigurationSnapshotDefaults.Create());
 
         context.Advance(1f / 30f);
@@ -22,7 +22,7 @@ public sealed class AuthoritativeWorldContextTest {
     [Fact]
     public void RejectsInvalidDeltaTime() {
         AuthoritativeWorldContext context = new(
-            new WorldIdentity(),
+            new WorldConfiguration(),
             RuntimeConfigurationSnapshotDefaults.Create());
 
         Assert.Throws<ArgumentOutOfRangeException>(() => context.Advance(float.NaN));

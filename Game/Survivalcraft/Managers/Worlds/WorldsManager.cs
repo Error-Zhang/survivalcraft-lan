@@ -164,7 +164,7 @@ namespace Game {
             foreach (XElement player in players.Elements()) {
                 XElement skin = player.Elements().FirstOrDefault(element => XmlUtils.GetAttributeValue(element, "Name", string.Empty) == "CharacterSkinName");
                 PlayerInfo playerInfo = new();
-                worldInfo.PlayerInfos.Add(playerInfo);
+                worldInfo.AddPlayerInfo(playerInfo);
                 if (skin != null) {
                     playerInfo.CharacterSkinName = XmlUtils.GetAttributeValue(skin, "Value", string.Empty);
                 }

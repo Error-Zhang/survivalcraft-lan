@@ -23,8 +23,8 @@ namespace Engine.Media {
                             && path.StartsWith("/nodes/")) {
                             Action<float, Model> nodeTarget = CreateNodeVisibilityTarget(
                                 channel,
-                                modelData.GltfNodeToMeshIndex,
-                                modelData.GltfNodeToLightIndex
+                                modelData.MutableGltfNodeToMeshIndex,
+                                modelData.MutableGltfNodeToLightIndex
                             );
                             if (nodeTarget != null) {
                                 modelAnim.NodeVisibilityTargets.Add(nodeTarget);
@@ -47,7 +47,7 @@ namespace Engine.Media {
                         modelAnim.Channels.Add(modelChannel);
                     }
                 }
-                modelData.Animations.Add(modelAnim);
+                modelData.MutableAnimations.Add(modelAnim);
             }
         }
 

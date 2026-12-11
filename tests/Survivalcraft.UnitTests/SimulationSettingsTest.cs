@@ -60,6 +60,30 @@ public sealed class RuntimeConfigurationSnapshotTest {
         Assert.Throws<ArgumentNullException>(() => new RuntimeConfigurationSnapshot(null, ServerRuntimeOptionsDefaults.Create()).Validate());
         Assert.Throws<ArgumentNullException>(() => new RuntimeConfigurationSnapshot(SimulationSettingsDefaults.Create(), null).Validate());
     }
+
+    [Fact]
+    public void FactoryMergesOverridesWithValidatedDefaults() {
+        RuntimeConfigurationSnapshot snapshot = RuntimeConfigurationSnapshotFactory.Create(
+            new RuntimeConfigurationOverrides {
+                VisibilityRange = 256,
+                NetworkChunkSize = 8192,
+                CenterServerUrl = "https://example.test"
+            });
+
+        Assert.Equal(256, snapshot.Simulation.VisibilityRange);
+        Assert.Equal(8192, snapshot.Server.NetworkChunkSize);
+        Assert.Equal("https://example.test", snapshot.Server.CenterServerUrl);
+        Assert.Equal(7.5f, snapshot.Simulation.CreativeReach);
+        Assert.Equal(28887, snapshot.Server.ServerPort);
+    }
+
+    [Fact]
+    public void FactoryRejectsInvalidOverrides() {
+        Assert.Throws<ArgumentOutOfRangeException>(() => RuntimeConfigurationSnapshotFactory.Create(
+            new RuntimeConfigurationOverrides { VisibilityRange = 0 }));
+        Assert.Throws<ArgumentException>(() => RuntimeConfigurationSnapshotFactory.Create(
+            new RuntimeConfigurationOverrides { CenterServerUrl = "file:///tmp/server" }));
+    }
 }
 
 public sealed class RuntimeConfigurationStoreTest {

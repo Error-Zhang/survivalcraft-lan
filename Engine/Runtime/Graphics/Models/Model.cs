@@ -397,7 +397,7 @@ namespace Engine.Graphics {
             ArgumentNullException.ThrowIfNull(modelData);
             ModelData = modelData;
             Skin = modelData.Skin;
-            Animations = modelData.Animations;
+            Animations = modelData.Animations.ToList();
             InternalDispose();
             // 纹理延迟加载，不在初始化时创建
             VertexBuffer[] array = new VertexBuffer[modelData.Buffers.Count];

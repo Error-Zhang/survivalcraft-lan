@@ -31,7 +31,7 @@ namespace Engine.Media {
                 }
                 int texIndex = modelData.Textures.Count;
                 textureToIndex[gltfTexture] = texIndex;
-                modelData.GltfTextureToModelIndex[gltfTexture.LogicalIndex] = texIndex;
+                modelData.MutableGltfTextureToModelIndex[gltfTexture.LogicalIndex] = texIndex;
                 bool isSrgb = textureIsSrgb.GetValueOrDefault(gltfTexture.LogicalIndex, true);
                 ModelTextureInfo texInfo = new() { Name = image.Name ?? $"Texture{image.LogicalIndex}", IsSrgb = isSrgb };
                 texInfo.SourceImage = new ModelImageData(
@@ -39,7 +39,7 @@ namespace Engine.Media {
                     image.Content.MimeType,
                     image.Content.SourcePath);
                 texInfo.SetSampler(CreateSamplerDescriptor(gltfTexture.Sampler));
-                modelData.Textures.Add(texInfo);
+                modelData.MutableTextures.Add(texInfo);
             }
 
             // 3. 加载所有材质
@@ -48,7 +48,7 @@ namespace Engine.Media {
                 materialToIndex[gltfMaterial] = matIndex;
                 ModelMaterial mat = new() { Name = gltfMaterial.Name ?? $"Material{gltfMaterial.LogicalIndex}" };
                 LoadMaterialProperties(gltfMaterial, mat, modelData);
-                modelData.Materials.Add(mat);
+                modelData.MutableMaterials.Add(mat);
             }
         }
 

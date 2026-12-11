@@ -70,14 +70,14 @@ namespace Engine.Media {
                     };
                     meshData.MeshParts.Add(meshPart);
                     CalculateMeshBoundingBox(meshData, meshData.MeshParts);
-                    modelData.Meshes.Add(meshData);
+                    modelData.MutableMeshes.Add(meshData);
                 }
 
                 // 记录 node → mesh 索引映射（KHR_node_visibility 动画用）
                 // 存储该 node 第一个 mesh 的索引，CreateNodeVisibilityTarget 通过 ParentBoneIndex 查找所有同级 mesh
                 for (int mi = modelData.Meshes.Count - 1; mi >= 0; mi--) {
                     if (modelData.Meshes[mi].ParentBoneIndex == boneIndex) {
-                        modelData.GltfNodeToMeshIndex[node.LogicalIndex] = mi;
+                        modelData.MutableGltfNodeToMeshIndex[node.LogicalIndex] = mi;
                         break;
                     }
                 }
@@ -106,9 +106,9 @@ namespace Engine.Media {
                         ld.OuterConeCos = MathF.Cos(pl.OuterConeAngle);
                         break;
                 }
-                modelData.Lights.Add(ld);
+                modelData.MutableLights.Add(ld);
                 // 记录 node → light 索引映射（visibility 动画用）
-                modelData.GltfNodeToLightIndex[node.LogicalIndex] = modelData.Lights.Count - 1;
+                modelData.MutableGltfNodeToLightIndex[node.LogicalIndex] = modelData.Lights.Count - 1;
             }
             foreach (Node child in node.VisualChildren) {
                 ProcessNodeForMesh(
@@ -405,7 +405,7 @@ namespace Engine.Media {
 
             // 创建缓冲数据
             ModelBuffersData buffersData = new() { VertexDeclaration = vertexDecl, Vertices = vertexBuffer, Indices = indexBuffer };
-            modelData.Buffers.Add(buffersData);
+            modelData.MutableBuffers.Add(buffersData);
 
             // 计算包围盒
             BoundingBox bbox;

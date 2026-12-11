@@ -9,7 +9,7 @@
 - `Engine.Voxels` 保存体素引擎程序集。公开类型按 `Chunks`、`Generation`、`Meshing`、`Queries`、`Simulation`、`Storage` 和 `World` 子命名空间分层，调用方只引用实际使用的职责边界。
 - `Engine` 保存窗口、输入、图形、音频和媒体运行时。
 - `Survivalcraft.Simulation` 保存世界身份、世界规则、玩家状态和纯玩法计算。它不能引用窗口、Widget、平台宿主或本地化服务。
-- 模拟配置使用 `Survivalcraft.Simulation.Configuration` 中的不可变快照。服务器运行参数与客户端窗口、输入和渲染设置分开维护。
+- 模拟配置使用 `Survivalcraft.Simulation.Configuration` 中的不可变快照。配置源通过 `RuntimeConfigurationOverrides` 进入 Simulation 层工厂，默认值和校验集中在底层。服务器运行参数与客户端窗口、输入和渲染设置分开维护。
 - `Survivalcraft.Mods.Contracts` 保存模组清单、配置描述和无 UI 的结构校验。它不能引用 Game、Engine.Runtime 或平台项目。
 - `Survivalcraft.Scripting` 只负责脚本运行时适配，直接引用 Game 和 Simulation，脚本回调使用 Simulation 中的玩家和世界契约。
 - `Survivalcraft` 负责游戏资源、实体子系统、模组运行时和客户端界面。存档键和本地化适配器留在这一层。
@@ -35,6 +35,7 @@
 - 公共 API 使用清晰的领域名，集合返回只读视图或快照，避免暴露内部可变字典。
 - 注册表和状态目录由所属层持有可变存储，对外只提供注册、查询和只读诊断视图。跨线程设备回调先取得快照，再在锁外执行回调。
 - Game 子系统不得公开内部 `List`、`Dictionary` 或 `HashSet` 作为状态字段。需要排序、批量移除或测试构造时提供所属管理器入口，并为无窗口测试保留最小的查询或计数诊断契约。
+- 引擎资源导入阶段可以使用内部可变构建器，完成后必须通过只读集合或冻结快照交给运行时。渲染、动画和 Mod 代码不得直接持有导入器的可变集合。
 - 优先使用 `record`、模式匹配、集合表达式和 `ArgumentNullException.ThrowIfNull` 等现代 C# 写法。
 - 注释使用中文，说明边界、原因和不变量。不要用注释重复代码本身。
 - 修复旧 bug 时把修复放在所属边界内，并在提交信息中说明影响范围。

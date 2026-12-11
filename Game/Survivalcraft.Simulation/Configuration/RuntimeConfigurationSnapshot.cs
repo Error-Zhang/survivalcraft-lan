@@ -15,11 +15,5 @@ public sealed record RuntimeConfigurationSnapshot(
 }
 
 public static class RuntimeConfigurationSnapshotDefaults {
-    public static RuntimeConfigurationSnapshot Create() {
-        RuntimeConfigurationSnapshot snapshot = new(
-            SimulationSettingsDefaults.Create(),
-            ServerRuntimeOptionsDefaults.Create());
-        snapshot.Validate();
-        return snapshot;
-    }
+    public static RuntimeConfigurationSnapshot Create() => RuntimeConfigurationSnapshotFactory.Create();
 }

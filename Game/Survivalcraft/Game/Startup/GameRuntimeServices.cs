@@ -41,30 +41,21 @@ namespace Game {
         internal void CaptureBlockRegistry(BlockRegistrySnapshot snapshot) => m_worldBlockRegistry = snapshot;
 
         internal static void ConfigureApplicationFromSettings() {
-            SimulationSettings simulationDefaults = SimulationSettingsDefaults.Create();
-            ServerRuntimeOptions serverDefaults = ServerRuntimeOptionsDefaults.Create();
-            SimulationSettings simulationSettings = new() {
-                VisibilityRange = SettingsManager.VisibilityRange > 0 ? SettingsManager.VisibilityRange : simulationDefaults.VisibilityRange,
-                CreativeReach = SettingsManager.CreativeReach > 0f ? SettingsManager.CreativeReach : simulationDefaults.CreativeReach,
-                CreativeDigTime = SettingsManager.CreativeDigTime > 0f ? SettingsManager.CreativeDigTime : simulationDefaults.CreativeDigTime,
+            RuntimeConfigurationOverrides overrides = new() {
+                VisibilityRange = SettingsManager.VisibilityRange > 0 ? SettingsManager.VisibilityRange : null,
+                CreativeReach = SettingsManager.CreativeReach > 0f ? SettingsManager.CreativeReach : null,
+                CreativeDigTime = SettingsManager.CreativeDigTime > 0f ? SettingsManager.CreativeDigTime : null,
                 LowFpsToTimeDeceleration = SettingsManager.LowFPSToTimeDeceleration > 0f
                     ? SettingsManager.LowFPSToTimeDeceleration
-                    : simulationDefaults.LowFpsToTimeDeceleration,
+                    : null,
                 UseApiSleepTimeAcceleration = SettingsManager.UseAPISleepTimeAcceleration,
-                MultithreadedTerrainUpdate = SettingsManager.MultithreadedTerrainUpdate
-            };
-            simulationSettings.Validate();
-            ServerRuntimeOptions serverRuntimeOptions = new() {
-                ServerPort = SettingsManager.ServerPort is >= 0 and <= 65535 ? SettingsManager.ServerPort : serverDefaults.ServerPort,
-                NetworkChunkSize = SettingsManager.NetworkChunkSize > 0 ? SettingsManager.NetworkChunkSize : serverDefaults.NetworkChunkSize,
+                MultithreadedTerrainUpdate = SettingsManager.MultithreadedTerrainUpdate,
+                ServerPort = SettingsManager.ServerPort is >= 0 and <= 65535 ? SettingsManager.ServerPort : null,
+                NetworkChunkSize = SettingsManager.NetworkChunkSize > 0 ? SettingsManager.NetworkChunkSize : null,
                 AllowLanConnection = SettingsManager.AllowLanConnection,
-                CenterServerUrl = string.IsNullOrWhiteSpace(SettingsManager.CenterServerUrl)
-                    ? serverDefaults.CenterServerUrl
-                    : SettingsManager.CenterServerUrl
+                CenterServerUrl = SettingsManager.CenterServerUrl
             };
-            serverRuntimeOptions.Validate();
-            RuntimeConfigurationSnapshot snapshot = new(simulationSettings, serverRuntimeOptions);
-            snapshot.Validate();
+            RuntimeConfigurationSnapshot snapshot = RuntimeConfigurationSnapshotFactory.Create(overrides);
             Application.m_configurationStore.Replace(snapshot);
             SettingsManager.SettingChanged -= Application.OnSettingsChanged;
             SettingsManager.SettingChanged += Application.OnSettingsChanged;

@@ -8,7 +8,9 @@ namespace Survivalcraft.Authoritative;
 /// 权威世界的无窗口运行上下文。
 /// </summary>
 public sealed class AuthoritativeWorldContext {
-    public WorldIdentity Identity { get; }
+    public WorldConfiguration World { get; }
+
+    public WorldIdentity Identity => World.Identity;
 
     public RuntimeConfigurationSnapshot Configuration { get; }
 
@@ -16,8 +18,8 @@ public sealed class AuthoritativeWorldContext {
 
     public double SimulationTime { get; private set; }
 
-    public AuthoritativeWorldContext(WorldIdentity identity, RuntimeConfigurationSnapshot configuration) {
-        Identity = identity ?? throw new ArgumentNullException(nameof(identity));
+    public AuthoritativeWorldContext(WorldConfiguration world, RuntimeConfigurationSnapshot configuration) {
+        World = world ?? throw new ArgumentNullException(nameof(world));
         Configuration = configuration ?? throw new ArgumentNullException(nameof(configuration));
         Configuration.Validate();
     }

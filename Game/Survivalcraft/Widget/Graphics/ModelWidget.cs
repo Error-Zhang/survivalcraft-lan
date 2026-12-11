@@ -451,7 +451,7 @@ namespace Game {
                     Matrix jointGlTF = jointLocal * invRootBoneTransform;
 
                     // Get inverse bind matrix
-                    Matrix inverseBind = i < skin.InverseBindMatrices?.Length
+                    Matrix inverseBind = i < skin.InverseBindMatrices?.Count
                         ? skin.InverseBindMatrices[i]
                         : Matrix.Identity;
 

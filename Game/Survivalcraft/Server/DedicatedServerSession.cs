@@ -52,7 +52,7 @@ public sealed class DedicatedServerSession : IAuthoritativeServerSession {
             return new DedicatedServerSession(
                 server,
                 new ServerAutosaveScheduler(autosaveInterval),
-                new AuthoritativeWorldContext(world.WorldSettings.Identity, GameRuntimeServices.Application.Configuration));
+                new AuthoritativeWorldContext(world.WorldSettings, GameRuntimeServices.Application.Configuration));
         }
         catch {
             try {

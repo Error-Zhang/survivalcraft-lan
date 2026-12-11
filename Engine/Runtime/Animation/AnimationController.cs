@@ -1249,7 +1249,7 @@ namespace Engine.Animation {
                 }
 
                 // 创建 LoadedAnimationData，包含所有动画
-                return new LoadedAnimationData(path, modelData, modelData.Animations);
+                return new LoadedAnimationData(path, modelData, modelData.Animations.ToList());
             }
             catch {
                 return null;

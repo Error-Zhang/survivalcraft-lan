@@ -82,7 +82,7 @@ namespace Engine.Media {
                 if (bone.ParentBoneIndex >= 0) {
                     bone.ParentBoneIndex = oldToNew[bone.ParentBoneIndex];
                 }
-                modelData.Bones.Add(bone);
+                modelData.MutableBones.Add(bone);
             }
 
             // 更新 nodeToIndex 映射（用于后续的蒙皮和网格处理）
@@ -95,7 +95,7 @@ namespace Engine.Media {
 
             // 如果没有节点，创建一个默认根节点
             if (modelData.Bones.Count == 0) {
-                modelData.Bones.Add(new ModelBoneData { Name = "Root", ParentBoneIndex = -1, Transform = Matrix.Identity });
+                modelData.MutableBones.Add(new ModelBoneData { Name = "Root", ParentBoneIndex = -1, Transform = Matrix.Identity });
             }
         }
 

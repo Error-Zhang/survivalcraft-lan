@@ -2,6 +2,7 @@ using System.Reflection;
 using System.Runtime.InteropServices;
 
 [assembly: System.Runtime.CompilerServices.InternalsVisibleTo("Survivalcraft.UnitTests")]
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("Engine.Modeling.Gltf")]
 
 // 有关程序集的一般信息由以下
 // 控制。更改这些特性值可修改

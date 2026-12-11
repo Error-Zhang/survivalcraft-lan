@@ -482,7 +482,7 @@ namespace Game {
                     Matrix jointWorldGlTF = jointWorld * invRootBoneTransform;
 
                     // Step 3: Get inverse bind matrix (in glTF space)
-                    Matrix inverseBind = i < skin.InverseBindMatrices?.Length
+                    Matrix inverseBind = i < skin.InverseBindMatrices?.Count
                         ? skin.InverseBindMatrices[i]
                         : Matrix.Identity;
 
