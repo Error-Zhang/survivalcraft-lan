@@ -13,7 +13,7 @@ namespace Game {
 
         public Vector3? m_closestSoundToPlay;
 
-        public Dictionary<ComponentCreature, double> m_lastInjuryTimes = [];
+        private readonly Dictionary<ComponentCreature, double> m_lastInjuryTimes = [];
 
         public UpdateOrder UpdateOrder => UpdateOrder.Default;
 

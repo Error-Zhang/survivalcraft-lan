@@ -22,7 +22,7 @@ namespace Game {
 
         public Random m_random = new();
 
-        public List<TreasureData> m_treasureData;
+        private readonly List<TreasureData> m_treasureData = [];
 
         public override void OnNeighborBlockChanged(int x, int y, int z, int neighborX, int neighborY, int neighborZ) {
             int cellContents = SubsystemTerrain.Terrain.GetCellContents(neighborX, neighborY, neighborZ);
@@ -92,7 +92,9 @@ namespace Game {
         public override void Load(ValuesDictionary valuesDictionary) {
             base.Load(valuesDictionary);
             m_subsystemPickables = Project.FindSubsystem<SubsystemPickables>(true);
-            m_treasureData ??= CreateTreasureTable(Registry.BuiltIn);
+            if (m_treasureData.Count == 0) {
+                m_treasureData.AddRange(CreateTreasureTable(Registry.BuiltIn));
+            }
         }
 
         static List<TreasureData> CreateTreasureTable(BuiltInBlocks.Indices ids) {
