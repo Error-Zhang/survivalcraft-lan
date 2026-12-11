@@ -7,9 +7,9 @@ namespace Game {
             public float Damage;
         }
 
-        public Dictionary<Point3, TrapValue> m_trapValues = [];
+        private readonly Dictionary<Point3, TrapValue> m_trapValues = [];
 
-        public List<Point3> m_toRemove = [];
+        private readonly List<Point3> m_toRemove = [];
 
         public UpdateOrder UpdateOrder => UpdateOrder.Default;
 

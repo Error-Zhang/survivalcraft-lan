@@ -13,7 +13,9 @@ namespace Game {
 
         public SubsystemTime m_subsystemTime;
 
-        public HashSet<Point3> m_leavesToCheck = [];
+        private readonly HashSet<Point3> m_leavesToCheck = [];
+
+        private readonly List<Point3> m_leavesToDiscard = [];
 
         public UpdateOrder UpdateOrder => UpdateOrder.Default;
 
@@ -48,22 +50,23 @@ namespace Game {
         }
 
         public override void OnChunkDiscarding(TerrainColumn chunk) {
+            m_leavesToDiscard.Clear();
             int num = chunk.Origin.X - 16;
             int num2 = chunk.Origin.Y - 16;
             int num3 = chunk.Origin.X + 32;
             int num4 = chunk.Origin.Y + 32;
-            List<Point3> list = new();
             foreach (Point3 item in m_leavesToCheck) {
                 if (item.X >= num
                     && item.X < num3
                     && item.Z >= num2
                     && item.Z < num4) {
-                    list.Add(item);
+                    m_leavesToDiscard.Add(item);
                 }
             }
-            foreach (Point3 item2 in list) {
+            foreach (Point3 item2 in m_leavesToDiscard) {
                 DecayLeavesIfNeeded(item2);
             }
+            m_leavesToDiscard.Clear();
         }
 
         public virtual void Update(float dt) {
