@@ -184,8 +184,8 @@ namespace Game {
                 m_rows[i] = items[i];
                 // ListPanel 的 ItemWidgetFactory 读 m_items[i]，滚动新入视图的行用它构建 widget；
                 // 必须同步替换，否则缓存稳定后 ReferenceEquals 快路径会让滚入行永久显示旧文本。
-                m_taskList.m_items[i] = items[i];
-                if (m_taskList.m_widgetsByIndex.TryGetValue(i, out Widget widget)
+                m_taskList.SetItemAt(i, items[i]);
+                if (m_taskList.TryGetWidgetAt(i, out Widget widget)
                     && widget is CommunityDownloadQueueItemWidget itemWidget) {
                     itemWidget.Title = m_rows[i].Title ?? string.Empty;
                     itemWidget.Detail = m_rows[i].Detail ?? string.Empty;
@@ -194,7 +194,7 @@ namespace Game {
         }
 
         void RefreshRowVisuals() {
-            foreach (KeyValuePair<int, Widget> pair in m_taskList.m_widgetsByIndex) {
+            foreach (KeyValuePair<int, Widget> pair in m_taskList.EnumerateWidgets()) {
                 if (pair.Value is CommunityDownloadQueueItemWidget widget
                     && pair.Key < m_rows.Count) {
                     widget.ApplySelection(m_selectedTaskId == m_rows[pair.Key].Id);

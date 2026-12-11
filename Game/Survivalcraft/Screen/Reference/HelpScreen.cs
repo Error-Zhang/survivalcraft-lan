@@ -80,12 +80,12 @@ namespace Game {
                     };
                     if (!string.IsNullOrEmpty(helpTopic.Name)) {
                         if (m_topics.TryAdd(helpTopic.Name, helpTopic)) {
-                            m_topicsList.m_items.Add(helpTopic);
+                            m_topicsList.AddItem(helpTopic);
                         }
                     }
                 }
             }
-            m_topicsList.m_items.Sort((x, y) => x is not HelpTopic x_topic || y is not HelpTopic y_topic ? 0 : x_topic.Index.CompareTo(y_topic.Index)
+                    m_topicsList.SortItems((x, y) => x is not HelpTopic x_topic || y is not HelpTopic y_topic ? 0 : x_topic.Index.CompareTo(y_topic.Index)
             );
         }
 

@@ -292,7 +292,8 @@ public partial class ModsManageContentScreen : Screen {
             }
             m_needRestart = true;
         }
-        if (m_modsContentList.m_widgetsByIndex[m_modsContentList.SelectedIndex!.Value] is ModsManageContentItemWidget itemWidget) {
+        if (m_modsContentList.TryGetWidgetAt(m_modsContentList.SelectedIndex!.Value, out Widget selectedWidget)
+            && selectedWidget is ModsManageContentItemWidget itemWidget) {
             m_triggerEnableButton.Text = LanguageControl.Get(fName, GetTriggerAndTitle(entity, out string title, out Color titleColor) ? "19" : "18");
             itemWidget.Title = title;
             itemWidget.TitleColor = titleColor;

@@ -3,11 +3,11 @@ using Engine.Graphics;
 
 namespace Game {
     public class ListPanelWidget : ScrollPanelWidget {
-        public List<object> m_items = [];
+        readonly List<object> m_items = [];
 
         public int? m_selectedItemIndex;
 
-        public Dictionary<int, Widget> m_widgetsByIndex = [];
+        readonly Dictionary<int, Widget> m_widgetsByIndex = [];
 
         public int m_firstVisibleIndex;
 
@@ -109,6 +109,21 @@ namespace Game {
             m_items.AddRange(items);
             m_widgetsDirty = true;
         }
+
+        internal void SetItemAt(int index, object item) {
+            m_items[index] = item;
+            m_widgetsDirty = true;
+        }
+
+        internal void SortItems(Comparison<object> comparison) {
+            m_items.Sort(comparison);
+            m_widgetsByIndex.Clear();
+            m_widgetsDirty = true;
+        }
+
+        internal bool TryGetWidgetAt(int index, out Widget widget) => m_widgetsByIndex.TryGetValue(index, out widget);
+
+        internal IEnumerable<KeyValuePair<int, Widget>> EnumerateWidgets() => m_widgetsByIndex;
 
         public void RemoveItem(object item) {
             int num = m_items.IndexOf(item);
