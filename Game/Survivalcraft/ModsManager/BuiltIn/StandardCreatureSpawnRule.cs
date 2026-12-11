@@ -16,7 +16,8 @@ namespace Game {
         public bool AboveTopBlock;
         public float MinShoreDistance;
         public float MaxShoreDistance;
-        public List<Type> BlockTypes = [];
+        readonly List<Type> m_blockTypes = [];
+        public IReadOnlyList<Type> BlockTypes => m_blockTypes;
 
         /// <summary>
         /// 条件满足时 SpawnSuitabilityFunction 的返回值
@@ -52,7 +53,7 @@ namespace Game {
             foreach (string typeName in blocksString.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)) {
                 int index = BlockRegistry.Current.GetBlockIndex(typeName);
                 if (index >= 0) {
-                    BlockTypes.Add(BlockRegistry.Current.Blocks[index].GetType());
+                    m_blockTypes.Add(BlockRegistry.Current.Blocks[index].GetType());
                 }
             }
             SpawnSuitabilityFunction = GetSpawnSuitability;
