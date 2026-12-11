@@ -42,7 +42,7 @@ namespace Game {
 
         public ContainerWidget m_containerWidget;
 
-        public List<Widget> m_widgets = [];
+        readonly List<Widget> m_widgets = [];
 
         public int m_version;
 
