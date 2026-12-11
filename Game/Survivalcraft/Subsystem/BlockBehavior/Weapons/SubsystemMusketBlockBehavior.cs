@@ -18,7 +18,16 @@ namespace Game {
         public static string fName = "SubsystemMusketBlockBehavior";
         public Random m_random = new();
 
-        public Dictionary<ComponentMiner, double> m_aimStartTimes = [];
+        private readonly Dictionary<ComponentMiner, double> m_aimStartTimes = [];
+
+        protected bool TryGetAimStartTime(ComponentMiner componentMiner, out double startTime) =>
+            m_aimStartTimes.TryGetValue(componentMiner, out startTime);
+
+        protected void SetAimStartTime(ComponentMiner componentMiner, double startTime) =>
+            m_aimStartTimes[componentMiner] = startTime;
+
+        protected void RemoveAimStartTime(ComponentMiner componentMiner) =>
+            m_aimStartTimes.Remove(componentMiner);
 
         public int m_BulletBlockIndex;
 
@@ -43,9 +52,9 @@ namespace Game {
                     int num3 = 0;
                     if (num == m_MusketBlockIndex
                         && slotCount > 0) {
-                        if (!m_aimStartTimes.TryGetValue(componentMiner, out double value)) {
+                        if (!TryGetAimStartTime(componentMiner, out double value)) {
                             value = m_subsystemTime.GameTime;
-                            m_aimStartTimes[componentMiner] = value;
+                            SetAimStartTime(componentMiner, value);
                         }
                         float num4 = (float)(m_subsystemTime.GameTime - value);
                         float num5 = (float)MathUtils.Remainder(m_subsystemTime.GameTime, 1000.0);
@@ -86,7 +95,7 @@ namespace Game {
                                     num2 = Terrain.MakeBlockValue(num, 0, MusketBlock.SetHammerState(Terrain.ExtractData(num2), false));
                                     m_subsystemAudio.PlaySound("Audio/HammerUncock", 1f, m_random.Float(-0.1f, 0.1f), 0f, 0f);
                                 }
-                                m_aimStartTimes.Remove(componentMiner);
+                                RemoveAimStartTime(componentMiner);
                                 break;
                             case AimState.Completed: {
                                     bool flag = false;
@@ -212,7 +221,7 @@ namespace Game {
                                         );
                                         m_subsystemAudio.PlaySound("Audio/HammerRelease", 1f, m_random.Float(-0.1f, 0.1f), 0f, 0f);
                                     }
-                                    m_aimStartTimes.Remove(componentMiner);
+                                    RemoveAimStartTime(componentMiner);
                                     break;
                                 }
                         }

@@ -12,7 +12,7 @@ namespace Game {
         public static string fName = "SubsystemBowBlockBehavior";
         public Random m_random = new();
 
-        public Dictionary<ComponentMiner, double> m_aimStartTimes = [];
+        private readonly Dictionary<ComponentMiner, double> m_aimStartTimes = [];
 
         int m_bowBlockIndex;
         int m_arrowBlockIndex;

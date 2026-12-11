@@ -26,7 +26,7 @@ namespace Game {
 
         public Random m_random = new();
 
-        public Dictionary<Point3, ExplosiveData> m_explosiveDataByPoint = [];
+        private readonly Dictionary<Point3, ExplosiveData> m_explosiveDataByPoint = [];
 
         public Sound m_fuseSound;
 

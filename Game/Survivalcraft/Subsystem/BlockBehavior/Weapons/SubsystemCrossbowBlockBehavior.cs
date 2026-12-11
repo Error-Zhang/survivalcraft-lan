@@ -13,7 +13,7 @@ namespace Game {
         public Random m_random = new();
         public static string fName = "SubsystemCrossbowBlockBehavior";
 
-        public Dictionary<ComponentMiner, double> m_aimStartTimes = [];
+        private readonly Dictionary<ComponentMiner, double> m_aimStartTimes = [];
 
         public ArrowBlock.ArrowType[] m_supportedArrowTypes = [
             ArrowBlock.ArrowType.IronBolt, ArrowBlock.ArrowType.DiamondBolt, ArrowBlock.ArrowType.ExplosiveBolt
