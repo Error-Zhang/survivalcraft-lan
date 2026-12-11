@@ -38,10 +38,10 @@ public class SubsystemAntitankSniperBlockBehavior : SubsystemMusketBlockBehavior
 					{
 						vector = scalableCamera.GetDirection().Normalize();
 					}
-					if (!m_aimStartTimes.TryGetValue(componentMiner, out var value2))
+					if (!TryGetAimStartTime(componentMiner, out var value2))
 					{
 						value2 = m_subsystemTime.GameTime;
-						m_aimStartTimes[componentMiner] = value2;
+						SetAimStartTime(componentMiner, value2);
 					}
 					float num2 = (float)(m_subsystemTime.GameTime - value2);
 					float num3 = (float)MathUtils.Remainder(m_subsystemTime.GameTime, 1000.0);
@@ -111,7 +111,7 @@ public class SubsystemAntitankSniperBlockBehavior : SubsystemMusketBlockBehavior
 							value = Terrain.MakeBlockValue(num, 0, RifleBlock.SetHammerState(Terrain.ExtractData(value), state: false));
 							m_subsystemAudio.PlaySound("Audio/HammerUncock", 1f, m_random.Float(-0.1f, 0.1f), 0f, 0f);
 						}
-						m_aimStartTimes.Remove(componentMiner);
+						RemoveAimStartTime(componentMiner);
 						break;
 					}
 					case AimState.Completed:
@@ -166,7 +166,7 @@ public class SubsystemAntitankSniperBlockBehavior : SubsystemMusketBlockBehavior
 						}
 						GameWidget gameWidget3 = componentMiner.ComponentPlayer.GameWidget;
 						gameWidget3.ActiveCamera = gameWidget3.FindCamera<FppCamera>();
-						m_aimStartTimes.Remove(componentMiner);
+						RemoveAimStartTime(componentMiner);
 						break;
 					}
 					}

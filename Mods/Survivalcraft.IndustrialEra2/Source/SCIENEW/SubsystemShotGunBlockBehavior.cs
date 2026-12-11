@@ -24,10 +24,10 @@ public class SubsystemShotGunBlockBehavior : SubsystemMusketBlockBehavior
 				int num2 = slotValue;
 				if (num == ShotGunBlock.Index && slotCount > 0)
 				{
-					if (!m_aimStartTimes.TryGetValue(componentMiner, out var value))
+					if (!TryGetAimStartTime(componentMiner, out var value))
 					{
 						value = m_subsystemTime.GameTime;
-						m_aimStartTimes[componentMiner] = value;
+						SetAimStartTime(componentMiner, value);
 					}
 					float num3 = (float)(m_subsystemTime.GameTime - value);
 					float num4 = (float)MathUtils.Remainder(m_subsystemTime.GameTime, 1000.0);
@@ -75,7 +75,7 @@ public class SubsystemShotGunBlockBehavior : SubsystemMusketBlockBehavior
 							num2 = Terrain.MakeBlockValue(num, 0, MusketBlock.SetHammerState(Terrain.ExtractData(num2), state: false));
 							m_subsystemAudio.PlaySound("Audio/HammerUncock", 1f, m_random.Float(-0.1f, 0.1f), 0f, 0f);
 						}
-						m_aimStartTimes.Remove(componentMiner);
+						RemoveAimStartTime(componentMiner);
 						break;
 					case AimState.Completed:
 					{
@@ -125,7 +125,7 @@ public class SubsystemShotGunBlockBehavior : SubsystemMusketBlockBehavior
 						}
 						GameWidget gameWidget = componentMiner.ComponentPlayer.GameWidget;
 						gameWidget.ActiveCamera = gameWidget.FindCamera<FppCamera>();
-						m_aimStartTimes.Remove(componentMiner);
+						RemoveAimStartTime(componentMiner);
 						break;
 					}
 					}

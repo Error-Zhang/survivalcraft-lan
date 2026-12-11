@@ -23,10 +23,10 @@ public class SubsystemRifleBlockBehavior : SubsystemMusketBlockBehavior
 				int num3 = 0;
 				if (num == RifleBlock.Index && slotCount > 0)
 				{
-					if (!m_aimStartTimes.TryGetValue(componentMiner, out var value))
+					if (!TryGetAimStartTime(componentMiner, out var value))
 					{
 						value = m_subsystemTime.GameTime;
-						m_aimStartTimes[componentMiner] = value;
+						SetAimStartTime(componentMiner, value);
 					}
 					float num4 = (float)(m_subsystemTime.GameTime - value);
 					float num5 = (float)MathUtils.Remainder(m_subsystemTime.GameTime, 1000.0);
@@ -73,7 +73,7 @@ public class SubsystemRifleBlockBehavior : SubsystemMusketBlockBehavior
 							num2 = Terrain.MakeBlockValue(num, 0, RifleBlock.SetHammerState(Terrain.ExtractData(num2), state: false));
 							m_subsystemAudio.PlaySound("Audio/HammerUncock", 1f, m_random.Float(-0.1f, 0.1f), 0f, 0f);
 						}
-						m_aimStartTimes.Remove(componentMiner);
+						RemoveAimStartTime(componentMiner);
 						break;
 					case AimState.Completed:
 					{
@@ -152,7 +152,7 @@ public class SubsystemRifleBlockBehavior : SubsystemMusketBlockBehavior
 							num2 = Terrain.MakeBlockValue(Terrain.ExtractContents(num2), 0, RifleBlock.SetHammerState(Terrain.ExtractData(num2), state: false));
 							m_subsystemAudio.PlaySound("Audio/HammerRelease", 1f, m_random.Float(-0.1f, 0.1f), 0f, 0f);
 						}
-						m_aimStartTimes.Remove(componentMiner);
+						RemoveAimStartTime(componentMiner);
 						break;
 					}
 					}
