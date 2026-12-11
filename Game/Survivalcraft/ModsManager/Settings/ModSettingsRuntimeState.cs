@@ -47,6 +47,7 @@ internal sealed class ModSettingsRuntimeState
 
     public void Register(string packageName, IReadOnlyList<RuntimeModSettingPage> pages, XElement persistedMod)
     {
+        RemoveRegisteredPackage(packageName);
         if (pages == null || pages.Count == 0)
         {
             return;
@@ -59,6 +60,18 @@ internal sealed class ModSettingsRuntimeState
         {
             RegisterElement(packageName, [], page, persisted);
         }
+    }
+
+    void RemoveRegisteredPackage(string packageName) {
+        if (m_itemsByPackage.TryGetValue(packageName, out Dictionary<string, RuntimeModSettingItem> packageItems)) {
+            foreach (string key in packageItems.Keys) {
+                m_items.Remove(key);
+            }
+            m_itemsByPackage.Remove(packageName);
+        }
+
+        m_pages.Remove(packageName);
+        m_values.RemoveByPrefix(packageName + "/");
     }
 
     public void SaveDataDriven(string packageName, XElement modElement)

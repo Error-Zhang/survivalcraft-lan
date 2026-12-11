@@ -12,7 +12,9 @@ public static class ModSettingsSchemaParser {
         List<ModSettingsIssue> issues = [];
         if (settings.ValueKind != JsonValueKind.Array) {
             issues.Add(new("SettingsNotArray", string.Empty, $"模组 {packageName ?? "<unknown>"} 的 Settings 必须是数组。"));
-            return new(new(pages), issues);
+            return new(
+                new(Array.AsReadOnly(pages.ToArray())),
+                Array.AsReadOnly(issues.ToArray()));
         }
 
         HashSet<string> pageIds = new(StringComparer.Ordinal);
@@ -28,7 +30,9 @@ public static class ModSettingsSchemaParser {
             }
             index++;
         }
-        return new(new(pages), issues);
+        return new(
+            new(Array.AsReadOnly(pages.ToArray())),
+            Array.AsReadOnly(issues.ToArray()));
     }
 
     static ModSettingPage ParsePage(JsonElement element, string path, List<ModSettingsIssue> issues) {
@@ -69,7 +73,7 @@ public static class ModSettingsSchemaParser {
             GetString(element, "Name"),
             GetString(element, "Title"),
             GetString(element, "Description"),
-            nodes);
+            Array.AsReadOnly(nodes.ToArray()));
     }
 
     static ModSettingNode ParseNode(JsonElement element, string path, List<ModSettingsIssue> issues) {

@@ -14,6 +14,7 @@ public static class PlatformBootstrap {
         }
 
         HostLogging.Initialize();
+        WindowHostLogging.Initialize();
         SilkWindowHost.Register();
         SilkOpenAlDevice.Register();
         BassFlacDecoder.Register();

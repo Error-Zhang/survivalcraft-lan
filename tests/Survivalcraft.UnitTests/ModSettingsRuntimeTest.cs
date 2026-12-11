@@ -61,4 +61,40 @@ public sealed class ModSettingsRuntimeTest
         Assert.Same(item, state.FindItem("example.mod", ["Gameplay", "Limit"]));
         Assert.Equal("example.mod/Gameplay/Limit", item.CachedPath);
     }
+
+    [Fact]
+    public void RuntimePageCopiesItemsAtRegistrationBoundary()
+    {
+        List<RuntimeModSettingElement> source = [];
+        RuntimeModSettingPage page = new() {
+            Id = "Gameplay",
+            Items = source
+        };
+
+        source.Add(new RuntimeModSettingSeparator());
+
+        Assert.Empty(page.Items);
+    }
+
+    [Fact]
+    public void ReRegisteringPackageRemovesStaleSettings()
+    {
+        ModSettingsRuntimeState state = new();
+        RuntimeModSettingPage firstPage = new() {
+            Id = "Gameplay",
+            Items = [new RuntimeModSettingItem { Id = "Limit", Type = typeof(int), Default = 7 }]
+        };
+        RuntimeModSettingPage secondPage = new() {
+            Id = "Gameplay",
+            Items = [new RuntimeModSettingItem { Id = "Enabled", Type = typeof(bool), Default = true }]
+        };
+
+        state.Register("example.mod", [firstPage], new XElement("Mod"));
+        state.Register("example.mod", [secondPage], new XElement("Mod"));
+
+        Assert.False(state.TryGetValue("example.mod/Gameplay/Limit", out _));
+        Assert.True(state.TryGetValue("example.mod/Gameplay/Enabled", out object value));
+        Assert.True(Assert.IsType<bool>(value));
+        Assert.Null(state.FindItem("example.mod", ["Gameplay", "Limit"]));
+    }
 }

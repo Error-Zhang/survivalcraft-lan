@@ -69,4 +69,17 @@ public sealed class ModSettingsSchemaParserTest {
         RuntimeModSettingPage page = Assert.Single(pages);
         Assert.Empty(page.Items);
     }
+
+    [Fact]
+    public void ParserReturnsReadOnlyContractSnapshots() {
+        using JsonDocument document = JsonDocument.Parse("""
+            [{"Id":"Gameplay","Items":[{"Id":"KeepInventory","Type":"System.Boolean"}]}]
+            """);
+
+        ModSettingsParseResult result = ModSettingsSchemaParser.Parse(document.RootElement, "example.mod");
+        IList<ModSettingPage> pages = Assert.IsAssignableFrom<IList<ModSettingPage>>(result.Document.Pages);
+
+        Assert.Throws<NotSupportedException>(() => pages.Add(new ModSettingPage(
+            "Other", string.Empty, string.Empty, string.Empty, [])));
+    }
 }

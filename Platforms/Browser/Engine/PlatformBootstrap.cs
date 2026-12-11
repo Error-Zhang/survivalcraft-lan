@@ -18,6 +18,7 @@ public static class PlatformBootstrap {
         }
 
         HostLogging.Initialize();
+        WindowHostLogging.Initialize();
         BrowserWindowHost.Register();
         BrowserOpenAlDevice.Register();
         BrowserWebBrowser.Register();

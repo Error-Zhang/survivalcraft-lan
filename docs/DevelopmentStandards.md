@@ -6,6 +6,7 @@
 
 - `Engine.Mathematics` 只保存数学类型和无状态数学运算。
 - `Engine.Core` 保存无窗口、无图形设备的基础设施和平台契约。
+- 无窗口宿主日志初始化使用 Engine.Core 的 `HostLogging`。窗口标题、窗口生命周期和图形错误反馈只能在 Engine.Runtime 的 `WindowHostLogging` 中注册，平台入口按先基础日志、后窗口适配的顺序初始化。
 - `Engine.Voxels` 保存体素引擎程序集。公开类型按 `Chunks`、`Generation`、`Meshing`、`Queries`、`Simulation`、`Storage` 和 `World` 子命名空间分层，调用方只引用实际使用的职责边界。
 - `Engine` 保存窗口、输入、图形、音频和媒体运行时。
 - `Survivalcraft.Simulation` 保存世界身份、世界规则、玩家状态和纯玩法计算。它不能引用窗口、Widget、平台宿主或本地化服务。

@@ -8,11 +8,18 @@ internal sealed class ModSettingsValueStore
 {
     readonly Dictionary<string, object> m_values = new(StringComparer.Ordinal);
 
-    public IEnumerable<KeyValuePair<string, object>> Entries => m_values;
-
     public void Clear() => m_values.Clear();
 
     public void Set(string key, object value) => m_values[key] = value;
+
+    public void RemoveByPrefix(string prefix) {
+        string[] keys = m_values.Keys
+            .Where(key => key.StartsWith(prefix, StringComparison.Ordinal))
+            .ToArray();
+        foreach (string key in keys) {
+            m_values.Remove(key);
+        }
+    }
 
     public bool TryGetValue(string key, out object value) => m_values.TryGetValue(key, out value);
 }

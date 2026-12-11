@@ -10,6 +10,8 @@ public abstract class RuntimeModSettingElement;
 
 public sealed class RuntimeModSettingPage : RuntimeModSettingElement
 {
+    IReadOnlyList<RuntimeModSettingElement> m_items = [];
+
     public required string Id { get; init; }
 
     public string Name { get; init; }
@@ -18,7 +20,13 @@ public sealed class RuntimeModSettingPage : RuntimeModSettingElement
 
     public string Description { get; init; }
 
-    public IReadOnlyList<RuntimeModSettingElement> Items { get; init; } = [];
+    /// <summary>
+    /// 页面子项的冻结快照，避免配置解析器或模组代码在注册后修改运行时目录。
+    /// </summary>
+    public IReadOnlyList<RuntimeModSettingElement> Items {
+        get => m_items;
+        init => m_items = Array.AsReadOnly((value ?? []).ToArray());
+    }
 }
 
 public sealed class RuntimeModSettingItem : RuntimeModSettingElement
